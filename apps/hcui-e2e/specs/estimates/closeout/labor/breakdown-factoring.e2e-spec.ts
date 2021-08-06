@@ -7,23 +7,25 @@ import { BreakdownFactoringHelper } from '../../../../common/helpers/estimates/c
 import { ItemManagerHelper } from '../../../../common/helpers/item-manager/item-manager.helper';
 import * as CompanySettingsResources from '../../../../common/resources/company-settings/company-settings.resources.json';
 import * as DrawingBreakdownResources from '../../../../common/resources/estimates/closeout/labor/breakdown-factoring/drawing-breakdown/drawing-breakdown.resources.json';
+import * as GlobalFactorResources from '../../../../common/resources/estimates/closeout/labor/breakdown-factoring/global-factor/global-factor.resources';
+import * as LaborResources from '../../../../common/resources/estimates/closeout/labor/labor.resources';
 import * as SystemsResources from '../../../../common/resources/estimates/estimate-setup/systems/systems.resources.json';
 import * as PagesResources from '../../../../common/resources/pages/pages.resources.json';
-import { BreakdownFactoringValidation } from '../../../../common/validation/estimates/closeout/breakdown-factoring.validation';
-import { HeaderPage } from '../../../../page-models/common/header.page';
 import { BreakdownFactoringPage } from '../../../../page-models/estimates/closeout/labor/breakdown-factoring.page';
+import { LaborPage } from '../../../../page-models/estimates/closeout/labor/labor.page';
 
 describe('Breakdown Factoring', () => {
   const _breakdownFactoringHelper = new BreakdownFactoringHelper();
-  const _breakdownFactoringValidation = new BreakdownFactoringValidation();
+  const _breakdownFactoringPage = new BreakdownFactoringPage();
   const _customerHelper = new CustomerHelper();
   const _estimate = new Estimate();
   const _itemManagerHelper = new ItemManagerHelper();
+  const _laborPage = new LaborPage();
   const _navigationHelper = new NavigationHelper();
-  const _breakdownFactoringPage = new BreakdownFactoringPage();
+  const _screenshotHandler = new ScreenshotHandler();
 
   beforeAll(async () => {
-    if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
+    if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
@@ -32,202 +34,385 @@ describe('Breakdown Factoring', () => {
 
   afterEach(async () => {
     await _itemManagerHelper.Cleanup();
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   afterAll(async () => {
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   describe('Drawing Breakdown', () => {
     it('Initial Values', async () => {
-      await _navigationHelper.DirectlyTo(PagesResources.Customers);
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
-      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
-      await browser.sleep(3000);
       await _breakdownFactoringHelper.InitialDrawingBreakdown(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
         _estimate,
         SystemsResources.SanitaryVent
       );
-      await browser.sleep(3000);
-      await _breakdownFactoringValidation.InitialDrawingBreakdownValues();
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Drawing);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingInitialHours
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemFactorTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingFactor
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemAdjHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingAdjHours
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemGlobalAdjHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingGlobalAdjHours
+      );
+      expect(await _breakdownFactoringPage.ReturnTotalDrawingOrSystemHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.TotalDrawingHours
+      );
+      expect(
+        await _breakdownFactoringPage.ReturnDrawingOrSystemBreakdownTextValue(
+          DrawingBreakdownResources.DrawingBreakdownText
+        )
+      ).toBe(DrawingBreakdownResources.DrawingBreakdownText);
     });
 
     it('Switch Drawing to System', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
-      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
-      await browser.sleep(3000);
-      await _breakdownFactoringHelper.SwitchDrawingToSystem(
+      await _breakdownFactoringHelper.SwitchDrawingToWBS(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
         _estimate,
         SystemsResources.SanitaryVent
       );
-      await browser.sleep(3000);
-      await _breakdownFactoringValidation.InitialSystemBreakdownValues();
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(' ');
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingInitialHours
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemFactorTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingFactor
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemAdjHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingAdjHours
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemGlobalAdjHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingGlobalAdjHours
+      );
+      expect(await _breakdownFactoringPage.ReturnTotalDrawingOrSystemHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.TotalDrawingHours
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemBreakdownTextValue('WBS')).toBe('Work Breakdown');
     });
 
     it('Updated Drawing Values', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
-      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
-      await browser.sleep(3000);
       await _breakdownFactoringHelper.UpdateDrawingBreakdown(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
         _estimate,
         SystemsResources.SanitaryVent
       );
-      await browser.sleep(3000);
-      await _breakdownFactoringValidation.UpdatedDrawingBreakdownValues();
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Drawing);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingInitialHours
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemFactorTextboxValue()).toBe(
+        DrawingBreakdownResources.UpdatedDrawingFactor
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemAdjHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.UpdatedDrawingAdjHours
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemGlobalAdjHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingGlobalAdjHours
+      );
+      expect(await _breakdownFactoringPage.ReturnTotalDrawingOrSystemHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.UpdatedTotalDrawingHours
+      );
+      expect(
+        await _breakdownFactoringPage.ReturnDrawingOrSystemBreakdownTextValue(
+          DrawingBreakdownResources.DrawingBreakdownText
+        )
+      ).toBe(DrawingBreakdownResources.DrawingBreakdownText);
     });
 
     it('Updated Drawing and Global Values', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
-      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
-      await browser.sleep(3000);
       await _breakdownFactoringHelper.UpdateDrawingAndGlobalBreakdown(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
         _estimate,
         SystemsResources.SanitaryVent
       );
-      await browser.sleep(3000);
-      await _breakdownFactoringValidation.UpdatedDrawingAndGlobalBreakdownValues();
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Drawing);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingInitialHours
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemFactorTextboxValue()).toBe(
+        DrawingBreakdownResources.UpdatedDrawingFactor
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemAdjHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.UpdatedDrawingAdjHours
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemGlobalAdjHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.UpdatedDrawingGlobalAdjHours
+      );
+      expect(await _breakdownFactoringPage.ReturnTotalDrawingOrSystemHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.UpdatedTotalDrawingHoursWithGlobal
+      );
+      expect(
+        await _breakdownFactoringPage.ReturnDrawingOrSystemBreakdownTextValue(
+          DrawingBreakdownResources.DrawingBreakdownText
+        )
+      ).toBe(DrawingBreakdownResources.DrawingBreakdownText);
     });
   });
 
   describe('Global Factor', () => {
     it('Initial Values', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
-      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
-      await browser.sleep(3000);
       await _breakdownFactoringHelper.InitialGlobalFactor(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
         _estimate,
         SystemsResources.SanitaryVent
       );
-      await browser.sleep(3000);
-      await _breakdownFactoringValidation.InitialGlobalFactorValues();
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _breakdownFactoringPage.ReturnGlobalInitialHoursTextboxValue()).toBe(
+        GlobalFactorResources.GlobalInitialHours
+      );
+      expect(await _breakdownFactoringPage.ReturnGlobalFactorTextboxValue()).toBe(GlobalFactorResources.GlobalFactor);
+      expect(await _breakdownFactoringPage.ReturnGlobalAdjHoursTextboxValue()).toBe(
+        GlobalFactorResources.GlobalAdjHours
+      );
+      expect(await _breakdownFactoringPage.ReturnTotalGlobalHoursTextboxValue()).toBe(
+        GlobalFactorResources.TotalGlobalHours
+      );
     });
 
     it('Updated Values', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
-      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
-      await browser.sleep(3000);
       await _breakdownFactoringHelper.UpdateGlobalFactor(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
         _estimate,
         SystemsResources.SanitaryVent
       );
-      await browser.sleep(3000);
-      await _breakdownFactoringValidation.UpdatedGlobalFactorValues();
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _breakdownFactoringPage.ReturnGlobalInitialHoursTextboxValue()).toBe(
+        GlobalFactorResources.GlobalInitialHours
+      );
+      expect(await _breakdownFactoringPage.ReturnGlobalFactorTextboxValue()).toBe(
+        GlobalFactorResources.UpdatedGlobalFactor
+      );
+      expect(await _breakdownFactoringPage.ReturnGlobalAdjHoursTextboxValue()).toBe(
+        GlobalFactorResources.UpdatedGlobalAdjHours
+      );
+      expect(await _breakdownFactoringPage.ReturnTotalGlobalHoursTextboxValue()).toBe(
+        GlobalFactorResources.UpdatedTotalGlobalHours
+      );
     });
   });
 
   describe('Main Breakdown Factoring section on Labor page', () => {
     it('Should display Factored hours and Total Cost', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
-      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
-      await browser.sleep(3000);
       await _breakdownFactoringHelper.MainBreakdownFactoring(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
         _estimate,
         SystemsResources.SanitaryVent
       );
-      await browser.sleep(3000);
-      await _breakdownFactoringValidation.MainBreakdownFactoringValues();
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _laborPage.ReturnBreakdownFactoringFactoredHoursValue()).toBe(
+        LaborResources.BreakdownFactoringFactoredHours
+      );
+      expect(await _laborPage.ReturnBreakdownFactoringTotalCostValue()).toBe(
+        LaborResources.BreakdownFactoringTotalCost
+      );
     });
   });
 
-  describe('System Breakdown', () => {
+  describe('WBS Breakdown', () => {
     it('Initial Values', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
-      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
-      await browser.sleep(3000);
-      await _breakdownFactoringHelper.InitialSystemBreakdown(
+      await _breakdownFactoringHelper.InitialWBSBreakdown(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
         _estimate,
         SystemsResources.SanitaryVent
       );
-      await browser.sleep(3000);
-      await _breakdownFactoringValidation.InitialSystemBreakdownValues();
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(' ');
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingInitialHours
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemFactorTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingFactor
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemAdjHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingAdjHours
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemGlobalAdjHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingGlobalAdjHours
+      );
+      expect(await _breakdownFactoringPage.ReturnTotalDrawingOrSystemHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.TotalDrawingHours
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemBreakdownTextValue('WBS')).toBe('Work Breakdown');
     });
 
-    it('Switch System to Drawing', async () => {
+    it('Switch WBS to Drawing', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
-      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
-      await browser.sleep(3000);
-      await _breakdownFactoringHelper.SwitchSystemToDrawing(
+      await _breakdownFactoringHelper.SwitchWBSToDrawing(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
         _estimate,
         SystemsResources.SanitaryVent
       );
-      await browser.sleep(3000);
-      await _breakdownFactoringValidation.InitialDrawingBreakdownValues();
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Drawing);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingInitialHours
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemFactorTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingFactor
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemAdjHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingAdjHours
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemGlobalAdjHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingGlobalAdjHours
+      );
+      expect(await _breakdownFactoringPage.ReturnTotalDrawingOrSystemHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.TotalDrawingHours
+      );
+      expect(
+        await _breakdownFactoringPage.ReturnDrawingOrSystemBreakdownTextValue(
+          DrawingBreakdownResources.DrawingBreakdownText
+        )
+      ).toBe(DrawingBreakdownResources.DrawingBreakdownText);
     });
 
-    it('Updated System Values', async () => {
+    it('Updated WBS Values', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
-      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
-      await browser.sleep(3000);
-      await _breakdownFactoringHelper.UpdateSystemBreakdown(
+      await _breakdownFactoringHelper.UpdateWBSBreakdown(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
         _estimate,
         SystemsResources.SanitaryVent
       );
-      await browser.sleep(3000);
-      await _breakdownFactoringValidation.UpdatedSystemBreakdownValues();
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(' ');
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingInitialHours
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemFactorTextboxValue()).toBe(
+        DrawingBreakdownResources.UpdatedDrawingFactor
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemAdjHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.UpdatedDrawingAdjHours
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemGlobalAdjHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingGlobalAdjHours
+      );
+      expect(await _breakdownFactoringPage.ReturnTotalDrawingOrSystemHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.UpdatedTotalDrawingHours
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemBreakdownTextValue('WBS')).toBe('Work Breakdown');
     });
 
-    it('Updated System and Global Values', async () => {
+    it('Updated WBS and Global Values', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
-      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
-      await browser.sleep(3000);
-      await _breakdownFactoringHelper.UpdateSystemAndGlobalBreakdown(
+      await _breakdownFactoringHelper.UpdateWBSAndGlobalBreakdown(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
         _estimate,
         SystemsResources.SanitaryVent
       );
-      await browser.sleep(3000);
-      await _breakdownFactoringValidation.UpdatedSystemAndGlobalBreakdownValues();
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(' ');
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.DrawingInitialHours
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemFactorTextboxValue()).toBe(
+        DrawingBreakdownResources.UpdatedDrawingFactor
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemAdjHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.UpdatedDrawingAdjHours
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemGlobalAdjHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.UpdatedDrawingGlobalAdjHours
+      );
+      expect(await _breakdownFactoringPage.ReturnTotalDrawingOrSystemHoursTextboxValue()).toBe(
+        DrawingBreakdownResources.UpdatedTotalDrawingHoursWithGlobal
+      );
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemBreakdownTextValue('WBS')).toBe('Work Breakdown');
     });
   });
 
   describe('Drawing Breakdown for US Electrical using Topaz', () => {
     it('should calculate correct values for US Electrical Drawing Breakdown for a Topaz item', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
-      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
-      await browser.sleep(3000);
       await _breakdownFactoringHelper.DrawingBreakdownForTopaz(_estimate, true);
-      await browser.sleep(3000);
 
       await browser.takeScreenshot().then((png) => {
-        new ScreenshotHandler().writeScreenShot(png);
+        _screenshotHandler.writeScreenShot(png);
       });
 
       // Global Factor section
@@ -245,7 +430,7 @@ describe('Breakdown Factoring', () => {
       );
 
       // Drawing Breakdown section
-      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Blank);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Drawing);
       expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
         DrawingBreakdownResources.SixPointZeroZeroZero
       );
@@ -284,16 +469,12 @@ describe('Breakdown Factoring', () => {
 
     it('should calculate correct values for updated Global Factor for US Electrical Drawing Breakdown for a Topaz item', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
-      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
-      await browser.sleep(3000);
       await _breakdownFactoringHelper.DrawingBreakdownForTopaz(_estimate, true);
-      await browser.sleep(5000);
       await _breakdownFactoringHelper.UpdateGlobalFactorValue(DrawingBreakdownResources.TenPointZeroZeroZero);
-      await browser.sleep(5000);
 
       await browser.takeScreenshot().then((png) => {
-        new ScreenshotHandler().writeScreenShot(png);
+        _screenshotHandler.writeScreenShot(png);
       });
 
       // Global Factor section
@@ -311,7 +492,7 @@ describe('Breakdown Factoring', () => {
       );
 
       // Drawing Breakdown section
-      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Blank);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Drawing);
       expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
         DrawingBreakdownResources.SixPointZeroZeroZero
       );
@@ -350,16 +531,12 @@ describe('Breakdown Factoring', () => {
 
     it('should calculate correct values for updated Drawing Factor for US Electrical Drawing Breakdown for a Topaz item', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
-      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
-      await browser.sleep(3000);
       await _breakdownFactoringHelper.DrawingBreakdownForTopaz(_estimate, true);
-      await browser.sleep(5000);
       await _breakdownFactoringHelper.UpdateDrawingOrSystemFactorValue(DrawingBreakdownResources.TenPointZeroZeroZero);
-      await browser.sleep(5000);
 
       await browser.takeScreenshot().then((png) => {
-        new ScreenshotHandler().writeScreenShot(png);
+        _screenshotHandler.writeScreenShot(png);
       });
 
       // Global Factor section
@@ -377,7 +554,7 @@ describe('Breakdown Factoring', () => {
       );
 
       // Drawing Breakdown section
-      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Blank);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Drawing);
       expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
         DrawingBreakdownResources.SixPointZeroZeroZero
       );
@@ -416,18 +593,13 @@ describe('Breakdown Factoring', () => {
 
     it('should calculate correct values for updated Global and Drawing Factor for US Electrical Drawing Breakdown for a Topaz item', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
-      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
-      await browser.sleep(3000);
       await _breakdownFactoringHelper.DrawingBreakdownForTopaz(_estimate, true);
-      await browser.sleep(5000);
       await _breakdownFactoringHelper.UpdateGlobalFactorValue(DrawingBreakdownResources.TenPointZeroZeroZero);
-      await browser.sleep(5000);
       await _breakdownFactoringHelper.UpdateDrawingOrSystemFactorValue(DrawingBreakdownResources.TenPointZeroZeroZero);
-      await browser.sleep(5000);
 
       await browser.takeScreenshot().then((png) => {
-        new ScreenshotHandler().writeScreenShot(png);
+        _screenshotHandler.writeScreenShot(png);
       });
 
       // Global Factor section
@@ -445,7 +617,7 @@ describe('Breakdown Factoring', () => {
       );
 
       // Drawing Breakdown section
-      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Blank);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Drawing);
       expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
         DrawingBreakdownResources.SixPointZeroZeroZero
       );

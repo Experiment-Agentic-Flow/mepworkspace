@@ -1,6 +1,7 @@
-import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TakeoffMode } from '@hcworkspace/data-models/estimate-models';
+import { DxNumberBoxComponent } from 'devextreme-angular';
 import { TakeoffIdentifier } from '../../models/takeoff-identifier';
 
 @Component({
@@ -20,15 +21,17 @@ export class ItemQuantityComponent implements OnInit {
 
   quantityNumericRepresentation: number;
 
-  @ViewChild('quantityInput') quantityInput: ElementRef;
+  @ViewChild('quantityInput') quantityInput: DxNumberBoxComponent;
 
   @Input() set value(value: number) {
+    // This setter has too much logic. Ticket raised: https://jira.trimble.tools/browse/HON-10950
     // Graphical takeoff custom items: TakeoffAddItemComponent and TakeoffAddCustomItemComponent are both in the DOM. Ensure we set/emit quantity for the correct parent takeoff form.
-    const isIncorrectTakeoffForm = (
-      ( this.takeoffMode === TakeoffMode.ExistingCustomItem && this.parentId !== TakeoffIdentifier.AddItem ) ||
-      ( this.takeoffMode === TakeoffMode.NewCustomItem && this.parentId === TakeoffIdentifier.AddItem )
-    );
-    if (value === 0 || isIncorrectTakeoffForm) return;
+    const isIncorrectTakeoffForm =
+      (this.takeoffMode === TakeoffMode.ExistingCustomItem && this.parentId !== TakeoffIdentifier.AddItem) ||
+      (this.takeoffMode === TakeoffMode.NewCustomItem && this.parentId === TakeoffIdentifier.AddItem);
+    if (isIncorrectTakeoffForm) {
+      return;
+    }
     this.quantityNumericRepresentation = value;
     this.quantity?.setValue(value);
   }
@@ -49,7 +52,7 @@ export class ItemQuantityComponent implements OnInit {
     return this.quantityForm?.get('quantity') || undefined;
   }
 
-  constructor(private formBuilder: FormBuilder) { }
+  constructor(private formBuilder: FormBuilder) {}
 
   ngOnInit() {
     this.quantityForm = this.formBuilder.group({
@@ -71,16 +74,19 @@ export class ItemQuantityComponent implements OnInit {
     }
   }
 
-  onValueChanged(event) {
-    if (event.value === null && event.previousValue) {
+  onValueChanged(e) {
+    if ((e.value === null && e.previousValue) || (e.value === 0 && !e.previousValue && !e.event)) {
       this.quantity.setValue(undefined);
     }
-    this.quantityNumericRepresentation = event.value;
+    this.quantityNumericRepresentation = e.value;
 
-    // This is to stop expression changed error
-    if (event.value || event.previousValue) {
+    if (e.event) {
       this.emitValue();
     }
+  }
+
+  setFocus(){
+    this.quantityInput.instance.focus();
   }
   
   resetForm() {

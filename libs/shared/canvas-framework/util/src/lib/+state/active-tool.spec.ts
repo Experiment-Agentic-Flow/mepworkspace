@@ -1,6 +1,16 @@
 import ActiveTool from './active-tool';
 
 describe('ActiveTool', () => {
+  afterEach(() => {
+    ActiveTool.properties.fill = '#084a91';
+    ActiveTool.properties.baseFill = '#084a91';
+    ActiveTool.properties.baseStroke = '#084a91';
+    ActiveTool.properties.baseVertexStroke = '#084a91';
+    ActiveTool.properties.stroke = '#084a91';
+    ActiveTool.properties.vertexStroke = '#084a91';
+    ActiveTool.properties.label = 'My Workspace';
+  });
+
   describe('changeProperties()', () => {
     it('should set fill if given', () => {
       ActiveTool.properties.baseFill = 'existingBase';

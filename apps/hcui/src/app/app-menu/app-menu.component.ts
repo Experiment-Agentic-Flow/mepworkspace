@@ -1,5 +1,7 @@
+import { Router } from '@angular/router';
+import { Menu } from './../menu/menu';
 import { AfterViewInit, Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
-import { Menu } from '../menu/menu';
+import { MenuOptions } from '../menu/menu-options';
 
 @Component({
   selector: 'mep-app-menu',
@@ -7,54 +9,65 @@ import { Menu } from '../menu/menu';
   styleUrls: ['./app-menu.component.scss'],
 })
 export class AppMenuComponent implements OnInit, AfterViewInit {
-  @Input() menu: Menu[];
+  @Input() menuOptions: MenuOptions;
   @Input('activeMenuItem') set activeMenuItem(value: string) {
     this.activeItem = value;
     setTimeout(() => {
       this.setDefaultActiveElement();
     }, 300);
   }
+  @Input('isSidebarExpanded') set isSidebarExpanded(value: boolean) {
+    this.sidebarExpanded = value;
+    this.expanded = false;
+    setTimeout(() => {
+      this.setDefaultActiveElement();
+    }, 300);
+  }
 
+  sidebarExpanded;
   activeItem: string;
   expanded = false;
-  @ViewChild('menuNavigation') menuNavigation;
-
-  constructor() {}
+  constructor(private router: Router) {}
 
   ngOnInit(): void {}
   ngAfterViewInit() {
     this.setDefaultActiveElement();
   }
+
   toggleExpanded = () => {
     this.expanded = !this.expanded;
+    setTimeout(() => {
+      this.setDefaultActiveElement();
+    }, 300);
   };
+
+  navigateTo(url: string) {
+    this.expanded = false;
+    this.router.navigate([url]);
+  }
 
   setDefaultActiveElement() {
     switch (this.activeItem) {
       case 'estimates':
         this.setActiveElement(document.getElementById('menuEstimates'));
-        this.expanded = false;
         break;
       case 'drawings':
         this.setActiveElement(document.getElementById('menuDrawings'));
-        this.expanded = false;
         break;
 
       case 'systems':
         this.setActiveElement(document.getElementById('menuSystems'));
-        this.expanded = false;
         break;
       case 'takeoff':
         this.setActiveElement(document.getElementById('menuTakeoff'));
-        this.expanded = false;
+
         break;
       case 'ticksheet':
         this.setActiveElement(document.getElementById('menuTicksheet'));
-        this.expanded = false;
+
         break;
       case 'graphical-takeoff':
         this.setActiveElement(document.getElementById('menuGraphicalTakeoff'));
-        this.expanded = false;
         break;
 
       case 'search':
@@ -62,12 +75,10 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
       case 'favorites':
       case 'audit-trail':
         this.setActiveElement(document.getElementById('menuEstimateTakeoff'));
-        this.expanded = false;
         break;
 
       case 'summary':
         this.setActiveElement(document.getElementById('menuSummary'));
-        this.expanded = false;
         break;
 
       case 'mycontent':
@@ -83,31 +94,47 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
         this.expanded = false;
         break;
       case 'labor':
-        //this.setActiveElement(document.getElementById('menuLabor'));
-        this.setActiveElement(document.getElementById('menuCloseout'));
+        if (this.expanded) {
+          this.setActiveElement(document.getElementById('menuLabor'));
+        } else {
+          this.setActiveElement(document.getElementById('menuCloseout'));
+        }
         break;
       case 'general-expenses':
-        //this.setActiveElement(document.getElementById('menuGeneralExpenses'));
-        this.setActiveElement(document.getElementById('menuCloseout'));
+        if (this.expanded) {
+          this.setActiveElement(document.getElementById('menuGeneralExpenses'));
+        } else {
+          this.setActiveElement(document.getElementById('menuCloseout'));
+        }
         break;
 
       case 'rental-equipment':
-        //this.setActiveElement(document.getElementById('menuRentalEquipment'));
-        this.setActiveElement(document.getElementById('menuCloseout'));
+        if (this.expanded) {
+          this.setActiveElement(document.getElementById('menuRentalEquipment'));
+        } else {
+          this.setActiveElement(document.getElementById('menuCloseout'));
+        }
         break;
       case 'sub-contractors':
-        //this.setActiveElement(document.getElementById('menuSubContractors'));
-        this.setActiveElement(document.getElementById('menuCloseout'));
+        if (this.expanded) {
+          this.setActiveElement(document.getElementById('menuSubContractors'));
+        } else {
+          this.setActiveElement(document.getElementById('menuCloseout'));
+        }
         break;
       case 'final-pricing':
-        //this.setActiveElement(document.getElementById('menuFinalPricing'));
-        this.setActiveElement(document.getElementById('menuCloseout'));
+        if (this.expanded) {
+          this.setActiveElement(document.getElementById('menuFinalPricing'));
+        } else {
+          this.setActiveElement(document.getElementById('menuCloseout'));
+        }
         break;
       case 'closeout':
         this.setActiveElement(document.getElementById('menuCloseout'));
         break;
     }
   }
+
   setActiveElement(element: Element) {
     const active = document.getElementsByClassName('menu-active')[0];
     if (active) {

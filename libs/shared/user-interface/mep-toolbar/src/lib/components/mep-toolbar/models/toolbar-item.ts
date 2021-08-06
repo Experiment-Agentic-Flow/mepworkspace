@@ -7,7 +7,6 @@ export interface MEPToolbarItem extends dxToolbarItem {
   itemClicked?: (e: any) => void;
   tooltipText?: string;
   templateCssClass?: string;
-  options?: any;
 }
 
 export const defaultToolbarItem: MEPToolbarItem = {

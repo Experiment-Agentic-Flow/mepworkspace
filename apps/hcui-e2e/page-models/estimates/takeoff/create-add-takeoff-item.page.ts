@@ -64,6 +64,8 @@ export class CreateAndAddTakeoffItemPage {
     itemIsDropDown = element(by.id('customItemSidePanel')).element(by.id('measureTypeSelect'));
     createAndCommitButton = element(by.id('customItemSidePanel')).element(by.id('submitButton'));
     takeoffItemCommitButton = element(by.id('addTakeoffItemSlider')).element(by.id('submitButton'));
+    quantityGraphical = element(by.id('quantityInput-takeoff-add-custom-item-graphical'));
+    quantityInputBoxGraphical = this.quantityGraphical.element(by.css('input[class="dx-texteditor-input"]'));
 
     //Item Details
     sizeOneInputBox = element(by.id('txtSizeOne'));
@@ -113,6 +115,12 @@ export class CreateAndAddTakeoffItemPage {
         await this.quantityInputBox.clear();
         await this.quantityInputBox.sendKeys(quantity);
        // await this.eventHandler.sendKeys(quantity, this.quantityInputBox);
+    }
+
+    async enterQuantityGraphical(quantity: string): Promise<void> {
+        await this.quantityGraphical.click();
+        await this.quantityInputBoxGraphical.clear();
+        await this.quantityInputBoxGraphical.sendKeys(quantity);
     }
 
     async enterTakeOffItemQuantity(quantity: string): Promise<void> {

@@ -26,6 +26,7 @@ import LinkedViewTool from './tools/linked-view';
 import PaintBrushTool from './tools/paint-brush';
 import PointGroupTool from './tools/point-group';
 import PolygonTool from './tools/polygon';
+import { PolygonWorkspaceTool } from './tools/polygon-workspace';
 import RectangleTool from './tools/rectangle';
 import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
@@ -147,6 +148,7 @@ describe('Canvas Manager', () => {
         jasmine.any(DimensionLineTool),
         jasmine.any(HighlighterLineTool),
         jasmine.any(RectangleWorkspaceTool),
+        jasmine.any(PolygonWorkspaceTool),
       ]);
     });
   });

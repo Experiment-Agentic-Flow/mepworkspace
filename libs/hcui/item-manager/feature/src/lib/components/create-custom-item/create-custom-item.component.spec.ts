@@ -6,6 +6,25 @@ import { ItemCatalogDescriptionComponent } from '@hcworkspace/hcui/shared/ui';
 import { CustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { CreateCustomItemComponent } from './create-custom-item.component';
 import { Component, Input } from '@angular/core';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+
+@Component({ selector: 'mep-slider-panel', template: '' })
+class SliderPanelStub {
+  @Input() canTrapFocus: boolean= false;
+  @Input() slideDirection: string = 'right';
+  @Input() panelWidth: string = '300';
+  @Input() panelHeight: string = null;
+  @Input() panelTopPosition: string = null;
+  @Input() showCloseBtn = true;
+  @Input() closePanelTitle: string = null;
+  @Input() showMepBusy = false;
+  @Input() mepBusySize = 'small';
+  @Input() mepBusyPosition = 'centre';
+  @Input() translocoRead = null;
+  @Input() isOpen = false;
+  @Input() isFooterHidden = false;
+  @Input() isHeaderHidden = false;
+}
 
 describe('CreateCustomItemComponent', () => {
   const mockItemCatalogDescriptionComponent = {
@@ -14,23 +33,14 @@ describe('CreateCustomItemComponent', () => {
         focus: () => {}
       }
     }
-  };
-
-  @Component({ selector: 'mep-slider-panel', template: '' })
-  class SliderPanelStub {
-    @Input() canTrapFocus = true;
-    @Input() isOpen = false;
-    @Input() isFooterHidden = false;
-    @Input() isHeaderHidden = false;
-    @Input() showCloseBtn = true;
-    @Input() panelWidth = 320;
-  }
+  }; 
 
   // create new instance of FormBuilder
   const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(() => {
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       declarations: [CreateCustomItemComponent, ItemCatalogDescriptionComponent, SliderPanelStub],
       providers: [
         DecimalPipe,
@@ -42,12 +52,12 @@ describe('CreateCustomItemComponent', () => {
 
   });
 
-  it('closePanel() should emit onClosePanel', () => {
+  it('closePanel() should emit closeSliderPanel', () => {
     const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
     const component: CreateCustomItemComponent = fixture.componentInstance;
-    spyOn(component.onClosePanel, 'emit');
+    spyOn(component.closeSliderPanel, 'emit');
     component.closePanel()
-    expect(component.onClosePanel.emit).toHaveBeenCalled();
+    expect(component.closeSliderPanel.emit).toHaveBeenCalled();
   });
 
   describe('setFormData', () =>{
@@ -333,45 +343,80 @@ describe('CreateCustomItemComponent', () => {
       expect(component.description.errors.required).toBeDefined();
     });
 
-    it('should set isFormSubmitted to false on clearForm', () => {
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
+    describe('onOpen()', () => {
+      it('should set isFormSubmitted to false', () => {
+        const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+        const component: CreateCustomItemComponent = fixture.componentInstance;
+        spyOn(component, 'editForm');
+        spyOn(component, 'setFormData');
+        component.inEditMode = false;
+        component.selectedItem = <any>{};
+        component.isFormSubmitted = true;
+        component.itemCatalogDescription = null;
+  
+        component.onOpen();
+  
+        expect(component.isFormSubmitted).toBe(false);
+      });
 
-      component.isFormSubmitted = true;
-      component.customItemForm = new FormBuilder().group({});
-      component.itemCatalogDescription = mockItemCatalogDescriptionComponent;
-      component.clearForm();
+      it('should set call editForm if in edit mode', () => {
+        const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+        const component: CreateCustomItemComponent = fixture.componentInstance;
+        spyOn(component, 'editForm');
+        spyOn(component, 'setFormData');
+        component.inEditMode = true;
+        component.selectedItem = <any>{};
+        component.itemCatalogDescription = null;
+  
+        component.onOpen();
+  
+        expect(component.editForm).toHaveBeenCalledWith(<any>{});
+      });
 
-      fixture.detectChanges();
+      it('should set call setFormData if in not edit mode', () => {
+        const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+        const component: CreateCustomItemComponent = fixture.componentInstance;
+        spyOn(component, 'editForm');
+        spyOn(component, 'setFormData');
+        component.inEditMode = false;
+        component.selectedItem = null;
+        component.itemCatalogDescription = null;
+  
+        component.onOpen();
+  
+        expect(component.setFormData).toHaveBeenCalled();
+      });
 
-      expect(component.isFormSubmitted).toBeFalsy();
-    });
-
-    it('should focus txtItemDescription on onOpen if txtItemDescription is truthy', () => {
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.itemCatalogDescription = mockItemCatalogDescriptionComponent;
-      const focusSpy = spyOn(component.itemCatalogDescription.txtItemDescription.nativeElement, "focus");
-
-      fixture.detectChanges();
-
-      component.onOpen();
-
-      expect(focusSpy).toHaveBeenCalled();
-    });
-
-    it('should not focus txtItemDescription on onOpen if txtItemDescription is not truthy', () => {
-      const element = document.firstElementChild as HTMLElement;
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.itemCatalogDescription = {};
-      element.focus();
-
-      component.onOpen();
-
-      expect(document.activeElement.id).toBe(element.id);
+      it('should focus txtItemDescription if txtItemDescription is truthy', () => {
+        const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+        const component: CreateCustomItemComponent = fixture.componentInstance;
+        spyOn(component, 'editForm');
+        spyOn(component, 'setFormData');
+        component.inEditMode = false;
+        component.selectedItem = null;
+        component.itemCatalogDescription = mockItemCatalogDescriptionComponent;
+        const focusSpy = spyOn(component.itemCatalogDescription.txtItemDescription.nativeElement, "focus");
+  
+        component.onOpen();
+  
+        expect(focusSpy).toHaveBeenCalled();
+      });
+  
+      it('should not focus txtItemDescription if txtItemDescription is not truthy', () => {
+        const element = document.firstElementChild as HTMLElement;
+        const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+        const component: CreateCustomItemComponent = fixture.componentInstance;
+        spyOn(component, 'editForm');
+        spyOn(component, 'setFormData');
+        component.inEditMode = false;
+        component.selectedItem = null;
+        component.itemCatalogDescription = {};
+        element.focus();
+  
+        component.onOpen();
+  
+        expect(document.activeElement.id).toBe(element.id);
+      });
     });
 
     it('should emit onChange if not in edit mode', () => {
@@ -437,72 +482,74 @@ describe('CreateCustomItemComponent', () => {
 
   describe('clearForm()', () => {
 
-    it('should reset pricePer and quantityIs to their default non-null values', () => {
-      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-
-      component.customItemForm = component.createFormObject(viewModel);
-      component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
-      component.customItemForm.controls['pricePer'].setValue('8');
-      component.itemCatalogDescription = mockItemCatalogDescriptionComponent;
-
-      component.clearForm();
-
-      expect(component.customItemForm.controls['quantityIs'].value).toBe(QuantityIs.CountBased);
-      expect(component.customItemForm.controls['pricePer'].value).toBe('1');
-    });
-
-    it('should not reset values to their default non-null values if an item is selected for edit and should emit cancelEditClicked', () => {
-      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.editForm = spyOn(component, 'editForm');    
-      const cancelEditClickedSpy = spyOn(component.cancelEditClicked, 'emit');  
-
-      component.customItemForm = component.createFormObject(viewModel);
-      component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
-      component.customItemForm.controls['pricePer'].setValue('8');
-      component.itemCatalogDescription = mockItemCatalogDescriptionComponent;
-      component.selectedItem = <any>{id: "12346456"}
-
-      component.clearForm();
-
-      expect(component.customItemForm.controls['quantityIs'].value).toBe(QuantityIs.LengthBased);
-      expect(component.customItemForm.controls['pricePer'].value).toBe('8');
-      expect(cancelEditClickedSpy).toHaveBeenCalled();
-    });
-
-    it('should emit updateCreateItemFormState to update form state with default (cleared) form values', () => {
-      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-
-      component.customItemForm = component.createFormObject(viewModel);
-      component.customItemForm.setValue({
-        description: '',
-        catalogNumber:'',
-        price: null,
-        pricePer: '1',
-        labor: null,
-        sizeOne: '',
-        sizeTwo: '',
-        sizeThree: '',
-        material: null,
-        itemType: null,
-        manufacturer: null,
-        quantityIs: QuantityIs.CountBased
+    describe('in create mode', () => {
+      it('should reset values and call setSizeFieldsDisabled', () => {
+        const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+        const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+        const component: CreateCustomItemComponent = fixture.componentInstance;
+        component.inEditMode = false;
+        const sizeSpy = spyOn(component, 'setSizeFieldsDisabled');
+  
+        component.customItemForm = component.createFormObject(viewModel);
+        component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
+        component.customItemForm.controls['pricePer'].setValue('8');
+        component.customItemForm.controls['description'].setValue('asdf')
+        component.itemCatalogDescription = mockItemCatalogDescriptionComponent;
+  
+        component.clearForm();
+  
+        expect(component.customItemForm.controls['quantityIs'].value).toBe(QuantityIs.CountBased);
+        expect(component.customItemForm.controls['pricePer'].value).toBe('1');
+        expect(component.customItemForm.controls['description'].value).toBe('');
+        expect(sizeSpy).toHaveBeenCalled();
       });
-      component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
-      component.customItemForm.controls['pricePer'].setValue('8');
+  
+      it('should emit updateCreateItemFormState to update form state with default (cleared) form values', () => {
+        const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+        const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+        const component: CreateCustomItemComponent = fixture.componentInstance;
+        component.inEditMode = false;
+  
+        component.customItemForm = component.createFormObject(viewModel);
+        component.customItemForm.setValue({
+          description: '',
+          catalogNumber:'',
+          price: null,
+          pricePer: '1',
+          labor: null,
+          sizeOne: '',
+          sizeTwo: '',
+          sizeThree: '',
+          material: null,
+          itemType: null,
+          manufacturer: null,
+          quantityIs: QuantityIs.CountBased
+        });
+        component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
+        component.customItemForm.controls['pricePer'].setValue('8');
+  
+        component.itemCatalogDescription = mockItemCatalogDescriptionComponent;
+  
+        spyOn(component.updateCreateItemFormState, 'emit');
+  
+        component.clearForm();
+  
+        expect(component.updateCreateItemFormState.emit).toHaveBeenCalledWith(component.customItemForm.value);
+      });
+    });
 
-      component.itemCatalogDescription = mockItemCatalogDescriptionComponent;
+    describe('in edit mode', () => {
+      it('should emit cancelEditClicked', () => {
+        const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+        const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+        const component: CreateCustomItemComponent = fixture.componentInstance;
+        component.inEditMode = true;
+        const cancelEditClickedSpy = spyOn(component.cancelEditClicked, 'emit');  
+  
+        component.clearForm();
 
-      spyOn(component.updateCreateItemFormState, 'emit');
-
-      component.clearForm();
-
-      expect(component.updateCreateItemFormState.emit).toHaveBeenCalledWith(component.customItemForm.value);
+        expect(cancelEditClickedSpy).toHaveBeenCalled();
+      });
     });
   });
 
@@ -632,78 +679,23 @@ describe('CreateCustomItemComponent', () => {
     });
   });
 
-  describe('selectedItem input', () => {
-    it('Should call editForm and set in edit mode if customItemFormModel is not null, and should NOT call setFormData', () => {
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      const editFormSpy =  spyOn(component, 'editForm');
-      const setFormDataSpy =  spyOn(component, 'setFormData');
-
-      const item = <any>{id: "test"};
-      component.selectedItem = item;
-
-      expect(editFormSpy).toHaveBeenCalledWith(item);
-      expect(setFormDataSpy).not.toHaveBeenCalled();
-      expect(component.inEditMode).toEqual(true);
-    });
-
-    it('Should call setFormData if customItemFormModel is null, and NOT call editForm', () => {
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      const editFormSpy =  spyOn(component, 'editForm');
-      const setFormDataSpy =  spyOn(component, 'setFormData');
-
-      component.selectedItem = null;
-
-      expect(editFormSpy).not.toHaveBeenCalled();
-      expect(setFormDataSpy).toHaveBeenCalled();
-      expect(component.inEditMode).toEqual(false);
-    });
-  });
-
   describe('onFormSubmit', () => {
-    it('should call clearForm when item is valid and an item is not selected For editing', () => {
-      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-
+    let viewModel: CustomItemFormModel;
+    let fixture: ComponentFixture<CreateCustomItemComponent>;
+    let component: CreateCustomItemComponent;
+    beforeEach(()=>{
+      viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+      fixture = TestBed.createComponent(CreateCustomItemComponent);
+      component = fixture.componentInstance;
       component.itemCatalogDescription = mockItemCatalogDescriptionComponent;
-
       component.customItemForm = component.createFormObject(viewModel);
-      component.customItemForm.setValue({
-        description: 'test',
-        catalogNumber: '123',
-        price: null,
-        pricePer: '1',
-        labor: null,
-        sizeOne: '',
-        sizeTwo: '',
-        sizeThree: '',
-        material: null,
-        itemType: null,
-        manufacturer: null,
-        quantityIs: QuantityIs.CountBased
-      });
       spyOn(component, 'clearForm');
-
-      component.onFormSubmit();
-
-      expect(component.clearForm).toHaveBeenCalled();
-    });
-
-    it('should emit editCustomItem if item is valid and an item is selected For editing', () => {
-      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.itemCatalogDescription = mockItemCatalogDescriptionComponent;
-
-      component.customItemForm = component.createFormObject(viewModel);
+      spyOn(component.editCustomItem, 'emit');
       spyOn(component.createCustomItem, 'emit');
-      spyOn(component, 'clearForm');
-      spyOn(component.editCustomItem, 'emit');    
-      component.editForm = spyOn(component, 'editForm');    
+    })
 
-
+    it('should emit createCustomItem, call clearForm, and set isFormSubmitted to false when form is valid and not in edit mode', () => {
+      component.inEditMode = false;
       component.customItemForm.setValue({
         description: 'test',
         catalogNumber: '123',
@@ -719,24 +711,38 @@ describe('CreateCustomItemComponent', () => {
         quantityIs: QuantityIs.CountBased
       });
 
-      component.selectedItem = <any>{id: "test"};
-      
       component.onFormSubmit();
 
-      expect(component.editCustomItem.emit).toHaveBeenCalledWith(
-        jasmine.objectContaining(component.customItemForm.value)
-      );
-      expect(component.createCustomItem.emit).not.toHaveBeenCalled();
-      expect(component.clearForm).not.toHaveBeenCalled();
+      expect(component.createCustomItem.emit).toHaveBeenCalledWith(component.customItemForm.value);
+      expect(component.clearForm).toHaveBeenCalled();
+      expect(component.isFormSubmitted).toBe(false);
     });
 
-    it('should not call createCustomItem if the form is not valid', () => {
-      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
 
-      component.itemCatalogDescription = mockItemCatalogDescriptionComponent;
-      component.customItemForm = component.createFormObject(viewModel);
+    it('should emit editCustomItem and set isFormSubmitted to false when form is valid and in edit mode', () => {
+      component.inEditMode = true;
+      component.customItemForm.setValue({
+        description: 'test',
+        catalogNumber: '123',
+        price: null,
+        pricePer: '1',
+        labor: null,
+        sizeOne: '',
+        sizeTwo: '',
+        sizeThree: '',
+        material: null,
+        itemType: null,
+        manufacturer: null,
+        quantityIs: QuantityIs.CountBased
+      });
+
+      component.onFormSubmit();
+
+      expect(component.editCustomItem.emit).toHaveBeenCalledWith(component.customItemForm.value);
+      expect(component.isFormSubmitted).toBe(false);
+    });
+
+    it('should make no calls if form is invalid', () => {
       component.customItemForm.setValue({
         description: null,
         catalogNumber: null,
@@ -751,25 +757,15 @@ describe('CreateCustomItemComponent', () => {
         manufacturer: null,
         quantityIs: QuantityIs.CountBased
       });
-      spyOn(component.createCustomItem, 'emit');
-      spyOn(component, 'clearForm');
-
-      fixture.detectChanges();
 
       component.onFormSubmit();
 
       expect(component.createCustomItem.emit).not.toHaveBeenCalled();
+      expect(component.editCustomItem.emit).not.toHaveBeenCalled();
       expect(component.clearForm).not.toHaveBeenCalled();
     });
 
     it('should trim white space from material, itemType, manufacturer, and catalogNumber', () => {
-      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-
-      component.itemCatalogDescription = mockItemCatalogDescriptionComponent;
-      component.customItemForm = component.createFormObject(viewModel);
-
       component.customItemForm.value.parentId = null;
       component.customItemForm.value.material = '          material test         ';
       component.customItemForm.value.manufacturer = '          manufacturer test         ';
@@ -785,13 +781,6 @@ describe('CreateCustomItemComponent', () => {
     });
 
     it('should call createCustomItem, setting the sizes array to the values from size one, size two and size three and selected size to sizeone value', () => {
-      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.itemCatalogDescription = mockItemCatalogDescriptionComponent;
-
-      component.customItemForm = component.createFormObject(viewModel);
-
       component.customItemForm.value.sizeOne = '1 metre';
       component.customItemForm.value.sizeTwo = '10 foot';
       component.customItemForm.value.sizeThree = '5 yards';

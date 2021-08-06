@@ -10,7 +10,9 @@ export class ModalPage {
 
   CancelButton = element(by.id('modalCancel'));
   DuplicateNameError = element(by.css('[class="text-danger"]'));
-  Modal = element(by.id('modalForm'));
+  Modal = element(
+    by.css('[class="dx-overlay-wrapper itemManagerDxPopup dx-popup-wrapper dx-overlay-modal dx-overlay-shader"]')
+  ).element(by.id('modalForm'));
   SubmitButton = element(by.id('modalSubmit'));
   SubTitle = element(by.id('modalSubTitle'));
   Textbox = element(by.id('itemMgrInput'));

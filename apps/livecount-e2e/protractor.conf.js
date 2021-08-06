@@ -42,6 +42,9 @@ exports.config = {
     //'./specs/createEstimate/createEstimateEn-UsImperial.e2e-spec.ts', 
     //'./specs/drawingUpload/uploadSinglePagePDF.e2e-spec.ts',
     //'./specs/canvasAnnotationToolbar/verifyCanvasAnnotationToolbar-enUs.e2e-spec.ts',
+    //'./specs/lineHighlighter/drawLineHighlighter.e2e-spec.ts',
+    //'./specs/polygon/drawPolygon.e2e-spec.ts',
+    //'./specs/rectangularWorkspace/drawRectangularWorkspace.e2e-spec.ts',
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!

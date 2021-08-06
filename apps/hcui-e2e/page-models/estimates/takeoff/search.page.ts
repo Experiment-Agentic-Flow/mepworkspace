@@ -78,7 +78,7 @@ export class SearchPage {
     await this.EventHandler.Click(this.ItemLibraryContent);
   }
 
-  public async ClickItemLibraryContentThrid() {
+  public async ClickItemLibraryContentThird() {
     await this.EventHandler.Click(this.ItemLibraryContentThird);
   }
 

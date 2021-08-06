@@ -1,4 +1,4 @@
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { createAction, props } from '@ngrx/store';
 
 export const saveAnnotations = createAction('[GraphicalTakeoff] Save Annotations');

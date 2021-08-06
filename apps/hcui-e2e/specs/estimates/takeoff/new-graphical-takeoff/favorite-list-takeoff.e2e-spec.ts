@@ -12,7 +12,6 @@ import * as DrawingsResources from '../../../../common/resources/estimates/estim
 import * as BranchWiringResources from '../../../../common/resources/estimates/estimate-setup/systems/branch-wiring.resources.json';
 import * as GraphicalTakeoffResources from '../../../../common/resources/estimates/estimate-takeoff/graphical-takeoff.resources.json';
 import * as PagesResources from '../../../../common/resources/pages/pages.resources.json';
-import { HeaderPage } from '../../../../page-models/common/header.page';
 import { AuditTrailPage } from '../../../../page-models/estimates/takeoff/audit-trail.page';
 
 describe('Create favorite list takeoff', () => {
@@ -20,7 +19,6 @@ describe('Create favorite list takeoff', () => {
   const _customerHelper = new CustomerHelper();
   const _estimate = new Estimate();
   const _favoritesListsHelper = new FavoritesListsHelper();
-  const _headerPage = new HeaderPage();
   const _itemManagerHelper = new ItemManagerHelper();
   const _newGraphicalTakeoffHelper = new NewGraphicalTakeoffHelper();
   const _navigationHelper = new NavigationHelper();
@@ -41,29 +39,24 @@ describe('Create favorite list takeoff', () => {
   ];
 
   beforeAll(async () => {
-    if (!(await _headerPage.IsUserSettingsDisplayed())) {
+    if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
-      await browser.sleep(3000);
     }
   });
 
   afterEach(async () => {
     await _favoritesListsHelper.DeleteFavoritesList();
     await _itemManagerHelper.Cleanup();
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   afterAll(async () => {
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
-  describe('Create favorite list takeoff for United States companies', () => {    
+  describe('Create favorite list takeoff for United States companies', () => {
     it('should create new favorite list takeoff for United States Mechanical company using commit button', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await _favoritesListsHelper.DeleteFavoritesList();
@@ -413,7 +406,7 @@ describe('Create favorite list takeoff', () => {
     });
 
     it('should create favorite list takeoff for United Kingdom Mechanical company using right click commit', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);      
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);
       await _favoritesListsHelper.DeleteFavoritesList();
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddFavoriteListToGraphicalTakeoff(
@@ -450,7 +443,7 @@ describe('Create favorite list takeoff', () => {
     });
 
     it('should create favorite list takeoff for United Kingdom Electrical copmany using commit button', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);      
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);
       await _favoritesListsHelper.DeleteFavoritesList();
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddFavoriteListToGraphicalTakeoff(
@@ -486,7 +479,7 @@ describe('Create favorite list takeoff', () => {
     });
 
     it('should create favorite list takeoff for United Kingdom Electrical copmany using right click commit', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);      
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);
       await _favoritesListsHelper.DeleteFavoritesList();
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddFavoriteListToGraphicalTakeoff(
@@ -523,147 +516,157 @@ describe('Create favorite list takeoff', () => {
     });
   });
 
-  // xdescribe('Create favorite list takeoff for Switzerland companies', () => {
-  //   xit('should create favorite list takeoff for Switzerland Mechanical company using commit button', async () => {
-  //     await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);      
-  //     await _favoritesListsHelper.DeleteFavoritesList();
-  //     await _itemManagerHelper.Cleanup();
-  //     await _newGraphicalTakeoffHelper.AddFavoriteListToGraphicalTakeoff(
-  //       'favorite list test ' + CompanySettingsResources.CHMech,
-  //       CompanySettingsResources.CHMech,
-  //       GraphicalTakeoffResources.Luckins,
-  //       GraphicalTakeoffResources.CHSearchItem,
-  //       _estimate,
-  //       DrawingsResources.WCO,
-  //       GraphicalTakeoffResources.OneInTenScale,
-  //       GraphicalTakeoffResources.CHSearchItem,
-  //       xArray,
-  //       yArray,
-  //       GraphicalTakeoffResources.IGH,
-  //       CompanySettingsResources.CHMech
-  //     );
+  describe('Create favorite list takeoff for Switzerland companies', () => {
+    it('should create favorite list takeoff for Switzerland Mechanical company using commit button', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
+      await _favoritesListsHelper.DeleteFavoritesList();
+      await _itemManagerHelper.Cleanup();
+      await _newGraphicalTakeoffHelper.AddFavoriteListToGraphicalTakeoff(
+        'favorite list test ' + CompanySettingsResources.CHMech + ' French',
+        CompanySettingsResources.CHMech,
+        GraphicalTakeoffResources.Luckins,
+        GraphicalTakeoffResources.CHSearchItem,
+        _estimate,
+        DrawingsResources.WCO,
+        GraphicalTakeoffResources.OneInTenScale,
+        GraphicalTakeoffResources.CHSearchItem,
+        xArray,
+        yArray,
+        GraphicalTakeoffResources.IGH,
+        CompanySettingsResources.CHMech,
+        null,
+        null,
+        'French'
+      );
 
-  //     await browser.takeScreenshot().then((png) => {
-  //       _screenshotHandler.writeScreenShot(png);
-  //     });
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
 
-  //     expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('10138977');
-  //     expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Pfeifenkopfschlüssel mit Bohrung 9 mm');
-  //     expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
-  //     expect(await _auditTrailPage.ReturnPriceText(0)).toBe('8.10');
-  //     expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-  //     expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('8.10');
-  //     expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('0.000');
-  //     expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
-  //     expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('32.40');
-  //     expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.000');
-  //   });
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('10138977');
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Clé à pipe débouchée, coudée 9 mm');
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('8.10');
+      expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('8.10');
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('0.000');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('32.40');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.000');
+    });
 
-  //   xit('should create favorite list takeoff for Switzerland Mechanical company using right click commit', async () => {
-  //     await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);      
-  //     await _favoritesListsHelper.DeleteFavoritesList();
-  //     await _itemManagerHelper.Cleanup();
-  //     await _newGraphicalTakeoffHelper.AddFavoriteListToGraphicalTakeoff(
-  //       'favorite list test ' + CompanySettingsResources.CHMech,
-  //       CompanySettingsResources.CHMech,
-  //       GraphicalTakeoffResources.Luckins,
-  //       GraphicalTakeoffResources.CHSearchItem,
-  //       _estimate,
-  //       DrawingsResources.WCO,
-  //       GraphicalTakeoffResources.OneInTenScale,
-  //       GraphicalTakeoffResources.CHSearchItem,
-  //       xArray,
-  //       yArray,
-  //       GraphicalTakeoffResources.IGH,
-  //       CompanySettingsResources.CHMech,
-  //       GraphicalTakeoffResources.isRightClickMenuCommitTrue
-  //     );
+    it('should create favorite list takeoff for Switzerland Mechanical company using right click commit', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
+      await _favoritesListsHelper.DeleteFavoritesList();
+      await _itemManagerHelper.Cleanup();
+      await _newGraphicalTakeoffHelper.AddFavoriteListToGraphicalTakeoff(
+        'favorite list test ' + CompanySettingsResources.CHMech + ' German',
+        CompanySettingsResources.CHMech,
+        GraphicalTakeoffResources.Luckins,
+        GraphicalTakeoffResources.CHSearchItem,
+        _estimate,
+        DrawingsResources.WCO,
+        GraphicalTakeoffResources.OneInTenScale,
+        GraphicalTakeoffResources.CHSearchItem,
+        xArray,
+        yArray,
+        GraphicalTakeoffResources.IGH,
+        CompanySettingsResources.CHMech,
+        GraphicalTakeoffResources.isRightClickMenuCommitTrue,
+        null,
+        'German'
+      );
 
-  //     await browser.takeScreenshot().then((png) => {
-  //       _screenshotHandler.writeScreenShot(png);
-  //     });
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
 
-  //     expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('10138977');
-  //     expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Pfeifenkopfschlüssel mit Bohrung 9 mm');
-  //     expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
-  //     expect(await _auditTrailPage.ReturnPriceText(0)).toBe('8.10');
-  //     expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-  //     expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('8.10');
-  //     expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('0.000');
-  //     expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
-  //     expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('32.40');
-  //     expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.000');
-  //   });
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('10138977');
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Pfeifenkopfschlüssel mit Bohrung 9 mm');
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('8.10');
+      expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('8.10');
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('0.000');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('32.40');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.000');
+    });
 
-  //   xit('should create favorite list takeoff for Switzerland Electrical copmany using commit button', async () => {
-  //     await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);      
-  //     await _favoritesListsHelper.DeleteFavoritesList();
-  //     await _itemManagerHelper.Cleanup();
-  //     await _newGraphicalTakeoffHelper.AddFavoriteListToGraphicalTakeoff(
-  //       'favorite list test ' + CompanySettingsResources.CHElec,
-  //       CompanySettingsResources.CHElec,
-  //       GraphicalTakeoffResources.Luckins,
-  //       GraphicalTakeoffResources.CHSearchItem,
-  //       _estimate,
-  //       DrawingsResources.WCO,
-  //       GraphicalTakeoffResources.OneInTenScale,
-  //       GraphicalTakeoffResources.CHSearchItem,
-  //       xArray,
-  //       yArray,
-  //       GraphicalTakeoffResources.IGH,
-  //       CompanySettingsResources.CHElec
-  //     );
+    it('should create favorite list takeoff for Switzerland Electrical copmany using commit button', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
+      await _favoritesListsHelper.DeleteFavoritesList();
+      await _itemManagerHelper.Cleanup();
+      await _newGraphicalTakeoffHelper.AddFavoriteListToGraphicalTakeoff(
+        'favorite list test ' + CompanySettingsResources.CHElec + ' French',
+        CompanySettingsResources.CHElec,
+        GraphicalTakeoffResources.Luckins,
+        GraphicalTakeoffResources.CHSearchItem,
+        _estimate,
+        DrawingsResources.WCO,
+        GraphicalTakeoffResources.OneInTenScale,
+        GraphicalTakeoffResources.CHSearchItem,
+        xArray,
+        yArray,
+        GraphicalTakeoffResources.IGH,
+        CompanySettingsResources.CHElec,
+        null,
+        null,
+        'French'
+      );
 
-  //     await browser.takeScreenshot().then((png) => {
-  //       _screenshotHandler.writeScreenShot(png);
-  //     });
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
 
-  //     expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('10138977');
-  //     expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Pfeifenkopfschlüssel mit Bohrung 9 mm');
-  //     expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
-  //     expect(await _auditTrailPage.ReturnPriceText(0)).toBe('8.10');
-  //     expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-  //     expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('8.10');
-  //     expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('0.000');
-  //     expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
-  //     expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('32.40');
-  //     expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.000');
-  //   });
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('10138977');
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Clé à pipe débouchée, coudée 9 mm');
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('8.10');
+      expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('8.10');
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('0.000');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('32.40');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.000');
+    });
 
-  //   xit('should create favorite list takeoff for Switzerland Electrical copmany using right click commit', async () => {
-  //     await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
-  //     await _favoritesListsHelper.DeleteFavoritesList();
-  //     await _itemManagerHelper.Cleanup();
-  //     await _newGraphicalTakeoffHelper.AddFavoriteListToGraphicalTakeoff(
-  //       'favorite list test ' + CompanySettingsResources.CHElec,
-  //       CompanySettingsResources.CHElec,
-  //       GraphicalTakeoffResources.Luckins,
-  //       GraphicalTakeoffResources.CHSearchItem,
-  //       _estimate,
-  //       DrawingsResources.WCO,
-  //       GraphicalTakeoffResources.OneInTenScale,
-  //       GraphicalTakeoffResources.CHSearchItem,
-  //       xArray,
-  //       yArray,
-  //       GraphicalTakeoffResources.IGH,
-  //       CompanySettingsResources.CHElec,
-  //       GraphicalTakeoffResources.isRightClickMenuCommitTrue
-  //     );
+    it('should create favorite list takeoff for Switzerland Electrical copmany using right click commit', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
+      await _favoritesListsHelper.DeleteFavoritesList();
+      await _itemManagerHelper.Cleanup();
+      await _newGraphicalTakeoffHelper.AddFavoriteListToGraphicalTakeoff(
+        'favorite list test ' + CompanySettingsResources.CHElec + ' German',
+        CompanySettingsResources.CHElec,
+        GraphicalTakeoffResources.Luckins,
+        GraphicalTakeoffResources.CHSearchItem,
+        _estimate,
+        DrawingsResources.WCO,
+        GraphicalTakeoffResources.OneInTenScale,
+        GraphicalTakeoffResources.CHSearchItem,
+        xArray,
+        yArray,
+        GraphicalTakeoffResources.IGH,
+        CompanySettingsResources.CHElec,
+        GraphicalTakeoffResources.isRightClickMenuCommitTrue,
+        null,
+        'German'
+      );
 
-  //     await browser.takeScreenshot().then((png) => {
-  //       _screenshotHandler.writeScreenShot(png);
-  //     });
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
 
-  //     expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('10138977');
-  //     expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Pfeifenkopfschlüssel mit Bohrung 9 mm');
-  //     expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
-  //     expect(await _auditTrailPage.ReturnPriceText(0)).toBe('8.10');
-  //     expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-  //     expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('8.10');
-  //     expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('0.000');
-  //     expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
-  //     expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('32.40');
-  //     expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.000');
-  //   });
-  // });
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('10138977');
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Pfeifenkopfschlüssel mit Bohrung 9 mm');
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('8.10');
+      expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('8.10');
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('0.000');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('32.40');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.000');
+    });
+  });
 });
