@@ -5,7 +5,7 @@
 import { Action, createReducer, on, createFeatureSelector, createSelector } from '@ngrx/store';
 import * as ESActions from './elementselector-shell.actions';
 
-import { Property, Manufacturer } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { Property, Manufacturer, FilterItem } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { SelectableProperties, SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
 
 // ------------------------------------------- Interfaces  -------------------------------------------
@@ -32,6 +32,7 @@ export interface TreeViewState {
 export interface FiltersState {
   fittingsList: Array<string>;
   discipline: string;
+  shape: FilterItem;
   fitting: string;
   selectedProductLine: string;
   areFiltersDisabled: boolean;
@@ -95,6 +96,10 @@ export const initialTreeViewState: TreeViewState = {
 export const initialFiltersState: FiltersState = {
   fittingsList: [],
   discipline: 'Piping',
+  shape: {
+    id: 'Round',
+    name: 'Round',
+  },
   fitting: '',
   selectedProductLine: undefined,
   areFiltersDisabled: false,
@@ -145,6 +150,10 @@ export const getFiltersState = createFeatureSelector<FiltersState>('Filters');
  */
 export const getDiscipline = createSelector(getFiltersState, (state: FiltersState) => ({
   discipline: state.discipline,
+}));
+
+export const getShape = createSelector(getFiltersState, (state: FiltersState) => ({
+  shape: state.shape,
 }));
 
 export const getFittings = createSelector(getFiltersState, (state: FiltersState) => ({
@@ -333,6 +342,13 @@ const filtersReducer = createReducer(
     (state, { newDiscipline }): FiltersState => ({
       ...state,
       discipline: newDiscipline ? newDiscipline : state.discipline,
+    })
+  ),
+  on(
+    ESActions.changeShape,
+    (state, { newShape }): FiltersState => ({
+      ...state,
+      shape: newShape ? newShape : state.shape,
     })
   ),
   on(
