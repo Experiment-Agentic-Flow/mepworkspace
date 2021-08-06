@@ -46,4 +46,38 @@ describe('ScalesFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ScalesActions.loadScales());
     });
   });
+
+  describe('createScale', () => {
+    it('saveSelectedSymbolPointIds should dispatch the action LoadUpdatedSymbolPointIds', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+      const mockScale = <any>{ name: 'first' };
+      const action = ScalesActions.createScale({ payload: mockScale });
+      const subject = TestBed.inject(ScalesFacade);
+      subject.createScale(mockScale);
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
+  describe('openCreateScaleDialog', () => {
+    it('should dispatch the action openCreateScaleDialog', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+      const action = ScalesActions.openCreateScaleDialog();
+      const subject = TestBed.inject(ScalesFacade);
+      subject.openCreateScaleDialog();
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
+  describe('cancelScaleDialog', () => {
+    it('should dispatch the action cancelCreateScaleDialog', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+      const action = ScalesActions.cancelCreateScaleDialog();
+      const subject = TestBed.inject(ScalesFacade);
+      subject.cancelScaleDialog();
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
 });

@@ -61,6 +61,11 @@ export const secondBranchTranslateKey = 'secondBranchDiameter';
 export const pressureStageTranslateKey = 'pressureStage';
 export const searchModeContains = 'contains';
 
+export const RoundRectangularShape = 'Round - Rectangular';
+export const RectangularRoundShape = 'Rectangular - Round';
+export const RectangularShape = 'Rectangular';
+export const RoundShape = 'Round';
+
 const type = {
   propertyName: typeTranslateKey,
   translationKey: typeTranslateKey,
@@ -180,6 +185,14 @@ export const ductFittingsCategories: Map<string, Property[]> = new Map([
   ['teerect', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth, branchHeight3, branchWidth3]],
 ]);
 
+export const ductRoundRectangularFittingsCategories: Map<string, Property[]> = new Map([['saddle', [type, diameter]]]);
+
+export const ductRectangularRoundFittingsCategories: Map<string, Property[]> = new Map([
+  ['saddle', [type, height, width, branchDiameter2]],
+  ['tee', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth, diameter]],
+  ['reducer', [type, incomingHeight, incomingWidth, outgoingDiameter]],
+]);
+
 export const pipeCategories: Map<string, Property[]> = new Map([['flowpath', [type, nominalDiameter]]]);
 export const ductCategories: Map<string, Property[]> = new Map([['flowpathrect', [type, height, width]]]);
 
@@ -196,6 +209,30 @@ export const disciplines: FilterItem[] = [
     name: 'Ventilation',
   },
 ];
+
+export const shapeFittings: Map<string, Map<string, Property[]>> = new Map([
+  [RoundShape, pipeFittingsCategories],
+  [RectangularShape, ductFittingsCategories],
+  [RoundRectangularShape, ductRoundRectangularFittingsCategories],
+  [RectangularRoundShape, ductRectangularRoundFittingsCategories],
+]);
+
+export const shapes: Map<string, string[]> = new Map([
+  [RoundShape, ['bend', 'tee', 'reducer', 'saddle', 'coupling']],
+  [RectangularShape, ['bendrect', 'teerect', 'reducerrect', 'saddlerect', 'couplingrect']],
+  [RoundRectangularShape, ['saddle']],
+  [RectangularRoundShape, ['saddle', 'tee', 'reducer']],
+]);
+
+export const getShapes = (): FilterItem[] => {
+  const shapesList = [...shapes.keys()];
+  return shapesList.map((value) => {
+    return {
+      id: value,
+      name: value,
+    };
+  });
+};
 
 /**
  * scss classes
