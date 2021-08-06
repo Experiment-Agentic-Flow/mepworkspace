@@ -54,7 +54,7 @@ export class UtilsService {
 
     return !productLine || !fitting
       ? of({ components, selectableItems: {} })
-      : this.service.getCollectionList(fitting, productLine).pipe(
+      : this.service.getCollectionList(fitting, discipline,shape, productLine).pipe(
           map((data) => {
             components = data;
 
