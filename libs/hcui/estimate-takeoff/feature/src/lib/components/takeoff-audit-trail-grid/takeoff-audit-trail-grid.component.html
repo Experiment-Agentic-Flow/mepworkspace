@@ -1,11 +1,3 @@
 <div class="audit-trail-grid-container mep-grid mep-grid-compact action-items" *transloco="let t; read: 'estimateTakeoff'">
-  <mep-grid id="auditTrailGrid" [gridOptions]="gridOptions"> 
-    <!-- <div *mepTemplate="let data of 'deleteButtonTemplate'" id="deleteContainer">
-      <button id="deleted-selected-row" 
-        [ngClass]="{ disabled: !enableDeleteButton$ | async }"
-        class="btn btn-light audit-trail-toolbar-button ticons ticons-trash_outline"
-        (click)="deleteSelectedRow()">
-      </button>
-    </div> -->
-  </mep-grid>
+  <mep-grid id="auditTrailGrid action-items" [gridOptions]="gridOptions"></mep-grid>
 </div>
