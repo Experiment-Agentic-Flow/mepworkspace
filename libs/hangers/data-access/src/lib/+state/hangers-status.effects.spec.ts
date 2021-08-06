@@ -18,9 +18,9 @@ import { HangersModelChecksService } from '../services/hangers-model-checks.serv
 import { HangersUiClientService } from '../services/hangers-ui-client.service';
 import { ClientController } from '../services/client-controller';
 import { Injectable } from '@angular/core';
-import { initTestScheduler } from 'jasmine-marbles';
+import { addMatchers, initTestScheduler } from 'jasmine-marbles';
 
-describe('Hangers Start Distribution Effects Tests', () => {
+describe('Hangers Distribution Status Effects Tests', () => {
   let actions: Observable<any>;
 
   const initialState = {
@@ -50,6 +50,7 @@ describe('Hangers Start Distribution Effects Tests', () => {
     jasmine.clock().uninstall();
     jasmine.clock().install();
     initTestScheduler();
+    addMatchers();
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, StoreModule.forRoot({})],
       providers: [
