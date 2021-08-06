@@ -156,6 +156,10 @@ export const environment: IEnvironment = {
     return "https://dev-services.trimbleplatform.ninja/priceupdates";
     //return "http://localhost:49769/priceupdates";
   },
+  get scalesURI() {
+    return "https://dev-services.trimbleplatform.ninja/drawings/scales";
+    //return 'http://localhost:29791/drawings/scales';
+  },
   get scheduleItemsURI() {
     return "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem";
     //return 'http://localhost:50012/estimates/scheduleitem';

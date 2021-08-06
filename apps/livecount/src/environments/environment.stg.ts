@@ -38,4 +38,5 @@ export const environment: IEnvironment = {
   features: {
     copyPasteAnnotations: false,
   },
+  scalesURI: "https://dev-portal.mepdevelopment.com/drawings/scales",
 };
