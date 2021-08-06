@@ -46,6 +46,8 @@ export default class ObjectEvents {
 
       ActiveCanvas.processEvent.added = true;
 
+      Utilities.clearCanvasTextObjects();
+
       const objects = [args.target];
 
       const objectsToSave = new Set();
@@ -61,12 +63,6 @@ export default class ObjectEvents {
       if (!object || object.id === undefined || !object.canvas) {
         return;
       }
-      ActiveCanvas.canvas.remove(ActiveCanvas.polygonAreaText);
-      ActiveCanvas.canvas.remove(ActiveCanvas.polygonLengthText);
-      ActiveCanvas.canvas.remove(ActiveCanvas.rectangleAreaText);
-      ActiveCanvas.canvas.remove(ActiveCanvas.rectangleLengthText);
-      ActiveCanvas.canvas.remove(ActiveCanvas.circleAreaText);
-      ActiveCanvas.canvas.remove(ActiveCanvas.circleLengthText);
 
       if (object.type === 'rect' || object.type === 'rectangleWorkspace') {
         object.resizeToScale();
@@ -239,6 +235,8 @@ export default class ObjectEvents {
         return;
       }
 
+      Utilities.displayAreaAndPerimeter(selObject);
+
       let clickPoint: fabric.Point;
       if (selObject.oCoords) {
         const x = (selObject.oCoords.tl.x + selObject.oCoords.tr.x) / 2;
@@ -315,8 +313,7 @@ export default class ObjectEvents {
 
       if (ActiveCanvas.activeSelectionGroupId) Utilities.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
 
-      ActiveCanvas.canvas.remove(ActiveCanvas.polygonAreaText);
-      ActiveCanvas.canvas.remove(ActiveCanvas.polygonLengthText);
+      Utilities.clearCanvasTextObjects();
 
       CallbackHandler.invoke({ name: Constants.CALLBACK.selectionClearedCallBack, type: 'notify', data: {} });
     }
@@ -333,8 +330,7 @@ export default class ObjectEvents {
 
       ActiveCanvas.processEvent.added = false;
 
-      ActiveCanvas.canvas.remove(ActiveCanvas.polygonAreaText);
-      ActiveCanvas.canvas.remove(ActiveCanvas.polygonLengthText);
+      Utilities.clearCanvasTextObjects();
 
       const p = e.target;
 
