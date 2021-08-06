@@ -15,8 +15,8 @@
   "ok": "Ok",
   "clear": "Clear",
   "cancelButton": "Cancel",
-  "deleteButton": "Delete", 
-  "deleteItem": "Delete Item?",  
+  "deleteButton": "Delete",
+  "deleteItem": "Delete Item?",
   "warningDelete": "This will permanently delete the item",
   "quitEdit": "Quit Editing?",
   "quitCreate": "Quit Creating?",
@@ -1637,6 +1637,7 @@
     "finalPricing": "Final Pricing",
     "myContent": "My Content",
     "contacts": "Contacts",
-    "sites": "Sites"
+    "sites": "Sites",
+    "attachments": "Attachments"
   }
 }
