@@ -256,13 +256,13 @@ export class OrchestrationEffects {
     )
   );
 
-  // populates the wbs metadata for the current line item and after will publish the line item
+  // populates the wbsMetadata for the current lineItem and then the lineItem create request will be executed
   populateAndCreateLineItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.setLastUserWbsNode, WbsActions.createNodeSuccess),
       withLatestFrom(this.estimateTakeoffFacade.estimateItemToCreate$),
       map(([action, estimateItem]) => {
-        if (action.node) {
+        if (action.node && estimateItem) {
           this.buildWbsMetadataForItems(estimateItem, action.node);
         }
         return EstimateTakeoffActions.createLineItem({ item: estimateItem });

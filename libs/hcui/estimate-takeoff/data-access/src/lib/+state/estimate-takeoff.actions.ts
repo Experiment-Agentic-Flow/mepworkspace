@@ -49,7 +49,7 @@ export const graphicalQuantityChanged = createAction(
   props<{ priceLaborQuantity: PriceLaborTotalResponse }>()
 );
 
-export const saveLineItem = createAction(
+export const saveEstimateLineItem = createAction(
   '[EstimateTakeoff] Save Line Item',
   props<{ estimateItem: EstimateLineItem; node: WbsNode }>()
 );
@@ -129,7 +129,7 @@ const estimateTakeoffActions = union({
   estimateTakeoffError,
   fetchLuckinsItemPrice,
   graphicalQuantityChanged,
-  saveEstimateLineItem: saveLineItem,
+  saveEstimateLineItem,
   setActivateTakeoff,
   setSelectedLineItem,
   setSelectedLineItemMeasureType,

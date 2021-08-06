@@ -120,14 +120,14 @@ export class EstimateTakeoffEffects {
 
   saveEstimateLineItem$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.saveLineItem),
+      ofType(EstimateTakeoffActions.saveEstimateLineItem),
       withLatestFrom(this.licenseFacade.featureWBS$),
-      map(([action, featureWbs]) => {
-        if (featureWbs) {
-          // if the user has the wbs feature flag it will be created a line item with wbs
+      map(([action, isWbsFeatureEnabled]) => {
+        if (isWbsFeatureEnabled) {
+          // if the user has the wbs feature enabled, a line item with wbs will be created
           return EstimateTakeoffActions.cacheLineItemToCreate({ lineItem: action.estimateItem, node: action.node });
         } else {
-          // if the user doesn't has the wbs feature flag it will be created a line item without wbs
+          // if the user doesn't have the wbs feature enabled, a line item without wbs will be created 
           return EstimateTakeoffActions.createLineItem({ item: action.estimateItem });
         }
       })

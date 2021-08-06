@@ -138,6 +138,7 @@ export function estimatesTakeoffReducer(
         selectedEstimateLineItem: { ...state.selectedEstimateLineItem, quantity: undefined },
         isEstimateItemError: true,
         isEstimateItemCreated: false,
+        lineItemToCreate: undefined,
       };
       break;
     }
@@ -218,6 +219,7 @@ export function estimatesTakeoffReducer(
         isLineItemDescriptionUniqueError: action.isError,
         isEstimateItemError: action.isError,
         isEstimateItemCreated: false,
+        lineItemToCreate: undefined,
       };
       break;
     }
