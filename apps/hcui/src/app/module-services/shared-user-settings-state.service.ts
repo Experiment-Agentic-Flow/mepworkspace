@@ -4,6 +4,8 @@ import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-acces
 import { StateService } from '@hcworkspace/shared/user-settings/feature';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -17,9 +19,11 @@ export class SharedUserSettingsStateService extends StateService {
     private licenseFacade: LicenseFacade,
   ) {
     super();
+    const environmentFeatures = environment.features;
+    
     this.allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
     this.selectedSymbolPointIds$ = this.symbolPointsFacade.selectedSymbolPointIds$;
-    this.enableNewScalesFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Scales));
+    this.enableNewScalesFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales));
   }
   public loadAllSymbolPoints() {
     this.symbolPointsFacade.loadSymbolPoints();
