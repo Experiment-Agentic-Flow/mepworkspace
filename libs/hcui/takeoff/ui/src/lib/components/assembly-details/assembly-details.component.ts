@@ -107,6 +107,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.noDataText = this.translocoService.translate('estimateTakeoff.addItem.noAssemblyItems');
     this.gridOptions.selection.showRowSelector = true;
+    this.gridOptions.repaintChangesOnly = true;
 
     this.gridOptions.columns.find((column) => {
       return column.dataField === this.columnDefinitions.total.dataField;
@@ -184,6 +185,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     result.then((dialogResult: any) => {
       if (dialogResult) {
         this.deleteAssemblyItemClicked.emit(estimateLineItem);
+        this.mepGrid?.dxGrid?.instance.deselectAll();
       }
     });
   }

@@ -105,12 +105,20 @@ export default class Utilities {
       case 'stickyNote':
         object.hasControls = object.hasBorders = true;
         break;
-      case 'polygon':
-        object.hasControls = object.hasBorders = true;
-        object.hasRotatingPoint = true;
+      case 'polygonWorkspace':
+        object.hasControls = object.hasBorders = false;
+        object.objectCaching = false;
+        object.hasRotatingPoint = false;
         object.lockScalingX = true;
         object.lockScalingY = true;
-        object.lockRotation = false;
+        break;
+    case 'polygon':
+        object.hasControls = object.hasBorders = false;
+        object.objectCaching = false;
+        object.hasRotatingPoint = false;
+        object.lockScalingX = true;
+        object.lockScalingY = true;
+        object.lockRotation = true;
         break;
       default:
         object.hasControls = object.hasBorders = false;
@@ -424,6 +432,7 @@ export default class Utilities {
       !objectStyles.isTakeoff &&
       ((object.groupType !== 'arrow' && object.type === 'circle') ||
         object.type === 'rectangleWorkspace' ||
+        object.type === 'polygonWorkspace' ||
         object.type === 'rect' ||
         object.type === 'polygon' ||
         object.groupType === 'searchBox')

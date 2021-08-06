@@ -16,13 +16,14 @@ import { AuditTrailPage } from "../../../../page-models/estimates/takeoff/audit-
 import { AuditTrailTest1Data } from "../../../../common/data-setup/estimates/takeoff/audit-trail.data";
 import { deleteEstimate } from "../../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { TakeoffHelper } from "../../../../common/helpers/estimates/takeoff/takeoff-helper";
+import { DrawingsPage } from "../../../../page-models/estimates/estimate-setup/drawings.page";
 
 describe('Full screen takeoff, Roll up common items from different assemblies tests', () => {
     beforeAll(async () => {
         if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
             await new NavigationHelper().LogonToSite(
-                browser.params.login.username,
-                browser.params.login.password
+                browser.params.regionLogin.email,
+                browser.params.regionLogin.password
             );
         } else {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
@@ -30,12 +31,11 @@ describe('Full screen takeoff, Roll up common items from different assemblies te
     })
 
     describe('US Electrical Company - Roll up common items from different assemblies tests', () => {
-        const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'RollUpDifferentAssembliesTests', 'RollUpDifferentAssembliesId');
+        const testEstimate = new NameHandler().generateUniqueName(estimateUS, '', 'RollUpDifferentAssembliesId');
         beforeAll(async () => {
-            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
-            await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
+            await new DrawingsPage().ClickContinueWithoutDrawingsLink();
             await new EstimateTakeoffPage().clickSearchButton();
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
             await browser.sleep(2500);
@@ -55,7 +55,7 @@ describe('Full screen takeoff, Roll up common items from different assemblies te
         })
 
         it('should display correct number of items in summary grid', async () => {
-            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new NavigationHelper().NavigateToSummary();
             await new SummaryPage().sortSizeColumn();
             expect(await new SummaryPage().grid.getNumberOfAllDataRows()).toEqual(6);
         })

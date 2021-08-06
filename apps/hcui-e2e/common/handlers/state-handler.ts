@@ -109,4 +109,32 @@ export class StateHandler {
       throw e;
     }
   }
+
+  public async GetAnnotationPropertyValue(key: string, index1: number, index2: number) {
+    try {
+      return await browser.executeScript(
+        "return JSON.parse(window.localStorage.getItem('annotations')).annotationGroups[" + index1 + "]." + "annotations[" + index2 + "]." + key + ";" );
+    } catch (e) {
+      throw e;
+    }
+  };
+  
+  public async GetDrawingPropertyValue(key: string, index: number) {
+    try {
+      return await browser.executeScript(
+        "return JSON.parse(window.localStorage.getItem('drawings')).drawingsList[" + index + "]." + key + ";" );
+    } catch (e) {
+      throw e;
+    }
+  };
+
+  public async GetWorkspaceDetailScale(key: string, index1: number, index2: number) {
+    try {
+      return await browser.executeScript(
+        "return JSON.parse(window.localStorage.getItem('annotations')).annotationGroups[" + index1 + "]." + "annotations[" + index2 + "]." + "detailScale." + key + ";" );
+    } catch (e) {
+      throw e;
+    }
+  };
+
 }

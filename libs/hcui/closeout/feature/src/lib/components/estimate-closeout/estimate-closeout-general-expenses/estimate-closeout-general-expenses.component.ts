@@ -1,3 +1,5 @@
+import { filter } from 'rxjs/operators';
+import { combineLatest } from 'rxjs';
 import { getCurrencySymbol } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AptrinsicService } from '@hcworkspace/gainsight';
@@ -41,10 +43,16 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
         return getCurrencySymbol(data.toString(), 'narrow');
       })
     );
-    this.closeoutFacade.generalExpense$.pipe(takeWhile(() => this.alive)).subscribe((generalExpenses) => {
-      this.updatedGeneralExpensePayload = _.cloneDeep(generalExpenses);
-      this.expenseState = generalExpenses;
-    });
+
+    combineLatest([this.closeoutFacade.generalExpense$, this.closeoutFacade.loadedGeneralExpense$])
+      .pipe(
+        takeWhile(() => this.alive),
+        filter(([generalExpenses, loadedGeneralExpenses]) => loadedGeneralExpenses === true)
+      )
+      .subscribe(([generalExpenses, loadedGeneralExpenses]) => {
+        this.updatedGeneralExpensePayload = _.cloneDeep(generalExpenses);
+        this.expenseState = generalExpenses;
+      });
   }
 
   onSaveGeneralExpense(e: GeneralExpensePayloadModel) {
@@ -107,6 +115,7 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
   }
 
   ngOnDestroy(): void {
+    this.closeoutFacade.unloadGeneralExpense();
     this.alive = false;
   }
 

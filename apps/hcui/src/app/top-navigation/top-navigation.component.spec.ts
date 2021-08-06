@@ -2,7 +2,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Routes, Router } from '@angular/router';
+import { Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import {
   ApplicationSettingsConfig,
@@ -11,20 +11,17 @@ import {
 } from '@hcworkspace/application-settings';
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Store } from '@ngrx/store';
 import { DataPersistence } from '@nrwl/angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { of, EMPTY } from 'rxjs';
-import { AppComponent } from '../app.component';
 import { NavigationService } from '../services/navigation.service';
 import { ProductSetupService } from '../services/product-setup.service';
 
 import { TopNavigationComponent } from './top-navigation.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 @Component({ selector: 'mep-parentnav', template: '' })
 class MepParentNavStubComponent {
   @Input() menuData$;
@@ -80,17 +77,6 @@ describe('TopNavigationComponent', () => {
         return EMPTY;
       },
     };
-    const customerFacadeStub: CustomerFacade = <any>{
-      get sku$() {
-        return of(null);
-      },
-    };
-
-    const estimatesFacadeStub: EstimatesFacade = <any>{
-      get selectedEstimate$() {
-        return of(<any>{ name: 'test' });
-      },
-    };
 
     const appSettingsFacadeStub = {
       region$: EMPTY,
@@ -99,10 +85,7 @@ describe('TopNavigationComponent', () => {
       },
     };
     const productSetupStub: ProductSetupService = <any>{
-      setFavicon() {},
-      getHeaderIcon() {},
-      setGenericPage() {},
-      getProduct() {},
+      getHeaderIcon() {}
     };
 
     const aptrinsicServiceStub = {
@@ -125,8 +108,6 @@ describe('TopNavigationComponent', () => {
         { provide: NavigationService, useFactory: () => navigationServiceStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: LoggerConfigService, useValue: {} },
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: ProductSetupService, useFactory: () => productSetupStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
@@ -183,63 +164,15 @@ describe('TopNavigationComponent', () => {
     expect(subject.currentTopBarElements).toEqual(inputValue);
   });
 
-  it('should set header icon based on sku', () => {
+  it('should set header icon', () => {
     const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
     const productSetupServiceSpy = spyOn(productSetupService, 'getHeaderIcon');
-    const product = 'TRIMMET';
-    spyOn(productSetupService, 'getProduct').and.returnValue(product);
 
     fixture = TestBed.createComponent(TopNavigationComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
-    subject.headerIcon$.subscribe(() => {
-      expect(productSetupServiceSpy).toHaveBeenCalledWith(product, false);
-    });
-  });
-
-  ['/drawings', '/picklist', '/summary', '/closeout', '/estimate-setup', '/systems', '/scheduleitems'].forEach(
-    (route) => {
-      it(`should set showTopNav true when route url is ${route}`, () => {
-        fixture = TestBed.createComponent(TopNavigationComponent);
-        subject = fixture.componentInstance;
-        fixture.detectChanges();
-
-        subject.onCurrentRouteChanged(route);
-
-        expect(subject.showTopNav).toBe(true);
-      });
-    }
-  );
-
-  ['/region', '/eula', '/customers'].forEach((route) => {
-    it(`should call setGenericPage when route url is ${route}`, async (done) => {
-      const router: Router = TestBed.inject(Router);
-      const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
-      const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
-
-      router.navigate([route]).then(() => {
-        expect(productSetupServiceSpy).toHaveBeenCalledTimes(1);
-        done();
-      });
-    });
-  });
-
-  it('should call setFavicon when route url is not /region, /eula or /customers', async (done) => {
-    const router: Router = TestBed.inject(Router);
-    const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
-    const productSetupServiceSpy = spyOn(productSetupService, 'setFavicon');
-    const product = 'TRUEST';
-    spyOn(productSetupService, 'getProduct').and.returnValue(product);
-
-    fixture = TestBed.createComponent(TopNavigationComponent);
-    subject = fixture.componentInstance;
-    fixture.detectChanges();
-
-    router.navigate(['/takeoff']).then(() => {
-      expect(productSetupServiceSpy).toHaveBeenCalledWith(product);
-      done();
-    });
+    expect(productSetupServiceSpy).toHaveBeenCalledWith(false);
   });
 
   describe('toggleSidebar', () => {

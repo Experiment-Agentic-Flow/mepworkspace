@@ -3,7 +3,7 @@ import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature
 import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, takeWhile } from 'rxjs/operators';
-import { FavoritesService, ItemManagerChildComponent, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { ActiveArea, AreaType, FavoritesService, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { 
   MEPGridComponent, 
   MEPGridOptions, 
@@ -17,6 +17,8 @@ import {
 import { FavoriteItemsGridConfig } from './configuration/favorite-items-grid.config';
 import { ActivatedRoute } from '@angular/router';
 import { FavoriteItemViewModel, FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
+import { BehaviorSubject, of } from 'rxjs';
 
 @Component({
   selector: 'mep-favorite-items',
@@ -38,6 +40,9 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
   selectedFavoriteItem: FavoriteItemViewModel;
   toolbarItems = [];
   contentSearchOptions = new ContentSearchOptions();
+  menuItemDisabled$ = new BehaviorSubject(true);
+  addItemsDisabled$ = new BehaviorSubject(true);
+  activeArea: ActiveArea;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -47,6 +52,8 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
     private route: ActivatedRoute,
     private favoritesService: FavoritesService
   ) {
+    this.activeArea = { id: '', isItemList: false, type: AreaType.FavoriteItems };
+    this.itemManagerFacade.setSelectedArea(this.activeArea);
     this.configureGridOptions();
     this.clearSelectedItem(true);
 
@@ -61,10 +68,12 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
       this.hasFavoriteItems = favorite?.items?.length > 0;
       if (favorite) {
         this.populateNavItems();
-        this.setToolbarItems();
+        this.addItemsDisabled$.next(this.selectedFavorite.isSeedData ?? false);
       }
       this.isDataLoaded = true;
-    })
+    });
+
+    this.setToolbarItems();
   }
 
   ngOnInit(): void {
@@ -72,9 +81,8 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
       'itemManager.favorites.addToListButton'
     );
-    console.log('getting providers');
+    
     this.stateService.favoriteItemsContentProviders$.pipe(take(1)).subscribe((providers) => {
-      console.log('loaded providers', providers);
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
   }
@@ -104,22 +112,17 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
       createToolbarItem({
         ...defaultDeleteToolbarItem,
         tooltipText: this.getRemoveItemTooltip(),
-        options: {
-          isSeedData: this.selectedFavorite?.isSeedData
-        }
+        disableItem$: this.menuItemDisabled$
       }),
       createToolbarItem({
         ...defaultCreateToolbarItem,
         text: this.translocoService.translate('itemManager.favorites.addItemsButton'),
         tooltipText: this.getCreateItemTooltip(),
-        options: {
-          isSeedData: this.selectedFavorite?.isSeedData
-        }
+        disableItem$: this.addItemsDisabled$,
       })
     ] as MEPToolbarItem[];
-    this.itemManagerFacade.setToolbarItems(this.toolbarItems);
   }
-
+ 
   getRemoveItemTooltip(): string {
     if(this.selectedFavorite?.isSeedData) {
       return this.translocoService.translate('itemManager.favorites.seed.disabledButton');
@@ -166,11 +169,9 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
     }
     this.mepGrid?.dxGrid?.instance?.deselectAll();
     this.selectedFavoriteItem = null;
-    // ensure add button is clickable and buttons are enabled/disabled
-    setTimeout(() => {
-      this.setToolbarItems();
-    }, 100);
+    this.menuItemDisabled$.next(true);
   }
+
 
   ngOnDestroy(): void {
     this.isAlive = false;
@@ -179,7 +180,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
   onFavoriteItemSelected(selection){
     this.itemManagerFacade.setSelectedItem(selection[0].id);
     this.selectedFavoriteItem = selection[0];
-    this.setToolbarItems();
+    this.menuItemDisabled$.next(this.selectedFavorite.isSeedData ?? false);
   }
 
   populateNavItems() {

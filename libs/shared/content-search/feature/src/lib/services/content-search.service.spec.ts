@@ -55,6 +55,7 @@ class MockSearchResultsComponent implements ISearchResultsPanelComponent {
   setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => void;
   componentBusy: EventEmitter<boolean>;
   enableColumnFilter: true;
+  showBeginYourSearchImage: true;
 }
 
 class MockProviderConfig implements ContentSearchProviderConfig {
@@ -63,12 +64,12 @@ class MockProviderConfig implements ContentSearchProviderConfig {
   searchAdapter = undefined;
   components = {
     searchComponent: {
-      componentOverride: undefined
+      componentOverride: undefined,
     },
     resultsComponent: {
-      componentConfig: undefined
-    }
-  }
+      componentConfig: undefined,
+    },
+  };
 }
 
 describe('ContentSearchService', () => {
@@ -92,7 +93,7 @@ describe('ContentSearchService', () => {
         { provide: ComponentRegistrationService, useFactory: () => componentRegistrationServiceStub },
         { provide: EventPublisherService, useFactory: () => eventPublisherServiceStub },
         { provide: ContentSearchConfigurationService, useFactory: () => configurationServiceStub },
-      ]
+      ],
     });
   });
 
@@ -116,8 +117,12 @@ describe('ContentSearchService', () => {
   describe('AddSearchProviders', () => {
     it('should check that at least one provider configuration has been specified', () => {
       const subject = TestBed.inject(ContentSearchService);
-      expect(() =>subject.addSearchProviders(undefined)).toThrowError('Missing provider configuration: At least one provider must be specified');
-      expect(() =>subject.addSearchProviders([])).toThrowError('Missing provider configuration: At least one provider must be specified');
+      expect(() => subject.addSearchProviders(undefined)).toThrowError(
+        'Missing provider configuration: At least one provider must be specified'
+      );
+      expect(() => subject.addSearchProviders([])).toThrowError(
+        'Missing provider configuration: At least one provider must be specified'
+      );
     });
 
     it('should check that each of the specified provider configurations are valid', () => {
@@ -154,7 +159,11 @@ describe('ContentSearchService', () => {
 
       subject.addSearchProviders(providerConfigs);
 
-      expect(searchProviderStub.addSearchProvider).toHaveBeenCalledWith('mock-provider', 'mock-provider-key', mockContentSearchAdapter);
+      expect(searchProviderStub.addSearchProvider).toHaveBeenCalledWith(
+        'mock-provider',
+        'mock-provider-key',
+        mockContentSearchAdapter
+      );
     });
 
     it('should select the first provider that is registered as being selected by default when no selectedProvider has been specified', () => {
@@ -173,10 +182,12 @@ describe('ContentSearchService', () => {
       providerConfigB.providerKey = 'key-2';
       providerConfigB.searchAdapter = mockContentSearchAdapter;
 
-
-      searchProviderStub.addSearchProvider = jasmine.createSpy('addSearchProvider')
-        .withArgs('mock-provider', 'key', mockContentSearchAdapter).and.returnValue('1')
-        .withArgs('mock-provider-2', 'key-2', mockContentSearchAdapter).and.returnValue('2');
+      searchProviderStub.addSearchProvider = jasmine
+        .createSpy('addSearchProvider')
+        .withArgs('mock-provider', 'key', mockContentSearchAdapter)
+        .and.returnValue('1')
+        .withArgs('mock-provider-2', 'key-2', mockContentSearchAdapter)
+        .and.returnValue('2');
 
       subject.addSearchProviders([providerConfigA, providerConfigB]);
 
@@ -249,6 +260,7 @@ describe('ContentSearchService', () => {
         const providerConfig = new MockProviderConfig();
         providerConfig.providerName = 'mock-provider';
         providerConfig.searchAdapter = mockContentSearchAdapter;
+        providerConfig.components.searchComponent = undefined;
 
         subject.addSearchProviders([providerConfig]);
 
@@ -279,9 +291,9 @@ describe('ContentSearchService', () => {
             filterComponent: {},
             breadcrumbComponent: {},
             resultsComponent: {
-              componentOverride: MockSearchResultsComponent
-            }
-          }
+              componentOverride: MockSearchResultsComponent,
+            },
+          },
         };
         subject.addSearchProviders([<any>providerConfig]);
 
@@ -289,7 +301,7 @@ describe('ContentSearchService', () => {
           jasmine.any(String),
           ContentPanelComponentKey.searchResults,
           MockSearchResultsComponent,
-          undefined
+          undefined,
         ]);
       });
 
@@ -312,8 +324,8 @@ describe('ContentSearchService', () => {
             searchComponent: {},
             filterComponent: {},
             breadcrumbComponent: {},
-            resultsComponent: {}
-          }
+            resultsComponent: {},
+          },
         };
         subject.addSearchProviders([<any>providerConfig]);
 
@@ -321,7 +333,7 @@ describe('ContentSearchService', () => {
           jasmine.any(String),
           ContentPanelComponentKey.searchResults,
           ResultsGridComponent,
-          undefined
+          undefined,
         ]);
       });
 
@@ -345,9 +357,9 @@ describe('ContentSearchService', () => {
             filterComponent: {},
             breadcrumbComponent: {},
             resultsComponent: {
-              componentConfig: { type: 'results-config' }
-            }
-          }
+              componentConfig: { type: 'results-config' },
+            },
+          },
         };
         subject.addSearchProviders([<any>providerConfig]);
 
@@ -355,7 +367,7 @@ describe('ContentSearchService', () => {
           jasmine.any(String),
           ContentPanelComponentKey.searchResults,
           jasmine.anything(),
-          { type: 'results-config' }
+          { type: 'results-config' },
         ]);
       });
     });
@@ -364,13 +376,14 @@ describe('ContentSearchService', () => {
   describe('Event Streams', () => {
     it('should expose an event stream that publishes the search item that was selected to be added', () => {
       const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
-      eventService.getEventObservable = jasmine.createSpy('getEventObservable')
+      eventService.getEventObservable = jasmine
+        .createSpy('getEventObservable')
         .withArgs(ContentSearchEventKeys.actions.addSearchItem)
         .and.returnValue(of({ id: '1' }));
 
       const subject = TestBed.inject(ContentSearchService);
       let addedItem;
-      subject.events.searchItemAdded$.subscribe(data => addedItem = data);
+      subject.events.searchItemAdded$.subscribe((data) => (addedItem = data));
 
       expect(addedItem).toEqual({ id: '1' });
     });
@@ -378,7 +391,8 @@ describe('ContentSearchService', () => {
     it('should expose an event stream that requests a new item be created', () => {
       const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
       const createNewItemObservable = of();
-      eventService.getEventObservable = jasmine.createSpy('getEventObservable')
+      eventService.getEventObservable = jasmine
+        .createSpy('getEventObservable')
         .withArgs(ContentSearchEventKeys.actions.createNewItem)
         .and.returnValue(createNewItemObservable);
 

@@ -1,4 +1,4 @@
-<div #canvasContainer id="canvasContainer" (window:resize)="onCanvasResize($event)">
+<div #canvasContainer id="canvasContainer" (onResize)="handleResize()">
   <div id="annotation-canvas-container" style="position: absolute; left: 0px; top: 0px">
     <canvas id="annotationCanvas"></canvas>
   </div>
