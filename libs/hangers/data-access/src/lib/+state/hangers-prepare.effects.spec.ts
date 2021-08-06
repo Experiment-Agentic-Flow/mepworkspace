@@ -26,7 +26,7 @@ import { HangersUiClientService } from '../services/hangers-ui-client.service';
 import { Issue } from '../models/issue.model';
 import { IssueDefinition } from '../models/issue-definition.model';
 import { IssueTypes } from '../models/issue-types.model';
-import { addMatchers, initTestScheduler } from 'jasmine-marbles';
+import { initTestScheduler } from 'jasmine-marbles/es6';
 
 describe('Hangers Prepare Distribution Effects Tests', () => {
   let actions: Observable<any>;
@@ -70,7 +70,6 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     jasmine.clock().uninstall();
     jasmine.clock().install();
     initTestScheduler();
-    addMatchers();
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, StoreModule.forRoot({})],
       providers: [
