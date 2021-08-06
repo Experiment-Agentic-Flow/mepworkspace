@@ -683,7 +683,7 @@
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Takeoff",
-    "deleteItemAuditTrailButton": "Delete",
+    "deleteItemAuditTrailButtonTooltip": "To delete an item, select a row first",
     "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
     "discountMultiplierARequiredValue": "Discount multiplier is a required value",
     "netPrice": "Net price must be between 0.00 and 99999.00",
