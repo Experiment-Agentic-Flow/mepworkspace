@@ -234,6 +234,8 @@ export const getShapes = (): FilterItem[] => {
   });
 };
 
+export const ductShapes: FilterItem[] = getShapes().slice(0, 2);
+
 /**
  * scss classes
  */

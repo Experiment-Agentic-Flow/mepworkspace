@@ -16,7 +16,7 @@ import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsigh
 import { take } from 'rxjs/operators';
 import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils/helpers';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
-import { getShapes } from '@hcworkspace/teklamep/elementselector/util';
+import { ductShapes, getShapes } from '@hcworkspace/teklamep/elementselector/util';
 
 @Component({
   selector: 'hcworkspace-element-selector-filters',
@@ -63,8 +63,8 @@ export class FiltersComponent implements OnInit {
     });
 
     this.filtersStore.pipe(select(fromESShellReducer.getDiscipline)).subscribe((data) => {
-      this.currentDiscipline = this.disciplines.find(e => e.id === data.discipline);
-    })
+      this.currentDiscipline = this.disciplines.find((e) => e.id === data.discipline);
+    });
 
     if (util.shapes && util.shapes.size > 0) {
       this.filtersStore.pipe(select(fromESShellReducer.getShape)).subscribe((data) => {
@@ -72,7 +72,7 @@ export class FiltersComponent implements OnInit {
           this.currentShape = data.shape;
         }
       });
-      this.shapes = [...util.getShapes()];
+      this.shapes = UserConfig.PipesCategory === UserConfig.Category ? ductShapes : [...util.getShapes()];
     }
   }
 
