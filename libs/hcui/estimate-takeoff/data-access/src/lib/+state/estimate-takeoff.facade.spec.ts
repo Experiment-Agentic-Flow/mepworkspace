@@ -317,7 +317,7 @@ describe('EstimateTakeoffFacade', () => {
     subject.saveLineItem(estimateLineItem, node);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.saveLineItem({ node: node, estimateItem: estimateLineItem })
+      EstimateTakeoffActions.saveEstimateLineItem({ node: node, estimateItem: estimateLineItem })
     );
   });
 });

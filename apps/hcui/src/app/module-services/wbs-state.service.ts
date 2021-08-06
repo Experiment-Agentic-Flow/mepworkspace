@@ -13,7 +13,7 @@ export class WbsStateApiService extends WbsStateService {
   companySettings$: Observable<CompanySettings>;
   estimateRegion$: Observable<Region>;
   estimateIndustry$: Observable<DiscriminatorIndustry>;
-  featureWbs$: Observable<Boolean>;
+  isWbsFeatureEnabled$: Observable<Boolean>;
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -26,6 +26,6 @@ export class WbsStateApiService extends WbsStateService {
     this.companySettings$ = this.appSettingsFacade.companySettings$;
     this.estimateIndustry$ = this.estimatesFacade.selectedEstimateIndustry$;
     this.estimateRegion$ = this.estimatesFacade.selectedEstimateRegion$;
-    this.featureWbs$ = this.licenseFacade.featureWBS$;
+    this.isWbsFeatureEnabled$ = this.licenseFacade.featureWBS$;
   }
 }

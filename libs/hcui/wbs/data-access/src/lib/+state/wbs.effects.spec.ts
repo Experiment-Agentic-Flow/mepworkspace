@@ -1499,7 +1499,7 @@ describe('WbsEffects', () => {
     });
 
     describe('estimate line item with a default deleted node', () => {
-      it('should call setLastUserWbsNode and bulkUpdateNodes when node is a default deleted node', () => {
+      it('should call setLastUserWbsNode and bulkUpdateNodes when the node is a default deleted node', () => {
         const nodeName = 'Sanitary Vent';
         const defaultNode: WbsNode = {
           id: '567',

@@ -106,7 +106,7 @@ describe('WbsStateService', () => {
     const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
 
     const emit = [];
-    subject.featureWbs$.subscribe((result) => emit.push(result));
+    subject.isWbsFeatureEnabled$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
   });
