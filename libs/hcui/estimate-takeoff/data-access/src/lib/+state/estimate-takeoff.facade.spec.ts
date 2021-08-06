@@ -306,7 +306,7 @@ describe('EstimateTakeoffFacade', () => {
     );
   });
 
-  it('saveLineItem should dispatch saveEstimateLineItem action', () => {
+  it('saveLineItem should dispatch saveLineItem action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
@@ -317,7 +317,7 @@ describe('EstimateTakeoffFacade', () => {
     subject.saveLineItem(estimateLineItem, node);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.saveEstimateLineItem({ node: node, estimateItem: estimateLineItem })
+      EstimateTakeoffActions.saveLineItem({ node: node, estimateItem: estimateLineItem })
     );
   });
 });

@@ -118,9 +118,9 @@ export class EstimateTakeoffEffects {
     )
   );
 
-  saveEstimateLineItem$ = createEffect(() =>
+  saveLineItem$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.saveEstimateLineItem),
+      ofType(EstimateTakeoffActions.saveLineItem),
       withLatestFrom(this.licenseFacade.featureWBS$),
       map(([action, isWbsFeatureEnabled]) => {
         if (isWbsFeatureEnabled) {
