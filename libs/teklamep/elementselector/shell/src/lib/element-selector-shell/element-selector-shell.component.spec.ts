@@ -129,6 +129,10 @@ describe('ElementSelectorShellComponent', () => {
     },
     Filters: {
       discipline: 'test_discipline',
+      shape: {
+        id: 'test_shape',
+        name: 'test_shape',
+      },
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
       fittingsList: ['test-fitting'],
