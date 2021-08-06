@@ -11,6 +11,7 @@ export interface IFeatureToggle {
   TruEst_NewTakeoff: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_Dev_BaseWBS: boolean;
+  TruEst_Dev_ProWBS: boolean;
   TruEst_Assemblies: boolean;
   TruEst_Contacts_Slider: boolean;
   TruEst_LMP: boolean;
@@ -29,6 +30,7 @@ export interface IFeatureToggle {
   TruEst_LC_CopyPasteAnnotations: boolean;
   TruEst_LC_DrawingList: boolean;
   TruEst_LC_Scales: boolean;
+  TruEst_DuplicateRowAuditTrail: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -47,6 +49,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Dev_SetCountLength: boolean;
   TruEst_Hide_Systems: boolean;
   TruEst_Dev_BaseWBS: boolean;
+  TruEst_Dev_ProWBS: boolean;
   TruEst_Assemblies: boolean;
   TruEst_Contacts_Slider: boolean;
   TruEst_LMP: boolean;
@@ -65,6 +68,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_CopyPasteAnnotations: boolean;
   TruEst_LC_DrawingList: boolean;
   TruEst_LC_Scales: boolean;
+  TruEst_DuplicateRowAuditTrail: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -83,6 +87,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Dev_SetCountLength: false,
   TruEst_Hide_Systems: false,
   TruEst_Dev_BaseWBS: false,
+  TruEst_Dev_ProWBS: false,
   TruEst_Assemblies: false,
   TruEst_Contacts_Slider: false,
   TruEst_LMP: false,
@@ -101,4 +106,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_CopyPasteAnnotations: false,
   TruEst_LC_DrawingList: false,
   TruEst_LC_Scales: false,
+  TruEst_DuplicateRowAuditTrail: false
 };
