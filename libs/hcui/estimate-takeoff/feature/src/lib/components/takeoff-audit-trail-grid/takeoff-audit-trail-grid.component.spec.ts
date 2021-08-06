@@ -376,9 +376,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
     mepGrid.gridOptions.onSelectionChanged(options);
-    let showDeleteButton: boolean = false;
-    component.showDeleteButton$.pipe(take(1)).subscribe((c) => (showDeleteButton = c));
-    expect(showDeleteButton).toBeTruthy();
+    let enableDeleteButton: boolean = false;
+    component.enableDeleteButton$.pipe(take(1)).subscribe((c) => (enableDeleteButton = c));
+    expect(enableDeleteButton).toBeTruthy();
   });
 
   it('onOptionChanged() should hide the delete button and reset selectedItemKeys on filter event', () => {
@@ -404,10 +404,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
       mepGrid.gridOptions.onOptionChanged(event);
-      let showDeleteButton: boolean = false;
-      component.showDeleteButton$.pipe(take(1)).subscribe((c) => (showDeleteButton = c));
+      let enableDeleteButton: boolean = false;
+      component.enableDeleteButton$.pipe(take(1)).subscribe((c) => (enableDeleteButton = c));
 
-      expect(showDeleteButton).toBe(false);
+      expect(enableDeleteButton).toBe(false);
       expect(component.selectedItemKeys.length).toEqual(0);
       expect(event.component.deselectRows).toHaveBeenCalledWith(selectedItemKeys);
     });
@@ -432,9 +432,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       mepGrid.gridOptions.onRowRemoved(e);
 
       expect(createToastSpy).toHaveBeenCalledTimes(1);
-      let showDeleteButton: boolean = false;
-      component.showDeleteButton$.pipe(take(1)).subscribe((c) => (showDeleteButton = c));
-      expect(showDeleteButton).toBeFalsy();
+      let enableDeleteButton: boolean = false;
+      component.enableDeleteButton$.pipe(take(1)).subscribe((c) => (enableDeleteButton = c));
+      expect(enableDeleteButton).toBeFalsy();
     });
 
     it('should hide the delete button if hasGraphicalTakeoff is true', () => {
@@ -456,9 +456,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       mepGrid.gridOptions.onRowRemoved(e);
 
       expect(createToastSpy).not.toHaveBeenCalled();
-      let showDeleteButton = false;
-      component.showDeleteButton$.pipe(take(1)).subscribe((c) => (showDeleteButton = c));
-      expect(showDeleteButton).toBeFalsy();
+      let enableDeleteButton = false;
+      component.enableDeleteButton$.pipe(take(1)).subscribe((c) => (enableDeleteButton = c));
+      expect(enableDeleteButton).toBeFalsy();
     });
   });
 
@@ -491,12 +491,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       component.deleteSelectedRow();
-      let showDeleteButton: boolean = false;
-      component.showDeleteButton$.pipe(take(1)).subscribe((c) => (showDeleteButton = c));
+      let enableDeleteButton: boolean = false;
+      component.enableDeleteButton$.pipe(take(1)).subscribe((c) => (enableDeleteButton = c));
 
       expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
       expect(component.selectedItemKeys.length).toEqual(0);
-      expect(showDeleteButton).toBeFalsy();
+      expect(enableDeleteButton).toBeFalsy();
     });
 
     it('should get selected Rows Data and emit a removeRow event if hasGraphicalTakeoff is true', () => {
@@ -746,11 +746,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    const showDeleteButton = [];
-    component.showDeleteButton$.subscribe((showDelete) => showDeleteButton.push(showDelete));
+    const enableDeleteButton = [];
+    component.enableDeleteButton$.subscribe((enableDelete) => enableDeleteButton.push(enableDelete));
     component.gridOptions.onSelectionChanged({ selectedRowKeys: [] });
 
-    expect(showDeleteButton).toEqual([false && false]);
+    expect(enableDeleteButton).toEqual([false && false]);
   });
 
   describe('getDrawingName()', () => {
