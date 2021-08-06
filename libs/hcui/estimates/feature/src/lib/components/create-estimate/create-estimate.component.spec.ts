@@ -43,7 +43,10 @@ describe('CreateEstimateComponent', () => {
   describe('Labor Units', () => {
     it('should show Trimble Labor as an option in Labor Units if NA Mechanical settings', () => {
       const expected = 'Mechanical';
+      const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
+      stateServiceStub.isCHLicense$ = of(false);
+      stateServiceStub.isUkLicense$ = of(false);
       const fixture = TestBed.createComponent(CreateEstimateComponent);
       const component = fixture.componentInstance;
 
@@ -55,7 +58,10 @@ describe('CreateEstimateComponent', () => {
 
     it('should show MCAA Labor as an option in Labor Units if NA Mechanical settings', () => {
       const expected = 'Mechanical';
+      const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
+      stateServiceStub.isCHLicense$ = of(false);
+      stateServiceStub.isUkLicense$ = of(false);
       const fixture = TestBed.createComponent(CreateEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -66,7 +72,10 @@ describe('CreateEstimateComponent', () => {
 
     it('should not show  UKLabour and CHLabour as labor units options', () => {
       const expected = 'Mechanical';
+      const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
+      stateServiceStub.isCHLicense$ = of(false);
+      stateServiceStub.isUkLicense$ = of(false);
       const fixture = TestBed.createComponent(CreateEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -224,7 +233,40 @@ describe('CreateEstimateComponent', () => {
     });
 
     describe('setDefaultValues', () => {
-      it('setDefaultValues should set selectedMeasuringUnit to default values', () => {
+      it('setDefaultValues should set selectedMeasuringUnit to metric for ukLicense', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isCHLicense$ = of(false);
+        stateServiceStub.isUkLicense$ = of(true);
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const expectedResult = 'metric';
+
+        component.setDefaultValues();
+
+        expect(component.selectedMeasuringUnit).toEqual(expectedResult);
+      });
+
+      it('setDefaultValues should set selectedMeasuringUnit to metric for chLicense', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isCHLicense$ = of(true);
+        stateServiceStub.isUkLicense$ = of(false);
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const expectedResult = 'metric';
+
+        component.setDefaultValues();
+
+        expect(component.selectedMeasuringUnit).toEqual(expectedResult);
+      });
+
+      it('setDefaultValues should set selectedMeasuringUnit to imperial when not ukLicense or chLicense', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isCHLicense$ = of(false);
+        stateServiceStub.isUkLicense$ = of(false);
         const fixture = TestBed.createComponent(CreateEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -253,7 +295,40 @@ describe('CreateEstimateComponent', () => {
         expect(component.currentStatus).toEqual(expectedResult);
       });
 
+      it('setDefaultValues should set currentLaborUnit to UK labour for ukLicense', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isCHLicense$ = of(false);
+        stateServiceStub.isUkLicense$ = of(true);
+        stateServiceStub.companySettings$ = of(<any>{ region: 'UK', industry: 'Mechanical' });
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+        const expectedResult = LaborUnits.UKLabour;
+        fixture.detectChanges();
+
+        component.setDefaultValues();
+
+        expect(component.currentLaborUnit).toEqual(expectedResult);
+      });
+
+      it('setDefaultValues should set currentLaborUnit to CH labour for chLicense', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isCHLicense$ = of(true);
+        stateServiceStub.isUkLicense$ = of(false);
+        stateServiceStub.companySettings$ = of(<any>{ region: 'CH', industry: 'Mechanical' });
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+        const expectedResult = LaborUnits.CHLabour;
+        fixture.detectChanges();
+
+        component.setDefaultValues();
+
+        expect(component.currentLaborUnit).toEqual(expectedResult);
+      });
+
       it('setDefaultValues should set currentLaborUnit to MCAA labour for MechanicalNA', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isCHLicense$ = of(false);
+        stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
         const fixture = TestBed.createComponent(CreateEstimateComponent);
         const component = fixture.componentInstance;
@@ -266,6 +341,9 @@ describe('CreateEstimateComponent', () => {
       });
 
       it('setDefaultValues should set currentLaborUnit to trimble labour when not MechanicalNA', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isCHLicense$ = of(false);
+        stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Electical' });
         const fixture = TestBed.createComponent(CreateEstimateComponent);
         const component = fixture.componentInstance;

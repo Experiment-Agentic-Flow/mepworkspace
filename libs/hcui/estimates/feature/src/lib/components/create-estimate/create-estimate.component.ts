@@ -58,7 +58,7 @@ export class CreateEstimateComponent implements OnInit {
       name: value,
     }));
 
-    this.isMechanicalNA = this.industry === DiscriminatorIndustry.Mechanical;
+    this.isMechanicalNA = (this.industry === DiscriminatorIndustry.Mechanical) && !this.isCHLicense && !this.isUkLicense;
     this.allowedLaborUnits = this.laborUnits.filter((laborUnit) => {
       if (laborUnit === LaborUnits.MCAALabor) {
         if (this.isMechanicalNA) {
@@ -86,12 +86,12 @@ export class CreateEstimateComponent implements OnInit {
   }
 
   setDefaultValues(){
-    this.selectedMeasuringUnit = "imperial";
+    this.selectedMeasuringUnit = this.isUkLicense || this.isCHLicense ? 'metric' : 'imperial';
     this.currentStatus = this.statuses.filter((status) => status.type === 'draft')[0];
-    if (this.isMechanicalNA) {
-      this.currentLaborUnit = this.allowedLaborUnits.filter((laborUnit) => laborUnit === LaborUnits.MCAALabor)[0];
+    if (this.isUkLicense || this.isCHLicense) {
+      this.currentLaborUnit = this.isUkLicense ? LaborUnits.UKLabour : LaborUnits.CHLabour;
     } else {
-      this.currentLaborUnit = this.allowedLaborUnits.filter((laborUnit) => laborUnit === LaborUnits.TrimbleLabor)[0];
+      this.currentLaborUnit = this.isMechanicalNA ? LaborUnits.MCAALabor : LaborUnits.TrimbleLabor;
     }
   }
 

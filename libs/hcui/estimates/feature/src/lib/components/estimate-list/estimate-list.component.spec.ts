@@ -656,6 +656,6 @@ describe('ViewComponent', () => {
 
     component.onClosePopup();
 
-    expect()
+    expect(component.isPopUpVisible).toBeFalsy();
   });
 });
