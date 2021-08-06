@@ -1,0 +1,58 @@
+import { Injectable } from '@angular/core';
+import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@ngneat/transloco';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ProjectsGridColumnDefinition {
+  constructor(private translocoService: TranslocoService) {}
+  name = createColumnOptions({
+    dataField: 'name',
+    caption: this.translocoService.translate('name'),
+    cssClass: 'read-only-cell',
+    minWidth: 100
+  });
+
+  startDate = createColumnOptions({
+    dataField: 'startDate',
+    dataType: 'date',
+    format: 'shortDate',
+    caption: this.translocoService.translate('startDate'),
+    cssClass: 'read-only-cell',
+    minWidth: 100
+  });
+
+  endDate = createColumnOptions({
+    dataField: 'endDate',
+    dataType: 'date',
+    format: 'shortDate',
+    caption: this.translocoService.translate('endDate'),
+    cssClass: 'read-only-cell',
+    minWidth: 100   
+  });
+
+  lastVisited = createColumnOptions({
+    dataField: 'lastVisited',
+    caption: this.translocoService.translate('lastVisited'),
+    cssClass: 'read-only-cell',
+    minWidth: 100,
+  });
+
+  //Havent decided if column should be in the grid yet
+  modifiedOn = createColumnOptions({
+    dataField: 'modifiedOn',
+    dataType: 'date',
+    format: 'shortDate',
+    caption: this.translocoService.translate('modifiedOn'),
+    cssClass: 'read-only-cell',
+    minWidth: 100,
+  });
+
+  modifiedBy = createColumnOptions({
+    dataField: 'modifiedBy',
+    caption: this.translocoService.translate('modifiedBy'),
+    cssClass: 'read-only-cell',
+    minWidth: 100,
+  });
+}
