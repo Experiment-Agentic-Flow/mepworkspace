@@ -28,7 +28,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   private isAlive = true;
 
   // tslint:disable-next-line:no-shadowed-variable
-  private foregroundCanvasVisible: boolean;
+  foregroundCanvasVisible: boolean;
   constructor(
     @Inject(MEPCanvas) public MEPCanvas: IMEPCanvas,
     stateService: StateService,

@@ -63,26 +63,9 @@ export default class CircleTool {
       if (isCircle() && mouseState === 'down') {
         var coords = ActiveCanvas.foregroundCanvas.getPointer(event.e);
         var radius = Math.abs(mouseStartCoord.x - coords.x);
-        ActiveCanvas.foregroundCanvas.remove(ActiveCanvas.circleAreaText);
-        ActiveCanvas.foregroundCanvas.remove(ActiveCanvas.circleLengthText);
         Calculate.setCircleDimensions(circle, radius);
 
-        // render the dimensions text on the object
-        if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
-          ActiveCanvas.circleAreaText.set({
-            left: circle.left,
-            top: circle.top,
-            text: Config.area + ': ' + circle.area + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-          });
-          ActiveCanvas.foregroundCanvas.add(ActiveCanvas.circleAreaText);
-
-          ActiveCanvas.circleLengthText.set({
-            left: circle.left + 25,
-            top: circle.top + 25,
-            text: Config.perimeter + ': ' + circle.length + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-          });
-          ActiveCanvas.foregroundCanvas.add(ActiveCanvas.circleLengthText);
-        }
+        Utilities.displayAreaAndPerimeter(circle);
         Utilities.setObjectSpecialStyle(circle);
         circle.setCoords();
         ActiveCanvas.foregroundCanvas.requestRenderAll();
