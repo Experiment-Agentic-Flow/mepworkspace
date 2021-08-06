@@ -1,6 +1,8 @@
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
+import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import { Observable } from 'rxjs';
 @Component({
   selector: 'mep-new-scale',
   templateUrl: './new-scale.component.html',
@@ -11,11 +13,15 @@ export class NewScaleComponent implements OnInit {
   screenLengths = [];
   drawingLengths = [];
   @Input() submitted = false;
-
+  scales$: Observable<any[]>
+  scaleName: string = '';
   @Output() createScaleCanceled: EventEmitter<any> = new EventEmitter();
   @Output() createScaleSaved: EventEmitter<any> = new EventEmitter();
 
-  constructor( public formBuilder: FormBuilder, private transLoco: TranslocoService )
+  constructor( 
+    public formBuilder: FormBuilder, 
+    private transLoco: TranslocoService, 
+    private scalesFacade: ScalesFacade )
     {
       this.screenLengths = [
         { label: this.transLoco.translate('scalesFeature.newScales.inches'), name: 'Imperial_Inches' },
@@ -39,6 +45,7 @@ export class NewScaleComponent implements OnInit {
       drawingLength: ['', [Validators.required, Validators.min(0.001)]],
       drawingLengthUoM: [null, Validators.required ]
     });
+    this.scales$ = this.scalesFacade.scales$
   }
 
   onCreateScale(){
