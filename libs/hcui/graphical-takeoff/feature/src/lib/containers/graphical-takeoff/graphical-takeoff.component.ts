@@ -43,7 +43,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isCustomItemSpinnerVisible: boolean;
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
-  isBaseManageWbsEnabled$: Observable<boolean>;
   estimateIndustry$;
   wbsNodes$;
   featureWbs;
@@ -126,7 +125,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade
   ) {
-    this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
 
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
