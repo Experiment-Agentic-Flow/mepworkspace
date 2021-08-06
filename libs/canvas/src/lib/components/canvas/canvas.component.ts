@@ -206,8 +206,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
           break;
         case TOOL_TYPE.annotation:
         case TOOL_TYPE.annotationList:
-          this.MEPCanvas.changeTool(command.tool);
-          this.foregroundCanvasVisible = command.command === COMMAND.drawAnnotation;
+          this.MEPCanvas.changeTool(command);
           break;
         case TOOL_TYPE.toggle:
           this.toggleTool(command);

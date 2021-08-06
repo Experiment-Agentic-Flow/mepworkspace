@@ -34,16 +34,16 @@ export default class RectangleTool {
       return ActiveTool.tool && 'rectangle' === ActiveTool.tool.name && ActiveMode.mode.name !== Constants.MODES.pan;
     };
 
-    ActiveCanvas.canvas.on('mouse:down', function (event) {
+    ActiveCanvas.foregroundCanvas.on('mouse:down', function (event) {
       if (isRectangle()) {
-        mouseStartCoord = ActiveCanvas.canvas.getPointer(event.e);
+        mouseStartCoord = ActiveCanvas.foregroundCanvas.getPointer(event.e);
         mouseState = 'down';
-        ActiveCanvas.canvas.selection = false;
+        ActiveCanvas.foregroundCanvas.selection = false;
         options.groupId = ObjectUtils.generateGuid();
         rectangle = ObjectFactory.buildRectangle(options, mouseStartCoord.y, mouseStartCoord.x, 0, 0);
         Utilities.setObjectSpecialStyle(rectangle);
         rectangle.setCoords();
-        ActiveCanvas.canvas.add(rectangle);
+        ActiveCanvas.foregroundCanvas.add(rectangle);
 
         if (!checkedDetailScale) {
           var detailScale = Utilities.getDetailScale(rectangle);
@@ -56,40 +56,40 @@ export default class RectangleTool {
       }
     });
 
-    ActiveCanvas.canvas.on('mouse:up', function (event) {
+    ActiveCanvas.foregroundCanvas.on('mouse:up', function (event) {
       if (isRectangle()) {
         mouseState = 'up';
         if (rectangle) {
           // Remove object if mouse didn't move anywhere
-          var coords = ActiveCanvas.canvas.getPointer(event.e);
+          var coords = ActiveCanvas.foregroundCanvas.getPointer(event.e);
           if (coords.x === mouseStartCoord.x && coords.y === mouseStartCoord.y) {
-            ActiveCanvas.canvas.remove(rectangle);
+            ActiveCanvas.foregroundCanvas.remove(rectangle);
           } else {
             rectangle.setCoords();
-            ActiveCanvas.canvas.fire(Constants.EVENTS.newObjectAdded, rectangle);
+            ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.newObjectAdded, rectangle);
             rectangle = null;
             options.detailScaleMultiplier = 0;
             options.workspaceId = '';
             checkedDetailScale = false;
-            ActiveCanvas.canvas.remove(ActiveCanvas.rectangleAreaText);
-            ActiveCanvas.canvas.remove(ActiveCanvas.rectangleLengthText);
+            ActiveCanvas.foregroundCanvas.remove(ActiveCanvas.rectangleAreaText);
+            ActiveCanvas.foregroundCanvas.remove(ActiveCanvas.rectangleLengthText);
             Utilities.resetActiveTool();
           }
         }
-        //ActiveCanvas.canvas.selection = true;
-        ActiveCanvas.canvas.requestRenderAll();
+        //ActiveCanvas.foregroundCanvas.selection = true;
+        ActiveCanvas.foregroundCanvas.requestRenderAll();
       }
     });
 
-    ActiveCanvas.canvas.on('mouse:move', function (event: any) {
+    ActiveCanvas.foregroundCanvas.on('mouse:move', function (event: any) {
       if (isRectangle() && mouseState === 'down') {
         // Resize object as mouse moves
-        var coords = ActiveCanvas.canvas.getPointer(event.e);
+        var coords = ActiveCanvas.foregroundCanvas.getPointer(event.e);
 
         var width = coords.x - mouseStartCoord.x;
         var height = coords.y - mouseStartCoord.y;
-        ActiveCanvas.canvas.remove(ActiveCanvas.rectangleAreaText);
-        ActiveCanvas.canvas.remove(ActiveCanvas.rectangleLengthText);
+        ActiveCanvas.foregroundCanvas.remove(ActiveCanvas.rectangleAreaText);
+        ActiveCanvas.foregroundCanvas.remove(ActiveCanvas.rectangleLengthText);
 
         var centerX, centerY;
         if (event.e.altKey) {
@@ -111,7 +111,7 @@ export default class RectangleTool {
             text: Config.area + ': ' + rectangle.area + Config.DRAWINGSCALE.drawingUoM.abbreviation,
           });
           // self.rectangleAreaText.setText('Area: ' + rectangle.area + self.DRAWINGSCALE.drawingUoM.abbreviation);
-          ActiveCanvas.canvas.add(ActiveCanvas.rectangleAreaText);
+          ActiveCanvas.foregroundCanvas.add(ActiveCanvas.rectangleAreaText);
 
           ActiveCanvas.rectangleLengthText.set({
             left: rectangle.left,
@@ -119,11 +119,11 @@ export default class RectangleTool {
             text: Config.perimeter + ': ' + rectangle.length + Config.DRAWINGSCALE.drawingUoM.abbreviation,
           });
           //self.rectangleLengthText.setText('Perimeter: ' + rectangle.length + self.DRAWINGSCALE.drawingUoM.abbreviation);
-          ActiveCanvas.canvas.add(ActiveCanvas.rectangleLengthText);
+          ActiveCanvas.foregroundCanvas.add(ActiveCanvas.rectangleLengthText);
         }
         rectangle.set('left', centerX).set('top', centerY);
         rectangle.setCoords();
-        ActiveCanvas.canvas.requestRenderAll();
+        ActiveCanvas.foregroundCanvas.requestRenderAll();
       }
     });
   }

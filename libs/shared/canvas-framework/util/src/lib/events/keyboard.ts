@@ -7,10 +7,16 @@ import Utilities from '../core/utilities';
 
 export default class KeyboardEvents {
   static bindKeyboardEvents() {
-    var lastDownTarget: any;
-    var element = document.getElementsByClassName('upper-canvas')[0] as HTMLElement;
+    let lastDownTarget: any;
+    const annotationCanvas = document.getElementById('annotation-canvas-container').getElementsByClassName('upper-canvas')[0] as HTMLElement;
+    const foregroundCanvas = document.getElementById('foreground-canvas-container').getElementsByClassName('upper-canvas')[0] as HTMLElement;
+
     let pasteInProgres: boolean = false;
     let copyInProgres: boolean = false;
+
+    function checkTargetOnCanvas(target) {
+      return target === annotationCanvas || target === foregroundCanvas;
+    }
 
     $(document).mousedown(function (e: any) {
       if (lastDownTarget) {
@@ -57,7 +63,7 @@ export default class KeyboardEvents {
         }
       }
 
-      if (lastDownTarget === element && $(':focus').length === 0) {
+      if (checkTargetOnCanvas(lastDownTarget) && $(':focus').length === 0) {
         // monitor hot keys
         ActiveKeys.keys.pressedKeys[e.keyCode] = 1;
         ActiveKeys.keys.active = e.key;
@@ -77,7 +83,7 @@ export default class KeyboardEvents {
     });
 
     $(document).keyup(function (e) {
-      if (lastDownTarget === element && $(':focus').length === 0) {
+      if (checkTargetOnCanvas(lastDownTarget) && $(':focus').length === 0) {
         // turn off hotkeys.
         ActiveKeys.keys.pressedKeys[e.keyCode] = 0;
         ActiveKeys.keys.active = '';

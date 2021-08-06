@@ -39,7 +39,7 @@ import PointGroupTool from './tools/point-group';
 import PolygonTool from './tools/polygon';
 import HighlighterLineTool from './tools/highlighter-line';
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
+import { COMMAND, IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { Canvas } from 'fabric/fabric-impl';
 
@@ -439,7 +439,7 @@ export class CanvasManager implements IMEPCanvas {
       const isPortraitOrientation = derivedImgHeight > derivedImgWidth;
       zoom = this.determineZoom(isPortraitOrientation, derivedImgHeight, derivedImgWidth, viewport, zoom);
     }
-    
+
     this.forEachCanvas((canvas) => {
       canvas.setDimensions({ width: viewport.width, height: viewport.height });
     });
@@ -660,11 +660,16 @@ export class CanvasManager implements IMEPCanvas {
     });
   }
 
-  changeTool(tool: any) {
+  changeTool(command: any) {
+    const tool = command.tool;
     this.changeMode({ name: 'Select' });
     if (tool.style) {
       this.changeToolProperties(tool.style);
     }
+
+    const shouldEnableForegroundCanvas = command.command === COMMAND.drawAnnotation;
+
+    CallbackHandler.invokeCreateForegroundCanvasCallback(shouldEnableForegroundCanvas);
 
     if (ActiveRun.inProgress && ActiveTool.tool && ActiveTool.tool.name !== tool.name) {
       this.cancelRun(true);
