@@ -29,7 +29,9 @@ export class SelectionComponent implements OnInit {
     this.isSystemSelected = false;
   }
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.messageHandler.sendRequest('OnResizeCommand', [window.outerWidth, window.outerHeight]);
+  }
 
   sendSelectionMethod(event: any) {
     if (event.selectedItem === null) {
