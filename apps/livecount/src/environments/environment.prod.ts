@@ -35,5 +35,8 @@ export const environment: IEnvironment = {
   systemURI: 'https://services.trimbleplatform.com/estimates/system',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  features: {
+    copyPasteAnnotations: false,
+  },
   scalesURI: "https://services.trimbleplatform.com/drawings/scales",
 };

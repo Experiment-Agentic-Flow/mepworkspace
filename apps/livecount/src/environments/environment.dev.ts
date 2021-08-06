@@ -43,5 +43,8 @@ export const environment: IEnvironment = {
   symbolPointsURI: "https://dev-services.trimbleplatform.ninja/symbolpoint",
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  features: {
+    copyPasteAnnotations: false,
+  },
   scalesURI: "https://dev-services.trimbleplatform.ninja/drawings/scales",
 };

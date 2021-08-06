@@ -33,12 +33,12 @@ describe('CanvasStateService', () => {
       })
     );
   });
-  describe('lcCopyPasteAnnotations$', () => {
+  describe('enableCopyPasteAnnotations$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_CopyPasteAnnotations: value } });
         const subject = TestBed.inject(CanvasStateService);
-        expect(subject.lcCopyPasteAnnotations$).toBeObservable(hot('a', { a: value }));
+        expect(subject.enableCopyPasteAnnotations$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
