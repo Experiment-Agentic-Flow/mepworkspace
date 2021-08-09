@@ -27,6 +27,8 @@ describe('Connected Line Tool', () => {
 
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
+
+    ActiveTool.setDefaultTool();
     ActiveTool.tool.name = 'connectedLine';
     ActiveKeys.keys.activeCode = -1;
     ActiveMode.mode.name = 'Select';
