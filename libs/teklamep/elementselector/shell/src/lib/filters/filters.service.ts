@@ -18,10 +18,12 @@ export class FiltersService {
 
   loadCategories(discipline: string, currentShape: FilterItem): Observable<any> {
     let shape = null;
+    let fittingsMap;
     if (!UserConfig.Category || UserConfig.Category !== UserConfig.PipesCategory) {
       shape = currentShape.id;
+    } else {
+      fittingsMap = discipline === UserConfig.PipeDiscipline ? pipeCategories : ductCategories;
     }
-    const fittingsMap = discipline === UserConfig.PipeDiscipline ? pipeCategories : ductCategories;
     const categoriesList = shape ? util.shapes.get(shape) : Array.from(fittingsMap.keys());
     const defaultFitting = categoriesList[0];
     return of({ categoriesList, defaultFitting });
