@@ -1,11 +1,11 @@
-<div *transloco="let t; read: 'estimates'">
+<div *transloco="let t">
   <dx-popup
     [width]="415"
     [height]="'auto'"
     [dragEnabled]="false"
     [closeOnOutsideClick]="false"
     [visible]="isPopUpVisible"
-    title="{{ t('createEstimate') }}"
+    title="{{ t('estimates.createEstimate') }}"
     [tabIndex]="-1"
     id="estimatePopup"
     [showCloseButton]="false"
@@ -23,32 +23,32 @@
         <form [formGroup]="estimateForm" id="formEstimate">
           <input type="hidden" name="id" formControlName="id" />
           <div class="form-group">
-            <label class="theme-input-label t-input-required-asterisk">{{ t('estimateNameLabel') }}</label>
+            <label class="theme-input-label t-input-required-asterisk">{{ t('estimates.estimateNameLabel') }}</label>
             <input
               #estimateName
               id="estimateName"
               class="theme-input"
               name="estimateName"
               formControlName="estimateName"
-              [placeholder]="t('estimateNamePlaceholder')"
+              [placeholder]="t('estimates.estimateNamePlaceholder')"
               clearButton
             />
           </div>
 
           <div class="form-group">
-            <label class="theme-input-label">{{ t('estimateID') }}</label>
+            <label class="theme-input-label">{{ t('estimates.estimateID') }}</label>
             <input
               id="estimateId"
               class="theme-input"
               name="estimateId"
               formControlName="estimateId"
-              [placeholder]="t('estimateIdPlaceholder')"
+              [placeholder]="t('estimates.estimateIdPlaceholder')"
               clearButton
             />
           </div>
 
           <div class="form-group">
-            <label class="theme-input-label">{{ t('estimateStatus') }} </label>
+            <label class="theme-input-label">{{ t('estimates.estimateStatus') }} </label>
             <div id="estimateStatusContainer">
               <ng-select
                 id="estimateStatus"
@@ -66,15 +66,15 @@
           </div>
 
           <div class="form-group">
-            <label class="theme-input-label">{{ t('submitDate') }}</label>
+            <label class="theme-input-label">{{ t('estimates.submitDate') }}</label>
             <dx-date-box
               id="submitDate"
               name="submitDate"
               formControlName="submitDate"
               type="date"
-              placeholder="{{ t('submitDatePlaceholder') }}"
+              placeholder="{{ t('estimates.submitDatePlaceholder') }}"
               [useMaskBehavior]="true"
-              displayFormat="{{ t('submitDateDisplayFormat') }}"
+              displayFormat="{{ t('estimates.submitDateDisplayFormat') }}"
               pickerType="calendar"
               applyValueMode="useButtons"
               cancelButtonText="{{ t('cancel') }}"
@@ -83,7 +83,7 @@
           </div>
 
           <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
-            <label class="theme-input-label">{{ t('laborUnits') }} </label>
+            <label class="theme-input-label">{{ t('estimates.laborUnits') }} </label>
             <ng-select
               id="laborUnits"
               class="estimate-laborUnits-select"
@@ -99,7 +99,7 @@
           </div>
 
           <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
-            <label class="theme-input-label">{{ t('measurementUnits') }}</label>
+            <label class="theme-input-label">{{ t('estimates.measurementUnits') }}</label>
             <div class="theme-radio-input">
               <input
                 id="imperialUnit"
@@ -109,7 +109,7 @@
                 [(ngModel)]="selectedMeasuringUnit"
               />
               <label id="imperialUnitLabel" class="theme-radio-label" for="imperialUnit">{{
-                t('imperialMeasurementUnits')
+                t('estimates.imperialMeasurementUnits')
               }}</label>
             </div>
 
@@ -122,7 +122,7 @@
                 [(ngModel)]="selectedMeasuringUnit"
               />
               <label id="metricUnitLabel" class="theme-radio-label" for="metricUnit">{{
-                t('metricMeasurementUnits')
+                t('estimates.metricMeasurementUnits')
               }}</label>
             </div>
           </div>
@@ -131,23 +131,13 @@
     </div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button
-        class="theme-button-secondary"
-        id="btnCancelNewEstimate"
-        form="estimatesForm"
-        (click)="closePopUp()"
-      >
+      <button class="theme-button-secondary" id="btnCancelNewEstimate" form="estimatesForm" (click)="closePopUp()">
         {{ t('cancel') }}
       </button>
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button
-        class="theme-button-primary"
-        id="btnCreateNewEstimate"
-        form="estimatesForm"
-        (click)="closePopUp()"
-      >
+      <button class="theme-button-primary" id="btnCreateNewEstimate" form="estimatesForm" (click)="closePopUp()">
         {{ t('create') }}
       </button>
     </dxi-toolbar-item>
