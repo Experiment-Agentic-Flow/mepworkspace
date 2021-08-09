@@ -1,43 +1,56 @@
 import { TestBed } from '@angular/core/testing';
-import {FavouritesGridColumnDefinition } from './favourites-grid-column-definition';
+import { ProjectsGridColumnDefinition } from './projects-grid-column-definition';
+
 import { ProjectsGridConfig } from './projects-grid.config';
 
 describe('ProjectsGridConfig', () => {
 
-    const favouritesGridColumnDefinitionMock = {
+    const projectsGridColumnDefinitionMock = {
         name:{
             dataField: 'name',
         }, 
-        industry: {
-            dataField: 'industry',
+        startDate: {
+            dataField: 'startDate',
         }, 
-        sortOrder:{
-            dataField: 'sortOrder',
-        }
+        endDate:{
+            dataField: 'endDate',
+        },
+        lastVisited: {
+          dataField: 'lastVisited',
+        }, 
+        modifiedOn:{
+            dataField: 'modifiedOn',
+        },
+        modifiedBy:{
+          dataField: 'modifiedBy',
+      }
       };
 
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        FavouritesGridConfig,
-        { provide: FavouritesGridColumnDefinition, useValue: favouritesGridColumnDefinitionMock },
+        ProjectsGridColumnDefinition,
+        { provide: ProjectsGridColumnDefinition, useValue: projectsGridColumnDefinitionMock },
       ],
     });
   });
 
   it('Should Create', () => {
-    const config = TestBed.inject(FavouritesGridConfig);
+    const config = TestBed.inject(ProjectsGridConfig);
     expect(config).toBeTruthy();
   });
 
-  it('should provide the right columns to CustomItem grid for Uk', () => {
+  it('should provide the columns to the projects grid', () => {
     const dataFields = [
-      'name',
-      'industry',
-      'sortOrder'
+      'name', 
+      'startDate', 
+      'endDate',
+      'lastVisited',
+      'modifiedOn', 
+      'modifiedBy'
     ];
-    const config = TestBed.inject(FavouritesGridConfig);
+    const config = TestBed.inject(ProjectsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
@@ -46,7 +59,7 @@ describe('ProjectsGridConfig', () => {
   });
 
   it('should set the toolbarOptions to the default settings', () => {
-    const config = TestBed.inject(FavouritesGridConfig);
+    const config = TestBed.inject(ProjectsGridConfig);
 
     expect(config.options.toolbarOptions.visible).toEqual(false);   
   });

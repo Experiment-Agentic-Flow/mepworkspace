@@ -9,24 +9,15 @@ describe('ProjectsGridColumnDefinition', () => {
       providers: [ProjectsGridColumnDefinition],
     });
   });
-
-  describe('configure custom item columns', () => {
+ 
+  describe('configure project columns', () => {
     const cases = [
-      {propertyName: 'name',  expected: { dataField: 'name', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,width: "50%"  } },
-      {propertyName: 'industry', expected: { dataField: 'industry', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,width: "50%"  }},
-      {propertyName: 'createdBy', expected: { dataField: 'createdBy', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,width: "25%"  }},
-      {
-        propertyName: 'lastModified', 
-        expected: { 
-          dataField: 'lastModified', 
-          alignment: 'left', 
-          cssClass: 'read-only-cell', 
-          minWidth: 100,
-          width: "25%" ,  
-          dataType: 'date',
-          format: 'shortDate', 
-        }},
-      {propertyName: 'sortOrder',  expected: { dataField: 'sortOrder', alignment: 'left', cssClass: 'read-only-cell', visible: false, sortOrder: 'asc' } },   
+      {propertyName: 'name',  expected: { dataField: 'name', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100 } },
+      {propertyName: 'startDate', expected: { dataField: 'startDate', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,sortOrder: 'desc'  }},
+      {propertyName: 'endDate', expected: { dataField: 'endDate', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,  }},
+      {propertyName: 'lastVisited', expected: { dataField: 'lastVisited', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,  }},
+      {propertyName: 'modifiedOn', expected: { dataField: 'modifiedOn', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,  }},
+      {propertyName: 'modifiedBy',  expected: { dataField: 'modifiedBy',  alignment: 'left', cssClass: 'read-only-cell', minWidth: 100} },   
     
     ];
     cases.forEach(testData => {
