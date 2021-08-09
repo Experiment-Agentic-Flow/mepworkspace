@@ -314,10 +314,10 @@ describe('EstimateTakeoffFacade', () => {
     const node: WbsNode = <any>{};
     const estimateLineItem: EstimateLineItem = <any>{};
 
-    subject.saveLineItem(estimateLineItem, node);
+    subject.saveLineItem(estimateLineItem, node, true);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.saveLineItem({ node: node, estimateItem: estimateLineItem })
+      EstimateTakeoffActions.saveLineItem({ node: node, estimateItem: estimateLineItem, featureWbs: true })
     );
   });
 });

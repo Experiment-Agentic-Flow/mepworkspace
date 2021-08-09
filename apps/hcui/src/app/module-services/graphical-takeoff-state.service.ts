@@ -181,8 +181,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.estimateLineItemService.reloadItems();
   }
 
-  saveLineItem(estimateItem: EstimateLineItem, node: WbsNode) {
-    this.estimateTakeoffFacade.saveLineItem(estimateItem, node);
+  saveLineItem(estimateItem: EstimateLineItem, node: WbsNode, featureWbs: boolean) {
+    this.estimateTakeoffFacade.saveLineItem(estimateItem, node, featureWbs);
   }
 
   toggleManageWbsSlider(isOpened: boolean) {

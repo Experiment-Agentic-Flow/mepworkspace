@@ -16,6 +16,7 @@ import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { WbsConfig } from '../config/wbsConfig';
 import { cloneDeep } from 'lodash';
+
 @Injectable()
 export class WbsEffects {
   WBS_REFERENCE_TREE_NAME = 'Work Breakdown';
@@ -591,13 +592,11 @@ export class WbsEffects {
           return [WbsActions.setLastUserWbsNode({ node: action.node })];
         } else {
           //check if the selected node is a default node and has a copy
-          const defaultNodeCopiesClone = cloneDeep(defaultNodeCopies);
-          const activeWbsNodesClone = cloneDeep(activeWbsNodes);
-          const defaultNodeCopy = defaultNodeCopiesClone.find(
-            (defNodeCopy) => defNodeCopy.nodeName === action.node.nodeName
+          const defaultNodeCopy = cloneDeep(defaultNodeCopies.find(
+            (defNodeCopy) => defNodeCopy.nodeName === action.node.nodeName)
           );
           const defaultNode =
-            defaultNodeCopy != null ? activeWbsNodesClone.find((node) => node.id === defaultNodeCopy.id) : undefined;
+            defaultNodeCopy != null ? cloneDeep(activeWbsNodes.find((node) => node.id === defaultNodeCopy.id)) : undefined;
 
           //if the node is a default node copy and the default node is not undefined, use the details of the default node and reactivate the copy
           //it handles the case when a user reactivates a default deleted node once an estimate line item is committed

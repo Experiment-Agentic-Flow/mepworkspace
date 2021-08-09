@@ -1426,7 +1426,7 @@ describe('WbsEffects', () => {
   });
 
   describe('setOrCreateWorkBreakdown$', () => {
-    it('should call only prepareWbsNodeCreation() when the node does not exists', () => {
+    it('should call only prepareNodeCreation() when the node does not exists', () => {
       spyOnProperty(wbsFacade, 'activeWbsNodes$').and.returnValue(of([]));
       spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([]));
       const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
@@ -1470,7 +1470,7 @@ describe('WbsEffects', () => {
       );
     });
 
-    it('should call setLastUserWbsNode() with the selected node when the selected tag exists', () => {
+    it('should call setLastUserWbsNode() with the node payload when a node has been selected', () => {
       spyOnProperty(wbsFacade, 'activeWbsNodes$').and.returnValue(of([]));
       spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([]));
 

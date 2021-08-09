@@ -636,7 +636,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     this.stateService.setSelectedLineItem(customItem);
-    this.stateService.saveLineItem(customItem, eventObject.node as WbsNode);
+    this.stateService.saveLineItem(customItem, eventObject.node as WbsNode, this.featureWbs);
     this.newCustomItem.quantity = eventObject.estimateItem.quantity;
     this.commitTakeoff();
     this.shouldDeselectCustomItemRow.next(true);
@@ -648,7 +648,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       eventObject.estimateItem.annotationGroupId = this.currentAnnotation.id;
     }
 
-    this.stateService.saveLineItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode);
+    this.stateService.saveLineItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode, this.featureWbs);
     this.stateService.setSelectedLineItem({
       ...eventObject.estimateItem,
       drawingId: this.activeDrawing?.id,

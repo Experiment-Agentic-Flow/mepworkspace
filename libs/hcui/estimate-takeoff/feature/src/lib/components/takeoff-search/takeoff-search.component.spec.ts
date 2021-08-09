@@ -324,6 +324,8 @@ describe('TakeoffSearchComponent', () => {
   });
 
   it('onEstimateLineItemSubmitted() should call saveLineItem()', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(true);
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const saveLineItemSpy = spyOn(estimateTakeoffFacade, 'saveLineItem');
     const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
@@ -336,7 +338,7 @@ describe('TakeoffSearchComponent', () => {
 
     component.onEstimateLineItemSubmitted(eventOject);
 
-    expect(saveLineItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node);
+    expect(saveLineItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node, true);
   });
 
   it('should set selectedWbsNode$ with lastUsedNode$ when featureWBS is true', () => {

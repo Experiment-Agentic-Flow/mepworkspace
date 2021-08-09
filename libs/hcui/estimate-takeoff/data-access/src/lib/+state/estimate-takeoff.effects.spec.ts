@@ -492,11 +492,7 @@ describe('EstimateTakeoffEffects', () => {
 
   describe('saveLineItem$', () => {
     it('should dispatch cacheLineItemToCreate action when featureWbs is true', () => {
-      actions$.next(EstimateTakeoffActions.saveLineItem({ node: <any>{}, estimateItem: <any>{} }));
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureWBS$').and.returnValue(of(true));
-
-      const toastServiceStub = TestBed.inject(ToastService);
+      actions$.next(EstimateTakeoffActions.saveLineItem({ node: <any>{}, estimateItem: <any>{}, featureWbs: true }));
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
@@ -506,11 +502,7 @@ describe('EstimateTakeoffEffects', () => {
     });
 
     it('should dispatch createLineItem action when featureWbs is false', () => {
-      actions$.next(EstimateTakeoffActions.saveLineItem({ node: <any>{}, estimateItem: <any>{} }));
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureWBS$').and.returnValue(of(false));
-
-      const toastServiceStub = TestBed.inject(ToastService);
+      actions$.next(EstimateTakeoffActions.saveLineItem({ node: <any>{}, estimateItem: <any>{}, featureWbs: false }));
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
