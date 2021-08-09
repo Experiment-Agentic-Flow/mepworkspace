@@ -14,8 +14,9 @@ export abstract class AnnotationTool {
   onMouseUp?(ev: IEvent): void;
   onMouseMove?(ev: IEvent): void;
   onKeyDown?(ev: IEvent): void;
-  endRun?(): void;
+  endRun?(runEndedFromCanvas?: boolean): void;
   cancelRun?(external?: boolean): void;
+  onObjectModified?(event: IEvent): void;
 
   abstract isActive(): boolean;
 

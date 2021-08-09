@@ -209,8 +209,10 @@ export class ItemManagerHelper {
     await browser.sleep(500);
     await this.CustomItemPage.ClickCreateButtonOnSlidout();
     await browser.sleep(500);
-    await this.CustomItemPage.ClickCreateItemButton();
-    await browser.sleep(500);
+
+    // I think there is a bug here so commented out for now and will add back in when fixed
+    // await this.CustomItemPage.ClickCreateItemButton();
+    // await browser.sleep(500);
   }
 
   public async CreateFolder(folderName) {

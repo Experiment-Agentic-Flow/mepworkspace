@@ -1,24 +1,42 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DxDataGridModule } from 'devextreme-angular';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { DxDataGridModule, DxNumberBoxModule, DxPopupModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { ScalesSettingsComponent } from './components/scales-settings/scales-settings.component';
+import { NewScaleComponent } from './components/new-scale/new-scale.component';
+import { DxListModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxTooltipModule, DxCheckBoxModule} from 'devextreme-angular';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { ReactiveFormsModule } from '@angular/forms';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 @NgModule({
   imports: [
     CommonModule,
     UtilsCommonModule,
-    TranslocoModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
-    DxDataGridModule
+    SharedUiModule,
+    DxDataGridModule,
+    DxPopupModule,
+    DxListModule,
+    DxSelectBoxModule,
+    DxButtonModule,
+    DxTextBoxModule,
+    DxTooltipModule,
+    DxCheckBoxModule,
+    NgSelectModule,
+    ReactiveFormsModule,
+    DxNumberBoxModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init(),
   ],
-  declarations: [ScalesSettingsComponent],
-  exports: [ScalesSettingsComponent],
+  declarations: [ScalesSettingsComponent, NewScaleComponent],
+  exports: [ScalesSettingsComponent, NewScaleComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

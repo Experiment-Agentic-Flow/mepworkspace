@@ -14,10 +14,10 @@ export class CustomItemPage {
   CreateAndCommitGraphicalButton = element(by.id('submitQuantityForm-takeoff-add-custom-item-graphical'));
   QuantityIsArrow = element(by.css('[class="ng-arrow"]'));
   CreateButtonOnSlidout = element(by.id('btnCreateNewCustomItem'));
-  CreateItemButton = element(by.id('btnCreateCustomItem'));
+  CreateItemButton = element(by.id('createButton'));
   DuplicateFolderText = element(by.css('[class="text-danger"]'));
   DuplicateItemListText = element(by.css('[class="text-danger"]'));
-  EditPencil = element(by.id('btnEdit'));
+  EditPencil = element(by.id('editButton'));
   ItemDescriptionDisplayed = element.all(by.css('[data-test-field="description"]')).get(0);
   ItemDescriptionTextbox = element(by.id('txtItemDescription'));
   ItemLibraryBreadcrumb = element.all(by.css('[class="breadcrumb-inactive"]')).get(0);
