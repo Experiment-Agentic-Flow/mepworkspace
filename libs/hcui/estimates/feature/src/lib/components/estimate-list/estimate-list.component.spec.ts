@@ -31,7 +31,7 @@ class EditEstimateStatusComponentStub {
 }
 
 @Component({ selector: 'mep-create-estimate', template: '' })
-class CreateEstimateComponentStub {
+class CreateEstimateStubComponent {
   @Input() isPopUpVisible;
 }
 
@@ -117,7 +117,7 @@ describe('ViewComponent', () => {
         UiCommonModule,
         TranslocoTestingModule
       ],
-      declarations: [EstimateListComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent), BusyStubDirective, EditEstimateStatusComponentStub, CreateEstimateComponentStub],
+      declarations: [EstimateListComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent), BusyStubDirective, EditEstimateStatusComponentStub, CreateEstimateStubComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store, useFactory: () => storeStub },
@@ -638,7 +638,7 @@ describe('ViewComponent', () => {
       }
     });
 
-  it('createEstimate should set isPopUpVisible to true when featureNewEstimates is true', () => {
+  it('createEstimate should set isCreateEstimatePopUpVisible to true when featureNewEstimates is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'featureNewEstimates$').and.returnValue(of(true));
     const testFixture = TestBed.createComponent(EstimateListComponent);
@@ -647,15 +647,15 @@ describe('ViewComponent', () => {
 
     component.createEstimate();
 
-    expect(component.isPopUpVisible).toBeTruthy();
+    expect(component.isCreateEstimatePopUpVisible).toBeTruthy();
   });
 
-  it('onClosePopup should set isPopUpVisible to false', () => {
+  it('onClosePopup should set isCreateEstimatePopUpVisible to false', () => {
     const testFixture = TestBed.createComponent(EstimateListComponent);
     const component = testFixture.componentInstance;
 
     component.onClosePopup();
 
-    expect(component.isPopUpVisible).toBeFalsy();
+    expect(component.isCreateEstimatePopUpVisible).toBeFalsy();
   });
 });

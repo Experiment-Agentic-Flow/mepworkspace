@@ -50,7 +50,7 @@ export class CreateEstimateComponent implements OnInit {
       status: [],
       submitDate: [],
       laborUnits: [],
-      measurementUnits: []
+      measurementUnits: [],
     });
 
     this.statuses = Object.entries(this.translocoService.translateObject('estimates.statuses')).map(([key, value]) => ({
@@ -58,7 +58,7 @@ export class CreateEstimateComponent implements OnInit {
       name: value,
     }));
 
-    this.isMechanicalNA = (this.industry === DiscriminatorIndustry.Mechanical) && !this.isCHLicense && !this.isUkLicense;
+    this.isMechanicalNA = this.industry === DiscriminatorIndustry.Mechanical && !this.isCHLicense && !this.isUkLicense;
     this.allowedLaborUnits = this.laborUnits.filter((laborUnit) => {
       if (laborUnit === LaborUnits.MCAALabor) {
         if (this.isMechanicalNA) {
@@ -81,11 +81,11 @@ export class CreateEstimateComponent implements OnInit {
   closePopUp() {
     this.close.emit(false);
     this.estimateForm.reset();
-    this.currentStatus=null;
-    this.currentLaborUnit=null;
+    this.currentStatus = null;
+    this.currentLaborUnit = null;
   }
 
-  setDefaultValues(){
+  setDefaultValues() {
     this.selectedMeasuringUnit = this.isUkLicense || this.isCHLicense ? 'metric' : 'imperial';
     this.currentStatus = this.statuses.filter((status) => status.type === 'draft')[0];
     if (this.isUkLicense || this.isCHLicense) {
@@ -95,7 +95,7 @@ export class CreateEstimateComponent implements OnInit {
     }
   }
 
-  onShown(){
+  onShown() {
     this.estimateNameInput.nativeElement.focus();
     this.setDefaultValues();
   }
