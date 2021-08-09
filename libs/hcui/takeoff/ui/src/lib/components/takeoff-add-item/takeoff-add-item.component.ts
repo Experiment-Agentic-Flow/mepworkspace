@@ -42,12 +42,12 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   @Input() public panelTopPosition: string = null;
   @Input() showBusy;
   @Input() selectedWbsNode: WbsNode;
-  @Input() isBaseManageWbsEnabled$: Observable<boolean>;
   @Input() userId: string = undefined;
   @Input() isServerSideCalculationsEnabled: boolean;
   @Input() sizes: string[] = [];
   @Input() isFormSubmitted = false;
   @Input() isCustomizeAssemblyEnabled: boolean;
+  @Input() isAssemblyDescriptionUniqueError = false;
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
@@ -72,10 +72,14 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   }
 
   public get submitDisabled() {
-    return (!this.itemForm || this.itemForm.invalid) ||
-      (!this.quantityControl ||
-        (!this.quantityControl.value && this.quantityControl.value !== 0) ||
-        this.quantityControl.invalid || this.quantityControl.errors);
+    return (
+      !this.itemForm ||
+      this.itemForm.invalid ||
+      !this.quantityControl ||
+      (!this.quantityControl.value && this.quantityControl.value !== 0) ||
+      this.quantityControl.invalid ||
+      this.quantityControl.errors
+    );
   }
 
   priceLaborQuantity: PriceLaborQuantity;
@@ -91,7 +95,10 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
     });
 
     if (this.isCustomizeAssemblyEnabled) {
-      this.itemForm.addControl('assemblyDescriptionFormControl', new FormControl(null, [Validators.required, Validators.maxLength(100)]));
+      this.itemForm.addControl(
+        'assemblyDescriptionFormControl',
+        new FormControl(null, [Validators.required, Validators.maxLength(100)])
+      );
     }
 
     if (this.featureWbs) {
@@ -116,7 +123,7 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
 
     // The below is reset the quantity form whenever this component closes or opens. the quantity should be part of this component form
     // allowing all child forms to be reset but the current implementation requires re-work. Raised as part of https://jira.trimble.tools/browse/HON-10950.
-    if(changes.isSliderOpened && !changes.isSliderOpened.firstChange) {
+    if (changes.isSliderOpened && !changes.isSliderOpened.firstChange) {
       this.quantityControl.reset();
     }
   }

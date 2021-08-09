@@ -13,8 +13,8 @@ import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component, Input } from '@angular/core';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import * as dialog from 'devextreme/ui/dialog';
 import { StateService } from '../application-services/state.service';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 describe('ContactsComponent', () => {
   let component: ContactsComponent;
@@ -98,6 +98,18 @@ describe('ContactsComponent', () => {
     },
   };
 
+  const confirmationDialogStub: ConfirmationDialog = <any>{
+    deleteConfirmation()  {
+      return { afterClosed$: of(undefined)}
+    },
+    quitCreateConfirmation(){
+      return { afterClosed$: of(undefined)}
+    },
+    quitEditConfirmation(){
+      return { afterClosed$: of(undefined)}
+    },
+  };
+
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
@@ -113,6 +125,7 @@ describe('ContactsComponent', () => {
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: ContactsFacade, useValue: contactsFacadeStub },
           { provide: StateService, useValue: contactsStateServiceStub },
+          { provide: ConfirmationDialog, useFactory: () => confirmationDialogStub },
         ],
       }).compileComponents();
     })
@@ -343,6 +356,7 @@ describe('ContactsComponent', () => {
     using.cases([true], [false]).it(
       'should return true if there are changes on the form and discard changes is accepted',
       fakeAsync((isEdit) => {
+        const confirmationDialog = TestBed.inject(ConfirmationDialog);
         spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
         spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
         fixture = TestBed.createComponent(ContactsComponent);
@@ -353,11 +367,14 @@ describe('ContactsComponent', () => {
         };
         component.onFormContactChanged(formChanged);
         fixture.detectChanges();
-        const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-          show() {
-            return Promise.resolve(true);
-          },
-        });
+        
+        let confirmSpy;
+        if (isEdit){
+          confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({afterClosed$: of(true)});
+          }
+          else{
+          confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(true)});
+        }
 
         const result$ = component.canDeactivate() as Observable<boolean>;
         tick(1000);
@@ -373,6 +390,7 @@ describe('ContactsComponent', () => {
     using.cases([true], [false]).it(
       'should return false if there are changes on the form and cancel discard changes',
       fakeAsync((isEdit) => {
+        const confirmationDialog = TestBed.inject(ConfirmationDialog);
         spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
         spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
         fixture = TestBed.createComponent(ContactsComponent);
@@ -383,11 +401,14 @@ describe('ContactsComponent', () => {
         };
         component.onFormContactChanged(formChanged);
         fixture.detectChanges();
-        const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-          show() {
-            return Promise.resolve(false);
-          },
-        });
+        
+        let confirmSpy;
+        if (isEdit){
+          confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({afterClosed$: of(false)});
+          }
+          else{
+          confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(false)});
+        }
 
         const result$ = component.canDeactivate() as Observable<boolean>;
         tick(1000);

@@ -64,7 +64,7 @@ export class BreadcrumbPanelComponent extends ContentPanelBase<IBreadcrumbPanelC
       });
   }
 
-  componentReady() {
+  componentBeforeInit() {
   }
 
   ngOnDestroy() {

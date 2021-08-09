@@ -15,14 +15,19 @@
   "ok": "Ok",
   "clear": "Clear",
   "cancelButton": "Cancel",
-  "deleteButton": "Delete",
-  "deleteItem": "Delete Item?",
+  "deleteButton": "Delete", 
+  "deleteItem": "Delete Item?",  
   "warningDelete": "This will permanently delete the item",
   "quitEdit": "Quit Editing?",
   "quitCreate": "Quit Creating?",
   "warningQuit": "Changes you made will not be saved",
   "quit": "Quit",
   "stay": "Stay",
+  "yesDelete": "Yes, Delete",
+  "permanentlyDeleteItem": "Permanently Delete Item?",
+  "yesQuit": "Yes, Quit",
+  "keepEditing": "Keep Editing",
+  "keepCreating": "Keep Creating",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "All",
@@ -357,7 +362,13 @@
     "graphicalTakeoffSettings": "Graphical Takeoff Settings",
     "contacts": "Contacts",
     "sites": "Sites",
-    "acountManagementNewNavigation":"Manage MyTrimble Account"
+    "acountManagementNewNavigation":"Manage MyTrimble Account",
+    "tooltip":{
+      "mainMenu": "Main menu",
+      "home": "Home",
+      "help": "Help",
+      "profile": "Profile"
+    }
   },
   "systems": {
     "title": "Define your systems",
@@ -743,7 +754,8 @@
       "listCannotBeEmpty": "Assembly item list cannot be empty",
       "deleteItemFromAssembly": "Delete item from assembly?",
       "delete": "Yes, Delete",
-      "descriptionRequired": "Description is required"
+      "descriptionRequired": "Description is required",
+      "assemblyDescriptionNotUnique": "Assembly Description must be unique"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
@@ -822,6 +834,7 @@
       "arrow": "Arrow",
       "note": "Note",
       "highlighter": "Highlighter",
+      "count": "Count",
       "currentDrawing": "Current Drawing",
       "pan": "Pan",
       "zoomIn": "Zoom In",
@@ -950,6 +963,7 @@
     "editFolderName": "Edit Folder Name",
     "editItemListName": "Edit Item List Name",
     "editName": "Edit Name",
+    "edit": "Edit",
     "delete": "Delete",
     "folder": "Folder",
     "itemList": "Item List",
