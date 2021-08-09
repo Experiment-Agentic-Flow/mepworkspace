@@ -43,7 +43,7 @@ export class ElementSelectorEffects {
       ofType(actions.initializeFilters),
       withLatestFrom(this.store$.select((store) => store.Filters)),
       switchMap(([action, store]) =>
-        this.filtersService.loadCategories(store.discipline).pipe(
+        this.filtersService.loadCategories(store.discipline, store.shape).pipe(
           map((categoriesQueryResult) =>
             actions.loadFittingsSuccess({
               fittingsList: categoriesQueryResult.categoriesList,
@@ -156,21 +156,23 @@ export class ElementSelectorEffects {
       ofType(actions.changeProductLine),
       withLatestFrom(this.store$.select((store) => store.Filters)),
       switchMap(([action, store]) =>
-        this.utilService.getSelectableProperties(store.discipline, store.fitting, store.selectedProductLine).pipe(
-          map((selectablePropertiesResult) =>
-            selectablePropertiesResult.components.length !== 0
-              ? actions.loadSelectablePropertiesContentSuccess({
-                  selectablePropertiesContent: selectablePropertiesResult.selectableItems,
-                  components: selectablePropertiesResult.components,
-                  noContent: false,
-                })
-              : actions.loadSelectablePropertiesContentSuccess({
-                  selectablePropertiesContent: selectablePropertiesResult.selectableItems,
-                  components: selectablePropertiesResult.components,
-                  noContent: true,
-                })
+        this.utilService
+          .getSelectableProperties(store.discipline, store.shape.name, store.fitting, store.selectedProductLine)
+          .pipe(
+            map((selectablePropertiesResult) =>
+              selectablePropertiesResult.components.length !== 0
+                ? actions.loadSelectablePropertiesContentSuccess({
+                    selectablePropertiesContent: selectablePropertiesResult.selectableItems,
+                    components: selectablePropertiesResult.components,
+                    noContent: false,
+                  })
+                : actions.loadSelectablePropertiesContentSuccess({
+                    selectablePropertiesContent: selectablePropertiesResult.selectableItems,
+                    components: selectablePropertiesResult.components,
+                    noContent: true,
+                  })
+            )
           )
-        )
       ),
       catchError((err) => of(actions.displayError({ newError: err })))
     )

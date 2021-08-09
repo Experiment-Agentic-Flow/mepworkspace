@@ -34,7 +34,7 @@ describe('LicenseFacade', () => {
         'TruEst_ServerSideCalculations',
         'TruEst_LC_Settings',
         'TruEst_Dev_EditCustomItems',
-        'TruEst_NewEstimates'
+        'TruEst_NewEstimates',
       ]),
     };
 
@@ -249,6 +249,21 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([true]);
     });
 
+    it('featureProWBS$ should return whether the current user has the TruEst_Dev_ProWBS feature flag', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_Dev_ProWBS: true });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureProWBS$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
     it('featureAssemblies$ should return whether the current user has the TruEst_Assemblies feature flag', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
@@ -388,21 +403,6 @@ describe('LicenseFacade', () => {
     facade.newCustomerSelection(<any>{ accountId: '1' });
 
     expect(store.dispatch).toHaveBeenCalledWith(new NewCustomerSelection(<any>{ accountId: '1' }));
-  });
-
-  it('featureBaseManageWBS$ should return whether the current user has the TruEst_Dev_BaseManageWBS feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.featureFlagData) {
-        return of(<FeatureToggleData>{ TruEst_Dev_BaseManageWBS: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureBaseManageWBS$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
   });
 
   it('featureEditCustomItems$ should return whether the current user has the TruEst_Dev_EditCustomItems feature flag', () => {

@@ -72,7 +72,6 @@ describe('GraphicalTakeoffStateService', () => {
 
     const licenseFacadeStub = <any>{
       featureWBS$: of(false),
-      featureBaseManageWBS$: of(false),
       featureFlagData$: of(),
     };
 
@@ -404,18 +403,6 @@ describe('GraphicalTakeoffStateService', () => {
     subject.saveNonTakeoffAnnotations(annotationGroup);
 
     expect(facadeSpy).toHaveBeenCalledWith(annotationGroup);
-  });
-
-  it('should return featureBaseManageWBS$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureBaseManageWBS$ = of(true);
-
-    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-    const emit = [];
-    subject.isBaseManageWbsEnabled$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
   });
 
   it('should return isManageWbsSliderOpened$ from WbsFacade', () => {
