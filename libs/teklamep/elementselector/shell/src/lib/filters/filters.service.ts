@@ -5,15 +5,9 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 
-import {
-  pipeCategories,
-  pipeFittingsCategories,
-  ductCategories,
-  ductFittingsCategories,
-} from '@hcworkspace/teklamep/elementselector/util';
-import { Property } from '@hcworkspace/teklamep/shared/data-access-msds';
+import * as util from '@hcworkspace/teklamep/elementselector/util';
+import { FilterItem } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
-
 
 @Injectable({
   providedIn: 'root',
@@ -21,18 +15,13 @@ import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 export class FiltersService {
   constructor() {}
 
-  loadCategories(discipline: string): Observable<any> {
-    let fittingsMap = new Map<string, Property[]>();
+  loadCategories(discipline: string, currentShape: FilterItem): Observable<any> {
+    const shapesList = [...util.shapes.keys()];
 
-    if (
-      !UserConfig.Category ||
-      (UserConfig.Category !== UserConfig.PipesCategory)
-    ) {
-      fittingsMap = discipline === UserConfig.PipeDiscipline ? pipeFittingsCategories : ductFittingsCategories;
-    } else {
-      fittingsMap = discipline === UserConfig.PipeDiscipline ? pipeCategories : ductCategories;
-    }
-    const categoriesList = Array.from(fittingsMap.keys());
+    const shape =
+      discipline === UserConfig.PipeDiscipline ? shapesList.find((value) => value === 'Round') : currentShape.id;
+
+    const categoriesList = util.shapes.get(shape);
     const defaultFitting = categoriesList[0];
     return of({ categoriesList, defaultFitting });
   }
