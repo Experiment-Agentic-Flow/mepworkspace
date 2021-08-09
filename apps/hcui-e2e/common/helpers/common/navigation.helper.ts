@@ -61,7 +61,6 @@ export class NavigationHelper {
   public async Estimates() {
     await this.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     await browser.sleep(3000);
-    await this.DirectlyTo(PagesResources.Customers);
     await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
   }
 
