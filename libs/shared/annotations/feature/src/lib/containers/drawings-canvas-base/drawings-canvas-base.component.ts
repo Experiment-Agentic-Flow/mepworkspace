@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
-import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -21,7 +21,7 @@ import { defaultKnownLength } from '../../utils/constants/default-known-length.m
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import * as _ from 'lodash';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
-import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
+import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -33,9 +33,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isNewApplicationNavigationEnabled$: Observable<boolean>;
   alive = true;
   drawings$: Observable<any>;
-  activeDrawing$: Observable<any> = this.stateService.selectedDrawing$;
+  activeDrawing$ = this.stateService.selectedDrawing$;
   drawingToDelete = null;
-  scales$: Observable<Scale[]>;
+  scales$ = this.stateService.allScales$;
   drawingsAndConversions$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingSearchText$ = this.drawingSearchText.asObservable();
@@ -56,7 +56,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isMetric = false;
   activeCommandId: string;
   knownLength: any = defaultKnownLength;
-  activeDrawing = null;
+  activeDrawing: Drawing = null;
   currentRotation = 0;
   activeCommand: CanvasCommand = null;
   activeCommand$: Observable<CanvasCommand>;
@@ -117,14 +117,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   /*****/
 
   constructor(
-    private annotationObjectInfo: AnnotationObjectInfo,
     private annotationSerializer: AnnotationSerializer,
     public stateService: StateService,
     public annotationsFacade: AnnotationsFacade,
     private toolsService: ToolsService,
     private translocoService: TranslocoService
   ) {
-    this.scales$ = stateService.allScales$;
     this.tools = this.toolsService.getCanvasTools();
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -185,12 +183,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.streamActiveCanvasCommand();
     this.streamActiveScale();
 
-    this.scales$.pipe(take(1)).subscribe((data) => {
+    this.stateService.allScales$.pipe(take(1)).subscribe((data) => {
       this.isMetric = data[0]?.drawingUoM.isMetric;
       this.knownLength.uom = data[0]?.drawingUoM;
     });
 
-    this.activeDrawing$.pipe(
+    this.stateService.selectedDrawing$.pipe(
       takeWhile(() => this.alive),
       filter(drawing => !!drawing)
     ).subscribe((drawing) => {
@@ -541,52 +539,75 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onDataChanged(event: any) {
-    if (event && event.action !== null) {
-      const objects = event?.data?.objects;
+    switch (event?.action) {
+      case 'save': {
+        if (!event.data) {
+          return;
+        }
 
-      switch (event.action) {
-        case 'save':
-          const isNonTakeoffAnnotation = !this.annotationObjectInfo.isTakeoffType(objects[0]);
-          if (isNonTakeoffAnnotation) {
-            const partialGroup = this.annotationSerializer.groupObjects(objects);
-            const annotationGroup = {
-              id: objects[0].groupId, // can't use estimateLineItemId, this provides consistent value whether insert or update
-              drawingId: this.activeDrawing.id,
-              estimateId: this.selectedEstimateId,
-              measureType: null,
-              estimateLineItemId: null,
-              ...partialGroup,
-            } as AnnotationGroup;
-            this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
-          } else {
-            const options = event.data.options;
-            if (
-              options.runEnded === false &&
-              options.isNew === false &&
-              event.data.objects.length > 0 &&
-              event.data.objects[0].takeoffId
-            ) {
-              // Avoid canvas refresh when annotationGroups.annotationGroup.annotations is updated. Use a new object, avoids ngOnChanges in canvas.
-              const annotationGroupsCopy = _.cloneDeep(this.annotationGroups);
-              const annotationGroup = annotationGroupsCopy.find(
-                (group) => group.estimateLineItemId === event.data.objects[0].takeoffId
-              );
-              const quantity =
-                event.data.groupCount.countedLength === 0
-                  ? event.data.groupCount.countedCount
-                  : event.data.groupCount.countedLength;
-
-              if (annotationGroup) {
-                const partialGroup = this.annotationSerializer.groupObjects(event.data.objects);
-                Object.assign(annotationGroup, partialGroup);
-
-                this.canvasAnnotationsUpdated.emit({ annotationGroup, quantity });
-              }
-            }
-          }
-          break;
+        const { objects, groupCount, options } = event.data;
+        this.saveAnnotationObjects(objects, groupCount, options);
+        break;
       }
     }
+  }
+
+  private saveAnnotationObjects(
+    objects: (Annotation & { rawShape: string })[],
+    groupCount: { countedLength: number; countedCount: number },
+    options
+  ) {
+    if (objects?.length < 1) {
+      return;
+    }
+
+    const isLinked = Boolean(objects[0].takeoffId);
+    if (isLinked) {
+      if (options?.runEnded || options?.isNew) {
+        // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
+        this.runEnded.emit();
+        return;
+      }
+      this.updateLinkedAnnotationObjects(objects, groupCount);
+    } else {
+      this.saveUnlinkedAnnotationObjects(objects);
+    }
+  }
+
+  private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
+    const partialGroup = this.annotationSerializer.groupObjects(objects);
+    const annotationGroup = {
+      id: objects[0].groupId,
+      drawingId: this.activeDrawing.id,
+      estimateId: this.selectedEstimateId,
+      measureType: null,
+      estimateLineItemId: null,
+      ...partialGroup,
+    } as AnnotationGroup;
+
+    this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
+  }
+
+  private updateLinkedAnnotationObjects(
+    objects: (Annotation & { rawShape: string })[],
+    groupCount: { countedLength: number; countedCount: number }
+  ) {
+    const estimateLineItemId = objects[0].takeoffId;
+    const existingGroup = this.annotationGroups.find(g => g.estimateLineItemId === estimateLineItemId);
+    if (!existingGroup) {
+      return;
+    }
+
+    const groupClone = _.cloneDeep(existingGroup);
+    const partialGroup = this.annotationSerializer.groupObjects(objects);
+    const annotationGroup = {
+      ...groupClone,
+      ...partialGroup,
+    };
+
+    const quantity = groupCount.countedLength === 0 ? groupCount.countedCount : groupCount.countedLength;
+
+    this.canvasAnnotationsUpdated.emit({ annotationGroup, quantity });
   }
 
   onCanvasInputRequiredEvent(event: CanvasCallback) {
