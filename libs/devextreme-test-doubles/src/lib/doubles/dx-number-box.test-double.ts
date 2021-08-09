@@ -14,4 +14,5 @@ export class DxNumberBoxTestDoubleComponent {
   @Input() validationMessageMode;
   @Input() step;
   @Input() disabled;
+  @Input() placeholder;
 }

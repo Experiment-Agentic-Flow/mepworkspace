@@ -1,16 +1,52 @@
 import { FormBuilder } from '@angular/forms';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { ItemDetailsComponent } from './item-details.component';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { Directive, Input } from '@angular/core';
+
+@Directive({ selector: '[formGroup]' })
+class FormGroupStubDirective {
+  @Input() formGroup;
+}
+
+@Directive({ selector: '[items]' })
+class ItemsStubDirective {
+  @Input() items;
+}
+
+@Directive({ selector: '[clearable]' })
+class ClearableStubDirective {
+  @Input() clearable;
+}
+
+@Directive({ selector: '[selectOnTab]' })
+class SelectOnTabStubDirective {
+  @Input() selectOnTab;
+}
+
+@Directive({ selector: '[addTag]' })
+class AddTagTabStubDirective {
+  @Input() addTag;
+}
+
+@Directive({ selector: '[placeholder]' })
+class PlaceholderStubDirective {
+  @Input() placeholder;
+}
 
 describe('ItemDetailsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [ItemDetailsComponent],
+      declarations: [ItemDetailsComponent,
+        FormGroupStubDirective,
+        ItemsStubDirective,
+        ClearableStubDirective,
+        SelectOnTabStubDirective,
+        AddTagTabStubDirective,
+        PlaceholderStubDirective],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));

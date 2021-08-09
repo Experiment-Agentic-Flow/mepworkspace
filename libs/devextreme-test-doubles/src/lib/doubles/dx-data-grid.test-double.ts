@@ -36,6 +36,7 @@ export class DxDataGridTestDoubleComponent {
   @Input() columnMinWidth;
   @Input() showColumnHeaders;
   @Input() remoteOperations;
+  @Input() wordWrapEnabled;
   @Output() onSelectionChanged = new EventEmitter<any>();
   @Output() onContentReady = new EventEmitter<any>();
 
