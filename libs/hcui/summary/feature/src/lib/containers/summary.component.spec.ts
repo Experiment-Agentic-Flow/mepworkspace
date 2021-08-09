@@ -7,8 +7,8 @@ import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { SummaryNewComponent } from './summary-new.component';
 import { SummaryComponent } from './summary.component';
-import * as dialog from 'devextreme/ui/dialog';
 import { PricedItemsComponent } from '../components/priced-items/priced-items.component';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 describe('SummaryComponent', () => {
   const stateServiceStub = {
@@ -29,6 +29,11 @@ describe('SummaryComponent', () => {
     langChanges$: of(),
   };
 
+  const confirmationDialogStub: ConfirmationDialog = <any>{
+    deleteConfirmation() {},
+    quitCreateConfirmation(){}
+  };
+
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
@@ -37,6 +42,7 @@ describe('SummaryComponent', () => {
           { provide: StateService, useFactory: () => stateServiceStub },
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: TranslocoService, useFactory: () => translocoServiceStub },
+          { provide: ConfirmationDialog, useFactory: () => confirmationDialogStub },
         ],
         imports: [RouterTestingModule],
       }).compileComponents();
@@ -113,16 +119,13 @@ describe('SummaryComponent', () => {
 
     it('should return true if cannotDeactivate flag is true and discard changes confirmation button is pressed', fakeAsync(() => {
       const fixture = TestBed.createComponent(SummaryComponent);
+      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
       const component = fixture.componentInstance;
       const cannotDeactivate = true;
       component.onCanDeactivateChanged(cannotDeactivate);
       fixture.detectChanges();
 
-      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-        show() {
-          return Promise.resolve(true);
-        },
-      });
+      const confirmSpy = spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(true)});
 
       const result$ = component.canDeactivate() as Observable<boolean>;
       tick(1000);
@@ -136,15 +139,13 @@ describe('SummaryComponent', () => {
 
     it('should return false if cannotDeactivate flag is true and cancel changes confirmation button is pressed', fakeAsync(() => {
       const fixture = TestBed.createComponent(SummaryComponent);
+      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
       const component = fixture.componentInstance;
       const cannotDeactivate = true;
       component.onCanDeactivateChanged(cannotDeactivate);
       fixture.detectChanges();
-      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-        show() {
-          return Promise.resolve(false);
-        },
-      });
+
+      const confirmSpy = spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(false)});
 
       const result$ = component.canDeactivate() as Observable<boolean>;
       tick(1000);

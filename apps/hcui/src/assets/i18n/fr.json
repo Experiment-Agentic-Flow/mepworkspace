@@ -18,15 +18,19 @@
   "deleteButton": "Supprimer",
   "deleteItem": "Supprimer l'article?",
   "warningDelete": "L'article sera supprimé définitivement.",
-  "quitEdit": "Quitter la modification?",
-  "quitCreate": "Quitter la création?",
-  "warningQuit": "Vos modifications ne seront pas enregistrées.",
+  "quitEdit": "Quitter la modification ?",
+  "quitCreate": "Quitter la création ?",
+  "warningQuit": "Vos modifications ne seront pas enregistrées",
   "quit": "Quitter",
   "stay": "Rester",
+  "yesDelete": "Oui, supprimer",
+  "permanentlyDeleteItem": "Supprimer définitivement l'article ?",
+  "yesQuit": "Oui, quitter",
+  "keepEditing": "Continuer la modification",
+  "keepCreating": "Continuer la création",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Tout",
-  "add": "Ajouter",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
@@ -376,7 +380,13 @@
     "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
     "sites": "Sites",
-    "acountManagementNewNavigation":"Gérer mon compte Trimble"
+    "acountManagementNewNavigation":"Gérer mon compte Trimble",
+    "tooltip":{
+      "mainMenu": "Menu principal",
+      "home": "Accueil",
+      "help": "Aide",
+      "profile": "Profil"
+    }
   },
   "systems": {
     "title": "Définir vos systèmes",
@@ -736,7 +746,9 @@
         "greaterThanOrEqual": "Supérieur ou égal à",
         "between": "Entre"
       },
-      "workBreakdown": "Subdivision"
+      "workBreakdown": "Subdivision",
+      "drawing": "Dessin",
+      "noDrawing": "Aucun dessin"
     },
     "addItem": {
       "takeoffItem": "Ajouter un article",
@@ -760,7 +772,8 @@
       "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide",
       "deleteItemFromAssembly": "Supprimer l'article de l'assemblage ?",
       "delete": "Oui, supprimer",
-      "descriptionRequired": "La description est requise"
+      "descriptionRequired": "La description est requise",
+      "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique"
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
@@ -832,6 +845,7 @@
       "polygon": "[Polygon]",
       "dimension": "Dimension",
       "rectangleWorkspace": "[Rectangle Workspace]",
+      "polygonWorkspace": "[Polygon Workspace]",
       "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",
@@ -965,6 +979,7 @@
     "editFolderName": "Modifier le nom du dossier",
     "editItemListName": "Modifier le nom de la liste d'articles",
     "editName": "Modifier le nom",
+    "edit": "Modifier",
     "delete": "Supprimer",
     "folder": "Dossier",
     "itemList": "Liste d'articles",
@@ -1068,6 +1083,7 @@
     "perimeter": "Périmètre",
     "area": "Zone",
     "rectangleWorkspaceLabel": "[Workspace]",
+    "polygonWorkspaceLabel": "[Polygon Workspace]",
     "stickyNoteText": "Entrer votre note",
     "copy-paste": {
       "rulesWarningMessages": {
@@ -1264,6 +1280,9 @@
     "manufacturerPlaceholder": "Saisir le fabricant"
   },
   "workBreakdownStructure": {
+    "addTag": "Ajouter une étiquette",
+    "deleteTag": "Supprimer une étiquette",
+    "tagName": "Nom de l'étiquette",
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",
       "workBreakdownPlaceholder": "Filtrer ou ajouter un nouvelle étiquette",
@@ -1636,30 +1655,5 @@
     "myContent": "Mes catalogues",
     "contacts": "Contacts",
     "sites": "Sites"
-  },
-  "userSettings": {
-    "title": "Settings",
-    "userSettings": "User Settings",
-    "verticalLength": "Vertical Length",
-    "elevation": "Elevation",
-    "adder": "Adder",
-    "adderValue": "Adder Value",
-    "showOnCanvas": "Show On Drawing",
-    "verticalLengthRequired": "Vertical Length is required",
-    "adderValueRequired": "Adder Value is required",
-    "showOnCanvasRequired": "Show On Drawing is required",
-    "adderValueValidation": "[Adder value doit être un nombre supérieur ou égal à 0]",
-    "saveUserAppSettingsSuccess": "Saved successfully",
-    "saveUserAppSettingsError": "Failed to save user app settings"
-  },
-  "polarSettings": {
-    "polarSettings": "Polar Settings",
-    "polarAngles": "Polar Angles",
-    "polarCountEnabled": "Turn Polar Mode off while counting",
-    "polarAngleRequired": "Polar Angle is required"
-  },
-  "symbolPoints": {
-    "symbolPoints": "[Symbol Points]",
-    "applyChanges": "[Apply Changes]"
   }
 }

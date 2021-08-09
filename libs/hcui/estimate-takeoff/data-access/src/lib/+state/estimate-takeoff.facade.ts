@@ -18,8 +18,9 @@ export class EstimateTakeoffFacade {
   selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
   availableLineItemSizes$ = this.store.select(estimateTakeoffQuery.getAvailableLineItemSizes);
   isLineItemDescriptionUniqueError$ = this.store.select(estimateTakeoffQuery.getIsLineItemDescriptionUniqueError);
+  isAssemblyDescriptionUniqueError$ = this.store.select(estimateTakeoffQuery.getIsAssemblyDescriptionUniqueError);
 
-  constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) { }
+  constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
 
   clearSelectedLineItem() {
     this.store.dispatch(EstimateTakeoffActions.clearSelectedLineItem());
@@ -75,5 +76,9 @@ export class EstimateTakeoffFacade {
 
   deleteAssemblyItem(assemblyItem: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.deleteAssemblyItem({ assemblyItem }));
+  }
+
+  setIsAssemblyDescriptionUniqueError(isError: boolean) {
+    this.store.dispatch(EstimateTakeoffActions.setIsAssemblyDescriptionUniqueError({ isError }));
   }
 }

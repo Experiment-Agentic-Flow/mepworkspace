@@ -2,6 +2,7 @@ import { Product, LocalesRecord } from '@hcworkspace/data-models/estimate-models
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
+  applicationId: "mep",
   production: true,
   type: 'stg',
   showToasts: true,
@@ -41,6 +42,9 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] },
   ],
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  features: {
+    copyPasteAnnotations: false,
+  },
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
   annotationsURI: 'https://stg-services.trimbleplatform.ninja/annotations',
@@ -72,6 +76,7 @@ export const environment: IEnvironment = {
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   picklistURI: 'https://stg-services.trimbleplatform.ninja/estimates/picklist',
   pricingUpdateURI: 'https://stg-services.trimbleplatform.ninja/priceupdates',
+  scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
   scheduleItemsURI: 'https://stg-services.trimbleplatform.ninja/estimates/scheduleitem',
   sitesURI: 'https://stg-services.trimbleplatform.ninja/sites/site',
   symbolPointsURI: 'https://stg-services.trimbleplatform.ninja/symbolpoint',

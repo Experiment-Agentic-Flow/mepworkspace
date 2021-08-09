@@ -9,51 +9,50 @@ export class CustomItemPage {
   EventHandler: EventHandler;
 
   CatalogNumber = element(by.id('txtCatalogNumber'));
-  // partial ID
-  CatalogNumberDisplayed = element.all(by.css('[id*=catalogNumber-]')).get(0);
-  CountBased = element.all(by.id('count-based')).get(1);
+  CatalogNumberDisplayed = element.all(by.css('[data-test-field="catalogNumber"]')).get(0);
+  CountBased = element(by.css('[class="ng-option-label"]')).all(by.id('count-based')).get(0);
   CreateAndCommitGraphicalButton = element(by.id('submitQuantityForm-takeoff-add-custom-item-graphical'));
   QuantityIsArrow = element(by.css('[class="ng-arrow"]'));
   CreateButtonOnSlidout = element(by.id('btnCreateNewCustomItem'));
-  CreateItemButton = element(by.id('btnCreateCustomItem'));
+  CreateItemButton = element(by.id('createButton'));
   DuplicateFolderText = element(by.css('[class="text-danger"]'));
   DuplicateItemListText = element(by.css('[class="text-danger"]'));
-  EditPencil = element(by.id('btnEdit'));
-  ItemDescriptionDisplayed = element.all(by.css('[id*=description-]')).get(0);
+  EditPencil = element(by.id('editButton'));
+  ItemDescriptionDisplayed = element.all(by.css('[data-test-field="description"]')).get(0);
   ItemDescriptionTextbox = element(by.id('txtItemDescription'));
   ItemLibraryBreadcrumb = element.all(by.css('[class="breadcrumb-inactive"]')).get(0);
-  ItemTypeDisplayed = element.all(by.css('[id*=itemType]')).get(0);
+  ItemTypeDisplayed = element.all(by.css('[data-test-field="itemType"]')).get(0);
   ItemTypeGraphicalTextbox = element(by.id('itemTypeInput'));
   ItemTypeTextbox = element(by.id('txtItemType')).element(by.tagName('input'));
-  LaborDisplayed = element.all(by.css('[id*=labor-]')).get(0);
+  LaborDisplayed = element.all(by.css('[data-test-field="labor"]')).get(0);
   LaborGraphicalTextbox = element.all(by.css('[data-test-field="labor"]')).get(0);
   LaborTextbox = element(by.id('txtLabor'));
   LengthBased = element(by.id('length-based'));
   LengthBasedGraphical = element.all(by.css('[class="ng-option-label"]')).get(1);
-  ManufacturerDisplayed = element.all(by.css('[id*=manufacturer]')).get(0);
+  ManufacturerDisplayed = element.all(by.css('[data-test-field="manufacturer"]')).get(0);
   ManufacturerGraphicalTextbox = element(by.id('manufacturerInput'));
   ManufacturerTextbox = element(by.id('txtManufacturer')).element(by.tagName('input'));
-  MaterialDisplayed = element.all(by.css('[id*=material]')).get(0);
+  MaterialDisplayed = element.all(by.css('[data-test-field="material"]')).get(0);
   MaterialTextbox = element(by.id('txtMaterial')).element(by.tagName('input'));
-  PriceLaborUnitDisplayed = element.all(by.css('[id*=pricePer]')).get(0);
+  PriceLaborUnitDisplayed = element.all(by.css('[data-test-field="pricePer"]')).get(0);
   PriceLaborUnitGraphicalTextbox = element
     .all(by.css('[aria-rowindex="1"]'))
     .get(0)
     .element(by.css('[aria-colindex="2"]'));
   PriceLaborUnitGraphicalTextbox2 = element(by.css('[class="dx-texteditor-input"]'));
   PriceLaborUnitTextbox = element(by.id('txtPricePer'));
-  PriceDisplayed = element.all(by.css('[id*=price]')).get(0);
+  PriceDisplayed = element.all(by.css('[data-test-field="price"]')).get(0);
   PriceGraphicalTextbox = element.all(by.css('[data-test-field="price"]')).get(0);
   PriceTextbox = element(by.id('txtPrice'));
-  QuantityIsDisplayed = element.all(by.css('[id*=quantityIs]')).get(0);
+  QuantityIsDisplayed = element.all(by.css('[data-test-field="quantityIs"]')).get(0);
   QuantityIsSelectorDropdown = element(by.id('quantity-is')).element(by.css('[class="ng-arrow-wrapper"]'));
   QuantityIsGraphicalSelectorDropdown = element
     .all(by.id('measureTypeSelect'))
     .get(0)
     .element(by.css('[class="ng-arrow-wrapper"]'));
   SaveButton = element(by.id('btnCreateNewCustomItem'));
-  SelectRow = element.all(by.css('[id*=undefined-]'));
-  SizeDisplayed = element.all(by.css('[id*=sizeString]')).get(0);
+  SelectRow = element.all(by.css('[class="dx-row dx-data-row dx-column-lines"]'));
+  SizeDisplayed = element.all(by.css('[data-test-field="sizeString"]')).get(0);
   SizeOneTextbox = element(by.id('txtSizeOne'));
   SizeThreeTextbox = element(by.id('txtSizeThree'));
   SizeTwoTextbox = element(by.id('txtSizeTwo'));

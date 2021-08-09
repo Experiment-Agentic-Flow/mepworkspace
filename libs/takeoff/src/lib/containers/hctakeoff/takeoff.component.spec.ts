@@ -57,6 +57,7 @@ import {DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent } f
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { InstructionsService } from '../../services/instructions.service';
 import { Canvas } from 'fabric/fabric-impl';
+import { StateService as CanvasStateService } from '@hcworkspace/canvas'
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -99,6 +100,7 @@ describe('TakeoffComponent', () => {
   let ticksheetStub: InstructionsService;
   let picklistsStub: PicklistsFacade;
   let takeoffStateServiceStub: StateService;
+  let canvasStateServiceStub: CanvasStateService;
 
   const mockCommand: CanvasCommand = {
     type: TOOL_TYPE.annotation,
@@ -348,6 +350,12 @@ describe('TakeoffComponent', () => {
     isNewApplicationNavigationEnabled$: of(false)
   }
 
+  canvasStateServiceStub = {
+    enableCopyPasteAnnotations$: of(true),
+    lcFeatures$: of(true),
+    newCanvasFramework$: of(true),
+  };
+
   beforeEach(async(() => {
     const logsFacade: LogsFacade = <any>{
       get allLogs$() {
@@ -408,7 +416,8 @@ describe('TakeoffComponent', () => {
         { provide: PicklistsFacade, useFactory: () => picklistsStub },
         { provide: ToolsService, useFactory: () => toolsServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: StateService, useValue: takeoffStateServiceStub }
+        { provide: StateService, useValue: takeoffStateServiceStub },
+        { provide: CanvasStateService, useValue: canvasStateServiceStub },
       ]
     }).compileComponents();
   }));

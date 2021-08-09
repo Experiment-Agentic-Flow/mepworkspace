@@ -16,22 +16,25 @@ import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsigh
 import { take } from 'rxjs/operators';
 import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils/helpers';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
+import { getShapes } from '@hcworkspace/teklamep/elementselector/util';
 
 @Component({
   selector: 'hcworkspace-element-selector-filters',
   templateUrl: './filters.component.html',
-  styleUrls: ['./filters.component.scss']
+  styleUrls: ['./filters.component.scss'],
 })
 export class FiltersComponent implements OnInit {
   categories = new Array<FilterItem>();
 
   disciplines: FilterItem[] = [];
+  shapes: FilterItem[] = [];
   searchModeOption = 'contains';
 
   searchExprOption = 'name';
   searchTimeoutOption = 0;
   minSearchLengthOption = 0;
   currentDiscipline: FilterItem;
+  currentShape: FilterItem;
   currentFitting: FilterItem;
   showDataBeforeSearchOption = false;
   currentElement: any;
@@ -47,19 +50,29 @@ export class FiltersComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.filtersStore.pipe(select(fromESShellReducer.getFittings)).subscribe(data => {
+    this.disciplines = util.disciplines;
+
+    this.filtersStore.pipe(select(fromESShellReducer.getFittings)).subscribe((data) => {
       if (data.fittingsList && data.fittingsList.length > 0) {
         this.populateAndTranslateCategories(data.fittingsList, data.fitting);
       }
     });
 
-    this.filtersStore.pipe(select(fromESShellReducer.getFiltersDisabledStatus)).subscribe(data => {
+    this.filtersStore.pipe(select(fromESShellReducer.getFiltersDisabledStatus)).subscribe((data) => {
       this.disabledFilters = data.areFiltersDisabled;
     });
 
-    if (util.disciplines && util.disciplines.length > 0) {
-      this.disciplines = util.disciplines;
-      this.currentDiscipline = util.disciplines[0];
+    this.filtersStore.pipe(select(fromESShellReducer.getDiscipline)).subscribe((data) => {
+      this.currentDiscipline = this.disciplines.find(e => e.id === data.discipline);
+    })
+
+    if (util.shapes && util.shapes.size > 0) {
+      this.filtersStore.pipe(select(fromESShellReducer.getShape)).subscribe((data) => {
+        if (data.shape) {
+          this.currentShape = data.shape;
+        }
+      });
+      this.shapes = [...util.getShapes()];
     }
   }
 
@@ -71,17 +84,16 @@ export class FiltersComponent implements OnInit {
       this.translocoService
         .selectTranslate(fittingsList)
         .pipe(take(1))
-        .subscribe(translatedValues => {
+        .subscribe((translatedValues) => {
           this.categories = translatedValues.map((translatedValue: string, index: number) => {
             return { id: fittingsList[index], name: translatedValue };
           });
           this.categories = sortObjectsArrayByProperties(this.categories, nameof<FilterItem>('name'));
           if (this.categories && fitting) {
             this.currentFitting =
-              this.categories.find(f => {
+              this.categories.find((f) => {
                 return f.id === fitting;
               }) || this.categories[0];
-
             if (UserConfig.PipesCategory === fitting) {
               this.isFitting = false;
             }
@@ -100,12 +112,48 @@ export class FiltersComponent implements OnInit {
 
     if (!this.currentDiscipline || (this.currentDiscipline && this.currentDiscipline.name !== event.itemData.name)) {
       this.currentDiscipline = event.itemData;
+      if (this.currentDiscipline.name === UserConfig.PipeDiscipline) {
+        this.currentShape = getShapes().find((value) => value.name === 'Round');
+        this.filtersStore.dispatch(
+          fromESShellAction.changeShape({
+            newShape: this.currentShape,
+          })
+        );
+      }
       this.filtersStore.dispatch(
         fromESShellAction.changeDiscipline({
-          newDiscipline: event.itemData.id
+          newDiscipline: event.itemData.id,
         })
       );
     }
+    this.filtersStore.dispatch(
+      fromESShellAction.initializeFilters({
+        editComponent: null,
+      })
+    );
+  }
+
+  /**
+   * Selects shape
+   */
+  selectShape(event: any) {
+    if (!event.itemData) {
+      return;
+    }
+
+    if (!this.currentShape || (this.currentShape && this.currentShape.name !== event.itemData.name)) {
+      this.currentShape = event.itemData;
+      this.filtersStore.dispatch(
+        fromESShellAction.changeShape({
+          newShape: event.itemData,
+        })
+      );
+    }
+    this.filtersStore.dispatch(
+      fromESShellAction.initializeFilters({
+        editComponent: null,
+      })
+    );
   }
 
   /**
@@ -121,12 +169,12 @@ export class FiltersComponent implements OnInit {
       this.currentFitting = event.itemData;
       this.filtersStore.dispatch(
         fromESShellAction.changeFitting({
-          newFitting: event.itemData.id
+          newFitting: event.itemData.id,
         })
       );
 
       this.aptrinsicService.aptrinsicTrack(AptrinsicService.changeFitting, {
-        [AptrinsicService.newFitting]: this.currentFitting.name
+        [AptrinsicService.newFitting]: this.currentFitting.name,
       });
     }
   }
@@ -140,7 +188,7 @@ export class FiltersComponent implements OnInit {
     this.currentElement = event.element;
     this.dropdownContent = document.querySelector(util.dropdownContent);
 
-    this.inputContains = items.some(a => a.name.toUpperCase().includes(event.event.target.value.toUpperCase()));
+    this.inputContains = items.some((a) => a.name.toUpperCase().includes(event.event.target.value.toUpperCase()));
 
     if (this.inputContains) {
       this.removeMarginDropdown();

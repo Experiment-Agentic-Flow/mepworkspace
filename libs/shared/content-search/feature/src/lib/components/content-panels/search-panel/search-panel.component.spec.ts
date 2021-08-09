@@ -20,10 +20,10 @@ describe('SearchPanelComponent', () => {
       searchProviders: null,
       searchProviderChanged: new EventEmitter<string>(),
     } as ISearchPanelComponent;
-  }
+  };
   beforeEach(
     waitForAsync(() => {
-      const componentCreatorServiceStub = MockService(ComponentCreatorService,{
+      const componentCreatorServiceStub = MockService(ComponentCreatorService, {
         loadComponent() {
           return EMPTY;
         },
@@ -90,6 +90,20 @@ describe('SearchPanelComponent', () => {
 
       expect(mockComponent.searchText).toEqual('Search Text');
     });
+
+    it('should load multiple providers to support search multiple providers content', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1' });
+      searchProviderFacade.searchProviders$ = of(<any>[{ id: '1' }, { id: '2' }]);
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+
+      const mockComponent = getMockSearchComponent();
+
+      componentCreatorService.loadComponent = () => of(mockComponent);
+      component.ngOnInit();
+
+      expect(mockComponent.searchProviders).toEqual(<any>[{ id: '1' }, { id: '2' }]);
+    });
   });
 
   describe('Search Bar Component Outputs', () => {
@@ -108,6 +122,23 @@ describe('SearchPanelComponent', () => {
       mockComponent.searchTermChange.emit('search-term');
 
       expect(searchFacade.updateSearchTerm).toHaveBeenCalledWith('search-term');
+    });
+
+    it('should select the provider to search the content of the provider', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1' });
+      searchProviderFacade.searchProviders$ = of(<any>[{ id: '1' }, { id: '2' }]);
+      spyOn(searchProviderFacade, 'selectSearchProvider')
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      
+      const mockComponent = getMockSearchComponent();
+
+      componentCreatorService.loadComponent = () => of(mockComponent);
+      component.ngOnInit();
+
+      mockComponent.searchProviderChanged.emit('2');
+
+      expect(searchProviderFacade.selectSearchProvider).toHaveBeenCalledWith('2');
     });
 
     it('should clear the search term when the user clicks clear', () => {

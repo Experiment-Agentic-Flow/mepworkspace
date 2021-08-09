@@ -77,5 +77,5 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
     });
   }
 
-  componentReady() { }
+  componentBeforeInit() { }
 }

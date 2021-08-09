@@ -161,7 +161,7 @@ export class EstimateListComponent implements OnInit, OnDestroy {
   deleteEstimate(estimate: EstimateCard) {
     const result = custom({
       title: this.translationEstimates.deleteEstimate,
-      message:
+      messageHtml:
         this.translationEstimates.warningDelete +
         '<strong>' +
         estimate.name +

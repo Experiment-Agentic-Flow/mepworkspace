@@ -99,5 +99,5 @@ export class ItemManagerService {
     const url = `${this.config.favoriteURI}/${favoriteId}/items`;
     return this.httpClient.post<any>(url, [favoriteListItem],{ headers: { "No-Toast-On-Error" : "true" }});
   }
-  
+
 }

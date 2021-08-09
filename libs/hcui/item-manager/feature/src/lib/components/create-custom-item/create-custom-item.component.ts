@@ -32,33 +32,21 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   @Input() isEUContent: boolean;
   @Input() industry: DiscriminatorIndustry;
   @Input() formTitle : string;
-  _selectedItem: CustomItemFormModel
-  @Input() set selectedItem(value: CustomItemFormModel){
-    this._selectedItem = value;
-    if (this._selectedItem){
-        this.inEditMode = true;
-        this.editForm(this._selectedItem);
-    }
-    else {
-      this.inEditMode = false;
-      this.setFormData();
-    }
-  }
-
+  @Input() selectedItem: CustomItemFormModel
+  @Input() inEditMode: boolean;
   @Input() isSliderOpen: boolean;
 
   @Output() createCustomItem = new EventEmitter();
   @Output() editCustomItem = new EventEmitter();
   @Output() updateCreateItemFormState = new EventEmitter();
   @Output() cancelEditClicked = new EventEmitter();
-  @Output() onClosePanel = new EventEmitter();
+  @Output() closeSliderPanel = new EventEmitter();
 
-  inEditMode = false;
   createCustomItemViewModel: CustomItemFormModel;
   alive = true;
   isElectricalIndustry = false;
   customItemForm: FormGroup;
-  isFormSubmitted = false;
+  isFormSubmitted = false; // part of form validation criteria
   isChanged = false;
   quantityIs: Array<QuantityType> = [
     { value: QuantityIs.CountBased, localizedLabelKey: 'count-based' },
@@ -124,19 +112,19 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     }
 
     if (this.customItemForm.valid) {
-      if (this._selectedItem){
+      if (this.inEditMode){
         this.editCustomItem.emit(this.customItemForm.value);
       }
       else{
         this.createCustomItem.emit(this.customItemForm.value);
         this.clearForm();
       }
-
+      this.isFormSubmitted = false;
     }
   }
 
   closePanel() {
-    this.onClosePanel.emit();
+    this.closeSliderPanel.emit();
   }
 
   ngOnInit() {  }
@@ -146,21 +134,19 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   }
 
   clearForm() {
-    if (!this._selectedItem){
+    if (!this.inEditMode){
       this.createCustomItemViewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-      this.isFormSubmitted = false;
       this.customItemForm.reset({
         pricePer: this.createCustomItemViewModel.pricePer,
-        quantityIs: this.createCustomItemViewModel.quantityIs
+        quantityIs: this.createCustomItemViewModel.quantityIs,
+        description: this.createCustomItemViewModel.description
       });
       this.setSizeFieldsDisabled();
-      this.itemCatalogDescription?.txtItemDescription.nativeElement.focus();
       this.updateCreateItemFormState.emit(this.customItemForm.value);
     }
     else{
       this.cancelEditClicked.emit();
     }
-    
   }
 
   clearDescription() {
@@ -168,6 +154,14 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   }
 
   onOpen() {
+    this.isFormSubmitted = false;
+    if (this.inEditMode) {
+      this.editForm(this.selectedItem);
+    }
+    else {
+      this.setFormData();
+    }
+    
     if (this.itemCatalogDescription && this.itemCatalogDescription.txtItemDescription) {
       this.itemCatalogDescription.txtItemDescription.nativeElement.focus();
     }
@@ -176,7 +170,9 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   //Happens when you change any field on the form.
   public onChange($event) {
     if(!this.inEditMode){
-      this.updateCreateItemFormState.emit(this.customItemForm.getRawValue()); // getRawValue includes disabled sizes, .value does not (https://stackoverflow.com/questions/40148102/angular-2-disabled-controls-do-not-get-included-in-the-form-value)
+      // getRawValue includes disabled sizes, .value does not
+      // https://stackoverflow.com/questions/40148102/angular-2-disabled-controls-do-not-get-included-in-the-form-value
+      this.updateCreateItemFormState.emit(this.customItemForm.getRawValue()); 
     }
   }
 
@@ -227,7 +223,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     this.isFormSubmitted = false;    
     this.customItemForm.reset(
       {
-        description:customItemViewModel.description,
+        description: customItemViewModel.description,
         catalogNumber: customItemViewModel.catalogNumber,
         price: customItemViewModel.price,
         pricePer: customItemViewModel.pricePer,
@@ -239,14 +235,14 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
         itemType: customItemViewModel.itemType,
         manufacturer: customItemViewModel.manufacturer,
         quantityIs: customItemViewModel.quantityIs
-  });
-    this.itemCatalogDescription.txtItemDescription.nativeElement.focus();
+      });
   }
 
 
   public createFormObject(viewModel: CustomItemFormModel) {
-    if (!viewModel)
+    if (!viewModel) {
       return null;
+    }
 
     return this.formBuilder.group({
       description: [viewModel.description, [Validators.required, Validators.maxLength(100)]],

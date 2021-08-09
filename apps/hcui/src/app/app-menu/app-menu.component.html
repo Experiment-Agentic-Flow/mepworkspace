@@ -36,6 +36,18 @@
           <span class="menu-text">{{ menuTop.text }}</span>
         </div>
       </a>
+
+	   <dx-tooltip
+     *ngIf="!sidebarExpanded && (!expanded ||  expanded && menuTop.items.length == 0)"
+     target="#{{ menuTop.id }}"
+     position="right"
+     showEvent="dxhoverstart"
+     hideEvent="dxhoverend"
+   >
+     <div *dxTemplate="let data of 'content'">
+       <p>{{ menuTop.text }}</p>
+     </div>
+   </dx-tooltip>
     </li>
   </ul>
 </div>
@@ -78,6 +90,17 @@
           <span class="menu-text">{{ menuBottom.text }}</span>
         </div>
       </a>
+      <dx-tooltip
+      *ngIf="!sidebarExpanded"
+      target="#{{ menuBottom.id }}"
+      position="right"
+      showEvent="dxhoverstart"
+      hideEvent="dxhoverend"
+    >
+      <div *dxTemplate="let data of 'content'">
+        <p>{{ menuBottom.text }}</p>
+      </div>
+    </dx-tooltip>
     </li>
   </ul>
 </div>
