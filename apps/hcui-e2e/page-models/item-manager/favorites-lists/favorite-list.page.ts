@@ -14,7 +14,7 @@ export class FavoritesListPage {
   CreateButton = element(by.id('modalSubmit'));
   CreateListButton = element(by.id('createButton'));
   DataTestFieldName = element.all(by.css('[data-test-field="name"]'));
-  DeleteButtonPopup = element(by.css('[aria-label="Delete"]'));
+  DeleteButtonPopup = element(by.id('modalSubmit'));
   ElectricalIndustry = element.all(by.css('[class="ng-option-label"]')).get(1);
   FavoritesListsLink = element(by.id('Favorites Lists'));
   FavoritesListNameTextbox = element(by.id('favouriteNameInput'));
@@ -29,7 +29,7 @@ export class FavoritesListPage {
   MechanicalIndustry = element.all(by.css('[class="ng-option-label"]')).get(0);
   SearchIcon = element(by.id('btnSearch'));
   SizeDisplayed = element.all(by.css('[data-test-field="size"]')).get(0);
-  TrashCanIcon = element(by.id('deleteContainer'));
+  TrashCanIcon = element(by.id('deleteButton'));
   TypeHereToSearchTextbox = element(by.id('contentSearchInput'));
   XButton = element(by.id('closePanel'));
 

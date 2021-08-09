@@ -9,6 +9,7 @@ import { EstimatesPage } from '../../page-models/estimates/estimates.page';
 
 describe('Visual Create Estimate United States', () => {
   const _customerHelper = new CustomerHelper();
+  const _itemManagerHelper = new ItemManagerHelper();
   const _navigationHelper = new NavigationHelper();
 
   beforeAll(async () => {
@@ -21,11 +22,12 @@ describe('Visual Create Estimate United States', () => {
   });
 
   afterAll(async () => {
-    await new ItemManagerHelper().Cleanup();
+    await _itemManagerHelper.Cleanup();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
   it('Create Estimate - Measurement Units (Region: United States)', async () => {
+    await _itemManagerHelper.Cleanup();
     await new EstimatesPage().ClickCreateYourFirstEstimateButton();
     expect(await new CreateEstimatePage().GetMeasurementUnitsValue()).toBe(CommonResources.USCustomaryUnits);
   });
