@@ -1,6 +1,6 @@
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
-import { hot } from '@nrwl/angular/testing';
+import { cold, getTestScheduler, hot } from '@nrwl/angular/testing';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -16,7 +16,8 @@ describe('ScalesEffects', () => {
 
   const scalesService: ScalesService = <any>{
     getScales() { },
-    createScale() { }
+    createScale() { },
+    deleteScale() { }
   };
 
   beforeEach(() => {
@@ -90,6 +91,32 @@ describe('ScalesEffects', () => {
       expect(effects.createScale$).toBeObservable(hot('a', {a: ScalesActions.createScaleError()}));
     });
   });
+
+  describe('deleteScale$', () => {
+    it('should make an API request to delete a scale', () => {
+      actions$ = hot('a', { a: ScalesActions.deleteScale({ scaleId: 'test-id' }) });
+
+      const scalesServiceStub = TestBed.inject(ScalesService);
+      const drawingServiceSpy = spyOn(scalesServiceStub, 'deleteScale').and.returnValue(cold('a|', {}));
+
+      const subject: ScalesEffects = TestBed.inject(ScalesEffects);
+      subject.deleteScale$.subscribe();
+      getTestScheduler().flush();
+
+      expect(drawingServiceSpy).toHaveBeenCalledWith('test-id');
+    });
+
+    it('should fire a deleteScaleFailed action with deleteScale error', () => {
+      const scalesService = TestBed.inject(ScalesService);
+      const mockScale = <any>{ scaleId: 'test-id' };
+      actions$ = hot('a', { a: ScalesActions.deleteScale(mockScale) });
+
+      const serviceSpy = spyOn(scalesService, 'deleteScale').and.returnValue(<any>throwError(''));
+      effects = TestBed.inject(ScalesEffects);
+      expect(effects.deleteScale$).toBeObservable(hot('a', { a: ScalesActions.deleteScaleFailed() }));
+    });
+  });
+  
 });
 
 

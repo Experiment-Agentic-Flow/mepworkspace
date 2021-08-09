@@ -12,14 +12,14 @@ export class ScalesFacade {
   isSavingScale$ = this.store.select(scalesQuery.isSavingScale);
   isPopupVisible$ = this.store.select(scalesQuery.isPopupVisible);
   disableDeleteScale$ = this.store.select(scalesQuery.disableDeleteScale);
-  selectedScale$ = this.store.select(scalesQuery.selectedScale);
   scaleCreated$ = this.store.select(scalesQuery.createdScale);
 
   constructor(private store: Store<ScalesPartialState>) { }
   loadScales = () => this.store.dispatch(ScalesActions.loadScales());
   openCreateScaleDialog = () => this.store.dispatch(ScalesActions.openCreateScaleDialog());
   cancelScaleDialog = () => this.store.dispatch(ScalesActions.cancelCreateScaleDialog());
-  createScale = (scale: Scale) => this.store.dispatch(ScalesActions.createScale( { payload: scale }));
-  selectScale = (scaleId: string) => this.store.dispatch(ScalesActions.selectScale( { scaleId }));
+  createScale = (scale: Scale) => this.store.dispatch(ScalesActions.createScale({ payload: scale }));
+  setSelectedScale = (scaleId: string) => this.store.dispatch(ScalesActions.setSelectedScale({ scaleId }));
   clearSelectedScale = () => this.store.dispatch(ScalesActions.clearSelectedScale());
+  deleteScale = (scaleId: string) => this.store.dispatch(ScalesActions.deleteScale({ scaleId }));
 }

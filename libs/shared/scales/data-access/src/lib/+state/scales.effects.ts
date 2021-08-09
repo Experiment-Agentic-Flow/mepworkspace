@@ -36,5 +36,18 @@ export class ScalesEffects {
         catchError(_ => of(ScalesActions.createScaleError()))
       )
     })
-  ))
+  ));
+
+  deleteScale$ = createEffect(() => this.actions$.pipe(
+    ofType(ScalesActionTypes.deleteScale),
+    switchMap((action: any) => {
+      return this.scalesService.deleteScale(action.scaleId).pipe(
+        map(_ => {
+          return ScalesActions.deleteScaleSuccess(action.scaleId);
+        }),
+        catchError(_ => of(ScalesActions.deleteScaleFailed()))
+      );
+    })
+  ));
+  
 }

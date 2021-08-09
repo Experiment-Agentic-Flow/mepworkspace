@@ -22,6 +22,12 @@ export class ScalesService {
     return this.http.post(this.env.scalesURI, scale.payload);
     //return of(scale.payload);
   }
+
+  deleteScale(scaleId: string): Observable<any> {
+    const url = `${this.env.scalesURI}/${scaleId}`;
+    return this.http.delete(url);
+  }
+
   // private getScalesData(): string {
   //    return ` [ {"id":132556,"name": "1/32 \\\" = 1 \'" ,"screenLength": 0.125,"screenLengthUoM":"Inches","drawingLength": 8,"drawingUoM":"Meters","category":"Metric"},
   //               {"id":132557,"name": "1/16 \\\" = 1\'","screenLength": 0.1875,"screenLengthUoM":"Inches","drawingLength": 5,"drawingUoM":"Meters","category":"Metric"},

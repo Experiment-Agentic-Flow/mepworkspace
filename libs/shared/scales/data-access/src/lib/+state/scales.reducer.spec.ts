@@ -90,23 +90,23 @@ describe('Scales Reducer', () => {
     });
   });
 
-  describe('selectScale', () => {
-    it('should set the selectedScale', () => {
-      const action = scalesActions.selectScale({ scaleId: 'test-id'});
+  describe('setSelectedScale', () => {
+    it('should set the setSelectedScale', () => {
+      const action = scalesActions.setSelectedScale({ scaleId: 'test-id'});
       const result: ScalesState = reducer(initialState, action);
 
       expect(result).toBeDefined();
-      expect(result.selectedScale).toEqual('test-id');
+      expect(result.selectedScaleId).toEqual('test-id');
     });
   });
 
-  describe('clearSelectedScale', () => {
+  describe('clearSelectedScaleId', () => {
     it('should clear the selected', () => {
       const action = scalesActions.clearSelectedScale();
       const result: ScalesState = reducer(initialState, action);
 
       expect(result).toBeDefined();
-      expect(result.selectedScale).toBeNull();
+      expect(result.selectedScaleId).toBeNull();
     });
   });
 
@@ -116,8 +116,20 @@ describe('Scales Reducer', () => {
       const result: ScalesState = reducer(initialState, action);
 
       expect(result).toBeDefined();
-      expect(result.selectedScale).toBeNull();
+      expect(result.selectedScaleId).toBeNull();
       expect(result.scales).toEqual(result.scales.filter(x => x.id !== 'test-id'));
     });
   });
+
+  it('should remove a scale id in the list of scales', () => {
+    let initialState: ScalesState = <any>{
+      scales: [{ name: 'Scale1', id: '1111' }, { name: 'Scale2', id: '2222' }],
+    };
+    const initialAction = scalesActions.deleteScaleSuccess({scaleId:'1111'});
+    const newState: ScalesState = reducer(initialState, initialAction);
+
+    expect(newState.scales.length).toBe(1);
+    expect(newState.selectedScaleId).toBeNull();
+  });
+
 });
