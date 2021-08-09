@@ -29,6 +29,7 @@ export interface IFeatureToggle {
   TruEst_LC_IsometricScale: boolean;
   TruEst_LC_CopyPasteAnnotations: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
+  TruEst_ProFixedWBS: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -65,6 +66,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_IsometricScale: boolean;
   TruEst_LC_CopyPasteAnnotations: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
+  TruEst_ProFixedWBS: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -100,5 +102,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_CustomizeAssembly: false,
   TruEst_LC_IsometricScale: false,
   TruEst_LC_CopyPasteAnnotations: false,
-  TruEst_DuplicateRowAuditTrail: false
+  TruEst_DuplicateRowAuditTrail: false,
+  TruEst_ProFixedWBS: false,
 };
