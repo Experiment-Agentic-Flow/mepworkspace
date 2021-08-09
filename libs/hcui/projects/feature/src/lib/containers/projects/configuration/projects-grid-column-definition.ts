@@ -22,7 +22,8 @@ export class ProjectsGridColumnDefinition {
     format: this.translocoService.translate('dateFormat'),
     caption: this.translocoService.translate('startDate'),
     cssClass: 'read-only-cell',
-    minWidth: 100
+    minWidth: 100,
+    sortOrder:"desc"
   });
 
   endDate = createColumnOptions({

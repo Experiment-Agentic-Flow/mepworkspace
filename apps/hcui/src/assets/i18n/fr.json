@@ -31,6 +31,11 @@
   "keepCreating": "Continuer la création",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
+  "startDate": "Date de début",
+  "endDate": "Date de fin",
+  "lastVisited": "Dernier visité",
+  "modifiedOn": "Modifié le",
+  "modifiedBy": "Modifié par",
   "allText": "Tout",
   "estimates": {
     "createEstimate": "Créer une offre",

@@ -39,8 +39,39 @@ export class ProjectsComponent implements OnInit {
         endDate: new Date(2021,7,4),
         lastVisited: new Date(2021,6,25),
         modifiedOn: new Date(2021,6,21), 
+        modifiedBy: "Ken Adams"        
+      },
+      {
+        name: "Project 1",
+        startDate: new Date(2021,4,3),
+        endDate: new Date(2021,7,4),
+        lastVisited: new Date(2021,6,25),
+        modifiedOn: new Date(2021,6,21), 
         modifiedBy: "Ken Adams"
-
+      },
+      {
+        name: "Project 2",
+        startDate: new Date(2020,11,4),
+        endDate: new Date(2021,3,31),
+        lastVisited: new Date(2021,6,25),
+        modifiedOn: new Date(2021,6,21), 
+        modifiedBy: "Ken Adams"
+      },
+      {
+        name: "Project 3",
+        startDate: new Date(2021,2,28),
+        endDate: new Date(2021,7,4),
+        lastVisited: new Date(2021,6,25),
+        modifiedOn: new Date(2021,6,21), 
+        modifiedBy: "Ken Adams"
+      },
+      {
+        name: "Project 4",
+        startDate: new Date(2021,5,19),
+        endDate: new Date(2021,7,4),
+        lastVisited: new Date(2021,6,25),
+        modifiedOn: new Date(2021,6,21), 
+        modifiedBy: "Ken Adams"
       }
     ]
 
@@ -95,7 +126,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   onProjectSelected(e){
-    
+
   }
 
 }
