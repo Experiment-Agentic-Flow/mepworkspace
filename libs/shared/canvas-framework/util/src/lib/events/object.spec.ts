@@ -26,6 +26,11 @@ describe('ObjectEvents', () => {
       },
     };
 
+    spyOn(ActiveCanvas.circleAreaText, 'set');
+    spyOn(ActiveCanvas.circleLengthText, 'set');
+    spyOn(ActiveCanvas.rectangleAreaText, 'set');
+    spyOn(ActiveCanvas.rectangleLengthText, 'set');
+
     spyOn(Calculate, 'setAndRenderPolygonArea');
     spyOn(Calculate, 'setAndRenderPolygonPerimeter');
 
@@ -36,7 +41,9 @@ describe('ObjectEvents', () => {
 
     spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => spyResults.Selector.getObjectGroup[groupId] || []);
 
+    spyOn(Utilities, 'clearCanvasTextObjects');
     spyOn(Utilities, 'deselectObjectsByGroup');
+    spyOn(Utilities, 'displayAreaAndPerimeter');
     spyOn(Utilities, 'selectObjectsByGroup');
   });
 
@@ -247,14 +254,18 @@ describe('ObjectEvents', () => {
           groupType: testCase.groupType,
           type: testCase.type,
           groupId: 'testGroupId',
+          length: 10.596,
+          area: 45.785,
         };
 
         CanvasMocks.fireSelectionCreated(ActiveCanvas.canvas, object);
 
         if (testCase.expected) {
           expect(Utilities.selectObjectsByGroup).toHaveBeenCalled();
+          expect(Utilities.displayAreaAndPerimeter).toHaveBeenCalledWith(object);
         } else {
           expect(Utilities.selectObjectsByGroup).not.toHaveBeenCalled();
+          expect(Utilities.displayAreaAndPerimeter).not.toHaveBeenCalled();
         }
 
         if (testCase.groupType === 'polygonWorkspaceCircle' || testCase.groupType === 'polygonCircle') {
@@ -330,12 +341,24 @@ describe('ObjectEvents', () => {
         jasmine.objectContaining({ name: Constants.CALLBACK.selectionClearedCallBack })
       );
     });
+
+    it('should call Utilities.clearCanvasTextObjects()', () => {
+      CanvasMocks.fireSelectionCleared(ActiveCanvas.canvas);
+
+      expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
+    });
   });
 
   describe('object:moving events', () => {
     beforeEach(() => {
       ActiveCanvas.processEvent = { moving: true } as any;
       ActiveTool.tool = { name: '' } as any;
+    });
+
+    it('should call Utilities.clearCanvasTextObjects()', () => {
+      CanvasMocks.fireObjectModified(ActiveCanvas.canvas, {});
+
+      expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
     });
 
     describe('polygon', () => {

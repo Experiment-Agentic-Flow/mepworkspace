@@ -22,9 +22,6 @@ describe('EstimateTakeoffStateService', () => {
     get featureWBS$() {
       return EMPTY;
     },
-    get featureBaseManageWBS$() {
-      return EMPTY;
-    },
   };
   const estimatesFacadeStub = <any>{
     get selectedEstimateRegion$() {
@@ -232,18 +229,6 @@ describe('EstimateTakeoffStateService', () => {
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
     service.lastUsedNode$.subscribe((res) => result.push(res));
-
-    expect(result[0]).toEqual(expected);
-  });
-
-  it('should set isBaseManageWbsEnabled$ with the isBaseManageWbsEnabled$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    const expected = true;
-    spyOnProperty(licenseFacade, 'featureBaseManageWBS$').and.returnValue(of(expected));
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    const result = [];
-    service.isBaseManageWbsEnabled$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expected);
   });
