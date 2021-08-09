@@ -16,13 +16,14 @@ import { AddTakeoffItemSliderPage, AssemblyDetailsGrid } from "../../../../page-
 import { AssemblyDetailsGridColumns } from "../../../../page-models/estimates/takeoff/assembly-details-grid.columns";
 import { protractor } from "protractor/built/ptor";
 import { EstimateTakeoffPage } from "../../../../page-models/estimates/takeoff/estimate-takeoff.page";
+import { DrawingsPage } from "../../../../page-models/estimates/estimate-setup/drawings.page";
 
 describe('Full screen takeoff, Assembly takeoff slider tests', () => {
     beforeAll(async () => {
         if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
             await new NavigationHelper().LogonToSite(
-                browser.params.login.username,
-                browser.params.login.password
+                browser.params.regionLogin.email,
+                browser.params.regionLogin.password
             );
         } else {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
@@ -32,10 +33,9 @@ describe('Full screen takeoff, Assembly takeoff slider tests', () => {
     describe('US Electrical Company - Assembly takeoff slider tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'AssemblyTakeoffSliderTests', 'AssemblyTakeoffSliderId');
         beforeAll(async () => {
-            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
-            await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
+            await new DrawingsPage().ClickContinueWithoutDrawingsLink();
             await new EstimateTakeoffPage().clickSearchButton();
             await new SearchHelper().selectSourceAndSearch('Steel Strut 4 x Beam Clamp + Bolt + Washer', ContentSourceResources.Assemblies);
             await new SearchPage().selectassmbly(1);

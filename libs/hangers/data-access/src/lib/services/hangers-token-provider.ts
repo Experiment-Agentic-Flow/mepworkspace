@@ -21,7 +21,7 @@ export class HangersTokenProvider extends TokenProvider {
     this.store
       .select(getHangersState)
       .pipe(take(1))
-      .subscribe(s => (token = s.accessToken));
+      .subscribe((s) => (token = s.accessToken));
     return token;
   }
 }

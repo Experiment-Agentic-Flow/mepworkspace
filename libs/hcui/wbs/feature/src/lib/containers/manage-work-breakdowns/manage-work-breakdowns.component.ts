@@ -32,7 +32,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   tagName = createColumnOptions({
     dataField: 'nodeName',
     cssClass: 'read-only-cell',
-    caption: 'Tag Name',
+    caption: this.translocoService.translate('workBreakdownStructure.tagName'),
     allowEditing: true,
     validationRules: [
       createRequiredRule({
@@ -122,12 +122,12 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
       {
         location: 'after',
         template: 'addAction',
-        tooltipText: this.translocoService.translate('add'),
+        tooltipText: this.translocoService.translate('workBreakdownStructure.addTag'),
       },
       {
         location: 'after',
         template: 'deleteAction',
-        tooltipText: this.translocoService.translate('deleteButton'),
+        tooltipText: this.translocoService.translate('workBreakdownStructure.deleteTag'),
         disableItem$: this.isDeleteButtonEnabled$.pipe(map((isDeleteButtonEnabled) => !isDeleteButtonEnabled)),
       },
     ] as MEPToolbarItem[];
@@ -242,7 +242,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   onSavingWbs(event: { changes?: any[] }) {
     //the insert case handles both creation of a new node and reactivation of an existing deleted node
     if (event.changes[0].type === 'insert') {
-      const nodeName = event.changes[0].data.nodeName;
+      const nodeName = event.changes[0].data.nodeName.trim();
       const nodeMarkedForDeleteIndex = this.nodesToBeDeleted.findIndex((node) => node.nodeName === nodeName);
 
       if (nodeMarkedForDeleteIndex !== -1) {

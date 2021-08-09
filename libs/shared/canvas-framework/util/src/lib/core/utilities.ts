@@ -105,12 +105,20 @@ export default class Utilities {
       case 'stickyNote':
         object.hasControls = object.hasBorders = true;
         break;
-      case 'polygon':
-        object.hasControls = object.hasBorders = true;
-        object.hasRotatingPoint = true;
+      case 'polygonWorkspace':
+        object.hasControls = object.hasBorders = false;
+        object.objectCaching = false;
+        object.hasRotatingPoint = false;
         object.lockScalingX = true;
         object.lockScalingY = true;
-        object.lockRotation = false;
+        break;
+    case 'polygon':
+        object.hasControls = object.hasBorders = false;
+        object.objectCaching = false;
+        object.hasRotatingPoint = false;
+        object.lockScalingX = true;
+        object.lockScalingY = true;
+        object.lockRotation = true;
         break;
       default:
         object.hasControls = object.hasBorders = false;
@@ -423,6 +431,7 @@ export default class Utilities {
       !objectStyles.isTakeoff &&
       ((object.groupType !== 'arrow' && object.type === 'circle') ||
         object.type === 'rectangleWorkspace' ||
+        object.type === 'polygonWorkspace' ||
         object.type === 'rect' ||
         object.type === 'polygon' ||
         object.groupType === 'searchBox')
@@ -789,5 +798,45 @@ export default class Utilities {
     });
 
     return Promise.all(promises);
+  }
+
+  static displayAreaAndPerimeter(object: any) {
+    this.clearCanvasTextObjects();
+    
+    if (object.groupType === AnnotationsConstants.GROUP_TYPE.circle) {
+      if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
+        ActiveCanvas.circleAreaText.set({
+          left: object.left,
+          top: object.top,
+          text: Config.area + ': ' + object.area.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+        });
+        ActiveCanvas.canvas.add(ActiveCanvas.circleAreaText);
+
+        ActiveCanvas.circleLengthText.set({
+          left: object.left,
+          top: object.top + 25,
+          text: Config.perimeter + ': ' + object.length.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+        });
+        ActiveCanvas.canvas.add(ActiveCanvas.circleLengthText);
+      }
+    }
+
+    if (object.groupType === AnnotationsConstants.GROUP_TYPE.rectangle) {
+      if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
+        ActiveCanvas.rectangleAreaText.set({
+          left: object.left,
+          top: object.top,
+          text: Config.area + ': ' + object.area.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+        });
+        ActiveCanvas.canvas.add(ActiveCanvas.rectangleAreaText);
+
+        ActiveCanvas.rectangleLengthText.set({
+          left: object.left,
+          top: object.top + 25,
+          text: Config.perimeter + ': ' + object.length.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+        });
+        ActiveCanvas.canvas.add(ActiveCanvas.rectangleLengthText);
+      }
+    }
   }
 }

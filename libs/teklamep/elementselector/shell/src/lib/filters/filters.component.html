@@ -14,7 +14,7 @@
         [dataSource]="disciplines"
         displayExpr="name"
         valueExpr="name"
-        [value]="currentDiscipline.name"
+        [value]="currentDiscipline?.name"
         [searchMode]="searchModeOption"
         searchExpr="name"
         [searchTimeout]="searchTimeoutOption"
@@ -28,6 +28,39 @@
         (onClosed)="resetSearchTextOnCloseDropdown(discipline, currentDiscipline)"
         (onKeyUp)="openList($event)"
       ></dx-select-box>
+    </div>
+  </div>
+  <div class="dx-field margin-bt-4">
+    <div class="dx-field-label" [ngClass]="{ 'text-disabled': shapes && shapes.length === 1 }">
+      {{ t('filters.shape') }}
+    </div>
+    <div class="dx-field-value">
+      <dx-select-box
+        class="input"
+        [ngClass]="{ 'red-margins': displayRedBorder(shape) }"
+        #shape
+        placeholder="{{ t('search/select') }}"
+        id="shape"
+        [disabled]="shapes && shapes.length === 1"
+        [disabled]="currentDiscipline?.name === 'Piping' && currentShape?.name === 'Round'"
+        [dataSource]="shapes"
+        displayExpr="name"
+        valueExpr="id"
+        noDataText="{{ t('noResults') }}"
+        [value]="currentShape?.id"
+        [searchMode]="searchModeOption"
+        searchExpr="name"
+        [searchTimeout]="searchTimeoutOption"
+        [minSearchLength]="minSearchLengthOption"
+        [searchEnabled]="true"
+        (onItemClick)="selectShape($event)"
+        (onInput)="inputValueChange($event, shapes)"
+        showClearButton="true"
+        (onFocusOut)="resetSearchTextOnCloseDropdown(shapes, currentShape)"
+        (onClosed)="resetSearchTextOnCloseDropdown(shapes, currentShape)"
+        (onKeyUp)="openList($event)"
+      >
+      </dx-select-box>
     </div>
   </div>
   <div class="dx-field" *ngIf="isFitting && currentFitting">
@@ -47,7 +80,7 @@
         displayExpr="name"
         valueExpr="id"
         noDataText="{{ t('noResults') }}"
-        [value]="currentFitting.id"
+        [value]="currentFitting?.id"
         [searchMode]="searchModeOption"
         searchExpr="name"
         [searchTimeout]="searchTimeoutOption"

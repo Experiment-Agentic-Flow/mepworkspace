@@ -761,6 +761,47 @@ describe('ManageWorkBreakdownsComponent', () => {
       expect(component.nodesToBeAdded).toEqual([expectedWbsNode]);
     });
 
+    it('onSavingWbs() should reactivate the node if the new node name is not trimmed and add it to nodesToBeAdded', () => {
+      const nodeName = 'nodeName';
+      const id = 'id';
+      const customerForestId = 'customerForestId';
+      const regionIndustryReferenceTreeId = 'regionIndustryReferenceTreeId';
+      const wbsNode: WbsNode = {
+        id: id,
+        nodeName: nodeName,
+        treeId: regionIndustryReferenceTreeId,
+        forestId: customerForestId,
+        deleted: true,
+      };
+      const expectedWbsNode: WbsNode = {
+        id: id,
+        nodeName: nodeName.trim(),
+        treeId: regionIndustryReferenceTreeId,
+        forestId: customerForestId,
+        deleted: false,
+      };
+      const event = {
+        changes: [
+          {
+            type: 'insert',
+            data: {
+              nodeName: 'nodeName ',
+              id: id,
+            },
+          },
+        ],
+      };
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'deletedWbsNodes$').and.returnValue(of([wbsNode]));
+      const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onSavingWbs(event);
+
+      expect(component.nodesToBeAdded).toEqual([expectedWbsNode]);
+    });
+
     it('onSavingWbs() should reactivate the node with given nodeName if it was a default deleted node and add it to nodesToBeAdded', () => {
       const nodeName = 'nodeName';
       const id = 'id';
@@ -872,7 +913,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(tagNameColumn.allowEditing).toBeTruthy();
     expect(tagNameColumn.dataField).toEqual('nodeName');
     expect(tagNameColumn.cssClass).toEqual('read-only-cell');
-    expect(tagNameColumn.caption).toEqual('Tag Name');
+    expect(tagNameColumn.caption).toBeDefined();
 
     const requiredRule = tagNameColumn.validationRules[0] as RequiredRule;
     expect(requiredRule).toBeDefined();
@@ -891,6 +932,19 @@ describe('ManageWorkBreakdownsComponent', () => {
     customRule.validationCallback({ value: wbsNode.nodeName });
 
     expect(validateExistingWbsSpy).toHaveBeenCalledWith({ value: wbsNode.nodeName });
+  });
+
+  it('should set toolbar items properly', () => {
+    const toolbarItems = component.toolbarItems;
+
+    expect(toolbarItems.length).toBe(2);
+    expect(toolbarItems[0]).toBeDefined();
+    expect(toolbarItems[0].tooltipText).toBeDefined();
+    expect(toolbarItems[0].template).toEqual('addAction');
+
+    expect(toolbarItems[1]).toBeDefined();
+    expect(toolbarItems[1].tooltipText).toBeDefined();
+    expect(toolbarItems[1].template).toEqual('deleteAction');
   });
 
   it('on #btnSaveManageWbs button click should call onSave() method', () => {

@@ -66,9 +66,6 @@ describe('ItemManagerComponent', () => {
       saveFolder() { },
       editFolder() { },
       setSelectedArea() { },
-      createCustomItemModalState$: of(),
-      openCreateCustomItemModal: () => {},
-      closeCreateCustomItemModal: () => {},
       selectedItemId$: of(),
       header$: of()
     };
@@ -169,109 +166,181 @@ describe('ItemManagerComponent', () => {
     });
   });
 
-  describe('MepToolBar', () => {
-    it('Should set toolbarItems to the active child components toolbarItems', () =>{
+  describe('isItemLibraryActive$', () => {
+    it('should be true if active area is ItemLibrary', async () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.activeArea$ = of(<any>{ id: '', isItemList: true, type: AreaType.ItemLibrary });
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.activeComponent = <any>{ toolbarItems: [{id: "123456"}] }
-      component.showCreateListButton$ = of(true);
+      // component.activeComponent = <any>{ toolbarItems: [{id: "123456"}] };
+
+      let result;
+      component.isItemLibraryActive$.subscribe(isActive => result = isActive);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('isItemListActive$', () => {
+    it('should be true if active area is ItemLists', async () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.activeArea$ = of(<any>{ id: '', isItemList: true, type: AreaType.ItemLists });
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{ toolbarItems: [{id: "123456"}] };
+
+      let result;
+      component.isItemListActive$.subscribe(isActive => result = isActive);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(result).toBe(true);
+    });
+
+    it('should set mep-toolbar items using active component toolbarItems', () => {
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{ toolbarItems: [{id: "123456"}] };
+      component.isItemListActive$ = of(true);
 
       fixture.detectChanges();
-      const toolbarMock  = fixture.debugElement.query(By.directive(MepToolBarComponentMock)).injector.get(MepToolBarComponentMock);
 
+      const toolbarMock = fixture.debugElement.query(By.directive(MepToolBarComponentMock)).injector.get(MepToolBarComponentMock);
       expect(toolbarMock.toolbarItems).toEqual([{id: "123456"}]);
     });
-  })
+  });
+
+  describe('isFavoritesActive$', () => {
+    [AreaType.FavoriteLists, AreaType.FavoriteItems].forEach(areaType => {
+      it(`should be true if active area is ${AreaType[areaType]}`, async () => {
+        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+        itemManagerFacadeStub.activeArea$ = of(<any>{ id: '', isItemList: true, type: areaType });
+        const fixture = TestBed.createComponent(ItemManagerComponent);
+        const component = fixture.componentInstance;
+        component.activeComponent = <any>{ toolbarItems: [{id: "123456"}] };
+  
+        let result;
+        component.isFavoritesActive$.subscribe(isActive => result = isActive);
+        fixture.detectChanges();
+        await fixture.whenStable();
+  
+        expect(result).toBe(true);
+      });
+    });
+
+    it('should set mep-toolbar items using active component toolbarItems', () => {
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{ toolbarItems: [{id: "123456"}] };
+      component.isFavoritesActive$ = of(true);
+
+      fixture.detectChanges();
+
+      const toolbarMock = fixture.debugElement.query(By.directive(MepToolBarComponentMock)).injector.get(MepToolBarComponentMock);
+      expect(toolbarMock.toolbarItems).toEqual([{id: "123456"}]);
+    });
+  });
 
   describe('Add New Button', () => {
-    it('should be hidden when the active area is Item Lists', fakeAsync(() => {
+    it('should be hidden when the active area is Item Lists', async () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.activeArea$ = <any>of({ id: '', isItemList: false, type: AreaType.ItemLists });
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.header$ = of('');
-      fixture.detectChanges();
-      tick(10);
-      fixture.detectChanges();
+      component.activeComponent = <any>{ toolbarItems: [{id: "123456"}] };
+      component.isItemListActive$ = of(true);
+
+      await fixture.whenStable();
 
       const addNewButton = fixture.debugElement.nativeElement.querySelector('#itemMgrAddNew');
       expect(addNewButton).toBeNull();
-    }));
+    });
 
-    it('should have a dropdown when the active area is Item Library ', fakeAsync(() => {
+    // it('should show the Create Item button when Item List is the active area', async () =>{
+    //   const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+    //   itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
+    //   const fixture = TestBed.createComponent(ItemManagerComponent);
+    //   const component = fixture.componentInstance;
+    //   component.header$ = of('');
+    //   component.activeComponent = <any>{ toolbarItems: [{id: "123456"}] };
+    //   component.isItemListActive$ = of(true);
+
+    //   fixture.detectChanges();
+    //   await fixture.whenStable();
+
+    //   const createButton = fixture.debugElement.nativeElement.querySelector('#btnCreateCustomItem');
+    //   expect(createButton).toBeTruthy();
+    // });
+
+    it('should have a dropdown when the active area is Item Library ', async () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.activeArea$ = <any>of({ id: '', isItemList: false, type: AreaType.ItemLibrary });
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.header$ = of('');
-      fixture.detectChanges();
-      tick(10);
-      fixture.detectChanges();
+      component.isItemLibraryActive$ = of(true);
 
+      fixture.detectChanges();
+      await fixture.whenStable();
+      
       const addNewDropDown = fixture.debugElement.nativeElement.querySelector('#itemMgrAddNewDropDown');
       expect(addNewDropDown).not.toBeNull();
-    }));
+    });
 
-    it('should NOT have a dropdown when the active area is Favorite Lists', fakeAsync(() => {
+    it('should NOT have a dropdown when the active area is Favorite Lists', async () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.activeArea$ = <any>of({ id: '', isItemList: false, type: AreaType.FavoriteLists });
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.activeComponent = <any>{ addItem() { } }
+      component.activeComponent = <any>{ addItem() { }, toolbarItems: [{id: "123456"}] }
       component.header$ = of('');
+      component.isFavoritesActive$ = of(true);
 
-      fixture.detectChanges();
-      tick(10);
-      fixture.detectChanges();
+      await fixture.whenStable();
 
       const addNewDropDown = fixture.debugElement.nativeElement.querySelector('#itemMgrAddNewDropDown');
       expect(addNewDropDown).toBeNull();
-    }));
+    });
 
-    it('should NOT show the nav sidebar when the active area is Item List', fakeAsync(() => {
+    it('should NOT show the nav sidebar when the active area is Item List', async () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.activeArea$ = <any>of({ id: '', isItemList: true, type: AreaType.ItemLists });
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{ addItem() { } }
       component.header$ = of('');
+      component.activeComponent = <any>{ toolbarItems: [{id: "123456"}] };
+      component.isItemListActive$ = of(true);
 
-      fixture.detectChanges();
-      tick(10);
-      fixture.detectChanges();
+      await fixture.whenStable();
 
       const navSidebar = fixture.debugElement.nativeElement.querySelector('#itemMgrNavSidebar');
       expect(navSidebar).toBeNull();
-    }));
+    });
 
-    it('should call addItem on the active component when clicked and the active area is Favorite Lists', fakeAsync(async () => {
+    it('should call addItem on the active component when clicked and the active area is Favorite Lists', async () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.activeArea$ = <any>of({ id: '', isItemList: false, type: AreaType.FavoriteLists });
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-
-
       component.header$ = of('');
       component.activeComponent = <any>{
         clearSelectedItem() { },
-        addItem: jasmine.createSpy('addItem')
+        addItem: jasmine.createSpy('addItem'),
+        toolbarItems: [{id: "123456"}]
       };
+      component.isFavoritesActive$ = of(true);
 
       fixture.detectChanges();
-      tick(50);
-      fixture.detectChanges();
+      await fixture.whenStable();
+
       const actionToolBar = fixture.debugElement.query(By.css('#actionToolBar'));
       actionToolBar.triggerEventHandler('actionItemClicked','create');
-
-     fixture.detectChanges();
-
       expect(component.activeComponent.addItem).toHaveBeenCalled();
-    }));
+    });
 
     it('should call addItem on the active component with the list option "folder"', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
@@ -383,117 +452,73 @@ describe('ItemManagerComponent', () => {
   });
 
   describe('mousedown', () => {
-    it('should set the selected Item in state to undefined if event.value equals selected and call clear selected item on the child component', fakeAsync(() => {
+    it('should do nothing if active area is not Item Library', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-
       component.activeComponent = <any>{
-        clearSelectedItem() { }
+        clearSelectedItem: jasmine.createSpy('clearSelectedItem'),
+        activeArea: { type: null }
       };
 
-      component.activeComponent.clearSelectedItem = jasmine.createSpy('clearSelectedItem');
-      component.mousedown({
-        value: "selected"
-      });
+      component.mousedown({ value: "selected" });
+
+      expect(itemManagerFacadeStub.setSelectedItem).not.toHaveBeenCalled();
+      expect(component.activeComponent.clearSelectedItem).not.toHaveBeenCalled();
+    });
+
+    it('should set selectedItem on state to undefined and clear selected item on the child component', fakeAsync(() => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
+
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{
+        clearSelectedItem: jasmine.createSpy('clearSelectedItem'),
+        activeArea: { type: AreaType.ItemLibrary }
+      };
+
+      component.mousedown({ value: "selected" });
 
       expect(itemManagerFacadeStub.setSelectedItem).toHaveBeenCalledWith(undefined);
       expect(component.activeComponent.clearSelectedItem).toHaveBeenCalled();
-
     }));
 
-    it('should not set the selected Item in state to undefined if event is null and not call clear selected item on the child component', fakeAsync(() => {
+    it('should NOT set selectedItem on state to undefined nor clear selected item on the child component if input event is falsy', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-
       component.activeComponent = <any>{
-        clearSelectedItem() { }
+        clearSelectedItem: jasmine.createSpy('clearSelectedItem'),
+        activeArea: { type: AreaType.ItemLibrary }
       };
 
-      component.activeComponent.clearSelectedItem = jasmine.createSpy('clearSelectedItem');
       component.mousedown(null);
 
       expect(itemManagerFacadeStub.setSelectedItem).not.toHaveBeenCalled();
       expect(component.activeComponent.clearSelectedItem).not.toHaveBeenCalled();
-
     }));
 
-    it('should not set the selected Item in state to undefined if event.value does not equal selected and not call clear selected item on the child component', fakeAsync(() => {
+    it('should NOT set selectedItem on state to undefined nor clear selected item on the child component if input event.value is falsy', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-
       component.activeComponent = <any>{
-        clearSelectedItem() { }
+        clearSelectedItem: jasmine.createSpy('clearSelectedItem'),
+        activeArea: { type: AreaType.ItemLibrary }
       };
 
-      component.activeComponent.clearSelectedItem = jasmine.createSpy('clearSelectedItem');
-      component.mousedown({
-        value: "not selected"
-      });
+      component.mousedown({ value: "not selected" });
 
       expect(itemManagerFacadeStub.setSelectedItem).not.toHaveBeenCalled();
       expect(component.activeComponent.clearSelectedItem).not.toHaveBeenCalled();
-
     }));
-  });
-
-  describe ('create new item', () => {
-
-    it('should display the Create Item button when on the Item List url', () =>{
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      const element = fixture.debugElement;
-      component.header$ = of('');
-      spyOn(component, 'isItemListUrl').and.returnValue(true);
-      fixture.detectChanges();
-
-      const createButton = element.query(By.css('#btnCreateCustomItem'));
-      expect(createButton).toBeTruthy();
-    });
-
-    it('should call openCreateCustomItemModal method on the item manager facade when the create item button is clicked', () =>{
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      const element = fixture.debugElement;
-      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-
-      const openPanelSpy = spyOn(itemManagerFacade, 'openCreateCustomItemModal');
-
-      component.header$ = of('');
-      spyOn(component, 'isItemListUrl').and.returnValue(true);
-      fixture.detectChanges();
-
-      const createButton = element.query(By.css('#btnCreateCustomItem'));
-      createButton.triggerEventHandler('click', null);
-      fixture.detectChanges();
-      expect(openPanelSpy).toHaveBeenCalled();
-    });
-
-    it('should call closeCreateCustomItemModal method on the item manager facade when createCustomItem is called and sidePanelOpen is false', () =>{
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      const element = fixture.debugElement;
-      component.sidePanelOpen = true;
-      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-
-      const closePanelSpy = spyOn(itemManagerFacade, 'closeCreateCustomItemModal');
-
-      component.header$ = of('');
-      spyOn(component, 'isItemListUrl').and.returnValue(true);
-      component.createCustomItem();
-      fixture.detectChanges();
-
-      expect(closePanelSpy).toHaveBeenCalled();
-    });
-
   });
 
   describe('onActionItemClicked()', () => {
@@ -537,7 +562,5 @@ describe('ItemManagerComponent', () => {
 
       expect(importSpy).toHaveBeenCalled();
     });
-
-
   })
 });

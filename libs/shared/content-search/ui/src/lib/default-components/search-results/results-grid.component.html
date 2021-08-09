@@ -1,5 +1,6 @@
 <div id="resultsView" *transloco="let t; read: 'contentSearch.defaultComponents.searchResults'">
-  <dx-data-grid *ngIf="hasSearched"
+  <dx-data-grid
+    *ngIf="!showBeginYourSearchImage; else beginYourSearch"
     #resultsGrid
     id="contentSearchResultsGrid"
     height="100%"
@@ -19,7 +20,10 @@
   >
     <dxo-load-panel [enabled]="false"></dxo-load-panel>
     <dxo-selection mode="single"></dxo-selection>
-    <dxo-header-filter [visible]="enableColumnFilter && searchResults?.length > 0" [allowSearch]="true"></dxo-header-filter>
+    <dxo-header-filter
+      [visible]="enableColumnFilter && searchResults?.length > 0"
+      [allowSearch]="true"
+    ></dxo-header-filter>
     <dxo-sorting [mode]="paginationMode === 'client' ? 'single' : 'none'"></dxo-sorting>
     <dxo-filter-panel [visible]="false"></dxo-filter-panel>
     <dxo-paging [pageSize]="pageSize" [pageIndex]="pageIndex"></dxo-paging>
@@ -33,8 +37,13 @@
         alignment="{{ column.cellTextAlign }}"
         allowHeaderFiltering="{{ column.allowFiltering }}"
         allowSorting="{{ column.allowSorting }}"
-        [minWidth]="gridTotalCount > 0 ? 150 : 0">
-        <dxo-format *ngIf="column.precision != undefined" type="fixedPoint" precision="{{ column.precision }}"></dxo-format>
+        [minWidth]="gridTotalCount > 0 ? 150 : 0"
+      >
+        <dxo-format
+          *ngIf="column.precision != undefined"
+          type="fixedPoint"
+          precision="{{ column.precision }}"
+        ></dxo-format>
       </dxi-column>
     </ng-container>
 
@@ -71,9 +80,14 @@
       <img [src]="sanitizer.bypassSecurityTrustUrl(cell.value)" />
     </div> -->
   </dx-data-grid>
-  <div id="beginYourSearch" *ngIf="!hasSearched">
-    <div class="begin-your-search">
-      <mep-begin-your-search [title]="config.beginYourSearchTextTitle || t('beginYourSearch.title')" [message]="config.beginYourSearchTextMessage || t('beginYourSearch.message')"></mep-begin-your-search>
+  <ng-template #beginYourSearch>
+    <div id="beginYourSearch">
+      <div class="begin-your-search">
+        <mep-begin-your-search
+          [title]="config.beginYourSearchTextTitle || t('beginYourSearch.title')"
+          [message]="config.beginYourSearchTextMessage || t('beginYourSearch.message')"
+        ></mep-begin-your-search>
+      </div>
     </div>
-  </div>
+  </ng-template>
 </div>
