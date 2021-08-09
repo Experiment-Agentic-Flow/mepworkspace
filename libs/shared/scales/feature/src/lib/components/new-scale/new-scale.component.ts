@@ -13,7 +13,7 @@ export class NewScaleComponent implements OnInit {
   screenLengths = [];
   drawingLengths = [];
   @Input() submitted = false;
-  scales$: Observable<any[]>
+  scales$: Observable<any[]>;
   scaleName: string = '';
   @Output() createScaleCanceled: EventEmitter<any> = new EventEmitter();
   @Output() createScaleSaved: EventEmitter<any> = new EventEmitter();
@@ -45,7 +45,7 @@ export class NewScaleComponent implements OnInit {
       drawingLength: ['', [Validators.required, Validators.min(0.001)]],
       drawingLengthUoM: [null, Validators.required ]
     });
-    this.scales$ = this.scalesFacade.scales$
+    this.scales$ = this.scalesFacade.scales$;
   }
 
   onCreateScale(){
