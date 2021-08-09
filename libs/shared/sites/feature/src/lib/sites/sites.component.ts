@@ -110,7 +110,7 @@ export class SitesComponent implements OnInit {
       return true;
     }
     const navigateAway$: Subject<boolean> = new Subject<boolean>();
-    this.quitDialog().then((dialogResult: any) => {
+    this.quitDialog().afterClosed$.subscribe((dialogResult: any) => {
       if (dialogResult) {
         this.sitesFacade.closePanel();
       }

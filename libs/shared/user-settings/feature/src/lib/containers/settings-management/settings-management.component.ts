@@ -12,17 +12,6 @@ import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data
 export class SettingsManagementComponent implements OnInit, OnDestroy {
 
   alive = true;
-  defaultData: { canvasSettings: CanvasSettings, polarSettings: PolarSettings } = {
-    canvasSettings: {
-      verticalLength: '',
-      adderValue: 0,
-      showOnCanvas: true
-    },
-    polarSettings: {
-      polarCountEnabled: false,
-      angleInterval: 45,
-    }
-  }
   tabs = [
     {
       name: 'canvasSettings.userSettings',
@@ -40,6 +29,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   polarSettings$: Observable<PolarSettings>;
   canvasSettingsData: CanvasSettings;
   polarSettingsData: PolarSettings;
+  popupVisible: boolean;
 
   constructor(private sharedUserSettingsFacade: SharedUserSettingsFacade) {
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
@@ -48,10 +38,10 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.canvasSettings$.pipe(takeWhile(() => this.alive)).subscribe(canvasSettings => {
-      this.canvasSettingsData = canvasSettings ?? this.defaultData.canvasSettings;
+      this.canvasSettingsData = canvasSettings;
     });
     this.polarSettings$.pipe(takeWhile(() => this.alive)).subscribe(polarSettings => {
-      this.polarSettingsData = polarSettings ?? this.defaultData.polarSettings;
+      this.polarSettingsData = polarSettings;
     });
   }
 

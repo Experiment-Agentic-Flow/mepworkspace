@@ -609,11 +609,10 @@ describe('FavoriteListsComponent', () => {
 
     it('should call deleteConfirmation if selectedFavoriteList is set', async () => {
       spyOn(dialog, 'custom');
-      const deleteSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(false));;
+      const deleteSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({afterClosed$: of(false)});
 
       component.deleteItem();
-      fixture.detectChanges();
-
+     
       await fixture.whenStable();
 
       expect(deleteSpy).toHaveBeenCalled();
@@ -632,7 +631,7 @@ describe('FavoriteListsComponent', () => {
     });
 
     it('should call itemManagerFacade.deleteFavoriteList with the selectedFavoriteListId if dialogResult is true', async () => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(true));
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({afterClosed$: of(true)});
       const deleteFavoriteSpy = spyOn(itemManagerFacadeStub, 'deleteFavoriteList');
 
       component.deleteItem();
@@ -644,7 +643,7 @@ describe('FavoriteListsComponent', () => {
     });
 
     it('should call clearSelectedItem if dialogResult is true', async () => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(true));
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({afterClosed$: of(true)});
       const clearSpy = spyOn(component, 'clearSelectedItem');
 
       component.deleteItem();
@@ -656,7 +655,7 @@ describe('FavoriteListsComponent', () => {
     });
 
     it('should NOT call itemManagerFacade.deleteFavoriteList with the selectedFavoriteListId if dialogResult is false', async () => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(false));
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({afterClosed$: of(false)});
       const deleteFavoriteSpy = spyOn(itemManagerFacadeStub, 'deleteFavoriteList');
 
       component.deleteItem();
@@ -668,7 +667,7 @@ describe('FavoriteListsComponent', () => {
     });
 
     it('should NOT call clearSelectedItem if dialogResult is false', async () => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(false));
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({afterClosed$: of(false)});
       const clearSpy = spyOn(component, 'clearSelectedItem');
 
       component.deleteItem();

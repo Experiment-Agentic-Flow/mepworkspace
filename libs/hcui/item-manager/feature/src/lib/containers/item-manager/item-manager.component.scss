@@ -75,22 +75,6 @@
   }
 }
 
-#createListButton {
-  &:lang(de), &:lang(fr) {
-    min-width: 132px;
-  }
-}
-
-#btnCreateCustomItem {
-  min-width: 145px;
-  &:lang(fr) {
-    min-width: 166px;
-  }
-  &:lang(de) {
-    min-width: 170px;
-  }
-}
-
 .btn-create-item-new-application-navigation {
   z-index: 1;
 }
@@ -152,4 +136,26 @@
   float: right;
   margin-right: 8px;
   z-index: 1;
+}
+
+#searchAndButtonsContainer {
+  width: 100%;
+  height: 50px;
+}
+
+.item-list-action-bar {
+  height: 36px;
+}
+
+.item-list-breadcrumbs {
+  padding: 7px;
+}
+
+.item-list-item-header {
+  font-size: 18px;
+  padding-top: 5px;
+}
+
+.item-manager-content-item-list {
+  height: calc(100% - 85px);
 }

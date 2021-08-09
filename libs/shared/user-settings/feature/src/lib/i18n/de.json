@@ -22,7 +22,11 @@
     "only": "[only]"
   },
   "symbolPoints": {
-    "symbolPoints": "[Symbol Points]",
-    "applyChanges": "[Apply Changes]"
+    "symbolPoints": "Symbol Punkte",
+    "applyChanges": "Änderungen anwenden",
+    "search": "Suchen",
+    "noDataFound": "Keine Daten gefunden",
+    "symbolPointsUpdated": "Symbol Punkte aktualisiert",
+    "symbolPointsCouldNotBeUpdated": "Symbol Punkte konnten nicht aktualisiert werden"
   }
 }

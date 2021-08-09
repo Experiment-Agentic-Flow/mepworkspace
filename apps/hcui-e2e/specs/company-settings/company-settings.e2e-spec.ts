@@ -6,15 +6,18 @@ import * as CompanySettingsResources from '../../common/resources/company-settin
 import * as PagesResources from '../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../page-models/common/header.page';
 import { CompanySettingsPage } from '../../page-models/company-settings/company-settings.page';
+import { CustomerHelper } from '../../common/helpers/common/customer.helper';
+
 
 describe('Change Company Settings', () => {
   const _companySettingsHelper = new CompanySettingsHelper();
+  const _customerHelper = new CustomerHelper();
   const _navigationHelper = new NavigationHelper();
   const _companySettingsPage = new CompanySettingsPage();
   const _screenshotHandler = new ScreenshotHandler();
 
   beforeAll(async () => {
-    if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
+    if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);

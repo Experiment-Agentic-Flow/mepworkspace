@@ -85,7 +85,6 @@
   (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
   (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
   (estimateLineItemSubmitted)="handleEstimateLineItemFormSubmitted($event)"
-  [isBaseManageWbsEnabled$]="isBaseManageWbsEnabled$"
   (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
   [userId]="userId"
   [sizes]="sizes$ | async"
@@ -94,11 +93,11 @@
   (addAssemblyItemClicked)="onAddAssemblyItemClicked()"
   [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ |async"
   (deleteAssemblyItemClicked)="onDeleteAssemblyItemClicked($event)"
+  [isAssemblyDescriptionUniqueError]="isAssemblyDescriptionUniqueError$ | async"
 ></mep-takeoff-add-item>
 
 <mep-manage-work-breakdowns
   class="manage-work-breakdowns"
-  *ngIf="isBaseManageWbsEnabled$ | async"
   [isSliderOpened]="isManageWbsSliderOpened$ | async"
   [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"
   [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 40px)' : 'calc(100% - 48px)'"
