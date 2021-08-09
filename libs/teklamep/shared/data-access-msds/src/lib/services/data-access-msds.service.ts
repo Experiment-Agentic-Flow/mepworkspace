@@ -14,6 +14,7 @@ import { EType } from '../enums/eType';
 import { Value } from '../set-extend/value.entity';
 import '@hcworkspace/teklamep/shared/set-extend'; // Global declared extension cannot be used without this import
 import * as msdsAttributes from './msds.attributes';
+import * as util from '@hcworkspace/teklamep/elementselector/util';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 @Injectable({
@@ -246,10 +247,11 @@ export class DataAccessMsdsService {
    * Gets data from MS DS
    * @returns collection list
    */
-  getCollectionList(fitting: string, discipline: string,shape: string, productLine: string): Observable<any> {
+  getCollectionList(fitting: string, discipline: string, shape: string, productLine: string): Observable<any> {
     if (fitting && productLine) {
       const pageFilters = `CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`;
-      const shapeFilter = (shape === 'Round' && discipline === UserConfig.PipeDiscipline) ? null : `SearchTerm=${shape}`;
+      const shapeFilter =
+        shape === util.RoundShape && discipline === UserConfig.PipeDiscipline ? null : `SearchTerm=${shape}`;
       const categoryFilter = `Filters=${encodeURIComponent(`item.data.category="${fitting.toUpperCase()}"`)}`;
       const productLineFilter = `${encodeURIComponent(`&&item.data.productLine="${productLine}"`)}`;
       const url = `${this.baseUrl}ComponentCollections/list?${pageFilters}&${shapeFilter}&${categoryFilter}${productLineFilter}`;
