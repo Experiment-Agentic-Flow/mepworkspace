@@ -2,12 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
 import {
-  defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
   defaultDropDownButtonItem,
   defaultEditToolbarItem,
-  defaultPrimaryButtonToolbarItem,
-  defaultSecondaryButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Component({
@@ -25,9 +22,7 @@ export class ProjectsComponent implements OnInit {
     this.configureGridOptions();
     this.loadTestData();
 
-
     this.isDataLoaded = true;
-
    }
 
    //Can be removed when real data is implemented
@@ -89,7 +84,7 @@ export class ProjectsComponent implements OnInit {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = true;
     this.gridOptions.paging.pageSize = 100;
-    this.gridOptions.wordWrapEnabled = false;
+    this.gridOptions.wordWrapEnabled = true;
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
