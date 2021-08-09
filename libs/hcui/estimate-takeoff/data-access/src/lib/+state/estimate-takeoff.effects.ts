@@ -8,7 +8,6 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Injectable()
 export class EstimateTakeoffEffects {
@@ -18,7 +17,6 @@ export class EstimateTakeoffEffects {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private licenseFacade: LicenseFacade
   ) {}
 
   createEstimateLineItem$ = createEffect(() =>
@@ -121,9 +119,8 @@ export class EstimateTakeoffEffects {
   saveLineItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.saveLineItem),
-      withLatestFrom(this.licenseFacade.featureWBS$),
-      map(([action, isWbsFeatureEnabled]) => {
-        if (isWbsFeatureEnabled) {
+      map((action) => {
+        if (action.featureWbs) {
           // if the user has the wbs feature enabled, a line item with wbs will be created
           return EstimateTakeoffActions.cacheLineItemToCreate({ lineItem: action.estimateItem, node: action.node });
         } else {

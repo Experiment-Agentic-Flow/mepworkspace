@@ -5,8 +5,6 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { MockService } from 'ng-mocks';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('WbsStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
@@ -22,11 +20,6 @@ describe('WbsStateService', () => {
     selectedEstimateRegion$: EMPTY
   };
 
-  const licenseFacadeStub = MockService(LicenseFacade, {
-    get featureWBS$() {
-      return of(true);
-    },
-  });
 
   beforeEach(() =>
     TestBed.configureTestingModule({
@@ -43,10 +36,6 @@ describe('WbsStateService', () => {
         {
           provide: EstimatesFacade,
           useFactory: () => estimatesFacadeStub
-        },
-        {
-          provide: LicenseFacade,
-          useFactory: () => licenseFacadeStub
         },
       ],
     })
@@ -100,14 +89,4 @@ describe('WbsStateService', () => {
     expect(emit[0]).toEqual(region);
   });
 
-  it('should return featureWBS$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureWBS$').and.returnValue(of(true));
-    const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
-
-    const emit = [];
-    subject.isWbsFeatureEnabled$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
 });

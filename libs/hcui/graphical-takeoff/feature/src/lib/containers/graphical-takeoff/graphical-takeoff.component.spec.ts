@@ -2039,11 +2039,12 @@ describe('GraphicalTakeoffComponent', () => {
           id: 'current-annotation-group-id',
           annotations: [{ id: 'annotation-id' }],
         };
+        component.featureWbs = true;
 
         component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any>{} });
         fixture.detectChanges();
 
-        expect(saveLineItemSpy).toHaveBeenCalledWith(updatedLineItem, {});
+        expect(saveLineItemSpy).toHaveBeenCalledWith(updatedLineItem, {}, true);
       });
     });
 
@@ -2122,6 +2123,7 @@ describe('GraphicalTakeoffComponent', () => {
         id: 'nodeId',
         nodeName: 'wbsNode',
       };
+      stateService.featureWBS$ = of(true);
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -2134,7 +2136,7 @@ describe('GraphicalTakeoffComponent', () => {
       component.handleEstimateLineItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: mockWbsNode });
 
       expect(commitTakeoffSpy).toHaveBeenCalled();
-      expect(saveLineItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode);
+      expect(saveLineItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode, true);
       expect(mockEstimateLineItem.annotationGroupId).toBeNull();
     });
 
@@ -2153,6 +2155,7 @@ describe('GraphicalTakeoffComponent', () => {
         id: 'nodeId',
         nodeName: 'wbsNode',
       };
+      stateService.featureWBS$ = of(true);
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -2165,7 +2168,7 @@ describe('GraphicalTakeoffComponent', () => {
       component.handleEstimateLineItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: mockWbsNode });
 
       expect(commitTakeoffSpy).toHaveBeenCalled();
-      expect(saveLineItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode);
+      expect(saveLineItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode, true);
       expect(mockEstimateLineItem.annotationGroupId).toEqual('new-annotation-group-id');
     });
   })
