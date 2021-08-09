@@ -129,7 +129,7 @@ export default class PointGroupTool extends AnnotationTool {
 
   endRun(args?: { continueRun?: boolean; notify?: boolean; runEndedFromCanvas?: boolean }) {
     if (this.objectsToSave.length < 1) {
-      this.cancelRun(!runEndedFromCanvas);
+      this.cancelRun(!args.runEndedFromCanvas);
       return;
     }
 
@@ -142,7 +142,7 @@ export default class PointGroupTool extends AnnotationTool {
       unCount: false,
       notify: true,
       context: null,
-      runEnded: runEndedFromCanvas,
+      runEnded: args.runEndedFromCanvas,
     });
 
     this.resetToolState();
