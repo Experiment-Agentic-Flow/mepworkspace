@@ -21,17 +21,16 @@ import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/old-tak
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
 import { ROUTER_NAVIGATED, ROUTER_NAVIGATION, ROUTER_REQUEST } from '@ngrx/router-store';
-import * as SearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
-import { cacheLineItemToCreate, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
   ApplyPricingUpdateSuccess,
   EstimateLineItemPriceUpdate,
   EstimateLineItemSummaryService,
   LoadContacts as SummaryLoadContactsAction,
 } from '@hcworkspace/hcui/summary/data-access';
-import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Catalog, EstimateLineItem, LaborUnits, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
@@ -651,7 +650,7 @@ describe('Orchestration effects', () => {
 
   it('should dispatch [Wbs] Set Or Create WorkBreakdown action on [EstimateTakeoff] Cache Line Item To Create action', () => {
     const node: WbsNode = <any>{};
-    const estimateLineItem: EstimateLineItem = <any>{};
+    const estimateLineItem: EstimateLineItem = <any>{ estimateId: '123', wbsMetadata: {} };
 
     actions$ = hot('a', {
       a: EstimateTakeoffActions.cacheLineItemToCreate({
@@ -662,9 +661,9 @@ describe('Orchestration effects', () => {
 
     const effect = TestBed.inject(OrchestrationEffects);
 
-    effect.cacheLineItemToCreate$.subscribe((result) => {
-      expect(result).toEqual(WbsActions.setOrCreateWorkBreakdown({ node: node }));
-    });
+    expect(effect.cacheLineItemToCreate$).toBeObservable(
+      hot('a', { a: WbsActions.setOrCreateWorkBreakdown({ node: node })})
+    );
   });
 
   describe('populateAndCreateLineItem$', () => {
@@ -682,9 +681,9 @@ describe('Orchestration effects', () => {
 
       const effect = TestBed.inject(OrchestrationEffects);
 
-      effect.populateAndCreateLineItem$.subscribe((result) => {
-        expect(result).toEqual(EstimateTakeoffActions.createLineItem({ item: estimateLineItem }));
-      });
+      expect(effect.populateAndCreateLineItem$).toBeObservable(
+        hot('a', { a: EstimateTakeoffActions.createLineItem({ item: estimateLineItem })})
+      );
     });
 
     using
@@ -701,10 +700,11 @@ describe('Orchestration effects', () => {
       .it(
         'should dispatch [EstimateTakeoff] Create Line Item action on [Wbs] Create Node Success action',
         (isAssembly, children) => {
-          const node: WbsNode = <any>{};
+          const node: WbsNode = { id: 'node123', nodeName: 'Level x', treeId: 'tree11', forestId: 'forest22' };
           const estimateLineItem: EstimateLineItem = <any>{
             isAssembly: isAssembly,
             children: children,
+            wbsMetadata: {}
           };
 
           const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -718,8 +718,14 @@ describe('Orchestration effects', () => {
 
           const effect = TestBed.inject(OrchestrationEffects);
 
-          effect.populateAndCreateLineItem$.subscribe((result) => {
-            expect(result).toEqual(EstimateTakeoffActions.createLineItem({ item: estimateLineItem }));
+          expect(effect.populateAndCreateLineItem$).toBeObservable(
+            hot('a', { a: EstimateTakeoffActions.createLineItem({ item: estimateLineItem })})
+          );
+          expect(estimateLineItem.wbsMetadata).not.toBeNull();
+          expect(estimateLineItem.wbsMetadata['workBreakdown1']).toEqual({
+            nodeId: node.id,
+            forestId: node.forestId,
+            treeId: node.treeId,
           });
         }
       );
