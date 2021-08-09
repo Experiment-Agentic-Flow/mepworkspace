@@ -4,14 +4,15 @@
   height: calc(100vh - 150px);
   width: 100%;
   background-color: $col_white;
-  padding: 25px;  
+  padding: 5px 25px 25px;
 }
 
 :host #scales-container {
+  ::ng-deep .dx-datagrid-search-panel {
+    margin-left: 0px;
+  }
   ::ng-deep .dx-datagrid-header-panel {
-    border: 1px solid $col_gray_2;
-    border-bottom: none;
-    padding: 4px 0px;
+    padding-bottom: 5px;
   }
 
   ::ng-deep .dx-texteditor.dx-state-focused {
@@ -23,6 +24,22 @@
   ::ng-deep .dx-datagrid .dx-clear-button-area .dx-icon-clear {
     &:hover {
       color: $col_gray_8;
+    }
+  }
+
+  ::ng-deep .dx-datagrid-rowsview .dx-selection.dx-row:not(.dx-row-focused),
+  ::ng-deep.dx-datagrid-rowsview .dx-selection.dx-row:not(.dx-row-focused):hover {
+    & > tr > td {
+      background-color: $col_blue_pale;
+      & div.dx-template-wrapper {
+        background-color: $col_blue_pale;
+      }
+    }
+    & > td {
+      background-color: $col_blue_pale;
+      & div.dx-template-wrapper {
+        background-color: $col_blue_pale;
+      }
     }
   }
 }

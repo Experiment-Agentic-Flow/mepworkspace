@@ -11,7 +11,8 @@ describe('Scales Selectors', () => {
         error: false,
         createError: false,
         isSavingScale: false,
-        popupVisible: false
+        popupVisible: false,
+        selectedScaleId: '123'
       }
     };
     storeNotLoaded = {
@@ -22,7 +23,8 @@ describe('Scales Selectors', () => {
         error: true,
         createError: false,
         isSavingScale: false,
-        popupVisible: false
+        popupVisible: false,
+        selectedScaleId: null
       }
     }
   });
@@ -79,6 +81,12 @@ describe('Scales Selectors', () => {
       const result = scalesQuery.isPopupVisible(storeState);
       expect(result).toEqual(true);
     });
+    
+    it("disableDeleteScale() should return the id", () => {
+      const result = scalesQuery.disableDeleteScale(storeState);
+      expect(result).toEqual(false);
+    });
+
   });
 
 });

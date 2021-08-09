@@ -1,20 +1,19 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { DxDataGridComponent } from 'devextreme-angular';
+import { MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.config';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-
 import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 @Component({
   selector: 'mep-scales-settings',
   templateUrl: './scales-settings.component.html',
   styleUrls: ['./scales-settings.component.scss']
 })
 export class ScalesSettingsComponent implements OnInit {
-  @ViewChild('scalesListGrid') scalesListGrid: DxDataGridComponent;
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   alive = true;
   gridOptions: MEPGridOptions;
   isScalesLoaded$: Observable<boolean>;
@@ -25,14 +24,17 @@ export class ScalesSettingsComponent implements OnInit {
 
   disableDeleteScale$: Observable<boolean>;
   selectionChangedRaised = false;
+  selectedRowsData;
 
   constructor(
     private scalesFacade: ScalesFacade,
     private scalesGridConfig: ScalesSettingsGridConfig,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private confirmationDialog: ConfirmationDialog
   ) {
     this.configureGridOptions();
- }
+    this.clearSelectedScale(true)
+  }
 
   ngOnInit(): void {
     this.isScalesLoaded$ = this.scalesFacade.isScalesLoaded$;
@@ -41,9 +43,9 @@ export class ScalesSettingsComponent implements OnInit {
     this.disableDeleteScale$ = this.scalesFacade.disableDeleteScale$;
 
     this.scalesFacade.scales$.pipe(takeWhile(() => this.alive)).subscribe(scalesData => {
-     this.gridOptions.dataSource = scalesData;
+      this.gridOptions.dataSource = scalesData;
     });
-}
+  }
 
   private configureGridOptions() {
     this.gridOptions = this.scalesGridConfig.getGridOptions();
@@ -62,32 +64,33 @@ export class ScalesSettingsComponent implements OnInit {
     };
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
 
-    this.gridOptions.onRowClick = (event) => this.onRowClick(event);
+    this.gridOptions.onRowClick = this.onRowClick;
 
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
   }
 
   onToolbarPreparing(e) {
-    const items: [{ location: string; template: string; text?: string; onClick?: () =>{}, disableItem$?: Observable<boolean>, tooltipText?: string, name?: string }] = e.toolbarOptions.items;
+    const items: [{ location: string; template: string; text?: string; onClick?: () => {}, disableItem$?: Observable<boolean>, tooltipText?: string, name?: string }] = e.toolbarOptions.items;
     const index = items.findIndex(item => item.name === 'searchPanel');
     items[index].location = 'before';
 
     items.unshift(
-        {
-          location: 'after',
-          template: 'createAction',
-          text: this.translocoService.translate('scalesFeature.newScales.createScale'),
-          onClick: this.createScale.bind(this)
-        },
-        {
+      {
         location: 'after',
         template: 'deleteAction',
         disableItem$: this.disableDeleteScale$,
-        tooltipText: this.translocoService.translate('deleteButton')
+        tooltipText: this.translocoService.translate('deleteButton'),
+        onClick: this.deleteScale.bind(this)
+      },
+      {
+        location: 'after',
+        template: 'createAction',
+        text: this.translocoService.translate('scalesFeature.newScales.createScale'),
+        onClick: this.createScale.bind(this)
       });
   }
 
-  onScaleCreated(scale){
+  onScaleCreated(scale) {
     const createdScale: Scale = {
       name: scale.name,
       screenLength: scale.screenLength,
@@ -99,7 +102,7 @@ export class ScalesSettingsComponent implements OnInit {
     this.scalesFacade.createScale(createdScale);
   }
 
-  onRowClick(event){
+  onRowClick = (event) => {
     if (!this.selectionChangedRaised) {
       const dataGrid = event.component;
       const keys = dataGrid.getSelectedRowKeys();
@@ -110,22 +113,43 @@ export class ScalesSettingsComponent implements OnInit {
 
   onSelectionChanged(event) {
     this.selectionChangedRaised = true;
-    if (event.selectedRowsData.length){
-      this.scalesFacade.selectScale(event.selectedRowsData[0]?.id)
+    if (event.selectedRowsData.length) {
+      this.selectedRowsData = event.selectedRowsData[0];
+      this.setSelectedScale(this.selectedRowsData.id);
     } else {
-      this.scalesFacade.clearSelectedScale();
+      this.clearSelectedScale(true);
     }
   }
 
-  onCreateScaleCanceled(){
+  onCreateScaleCanceled() {
     this.scalesFacade.cancelScaleDialog();
   }
 
-  createScale(){
+  createScale() {
     this.scalesFacade.openCreateScaleDialog();
   }
 
-  selectScale(scaleId) {
-    this.scalesFacade.selectScale(scaleId);
+  setSelectedScale(scaleId) {
+    this.scalesFacade.setSelectedScale(scaleId);
   }
+
+  deleteScale() {
+    if (this.selectedRowsData?.id) {
+      const deleteDialog = this.confirmationDialog.deleteConfirmation();
+      deleteDialog.afterClosed$.subscribe(dialogResult => {
+        if (dialogResult) {
+          this.scalesFacade.deleteScale(this.selectedRowsData.id);
+          this.mepGrid.dxGrid?.instance?.deselectAll();
+          this.selectedRowsData = null;
+        }
+      });
+    }
+  }
+
+  clearSelectedScale(internalCall): void {
+    if (internalCall) {
+      this.setSelectedScale(null);
+    }
+  }
+
 }
