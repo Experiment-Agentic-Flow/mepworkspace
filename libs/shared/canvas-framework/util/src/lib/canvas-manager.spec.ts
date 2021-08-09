@@ -67,7 +67,6 @@ describe('Canvas Manager', () => {
     spyOn(PaintBrushTool, 'bindToolBrush');
     spyOn(PanMode, 'bindPanMode');
     spyOn(PatternSearchMode, 'bindModePatternSearch');
-    spyOn(PointGroupTool, 'bindToolPointGroup');
     spyOn(PolygonTool, 'bindTool');
     spyOn(RectangleTool, 'bindToolRectangle');
     spyOn(SearchResultsTool, 'bindToolSearchResult');
@@ -147,6 +146,7 @@ describe('Canvas Manager', () => {
         jasmine.any(DimensionLineTool),
         jasmine.any(HighlighterLineTool),
         jasmine.any(RectangleWorkspaceTool),
+        jasmine.any(PointGroupTool),
         jasmine.any(PolygonWorkspaceTool),
       ]);
     });
