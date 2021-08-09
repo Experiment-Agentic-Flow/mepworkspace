@@ -4,8 +4,8 @@ import { NavigationHelper } from '../../../hcui-e2e/common/helpers/common/naviga
 import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
 import { HeaderPage } from '../../../hcui-e2e/page-models/common/header.page';
 import { CanvasAnnotationToolbarPage } from '../../page-models/canvasAnnotationToolbar.page';
-import { SystemsPage } from '../../../hcui-e2e/page-models/estimates/estimate-setup/systems/systems.page';
 import { DrawingsHelper } from '../../../hcui-e2e/common/helpers/estimates/estimate-setup/drawings.helper';
+import { LeftHandMenuPage } from '../../../hcui-e2e/page-models/common/left-hand-menu.page';
 
 describe('Verify Canvas Annotation Toolbar buttons - en US', () => {
   const _estimate = new Estimate();
@@ -20,7 +20,7 @@ describe('Verify Canvas Annotation Toolbar buttons - en US', () => {
     await _estimateHelper.DeleteAllEstimates();
     await _estimateHelper.CreateFirstEstimate(_estimate);
     await new DrawingsHelper().UploadAnyDrawingFile(drawingName);
-    await new SystemsPage().ClickNextBeginTakeoffButton();
+    await new LeftHandMenuPage().ClickTakeoffLink();
   });
 
   afterAll(async () => {
@@ -53,6 +53,10 @@ describe('Verify Canvas Annotation Toolbar buttons - en US', () => {
 
   it('should verify Rectangular Workspace Annotation Button is present on canvas annotation toolbar with tool tip', async () => {
     expect(await _canvasAnnotationToolbarPage.GetToolTipCanvasAnnotationToolbar('rectangularWorkspace')).toBe('Rectangular Workspace');
+  });
+
+  it('should verify Polygon Workspace Annotation Button is present on canvas annotation toolbar with tool tip', async () => {
+    expect(await _canvasAnnotationToolbarPage.GetToolTipCanvasAnnotationToolbar('polygonWorkspace')).toBe('Polygon Workspace');
   });
 
 });
