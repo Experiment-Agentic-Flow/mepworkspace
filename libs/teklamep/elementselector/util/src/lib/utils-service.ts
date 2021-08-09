@@ -8,7 +8,12 @@ import './array.extend'; // Global declared extension cannot be used without thi
 import { SelectableProperties } from './selectable-properties';
 import { SelectableItem } from './selectable-item';
 import { MeasureUnit } from './measure-unit';
-import { pipeCategories, pipeFittingsCategories, ductCategories, ductFittingsCategories } from './util-data';
+import {
+  pipeCategories,
+  pipeFittingsCategories,
+  ductCategories,
+  shapeFittings,
+} from './util-data';
 import { Property, DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { map } from 'rxjs/operators';
@@ -33,11 +38,12 @@ export class UtilsService {
    */
   getSelectableProperties(
     discipline: string,
+    shape: string,
     fitting: string,
     productLine: string
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
-    const categories = (UserConfig.PipeDiscipline === discipline) ? pipeCategories : ductCategories;
-    const fittingCategories = (UserConfig.PipeDiscipline === discipline) ? pipeFittingsCategories : ductFittingsCategories;
+    const categories = UserConfig.PipeDiscipline === discipline ? pipeCategories : ductCategories;
+    const fittingCategories = shapeFittings.get(shape);
     const properties = categories.get(fitting)
       ? categories.get(fitting)
       : fittingCategories.get(fitting)

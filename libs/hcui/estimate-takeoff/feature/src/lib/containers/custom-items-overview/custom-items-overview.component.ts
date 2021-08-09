@@ -41,7 +41,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   shouldDeselectRow = new BehaviorSubject(false);
   isCustomFormSubmitted = false;
   selectedWbsNode$: Observable<WbsNode>;
-  isBaseManageWbsEnabled$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
   activeDrawing = null;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
@@ -108,7 +107,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.isSwissRegion$ = this.stateService.isSwissRegion$;
     this.isEUContent$ = this.stateService.isEUContent$;
     this.estimateIndustry$ = this.stateService.estimateIndustry$;
-    this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
     this.stateService.selectedDrawing$

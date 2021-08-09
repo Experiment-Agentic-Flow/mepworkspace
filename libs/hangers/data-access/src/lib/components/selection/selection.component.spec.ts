@@ -42,6 +42,24 @@ describe('SelectionComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should send systems of selected elements selection', () => {
+    const event = {
+      itemData: {
+        ID: 'dummySelection'
+      }
+    };
+
+    const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
+    const expectedResult = { result: { item1: 1, item2: 1 }};
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(expectedResult);
+
+    component.sendSelectionMethod(event);
+
+    expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
+    expect(component.numberOfSelectedElements).toEqual(expectedResult.result.item1);
+    expect(component.numberOfSelectedSystems).toEqual(expectedResult.result.item2);
+  });
+
   it('should send selection', () => {
     const event = {
       itemData: {
@@ -50,13 +68,14 @@ describe('SelectionComponent', () => {
     };
 
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const expectedResult = { result: 1 };
+    const expectedResult = { result: { item1: 1, item2: 0 }};
     const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(expectedResult);
 
     component.sendSelectionMethod(event);
 
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
-    expect(component.numberOfSelectedElements).toEqual(1);
+    expect(component.numberOfSelectedElements).toEqual(expectedResult.result.item1);
+    expect(component.numberOfSelectedSystems).toEqual(expectedResult.result.item2);
   });
 
   it('should send no selection', () => {
@@ -65,6 +84,7 @@ describe('SelectionComponent', () => {
     };
 
     const expectedNumberOfSelectedElement = 0;
+    const expectedNumberOfSelectedSystems = 0;
     const router = TestBed.inject<DistributionRouter>(DistributionRouter);
     const routerSpy = spyOn(router, 'onSelectionCommand');
 
@@ -72,6 +92,8 @@ describe('SelectionComponent', () => {
 
     expect(routerSpy).toHaveBeenCalledTimes(0);
     expect(component.numberOfSelectedElements).toEqual(expectedNumberOfSelectedElement);
+    expect(component.numberOfSelectedSystems).toEqual(expectedNumberOfSelectedSystems);
+    expect(component.isSystemSelected).toEqual(false);
   });
 
   it('should get no response', () => {
@@ -84,11 +106,14 @@ describe('SelectionComponent', () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
     const expectedResult = null;
     const expectedNumberOfSelectedElement = 0;
+    const expectedNumberOfSelectedSystems = 0;
     const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(expectedResult);
 
     component.sendSelectionMethod(event);
 
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
     expect(component.numberOfSelectedElements).toEqual(expectedNumberOfSelectedElement);
+    expect(component.numberOfSelectedSystems).toEqual(expectedNumberOfSelectedSystems);
+    expect(component.isSystemSelected).toEqual(false);
   });
 });

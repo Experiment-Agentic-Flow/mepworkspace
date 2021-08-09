@@ -38,7 +38,6 @@ export abstract class StateService {
   abstract isLineItemCreated$: Observable<any>;
   abstract isLineItemError$: Observable<any>;
   abstract isEUContent$: Observable<boolean>;
-  abstract isBaseManageWbsEnabled$: Observable<boolean>;
   abstract isManageWbsSliderOpened$: Observable<boolean>;
   abstract isSwissRegion$: Observable<boolean>;
   abstract selectedDrawing$: any;

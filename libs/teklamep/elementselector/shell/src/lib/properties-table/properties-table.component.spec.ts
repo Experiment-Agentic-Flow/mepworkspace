@@ -113,33 +113,37 @@ describe('PropertiesTableComponent', () => {
   const mockedState = {
     Error: {
       error: newValue,
-      warning: { name: newValue, type: newValue }
+      warning: { name: newValue, type: newValue },
     },
     TreeView: {
       manufacturers: testManufacturers,
       noContent: noDataWarning,
-      showTreeViewLoading: false
+      showTreeViewLoading: false,
     },
     SelectableProperties: {
       selectablePropertiesContent: testSelectablePropContent,
       selectablePropertiesHeader: testSelectablePropHeader,
       components: [],
       showSelectablePropertiesLoading: false,
-      noContent: false
+      noContent: false,
     },
     Filters: {
       discipline: 'test_discipline',
+      shape: {
+        id: 'test_shape',
+        name: 'test_shape',
+      },
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
       fittingsList: ['test-fitting'],
-      areFiltersDisabled: false
+      areFiltersDisabled: false,
     },
     TrimbleId: {
-      trimbleId: 'test_trimbleId'
+      trimbleId: 'test_trimbleId',
     },
     EditComponent: {
-      editComponent: undefined
-    }
+      editComponent: undefined,
+    },
   };
 
   const mockGetManufacturersAndProductLines = jasmine.createSpyObj('DataAccessMsdsService', [
