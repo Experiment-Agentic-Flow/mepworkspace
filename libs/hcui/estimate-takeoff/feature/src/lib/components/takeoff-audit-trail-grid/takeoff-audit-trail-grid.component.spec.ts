@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockDirective } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
@@ -15,23 +15,16 @@ import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
 
 describe('TakeoffAuditTrailGridComponent', () => {
-  const stateServiceStub = {
-    contentViewType$: of(ContentViewType.NAMechanical),
-    get featureWBS$() {
-      return of(true);
-    },
-    userId$: EMPTY,
-    customerWbsNodes$: of(),
-    deletedWbsNodes$: of(),
-  };
-
-  const gridConfig = <any>{
-    options: <any>{
+  const getMockGridOptions = () => {
+    return {
       editing: {
         mode: undefined,
       },
       scrolling: {
         showScrollbar: undefined,
+      },
+      selection: {
+        showRowSelector: undefined,
       },
       filterRow: undefined,
       paging: {
@@ -49,27 +42,32 @@ describe('TakeoffAuditTrailGridComponent', () => {
         },
         {
           dataField: 'drawingName',
-        }
+        },
       ],
       stateStoring: { storageKey: '' },
-      selection: {
-        showRowSelector: undefined,
-      },
-    },
-  };
-
-  const toastServiceStub: ToastService = <any>{
-    createToast(): any {},
-  };
-
-  const gridConfigFactoryStub = {
-    getGridOptions() {
-      return gridConfig.options;
-    },
-    getSourceFilterValues() {},
+    };
   };
 
   beforeEach(() => {
+    const stateServiceStub = {
+      contentViewType$: of(ContentViewType.NAMechanical),
+      get featureWBS$() {
+        return of(true);
+      },
+      userId$: EMPTY,
+      customerWbsNodes$: of(),
+      deletedWbsNodes$: of(),
+    };
+
+    const toastServiceStub = MockService(ToastService);
+
+    const gridConfigFactoryStub = {
+      getGridOptions() {
+        return getMockGridOptions();
+      },
+      getSourceFilterValues() {},
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -199,10 +197,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     expect(result).toEqual(undefined);
   });
+
   describe('set grid configuration', () => {
-  it('should set specific configuration to the grid', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
+    it('should set specific configuration to the grid', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
 
       component.dataSource = new DataSource({
         store: {
@@ -289,9 +288,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.filterRow.resetOperationText).toBeDefined();
     });
   });
+
   describe('OnContentReady', () => {
     it('should prepare no data text on content ready', fakeAsync(() => {
-      const translocoService = TestBed.inject(TranslocoService);
+      const translocoService = TestBed.inject<TranslocoService>(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
       translateSpy.withArgs('estimateTakeoff.grid.noDataText').and.returnValue('noDataText');
       translateSpy.and.callThrough();
@@ -427,7 +427,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           itemDescription: 'Item Description',
         },
       };
-
+      const toastServiceStub = TestBed.inject<ToastService>(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'createToast');
       fixture.detectChanges();
 
@@ -451,7 +451,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           itemDescription: 'Item Description',
         },
       };
-
+      const toastServiceStub = TestBed.inject<ToastService>(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'createToast');
       fixture.detectChanges();
 
@@ -713,28 +713,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     stateservice.contentViewType$ = of(ContentViewType.UK);
     stateservice.userId$ = of('user-id-1');
 
-    const takeoffAuditTrailGridConfigFactory: TakeoffAuditTrailGridConfigFactory = TestBed.inject(
-      TakeoffAuditTrailGridConfigFactory
-    );
-
-    const gridOptions = <any>{
-      editing: {},
-      scrolling: {},
-      dataSource: <any>{},
-      paging: {},
-      stateStoring: {},
-      columns: [
-        {
-          dataField: 'catalog',
-        },
-        {
-          dataField: 'drawingName',
-        }
-      ],
-    };
-
-    spyOn(takeoffAuditTrailGridConfigFactory, 'getGridOptions').and.returnValue(gridOptions);
-
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = <any>{};
@@ -763,7 +741,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const component = fixture.componentInstance;
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
-      const mockData = <any>{ drawingName: null, estimateId: "asdf", drawingId: "qwerty" };
+      const mockData = <any>{ drawingName: null, estimateId: 'asdf', drawingId: 'qwerty' };
 
       component.getDrawingName(mockData);
 
@@ -775,7 +753,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const component = fixture.componentInstance;
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
-      const mockData = <any>{ drawingName: "abc42", estimateId: "qwerty", drawingId: "qwerty" };
+      const mockData = <any>{ drawingName: 'abc42', estimateId: 'qwerty', drawingId: 'qwerty' };
 
       component.getDrawingName(mockData);
 
@@ -785,11 +763,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should return the drawing name of the estimate line item as default behavior', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
-      const mockData = <any>{ drawingName: "abc42", estimateId: "asdf", drawingId: "qwerty" };
+      const mockData = <any>{ drawingName: 'abc42', estimateId: 'asdf', drawingId: 'qwerty' };
 
       const result = component.getDrawingName(mockData);
 
-      expect(result).toEqual("abc42");
+      expect(result).toEqual('abc42');
     });
   });
 });
