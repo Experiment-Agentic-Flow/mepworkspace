@@ -89,7 +89,7 @@
     "languageFrenchSwitzerland": "Français (Suisse)",
     "laborUnitsUpdateError": "Erreur lors de la mise à jour des unités de main d'œuvre",
     "estimateStatus": "Statut",
-    "statuses": {
+    "statusesDropdown": {
       "draft": "En traitement",
       "submitted": "En attente",
       "lost": "Perdu",

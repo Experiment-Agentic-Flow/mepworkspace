@@ -89,7 +89,7 @@
     "languageFrenchSwitzerland": "French (Switzerland)",
     "laborUnitsUpdateError": "Failed to update the labour units",
     "estimateStatus": "Status",
-    "statuses": {
+    "statusesDropdown": {
       "draft": "Draft",
       "submitted": "Submitted",
       "lost": "Lost",
