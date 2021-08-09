@@ -115,3 +115,22 @@
     {{ action.text }}
   </button>
 </div>
+
+<div *dxTemplate="let action of 'dropDownButtonAction'" id="dropDownButtonContainer">
+  <button 
+    class="btn btn-primary dropdown-button"
+    id="{{ action.id }}" 
+    type="button" 
+    data-toggle="dropdown" 
+    data-dismiss="selected" 
+    lang="{{ browserLang }}">
+
+     {{ action.text }}
+     <i class="menu-toggle-arrow center ticons ticons-arrow_drop_down"></i>
+  </button>
+
+  <div id="DropDownMenu" class="dropdown-menu" lang={{browserLang}} >
+    <a *ngFor="let item of action.items" id="{{ item.id }}" class="dropdown-item" (click)="onItemClicked(item.text, item)">{{item.text}}</a>
+    
+  </div>
+</div>
