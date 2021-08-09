@@ -89,7 +89,7 @@
     "languageFrenchSwitzerland": "Französisch (Schweiz)",
     "laborUnitsUpdateError": "Fehler beim Aktualisieren der Arbeitseinheiten",
     "estimateStatus": "Status",
-    "statuses": {
+    "statusesDropdown": {
       "draft": "In Bearbeitung",
       "submitted": "Anstehend",
       "lost": "Verloren",
