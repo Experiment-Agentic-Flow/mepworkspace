@@ -43,6 +43,11 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
   ],
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  features: {
+    copyPasteAnnotations: false,
+    drawingList: false,
+    newScales: false,
+  },
 
   get ampURI() {
     return "https://ecom-stg.trimblepaas.com/account";
@@ -152,6 +157,10 @@ export const environment: IEnvironment = {
   get pricingUpdateURI() {
     return "https://dev-services.trimbleplatform.ninja/priceupdates";
     //return "http://localhost:49769/priceupdates";
+  },
+  get scalesURI() {
+    return "https://dev-services.trimbleplatform.ninja/drawings/scales";
+    //return 'http://localhost:29791/drawings/scales';
   },
   get scheduleItemsURI() {
     return "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem";
