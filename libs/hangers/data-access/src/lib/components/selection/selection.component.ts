@@ -29,7 +29,7 @@ export class SelectionComponent implements OnInit {
     this.isSystemSelected = false;
   }
 
-  ngOnInit() {}
+  ngOnInit() { }
 
   sendSelectionMethod(event: any) {
     if (event.selectedItem === null) {
