@@ -16,6 +16,7 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
+import { StateService } from '../../application-services/state.service';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
@@ -59,6 +60,7 @@ describe('CanvasComponent', () => {
     getActiveDrawingScale: () => null,
     bindObjectDecorations: () => null,
     saveObjects: () => null,
+    getLastCanvasPointer: () => {},
   };
 
   const translocoServiceStub: TranslocoService = <any>{
@@ -75,9 +77,7 @@ describe('CanvasComponent', () => {
   const activatedRouteStub: ActivatedRoute = <any>{
     snapshot: {
       data: {
-        get canvasFramework() {
-          return null;
-        },
+        canvasFramework: null,
       },
     },
   };
@@ -87,15 +87,23 @@ describe('CanvasComponent', () => {
     paste: () => {},
   };
 
+  const stateServiceStub: StateService = <any>{
+    get enableCopyPasteAnnotations$() { 
+      return of(true)
+    }
+  }
+
   let spyResult: any;
 
   beforeEach(() => {
     spyResult = {
-      canvasFramework: null,
+      StateService: {
+        enableCopyPasteAnnotations$: of(true),
+      },
     };
 
-    spyOnProperty(activatedRouteStub.snapshot.data, 'canvasFramework', 'get').and.callFake(
-      () => spyResult.canvasFramework
+    spyOnProperty(stateServiceStub, 'enableCopyPasteAnnotations$', 'get').and.callFake(
+      () => spyResult.StateService.enableCopyPasteAnnotations$
     );
 
     TestBed.configureTestingModule({
@@ -106,6 +114,7 @@ describe('CanvasComponent', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         { provide: AnnotationClipboard, useFactory: () => annotationClipboardStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
   });
@@ -253,7 +262,7 @@ describe('CanvasComponent', () => {
     const oldAnnotations = { objects: [ { id: 'foo'} ] };
     const newAnnotationsItemAdded = { objects: [ { id: 'foo'}, { id: 'bar'} ] };
     component.isCanvasRefreshEnabled = false;
-    
+
     component.ngOnChanges({
       activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, false)
     });
@@ -268,7 +277,7 @@ describe('CanvasComponent', () => {
     const oldAnnotations = { objects: [ { id: 'foo'}, { id: 'bar'} ] };
     const newAnnotationsItemDeleted = { objects: [ { id: 'foo'} ] };
     component.isCanvasRefreshEnabled = false;
-    
+
     component.ngOnChanges({
       activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false)
     });
@@ -353,7 +362,7 @@ describe('CanvasComponent', () => {
   describe('ngOnInit', () => {
     it('should set isCanvasRefreshEnabled to true', ()=>{
       component.isCanvasRefreshEnabled = false;
-  
+
       component.ngOnInit();
 
       expect(component.isCanvasRefreshEnabled).toEqual(true);
@@ -362,9 +371,9 @@ describe('CanvasComponent', () => {
     it(' should set options using empty strings as default values', ()=>{
       component.appSettings = null;
       component.userSettings = null;
-  
+
       component.ngOnInit();
-  
+
       const options = ["drawingId", "drawingName", "jobId", "jobName", "activeUser", "activeIndustry", "activeLayer", "keybindings", "snapAngles"];
       options.forEach(opt => {
         expect(component.options[opt]).toEqual("");
@@ -372,33 +381,33 @@ describe('CanvasComponent', () => {
     });
 
     it(' should set notifyOnDelete Option to the input value notifyOnDelete', ()=>{
-      component.notifyOnDelete = true;      
+      component.notifyOnDelete = true;
       component.ngOnInit();
-     
+
       expect(component.options.notifyOnDelete).toBe(true);
     });
-  
+
     it('should call processAnnotationsChange() if activeAnnotations is truthy', ()=>{
       const fixture1 = TestBed.createComponent(CanvasComponent);
       const component1 = fixture1.componentInstance;
-  
+
       component1.activeAnnotations = true;
       const processSpy = spyOn(component1, 'processAnnotationsChange');
-  
+
       component1.ngOnInit();
-  
+
       expect(processSpy).toHaveBeenCalledTimes(1);
     });
-  
+
     it('should not call processAnnotationsChange() if activeAnnotations is falsy', ()=>{
       const fixture1 = TestBed.createComponent(CanvasComponent);
       const component1 = fixture1.componentInstance;
-  
+
       component1.activeAnnotations = false;
       const processSpy = spyOn(component1, 'processAnnotationsChange');
-  
+
       component1.ngOnInit();
-  
+
       expect(processSpy).not.toHaveBeenCalled();
     });
   })
@@ -421,6 +430,16 @@ describe('CanvasComponent', () => {
 
   it('onCanvasResize() should respond to window resize events and call the canvasResized method', fakeAsync( ()=>{
     component.onCanvasResize(null);
+
+    flush();
+    fixture.detectChanges();
+
+    expect(canvasResizedSpy).toHaveBeenCalled();
+    expect(calcCanvasSizeSpy).toHaveBeenCalled();
+  }));
+
+  it('handleResize() should respond to canvas resize events and call the canvasResized() method', fakeAsync(() => {
+    component.handleResize();
 
     flush();
     fixture.detectChanges();
@@ -718,12 +737,17 @@ describe('CanvasComponent', () => {
     expect(1).toBe(1);
   })
 
-  it('should not copy the selected annotations using the Ctrl+C keyboard command if canvas manager is not set', () => {
+  it('should not copy the selected annotations using the Ctrl+C keyboard command if StateService.enableCopyPasteAnnotations$ = false', () => {
+    spyResult.StateService.enableCopyPasteAnnotations$ = of(false);
+
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.keyboard,
       name: CANVAS_CALLBACK.copyAnnotationsCallback,
       data: '',
     };
+    
+    fixture = TestBed.createComponent(CanvasComponent);
+    component = fixture.componentInstance;
 
     component.callbackDelegate(callback);
 
@@ -731,12 +755,17 @@ describe('CanvasComponent', () => {
     expect(annotationClipboardStub.paste).not.toHaveBeenCalled();
   });
 
-  it('should not paste the selected annotations using the Ctrl+V keyboard command if canvas manager is not set', () => {
+  it('should not paste the selected annotations using the Ctrl+V keyboard command if StateService.enableCopyPasteAnnotations$ = false', () => {
+    spyResult.StateService.enableCopyPasteAnnotations$ = of(false);
+
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.keyboard,
       name: CANVAS_CALLBACK.pasteAnnotationsCallback,
       data: '',
     };
+
+    fixture = TestBed.createComponent(CanvasComponent);
+    component = fixture.componentInstance;
 
     component.callbackDelegate(callback);
 
@@ -745,11 +774,6 @@ describe('CanvasComponent', () => {
   });
 
   it('should copy the selected annotations on the Ctrl+C keyboard command', () => {
-    spyResult.canvasFramework = {};
-
-    fixture = TestBed.createComponent(CanvasComponent);
-    component = fixture.componentInstance;
-
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.keyboard,
       name: CANVAS_CALLBACK.copyAnnotationsCallback,
@@ -758,16 +782,11 @@ describe('CanvasComponent', () => {
 
     component.callbackDelegate(callback);
 
-    expect(annotationClipboardStub.copy).toHaveBeenCalledWith(activatedRouteStub.snapshot.data.canvasFramework);
+    expect(annotationClipboardStub.copy).toHaveBeenCalledWith(MEPCanvasStub);
     expect(annotationClipboardStub.paste).not.toHaveBeenCalled();
   });
 
   it('should paste the selected annotations on the Ctrl+V keyboard command', () => {
-    spyResult.canvasFramework = {};
-
-    fixture = TestBed.createComponent(CanvasComponent);
-    component = fixture.componentInstance;
-
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.keyboard,
       name: CANVAS_CALLBACK.pasteAnnotationsCallback,
@@ -776,7 +795,7 @@ describe('CanvasComponent', () => {
 
     component.callbackDelegate(callback);
 
-    expect(annotationClipboardStub.paste).toHaveBeenCalledWith(activatedRouteStub.snapshot.data.canvasFramework);
+    expect(annotationClipboardStub.paste).toHaveBeenCalledWith(MEPCanvasStub);
     expect(annotationClipboardStub.copy).not.toHaveBeenCalled();
   });
 });

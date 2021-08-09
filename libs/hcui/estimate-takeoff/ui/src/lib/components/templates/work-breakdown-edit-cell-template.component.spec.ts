@@ -1,34 +1,17 @@
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { WorkBreakdownEditCellTemplateComponent } from './work-breakdown-edit-cell-template.component';
 import { of } from 'rxjs';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 
 describe('WorkBreakdownEditCellTemplateComponent', () => {
-  const wbsFacadeStub: WbsFacade = <any>{
-    customerWbsNodes$: of(),
-    deletedWbsNodes$: of(),
-  };
-
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
         declarations: [WorkBreakdownEditCellTemplateComponent],
-        providers: [{ provide: WbsFacade, useFactory: () => wbsFacadeStub }],
       }).compileComponents();
     })
   );
-
-  it('should set wbsNodes with customerWbsNodes$', () => {
-    const wbsFacade = TestBed.inject(WbsFacade);
-    wbsFacade.customerWbsNodes$ = of(<WbsNode[]>{});
-
-    const fixture = TestBed.createComponent(WorkBreakdownEditCellTemplateComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.wbsNodes).toEqual(<WbsNode[]>{});
-  });
 
   it('ngOnDestroy() should set alive to false', () => {
     const fixture = TestBed.createComponent(WorkBreakdownEditCellTemplateComponent);
@@ -54,11 +37,10 @@ describe('WorkBreakdownEditCellTemplateComponent', () => {
         nodeName: 'Level 1',
       },
     ];
-    const wbsFacade = TestBed.inject(WbsFacade);
-    wbsFacade.customerWbsNodes$ = of(nodes);
 
     const fixture = TestBed.createComponent(WorkBreakdownEditCellTemplateComponent);
     const component = fixture.componentInstance;
+    component.wbsNodes = nodes;
     fixture.detectChanges();
 
     const result = component.setSelectedItem('Level 1');
@@ -79,24 +61,25 @@ describe('WorkBreakdownEditCellTemplateComponent', () => {
         nodeName: 'Level 1',
       },
     ];
-    const deletedNode: WbsNode = {
-      id: 'id',
-      forestId: 'testForestId',
-      treeId: 'testTreeId',
-      nodeName: 'Area 3',
-      deleted: true,
-    };
-    const wbsFacade = TestBed.inject(WbsFacade);
-    wbsFacade.customerWbsNodes$ = of(nodes);
-    wbsFacade.deletedWbsNodes$ = of([deletedNode]);
+    const deletedNode: WbsNode[] = [
+      {
+        id: 'id',
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 3',
+        deleted: true,
+      },
+    ];
 
     const fixture = TestBed.createComponent(WorkBreakdownEditCellTemplateComponent);
     const component = fixture.componentInstance;
+    component.wbsNodes = nodes;
+    component.deletedWbsNodes = deletedNode;
     fixture.detectChanges();
 
     const result = component.setSelectedItem('Area 3');
 
-    expect(result).toEqual(deletedNode);
+    expect(result).toEqual(deletedNode[0]);
   });
 
   it('onItemChanged() should call setValue() method when a node is changed', () => {
@@ -104,25 +87,24 @@ describe('WorkBreakdownEditCellTemplateComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const node: WbsNode =
-        <any>{
-          id: 'nodeId',
-          forestId: 'testForestId',
-          treeId: 'testTreeId',
-          nodeName: 'Area 2',
-        };
-    const cellInfo: any = { value: undefined, setValue: () => { } };
+    const node: WbsNode = <any>{
+      id: 'nodeId',
+      forestId: 'testForestId',
+      treeId: 'testTreeId',
+      nodeName: 'Area 2',
+    };
+    const cellInfo: any = { value: undefined, setValue: () => {} };
     const setValueSpy = spyOn(cellInfo, 'setValue');
 
     component.onItemChanged(node, cellInfo);
 
     const nodeMetadata = <any>{
-        isUpdated: true,
-        nodeId: 'nodeId',
-        forestId: 'testForestId',
-        treeId: 'testTreeId',
-        value: 'Area 2',
-      };
+      isUpdated: true,
+      nodeId: 'nodeId',
+      forestId: 'testForestId',
+      treeId: 'testTreeId',
+      value: 'Area 2',
+    };
 
     expect(setValueSpy).toHaveBeenCalledWith(nodeMetadata);
   });
@@ -133,15 +115,61 @@ describe('WorkBreakdownEditCellTemplateComponent', () => {
     fixture.detectChanges();
 
     const node = undefined;
-    const cellInfo: any = { value: undefined, setValue: () => { } };
+    const cellInfo: any = { value: undefined, setValue: () => {} };
     const setSpy = spyOn(cellInfo, 'setValue');
 
     component.onItemChanged(node, cellInfo);
 
     const nodeMetadata = <any>{
-        isUpdated: true
-      };
+      isUpdated: true,
+    };
 
     expect(setSpy).toHaveBeenCalledWith(nodeMetadata);
+  });
+
+  it('loadWbsNodes() should return a list populated with wbsNodes', () => {
+    const wbsNodes: WbsNode[] = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 2',
+      },
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Level 1',
+      },
+    ];
+
+    const deletedWbsNodes: WbsNode[] = [
+      {
+        id: 'id',
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 3',
+        deleted: true,
+      },
+      {
+        id: 'deletedNode',
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 4',
+        deleted: true,
+      },
+    ];
+
+    const fixture = TestBed.createComponent(WorkBreakdownEditCellTemplateComponent);
+    const component = fixture.componentInstance;
+    const cellInfo: any = { value: 'MyNode' };
+
+    const spyProp = spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue({
+      wbsNodes,
+      deletedWbsNodes,
+    });
+
+    const result = component.loadWbsNodes(cellInfo);
+    expect(BaseCellTemplateComponent.prototype.loadCellLookupData).toHaveBeenCalled();
+    expect(result).toEqual(wbsNodes);
+    expect(component.deletedWbsNodes).toEqual(deletedWbsNodes);
   });
 });

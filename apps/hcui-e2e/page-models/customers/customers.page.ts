@@ -9,6 +9,7 @@ export class CustomersPage {
   EventHandler: EventHandler;
 
   AllCompanies = element.all(by.css('[class="ng-option-label"]'));
+  CompanyTitle =  element(by.id('company-title'));
   ContinueButton = element(by.id('company-submit'));
   CustomerDropdownArrow = element(by.id('company-select-input'));
   
@@ -18,14 +19,16 @@ export class CustomersPage {
   }
 
   public async SelectCompany(company) {
-    await browser.sleep(3000);
     await this.EventHandler.Click(this.CustomerDropdownArrow);
-    await browser.sleep(3000);
     await this.AllCompanies.filter(async dropDownListItem => {
       const customerNameInTheList = await dropDownListItem.getText();
       return customerNameInTheList === company;
     })
       .first()
       .click();
+  }
+
+  public async IsCompanyTitleDisplayed() {
+    return await this.EventHandler.isElementDisplayed(this.CompanyTitle);
   }
 } // end CustomersPage

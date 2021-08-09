@@ -1,5 +1,6 @@
-import { ContentItemSize, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItemSize, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
+import * as _ from 'lodash';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 
@@ -12,6 +13,8 @@ export interface EstimateTakeoffState {
   isEstimateItemDeleted: boolean;
   isEstimateItemError: boolean;
   availableLineItemSizes: ContentItemSize[];
+  isLineItemDescriptionUniqueError: boolean;
+  isAssemblyDescriptionUniqueError: boolean;
 }
 
 export interface EstimateTakeoffPartialState {
@@ -28,6 +31,8 @@ export const initialState: EstimateTakeoffState = {
   isEstimateItemDeleted: false,
   isEstimateItemError: false,
   availableLineItemSizes: [],
+  isLineItemDescriptionUniqueError: false,
+  isAssemblyDescriptionUniqueError: false,
 };
 
 export function estimatesTakeoffReducer(
@@ -89,6 +94,8 @@ export function estimatesTakeoffReducer(
         availableLineItemSizes: [],
         isAddTakeoffSliderOpened: false,
         isEstimateItemCreated: true,
+        isLineItemDescriptionUniqueError: false,
+        isAssemblyDescriptionUniqueError: false,
       };
       break;
     }
@@ -127,6 +134,20 @@ export function estimatesTakeoffReducer(
         ...state,
         selectedEstimateLineItem: { ...state.selectedEstimateLineItem, quantity: undefined },
         isEstimateItemError: true,
+        isEstimateItemCreated: false,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.updateSelectedLineItemDescription.type: {
+      const myCatalog = state.selectedEstimateLineItem.isAssembly ? Catalog.Custom : state.selectedEstimateLineItem.catalog;
+
+      state = {
+        ...state,
+        selectedEstimateLineItem: {
+          ...state.selectedEstimateLineItem,
+          itemDescription: action.description,
+          catalog:  myCatalog,
+        },
       };
       break;
     }
@@ -144,7 +165,7 @@ export function estimatesTakeoffReducer(
       }
       break;
     }
-    case EstimateTakeoffActions.assemblyQuantityChangedCalculationSuccess.type: {
+    case EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess.type: {
       state = {
         ...state,
         selectedEstimateLineItem: {
@@ -185,6 +206,54 @@ export function estimatesTakeoffReducer(
           labor: size.laborHours,
           unitPrice: size.unitPrice,
         },
+      };
+      break;
+    }
+    case EstimateTakeoffActions.setIsLineItemDescriptionUniqueError.type: {
+      state = {
+        ...state,
+        isLineItemDescriptionUniqueError: action.isError,
+        isEstimateItemError: action.isError,
+        isEstimateItemCreated: false,
+      };
+      break;
+    }
+
+    case EstimateTakeoffActions.updateAssemblyItem.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: {
+          ...state.selectedEstimateLineItem,
+          catalog: Catalog.Custom,
+          children: state.selectedEstimateLineItem.children.map((assemblyItem) =>
+            assemblyItem.id === action.assemblyItem.id
+              ? { ...assemblyItem, quantity: action.assemblyItem.quantity, quantityManuallyChanged: true }
+              : assemblyItem
+          ),
+        },
+      };
+      break;
+    }
+    case EstimateTakeoffActions.deleteAssemblyItem.type: {
+      const index = state.selectedEstimateLineItem.children.findIndex((x) => x.id === action.assemblyItem.id);
+      const lineItemChildren = _.cloneDeep(state.selectedEstimateLineItem.children);
+      lineItemChildren.splice(index, 1),
+        (state = {
+          ...state,
+          selectedEstimateLineItem: {
+            ...state.selectedEstimateLineItem,
+            catalog: Catalog.Custom,
+            children: lineItemChildren,
+          },
+        });
+      break;
+    }
+    case EstimateTakeoffActions.setIsAssemblyDescriptionUniqueError.type: {
+      state = {
+        ...state,
+        isAssemblyDescriptionUniqueError: action.isError,
+        isEstimateItemError: action.isError,
+        isEstimateItemCreated: false,
       };
       break;
     }

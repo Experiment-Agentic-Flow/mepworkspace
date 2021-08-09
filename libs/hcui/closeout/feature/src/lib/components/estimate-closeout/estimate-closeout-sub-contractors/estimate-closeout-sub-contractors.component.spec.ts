@@ -1,8 +1,15 @@
+import { Component, Input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { of } from 'rxjs';
+import { CloseoutFacade, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
+import { Observable, of } from 'rxjs';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { EstimateCloseoutSubContractorsComponent } from './estimate-closeout-sub-contractors.component';
+
+@Component({ template: '', selector: 'mep-subgrouplist' })
+class SubgrouplistMockComponent {
+  @Input() currencySymbol$: Observable<string>;
+  @Input() subContractorGroups: SubContractorGroup[];
+}
 
 describe('EstimateCloseoutSubContractorsComponent', () => {
   const closeoutFacadeStub: CloseoutFacade = <any>{
@@ -20,7 +27,7 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [EstimateCloseoutSubContractorsComponent],
+      declarations: [EstimateCloseoutSubContractorsComponent, SubgrouplistMockComponent],
       providers: [
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: CloseoutStateService, useFactory: () => closeoutStateServiceStub },

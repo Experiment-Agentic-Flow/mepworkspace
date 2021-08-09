@@ -3,9 +3,8 @@
  */
 export interface FilterProperties {
   manufacturers: string[];
-  category: string;
+  discipline: string;
   componentGroup: string;
-  productClass: string;
   productType: string;
   productSeries: string;
   diameter: string;

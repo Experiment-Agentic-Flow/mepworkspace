@@ -62,8 +62,10 @@ export class CreateAndAddTakeoffItemPage {
     quantityClearButton = element(by.id('customItemSidePanel')).element(by.id('quantityInput-takeoff-add-custom-item-nongraphicalClearBtn'));
     takeoffitemquantityClearButton = element(by.id('addTakeoffItemSlider')).element(by.id('quantityInput-takeoff-add-itemClearBtn'));
     itemIsDropDown = element(by.id('customItemSidePanel')).element(by.id('measureTypeSelect'));
-    createAndCommitButton = element(by.id('submitQuantityForm-takeoff-add-custom-item-nongraphical'));
-    takeoffItemCommitButton = element(by.id('submitQuantityForm-takeoff-add-item'));
+    createAndCommitButton = element(by.id('customItemSidePanel')).element(by.id('submitButton'));
+    takeoffItemCommitButton = element(by.id('addTakeoffItemSlider')).element(by.id('submitButton'));
+    quantityGraphical = element(by.id('quantityInput-takeoff-add-custom-item-graphical'));
+    quantityInputBoxGraphical = this.quantityGraphical.element(by.css('input[class="dx-texteditor-input"]'));
 
     //Item Details
     sizeOneInputBox = element(by.id('txtSizeOne'));
@@ -93,7 +95,7 @@ export class CreateAndAddTakeoffItemPage {
     itemDescriptionWarningMessage = element(by.id('item-catalog-description')).element(by.css('div[class="theme-input-error-message"]'));
 
     createItemButton = element(by.id('commonButtonContainer')).element(by.css('.action-button.btn.btn-secondary'));
-    cancelButton = element(by.id('cancelQuantityForm-takeoff-add-custom-item-nongraphical'));
+    cancelButton = element(by.id('customItemSidePanel')).element(by.id('cancelButton'));
     takeoffButton = element(by.css('.action-button.btn.btn-primary'));
     
     async clickPricePanel(): Promise<void> {
@@ -113,6 +115,12 @@ export class CreateAndAddTakeoffItemPage {
         await this.quantityInputBox.clear();
         await this.quantityInputBox.sendKeys(quantity);
        // await this.eventHandler.sendKeys(quantity, this.quantityInputBox);
+    }
+
+    async enterQuantityGraphical(quantity: string): Promise<void> {
+        await this.quantityGraphical.click();
+        await this.quantityInputBoxGraphical.clear();
+        await this.quantityInputBoxGraphical.sendKeys(quantity);
     }
 
     async enterTakeOffItemQuantity(quantity: string): Promise<void> {

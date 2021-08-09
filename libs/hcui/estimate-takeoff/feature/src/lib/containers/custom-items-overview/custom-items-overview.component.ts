@@ -22,8 +22,8 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   itemsDataSource: DataSource;
   isAlive = true;
-  isCustomItemSubmitted$: Observable<boolean>;
-  isCustomItemSpinnerVisible$: Observable<boolean>;
+  isCustomItemSubmitted: boolean;
+  isCustomItemSpinnerVisible: boolean;
   isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
 
   isSwissRegion$: Observable<boolean>;
@@ -43,7 +43,9 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   selectedWbsNode$: Observable<WbsNode>;
   isBaseManageWbsEnabled$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
+  activeDrawing = null;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
+  isLineItemDescriptionUniqueError$: Observable<boolean>;
 
   constructor(
     private stateService: StateService,
@@ -85,8 +87,8 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
           this.itemsDataSource.reload();
         }
 
-        this.estimateItemService.updateCustomItemSubmittedSource(true);
-        this.estimateItemService.updateCustomItemSpinnerSource(false);
+        this.isCustomItemSubmitted = true;
+        this.isCustomItemSpinnerVisible = false;
         this.isCreateCustomItemSliderOpened = false;
         this.isTakeoffItemSliderOpened = false;
         this.shouldDeselectRow.next(true);
@@ -96,13 +98,12 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.estimateTakeoffFacade.isLineItemError$.pipe(takeWhile(() => this.isAlive)).subscribe((isEstimateItemError) => {
       // only for a custom item, in case of error stop the spinner and do not clear the form
       if (isEstimateItemError) {
-        this.estimateItemService.updateCustomItemSubmittedSource(false);
-        this.estimateItemService.updateCustomItemSpinnerSource(false);
+        this.isCustomItemSubmitted = false;
+        this.isCustomItemSpinnerVisible = false;
       }
     });
 
-    this.isCustomItemSubmitted$ = this.estimateItemService.isCustomItemSubmitted$;
-    this.isCustomItemSpinnerVisible$ = this.estimateItemService.isCustomItemSpinnerVisible$;
+    this.isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
     this.currencySymbol$ = this.stateService.currencySymbol$;
     this.isSwissRegion$ = this.stateService.isSwissRegion$;
     this.isEUContent$ = this.stateService.isEUContent$;
@@ -110,17 +111,23 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
+    this.stateService.selectedDrawing$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
-    this.estimateItemService.updateCustomItemSpinnerSource(true);
-    this.stateService.addEstimateItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode);
+    this.isCustomItemSpinnerVisible = true;
+    const estimateLineItem: EstimateLineItem = eventObject.estimateItem as EstimateLineItem;
+    estimateLineItem.drawingId = this.activeDrawing == undefined ? this.selectedEstimateId : this.activeDrawing.id;
+    estimateLineItem.drawingName = this.activeDrawing?.name;
+    this.stateService.addEstimateItem(estimateLineItem, eventObject.node as WbsNode);
     this.isCustomFormSubmitted = true;
   }
 
   onAddTakeoffItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
-    this.estimateItemService.updateCustomItemSpinnerSource(true);
+   this.isCustomItemSpinnerVisible = true;
     this.isCustomFormSubmitted = false;
     const estimateTakeoffItem: EstimateLineItem = {
       id: null,
@@ -154,6 +161,8 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     Object.keys(estimateTakeoffItem).forEach((key) => (estimateTakeoffItem[key] = estimateLineItem[key]));
     //id must be reset for the newly created custom-item
     estimateTakeoffItem.id = null;
+    estimateTakeoffItem.drawingId = this.activeDrawing == undefined ? this.selectedEstimateId : this.activeDrawing.id;
+    estimateTakeoffItem.drawingName = this.activeDrawing?.name;
 
     this.stateService.addEstimateItem(estimateTakeoffItem, node);
   }
@@ -168,6 +177,18 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.toggleManageWbsSlider(false);
   }
 
+  onAddTakeoffMeasureTypeChanged(measureType) {
+    this.selectedCustomItem.measureType = measureType;
+  }
+
+  onAddTakeoffQuantityChanged(quantity) {
+    this.selectedCustomItem.quantity = quantity;
+  }
+
+  onAddTakeoffQuantityCleared() {
+    this.selectedCustomItem.quantity = 0;
+  }
+
   onCancelForm() {
     this.isCreateCustomItemSliderOpened = false;
     this.isTakeoffItemSliderOpened = false;
@@ -180,6 +201,8 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
   onCreateCustomItem() {
     this.isCreateCustomItemSliderOpened = true;
+    this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(false);
+    this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false);
   }
 
   ngOnDestroy(): void {

@@ -1,20 +1,27 @@
 import { EMPTY } from 'rxjs';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TermsOfServiceComponent } from './terms-of-service.component';
-import { Router } from '@angular/router';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { CookieService } from 'ngx-cookie-service';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { of } from 'rxjs';
-import { Input, Component } from '@angular/core';
+import { Input, Component, Directive } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { AcceptedTerms, TermsOfServiceFacade } from '@hcworkspace/shared/terms-of-service/data-access';
+import { MockComponent } from 'ng-mocks';
+import { PdfViewerConfig } from '@hcworkspace/shared/terms-of-service/ui';
 
 @Component({ selector: 'mep-terms-view', template: '' })
 class TermsViewComponent {
   @Input() pdfUrl;
+  @Input() pdfConfig: PdfViewerConfig;
+}
+
+@Directive({ selector: '[mepBusy]' })
+class BusyStubDirective {
+  @Input() mepBusy;
+  @Input() mepBusySize;
 }
 
 describe('TermsOfServiceComponent', () => {
@@ -29,15 +36,16 @@ describe('TermsOfServiceComponent', () => {
     isTermsAccepted$: EMPTY
   };
 
-  beforeEach(async(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [DxPopupModule, RouterTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule],
-      declarations: [TermsOfServiceComponent, TermsViewComponent],
+      declarations: [TermsOfServiceComponent, BusyStubDirective, MockComponent(TermsViewComponent)],
       providers: [
-        { provide: TermsOfServiceFacade, useFactory: () => termsOfServiceFacadeStub }
-      ]
+        { provide: TermsOfServiceFacade, useFactory: () => termsOfServiceFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     fixture = TestBed.createComponent(TermsOfServiceComponent);

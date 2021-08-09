@@ -1,6 +1,7 @@
-import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TakeoffMode } from '@hcworkspace/data-models/estimate-models';
+import { DxNumberBoxComponent } from 'devextreme-angular';
 import { TakeoffIdentifier } from '../../models/takeoff-identifier';
 
 @Component({
@@ -9,34 +10,47 @@ import { TakeoffIdentifier } from '../../models/takeoff-identifier';
   styleUrls: ['./item-quantity.component.scss'],
 })
 export class ItemQuantityComponent implements OnInit {
-  quantityForm: FormGroup;
+  @Input()
+  set quantityForm(value: FormGroup) {
+    this._quantityForm = value;
+  }
+  get quantityForm(): FormGroup {
+    return this._quantityForm;
+  }
+  private _quantityForm: FormGroup;
+
   quantityNumericRepresentation: number;
-  @ViewChild('quantityInput') quantityInput: ElementRef;
+
+  @ViewChild('quantityInput') quantityInput: DxNumberBoxComponent;
 
   @Input() set value(value: number) {
-    // HON-9107 Graphical takeoff with existing custom item: allow set/emit quantity for add-takeoff form (existing item) but not add-custom-item (new item) 
-    const isIncorrectTakeoffForm = ( this.takeoffMode === TakeoffMode.ExistingCustomItem && this.parentId !== TakeoffIdentifier.AddItem );
-    if (value === 0 || isIncorrectTakeoffForm) return;
+    // This setter has too much logic. Ticket raised: https://jira.trimble.tools/browse/HON-10950
+    // Graphical takeoff custom items: TakeoffAddItemComponent and TakeoffAddCustomItemComponent are both in the DOM. Ensure we set/emit quantity for the correct parent takeoff form.
+    const isIncorrectTakeoffForm =
+      (this.takeoffMode === TakeoffMode.ExistingCustomItem && this.parentId !== TakeoffIdentifier.AddItem) ||
+      (this.takeoffMode === TakeoffMode.NewCustomItem && this.parentId === TakeoffIdentifier.AddItem);
+    if (isIncorrectTakeoffForm) {
+      return;
+    }
     this.quantityNumericRepresentation = value;
     this.quantity?.setValue(value);
   }
 
-  @Input() submitButtonText: string;
-  @Input() cancelButtonText: string;
   @Input() measureTypeTitle: string;
   @Input() parentId: TakeoffIdentifier;
   @Input() forceReadonly = false;
   @Input() measureTypeDisabled = false;
-  @Input() showCancelButton = true;
   @Input() alwaysShowClearButton = false;
   @Input() measureType = null;
   @Input() takeoffMode: TakeoffMode;
 
-  @Output() quantitySubmitted = new EventEmitter();
   @Output() quantityEdited = new EventEmitter();
-  @Output() cancelFormEvent = new EventEmitter();
   @Output() quantityCleared = new EventEmitter();
   @Output() measureTypeChanged = new EventEmitter();
+
+  public get quantity() {
+    return this.quantityForm?.get('quantity') || undefined;
+  }
 
   constructor(private formBuilder: FormBuilder) {}
 
@@ -50,17 +64,6 @@ export class ItemQuantityComponent implements OnInit {
     this.measureTypeChanged.emit(measureType);
   }
 
-  onFormSubmit() {
-    this.quantity.setValue(this.quantityNumericRepresentation);
-
-    if (this.quantityForm.valid) {
-      this.quantitySubmitted.emit(this.quantityForm.value.quantity);
-      this.quantityForm.reset();
-      this.quantityNumericRepresentation = undefined;
-      this.quantity.setValue(this.quantityNumericRepresentation);
-    }
-  }
-
   emitValue() {
     if (this.quantityForm.valid) {
       if (this.quantity.value) {
@@ -71,22 +74,28 @@ export class ItemQuantityComponent implements OnInit {
     }
   }
 
-  onValueChanged(event) {
-    if (event.value === null && event.previousValue) {
+  onValueChanged(e) {
+    if ((e.value === null && e.previousValue) || (e.value === 0 && !e.previousValue && !e.event)) {
       this.quantity.setValue(undefined);
     }
-    this.quantityNumericRepresentation = event.value;
+    this.quantityNumericRepresentation = e.value;
 
-    //This if is to stop expression changed error
-    if (event.value || event.previousValue){
+    if (e.event) {
       this.emitValue();
     }
   }
 
-  cancelForm() {
+  setFocus(){
+    this.quantityInput.instance.focus();
+  }
+  
+  resetForm() {
     this.quantityForm.reset();
     this.quantityNumericRepresentation = undefined;
-    this.cancelFormEvent.emit();
+  }
+
+  onClearButtonClicked() {
+    this.clearQuantityInput();
   }
 
   clearQuantityInput(emitClearEvent = true) {
@@ -96,9 +105,5 @@ export class ItemQuantityComponent implements OnInit {
       this.quantityCleared.emit();
     }
     this.quantityNumericRepresentation = undefined;
-  }
-
-  public get quantity() {
-    return this.quantityForm?.get('quantity') || undefined;
   }
 }

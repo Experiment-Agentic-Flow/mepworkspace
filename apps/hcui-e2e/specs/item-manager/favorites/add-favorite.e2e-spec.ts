@@ -3,22 +3,23 @@ import { ScreenshotHandler } from '../../../common/handlers/screenshot-handler';
 import { CustomerHelper } from '../../../common/helpers/common/customer.helper';
 import { NavigationHelper } from '../../../common/helpers/common/navigation.helper';
 import { FavoritesListsHelper } from '../../../common/helpers/item-manager/favorites-lists.helper';
+import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-manager.helper';
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 import * as BranchWiringResources from '../../../common/resources/estimates/estimate-setup/systems/branch-wiring.resources.json';
+import * as GraphicalTakeoffResources from '../../../common/resources/estimates/estimate-takeoff/graphical-takeoff.resources.json';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
-import { HeaderPage } from '../../../page-models/common/header.page';
 import { FavoritesListPage } from '../../../page-models/item-manager/favorites-lists/favorite-list.page';
 
 describe('Add Favorite list', () => {
   const _customerHelper = new CustomerHelper();
   const _favoritesListsHelper = new FavoritesListsHelper();
   const _favoritesListPage = new FavoritesListPage();
-  const _headerPage = new HeaderPage();
+  const _itemManagerHelper = new ItemManagerHelper();
   const _navigationHelper = new NavigationHelper();
   const _screenshotHandler = new ScreenshotHandler();
 
   beforeAll(async () => {
-    if (!(await _headerPage.IsUserSettingsDisplayed())) {
+    if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
@@ -27,15 +28,12 @@ describe('Add Favorite list', () => {
 
   afterEach(async () => {
     await _favoritesListsHelper.DeleteFavoritesList();
-    await browser.sleep(3000);
+    await _itemManagerHelper.Cleanup();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
-  afterAll(async () => {    
-    await browser.sleep(3000);
+  afterAll(async () => {
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   describe('Add favorite list for United States companies', () => {
@@ -141,20 +139,24 @@ describe('Add Favorite list', () => {
       await _favoritesListsHelper.CreateFavoriteList(
         'favorite list test ' + CompanySettingsResources.UKMech,
         CompanySettingsResources.UKMech,
-        'Luckins',
-        'DX43325'
+        GraphicalTakeoffResources.Luckins,
+        GraphicalTakeoffResources.UKCountBasedSearchItem
       );
 
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe('DX43325');
-      expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe('Gewiss DX43325 Release Union 25mm Gry');
-      expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('25mm');
-      expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('');
-      expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe('Gewiss (UK) Ltd');
-      expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe('Luckins');
+      expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe(
+        GraphicalTakeoffResources.UKCountBasedSearchItem
+      );
+      expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe(
+        'Polypipe PB1010 90Deg 10mm Elbow&Sleeve'
+      );
+      expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('10mm');
+      expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('Elbow');
+      expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe('Polypipe Building Products Ltd.');
+      expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe(GraphicalTakeoffResources.Luckins);
     });
 
     it('should add favorite list for UK Electrical company', async () => {
@@ -163,68 +165,74 @@ describe('Add Favorite list', () => {
       await _favoritesListsHelper.CreateFavoriteList(
         'favorite list test ' + CompanySettingsResources.UKElec,
         CompanySettingsResources.UKElec,
-        'Luckins',
-        'DX43325'
+        GraphicalTakeoffResources.Luckins,
+        GraphicalTakeoffResources.UKCountBasedSearchItem
       );
 
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe('DX43325');
-      expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe('Gewiss DX43325 Release Union 25mm Gry');
-      expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('25mm');
-      expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('');
-      expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe('Gewiss (UK) Ltd');
-      expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe('Luckins');
+      expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe(
+        GraphicalTakeoffResources.UKCountBasedSearchItem
+      );
+      expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe(
+        'Polypipe PB1010 90Deg 10mm Elbow&Sleeve'
+      );
+      expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('10mm');
+      expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('Elbow');
+      expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe('Polypipe Building Products Ltd.');
+      expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe(GraphicalTakeoffResources.Luckins);
     });
   });
 
-  // Currently cannot add favorites for Switzerland
+  describe('Add favorite list for Switzerland companies', () => {
+    it('should add favorite list for Switzerland Mechanical company', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
+      await _favoritesListsHelper.DeleteFavoritesList();
+      await _favoritesListsHelper.CreateFavoriteList(
+        'favorite list test ' + CompanySettingsResources.CHMech + ' French',
+        CompanySettingsResources.CHMech,
+        GraphicalTakeoffResources.IGH,
+        GraphicalTakeoffResources.CHSearchItem,
+        'French'
+      );
 
-  // xdescribe('Add favorite list for Switzerland companies', () => {
-  //   xit('should add favorite list for Switzerland Mechanical company', async () => {
-  //     await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
-  //     await _favoritesListsHelper.DeleteFavoritesList();
-  //     await _favoritesListsHelper.CreateFavoriteList(
-  //       'favorite list test ' + CompanySettingsResources.CHMech,
-  //       CompanySettingsResources.CHMech,
-  //       'IGH',
-  //       '7452173'
-  //     );
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
 
-  //     await browser.takeScreenshot().then((png) => {
-  //       _screenshotHandler.writeScreenShot(png);
-  //     });
+      expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe(GraphicalTakeoffResources.CHSearchItem);
+      expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe('Clé à pipe débouchée, coudée 9 mm');
+      expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('');
+      expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('');
+      expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe('Debrunner Acifer SA - Fixation / Outils');
+      expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe(GraphicalTakeoffResources.IGH);
+    });
 
-  //     expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe('x7452173');
-  //     expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe('xElement de base conduit,PPs,métal,D=60mm');
-  //     expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('x');
-  //     expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('x');
-  //     expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe('xViessmann (Schweiz AG)');
-  //     expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe('IGH');
-  //   });
+    it('should add favorite list for Switzerland Electrical company', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
+      await _favoritesListsHelper.DeleteFavoritesList();
+      await _favoritesListsHelper.CreateFavoriteList(
+        'favorite list test ' + CompanySettingsResources.CHElec + ' German',
+        CompanySettingsResources.CHElec,
+        GraphicalTakeoffResources.IGH,
+        GraphicalTakeoffResources.CHSearchItem,
+        'German'
+      );
 
-  //   xit('should add favorite list for Switzerland Electrical company', async () => {
-  //     await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
-  //     await _favoritesListsHelper.DeleteFavoritesList();
-  //     await _favoritesListsHelper.CreateFavoriteList(
-  //       'favorite list test ' + CompanySettingsResources.CHElec,
-  //       CompanySettingsResources.CHElec,
-  //       'IGH',
-  //       '7452173'
-  //     );
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
 
-  //     await browser.takeScreenshot().then((png) => {
-  //       _screenshotHandler.writeScreenShot(png);
-  //     });
-
-  //     expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe('x7452173');
-  //     expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe('xElement de base conduit,PPs,métal,D=60mm');
-  //     expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('x');
-  //     expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('x');
-  //     expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe('xViessmann (Schweiz AG)');
-  //     expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe('IGH');
-  //   });
-  // });
+      expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe(GraphicalTakeoffResources.CHSearchItem);
+      expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe('Pfeifenkopfschlüssel mit Bohrung 9 mm');
+      expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('');
+      expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('');
+      expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe(
+        'Debrunner Acifer AG - Befestigung / Werkzeuge'
+      );
+      expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe(GraphicalTakeoffResources.IGH);
+    });
+  });
 });

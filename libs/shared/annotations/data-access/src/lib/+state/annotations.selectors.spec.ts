@@ -1,6 +1,5 @@
-import { AnnotationGroup } from '../models/annotation-group.model';
-import {Annotation} from '../models/annotation.model';
-import { annotationsQuery, getFlattenedAnnotations } from './annotations.selectors';
+import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
+import { annotationsQuery } from './annotations.selectors';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 
 describe('Annotations Selectors', () => {
@@ -12,7 +11,8 @@ describe('Annotations Selectors', () => {
       isAnnotationGroupUpdated: true,
       isAnnotationGroupDeleted: true,
       isCanvasRefreshEnabled: true,
-      activeCommand: <any>{}
+      activeCommand: <any>{},
+      isAnnotationScaleUpdated: false
      } };
   });
 
@@ -37,77 +37,92 @@ describe('Annotations Selectors', () => {
       expect(result).toBe(true);
     });
 
-    it('should return the quantity for the current count based item', () => {
-      storeState = {
-        annotations: {
-          ...storeState.annotations,
-          currentAnnotation: <AnnotationGroup>{
-            measureType: 'count',
-            annotations: [ <Annotation> { type: 'circle' }, <Annotation> { type: 'circle' },
-            ]
-          }
-        }
-      }
-      const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
-      expect(result).toEqual(2)
-    });
+    describe('getCurrentLineItemQuantity', () => {
+      it('should return undefined if currentAnnotation is null', () => {
+        storeState = {
+          annotations: {
+            ...storeState.annotations,
+            currentAnnotation: null,
+          },
+        };
+        const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
+        expect(result).toBeUndefined();
+      });
 
-    it('should return the quantity for the current length based item', () => {
-      storeState = {
-         annotations: {
-           ...storeState.annotations,
-           currentAnnotation: <AnnotationGroup> {
-             measureType: 'length',
-             annotations: [
-               <Annotation>{ type: 'line', length: 25 },
-               <Annotation> { type: 'line', length: 75 }
-             ]
-          }
-        }
-      }
-      const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
-      expect(result).toEqual(100)
-    });
+      describe('if currentAnnotation is linked to an estimate line item', () => {
+        it('should return the quantity for the current count based item', () => {
+          storeState = {
+            annotations: {
+              ...storeState.annotations,
+              currentAnnotation: <AnnotationGroup>{
+                estimateLineItemId: 'takeoff-id',
+                measureType: 'count',
+                annotations: [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }],
+              },
+            },
+          };
+          const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
+          expect(result).toEqual(2);
+        });
 
-    it('should return undefined if currentAnnotation is null', () => {
-      storeState = {
-         annotations: {
-           ...storeState.annotations,
-           currentAnnotation: null
-        }
-      }
-      const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
-      expect(result).toBeUndefined();
-    });
+        it('should return the quantity for the current length based item', () => {
+          storeState = {
+            annotations: {
+              ...storeState.annotations,
+              currentAnnotation: <AnnotationGroup>{
+                estimateLineItemId: 'takeoff-id',
+                measureType: 'length',
+                annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+              },
+            },
+          };
+          const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
+          expect(result).toEqual(100);
+        });
 
-    it('should return undefined if measureType is length and annotations is null', () => {
-      storeState = {
-         annotations: {
-           ...storeState.annotations,
-           currentAnnotation: <AnnotationGroup> {
-             measureType: 'length',
-             annotations: null
-          }
-        }
-      }
-      const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
-      expect(result).toBeUndefined();
-    });
+        it('should return undefined if currentAnnotation.annotations is not defined', () => {
+          storeState = {
+            annotations: {
+              ...storeState.annotations,
+              currentAnnotation: {
+                estimateLineItemId: 'takeoff-id',
+              },
+            },
+          };
+          const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
+          expect(result).toBeUndefined();
+        });
+      });
 
-    it('should return an object with all annotations flattened into a single array', () => {
-      storeState = {
-         annotations: {
-           ...storeState.annotations,
-           annotationGroups: <AnnotationGroup[]> [{
-             annotations: [
-               <Annotation>{ type: 'line', length: 25 },
-               <Annotation> { type: 'line', length: 75 }
-             ]
-          }]
-        }
-      }
-      const result = annotationsQuery.getFlattenedAnnotations(storeState);
-      expect(result.objects.length).toEqual(2);
+      describe('if currentAnnotation is NOT linked to an estimate line item', () => {
+        it('should return undefined if measureType is length and annotations is null', () => {
+          storeState = {
+            annotations: {
+              ...storeState.annotations,
+              currentAnnotation: <AnnotationGroup>{
+                measureType: 'length',
+                annotations: null,
+              },
+            },
+          };
+          const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
+          expect(result).toBeUndefined();
+        });
+
+        it('should return undefined even for length based item', () => {
+          storeState = {
+            annotations: {
+              ...storeState.annotations,
+              currentAnnotation: <AnnotationGroup>{
+                measureType: 'length',
+                annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+              },
+            },
+          };
+          const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
+          expect(result).toEqual(undefined);
+        });
+      });
     });
 
     it('should return the current annotation', () => {
@@ -186,4 +201,10 @@ describe('Annotations Selectors', () => {
     expect(result).toBe(false);
   });
 
+  it('getIsAnnotationScaleUpdated() should return false if the isAnnotationScaleUpdated is false', () => {
+    const updatedState =  storeState;
+    updatedState.isAnnotationScaleUpdated = false;    
+    const result = annotationsQuery.getIsAnnotationScaleUpdated(updatedState);
+    expect(result).toBe(false);
+  });
 });

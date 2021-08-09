@@ -11,9 +11,7 @@ import { DrawingsCanvasBaseComponent } from './containers/drawings-canvas-base/d
 import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pane/calibrate-drawing-pane.component';
-import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { SharedSettingsFeatureModule } from  '@hcworkspace/shared/settings/feature';
 import { MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
 @NgModule({
   imports: [
@@ -26,7 +24,6 @@ import { MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
     TranslocoModule,
     DxPopupModule,
     FeatureToggleModule,
-    SharedSettingsFeatureModule,
     DxScrollViewModule,
     DxContextMenuModule,
     NgbTooltipModule
@@ -34,14 +31,12 @@ import { MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
   declarations: [
     DrawingsCanvasBaseComponent,
     CanvasToolbarComponent,
-    DrawingTabComponent,
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,
     CanvasToolbarComponent,
-    DrawingTabComponent,
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent
   ],

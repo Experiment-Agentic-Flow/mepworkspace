@@ -1,4 +1,3 @@
-
 import { HttpClientModule } from '@angular/common/http';
 import { Component, Input, Directive } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -10,7 +9,7 @@ import {
   ApplicationSettingsFacade,
   ApplicationSettingsConfigService,
 } from '@hcworkspace/application-settings';
-import { LocalesRecord, MenuType } from '@hcworkspace/data-models/estimate-models';
+import { LocalesRecord, MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -23,6 +22,7 @@ import { of, EMPTY } from 'rxjs';
 import * as specLocalization from 'devextreme/localization';
 
 import { NewLayoutComponent } from './new-layout.component';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({ selector: 'mep-settings-menu', template: '' })
 class SettingsMenuStubComponent {
@@ -43,7 +43,10 @@ class CheatSheetStubComponent {}
 class StubComponent {}
 
 @Component({ selector: 'mep-top-navigation', template: '' })
-class TopNavigationStubComponent {}
+class TopNavigationStubComponent {
+  @Input() topBarElements: TopBarElements;
+  @Input() title: string;
+}
 
 @Component({ selector: 'mep-left-navigation', template: '' })
 class LeftNavigationStubComponent {}
@@ -52,8 +55,6 @@ describe('NewLayoutComponent', () => {
   let subject: NewLayoutComponent;
   let fixture: ComponentFixture<NewLayoutComponent>;
   let routes: Routes;
-  const routesWithoutSidebar = ['/customers', '/eula/download', '/eula'];
-  const routesWithMarginTop = ['/drawings', '/systems']
   const appSettingsConfig: ApplicationSettingsConfig = <any>{
     applicationSettingsURI: 'https://applicationsettingsTest',
     regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
@@ -63,13 +64,35 @@ describe('NewLayoutComponent', () => {
     routes = [
       { path: 'takeoff', component: StubComponent },
       { path: 'ticksheet', component: StubComponent },
-      { path: 'eula', component: StubComponent },
+      {
+        path: 'eula',
+        component: StubComponent,
+        data: {
+          topBarElements: <TopBarElements>{
+            isGainsightIconHidden: true,
+            isSettingsCogHidden: true,
+            isMenuIconAndEstimateNameHidden: true,
+          },
+        },
+      },
       { path: 'region', component: StubComponent },
       { path: 'customers', component: StubComponent },
       { path: 'estimate-takeoff', component: StubComponent, data: { menuType: MenuType.Estimates } },
-      { path: 'eula/download', component: StubComponent },
+      {
+        path: 'eula/download',
+        component: StubComponent,
+        data: {
+          topBarElements: <TopBarElements>{
+            isGainsightIconHidden: false,
+            isSettingsCogHidden: false,
+            isMenuIconAndEstimateNameHidden: true,
+          },
+        },
+      },
       { path: 'systems', component: StubComponent },
       { path: 'drawings', component: StubComponent },
+      { path: 'companysettings', component: StubComponent },
+      { path: 'apiError', component: StubComponent },
     ];
 
     const storeStub = {
@@ -84,6 +107,12 @@ describe('NewLayoutComponent', () => {
       },
       get isLogRocketEnabled$() {
         return EMPTY;
+      },
+    };
+
+    const estimatesFacadeStub: EstimatesFacade = <any>{
+      get selectedEstimate$() {
+        return of(<any>{ name: 'test' });
       },
     };
 
@@ -121,6 +150,7 @@ describe('NewLayoutComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store, useFactory: () => storeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: LoggerConfigService, useValue: {} },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
@@ -173,32 +203,6 @@ describe('NewLayoutComponent', () => {
       fixture.detectChanges();
 
       expect(localeSpy).toHaveBeenCalledWith('en-US');
-    });
-  });
-
-  routesWithoutSidebar.forEach((route) => {
-    it(`should set isSidebarShown to false when route is ${route}`, async (done) => {
-      const router: Router = TestBed.inject(Router);
-      fixture = TestBed.createComponent(NewLayoutComponent);
-      subject = fixture.componentInstance;
-      fixture.detectChanges();
-
-      router.navigate([route]).then(() => {
-        expect(subject.isSidebarShown).toEqual(false);
-        done();
-      });
-    });
-  });
-
-  it(`should set isSidebarShown to true if the sidebar should be shown on current route`, async (done) => {
-    const router: Router = TestBed.inject(Router);
-    fixture = TestBed.createComponent(NewLayoutComponent);
-    subject = fixture.componentInstance;
-    fixture.detectChanges();
-
-    router.navigate(['/takeoff']).then(() => {
-      expect(subject.isSidebarShown).toEqual(true);
-      done();
     });
   });
 
@@ -275,41 +279,21 @@ describe('NewLayoutComponent', () => {
     expect(subject.isSidebarExpanded).toEqual(true);
   });
 
-  it('should set menyType Estimates when route url is /estimates', async (done) => {
-    const router: Router = TestBed.inject(Router);
-    const fixture = TestBed.createComponent(NewLayoutComponent);
-    const subject = fixture.componentInstance;
-    fixture.detectChanges();
-
-    router.navigate(['/estimate-takeoff']).then(() => {
-      expect(subject.menuType).toBe(MenuType.Estimates);
-      done();
-    });
-  });
-
-  routesWithMarginTop.forEach((route) => {
-    it(`should set isMarginTopShown to true when route is ${route}`, async (done) => {
-      const router: Router = TestBed.inject(Router);
-      fixture = TestBed.createComponent(NewLayoutComponent);
-      subject = fixture.componentInstance;
-      fixture.detectChanges();
-
-      router.navigate([route]).then(() => {
-        expect(subject.isMarginTopShown).toEqual(true);
-        done();
-      });
-    });
-  });
-
-  it(`should set isMarginTopShown to false if there is no margin top on the page`, async (done) => {
-    const router: Router = TestBed.inject(Router);
+  it('should set the title to estimate name when menuType is Estimates', () => {
     fixture = TestBed.createComponent(NewLayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
-    router.navigate(['/customers']).then(() => {
-      expect(subject.isMarginTopShown).toEqual(false);
-      done();
-    });
+    subject.menuType = MenuType.Estimates;
+    expect(subject.title).toEqual('test');
+  });
+
+  it('should set the title to empty when menuType is not Estimates', () => {
+    fixture = TestBed.createComponent(NewLayoutComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    subject.menuType = MenuType.Home;
+    expect(subject.title).toEqual('');
   });
 });

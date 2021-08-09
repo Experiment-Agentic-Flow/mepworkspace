@@ -1,6 +1,13 @@
 .closeout-container {
   box-shadow: 0 1px 1px 0 rgba(54, 53, 69, 0.26), 0 1px 1px 0 rgba(54, 53, 69, 0.16);
-  height: 100%;
+  height: calc(100% - 72px);
+  overflow-y: scroll;
+  overflow-x: hidden;
+}
+
+.closeout-wrapper {
+  position: relative;
+  margin: 0 -24px;
 }
 
 .footer-title {
@@ -60,23 +67,6 @@
   padding-bottom: 96px;
 }
 
-.menu-container {
-  display: flex;
-  align-items: stretch;
-  justify-content: center;
-}
-.menu-item.btn.btn-link {
-  height: auto;
-  padding-bottom: 8px;
-
-  &.active:hover {
-    padding-bottom: 8px;
-  }
-
-  &:hover {
-    padding-bottom: 6px;
-  }
-}
 
 :host ::ng-deep #export-button {
   height: 36px;
@@ -87,4 +77,8 @@
   display: flex;
   align-items: center;
   padding-left: 16px;
+}
+
+.footer {
+  position: absolute !important;
 }

@@ -7,7 +7,7 @@ import { FiltersService } from './filters.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 
-import { categories, pipeCategories } from '@hcworkspace/teklamep/elementselector/util';
+import { shapes } from '@hcworkspace/teklamep/elementselector/util';
 
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { of } from 'rxjs';
@@ -23,10 +23,10 @@ describe('FiltersService', () => {
           provide: TRANSLOCO_CONFIG,
           useValue: {
             prodMode: true,
-            missingHandler: { logMissingKey: false }
-          }
-        }
-      ]
+            missingHandler: { logMissingKey: false },
+          },
+        },
+      ],
     });
 
     service = TestBed.inject(FiltersService);
@@ -42,16 +42,14 @@ describe('FiltersService', () => {
 
   using
     .cases(
-      ['flowpath', 'flowpath', Array.from(pipeCategories.keys())],
-      [undefined, 'bend', Array.from(categories.keys())]
+      ['Piping', 'bend', Array.from(shapes.get('Round'))],
+      ['Ventilation', 'bend', Array.from(shapes.get('Round'))]
     )
-    .it('load categories', (userCategory, setUserCategory, expectedCategories) => {
-      spyOnProperty(UserConfig, 'Category').and.returnValue(userCategory);
-
-      service.loadCategories().subscribe(loadedCategories => {
+    .it('load categories', (discipline, fitting, expectedCategories) => {
+      service.loadCategories(discipline, { id: 'Round', name: 'Round' }).subscribe((loadedCategories) => {
         expect(loadedCategories.categoriesList.length).toBe(expectedCategories.length);
         expect(loadedCategories.categoriesList).toEqual(expectedCategories);
-        expect(loadedCategories.defaultFitting).toBe(setUserCategory);
+        expect(loadedCategories.defaultFitting).toBe(fitting);
       });
     });
 });

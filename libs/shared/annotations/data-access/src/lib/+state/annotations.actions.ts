@@ -1,6 +1,5 @@
 import { createAction, union } from '@ngrx/store';
-import { AnnotationGroup } from '../models/annotation-group.model';
-import { Annotation } from '../models/annotation.model';
+import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 
 export const createAnnotationGroup = createAction(
@@ -10,7 +9,7 @@ export const createAnnotationGroup = createAction(
 
 export const updateCurrentAnnotationGroup = createAction(
     '[Annotations] Update Current AnnotationGroup',
-    (payload: Annotation[]) => ({payload})
+    (payload: Partial<AnnotationGroup>) => ({payload})
 );
 
 export const loadAnnotationsTemplate = createAction(
@@ -128,6 +127,21 @@ export const clearActiveCanvasCommand = createAction(
   '[Annotations] Clear Active Canvas Command'
 );
 
+export const updateAnnotationScale = createAction(
+  '[Annotations] Update Annotations Scale',
+  (drawingId: string, scaleMultiplierRatio: number) => ({ drawingId, scaleMultiplierRatio })
+);
+
+export const updateAnnotationScaleSuccess = createAction(
+  '[Annotations] Update Annotations Scale Success',
+  (drawingId: string, scaleMultiplierRatio: number) => ({ drawingId, scaleMultiplierRatio })
+);
+
+export const updateAnnotationScaleFailure = createAction(
+  '[Annotations] Update Annotations Scale Failure',
+  (message: any) => ({ message })
+);
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -155,7 +169,10 @@ const allAnnotationActions = union({
   saveNonTakeoffAnnotationsError,
   toggleCanvasRefresh,
   setActiveCanvasCommand,
-  clearActiveCanvasCommand
+  clearActiveCanvasCommand,
+  updateAnnotationScale,
+  updateAnnotationScaleSuccess,
+  updateAnnotationScaleFailure,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 import { TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing'
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ContentDataService } from './content-data.service';
 import { HttpClient } from '@angular/common/http';
 import { of } from 'rxjs';
@@ -17,18 +17,19 @@ describe('ContentDataService', () => {
     filterValue: 'categories',
     hasChildren: true,
     id: 'category_id',
-  }
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        ContentDataService,
-        { provide: 'topazV3ConsumerUrl', useValue: 'mockedURL'}
-      ],
+      providers: [ContentDataService, { provide: 'topazV3ConsumerUrl', useValue: 'mockedURL' }],
       imports: [HttpClientTestingModule],
     });
     service = TestBed.inject(ContentDataService);
     httpClient = TestBed.inject(HttpClient);
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
   });
 
   it('should be created', () => {
@@ -37,40 +38,68 @@ describe('ContentDataService', () => {
 
   it('getData', async () => {
     const mockedResponse = {
-      items: ['testItem_1', 'testItem_2']
-    }
+      items: ['testItem_1', 'testItem_2'],
+    };
     const requestSpy = spyOn(httpClient, 'get').and.returnValue(of(mockedResponse));
     const request = await service.getData();
-
-    console.log(request);
 
     expect(request).toBeDefined();
     expect(requestSpy).toHaveBeenCalledTimes(1);
   });
 
   it('getInitialData', async () => {
-    const categoriesSpy = spyOn(service, 'getAllCategories').and.returnValue(Promise.resolve([mockedSearchFilter]));
-    const manufacturersSpy = spyOn(service, 'getAllManufacturers').and.returnValue(Promise.resolve([mockedSearchFilter]));
+    const disciplineSpy = spyOn(service, 'getAllDisciplines').and.returnValue(Promise.resolve([mockedSearchFilter]));
+    const manufacturersSpy = spyOn(service, 'getAllManufacturers').and.returnValue(
+      Promise.resolve([mockedSearchFilter])
+    );
 
     const initialData = await service.getInitialData();
 
     expect(initialData.length).toBeGreaterThan(0);
-    expect(categoriesSpy).toHaveBeenCalledTimes(1);
+    expect(disciplineSpy).toHaveBeenCalledTimes(1);
     expect(manufacturersSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('getAllCategories', async () => {
+  it('getAllDisciplines', async () => {
+    const testData = [
+      {
+        id: 'test_1',
+        product: {
+          tradeDisciplines: 'Piping',
+        },
+      },
+      {
+        id: 'test_1',
+        product: {
+          tradeDisciplines: 'Ventilation',
+        },
+      },
+    ];
 
-    const spy = spyOn(service, 'getData').and.returnValue(Promise.resolve([mockedSearchFilter]));
+    const spy = spyOn(service, 'getData').and.returnValue(Promise.resolve(testData));
 
-    const testGetAllCategories = await service.getAllCategories();
+    const testGetAllDisciplines = await service.getAllDisciplines();
 
-    expect(testGetAllCategories.length).toBeGreaterThan(0);
+    expect(testGetAllDisciplines.length).toBeGreaterThan(0);
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
   it('getAllManufacturers', async () => {
-    const spy = spyOn(service, 'getData').and.returnValue(Promise.resolve([mockedSearchFilter]));
+    const testData = [
+      {
+        id: 'test_1',
+        product: {
+          manufacturerName: 'Belimo',
+        },
+      },
+      {
+        id: 'test_1',
+        product: {
+          manufacturerName: 'Unknown',
+        },
+      },
+    ];
+    const spy = spyOn(service, 'getData').and.returnValue(Promise.resolve(testData));
 
     const testGetAllManufacturers = await service.getAllManufacturers();
 
@@ -78,13 +107,27 @@ describe('ContentDataService', () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
-  it('getManufacturerOrCategoryFilteredList', async () => {
-    const testData = ['Belimo', 'Grunduf']
+  it('getManufacturerOrDisciplineFilteredList', async () => {
+    const testData = [
+      {
+        id: 'test_1',
+        product: {
+          manufacturerName: 'Belimo',
+        },
+      },
+      {
+        id: 'test_1',
+        product: {
+          manufacturerName: 'Grunduf',
+        },
+      },
+    ];
 
-    const spy = spyOn(service as any, 'getFilteredDataByManufacturerOrCategory').and.returnValue(Promise.resolve(testData));
+    const spy = spyOn(service as any, 'getFilteredDataByManufacturerOrDiscipline').and.returnValue(
+      Promise.resolve(testData)
+    );
 
-    const testGetFilteredList = await service
-      .getManufacturerOrCategoryFilteredList(['Manufacturer', 'Belimo']);
+    const testGetFilteredList = await service.getManufacturerOrDisciplineFilteredList(['Manufacturer', 'Belimo']);
 
     expect(testGetFilteredList.length).toBeGreaterThan(0);
     expect(spy).toHaveBeenCalledTimes(1);
@@ -94,37 +137,51 @@ describe('ContentDataService', () => {
     const testData = [
       {
         id: 'test_1',
-        manufacturerName: 'Belimo'
+        product: {
+          manufacturerName: 'Belimo',
+        },
       },
       {
         id: 'test_1',
-        manufacturerName: 'Unknown'
-      }
-    ]
+        product: {
+          manufacturerName: 'Unknown',
+        },
+      },
+    ];
 
     const spy = spyOn(service as any, 'getData').and.returnValue(Promise.resolve(testData));
 
-    const testGetFilteredList = await (service as any).getFilteredDataByManufacturerOrCategory('Manufacturer', 'Belimo');
+    const testGetFilteredList = await (service as any).getFilteredDataByManufacturerOrDiscipline(
+      'Manufacturer',
+      'Belimo'
+    );
 
     expect(testGetFilteredList.length).toBeGreaterThan(0);
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
-  it('getFilteredDataByCategory', async () => {
+  it('getFilteredDataByDiscipline', async () => {
     const testData = [
       {
-        id: "test_1",
-        componentGroup: 'Pipe'
+        id: 'test_1',
+        product: {
+          tradeDisciplines: 'Piping',
+        },
       },
       {
-        id: "test_1",
-        componentGroup: 'Valve'
-      }
-    ]
+        id: 'test_1',
+        product: {
+          tradeDisciplines: 'Ventilation',
+        },
+      },
+    ];
 
     const spy = spyOn(service as any, 'getData').and.returnValue(Promise.resolve(testData));
 
-    const testGetFilteredList = await (service as any).getFilteredDataByManufacturerOrCategory('Category', 'Pipe');
+    const testGetFilteredList = await (service as any).getFilteredDataByManufacturerOrDiscipline(
+      'Discipline',
+      'Piping'
+    );
 
     expect(testGetFilteredList.length).toBeGreaterThan(0);
     expect(spy).toHaveBeenCalledTimes(1);
@@ -134,24 +191,41 @@ describe('ContentDataService', () => {
     const testData = [
       {
         stabiGUID: '1',
-        category: 'pipe',
+        product: {
+          category: 'pipe',
+        },
       },
       {
         stabiGUID: '2',
-        category: 'valve',
+        product: {
+          category: 'valve',
+        },
       },
     ];
 
     const spy = spyOn(service as any, 'getData').and.returnValues(testData);
 
-    const testGetFilteredList = (service as any).getFilteredDataByManufacturerOrCategory('invalidValue', 'pipe');
+    const testGetFilteredList = (service as any).getFilteredDataByManufacturerOrDiscipline('invalidValue', 'pipe');
 
     expect(testGetFilteredList).toEqual(undefined);
     expect(spy).toHaveBeenCalledTimes(0);
   });
 
   it('getComponentGroupFilteredList', async () => {
-    const testData = ['Pipes', 'Valves'];
+    const testData = [
+      {
+        id: 'test_1',
+        product: {
+          componentGroup: 'Pipes',
+        },
+      },
+      {
+        id: 'test_2',
+        product: {
+          componentGroup: 'Valves',
+        },
+      },
+    ];
 
     const spy = spyOn(service as any, 'getFilteredDataByComponentGroup').and.returnValue(Promise.resolve(testData));
 
@@ -164,40 +238,24 @@ describe('ContentDataService', () => {
   it('getFilteredDataByComponentGroup', async () => {
     const testData = [
       {
-        id: "test_1",
-        componentGroup: "Pipes"
+        id: 'test_1',
+        product: {
+          componentGroup: 'Pipes',
+        },
       },
       {
         id: 'test_2',
-        componentGroup: "Valves"
-      }
-    ]
+        product: {
+          componentGroup: 'Valves',
+        },
+      },
+    ];
 
-    const spy = spyOn(service as any, 'getFilteredDataByManufacturerOrCategory').and.returnValue(Promise.resolve(testData));
+    const spy = spyOn(service as any, 'getFilteredDataByManufacturerOrDiscipline').and.returnValue(
+      Promise.resolve(testData)
+    );
 
     const testGetFilteredList = await (service as any).getFilteredDataByComponentGroup('category', '', 'Pipes');
-
-    expect(testGetFilteredList.length).toBeGreaterThan(0);
-    expect(spy).toHaveBeenCalledTimes(1);
-  });
-
-  it('getProductClassFilteredList', async () => {
-    const testData = [ 'Pipe Valve','Ball Valve'];
-
-    const spy = spyOn(service as any, 'getFilteredDataByProductClass').and.returnValues(Promise.resolve(testData));
-
-    const testGetFilteredList = await service.getProductClassFilteredList(['category', 'Valve', '', '']);
-
-    expect(testGetFilteredList.length).toBeGreaterThan(0);
-    expect(spy).toHaveBeenCalledTimes(1);
-  });
-
-  it('getFilteredDataByProductClass', async () => {
-    const testData = ['Pipe Valve', 'Ball Valve'];
-
-    const spy = spyOn(service as any, 'getFilteredDataByComponentGroup').and.returnValue(Promise.resolve(testData));
-
-    const testGetFilteredList = await (service as any).getFilteredDataByProductClass(['category', '', '', 'Valve']);
 
     expect(testGetFilteredList.length).toBeGreaterThan(0);
     expect(spy).toHaveBeenCalledTimes(1);
@@ -206,18 +264,22 @@ describe('ContentDataService', () => {
   it('getFilteredDataByProductType', async () => {
     const testData = [
       {
-        id: "test_1",
-        productType: "Ball Valve"
+        id: 'test_1',
+        product: {
+          type: 'Ball Valve',
+        },
       },
       {
         id: 'test_2',
-        productType: "Valves"
-      }
-    ]
+        product: {
+          type: 'Valves',
+        },
+      },
+    ];
 
-    const spy = spyOn(service as any, 'getFilteredDataByProductClass').and.returnValue(Promise.resolve(testData));
+    const spy = spyOn(service as any, 'getFilteredDataByComponentGroup').and.returnValue(Promise.resolve(testData));
 
-    const testGetFilteredList = await service.getFilteredDataByProductType(['category', '', '', '', 'Ball Valve']);
+    const testGetFilteredList = await service.getFilteredDataByProductType(['category', '', '', 'Ball Valve']);
 
     expect(testGetFilteredList.length).toBeGreaterThan(0);
     expect(spy).toHaveBeenCalledTimes(1);

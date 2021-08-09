@@ -8,12 +8,13 @@ import { ApplicationSettingsConfig } from '../config/application-settings.config
 import { ApplicationSettingsConfigService } from '../config/application-settings-config.service';
 import { UserSettingsService } from './user-settings.service';
 
-const config: ApplicationSettingsConfig = <any> {
-  applicationSettingsURI: 'https://applicationsettingsTest'
+const config: ApplicationSettingsConfig = <any>{
+  applicationSettingsURI: 'https://applicationsettingsTest',
+  symbolPointsURI: 'https://symbolpointsTest'
 };
 
 let logsFacade: LogsFacade = <any>{
-  saveLog() {}
+  saveLog() { }
 };
 
 describe('UserSettingsService', () => {

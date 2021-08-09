@@ -1,19 +1,22 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, Input } from '@angular/core';
 import { ContentPanelBase } from '../content-panel-base.component';
-import { takeWhile, map } from 'rxjs/operators';
+import { map, takeUntil } from 'rxjs/operators';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
 import { SearchProviderFacade, SearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ISearchPanelComponent } from '@hcworkspace/shared/content-search/ui';
-
+import { Subject } from 'rxjs';
+import { SearchOptions } from './search-panel.options';
 @Component({
   selector: 'mep-content-search-search-panel',
   templateUrl: './search-panel.component.html',
   styleUrls: ['./search-panel.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent> implements OnInit, OnDestroy {
-  private isAlive = true;
+  @Input() options: SearchOptions = new SearchOptions();
+  private readonly unsubscribe = new Subject<void>();
+
   constructor(
     private searchProviderFacade: SearchProviderFacade,
     private searchFacade: SearchFacade,
@@ -29,53 +32,53 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
   ngOnInit() {
     this.searchProviderFacade.selectedSearchProvider$
       .pipe(
-        takeWhile(() => this.isAlive),
-        map(provider => provider.id)
+        takeUntil(this.unsubscribe),
+        map((provider) => provider.id)
       )
-      .subscribe(providerId => {
+      .subscribe((providerId) => {
         this.loadComponent(providerId);
       });
   }
 
   bindComponentInputs(component: ISearchPanelComponent) {
     this.searchFacade.searchTerm$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe(searchTerm => (component.searchText = searchTerm));
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((searchTerm) => (component.searchText = searchTerm));
 
     this.searchProviderFacade.searchProviders$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe(providers => component.searchProviders = providers);
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((providers) => (component.searchProviders = providers));
 
     this.searchProviderFacade.selectedSearchProvider$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe(selectedProvider => component.selectedSearchProviderId = selectedProvider.id)
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((selectedProvider) => (component.selectedSearchProviderId = selectedProvider.id));
   }
 
   bindComponentOutputs(component: ISearchPanelComponent) {
-    component.searchTermChange.pipe(
-      takeWhile(() => this.isAlive),
-      map(searchTerm => searchTerm.trim())
-    )
-      .subscribe(searchTerm => {
-        this.searchFacade.updateSearchTerm(searchTerm)
+    component.searchTermChange
+      .pipe(
+        map((searchTerm) => searchTerm.trim())
+      )
+      .subscribe((searchTerm) => {
+        this.searchFacade.updateSearchTerm(searchTerm);
       });
 
-    component.clearSearch.pipe(
-      takeWhile(() => this.isAlive)
-    )
-      .subscribe(() => {
-        this.searchFacade.updateSearchTerm("")
-      });
+    component.clearSearch.subscribe(() => {
+      this.searchFacade.updateSearchTerm('');
+    });
 
-    component.searchProviderChanged.pipe(
-      takeWhile(_ => this.isAlive)
-    )
-      .subscribe(selectedSearchProviderId => {
-        this.searchProviderFacade.selectSearchProvider(selectedSearchProviderId);
-      });
+    component.searchProviderChanged.subscribe((selectedSearchProviderId) => {
+      this.searchProviderFacade.selectSearchProvider(selectedSearchProviderId);
+    });
+  }
+
+  componentBeforeInit() {
+    if (this.options.searchTerm) {
+      this.searchFacade.updateSearchTerm(this.options.searchTerm);
+    }
   }
 
   ngOnDestroy() {
-    this.isAlive = false;
+    this.unsubscribe.next();
   }
 }

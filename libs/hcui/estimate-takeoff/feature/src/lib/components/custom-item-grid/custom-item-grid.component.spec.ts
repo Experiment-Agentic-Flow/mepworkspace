@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CustomItemGridComponent } from './custom-item-grid.component';
-import { ContentViewType, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -10,24 +11,26 @@ import { StateService } from '../../application-services/state.service';
 
 describe('CustomItemGridComponent', () => {
   beforeEach(() => {
-    const mockGridOptions = () => {
-      return <any>{
+    const mockGridOptions = (): Partial<MEPGridOptions> => {
+      return {
+        columns: [],
         dataSource: <any>{},
         editing: {},
         keyboardNavigation: {},
         paging: {},
         scrolling: {},
         selection: {},
-        toolbarOptions: {},
+        toolbarOptions: <any>{},
         stateStoring: {},
+        errorRowEnabled: false,
       };
     };
 
     const gridConfigFactoryStub = MockService(CustomItemGridConfigFactory, {
-      getGridOptions: () => mockGridOptions(),
+      getGridOptions: () => <any>mockGridOptions(),
     });
 
-    const stateService = { contentViewType$: EMPTY, userId$: EMPTY };
+    const stateService = { contentViewType$: EMPTY, userId$: EMPTY, isEditCustomItemsEnabled$: EMPTY };
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
@@ -157,6 +160,7 @@ describe('CustomItemGridComponent', () => {
       const component = fixture.componentInstance;
       component.dataSource = <any>{};
       component.deselectRow = of(false);
+      component.isToolbarVisible = true;
       fixture.detectChanges();
 
       expect(component.gridOptions.toolbarOptions.visible).toBeTruthy();
@@ -165,6 +169,7 @@ describe('CustomItemGridComponent', () => {
     it('should provide a storage key for saving grid state that is unique for the user and the custom item grid', () => {
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
+      stateservice.isEditCustomItemsEnabled$ = of(true);
       stateservice.userId$ = of('user-id-1');
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
@@ -174,6 +179,34 @@ describe('CustomItemGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.gridOptions.stateStoring.storageKey).toEqual('custom-item-grid-user-state-user-id-1');
+    });
+
+    it('should set grid editing refresh mode to repaint', () => {
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = <any>{};
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(component.gridOptions.editing.refreshMode).toEqual('repaint');
+    });
+
+    it('should generate a storage key from gridStoreKey input and userid for saving the custom item grid state ', () => {
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      stateservice.userId$ = of('user-id-1');
+      stateservice.isEditCustomItemsEnabled$ = of(true);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = <any>{};
+      component.deselectRow = of(false);
+      component.gridStoreKey = 'sampleKey';
+
+      fixture.detectChanges();
+
+      expect(component.gridOptions.stateStoring.storageKey).toEqual('sampleKey-user-state-user-id-1');
     });
   });
 
@@ -192,7 +225,75 @@ describe('CustomItemGridComponent', () => {
     expect(deselectSpy).toHaveBeenCalledTimes(1);
   });
 
+  it('should hide the error row message on grid', () => {
+    const stateservice = TestBed.inject(StateService);
+    stateservice.contentViewType$ = of(ContentViewType.UK);
+    const fixture = TestBed.createComponent(CustomItemGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = <any>{};
+    component.deselectRow = of(false);
+
+    fixture.detectChanges();
+
+    expect(component.gridOptions.errorRowEnabled).toBeFalsy();
+  });
+
+  it('should change cell to previous value when error occurs', () => {
+    const stateservice = TestBed.inject(StateService);
+    stateservice.contentViewType$ = of(ContentViewType.UK);
+    const fixture = TestBed.createComponent(CustomItemGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = <any>{};
+    component.deselectRow = of(false);
+
+    fixture.detectChanges();
+    const grid = { component: { cancelEditData: jasmine.createSpy('cancelEditData') } };
+    component.gridOptions.onDataErrorOccurred(<any>grid);
+    expect(grid.component.cancelEditData).toHaveBeenCalled();
+  });
+
+  it('should emit selectionChanged when  grid row selection changed', () => {
+    const stateservice = TestBed.inject(StateService);
+    stateservice.contentViewType$ = of(ContentViewType.UK);
+    const fixture = TestBed.createComponent(CustomItemGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = <any>{};
+    component.deselectRow = of(false);
+    fixture.detectChanges();
+
+    spyOn(component.selectionChanged, 'emit');
+    component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] });
+
+    expect(component.selectionChanged.emit).toHaveBeenCalledWith([{ id: 1 }]);
+  });
+
   describe('Grid toolbar items', () => {
+    it('should be visible while isToolbarVisible is true ', () => {
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = <any>{};
+      component.deselectRow = of(false);
+      component.isToolbarVisible = true;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.visible).toBeTruthy();
+    });
+
+    it('should NOT be visible while isToolbarVisible is false ', () => {
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = <any>{};
+      component.deselectRow = of(false);
+      component.isToolbarVisible = false;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.visible).toBeFalsy();
+    });
+
     it('should create custom item on toolbar button click', () => {
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
@@ -254,6 +355,137 @@ describe('CustomItemGridComponent', () => {
       component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
 
       expect(component.takeoffSelectedCustomItem.emit).toHaveBeenCalledWith({ id: '1' });
+    });
+  });
+
+  describe('onEditingStart()', () => {
+    it('onEditingStart() of Sizes column should set sizes to  previousSize value', () => {
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = <any>{};
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      const event: any = { column: { dataField: 'sizes' }, data: { sizes: ['1', '2', '3'] } };
+
+      component.onEditingStart(event);
+
+      expect(event.data.previousSize).toEqual(['1', '2', '3']);
+    });
+
+    it('onEditingStart() of other than Sizes column should not set previousSize value', () => {
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = <any>{};
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      const event: any = { column: { dataField: 'differentColumn' }, data: { sizes: ['1', '2', '3'] } };
+
+      component.onEditingStart(event);
+
+      expect(event.data.previousSize).toBeUndefined();
+    });
+  });
+
+  describe('Custom Grid', () => {
+    it('should allow cell level editing while isGridEditingDisabled is false and isEditCustomItemsEnabled', () => {
+      const columnList: any = [
+        {
+          dataField: 'catalogNumber',
+        },
+        {
+          dataField: 'itemDescription',
+        },
+        {
+          dataField: 'material',
+        },
+        {
+          dataField: 'size',
+        },
+      ];
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = <any>{};
+      component.deselectRow = of(false);
+      component.isGridEditingDisabled = false;
+      stateservice.isEditCustomItemsEnabled$ = of(true);
+      stateservice.userId$ = of('user1');
+      component.gridOptions.columns = columnList;
+      fixture.detectChanges();
+
+      component.gridOptions.columns.forEach((column) => {
+        expect(column.allowEditing).toBeTruthy();
+      });
+    });
+
+    it('should NOT allow cell level editing while isGridEditingDisabled is false and isEditCustomItemsEnabled is false', () => {
+      const columnList: any = [
+        {
+          dataField: 'catalogNumber',
+        },
+        {
+          dataField: 'itemDescription',
+        },
+        {
+          dataField: 'material',
+        },
+        {
+          dataField: 'size',
+        },
+      ];
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = <any>{};
+      component.deselectRow = of(false);
+      component.isGridEditingDisabled = false;
+      stateservice.userId$ = of('user1');
+      stateservice.isEditCustomItemsEnabled$ = of(false);
+      component.gridOptions.columns = columnList;
+      fixture.detectChanges();
+
+      component.gridOptions.columns.forEach((column) => {
+        expect(column.allowEditing).toBeFalsy();
+      });
+    });
+
+    it('should NOT allow cell level editing while isGridEditingDisabled is true and isEditCustomItemsEnabled is true', () => {
+      const columnList: any = [
+        {
+          dataField: 'catalogNumber',
+        },
+        {
+          dataField: 'itemDescription',
+        },
+        {
+          dataField: 'material',
+        },
+        {
+          dataField: 'size',
+        },
+      ];
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = <any>{};
+      component.deselectRow = of(false);
+      component.isGridEditingDisabled = true;
+      stateservice.isEditCustomItemsEnabled$ = of(false);
+      component.gridOptions.columns = columnList;
+      fixture.detectChanges();
+
+      component.gridOptions.columns.forEach((column) => {
+        expect(column.allowEditing).toBeFalsy();
+      });
     });
   });
 });

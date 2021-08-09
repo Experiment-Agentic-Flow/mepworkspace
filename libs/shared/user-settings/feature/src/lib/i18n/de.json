@@ -1,0 +1,32 @@
+{
+  "settings": "[Settings]",
+  "scales": "Massstäbe",
+  "canvasSettings": {
+    "userSettings": "[User Settings]",
+    "verticalLength": "[Vertical Length]",
+    "elevation": "[Elevation]",
+    "adder": "[Adder]",
+    "adderValue": "[Adder Value]",
+    "showOnCanvas": "[Show On Drawing]",
+    "verticalLengthRequired": "[Vertical Length is required]",
+    "adderValueRequired": "[Adder Value is required]",
+    "showOnCanvasRequired": "[Show On Drawing is required]",
+    "adderValueValidation": "[Adder value muss eine Zahl grösser oder gleich 0 sein]",
+    "saveUserAppSettingsSuccess": "[Saved successfully]",
+    "saveUserAppSettingsError": "[Failed to save user app settings]"
+  },
+  "polarSettings": {
+    "polarSettings": "[Polar Settings]",
+    "polarAngles": "[Polar Angles]",
+    "polarCountEnabled": "[Turn Polar Mode off while counting]",
+    "only": "[only]"
+  },
+  "symbolPoints": {
+    "symbolPoints": "Symbol Punkte",
+    "applyChanges": "Änderungen anwenden",
+    "search": "Suchen",
+    "noDataFound": "Keine Daten gefunden",
+    "symbolPointsUpdated": "Symbol Punkte aktualisiert",
+    "symbolPointsCouldNotBeUpdated": "Symbol Punkte konnten nicht aktualisiert werden"
+  }
+}

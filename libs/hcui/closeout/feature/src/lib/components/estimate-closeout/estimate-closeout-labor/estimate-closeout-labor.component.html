@@ -1,1 +1,10 @@
-<p>estimate-closeout-labor works!</p>
+<div class="main-content row flex-x1-nowrap w-80 white-bg footer-margin-bottom">
+  <div class="col">
+    <mep-labor
+      [currencySymbol$]="currencySymbol$"
+      [currency$]="currency$"
+      [estimateVersion2]="true"
+      (saveLabor)="onSaveLabor($event)"
+    ></mep-labor>
+  </div>
+</div>

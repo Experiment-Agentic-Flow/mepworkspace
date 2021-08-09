@@ -4,8 +4,7 @@ import { Store } from "@ngrx/store";
 import { AnnotationsPartialState } from "./annotations.reducer";
 import * as AnnotationActions from './annotations.actions';
 import { annotationsQuery } from "./annotations.selectors";
-import { AnnotationGroup } from "../models/annotation-group.model";
-import { Annotation } from "../models/annotation.model";
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 @Injectable()
 export class AnnotationsFacade {
@@ -14,13 +13,13 @@ export class AnnotationsFacade {
   annotationsTemplate$ = this.store.select(annotationsQuery.getAnnotationsTemplate);
   currentLineItemQuantity$ = this.store.select(annotationsQuery.getCurrentLineItemQuantity);
   currentAnnotation$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup);
-  flattenedAnnotations$ = this.store.select(annotationsQuery.getFlattenedAnnotations);
   isAnnotationGroupUpdated$ = this.store.select(annotationsQuery.getIsAnnotationGroupUpdated);
   isAnnotationGroupDeleted$ = this.store.select(annotationsQuery.getIsAnnotationGroupDeleted);
   isAnnotationGroupError$ = this.store.select(annotationsQuery.getIsAnnotationGroupError);
   isCanvasRefreshEnabled$ = this.store.select(annotationsQuery.getIsCanvasRefreshEnabled);
   activeCanvasCommand$ = this.store.select(annotationsQuery.getActiveCanvasCommand);
   takeoffActive$ = this.store.select(annotationsQuery.getIsTakeoffActive);
+  isAnnotationScaleUpdated$ = this.store.select(annotationsQuery.getIsAnnotationScaleUpdated);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 
@@ -32,11 +31,11 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.createAnnotationGroup(payload));
   }
 
-  updateCurrentAnnotationGroup(shapes: Annotation[]){
-    this.store.dispatch(AnnotationActions.updateCurrentAnnotationGroup(shapes));
+  updateCurrentAnnotationGroup(partialGroup: Partial<AnnotationGroup>){
+    this.store.dispatch(AnnotationActions.updateCurrentAnnotationGroup(partialGroup));
   }
 
-  updateAnnotationGroup(annotationGroup){
+  updateAnnotationGroup(annotationGroup: AnnotationGroup){
     this.store.dispatch(AnnotationActions.updateAnnotationGroup(annotationGroup));
   }
 
@@ -44,7 +43,7 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.cancelTakeoff())
   }
 
-  persistAnnotation(annotation) {
+  persistAnnotation(annotation: AnnotationGroup) {
     this.store.dispatch(AnnotationActions.saveAnnotationGroupSuccess(annotation));
   }
 
@@ -79,5 +78,9 @@ export class AnnotationsFacade {
 
   clearActiveCanvasCommand(){
     this.store.dispatch(AnnotationActions.clearActiveCanvasCommand());
+  }
+
+  updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {
+    this.store.dispatch(AnnotationActions.updateAnnotationScale(drawingId, scaleMultiplierRatio ));
   }
 }

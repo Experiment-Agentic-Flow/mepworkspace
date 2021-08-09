@@ -18,10 +18,13 @@ import * as $ from 'jquery';
 import { RequestOptions } from '../models/request-options';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('EstimateLineItemService', () => {
   const config: EstimateTakeoffConfig = <any>{};
-  const estimateTakeoffFacadeStub = { setSelectedEstimateLineItem() {}, clearSelectedLineItem() {} };
+  const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade);
 
   beforeEach(() => {
     const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
@@ -29,12 +32,14 @@ describe('EstimateLineItemService', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [HttpClientTestingModule, TranslocoTestingModule],
+
       providers: [
         EstimateLineItemService,
         { provide: EstimateTakeoffConfig, useFactory: () => config },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub },
+        { provide: ToastService, useFactory: () => MockService(ToastService) },
       ],
     });
   });
@@ -557,32 +562,6 @@ describe('EstimateLineItemService', () => {
     expect(result).toBeDefined();
   });
 
-  describe('updateCustomItemSubmittedSource', () => {
-    it('should update isCustomItemSubmitted$', () => {
-      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-      const expected = true;
-      service.updateCustomItemSubmittedSource(expected);
-
-      const emits = [];
-      service.isCustomItemSubmitted$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(expected);
-    });
-  });
-
-  describe('updateCustomItemSpinnerSource', () => {
-    it('should update isCustomItemSpinnerVisible$', () => {
-      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-      const expected = true;
-      service.updateCustomItemSpinnerSource(expected);
-
-      const emits = [];
-      service.isCustomItemSpinnerVisible$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(expected);
-    });
-  });
-
   it('should save the EstimateLineItem', () => {
     const estimateLineItem: EstimateLineItem = {
       id: null,
@@ -776,5 +755,80 @@ describe('EstimateLineItemService', () => {
     expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual(
       `${config.estimateLineItemURI}/estimatelineitem/records/custom-items`
     );
+  });
+
+  it('should notify with an update failed message for update request failure', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+    const toastService = TestBed.inject(ToastService);
+    const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+    config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+    spyOn(toastService, 'error');
+    translocoService.translate = jasmine
+      .createSpy('translate')
+      .withArgs('estimateTakeoff.changeNotSavedMessage')
+      .and.returnValue('changeNotSavedMessage');
+
+    const getMockStore = (options: AspNetData.Options) => {
+      const store = new CustomStore(options);
+      return store;
+    };
+
+    let configuredOptions: AspNetData.Options;
+    spyOn(AspNetData, 'createStore').and.callFake((options) => {
+      configuredOptions = options;
+      return getMockStore(options);
+    });
+
+    const requestOptions: RequestOptions = {
+      authorizationToken: 'authorizationToken',
+      filterOptions: <FilterOptions>{
+        catalog: Catalog.Custom,
+        estimateId: 'testEstimateId',
+      },
+    };
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    service.getDataSourceConfiguration(null, requestOptions);
+
+    // Act
+    configuredOptions.onBeforeSend('update', {});
+    configuredOptions.errorHandler(<any>{ message: 'error' });
+
+    expect(toastService.error).toHaveBeenCalledWith('changeNotSavedMessage');
+  });
+
+  it('should notify with a failed message for non-update request failures', () => {
+    const toastService = TestBed.inject(ToastService);
+    const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+    config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+    spyOn(toastService, 'error');
+
+    const getMockStore = (options: AspNetData.Options) => {
+      const store = new CustomStore(options);
+      return store;
+    };
+
+    let configuredOptions: AspNetData.Options;
+    spyOn(AspNetData, 'createStore').and.callFake((options) => {
+      configuredOptions = options;
+      return getMockStore(options);
+    });
+
+    const requestOptions: RequestOptions = {
+      authorizationToken: 'authorizationToken',
+      filterOptions: <FilterOptions>{
+        catalog: Catalog.Custom,
+        estimateId: 'testEstimateId',
+      },
+    };
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    service.getDataSourceConfiguration(null, requestOptions);
+
+    // Act
+    configuredOptions.onBeforeSend('load', {});
+    configuredOptions.errorHandler(<any>{ message: 'load error' });
+
+    expect(toastService.error).toHaveBeenCalledWith('load error');
   });
 });

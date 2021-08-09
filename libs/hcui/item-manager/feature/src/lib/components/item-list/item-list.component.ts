@@ -1,27 +1,31 @@
 import { Component, EventEmitter, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
   ActiveArea,
   AreaType,
   CustomItemFormModel,
-  ItemManagerChildComponent,
   ItemManagerFacade,
   ItemManagerObject,
   Origin,
   PartViewModel
 } from '@hcworkspace/hcui/item-manager/data-access';
+import {
+  createToolbarItem,
+  defaultCreateToolbarItem,
+  defaultDeleteToolbarItem,
+  defaultEditToolbarItem,
+  MEPToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { dxButtonOptions } from 'devextreme/ui/button';
 import { custom } from 'devextreme/ui/dialog';
-import { DxDataGridComponent } from "devextreme-angular";
-import { combineLatest, Observable } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
 import { distinctUntilChanged, filter, takeWhile, withLatestFrom } from 'rxjs/operators';
 import * as _ from 'lodash';
-import { StateService } from '../../application-services/state.service';
 import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
-
+import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 @Component({
   selector: 'mep-item-manager-item-list',
   templateUrl: './item-list.component.html',
@@ -29,7 +33,6 @@ import { CreateCustomItemComponent } from '../create-custom-item/create-custom-i
 })
 
 export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerChildComponent {
-  @ViewChild('itemListGrid') itemListGrid: DxDataGridComponent;
   @ViewChild('createCustomItem') createCustomItem: CreateCustomItemComponent;
 
   itemSelected: EventEmitter<any> = new EventEmitter();
@@ -41,12 +44,9 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   region: string;
   activeArea: ActiveArea;
   currentFolderInfo$: Observable<ItemManagerObject>;
-  isMaterialVisible = true;
-  isItemTypeVisible = true;
-  isSizeVisible = true;
   isGridRendered = false;
-
-  createCustomItemModalState$: Observable<boolean>;
+  toolbarItems = [];
+  menuItemDisabled$ = new BehaviorSubject(true);
   materialsList$: Observable<string[]>;
   itemTypesList$: Observable<string[]>;
   manufacturersList$: Observable<string[]>;
@@ -58,15 +58,16 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   selectedPartId: string;
   selectedPartName: string;
   selectedItemId: string;
-  sidePanelOpen = false;
+  isSliderOpen = false;
+  inEditMode = false;
   selectedItem: CustomItemFormModel;
+  deselectRow$ = new BehaviorSubject(false);
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
     private route: ActivatedRoute,
     private appSettingsFacade: ApplicationSettingsFacade,
     private translocoService: TranslocoService,
-    private itemManagerStateService: StateService
   ) {
 
     this.itemManagerFacade.resetFolderState();
@@ -74,9 +75,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     this.appSettingsFacade.companySettings$.pipe(takeWhile(()=>this.alive)).subscribe((companySettings) => {
       this.industry = companySettings.industry;
       this.region = companySettings.region;
-      this.isMaterialVisible = ( this.region === Discriminator.US || this.region === Discriminator.CA ) && this.industry === DiscriminatorIndustry.Mechanical;
-      this.isItemTypeVisible = ( this.region === Discriminator.US || this.region === Discriminator.CA );
-      this.isSizeVisible = this.region !== Discriminator.CH;
     });
 
     let id = this.route.snapshot.paramMap.get('listId');
@@ -92,16 +90,11 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
       })
     );
 
-    this.createCustomItemModalState$ = this.itemManagerFacade.createCustomItemModalState$;
     this.itemListParts$ = this.itemManagerFacade.partList$;
     this.activeArea$ = this.itemManagerFacade.activeArea$;
     this.selectCachedCreateCustomItemFormData$ = this.itemManagerFacade.selectCachedCreateCustomItemFormData$;
     this.itemManagerFacade.selectedItemId$.pipe(takeWhile( () => this.alive)).subscribe(partId => this.selectedPartId = partId);
     this.itemManagerFacade.selectedPartName$.pipe(takeWhile( () => this.alive)).subscribe(partName => this.selectedPartName = partName);
-
-    this.isSwissRegion$ = this.itemManagerStateService.isSwissRegion$;
-    this.isEUContent$ = this.itemManagerStateService.isEUContent$;
-    this.companyIndustry$ = this.itemManagerStateService.companyIndustry$;
 
     this.itemManagerFacade.loadMaterialsList();
     this.itemManagerFacade.loadItemTypesList();
@@ -111,7 +104,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     this.itemTypesList$ = this.itemManagerFacade.itemTypesList$;
     this.manufacturersList$ = this.itemManagerFacade.manufacturersList$;
 
-    this.createCustomItemModalState$.pipe(takeWhile(() => this.alive)).subscribe(state =>this.sidePanelOpen = state); 
+    this.setToolbarItems();
   }
 
   ngOnInit() {
@@ -133,6 +126,26 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     )
   }
 
+  setToolbarItems() {
+    this.toolbarItems = [
+      createToolbarItem({
+        ...defaultDeleteToolbarItem,
+        tooltipText: this.translocoService.translate('itemManager.delete'),
+        disableItem$: this.menuItemDisabled$
+     }),
+      createToolbarItem({
+        ...defaultEditToolbarItem,
+        tooltipText: this.translocoService.translate('itemManager.edit'),
+        disableItem$: this.menuItemDisabled$
+      }),
+      createToolbarItem({
+        ...defaultCreateToolbarItem,
+        disableItem$: of(false),
+        text: this.translocoService.translate('itemManager.createItem')
+      }),
+    ] as MEPToolbarItem[];
+  }
+
   calculateQuantityIsValue = (rowData) :string => {
     const i18nkeys = ['count-based','length-based'];
     if ( rowData.quantityIs in i18nkeys ) {
@@ -141,51 +154,13 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     return '';
   };
 
-  updateRowSelection(e) {
-    // Ignore clicking header cells etc
-    if ( e.rowIndex === undefined) { return; }
-
-    // TODO: initially setup to do custom row selection with selector cell on left
-    // This custom row select/deselct code maybe can be removed or modified af we move to mep-grid
-
-    const grid = this.itemListGrid.instance;
-    if ( grid.isRowSelected(e.data.id) ) {
-      // bug in dxgrid deselect() when selection mode is single, setTimeout is one way around
-      // https://supportcenter.devexpress.com/ticket/details/t367007/dxdatagrid-how-to-deselect-row-in-single-selection-mode
-      setTimeout(() => {
-        grid.deselectRows(e.data.id);
-        this.selectedItemId = undefined;
-        this.itemManagerFacade.setSelectedItem(undefined);
-        this.selectedItem = undefined;
-      });
-    }
-    else {
-      grid.selectRowsByIndexes([e.rowIndex]);
-      this.selectedItemId = grid.getSelectedRowsData()[0]?.id;
-      this.itemManagerFacade.setSelectedItem(this.selectedItemId);
-      this.selectedItem = grid.getSelectedRowsData()[0];
-    }
-    
-
-    // HON-6133 for readonly cells with [allowEditing]="false", onCellClick events will trigger row selection
-    // so we need to stop events propagating here
-    // https://supportcenter.devexpress.com/ticket/details/t511109/dxdatagrid-how-to-avoid-row-selection-on-clicking-a-readonly-column
-    e.event.stopImmediatePropagation();
-  }
-
-  onGridReady(e) {
-    if ( !this.isGridRendered ) {
-      this.isGridRendered = true;
-    }
-    //to reselect an edited row after grid has updated its data
-    if (this.selectedItemId && !this.itemListGrid.instance.isRowSelected(this.selectedItemId)) {
-      this.itemListGrid.instance.selectRows([this.selectedItemId],false);
-    }
-  }
-
-  onCellPrepared(e) {
-    if(e && e.cellElement && e.column && e.data) {
-      e.cellElement.id = `${e.column.dataField}-${e.data.id}`;
+  onRowSelection(e) {
+    // if runs after form submission e is undefined
+    if (e) {
+      this.selectedItemId = e.id ?? undefined;
+      this.itemManagerFacade.setSelectedItem(e.id ?? undefined);
+      this.selectedItem = e;
+      this.menuItemDisabled$.next(false);
     }
   }
 
@@ -211,19 +186,13 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   }
 
   addItem() {
-    throw new Error("Method not implemented.");
+    this.isSliderOpen = true;
+    this.inEditMode = false;
   }
 
   editItem() {
-    throw new Error("Method not implemented.");
-  }
-  
-  onEditItemClicked() {
-    if (!this.sidePanelOpen) {
-      this.itemManagerFacade.openCreateCustomItemModal();
-    } else {
-      this.itemManagerFacade.closeCreateCustomItemModal();
-    }
+    this.isSliderOpen = true;
+    this.inEditMode = true;
   }
 
   deleteItem() {
@@ -233,9 +202,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
         result.show().then((dialogResult: any) =>{
           if (dialogResult) {
             this.itemManagerFacade.deletePart(this.selectedPartId);
-            this.selectedItemId = undefined;
-            this.itemManagerFacade.setSelectedItem(undefined);
-            this.selectedItem = undefined;
+            this.clearSelectedItem(true);
           }
         });
       }
@@ -269,13 +236,23 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     });
   }
 
-  clearSelectedItem() {
-    throw new Error("Method not implemented.");
+  clearSelectedItem(internalCall = false) {
+    // ItemManager component calls clearSelectedItem from a hostlistener (click add button, etc),
+    // check for this to avoid duplicate calls to setSelectedItem()
+    if (internalCall) {
+      this.menuItemDisabled$.next(true);
+      this.itemManagerFacade.setSelectedItem(undefined);
+      this.selectedItemId = undefined;
+      this.selectedItem = undefined;
+      this.deselectRow$.next(true);
+    }
   }
 
   onCreateCustomItem(customItem: CustomItemFormModel) {
     customItem.parentId = this.activeArea.id;
-    this.itemManagerFacade.createCustomItem(customItem)
+    this.itemManagerFacade.createCustomItem(customItem);
+    this.closePanel();
+    this.clearSelectedItem(true);
   }
 
   onEditCustomItem(customItem: CustomItemFormModel) {
@@ -283,10 +260,13 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     customItem.id = this.selectedItemId;
     this.itemManagerFacade.editCustomItem(customItem);
     this.closePanel();
+    // there is a grid reload/repaid happening after save, need to ensure item is deselected to disable buttons etc
+    this.clearSelectedItem(true);
   }
 
   closePanel() {
-    this.itemManagerFacade.closeCreateCustomItemModal();
+    this.isSliderOpen = false;
+    this.inEditMode = false;
   }
 
   onUpdateCreateItemFormState(formState) {

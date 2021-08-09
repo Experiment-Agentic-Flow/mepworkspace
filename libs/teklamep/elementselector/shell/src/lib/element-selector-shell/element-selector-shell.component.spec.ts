@@ -18,7 +18,7 @@ import {
   UtilsService,
   SelectableProperties,
   MeasureUnit,
-  SelectedItem
+  SelectedItem,
 } from '@hcworkspace/teklamep/elementselector/util';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { TeklamepSharedButtonsModule } from '@hcworkspace/teklamep/shared/buttons';
@@ -34,7 +34,7 @@ import {
   FiltersState,
   TrimbleIdState,
   EditComponentState,
-  SelectedItemState
+  SelectedItemState,
 } from '../+state/elementselector-shell.reducer';
 import * as actions from '../+state/elementselector-shell.actions';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
@@ -44,6 +44,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { UserDetails } from '@hcworkspace/teklamep/shared/user-info';
 import { IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { emptyString } from '@hcworkspace/teklamep/elementselector/util';
+import { By } from '@angular/platform-browser';
 
 describe('ElementSelectorShellComponent', () => {
   let store: MockStore<{
@@ -69,8 +70,8 @@ describe('ElementSelectorShellComponent', () => {
       name: 'test_name',
       productLineList: [],
       categories: undefined,
-      disabled: false
-    }
+      disabled: false,
+    },
   ];
 
   const testSelectablePropContent: SelectableProperties = {
@@ -81,8 +82,8 @@ describe('ElementSelectorShellComponent', () => {
         measureUnit: MeasureUnit.none,
         sortingValue: 'sortingValue_Type',
         disabled: false,
-        softSelected: false
-      }
+        softSelected: false,
+      },
     ],
     d1: [
       {
@@ -91,58 +92,62 @@ describe('ElementSelectorShellComponent', () => {
         measureUnit: MeasureUnit.DN,
         sortingValue: 'sortingValue_D1',
         disabled: false,
-        softSelected: false
-      }
-    ]
+        softSelected: false,
+      },
+    ],
   };
 
   const testSelectablePropHeader: Property[] = [
     {
       propertyName: 'propertyName_1',
       sortingPropertyName: 'sortingPropertyName_1',
-      translationKey: 'translationKey_1'
+      translationKey: 'translationKey_1',
     },
     {
       propertyName: 'propertyName_2',
       sortingPropertyName: 'sortingPropertyName_2',
-      translationKey: 'translationKey_2'
-    }
+      translationKey: 'translationKey_2',
+    },
   ];
 
   const mockedState = {
     Error: {
       error: null,
-      warning: null
+      warning: null,
     },
     TreeView: {
       manufacturers: testManufacturers,
       noContent: noDataWarning,
-      showTreeViewLoading: false
+      showTreeViewLoading: false,
     },
     SelectableProperties: {
       selectablePropertiesContent: testSelectablePropContent,
       selectablePropertiesHeader: testSelectablePropHeader,
       components: [],
       showSelectablePropertiesLoading: false,
-      noContent: false
+      noContent: false,
     },
     Filters: {
       discipline: 'test_discipline',
+      shape: {
+        id: 'test_shape',
+        name: 'test_shape',
+      },
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
       fittingsList: ['test-fitting'],
-      areFiltersDisabled: false
+      areFiltersDisabled: false,
     },
     TrimbleId: {
-      trimbleId: 'test_trimbleId'
+      trimbleId: 'test_trimbleId',
     },
     EditComponent: {
-      editComponent: undefined
+      editComponent: undefined,
     },
     SelectedItem: {
       manufacturerName: 'test_manufacturerName',
       productLineName: 'test_productLineName',
-      properties: []
+      properties: [],
     },
     UserInfo: {
       user: {
@@ -151,9 +156,9 @@ describe('ElementSelectorShellComponent', () => {
         firstName: emptyString,
         id: emptyString,
         lastName: emptyString,
-        signUpDate: 0
-      }
-    }
+        signUpDate: 0,
+      },
+    },
   };
 
   beforeEach(() => {
@@ -164,7 +169,7 @@ describe('ElementSelectorShellComponent', () => {
         TeklamepSharedButtonsModule,
         DevextremeTestDoublesModule,
         TeklamepSharedLoadingScreenModule,
-        HttpClientTestingModule
+        HttpClientTestingModule,
       ],
 
       providers: [
@@ -174,16 +179,16 @@ describe('ElementSelectorShellComponent', () => {
         UtilsService,
         {
           provide: 'msdsApiUrl',
-          useValue: ''
+          useValue: '',
         },
         {
           provide: TRANSLOCO_CONFIG,
           useValue: {
             prodMode: true,
-            missingHandler: { logMissingKey: false }
-          }
-        }
-      ]
+            missingHandler: { logMissingKey: false },
+          },
+        },
+      ],
     }).compileComponents();
     store = TestBed.inject<
       Store<{
@@ -220,6 +225,24 @@ describe('ElementSelectorShellComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('Test if place button is enabled after selection', () => {
+    store.setState({
+      ...mockedState,
+    });
+    component.ngOnInit();
+
+    fixture.detectChanges();
+
+    const getButton = (buttonText: string) =>
+      fixture.debugElement
+        .queryAll(By.css('.dx-button'))
+        .find((element) => element.nativeElement.innerText === buttonText);
+
+    const okButton = getButton('en.place');
+
+    expect(okButton.nativeElement.getAttribute('ng-reflect-disabled')).toEqual('false');
+  });
+
   it('check primary text button with value', () => {
     spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue('test');
 
@@ -248,6 +271,7 @@ describe('ElementSelectorShellComponent', () => {
     });
 
   it('onInit', () => {
+    spyOn(component as any, 'setDiscipline').and.callFake(() => {});
     spyOn(UserConfig, 'setBoundObject').and.callFake(() => '');
     spyOn(component as any, 'setPrimaryButtonText').and.callFake(() => {});
     spyOn(component as any, 'setTrimbleId').and.callFake(() => {});
@@ -260,6 +284,7 @@ describe('ElementSelectorShellComponent', () => {
 
     component.ngOnInit();
 
+    expect((component as any).setDiscipline).toHaveBeenCalledTimes(1);
     expect(component.isPipeSelector).toBe(true);
     expect(UserConfig.setBoundObject).toHaveBeenCalledTimes(1);
     expect((component as any).setPrimaryButtonText).toHaveBeenCalledTimes(1);
@@ -270,24 +295,47 @@ describe('ElementSelectorShellComponent', () => {
     expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
     expect((component as any).userInfoStore.dispatch).toHaveBeenCalledWith(fromSharedState.getUserInfo());
   });
+  
+  using
+  .cases(
+    [
+      '46365c0c-9c48-49c4-a3d2-6db6165399a9',
+      actions.loadToBeEditedComponent({
+        id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
+      }),
+    ],
+    [undefined, actions.initializeFilters({ editComponent: null })],
+    [null, actions.initializeFilters({ editComponent: null })]
+  )
+  .it('loadEditComponent', (trimbleId, parameterToHaveBeenCalledWith) => {
+    spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(trimbleId);
+
+    spyOn((component as any).storeEditComponent, 'dispatch').and.callFake(() => {});
+    (component as any).loadEditComponent();
+    expect((component as any).storeEditComponent.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
+  });
 
   using
     .cases(
       [
-        '46365c0c-9c48-49c4-a3d2-6db6165399a9',
-        actions.loadToBeEditedComponent({
-          id: '46365c0c-9c48-49c4-a3d2-6db6165399a9'
-        })
+        'ventilation',
+        actions.changeDiscipline({
+          newDiscipline: 'Ventilation',
+        }),
       ],
-      [undefined, actions.initializeFilters({ editComponent: null })],
-      [null, actions.initializeFilters({ editComponent: null })]
+      [
+        undefined,
+        actions.changeDiscipline({
+          newDiscipline: 'Piping',
+        }),
+      ]
     )
-    .it('loadEditComponent', (trimbleId, parameterToHaveBeenCalledWith) => {
-      spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(trimbleId);
+    .it('setDiscipline', (discipline, parameterToHaveBeenCalledWith) => {
+      spyOnProperty(UserConfig, 'Discipline').and.returnValue(discipline);
 
-      spyOn((component as any).storeEditComponent, 'dispatch').and.callFake(() => {});
-      (component as any).loadEditComponent();
-      expect((component as any).storeEditComponent.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
+      spyOn((component as any).storeFilters, 'dispatch').and.callFake(() => {});
+      (component as any).setDiscipline();
+      expect((component as any).storeFilters.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
     });
 
   using
@@ -295,7 +343,7 @@ describe('ElementSelectorShellComponent', () => {
     .it('setTrimbleId', (returnedTrimbleId, buttonEnabledState) => {
       store.setState({
         ...mockedState,
-        TrimbleId: { trimbleId: returnedTrimbleId }
+        TrimbleId: { trimbleId: returnedTrimbleId },
       });
       component.currentError = undefined;
 
@@ -318,8 +366,8 @@ describe('ElementSelectorShellComponent', () => {
         SelectedItem: {
           manufacturerName: returnedManufacturerName,
           productLineName: returnedProductLineName,
-          properties: retunedProperties
-        }
+          properties: retunedProperties,
+        },
       });
 
       component.setSelectedItem();
@@ -337,9 +385,9 @@ describe('ElementSelectorShellComponent', () => {
           selectablePropertiesHeader: undefined,
           components: [],
           showSelectablePropertiesLoading: false,
-          noContent: false
+          noContent: false,
         },
-        0
+        0,
       ],
       [
         {
@@ -347,15 +395,15 @@ describe('ElementSelectorShellComponent', () => {
           selectablePropertiesHeader: [{ propertyName: 'Type' }],
           components: [],
           showSelectablePropertiesLoading: false,
-          noContent: false
+          noContent: false,
         },
-        2
+        2,
       ]
     )
     .it('setNumberOfPropertyColumns', (selectablePropertiesState, expectedNumberofColumns) => {
       store.setState({
         ...mockedState,
-        SelectableProperties: selectablePropertiesState
+        SelectableProperties: selectablePropertiesState,
       });
 
       (component as any).setNumberOfPropertyColumns();
@@ -374,14 +422,14 @@ describe('ElementSelectorShellComponent', () => {
         JSON.stringify(new HttpErrorResponse({ error: 'unauthorized', status: 401 })),
         1,
         1,
-        1
+        1,
       ],
       [
         new HttpErrorResponse({ error: 'forbidden', status: 403 }),
         JSON.stringify(new HttpErrorResponse({ error: 'forbidden', status: 403 })),
         1,
         1,
-        1
+        1,
       ],
       [new HttpErrorResponse({ error: 'not found', status: 404 }), undefined, 0, 1, 1]
     )
@@ -392,7 +440,7 @@ describe('ElementSelectorShellComponent', () => {
         window[component.boundObjectName] = {
           setErrorCode(param: string) {
             return param;
-          }
+          },
         };
         spyOn(window[component.boundObjectName], 'setErrorCode');
         spyOn((component as any).handlerService, 'handleError');
@@ -404,7 +452,7 @@ describe('ElementSelectorShellComponent', () => {
         // when error is changed in state, the subscribe from setError will be triggerd
         store.setState({
           ...mockedState,
-          Error: { ...mockedState.Error, error: mockedError }
+          Error: { ...mockedState.Error, error: mockedError },
         });
 
         expect(component.currentError).toEqual(expectedCurrentError);
@@ -430,7 +478,7 @@ describe('ElementSelectorShellComponent', () => {
       // when warning is changed in state, the subscribe from setError will be triggerd
       store.setState({
         ...mockedState,
-        Error: { ...mockedState.Error, warning: mockedWarning }
+        Error: { ...mockedState.Error, warning: mockedWarning },
       });
 
       // Should see why is called multiple times
@@ -478,7 +526,7 @@ describe('ElementSelectorShellComponent', () => {
 
     expect((component as any).aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(AptrinsicService.tagErrorEvent, {
       [AptrinsicService.tagType]: type,
-      [AptrinsicService.tagInfo]: info
+      [AptrinsicService.tagInfo]: info,
     });
   });
 
@@ -502,7 +550,7 @@ describe('ElementSelectorShellComponent', () => {
     const parameter = {
       [AptrinsicService.selectedManufacturer]: manufacturerName,
       [AptrinsicService.selectedProductLine]: productLineName,
-      [propertyName]: properties[0].selectedValue.displayValue
+      [propertyName]: properties[0].selectedValue.displayValue,
     };
 
     component.selectedManufacturerName = manufacturerName;
@@ -526,13 +574,13 @@ describe('ElementSelectorShellComponent', () => {
       firstName: 'mockFirstName',
       id: 'mockId',
       lastName: 'mockLastName',
-      signUpDate: 1234567890000
+      signUpDate: 1234567890000,
     };
     spyOn((component as any).identifyService, 'setupAptrinsic');
 
     store.setState({
       ...mockedState,
-      UserInfo: { ...mockedState.UserInfo, user: testUserDetials }
+      UserInfo: { ...mockedState.UserInfo, user: testUserDetials },
     });
 
     (component as any).setupGainsight();

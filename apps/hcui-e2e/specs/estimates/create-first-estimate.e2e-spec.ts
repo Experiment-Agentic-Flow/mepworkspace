@@ -1,5 +1,4 @@
 import { Guid } from 'guid-typescript';
-import { browser } from 'protractor';
 import { Estimate } from '../../common/data-setup/estimates/estimate';
 import { ResultType } from '../../common/enums/result-type';
 import { DateHandler } from '../../common/handlers/date-handler';
@@ -7,16 +6,16 @@ import { EventHandler } from '../../common/handlers/event-handler';
 import { CustomerHelper } from '../../common/helpers/common/customer.helper';
 import { NavigationHelper } from '../../common/helpers/common/navigation.helper';
 import { EstimatesHelper } from '../../common/helpers/estimates/estimates.helper';
+import { ItemManagerHelper } from '../../common/helpers/item-manager/item-manager.helper';
 import * as CommonResources from '../../common/resources/common.resources.json';
 import * as CompanySettingsResources from '../../common/resources/company-settings/company-settings.resources.json';
 import * as EstimatesResources from '../../common/resources/estimates/estimates.resources.json';
 import * as PagesResources from '../../common/resources/pages/pages.resources.json';
-import { HeaderPage } from '../../page-models/common/header.page';
 import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.page';
 import { EstimatesPage } from '../../page-models/estimates/estimates.page';
-import { ItemManagerHelper } from '../../common/helpers/item-manager/item-manager.helper';
 
 describe('Create First Estimate', () => {
+  const _customerHelper = new CustomerHelper();
   const _createEstimatePage = new CreateEstimatePage();
   const _dateHandler = new DateHandler();
   let _estimate;
@@ -25,11 +24,11 @@ describe('Create First Estimate', () => {
   const _navigationHelper = new NavigationHelper();
 
   beforeAll(async () => {
-    if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
+    if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.Estimates();
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
-      await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
     }
     await new ItemManagerHelper().Cleanup();
     _estimate = await _estimatesHelper.InitializeEstimate();
@@ -40,9 +39,7 @@ describe('Create First Estimate', () => {
   });
 
   afterAll(async () => {
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   describe('Estimate Name', () => {
@@ -310,7 +307,6 @@ describe('Create First Estimate', () => {
     it('US customary units persisted on Cancel', async () => {
       await _estimatesPage.ClickCreateYourFirstEstimateButton();
       await _createEstimatePage.ClickCancelButton();
-      await browser.sleep(500);
       await _estimatesPage.ClickCreateYourFirstEstimateButton();
       expect(await _createEstimatePage.GetMeasurementUnitsValue()).toBe(CommonResources.USCustomaryUnits);
     });

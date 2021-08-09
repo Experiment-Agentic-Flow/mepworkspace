@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { CustomItemsOverviewComponent } from './custom-items-overview.component';
 import { StateService } from '../../application-services/state.service';
-import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, ItemMeasureType, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import {
   EstimateLineItemService,
   EstimateTakeoffConfig,
@@ -18,6 +18,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 
 describe('CustomItemsOverviewComponent', () => {
   const stateService: StateService = <any>{
@@ -40,13 +41,14 @@ describe('CustomItemsOverviewComponent', () => {
     addEstimateItem() {},
     toggleManageWbsSlider() {},
     featureServerSideCalculations$: EMPTY,
+    get selectedDrawing$() {
+      return EMPTY;
+    },
     featureNewApplicationNavigation$: EMPTY,
   };
 
   const estimateLineItemServiceStub: EstimateLineItemService = <any>{
     getDataSourceConfiguration() {},
-    updateCustomItemSubmittedSource() {},
-    updateCustomItemSpinnerSource() {},
   };
 
   const config: EstimateTakeoffConfig = <any>{
@@ -55,8 +57,14 @@ describe('CustomItemsOverviewComponent', () => {
 
   const estimateTakeoffFacadeStub = <any>{
     createEstimateLineItem() {},
-    isLineItemCreated$: EMPTY,
-    isLineItemError$: EMPTY,
+    get isLineItemCreated$() {
+      return EMPTY
+    },
+    get isLineItemError$() {
+      return EMPTY
+    },
+    isLineItemDescriptionUniqueError$: EMPTY,
+    setIsLineItemDescriptionUniqueError(isExists: boolean) {},
   };
 
   let toastServiceStub: ToastService = <any>{
@@ -92,10 +100,7 @@ describe('CustomItemsOverviewComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('onCustomItemFormSubmit() should call updateCustomItemSpinnerSource() with true and addEstimateItem()', () => {
-    const estimateItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const spinnerSourceSpy = spyOn(estimateItemService, 'updateCustomItemSpinnerSource');
-
+  it('onCustomItemFormSubmit() should set isCustomItemSpinnerVisible with true and addEstimateItem()', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
 
@@ -114,13 +119,21 @@ describe('CustomItemsOverviewComponent', () => {
 
     component.onCustomItemFormSubmit(eventOject);
 
-    expect(spinnerSourceSpy).toHaveBeenCalledWith(true);
+    expect(component.isCustomItemSpinnerVisible).toBeTruthy();
     expect(addEstimateItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node);
     expect(component.isCustomFormSubmitted).toBeTruthy();
   });
 
   it('onAddTakeoffItemSubmitted should set isCustomFormSubmitted on false and submit proper model when an item is submitted', () => {
     const stateService: StateService = TestBed.inject(StateService);
+    const estimateId = '88877434532432';
+    stateService.selectedEstimateId$ = of(estimateId);
+    const drawing: Drawing = <any>{
+      id: 'id',
+      name: 'name',
+    };
+    spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
+
     const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
@@ -153,6 +166,8 @@ describe('CustomItemsOverviewComponent', () => {
       wbsMetadata: {},
       catalogNumber: '',
       measureType: null,
+      drawingId: drawing.id,
+      drawingName: drawing.name,
     };
     const eventOject = { estimateItem: estimateLineItem, node: selectedNode };
 
@@ -206,7 +221,9 @@ describe('CustomItemsOverviewComponent', () => {
       store() {},
       reload() {},
     };
-    const getDataSourceConfigurationSpy = spyOn(estimateLineItemService, 'getDataSourceConfiguration').and.returnValue(dataSource);
+    const getDataSourceConfigurationSpy = spyOn(estimateLineItemService, 'getDataSourceConfiguration').and.returnValue(
+      dataSource
+    );
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
@@ -254,16 +271,14 @@ describe('CustomItemsOverviewComponent', () => {
 
   it('should reload the grid, clear the form and stop the spinner only when a custom item is created', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.isLineItemCreated$ = of(true);
-
-    const estimateItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const spinnerSubmittedSourceSpy = spyOn(estimateItemService, 'updateCustomItemSubmittedSource');
-    const spinnerSourceSpy = spyOn(estimateItemService, 'updateCustomItemSpinnerSource');
+    spyOnProperty(estimateTakeoffFacade, 'isLineItemCreated$').and.returnValue(of(true));
 
     const dataSource = <any>{
       store() {},
       reload() {},
     };
+
+    const estimateItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     spyOn(estimateItemService, 'getDataSourceConfiguration').and.returnValue(dataSource);
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
@@ -272,22 +287,20 @@ describe('CustomItemsOverviewComponent', () => {
     component.isCustomFormSubmitted = true;
     fixture.detectChanges();
 
-    expect(spinnerSubmittedSourceSpy).toHaveBeenCalledWith(true);
-    expect(spinnerSourceSpy).toHaveBeenCalledWith(false);
+    expect(component.isCustomItemSubmitted).toBeTruthy();
+    expect(component.isCustomItemSpinnerVisible).toBeFalsy();
   });
 
   it('should stop the spinner and do not clear the form only for a custom item, in case of error', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.isLineItemError$ = of(true);
-
-    const estimateItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const spinnerSubmittedSourceSpy = spyOn(estimateItemService, 'updateCustomItemSubmittedSource');
-    const spinnerSourceSpy = spyOn(estimateItemService, 'updateCustomItemSpinnerSource');
+    spyOnProperty(estimateTakeoffFacade, 'isLineItemError$').and.returnValue(of(true));
 
     const dataSource = <any>{
       store() {},
       reload() {},
     };
+
+    const estimateItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     spyOn(estimateItemService, 'getDataSourceConfiguration').and.returnValue(dataSource);
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
@@ -296,8 +309,8 @@ describe('CustomItemsOverviewComponent', () => {
     component.isCustomFormSubmitted = true;
     fixture.detectChanges();
 
-    expect(spinnerSubmittedSourceSpy).toHaveBeenCalledWith(false);
-    expect(spinnerSourceSpy).toHaveBeenCalledWith(false);
+    expect(component.isCustomItemSpinnerVisible).toBeFalsy();
+    expect(component.isCustomItemSubmitted).toBeFalsy();
   });
 
   it('should set selectedWbsNode$ with lastUsedNode$ when featureWBS is true', () => {
@@ -350,7 +363,7 @@ describe('CustomItemsOverviewComponent', () => {
       .query(By.directive(TakeoffAddItemComponent))
       .injector.get(TakeoffAddItemComponent);
 
-    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 95px)');
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 143px)');
     expect(takeoffAddItemComponent.panelTopPosition).toEqual('95px');
   });
 
@@ -364,7 +377,7 @@ describe('CustomItemsOverviewComponent', () => {
       .query(By.directive(TakeoffAddItemComponent))
       .injector.get(TakeoffAddItemComponent);
 
-    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 85px)');
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 133px)');
     expect(takeoffAddItemComponent.panelTopPosition).toEqual('85px');
   });
 
@@ -378,7 +391,7 @@ describe('CustomItemsOverviewComponent', () => {
       .query(By.directive(TakeoffAddCustomItemComponent))
       .injector.get(TakeoffAddCustomItemComponent);
 
-    expect(takeoffAddCustomItemComponent.panelHeight).toEqual('calc(100% - 95px)');
+    expect(takeoffAddCustomItemComponent.panelHeight).toEqual('calc(100% - 143px)');
     expect(takeoffAddCustomItemComponent.panelTopPosition).toEqual('95px');
   });
 
@@ -392,7 +405,7 @@ describe('CustomItemsOverviewComponent', () => {
       .query(By.directive(TakeoffAddItemComponent))
       .injector.get(TakeoffAddItemComponent);
 
-    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 85px)');
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 133px)');
     expect(takeoffAddItemComponent.panelTopPosition).toEqual('85px');
   });
 
@@ -423,5 +436,150 @@ describe('CustomItemsOverviewComponent', () => {
       .query(By.directive(TakeoffAddCustomItemComponent))
       .injector.get(TakeoffAddCustomItemComponent);
     expect(addCustomItemSlider.isSliderOpen).toBeTruthy();
+  });
+
+  it('onCustomItemFormSubmit should call addEstimateItem with activeDrawing details', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
+    const estimateItem = <EstimateLineItem>{};
+    const eventOject = { estimateItem: estimateItem, node: selectedNode };
+    const drawing: Drawing = <any>{
+      id: 'id',
+      name: 'name',
+    };
+    spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
+    const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
+
+    const newEstimateItem = <EstimateLineItem>{
+      drawingId: drawing.id,
+      drawingName: drawing.name,
+    };
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onCustomItemFormSubmit(eventOject);
+
+    expect(addEstimateItemSpy).toHaveBeenCalledWith(newEstimateItem, selectedNode);
+  });
+
+  it('onAddTakeoffItemSubmitted should call addEstimateItem with activeDrawing details', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
+    const estimateItem = <EstimateLineItem>{};
+    const eventOject = { estimateItem: estimateItem, node: selectedNode };
+    const drawing: Drawing = <any>{
+      id: 'id',
+      name: 'name',
+    };
+    spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
+    const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
+
+    const newEstimateItem = <EstimateLineItem>{
+      id: null,
+      catalog: undefined,
+      catalogNumber: undefined,
+      itemDescription: undefined,
+      discountMultiplier: undefined,
+      estimateId: undefined,
+      itemId: undefined,
+      itemType: undefined,
+      labor: undefined,
+      laborTotal: undefined,
+      manufacturer: undefined,
+      material: undefined,
+      measureType: undefined,
+      netPrice: undefined,
+      priceLaborUnit: undefined,
+      priceLaborUnitDisplayValue: undefined,
+      priceTotal: undefined,
+      sizeString: undefined,
+      sizes: undefined,
+      unitPrice: undefined,
+      quantity: undefined,
+      wbsMetadata: undefined,
+      isAssembly: undefined,
+      drawingId: drawing.id,
+      drawingName: drawing.name,
+    };
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onAddTakeoffItemSubmitted(eventOject);
+
+    expect(addEstimateItemSpy).toHaveBeenCalledWith(newEstimateItem, selectedNode);
+  });
+
+  it('should set activeDrawing', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const drawing: Drawing = <any>{
+      id: 'id',
+      name: 'name',
+    };
+    spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.activeDrawing).toEqual(drawing);
+  });
+
+  it('should show error duplicate item description on custom item slider', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.isLineItemDescriptionUniqueError$ = new BehaviorSubject(true).asObservable();
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    fixture.detectChanges();
+
+    const addCustomItemSlider = fixture.debugElement
+      .query(By.directive(TakeoffAddCustomItemComponent))
+      .injector.get(TakeoffAddCustomItemComponent);
+    expect(addCustomItemSlider.isLineItemDescriptionUniqueError).toBeTruthy();
+  });
+
+  it('should update the selected custom item measure type when changes are made', () => {
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    fixture.componentInstance.selectedCustomItem = <any>{};
+    fixture.detectChanges();
+
+    const takeoffAddItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    takeoffAddItemComponent.measureTypeChanged.emit(ItemMeasureType.Length);
+
+    expect(fixture.componentInstance.selectedCustomItem.measureType).toEqual(ItemMeasureType.Length);
+  });
+
+  it('should update the selected custom item quantity when changes are made', () => {
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    fixture.componentInstance.selectedCustomItem = <any>{};
+    fixture.detectChanges();
+
+    const takeoffAddItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    takeoffAddItemComponent.estimateLineItemQuantityChanged.emit(10);
+
+    expect(fixture.componentInstance.selectedCustomItem.quantity).toEqual(10);
+  });
+
+  it('should update the selected custom item quantity when cleared', () => {
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    fixture.componentInstance.selectedCustomItem = <any>{};
+    fixture.detectChanges();
+
+    const takeoffAddItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    takeoffAddItemComponent.estimateLineItemQuantityCleared.emit();
+
+    expect(fixture.componentInstance.selectedCustomItem.quantity).toEqual(0);
   });
 });

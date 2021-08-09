@@ -6,11 +6,14 @@ import * as TC from 'trimble-connect-sdk';
 import { WbsOrganizerService } from './wbs.organizer.service';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import {
+  ChangeNodeRequest,
+  ChangesetOptions,
   CreateNodeRequest,
   CreateTreeRequest,
   ListNodesResponse,
   ListTreesResponse,
   NodeResponse,
+  OrgChangesetRequest,
   OrgChangesetResponseInline,
   TreeResponse,
 } from 'trimble-connect-sdk';
@@ -165,7 +168,7 @@ describe('WbsOrganizerService', () => {
 
     expect(results[0]).toEqual(expectedServiceResponse);
     expect(orgClientSpy).toHaveBeenCalledTimes(1);
-    expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId, <any>{ deleted: deletedNodes });
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId, <any>{ deleted: deletedNodes, fields: 'metadata' });
   }));
 
   it('createNode should create a new node using a wbsNode as parameter', fakeAsync(() => {
@@ -420,7 +423,7 @@ describe('WbsOrganizerService', () => {
 
     expect(results[0]).toEqual(expectedServiceResponse);
     expect(orgClientSpy).toHaveBeenCalledTimes(1);
-    expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId, <any>{ deleted: deletedNodes });
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId, <any>{ deleted: deletedNodes, fields: 'metadata' });
   }));
 
   it('listNodesWithRetry should call refreshConnectActivations, refreshClaimsCache and throw retry boolean error set to true when the user does not have access to list the nodes for the specified tree', () => {
@@ -491,6 +494,114 @@ describe('WbsOrganizerService', () => {
     const requestActivations = httpTestingController.expectOne(`${wbsConfig.connectEcomURI}activations?refresh=true`);
     expect(requestActivations.request.method).toEqual('GET');
   });
+
+  it('bulkUpdateNodes should call changeset() and set the metadata of ChangeNodeRequest when isDefaultNodeCopy is falsy', fakeAsync(() => {
+    const service: WbsOrganizerService = TestBed.inject(WbsOrganizerService);
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+
+    const forestId = 'testForest';
+    const treeId = 'testtreeId';
+    const wbsNode: WbsNode = {
+      forestId: 'forestId',
+      treeId: 'treeId',
+      id: 'nodeId',
+      nodeName: 'Level 1',
+      deleted: true,
+    };
+
+    const nodesResponse: NodeResponse = <any>{
+      forestId: 'forestId',
+      treeId: 'treeId',
+      id: wbsNode.id,
+      name: wbsNode.nodeName,
+      deleted: wbsNode.deleted,
+    };
+    const expectedServiceResponse: TC.ServiceResponse<OrgChangesetResponseInline> = <any>{
+      data: { nodes: [nodesResponse] },
+      response: <any>{ ok: true, status: 200, statusText: 'OK' },
+    };
+
+    const orgClientSpy = spyOn(orgClient, 'changeset').and.returnValue(Promise.resolve(expectedServiceResponse));
+
+    const changeNodeRequestList: ChangeNodeRequest[] = [
+      {
+        id: wbsNode.id,
+        name: wbsNode.nodeName,
+        deleted: wbsNode.deleted,
+      },
+    ];
+    const changesetRequest: OrgChangesetRequest = {
+      nodes: changeNodeRequestList,
+    };
+    const params: ChangesetOptions = {
+      fields: 'metadata',
+    };
+
+    const results = [];
+    service.bulkUpdateNodes([wbsNode], forestId, treeId).subscribe((result) => {
+      results.push(result);
+    });
+    tick();
+
+    expect(results[0]).toEqual(expectedServiceResponse);
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId, changesetRequest, params);
+  }));
+
+  it('bulkUpdateNodes should call changeset() and not set the metadata of ChangeNodeRequest when isDefaultNodeCopy is true', fakeAsync(() => {
+    const service: WbsOrganizerService = TestBed.inject(WbsOrganizerService);
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+
+    const forestId = 'testForest';
+    const treeId = 'testtreeId';
+
+    const wbsNode: WbsNode = {
+      forestId: forestId,
+      treeId: treeId,
+      id: 'nodeId',
+      nodeName: 'Level 1',
+      deleted: true,
+      isDefaultNodeCopy: true,
+    };
+    const nodesResponse: NodeResponse = <any>{
+      forestId: 'forestId',
+      treeId: 'treeId',
+      id: wbsNode.id,
+      name: wbsNode.nodeName,
+      deleted: wbsNode.deleted,
+      metadata: { isDefaultNodeCopy: wbsNode.isDefaultNodeCopy },
+    };
+
+    const expectedServiceResponse: TC.ServiceResponse<OrgChangesetResponseInline> = <any>{
+      data: { nodes: [nodesResponse] },
+      response: <any>{ ok: true, status: 200, statusText: 'OK' },
+    };
+
+    const orgClientSpy = spyOn(orgClient, 'changeset').and.returnValue(Promise.resolve(expectedServiceResponse));
+
+    const changeNodeRequestList: ChangeNodeRequest[] = [
+      {
+        id: wbsNode.id,
+        name: wbsNode.nodeName,
+        deleted: wbsNode.deleted,
+        metadata: { isDefaultNodeCopy: wbsNode.isDefaultNodeCopy },
+      },
+    ];
+    const changesetRequest: OrgChangesetRequest = {
+      nodes: changeNodeRequestList,
+    };
+    const params: ChangesetOptions = {
+      fields: 'metadata',
+    };
+
+    const results = [];
+    service.bulkUpdateNodes([wbsNode], forestId, treeId).subscribe((result) => {
+      results.push(result);
+    });
+    tick();
+
+    expect(results[0]).toEqual(expectedServiceResponse);
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId, changesetRequest, params);
+  }));
 
   it('bulkUpdateNodes should call changeset() using "forestId_environmentType" as forestName', fakeAsync(() => {
     const service: WbsOrganizerService = TestBed.inject(WbsOrganizerService);

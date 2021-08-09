@@ -15,17 +15,17 @@ import { AuditTrailLoadService } from './audit-trail-load.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
 import { RequestOptions } from '../models/request-options';
-import { map, tap } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { CalculateAssemblyPriceLaborRequest } from '../models/calculate-assembly-price-labor-request.model';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
+import { TranslocoService } from '@ngneat/transloco';
+import { ToastService } from '@hcworkspace/utils-common';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EstimateLineItemService {
   headers = { headers: { 'No-Toast-On-Error': 'true' } };
-  private customItemSubmittedSource = new BehaviorSubject(false);
-  private customItemSpinnerSource = new BehaviorSubject(false);
 
   auditTrailDataSource: DataSource;
 
@@ -36,11 +36,10 @@ export class EstimateLineItemService {
     @Inject(EstimateTakeoffConfig) private takeoffConfig: EstimateTakeoffConfig,
     private auditTrailLoadService: AuditTrailLoadService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private httpClient: HttpClient
-  ) {
-    this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
-    this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
-  }
+    private httpClient: HttpClient,
+    private toastService: ToastService,
+    private translocoService: TranslocoService
+  ) {}
 
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
     const formData = new FormData();
@@ -100,8 +99,10 @@ export class EstimateLineItemService {
   }
 
   getDataSourceConfiguration(datasource: DataSource, requestOptions: RequestOptions) {
-    if (!requestOptions.authorizationToken) throw new Error('Invalid options provided: authorization token was not provided!');
-    if (!requestOptions.filterOptions.estimateId) throw new Error('Invalid options provided: estimate id was not provided!');
+    if (!requestOptions.authorizationToken)
+      throw new Error('Invalid options provided: authorization token was not provided!');
+    if (!requestOptions.filterOptions.estimateId)
+      throw new Error('Invalid options provided: estimate id was not provided!');
 
     let loadUrl = `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`;
 
@@ -109,19 +110,23 @@ export class EstimateLineItemService {
       loadUrl += '/custom-items';
     }
 
+    let errorHandlerWithMethod: (error) => void;
     const options: AspNetData.Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
+      onBeforeSend: (method: any, options: any) => {
+        errorHandlerWithMethod = (error) => this.onErrorHandler(method, error);
+        return this.onBeforeSend(method, options, requestOptions);
+      },
       loadUrl: loadUrl,
       deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
       updateUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
+      errorHandler: (error) => errorHandlerWithMethod(error),
     };
 
     options.loadParams = {
       distinctBy: requestOptions.distinctBy,
       estimateId: requestOptions.filterOptions.estimateId,
     };
-
     const store = AspNetData.createStore(options);
     const loadFunction = this.auditTrailLoadService.getLoadFunction();
 
@@ -151,14 +156,6 @@ export class EstimateLineItemService {
       `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/change-scale/${drawingId}`,
       scaleMultiplierRatio
     );
-  }
-
-  updateCustomItemSubmittedSource(shouldClearForm: boolean) {
-    this.customItemSubmittedSource.next(shouldClearForm);
-  }
-
-  updateCustomItemSpinnerSource(showSpinner: boolean) {
-    this.customItemSpinnerSource.next(showSpinner);
   }
 
   createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {
@@ -233,6 +230,14 @@ export class EstimateLineItemService {
     };
 
     return options;
+  }
+
+  private onErrorHandler(method, error: Error) {
+    if (method === 'update') {
+      this.toastService.error(`${this.translocoService.translate('estimateTakeoff.changeNotSavedMessage')}`);
+    } else {
+      this.toastService.error(error.message);
+    }
   }
 
   private buildFilter(filterOptions: FilterOptions) {

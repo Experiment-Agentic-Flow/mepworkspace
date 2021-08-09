@@ -1,5 +1,5 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import {
@@ -9,28 +9,32 @@ import {
   DxoPagingTestDoubleComponent,
   DxoPagerTestDoubleComponent,
   DxoSortingTestDoubleComponent,
-  DxoHeaderFilterTestDoubleComponent
+  DxoHeaderFilterTestDoubleComponent,
 } from '@hcworkspace/devextreme-test-doubles';
 import { ResultsGridComponent } from './results-grid.component';
+import { BeginYourSearchComponent } from '../begin-your-search/begin-your-search.component';
 
 describe('ResultsGridComponent', () => {
   let component: ResultsGridComponent;
   let fixture: ComponentFixture<ResultsGridComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ResultsGridComponent],
-      imports: [TranslocoTestingModule, FormsModule, DevextremeTestDoublesModule],
-      providers: [{ provide: TRANSLOCO_SCOPE, useValue: 'contentSearch' }]
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        declarations: [ResultsGridComponent, BeginYourSearchComponent],
+        imports: [TranslocoTestingModule, FormsModule, DevextremeTestDoublesModule],
+        providers: [
+          { provide: TRANSLOCO_SCOPE, useValue: 'contentSearch' },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        ],
+      }).compileComponents();
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(ResultsGridComponent);
-    component = fixture.componentInstance;
-    component.config = { columnDefinitions: [] };
-    fixture.detectChanges();
-  });
+      fixture = TestBed.createComponent(ResultsGridComponent);
+      component = fixture.componentInstance;
+      component.config = { columnDefinitions: [] };
+      fixture.detectChanges();
+    })
+  );
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -38,6 +42,7 @@ describe('ResultsGridComponent', () => {
 
   it('should ensure that the grid datasource is set', () => {
     spyOn(component.componentBusy, 'emit');
+    component.showBeginYourSearchImage = false;
     component.setSearchResults(['search 1', 'search 2']);
     fixture.detectChanges();
 
@@ -50,12 +55,13 @@ describe('ResultsGridComponent', () => {
   });
 
   it('should emit component is not busy when datasource is ready', () => {
+    component.showBeginYourSearchImage = false;
     const mockEventArg = {
       component: {
         totalCount() {
           return 10;
-        }
-      }
+        },
+      },
     };
 
     spyOn(component.componentBusy, 'emit');
@@ -64,52 +70,91 @@ describe('ResultsGridComponent', () => {
     expect(component.componentBusy.emit).toHaveBeenCalledWith(false);
   });
 
+  it('should not emit component busy until search been start', () => {
+    spyOn(component.componentBusy, 'emit');
+
+    component.setSearchResults();
+
+    expect(component.componentBusy.emit).not.toHaveBeenCalled();
+  });
+
+  describe('After initialisation', () => {
+    it('should display the Begin Your Search image instead of the search results ONLY up until a search has been performed', () => {
+      const beginYourSearchComponent = fixture.debugElement
+        .query(By.directive(BeginYourSearchComponent))
+        .injector.get(BeginYourSearchComponent);
+
+      expect(beginYourSearchComponent).not.toBeNull();
+    });
+
+    it('should set the Begin Your Search title txt to the title in the config if set', () => {
+      component.config = component.config = <any>{
+        beginYourSearchTextTitle: 'test title',
+        beginYourSearchTextMessage: 'test message',
+      };
+      fixture.detectChanges();
+
+      const beginSearchComponent = fixture.debugElement
+        .query(By.directive(BeginYourSearchComponent))
+        .injector.get(BeginYourSearchComponent);
+
+      expect(beginSearchComponent.title).toBe('test title');
+      expect(beginSearchComponent.message).toBe('test message');
+    });
+
+    it('should set the Begin Your Search title txt to the default if not set in the config', () => {
+      fixture.detectChanges();
+
+      const beginSearchComponent = fixture.debugElement
+        .query(By.directive(BeginYourSearchComponent))
+        .injector.get(BeginYourSearchComponent);
+
+      expect(beginSearchComponent.title).toContain('beginYourSearch.title');
+      expect(beginSearchComponent.message).toContain('beginYourSearch.message');
+    });
+  });
+
   describe('Grid Display Configuration', () => {
-    it("should configure the grid's height to expand to the size of its parent", () => {
-      const grid = fixture.debugElement
+    let grid;
+    beforeEach(() => {
+      component.showBeginYourSearchImage = false;
+      fixture.detectChanges();
+
+      grid = fixture.debugElement
         .query(By.directive(DxDataGridTestDoubleComponent))
         .injector.get(DxDataGridTestDoubleComponent);
+    });
+
+    it("should configure the grid's height to expand to the size of its parent", () => {
       expect(grid.height).toEqual('100%');
     });
 
     it('should display a border around the grid', () => {
-      const grid = fixture.debugElement
-        .query(By.directive(DxDataGridTestDoubleComponent))
-        .injector.get(DxDataGridTestDoubleComponent);
       expect(grid.showBorders).toBeTruthy();
     });
 
     it('should display grid row lines', () => {
-      const grid = fixture.debugElement
-        .query(By.directive(DxDataGridTestDoubleComponent))
-        .injector.get(DxDataGridTestDoubleComponent);
       expect(grid.showRowLines).toBeTruthy();
     });
 
     it('should display grid column lines', () => {
-      const grid = fixture.debugElement
-        .query(By.directive(DxDataGridTestDoubleComponent))
-        .injector.get(DxDataGridTestDoubleComponent);
       expect(grid.showColumnLines).toBeTruthy();
     });
 
     it('should display a message when there are no results to be displayed', () => {
-      const grid = fixture.debugElement
-        .query(By.directive(DxDataGridTestDoubleComponent))
-        .injector.get(DxDataGridTestDoubleComponent);
       expect(grid.noDataText).toBeDefined();
     });
 
     it('should display row highlighting when hovered over', () => {
-      const grid = fixture.debugElement
-        .query(By.directive(DxDataGridTestDoubleComponent))
-        .injector.get(DxDataGridTestDoubleComponent);
       expect(grid.hoverStateEnabled).toBeTruthy();
     });
   });
 
   describe('Grid Column Configuration', () => {
     it('should allow columns to be resized', () => {
+      component.showBeginYourSearchImage = false;
+      fixture.detectChanges();
+
       const grid = fixture.debugElement
         .query(By.directive(DxDataGridTestDoubleComponent))
         .injector.get(DxDataGridTestDoubleComponent);
@@ -117,6 +162,9 @@ describe('ResultsGridComponent', () => {
     });
 
     it('should allow columns to be re-ordered', () => {
+      component.showBeginYourSearchImage = false;
+      fixture.detectChanges();
+
       const grid = fixture.debugElement
         .query(By.directive(DxDataGridTestDoubleComponent))
         .injector.get(DxDataGridTestDoubleComponent);
@@ -125,11 +173,13 @@ describe('ResultsGridComponent', () => {
 
     it('should configure the grid columns to display the correct header', () => {
       component.config = <any>{ columnDefinitions: [{ caption: 'cell-header-a' }, { caption: 'cell-header-b' }] };
+      component.showBeginYourSearchImage = false;
+
       fixture.detectChanges();
 
       const columns = fixture.debugElement
         .queryAll(By.directive(DxiColumnTestDoubleComponent))
-        .map(e => e.injector.get(DxiColumnTestDoubleComponent));
+        .map((e) => e.injector.get(DxiColumnTestDoubleComponent));
 
       expect(columns[0].caption).toEqual('cell-header-a');
       expect(columns[1].caption).toEqual('cell-header-b');
@@ -137,11 +187,12 @@ describe('ResultsGridComponent', () => {
 
     it('should configure the grid columns to display the correct value', () => {
       component.config = <any>{ columnDefinitions: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b' }] };
+      component.showBeginYourSearchImage = false;
       fixture.detectChanges();
 
       const columns = fixture.debugElement
         .queryAll(By.directive(DxiColumnTestDoubleComponent))
-        .map(e => e.injector.get(DxiColumnTestDoubleComponent));
+        .map((e) => e.injector.get(DxiColumnTestDoubleComponent));
 
       expect(columns[0].dataField).toEqual('cell-value-a');
       expect(columns[1].dataField).toEqual('cell-value-b');
@@ -150,6 +201,7 @@ describe('ResultsGridComponent', () => {
 
   describe('Paging', () => {
     it('should configure the grid paging size', () => {
+      component.showBeginYourSearchImage = false;
       component.pageSize = 7;
       component.setSearchResults();
       fixture.detectChanges();
@@ -162,15 +214,17 @@ describe('ResultsGridComponent', () => {
     });
 
     it('should show grid paging when result count > page size', () => {
+      component.showBeginYourSearchImage = false;
       component.pageSize = 2;
       component.setPagedSearchResults(['item-1', 'item-2', 'item-3'], 1, 9);
+      fixture.detectChanges();
 
       const mockEventArg = {
         component: {
           totalCount() {
             return 3;
-          }
-        }
+          },
+        },
       };
 
       const grid = fixture.debugElement
@@ -186,11 +240,11 @@ describe('ResultsGridComponent', () => {
         .query(By.directive(DxoPagerTestDoubleComponent))
         .injector.get(DxoPagerTestDoubleComponent);
 
-
       expect(pager.visible).toEqual(true);
     });
 
     it('should hide grid paging when result count < page size', () => {
+      component.showBeginYourSearchImage = false;
       component.pageSize = 4;
       component.setSearchResults(['item-1', 'item-2', 'item-3']);
       fixture.detectChanges();
@@ -202,6 +256,7 @@ describe('ResultsGridComponent', () => {
     });
 
     it('should hide grid paging when result count equals the page size', () => {
+      component.showBeginYourSearchImage = false;
       component.pageSize = 3;
       component.setSearchResults(['item-1', 'item-2', 'item-3']);
       fixture.detectChanges();
@@ -215,6 +270,8 @@ describe('ResultsGridComponent', () => {
     it('should ONLY emit the page details when the user has selected to change page', () => {
       const pageChangedSpy = spyOn(component.pageChanged, 'emit');
       component.paginationMode = 'server';
+      component.showBeginYourSearchImage = false;
+      fixture.detectChanges();
 
       // Act
       component.gridOptionChanged({ fullName: 'paging.pageIndex', value: 1 });
@@ -227,6 +284,8 @@ describe('ResultsGridComponent', () => {
     it('should ONLY emit page busy event when client side paging and paging.pageIndex', () => {
       const componentBusySpy = spyOn(component.componentBusy, 'emit');
       component.paginationMode = 'client';
+      component.showBeginYourSearchImage = false;
+      fixture.detectChanges();
 
       // Act
       component.gridOptionChanged({ fullName: 'paging.pageIndex', value: 1 });
@@ -239,6 +298,8 @@ describe('ResultsGridComponent', () => {
     it('should ONLY emit page busy event when client side paging and column sortOrder or filterValues event', () => {
       const componentBusySpy = spyOn(component.componentBusy, 'emit');
       component.paginationMode = 'client';
+      component.showBeginYourSearchImage = false;
+      fixture.detectChanges();
 
       // Act
       component.gridOptionChanged({ name: 'columns', fullName: 'columns.sortOrder', value: 1 });
@@ -251,6 +312,8 @@ describe('ResultsGridComponent', () => {
     it('should not emit the page details when the pagination mode is client', () => {
       const pageChangedSpy = spyOn(component.pageChanged, 'emit');
       component.paginationMode = 'client';
+      component.showBeginYourSearchImage = false;
+      fixture.detectChanges();
 
       // Act
       component.gridOptionChanged({ fullName: 'paging.pageIndex', value: 1 });
@@ -261,6 +324,9 @@ describe('ResultsGridComponent', () => {
 
     it('should not emit the page details when resetting the paging due to a new search', () => {
       const pageChangedSpy = spyOn(component.pageChanged, 'emit');
+      component.showBeginYourSearchImage = false;
+      fixture.detectChanges();
+
       component.dataGrid.instance.pageIndex = jasmine.createSpy('pageIndex').and.returnValue(2);
       component.paginationMode = 'server';
 
@@ -276,6 +342,8 @@ describe('ResultsGridComponent', () => {
     it('should emit the component is busy when the pagination mode is client', () => {
       spyOn(component.componentBusy, 'emit');
       component.paginationMode = 'client';
+      component.showBeginYourSearchImage = false;
+      fixture.detectChanges();
 
       // Act
       component.gridOptionChanged({ fullName: 'paging.pageIndex', value: 1 });
@@ -287,6 +355,9 @@ describe('ResultsGridComponent', () => {
 
   describe('Item Selection', () => {
     it('should emit the the keys of the items that have been selected', () => {
+      component.showBeginYourSearchImage = false;
+      fixture.detectChanges();
+
       const selectionChangedSpy = spyOn(component.selectedItemsChanged, 'emit');
       const grid = fixture.debugElement
         .query(By.directive(DxDataGridTestDoubleComponent))
@@ -361,6 +432,7 @@ describe('ResultsGridComponent', () => {
     it('should set component busy status while setting paged search results', () => {
       component.pageSize = 2;
       component.paginationMode = 'server';
+      component.showBeginYourSearchImage = false;
       spyOn(component.componentBusy, 'emit');
 
       component.setPagedSearchResults([{ id: '3' }, { id: '4' }], 2, 5);
@@ -382,7 +454,7 @@ describe('ResultsGridComponent', () => {
   describe('Sorting', () => {
     it('should enable the sorting option', () => {
       component.paginationMode = 'client';
-
+      component.showBeginYourSearchImage = false;
       fixture.detectChanges();
 
       const sorting = fixture.debugElement
@@ -393,7 +465,7 @@ describe('ResultsGridComponent', () => {
 
     it('should disable the sorting option', () => {
       component.paginationMode = 'server';
-
+      component.showBeginYourSearchImage = false;
       fixture.detectChanges();
 
       const sorting = fixture.debugElement
@@ -405,13 +477,14 @@ describe('ResultsGridComponent', () => {
     it('should configure the grid columns sort setting to match the sorting column option', () => {
       component.searchResults = [{ id: 1 }];
       component.config = <any>{
-        columnDefinitions: [{ caption: 'cell-header-a' }, { caption: 'cell-header-b', allowSorting: true }]
+        columnDefinitions: [{ caption: 'cell-header-a' }, { caption: 'cell-header-b', allowSorting: true }],
       };
+      component.showBeginYourSearchImage = false;
       fixture.detectChanges();
 
       const columns = fixture.debugElement
         .queryAll(By.directive(DxiColumnTestDoubleComponent))
-        .map(e => e.injector.get(DxiColumnTestDoubleComponent));
+        .map((e) => e.injector.get(DxiColumnTestDoubleComponent));
 
       expect(columns[0].caption).toEqual('cell-header-a');
       expect(columns[0].allowSorting).toBeFalsy();
@@ -425,13 +498,14 @@ describe('ResultsGridComponent', () => {
       component.enableColumnFilter = true;
       component.searchResults = [{ id: 1 }];
       component.config = <any>{
-        columnDefinitions: [{ caption: 'cell-header-a' }, { caption: 'cell-header-b', allowFiltering: true }]
+        columnDefinitions: [{ caption: 'cell-header-a' }, { caption: 'cell-header-b', allowFiltering: true }],
       };
+      component.showBeginYourSearchImage = false;
       fixture.detectChanges();
 
       const columns = fixture.debugElement
         .queryAll(By.directive(DxiColumnTestDoubleComponent))
-        .map(e => e.injector.get(DxiColumnTestDoubleComponent));
+        .map((e) => e.injector.get(DxiColumnTestDoubleComponent));
 
       const grid = fixture.debugElement
         .query(By.directive(DxoHeaderFilterTestDoubleComponent))
@@ -449,13 +523,14 @@ describe('ResultsGridComponent', () => {
       component.enableColumnFilter = false;
       component.searchResults = [{ id: 1 }];
       component.config = <any>{
-        columnDefinitions: [{ caption: 'cell-header-a' }, { caption: 'cell-header-b', allowFiltering: true }]
+        columnDefinitions: [{ caption: 'cell-header-a' }, { caption: 'cell-header-b', allowFiltering: true }],
       };
+      component.showBeginYourSearchImage = false;
       fixture.detectChanges();
 
       const columns = fixture.debugElement
         .queryAll(By.directive(DxiColumnTestDoubleComponent))
-        .map(e => e.injector.get(DxiColumnTestDoubleComponent));
+        .map((e) => e.injector.get(DxiColumnTestDoubleComponent));
 
       const grid = fixture.debugElement
         .query(By.directive(DxoHeaderFilterTestDoubleComponent))
@@ -472,13 +547,14 @@ describe('ResultsGridComponent', () => {
       component.enableColumnFilter = true;
       component.searchResults = [];
       component.config = <any>{
-        columnDefinitions: [{ caption: 'cell-header-a' }, { caption: 'cell-header-b', allowFiltering: true }]
+        columnDefinitions: [{ caption: 'cell-header-a' }, { caption: 'cell-header-b', allowFiltering: true }],
       };
+      component.showBeginYourSearchImage = false;
       fixture.detectChanges();
 
       const columns = fixture.debugElement
         .queryAll(By.directive(DxiColumnTestDoubleComponent))
-        .map(e => e.injector.get(DxiColumnTestDoubleComponent));
+        .map((e) => e.injector.get(DxiColumnTestDoubleComponent));
 
       const grid = fixture.debugElement
         .query(By.directive(DxoHeaderFilterTestDoubleComponent))
@@ -494,6 +570,9 @@ describe('ResultsGridComponent', () => {
 
   describe('selectRow', () => {
     it('should select rows with provided selected items', () => {
+      component.showBeginYourSearchImage = false;
+      fixture.detectChanges();
+
       component.dataGrid.instance.selectRows = jasmine.createSpy('selectRows');
 
       component.selectedItems = ['1'];
@@ -503,10 +582,9 @@ describe('ResultsGridComponent', () => {
     });
 
     it('should clear selection if no selected items', () => {
-      const fixture = TestBed.createComponent(ResultsGridComponent);
-      const component = fixture.componentInstance;
       component.config = { columnDefinitions: [] };
       component.selectedItems = ['1'];
+      component.showBeginYourSearchImage = false;
       fixture.detectChanges();
 
       component.dataGrid.instance.clearSelection = jasmine.createSpy('clearSelection');

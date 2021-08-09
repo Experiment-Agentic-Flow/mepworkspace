@@ -1,7 +1,7 @@
-import { Component, Renderer2, OnInit, HostListener, OnDestroy, Inject } from '@angular/core';
+import { Component, Renderer2, OnInit, HostListener, OnDestroy, Inject, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Storage, AppState } from './+state/app.reducer';
-import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom, map } from 'rxjs/operators';
+import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { NavigationEnd, Router, NavigationStart, NavigationCancel, NavigationError } from '@angular/router';
 import { Observable, race, merge, of } from 'rxjs';
 import { NavigationService } from './services/navigation.service';
@@ -15,7 +15,7 @@ import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { DxLoadMessages } from './dx-load-message.model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { TopBarElements } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-root',
@@ -36,7 +36,10 @@ export class AppComponent implements OnInit, OnDestroy {
   menuItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
   userName: string;
   userEmail: string;
-  headerIcon$: Observable<string>;
+  headerIcon: string;
+  @Input() topBarElements: TopBarElements;
+  isNewNavTopBar: boolean;
+  routesWithNewNavTopBar = ['/customers', '/eula/download', '/eula'];
 
   constructor(
     private ipAddressFacade: IpAddressFacade,
@@ -45,7 +48,6 @@ export class AppComponent implements OnInit, OnDestroy {
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
     public navigationService: NavigationService,
-    private customerFacade: CustomerFacade,
     private productSetup: ProductSetupService,
     private translation: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
@@ -70,26 +72,11 @@ export class AppComponent implements OnInit, OnDestroy {
           this.isGainsightIconHidden = false;
           this.isSettingsCogHidden = false;
         }
+        this.routesWithNewNavTopBar.includes(navEvent.url) ? this.isNewNavTopBar = true : this.isNewNavTopBar = false;
       });
 
     this.ipAddressFacade.loadIpAddress();
 
-    this.router.events
-      .pipe(
-        takeWhile(() => this.alive),
-        filter(event => event instanceof NavigationStart),
-        map((event: NavigationStart) => event),
-        withLatestFrom(customerFacade.sku$)
-      )
-      .subscribe(([navEvent, sku]) => {
-        this.itemManager = navEvent.url.startsWith('/mycontent');
-        if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
-          this.productSetup.setGenericPage();
-        } else {
-          const product = this.productSetup.getProduct(sku);
-          this.productSetup.setFavicon(product);
-        }
-      });
 
     this.appSettingsFacade.companySettings$.pipe(
       filter(companySettings => companySettings != null && companySettings.region !== null),
@@ -167,19 +154,13 @@ export class AppComponent implements OnInit, OnDestroy {
     this.renderer.listen('window', 'storage', event => {
       this.store.dispatch(new Storage(event.key));
     });
-
-    this.headerIcon$ = this.customerFacade.sku$.pipe(
-      map(sku => {
-        const product = this.productSetup.getProduct(sku);
-        return this.productSetup.getHeaderIcon(product, this.isMenuHidden);
-      })
-    );
   }
 
   onCurrentRouteChanged(route) {
     this.isMenuHidden = this.hideMenu(route);
     this.showTopNav = (route === '/drawings' || route === '/picklist' || route === '/summary' ||
       route.startsWith('/closeout') || route.startsWith('/estimate-setup') || route === '/systems' || route === '/scheduleitems');
+    this.headerIcon = this.productSetup.getHeaderIcon(this.isMenuHidden);
   }
 
   @HostListener("document:click", ["$event"])

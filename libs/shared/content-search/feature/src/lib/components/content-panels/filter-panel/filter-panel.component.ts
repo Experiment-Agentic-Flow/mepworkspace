@@ -1,11 +1,11 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { takeWhile, map, debounceTime } from 'rxjs/operators';
+import { map, debounceTime, takeUntil } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
-import { SearchProviderFacade, SearchFacade, SearchFilterFacade } from '@hcworkspace/shared/content-search/data-access';
+import { SearchProviderFacade, SearchFilterFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ISearchFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
-import { Observable, combineLatest } from 'rxjs';
+import { Observable, combineLatest, Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-content-search-filter-panel',
@@ -14,8 +14,9 @@ import { Observable, combineLatest } from 'rxjs';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelComponent> implements OnInit, OnDestroy {
-  private isAlive = true;
   isLoadingFilters$: Observable<boolean>;
+  private readonly unsubscribe = new Subject<void>();
+  
   constructor(
     private filterFacade: SearchFilterFacade,
     private searchProviderFacade: SearchProviderFacade,
@@ -25,7 +26,8 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
 
     this.isLoadingFilters$ = this.filterFacade.isLoadingfilters$
       .pipe(
-        debounceTime(200)  // Wait half a second before showing spinner
+        takeUntil(this.unsubscribe),
+        debounceTime(200)
       );
   }
 
@@ -36,7 +38,7 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
   ngOnInit() {
     this.searchProviderFacade.selectedSearchProvider$
       .pipe(
-        takeWhile(() => this.isAlive),
+        takeUntil(this.unsubscribe),
         map(provider => provider.id)
       )
       .subscribe(providerId => {
@@ -45,14 +47,13 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
   }
 
   ngOnDestroy() {
-    this.isAlive = false;
+    this.unsubscribe.next()
   }
 
   bindComponentInputs = (component: ISearchFilterPanelComponent) => {
-
     combineLatest([this.filterFacade.filterCategories$, this.filterFacade.selectedFilterCategories$])
       .pipe(
-        takeWhile(() => this.isAlive)
+        takeUntil(this.unsubscribe)
       )
       .subscribe(([filterCategories, selectedFilterCategories]) => {
         component.selectedFilterIds = selectedFilterCategories.map(filter => filter?.id);
@@ -61,18 +62,20 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
   };
 
   bindComponentOutputs(component: ISearchFilterPanelComponent) {
-    component.itemExpanded.pipe(takeWhile(() => this.isAlive)).subscribe(filterId => {
+    component.itemExpanded.subscribe(filterId => {
       this.filterFacade.updateSelectedFilterCategories([filterId]);
     });
 
-    component.itemCollapsed.pipe(takeWhile(() => this.isAlive)).subscribe(filterId => {
+    component.itemCollapsed.subscribe(filterId => {
       const index = component.selectedFilterIds.indexOf(filterId);
       const selectedIds = component.selectedFilterIds.slice(0, index);
       this.filterFacade.updateSelectedFilterCategories(selectedIds);
     });
 
-    component.selectionChanged.pipe(takeWhile(() => this.isAlive)).subscribe(selectedIds => {
+    component.selectionChanged.subscribe(selectedIds => {
       this.filterFacade.updateSelectedFilterCategories(selectedIds);
     });
   }
+
+  componentBeforeInit() { }
 }

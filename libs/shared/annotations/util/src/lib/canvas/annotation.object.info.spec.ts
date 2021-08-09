@@ -11,8 +11,8 @@ describe('AnnotationObjectInfo', () => {
   describe('isTakeoffType', function () {
     [
       { expected: true, groupType: 'areaAnnotation' },
-      { expected: false, groupType: 'connectedLine' }, // temporary
-      { expected: false, groupType: 'pointGroup' }, // temporary
+      { expected: true, groupType: 'connectedLine' },
+      { expected: true, groupType: 'pointGroup' },
       { expected: true, groupType: 'searchResults' },
 
       { expected: false, groupType: null },

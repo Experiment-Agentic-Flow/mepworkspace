@@ -14,7 +14,7 @@ import { LaborLoaded, ResetFinalPricing, LoadTotalLabor, LoadLabor, StartLabor, 
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, LoadFinalPricing, CreateFinalPricingPayloadModel, UpdateTotals,
   UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel,
   UpdateSubContractorsPricingModel, LoadBreakdown, CreateBreakdownPayloadModel, UpdateGlobalFactorsModel, UpdateSystemsBreakdownsModel,
-  UpdateDrawingsBreakdownsModel, ApiErrorCloseout, UpdateWbsBreakdownsModel, LoadTotalLaborUsingLineItemData, LoadTotalLaborFromLineItem, LoadLaborDetailFromLineItem, LoadTotalPriceFromLineItem, LoadFinalPricingUsingLineItemData } from './closeout.actions';
+  UpdateDrawingsBreakdownsModel, ApiErrorCloseout, UpdateWbsBreakdownsModel, LoadTotalLaborUsingLineItemData, LoadTotalLaborFromLineItem, LoadLaborDetailFromLineItem, LoadTotalPriceFromLineItem, LoadFinalPricingUsingLineItemData, UnloadEquipment, UnloadGeneralExpense } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
 import { CloseoutService } from '../services/closeout.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -115,6 +115,12 @@ describe('CloseoutFacade', () => {
     expect(spy).toHaveBeenCalledWith(new LoadEquipment());
   });
 
+  it('unloadEquipment() should dispatch UnloadEquipment', () => {
+    const spy = spyOn(store, 'dispatch');
+    facade.unloadEquipment();
+    expect(spy).toHaveBeenCalledWith(new UnloadEquipment());
+  });
+
   it('equipmentLoadErrorDispatch() should dispatch EquipmentLoadError', () => {
     const spy = spyOn(store, 'dispatch');
     facade.equipmentLoadErrorDispatch('err');
@@ -133,6 +139,12 @@ describe('CloseoutFacade', () => {
     const spy = spyOn(store, 'dispatch');
     facade.loadGeneralExpense();
     expect(spy).toHaveBeenCalledWith(new LoadGeneralExpense());
+  });
+
+  it('unloadGeneralExpense() should dispatch UnloadGeneralExpense', () => {
+    const spy = spyOn(store, 'dispatch');
+    facade.unloadGeneralExpense();
+    expect(spy).toHaveBeenCalledWith(new UnloadGeneralExpense());
   });
 
   it('saveGeneralExpense() should dispatch CreateGeneralExpensePayloadModel', () => {

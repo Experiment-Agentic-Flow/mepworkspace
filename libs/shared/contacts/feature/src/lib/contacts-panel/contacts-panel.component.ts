@@ -5,6 +5,7 @@ import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 import { Observable } from 'rxjs';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-contacts-panel',
@@ -13,6 +14,7 @@ import { Observable } from 'rxjs';
 })
 export class ContactsPanelComponent implements OnInit {
   private currentSelectedContact: Contact;
+ 
   @Input() isSpinnerVisible: boolean;
   @Input() isPanelOpen: boolean;
   @Input() width: number;
@@ -23,6 +25,7 @@ export class ContactsPanelComponent implements OnInit {
 
   selectedCountry: { code: string; name: any };
   isNewApplicationNavigationEnabled$: Observable<boolean>;
+  awaitingDeleteResult = false;
 
   @Input('selectedContact') set selectedContact(value: Contact) {
     this.currentSelectedContact = value;
@@ -92,7 +95,7 @@ export class ContactsPanelComponent implements OnInit {
 
   private dialogResult(callback: () => any, isEdit: boolean): void {
     if (this.isContactFormChanged) {
-      this.quitDialog().then((dialogResult: any) => {
+      this.quitDialog().afterClosed$.subscribe((dialogResult: any) => {
         if (dialogResult) {
           this.isEdit = isEdit;
           this.updateChangedObject(false);
@@ -183,12 +186,16 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   onDelete() {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation();
-    deleteDialog.then((dialogResult: any) => {
-      if (dialogResult) {
-        this.deleteContact.emit(this.currentSelectedContact.id);
-      }
-    });
+    if (!this.awaitingDeleteResult){
+      const deleteDialog = this.confirmationDialog.deleteConfirmation();
+      this.awaitingDeleteResult = true
+      deleteDialog.afterClosed$.pipe(take(1)).subscribe(dialogResult => {
+        this.awaitingDeleteResult = false;
+        if (dialogResult) {
+          this.deleteContact.emit(this.currentSelectedContact.id);
+        }
+      });
+    }
   }
 
   whitespaceValidator(control: AbstractControl) {

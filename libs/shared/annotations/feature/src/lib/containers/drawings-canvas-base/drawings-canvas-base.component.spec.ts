@@ -2,11 +2,12 @@ import { Component, Directive, EventEmitter, Input, Output } from '@angular/core
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
-import { Annotation, AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
@@ -21,13 +22,13 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { ToolsService } from '@hcworkspace/canvas';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
+import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
   let fixture: ComponentFixture<DrawingsCanvasBaseComponent>;
-  let stateServiceStub: StateService;
-  let annotationsFacadeStub: AnnotationsFacade;
+  let stateService: StateService;
+  let annotationsFacade: AnnotationsFacade;
 
   @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
@@ -65,7 +66,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     public openScaleSelector() { };
     public resetPreviousScale() { };
   }
-  let annotationObjectInfo: AnnotationObjectInfo;
+  let annotationSerializer: AnnotationSerializer;
 
   @Component({ selector: 'mep-canvas', template: '' })
   class MockMepCanvasComponent {
@@ -84,7 +85,9 @@ describe('DrawingsCanvasBaseComponent', () => {
   }
 
   beforeEach(async () => {
-    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    annotationSerializer = MockService(AnnotationSerializer);
+    spyOn(annotationSerializer, 'ungroup').and.returnValue([]);
+    spyOn(annotationSerializer, 'groupObjects');
 
     const toolsServiceStub = <any>{
       buildSimpleCommand: () => { },
@@ -131,7 +134,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         return tools;
       },
     };
-    stateServiceStub = <any>{
+    stateService = <any>{
       accessToken$: of(),
       selectedEstimateId$: of(),
       activeDrawingScale$: of(),
@@ -212,7 +215,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       toggleManageWbsSlider() { },
     };
 
-    annotationsFacadeStub = <any>{
+    annotationsFacade = <any>{
       annotationGroups$: of([]),
       flattenedAnnotations$: of([]),
       takeoffActive$: of(),
@@ -224,7 +227,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       loadAnnotationsForDrawing(drawingId: string) { },
       setActiveCanvasCommand(command: any) { },
       updateCurrentAnnotationGroup() { },
-      saveNonTakeoffAnnotations() { },
+      saveNonTakeoffAnnotations: jasmine.createSpy('annotationsFacade.saveNonTakeoffAnnotations'),
+      isAnnotationScaleUpdated$: of(),
+      updateAnnotationsScale() { }
     };
     await TestBed.configureTestingModule({
       declarations: [
@@ -239,11 +244,11 @@ describe('DrawingsCanvasBaseComponent', () => {
       imports: [TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
+        { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
         { provide: ToolsService, useFactory: () => toolsServiceStub },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub }
+        { provide: StateService, useFactory: () => stateService },
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacade }
       ]
     }).compileComponents();
   });
@@ -252,6 +257,16 @@ describe('DrawingsCanvasBaseComponent', () => {
     fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  it('activeDrawing$ should be stateService.selectedDrawing$', () => {
+    // must be defined for use in template
+    expect(component.activeDrawing$).toBe(stateService.selectedDrawing$);
+  });
+
+  it('scales$ should be stateService.allScales$', () => {
+    // must be defined for use in template
+    expect(component.scales$).toBe(stateService.allScales$);
   });
 
   it('should create', () => {
@@ -326,7 +341,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component).toBeTruthy();
     });
-
+   
     it('should set the selected estimate id on ngOnInit', () => {
       const stateService = TestBed.inject(StateService);
       stateService.selectedEstimateId$ = of('Estimate123');
@@ -434,7 +449,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       spyOn(stateService, 'deleteDrawing');
 
       component.drawingToDelete = drawing;
-      component.activeAnnotations = { id: "123456" };
+      component.activeAnnotations = { objects: [] };
 
       component.deleteDrawing({ id: 'id' } as DrawingListModel);
 
@@ -678,6 +693,19 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.onScaleChanged(<any>{ id: 'test-scale' });
       expect(setScaleSpy).toHaveBeenCalled();
     });
+
+    it('should emit scaleChanged when isAnnotationScaleUpdated$ emits a value on ngOnInit', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const scaleChangedSpy = spyOn(component.scaleChanged, 'emit');
+      component.scaleMultiplier = 2;
+
+      annotationsFacade.isAnnotationScaleUpdated$ = of(true);
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(scaleChangedSpy).toHaveBeenCalled();
+    });
+
   });
 
   describe('Calibration', () => {
@@ -708,31 +736,28 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     it('isMetric is true if the scales$ unit of measure is metric', () => {
       component.isMetric = false;
-      const scaleMock = of([{ drawingUoM: { isMetric: true } }] as Scale[]);
-      component.scales$ = scaleMock;
+      stateService.allScales$ = of([{ drawingUoM: { isMetric: true } }] as Scale[]);
+
       component.ngOnInit();
+
       expect(component.isMetric).toBeTruthy();
     });
 
     it('isMetric is false if the scales$ unit of measure is not metric', () => {
       component.isMetric = false;
-      const scaleMock = of([{ drawingUoM: { isMetric: false } }] as Scale[]);
-      component.scales$ = scaleMock;
+      stateService.allScales$ = of([{ drawingUoM: { isMetric: false } }] as Scale[]);
+
       component.ngOnInit();
+
       expect(component.isMetric).toBeFalsy();
     });
 
     it('isMetric is false if the scales$ does not have a 0th element', () => {
       component.isMetric = false;
-      const scaleMock = of([] as Scale[]);
-      component.scales$ = scaleMock;
-      component.ngOnInit();
-      expect(component.isMetric).toBeFalsy();
-    });
+      stateService.allScales$ = of([]);
 
-    it('isMetric is false if the scales$ is null', () => {
-      component.isMetric = false;
       component.ngOnInit();
+
       expect(component.isMetric).toBeFalsy();
     });
 
@@ -784,13 +809,13 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('onCalibrateComplete', () => {
-      it('should call saveCalibratedDrawingScale, editDrawingScale and updateAnnotationsAndEstimateItemsForScaleChange from stateService with metric scale', () => {
+      it('should call saveCalibratedDrawingScale, setScaleOnDrawing and updateAnnotationsForScaleChange from AnnotationsFacade with metric scale', () => {
         const stateService = TestBed.inject(StateService);
 
         component.activeDrawing = {
           id: 'activeDrawingId',
           scaleId: 'originalScaleId',
-        };
+        } as Drawing;
 
         component.calculatedScale = {
           id: 'newScaleId',
@@ -803,8 +828,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         };
 
         spyOn(stateService, 'saveCalibratedDrawingScale');
-        spyOn(stateService, 'editDrawingScale');
+        spyOn(stateService, 'setScaleOnDrawing');
         spyOn(component, 'onCancelCalibrateScaleEvent');
+        spyOn(component, 'updateAnnotationsForScaleChange');
 
         component.onCalibrateComplete();
 
@@ -813,17 +839,18 @@ describe('DrawingsCanvasBaseComponent', () => {
             name: '10.00cm = 1.00m',
           })
         );
-        expect(stateService.editDrawingScale).toHaveBeenCalled();
+        expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
         expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
+        expect(component.updateAnnotationsForScaleChange).toHaveBeenCalled();
       });
 
-      it('should call saveCalibratedDrawingScale and editDrawingScale from stateService with imperial scale', () => {
+      it('should call saveCalibratedDrawingScale, setScaleOnDrawing from stateService with imperial scale & updateAnnotationsForScaleChange', () => {
         const stateService = TestBed.inject(StateService);
 
         component.activeDrawing = {
           id: 'activeDrawingId',
           scaleId: 'originalScaleId',
-        };
+        } as Drawing;
 
         component.calculatedScale = {
           id: 'newScaleId',
@@ -836,8 +863,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         };
 
         spyOn(stateService, 'saveCalibratedDrawingScale');
-        spyOn(stateService, 'editDrawingScale');
+        spyOn(stateService, 'setScaleOnDrawing');
         spyOn(component, 'onCancelCalibrateScaleEvent');
+        spyOn(component, 'updateAnnotationsForScaleChange');
 
         component.onCalibrateComplete();
 
@@ -846,8 +874,9 @@ describe('DrawingsCanvasBaseComponent', () => {
             name: '10.00" = 1\'',
           })
         );
-        expect(stateService.editDrawingScale).toHaveBeenCalled();
+        expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
         expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
+        expect(component.updateAnnotationsForScaleChange).toHaveBeenCalled();
       });
 
       it('isCalibratePaneVisible should be set to false', () => {
@@ -864,7 +893,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.activeDrawing = {
           id: 'activeDrawingId',
           scaleId: 'originalScaleId',
-        };
+        } as Drawing;
         component.calculatedScale = {
           id: 'newScaleId',
           drawingId: 'drawingId',
@@ -960,8 +989,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       const dummyEvent = { name: CANVAS_CALLBACK.getCurrentRunCallBack, data: { currentRun: [...dummyRawShapes] } };
 
-      const extractRawShapeSpy = spyOn(component, 'extractRawShapes');
-
       component.activeCommand = <CanvasCommand>{
         commandArgs: {},
       };
@@ -969,7 +996,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.onNotifyUser(dummyEvent);
       fixture.detectChanges();
 
-      expect(extractRawShapeSpy).toHaveBeenCalled();
+      expect(annotationSerializer.groupObjects).toHaveBeenCalled();
       expect(updateCurrentAnnotationGroupSpy).toHaveBeenCalled();
     });
 
@@ -981,19 +1008,16 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       const dummyEvent = { name: CANVAS_CALLBACK.getCurrentRunCallBack, data: { currentRun: [...dummyRawShapes] } };
 
-      const extractRawShapeSpy = spyOn(component, 'extractRawShapes');
-
       component.activeCommand = null;
       fixture.detectChanges();
       component.onNotifyUser(dummyEvent);
       fixture.detectChanges();
 
-      expect(extractRawShapeSpy).not.toHaveBeenCalled();
+      expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
       expect(updateCurrentAnnotationGroupSpy).not.toHaveBeenCalled();
     });
 
     it('should call EndRun when called with endRunCallBack', () => {
-      const stateService = TestBed.inject(StateService);
       spyOn(component, 'endRun');
       const event = { name: CANVAS_CALLBACK.endRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
 
@@ -1016,7 +1040,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     it('should call deleteAnnotationGroupById on the stateservice passing in the groupId if takeoffId of the object passed in is null when called with deleteAnnotationCallBack', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const deleteAnnotationGroupByIdSpy = spyOn(annotationsFacade, 'deleteAnnotationGroupById');
+      spyOn(annotationsFacade, 'deleteAnnotationGroupById');
       const event = {
         name: CANVAS_CALLBACK.deleteAnnotationCallBack,
         data: { takeoffId: null, groupId: 'groupId_234' },
@@ -1030,222 +1054,213 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(annotationsFacade.deleteAnnotationGroupById).toHaveBeenCalledWith('groupId_234');
     });
   });
-  describe('Canvas - onDataChanged()', () => {
+
+  describe('onDataChanged()', () => {
+    beforeEach(() => {
+      spyOn(component.canvasAnnotationsUpdated, 'emit');
+      spyOn(component.runEnded, 'emit');
+    });
+
     it('should do nothing if invalid event action', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-      const component = fixture.componentInstance;
       const fakeEvent = { action: null };
-      spyOn(annotationsFacade, 'saveNonTakeoffAnnotations');
+
       component.onDataChanged(fakeEvent);
 
+      expect(annotationSerializer.groupObjects).not.toHaveBeenCalledWith();
+      expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
       expect(annotationsFacade.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
     });
 
     describe('on "save" action', () => {
-      describe('if annotation is non-takeoff', () => {
-        beforeEach(() => {
-          annotationObjectInfo.isTakeoffType = () => false;
+      it('should do nothing if there are no annotation objects passed in', () => {
+        (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+          annotations: []
         });
 
+        component.annotationGroups = <any>[{ estimateLineItemId: 'takeoffId' }];
+        const data = {
+          objects: [],
+          groupCount: { countedLength: 456.25 },
+          options: { runEnded: false, isNew: false }
+        };
+        const fakeEvent = {
+          action: 'save',
+          data,
+        };
+        component.onDataChanged(fakeEvent);
+
+        expect(annotationSerializer.groupObjects).not.toHaveBeenCalledWith();
+        expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
+        expect(annotationsFacade.saveNonTakeoffAnnotations).not.toHaveBeenCalledWith();
+      });
+
+      describe('if annotations are unlinked', () => {
+        let takeoffId: string;
+
+        beforeEach(() => {
+          takeoffId = null;
+        });
 
         it(`should save the annotation's group as non-takeoff annotations`, () => {
-          const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42' };
+          const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId };
           const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
           const fakeEvent = {
             action: 'save',
             data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: false } },
           };
           const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
-          fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-          component = fixture.componentInstance;
-          const extractSpy = spyOn(component, 'extractRawShapes').and.returnValue(mockCanvasObjects);
-          spyOn(annotationsFacadeStub, 'saveNonTakeoffAnnotations');
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: mockCanvasObjects
+          });
           component.selectedEstimateId = 'b2';
           component.activeDrawing = <any>{ id: 'c3' };
           component.activeCommandId = null;
 
-          const expectedAnnotationGroup = <any>{
+          component.onDataChanged(fakeEvent);
+
+          expect(annotationsFacadeStub.saveNonTakeoffAnnotations).toHaveBeenCalledWith({
             id: 'a1',
             drawingId: 'c3',
             estimateId: 'b2',
             measureType: null,
             estimateLineItemId: null,
             annotations: mockCanvasObjects,
-          };
-
-          component.onDataChanged(fakeEvent);
-
-          expect(annotationsFacadeStub.saveNonTakeoffAnnotations).toHaveBeenCalledWith(expectedAnnotationGroup);
-          expect(extractSpy).toHaveBeenCalledWith(mockCanvasObjects, false);
+          });
+          expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
         });
       });
 
-      describe('if annotation is takeoff', () => {
+      describe('if annotations are linked', () => {
+        let takeoffId: string;
+  
         beforeEach(() => {
-          annotationObjectInfo.isTakeoffType = () => true;
+          takeoffId = 'test-takeoff-id';
         });
 
-
         it('should NOT save as non-takeoff', () => {
-          const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42' };
+          const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId };
           const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
           const fakeEvent = {
             action: 'save',
             data: { objects: mockCanvasObjects, options: { runEnded: true, isNew: false } },
           };
           const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
-          fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-          component = fixture.componentInstance;
-          const extractSpy = spyOn(component, 'extractRawShapes').and.returnValue(mockCanvasObjects);
-          spyOn(annotationsFacadeStub, 'saveNonTakeoffAnnotations');
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: mockCanvasObjects
+          });
           component.onDataChanged(fakeEvent);
 
           expect(annotationsFacadeStub.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
-          expect(extractSpy).not.toHaveBeenCalled();
+          expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
         });
 
-        it('should emit canvasAnnotationsUpdated ' +
-          'if there are annotations passed in' +
-          ' and the takeoff id corresponds to the itemId in the annotationGroups collection', () => {
-
-            const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-            const component = fixture.componentInstance;
-            const canvasAnnotationsUpdatedSpy = spyOn(component.canvasAnnotationsUpdated, 'emit');
-            const annotationObjectInfo = TestBed.inject(AnnotationObjectInfo);
-            spyOn(component, 'extractRawShapes').and.returnValue(<any>[
-              { id: '1', takeoffId: 'est1234' },
-              { id: '2', takeoffId: 'est1234' },
-              { id: '3', takeoffId: 'est1234' },
-            ]);
-
-            spyOn(annotationObjectInfo, 'isTakeoffType').and.returnValue(true);
-
-            component.annotationGroups = <any>[{ estimateLineItemId: 'est1234' }];
-            const data = {
-              objects: [
-                { id: '1', takeoffId: 'est1234' },
-                { id: '2', takeoffId: 'est1234' },
-                { id: '3', takeoffId: 'est1234' },
-              ],
-              groupCount: { countedLength: 456.25 },
-              options: { runEnded: false, isNew: false }
-            };
-
-            const expectedResult = {
-              estimateLineItemId: 'est1234',
-              annotations: [
-                { id: '1', takeoffId: 'est1234' },
-                { id: '2', takeoffId: 'est1234' },
-                { id: '3', takeoffId: 'est1234' },
-              ],
-            };
-            const fakeEvent = {
-              action: 'save',
-              data,
-            };
-            component.onDataChanged(fakeEvent);
-
-            expect(canvasAnnotationsUpdatedSpy).toHaveBeenCalledWith({ annotationGroup: expectedResult, quantity: 456.25 });
+        it('should emit canvasAnnotationsUpdated if the takeoff id corresponds to an ELI id in annotationGroups', () => {
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: <any>[
+              { id: '1', takeoffId },
+              { id: '2', takeoffId },
+              { id: '3', takeoffId },
+            ],
           });
 
-        it('should not emit canvasAnnotationsUpdated if there are no annotations passed in ', () => {
-          const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-          const component = fixture.componentInstance;
-          const canvasAnnotationsUpdatedSpy = spyOn(component.canvasAnnotationsUpdated, 'emit');
-          spyOn(component, 'extractRawShapes').and.returnValue(<any>[
-            { id: '1', takeoffId: 'est1234' },
-            { id: '2', takeoffId: 'est1234' },
-            { id: '3', takeoffId: 'est1234' },
-          ]);
+          component.annotationGroups = <any>[{ estimateLineItemId: takeoffId }];
 
-          component.annotationGroups = <any>[{ estimateLineItemId: 'est1234' }];
-          const data = {
-            objects: [],
-            groupCount: { countedLength: 456.25 },
-            options: { runEnded: true, isNew: false }
-          };
           const fakeEvent = {
             action: 'save',
-            data,
+            data: {
+              objects: [
+                { id: '1', takeoffId },
+                { id: '2', takeoffId },
+                { id: '3', takeoffId },
+              ],
+              groupCount: { countedLength: 456.25 },
+              options: { runEnded: false, isNew: false },
+            },
           };
           component.onDataChanged(fakeEvent);
 
-          expect(canvasAnnotationsUpdatedSpy).not.toHaveBeenCalled();
+          expect(component.canvasAnnotationsUpdated.emit).toHaveBeenCalledWith({
+            annotationGroup: {
+              estimateLineItemId: takeoffId,
+              annotations: [
+                { id: '1', takeoffId },
+                { id: '2', takeoffId },
+                { id: '3', takeoffId },
+              ],
+            },
+            quantity: 456.25,
+          });
         });
 
-        it('should NOT emit canvasAnnotationsUpdated if there are no annotations passed but runEnded is true', () => {
-          const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-          const component = fixture.componentInstance;
-          const canvasAnnotationsUpdatedSpy = spyOn(component.canvasAnnotationsUpdated, 'emit');
-          spyOn(component, 'extractRawShapes').and.returnValue(<any>[
-            { id: '1', takeoffId: 'est1234' },
-            { id: '2', takeoffId: 'est1234' },
-            { id: '3', takeoffId: 'est1234' },
-          ]);
-
-          component.annotationGroups = <any>[{ estimateLineItemId: 'est_valid' }];
-          const data = {
-            objects: [],
-            groupCount: { countedLength: 0 },
-            options: { runEnded: true, isNew: false }
-          };
-          const fakeEvent = {
-            action: 'save',
-            data,
-          };
-          component.onDataChanged(fakeEvent);
-
-          expect(canvasAnnotationsUpdatedSpy).not.toHaveBeenCalled();
-        });
-
-        it('should emit canvasAnnotationsUpdated if there are annotations passed in but the takeoff id doesnt correspond to itemId in the annotationGroups collection', () => {
-          const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-          const component = fixture.componentInstance;
-          const canvasAnnotationsUpdatedSpy = spyOn(component.canvasAnnotationsUpdated, 'emit');
-          spyOn(component, 'extractRawShapes').and.returnValue(<any>[
-            { id: '1', takeoffId: 'est1234' },
-            { id: '2', takeoffId: 'est1234' },
-            { id: '3', takeoffId: 'est1234' },
-          ]);
-
-          component.annotationGroups = <any>[{ estimateLineItemId: 'est_notvalid' }];
-          const data = {
-            objects: [
-              { id: '1', takeoffId: 'est1234' },
-              { id: '2', takeoffId: 'est1234' },
-              { id: '3', takeoffId: 'est1234' },
+        it('should emit endRun (instead of canvasAnnotationsUpdated) if run ended', () => {
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: <any>[
+              { id: '1', takeoffId },
+              { id: '2', takeoffId },
+              { id: '3', takeoffId },
             ],
-            groupCount: { countedLength: 456.25 },
-            options: { runEnded: true, isNew: false }
-          };
+          });
+          component.annotationGroups = <any>[{ estimateLineItemId: takeoffId }];
           const fakeEvent = {
             action: 'save',
-            data,
+            data: {
+              objects: [
+                { id: '1', takeoffId },
+                { id: '2', takeoffId },
+                { id: '3', takeoffId },
+              ],
+              groupCount: { countedLength: 456.25 },
+              options: { runEnded: true, isNew: false },
+            },
           };
           component.onDataChanged(fakeEvent);
 
-          expect(canvasAnnotationsUpdatedSpy).not.toHaveBeenCalled();
+          expect(component.runEnded.emit).toHaveBeenCalled();
+          expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();;
+        })
+
+        it('should NOT emit canvasAnnotationsUpdated if the takeoff id does not correspond to an ELI id in annotationGroups', () => {
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: <any>[
+              { id: '1', takeoffId },
+              { id: '2', takeoffId },
+              { id: '3', takeoffId },
+            ]
+          });
+          component.annotationGroups = <any>[{ estimateLineItemId: 'not' + takeoffId }];
+
+          component.onDataChanged({
+            action: 'save',
+            data: {
+              objects: [
+                { id: '1', takeoffId },
+                { id: '2', takeoffId },
+                { id: '3', takeoffId },
+              ],
+              groupCount: { countedLength: 456.25 },
+              options: { runEnded: false, isNew: false },
+            },
+          });
+
+          expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
         });
 
-        it('should set the quantity to the countedCount if the CountedLength is 0', () => {
+        it('should set the quantity to the countedCount if the countedLength is 0', () => {
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: <any>[
+              { id: '1', takeoffId },
+              { id: '2', takeoffId },
+              { id: '3', takeoffId },
+            ]
+          });
 
-
-          const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-          const component = fixture.componentInstance;
-          spyOn(component.canvasAnnotationsUpdated, 'emit');
-          spyOn(component, 'extractRawShapes').and.returnValue(<any>[
-            { id: '1', takeoffId: 'est1234' },
-            { id: '2', takeoffId: 'est1234' },
-            { id: '3', takeoffId: 'est1234' },
-          ]);
-
-          component.annotationGroups = <any>[{ estimateLineItemId: 'est1234' }];
+          component.annotationGroups = <any>[{ estimateLineItemId: takeoffId }];
           const data = {
             objects: [
-              { id: '1', takeoffId: 'est1234' },
-              { id: '2', takeoffId: 'est1234' },
-              { id: '3', takeoffId: 'est1234' },
+              { id: '1', takeoffId },
+              { id: '2', takeoffId },
+              { id: '3', takeoffId },
             ],
             groupCount: {
               countedLength: 0,
@@ -1255,11 +1270,11 @@ describe('DrawingsCanvasBaseComponent', () => {
           };
 
           const expectedResult = {
-            estimateLineItemId: 'est1234',
+            estimateLineItemId: takeoffId,
             annotations: [
-              { id: '1', takeoffId: 'est1234' },
-              { id: '2', takeoffId: 'est1234' },
-              { id: '3', takeoffId: 'est1234' },
+              { id: '1', takeoffId },
+              { id: '2', takeoffId },
+              { id: '3', takeoffId },
             ],
           };
 
@@ -1274,11 +1289,10 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
   });
+
   describe('Canvas - onCanvasInputRequiredEvent', () => {
     describe('on "createWorkspaceCallback"', () => {
       it('should display create workspace popup', () => {
-        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-        const component = fixture.componentInstance;
         fixture.detectChanges();
         const popup: CreateWorkspacePopupComponent = fixture.debugElement.query(
           By.directive(CreateWorkspacePopupComponent)
@@ -1295,43 +1309,26 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     })
   });
-  describe('extractRawShapes()', () => {
-    it('should return an array of parsed raw shape objects with the takeoff id set', () => {
-      const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.selectedItemId = 'e1';
-
-      const mockObject = <any>{
-        id: 'a1',
-        rawShape:
-          '{"str":"str", "num":-42.42, "bit":false, "obj":{"key":"val"}, "groupType":"rectangle", "groupId":"g1"}',
-      };
-      const mockCanvasObjects = [mockObject, { ...mockObject, id: 'a2' }, { ...mockObject, id: 'a3' }];
-
-      const result = <any>component.extractRawShapes(mockCanvasObjects, true);
-
-      expect(result[0].str).toEqual('str');
-      expect(result[0].bit).toEqual(false);
-      expect(result[0].obj.key).toEqual('val');
-      expect(result[0].groupType).toEqual('rectangle');
-      expect(result[0].groupId).toEqual('g1');
-      expect(result[0].takeoffId).toEqual('e1');
-      expect(result.length).toEqual(3);
-    });
-  });
 
   it('should set activeAnnotations with data from drawingAnnotations$ on ngOnInit', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.annotationGroups$ = of([{ id: 'gid0' }, { id: 'gid1' }] as AnnotationGroup[]);
+
+    let i = 0;
+    (annotationSerializer.ungroup as jasmine.Spy).and.callFake((group) => {
+      // pretend that any given group has 2 annotations to deserialize
+      return [{ groupId: group.id, id: `${i++}` }, { groupId: group.id, id: `${i++}` }];
+    });
 
     component.ngOnInit();
     fixture.detectChanges();
 
-    annotationsFacade.flattenedAnnotations$ = of(<any>[{ key1: 'value1' }]);
-    component.ngOnInit();
-
-    fixture.detectChanges();
-    expect(component.activeAnnotations[0].key1).toBe('value1');
+    expect(component.activeAnnotations).toEqual({ objects: [
+      { groupId: 'gid0', id: '0' },
+      { groupId: 'gid0', id: '1' },
+      { groupId: 'gid1', id: '2' },
+      { groupId: 'gid1', id: '3' },
+    ]});
   });
 
   describe('delete button clicked', () => {
@@ -1384,6 +1381,13 @@ describe('DrawingsCanvasBaseComponent', () => {
     expect(component.runEnded.emit).toHaveBeenCalled();
   });
 
+  it('toggleCanvasRefresh() should invoke toggleCanvasRefresh(true) of annotationsFacade', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    spyOn(annotationsFacade, 'toggleCanvasRefresh');
+    fixture.detectChanges();
+    component.toggleCanvasRefresh();
+    expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
+  });
 
   describe('onSelectedDrawingChanged', () => {
     it('should call resetPreviousScale() when onSelectedDrawingChanged() is triggered', fakeAsync(() => {
@@ -1415,6 +1419,45 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalled();
       expect(component.canvasToolbar.openScaleSelector).toHaveBeenCalled();
     }));
-  });
 
+     // I have added the folliwng two tests under onSelectedDrawingChanged as they are directly related to this action but are being 
+    // statisfied in an indirect way. The current approach is to onSelection set the active drawing state, listen to active drawing state change
+    // and fire the canvas drawing changed event.
+    describe('canvasDrawingChanged', () => {
+      it('should emit details of the drawing when the canvas drawing has been changed', () => {
+        const activeDrawingState = new ReplaySubject<Drawing>(1);
+        stateService.selectedDrawing$ = activeDrawingState.asObservable();
+
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        const emits = [];
+        component.canvasDrawingChanged.subscribe(d => emits.push(d));
+        fixture.detectChanges();
+
+        activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'drawing-name'} as Drawing);
+
+        expect(emits.length).toEqual(1);
+        expect(emits[0]).toEqual(jasmine.objectContaining({ drawingId: 'drawing-id', isDigitalDrawing: true, drawingName: 'drawing-name'}));
+      });
+  
+      // This test is to ignore activeDrawing firing null. This cannot happen internally but due to the event being tied to external state 
+      // change we are getting temporarily receiving null values. That underlying issue needs to be addressed but will require re-thinking of how we load drawings.
+      it('should not emit the canvas drawing has changed when the selected drawing is not defined', () => {
+        const activeDrawingState = new ReplaySubject<Drawing>(1);
+        stateService.selectedDrawing$ = activeDrawingState.asObservable();
+
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        const emits = [];
+        component.canvasDrawingChanged.subscribe(d => emits.push(d));
+        fixture.detectChanges();
+        
+        activeDrawingState.next(null);
+
+        expect(emits.length).toEqual(0);
+      });
+    });
+  });
 });

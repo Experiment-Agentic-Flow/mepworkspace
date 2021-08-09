@@ -1,18 +1,21 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
+import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Constants from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
+import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
 import PointGroupTool from './point-group';
 
 describe('PointGroupTool', () => {
-  let pointGroupTool: PointGroupTool;
+  let pointGroupTool: PointGroupTool, spyResults: any;
 
   beforeEach(() => {
     pointGroupTool = new PointGroupTool();
@@ -23,6 +26,12 @@ describe('PointGroupTool', () => {
 
     ActiveTool.setDefaultTool();
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
+
+    spyResults = {
+      Selector: {
+        getObjectGroup: [AnnotationsHelper.generateAnnotationObjects_circles(1)[0]],
+      },
+    };
 
     (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
 
@@ -43,10 +52,19 @@ describe('PointGroupTool', () => {
     );
     spyOn(ObjectUtils, 'generateGuid').and.returnValue('newTestGuid');
     spyOn(ObjectUtils, 'destroy');
+
     spyOn(PolarUtils, 'isPolarActive').and.returnValue(false);
     spyOn(PolarUtils, 'getPointerOrPolarCoords').and.callFake(() => ({ x: 12, y: 13 }));
+
+    spyOn(Selector, 'getObjectGroup').and.callFake(() => spyResults.Selector.getObjectGroup);
+
     spyOn(Utilities, 'setObjectSpecialStyle');
     spyOn(Utilities, 'resetActiveTool');
+  });
+
+  afterEach(() => {
+    ActiveTool.setDefaultTool();
+    ActiveRun.run = [];
   });
 
   /**
@@ -57,13 +75,13 @@ describe('PointGroupTool', () => {
   }
 
   describe('isActive', () => {
-    it('should return true if active tool is higlighter line', () => {
+    it('should return true if active tool is points group', () => {
       ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
       const result = pointGroupTool.isActive();
       expect(result).toBe(true);
     });
 
-    it('should return false if active tool is NOT higlighter line', () => {
+    it('should return false if active tool is NOT points group', () => {
       ActiveTool.tool.name = 'not_' + AnnotationsConstants.GROUP_TYPE.pointGroup;
       const result = pointGroupTool.isActive();
       expect(result).toBe(false);
@@ -94,7 +112,7 @@ describe('PointGroupTool', () => {
         event = new MouseEvent('test');
       });
 
-      it('should build cicles as takeoff', () => {
+      it('should build circles as takeoff', () => {
         ActiveTool.tool.takeoffId = 'test_takeoffId';
 
         pointGroupTool.onMouseUp({ e: event });
@@ -144,6 +162,7 @@ describe('PointGroupTool', () => {
           groupId: 'newTestGuid',
           counted: true,
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+          takeoffId: null,
           ordinal: 1,
           decorationText: null,
           width: 25,
@@ -157,6 +176,7 @@ describe('PointGroupTool', () => {
           decorationText: null,
           groupId: 'newTestGuid',
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+          takeoffId: null,
           height: 25,
           left: 2,
           ordinal: 1,
@@ -192,6 +212,7 @@ describe('PointGroupTool', () => {
           groupId: 'newTestGuid',
           counted: true,
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+          takeoffId: null,
           ordinal: 3,
           decorationText: null,
           width: 25,
@@ -205,6 +226,7 @@ describe('PointGroupTool', () => {
 
         expect(firstPoint).toEqual({
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+          takeoffId: null,
           type: 'circle',
           left: 2,
           top: 3,
@@ -218,6 +240,7 @@ describe('PointGroupTool', () => {
         });
         expect(secondPoint).toEqual({
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+          takeoffId: null,
           type: 'circle',
           left: 12,
           top: 13,
@@ -231,6 +254,7 @@ describe('PointGroupTool', () => {
         });
         expect(thirdPoint).toEqual({
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+          takeoffId: null,
           type: 'circle',
           left: 12,
           top: 13,
@@ -246,6 +270,102 @@ describe('PointGroupTool', () => {
         expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledTimes(1);
         expect(PolarUtils.getPointerOrPolarCoords).toHaveBeenCalledTimes(2);
       });
+
+      it('should build circle with groupId', () => {
+        ActiveTool.tool.groupId = 'defined-groupId';
+
+        pointGroupTool.onMouseUp({ e: event });
+
+        const options = getBuildCircleOptions();
+
+        expect(options).toEqual({
+          groupId: 'defined-groupId',
+          counted: true,
+          groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+          takeoffId: null,
+          ordinal: 1,
+          decorationText: null,
+          width: 25,
+          height: 25,
+        });
+
+        const addedPoint = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0])[0];
+
+        expect(addedPoint).toEqual({
+          counted: true,
+          decorationText: null,
+          groupId: 'defined-groupId',
+          groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+          takeoffId: null,
+          height: 25,
+          left: 2,
+          ordinal: 1,
+          selectable: false,
+          top: 3,
+          type: 'circle',
+          width: 25,
+        });
+      });
+
+      it('should build addition circles', () => {
+        ActiveTool.tool.isAddition = true;
+
+        pointGroupTool.onMouseUp({ e: event });
+
+        const options = getBuildCircleOptions();
+
+        expect(options).toEqual({
+          groupId: 'newTestGuid',
+          groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+          ordinal: 2,
+          counted: true,
+          decorationText: null,
+          fill: undefined,
+          stroke: undefined,
+          radius: 7,
+          baseFill: undefined,
+          baseStroke: undefined,
+          baseVertexStroke: undefined,
+          vertexStroke: undefined,
+          strokeWidth: 4,
+          takeoffId: undefined,
+          takeoffItem: undefined,
+          jobId: undefined,
+          jobName: undefined,
+          width: 25,
+          height: 25,
+        });
+
+        const points = ActiveRun.run;
+
+        expect(points.length).toEqual(2);
+        expect(points[0]).toBe(spyResults.Selector.getObjectGroup[0]);
+        expect(points[1]).toEqual({
+          type: 'circle',
+          left: 12,
+          top: 13,
+          groupId: 'newTestGuid',
+          groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+          ordinal: 2,
+          counted: true,
+          decorationText: null,
+          fill: undefined,
+          stroke: undefined,
+          radius: 7,
+          baseFill: undefined,
+          baseStroke: undefined,
+          baseVertexStroke: undefined,
+          vertexStroke: undefined,
+          strokeWidth: 4,
+          takeoffId: undefined,
+          takeoffItem: undefined,
+          jobId: undefined,
+          jobName: undefined,
+          width: 25,
+          height: 25,
+          selectable: false,
+        });
+      });
     });
   });
 
@@ -253,11 +373,23 @@ describe('PointGroupTool', () => {
     beforeEach(() => {
       spyOn(pointGroupTool, 'cancelRun');
       spyOn(pointGroupTool, 'endRun');
+      spyOn(pointGroupTool, 'undo');
     });
 
     it('should cancel run if key is escape', () => {
       pointGroupTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
       expect(pointGroupTool.cancelRun).toHaveBeenCalledWith(false);
+      expect(pointGroupTool.undo).not.toHaveBeenCalled();
+    });
+
+    it('should undo if key is escape and exist objects to save', () => {
+      pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+      pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+
+      pointGroupTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
+
+      expect(pointGroupTool.undo).toHaveBeenCalled();
+      expect(pointGroupTool.cancelRun).not.toHaveBeenCalled();
     });
 
     it('should end run if key is enter', () => {
@@ -304,6 +436,7 @@ describe('PointGroupTool', () => {
         isNew: true,
         unCount: false,
         notify: true,
+        context: null,
         runEnded: true,
       });
     });
@@ -345,6 +478,37 @@ describe('PointGroupTool', () => {
         });
 
         expect(CallbackHandler.invoke).toHaveBeenCalledBefore(Utilities.resetActiveTool as jasmine.Spy);
+      });
+    });
+
+    it('should do nothing for existing points on addition', () => {
+      ActiveTool.tool.isAddition = true;
+
+      // should have 2 point for saving, 1 from addition and 1 from the mouse:up event
+      pointGroupTool.onMouseUp({ e: event });
+
+      pointGroupTool.cancelRun(false);
+
+      expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('undo', () => {
+    it('should remove the point from canvas', () => {
+      pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+
+      (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
+
+      pointGroupTool.undo();
+
+      expect(ActiveCanvas.canvas.remove).toHaveBeenCalledTimes(1);
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
+
+      expect(ActiveRun.run).toEqual([]);
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith({
+        name: Constants.CALLBACK.getCurrentRunCallBack,
+        type: 'notify',
+        data: { currentRun: [{ id: 'serialized_object_Id' }] },
       });
     });
   });
