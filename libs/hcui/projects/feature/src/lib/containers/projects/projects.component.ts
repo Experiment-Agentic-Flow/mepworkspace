@@ -4,6 +4,7 @@ import { ProjectsGridConfig } from './configuration/projects-grid.config';
 import {
   defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
+  defaultDropDownButtonItem,
   defaultEditToolbarItem,
   defaultPrimaryButtonToolbarItem,
   defaultSecondaryButtonToolbarItem,
@@ -22,13 +23,32 @@ export class ProjectsComponent implements OnInit {
 
   constructor(private projectsGridConfig: ProjectsGridConfig) {
     this.configureGridOptions();
+    this.loadTestData();
+
 
     this.isDataLoaded = true;
 
    }
 
+   //Can be removed when real data is implemented
+   loadTestData() {
+    this.gridOptions.dataSource = [
+      {
+        name: "Westminster Building",
+        startDate: new Date(2021,6,4),
+        endDate: new Date(2021,7,4),
+        lastVisited: new Date(2021,6,25),
+        modifiedOn: new Date(2021,6,21), 
+        modifiedBy: "Ken Adams"
+
+      }
+    ]
+
+
+   }
 
   ngOnInit(): void {
+
   }
 
   private configureGridOptions() {
@@ -48,13 +68,34 @@ export class ProjectsComponent implements OnInit {
       {
         ...defaultEditToolbarItem,
       },
-      {
-        ...defaultCreateToolbarItem,
-        text: "Create"
+     {
+        ...defaultDropDownButtonItem,
+        text: "Create",
+        items: [
+          {
+            id: "project",
+            text: "Project",
+            itemClicked: (e) => {
+              //returns   {id: "project", text: "Project"}         
+            }
+          },
+          {
+            id: "estimate",
+            text: "Estimate",
+            itemClicked: (e) => {
+             //returns   {id: "estimate", text: "estimate"}            
+            }
+          }
+
+        ]
       }
 
      
     ];
+  }
+
+  onProjectSelected(e){
+    
   }
 
 }

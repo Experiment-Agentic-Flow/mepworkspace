@@ -1,4 +1,5 @@
 {
+  "dateFormat": "dd.MM.yyyy",
   "save": "Speichern",
   "create": "Erstellen",
   "cancel": "Abbrechen",

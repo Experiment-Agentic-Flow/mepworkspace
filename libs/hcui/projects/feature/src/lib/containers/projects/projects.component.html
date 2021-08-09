@@ -1,11 +1,7 @@
-<div class="favorite-lists-view-container" data-dismiss="selected" [mepBusy]="!isDataLoaded" mepBusySize="large" mepBusyPosition="centre">
+<div class="projects-view-container" [mepBusy]="!isDataLoaded" mepBusySize="large" mepBusyPosition="centre">
     <mep-grid *ngIf="hasProjects; else showNoItems"
       id="projectsListsGrid"
       [gridOptions]="gridOptions"
-      (selectedRowEvent)="onFavouriteListSelected($event)"
+      (selectedRowEvent)="onProjectSelected($event)"
     ></mep-grid>
-  
-    <ng-template #showNoItems >
-      <mep-no-items *ngIf="!hasFavourites" [message]="'itemManager.noFavoritesMessage' | transloco"></mep-no-items>
-    </ng-template>
   </div>

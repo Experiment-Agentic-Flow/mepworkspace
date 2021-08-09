@@ -6,8 +6,10 @@ import { TranslocoService } from '@ngneat/transloco';
   providedIn: 'root'
 })
 export class ProjectsGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
-  name = createColumnOptions({
+  
+  constructor(private translocoService: TranslocoService) { }
+ 
+    name = createColumnOptions({
     dataField: 'name',
     caption: this.translocoService.translate('name'),
     cssClass: 'read-only-cell',
@@ -17,7 +19,7 @@ export class ProjectsGridColumnDefinition {
   startDate = createColumnOptions({
     dataField: 'startDate',
     dataType: 'date',
-    format: 'shortDate',
+    format: this.translocoService.translate('dateFormat'),
     caption: this.translocoService.translate('startDate'),
     cssClass: 'read-only-cell',
     minWidth: 100
@@ -25,8 +27,8 @@ export class ProjectsGridColumnDefinition {
 
   endDate = createColumnOptions({
     dataField: 'endDate',
-    dataType: 'date',
-    format: 'shortDate',
+    dataType: 'date',  
+    format: this.translocoService.translate('dateFormat'),
     caption: this.translocoService.translate('endDate'),
     cssClass: 'read-only-cell',
     minWidth: 100   
@@ -34,6 +36,8 @@ export class ProjectsGridColumnDefinition {
 
   lastVisited = createColumnOptions({
     dataField: 'lastVisited',
+    dataType: 'date',
+    format: this.translocoService.translate('dateFormat'),
     caption: this.translocoService.translate('lastVisited'),
     cssClass: 'read-only-cell',
     minWidth: 100,
@@ -43,7 +47,7 @@ export class ProjectsGridColumnDefinition {
   modifiedOn = createColumnOptions({
     dataField: 'modifiedOn',
     dataType: 'date',
-    format: 'shortDate',
+    format: this.translocoService.translate('dateFormat'),
     caption: this.translocoService.translate('modifiedOn'),
     cssClass: 'read-only-cell',
     minWidth: 100,

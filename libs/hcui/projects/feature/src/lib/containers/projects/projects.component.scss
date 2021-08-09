@@ -1,0 +1,10 @@
+.projects-view-container{
+    margin: 0 -24px;
+    background-color: #fff;
+    padding: 0 16px 16px;
+    height: 100%;
+}
+
+:host ::ng-deep #mepGrid .dx-datagrid-header-panel .dx-toolbar {
+    padding: 16px 0px !important;
+  }
