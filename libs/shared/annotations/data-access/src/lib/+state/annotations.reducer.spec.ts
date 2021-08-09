@@ -2,10 +2,9 @@ import { annotationsReducer, AnnotationsState, initialState } from './annotation
 import * as annotationsActions from './annotations.actions';
 import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models'; 
+import { Guid } from 'guid-typescript';
 
 describe('Annotations Reducer', () => {
-  beforeEach(() => {});
-
   describe('default', () => {
     it('should return init state', () => {
       const action = {} as any;
@@ -78,7 +77,30 @@ describe('Annotations Reducer', () => {
       expect(result.currentAnnotation).toEqual(mockNewAnnotationGroup);
     });
 
-    it('should reset state to initial when loadAnnotationsTemplate dispatched', () => {
+    it('should set a newly created id if the action group does not have one set', () => {
+      spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
+
+      const mockNewAnnotationGroup: AnnotationGroup = {
+        id: '',
+        annotations: [],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: '999',
+        measureType: 'count',
+      };
+      const action = annotationsActions.createAnnotationGroup(mockNewAnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.currentAnnotation).toEqual({
+        ...mockNewAnnotationGroup,
+        id: 'new-guid',
+      });
+    });
+  });
+
+  describe('loadAnnotationsTemplate', () => {
+    it('should reset state to initial', () => {
       const action = annotationsActions.loadAnnotationsTemplate();
       const result: AnnotationsState = annotationsReducer(initialState, action);
       expect(result).toBeDefined();
