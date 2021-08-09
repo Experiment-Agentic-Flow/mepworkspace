@@ -1,14 +1,34 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
-
 import { ItemQuantityComponent } from './item-quantity.component';
-import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { MeasureTypeComponent } from '../measure-type/measure-type.component';
 import { TakeoffMode } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffIdentifier } from '../../models/takeoff-identifier';
+import { Directive, Input } from '@angular/core';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+
+@Directive({ selector: '[readOnly]' })
+class ReadOlnyStubDirective {
+  @Input() readOnly;  
+}
+
+@Directive({ selector: '[alwaysShowClearButton]' })
+class AlwaysShowStubDirective {
+  @Input() alwaysShow;
+}
+
+@Directive({ selector: '[alwaysShowClearButton]' })
+class AlwaysShowClearButtonStubDirective {
+  @Input() alwaysShowClearButton;
+}
+
+@Directive({ selector: '[formGroup]' })
+class FormGroupStubDirective {
+  @Input() formGroup;
+}
 
 describe('ItemQuantityComponent', () => {
   let component: ItemQuantityComponent;
@@ -19,8 +39,13 @@ describe('ItemQuantityComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule],
-        declarations: [ItemQuantityComponent, MockComponent(MeasureTypeComponent)],
+        imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
+        declarations: [ItemQuantityComponent,
+          MockComponent(MeasureTypeComponent),
+          ReadOlnyStubDirective,
+          AlwaysShowStubDirective,
+          AlwaysShowClearButtonStubDirective,
+          FormGroupStubDirective],
         providers: [
           { provide: FormBuilder, useFactory: () => formBuilder },
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
@@ -188,9 +213,6 @@ describe('ItemQuantityComponent', () => {
   });
 
   it('quantity field should have errors when the value is greater than 999999999999999', () => {
-    const fixture = TestBed.createComponent(ItemQuantityComponent);
-    const component = fixture.componentInstance;
-
     component.ngOnInit();
     component.quantity.setValue(99999999999999999999999);
 

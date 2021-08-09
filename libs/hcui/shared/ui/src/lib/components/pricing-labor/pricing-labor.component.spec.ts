@@ -1,8 +1,15 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
-import { TranslocoTestingModule } from '@ngneat/transloco';
 import { PricingLaborComponent } from './pricing-labor.component';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule} from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { Directive, Input } from '@angular/core';
+
+@Directive({ selector: '[columnResizingMode]' })
+class ColumnResizingModeStubDirective {
+  @Input() columnResizingMode;
+}
 
 describe('PricingLaborComponent', () => {
   let component: PricingLaborComponent;
@@ -10,8 +17,13 @@ describe('PricingLaborComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [PricingLaborComponent],
-      imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
+      declarations: [PricingLaborComponent, ColumnResizingModeStubDirective],
+      imports: [TranslocoTestingModule, 
+        DevextremeTestDoublesModule, 
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init()
+        ],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();
   }));
 

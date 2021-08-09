@@ -1,14 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MepEstimateFooterComponent } from './mep-estimate-footer.component';
+import { Directive, Input } from '@angular/core';
 
 describe('MepEstimateFooterComponent', () => {
   let component: MepEstimateFooterComponent;
   let fixture: ComponentFixture<MepEstimateFooterComponent>;
 
+  @Directive({ selector: '[routerLink]' })
+  class RouterLinkStubDirective {
+    @Input() routerLink;
+  }
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [MepEstimateFooterComponent]
+      declarations: [MepEstimateFooterComponent, RouterLinkStubDirective]
     })
       .compileComponents();
   }));
