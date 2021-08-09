@@ -1,3 +1,4 @@
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
@@ -32,6 +33,34 @@ describe('ObjectFactory', () => {
       );
 
       expect(result.label).toBe('Indexed Label 1');
+    });
+  });
+
+  describe('buildPolygonWorkspace()', () => {
+    it('should set points on polygon workspace', () => {
+      fabric.PolygonWorkspace = function (points, options) {
+        return Object.assign(
+          this,
+          options,
+          {
+            type: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+            groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+            points,
+          }
+        );
+      } as any;
+
+      spyOn(ObjectFactory, 'getWorkspaceIndexedLabel').and.returnValue('Indexed Label 1');
+
+      const result = ObjectFactory.buildPolygonWorkspace({}, [{ x: 1, y: 2 }]);
+      expect(result).toEqual(
+        jasmine.objectContaining({
+          type: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+          groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+          points: [{ x: 1, y: 2 }],
+          label: 'Indexed Label 1',
+        })
+      );
     });
   });
 

@@ -1,7 +1,17 @@
-import { Component, Input, OnChanges, Output, EventEmitter, ViewChild, OnInit } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnChanges,
+  Output,
+  EventEmitter,
+  OnInit,
+  ViewChildren,
+  QueryList,
+  AfterViewInit,
+} from '@angular/core';
 import { EstimateLineItem, TakeoffMode, WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { Observable } from 'rxjs';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { BehaviorSubject, Observable } from 'rxjs';
 import {
   ContentViewType,
   ItemQuantityComponent,
@@ -14,8 +24,9 @@ import {
   templateUrl: './takeoff-add-item.component.html',
   styleUrls: ['./takeoff-add-item.component.scss'],
 })
-export class TakeoffAddItemComponent implements OnChanges, OnInit {
-  @ViewChild('itemQuantity', { static: false }) itemQuantity: ItemQuantityComponent;
+export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges {
+  itemQuantity: ItemQuantityComponent;
+  @ViewChildren(ItemQuantityComponent) itemQuantityComponents: QueryList<ItemQuantityComponent>;
 
   @Input() estimateLineItem: EstimateLineItem;
   @Input() viewType: ContentViewType;
@@ -27,27 +38,55 @@ export class TakeoffAddItemComponent implements OnChanges, OnInit {
   @Input() wbsNodes: WbsNode[];
   @Input() takeoffMode: TakeoffMode;
 
-  @Input('panelHeight') public panelHeight: string = null;
-  @Input('panelTopPosition') public panelTopPosition: string = null;
+  @Input() public panelHeight: string = null;
+  @Input() public panelTopPosition: string = null;
   @Input() showBusy;
   @Input() selectedWbsNode: WbsNode;
   @Input() isBaseManageWbsEnabled$: Observable<boolean>;
   @Input() userId: string = undefined;
   @Input() isServerSideCalculationsEnabled: boolean;
   @Input() sizes: string[] = [];
-  @Input() isFormSubmitted: boolean = false;
+  @Input() isFormSubmitted = false;
+  @Input() isCustomizeAssemblyEnabled: boolean;
+  @Input() isAssemblyDescriptionUniqueError = false;
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
+  @Output() estimateLineItemDescriptionChanged = new EventEmitter<string>();
   @Output() estimateLineItemQuantityCleared = new EventEmitter();
   @Output() estimateLineItemQuantityChanged = new EventEmitter<number>();
   @Output() measureTypeChanged = new EventEmitter();
   @Output() manageWbsOptionClicked = new EventEmitter();
   @Output() sizeChanged = new EventEmitter<string>();
+  @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem>();
+  @Output() addAssemblyItemClicked = new EventEmitter<void>();
+  @Output() deleteAssemblyItemClicked = new EventEmitter<EstimateLineItem>();
+
+  shouldDeselectRow = new BehaviorSubject(false);
+
+  public get assemblyDescriptionControl() {
+    return this.itemForm?.get('assemblyDescriptionFormControl') || undefined;
+  }
+
+  public get quantityControl() {
+    return this.itemQuantity?.quantityForm?.get('quantity') || undefined;
+  }
+
+  public get submitDisabled() {
+    return (
+      !this.itemForm ||
+      this.itemForm.invalid ||
+      !this.quantityControl ||
+      (!this.quantityControl.value && this.quantityControl.value !== 0) ||
+      this.quantityControl.invalid ||
+      this.quantityControl.errors
+    );
+  }
 
   priceLaborQuantity: PriceLaborQuantity;
   itemForm: FormGroup;
   takeoffIdentifier = TakeoffIdentifier;
+  quantity: number;
 
   constructor(private formBuilder: FormBuilder) {}
 
@@ -56,34 +95,62 @@ export class TakeoffAddItemComponent implements OnChanges, OnInit {
       selectedSizeFormControl: new FormControl(null, [this.sizeRequiredValidator.bind(this)]),
     });
 
+    if (this.isCustomizeAssemblyEnabled) {
+      this.itemForm.addControl(
+        'assemblyDescriptionFormControl',
+        new FormControl(null, [Validators.required, Validators.maxLength(100)])
+      );
+    }
+
     if (this.featureWbs) {
       this.itemForm.addControl('workBreakdown', new FormControl(null));
     }
   }
 
+  ngAfterViewInit() {
+    this.itemQuantity = this.itemQuantityComponents.first;
+  }
+
   sizeRequiredValidator(control: AbstractControl) {
-    if (this.sizes?.length > 1 && !this.itemForm?.controls['selectedSizeFormControl']?.value) {
+    if (this.sizes?.length > 1 && !control.value) {
       return { required: true };
     }
     return null;
   }
 
-  ngOnChanges() {
+  ngOnChanges(changes) {
+    this.assemblyDescriptionControl?.setValue(this.estimateLineItem?.itemDescription);
     this.updateLaborAndPriceModel();
+
+    // The below is reset the quantity form whenever this component closes or opens. the quantity should be part of this component form
+    // allowing all child forms to be reset but the current implementation requires re-work. Raised as part of https://jira.trimble.tools/browse/HON-10950.
+    if (changes.isSliderOpened && !changes.isSliderOpened.firstChange) {
+      this.quantityControl.reset();
+    }
+  }
+
+  endEditAssemblyDescription() {
+    const trimmedDescription = this.assemblyDescriptionControl.value.trim();
+    this.assemblyDescriptionControl.setValue(trimmedDescription);
+    this.estimateLineItemDescriptionChanged.emit(trimmedDescription);
   }
 
   onQuantityEdited(quantity: number) {
     this.estimateLineItemQuantityChanged.emit(quantity);
   }
 
-  onTakeoffItemSubmitted(quantity: number) {
+  onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
+    this.assemblyItemChanged.emit(assemblyItem);
+  }
+
+  onFormSubmit() {
+    this.shouldDeselectRow.next(true);
     this.isFormSubmitted = true;
 
-    if (!this.itemForm?.valid) {
+    if (!this.itemForm?.valid || !this.itemQuantity.quantityForm.valid) {
       return;
     }
 
-    this.estimateLineItem.quantity = quantity;
     this.updateEstimateLineItemPriceLabor();
 
     const selectedNode: WbsNode = this.itemForm.value?.workBreakdown ?? {
@@ -102,6 +169,8 @@ export class TakeoffAddItemComponent implements OnChanges, OnInit {
   }
 
   onCancelForm() {
+    this.shouldDeselectRow.next(true);
+    this.itemQuantity.resetForm();
     this.formCanceled.emit();
     this.isFormSubmitted = false;
   }
@@ -147,10 +216,22 @@ export class TakeoffAddItemComponent implements OnChanges, OnInit {
     this.estimateLineItem.priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
   }
 
-  onSizeChanged(sizeId: string){
+  onSizeChanged(sizeId: string) {
     this.sizeChanged.emit(sizeId);
   }
-  
+
+  onAddAssemblyItemClicked() {
+    this.addAssemblyItemClicked.emit();
+  }
+
+  onDeleteAssemblyItemClicked(assemblyItem: EstimateLineItem) {
+    this.deleteAssemblyItemClicked.emit(assemblyItem);
+  }
+
+  onSliderOpen(){
+    this.itemQuantity?.setFocus();
+  }
+
   get sizeString(): string {
     if (
       this.viewType === ContentViewType.Swiss ||

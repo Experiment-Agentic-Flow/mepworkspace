@@ -1,12 +1,10 @@
 import { ToolsService} from '@hcworkspace/canvas';
 import {
   CanvasCommand,
-  CanvasCommandRequest,
   COMMAND,
   TOOL_CATEGORY,
   TOOL_TYPE
 } from '@hcworkspace/data-models/estimate-models';
-import { AddTakeoffCanvasCommand } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { hot } from '@nrwl/angular/testing';
@@ -18,11 +16,10 @@ import { AnnotationsEffects } from './annotations.effects';
 import { LogsFacade } from '@hcworkspace/logger';
 import * as AnnotationsActions from './annotations.actions';
 import { AnnotationsService } from '../services/annotations.service';
-import { AnnotationGroup } from '../models/annotation-group.model';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsFacade } from './annotations.facade';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
-import { setActiveCanvasCommand } from './annotations.actions';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
@@ -34,7 +31,8 @@ describe('AnnotationEffects', () => {
     loadAnnotationsForDrawing(drawingId) {},
     deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId) {},
     saveNonTakeoffAnnotationGroup() {},
-    deleteAnnotationGroupById() {}
+    deleteAnnotationGroupById() {},
+    updateAnnotationsOnScaleChange() {}
   };
 
   let annotationsFacade = {
@@ -402,4 +400,46 @@ describe('AnnotationEffects', () => {
       expect(toastSpy).toHaveBeenCalledWith(translocoService.translate('estimateTakeoff.deleteItem.failureDelete'), 'error');
     });
   });
+
+  describe('updateAnnotationsForScaleChange$', () => {
+    it('should call updateAnnotationsOnScaleChange() and dispatch updateAnnotationScaleSuccess action when service result is valid', () => {
+      const mockDrawingId = 'drawing-id';
+      const mockMultiplier = 0.5;
+
+      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationScale(mockDrawingId, mockMultiplier) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'updateAnnotationsOnScaleChange').and.returnValue(of(null));
+
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.updateAnnotationsForScaleChange$).toBeObservable(hot('a', { a: AnnotationsActions.updateAnnotationScaleSuccess(mockDrawingId, mockMultiplier) }));
+      expect(serviceSpy).toHaveBeenCalledWith(mockDrawingId, mockMultiplier);
+    });
+
+    it('should call updateAnnotationsOnScaleChange() and dispatch updateAnnotationScaleFailure when the service errors', () => {
+      const mockDrawingId = 'drawing-id';
+      const mockMultiplier = 0.5;
+      
+      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationScale(mockDrawingId, mockMultiplier) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'updateAnnotationsOnScaleChange').and.returnValue(throwError("update error"));
+
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.updateAnnotationsForScaleChange$).toBeObservable(hot('a', { a: AnnotationsActions.updateAnnotationScaleFailure({ message: null }) }));
+      expect(serviceSpy).toHaveBeenCalledWith(mockDrawingId, mockMultiplier);
+    });
+  });
+
+  describe('updateAnnotationsScaleSuccess$', () => {
+    it('should dispatch loadDrawingAnnotations action when updateAnnotationScaleSuccess', () => {
+      const mockDrawingId = 'drawing-id';
+
+      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationScaleSuccess(mockDrawingId, 2) });
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.updateAnnotationsScaleSuccess$).toBeObservable(hot('a', { a: AnnotationsActions.loadDrawingAnnotations(mockDrawingId) }));
+    });
+  });
+
 });

@@ -6,9 +6,23 @@
         id="gainsight-menu-bot"
         class="settings-icon-holder gainsight-icon-holder"
         (click)="toggleGainsightBot()"
-        [ngClass]="{ 'menu-active': isGainsightBotShown }"
+        [ngClass]="{
+          'menu-active': isGainsightBotShown,
+          'menu-icons-new-navigation': (isNewApplicationNavigationEnabled$ | async)
+        }"
       >
         <i class="ticons ticons-help_outline"></i>
+        <dx-tooltip
+          *ngIf="isNewApplicationNavigationEnabled$ | async"
+          target="#gainsight-menu-bot"
+          position="bottom"
+          showEvent="dxhoverstart"
+          hideEvent="dxhoverend"
+        >
+          <div *dxTemplate="let data of 'content'">
+            <p>{{ t('tooltip.help') }}</p>
+          </div>
+        </dx-tooltip>
       </div>
 
       <div
@@ -45,23 +59,51 @@
       </div>
 
       <div
+        *ngIf="!isUserSettingsHidden"
         id="userSettings"
         class="settings-icon-holder"
-        [ngClass]="{ 'menu-active': userSettingsPopupVisible }"
+        [ngClass]="{
+          'menu-active': userSettingsPopupVisible,
+          'menu-icons-new-navigation': (isNewApplicationNavigationEnabled$ | async)
+        }"
         (click)="openPopover()"
       >
         <i class="ticons ticons-account_circle"></i>
+        <dx-tooltip
+          *ngIf="isNewApplicationNavigationEnabled$ | async"
+          target="#userSettings"
+          position="bottom"
+          showEvent="dxhoverstart"
+          hideEvent="dxhoverend"
+        >
+          <div *dxTemplate="let data of 'content'">
+            <p>{{ t('tooltip.profile') }}</p>
+          </div>
+        </dx-tooltip>
       </div>
 
       <div id="user-settings-popover" class="settings-popover" [hidden]="!userSettingsPopupVisible">
         <ng-container *ngTemplateOutlet="mcaaToken"></ng-container>
 
         <div class="settings-menu">
+          <a  id="graphicalTakeoffSettingsMenuLink" [routerLink]="['/settings']" *featureToggle="'TruEst_LC_Settings'" (click)="closePopover()">
+            {{ t('graphicalTakeoffSettings') }}  </a>
           <div *ngIf="isTrimbleAdmin$ | async">
             <a id="picklistMenuLink" [routerLink]="['/adminpicklist']" routerLinkActive="active">{{
               t('picklistManagement')
             }}</a>
           </div>
+          <ng-container *featureToggle="'TruEst_NewApplicationNavigation'">
+            <a id="companySettingsMenuLink" [routerLink]="['/companysettings']" (click)="closeSettingsPopover()">{{
+              t('companySettings')
+            }}</a>
+            <a *ngIf="!(featureToggleData$ | async).TruEst_LMP" id="ampMenuLink" href="{{ ampURI }}" target="_blank">{{
+              t('acountManagementNewNavigation')
+            }}</a>
+            <a *ngIf="(featureToggleData$ | async).TruEst_LMP" id="lmpMenuLink" href="{{ lmpURI }}" target="_blank">{{
+              t('acountManagementNewNavigation')
+            }}</a>
+          </ng-container>
           <a id="termsMenuLink" target="_blank" routerLink="/eula/download">{{ t('termsOfService') }}</a>
         </div>
 

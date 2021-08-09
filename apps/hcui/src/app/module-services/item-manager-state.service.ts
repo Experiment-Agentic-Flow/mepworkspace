@@ -6,16 +6,17 @@ import { CompanySettings, ContentProvider, DiscriminatorIndustry, FeatureToggleD
 import { StateService } from '@hcworkspace/hcui/item-manager/feature';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { map } from 'rxjs/operators';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ItemManagerStateService extends StateService {
+  alive = true;
+  userId$: Observable<string>;
   favoriteItemsContentProviders$: Observable<ContentProvider[]>;
   featureFavoriteListMgmt$: Observable<boolean>;
-  isEUContent$: Observable<boolean>;
-  companyIndustry$: Observable<DiscriminatorIndustry>;
-  isSwissRegion$: Observable<boolean>;
   companySettings$: Observable<CompanySettings>;
   importFavourites$: Observable<boolean>;
   featureNewApplicationNavigation$: Observable<boolean>;
@@ -24,16 +25,24 @@ export class ItemManagerStateService extends StateService {
     private licenseFacade: LicenseFacade,
     private contentProviderFactory: ContentProviderFactory,
     private applicationSettingsFacade: ApplicationSettingsFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private estimatesFacade: EstimatesFacade,
   ) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
-    this.isEUContent$ = this.licenseFacade.isEUContent$;
-    this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
-    this.companyIndustry$ = this.applicationSettingsFacade.companyIndustry$;
     this.favoriteItemsContentProviders$ = this.contentProviderFactory.favoriteItemsContentProviders$;
     this.featureFavoriteListMgmt$ = this.licenseFacade.featureFavoriteListMgmt$;
     this.companySettings$ = this.applicationSettingsFacade.companySettings$;
     this.importFavourites$ = featureFlagData$.pipe(map((data) => data.TruEst_ImportFavourites));
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
+    this.userId$ = this.mepAuthenticateFacade.userId$;
+  }
+
+  clearSelectedEstimate(){
+    this.estimatesFacade.clearSelectedEstimate();
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }

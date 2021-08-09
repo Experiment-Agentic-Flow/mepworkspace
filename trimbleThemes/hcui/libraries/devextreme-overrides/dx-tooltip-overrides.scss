@@ -1,11 +1,21 @@
-::ng-deep .dx-overlay-content[role="tooltip"]{  
+::ng-deep .dx-overlay-content[role="tooltip"]{
     background-color: $col_trimble_gray;
     color: $col_white;
     padding: 0px;
-    font-size: 12px; 
+    font-size: 12px;
     font-weight: 600;
-  }  
-  
-::ng-deep .dx-tooltip-wrapper.dx-popover-wrapper .dx-popover-arrow:after {  
+  }
+
+::ng-deep .dx-tooltip-wrapper.dx-popover-wrapper .dx-popover-arrow:after {
     background-color: $col_trimble_gray;
-  }  
+    border: 0;
+  }
+
+::ng-deep .dx-tooltip-wrapper .dx-overlay-content .dx-popup-content {
+  padding: 10px !important;
+  font-size: 12px;
+}
+::ng-deep .dx-tooltip-wrapper .dx-overlay-content[role=tooltip]{
+  height: 45px!important;
+  border: 0;
+}

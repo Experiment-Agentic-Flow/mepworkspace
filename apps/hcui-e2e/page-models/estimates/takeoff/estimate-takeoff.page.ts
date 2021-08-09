@@ -3,7 +3,7 @@ import { EventHandler } from "../../../common/handlers/event-handler";
 import { BrowserWaitHelper } from "../../../common/helpers/common/browser-wait.helper";
 import { CommonGridsPage } from "../../common/common-grids.page";
 import { SummaryPage } from "../summary/summary.page";
-import { TakeoffGridCommonColumns, TakeoffGridSwissColumns, TakeoffGridUKColumns, TakeoffGridUSElectricalColumns } from "./estimate-takeoff-grid.columns";
+import { TakeoffGridCommonColumns, TakeoffGridSwissColumns, TakeoffGridUKColumns, TakeoffGridUSElectricalColumns, TakeoffGridUSMechanicalColumns } from "./estimate-takeoff-grid.columns";
 import { AuditTrailPage } from "./audit-trail/audit-trail.page";
 
 export class TakeoffGrid extends CommonGridsPage {
@@ -29,11 +29,15 @@ export class EstimateTakeoffPage {
         return new TakeoffGrid('takeoffGrid', TakeoffGridUSElectricalColumns);
       }
 
+      get gridUSMechanical(): TakeoffGrid {
+        return new TakeoffGrid('takeoffGrid', TakeoffGridUSMechanicalColumns);
+      }
+
     nextSummaryButton = element(by.id('nextButton'));
     createAndTakeoffSliderPanel = element(by.id('customItemSidePanel'));
     customItemGrid = element(by.id('mepGrid'));
     auditTrailButton = element(by.id('estimateTakeoffAuditTrail'));
-
+    favouritesButton = element(by.id('favoritesTakeoff'));
     customItemButton = element(by.id('estimateTakeoffCustomItem'));
     searchButton = element(by.id('estimateTakeoffSearch'));
     takeoffButton = element(by.id('add-search-item'));
@@ -55,6 +59,10 @@ export class EstimateTakeoffPage {
 
     async clickSearchButton(): Promise<void> {
         await new EventHandler().Click(this.searchButton);
+    }
+
+    async clickFavouritesButton(): Promise<void> {
+        await new EventHandler().Click(this.favouritesButton);
     }
 
     async clickTakeoffButton(): Promise<void> {

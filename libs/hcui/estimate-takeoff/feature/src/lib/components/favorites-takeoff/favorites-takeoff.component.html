@@ -1,5 +1,10 @@
 <div class="col-12 favorites-takeoff-container px-0" id="favoritesTakeoffContainer">
-  <mep-content-search data-test="favorites-content-search"></mep-content-search>
+  <mep-content-search
+    data-test="favorites-content-search"
+    [options]="contentSearchOptions"
+    (searchReady)="onContentSearchReady($event)"
+  ></mep-content-search>
+
   <mep-takeoff-add-item
     id="takeoffAddItem"
     [estimateLineItem]="estimateLineItem"
@@ -9,7 +14,7 @@
     [wbsNodes]="wbsNodes$ | async"
     [selectedWbsNode]="selectedWbsNode$ | async"
     [featureWbs]="featureWbs"
-    [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 85px)' : 'calc(100% - 95px)'"
+    [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 133px)' : 'calc(100% - 143px)'"
     [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
     [isServerSideCalculationsEnabled] = "isServerSideCalculationsFeatureFlagEnabled$ | async"
     (estimateLineItemSubmitted)="onEstimateLineItemSubmitted($event)"
@@ -17,14 +22,18 @@
     [showBusy]="isAddTakeoffBusy"
     [isBaseManageWbsEnabled$]="isBaseManageWbsEnabled$"
     (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
+    (estimateLineItemDescriptionChanged)="onEstimateLineItemDescriptionChanged($event)"
     (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
     [userId]="userId"
+    [sizes]="sizes$ | async"
+    (sizeChanged)="onSizeChanged($event)"
   ></mep-takeoff-add-item>
+
   <mep-manage-work-breakdowns
     class="manage-work-breakdowns"
     *ngIf="isBaseManageWbsEnabled$ | async"
     [isSliderOpened]="isManageWbsSliderOpened$ | async"
-    [panelTopPosition]="'95px'"
-    [panelHeight]="'calc(100% - 95px)'"
+    [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
+    [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 85px)' : 'calc(100% - 95px)'"
   ></mep-manage-work-breakdowns>
 </div>

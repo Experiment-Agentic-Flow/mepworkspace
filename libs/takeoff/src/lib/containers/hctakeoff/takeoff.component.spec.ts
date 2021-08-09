@@ -57,6 +57,7 @@ import {DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent } f
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { InstructionsService } from '../../services/instructions.service';
 import { Canvas } from 'fabric/fabric-impl';
+import { StateService as CanvasStateService } from '@hcworkspace/canvas'
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -99,6 +100,7 @@ describe('TakeoffComponent', () => {
   let ticksheetStub: InstructionsService;
   let picklistsStub: PicklistsFacade;
   let takeoffStateServiceStub: StateService;
+  let canvasStateServiceStub: CanvasStateService;
 
   const mockCommand: CanvasCommand = {
     type: TOOL_TYPE.annotation,
@@ -257,7 +259,7 @@ describe('TakeoffComponent', () => {
     setBackgroundImage: () => null,
     loadAnnotations: () => null,
     loadAnnotationsWithoutRefresh: (
-      annotations: any, 
+      annotations: any,
       defaultSelectedId: string
     ) => null,
     toggleShadows: () => null,
@@ -274,7 +276,8 @@ describe('TakeoffComponent', () => {
     bindObjectDecorations: () => null,
     getActiveCanvas: () => <Canvas>{ },
     getActiveDrawingScale: () => {},
-    saveObjects: () => null
+    saveObjects: () => null,
+    getLastCanvasPointer: () => {},
   };
 
   mockDrawings = [
@@ -343,8 +346,15 @@ describe('TakeoffComponent', () => {
 
   takeoffStateServiceStub = <any>{
     isUkLicense$: of(false),
-    isEUContent$: of(false)
+    isEUContent$: of(false),
+    isNewApplicationNavigationEnabled$: of(false)
   }
+
+  canvasStateServiceStub = {
+    enableCopyPasteAnnotations$: of(true),
+    lcFeatures$: of(true),
+    newCanvasFramework$: of(true),
+  };
 
   beforeEach(async(() => {
     const logsFacade: LogsFacade = <any>{
@@ -406,7 +416,8 @@ describe('TakeoffComponent', () => {
         { provide: PicklistsFacade, useFactory: () => picklistsStub },
         { provide: ToolsService, useFactory: () => toolsServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: StateService, useValue: takeoffStateServiceStub }
+        { provide: StateService, useValue: takeoffStateServiceStub },
+        { provide: CanvasStateService, useValue: canvasStateServiceStub },
       ]
     }).compileComponents();
   }));
@@ -1086,5 +1097,21 @@ describe('TakeoffComponent', () => {
 
     expect(component.collapseVisible).toEqual(true);
     expect(fixture.debugElement.query(By.css('.ticksheetfooter'))).toBeTruthy();
+  });
+
+  it('should set new application navigation observable based on new application feature from state service', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureNewApplicationNavigation$ = of(true);
+    const emits = [];
+
+    const fixture = TestBed.createComponent(TakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
+      emits.push(value);
+    });
+
+    expect(emits.length).toBe(1);
+    expect(emits[0]).toEqual(true);
   });
 });

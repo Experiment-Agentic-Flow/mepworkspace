@@ -27,6 +27,8 @@ import { AptrinsicService } from '@hcworkspace/gainsight';
 import { Currency } from '@hcworkspace/utils-common';
 import { By } from '@angular/platform-browser';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { MockDirective } from 'ng-mocks';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -36,11 +38,13 @@ class RouterLinkTestDoubleDirective {
   @Input() routerLink;
 }
 
+
 @Component({ template: '', selector: 'mep-labor' })
 class LaborMockComponent {
   @Input() currencySymbol$: Observable<string>;
   @Input() currency$: Observable<string>;
   @Input() subSection: string;
+  @Input() estimateVersion2: boolean;
 }
 
 @Component({ template: '', selector: 'mep-equipmenttab' })
@@ -92,6 +96,8 @@ describe('CloseoutComponent', () => {
     resetFinalPricing() {},
     updateTotals() {},
     setCloseoutNavModel() {},
+    unloadGeneralExpense() {},
+    unloadEquipment(){},
     get loadedFinalPricing$() {
       return of();
     },
@@ -128,7 +134,8 @@ describe('CloseoutComponent', () => {
   };
 
   const closeoutStateService = <any>{
-    exportEstimate() {},
+    exportEstimate() { },
+    isNewApplicationNavigationEnabled$: of(false)
   };
 
   const aptrinsicStub = <any>{
@@ -172,6 +179,7 @@ describe('CloseoutComponent', () => {
         SubgrouplistMockComponent,
         FinalmasterMockComponent,
         RouterLinkTestDoubleDirective,
+        MockDirective(SpinnerDirective),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -273,6 +281,22 @@ describe('CloseoutComponent', () => {
     fixture.detectChanges();
 
     expect(showSpy).toHaveBeenCalledWith(model.startTab, model.subSection);
+  });
+
+  it('should set new application navigation observable based on new application feature from state service', () => {
+    const stateService = TestBed.inject(CloseoutStateService);
+    stateService.featureNewApplicationNavigation$ = of(true);
+    const emits = [];
+
+    const fixture = TestBed.createComponent(CloseoutComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
+      emits.push(value);
+    });
+
+    expect(emits.length).toBe(1);
+    expect(emits[0]).toEqual(true);
   });
 
   it('should save equipment', () => {
@@ -1150,6 +1174,8 @@ describe('CloseoutComponent', () => {
     const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
     const resetSpy = spyOn(closeoutFacadeStub, 'resetFinalPricing');
     const setSpy = spyOn(closeoutFacadeStub, 'setCloseoutNavModel');
+    const unloadGeneralExpensesSpy = spyOn(closeoutFacadeStub, 'unloadGeneralExpense');
+    const unloadEquipment = spyOn(closeoutFacadeStub, 'unloadEquipment');
 
     // Act
     component.ngOnDestroy();
@@ -1158,6 +1184,8 @@ describe('CloseoutComponent', () => {
     // Assert
     expect(resetSpy).toHaveBeenCalled();
     expect(setSpy).toHaveBeenCalled();
+    expect(unloadGeneralExpensesSpy).toHaveBeenCalled();
+    expect(unloadEquipment).toHaveBeenCalled();
     expect(component.alive).toEqual(false);
   });
 

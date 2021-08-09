@@ -15,18 +15,22 @@
   "ok": "Ok",
   "clear": "Clear",
   "cancelButton": "Cancel",
-  "deleteButton": "Delete",
-  "deleteItem": "Delete Item?",
+  "deleteButton": "Delete", 
+  "deleteItem": "Delete Item?",  
   "warningDelete": "This will permanently delete the item",
   "quitEdit": "Quit Editing?",
   "quitCreate": "Quit Creating?",
   "warningQuit": "Changes you made will not be saved",
   "quit": "Quit",
   "stay": "Stay",
+  "yesDelete": "Yes, Delete",
+  "permanentlyDeleteItem": "Permanently Delete Item?",
+  "yesQuit": "Yes, Quit",
+  "keepEditing": "Keep Editing",
+  "keepCreating": "Keep Creating",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "All",
-  "add": "Add",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -80,7 +84,8 @@
     "estimateUpdated": "Estimate updated",
     "estimateCreated": "Estimate created",
     "languageGermanSwitzerland": "German (Switzerland)",
-    "languageFrenchSwitzerland": "French (Switzerland)"
+    "languageFrenchSwitzerland": "French (Switzerland)",
+    "laborUnitsUpdateError": "Failed to update the labour units"
   },
   "menu": {
     "drawings": "Drawings",
@@ -226,9 +231,10 @@
   "newSummary": {
     "loadSummaryError": "Failed to load items",
     "grid": {
-      "noDataText1": "There are no items to display. Go to",
+      "noDataClearFiltersText": "There are no items to display. Clear the filters",
+      "noDataText1_of_2": "There are no items to display. Go to",
       "noDataTextNavigateLink": "Takeoff",
-      "noDataText2": "to add items.",
+      "noDataText2_of_2": "to add items",
       "totals": "Totals",
       "options": {
         "reset": "Reset",
@@ -319,7 +325,7 @@
     "continue": "Continue",
     "searchByDrawingName": "Search by drawing name",
     "uploaded": "Uploaded",
-     "scheduleItems": "Next: Schedule Items",
+    "scheduleItems": "Next: Schedule Items",
     "selectSystems": "Next: Systems",
     "continueWithoutDrawings": "Continue without drawings",
     "deleteDrawing": "Delete drawing",
@@ -339,7 +345,7 @@
       "title": "Calibrate Drawing",
       "message": "Click on the drawing to draw the distance between two known points.",
       "labelUS": "Distance In Feet",
-      "labelMetric": "Distance In Meters",
+      "labelMetric": "Distance In Metres",
       "placeholder": "Enter Distance",
       "setScale": "Set Scale"
     }
@@ -353,8 +359,16 @@
     "amp": "Account Management",
     "myContent": "My Content",
     "companySettings": "Company Settings",
+    "graphicalTakeoffSettings": "Graphical Takeoff Settings",
     "contacts": "Contacts",
-    "sites": "Sites"
+    "sites": "Sites",
+    "acountManagementNewNavigation":"Manage MyTrimble Account",
+    "tooltip":{
+      "mainMenu": "Main menu",
+      "home": "Home",
+      "help": "Help",
+      "profile": "Profile"
+    }
   },
   "systems": {
     "title": "Define your systems",
@@ -477,7 +491,8 @@
         "totalIndirectLaborHours": "Total Indirect Labour Hours",
         "totalIndirectLaborCost": "Total Indirect Labour Cost",
         "deleteIndirectLabor": "Delete Indirect Labour"
-      }
+      },
+      "backToLabor": "Back To Labour"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Add Sub-contractor Group",
@@ -629,8 +644,8 @@
     },
     "drawingScale": {
       "noScaleSet": "No Scale Set",
-      "isometricScaleName":"Not To Scale / Isometric",
-      "meters": "Meter",
+      "isometricScaleName": "Not To Scale / Isometric",
+      "meters": "Metre",
       "feet": "Feet"
     },
     "filterList": "Filter list",
@@ -677,7 +692,7 @@
     "itemDescriptionRequired": "Description is required",
     "priceValidationMessage": "Price must be a number between 0.00 and 99999.00",
     "priceLaborValidationMessage": "Price/Labour Unit must be a number greater than 0",
-
+    "changeNotSavedMessage": "Changes could not be saved",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Catalogue Number",
@@ -713,7 +728,9 @@
         "greaterThanOrEqual": "Greater than or equal to",
         "between": "Between"
       },
-      "workBreakdown": "Work Breakdown"
+      "workBreakdown": "Work Breakdown",
+      "drawing": "Drawing",
+      "noDrawing": "No drawing"
     },
     "addItem": {
       "takeoffItem": "Takeoff Item",
@@ -730,7 +747,15 @@
       "noAssemblyItems": "No assembly items found",
       "itemIs": "Item Is",
       "assemblyIs": "Assembly Is",
-      "sizeRequired": "Size is required"
+      "sizeRequired": "Size is required",
+      "addAssemblyItem": "Add Assembly Item",
+      "deleteAssemblyItem": "Delete Assembly Item",
+      "selectRowToDelete": "To delete an item, select a row first",
+      "listCannotBeEmpty": "Assembly item list cannot be empty",
+      "deleteItemFromAssembly": "Delete item from assembly?",
+      "delete": "Yes, Delete",
+      "descriptionRequired": "Description is required",
+      "assemblyDescriptionNotUnique": "Assembly Description must be unique"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
@@ -756,7 +781,11 @@
     "footer": {
       "nextSummary": "Next: Summary"
     },
-    "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing."
+    "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing.",
+    "assemblyItemSearch": {
+      "title": "Add Item to Assembly",
+      "add": "Add"
+    }
   },
   "source": {
     "ItemLibrary": "Item Library",
@@ -779,7 +808,7 @@
     "canBeginTakeoff": "can begin takeoff",
     "annotateOnDrawingMessage": "You may annotate on the drawing anytime, without needing to set your scale.",
     "customDrawingNotification": "Click to draw a distance on the drawing. Enter the dimension of the known length.",
-     "clickYellowButton": "Click the yellow \"Start Takeoff\" button",
+    "clickYellowButton": "Click the yellow \"Start Takeoff\" button",
     "toBeginTakeoff": " to begin taking off items.",
     "clickSummaryToReview": "After you are done with takeoff, click Summary to review a full bill of material.",
     "grid": {
@@ -799,6 +828,7 @@
       "polygon": "Polygon",
       "dimension": "Dimension",
       "rectangleWorkspace": "Rectangular Workspace",
+      "polygonWorkspace": "Polygon Workspace",
       "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",
@@ -811,7 +841,7 @@
       "zoomOut": "Zoom Out",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right"
-         },
+    },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
       "addDrawing": "Add a Drawing",
@@ -912,6 +942,8 @@
     "industryResetError": "An error occurred, please try again."
   },
   "itemManager": {
+    "contentLanguage": "Content language",
+    "select": "Select...",
     "namePlaceholder": "Enter name",
     "industry": "Industry",
     "addFavoriteListError": "An error occured while saving the favourite list. Please try again.",
@@ -931,6 +963,7 @@
     "editFolderName": "Edit Folder Name",
     "editItemListName": "Edit Item List Name",
     "editName": "Edit Name",
+    "edit": "Edit",
     "delete": "Delete",
     "folder": "Folder",
     "itemList": "Item List",
@@ -962,7 +995,12 @@
       "addToListButton": "Add To List",
       "createList": "Create List",
       "editList": "Edit List",
-      "duplicateNameMessage": "Please enter a unique favourite list name."
+      "duplicateNameMessage": "Please enter a unique favourite list name.",
+      "seed": {
+        "editItemTooltip": "Trimble-provided lists cannot be edited",
+        "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
+        "disabledButton": "Trimble-provided lists cannot be updated"
+      }
     },
     "deleteFolderDialog": {
       "title": "Delete Folder?",
@@ -1029,6 +1067,7 @@
     "perimeter": "Perimeter",
     "area": "Area",
     "rectangleWorkspaceLabel": "Workspace",
+    "polygonWorkspaceLabel": "Polygon Workspace",
     "stickyNoteText": "Enter your note",
     "copy-paste": {
       "rulesWarningMessages": {
@@ -1205,7 +1244,8 @@
     "itemDescriptionPlaceholder": "Enter Description",
     "itemNameRequired": "Description is required",
     "catalogNumber": "Catalogue Number",
-    "catalogNumberPlaceholder": "Enter catalogue number"
+    "catalogNumberPlaceholder": "Enter catalogue number",
+    "itemDescriptionMustBeUnique": "Please enter a unique item description"
   },
   "itemDetails": {
     "detailsSectionHeader": "Details",
@@ -1224,6 +1264,9 @@
     "manufacturerPlaceholder": "Enter manufacturer"
   },
   "workBreakdownStructure": {
+    "addTag": "Add Tag",
+    "deleteTag": "Delete Tag",
+    "tagName": "Tag Name",
     "workBreakdownSelection": {
       "workBreakdownSection": "Work Breakdown",
       "workBreakdownPlaceholder": "Filter or add new tag",
@@ -1581,7 +1624,7 @@
     "removeItemTooltip": "Remove Item",
     "importList": "Import List"
   },
-  "leftNavigation":{
+  "leftNavigation": {
     "estimates": "Estimates",
     "drawings": "Drawings",
     "systems": "Systems",
@@ -1592,25 +1635,9 @@
     "rentalEquipment": "Prelims",
     "generalExpenses": "Overheads",
     "subContractors": "Sub-contractors",
-    "finalPricing":"Final Pricing",
-    "myContent":"My Content",
-    "contacts":"Contacts",
-    "sites":"Sites"
-  },
-  "userSettings":{
-    "title":"Settings",
-    "userSettings":"User Settings",
-    "verticalLength": "Vertical Length",
-    "elevation":"Elevation",
-    "adder":"Adder",
-    "adderValue":"Adder Value",
-    "showOnCanvas":"Show On Drawing",
-    "enterOnlyNumber":"Enter only numbers",
-    "verticalLengthRequired": "Vertical Length is required",
-    "adderValueRequired": "Adder Value is required",
-    "showOnCanvasRequired": "Show On Drawing is required",
-    "minValueForAdderValue":"Minimum value should be 0",
-    "maxValueForAdderValue":"Maximum value should be 50",
-    "userSettingssavedSuccess":"saved successfully"
+    "finalPricing": "Final Pricing",
+    "myContent": "My Content",
+    "contacts": "Contacts",
+    "sites": "Sites"
   }
 }

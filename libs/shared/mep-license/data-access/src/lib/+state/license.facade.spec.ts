@@ -8,7 +8,7 @@ import {
   ValidateLicense,
   RequestTrial,
   SameCustomerSelection,
-  NewCustomerSelection
+  NewCustomerSelection,
 } from './license.actions';
 import { licenseQuery } from './license.selectors';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
@@ -34,6 +34,7 @@ describe('LicenseFacade', () => {
         'TruEst_ServerSideCalculations',
         'TruEst_LC_Settings',
         'TruEst_Dev_EditCustomItems',
+        'TruEst_NewEstimates',
       ]),
     };
 
@@ -248,6 +249,21 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([true]);
     });
 
+    it('featureProWBS$ should return whether the current user has the TruEst_Dev_ProWBS feature flag', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_Dev_ProWBS: true });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureProWBS$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
     it('featureAssemblies$ should return whether the current user has the TruEst_Assemblies feature flag', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
@@ -259,21 +275,6 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.featureAssemblies$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
-
-    it('featureNewApplicationNavigation$ should return whether the current user has the TruEst_NewApplicationNavigation feature flag', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>{ TruEst_NewApplicationNavigation: true });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureNewApplicationNavigation$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([true]);
     });
@@ -306,7 +307,7 @@ describe('LicenseFacade', () => {
 
     it('featureServerSideCalculations$ should return whether the current user has the TruEst_ServerSideCalculations feature flag', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake(selector => {
+      spyOn(mockStore, 'select').and.callFake((selector) => {
         if (selector === licenseQuery.featureFlagData) {
           return of(<FeatureToggleData>{ TruEst_ServerSideCalculations: true });
         }
@@ -314,7 +315,7 @@ describe('LicenseFacade', () => {
       const facade: LicenseFacade = TestBed.inject(LicenseFacade);
 
       const emits = [];
-      facade.featureServerSideCalculations$.subscribe(data => emits.push(data));
+      facade.featureServerSideCalculations$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([true]);
     });
@@ -330,6 +331,21 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.featureTruEstLcSettings$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
+    it('featureNewEstimates$ should return whether the current user has the TruEst_NewEstimates feature flag', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_NewEstimates: true });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureNewEstimates$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([true]);
     });
@@ -415,6 +431,36 @@ describe('LicenseFacade', () => {
 
     const emits = [];
     facade.featureEditCustomItems$.subscribe((data) => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
+
+  it('featureCustomizeAssembly$ should return whether the current user has the TruEst_CustomizeAssembly feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_CustomizeAssembly: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureCustomizeAssembly$.subscribe((data) => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
+
+  it('featureDuplicateRowAuditTrail$ should return whether the current user has the TruEst_DuplicateRowAuditTrail feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_DuplicateRowAuditTrail: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureDuplicateRowAuditTrail$.subscribe((data) => emits.push(data));
 
     expect(emits).toEqual([true]);
   });

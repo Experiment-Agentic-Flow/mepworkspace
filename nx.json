@@ -341,8 +341,7 @@
       "tags": []
     },
     "livecount-e2e": {
-      "tags": [],
-      "implicitDependencies": ["livecount"]
+      "tags": []
     },
     "teklamep-contentbrowser-util": {
       "tags": []
@@ -386,14 +385,38 @@
     "shared-annotations-util": {
       "tags": ["scope:shared", "type:util"]
     },
-    "shared-settings-feature": {
+    "shared-user-settings-feature": {
       "tags": ["scope:shared", "type:feature"]
     },
     "livecount-graphical-takeoff-feature": {
       "tags": ["scope:livecount", "type:feature"]
     },
+    "shared-user-settings-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
     "shared-storage-util": {
       "tags": ["scope:shared", "type:util"]
-    }
-  }
+    },
+    "shared-symbol-points-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-user-interface-mep-grid": {
+      "tags": ["scope:shared", "type:ui"]
+    },
+    "shared-user-interface-mep-toolbar": {
+      "tags": ["scope:shared", "type:ui"]
+    },
+    "hcui-projects-feature": {
+      "tags": ["scope:hcui", "type:feature"]
+    },
+    "shared-annotations-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
+    "shared-scales-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-scales-feature": {
+      "tags": ["scope:shared", "type:feature"]
+   }
+ } 
 }

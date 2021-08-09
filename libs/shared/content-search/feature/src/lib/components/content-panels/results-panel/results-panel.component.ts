@@ -1,28 +1,29 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { Observable, combineLatest } from 'rxjs';
-import { takeWhile, map, filter, withLatestFrom } from 'rxjs/operators';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, Input } from '@angular/core';
+import { Observable, combineLatest, Subject } from 'rxjs';
+import { map, filter, withLatestFrom, takeUntil } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
 import { SearchFacade, SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
-import { ContentSearchConfigurationService } from '../../../services/content-search-configuration.service';
+import { SearchResultOptions } from './results-panel.options';
 
 @Component({
   selector: 'mep-content-search-results-panel',
   templateUrl: './results-panel.component.html',
   styleUrls: ['./results-panel.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelComponent> implements OnInit, OnDestroy {
-  private isAlive = true;
+  @Input() options: SearchResultOptions = new SearchResultOptions();
   isSearching$: Observable<boolean>;
   isComponentBusy = false;
+  private componentSubscriptionActive = new Subject();
+  private readonly unsubscribe = new Subject();
 
   constructor(
     private searchProviderFacade: SearchProviderFacade,
     private searchFacade: SearchFacade,
-    private configurationService: ContentSearchConfigurationService,
     componentCreatorService: ComponentCreatorService
   ) {
     super(componentCreatorService);
@@ -35,28 +36,25 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
   ngOnInit() {
     this.searchProviderFacade.selectedSearchProvider$
       .pipe(
-        takeWhile(() => this.isAlive),
-        map(provider => provider.id)
+        takeUntil(this.unsubscribe),
+        map((provider) => provider.id)
       )
-      .subscribe(providerId => {
+      .subscribe((providerId) => {
+        this.componentSubscriptionActive.next();
         this.loadComponent(providerId);
       });
 
     this.isSearching$ = this.searchFacade.isSearching$;
   }
 
-  ngOnDestroy() {
-    this.isAlive = false;
-  }
-
   bindComponentInputs = (component: ISearchResultsPanelComponent) => {
     combineLatest([
       this.searchFacade.pageNumber$,
       this.searchFacade.totalResultsCount$,
-      this.searchFacade.searchResults$
+      this.searchFacade.searchResults$,
     ])
       .pipe(
-        takeWhile(() => this.isAlive),
+        takeUntil(this.componentSubscriptionActive),
         withLatestFrom(this.searchProviderFacade.selectedSearchProvider$)
       )
       .subscribe(([[pageNumber, totalCount, searchResults], provider]) => {
@@ -68,46 +66,62 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       });
 
     this.searchFacade.selectedSearchResults$
-      .pipe(takeWhile(() => this.isAlive))
+      .pipe(takeUntil(this.componentSubscriptionActive))
       .subscribe((selectedSearchResults) => {
         component.selectedItems = selectedSearchResults.map((result) => result.id);
       });
 
-    const options = this.configurationService.options;
-
     this.searchProviderFacade.selectedSearchProvider$
       .pipe(
-        withLatestFrom(this.searchFacade.pageSize$),
-        takeWhile(() => this.isAlive))
+        takeUntil(this.componentSubscriptionActive),
+        withLatestFrom(this.searchFacade.pageSize$)
+      )
       .subscribe(([provider, currentPageSize]) => {
-        if (options.searchResultComponent.pageSize != null && options.searchResultComponent.pageSize > 0) {
-          this.searchFacade.updatePageSize(options.searchResultComponent.pageSize);
-          component.pageSize = options.searchResultComponent.pageSize;
+        if (this.options.pageSize != null && this.options.pageSize > 0) {
+          this.searchFacade.updatePageSize(this.options.pageSize);
+          component.pageSize = this.options.pageSize;
         } else {
           component.pageSize = currentPageSize;
         }
         component.paginationMode = provider.searchAdapter.paginationMode;
       });
 
-    component.enableColumnFilter = options.searchResultComponent.enableColumnFilter
+    this.searchFacade.isSearching$.pipe(takeUntil(this.componentSubscriptionActive)).subscribe((isSearching) => {
+      if (isSearching) {
+        component.showBeginYourSearchImage = false;
+      }
+    });
+
+    component.enableColumnFilter = this.options.enableColumnFilter;
   };
 
   bindComponentOutputs(component: ISearchResultsPanelComponent) {
     component.pageChanged
       .pipe(
-        takeWhile(() => this.isAlive),
+        takeUntil(this.componentSubscriptionActive),
         withLatestFrom(this.searchProviderFacade.selectedSearchProvider$),
         filter(([_, provider]) => provider.searchAdapter.paginationMode === 'server'),
         map(([pageParams, _]) => pageParams)
       )
-      .subscribe(pageParams => {
+      .subscribe((pageParams) => {
         this.searchFacade.updatePageNumber(pageParams.pageNumber, pageParams.pageSize);
       });
 
-    component.selectedItemsChanged.pipe(takeWhile(() => this.isAlive)).subscribe((selectedItemKeys) => {
+    component.selectedItemsChanged.pipe(takeUntil(this.componentSubscriptionActive)).subscribe((selectedItemKeys) => {
       this.searchFacade.updateSelectedSearchResults(selectedItemKeys);
     });
 
-    component.componentBusy.pipe(takeWhile(() => this.isAlive)).subscribe(isComponentBusy => (this.isComponentBusy = isComponentBusy));
+    component.componentBusy
+      .pipe(takeUntil(this.componentSubscriptionActive))
+      .subscribe((isComponentBusy) => (this.isComponentBusy = isComponentBusy));
+  }
+
+  componentBeforeInit() {
+    this.componentSubscriptionActive = new Subject();
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
+    this.componentSubscriptionActive.next();
   }
 }

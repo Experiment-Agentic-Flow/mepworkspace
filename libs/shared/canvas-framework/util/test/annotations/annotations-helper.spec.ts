@@ -159,6 +159,7 @@ export default class AnnotationsHelper {
       resizeToScale: function () {},
       set: function (propertySet) {
         Object.assign(this, propertySet);
+        return this;
       },
       setCoords: jasmine.createSpy('fabric.Object.setCoords'),
       showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),

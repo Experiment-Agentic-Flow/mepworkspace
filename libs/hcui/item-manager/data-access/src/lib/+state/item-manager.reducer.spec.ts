@@ -259,7 +259,7 @@ describe('Item Manager Reducer', () => {
 
   describe('Favorite Lists', () => {
     it('should load favorite lists and set favoriteListsLoaded to true', () => {
-      let mockFavoriteLists: FavoriteViewModel[] = [
+      let mockFavoriteLists = <any>[
         {
           id: '1001',
           name: 'List1',
@@ -294,7 +294,7 @@ describe('Item Manager Reducer', () => {
         favoriteLists: []
       };
 
-      let mockFavoriteList: FavoriteViewModel = {
+      let mockFavoriteList = <any>{
         id: '1001',
         name: 'List1',
         industry: DiscriminatorIndustry.Electrical
@@ -313,7 +313,7 @@ describe('Item Manager Reducer', () => {
         ]
       };
 
-      let mockFavoriteList: FavoriteViewModel = {
+      let mockFavoriteList = <any>{
         id: 'abc123',
         name: 'fave42',
         industry: DiscriminatorIndustry.Electrical
@@ -352,21 +352,6 @@ describe('Item Manager Reducer', () => {
       const action = ItemManagerActions.setBreadCrumbs(breadcrumbs);
       const newState: ItemManagerState = itemManagerReducer(initialState, action);
       expect(newState.breadCrumbs).toBe(breadcrumbs);
-    });
-  });
-
-  describe('setToolbarItems', () => {
-    it('should set the toolbar items into store', () => {
-        const toolbarItems: any[] = [
-          { text: "item1" }
-        ];
-        const initialState: ItemManagerState = <any>{
-          activeArea: null
-        };
-
-        const action = ItemManagerActions.setToolbarItems(toolbarItems);
-        const newState: ItemManagerState = itemManagerReducer(initialState, action);
-        expect(newState.toolbarItems).toBe(toolbarItems);
     });
   });
 

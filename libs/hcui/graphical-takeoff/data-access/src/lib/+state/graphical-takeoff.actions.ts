@@ -1,4 +1,4 @@
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { createAction, props } from '@ngrx/store';
 
 export const saveAnnotations = createAction('[GraphicalTakeoff] Save Annotations');
@@ -14,21 +14,21 @@ export const saveAnnotationsFailure = createAction(
 );
 
 export const updateScale = createAction(
-  '[GraphicalTakeoff] Update Scale',
+  '[GraphicalTakeoff] Update Estimate Line Items Scale',
   props<{ drawingId: string; scaleMultiplierRatio: number }>());
 
 export const updateScaleSuccess = createAction(
-  '[GraphicalTakeoff] Update Scale Success',
+  '[GraphicalTakeoff] Update Estimate Line Items Scale Success',
   props<{ drawingId: string }>()
 );
 
 export const updateScaleFailure = createAction(
-  '[GraphicalTakeoff] Update Scale Failure',
+  '[GraphicalTakeoff] Update Estimate Line Items Scale Failure',
   props<{ message: any }>()
 );
 
-export const auditTrailAndAnnotationsRefreshed = createAction(
-  '[GraphicalTakeoff] Audit Trail and Annotations Refreshed'
+export const auditTrailRefreshed = createAction(
+  '[GraphicalTakeoff] Audit Trail Refreshed'
 );
 
 export const updateAnnotationGroup = createAction(

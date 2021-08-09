@@ -60,7 +60,7 @@ import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
 import { ActionWithFeatureFlag } from '../orchestration.reducer';
-
+import * as ScalesActions from '@hcworkspace/shared/scales/data-access'
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
 
@@ -313,10 +313,11 @@ describe('LoginOrchestrationEffects', () => {
 
   it('should dispatch RequestInitialFeatureFlags on SessionAcquired action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
     actions$ = hot('a', { a: new SessionAcquired() });
-
-    expect(subject.fetchFlags$).toBeObservable(hot('a', { a: new RequestInitialFeatureFlags() }));
+    expect(subject.fetchFlags$).toBeObservable(
+      hot('(a)', {
+         a: new RequestInitialFeatureFlags(),
+      }));
   });
 
   it('should redirect to region page on SelectRegionForCompanySettings action', () => {
@@ -375,6 +376,28 @@ describe('LoginOrchestrationEffects', () => {
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       expect(subject.loadAnnotationsTemplateError$).toBeObservable(
+        hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() })
+      );
+    });
+  });
+
+  describe('loadScales$', () => {
+    it('should dispatch checkNextActionWithFeatureFlag on loadScalesSuccess action', () => {
+      actions$ = hot('a', { a: ScalesActions.loadScalesSuccess(<any>{}) });
+
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+      expect(subject.LoadScales$).toBeObservable(
+        hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() })
+      );
+    });
+
+    it('should dispatch checkNextActionWithFeatureFlag on loadScalesError action', () => {
+      actions$ = hot('a', { a: ScalesActions.loadScalesError() });
+
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+      expect(subject.LoadScales$).toBeObservable(
         hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() })
       );
     });

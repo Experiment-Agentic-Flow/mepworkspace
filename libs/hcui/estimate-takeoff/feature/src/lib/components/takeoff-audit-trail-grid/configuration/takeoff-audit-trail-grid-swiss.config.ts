@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
-import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
@@ -33,6 +33,7 @@ export class TakeoffAuditTrailGridSwissConfig {
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.workBreakdown,
+      this.columnDefinitions.drawing,
       this.columnDefinitions.quantity,
       this.columnDefinitions.price,
       this.columnDefinitions.discountMultiplier,

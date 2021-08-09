@@ -1,41 +1,44 @@
 import { browser } from 'protractor/built';
+import { CustomerHelper } from '../../../common/helpers/common/customer.helper';
 import { NavigationHelper } from '../../../common/helpers/common/navigation.helper';
 import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-manager.helper';
 import { ModalHelper } from '../../../common/helpers/item-manager/modal.helper';
 import * as commonResources from '../../../common/resources/common.resources.json';
 import * as itemManagerResources from '../../../common/resources/item-manager/item-manager.resources.json';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
-import { HeaderPage } from '../../../page-models/common/header.page';
 import { ItemLibraryPage } from '../../../page-models/item-manager/item-library/item-library.page';
 import { ItemManagerPage } from '../../../page-models/item-manager/item-manager.page';
 import { ModalPage } from '../../../page-models/item-manager/modal.page';
 
 describe('Add Item List', () => {
+  const _customerHelper = new CustomerHelper();
   const _itemLibraryPage = new ItemLibraryPage();
+  const _itemManagerHelper = new ItemManagerHelper();
+  const _itemManagerPage = new ItemManagerPage();
   const _modalPage = new ModalPage();
   const _modalHelper = new ModalHelper();
   const _navigationHelper = new NavigationHelper();
 
   beforeAll(async () => {
-    if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
+    if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.ItemManager();
     } else {
-      await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
+      await _navigationHelper.NavigateToMyContent();
     }
   });
 
   beforeEach(async () => {
-    await new ItemManagerHelper().DisplayAddNewItemListModal();
+    await _itemManagerHelper.DisplayAddNewItemListModal();
   });
 
   afterEach(async () => {
     await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await _itemManagerHelper.Cleanup();
+    await _navigationHelper.NavigateToMyContent();
   });
 
   afterAll(async () => {
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   describe('Modal Window - Element Requirements Scenarios', () => {
@@ -56,9 +59,10 @@ describe('Add Item List', () => {
 
   describe('Add Item List - Item List Name Scenarios', () => {
     afterEach(async () => {
-      await new ItemManagerPage().ClickDeleteButton();
-      await browser.sleep(1000);
-      await new ItemManagerPage().ClickDeleteButtonPopup();
+      await _itemManagerPage.ClickDeleteButton();
+      await browser.sleep(500);
+      await _itemManagerPage.ClickDeleteButtonPopup();
+      await browser.sleep(500);
     });
 
     it('Single alpha', async () => {

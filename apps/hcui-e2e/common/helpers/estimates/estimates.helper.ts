@@ -44,11 +44,9 @@ export class EstimatesHelper {
     }
   }
 
-  public async CreateFirstEstimate(estimate: Estimate, company?: string) {
+  public async CreateFirstEstimate(estimate: Estimate, company?: string, language?) {
     await this.EstimatesPage.ClickCreateYourFirstEstimateButton();
-    await browser.sleep(3000);
-    await this.CreateEstimate(estimate, company);
-    await browser.sleep(3000);
+    await this.CreateEstimate(estimate, company, language);
   }
 
   public async CreateSubsequentEstimate(estimate: Estimate) {
@@ -56,25 +54,27 @@ export class EstimatesHelper {
     await this.CreateEstimate(estimate);
   }
 
-  public async CreateEstimate(estimate: Estimate, company?: string) {
+  public async CreateEstimate(estimate: Estimate, company?: string, language?) {
     await this.CreateEstimatePage.EnterValueInEstimateNameTextbox(estimate.EstimateName);
-    await browser.sleep(3000);
     await this.CreateEstimatePage.EnterValueInEstimateIdTextbox(estimate.EstimateId);
-    await browser.sleep(3000);
 
     switch (company) {
       case CompanySettingsResources.CHMech:
       case CompanySettingsResources.CHElec:
         await this.CreateEstimatePage.ClickContentLanguageDropdown();
-        await browser.sleep(3000);
-        await this.CreateEstimatePage.ClickGermanContentLanguage();
+        if (language === 'German') {
+          await this.CreateEstimatePage.ClickGermanContentLanguage();
+        } else if (language === 'French') {
+          await this.CreateEstimatePage.ClickFrenchContentLanguage();
+        } else {
+          await this.CreateEstimatePage.ClickGermanContentLanguage();
+        }        
         break;
       default:
         break;
     }
-    await browser.sleep(3000);
+    
     await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.BidDate);
-    await browser.sleep(3000);
 
     switch (company) {
       case CompanySettingsResources.UKMech:
@@ -86,37 +86,31 @@ export class EstimatesHelper {
         // Added company as optional param so as to not break other tests
         // so US Mech, US Elec, CA Mech and CA Elec do not pass it
         await this.CreateEstimatePage.ClickDropDownArrowForLaborUnits();
-        await browser.sleep(3000);
         await this.CreateEstimatePage.SelectValueFromLaborUnitsCombobox(estimate.LaborUnits);
-        await browser.sleep(3000);
         await this.CreateEstimatePage.SelectMeasurementUnitsRadioButton(estimate.MeasurementUnits);
         break;
     }
-    await browser.sleep(3000);
 
     await this.CreateEstimatePage.ClickCreateEstimateButton();
-    await browser.sleep(3000);
+    await browser.sleep(500);
   }
 
   public async DeleteAllEstimates() {
-    await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
-    await browser.sleep(3000);
+    await this.NavigationHelper.NavigateToEstimates();
     const countOfEstimates = await this.EstimatesPage.CountOfElipsisIcon();
-    
-    await browser.sleep(3000);
-
+    await browser.sleep(500);
     for (let i = 0; i < (await countOfEstimates); i++) {
       await this.EstimatesPage.ClickElipsisIcon();
-      await browser.sleep(3000);
+      await browser.sleep(500);
       await this.EstimatesPage.ClickDeleteButton();
-      await browser.sleep(3000);
+      await browser.sleep(500);
       await this.EstimatesPage.ClickAreYouSureDeleteButton();
-      await browser.sleep(3000);
+      await browser.sleep(500);
     }
   }
 
   public async DeleteEstimate(estimateName: string) {
-    await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
+    await this.NavigationHelper.NavigateToEstimates();
     await this.EstimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
     await this.EstimatesPage.ClickElipsisIcon();
     await this.EstimatesPage.ClickDeleteButton();
@@ -125,24 +119,16 @@ export class EstimatesHelper {
 
   public async EditEstimate(estimate: Estimate) {
     await this.CreateEstimatePage.EnterValueInEstimateNameTextbox(estimate.EstimateName, true);
-    await browser.sleep(3000);
     await this.CreateEstimatePage.EnterValueInEstimateIdTextbox(estimate.EstimateId, true);
-    await browser.sleep(3000);
     await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.BidDate, true);
-    await browser.sleep(3000);
     await this.CreateEstimatePage.ClickDropDownArrowForLaborUnits();
-    await browser.sleep(3000);
     await this.CreateEstimatePage.SelectValueFromLaborUnitsCombobox(estimate.LaborUnits);
-    await browser.sleep(3000);
     await this.CreateEstimatePage.SelectMeasurementUnitsRadioButton(estimate.MeasurementUnits);
-    await browser.sleep(3000);
     await this.CreateEstimatePage.ClickCreateEstimateButton();
-    await browser.sleep(3000);
   }
 
   public async EditEstimateTest(estimate: Estimate, resultType: ResultType, field?: string, value?: string) {
     await this.EditEstimate(estimate);
-    await browser.sleep(3000);
     await this.ValidateEstimateTest(estimate, resultType, field, value);
   }
 
@@ -209,7 +195,7 @@ export class EstimatesHelper {
     }
 
     await new CreateEstimatePage().ClickCreateEstimateButton();
-    await browser.sleep(2500);
+    await browser.sleep(3500);
   }
 
   async ClickOnEstimate(estimateName: string) {

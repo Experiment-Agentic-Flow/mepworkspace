@@ -33,12 +33,14 @@ export class AddTakeoffItemSliderPage {
     assemblyDescription = element(by.id('itemDescription'));
     assemblyDescriptionTitle = this.assemblyDescription.element(by.css('div[class="takeoff-item-detail-title"]'));
     assemblyDescriptionContent = this.assemblyDescription.element(by.css('div[class="takeoff-item-detail-content"]'));
+    size = element(by.css('#sizeSelect .ng-input'));
+    selectSizeTwoFromDropdown = element(by.id('sizeSelect')).all(by.css('div[class="ng-option"]')).get(0);
     quantity = element(by.id('quantityInput-takeoff-add-item'));
     quantityInputBox = this.quantity.element(by.css('input[class="dx-texteditor-input"]'));
     workBreakdown = element(by.id('workBreakdownSelection'));
     workBreakdownInputBox = this.workBreakdown.element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
-    commitButton = element(by.id('submitQuantityForm-takeoff-add-item'));
-    cancelButton = element(by.id('cancelQuantityForm-takeoff-add-item'));
+    commitButton = element(by.id('addTakeoffItemSlider')).element(by.id('submitButton'));
+    cancelButton = element(by.id('addTakeoffItemSlider')).element(by.id('cancelButton'));
 
     async getAssemblyName(): Promise<string> {
         return await this.assemblyDescriptionContent.getText();
@@ -51,6 +53,7 @@ export class AddTakeoffItemSliderPage {
 
     async enterQuantity(quantity: string): Promise<void> {
         await this.quantity.click();
+        await browser.sleep(2000);
         await this.quantityInputBox.clear();
         await this.quantityInputBox.sendKeys(quantity);
     }
@@ -59,6 +62,12 @@ export class AddTakeoffItemSliderPage {
         await new EventHandler().Click(this.workBreakdownInputBox);
         await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(this.workBreakdownInputBox, 10000);
         await new EventHandler().sendKeys(workBreakdown+protractor.Key.ENTER,this.workBreakdownInputBox);
+    }
+
+    async selectSize(size: string): Promise<void> {
+        await new EventHandler().Click(this.size);
+        await browser.sleep(1000);
+        await new EventHandler().Click(this.selectSizeTwoFromDropdown);
     }
 
     async clickCommitButton(): Promise<void> {

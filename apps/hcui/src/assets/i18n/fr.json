@@ -18,15 +18,19 @@
   "deleteButton": "Supprimer",
   "deleteItem": "Supprimer l'article?",
   "warningDelete": "L'article sera supprimé définitivement.",
-  "quitEdit": "Quitter la modification?",
-  "quitCreate": "Quitter la création?",
-  "warningQuit": "Vos modifications ne seront pas enregistrées.",
+  "quitEdit": "Quitter la modification ?",
+  "quitCreate": "Quitter la création ?",
+  "warningQuit": "Vos modifications ne seront pas enregistrées",
   "quit": "Quitter",
   "stay": "Rester",
+  "yesDelete": "Oui, supprimer",
+  "permanentlyDeleteItem": "Supprimer définitivement l'article ?",
+  "yesQuit": "Oui, quitter",
+  "keepEditing": "Continuer la modification",
+  "keepCreating": "Continuer la création",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Tout",
-  "add": "Ajouter",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
@@ -80,7 +84,8 @@
     "estimateUpdated": "Offre mise à jour",
     "estimateCreated": "Offre créée",
     "languageGermanSwitzerland": "Allemand (Suisse)",
-    "languageFrenchSwitzerland": "Français (Suisse)"
+    "languageFrenchSwitzerland": "Français (Suisse)",
+    "laborUnitsUpdateError": "Erreur lors de la mise à jour des unités de main d'œuvre"
   },
   "menu": {
     "drawings": "Dessins",
@@ -226,9 +231,10 @@
   "newSummary": {
     "loadSummaryError": "Erreur lors du chargement des articles",
     "grid": {
-      "noDataText1": "Il n'y a pas d'articles à afficher. Accédez à",
+      "noDataClearFiltersText": "Il n'y a pas d'articles à afficher. Effacer les filtres",
+      "noDataText1_of_2": "Il n'y a pas d'articles à afficher. Accédez à",
       "noDataTextNavigateLink": "Saisie",
-      "noDataText2": "pour ajouter des articles.",
+      "noDataText2_of_2": "pour ajouter des articles",
       "totals": "Totaux",
       "options": {
         "reset": "Réinitialiser",
@@ -354,8 +360,16 @@
     "amp": "Gestion des comptes",
     "myContent": "Mes catalogues",
     "companySettings": "Paramètres de l'enterprise",
+    "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
-    "sites": "Sites"
+    "sites": "Sites",
+    "acountManagementNewNavigation":"Gérer mon compte Trimble",
+    "tooltip":{
+      "mainMenu": "Menu principal",
+      "home": "Accueil",
+      "help": "Aide",
+      "profile": "Profil"
+    }
   },
   "systems": {
     "title": "Définir vos systèmes",
@@ -478,7 +492,8 @@
         "totalIndirectLaborHours": "Total des heures de main d'œuvre indirecte",
         "totalIndirectLaborCost": "Coût total de main d'œuvre indirecte",
         "deleteIndirectLabor": "Supprimer la main d'œuvre indirecte"
-      }
+      },
+      "backToLabor": "Retour à la main d'oeuvre"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Ajouter un groupe de sous-traitants",
@@ -630,7 +645,7 @@
     },
     "drawingScale": {
       "noScaleSet": "Aucune échelle définie",
-      "isometricScaleName":"[Not To Scale / Isometric]",
+      "isometricScaleName": "[Not To Scale / Isometric]",
       "meters": "Mètres",
       "feet": "Pieds"
     },
@@ -678,6 +693,7 @@
     "itemDescriptionRequired": "La description est requise",
     "priceValidationMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
     "priceLaborValidationMessage": "L'Unité Main d'œuvre / Prix doit être un nombre supérieur à 0",
+    "changeNotSavedMessage": "Les modifications n'ont pas pu être enregistrées",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Référence catalogue",
@@ -713,7 +729,9 @@
         "greaterThanOrEqual": "Supérieur ou égal à",
         "between": "Entre"
       },
-      "workBreakdown": "Subdivision"
+      "workBreakdown": "Subdivision",
+      "drawing": "Dessin",
+      "noDrawing": "Aucun dessin"
     },
     "addItem": {
       "takeoffItem": "Ajouter un article",
@@ -730,7 +748,15 @@
       "noAssemblyItems": "Aucun article d'assemblage trouvé",
       "itemIs": "L'article est basé sur",
       "assemblyIs": "L'assemblage est",
-      "sizeRequired": "La dimension est requise"
+      "sizeRequired": "La dimension est requise",
+      "addAssemblyItem": "Ajouter un article d'assemblage",
+      "deleteAssemblyItem": "Supprimer un article d'assemblage",
+      "selectRowToDelete": "Pour supprimer un article, sélectionnez d'abord une ligne",
+      "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide",
+      "deleteItemFromAssembly": "Supprimer l'article de l'assemblage ?",
+      "delete": "Oui, supprimer",
+      "descriptionRequired": "La description est requise",
+      "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique"
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
@@ -756,7 +782,11 @@
     "footer": {
       "nextSummary": "Suivant: Aperçu"
     },
-    "linkedAnnotation": "Cette valeur est associée à une annotation et peut être uniquement modifiée sur le dessin."
+    "linkedAnnotation": "Cette valeur est associée à une annotation et peut être uniquement modifiée sur le dessin.",
+    "assemblyItemSearch": {
+      "title": "Ajouter l'article dans l'assemblage",
+      "add": "Ajouter"
+    }
   },
   "source": {
     "ItemLibrary": "Bibliothèque d'articles",
@@ -778,7 +808,7 @@
     "canBeginTakeoff": "pouvoir commencer le sélection",
     "annotateOnDrawingMessage": "Vous pouvez annoter sur le dessin à tout moment, sans avoir besoin de définir l'échelle",
     "customDrawingNotification": "Cliquez pour dessiner sur le dessin. Entrez la dimension de la longueur connue.",
-      "clickYellowButton": "Cliquez sur \"le bouton jaune \"",
+    "clickYellowButton": "Cliquez sur \"le bouton jaune \"",
     "toBeginTakeoff": " pour commencer la liste d'articles.",
     "clickSummaryToReview": "Lorsque vous avez terminé la saisie, cliquez sur Aperçu pour afficher une vue complète du matériel.",
     "grid": {
@@ -798,7 +828,8 @@
       "polygon": "[Polygon]",
       "dimension": "Dimension",
       "rectangleWorkspace": "[Rectangle Workspace]",
-       "rectangle": "Rectangle",
+      "polygonWorkspace": "[Polygon Workspace]",
+      "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",
       "note": "Note",
@@ -810,7 +841,7 @@
       "zoomOut": "Dézoomer",
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite"
-        },
+    },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
       "addDrawing": "Ajouter un dessin",
@@ -830,7 +861,7 @@
       "setScale": "Configurer l'échelle",
       "or": "- OU -",
       "drawScale": "Dessiner une échelle",
-       "dimension": "Dimension",
+      "dimension": "Dimension",
       "unitOfMeasurement": "Unité de mesure",
       "meters": "Mètres",
       "feet": "Pieds",
@@ -911,6 +942,8 @@
     "industryResetError": "Un erreur s'est produite. Veuillez réessayer."
   },
   "itemManager": {
+    "contentLanguage": "Langue du catalogue",
+    "select": "Sélectionner...",
     "namePlaceholder": "Entrer un nom",
     "industry": "Secteur",
     "addFavoriteListError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
@@ -930,6 +963,7 @@
     "editFolderName": "Modifier le nom du dossier",
     "editItemListName": "Modifier le nom de la liste d'articles",
     "editName": "Modifier le nom",
+    "edit": "Modifier",
     "delete": "Supprimer",
     "folder": "Dossier",
     "itemList": "Liste d'articles",
@@ -948,7 +982,7 @@
     "startTypingToFilter": "Commencer à taper pour filtrer",
     "loadItemListError": "Erreur lors du chargement de la liste des articles",
     "loadFavoriteError": "loadFavoriteError",
-    "saveFavoriteListItemError": "Failed to add item to the list",
+    "saveFavoriteListItemError": "Erreur lors de l'ajout de l'article dans la liste ",
     "saveFavoriteListItemSuccess": "Ajouté(s) avec succès dans la liste",
     "favoriteLists": "Listes préférées",
     "itemListDuplicateNameMessage": "Veuillez entrer un nom de liste d'éléments unique.",
@@ -961,7 +995,12 @@
       "addToListButton": "Ajouter dans la liste",
       "createList": "Créer une liste",
       "editList": "Modifier la liste",
-      "duplicateNameMessage": "Veuillez entrer un nom de répertoire préféré unique."
+      "duplicateNameMessage": "Veuillez entrer un nom de répertoire préféré unique.",
+      "seed": {
+        "editItemTooltip": "Impossible de modifier les listes fournies par Trimble",
+        "deleteItemTooltip": "Impossible de supprimer les listes fournies par Trimble",
+        "disabledButton": "Impossible de mettre à jour les listes fournies par Trimble"
+      }
     },
     "deleteFolderDialog": {
       "title": "Supprimer le dossier?",
@@ -1028,6 +1067,7 @@
     "perimeter": "Périmètre",
     "area": "Zone",
     "rectangleWorkspaceLabel": "[Workspace]",
+    "polygonWorkspaceLabel": "[Polygon Workspace]",
     "stickyNoteText": "Entrer votre note",
     "copy-paste": {
       "rulesWarningMessages": {
@@ -1204,7 +1244,8 @@
     "itemDescriptionPlaceholder": "Entrer la description de l'article",
     "itemNameRequired": "La description est requise",
     "catalogNumber": "Numéro d'article",
-    "catalogNumberPlaceholder": "Saisir la référence catalogue"
+    "catalogNumberPlaceholder": "Saisir la référence catalogue",
+    "itemDescriptionMustBeUnique": "Veuillez entrer une description de l'article unique"
   },
   "itemDetails": {
     "detailsSectionHeader": "Détails",
@@ -1223,6 +1264,9 @@
     "manufacturerPlaceholder": "Saisir le fabricant"
   },
   "workBreakdownStructure": {
+    "addTag": "Ajouter une étiquette",
+    "deleteTag": "Supprimer une étiquette",
+    "tagName": "Nom de l'étiquette",
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",
       "workBreakdownPlaceholder": "Filtrer ou ajouter un nouvelle étiquette",
@@ -1580,7 +1624,7 @@
     "removeItemTooltip": "Supprimer un article",
     "importList": "Liste d'importation"
   },
-  "leftNavigation":{
+  "leftNavigation": {
     "estimates": "Offres",
     "drawings": "Dessins",
     "systems": "Systèmes",
@@ -1591,9 +1635,9 @@
     "rentalEquipment": "Matériel de location",
     "generalExpenses": "Frais généraux",
     "subContractors": "Sous-traitants",
-    "finalPricing":"Prix final",
-    "myContent":"Mes catalogues",
-    "contacts":"Contacts",
-    "sites":"Sites"
+    "finalPricing": "Prix final",
+    "myContent": "Mes catalogues",
+    "contacts": "Contacts",
+    "sites": "Sites"
   }
 }

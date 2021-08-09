@@ -1,10 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { CloseoutFacade, EquipmentPayloadModel, RateType } from '@hcworkspace/hcui/closeout/data-access';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { EstimateCloseoutRentalEquipmentComponent } from './estimate-closeout-rental-equipment.component';
 import * as _ from 'lodash';
+import { Component, Input } from '@angular/core';
+
+@Component({ template: '', selector: 'mep-equipmenttab' })
+class EquipmentMockComponent {
+  @Input() currencySymbol$: Observable<string>;
+  @Input() currency$: Observable<string>;
+  @Input() payloadModel: EquipmentPayloadModel;
+}
 
 describe('EstimateCloseoutRentalEquipmentComponent', () => {
   const rentalEquipmentModelMock: EquipmentPayloadModel = {
@@ -33,8 +41,12 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
   const closeoutFacadeStub: CloseoutFacade = <any>{
     saveEquipment() {},
     loadEquipment() {},
+    unloadEquipment(){},
     get equipment$() {
       return of();
+    },
+    get loadedEquipment$() {
+      return of(true);
     },
   };
 
@@ -74,7 +86,7 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [EstimateCloseoutRentalEquipmentComponent],
+      declarations: [EstimateCloseoutRentalEquipmentComponent, EquipmentMockComponent],
       providers: [
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
@@ -115,6 +127,19 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
     expect(component.equipmentState).toEqual(rentalEquipmentModelMock);
   });
 
+  it('should not set rental equipment model with what is coming from the state when loadedEquipment is false', () => {
+    const fixture = TestBed.createComponent(EstimateCloseoutRentalEquipmentComponent);
+    const component = fixture.componentInstance;
+
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+    spyOnProperty(closeoutFacade, 'loadedEquipment$').and.returnValue(of(false));
+
+    fixture.detectChanges();
+
+    expect(component.updatedEquipmentPayload).toBeUndefined();
+    expect(component.equipmentState).toBeUndefined();
+  });
+
   it('should set currency symbol with what is coming from the state', () => {
     const expectedCurrencySymbol = '$';
     jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
@@ -152,6 +177,19 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
     component.ngOnDestroy();
 
     expect(component.alive).toEqual(false);
+  });
+
+  it('ngOnDestroy() should call unloadEquipment', () => {
+    const fixture = TestBed.createComponent(EstimateCloseoutRentalEquipmentComponent);
+    const component = fixture.componentInstance;
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+    const unloadSpy = spyOn(closeoutFacade, 'unloadEquipment');
+
+    fixture.detectChanges();
+
+    component.ngOnDestroy();
+
+    expect(unloadSpy).toHaveBeenCalled();
   });
 
   describe('handleEquipmentChange', () => {

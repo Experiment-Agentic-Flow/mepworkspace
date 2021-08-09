@@ -57,6 +57,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   value: number;
   index: number;
   isBusy$: Observable<boolean>;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
@@ -149,7 +150,8 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         this.selectedEstimate = estimates.find(estimate => estimate.id === finalPricing.estimateId);
       });
 
-      this.isBusy$ = this.closeoutFacade.isBusy$;
+    this.isBusy$ = this.closeoutFacade.isBusy$;
+    this.isNewApplicationNavigationEnabled$ = this.closeoutStateService.featureNewApplicationNavigation$;
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {
@@ -584,5 +586,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
     // Set some default values for the closeout nav/routing tracker
     this.closeoutFacade.setCloseoutNavModel({ startTab: 'labor', subSection: null });
     this.alive = false;
+    this.closeoutFacade.unloadGeneralExpense();
+    this.closeoutFacade.unloadEquipment();
   }
 }

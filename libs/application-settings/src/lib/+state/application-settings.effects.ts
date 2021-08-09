@@ -6,7 +6,7 @@ import { Actions, Effect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { ApplicationSettingsState } from './application-settings.reducer';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { switchMap, map, catchError, withLatestFrom, exhaustMap, tap } from 'rxjs/operators';
+import { switchMap, map, catchError, withLatestFrom, exhaustMap } from 'rxjs/operators';
 import { CompanySettingsService } from '../services/company-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import {
@@ -15,17 +15,11 @@ import {
   SaveCompanySettings,
   BuildCompanySettings,
   ApplicationSettingsError,
-  LoadUserAppSettings,
-  UserAppSettingsLoaded,
-  UserAppSettingsLoadError,
-  SaveUserAppSettings,
-  UserAppSettingsSaved,
-  UserAppSettingsSaveError,
   SelectRegionForCompanySettings,
   SetDefaultIndustrySetting,
   CompanySettingsSaved,
   SaveCompanyWbsForestSuccess,
-  SaveCompanyWbsForest
+  SaveCompanyWbsForest,
 } from './application-settings.actions';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { DataPersistence } from '@nrwl/angular';
@@ -34,14 +28,13 @@ import { AppSettingsStateService } from '../application-services/state.service';
 
 @Injectable()
 export class ApplicationSettingsEffects {
-
   @Effect()
   loadCompanySettings$ = this.actions$.pipe(
     ofType(AppSettingsActionTypes.LoadCompanySettings),
     withLatestFrom(this.stateService.selectedCustomer$),
     switchMap(([action, selectedCustomer]) => {
       return this.companySettingsService.getCompanySettings(selectedCustomer.accountId).pipe(
-        map(settings => {
+        map((settings) => {
           if (!settings.region) {
             return new SelectRegionForCompanySettings();
           } else if (settings.region && !settings.industry) {
@@ -51,7 +44,7 @@ export class ApplicationSettingsEffects {
         })
       );
     }),
-    catchError(error => {
+    catchError((error) => {
       this.handleError('Error loading company settings', error);
       return of(new ApplicationSettingsError(error));
     })
@@ -70,12 +63,11 @@ export class ApplicationSettingsEffects {
       );
     },
     onError: (action: SaveCompanySettings, error) => {
-      console.error('Error', error);
       if (action.payload.isEditMode) {
         this.toastService.error(this.translocoService.translate('region.industryResetError'));
       }
       return new ApplicationSettingsError(error);
-    }
+    },
   });
 
   @Effect()
@@ -85,11 +77,11 @@ export class ApplicationSettingsEffects {
     switchMap(([action, regionSettings]) => {
       const a: BuildCompanySettings = <BuildCompanySettings>action;
       return this.regionalSettingsService.buildSettings(a.payload.region, regionSettings).pipe(
-        map(settings => {
+        map((settings) => {
           a.payload.regionSettings = settings;
           return new SaveCompanySettings(a.payload);
         }),
-        catchError(error => {
+        catchError((error) => {
           this.handleError('Building the Company settings', error);
           return of(new ApplicationSettingsError(error));
         })
@@ -109,49 +101,18 @@ export class ApplicationSettingsEffects {
   @Effect()
   updateWbsForest$ = this.actions$.pipe(
     ofType<SaveCompanyWbsForest>(AppSettingsActionTypes.SaveCompanyWbsForest),
-    exhaustMap(action => {
+    exhaustMap((action) => {
       return this.companySettingsService.saveCompanySettings(action.payload).pipe(
-        map(settings => {
+        map((settings) => {
           return new SaveCompanyWbsForestSuccess(settings);
         }),
-        catchError(error => {
+        catchError((error) => {
           this.handleError('Set Wbs Forest Success', error);
           return of(new ApplicationSettingsError(error));
         })
       );
     })
   );
-
-  @Effect() loadUserAppSettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.LoadUserAppSettings, {
-    run: (action: LoadUserAppSettings, state: ApplicationSettingsState) => {
-      return this.userSettingsService.getUserAppData().pipe(
-        map(data => {
-          return new UserAppSettingsLoaded(data);
-        })
-      );
-    },
-
-    onError: (action: LoadUserAppSettings, error) => {
-      console.error('Error', error);
-      return new UserAppSettingsLoadError(error);
-    }
-  });
-
-  @Effect() saveUserAppSettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.SaveUserAppSettings, {
-    run: (action: SaveUserAppSettings, state: ApplicationSettingsState) => {
-      return this.userSettingsService.saveUserAppData(action.payload).pipe(
-        map(data => {
-          this.toastService.success(this.translocoService.translate('userSettings.userSettingssavedSuccess'));
-          return new UserAppSettingsSaved(data);
-        })
-      );
-    },
-
-    onError: (action: SaveUserAppSettings, error) => {
-      console.error('Error', error);
-      return new UserAppSettingsSaveError(error);
-    }
-  });
 
   private handleError(operation, error) {
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');

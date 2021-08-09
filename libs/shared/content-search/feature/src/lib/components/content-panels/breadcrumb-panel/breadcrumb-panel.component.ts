@@ -1,10 +1,11 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { takeWhile, map, withLatestFrom } from 'rxjs/operators';
+import { takeWhile, map, withLatestFrom, takeUntil } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
 import { SearchProviderFacade, SearchFilterFacade } from '@hcworkspace/shared/content-search/data-access';
 import { IBreadcrumbPanelComponent } from '@hcworkspace/shared/content-search/ui';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-content-search-breadcrumb-panel',
@@ -13,7 +14,7 @@ import { IBreadcrumbPanelComponent } from '@hcworkspace/shared/content-search/ui
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class BreadcrumbPanelComponent extends ContentPanelBase<IBreadcrumbPanelComponent> implements OnInit, OnDestroy {
-  private isAlive = true;
+  private readonly unsubscribe = new Subject<void>();
 
   constructor(
     private searchProviderFacade: SearchProviderFacade,
@@ -30,7 +31,7 @@ export class BreadcrumbPanelComponent extends ContentPanelBase<IBreadcrumbPanelC
   ngOnInit() {
     this.searchProviderFacade.selectedSearchProvider$
       .pipe(
-        takeWhile(() => this.isAlive),
+        takeUntil(this.unsubscribe),
         map(provider => provider.id)
       )
       .subscribe(providerId => {
@@ -38,14 +39,10 @@ export class BreadcrumbPanelComponent extends ContentPanelBase<IBreadcrumbPanelC
       });
   }
 
-  ngOnDestroy() {
-    this.isAlive = false;
-  }
-
   bindComponentInputs = (component: IBreadcrumbPanelComponent) => {
     this.searchFilterFacade.selectedFilterCategories$
       .pipe(
-        takeWhile(() => this.isAlive),
+        takeUntil(this.unsubscribe),
         map(selectedFilterCategories => selectedFilterCategories.map(filter => ({ name: filter?.filterHeading })))
       )
       .subscribe(breadcrumbs => {
@@ -56,8 +53,8 @@ export class BreadcrumbPanelComponent extends ContentPanelBase<IBreadcrumbPanelC
   bindComponentOutputs(component: IBreadcrumbPanelComponent) {
     component.itemSelected
       .pipe(
-        takeWhile(() => this.isAlive),
-        withLatestFrom(this.searchFilterFacade.selectedFilterCategories$)
+        takeUntil(this.unsubscribe),
+        withLatestFrom(this.searchFilterFacade.selectedFilterCategories$),
       )
       .subscribe(([index, selectedFilterCategories]) => {
         const selectedFilterCategoryIds = selectedFilterCategories.map(c => c.id);
@@ -65,5 +62,12 @@ export class BreadcrumbPanelComponent extends ContentPanelBase<IBreadcrumbPanelC
 
         this.searchFilterFacade.updateSelectedFilterCategories(prunedIds);
       });
+  }
+
+  componentBeforeInit() {
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
   }
 }

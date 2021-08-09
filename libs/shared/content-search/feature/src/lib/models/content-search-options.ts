@@ -1,4 +1,8 @@
-import { ActionsOptions } from '../components/content-panels/action-panel/action-panel-options';
+import { ContentSearchService } from '../services/content-search.service';
+import { ContentSearchProviderConfig } from './content-search-provider-config';
+import { ActionsOptions } from '../components/content-panels/action-panel/action-panel.options';
+import { SearchResultOptions } from '../components/content-panels/results-panel/results-panel.options';
+import { SearchOptions } from '../components/content-panels/search-panel/search-panel.options';
 
 /**
  * Options to customize the look and functionality of content search at initialization
@@ -6,33 +10,26 @@ import { ActionsOptions } from '../components/content-panels/action-panel/action
 export class ContentSearchOptions {
   constructor() {}
 
-  /** Allow search results to be retained after the search window/screen is no longer displayed. */
-  persistSearchState = false;
+  api?: ContentSearchService
 
-  /** Enable the filter panel to execute searches. This option is dependant on the provider supporting filter panel querying. */
-  showFilterPanel = true;
+  providers: ContentSearchProviderConfig[] = [];
 
-  /** Allows a search provider to be selected by default **/
-  selectedProviderKey: string = '';
+  breadcrumbsEnabled = true;
 
-  private _searchTerm = '';
-  /** Specify a search term that will used to execute a search automatically after initialization */
-  get searchTerm() {
-    return this._searchTerm;
-  }
-  set searchTerm(value: string) {
-    this._searchTerm = value ? value.trim() : '';
-  }
+  /** Set the selected search provider **/
+  selectedProviderKey = '';
 
   private _actions = new ActionsOptions();
-  /** Event streams emitted by content search */
   get actions() {
     return this._actions;
   }
+  private _search = new SearchOptions();
+  get search() {
+    return this._search;
+  }
 
-  /** Configuration options for the search results component */
-  searchResultComponent = {
-    enableColumnFilter: true,
-    pageSize: null,
-  };
+  private _searchresults = new SearchResultOptions();
+  get searchResults() {
+    return this._searchresults;
+  }
 }

@@ -23,10 +23,14 @@
   "warningQuit": "Vorgenommene Änderungen werden nicht gespeichert",
   "quit": "Beenden",
   "stay": "Bleiben",
+  "yesDelete": "Ja, löschen",
+  "permanentlyDeleteItem": "Artikel endgültig löschen?",
+  "yesQuit": "Ja, beenden",
+  "keepEditing": "Bearbeitung fortsetzen",
+  "keepCreating": "Erstellung fortsetzen",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Alle",
-  "add": "Hinzufügen",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -80,7 +84,8 @@
     "estimateUpdated": "Offerte aktualisiert",
     "estimateCreated": "Offerte erstellt",
     "languageGermanSwitzerland": "Deutsch (Schweiz)",
-    "languageFrenchSwitzerland": "Französisch (Schweiz)"
+    "languageFrenchSwitzerland": "Französisch (Schweiz)",
+    "laborUnitsUpdateError": "Fehler beim Aktualisieren der Arbeitseinheiten"
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -226,9 +231,10 @@
   "newSummary": {
     "loadSummaryError": "Fehler beim Laden von Artikeln",
     "grid": {
-      "noDataText1": "Keine Artikel zum Anzeigen vorhanden. Wechseln Sie zu",
+      "noDataClearFiltersText": "Keine Artikel zum Anzeigen vorhanden. Löschen Sie die Filter",
+      "noDataText1_of_2": "Keine Artikel zum Anzeigen vorhanden. Wechseln Sie zu",
       "noDataTextNavigateLink": "Stückliste",
-      "noDataText2": "und fügen Sie Artikel hinzu",
+      "noDataText2_of_2": "und fügen Sie Artikel hinzu",
       "totals": "Summe",
       "options": {
         "reset": "Zurücksetzen",
@@ -354,8 +360,16 @@
     "amp": "Kontoverwaltung",
     "myContent": "Meine Kataloge",
     "companySettings": "Unternehmenseinstellungen",
+    "graphicalTakeoffSettings": "Grafische Mengenermittlung Einstellungen",
     "contacts": "Kontakte",
-    "sites": "Standorte"
+    "sites": "Standorte",
+    "acountManagementNewNavigation":"MyTrimble-Konto verwalten",
+    "tooltip":{
+      "mainMenu": "Hauptmenü",
+      "home": "Startseite",
+      "help": "Hilfe",
+      "profile": "Profil"
+    }
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",
@@ -478,7 +492,8 @@
         "totalIndirectLaborHours": "Indirekte Arbeitsstunden insgesamt",
         "totalIndirectLaborCost": "Indirekte Arbeitskosten insgesamt",
         "deleteIndirectLabor": "Indirekte Arbeit löschen"
-      }
+      },
+      "backToLabor": "Zurück zu Arbeit"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Subunternehmergruppe hinzufügen",
@@ -630,7 +645,7 @@
     },
     "drawingScale": {
       "noScaleSet": "Kein Massstab gesetzt",
-      "isometricScaleName":"[Not To Scale / Isometric]",
+      "isometricScaleName": "[Not To Scale / Isometric]",
       "meters": "Meter",
       "feet": "Füße"
     },
@@ -679,6 +694,7 @@
     "itemDescriptionRequired": "Die Bezeichnung ist erforderlich",
     "priceValidationMessage": "Der Preis muss eine Zahl zwischen 0.00 und 99999.00 sein",
     "priceLaborValidationMessage": "Die Preis / Arbeitseinheit muss eine Zahl grösser als 0 sein",
+    "changeNotSavedMessage": "Änderungen konnten nicht gespeichert werden",
     "grid": {
       "source": "Quelle",
       "catalogueNumber": "Katalognummer",
@@ -714,7 +730,9 @@
         "greaterThanOrEqual": "Grösser oder gleich",
         "between": "Zwischen"
       },
-      "workBreakdown": "Gliederung"
+      "workBreakdown": "Gliederung",
+      "drawing": "Zeichnung",
+      "noDrawing": "Keine Zeichnung"
     },
     "addItem": {
       "takeoffItem": "Artikel hinzufügen",
@@ -731,7 +749,15 @@
       "noAssemblyItems": "Keine Baugruppenelemente gefunden",
       "itemIs": "Artikel ist",
       "assemblyIs": "Baugruppe ist",
-      "sizeRequired": "Abmessung ist erforderlich"
+      "sizeRequired": "Abmessung ist erforderlich",
+      "addAssemblyItem": "Baugruppenelement hinzufügen",
+      "deleteAssemblyItem": "Baugruppenelement löschen",
+      "selectRowToDelete": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
+      "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein",
+      "deleteItemFromAssembly": "Element aus Baugruppe löschen?",
+      "delete": "Ja, löschen",
+      "descriptionRequired": "Die Bezeichnung ist erforderlich",
+      "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
@@ -756,6 +782,10 @@
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
+    },
+    "assemblyItemSearch": {
+      "title": "Element zur Baugruppe hinzufügen",
+      "add": "Hinzufügen"
     }
   },
   "source": {
@@ -797,6 +827,7 @@
       "polygon": "[Polygon]",
       "dimension": "Abmessung",
       "rectangleWorkspace": "[Rectangle Workspace]",
+      "polygonWorkspace": "[Polygon Workspace]",
       "rectangle": "Rechteck",
       "circle": "Zirkel",
       "arrow": "Pfeil",
@@ -806,7 +837,7 @@
       "currentDrawing": "Aktuelle Zeichnung",
       "pan": "Schwenken",
       "zoomIn": "Vergrössern",
-      "zoomOut": "Verkleinern"   ,
+      "zoomOut": "Verkleinern",
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen"
@@ -829,7 +860,7 @@
       "chooseAScale": "Ein Masstab wählen",
       "setScale": "Masstab setzen",
       "or": "- ODER -",
-       "dimension": "Abmessung",
+      "dimension": "Abmessung",
       "unitOfMeasurement": "Masseinheit",
       "drawScale": "Manuelle Masstabs-Eingabe",
       "meters": "Meter",
@@ -911,6 +942,8 @@
     "industryResetError": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
   },
   "itemManager": {
+    "contentLanguage": "Katalogsprache",
+    "select": "Wählen...",
     "namePlaceholder": "Name eingeben",
     "industry": "Branche",
     "addFavoriteListError": "Beim Speichern der Artikelliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
@@ -930,6 +963,7 @@
     "editFolderName": "Ordnername bearbeiten",
     "editItemListName": "Name der Artikelliste bearbeiten",
     "editName": "Name bearbeiten",
+    "edit": "Bearbeiten",
     "delete": "Löschen",
     "folder": "Ordner",
     "itemList": "Artikelliste",
@@ -948,7 +982,7 @@
     "startTypingToFilter": "Zum Filtern Eingabe starten",
     "loadItemListError": "Fehler beim Laden der Artikelliste",
     "loadFavoriteError": "loadFavoriteError",
-    "saveFavoriteListItemError": "Failed to add item to the list",
+    "saveFavoriteListItemError": "Element konnte nicht zur Liste hinzugefügt werden",
     "saveFavoriteListItemSuccess": "Erfolgreich zur Liste hinzugefügt",
     "favoriteLists": "Favoritenlisten",
     "itemListDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Artikelliste ein.",
@@ -961,7 +995,12 @@
       "addToListButton": "Zur Liste hinzufügen",
       "createList": "Liste erstellen",
       "editList": "Liste bearbeiten",
-      "duplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein."
+      "duplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein.",
+      "seed": {
+        "editItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht bearbeitet werden",
+        "deleteItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht gelöscht werden",
+        "disabledButton": "Von Trimble zur Verfügung gestellte Listen können nicht aktualisiert werden"
+      }
     },
     "deleteFolderDialog": {
       "title": "Verzeichnis löschen?",
@@ -1028,6 +1067,7 @@
     "perimeter": "Umfang",
     "area": "Bereich",
     "rectangleWorkspaceLabel": "[Workspace]",
+    "polygonWorkspaceLabel": "[Polygon Workspace]",
     "stickyNoteText": "Ihr Hinweis eingeben",
     "copy-paste": {
       "rulesWarningMessages": {
@@ -1204,7 +1244,8 @@
     "itemDescriptionPlaceholder": "Artikelbeschreibung eingeben",
     "itemNameRequired": "Die Bezeichnung ist erforderlich",
     "catalogNumber": "Katalognummer",
-    "catalogNumberPlaceholder": "Katalognummer eingeben"
+    "catalogNumberPlaceholder": "Katalognummer eingeben",
+    "itemDescriptionMustBeUnique": "Geben Sie bitte eine eindeutige Artikelbeschreibung ein"
   },
   "itemDetails": {
     "detailsSectionHeader": "Details",
@@ -1223,6 +1264,9 @@
     "manufacturerPlaceholder": "Hersteller eingeben"
   },
   "workBreakdownStructure": {
+    "addTag": "Kennzeichen hinzufügen",
+    "deleteTag": "Kennzeichen löschen",
+    "tagName": "Kennzeichnen-Name",
     "workBreakdownSelection": {
       "workBreakdownSection": "Gliederung",
       "workBreakdownPlaceholder": "Filtern oder neue Kennzeichnung hinzufügen",
@@ -1580,7 +1624,7 @@
     "removeItemTooltip": "Artikel entfernen",
     "importList": "Liste importieren"
   },
-  "leftNavigation":{
+  "leftNavigation": {
     "estimates": "Offerten",
     "drawings": "Zeichnungen",
     "systems": "Systeme",
@@ -1591,9 +1635,9 @@
     "rentalEquipment": "Mietausrüstung",
     "generalExpenses": "Allgemeine Kosten",
     "subContractors": "Subunternehmer",
-    "finalPricing":"Endgültige Preisgestaltung",
-    "myContent":"Meine Kataloge",
-    "contacts":"Kontakte",
-    "sites":"Standorte"
+    "finalPricing": "Endgültige Preisgestaltung",
+    "myContent": "Meine Kataloge",
+    "contacts": "Kontakte",
+    "sites": "Standorte"
   }
 }

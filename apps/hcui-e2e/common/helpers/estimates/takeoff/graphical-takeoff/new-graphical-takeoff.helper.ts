@@ -1,27 +1,124 @@
 import { browser } from 'protractor';
+import { AnnotationHelper as AnnotationHelperUtils } from '../../../../../../../common_e2e_files/utils/annotationHelper.util';
+import { NavigationHelper } from '../../../../../common/helpers/common/navigation.helper';
 import { DrawingsHelper } from '../../../../../common/helpers/estimates/estimate-setup/drawings.helper';
 import { EstimatesHelper } from '../../../../../common/helpers/estimates/estimates.helper';
+import { FavoritesListsHelper } from '../../../../../common/helpers/item-manager/favorites-lists.helper';
+import * as CompanySettingsResources from '../../../../../common/resources/company-settings/company-settings.resources.json';
 import * as SearchTopaz from '../../../../../common/resources/estimates/takeoff/searchTopaz/search-topaz.resources.json';
+import * as PagesResources from '../../../../../common/resources/pages/pages.resources.json';
 import { SystemsPage } from '../../../../../page-models/estimates/estimate-setup/systems/systems.page';
 import { AuditTrailPage } from '../../../../../page-models/estimates/takeoff/audit-trail.page';
 import { NewGraphicalTakeoffPage } from '../../../../../page-models/estimates/takeoff/new-graphical-takeoff.page';
-import { AnnotationHelper } from '../../../common/annotations.helper';
-import { AnnotationHelper as AnnotationHelperUtils } from '../../../../../../../common_e2e_files/utils/annotationHelper.util';
+import { FavoritesListPage } from '../../../../../page-models/item-manager/favorites-lists/favorite-list.page';
 import { CustomItemPage } from '../../../../../page-models/item-manager/item-library/custom-item.page';
-import * as CompanySettingsResources from '../../../../../common/resources/company-settings/company-settings.resources.json';
-
+import { AnnotationHelper } from '../../../common/annotations.helper';
+import { LeftHandMenuPage } from '../../../../../page-models/common/left-hand-menu.page';
 export class NewGraphicalTakeoffHelper {
   constructor() {
     this.AnnotationHelper = new AnnotationHelper();
     this.AnnotationHelperUtils = new AnnotationHelperUtils();
+    this.AuditTrailPage = new AuditTrailPage();
     this.CustomItemPage = new CustomItemPage();
+    this.DrawingsHelper = new DrawingsHelper();
+    this.EstimatesHelper = new EstimatesHelper();
+    this.FavoritesListsHelper = new FavoritesListsHelper();
+    this.FavoritesListPage = new FavoritesListPage();
+    this.LeftHandMenuPage = new LeftHandMenuPage();
+    this.NavigationHelper = new NavigationHelper();
     this.NewGraphicalTakeoffPage = new NewGraphicalTakeoffPage();
+    this.SystemsPage = new SystemsPage();
   }
 
   AnnotationHelper: AnnotationHelper;
   AnnotationHelperUtils: AnnotationHelperUtils;
+  AuditTrailPage: AuditTrailPage;
   CustomItemPage: CustomItemPage;
+  DrawingsHelper: DrawingsHelper;
+  EstimatesHelper: EstimatesHelper;
+  FavoritesListsHelper: FavoritesListsHelper;
+  FavoritesListPage: FavoritesListPage;
+  LeftHandMenuPage: LeftHandMenuPage;
+  NavigationHelper: NavigationHelper;
   NewGraphicalTakeoffPage: NewGraphicalTakeoffPage;
+  SystemsPage: SystemsPage;
+
+  private async CommonStepsToGetToDrawingScale(estimate, region, drawing, scale, language?) {
+    await this.EstimatesHelper.CreateFirstEstimate(estimate, region, language);
+    await this.DrawingsHelper.UploadAnyDrawingFile(drawing);
+    await browser.sleep(6000);
+    await this.LeftHandMenuPage.ClickTakeoffLink();
+    await this.PowerNap();
+    await this.NewGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(scale);
+  }
+
+  private async CommonStepsToCompleteGraphicalTakeoff(
+    xArray,
+    yArray,
+    source2,
+    region,
+    isRightClickMenuCommit?,
+    measureType?
+  ) {
+    if (measureType === 'Length Based') {
+      await this.NewGraphicalTakeoffPage.ClickMeasureType();
+      await this.NewGraphicalTakeoffPage.ClickItemIsToSelect(measureType);
+    }
+    await browser.sleep(2000);
+    await this.AnnotationHelper.MoveMouseToXYCoordsArrayClick(xArray, yArray);
+    await browser.sleep(3000);
+
+    if (isRightClickMenuCommit === true) {
+      await this.AnnotationHelperUtils.rightClick();
+      await this.PowerNap();
+      await this.NewGraphicalTakeoffPage.ClickRighClickCommitItem();
+      await this.PowerNap();
+    } else {
+      await this.NewGraphicalTakeoffPage.ClickCommitButton();
+      await this.PowerNap();
+    }
+
+    await this.AuditTrailPage.WaitForBusySpinnerInSearchToDisappear(60000);
+    await this.NewGraphicalTakeoffPage.ClickAuditTrailButton();
+    await this.PowerNap();
+  }
+
+  public async AddFavoriteListToGraphicalTakeoff(
+    favoriteListName,
+    company,
+    source1,
+    itemToSearch,
+    estimate,
+    drawing,
+    scale,
+    item,
+    xArray,
+    yArray,
+    source2,
+    region,
+    isRightClickMenuCommit?,
+    measureType?,
+    language?
+  ) {
+    await this.FavoritesListsHelper.CreateFavoriteList(favoriteListName, region, source1, itemToSearch, language);
+    await this.NavigationHelper.NavigateToEstimates();
+
+    await this.CommonStepsToGetToDrawingScale(estimate, region, drawing, scale, language);
+    
+    await this.NewGraphicalTakeoffPage.ClickFavoritesIcon();
+    await this.NewGraphicalTakeoffPage.ClickFavoritesChevronRightIcon();
+    await this.FavoritesListPage.ClickCatalogNumberDisplayed();
+    await this.FavoritesListPage.ClickFavoritesTakeoffButton();
+
+    await this.CommonStepsToCompleteGraphicalTakeoff(
+      xArray,
+      yArray,
+      source2,
+      region,
+      isRightClickMenuCommit,
+      measureType
+    );
+  }
 
   public async AddAnyNewGraphicalTakeoffWithSearch(
     estimate,
@@ -35,127 +132,92 @@ export class NewGraphicalTakeoffHelper {
     isRightClickMenuCommit?,
     measureType?
   ) {
-    await new EstimatesHelper().CreateFirstEstimate(estimate, region);
-    await browser.sleep(3000);
-    await new DrawingsHelper().UploadAnyDrawingFile(drawing);
-    await browser.sleep(6000);
-    await new SystemsPage().ClickNextBeginTakeoffButton();
-    await browser.sleep(3000);
-    await this.NewGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(scale);
-    await browser.sleep(3000);
+
+    await this.CommonStepsToGetToDrawingScale(estimate, region, drawing, scale);
+
     await this.NewGraphicalTakeoffPage.ClickSearchIcon();
-    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickContentSource();
-    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickContentSourceToSelect(source);
-    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.EnterValueInTypeHereToSearchTextbox(item);
-    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickSearchButton();
-    await browser.sleep(3000);
-    await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(70000);
-    await browser.sleep(3000);
+    await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearch2ToDisappear(60000);
     await this.NewGraphicalTakeoffPage.ClickFirstRecordReturnedFromSearch();
-    await browser.sleep(3000);
+    await this.PowerNap();
     await this.NewGraphicalTakeoffPage.ClickTakeoffButton();
-    await browser.sleep(3000);
+    await browser.sleep(900);
 
-    if (measureType === 'Length Based') {
-      await this.NewGraphicalTakeoffPage.ClickMeasureType();
-      await this.NewGraphicalTakeoffPage.ClickItemIsToSelect(measureType);
-    }
-    await browser.sleep(3000);
-
-    await this.AnnotationHelper.MoveMouseToXYCoordsArrayClick(xArray, yArray);
-    await browser.sleep(3000);
-
-    if (isRightClickMenuCommit === true) {
-      await this.AnnotationHelperUtils.rightClick();
-      await browser.sleep(3000);
-      await this.NewGraphicalTakeoffPage.ClickRighClickCommitItem();
-      await browser.sleep(3000);
-    } else {
-      await this.NewGraphicalTakeoffPage.ClickCommitButton();
-      await browser.sleep(3000);
-    }
-
-    await new AuditTrailPage().WaitForBusySpinnerInSearchToDisappear(10000);
-    await browser.sleep(3000);
-    await this.NewGraphicalTakeoffPage.ClickAuditTrailButton();
-    await browser.sleep(3000);
+    await this.CommonStepsToCompleteGraphicalTakeoff(
+      xArray,
+      yArray,
+      source,
+      region,
+      isRightClickMenuCommit,
+      measureType
+    );
   }
 
   public async CreateCustomItemInTakeoff(estimate, drawing, scale, xArray, yArray, region, customItems) {
-    await new EstimatesHelper().CreateFirstEstimate(estimate, region);
-    await browser.sleep(3000);
-    await new DrawingsHelper().UploadAnyDrawingFile(drawing);
-    await browser.sleep(3000);
-    await new SystemsPage().ClickNextBeginTakeoffButton();
-    await browser.sleep(3000);
-    await this.NewGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(scale);
-    await browser.sleep(3000);
+    await this.CommonStepsToGetToDrawingScale(estimate, region, drawing, scale);
+
     await this.NewGraphicalTakeoffPage.ClickCustomItemButton();
-    await browser.sleep(3000);
+    await this.PowerNap();
     await this.NewGraphicalTakeoffPage.ClickCreateItemButton();
-    await browser.sleep(3000);
+    await this.PowerNap();
     await this.CustomItemPage.EnterValueInItemDescriptionTextbox(customItems[0]);
-    await browser.sleep(3000);
+    await this.PowerNap();
     await this.CustomItemPage.EnterValueInCatalogNumber(customItems[1]);
-    await browser.sleep(3000);
+    await this.PowerNap();
     await this.CustomItemPage.ClickQuantityIsGraphicalSelectorDropdown();
-    await browser.sleep(3000);
+    await this.PowerNap();
     await this.CustomItemPage.SelectLengthBasedGraphical();
-    await browser.sleep(3000);
+    await this.PowerNap();
 
     switch (region) {
+      case CompanySettingsResources.USMech:
       case CompanySettingsResources.USElec:
       case CompanySettingsResources.CAElec:
       case CompanySettingsResources.UKElec:
       case CompanySettingsResources.UKMech:
         await this.CustomItemPage.EnterValueInSizeOneTextbox(customItems[2]);
-        await browser.sleep(3000);
+        await this.PowerNap();
         await this.CustomItemPage.EnterValueInSizeTwoTextbox(customItems[3]);
-        await browser.sleep(3000);
+        await this.PowerNap();
         await this.CustomItemPage.EnterValueInSizeThreeTextbox(customItems[4]);
-        await browser.sleep(3000);
+        await this.PowerNap();
         await this.CustomItemPage.EnterValueInItemTypeGraphicalTextbox(customItems[5]);
-        await browser.sleep(3000);
+        await this.PowerNap();
         break;
       default:
         break;
     }
-    
+
     await this.CustomItemPage.EnterValueInManufacturerGraphicalTextbox(customItems[6]);
-    await browser.sleep(3000);
+    await this.PowerNap();
     await this.CustomItemPage.EnterValueInPriceGraphicalTextbox(customItems[7]);
-    await browser.sleep(3000);
+    await this.PowerNap();
     await this.CustomItemPage.EnterValueInPriceLaborUnitGraphicalTextbox(customItems[8]);
-    await browser.sleep(3000);
+    await this.PowerNap();
     await this.CustomItemPage.EnterValueInLaborGraphicalTextbox(customItems[9]);
-    await browser.sleep(3000);
+    await this.PowerNap();
     await this.AnnotationHelper.MoveMouseToXYCoordsArrayClick(xArray, yArray);
-    await browser.sleep(3000);
+    await this.PowerNap();
     await this.NewGraphicalTakeoffPage.ClickCreateAndCommitGraphicalButton();
-    await browser.sleep(3000);
-    await new AuditTrailPage().WaitForBusySpinnerInSearchToDisappear(10000);
-    await browser.sleep(3000);
+    await this.PowerNap();
+    await this.AuditTrailPage.WaitForBusySpinnerInSearchToDisappear(60000);
+    await this.PowerNap();
     await this.NewGraphicalTakeoffPage.ClickCustomItemButton();
-    await browser.sleep(3000);
+    await this.PowerNap();
     await this.NewGraphicalTakeoffPage.ClickAuditTrailButton();
-    await browser.sleep(3000);
+    await this.PowerNap();
   }
 
-  public async SearchForManufacturers(scale, itemToSearch, source) {
-    await this.NewGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(scale);
-    await browser.sleep(3000);
+  public async SearchForManufacturers(scale, itemToSearch, source, estimate, drawing) {
+    await this.CommonStepsToGetToDrawingScale(estimate, null, drawing, scale);
+
     await this.NewGraphicalTakeoffPage.ClickSearchIcon();
-    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickContentSource();
-    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickContentSourceToSelect(source);
-    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.EnterValueInTypeHereToSearchTextbox(itemToSearch);
-    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickSearchButton();
     await browser.sleep(3000);
     if (itemToSearch === SearchTopaz.TrimbleGeneric) {
@@ -165,14 +227,17 @@ export class NewGraphicalTakeoffHelper {
       // which results in a hung test that never cleans up and keeps the window open
       await browser.sleep(90000);
     }
-    await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(30000);
+    await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(60000);
+    await browser.sleep(3000);
   }
 
-  public async SearchForManufacturersAndFilter(scale, takeoffList, itemToSearch) {
-    await this.SearchForManufacturers(scale, takeoffList, itemToSearch);
-    await browser.sleep(3000);
+  public async SearchForManufacturersAndFilter(scale, takeoffList, itemToSearch, estimate, drawing) {
+    await this.SearchForManufacturers(scale, takeoffList, itemToSearch, estimate, drawing);
     await this.NewGraphicalTakeoffPage.ClickManufacturerFilterIcon();
-    await browser.sleep(3000);
-    await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(90000);
+    await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(60000);
+  }
+
+  private async PowerNap() {
+    await browser.sleep(500);
   }
 } // end NewGraphicalTakeoffHelper

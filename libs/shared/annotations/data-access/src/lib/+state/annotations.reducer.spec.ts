@@ -1,12 +1,10 @@
 import { annotationsReducer, AnnotationsState, initialState } from './annotations.reducer';
 import * as annotationsActions from './annotations.actions';
-import { Annotation } from '../models/annotation.model';
-import { AnnotationGroup } from '../models/annotation-group.model';
+import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models'; 
+import { Guid } from 'guid-typescript';
 
 describe('Annotations Reducer', () => {
-  beforeEach(() => {});
-
   describe('default', () => {
     it('should return init state', () => {
       const action = {} as any;
@@ -17,6 +15,28 @@ describe('Annotations Reducer', () => {
   });
 
   describe('loadAnnotationsTemplateSuccess$', () => {
+    it('should set annotationsTemplate in state if loadAnnotationsTemplateSuccess action is executed', () => {
+      const template = <any>{
+        id: '',
+        linePattern: '',
+        stroke: '',
+        type: 'triangle',
+        version: '1',
+        originX: 'center',
+        originY: 'center',
+        left: '-240.67',
+        top: '-115.68',
+        width: 20,
+        height: 20,
+        fill: '#A51D25',
+      };
+
+      const action = annotationsActions.loadAnnotationsTemplateSuccess(template);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.annotationsTemplate).toEqual(template);
+    });
+
     it('should set annotationsTemplate in state if loadAnnotationsTemplateSuccess action is executed', () => {
       const template = <any>{
         id: '',
@@ -57,26 +77,40 @@ describe('Annotations Reducer', () => {
       expect(result.currentAnnotation).toEqual(mockNewAnnotationGroup);
     });
 
-    it('should create a new annotation group in the state with a new id if none is provided', () => {
+    it('should set a newly created id if the action group does not have one set', () => {
+      spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
+
       const mockNewAnnotationGroup: AnnotationGroup = {
-        id: null,
-        annotations:[],
-        drawingId:'222',
+        id: '',
+        annotations: [],
+        drawingId: '222',
         estimateId: '333',
         estimateLineItemId: '999',
-        measureType: 'count'
-      }
-
+        measureType: 'count',
+      };
       const action = annotationsActions.createAnnotationGroup(mockNewAnnotationGroup);
       const result: AnnotationsState = annotationsReducer(initialState, action);
+
       expect(result).toBeDefined();
-      expect(result.currentAnnotation.id).not.toBeNull();
+      expect(result.currentAnnotation).toEqual({
+        ...mockNewAnnotationGroup,
+        id: 'new-guid',
+      });
+    });
+  });
+
+  describe('loadAnnotationsTemplate', () => {
+    it('should reset state to initial', () => {
+      const action = annotationsActions.loadAnnotationsTemplate();
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result).toEqual(initialState);
     });
   });
 
   describe('updateCurrentAnnotationGroup', () => {
     it('should update the current annotation in state', () => {
-      const mockPayload: Annotation[] = <any>[
+      const annotations: Annotation[] = <any>[
         {
           id: '',
           type: '',
@@ -102,10 +136,20 @@ describe('Annotations Reducer', () => {
           height: 65
         }
       ];
-      const action = annotationsActions.updateCurrentAnnotationGroup(mockPayload);
+      const detailScaleMultiplier = 2.1;
+      const workspaceId = 'work-id';
+
+      const action = annotationsActions.updateCurrentAnnotationGroup({
+        annotations,
+        detailScaleMultiplier,
+        workspaceId,
+      });
       const result: AnnotationsState = annotationsReducer(initialState, action);
+
       expect(result).toBeDefined();
-      expect(result.currentAnnotation.annotations).toEqual([...mockPayload]);
+      expect(result.currentAnnotation.annotations).toEqual([...annotations]);
+      expect(result.currentAnnotation.detailScaleMultiplier).toBe(detailScaleMultiplier);
+      expect(result.currentAnnotation.workspaceId).toBe(workspaceId);
     });
   });
 
@@ -443,5 +487,36 @@ describe('Annotations Reducer', () => {
       const result: AnnotationsState =  annotationsReducer(state, annotationsActions.clearActiveCanvasCommand());
       expect(result.activeCommand).toEqual(null);
     })
-  })
+  })  
+  
+  describe('updateAnnotationScale', () => {
+    it('should set isAnnotationScaleUpdated as false when updateAnnotationScale action is executed', () => {
+      const state = <any>{...initialState, isAnnotationScaleUpdated: true};
+      const action = annotationsActions.updateAnnotationScale('mock-id', 2);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.isAnnotationScaleUpdated).toBe(false);
+    });
+  });
+
+  describe('updateAnnotationScaleSuccess', () => {
+    it('should set isAnnotationScaleUpdated as true when updateAnnotationScaleSuccess action is executed', () => {
+      const state = <any>{...initialState, isAnnotationScaleUpdated: false};
+      const action = annotationsActions.updateAnnotationScaleSuccess('mock-id', 2);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.isAnnotationScaleUpdated).toBe(true);
+    });
+  });
+
+  describe('updateAnnotationScaleFailure', () => {
+    it('should set isAnnotationScaleUpdated as true when updateAnnotationScaleFailure action is executed', () => {
+      const state = <any>{...initialState, isAnnotationScaleUpdated: true};
+      const action = annotationsActions.updateAnnotationScaleFailure(<any>{});
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.isAnnotationScaleUpdated).toBe(false);
+    });
+  });
+
 });

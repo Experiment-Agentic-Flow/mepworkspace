@@ -5,7 +5,7 @@
 import { SearchFilterCategory, FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { createAction, props } from '@ngrx/store';
 
-export const loadManufacturersAndCategories = createAction('[TreeView] LOAD_ALL_MANUFACTURERS_AND_CATEGORIES');
+export const loadManufacturersAndDisciplines = createAction('[TreeView] LOAD_ALL_MANUFACTURERS_AND_DISCIPLINES');
 
 export const loadManufacturerOrCategoryFilteredList = createAction(
   '[TreeView] LOAD_MANUFACTURER_OR_CATEGORY_FILTERED_LIST',
@@ -57,15 +57,13 @@ export const changeSelectedManufacturer = createAction(
   props<{ selected: string[] }>()
 );
 
-export const changeSelectedCategory = createAction('[Entity] CHANGE_SELECTED_CATEGORY', props<{ selected: string }>());
-
-export const changeSelectedComponentGroup = createAction(
-  '[Entity] CHANGE_SELECTED_COMPONENT_GROUP',
+export const changeSelectedDiscipline = createAction(
+  '[Entity] CHANGE_SELECTED_DISCIPLINE',
   props<{ selected: string }>()
 );
 
-export const changeSelectedProductClass = createAction(
-  '[Entity] CHANGE_SELECTED_PRODUCT_CLASS',
+export const changeSelectedComponentGroup = createAction(
+  '[Entity] CHANGE_SELECTED_COMPONENT_GROUP',
   props<{ selected: string }>()
 );
 
@@ -81,7 +79,9 @@ export const changeSelectedProductSeries = createAction(
 
 export const changeSelectedDiameter = createAction('[Entity] CHANGE_SELECTED_DIAMETER', props<{ selected: string }>());
 
-export const changeSelectedManufacturerOrCategory = createAction('[Entity] CHANGE_SELECTED_MANUFACTURER_OR_CATEGORY');
+export const changeSelectedManufacturerOrDiscipline = createAction(
+  '[Entity] CHANGE_SELECTED_MANUFACTURER_OR_DISCIPLINE'
+);
 
 export const changeFilterProperties = createAction(
   '[Entity] CHANGE_FILTER_PROPERTIES',

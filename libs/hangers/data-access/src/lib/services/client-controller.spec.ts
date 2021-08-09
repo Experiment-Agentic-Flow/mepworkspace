@@ -2,12 +2,25 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { Injectable } from '@angular/core';
 import { inject, TestBed } from '@angular/core/testing';
+import { DotNetRequestMessageService } from 'web-browser-bridge';
 
 import { ClientController } from './client-controller';
 
 describe('HangersConfigService', () => {
-  beforeEach(() => TestBed.configureTestingModule({}));
+  @Injectable()
+  class MessageHandlerMock extends DotNetRequestMessageService {
+    public messageHandlerAvailable(): boolean {
+      return true;
+    }
+  }
+
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [{ provide: DotNetRequestMessageService, useClass: MessageHandlerMock }],
+    })
+  );
 
   it('should be created', inject([ClientController], (service: ClientController) => {
     expect(service).toBeTruthy();
@@ -32,8 +45,24 @@ describe('HangersConfigService', () => {
   describe('isAvailable', () => {
     it('should be true', () => {
       const subject = TestBed.inject(ClientController);
+      const messageService = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
+      spyOn(messageService, 'messageHandlerAvailable').and.callFake(() => true);
+
       const res = subject.isAvailable();
+
       expect(res).toEqual(true);
+    });
+  });
+
+  describe('applyModel', () => {
+    it('should send Request', () => {
+      const subject = TestBed.inject(ClientController);
+      const messageService = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
+      const spyMessageService = spyOn(messageService, 'sendRequest');
+
+      subject.applyModel();
+
+      expect(spyMessageService).toHaveBeenCalledTimes(1);
     });
   });
 });

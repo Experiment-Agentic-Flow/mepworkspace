@@ -1,8 +1,7 @@
 import { createSelector } from '@ngrx/store';
-import { getfeatureState } from '../content-search.reducer';
-import { __core_private_testing_placeholder__ } from '@angular/core/testing';
+import { ContentSearchState } from '../content-search.reducer';
 
-const searchState = createSelector(getfeatureState, (state) => state.search);
+export const searchState = (state: ContentSearchState) => state.search;
 
 export const getSearchTerm = createSelector(searchState, (state) => state.searchTerm);
 

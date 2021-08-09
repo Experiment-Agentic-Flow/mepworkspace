@@ -41,15 +41,21 @@
   }
 
   .sidebar-collapsed ::ng-deep .menu-children {
+    display: none;
     position: fixed;
     z-index: 1000;
-    margin-left: 5px;
-    width: 30px;
+    margin-left: 56px;
+    width: 200px;
     margin-top: -40px;
+    height: 40px;
     a {
       width: 100%;
       background: $col_trimble_blue_dark;
     }
+  }
+
+  .sidebar-collapsed ::ng-deep .menu-children.menu-children-expanded {
+    display: block;
   }
 
   .sidebar-collapsed ::ng-deep .menu-expanded {
@@ -63,8 +69,11 @@
   }
   .sidebar-collapsed ::ng-deep #left-sidebar {
     ::ng-deep .menu-toggle-arrow {
-      margin: 14px 0 0 0;
+      margin: 13px 0 0 0;
     }
+  }
+  .sidebar-collapsed ::ng-deep .menu-active .menu-icon-children {
+    padding-left: 11px;
   }
 }
 

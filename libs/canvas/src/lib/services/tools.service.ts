@@ -787,6 +787,25 @@ export class ToolsService implements OnDestroy {
         });
 
         tools.push({
+          id: 'canvasPolygonWorkspace',
+          type: TOOL_TYPE.annotation,
+          command: COMMAND.drawAnnotation,
+          category: TOOL_CATEGORY.annotations,
+          executeImmediately: true,
+          name: this.translocoService.translate('takeoff.footer.polygonWorkspace'),
+          tool: {
+            name: 'polygonWorkspace',
+            style: {
+              label: this.translocoService.translate('canvas.polygonWorkspaceLabel'),
+            },
+          },
+          cssIcon: 'fa fa-draw-polygon',
+          enabled: true,
+          active: false,
+          order: 90,
+        });
+
+        tools.push({
           id: 'canvasToolManualCount',
           type: TOOL_TYPE.annotation,
           command: COMMAND.drawAnnotation,
@@ -797,7 +816,6 @@ export class ToolsService implements OnDestroy {
             name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
             isAddition: false,
             groupId: '',
-            activeSymbolPath: '',
           },
           cssIcon: 'fas fa-grip-horizontal',
           enabled: true,

@@ -34,27 +34,26 @@ describe('DetailsComponent', () => {
     },
   };
   const mockedFilterProperties = {
-    manufacturers: ["mockedManufacturer"],
-    category: "mockedCategory",
-    componentGroup: "mockedGroup",
-    productClass: "mockedProductClass",
-    productType: "mockedProductType",
-    productSeries: "mockedProductSeries",
-    diameter: "mockedDiameter"
+    manufacturers: ['mockedManufacturer'],
+    discipline: 'mockedDiscipline',
+    componentGroup: 'mockedGroup',
+    productType: 'mockedProductType',
+    productSeries: 'mockedProductSeries',
+    diameter: 'mockedDiameter',
   };
   const dataSourceMock = [
     {
       data: undefined,
-      label: "Manufacturers"
+      label: 'Manufacturers',
     },
     {
       data: undefined,
-      label: "Product Series"
+      label: 'Product Series',
     },
     {
       data: undefined,
-      label: "Diameters"
-    }
+      label: 'Diameters',
+    },
   ];
 
   beforeEach(() => {
@@ -83,9 +82,9 @@ describe('DetailsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('initializeFilters', ()=>{
+  it('initializeFilters', () => {
     const expectedFiltersLength = 3;
-    component.filterProperties = { ...mockedFilterProperties, manufacturers: []};
+    component.filterProperties = { ...mockedFilterProperties, manufacturers: [] };
     spyOn(service, 'getAllManufacturersForFilters').and.returnValue(Promise.resolve(['manufacturerMock']));
     spyOn(service, 'getAllProductSeries').and.returnValue(Promise.resolve(['productSeriesMock']));
     spyOn(service, 'getAllDiameters').and.returnValue(Promise.resolve(['diametersMock']));
@@ -98,9 +97,9 @@ describe('DetailsComponent', () => {
     expect(service.getAllDiameters).toHaveBeenCalledTimes(1);
   });
 
-  it('initializeFilters with manufacturers', ()=>{
+  it('initializeFilters with manufacturers', () => {
     const expectedFiltersLength = 2;
-    component.filterProperties = mockedFilterProperties
+    component.filterProperties = mockedFilterProperties;
     spyOn(service, 'getAllManufacturersForFilters').and.returnValue(Promise.resolve(['manufacturerMock']));
     spyOn(service, 'getAllProductSeries').and.returnValue(Promise.resolve(['productSeriesMock']));
     spyOn(service, 'getAllDiameters').and.returnValue(Promise.resolve(['diametersMock']));
@@ -113,36 +112,24 @@ describe('DetailsComponent', () => {
     expect(service.getAllDiameters).toHaveBeenCalledTimes(1);
   });
 
-  using.cases(
-    [
-      Promise.reject(['manufacturerMock']),
-      Promise.resolve(['productSeriesMock']),
-      Promise.resolve(['diameters'])
+  using
+    .cases(
+      [Promise.reject(['manufacturerMock']), Promise.resolve(['productSeriesMock']), Promise.resolve(['diameters'])],
+      [Promise.resolve(['manufacturerMock']), Promise.reject(['productSeriesMock']), Promise.resolve(['diameters'])],
+      [Promise.resolve(['manufacturerMock']), Promise.resolve(['productSeriesMock']), Promise.reject(['diameters'])]
+    )
+    .it('initializeFilters with errors', (manufacturers, productSeries, diameters) => {
+      component.filterProperties = { ...mockedFilterProperties, manufacturers: [] };
+      spyOn(service, 'getAllManufacturersForFilters').and.returnValue(manufacturers);
+      spyOn(service, 'getAllProductSeries').and.returnValue(productSeries);
+      spyOn(service, 'getAllDiameters').and.returnValue(diameters);
 
-    ],
-    [
-      Promise.resolve(['manufacturerMock']),
-      Promise.reject(['productSeriesMock']),
-      Promise.resolve(['diameters'])
-    ],
-    [
-      Promise.resolve(['manufacturerMock']),
-      Promise.resolve(['productSeriesMock']),
-      Promise.reject(['diameters'])
-    ]
-  )
-  .it('initializeFilters with errors', (manufacturers, productSeries, diameters)=>{
-    component.filterProperties = { ...mockedFilterProperties, manufacturers: []};
-    spyOn(service, 'getAllManufacturersForFilters').and.returnValue(manufacturers);
-    spyOn(service, 'getAllProductSeries').and.returnValue(productSeries);
-    spyOn(service, 'getAllDiameters').and.returnValue(diameters);
+      component.initializeFilters();
 
-    component.initializeFilters();
-    
-    expect(service.getAllManufacturersForFilters).toHaveBeenCalledTimes(1);
-    expect(service.getAllProductSeries).toHaveBeenCalledTimes(1);
-    expect(service.getAllDiameters).toHaveBeenCalledTimes(1);
-  });
+      expect(service.getAllManufacturersForFilters).toHaveBeenCalledTimes(1);
+      expect(service.getAllProductSeries).toHaveBeenCalledTimes(1);
+      expect(service.getAllDiameters).toHaveBeenCalledTimes(1);
+    });
 
   using
     .cases([{ error: 'errorMock' }, 2], [{ error: undefined }, 0])
@@ -159,11 +146,7 @@ describe('DetailsComponent', () => {
     });
 
   using
-    .cases(
-      ['VALVE', mapper.valvesDetailsMap],
-      ['PUMP', mapper.pumpsDetailsMap],
-      ['FLANGE', mapper.flangeDetailsMap]
-    )
+    .cases(['VALVE', mapper.valvesDetailsMap], ['PUMP', mapper.pumpsDetailsMap], ['FLANGE', mapper.flangeDetailsMap])
     .it('mapEntity', (category, expectedMap) => {
       (component as any).mapEntity(category);
       expect(component.showDetailProperties).toEqual(expectedMap);
@@ -177,19 +160,19 @@ describe('DetailsComponent', () => {
             EntityListMocks.parsedValve,
             EntityListMocks.parsedValve,
             EntityListMocks.parsedValve,
-            EntityListMocks.parsedValve
+            EntityListMocks.parsedValve,
           ],
-          usedFilters: mockedFilterProperties
+          usedFilters: mockedFilterProperties,
         },
         {
           entitiesResulted: [
             EntityListMocks.parsedValve,
             EntityListMocks.parsedValve,
             EntityListMocks.parsedValve,
-            EntityListMocks.parsedValve
+            EntityListMocks.parsedValve,
           ],
-          isNextPage: true
-        }
+          isNextPage: true,
+        },
       ],
       [
         {
@@ -197,18 +180,18 @@ describe('DetailsComponent', () => {
             EntityListMocks.parsedValve,
             EntityListMocks.parsedValve,
             EntityListMocks.parsedValve,
-            EntityListMocks.parsedValve
+            EntityListMocks.parsedValve,
           ],
-          usedFilters: undefined
+          usedFilters: undefined,
         },
         {
           entitiesResulted: null,
-          isNextPage: true
-        }
+          isNextPage: true,
+        },
       ]
     )
     .it('loadCallback', async (data, expectedResult) => {
-      component.filterProperties = mockedFilterProperties
+      component.filterProperties = mockedFilterProperties;
       spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.resolve(data));
 
       var result = await component.loadCallback();
@@ -217,34 +200,47 @@ describe('DetailsComponent', () => {
     });
 
   it('loadCallBack Error', async () => {
-    component.currentError = { error: "mock", message: "mock" };
-    
+    component.currentError = { error: 'mock', message: 'mock' };
+
     var result = await component.loadCallback();
-    
+
     expect(result).toBeUndefined();
   });
 
-  using.cases(
-    [{ componentId: 0 }, { componentId : 0, files : [{downloadUrl : "mockedTrimBimUrl"}, {downloadUrl: "mockedImageUrl"}] },  1],
-    [{ componentId: 1 }, { componentId : 0, files : [{downloadUrl : "mockedTrimBimUrl"}, {downloadUrl: "mockedImageUrl"}] },  1],
-    [{ componentId: 0 }, { componentId : 0, files : [{downloadUrl : "mockedTrimBimUrl"}, undefined] },  1],
-    [undefined, undefined, 0]
-  )
-  .it('selectEntity', (entity, componentFileMock, expectedCalls) => {
-    spyOn((component as any).dataService, 'getComponentFiles').and.returnValue(of(componentFileMock));
-    spyOn((component as any).contentBrowserFacade, 'changeSelectedEntity').and.callFake(()=>{});
-    const spy = spyOn(component as any, 'mapEntity').and.callFake(() => {});
+  using
+    .cases(
+      [
+        { componentId: 0, product: { type: 'testType' } },
+        { componentId: 0, files: [{ downloadUrl: 'mockedTrimBimUrl' }, { downloadUrl: 'mockedImageUrl' }] },
+        1,
+      ],
+      [
+        { componentId: 1, product: { type: 'testType' } },
+        { componentId: 0, files: [{ downloadUrl: 'mockedTrimBimUrl' }, { downloadUrl: 'mockedImageUrl' }] },
+        1,
+      ],
+      [
+        { componentId: 0, product: { type: 'testType' } },
+        { componentId: 0, files: [{ downloadUrl: 'mockedTrimBimUrl' }, undefined] },
+        1,
+      ],
+      [undefined, undefined, 0]
+    )
+    .it('selectEntity', (entity, componentFileMock, expectedCalls) => {
+      spyOn((component as any).dataService, 'getComponentFiles').and.returnValue(of(componentFileMock));
+      spyOn((component as any).contentBrowserFacade, 'changeSelectedEntity').and.callFake(() => {});
+      const spy = spyOn(component as any, 'mapEntity').and.callFake(() => {});
 
-    component.selectEntity(entity);
+      component.selectEntity(entity);
 
-    expect(spy).toHaveBeenCalledTimes(expectedCalls);
-  });
+      expect(spy).toHaveBeenCalledTimes(expectedCalls);
+    });
 
   it('disableUiInteractions', () => {
     const spy = spyOn(component, 'resetEntityList');
 
     component.disableUiInteractions();
-    
+
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
@@ -252,75 +248,73 @@ describe('DetailsComponent', () => {
     const spy = spyOn(component.resetEntityListSubject, 'next');
 
     component.resetEntityList();
-    
+
     expect(spy).toHaveBeenCalledTimes(1);
     expect(component.product).toEqual(undefined);
     expect(component.currentIndex).toEqual(0);
   });
 
-  using.cases(
-    [
-      {
-        selection: {
-          name: "manufacturer"
+  using
+    .cases(
+      [
+        {
+          selection: {
+            name: 'manufacturer',
+          },
+          filter: dataSourceMock[0],
         },
-        filter: dataSourceMock[0]
-      },
-      {
-        manufacturersCalls: 1,
-        productSeriesCalls: 0,
-        diametersCalls: 0
-      }
-    ],
-    [
-      {
-        selection: {
-          name: "product series"
+        {
+          manufacturersCalls: 1,
+          productSeriesCalls: 0,
+          diametersCalls: 0,
         },
-        filter: dataSourceMock[1]
-      },
-      {
-        manufacturersCalls: 0,
-        productSeriesCalls: 1,
-        diametersCalls: 0
-      }
-    ],
-    [
-      {
-        selection: [
-          { name: "diameter1" },
-          { name: "diameter2" }
-        ],
-        filter: dataSourceMock[2]
-      },
-      {
-        manufacturersCalls: 0,
-        productSeriesCalls: 0,
-        diametersCalls: 1
-      }
-    ],
-    [
-      {
-        selection: undefined,
-        filter: undefined
-      },
-      {
-        manufacturersCalls: 0,
-        productSeriesCalls: 0,
-        diametersCalls: 0
-      }
-    ]
-  )
-  .it('updateFilters', (event, facadeCalls) => {
-    component.filterData.dataSource = dataSourceMock
-    spyOn(contentBrowserFacade, 'updateManufacturers').and.callFake(()=>{});
-    spyOn(contentBrowserFacade, 'updateProductSeries').and.callFake(()=>{});
-    spyOn(contentBrowserFacade, 'updateDiameter').and.callFake(()=>{});
+      ],
+      [
+        {
+          selection: {
+            name: 'product series',
+          },
+          filter: dataSourceMock[1],
+        },
+        {
+          manufacturersCalls: 0,
+          productSeriesCalls: 1,
+          diametersCalls: 0,
+        },
+      ],
+      [
+        {
+          selection: [{ name: 'diameter1' }, { name: 'diameter2' }],
+          filter: dataSourceMock[2],
+        },
+        {
+          manufacturersCalls: 0,
+          productSeriesCalls: 0,
+          diametersCalls: 1,
+        },
+      ],
+      [
+        {
+          selection: undefined,
+          filter: undefined,
+        },
+        {
+          manufacturersCalls: 0,
+          productSeriesCalls: 0,
+          diametersCalls: 0,
+        },
+      ]
+    )
+    .it('updateFilters', (event, facadeCalls) => {
+      component.filterData.dataSource = dataSourceMock;
+      spyOn(contentBrowserFacade, 'updateManufacturers').and.callFake(() => {});
+      spyOn(contentBrowserFacade, 'updateProductSeries').and.callFake(() => {});
+      spyOn(contentBrowserFacade, 'updateDiameter').and.callFake(() => {});
 
-    component.updateFilters(event);
+      component.updateFilters(event);
 
-    expect(contentBrowserFacade.updateManufacturers).toHaveBeenCalledTimes(facadeCalls.manufacturersCalls);
-    expect(contentBrowserFacade.updateProductSeries).toHaveBeenCalledTimes(facadeCalls.productSeriesCalls);
-    expect(contentBrowserFacade.updateDiameter).toHaveBeenCalledTimes(facadeCalls.diametersCalls);
-  });
+      expect(contentBrowserFacade.updateManufacturers).toHaveBeenCalledTimes(facadeCalls.manufacturersCalls);
+      expect(contentBrowserFacade.updateProductSeries).toHaveBeenCalledTimes(facadeCalls.productSeriesCalls);
+      expect(contentBrowserFacade.updateDiameter).toHaveBeenCalledTimes(facadeCalls.diametersCalls);
+    });
 });
