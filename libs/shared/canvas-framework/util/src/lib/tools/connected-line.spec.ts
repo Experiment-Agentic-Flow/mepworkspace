@@ -150,6 +150,7 @@ describe('ConnectedLineTool', () => {
     ActiveCanvas.adderValue = 0;
     ActiveTool.properties.elevation = 0;
     ActiveRun.valid = false;
+    Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
   });
 
   /**
@@ -628,6 +629,8 @@ describe('ConnectedLineTool', () => {
       });
 
       it('should build a circle with new elevation and display crossPoint lines ', () => {
+        Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
+
         connectedLineTool.onMouseUp({ e: event });
         connectedLineTool.setElevation({ elevation: 55 });
         // mock new annotations before mouseUp
@@ -694,7 +697,7 @@ describe('ConnectedLineTool', () => {
             isVisible: false,
             persist: true,
             specialType: 'elevationDecoration',
-            text: '+85ft',
+            text: '+85' + Config.DRAWINGSCALE.drawingUoM.abbreviation,
           })
         );
         expect(addedAnnotations[5].elevation).toEqual(85);

@@ -26,7 +26,7 @@ export abstract class AnnotationTool {
   }
 
   protected resetToolState() {
-    this.resetOptions(this.options);
+    this.resetOptions();
     Utilities.resetActiveTool();
   }
 
