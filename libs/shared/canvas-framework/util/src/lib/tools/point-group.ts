@@ -30,10 +30,6 @@ export default class PointGroupTool extends AnnotationTool {
     if (!this.isDraggedPoint) {
       this.options.groupId = ActiveTool.tool.groupId;
 
-      if (ActiveTool.tool.groupId) {
-        this.options.groupId = ActiveTool.tool.groupId;
-      }
-
       if (!this.options.groupId) {
         this.options.groupId = ObjectUtils.generateGuid();
         ActiveTool.tool.groupId = this.options.groupId;
@@ -128,6 +124,10 @@ export default class PointGroupTool extends AnnotationTool {
   }
 
   endRun(args?: { continueRun?: boolean; notify?: boolean; runEndedFromCanvas?: boolean }) {
+    if (!args) {
+      args = {};
+    }
+
     if (this.objectsToSave.length < 1) {
       this.cancelRun(!args.runEndedFromCanvas);
       return;

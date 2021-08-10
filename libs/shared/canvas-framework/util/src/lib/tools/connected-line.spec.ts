@@ -16,7 +16,7 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
-import { UnCountUtils } from '../core/utilities.uncount';
+import { UncountUtils } from '../core/utilities.uncount';
 import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
 import ConnectedLineTool from './connected-line';
 
@@ -70,8 +70,8 @@ describe('ConnectedLineTool', () => {
           })[0],
         ],
       },
-      UnCountUtils: {
-        isUnCountActive: false,
+      UncountUtils: {
+        isUncountActive: false,
       },
     };
 
@@ -134,7 +134,7 @@ describe('ConnectedLineTool', () => {
 
     spyOn(Selector, 'getObjectGroup').and.callFake(() => spyResults.Selector.getObjectGroup);
 
-    spyOn(UnCountUtils, 'isUnCountActive').and.callFake(() => spyResults.UnCountUtils.isUnCountActive);
+    spyOn(UncountUtils, 'isUncountActive').and.callFake(() => spyResults.UncountUtils.isUncountActive);
 
     spyOn(Utilities, 'getDetailScale').and.returnValue({ workspaceId: '' });
     spyOn(Utilities, 'resetActiveTool');
@@ -420,7 +420,7 @@ describe('ConnectedLineTool', () => {
           groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
         });
         expect(Decoration.attach).toHaveBeenCalled();
-        expect(UnCountUtils.isUnCountActive).toHaveBeenCalled();
+        expect(UncountUtils.isUncountActive).toHaveBeenCalled();
         expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(circleOptions, 100, 200);
         expect(Utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
         expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
@@ -464,7 +464,7 @@ describe('ConnectedLineTool', () => {
         it(`should build ${testCase.expectedCountedCircle ? 'counted' : 'uncounted'} circle and ${
           testCase.expectedCountedLine ? 'counted' : 'uncounted'
         } line on uncounted = ${testCase.uncounted} and disconnected = ${testCase.disconected}`, () => {
-          spyResults.UnCountUtils.isUnCountActive = testCase.uncounted;
+          spyResults.UncountUtils.isUncountActive = testCase.uncounted;
           spyResults.DisconnectUtils.isDisconnectActive = testCase.disconected;
 
           connectedLineTool.onMouseUp({ e: event });
@@ -757,6 +757,7 @@ describe('ConnectedLineTool', () => {
     beforeEach(() => {
       spyOn(connectedLineTool, 'cancelRun');
       spyOn(connectedLineTool, 'endRun');
+      spyOn(connectedLineTool, 'undo');
     });
 
     it('should end run if key is Enter', () => {
@@ -784,6 +785,17 @@ describe('ConnectedLineTool', () => {
     it('should cancel run if key is Escape', () => {
       connectedLineTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
       expect(connectedLineTool.cancelRun).toHaveBeenCalledWith(false);
+      expect(connectedLineTool.undo).not.toHaveBeenCalled();
+    });
+
+    it('should undo run if key is Escape and are annotations in progress', () => {
+      const event = new MouseEvent('test');
+      connectedLineTool.onMouseUp({ e: event });
+      connectedLineTool.onMouseUp({ e: event });
+      connectedLineTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
+
+      expect(connectedLineTool.undo).toHaveBeenCalled();
+      expect(connectedLineTool.cancelRun).not.toHaveBeenCalled();
     });
 
     it('should set the line in progress as disconected if DisconnectUtils.isDisconnectActive = true', () => {

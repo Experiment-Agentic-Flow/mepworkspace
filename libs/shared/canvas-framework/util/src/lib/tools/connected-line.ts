@@ -16,7 +16,7 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import { DisconnectUtils } from '../core/utilities.disconnect';
-import { UnCountUtils } from '../core/utilities.uncount';
+import { UncountUtils } from '../core/utilities.uncount';
 import { AnnotationTool } from './tool.annotation';
 
 /** ConnectedLine Tool
@@ -109,7 +109,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     this.options.ordinal = this.options.ordinal - 1;
 
     //if ctrl is held down uncount the circle
-    if (UnCountUtils.isUnCountActive()) {
+    if (UncountUtils.isUncountActive()) {
       this.options.counted = false;
     }
 
@@ -170,7 +170,7 @@ export default class ConnectedLineTool extends AnnotationTool {
 
     this.lineInProgress.counted = !DisconnectUtils.isDisconnectActive();
     //set style of uncounted circle
-    circle.counted = !UnCountUtils.isUnCountActive();
+    circle.counted = !UncountUtils.isUncountActive();
 
     if (ActiveCanvas.adderMode) {
       circle.adder = ActiveCanvas.adderValue;
@@ -308,7 +308,11 @@ export default class ConnectedLineTool extends AnnotationTool {
         this.endRun({ continueRun: false, notify: false, runEndedFromCanvas: true });
       }
     } else if (e.which === Constants.KEY_CODES.Escape) {
-      this.cancelRun(Boolean(ActiveTool.tool.takeoffId));
+      if (this.objectsToSave.length > 1) {
+        this.undo();
+      } else {
+        this.cancelRun(Boolean(ActiveTool.tool.takeoffId));
+      }
     } else if (DisconnectUtils.isDisconnectActive()) {
       //disconnected Run
       this.lineInProgress.counted = false;
@@ -340,7 +344,11 @@ export default class ConnectedLineTool extends AnnotationTool {
     }
   }
 
-  endRun(args: { continueRun?: boolean; notify?: boolean; runEndedFromCanvas?: boolean }) {
+  endRun(args?: { continueRun?: boolean; notify?: boolean; runEndedFromCanvas?: boolean }) {
+    if (!args) {
+      args = {};
+    }
+
     if (args.notify === undefined) {
       args.notify = !args.continueRun;
     }
@@ -361,11 +369,11 @@ export default class ConnectedLineTool extends AnnotationTool {
       this.removeLineInProgress();
 
       if (ActiveCanvas.isIsoMode) {
-        var x = 0;
+        let x = 0;
 
-        for (var i = 0; i < this.objectsToSave.length; i++) {
+        for (let i = 0; i < this.objectsToSave.length; i++) {
           if (this.objectsToSave[i].type === 'line') {
-            var result = $.grep(this.isoLengthEntries, function (e) {
+            const result = $.grep(this.isoLengthEntries, function (e) {
               return e.ordinal === this.objectsToSave[i].ordinal;
             });
             if (result.length > 0) {
@@ -384,7 +392,7 @@ export default class ConnectedLineTool extends AnnotationTool {
           }
         }
         if (this.lineWithoutLength) {
-          for (var i = 0; i < this.objectsToSave.length; i++) {
+          for (let i = 0; i < this.objectsToSave.length; i++) {
             //if any line segments do not have a valid isoLength, the whole group will be uncounted until they enter it in the info directive.
 
             this.objectsToSave[i].counted = false;
@@ -507,7 +515,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       });
 
       CallbackHandler.invoke({ name: Constants.CALLBACK.endRunCallBack, type: 'notify', data: {} });
-      
+
       this.resetToolState();
       this.canvas.requestRenderAll();
     } else {
