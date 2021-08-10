@@ -41,7 +41,7 @@ describe('EstimateTakeoff Actions', () => {
   });
 
   it('should return setLineItemDescriptionUniqueError action', () => {
-    expect(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({isError:true}).type).toBe(
+    expect(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }).type).toBe(
       '[EstimateTakeoff] Set Line Item Description Unique Error'
     );
   });
@@ -49,6 +49,12 @@ describe('EstimateTakeoff Actions', () => {
   it('should return deleteAssemblyItem action', () => {
     expect(EstimateTakeoffActions.deleteAssemblyItem({ assemblyItem: <EstimateLineItem>{} }).type).toBe(
       '[EstimateTakeoff]  Deleting an Assembly Item'
+    );
+  });
+
+  it('should return addAssemblyItem action', () => {
+    expect(EstimateTakeoffActions.addAssemblyItem({ assemblyItem: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff]  Add an Assembly Item'
     );
   });
 });

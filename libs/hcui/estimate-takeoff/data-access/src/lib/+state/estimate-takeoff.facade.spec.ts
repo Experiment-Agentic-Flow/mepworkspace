@@ -305,4 +305,18 @@ describe('EstimateTakeoffFacade', () => {
       EstimateTakeoffActions.setIsAssemblyDescriptionUniqueError({ isError: true })
     );
   });
+
+  it('addAssemblyItem should dispatch an action with new assemblyItem', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const newAssemblyItem: EstimateLineItem = <any>{ id: 123 };
+
+    subject.addAssemblyItem(newAssemblyItem);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.addAssemblyItem({ assemblyItem: newAssemblyItem })
+    );
+  });
 });

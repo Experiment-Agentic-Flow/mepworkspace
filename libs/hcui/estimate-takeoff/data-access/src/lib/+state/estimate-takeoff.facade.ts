@@ -81,4 +81,8 @@ export class EstimateTakeoffFacade {
   setIsAssemblyDescriptionUniqueError(isError: boolean) {
     this.store.dispatch(EstimateTakeoffActions.setIsAssemblyDescriptionUniqueError({ isError }));
   }
+
+  addAssemblyItem(assemblyItem: any) {
+    this.store.dispatch(EstimateTakeoffActions.addAssemblyItem({ assemblyItem }));
+  }
 }
