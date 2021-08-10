@@ -108,8 +108,8 @@ describe('ScalesFacade', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'dispatch');
       const subject = TestBed.inject(ScalesFacade);
-      subject.deleteScale('123');
-      const action = ScalesActions.deleteScale({ scaleId: '123' });
+      subject.deleteScale();
+      const action = ScalesActions.deleteScale();
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
   });

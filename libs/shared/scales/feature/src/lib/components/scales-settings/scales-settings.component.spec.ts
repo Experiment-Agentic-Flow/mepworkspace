@@ -9,7 +9,6 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
-import * as dialog from 'devextreme/ui/dialog';
 
 describe('ScalesSettingsComponent', () => {
   let component: ScalesSettingsComponent;
@@ -22,7 +21,8 @@ describe('ScalesSettingsComponent', () => {
     openCreateScaleDialog(){},
     cancelScaleDialog(){},
     setSelectedScale(scaleId) { },
-    deleteScale() { }
+    deleteScale() { },
+    clearSelectedScale() { }
   };
 
   const scalesGridConfigMock = {
@@ -226,7 +226,7 @@ describe('ScalesSettingsComponent', () => {
   });
 
   describe('onSelectionChanged', () => {
-    it('should call onSelectionChanged() when selectedRowsData have data', () => {
+    it('should call onSelectionChanged() when event.selectedRowsData have data', () => {
       const fixture = TestBed.createComponent(ScalesSettingsComponent);
       const component = fixture.componentInstance;
       const event = { selectedRowsData: [{ name: 'test', id: '123' }] }
@@ -238,7 +238,7 @@ describe('ScalesSettingsComponent', () => {
       expect(component.selectionChangedRaised).toBeTruthy();
     });
 
-    it('should call onSelectionChanged() when selectedRowsData have no data', () => {
+    it('should call onSelectionChanged() when event.selectedRowsData have no data', () => {
       const fixture = TestBed.createComponent(ScalesSettingsComponent);
       const component = fixture.componentInstance;
       const event = { selectedRowsData: [] }
@@ -260,48 +260,22 @@ describe('ScalesSettingsComponent', () => {
       scalesFacadeStub = TestBed.inject(ScalesFacade);
       fixture = TestBed.createComponent(ScalesSettingsComponent);
       component = fixture.componentInstance;
-      component.selectedRowsData = <any>{ name: 'test', id: '123' };
       fixture.detectChanges();
 
       scalesFacadeStub.setSelectedScale = jasmine.createSpy('setSelectedScale');
     });
 
-    it('should call deleteConfirmation if selectedRowsData is set', async () => {
-      spyOn(dialog, 'custom');
-      const deleteSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
-
-      component.deleteScale();
-
-      await fixture.whenStable();
-
-      expect(deleteSpy).toHaveBeenCalled();
-    });
-
-    it('should NOT call deleteConfirmation if selectedRowsData is NOT set', async () => {
-      component.selectedRowsData = null;
-      const deleteSpy = spyOn(confirmationDialogStub, 'deleteConfirmation');
-
-      component.deleteScale();
-      fixture.detectChanges();
-
-      await fixture.whenStable();
-
-      expect(deleteSpy).not.toHaveBeenCalled();
-    });
-
-    it('should call scalesFacadeStub.deleteScale with the selectedScaleId if dialogResult is true', async () => {
+    it('should call scalesFacade.deleteScale if dialogResult is true', () => {
       spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
       const deleteScaleSpy = spyOn(scalesFacadeStub, 'deleteScale');
 
       component.deleteScale();
       fixture.detectChanges();
 
-      await fixture.whenStable();
-
-      expect(deleteScaleSpy).toHaveBeenCalledWith('123');
+      expect(deleteScaleSpy).toHaveBeenCalled();
     });
 
-    it('should deselectAll if dialogResult is true', async () => {
+    it('should deselectAll if dialogResult is true', () => {
       spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
       component.mepGrid = <any>{
@@ -315,34 +289,14 @@ describe('ScalesSettingsComponent', () => {
       expect(gridSpy).toHaveBeenCalled();
     });
 
-    it('should NOT call scalesFacade.deleteScale with the selectedScaleId if dialogResult is false', async () => {
+    it('should NOT call scalesFacade.deleteScale with the selectedScaleId if dialogResult is false', () => {
       spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
       const deleteScaleSpy = spyOn(scalesFacadeStub, 'deleteScale');
 
       component.deleteScale();
       fixture.detectChanges();
 
-      await fixture.whenStable();
-
       expect(deleteScaleSpy).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('clearSelectedScale', () => {
-    it('should set selectedScaleId to null', () => {
-      component.selectedRowsData = <any>{};
-      const setSelectedSpy = spyOn(component, 'setSelectedScale');
-      component.clearSelectedScale(true);
-
-      expect(setSelectedSpy).toHaveBeenCalled();
-    });
-
-    it('should pass false to clearSelectedScale', () => {
-      component.selectedRowsData = <any>{};
-      const setSelectedSpy = spyOn(component, 'setSelectedScale');
-      component.clearSelectedScale(false);
-
-      expect(setSelectedSpy).not.toHaveBeenCalled();
     });
   });
 

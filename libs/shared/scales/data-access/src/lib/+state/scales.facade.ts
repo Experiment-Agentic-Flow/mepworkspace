@@ -11,6 +11,7 @@ export class ScalesFacade {
   isScalesLoaded$ = this.store.select(scalesQuery.isScalesLoaded);
   isSavingScale$ = this.store.select(scalesQuery.isSavingScale);
   isPopupVisible$ = this.store.select(scalesQuery.isPopupVisible);
+  getSelectedScaleId$ = this.store.select(scalesQuery.getSelectedScaleId);
   disableDeleteScale$ = this.store.select(scalesQuery.disableDeleteScale);
   scaleCreated$ = this.store.select(scalesQuery.createdScale);
 
@@ -21,5 +22,5 @@ export class ScalesFacade {
   createScale = (scale: Scale) => this.store.dispatch(ScalesActions.createScale({ payload: scale }));
   setSelectedScale = (scaleId: string) => this.store.dispatch(ScalesActions.setSelectedScale({ scaleId }));
   clearSelectedScale = () => this.store.dispatch(ScalesActions.clearSelectedScale());
-  deleteScale = (scaleId: string) => this.store.dispatch(ScalesActions.deleteScale({ scaleId }));
+  deleteScale = () => this.store.dispatch(ScalesActions.deleteScale());
 }

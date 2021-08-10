@@ -8,7 +8,7 @@ import { NxModule, DataPersistence } from '@nrwl/angular';
 import { ScalesEffects } from './scales.effects';
 import * as ScalesActions from './scales.actions';
 import { ScalesService } from '../services/scales.service';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { ScalesFacade } from './scales.facade';
 
 describe('ScalesEffects', () => {
   let actions$: Observable<any>;
@@ -20,6 +20,10 @@ describe('ScalesEffects', () => {
     deleteScale() { }
   };
 
+  const scalesFacade: ScalesFacade = <any>{
+    getSelectedScaleId$ : of('1234'),
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
@@ -27,6 +31,7 @@ describe('ScalesEffects', () => {
         ScalesEffects,
         DataPersistence,
         { provide: ScalesService, useFactory: () => scalesService },
+        { provide: ScalesFacade, useFactory: () => scalesFacade },
         provideMockActions(() => actions$),
       ],
     });
@@ -93,8 +98,8 @@ describe('ScalesEffects', () => {
   });
 
   describe('deleteScale$', () => {
-    it('should make an API request to delete a scale', () => {
-      actions$ = hot('a', { a: ScalesActions.deleteScale({ scaleId: 'test-id' }) });
+    it('should call deleteScale() and dispatch the action deleteScaleSuccess', () => {
+      actions$ = hot('a', { a: ScalesActions.deleteScale() });
 
       const scalesServiceStub = TestBed.inject(ScalesService);
       const drawingServiceSpy = spyOn(scalesServiceStub, 'deleteScale').and.returnValue(cold('a|', {}));
@@ -103,15 +108,14 @@ describe('ScalesEffects', () => {
       subject.deleteScale$.subscribe();
       getTestScheduler().flush();
 
-      expect(drawingServiceSpy).toHaveBeenCalledWith('test-id');
+      expect(drawingServiceSpy).toHaveBeenCalled();
     });
 
     it('should fire a deleteScaleFailed action with deleteScale error', () => {
       const scalesService = TestBed.inject(ScalesService);
-      const mockScale = <any>{ scaleId: 'test-id' };
-      actions$ = hot('a', { a: ScalesActions.deleteScale(mockScale) });
+      actions$ = hot('a', { a: ScalesActions.deleteScale() });
 
-      const serviceSpy = spyOn(scalesService, 'deleteScale').and.returnValue(<any>throwError(''));
+      spyOn(scalesService, 'deleteScale').and.returnValue(<any>throwError(''));
       effects = TestBed.inject(ScalesEffects);
       expect(effects.deleteScale$).toBeObservable(hot('a', { a: ScalesActions.deleteScaleFailed() }));
     });

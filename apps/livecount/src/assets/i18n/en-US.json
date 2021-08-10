@@ -11,6 +11,8 @@
   "clear": "Clear",
   "cancelButton": "Cancel",
   "deleteButton": "Delete",
+  "permanentlyDeleteItem": "Permanently Delete Item?",
+  "yesDelete": "Yes, Delete",
   "currentUser": {
     "signOut": "Sign Out"
   },
