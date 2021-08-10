@@ -98,6 +98,7 @@ describe('CloseoutComponent', () => {
     setCloseoutNavModel() {},
     unloadGeneralExpense() {},
     unloadEquipment(){},
+    unloadSubcontractors() {},
     get loadedFinalPricing$() {
       return of();
     },
@@ -1176,6 +1177,7 @@ describe('CloseoutComponent', () => {
     const setSpy = spyOn(closeoutFacadeStub, 'setCloseoutNavModel');
     const unloadGeneralExpensesSpy = spyOn(closeoutFacadeStub, 'unloadGeneralExpense');
     const unloadEquipment = spyOn(closeoutFacadeStub, 'unloadEquipment');
+    const unloadSubcontractors = spyOn(closeoutFacadeStub, 'unloadSubcontractors');
 
     // Act
     component.ngOnDestroy();
@@ -1186,6 +1188,7 @@ describe('CloseoutComponent', () => {
     expect(setSpy).toHaveBeenCalled();
     expect(unloadGeneralExpensesSpy).toHaveBeenCalled();
     expect(unloadEquipment).toHaveBeenCalled();
+    expect(unloadSubcontractors).toHaveBeenCalled();
     expect(component.alive).toEqual(false);
   });
 
