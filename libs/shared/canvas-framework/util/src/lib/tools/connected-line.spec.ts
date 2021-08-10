@@ -26,7 +26,7 @@ describe('Connected Line Tool', () => {
     };
 
     FabricExtensionsAnnotationCanvas.initialize(true);
-    ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
     ActiveTool.setDefaultTool();
     ActiveTool.tool.name = 'connectedLine';
@@ -56,15 +56,15 @@ describe('Connected Line Tool', () => {
   });
 
   function fireMouseUp() {
-    CanvasMocks.fireMouseUp(ActiveCanvas.canvas, {});
+    CanvasMocks.fireMouseUp(ActiveCanvas.foregroundCanvas, {});
   }
 
   function fireMouseMove() {
-    CanvasMocks.fireMouseMove(ActiveCanvas.canvas, {});
+    CanvasMocks.fireMouseMove(ActiveCanvas.foregroundCanvas, {});
   }
 
   function fireCustomEndRun(args?) {
-    CanvasMocks.fireEndRun(ActiveCanvas.canvas, args || {});
+    CanvasMocks.fireEndRun(ActiveCanvas.foregroundCanvas, args || {});
   }
 
   /**

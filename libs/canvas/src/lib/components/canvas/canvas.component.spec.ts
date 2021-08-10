@@ -117,6 +117,8 @@ describe('CanvasComponent', () => {
       src: '../assets/testDrawings/testPlan.svg'
     };
 
+    component.foregroundCanvasVisible = false;
+
     component.appSettings = {
       drawingId: 'drawingId',
       drawingName: 'drawingName',
@@ -786,5 +788,33 @@ describe('CanvasComponent', () => {
 
     expect(annotationClipboardStub.paste).toHaveBeenCalledWith(MEPCanvasStub);
     expect(annotationClipboardStub.copy).not.toHaveBeenCalled();
+  });
+
+  it('should enable the foreground canvas', () => {
+    const callback: CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.switchCanvas,
+      name: CANVAS_CALLBACK.foregroundCanvasCallback,
+      data: { visibleForegroundCanvas: true },
+    };
+
+    expect(component.foregroundCanvasVisible).toBeFalsy();
+
+    component.callbackDelegate(callback);
+
+    expect(component.foregroundCanvasVisible).toEqual(true);
+  });
+
+  it('should disable the foreground canvas', () => {
+    const callback: CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.switchCanvas,
+      name: CANVAS_CALLBACK.foregroundCanvasCallback,
+      data: { visibleForegroundCanvas: false },
+    };
+
+    expect(component.foregroundCanvasVisible).toBeFalsy();
+
+    component.callbackDelegate(callback);
+
+    expect(component.foregroundCanvasVisible).toEqual(false);
   });
 });

@@ -40,11 +40,12 @@ describe('Canvas Manager', () => {
 
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = new fabric.AnnotationCanvas('');
+    ActiveCanvas.foregroundCanvas = new fabric.AnnotationCanvas('');
     spyOn(ActiveCanvas.canvas, 'bringForward');
     spyOn(ActiveCanvas.canvas, 'bringToFront');
     spyOn(ActiveCanvas.canvas, 'sendBackwards');
     spyOn(ActiveCanvas.canvas, 'sendToBack');
-
+    
     spyOn(ActiveTool, 'changeProperties');
 
     spyOn(AnnotationToolsHandler.prototype, 'bindTools');
@@ -142,7 +143,7 @@ describe('Canvas Manager', () => {
         callback: CallbackHandler.invoke,
       });
 
-      expect(AnnotationToolsHandler.prototype.bindTools).toHaveBeenCalledWith(ActiveCanvas.canvas, [
+      expect(AnnotationToolsHandler.prototype.bindTools).toHaveBeenCalledWith(ActiveCanvas.foregroundCanvas, [
         jasmine.any(DimensionLineTool),
         jasmine.any(HighlighterLineTool),
         jasmine.any(RectangleWorkspaceTool),
@@ -170,12 +171,12 @@ describe('Canvas Manager', () => {
 
     it('should change tool properties if given a style', () => {
       const style = { prop: 'value' };
-      canvasManager.changeTool({ style });
+      canvasManager.changeTool({ tool: { style } });
       expect(canvasManager.changeToolProperties).toHaveBeenCalledWith(style);
     });
 
     it('should NOT change tool properties if NOT given a style', () => {
-      canvasManager.changeTool({});
+      canvasManager.changeTool({ tool: {} });
       expect(canvasManager.changeToolProperties).not.toHaveBeenCalled();
     });
   });
