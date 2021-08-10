@@ -65,7 +65,7 @@ import { MepFeatureAuthService } from './module-services/mep-feature-auth.servic
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/utils-common';
-import { SharedSettingsStateService } from './module-services/shared-user-settings-state.service';
+import { SharedUserSettingsStateService } from './module-services/shared-user-settings-state.service';
 import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/user-settings/feature';
 import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
@@ -140,7 +140,7 @@ import { scalesConfig } from './module-configs/scales.config';
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
-    { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedSettingsStateService },
+    { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     NotificationsFacade,
   ],
