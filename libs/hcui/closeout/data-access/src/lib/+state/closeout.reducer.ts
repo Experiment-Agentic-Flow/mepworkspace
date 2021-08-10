@@ -267,6 +267,13 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       };
       break;
     }
+    case CloseoutActionTypes.UnloadSubcontractors: {
+      state = {
+        ...state,
+        subLoaded: false
+      };
+      break;
+    }
     case CloseoutActionTypes.SubLoadError: {
       state = {
         ...state,
