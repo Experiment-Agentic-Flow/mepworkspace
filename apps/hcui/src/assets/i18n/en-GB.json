@@ -835,6 +835,7 @@
       "note": "Note",
       "highlighter": "Highlighter",
       "count": "Count",
+      "length": "Length",
       "currentDrawing": "Current Drawing",
       "pan": "Pan",
       "zoomIn": "Zoom In",
