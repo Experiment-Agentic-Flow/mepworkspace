@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
   PriceLaborUnitCellTemplateComponent,
   SizeCellTemplateComponent,
@@ -9,14 +10,27 @@ import {
   MEPColumnOptions,
   createRangeRule,
   createRequiredRule,
+  createAsyncRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CustomItemGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private estimateItemService: EstimateLineItemService
+  ) {
+    this.asyncValidation = this.asyncValidation.bind(this);
+  }
+
+  asyncValidation(event) {
+    return this.estimateItemService.customItemIsUnique(event.data.id[0], event.data.estimateId, event.value)
+      .pipe(map(result => !result))
+      .toPromise();
+  };
 
   get catalogNumber(): MEPColumnOptions {
     return createColumnOptions({
@@ -33,6 +47,11 @@ export class CustomItemGridColumnDefinition {
         createRequiredRule({
           type: 'required',
           message: this.translocoService.translate('estimateTakeoff.itemDescriptionRequired'),
+        }),
+        createAsyncRule({
+          type: 'async',
+          message: this.translocoService.translate('estimateTakeoff.itemDescriptionMustBeUnique'),
+          validationCallback: this.asyncValidation,
         }),
       ],
     });
