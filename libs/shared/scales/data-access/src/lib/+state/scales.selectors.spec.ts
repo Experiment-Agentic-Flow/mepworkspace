@@ -12,7 +12,7 @@ describe('Scales Selectors', () => {
         createError: false,
         isSavingScale: false,
         popupVisible: false,
-        selectedScaleId: '123'
+        selectedScaleId: 'test-id'
       }
     };
     storeNotLoaded = {
@@ -82,9 +82,14 @@ describe('Scales Selectors', () => {
       expect(result).toEqual(true);
     });
     
-    it("disableDeleteScale() should return the id", () => {
+    it("disableDeleteScale() should return the false when selectedScaleId not null", () => {
       const result = scalesQuery.disableDeleteScale(storeState);
       expect(result).toEqual(false);
+    });
+
+    it("getSelectedScaleId() should return selectedScaleId", () => {
+      const result = scalesQuery.getSelectedScaleId(storeState);
+      expect(result).toEqual('test-id');
     });
 
   });

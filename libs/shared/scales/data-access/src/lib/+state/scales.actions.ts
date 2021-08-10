@@ -63,8 +63,7 @@ export const clearSelectedScale = createAction(
 );
 
 export const deleteScale = createAction(
-  ScalesActionTypes.deleteScale,
-  props<{ scaleId: string }>()
+  ScalesActionTypes.deleteScale
 );
 
 export const deleteScaleSuccess = createAction(

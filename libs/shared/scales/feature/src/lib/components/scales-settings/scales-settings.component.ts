@@ -24,7 +24,6 @@ export class ScalesSettingsComponent implements OnInit {
 
   disableDeleteScale$: Observable<boolean>;
   selectionChangedRaised = false;
-  selectedRowsData;
 
   constructor(
     private scalesFacade: ScalesFacade,
@@ -33,7 +32,7 @@ export class ScalesSettingsComponent implements OnInit {
     private confirmationDialog: ConfirmationDialog
   ) {
     this.configureGridOptions();
-    this.clearSelectedScale(true)
+    this.scalesFacade.clearSelectedScale();
   }
 
   ngOnInit(): void {
@@ -114,10 +113,9 @@ export class ScalesSettingsComponent implements OnInit {
   onSelectionChanged(event) {
     this.selectionChangedRaised = true;
     if (event.selectedRowsData.length) {
-      this.selectedRowsData = event.selectedRowsData[0];
-      this.setSelectedScale(this.selectedRowsData.id);
+      this.setSelectedScale(event.selectedRowsData[0].id);
     } else {
-      this.clearSelectedScale(true);
+      this.scalesFacade.clearSelectedScale();
     }
   }
 
@@ -134,22 +132,13 @@ export class ScalesSettingsComponent implements OnInit {
   }
 
   deleteScale() {
-    if (this.selectedRowsData?.id) {
-      const deleteDialog = this.confirmationDialog.deleteConfirmation();
-      deleteDialog.afterClosed$.subscribe(dialogResult => {
-        if (dialogResult) {
-          this.scalesFacade.deleteScale(this.selectedRowsData.id);
-          this.mepGrid.dxGrid?.instance?.deselectAll();
-          this.selectedRowsData = null;
-        }
-      });
-    }
-  }
-
-  clearSelectedScale(internalCall): void {
-    if (internalCall) {
-      this.setSelectedScale(null);
-    }
+    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    deleteDialog.afterClosed$.subscribe(deleteConfirmed => {
+      if (deleteConfirmed) {
+        this.scalesFacade.deleteScale();
+        this.mepGrid.dxGrid?.instance?.deselectAll();
+      }
+    });
   }
 
 }
