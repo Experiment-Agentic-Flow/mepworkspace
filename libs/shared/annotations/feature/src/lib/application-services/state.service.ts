@@ -6,7 +6,7 @@ export abstract class StateService {
     abstract lcFeatures$: Observable<boolean>;
     abstract allDrawings$: Observable<Drawing[]>;
     abstract allScales$: Observable<Scale[]>;
-    abstract selectedDrawing$: any;
+    abstract selectedDrawing$: Observable<Drawing>;
     abstract convertingDrawings$: Observable<Drawing[]>;
     abstract drawingsConvertURI: string;
     abstract accessToken$: Observable<string>;
