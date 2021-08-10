@@ -1,10 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { SharedSettingsStateService } from './shared-user-settings-state.service';
+import { SharedUserSettingsStateService } from './shared-user-settings-state.service';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { of } from 'rxjs';
 import { hot } from '@nrwl/angular/testing';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 describe('SharedSettingsStateService', () => {
-
+  const licenseFacadeStub = <any>{
+    featureFlagData$: of()
+  }
   const symbolpointsFacadeStub = {
     allSymbolPoints$: of(),
     loadSymbolPoints() { },
@@ -16,8 +19,9 @@ describe('SharedSettingsStateService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        SharedSettingsStateService,
-        { provide: SymbolPointsFacade, useFactory: () => symbolpointsFacadeStub }
+        SharedUserSettingsStateService,
+        { provide: SymbolPointsFacade, useFactory: () => symbolpointsFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }, 
       ]
     });
   });
@@ -27,7 +31,7 @@ describe('SharedSettingsStateService', () => {
       const symbolPoints = [{ id: '1', name: 'primary', tags: '', url: '', fileType: 'svg' }];
       const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
       symbolPointsFacadeStub.allSymbolPoints$ = hot('a', { a: symbolPoints });
-      const subject = TestBed.inject(SharedSettingsStateService);
+      const subject = TestBed.inject(SharedUserSettingsStateService);
       expect(subject.allSymbolPoints$).toBeObservable(hot('a', { a: symbolPoints }));
     })
   });
@@ -37,14 +41,14 @@ describe('SharedSettingsStateService', () => {
       const selectedSymbolPointIDs = ['1', '2'];
       const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
       symbolPointsFacadeStub.selectedSymbolPointIds$ = hot('a', { a: selectedSymbolPointIDs });
-      const subject = TestBed.inject(SharedSettingsStateService);
+      const subject = TestBed.inject(SharedUserSettingsStateService);
       expect(subject.selectedSymbolPointIds$).toBeObservable(hot('a', { a: selectedSymbolPointIDs }));
     })
   });
 
   it('should call loadSymbolPoints on loadAllSymbolPoints()', () => {
     const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
-    const service: SharedSettingsStateService = TestBed.inject(SharedSettingsStateService)
+    const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService)
     spyOn(symbolPointsFacadeStub, 'loadSymbolPoints').and.callThrough();
     service.loadAllSymbolPoints();
     expect(symbolPointsFacadeStub.loadSymbolPoints).toHaveBeenCalled();
@@ -52,7 +56,7 @@ describe('SharedSettingsStateService', () => {
 
   it('should call loadSelectedSymbolPointIds on loadSelectedSymbolPointIds()', () => {
     const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
-    const service: SharedSettingsStateService = TestBed.inject(SharedSettingsStateService)
+    const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService)
     spyOn(symbolPointsFacadeStub, 'loadSelectedSymbolPointIds').and.callThrough();
     service.loadSelectedSymbolPointIds();
     expect(symbolPointsFacadeStub.loadSelectedSymbolPointIds).toHaveBeenCalled();
@@ -60,11 +64,21 @@ describe('SharedSettingsStateService', () => {
 
   it('should call saveSelectedSymbolPointIds on updateSelectedSymbolPointIds()', () => {
     const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
-    const service: SharedSettingsStateService = TestBed.inject(SharedSettingsStateService)
+    const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService)
     spyOn(symbolPointsFacadeStub, 'saveSelectedSymbolPointIds').and.callThrough();
     const selectedIDs = ['1', '2'];
     service.updateSelectedSymbolPointIds(selectedIDs);
     expect(symbolPointsFacadeStub.saveSelectedSymbolPointIds).toHaveBeenCalled();
   });
 
+  describe('enableNewScalesFeature$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Scales: value } });
+        const subject = TestBed.inject(SharedUserSettingsStateService);
+        expect(subject.enableNewScalesFeature$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
 });

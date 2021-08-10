@@ -636,17 +636,14 @@ export default class ConnectedLineTool {
         objectsToSave[objectsToSave.length - 1].line2 = null;
         objectsToSave[objectsToSave.length - 1].line2Id = -1;
         Utilities.setObjectsSelectionBehavior(objectsToSave);
-        if (runEndedFromCanvas) {
-          DataSerializer.saveObjects(objectsToSave, {
-            isNew: false,
-            unCount: false,
-            notify: true,
-            context: null,
-            runEnded: runEndedFromCanvas,
-          });
-        }
+        DataSerializer.saveObjects(objectsToSave, {
+          isNew: false,
+          unCount: false,
+          notify: true,
+          context: null,
+          runEnded: runEndedFromCanvas,
+        });
 
-        CallbackHandler.invoke({ name: Constants.CALLBACK.endRunCallBack, type: 'notify', data: {} });
         resetToolState();
         ActiveCanvas.canvas.requestRenderAll();
       } else {

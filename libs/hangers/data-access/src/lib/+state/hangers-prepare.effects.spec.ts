@@ -26,7 +26,7 @@ import { HangersUiClientService } from '../services/hangers-ui-client.service';
 import { Issue } from '../models/issue.model';
 import { IssueDefinition } from '../models/issue-definition.model';
 import { IssueTypes } from '../models/issue-types.model';
-import { initTestScheduler } from 'jasmine-marbles';
+import { initTestScheduler } from 'jasmine-marbles/es6';
 
 describe('Hangers Prepare Distribution Effects Tests', () => {
   let actions: Observable<any>;
@@ -168,24 +168,24 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     );
   });
 
-  // it('PollUploadModelStatus should dispatch PollUploadModelStatusSuccess - Message Handler available and Transfer Status is Succeded', () => {
-  //   // Arrange
-  //   const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
-  //   const controller = TestBed.inject<ClientController>(ClientController);
+  it('PollUploadModelStatus should dispatch PollUploadModelStatusSuccess - Message Handler available and Transfer Status is Succeded', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+    const controller = TestBed.inject<ClientController>(ClientController);
 
-  //   spyOn(controller, 'isAvailable').and.callFake(() => true);
-  //   spyOn(controller, 'getTransferStatus').and.returnValue({ returnCode: ReturnCodes.Succeeded, status: 'dummy' });
+    spyOn(controller, 'isAvailable').and.callFake(() => true);
+    spyOn(controller, 'getTransferStatus').and.returnValue({ returnCode: ReturnCodes.Succeeded, status: 'dummy' });
 
-  //   // Act
-  //   actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
+    // Act
+    actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
 
-  //   // Assert
-  //   expect(effects.pollUploadModelStatus).toBeObservable(
-  //     hot('-a', {
-  //       a: prepareActions.PollUploadModelStatusSuccess(),
-  //     })
-  //   );
-  // });
+    // Assert
+    expect(effects.pollUploadModelStatus).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PollUploadModelStatusSuccess(),
+      })
+    );
+  });
 
   it('PollUploadModelStatus should dispatch PollUploadModelStatusCancelled - Message Handler available and Transfer Status is Cancelled', () => {
     // Arrange
@@ -206,31 +206,31 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     );
   });
 
-  // it('PollUploadModelStatus should dispatch PollUploadModelStatus', () => {
-  //   // Arrange
-  //   const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
-  //   const controller = TestBed.inject<ClientController>(ClientController);
-  //   const store = TestBed.inject<Store<HangersState>>(Store);
+  it('PollUploadModelStatus should dispatch PollUploadModelStatus', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+    const controller = TestBed.inject<ClientController>(ClientController);
+    const store = TestBed.inject<Store<HangersState>>(Store);
 
-  //   const spyDispatch = spyOn(store, 'dispatch');
+    const spyDispatch = spyOn(store, 'dispatch');
 
-  //   spyOn(controller, 'isAvailable').and.callFake(() => true);
-  //   spyOn(controller, 'getTransferStatus').and.returnValue({ returnCode: ReturnCodes.InProgress, status: 'Progress' });
+    spyOn(controller, 'isAvailable').and.callFake(() => true);
+    spyOn(controller, 'getTransferStatus').and.returnValue({ returnCode: ReturnCodes.InProgress, status: 'Progress' });
 
-  //   // Act
-  //   actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
+    // Act
+    actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
 
-  //   // Assert
-  //   expect(effects.pollUploadModelStatus).toBeObservable(
-  //     hot('-a', {
-  //       a: prepareActions.PollUploadModelStatusProgress({ status: 'Progress' }),
-  //     })
-  //   );
-  //   jasmine.clock().tick(500);
-  //   effects.pollUploadModelStatus.subscribe(() =>
-  //     expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollUploadModelStatus())
-  //   );
-  // });
+    // Assert
+    expect(effects.pollUploadModelStatus).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PollUploadModelStatusProgress({ status: 'Progress' }),
+      })
+    );
+    jasmine.clock().tick(600);
+    effects.pollUploadModelStatus.subscribe(() =>
+      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollUploadModelStatus())
+    );
+  });
 
   it('PollUploadModelStatus should dispatch PrepareDistributionFailure - Message Handler available and Transfer Status is Failed', () => {
     // Arrange
