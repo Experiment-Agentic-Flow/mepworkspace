@@ -1,13 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { of } from 'rxjs';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { hot } from '@nrwl/angular/testing';
 
 describe('SharedDrawingsStateService', () => {
-
+  const licenseFacadeStub = <any>{
+    featureFlagData$: of()
+  }
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        SharedDrawingsStateService        
+        SharedDrawingsStateService,
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }, 
       ]
     });
   });
@@ -64,4 +69,15 @@ describe('SharedDrawingsStateService', () => {
     });
   })
 
+  describe('enableNewDrawingList$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingList: value } });
+        const subject = TestBed.inject(SharedDrawingsStateService);
+        expect(subject.enableNewDrawingList$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  
 });
