@@ -42,7 +42,6 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   @Input() public panelTopPosition: string = null;
   @Input() showBusy;
   @Input() selectedWbsNode: WbsNode;
-  @Input() isBaseManageWbsEnabled$: Observable<boolean>;
   @Input() userId: string = undefined;
   @Input() isServerSideCalculationsEnabled: boolean;
   @Input() sizes: string[] = [];
