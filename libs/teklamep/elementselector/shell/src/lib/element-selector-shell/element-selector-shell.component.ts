@@ -62,7 +62,7 @@ export class ElementSelectorShellComponent implements OnInit {
   ngOnInit() {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
-    this.isPipeSelector = UserConfig.Category === UserConfig.PipesCategory;
+    this.isPipeSelector = UserConfig.Category === UserConfig.OpenMode;
 
     this.setDiscipline();
     this.setupGainsight();
