@@ -18,8 +18,7 @@ export class UserConfig {
   private static inputObjectName = UserConfig.stringEmpty;
   private static resultBoundObjectName: string;
 
-  private static readonly pipesCategory = 'flowpath';
-  private static readonly ductsCategory = 'flowpathrect';
+  private static readonly openMode = 'flowpath';
   private static readonly pipeDiscipline = 'Piping';
 
   static get StringEmpty(): string {
@@ -50,12 +49,8 @@ export class UserConfig {
     return UserConfig.resultBoundObjectName;
   }
 
-  static get PipesCategory(): string {
-    return UserConfig.pipesCategory;
-  }
-
-  static get DuctsCategory(): string {
-    return UserConfig.ductsCategory;
+  static get OpenMode(): string {
+    return UserConfig.openMode;
   }
 
   static get PipeDiscipline(): string {
