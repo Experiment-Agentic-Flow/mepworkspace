@@ -25,11 +25,11 @@ describe('Draw Polygon annotation and verify annotation properties', () => {
   });
 
   it('should verify annotation Area property for placed Polygon annotation', async () => {
-    expect(await _stateHandler.GetAnnotationPropertyValue('area', 0, 0)).toBe(1341.4813);
+    expect(await _stateHandler.GetAnnotationPropertyValue('area', 0, 0)).toBe(1306.9085);
   });
 
   it('should verify annotation Length property for placed Polygon annotation', async () => {
-    expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 0)).toBe(272.1393);
+    expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 0)).toBe(268.6096);
   });
 
   it('should verify annotation Type property for placed Polygon annotation', async () => {
