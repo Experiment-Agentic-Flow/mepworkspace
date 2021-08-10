@@ -89,12 +89,6 @@
     "languageFrenchSwitzerland": "Français (Suisse)",
     "laborUnitsUpdateError": "Erreur lors de la mise à jour des unités de main d'œuvre",
     "estimateStatus": "Statut",
-    "statusesDropdown": {
-      "draft": "En traitement",
-      "submitted": "En attente",
-      "lost": "Perdu",
-      "won": "Gagné"
-    },
     "submitDate": "Date d'échéance de l'offre",
     "submitDatePlaceholder": "jj/mm/aaaa",
     "submitDateDisplayFormat": "dd/MM/yyyy",

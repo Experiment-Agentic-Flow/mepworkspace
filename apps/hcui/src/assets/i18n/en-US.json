@@ -89,12 +89,6 @@
     "languageFrenchSwitzerland": "French (Switzerland)",
     "laborUnitsUpdateError": "Failed to update the labor units",
     "estimateStatus": "Status",
-    "statusesDropdown": {
-      "draft": "Draft",
-      "submitted": "Submitted",
-      "lost": "Lost",
-      "won": "Won"
-    },
     "submitDate": "Submit By Date",
     "submitDatePlaceholder": "mm/dd/yyyy",
     "submitDateDisplayFormat": "MM/dd/yyyy",
@@ -933,7 +927,7 @@
   "status": {
     "draft": "Draft",
     "lost": "Lost",
-    "pending": "Pending",
+    "pending": "Submitted",
     "won": "Won"
   },
   "region": {
