@@ -622,6 +622,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           dataField: 'drawingName',
         },
       ],
+      toolbarOptions: {}
     };
 
     spyOn(takeoffAuditTrailGridConfigFactory, 'getGridOptions').and.returnValue(gridOptions);
