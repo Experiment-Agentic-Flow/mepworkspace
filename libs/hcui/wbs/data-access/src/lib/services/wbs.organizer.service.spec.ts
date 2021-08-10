@@ -78,7 +78,7 @@ describe('WbsOrganizerService', () => {
     const serviceSpy = spyOn(service, 'createTreeWithRetry').and.returnValue(from(Promise.resolve(resultResponse)));
     const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
 
-    service.createCustomerForest(WBS_FOREST, '3', 'accounIdClaim').subscribe((serviceResponse) => {
+    service.createCustomerForest(WBS_FOREST, '3', 'Work Breakdown', 'accounIdClaim').subscribe((serviceResponse) => {
       expect(serviceResponse).toBeTruthy();
       expect(serviceResponse).toEqual(resultResponse);
     });
@@ -100,7 +100,9 @@ describe('WbsOrganizerService', () => {
     const fakeError = 'Failed to authenticate with Work Breakdown repository';
     spyOn(translocoService, 'translate').and.returnValue(fakeError);
 
-    expect(() => service.createCustomerForest('forestId1001', '3', 'accounIdClaim')).toThrowError(fakeError);
+    expect(() => service.createCustomerForest('forestId1001', '3', 'Work Breakdown', 'accounIdClaim')).toThrowError(
+      fakeError
+    );
 
     expect(logsFacadeSpy).toHaveBeenCalledTimes(1);
   });
@@ -120,7 +122,9 @@ describe('WbsOrganizerService', () => {
 
       const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
 
-      expect(() => service.createCustomerForest('forestId1000', '3', 'accounIdClaim')).toThrowError(fakeError);
+      expect(() => service.createCustomerForest('forestId1000', '3', 'Work Breakdown', 'accounIdClaim')).toThrowError(
+        fakeError
+      );
 
       expect(logsFacadeSpy).toHaveBeenCalledTimes(1);
     });
@@ -135,7 +139,9 @@ describe('WbsOrganizerService', () => {
     const fakeError = 'Work Breakdown data reference category not defined';
     spyOn(translocoService, 'translate').and.returnValue(fakeError);
 
-    expect(() => service.createCustomerForest('testForestId', treeId, 'accounIdClaim')).toThrowError(fakeError);
+    expect(() => service.createCustomerForest('testForestId', treeId, 'Work Breakdown', 'accounIdClaim')).toThrowError(
+      fakeError
+    );
   });
 
   it('listNodes should list all nodes based on forest and tree id', fakeAsync(() => {
