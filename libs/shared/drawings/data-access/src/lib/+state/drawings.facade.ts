@@ -15,12 +15,15 @@ import {
   EditDrawingOrder,
   SaveCalibratedDrawingScale,
   EditDrawingRotation,
+  QueryUploadedDrawings,
+  RequestUploadDrawingBatch,
   SelectDrawingIds,
   ClearSelectedDrawingIds
 } from './drawings.actions';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
 import { StateService } from '../application-services/state.service';
+import { UploadRequest } from '../models/upload-request';
 
 @Injectable({
   providedIn: 'root'
@@ -68,6 +71,11 @@ export class DrawingsFacade {
   );
   
   selectedDrawingIds$ = this.store.select(drawingsQuery.getSelectedDrawingIds);
+
+  // Conversion Serverless
+  pendingConversions$ = this.store.select(drawingsQuery.getPendingConversions);
+  conversionResults$ = this.store.select(drawingsQuery.getConversionResults);
+
 
   loadAll(estimateId) {
     this.store.dispatch(new LoadDrawings(estimateId));
@@ -121,6 +129,15 @@ export class DrawingsFacade {
     this.store.dispatch(new SaveCalibratedDrawingScale(calibratedScale));
   }
 
+  //Conversion Serverless
+  uploadDrawingBatch(request: UploadRequest) {
+    this.store.dispatch(new RequestUploadDrawingBatch(request));
+  }
+
+  queryDrawings(conversionId: string, estimateId: string) {
+    this.store.dispatch(new QueryUploadedDrawings(conversionId, estimateId));
+  }
+  
   setSelectedDrawingIds(drawingIds: string[]) {
     this.store.dispatch(new SelectDrawingIds(drawingIds));
   }
