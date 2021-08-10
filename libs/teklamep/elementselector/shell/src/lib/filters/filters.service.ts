@@ -17,14 +17,14 @@ export class FiltersService {
   constructor() {}
 
   loadCategories(discipline: string, currentShape: FilterItem): Observable<any> {
-    let shape = null;
-    let fittingsMap;
-    if (!UserConfig.Category || UserConfig.Category !== UserConfig.OpenMode) {
-      shape = currentShape.id;
+    let categoriesList = null;
+    if (UserConfig.Category && UserConfig.Category === UserConfig.OpenMode) {
+      let fittingsMap = discipline === UserConfig.PipeDiscipline ? pipeCategories : ductCategories;
+      categoriesList = Array.from(fittingsMap.keys());
     } else {
-      fittingsMap = discipline === UserConfig.PipeDiscipline ? pipeCategories : ductCategories;
+      categoriesList = util.shapes.get(currentShape.id);
     }
-    const categoriesList = shape ? util.shapes.get(shape) : Array.from(fittingsMap.keys());
+
     const defaultFitting = categoriesList[0];
     return of({ categoriesList, defaultFitting });
   }

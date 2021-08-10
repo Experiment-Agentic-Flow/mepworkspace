@@ -225,7 +225,7 @@ export const shapes: Map<string, string[]> = new Map([
   [RectangularRoundShape, [...ductRectangularRoundFittingsCategories.keys()]],
 ]);
 
-export const getShapes = (discipline, fitting): FilterItem[] => {
+export const getShapes = (discipline: string, fitting: string): FilterItem[] => {
   const ventilationShapes =
     pipeCategories.has(fitting) || ductCategories.has(fitting) ? [RoundShape, RectangularShape] : [...shapes.keys()];
   const pipingShapes = [RoundShape];

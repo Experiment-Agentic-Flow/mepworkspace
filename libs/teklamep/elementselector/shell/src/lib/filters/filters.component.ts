@@ -111,7 +111,7 @@ export class FiltersComponent implements OnInit {
 
     if (!this.currentDiscipline || (this.currentDiscipline && this.currentDiscipline.name !== event.itemData.name)) {
       this.currentDiscipline = event.itemData;
-      this.shapes = getShapes(this.currentDiscipline.name, this.currentFitting);
+      this.shapes = getShapes(this.currentDiscipline.name, this.currentFitting.name);
       if (this.currentDiscipline.name === UserConfig.PipeDiscipline) {
         this.currentShape = this.shapes[0];
         this.filtersStore.dispatch(
