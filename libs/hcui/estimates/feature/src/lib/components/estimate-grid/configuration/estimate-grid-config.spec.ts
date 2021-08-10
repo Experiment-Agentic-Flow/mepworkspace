@@ -1,0 +1,32 @@
+/* tslint:disable:no-unused-variable */
+
+import { TestBed, async, inject } from '@angular/core/testing';
+import { TranslocoService } from '@ngneat/transloco';
+import { EstimateGridConfig } from './estimate-grid-config';
+
+describe('Service: EstimateGridConfig', () => {
+  beforeEach(() => {
+    const translocoServiceStub = {
+      translate() {},
+    };
+    TestBed.configureTestingModule({
+      providers: [EstimateGridConfig,
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+      ]
+    });
+  });
+
+  it('should ...', inject([EstimateGridConfig], (service: EstimateGridConfig) => {
+    expect(service).toBeTruthy();
+  }));
+  it('should provide the right columns to Direct Costs grid', () => {
+    const dataFields = ['name', 'estimateid', 'status', 'createdDate'];
+    const config = TestBed.inject(EstimateGridConfig);
+
+    expect(config.options.columns.length).toEqual(dataFields.length);
+    dataFields.forEach((dataField, index) => {
+      expect(config.options.columns[index].dataField).toEqual(dataField);
+    });
+  });
+
+});

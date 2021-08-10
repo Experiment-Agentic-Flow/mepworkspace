@@ -85,7 +85,14 @@
     "estimateCreated": "Offerte erstellt",
     "languageGermanSwitzerland": "Deutsch (Schweiz)",
     "languageFrenchSwitzerland": "Französisch (Schweiz)",
-    "laborUnitsUpdateError": "Fehler beim Aktualisieren der Arbeitseinheiten"
+    "laborUnitsUpdateError": "Fehler beim Aktualisieren der Arbeitseinheiten",
+    "grid" : {
+      "noDataText":"Es sind keine Offerten vorhanden! Klicken Sie auf „Erstellen“, um eine Offerte zu erstellen",
+      "name": "Name",
+      "estimateId": "Offerten-ID",
+      "status": "Status",
+      "submitByDate": "Termin für die Angebotseingabe"
+    }
   },
   "menu": {
     "drawings": "Zeichnungen",

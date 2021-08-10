@@ -85,7 +85,14 @@
     "estimateCreated": "Estimate created",
     "languageGermanSwitzerland": "German (Switzerland)",
     "languageFrenchSwitzerland": "French (Switzerland)",
-    "laborUnitsUpdateError": "Failed to update the labor units"
+    "laborUnitsUpdateError": "Failed to update the labor units",
+    "grid" : {
+      "noDataText":"There are no Estimates! Click \"Create\" to create an Estimate.",
+      "name": "Name",
+      "estimateId": "Estimate ID",
+      "status": "Status",
+      "submitByDate": "Submit By Date"
+    }
   },
   "menu": {
     "drawings": "Drawings",

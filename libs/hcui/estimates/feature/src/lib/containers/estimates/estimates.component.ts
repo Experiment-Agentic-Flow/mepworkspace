@@ -18,8 +18,9 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
   loggingOut$: Observable<boolean>;
   alive = true;
+  featureNewEstimates = false;
 
-  constructor(private estimatesFacade: EstimatesFacade, estimateStateService: StateService) {
+  constructor(private estimatesFacade: EstimatesFacade, private estimateStateService: StateService) {
     this.loggingOut$ = estimateStateService.isAuthenticated$;
   }
 
@@ -33,6 +34,11 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         const estimateIdList = allEstimates.map(a => a.id);
         this.estimatesFacade.fetchThumbNails(estimateIdList);
       });
+
+      this.estimateStateService.featureFlagData$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
+         this.featureNewEstimates = data.TruEst_NewEstimates;
+      });
+
   }
 
   ngOnDestroy() {

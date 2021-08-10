@@ -15,8 +15,8 @@
   "ok": "Ok",
   "clear": "Clear",
   "cancelButton": "Cancel",
-  "deleteButton": "Delete", 
-  "deleteItem": "Delete Item?",  
+  "deleteButton": "Delete",
+  "deleteItem": "Delete Item?",
   "warningDelete": "This will permanently delete the item",
   "quitEdit": "Quit Editing?",
   "quitCreate": "Quit Creating?",
@@ -85,7 +85,14 @@
     "estimateCreated": "Estimate created",
     "languageGermanSwitzerland": "German (Switzerland)",
     "languageFrenchSwitzerland": "French (Switzerland)",
-    "laborUnitsUpdateError": "Failed to update the labour units"
+    "laborUnitsUpdateError": "Failed to update the labour units",
+    "grid" : {
+      "noDataText":"There are no Estimates! Click \"Create\" to create an Estimate.",
+      "name": "Name",
+      "estimateId": "Estimate ID",
+      "status": "Status",
+      "submitByDate": "Submit By Date"
+    }
   },
   "menu": {
     "drawings": "Drawings",
