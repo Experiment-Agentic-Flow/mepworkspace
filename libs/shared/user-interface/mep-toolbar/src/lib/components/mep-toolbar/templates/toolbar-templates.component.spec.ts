@@ -149,4 +149,28 @@ describe('ToolbarTemplatesComponent', () => {
       expect(emits[0]).toEqual('Common button clicked.');
     }));
   });
+
+  describe('dropDownButtonAction', () => {
+    it(`should invoke the dropDownButton items click event handler when an item in the dropdown is clicked`, () => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+
+      const toolbarItem = {
+        template: 'dropDownButtonAction',       
+        items:[
+          {id: "test_item",  itemClicked: jasmine.createSpy('itemClicked') }
+        ]
+      };
+      component.toolbarItems = [
+        toolbarItem
+      ];
+
+      fixture.detectChanges();
+
+      const button = fixture.debugElement.nativeElement.querySelector(`#test_item`) as HTMLElement;
+      button.click();
+
+      expect(toolbarItem.items[0].itemClicked).toHaveBeenCalledWith(toolbarItem.items[0]);
+    });
+  });
 });

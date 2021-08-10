@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ProjectsGridColumnDefinition } from './projects-grid-column-definition';
 
@@ -64,4 +65,13 @@ describe('ProjectsGridConfig', () => {
     expect(config.options.toolbarOptions.visible).toEqual(false);   
   });
   
+  describe('getGridOptions', () => {
+    it('should  return the grid options', () => {
+      const config = TestBed.inject(ProjectsGridConfig);
+        
+      const gridOptions = config.getGridOptions();
+
+      expect(gridOptions).toEqual(config.options);   
+    });
+  });
 });

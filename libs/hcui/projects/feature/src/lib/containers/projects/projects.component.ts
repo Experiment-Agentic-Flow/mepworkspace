@@ -102,14 +102,16 @@ export class ProjectsComponent implements OnInit {
             id: "project",
             text: "Project",
             itemClicked: (e) => {
-              //returns   {id: "project", text: "Project"}         
+              //e =  {id: "project", text: "Project"}  
+              throw new Error('Method not implemented.'); 
             }
           },
           {
             id: "estimate",
             text: "Estimate",
-            itemClicked: (e) => {
-             //returns   {id: "estimate", text: "estimate"}            
+            itemClicked: (e) => {            
+             //e = {id: "estimate", text: "estimate"}      
+             throw new Error('Method not implemented.');      
             }
           }
 
@@ -121,7 +123,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   onProjectSelected(e){
-
+    throw new Error('Method not implemented.');      
   }
 
 }
