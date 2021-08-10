@@ -1,5 +1,5 @@
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
-import  FabricCanvasMock  from './../mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from './../mocks/fabric-canvas-mock.spec';
 
 export default class AnnotationsHelper {
   static generateAnnotationObjects = {
@@ -100,18 +100,20 @@ export default class AnnotationsHelper {
   static generateAnnotationObjects_circles(number: number, extension?) {
     const result = [];
     for (let i = 0; i < number; i++) {
-      const obj = Object.assign(
-        {
-          circleStyle: 'circle',
-          radius: 7,
-          strokeWidth: 4,
-        },
-        AnnotationsHelper.generateAnnotationObject(extension)
+      const obj = AnnotationsHelper.generateAnnotationObject(
+        Object.assign(
+          {
+            circleStyle: 'circle',
+            radius: 7,
+            strokeWidth: 4,
+            id: 'circle-id-' + i,
+            ordinal: i + 1,
+          },
+          extension
+        )
       );
 
       obj.type = 'circle';
-      obj.id = 'circle-id-1';
-      obj.ordinal = i;
 
       result.push(obj);
     }
@@ -157,6 +159,7 @@ export default class AnnotationsHelper {
       resizeToScale: function () {},
       set: function (propertySet) {
         Object.assign(this, propertySet);
+        return this;
       },
       setCoords: jasmine.createSpy('fabric.Object.setCoords'),
       showDecorations: function () {},

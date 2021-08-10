@@ -12,9 +12,9 @@ describe('ScalesSettingsGridColumnDefinition', () => {
 
   describe('configure custom item columns', () => {
     const cases = [
-      { propertyName: 'name', expected: { dataField: 'name', alignment: 'left', allowSorting: true, cssClass: 'read-only-cell', width: "35%" } },
-      { propertyName: 'screenLength', expected: { dataField: 'screenLength', alignment: 'left', allowSorting: true, cssClass: 'read-only-cell', width: "35%" } },
-      { propertyName: 'drawingLength', expected: { dataField: 'drawingLength', alignment: 'left', allowSorting: true, cssClass: 'read-only-cell', width: "30%" } },
+      { propertyName: 'name', expected: { dataField: 'name', alignment: 'left', cssClass: 'read-only-cell', width: "35%" } },
+      { propertyName: 'screenLength', expected: { dataField: 'screenLength', alignment: 'left', cssClass: 'read-only-cell', width: "35%" } },
+      { propertyName: 'drawingLength', expected: { dataField: 'drawingLength', alignment: 'left', cssClass: 'read-only-cell', width: "30%" } },
     ];
     cases.forEach(testData => {
       it(`should provide the ${testData.propertyName} column`, () => {
@@ -35,16 +35,23 @@ describe('ScalesSettingsGridColumnDefinition', () => {
     it(`should set the  screenLength based on the rowsdata`, () => {
       const screenLength = "5 Inches";
       const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
-
-      expect(definitions['screenLength'].calculateCellValue({ screenLength: "5", screenLengthUoM: "Inches" })).toEqual(screenLength);
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'Inches';
+      };
+      expect(definitions['screenLength'].calculateCellValue({ screenLength: "5", screenUnitType: "Inches" })).toEqual(screenLength);
     });
 
     it(`should set the item drawingLength based on the rowsdata`, () => {
       const drawingLength = "5 Meters";
       const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'Meters';
+      };
 
-      expect(definitions['drawingLength'].calculateCellValue({ drawingLength: "5", drawingUoM: "Meters" })).toEqual(drawingLength);
+      expect(definitions['drawingLength'].calculateCellValue({ drawingLength: "5", drawingUnitType: "Meters" })).toEqual(drawingLength);
     });
   });
-  
+
 });

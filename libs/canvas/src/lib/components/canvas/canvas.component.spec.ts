@@ -88,7 +88,7 @@ describe('CanvasComponent', () => {
   };
 
   const stateServiceStub: StateService = <any>{
-    get lcCopyPasteAnnotations$() { 
+    get enableCopyPasteAnnotations$() { 
       return of(true)
     }
   }
@@ -98,12 +98,12 @@ describe('CanvasComponent', () => {
   beforeEach(() => {
     spyResult = {
       StateService: {
-        lcCopyPasteAnnotations$: of(true),
+        enableCopyPasteAnnotations$: of(true),
       },
     };
 
-    spyOnProperty(stateServiceStub, 'lcCopyPasteAnnotations$', 'get').and.callFake(
-      () => spyResult.StateService.lcCopyPasteAnnotations$
+    spyOnProperty(stateServiceStub, 'enableCopyPasteAnnotations$', 'get').and.callFake(
+      () => spyResult.StateService.enableCopyPasteAnnotations$
     );
 
     TestBed.configureTestingModule({
@@ -737,8 +737,8 @@ describe('CanvasComponent', () => {
     expect(1).toBe(1);
   })
 
-  it('should not copy the selected annotations using the Ctrl+C keyboard command if StateService.lcCopyPasteAnnotations$ = false', () => {
-    spyResult.StateService.lcCopyPasteAnnotations$ = of(false);
+  it('should not copy the selected annotations using the Ctrl+C keyboard command if StateService.enableCopyPasteAnnotations$ = false', () => {
+    spyResult.StateService.enableCopyPasteAnnotations$ = of(false);
 
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.keyboard,
@@ -755,8 +755,8 @@ describe('CanvasComponent', () => {
     expect(annotationClipboardStub.paste).not.toHaveBeenCalled();
   });
 
-  it('should not paste the selected annotations using the Ctrl+V keyboard command if StateService.lcCopyPasteAnnotations$ = false', () => {
-    spyResult.StateService.lcCopyPasteAnnotations$ = of(false);
+  it('should not paste the selected annotations using the Ctrl+V keyboard command if StateService.enableCopyPasteAnnotations$ = false', () => {
+    spyResult.StateService.enableCopyPasteAnnotations$ = of(false);
 
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.keyboard,
