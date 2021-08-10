@@ -14,7 +14,7 @@ describe('EstimateGridColumnDefinition', () => {
     });
   });
 
-  it('should ...', inject([EstimateGridColumnDefinition], (service: EstimateGridColumnDefinition) => {
+  it('should create', inject([EstimateGridColumnDefinition], (service: EstimateGridColumnDefinition) => {
     expect(service).toBeTruthy();
   }));
   it('should format date', () => {

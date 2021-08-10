@@ -18,7 +18,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
   loggingOut$: Observable<boolean>;
   alive = true;
-  featureNewEstimates = false;
+  isNewEstimatesFeatureEnabled = false;
 
   constructor(private estimatesFacade: EstimatesFacade, private estimateStateService: StateService) {
     this.loggingOut$ = estimateStateService.isAuthenticated$;
@@ -36,7 +36,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       });
 
       this.estimateStateService.featureFlagData$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
-         this.featureNewEstimates = data.TruEst_NewEstimates;
+         this.isNewEstimatesFeatureEnabled  = data.TruEst_NewEstimates;
       });
 
   }
