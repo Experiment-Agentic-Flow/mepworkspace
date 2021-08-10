@@ -12,9 +12,45 @@ import { UtilsService } from './utils-service';
 import { UtilServiceMocks } from './util.service.mocks';
 import { SelectableItem } from './selectable-item';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { FilterItem } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { getShapes, RectangularRoundShape, RectangularShape, RoundRectangularShape, RoundShape } from '..';
 
 describe('UtilsService', () => {
   let utilService: UtilsService;
+  const mockedShapes: FilterItem[] = [
+    {
+      id: RoundShape,
+      name: RoundShape,
+    },
+    {
+      id: RectangularShape,
+      name: RectangularShape,
+    },
+    {
+      id: RoundRectangularShape,
+      name: RoundRectangularShape,
+    },
+    {
+      id: RectangularRoundShape,
+      name: RectangularRoundShape,
+    },
+  ];
+  const mockedVentilationShapes: FilterItem[] = [
+    {
+      id: RoundShape,
+      name: RoundShape,
+    },
+    {
+      id: RectangularShape,
+      name: RectangularShape,
+    },
+  ];
+  const mockedPipingShapes: FilterItem[] = [
+    {
+      id: RoundShape,
+      name: RoundShape,
+    },
+  ];
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -23,9 +59,9 @@ describe('UtilsService', () => {
         UtilsService,
         {
           provide: 'msdsApiUrl',
-          useValue: ''
-        }
-      ]
+          useValue: '',
+        },
+      ],
     });
 
     utilService = TestBed.inject(UtilsService);
@@ -38,6 +74,17 @@ describe('UtilsService', () => {
   it('should create', () => {
     expect(utilService).toBeTruthy();
   });
+
+  using
+    .cases(
+      [null, null, mockedShapes],
+      ['Ventilation', 'flowpath', mockedVentilationShapes],
+      ['Piping', 'flowpath', mockedPipingShapes],
+      ['Piping', null, mockedPipingShapes]
+    )
+    .it('get shapes', (discipline, fitting, expectedResult) => {
+      expect(getShapes(discipline, fitting)).toEqual(expectedResult);
+    });
 
   using
     .cases(
@@ -109,7 +156,7 @@ describe('UtilsService', () => {
       expect(result).toEqual(expectedResult);
     });
 
-  using.cases([null], [undefined]).it('getValidComponent pipe editComponent', editComponent => {
+  using.cases([null], [undefined]).it('getValidComponent pipe editComponent', (editComponent) => {
     expect(utilService.getValidEditComponent(editComponent)).toBeObservable(cold('|'));
   });
 
@@ -124,7 +171,7 @@ describe('UtilsService', () => {
       expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('(a|)', { a: expectedResult }));
     });
 
-  using.cases([null], [undefined]).it('getValidComponent no editComponent', editComponent => {
+  using.cases([null], [undefined]).it('getValidComponent no editComponent', (editComponent) => {
     expect(utilService.getValidEditComponent(editComponent)).toBeObservable(cold('|'));
   });
 
@@ -144,7 +191,7 @@ describe('UtilsService', () => {
 
   using
     .cases([UtilServiceMocks.couplingComponent], [UtilServiceMocks.pipeComponent])
-    .it('getValidComponent null ProductLine', editComponent => {
+    .it('getValidComponent null ProductLine', (editComponent) => {
       spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
       spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(
         cold('(a|)', { a: { name: 'Unspecified' } })
@@ -155,7 +202,7 @@ describe('UtilsService', () => {
 
   using
     .cases([UtilServiceMocks.couplingComponent], [UtilServiceMocks.pipeComponent])
-    .it('getValidComponent error ProductLine', editComponent => {
+    .it('getValidComponent error ProductLine', (editComponent) => {
       spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
       spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(
         cold('(a|)', { a: { name: 'Unspecified' } })
@@ -166,7 +213,7 @@ describe('UtilsService', () => {
 
   using
     .cases([UtilServiceMocks.couplingComponent], [UtilServiceMocks.pipeComponent])
-    .it('getValidComponent null Manufacturer', editComponent => {
+    .it('getValidComponent null Manufacturer', (editComponent) => {
       spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
       spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(cold('(a|)', { a: null }));
       spyOn((utilService as any).service, 'getProductLineById').and.returnValue(cold('(a|)', { a: { name: 'Steel' } }));
@@ -175,7 +222,7 @@ describe('UtilsService', () => {
 
   using
     .cases([UtilServiceMocks.couplingComponent], [UtilServiceMocks.pipeComponent])
-    .it('getValidComponent error ProductLine', editComponent => {
+    .it('getValidComponent error ProductLine', (editComponent) => {
       spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
       spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(cold('#'));
       spyOn((utilService as any).service, 'getProductLineById').and.returnValue(cold('(a|)', { a: { name: 'Steel' } }));

@@ -16,7 +16,7 @@ import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsigh
 import { take } from 'rxjs/operators';
 import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils/helpers';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
-import { ductCategories, ductShapes, getShapes, pipeCategories } from '@hcworkspace/teklamep/elementselector/util';
+import { ductCategories, getShapes, pipeCategories } from '@hcworkspace/teklamep/elementselector/util';
 
 @Component({
   selector: 'hcworkspace-element-selector-filters',
@@ -66,14 +66,11 @@ export class FiltersComponent implements OnInit {
       this.currentDiscipline = this.disciplines.find((e) => e.id === data.discipline);
     });
 
-    if (util.shapes && util.shapes.size > 0) {
-      this.filtersStore.pipe(select(fromESShellReducer.getShape)).subscribe((data) => {
-        if (data.shape) {
-          this.currentShape = data.shape;
-        }
-      });
-      this.shapes = UserConfig.PipesCategory === UserConfig.Category ? ductShapes : [...util.getShapes()];
-    }
+    this.filtersStore.pipe(select(fromESShellReducer.getShape)).subscribe((data) => {
+      if (data.shape) {
+        this.currentShape = data.shape;
+      }
+    });
   }
 
   /**
@@ -98,6 +95,7 @@ export class FiltersComponent implements OnInit {
             if (pipeCategories.has(fitting) || ductCategories.has(fitting)) {
               this.isFitting = false;
             }
+            this.shapes = [...util.getShapes(this.currentDiscipline.name, fitting)];
           }
         });
     }
@@ -113,8 +111,9 @@ export class FiltersComponent implements OnInit {
 
     if (!this.currentDiscipline || (this.currentDiscipline && this.currentDiscipline.name !== event.itemData.name)) {
       this.currentDiscipline = event.itemData;
+      this.shapes = getShapes(this.currentDiscipline.name, this.currentFitting);
       if (this.currentDiscipline.name === UserConfig.PipeDiscipline) {
-        this.currentShape = getShapes().find((value) => value.name === 'Round');
+        this.currentShape = this.shapes[0];
         this.filtersStore.dispatch(
           fromESShellAction.changeShape({
             newShape: this.currentShape,
