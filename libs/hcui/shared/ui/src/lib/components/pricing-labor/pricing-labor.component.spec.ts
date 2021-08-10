@@ -4,12 +4,6 @@ import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcwo
 import { PricingLaborComponent } from './pricing-labor.component';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule} from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { Directive, Input } from '@angular/core';
-
-@Directive({ selector: '[columnResizingMode]' })
-class ColumnResizingModeStubDirective {
-  @Input() columnResizingMode;
-}
 
 describe('PricingLaborComponent', () => {
   let component: PricingLaborComponent;
@@ -17,7 +11,7 @@ describe('PricingLaborComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [PricingLaborComponent, ColumnResizingModeStubDirective],
+      declarations: [PricingLaborComponent],
       imports: [TranslocoTestingModule, 
         DevextremeTestDoublesModule, 
         TranslocoTestingModule,

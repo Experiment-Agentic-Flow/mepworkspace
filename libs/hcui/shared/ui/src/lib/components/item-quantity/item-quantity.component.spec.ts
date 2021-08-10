@@ -15,16 +15,6 @@ class ReadOlnyStubDirective {
   @Input() readOnly;  
 }
 
-@Directive({ selector: '[alwaysShowClearButton]' })
-class AlwaysShowStubDirective {
-  @Input() alwaysShow;
-}
-
-@Directive({ selector: '[alwaysShowClearButton]' })
-class AlwaysShowClearButtonStubDirective {
-  @Input() alwaysShowClearButton;
-}
-
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
   @Input() formGroup;
@@ -43,8 +33,6 @@ describe('ItemQuantityComponent', () => {
         declarations: [ItemQuantityComponent,
           MockComponent(MeasureTypeComponent),
           ReadOlnyStubDirective,
-          AlwaysShowStubDirective,
-          AlwaysShowClearButtonStubDirective,
           FormGroupStubDirective],
         providers: [
           { provide: FormBuilder, useFactory: () => formBuilder },

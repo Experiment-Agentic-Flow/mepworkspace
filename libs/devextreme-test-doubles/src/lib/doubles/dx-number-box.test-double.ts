@@ -15,4 +15,5 @@ export class DxNumberBoxTestDoubleComponent {
   @Input() step;
   @Input() disabled;
   @Input() placeholder;
+  @Input() alwaysShowClearButton;
 }
