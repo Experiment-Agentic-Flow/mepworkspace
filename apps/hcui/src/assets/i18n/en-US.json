@@ -683,7 +683,7 @@
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Takeoff",
-    "deleteButtonTooltip": "Delete item",
+    "deleteButtonTooltip": "Delete Item",
     "selectItemToDeleteAuditTrailButtonTooltip": "To delete an item, select a row first",
     "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
     "discountMultiplierARequiredValue": "Discount multiplier is a required value",

@@ -4,13 +4,16 @@
   height: 100%;
 }
 
+:host ::ng-deep #deleteButton {
+  margin-right: 16px;
+}
+
 :host ::ng-deep #delete-selected-row {
   height: 32px;
   font-size: 14px;
-  margin-right: 8px;
 
   .dx-button-content {
     padding-right: 0;
-    padding-left: 0;
+    padding-left: 0;    
   }
 }
