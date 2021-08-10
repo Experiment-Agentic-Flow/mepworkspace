@@ -1,6 +1,9 @@
 import { Injectable } from '@angular/core';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/canvas';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { environment } from '../../environments/environment';
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -8,4 +11,15 @@ import { StateService } from '@hcworkspace/canvas';
 export class CanvasStateService extends StateService {
   newCanvasFramework$ = of(true);
   lcFeatures$ = of(true);
+  enableCopyPasteAnnotations$: Observable<boolean>;
+
+  constructor(private licenseFacade: LicenseFacade) {
+    super();
+    const featureFlagData$ = this.licenseFacade.featureFlagData$;
+    const environmentFeatures = environment.features;
+
+    this.enableCopyPasteAnnotations$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_CopyPasteAnnotations || environmentFeatures.copyPasteAnnotations)
+    );
+  }
 }

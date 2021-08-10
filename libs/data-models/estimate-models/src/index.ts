@@ -2,6 +2,7 @@ export * from './lib/estimate-models.module';
 export * from './lib/models/settings-models/company-settings.model';
 export * from './lib/models/settings-models/user-app-data';
 export * from './lib/models/settings-models/canvas-settings';
+export * from './lib/models/scales/scales.model';
 export * from './lib/models/physical-drawing.model';
 export * from './lib/models/featureToggle-model';
 
@@ -43,4 +44,7 @@ export * from './lib/models/wbs/wbs-node';
 export * from './lib/models/contract-management/contacts/contact';
 export * from './lib/models/contract-management/sites/site';
 export * from './lib/models/catalog-translated';
+export * from './lib/models/menu-type';
+export * from './lib/models/symbol-points/symbol-points';
 export * from './lib/models/menu-type'
+export * from './lib/models/top-bar-elements'

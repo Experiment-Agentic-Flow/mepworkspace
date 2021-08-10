@@ -2,6 +2,7 @@ import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
+  applicationId: "livecount-next",
   production: false,
   productId: '7aac7237-b154-4263-85c4-c432e633792e',
   tpassUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-localhost&response_type=code&redirect_uri=',
@@ -39,7 +40,14 @@ export const environment: IEnvironment = {
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
+  symbolPointsURI: "https://dev-portal.mepdevelopment.com/symbolpoint",
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  features: {
+    copyPasteAnnotations: false,
+    drawingList: false,
+    newScales: false,
+  },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
+  scalesURI: "https://dev-services.trimbleplatform.ninja/drawings/scales",
 };

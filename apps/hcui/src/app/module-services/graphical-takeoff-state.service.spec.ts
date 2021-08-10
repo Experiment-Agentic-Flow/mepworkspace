@@ -6,27 +6,19 @@ import {
   EstimateLineItemCreationConfig,
   WbsNode,
 } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { hot } from 'jasmine-marbles/es6';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
-import {
-  EstimateLineItemService,
-  EstimateTakeoffConfig,
-  EstimateTakeoffFacade,
-} from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { ToastService } from '@hcworkspace/utils-common';
-import { MockService } from 'ng-mocks';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { EstimateItemHelper } from '../services/estimate-item-helper.service';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{
@@ -69,11 +61,6 @@ describe('GraphicalTakeoffStateService', () => {
       createAnnotationGroup(payload: any) {},
     };
 
-    const annotationsService = {
-      saveAnnotationGroup(item) {},
-      updateAnnotationsOnScaleChange(drawingId, scaleMultiplier) {},
-    };
-
     const estimateLineItemService = {
       createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {},
       deleteEstimateLineItem(lineItemId) {},
@@ -84,7 +71,6 @@ describe('GraphicalTakeoffStateService', () => {
 
     const licenseFacadeStub = <any>{
       featureWBS$: of(false),
-      featureBaseManageWBS$: of(false),
       featureFlagData$: of(),
     };
 
@@ -102,7 +88,6 @@ describe('GraphicalTakeoffStateService', () => {
       providers: [
         GraphicalTakeoffStateService,
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
-        { provide: AnnotationsService, useFactory: () => annotationsService },
         { provide: ContentProviderFactory, useValue: {} },
         { provide: ContentViewTypeService, useValue: {} },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
@@ -110,11 +95,8 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: DrawingsStateService, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemService },
-        { provide: EstimateTakeoffConfig, useValue: {} },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
-        { provide: TakeoffFacade, useValue: {} },
-        { provide: ToastService, useValue: MockService(ToastService) },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
       ],
@@ -231,18 +213,18 @@ describe('GraphicalTakeoffStateService', () => {
     expect(result[0]).toEqual('$');
   });
 
-  it('should call addEstimateItem on the estimateItemHelper when addEstimateItem is called', () => {
-    const estimateItemHelperStub = TestBed.inject(EstimateItemHelper) as EstimateItemHelper;
-    estimateItemHelperStub.addEstimateItem = () => {};
+  it('should call saveLineItem on EstimateTakeoffFacade when saveLineItem is called', () => {
+    const estimateTakeoffFacadeStub = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacadeStub.saveLineItem = () => {};
 
-    const addEstimateItemSpy = spyOn(estimateItemHelperStub, 'addEstimateItem');
+    const saveLineItemSpy = spyOn(estimateTakeoffFacadeStub, 'saveLineItem');
     const subject = TestBed.inject(GraphicalTakeoffStateService);
     const wbsNode = <WbsNode>{ id: 'node123', nodeName: 'Level x', treeId: 'tree11', forestId: 'forest22' };
     const estimateItem = <EstimateLineItem>{ estimateId: '123', wbsMetadata: {} };
 
-    subject.addEstimateItem(estimateItem, wbsNode);
+    subject.saveLineItem(estimateItem, wbsNode, true);
 
-    expect(addEstimateItemSpy).toHaveBeenCalledWith(estimateItem, wbsNode);
+    expect(saveLineItemSpy).toHaveBeenCalledWith(estimateItem, wbsNode, true);
   });
 
   it('should set lastUsedNode$ with the lastUsedNode$ from WbsFacade', () => {
@@ -413,18 +395,6 @@ describe('GraphicalTakeoffStateService', () => {
     expect(facadeSpy).toHaveBeenCalledWith(annotationGroup);
   });
 
-  it('should return featureBaseManageWBS$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureBaseManageWBS$ = of(true);
-
-    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-    const emit = [];
-    subject.isBaseManageWbsEnabled$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
-
   it('should return isManageWbsSliderOpened$ from WbsFacade', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     wbsFacade.isManageWbsSliderOpened$ = of(true);
@@ -491,6 +461,15 @@ describe('GraphicalTakeoffStateService', () => {
     expect(result).toEqual(true);
   });
 
+  it('should called setIsLineItemDescriptionUniqueError with value', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.setIsLineItemDescriptionUniqueError = jasmine.createSpy('setLineItemDescriptionAlreadyExists');
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    service.setIsLineItemDescriptionUniqueError(true);
+
+    expect(estimateTakeoffFacade.setIsLineItemDescriptionUniqueError).toHaveBeenCalledWith(true);
+  });
+
   it('should return isCustomizeAssemblyEnabled$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureCustomizeAssembly$ = of(true);
@@ -551,5 +530,15 @@ describe('GraphicalTakeoffStateService', () => {
     service.clearSelectedLineItem();
 
     expect(estimateTakeoffFacade.clearSelectedLineItem).toHaveBeenCalled();
+  });
+
+  it('should call deleteAssemblyItem', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.deleteAssemblyItem = jasmine.createSpy('deleteAssemblyItem');
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const assemblySelectedToDelete = { id: '1', quantity: 2 } as EstimateLineItem;
+    service.deleteAssemblyItem(assemblySelectedToDelete);
+
+    expect(estimateTakeoffFacade.deleteAssemblyItem).toHaveBeenCalledWith(assemblySelectedToDelete);
   });
 });

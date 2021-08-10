@@ -93,3 +93,7 @@ libs/teklamep/coverage/libs/web-browser-bridge/src/lib/JavaScript/receive-messag
 libs/teklamep/coverage/libs/web-browser-bridge/src/lib/common/index.html
 libs/teklamep/coverage/libs/web-browser-bridge/src/lib/common/request-message.service.ts.html
 libs/teklamep/coverage/libs/web-browser-bridge/src/lib/common/window-manager.service.ts.html
+
+apps/livecount-e2e/.vscode/launch.json
+apps/livecount-e2e/reports
+apps/livecount-e2e/.env

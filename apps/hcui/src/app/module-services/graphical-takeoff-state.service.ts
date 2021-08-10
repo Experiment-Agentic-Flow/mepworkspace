@@ -14,12 +14,11 @@ import {
   CanvasCommand,
   ContentProvider,
   EstimateLineItem,
-  KEY_BINDING_ACTION,
   WbsNode,
   EstimateLineItemCreationConfig,
 } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroup, AnnotationsFacade, Annotation } from '@hcworkspace/shared/annotations/data-access';
-import { EstimateItemHelper } from '../services/estimate-item-helper.service';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -45,7 +44,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
-  drawingAnnotations$ = this.annotationsFacade.flattenedAnnotations$;
   currencySymbol$: Observable<string>;
   drawingsConvertURI = this.config.drawingsConvertURI;
   featureFavoriteListMgmt$ = this.licenseFacade.featureFavoriteListMgmt$;
@@ -61,7 +59,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   userId$: Observable<string>;
   featureWBS$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
-  isBaseManageWbsEnabled$: Observable<boolean>;
   lastUsedNode$: Observable<WbsNode>;
   isManageWbsSliderOpened$: Observable<boolean>;
   featureServerSideCalculations$: Observable<boolean>;
@@ -77,10 +74,10 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   isEUContent$: Observable<boolean> = this.licenseFacade.isEUContent$;
   isSwissRegion$: Observable<boolean> = this.licenseFacade.isCHLicenseFlag$;
   sizes$ = this.estimateTakeoffFacade.availableLineItemSizes$;
+  isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
+  isAssemblyDescriptionUniqueError$ = this.estimateTakeoffFacade.isAssemblyDescriptionUniqueError$;
 
   addCanvasCommand = (command: CanvasCommand) => this.annotationsFacade.setActiveCanvasCommand(command);
-  addEstimateItem = (estimateLineItem: EstimateLineItem, node: WbsNode) =>
-    this.estimateItemHelper.addEstimateItem(estimateLineItem, node);
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
   clearCanvasCommand = () => this.annotationsFacade.clearActiveCanvasCommand();
@@ -109,18 +106,21 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   selectDrawingScale = (scaleId: string) => this.drawingsFacade.selectDrawingScale(scaleId);
   setSelectedLineItem = (lineItem: EstimateLineItem) => this.estimateTakeoffFacade.setSelectedLineItem(lineItem);
+  updateSelectedLineItemDescription = (description: string) =>
+    this.estimateTakeoffFacade.updateSelectedLineItemDescription(description);
   updateSelectedLineItemQuantity = (quantity: number) =>
     this.estimateTakeoffFacade.updateSelectedLineItemQuantity(quantity);
   toggleAddTakeoffItemSlider = (value: boolean) => this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(value);
-  updateCustomItemSubmittedSource = (shouldClearForm: boolean) =>
-    this.estimateLineItemService.updateCustomItemSubmittedSource(shouldClearForm);
-  updateCustomItemSpinnerSource = (showSpinner: boolean) =>
-    this.estimateLineItemService.updateCustomItemSpinnerSource(showSpinner);
-  updateCurrentAnnotationGroup = (shapes: Annotation[]) => this.annotationsFacade.updateCurrentAnnotationGroup(shapes);
+  updateCurrentAnnotationGroup = (partialGroup: Partial<AnnotationGroup>) => this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
   updateSelectedLineItemMeasureType = (measureType: string) =>
     this.estimateTakeoffFacade.setSelectedLineItemMeasureType(measureType);
   setSelectedLineItemSize = (size: string) => this.estimateTakeoffFacade.setSelectedLineItemSize(size);
+  setIsLineItemDescriptionUniqueError = (isExists: boolean) =>
+    this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(isExists);
   updateAssemblyItem = (assemblyItem: EstimateLineItem) => this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
+  deleteAssemblyItem = (assemblyItem: EstimateLineItem) => this.estimateTakeoffFacade.deleteAssemblyItem(assemblyItem);
+  setIsAssemblyDescriptionUniqueError = (isExists: boolean) =>
+    this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(isExists);
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -130,7 +130,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     private drawingsFacade: DrawingsFacade,
     private drawingsStateService: DrawingsStateService,
     private estimatesFacade: EstimatesFacade,
-    private estimateItemHelper: EstimateItemHelper,
     private estimateLineItemService: EstimateLineItemService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
@@ -163,7 +162,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.contentViewType$ = this.contentViewTypeService.viewType$;
     this.featureWBS$ = this.licenseFacade.featureWBS$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
-    this.isBaseManageWbsEnabled$ = this.licenseFacade.featureBaseManageWBS$;
     this.isManageWbsSliderOpened$ = this.wbsFacade.isManageWbsSliderOpened$;
     this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
@@ -179,6 +177,10 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
 
   reloadAuditTrail() {
     this.estimateLineItemService.reloadItems();
+  }
+
+  saveLineItem(estimateItem: EstimateLineItem, node: WbsNode, featureWbs: boolean) {
+    this.estimateTakeoffFacade.saveLineItem(estimateItem, node, featureWbs);
   }
 
   toggleManageWbsSlider(isOpened: boolean) {

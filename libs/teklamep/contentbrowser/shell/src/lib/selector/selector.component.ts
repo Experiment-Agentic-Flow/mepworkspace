@@ -43,7 +43,7 @@ export class SelectorComponent implements OnInit {
 
   ngOnInit(): void {
     if (!this.hasPreviousSelection && this.filterCategories.length === 0) {
-      this.contentBrowserFacade.loadManufacturersAndCategories();
+      this.contentBrowserFacade.loadManufacturersAndDisciplines();
     }
     this.setError();
   }

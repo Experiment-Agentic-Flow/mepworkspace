@@ -5,7 +5,7 @@ import {
   GeneralExpenseLoadError, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, SubLoaded, SubLoadError,
   CreateSubPayloadModelSaved, CreateSubPayloadModelSaveError, FinalPricingLoaded, FinalPricingLoadError, CreateFinalPricingPayloadModelSaved,
   CreateFinalPricingPayloadModelSaveError, BreakdownLoaded, CreateBreakdownPayloadModelSaved, CreateBreakdownPayloadModelSaveError,
-  CreateEquipmentPayloadModelSaveError, UpdateRentalEquipmentPricingModel, CreateSubPayloadModel, UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateTotals, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, LoadTotalLaborFromLineItemSuccess, LoadTotalPriceFromLineItemSuccess, LoadLaborDetailFromLineItemSuccess
+  CreateEquipmentPayloadModelSaveError, UpdateRentalEquipmentPricingModel, CreateSubPayloadModel, UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateTotals, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, LoadTotalLaborFromLineItemSuccess, LoadTotalPriceFromLineItemSuccess, LoadLaborDetailFromLineItemSuccess, UnloadEquipment, UnloadGeneralExpense, UnloadSubcontractors
 } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer, LaborSection } from './closeout.reducer';
 import {
@@ -191,6 +191,12 @@ describe('Closeout Reducer', () => {
       expect(result.equipmentLoaded).toEqual(false);
     });
 
+    it('UnloadEquipment should set equipmentLoaded to false', () => {
+      const action = new UnloadEquipment();
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      expect(result.equipmentLoaded).toEqual(false);
+    });
+
     // General expense
     it('GeneralExpenseLoaded should set general expense and generalExpenseLoaded true', () => {
       const ge = createGeneralExpense('DDD');
@@ -220,6 +226,12 @@ describe('Closeout Reducer', () => {
       expect(result.generalExpenseLoaded).toEqual(false);
     });
 
+    it('UnloadGeneralExpense should set generalExpenseLoaded to false', () => {
+      const action = new UnloadGeneralExpense();
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      expect(result.generalExpenseLoaded).toEqual(false);
+    });
+
     // Subs
     it('SubLoaded should set sub and subLoaded true', () => {
       const sub = createSub('EEE');
@@ -227,6 +239,12 @@ describe('Closeout Reducer', () => {
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.subLoaded).toEqual(true);
       expect(result.sub.id).toEqual('EEE');
+    });
+
+    it('UnloadSubcontractors should set subLoaded to false', () => {
+      const action = new UnloadSubcontractors();
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      expect(result.subLoaded).toEqual(false);
     });
 
     it('SubLoadError should set subLoaded to false', () => {

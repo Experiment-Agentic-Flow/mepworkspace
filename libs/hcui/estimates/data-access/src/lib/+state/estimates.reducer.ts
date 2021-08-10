@@ -1,5 +1,7 @@
-import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
 import { ROUTER_NAVIGATED, RouterNavigatedAction } from '@ngrx/router-store';
+import { cloneDeep } from 'lodash';
+
+import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
 import { Estimate } from '../models';
 
 /**
@@ -57,7 +59,7 @@ export function estimatesReducer(
       state = {
         ...state,
         loaded: false,
-        estimateLaborChangeSaving: false
+        estimateLaborChangeSaving: false,
       };
       break;
     }
@@ -84,7 +86,7 @@ export function estimatesReducer(
     }
 
     case EstimatesActionTypes.ThumbNailsLoaded: {
-      const estimateList = [...state.estimateList];
+      const estimateList = cloneDeep(state.estimateList);
       action.payload.forEach((a) => {
         const target = estimateList.find((p) => p.id === a.estimateId);
         if (target) {
@@ -140,7 +142,7 @@ export function estimatesReducer(
     case EstimatesActionTypes.EditEstimate: {
       state = {
         ...state,
-        estimateLaborChangeSaving: true
+        estimateLaborChangeSaving: true,
       };
       break;
     }
@@ -213,14 +215,14 @@ export function estimatesReducer(
       break;
     }
 
-    case EstimatesActionTypes.ClearSelectedEstimate: {      
+    case EstimatesActionTypes.ClearSelectedEstimate: {
       state = {
         ...state,
         selectedId: null,
-        selectedEstimateLoaded: false        
+        selectedEstimateLoaded: false,
       };
       break;
-    };
+    }
   }
   return state;
 }

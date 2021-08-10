@@ -62,15 +62,13 @@ export const getSelectedIsItemList = createSelector(getSelectedItem,
 });
 
 export const getCachedCreateCustomItemData = createSelector(getItemManagerState, getActiveArea, (state, activeArea) => {
-    const cachedForm = state.createCustomItemFormState.find(state => state.itemListId === activeArea.id);
+    const cachedForm = state.createCustomItemFormState.find(state => state.itemListId === activeArea?.id);
   return activeArea?.id && cachedForm ?
       cachedForm.formState
       : null;
 });
 
 export const getBreadcrumbs = createSelector(getItemManagerState, (state) => state.breadCrumbs);
-
-export const getToolbarItems = createSelector(getItemManagerState, (state) => state.toolbarItems);
 
 export const getHeader = createSelector(getItemManagerState, (state) => state.header);
 
@@ -99,6 +97,7 @@ export const getItemListLoaded = createSelector(getItemManagerState, (state) => 
 
 export const getSelectedFavorite = createSelector(getItemManagerState, (state) => state.selectedFavorite);
 
+
 export const itemManagerQuery = {
   getFolders,
   getParentFolders,
@@ -114,7 +113,6 @@ export const itemManagerQuery = {
   getSelectedIsItemList,
   getCachedCreateCustomItemData,
   getBreadcrumbs,
-  getToolbarItems,
   getHeader,
   getFavoriteListsLoaded,
   getCreateCustomItemModalState,
@@ -124,5 +122,5 @@ export const itemManagerQuery = {
   getManufacturersList,
   getItemListPartsLoaded,
   getItemListLoaded,
-  getSelectedFavorite
+  getSelectedFavorite,
 };

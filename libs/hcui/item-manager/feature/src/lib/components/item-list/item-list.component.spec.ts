@@ -4,7 +4,7 @@ import { ItemManagerListComponent } from './item-list.component';
 import { of } from 'rxjs';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { AreaType, ItemManagerFacade, Origin, PartViewModel } from '@hcworkspace/hcui/item-manager/data-access';
-import { TranslocoTestingModule } from "@ngneat/transloco";
+import { getValue, TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import {
   DxDataGridModule,
   DxColorBoxModule,
@@ -25,17 +25,16 @@ import { ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { CustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 import { FormBuilder } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
 import { NoItemsComponent } from '../no-items/no-items.component';
 import { Component, Directive, Input } from '@angular/core';
-import { FilterGroupingEditToolbarComponent } from '../filter-grouping-edit-toolbar/filter-grouping-edit-toolbar.component';
 import { getTestScheduler } from '@nrwl/angular/testing';
 import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
-import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
@@ -92,7 +91,23 @@ describe('ItemManagerListComponent', () => {
     region$: of('UK')
   }
 
-
+  const translocoServiceStub: TranslocoService = <any>{
+    translateObject() {
+      return {};
+    },
+    translate(item) {
+      return item;
+    },
+    getActiveLang() {
+      return '';
+    },
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
+  };
 
   const appSettingsFacadeStub = <any>{
     companySettings$: of()
@@ -115,7 +130,6 @@ describe('ItemManagerListComponent', () => {
       activeArea$: of({}),
       itemListLoaded$: of(false),
       itemListPartsLoaded$: of(false),
-      createCustomItemModalState$: of(),
       loadFolder() { },
       saveFolder() { },
       editFolder() { },
@@ -127,7 +141,6 @@ describe('ItemManagerListComponent', () => {
       setBreadcrumbs(breadcrumbs: string) { },
       setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
       onOpen() {},
-      closeCreateCustomItemModal() {},
       setClearForm(clearForm: boolean) {},
       updateCreateItemFormState(event) {},
       createCustomItem(customItem: CustomItemFormModel) {},
@@ -136,7 +149,6 @@ describe('ItemManagerListComponent', () => {
       loadMaterialsList(){},
       resetFolderState() { },
       editCustomItem() {},
-      openCreateCustomItemModal() {}
     };
 
     TestBed.configureTestingModule({
@@ -161,17 +173,19 @@ describe('ItemManagerListComponent', () => {
         MockComponent(CreateCustomItemComponent),
         MockComponent(SliderPanelComponent),
         NoItemsComponent,
-        BusyStubDirective,
-        MockComponent(FilterGroupingEditToolbarComponent)
+        BusyStubDirective
       ],
       providers: [
         FormBuilder,
         DecimalPipe,
+
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: MepFeatureApi, useFactory: () => regionServiceStub},
         { provide: ActivatedRoute, useValue: activatedRouteMock },
-        { provide: StateService, useValue: itemManagerStateServiceStub }
+        { provide: StateService, useValue: itemManagerStateServiceStub },
+        { provide: TranslocoService, useValue: translocoServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     })
     .compileComponents();
@@ -279,25 +293,6 @@ describe('ItemManagerListComponent', () => {
       expect(resetSpy).toHaveBeenCalled();
     });
 
-    it('should set sidePanelOpen to true if createCustomItemModalState$ returns true', () => {
-      const itemManagerFacadeStub: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.createCustomItemModalState$ = of(true);
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-
-      expect(component.sidePanelOpen).toEqual(true);
-    });
-
-    it('should set sidePanelOpen to false if createCustomItemModalState$ returns false', () => {
-      const itemManagerFacadeStub: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.createCustomItemModalState$ = of(false);
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-
-      expect(component.sidePanelOpen).toEqual(false);
-    });
-
-
     it('should set itemListParts$ with the item list parts', () => {
       const itemManagerFacadeStub: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.partList$ = of(<any>["part1", "part2", "part3"]);
@@ -322,78 +317,6 @@ describe('ItemManagerListComponent', () => {
 
         expect(component.industry).toEqual("tourism");
         expect(component.region).toEqual("mars");
-      });
-
-      it('isMaterialVisible should be true', () => {
-        const appSettingsFacadeStub: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-        appSettingsFacadeStub.companySettings$ = of(<any>{industry: DiscriminatorIndustry.Mechanical, region: "US"});
-        const fixture = TestBed.createComponent(ItemManagerListComponent);
-        const component = fixture.componentInstance;
-
-        getTestScheduler().flush();
-        fixture.detectChanges();
-
-        expect(component.isMaterialVisible).toEqual(true);
-      });
-
-      it('isMaterialVisible should be false', () => {
-        const appSettingsFacadeStub: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-        appSettingsFacadeStub.companySettings$ = of(<any>{industry: DiscriminatorIndustry.Mechanical, region: "CH"});
-        const fixture = TestBed.createComponent(ItemManagerListComponent);
-        const component = fixture.componentInstance;
-
-        getTestScheduler().flush();
-        fixture.detectChanges();
-
-        expect(component.isMaterialVisible).toEqual(false);
-      });
-
-      it('isItemTypeVisible should be true', () => {
-        const appSettingsFacadeStub = <any>TestBed.inject(ApplicationSettingsFacade);
-        appSettingsFacadeStub.companySettings$ = of({region: "US"});
-        const fixture = TestBed.createComponent(ItemManagerListComponent);
-        const component = fixture.componentInstance;
-
-        getTestScheduler().flush();
-        fixture.detectChanges();
-
-        expect(component.isItemTypeVisible).toEqual(true);
-      });
-
-      it('isItemTypeVisible should be false', () => {
-        const appSettingsFacadeStub = <any>TestBed.inject(ApplicationSettingsFacade);
-        appSettingsFacadeStub.companySettings$ = of({region: "CH"});
-        const fixture = TestBed.createComponent(ItemManagerListComponent);
-        const component = fixture.componentInstance;
-
-        getTestScheduler().flush();
-        fixture.detectChanges();
-
-        expect(component.isItemTypeVisible).toEqual(false);
-      });
-
-      it('isSizeVisible should be true', () => {
-        const appSettingsFacadeStub = <any>TestBed.inject(ApplicationSettingsFacade);
-        appSettingsFacadeStub.companySettings$ = of({region: "UK"});
-        const fixture = TestBed.createComponent(ItemManagerListComponent);
-        const component = fixture.componentInstance;
-
-        getTestScheduler().flush();
-        fixture.detectChanges();
-
-        expect(component.isSizeVisible).toEqual(true);
-      });
-
-      it('isSizeVisible should be false', () => {
-        const appSettingsFacadeStub = <any>TestBed.inject(ApplicationSettingsFacade);
-        appSettingsFacadeStub.companySettings$ = of({region: "CH"});
-        const fixture = TestBed.createComponent(ItemManagerListComponent);
-        const component = fixture.componentInstance;
-
-        getTestScheduler().flush();
-        fixture.detectChanges();
-
-        expect(component.isSizeVisible).toEqual(false);
       });
 
     });
@@ -567,194 +490,6 @@ describe('ItemManagerListComponent', () => {
     });
   });
 
-  describe('onGridReady()', () => {
-    it('should set isGridRendered to true if currently false', ()=> {
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      component.isGridRendered = false;
-
-      component.onGridReady({});
-
-      expect(component.isGridRendered).toEqual(true);
-    });
-
-    it('should leave isGridRendered as true if currently true', ()=> {
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      component.isGridRendered = true;
-
-      component.onGridReady({});
-
-      expect(component.isGridRendered).toEqual(true);
-    });
-
-    it('should set the grids selected row to the selectedItemId if one is set and row isnt selected', ()=> {
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      component.selectedItemId = "154613013"
-      component.itemListGrid = <any>{
-        instance: {
-          isRowSelected(){},
-          selectRows(){}
-        }
-      }
-
-      spyOn(component.itemListGrid.instance,"isRowSelected").and.returnValue(false);
-      const selectedRowSpy = spyOn(component.itemListGrid.instance,"selectRows");
-
-      component.onGridReady({});
-
-      expect(selectedRowSpy).toHaveBeenCalledWith(["154613013"],false);
-    });
-
-    it('should not select a row on the grid if selectedItemId is falsy', ()=> {
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      component.itemListGrid = <any>{
-        instance: {
-          isRowSelected(){},
-          selectRows(){}
-        }
-      }
-
-      const selectedRowSpy = spyOn(component.itemListGrid.instance,"selectRows");
-      spyOn(component.itemListGrid.instance,"isRowSelected").and.returnValue(false);
-      component.selectedItemId = ""
-
-      component.onGridReady({});
-
-      expect(selectedRowSpy).not.toHaveBeenCalled();
-    });
-
-    it('should not set the grids selected row to the selectedItemId if one is set and the row is already selected', ()=> {
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      component.itemListGrid = <any>{
-        instance: {
-          isRowSelected(){},
-          selectRows(){}
-        }
-      }
-
-      const selectedRowSpy = spyOn(component.itemListGrid.instance,"selectRows");
-      spyOn(component.itemListGrid.instance,"isRowSelected").and.returnValue(true);
-      component.selectedItemId = "411544514"
-
-      component.onGridReady({});
-
-      expect(selectedRowSpy).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('updateRowSelection()', () => {
-
-    it('should return immediately if rowIndex is undefined', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: {}, rowIndex: undefined, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
-      const dataGridStub = {
-        instance: {
-          isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
-          deselectRows: jasmine.createSpy('deselectRows'),
-          selectRowsByIndexes: jasmine.createSpy('selectRowsByIndexes'),
-        }
-      };
-      component.itemListGrid = <any>dataGridStub;
-
-      component.updateRowSelection(fakeEvent);
-
-      expect(component.itemListGrid.instance.isRowSelected).not.toHaveBeenCalled();
-      expect(component.itemListGrid.instance.deselectRows).not.toHaveBeenCalled();
-      expect(component.itemListGrid.instance.selectRowsByIndexes).not.toHaveBeenCalled();
-    });
-
-    it('should call selectRowsByIndexes()', () => {
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: {id: "1234644"}, rowIndex: 2, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
-      const dataGridStub = {
-        instance: {
-          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(fakeEvent.data),
-          isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
-          deselectRows: jasmine.createSpy('deselectRows'),
-          selectRowsByIndexes: jasmine.createSpy('selectRowsByIndexes'),
-        }
-      };
-      component.itemListGrid = <any>dataGridStub;
-
-      component.updateRowSelection(fakeEvent);
-
-      expect(component.itemListGrid.instance.isRowSelected).toHaveBeenCalledWith("1234644");
-      expect(component.itemListGrid.instance.selectRowsByIndexes).toHaveBeenCalledWith([fakeEvent.rowIndex]);
-    });
-
-    it('should set selectedItemId to the item id and call itemManagerFacade.setSelectedItem with the item id', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      const setSpy = spyOn(itemManagerFacadeStub, "setSelectedItem");
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: [{id: "3"}], rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
-      const dataGridStub = {
-        instance: {
-          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(fakeEvent.data),
-          isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
-          deselectRows: jasmine.createSpy('deselectRows'),
-          selectRowsByIndexes: jasmine.createSpy('selectRowsByIndexes'),
-        }
-      };
-      component.itemListGrid = <any>dataGridStub;
-
-      component.updateRowSelection(fakeEvent);
-
-      expect(setSpy).toHaveBeenCalledWith(fakeEvent.data[0].id);
-      expect(component.selectedItemId).toEqual(fakeEvent.data[0].id);
-    });
-
-    it('should set selectedItemId to undefined and should call deselectRows()', fakeAsync(() => {
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: {id:""}, rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
-      const dataGridStub = {
-        instance: {
-          isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(true),
-          deselectRows: jasmine.createSpy('deselectRows'),
-          selectRowsByIndexes: jasmine.createSpy('selectRowsByIndexes'),
-        }
-      };
-      component.itemListGrid = <any>dataGridStub;
-
-      component.updateRowSelection(fakeEvent);
-      flush();
-
-      expect(component.itemListGrid.instance.isRowSelected).toHaveBeenCalledWith(fakeEvent.data.id);
-      expect(component.itemListGrid.instance.deselectRows).toHaveBeenCalledWith(fakeEvent.data.id);
-      expect(component.selectedItemId).toEqual(undefined)
-      expect(fakeEvent.event.stopImmediatePropagation).toHaveBeenCalled();
-    }));
-
-    it('should call itemManagerFacade.setSelectedItem with undefined to clear it', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      const setSpy = spyOn(itemManagerFacadeStub, "setSelectedItem");
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: [{id: 3}], rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
-      const dataGridStub = {
-        instance: {
-          isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(true),
-          deselectRows: jasmine.createSpy('deselectRows'),
-          selectRowsByIndexes: jasmine.createSpy('selectRowsByIndexes'),
-        }
-      };
-      component.itemListGrid = <any>dataGridStub;
-
-      component.updateRowSelection(fakeEvent);
-      flush();
-
-      expect(setSpy).toHaveBeenCalledWith(undefined);
-    }));
-  });
-
   describe('populateNavItems', () => {
 
     it('should call itemManagerFacade.setHeader passing in the name ', fakeAsync(() => {
@@ -798,45 +533,73 @@ describe('ItemManagerListComponent', () => {
     }));
   });
 
-  describe('editItem', () => {
-    it('should throw not implemented error', () => {
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-
-      expect(component.editItem).toThrowError("Method not implemented.")
-
-    });
-  });
-
-  describe('deleteItem', () => {
-    it('should display confirmation before deleting', () => {
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      component.selectedPartId = '1234';
-
-      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
-      component.deleteItem();
-      expect(confirmSpy).toHaveBeenCalled();
-    });
-  });
-
   describe('clearSelectedItem', () => {
-    it('should throw not implemented error', () => {
+    it('should set selectedItem and selectedItemId to undefined', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      spyOn(facadeStub, 'setSelectedItem');
+      spyOn(component.menuItemDisabled$, 'next');
+      spyOn(component.deselectRow$, 'next');
+      component.selectedItem = <any>{};
+      component.selectedItemId = <any>{};
 
-      expect(component.clearSelectedItem).toThrowError("Method not implemented.")
+      component.clearSelectedItem(true);
 
+      expect(component.selectedItem).toBeUndefined();
+      expect(component.selectedItemId).toBeUndefined();
     });
-  });
 
-  describe('addItem', () => {
-    it('should throw not implemented error', () => {
+    it('should deselect rows in the grid', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      spyOn(facadeStub, 'setSelectedItem');
+      spyOn(component.menuItemDisabled$, 'next');
+      spyOn(component.deselectRow$, 'next');
 
-      expect(component.addItem).toThrowError("Method not implemented.")
+      component.clearSelectedItem(true);
 
+      expect(component.deselectRow$.next).toHaveBeenCalledWith(true);
+    });
+
+    it('should call itemManagerFacade.setSelectedItem()', () => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      spyOn(facadeStub, 'setSelectedItem');
+      spyOn(component.menuItemDisabled$, 'next');
+      spyOn(component.deselectRow$, 'next');
+
+      component.clearSelectedItem(true);
+
+      expect(facadeStub.setSelectedItem).toHaveBeenCalledWith(undefined);
+    });
+
+    it('should disable toolbar items', () => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      spyOn(facadeStub, 'setSelectedItem');
+      spyOn(component.menuItemDisabled$, 'next');
+      spyOn(component.deselectRow$, 'next');
+
+      component.clearSelectedItem(true);
+
+      expect(component.menuItemDisabled$.next).toHaveBeenCalledWith(true);
+    });
+
+    it('should do nothing if called from another component', () => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      spyOn(facadeStub, 'setSelectedItem');
+      spyOn(component.menuItemDisabled$, 'next');
+      spyOn(component.deselectRow$, 'next');
+      component.selectedItem = <any>{};
+      component.selectedItemId = <any>{};
+
+      component.clearSelectedItem();
+
+      expect(facadeStub.setSelectedItem).not.toHaveBeenCalled();
+      expect(component.deselectRow$.next).not.toHaveBeenCalled();
+      expect(component.menuItemDisabled$.next).not.toHaveBeenCalled();
+      expect(component.selectedItem).toEqual(<any>{});
+      expect(component.selectedItemId).toEqual(<any>{});
     });
   });
 
@@ -852,35 +615,44 @@ describe('ItemManagerListComponent', () => {
 
   describe('calculateQuantityIsValue', () => {
     it('should return length based if quantity is greater than 0', () => {
-
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
       const returnedString = component.calculateQuantityIsValue({
         quantityIs: QuantityIs.LengthBased
-      })
-      expect(returnedString).toEqual('en.createCustomItem.length-based');
+      });
+      expect(returnedString).toEqual('createCustomItem.length-based');
     });
 
     it('should return Count based if quantity is less than 1', () => {
-
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
       const returnedString = component.calculateQuantityIsValue({
         quantityIs: QuantityIs.CountBased
-      })
-      expect(returnedString).toEqual('en.createCustomItem.count-based');
+      });
+      expect(returnedString).toEqual('createCustomItem.count-based');
     });
+
+    it('should return empty string as default behavior', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const returnedString = component.calculateQuantityIsValue({quantityIs: 'asdf'});
+      expect(returnedString).toEqual('');
+    });
+
   });
 
   describe('onCreateCustomItem', () => {
-    it('should call itemManagerFacade.createCustomItem passing in the custom item ', () => {
+    it('should set parentId to activeAreaId, call createCustomItem, closePanel, and clearSelectedItem', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const createSpy = spyOn(itemManagerFacadeStub, 'createCustomItem');
+      const closePanelSpy = spyOn(component, 'closePanel');
+      const clearItemSpy = spyOn(component, 'clearSelectedItem');
 
-      const spy = spyOn(itemManagerFacadeStub, 'createCustomItem');
-
+      component.activeArea = <any>{ id: 'active area id' };
       const expected = <CustomItemFormModel>{
+        parentId: 'active area id',
         description: '',
         price: null,
         pricePer: '1',
@@ -897,17 +669,41 @@ describe('ItemManagerListComponent', () => {
 
       component.onCreateCustomItem(expected);
 
-      expect(spy).toHaveBeenCalledWith(expected);
+      expect(createSpy).toHaveBeenCalledWith(expected);
+      expect(closePanelSpy).toHaveBeenCalled();
+      expect(clearItemSpy).toHaveBeenCalledWith(true);
+    });
+  });
+
+  describe('onRowSelection', () => {
+    it('should set properties based on passed-in value', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      component.selectedItem = undefined;
+      component.selectedItemId = undefined;
+
+      const disableSpy = spyOn(component.menuItemDisabled$, 'next');
+      const setSpy = spyOn(itemManagerFacadeStub, "setSelectedItem");
+      const testObj = {id: "test"} as CustomItemFormModel;
+
+      component.onRowSelection(testObj);
+
+      expect(setSpy).toHaveBeenCalledWith(testObj.id);
+      expect(disableSpy).toHaveBeenCalledWith(false);
+      expect(component.selectedItem).toBe(testObj);
+      expect(component.selectedItemId).toBe(testObj.id);
     });
   });
 
   describe('onEditCustomItem', () => {
-    it('should set the parentId to the activeArea id, id to the selctedItemId and call editCustomItem on the facade and close the panel', () => {
+    it('should set parentId to activeAreaId, id to selctedItemId, call editCustomItem, closePanel, and clearSelectedItem', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      const editCustomItemspy = spyOn(itemManagerFacadeStub, 'editCustomItem');
-      const closePanelspy = spyOn(component, 'closePanel');
+      const editCustomItemSpy = spyOn(itemManagerFacadeStub, 'editCustomItem');
+      const closePanelSpy = spyOn(component, 'closePanel');
+      const clearItemSpy = spyOn(component, 'clearSelectedItem');
 
       component.activeArea = <any>{ id: "active area id" };
       component.selectedItemId = "item selected to be edited"
@@ -930,78 +726,72 @@ describe('ItemManagerListComponent', () => {
       };
 
       const expectedCustomItem = <CustomItemFormModel>{
+        ...customItem,
         parentId: "active area id",
         id: "item selected to be edited",
-        description: '',
-        price: null,
-        pricePer: '1',
-        labor: null,
-        sizeOne: '',
-        sizeTwo: '',
-        sizeThree: '',
-        sizes: [],
-        material: null,
-        itemType: null,
-        manufacturer: null,
-        quantityIs: QuantityIs.CountBased
       };
 
       component.onEditCustomItem(customItem);
-      expect(editCustomItemspy).toHaveBeenCalledWith(expectedCustomItem);
-      expect(closePanelspy).toHaveBeenCalled();
+
+      expect(editCustomItemSpy).toHaveBeenCalledWith(expectedCustomItem);
+      expect(closePanelSpy).toHaveBeenCalled();
+      expect(clearItemSpy).toHaveBeenCalledWith(true);
     });
 
-    it('should not close the create/edit panel if no item is selected ', () => {
+  });
+
+  describe('addItem()', () => {
+    it('should open the side panel and set edit mode to false', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const closePanelspy = spyOn(component, 'closePanel');
-      component.selectedItemId = ""
-      component.onCancelEditClicked();
-      expect(closePanelspy).not.toHaveBeenCalledWith();
+      component.isSliderOpen = false;
+      component.inEditMode = true;
+
+      component.addItem();
+
+      expect(component.isSliderOpen).toBe(true);
+      expect(component.inEditMode).toBe(false);
     });
   });
 
-  describe('onEditItemClicked', () => {
-    it('should open the side panel containing the Edit Custom Item form if not already open', () => {
+  describe('editItem()', () => {
+    it('should open the side panel and set edit mode to true', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      const openCreateCustomItemModalSpy = spyOn(itemManagerFacadeStub, 'openCreateCustomItemModal');
-      const closeCreateCustomItemModalSpy = spyOn(itemManagerFacadeStub, 'closeCreateCustomItemModal');
+      component.isSliderOpen = false;
+      component.inEditMode = false;
 
-      component.sidePanelOpen = false
+      component.editItem();
 
-      component.onEditItemClicked();
-      expect(openCreateCustomItemModalSpy).toHaveBeenCalled();
-      expect(closeCreateCustomItemModalSpy).not.toHaveBeenCalled();
+      expect(component.isSliderOpen).toBe(true);
+      expect(component.inEditMode).toBe(true);
     });
+  });
 
-    it('should close the side panel containing the Edit Custom Item form if already open', () => {
+  describe('deleteItem', () => {
+    it('should display confirmation before deleting', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      const openCreateCustomItemModalSpy = spyOn(itemManagerFacadeStub, 'openCreateCustomItemModal');
-      const closeCreateCustomItemModalSpy = spyOn(itemManagerFacadeStub, 'closeCreateCustomItemModal');
+      component.selectedPartId = '1234';
+      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
 
-      component.sidePanelOpen = true
+      component.deleteItem();
 
-      component.onEditItemClicked();
-      expect(openCreateCustomItemModalSpy).not.toHaveBeenCalled();
-      expect(closeCreateCustomItemModalSpy).toHaveBeenCalled();
+      expect(confirmSpy).toHaveBeenCalled();
     });
   });
 
   describe('closePanel', () => {
-    it('should call itemManagerFacade.closeCreateCustomItemModal', () => {
+    it('should set values to false to close slider panel', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-
-      const spy = spyOn(itemManagerFacadeStub, 'closeCreateCustomItemModal');
-
+      component.isSliderOpen = true;
+      component.inEditMode = true;
+  
       component.closePanel();
 
-      expect(spy).toHaveBeenCalled();
+      expect(component.isSliderOpen).toBe(false);
+      expect(component.inEditMode).toBe(false);
     });
   });
 
@@ -1065,6 +855,35 @@ describe('ItemManagerListComponent', () => {
       expect(component.alive).toEqual(false);
     });
 
+  });
+
+  describe('setToolbarItems', () => {
+    it('should call translate for create, edit, delete', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      component.setToolbarItems();
+
+      expect(translateSpy).toHaveBeenCalledWith('itemManager.delete');
+      expect(translateSpy).toHaveBeenCalledWith('itemManager.edit');
+      expect(translateSpy).toHaveBeenCalledWith('itemManager.createItem');
+    });
+
+    it('should set 3 items on component.toolbarItems', () => {
+      component.setToolbarItems();
+
+      expect(component.toolbarItems.length).toEqual(3);
+    });
+
+    it('should set disableItem$ to the correct behaviour subject', () => {
+      component.setToolbarItems();
+
+      expect(component.toolbarItems[0].disableItem$).toEqual(component.menuItemDisabled$);
+      expect(component.toolbarItems[1].disableItem$).toEqual(component.menuItemDisabled$);
+      component.toolbarItems[2].disableItem$.subscribe(value => {
+        expect(value).toBe(false);
+      });
+    });
   });
 
 });

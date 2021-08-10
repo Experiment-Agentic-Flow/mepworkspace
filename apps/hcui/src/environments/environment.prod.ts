@@ -2,14 +2,15 @@ import { Product, LocalesRecord } from '@hcworkspace/data-models/estimate-models
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
+  applicationId: "mep",
   production: true,
   type: 'prod',
   showToasts: true,
   tpassUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_hcui_prod&response_type=code&redirect_uri=',
-  redirectUrl: 'https://truest.trimble.com/login',
+  redirectUrl: 'https://estimationmep-na.trimble.com/login',
   clientIdQ: '&client_id=',
   consumerKey: 'c7cd95a1-05e7-4b16-9019-6c47cc6f87f6',
-  productId: '0c640df5-7eb0-4f56-9e6b-83305479b2b0',
+  productId: '977d407a-9ddb-4565-afc1-d1d054fe6d83',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
   productSKUs: [
     <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
@@ -26,12 +27,20 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-VDCPROPLUS-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-VDCPROPLUS-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-CADPROPLUS-NFR', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-TC1VDCPROPLUS-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-TC1ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-TC1ACEEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
     <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
   ],
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  features: {
+    copyPasteAnnotations: false,
+    drawingList: false,
+    newScales: false,
+  },
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
   annotationsURI: 'https://services.trimbleplatform.com/annotations',
@@ -65,8 +74,10 @@ export const environment: IEnvironment = {
   organizerURI: 'https://org-api.us-east-1.connect.trimble.com/v1/',
   picklistURI: 'https://services.trimbleplatform.com/estimates/picklist',
   pricingUpdateURI: 'https://services.trimbleplatform.com/priceupdates',
+  scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
   scheduleItemsURI: 'https://services.trimbleplatform.com/estimates/scheduleitem',
   sitesURI: 'https://services.trimbleplatform.com/sites/site',
+  symbolPointsURI: 'https://livecount.trimble.com/symbolpoint',
   summaryV2_URI: 'https://services.trimbleplatform.com/takeoffs/V2/summary',
   systemURI: 'https://services.trimbleplatform.com/estimates/system',
   takeoffV2_URI: 'https://services.trimbleplatform.com/takeoffs/V2',

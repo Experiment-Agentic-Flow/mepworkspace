@@ -5,43 +5,37 @@ import { SystemsPage } from '../../../../../page-models/estimates/estimate-setup
 import { AuditTrailPage } from '../../../../../page-models/estimates/takeoff/audit-trail.page';
 import { NewGraphicalTakeoffPage } from '../../../../../page-models/estimates/takeoff/new-graphical-takeoff.page';
 import { AnnotationHelper } from '../../../common/annotations.helper';
+import { LeftHandMenuPage } from '../../../../../page-models/common/left-hand-menu.page';
 
 export class NewFullScreenTakeoffHelper {
   constructor() {
     this.AnnotationHelper = new AnnotationHelper();
+    this.LeftHandMenuPage = new LeftHandMenuPage();
     this.NewGraphicalTakeoffPage = new NewGraphicalTakeoffPage();
   }
 
   AnnotationHelper: AnnotationHelper;
+  LeftHandMenuPage: LeftHandMenuPage;
   NewGraphicalTakeoffPage: NewGraphicalTakeoffPage;
 
   public async AddAnyNewFullScreenTakeoffWithSearch(estimate, item, source, region) {
-    await new EstimatesHelper().CreateFirstEstimate(estimate, region);    
-    await browser.sleep(3000);
-    await new SystemsPage().ClickNextBeginTakeoffButton();
-    await browser.sleep(3000);    
+    await new EstimatesHelper().CreateFirstEstimate(estimate, region);
+    await this.LeftHandMenuPage.ClickTakeoffLink('fullScreen');
     await this.NewGraphicalTakeoffPage.ClickSearchIcon();
-    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickContentSource();
-    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickContentSourceToSelect(source);
-    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.EnterValueInTypeHereToSearchTextbox(item);
-    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickSearchButton();
-    await browser.sleep(3000);
-    await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(30000);
+    await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(60000);
     await this.NewGraphicalTakeoffPage.ClickFirstRecordReturnedFromSearch();
-    await browser.sleep(3000);
-    await this.NewGraphicalTakeoffPage.ClickTakeoffButton();    
-    await browser.sleep(3000);
+    await browser.sleep(500);
+    await this.NewGraphicalTakeoffPage.ClickTakeoffButton();
+    await browser.sleep(500);
     await this.NewGraphicalTakeoffPage.EnterValueInEnterQuantityTextbox('4');
-    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickCommitButton();
-    await browser.sleep(3000);
-    await new AuditTrailPage().WaitForBusySpinnerInSearchToDisappear(10000);
+    await new AuditTrailPage().WaitForBusySpinnerInSearchToDisappear(60000);
     await this.NewGraphicalTakeoffPage.ClickAuditTrailButton();
-    await browser.sleep(3000);
+    await browser.sleep(500);
   }
     
 } // end NewFullScreenTakeoffHelper

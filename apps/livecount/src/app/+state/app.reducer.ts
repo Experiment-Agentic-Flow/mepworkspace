@@ -10,6 +10,9 @@ import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/m
 import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/drawings/data-access';
 import { ANNOTATIONS_FEATURE_KEY } from '@hcworkspace/shared/annotations/data-access';
+import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
+import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/symbol-points/data-access'
+import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/user-settings/data-access';
 
 export interface AppState { }
 
@@ -34,7 +37,10 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       ESTIMATE_FEATURE_KEY,
       LICENSE_FEATURE_KEY,
       DRAWINGS_FEATURE_KEY,
-      ANNOTATIONS_FEATURE_KEY
+      ANNOTATIONS_FEATURE_KEY,
+      SCALES_FEATURE_KEY,
+      SYMBOL_POINTS_FEATURE_KEY,
+      USER_SETTINGS_FEATURE_KEY
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

@@ -39,7 +39,7 @@ export enum EstimatesActionTypes {
   ClearSelectedEstimate = '[Estimates] Clear Selected Estimate',
   ChangeLaborSavingStatus = '[Estimates] Change Labor Saving Status',
   LaborUnitsChanged = '[Estimates] Labor Units Changed',
-  RevertEditedEstimateLaborUnits = '[Estimates] Revert Edited Estimate Labor Units',
+  RevertEditedEstimateLaborUnits = '[Estimates] Revert Edited Estimate Labor Units'
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;

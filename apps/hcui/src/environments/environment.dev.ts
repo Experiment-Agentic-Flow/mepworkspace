@@ -2,6 +2,7 @@ import { Product, LocalesRecord } from '@hcworkspace/data-models/estimate-models
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
+  applicationId: "mep",
   production: false,
   type: 'dev',
   showToasts: true,
@@ -32,12 +33,20 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-UKESTPLUS-ELEC-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
     <Product>{ sku: 'SUB-UKESTPLUS-MECH-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
     <Product>{ sku: 'SUB-UKESTPLUS-COMB-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
+    <Product>{ sku: 'SUB-TC1VDCPROPLUS-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-TC1ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-TC1ACEEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
     <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] },
   ],
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  features: {
+    copyPasteAnnotations: false,
+    drawingList: false,
+    newScales: false,
+  },
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
   annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
@@ -71,8 +80,10 @@ export const environment: IEnvironment = {
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   picklistURI: 'https://dev-services.trimbleplatform.ninja/estimates/picklist',
   pricingUpdateURI: 'https://dev-services.trimbleplatform.ninja/priceupdates',
+  scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   scheduleItemsURI: 'https://dev-services.trimbleplatform.ninja/estimates/scheduleitem',
   sitesURI: 'https://dev-services.trimbleplatform.ninja/sites/site',
+  symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
   summaryV2_URI: 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary',
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
   takeoffV2_URI: 'https://dev-services.trimbleplatform.ninja/takeoffs/V2',

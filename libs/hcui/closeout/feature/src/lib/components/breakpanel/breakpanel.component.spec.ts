@@ -259,13 +259,13 @@ describe('BreakpanelComponent', () => {
         ]
       )
       .it(
-        'should return an array of localized Breakdown types based on hideSystems, isV2Estimate and isBaseManageWbsEnabled flags',
-        (hideSystems, isV2Estimate, isBaseManageWbsEnabled, translator, expected) => {
+        'should return an array of localized Breakdown types based on hideSystems, isV2Estimate and featureWbs$ flags',
+        (hideSystems, isV2Estimate, featureWbs, translator, expected) => {
           const fixture = TestBed.createComponent(BreakpanelComponent);
           const component = fixture.componentInstance;
 
           component.translator = translator;
-          const returnedLocalizedTypes = component.getBreakdownTypes(hideSystems, isV2Estimate, isBaseManageWbsEnabled);
+          const returnedLocalizedTypes = component.getBreakdownTypes(hideSystems, isV2Estimate, featureWbs);
 
           expect(returnedLocalizedTypes).toEqual(expected);
         }

@@ -30,8 +30,8 @@
         [featureWBS$]="featureWBS$"
         [isEstimateItemCreated$]="isEstimateItemCreated$"
         [isEstimateItemError$]="isEstimateItemError$"
-        [isCustomItemSubmitted$]="isCustomItemSubmitted$"
-        [isCustomItemSpinnerVisible$]="isCustomItemSpinnerVisible$"
+        [isCustomItemSubmitted]="isCustomItemSubmitted"
+        [isCustomItemSpinnerVisible]="isCustomItemSpinnerVisible"
         [currencySymbol$]="currencySymbol$"
         [isSwissRegion$]="isSwissRegion$"
         [isEUContent$]="isEUContent$"
@@ -45,6 +45,7 @@
         (customItemFormSubmitted)="handleCustomItemFormSubmitted($event)"
         (customItemSelected)="handleCustomItemSelected($event)"
         (customItemFormCancelled)="handleCustomItemCancelled()"
+        (createCustomItem)="handleCreateCustomItem()"
       >
       </mep-graphical-takeoff-custom-items-overview>
     </div>

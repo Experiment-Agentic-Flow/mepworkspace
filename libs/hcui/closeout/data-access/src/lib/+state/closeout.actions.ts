@@ -15,18 +15,21 @@ export enum CloseoutActionTypes {
   CreateLaborPayloadModelSaved = '[Closeout] Labor Saved',
   CreateLaborPayloadModelSaveError = '[Closeout] Labor Save Error',
   LoadEquipment = '[Closeout] Load Equipment',
+  UnloadEquipment = '[Closeout] Unload Equipment',
   EquipmentLoaded = '[Closeout] Equipment Loaded',
   EquipmentLoadError = '[Closeout] Equipment Load Error',
   CreateEquipmentPayloadModel = '[Closeout] Save Equipment',
   CreateEquipmentPayloadModelSaved = '[Closeout] Equipment Saved',
   CreateEquipmentPayloadModelSaveError = '[Closeout] Equipment Save Error',
   LoadGeneralExpense = '[Closeout] Load General Expense',
+  UnloadGeneralExpense = '[Closeout] Unload General Expense',
   GeneralExpenseLoaded = '[Closeout] General Expense Loaded',
   GeneralExpenseLoadError = '[Closeout] General Expense Load Error',
   CreateGeneralExpensePayloadModel = '[Closeout] Save General Expense',
   CreateGeneralExpensePayloadModelSaveError = '[Closeout] General Expense Save Error',
   CreateGeneralExpensePayloadModelSaved = '[Closeout] General Expense Saved',
   LoadSub = '[Closeout] Load Sub',
+  UnloadSubcontractors = '[Closeout] Unload Subcontractors',
   SubLoaded = '[Closeout] All Sub Loaded',
   SubLoadError = '[Closeout] All Sub Load Error',
   CreateSubPayloadModel = '[Closeout] Save Sub',
@@ -150,6 +153,10 @@ export class LoadEquipment implements Action {
   readonly type = CloseoutActionTypes.LoadEquipment;
 }
 
+export class UnloadEquipment implements Action {
+  readonly type = CloseoutActionTypes.UnloadEquipment;
+}
+
 export class EquipmentLoaded implements Action {
   readonly type = CloseoutActionTypes.EquipmentLoaded;
   constructor(public payload: EquipmentPayloadModel) { }
@@ -181,6 +188,10 @@ export class LoadGeneralExpense implements Action {
   readonly type = CloseoutActionTypes.LoadGeneralExpense;
 }
 
+export class UnloadGeneralExpense implements Action {
+  readonly type = CloseoutActionTypes.UnloadGeneralExpense;
+}
+
 export class GeneralExpenseLoaded implements Action {
   readonly type = CloseoutActionTypes.GeneralExpenseLoaded;
   constructor(public payload: GeneralExpensePayloadModel) { }
@@ -210,6 +221,10 @@ export class CreateGeneralExpensePayloadModelSaved implements Action {
 //BEGIN SUBCONTRACTORS
 export class LoadSub implements Action {
   readonly type = CloseoutActionTypes.LoadSub;
+}
+
+export class UnloadSubcontractors implements Action {
+  readonly type = CloseoutActionTypes.UnloadSubcontractors;
 }
 
 export class SubLoaded implements Action {
@@ -456,6 +471,7 @@ export type CloseoutAction =
 
 
   LoadEquipment |
+  UnloadEquipment |
   EquipmentLoaded |
   EquipmentLoadError |
 
@@ -465,6 +481,7 @@ export type CloseoutAction =
 
 
   LoadGeneralExpense |
+  UnloadGeneralExpense |
   GeneralExpenseLoaded |
   GeneralExpenseLoadError |
 
@@ -473,6 +490,7 @@ export type CloseoutAction =
   CreateGeneralExpensePayloadModelSaved |
 
   LoadSub |
+  UnloadSubcontractors | 
   SubLoaded |
   SubLoadError |
 
@@ -543,6 +561,7 @@ export const fromCloseoutActions = {
   CreateLaborPayloadModelSaveError,
 
   LoadEquipment,
+  UnloadEquipment,
   EquipmentLoaded,
   EquipmentLoadError,
 
@@ -551,6 +570,7 @@ export const fromCloseoutActions = {
   CreateEquipmentPayloadModelSaveError,
 
   LoadGeneralExpense,
+  UnloadGeneralExpense,
   GeneralExpenseLoaded,
   GeneralExpenseLoadError,
 
@@ -559,6 +579,7 @@ export const fromCloseoutActions = {
   CreateGeneralExpensePayloadModelSaved,
 
   LoadSub,
+  UnloadSubcontractors,
   SubLoaded,
   SubLoadError,
 

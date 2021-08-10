@@ -85,8 +85,8 @@ export const SummaryGridUSElectricalColumns: SummaryGridColumns = {
     TotalLabor: 'laborTotal',
 }
 
-export const SummaryGridUSMechanicalColumns = {
-    System: 'system',
+export const SummaryGridUSMechanicalColumns: SummaryGridColumns = {
+    /*System: 'system',
     Material: 'material',
     CatalogNumber: 'catalogNumber',
     ItemType: 'itemType',
@@ -103,7 +103,22 @@ export const SummaryGridUSMechanicalColumns = {
     TotalPrice: 'totalPrice',
     TotalLabor: 'totalLabor',
     Drawing: 'drawingName',
-    Quote: 'quote',
+    Quote: 'quote',*/
+    ItemType: 'itemType',
+    CatalogNumber: 'catalogNumber',
+    ItemDescription: 'itemDescription',
+    Size: 'sizeString',
+    Manufacturer: 'manufacturer',
+    Supplier: 'supplier',
+    QuoteRequest: 'quotes',
+    Quantity: 'quantity',
+    Price: 'unitPrice',
+    DiscountMultiplier: 'discountMultiplier',
+    NetPrice: 'netPrice',
+    Labor: 'labor',
+    PriceLaborUnit: "priceLaborUnitDisplayValue",
+    TotalPrice: 'priceTotal',
+    TotalLabor: 'laborTotal',
 }
 
 export enum SummaryGroupByColumns {
@@ -111,4 +126,5 @@ export enum SummaryGroupByColumns {
     ItemType = 'itemType',
     Manufacturer = 'manufacturer',
     Supplier = 'supplier',
+    WorkBreakdown = 'workBreakdown',
 }

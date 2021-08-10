@@ -6,16 +6,12 @@ import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-man
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 import * as CustomItemListsResources from '../../../common/resources/estimates/estimate-setup/item-lists/custom-item-lists.resources.json';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
-import { HeaderPage } from '../../../page-models/common/header.page';
 import { CustomItemPage } from '../../../page-models/item-manager/item-library/custom-item.page';
-import { ItemManagerPage } from '../../../page-models/item-manager/item-manager.page';
 
 describe('Edit an existing custom item', () => {
   const _customItemPage = new CustomItemPage();
   const _customerHelper = new CustomerHelper();
-  const _headerPage = new HeaderPage();
   const _itemManagerHelper = new ItemManagerHelper();
-  const _itemManagerPage = new ItemManagerPage();
   const _navigationHelper = new NavigationHelper();
   const _screenshotHandler = new ScreenshotHandler();
 
@@ -50,7 +46,7 @@ describe('Edit an existing custom item', () => {
   ];
 
   beforeAll(async () => {
-    if (!(await _headerPage.IsUserSettingsDisplayed())) {
+    if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
@@ -58,32 +54,20 @@ describe('Edit an existing custom item', () => {
   });
 
   afterEach(async () => {
-    await _customItemPage.ClickItemLibraryBreadcrumb();
-    await _itemManagerPage.ClickFirstItemListDisplayed();
-    await _itemManagerPage.ClickDeleteButton();
-    await browser.sleep(1000);
-    await _itemManagerPage.ClickDeleteButtonPopup();
+    await _itemManagerHelper.Cleanup();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    
-    await browser.sleep(3000);
-    await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
-  afterAll(async () => {    
-    await browser.sleep(3000);
+  afterAll(async () => {
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   describe('Edit an existing custom item for United States companies', () => {
     it('should edit an existing custom item for US Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
-      await _itemManagerHelper.EditItem(
-        CompanySettingsResources.USMech,
-        initialData,
-        editedData
-      );
+      await _itemManagerHelper.Cleanup();
+      await _itemManagerHelper.EditItem(CompanySettingsResources.USMech, initialData, editedData);
+
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
@@ -94,9 +78,9 @@ describe('Edit an existing custom item', () => {
       expect(await _customItemPage.GetItemDescriptionDisplayedText()).toBe(
         CustomItemListsResources.CustomItemDescriptionUpdated
       );
+      expect(await _customItemPage.GetSizeDisplayedText()).toBe(CustomItemListsResources.CustomItemSizeUpdated);
       expect(await _customItemPage.GetMaterialDisplayedText()).toBe(CustomItemListsResources.CustomItemMaterialUpdated);
       expect(await _customItemPage.GetItemTypeDisplayedText()).toBe(CustomItemListsResources.CustomItemItemTypeUpdated);
-      expect(await _customItemPage.GetSizeDisplayedText()).toBe(CustomItemListsResources.CustomItemSizeUpdated);
       expect(await _customItemPage.GetManufacturerDisplayedText()).toBe(
         CustomItemListsResources.CustomItemManufacturerUpdated
       );
@@ -112,11 +96,9 @@ describe('Edit an existing custom item', () => {
 
     it('should edit an existing custom item for US Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
-      await _itemManagerHelper.EditItem(
-        CompanySettingsResources.USElec,
-        initialData,
-        editedData
-      );
+      await _itemManagerHelper.Cleanup();
+      await _itemManagerHelper.EditItem(CompanySettingsResources.USElec, initialData, editedData);
+
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
@@ -127,8 +109,9 @@ describe('Edit an existing custom item', () => {
       expect(await _customItemPage.GetItemDescriptionDisplayedText()).toBe(
         CustomItemListsResources.CustomItemDescriptionUpdated
       );
-      expect(await _customItemPage.GetItemTypeDisplayedText()).toBe(CustomItemListsResources.CustomItemItemTypeUpdated);
       expect(await _customItemPage.GetSizeDisplayedText()).toBe(CustomItemListsResources.CustomItemSizeUpdated);
+      expect(await _customItemPage.GetMaterialDisplayedText()).toBe(CustomItemListsResources.CustomItemMaterialUpdated);
+      expect(await _customItemPage.GetItemTypeDisplayedText()).toBe(CustomItemListsResources.CustomItemItemTypeUpdated);
       expect(await _customItemPage.GetManufacturerDisplayedText()).toBe(
         CustomItemListsResources.CustomItemManufacturerUpdated
       );
@@ -146,7 +129,9 @@ describe('Edit an existing custom item', () => {
   describe('Edit an existing custom item for Canada companies', () => {
     it('should edit an existing custom item for Canada Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
+      await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.EditItem(CompanySettingsResources.CAMech, initialData, editedData);
+
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
@@ -157,9 +142,9 @@ describe('Edit an existing custom item', () => {
       expect(await _customItemPage.GetItemDescriptionDisplayedText()).toBe(
         CustomItemListsResources.CustomItemDescriptionUpdated
       );
+      expect(await _customItemPage.GetSizeDisplayedText()).toBe(CustomItemListsResources.CustomItemSizeUpdated);
       expect(await _customItemPage.GetMaterialDisplayedText()).toBe(CustomItemListsResources.CustomItemMaterialUpdated);
       expect(await _customItemPage.GetItemTypeDisplayedText()).toBe(CustomItemListsResources.CustomItemItemTypeUpdated);
-      expect(await _customItemPage.GetSizeDisplayedText()).toBe(CustomItemListsResources.CustomItemSizeUpdated);
       expect(await _customItemPage.GetManufacturerDisplayedText()).toBe(
         CustomItemListsResources.CustomItemManufacturerUpdated
       );
@@ -175,7 +160,9 @@ describe('Edit an existing custom item', () => {
 
     it('should edit an existing custom item for Canada Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAElec);
+      await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.EditItem(CompanySettingsResources.CAElec, initialData, editedData);
+
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
@@ -186,8 +173,9 @@ describe('Edit an existing custom item', () => {
       expect(await _customItemPage.GetItemDescriptionDisplayedText()).toBe(
         CustomItemListsResources.CustomItemDescriptionUpdated
       );
-      expect(await _customItemPage.GetItemTypeDisplayedText()).toBe(CustomItemListsResources.CustomItemItemTypeUpdated);
       expect(await _customItemPage.GetSizeDisplayedText()).toBe(CustomItemListsResources.CustomItemSizeUpdated);
+      expect(await _customItemPage.GetMaterialDisplayedText()).toBe(CustomItemListsResources.CustomItemMaterialUpdated);
+      expect(await _customItemPage.GetItemTypeDisplayedText()).toBe(CustomItemListsResources.CustomItemItemTypeUpdated);
       expect(await _customItemPage.GetManufacturerDisplayedText()).toBe(
         CustomItemListsResources.CustomItemManufacturerUpdated
       );
@@ -205,11 +193,9 @@ describe('Edit an existing custom item', () => {
   describe('Edit an existing custom item for United Kingdom companies', () => {
     it('should edit an existing custom item for UK Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);
-      await _itemManagerHelper.EditItem(
-        CompanySettingsResources.UKMech,
-        initialData,
-        editedData
-      );
+      await _itemManagerHelper.Cleanup();
+      await _itemManagerHelper.EditItem(CompanySettingsResources.UKMech, initialData, editedData);
+
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
@@ -220,9 +206,9 @@ describe('Edit an existing custom item', () => {
       expect(await _customItemPage.GetItemDescriptionDisplayedText()).toBe(
         CustomItemListsResources.CustomItemDescriptionUpdated
       );
-      // NOTE: this column is missing and will be added back in at a later time - it's visible in Create Item and Edit Item
-      // expect(await _customItemPage.GetItemTypeDisplayedText()).toBe(CustomItemListsResources.CustomItemItemTypeUpdated);
       expect(await _customItemPage.GetSizeDisplayedText()).toBe(CustomItemListsResources.CustomItemSizeUpdated);
+      expect(await _customItemPage.GetMaterialDisplayedText()).toBe(CustomItemListsResources.CustomItemMaterialUpdated);
+      expect(await _customItemPage.GetItemTypeDisplayedText()).toBe(CustomItemListsResources.CustomItemItemTypeUpdated);
       expect(await _customItemPage.GetManufacturerDisplayedText()).toBe(
         CustomItemListsResources.CustomItemManufacturerUpdated
       );
@@ -238,11 +224,9 @@ describe('Edit an existing custom item', () => {
 
     it('should edit an existing custom item for UK Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);
-      await _itemManagerHelper.EditItem(
-        CompanySettingsResources.UKElec,
-        initialData,
-        editedData
-      );
+      await _itemManagerHelper.Cleanup();
+      await _itemManagerHelper.EditItem(CompanySettingsResources.UKElec, initialData, editedData);
+
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
@@ -253,9 +237,9 @@ describe('Edit an existing custom item', () => {
       expect(await _customItemPage.GetItemDescriptionDisplayedText()).toBe(
         CustomItemListsResources.CustomItemDescriptionUpdated
       );
-      // NOTE: this column is missing and will be added back in at a later time - it's visible in Create Item and Edit Item
-      // expect(await _customItemPage.GetItemTypeDisplayedText()).toBe(CustomItemListsResources.CustomItemItemTypeUpdated);
       expect(await _customItemPage.GetSizeDisplayedText()).toBe(CustomItemListsResources.CustomItemSizeUpdated);
+      expect(await _customItemPage.GetMaterialDisplayedText()).toBe(CustomItemListsResources.CustomItemMaterialUpdated);
+      expect(await _customItemPage.GetItemTypeDisplayedText()).toBe(CustomItemListsResources.CustomItemItemTypeUpdated);
       expect(await _customItemPage.GetManufacturerDisplayedText()).toBe(
         CustomItemListsResources.CustomItemManufacturerUpdated
       );
@@ -273,7 +257,9 @@ describe('Edit an existing custom item', () => {
   describe('Edit an existing custom item for Switzerland companies', () => {
     it('should edit an existing custom item for Switzerland Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
+      await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.EditItem(CompanySettingsResources.CHMech, initialData, editedData);
+
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
@@ -284,6 +270,9 @@ describe('Edit an existing custom item', () => {
       expect(await _customItemPage.GetItemDescriptionDisplayedText()).toBe(
         CustomItemListsResources.CustomItemDescriptionUpdated
       );
+      expect(await _customItemPage.GetSizeDisplayedText()).toBe(CustomItemListsResources.CustomItemSizeUpdated);
+      expect(await _customItemPage.GetMaterialDisplayedText()).toBe(CustomItemListsResources.CustomItemMaterialUpdated);
+      expect(await _customItemPage.GetItemTypeDisplayedText()).toBe(CustomItemListsResources.CustomItemItemTypeUpdated);
       expect(await _customItemPage.GetManufacturerDisplayedText()).toBe(
         CustomItemListsResources.CustomItemManufacturerUpdated
       );
@@ -299,7 +288,9 @@ describe('Edit an existing custom item', () => {
 
     it('should edit an existing custom item for Switzerland Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
+      await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.EditItem(CompanySettingsResources.CHElec, initialData, editedData);
+
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
@@ -310,6 +301,9 @@ describe('Edit an existing custom item', () => {
       expect(await _customItemPage.GetItemDescriptionDisplayedText()).toBe(
         CustomItemListsResources.CustomItemDescriptionUpdated
       );
+      expect(await _customItemPage.GetSizeDisplayedText()).toBe(CustomItemListsResources.CustomItemSizeUpdated);
+      expect(await _customItemPage.GetMaterialDisplayedText()).toBe(CustomItemListsResources.CustomItemMaterialUpdated);
+      expect(await _customItemPage.GetItemTypeDisplayedText()).toBe(CustomItemListsResources.CustomItemItemTypeUpdated);
       expect(await _customItemPage.GetManufacturerDisplayedText()).toBe(
         CustomItemListsResources.CustomItemManufacturerUpdated
       );

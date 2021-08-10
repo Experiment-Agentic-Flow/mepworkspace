@@ -9,7 +9,10 @@ export const bulkUpdateNodes = createAction(
   props<{ nodes: WbsNode[]; forestId: string; treeId: string }>()
 );
 
-export const bulkUpdateNodesSuccess = createAction('[Wbs] Bulk Update Nodes Success', props<{ nodes: WbsNode[] }>());
+export const bulkUpdateNodesSuccess = createAction(
+  '[Wbs] Bulk Update Nodes Success',
+  props<{ nodes: WbsNode[]; defaultDeletedNodes: WbsNode[]; forestId: string; treeId: string }>()
+);
 
 export const checkForCustomerWbsForest = createAction(
   '[Wbs] Check For Customer Wbs Forest',
@@ -80,7 +83,7 @@ export const checkAdditionalTreesForForest = createAction('[Wbs] Check Additiona
 
 export const additionalTreesForForestChecked = createAction('[Wbs] Additional Trees For Forest Checked');
 
-export const setLastUserWbsNode = createAction('[Wbs] Set Last User Wbs Node', props<{ lastUsedNode: WbsNode }>());
+export const setLastUserWbsNode = createAction('[Wbs] Set Last User Wbs Node', props<{ node: WbsNode }>());
 
 export const resetLastUserWbsNode = createAction('[Wbs] Reset Last User Wbs Node');
 
@@ -94,6 +97,23 @@ export const checkAndCreateCustomerWbsForest = createAction(
 export const updateWbsForestAndTrees = createAction(
   '[Wbs] Update Wbs Forest And Trees',
   props<{ forestId: string; additionalTreeIdList: string[]; existingTrees: WbsTreeResponse[] }>()
+);
+
+export const bulkUpdateDefaultNodes = createAction(
+  '[Wbs] Bulk Update Default Nodes',
+  props<{ defaultDeletedNodes: WbsNode[]; forestId: string; treeId: string }>()
+);
+
+export const bulkUpdateDefaultNodesSuccess = createAction(
+  '[Wbs] Bulk Update Default Nodes Success',
+  props<{ nodes: WbsNode[] }>()
+);
+
+export const noDefaultNodeToUpdate = createAction('[Wbs] No Default Node To Update');
+
+export const setOrCreateWorkBreakdown = createAction(
+  '[Wbs] Set Or Create WorkBreakdown',
+  props<{ node: WbsNode }>()
 );
 
 const wbsActions = union({
@@ -124,6 +144,10 @@ const wbsActions = union({
   toggleManageWbsSlider,
   checkAndCreateCustomerWbsForest,
   updateWbsForestAndTrees,
+  bulkUpdateDefaultNodes,
+  bulkUpdateDefaultNodesSuccess,
+  noDefaultNodeToUpdate,
+  setOrCreateWorkBreakdown
 });
 
 export type WbsActionsUnion = typeof wbsActions;

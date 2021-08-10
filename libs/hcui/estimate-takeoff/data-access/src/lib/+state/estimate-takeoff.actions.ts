@@ -1,7 +1,12 @@
 import { createAction, props, union } from '@ngrx/store';
-import { ContentItemSize, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { ContentItemSize, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
+
+export const cacheLineItemToCreate = createAction(
+  '[EstimateTakeoff] Cache Line Item To Create',
+  props<{ lineItem: EstimateLineItem, node: WbsNode }>()
+);
 
 export const calculateAssemblyPriceLaborSuccess = createAction(
   '[EstimateTakeoff] Assembly Quantity Changed Calculation Success',
@@ -19,6 +24,11 @@ export const createLineItem = createAction('[EstimateTakeoff] Create Line Item',
 export const createLineItemSuccess = createAction(
   '[EstimateTakeoff] Create Line Item Success',
   props<{ item: EstimateLineItem }>()
+);
+
+export const deleteAssemblyItem = createAction(
+  '[EstimateTakeoff] Deleting an Assembly Item',
+  props<{ assemblyItem: EstimateLineItem }>()
 );
 
 export const deleteLineItem = createAction('[EstimateTakeoff] Delete Line Item', props<{ itemId: string }>());
@@ -39,6 +49,11 @@ export const graphicalQuantityChanged = createAction(
   props<{ priceLaborQuantity: PriceLaborTotalResponse }>()
 );
 
+export const saveLineItem = createAction(
+  '[EstimateTakeoff] Save Line Item',
+  props<{ estimateItem: EstimateLineItem; node: WbsNode,  featureWbs: boolean }>()
+);
+
 export const setActivateTakeoff = createAction(
   '[EstimateTakeoff] Set Activate Takeoff',
   props<{ activated: boolean }>()
@@ -52,6 +67,11 @@ export const setSelectedLineItem = createAction(
 export const setSelectedLineItemMeasureType = createAction(
   '[EstimateTakeoff] Set Selected Line Item Measure Type',
   props<{ measureType: string }>()
+);
+
+export const updateSelectedLineItemDescription = createAction(
+  '[EstimateTakeoff] Update Selected Line Item Description',
+  props<{ description: string }>()
 );
 
 export const updateSelectedLineItemQuantity = createAction(
@@ -80,34 +100,49 @@ export const setSelectedLineItemSize = createAction(
   '[EstimateTakeoff] Select Estimate Line Item Size',
   props<{ size: string }>()
 );
+export const setIsLineItemDescriptionUniqueError = createAction(
+  '[EstimateTakeoff] Set Line Item Description Unique Error',
+  props<{ isError: boolean }>()
+);
 
 export const updateAssemblyItem = createAction(
   '[EstimateTakeoff]  Updating an Assembly Item',
   props<{ assemblyItem: EstimateLineItem }>()
 );
 
+export const setIsAssemblyDescriptionUniqueError = createAction(
+  '[EstimateTakeoff] Set Assembly Description Unique Error',
+  props<{ isError: boolean }>()
+);
+
 const estimateTakeoffActions = union({
+  cacheLineItemToCreate,
   calculateAssemblyPriceLaborSuccess,
   calculateAssemblyPriceLaborFailed,
   clearSelectedLineItem,
   createLineItem,
   createLineItemSuccess,
+  deleteAssemblyItem,
   deleteLineItem,
   deleteLineItemSuccess,
   deleteLineItemReloadSuccess,
   estimateTakeoffError,
   fetchLuckinsItemPrice,
   graphicalQuantityChanged,
+  saveLineItem,
   setActivateTakeoff,
   setSelectedLineItem,
   setSelectedLineItemMeasureType,
   toggleAddTakeoffItemSlider,
+  updateSelectedLineItemDescription,
   updateSelectedLineItemQuantity,
   updateLineItemQuantity,
   updateLineItemQuantitySuccess,
   setAvailableLineItemSizes,
   setSelectedLineItemSize,
+  setIsLineItemDescriptionUniqueError,
   updateAssemblyItem,
+  setIsAssemblyDescriptionUniqueError,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

@@ -27,23 +27,23 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
   featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
-  isBaseManageWbsEnabled$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
   userId: string = undefined;
   isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
   contentSearchOptions = new ContentSearchOptions();
-  
+  sizes$ = this.estimateTakeoffFacade.availableLineItemSizes$;
+
   constructor(
     private stateService: StateService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private estimateLineItemService: EstimateLineItemService,
     private translocoService: TranslocoService
   ) {
-    this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
   }
 
   ngOnInit() {
+    this.contentSearchOptions.breadcrumbsEnabled = false;
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
     this.stateService.favoritesContentProviders$.pipe(
       take(1)
@@ -81,40 +81,44 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
     options.api.events.searchItemAdded$.pipe(
       withLatestFrom(this.stateService.selectedEstimateId$, this.stateService.contentProviders$)
     )
-    .subscribe(([addedItem, selectedEstimateId, contentProviders]) => {
-      const addedItemCasted = addedItem as any;
-      this.isAddTakeoffBusy = true;
-      this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
-      
-      const creationConfig: EstimateLineItemCreationConfig = {
-        itemId: addedItem.providerKey ===  this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
-        estimateId: selectedEstimateId,
-        contentProvider: this.getContentProvider(addedItem,contentProviders),
-      };
-      this.estimateLineItemService.createEstimateLineItemFromCatalog(creationConfig);
-    });
+      .subscribe(([addedItem, selectedEstimateId, contentProviders]) => {
+        const addedItemCasted = addedItem as any;
+        this.isAddTakeoffBusy = true;
+        this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
+
+        const creationConfig: EstimateLineItemCreationConfig = {
+          itemId: addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
+          estimateId: selectedEstimateId,
+          contentProvider: this.getContentProvider(addedItem, contentProviders),
+        };
+        this.estimateLineItemService.createEstimateLineItemFromCatalog(creationConfig);
+      });
   }
 
-  private getContentProvider(addedItem: any, contentProviders: ContentProvider[]): ContentProvider{
-    if (addedItem.providerKey ===  this.FAVORITES_PROVIDER_KEY){
+  private getContentProvider(addedItem: any, contentProviders: ContentProvider[]): ContentProvider {
+    if (addedItem.providerKey === this.FAVORITES_PROVIDER_KEY) {
       switch (addedItem.data.source) {
         case Catalog.Assemblies:
           return contentProviders.find((provider) => provider.providerKey === 'assemblies');
         case Catalog.BuildingData:
           return contentProviders.find((provider) => provider.providerKey === 'building-data')
         case Catalog.ItemLibrary:
-            return contentProviders.find((provider) => provider.providerKey === 'item-library')
+          return contentProviders.find((provider) => provider.providerKey === 'item-library')
         case Catalog.Luckins:
           return contentProviders.find((provider) => provider.providerKey === 'luckins-uk');
         case Catalog.LuckinsIGH:
           return contentProviders.find((provider) => provider.providerKey === 'luckins-igh');
         case Catalog.TopazNaElectrical:
-            return contentProviders.find((provider) => provider.providerKey === 'topaz-electrical-us' || provider.providerKey === 'topaz-electrical-ca')
+          return contentProviders.find((provider) => provider.providerKey === 'topaz-electrical-us' || provider.providerKey === 'topaz-electrical-ca')
       }
     }
-    else{
+    else {
       return contentProviders.find((provider) => provider.providerKey === addedItem.providerKey);
     }
+  }
+
+  onEstimateLineItemDescriptionChanged(description: string) {
+    this.estimateTakeoffFacade.updateSelectedLineItemDescription(description);
   }
 
   onEstimateLineItemQuantityChanged(quantity: number) {
@@ -123,7 +127,7 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
 
   onEstimateLineItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.isAddTakeoffBusy = true;
-    this.stateService.addEstimateItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode);
+    this.estimateTakeoffFacade.saveLineItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode, this.featureWbs);
   }
 
   onCancelForm() {
@@ -133,6 +137,10 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
 
   toggleManageWbsSlider(isOpened: boolean) {
     this.stateService.toggleManageWbsSlider(isOpened);
+  }
+
+  onSizeChanged(sizeId) {
+    this.estimateTakeoffFacade.setSelectedLineItemSize(sizeId);
   }
 
   ngOnDestroy(): void {

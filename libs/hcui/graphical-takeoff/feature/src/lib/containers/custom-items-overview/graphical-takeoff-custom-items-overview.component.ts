@@ -21,7 +21,6 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
   isAlive = true;
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
-  isBaseManageWbsEnabled$: Observable<boolean>;
   selectedEstimateId: string;
   viewType$ = this.stateService.contentViewType$;
   isCustomItemSliderOpened = false;
@@ -29,6 +28,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
   isCustomFormCleared = false;
   isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
+  isLineItemDescriptionUniqueError$: Observable<boolean>;
 
   @Input() takeoffMode: TakeoffMode;
   @Input() shouldDeselectRow: BehaviorSubject<boolean>;
@@ -39,8 +39,8 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
   @Input() featureWBS$;
   @Input() isEstimateItemCreated$;
   @Input() isEstimateItemError$;
-  @Input() isCustomItemSubmitted$;
-  @Input() isCustomItemSpinnerVisible$;
+  @Input() isCustomItemSubmitted;
+  @Input() isCustomItemSpinnerVisible;
   @Input() currencySymbol$;
   @Input() isSwissRegion$;
   @Input() isEUContent$;
@@ -53,6 +53,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
   @Output() customItemMeasureTypeChanged = new EventEmitter<any>();
   @Output() customItemSelected = new EventEmitter<EstimateLineItem>();
   @Output() customItemFormCancelled = new EventEmitter();
+  @Output() createCustomItem = new EventEmitter();
 
   constructor(private stateService: StateService) {}
 
@@ -92,8 +93,8 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
       //only when a custom item is created reload the grid, clear the form and stop the spinner
       if (isItemCreated && this.isCustomFormSubmitted) {
         this.itemsDataSource.reload();
-        this.stateService.updateCustomItemSubmittedSource(true);
-        this.stateService.updateCustomItemSpinnerSource(false);
+        this.isCustomItemSubmitted = true;
+        this.isCustomItemSpinnerVisible = false;
         this.isCustomItemSliderOpened = false;
       }
     });
@@ -101,19 +102,19 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
     this.isEstimateItemError$.pipe(takeWhile(() => this.isAlive)).subscribe((isEstimateItemError) => {
       // only for a custom item, in case of error stop the spinner and do not clear the form
       if (isEstimateItemError && this.isCustomFormSubmitted) {
-        this.stateService.updateCustomItemSubmittedSource(false);
-        this.stateService.updateCustomItemSpinnerSource(false);
+        this.isCustomItemSubmitted = false;
+        this.isCustomItemSpinnerVisible = false;
       }
     });
 
-    this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
+    this.isLineItemDescriptionUniqueError$ = this.stateService.isLineItemDescriptionUniqueError$;
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.isCustomFormSubmitted = true;
-    this.stateService.updateCustomItemSpinnerSource(true);
+    this.isCustomItemSpinnerVisible = true;
     this.customItemFormSubmitted.emit(eventObject);
   }
 
@@ -146,6 +147,9 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
 
   onCreateCustomItem() {
     this.isCustomItemSliderOpened = true;
+    this.stateService.setIsLineItemDescriptionUniqueError(false);
+    this.stateService.setIsAssemblyDescriptionUniqueError(false);
+    this.createCustomItem.emit();
   }
 
   toggleManageWbsSlider(isOpened: boolean) {

@@ -1,0 +1,40 @@
+import { Injectable } from '@angular/core';
+import { StateService } from '@hcworkspace/shared/user-settings/feature';
+import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
+import { Observable } from 'rxjs';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { map } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class SharedUserSettingsStateService extends StateService {
+
+  allSymbolPoints$;
+  selectedSymbolPointIds$
+  enableNewScalesFeature$: Observable<boolean>;
+
+  constructor(
+    private symbolPointsFacade: SymbolPointsFacade,
+    private licenseFacade: LicenseFacade,
+  ) {
+    super();
+    const environmentFeatures = environment.features;
+
+    this.allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
+    this.selectedSymbolPointIds$ = this.symbolPointsFacade.selectedSymbolPointIds$;
+    this.enableNewScalesFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales));
+  }
+  public loadAllSymbolPoints() {
+    this.symbolPointsFacade.loadSymbolPoints();
+  }
+
+  public loadSelectedSymbolPointIds() {
+    this.symbolPointsFacade.loadSelectedSymbolPointIds();
+  }
+
+  public updateSelectedSymbolPointIds(selectedSymbolPointIDs: string[]) {
+    this.symbolPointsFacade.saveSelectedSymbolPointIds(selectedSymbolPointIDs)
+  }
+}

@@ -6,7 +6,7 @@ import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import * as EstimateTakeoffSelectors from './estimate-takeoff.selectors';
 import { EMPTY, of } from 'rxjs';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 
 describe('EstimateTakeoffFacade', () => {
   beforeEach(() => {
@@ -115,7 +115,20 @@ describe('EstimateTakeoffFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.createLineItem({ item: estimateItem }));
   });
 
-  it('updateLineItemQuantity() should dispatch a updateLineItemQuantity() action to update the EstimateLineItem', () => {
+  it('updateLineItemDescription() should dispatch an updateLineItemDescription() action to update the EstimateLineItem', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const estimateItem: EstimateLineItem = <any>{};
+    subject.updateSelectedLineItemDescription('New description');
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.updateSelectedLineItemDescription({ description: 'New description' })
+    );
+  });
+
+  it('updateLineItemQuantity() should dispatch an updateLineItemQuantity() action to update the EstimateLineItem', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
@@ -246,12 +259,65 @@ describe('EstimateTakeoffFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
-    const assemblyItem: EstimateLineItem =  <any>{};
+    const assemblyItem: EstimateLineItem = <any>{};
 
     subject.updateAssemblyItem(assemblyItem);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       EstimateTakeoffActions.updateAssemblyItem({ assemblyItem: assemblyItem })
+    );
+  });
+
+  it('setLineItemDescriptionAlreadyExists should dispatch an action to set the setIsLineItemDescriptionUniqueError for creating new custom item', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    subject.setIsLineItemDescriptionUniqueError(true);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true })
+    );
+  });
+
+  it('deleteAssemblyItem should dispatch an action with deleted assemblyItem', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const deletedAssemblyItem: EstimateLineItem = <any>{};
+
+    subject.deleteAssemblyItem(deletedAssemblyItem);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.deleteAssemblyItem({ assemblyItem: deletedAssemblyItem })
+    );
+  });
+
+  it('setAssemblyDescriptionAlreadyExists should dispatch an action to set the setAssemblyDescriptionUniqueError for creating new custom item', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    subject.setIsAssemblyDescriptionUniqueError(true);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.setIsAssemblyDescriptionUniqueError({ isError: true })
+    );
+  });
+
+  it('saveLineItem should dispatch saveLineItem action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const node: WbsNode = <any>{};
+    const estimateLineItem: EstimateLineItem = <any>{};
+
+    subject.saveLineItem(estimateLineItem, node, true);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.saveLineItem({ node: node, estimateItem: estimateLineItem, featureWbs: true })
     );
   });
 });

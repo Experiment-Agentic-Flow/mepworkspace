@@ -6,7 +6,7 @@ import { Component, OnInit } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import * as fromESShellAction from './../+state/elementselector-shell.actions';
-
+import * as util from '@hcworkspace/teklamep/elementselector/util';
 import * as fromESState from '../+state/elementselector-shell.reducer';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
@@ -62,8 +62,9 @@ export class ElementSelectorShellComponent implements OnInit {
   ngOnInit() {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
-    this.isPipeSelector = UserConfig.Category === UserConfig.PipesCategory;
+    this.isPipeSelector = UserConfig.Category === UserConfig.OpenMode;
 
+    this.setDiscipline();
     this.setupGainsight();
     this.setPrimaryButtonText();
     this.setTrimbleId();
@@ -87,6 +88,17 @@ export class ElementSelectorShellComponent implements OnInit {
       );
     } else {
       this.storeFilters.dispatch(fromESShellAction.initializeFilters({ editComponent: null }));
+    }
+  }
+
+  /**
+   * Sets the discipline with the one received from the user or with the default one
+   */
+  private setDiscipline() {
+    if (util.disciplines && util.disciplines.length > 0) {
+      const receivedDiscipline = util.disciplines.find((e) => e.id.toLocaleLowerCase() === UserConfig.Discipline);
+      const currentDiscipline = receivedDiscipline ?? util.disciplines[0];
+      this.storeFilters.dispatch(fromESShellAction.changeDiscipline({ newDiscipline: currentDiscipline.id }));
     }
   }
 

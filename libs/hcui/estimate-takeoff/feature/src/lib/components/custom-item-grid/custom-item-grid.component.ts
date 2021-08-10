@@ -1,11 +1,10 @@
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   defaultPrimaryButtonToolbarItem,
   defaultSecondaryButtonToolbarItem,
-  MEPGridComponent,
-  MEPGridOptions,
-} from '@hcworkspace/hcui/shared/ui';
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
 import { StateService } from '../../application-services/state.service';
 import { map, take, takeWhile } from 'rxjs/operators';
@@ -24,9 +23,13 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   isAlive = true;
   @Input() dataSource: DataSource;
   @Input() deselectRow: Observable<boolean>;
+  @Input() isGridEditingDisabled = false;
+  @Input() isToolbarVisible = true;
+  @Input() gridStoreKey = 'custom-item-grid';
 
   @Output() createCustomItem = new EventEmitter();
   @Output() takeoffSelectedCustomItem = new EventEmitter<EstimateLineItem>();
+  @Output() selectionChanged = new EventEmitter<EstimateLineItem[]>();
 
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
 
@@ -39,17 +42,20 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
       this.gridOptions = this.customItemGridConfigFactory.getGridOptions(viewType);
       this.setUpGridOptions();
     });
-    this.stateService.userId$
-      .pipe(
-        take(1),
-        map((userId) => `custom-item-grid-user-state-${userId}`)
-      )
-      .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
   }
 
   ngOnInit() {
+    combineLatest([this.stateService.userId$, this.stateService.isEditCustomItemsEnabled$])
+      .pipe(take(1))
+      .subscribe(([userId, allowEditing]) => {
+        this.gridOptions.stateStoring.storageKey = `${this.gridStoreKey}-user-state-${userId}`;
+        this.gridOptions.columns.forEach((column) => {
+          column.allowEditing = allowEditing && !this.isGridEditingDisabled;
+        });
+      });
     this.gridOptions.dataSource = this.dataSource;
-    this.deselectRow.pipe(takeWhile(() => this.isAlive)).subscribe((deselectRow) => {
+    this.gridOptions.toolbarOptions.visible = this.isToolbarVisible;
+    this.deselectRow?.pipe(takeWhile(() => this.isAlive)).subscribe((deselectRow) => {
       if (deselectRow) {
         this.mepGrid.dxGrid?.instance.deselectAll();
       }
@@ -67,8 +73,15 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.keyboardNavigation.editOnKeyPress = true;
-    this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.onEditingStart = this.onEditingStart;
+    this.gridOptions.onSelectionChanged = (e: { selectedRowsData: EstimateLineItem[] }) => {
+      this.selectedRows.next(e.selectedRowsData);
+      this.selectionChanged.emit(e.selectedRowsData);
+    };
+    this.gridOptions.errorRowEnabled = false;
+    this.gridOptions.onDataErrorOccurred = (grid) => {
+      grid.component.cancelEditData();
+    };
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultSecondaryButtonToolbarItem,
@@ -82,13 +95,6 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
         itemClicked: (_) => this.takeoffSelectedCustomItem.emit(this.selectedRows.value[0]),
       },
     ];
-    this.gridOptions.onSelectionChanged = (e: { selectedRowsData: EstimateLineItem[] }) => {
-      this.selectedRows.next(e.selectedRowsData);
-    };
-    this.gridOptions.errorRowEnabled = false;
-    this.gridOptions.onDataErrorOccurred = (grid) => {
-      grid.component.cancelEditData();
-    };
   }
 
   onEditingStart(event) {

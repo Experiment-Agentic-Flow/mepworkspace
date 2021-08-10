@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { EstimateLineItem, WbsNode, TakeoffMode } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { GraphicalTakeoffCustomItemsOverviewComponent } from '../../containers/custom-items-overview/graphical-takeoff-custom-items-overview.component';
@@ -31,8 +31,8 @@ export class TakeoffBottomPanelComponent {
   @Input() featureWBS$;
   @Input() isEstimateItemCreated$;
   @Input() isEstimateItemError$;
-  @Input() isCustomItemSubmitted$;
-  @Input() isCustomItemSpinnerVisible$;
+  @Input() isCustomItemSubmitted;
+  @Input() isCustomItemSpinnerVisible;
   @Input() currencySymbol$;
   @Input() isSwissRegion$;
   @Input() isEUContent$;
@@ -49,6 +49,7 @@ export class TakeoffBottomPanelComponent {
   @Output() customItemQuantityCleared = new EventEmitter<any>();
   @Output() customItemFormCancelled = new EventEmitter();
   @Output() searchReady = new EventEmitter();
+  @Output() createCustomItem = new EventEmitter();
 
   customItem: { itemDescription: string; measureType: string } = {
     itemDescription: null,
@@ -102,6 +103,10 @@ export class TakeoffBottomPanelComponent {
 
   handleCustomItemCancelled() {
     this.customItemFormCancelled.emit();
+  }
+
+  handleCreateCustomItem() {
+    this.createCustomItem.emit();
   }
 
   ngOnDestroy() {

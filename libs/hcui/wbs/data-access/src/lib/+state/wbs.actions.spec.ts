@@ -109,7 +109,7 @@ describe('Wbs Actions', () => {
   });
 
   it('should return setLastUserWbsNode action', () => {
-    expect(fromWbs.setLastUserWbsNode({ lastUsedNode: <any>{} }).type).toBe('[Wbs] Set Last User Wbs Node');
+    expect(fromWbs.setLastUserWbsNode({ node: <any>{} }).type).toBe('[Wbs] Set Last User Wbs Node');
   });
 
   it('should return resetLastUserWbsNode action', () => {
@@ -130,5 +130,31 @@ describe('Wbs Actions', () => {
     expect(
       fromWbs.updateWbsForestAndTrees({ forestId: '1234_testId', additionalTreeIdList: [], existingTrees: [] }).type
     ).toBe('[Wbs] Update Wbs Forest And Trees');
+  });
+
+  it('should return bulkUpdateNodes action', () => {
+    expect(fromWbs.bulkUpdateNodes({ nodes: [], forestId: 'forestId', treeId: 'testTree' }).type).toBe(
+      '[Wbs] Bulk Update Nodes'
+    );
+  });
+
+  it('should return bulkUpdateNodesSuccess action', () => {
+    expect(fromWbs.bulkUpdateNodesSuccess({ nodes: [], defaultDeletedNodes: [], forestId: '', treeId: '' }).type).toBe(
+      '[Wbs] Bulk Update Nodes Success'
+    );
+  });
+
+  it('should return bulkUpdateDefaultNodes action', () => {
+    expect(fromWbs.bulkUpdateDefaultNodes({ defaultDeletedNodes: [], forestId: '', treeId: '' }).type).toBe(
+      '[Wbs] Bulk Update Default Nodes'
+    );
+  });
+
+  it('should return bulkUpdateDefaultNodesSuccess action', () => {
+    expect(fromWbs.bulkUpdateDefaultNodesSuccess({ nodes: [] }).type).toBe('[Wbs] Bulk Update Default Nodes Success');
+  });
+
+  it('should return noDefaultNodeToUpdate action', () => {
+    expect(fromWbs.noDefaultNodeToUpdate().type).toBe('[Wbs] No Default Node To Update');
   });
 });

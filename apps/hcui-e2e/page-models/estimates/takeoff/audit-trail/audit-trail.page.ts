@@ -6,6 +6,7 @@ AuditTrailGridCommonColumns,
 AuditTrailGridSwissColumns,
 AuditTrailGridUKColumns,
 AuditTrailGridUSElectricalColumns,
+AuditTrailGridUSMechanicalColumns,
 } from './audit-trail-grid.columns';
 
 export class AuditTrailGrid extends CommonGridsPage {
@@ -31,12 +32,16 @@ export class AuditTrailPage {
     return new AuditTrailGrid('auditTrailGrid', AuditTrailGridUSElectricalColumns);
   }
 
+  get gridUSMechanical(): AuditTrailGrid {
+    return new AuditTrailGrid('auditTrailGrid', AuditTrailGridUSMechanicalColumns);
+  }
+
   auditTrailGrid = element(by.id('auditTrailGrid'));
   deleteButton = element(by.id('delete-selected-row'));
 
   async deleteItem(rowNumber: number): Promise<void> {
     await browser.sleep(1500);
-    await this.grid.selectRow(rowNumber);
+    await this.grid.clickGridCell(rowNumber, AuditTrailGridUSElectricalColumns.ItemDescription);
     await new EventHandler().Click(this.deleteButton);
     await browser.sleep(5000);
   }

@@ -9,7 +9,7 @@
   [showCloseBtn]="true"
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
-  [showMepBusy]="isSpinnerVisible$ | async"
+  [showMepBusy]="isSpinnerVisible"
   [mepBusySize]="'medium'"
   (open)="onOpen()"
   (close)="onCancelForm()"
@@ -26,6 +26,7 @@
         [form]="itemForm"
         [isFormSubmitted]="isFormSubmitted"
         (itemDescriptionChanged)="handleCustomItemDescriptionChanged($event)"
+        [isLineItemDescriptionUniqueError]="isLineItemDescriptionUniqueError"
       >
       </mep-item-catalog-description>
       <div class="quantity-form-container">
@@ -59,7 +60,6 @@
           [form]="itemForm"
           [items]="wbsNodes$ | async"
           [selectedItem]="selectedWbsNode"
-          [isBaseManageWbsEnabled]="isBaseManageWbsEnabled$ | async"
           (onManageWbsOptionClicked)="onManageWbsClicked()"
         >
         </mep-work-breakdown-selection>
@@ -95,15 +95,16 @@
   </ng-template>
 
   <ng-template #panelFooter>
-    <button
-      id="cancelButton" type="button" class="theme-button-secondary cancel-button"
-      (click)="onCancelForm()">
+    <button id="cancelButton" type="button" class="theme-button-secondary cancel-button" (click)="onCancelForm()">
       {{ t('cancel') }}
     </button>
     <button
-      id="submitButton" type="button" class="theme-button-primary submit-button"
+      id="submitButton"
+      type="button"
+      class="theme-button-primary submit-button"
       (click)="onFormSubmit()"
-      [disabled]="submitDisabled">
+      [disabled]="submitDisabled"
+    >
       {{ t('commit') }}
     </button>
   </ng-template>

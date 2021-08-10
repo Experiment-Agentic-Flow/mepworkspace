@@ -586,5 +586,8 @@ export class CloseoutComponent implements OnInit, OnDestroy {
     // Set some default values for the closeout nav/routing tracker
     this.closeoutFacade.setCloseoutNavModel({ startTab: 'labor', subSection: null });
     this.alive = false;
+    this.closeoutFacade.unloadGeneralExpense();
+    this.closeoutFacade.unloadEquipment();
+    this.closeoutFacade.unloadSubcontractors();
   }
 }

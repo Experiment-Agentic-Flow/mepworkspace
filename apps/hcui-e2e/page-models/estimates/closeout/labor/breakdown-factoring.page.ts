@@ -4,7 +4,8 @@ import * as DrawingBreakdownResources from '../../../../common/resources/estimat
 import * as SystemBreakdownResources from '../../../../common/resources/estimates/closeout/labor/breakdown-factoring/system-breakdown/system-breakdown.resources';
 import { CommonGridsPage } from '../../../common/common-grids.page';
 import { DrawingBreakdownUSElectricalGridColumns } from './drawing-breakdown-grid-columns';
-import { GlobalFactorUSElectricalGridColumns } from './global-factor-grid-columns';
+import { GlobalFactorUSElectricalGridColumns, GlobalFactorUSMechanicalGridColumns, GlobalFactorUKGridColumns, GlobalFactorCHGridColumns } from './global-factor-grid-columns';
+import { WBSBreakdownCHGridColumns, WBSBreakdownUKGridColumns, WBSBreakdownUSElectricalGridColumns, WBSBreakdownUSMechanicalGridColumns } from './wbs-breakdown-grid-columns';
 
 export class GlobalFactorGrid extends CommonGridsPage {
   constructor(gridId: string, columns: {}) {
@@ -12,6 +13,11 @@ export class GlobalFactorGrid extends CommonGridsPage {
   }
 }
 export class DrawingBreakdownGrid extends CommonGridsPage {
+  constructor(gridId: string, columns: {}) {
+    super(gridId, columns);
+  }
+}
+export class WBSBreakdownGrid extends CommonGridsPage {
   constructor(gridId: string, columns: {}) {
     super(gridId, columns);
   }
@@ -25,8 +31,36 @@ export class BreakdownFactoringPage {
     return new GlobalFactorGrid('gridContainerGlobalFactor', GlobalFactorUSElectricalGridColumns);
   }
 
+  get globalFactorGridUSMech(): GlobalFactorGrid {
+    return new GlobalFactorGrid('gridContainerGlobalFactor', GlobalFactorUSMechanicalGridColumns);
+  }
+
+  get globalFactorGridUK(): GlobalFactorGrid {
+    return new GlobalFactorGrid('gridContainerGlobalFactor', GlobalFactorUKGridColumns);
+  }
+
+  get globalFactorGridCH(): GlobalFactorGrid {
+    return new GlobalFactorGrid('gridContainerGlobalFactor', GlobalFactorCHGridColumns);
+  }
+
   get drawingBreakdownGrid(): DrawingBreakdownGrid {
     return new DrawingBreakdownGrid('gridDrawingBreakdown', DrawingBreakdownUSElectricalGridColumns);
+  }
+
+  get wbsBreakdownGridCH(): WBSBreakdownGrid {
+    return new WBSBreakdownGrid('gridContainerSystemBreakdown', WBSBreakdownCHGridColumns);
+  }
+
+  get wbsBreakdownGridUK(): WBSBreakdownGrid {
+    return new WBSBreakdownGrid('gridContainerSystemBreakdown', WBSBreakdownUKGridColumns);
+  }
+
+  get wbsBreakdownGridUSElectrical(): WBSBreakdownGrid {
+    return new WBSBreakdownGrid('gridContainerSystemBreakdown', WBSBreakdownUSElectricalGridColumns);
+  }
+
+  get wbsBreakdownGridUSMechanical(): WBSBreakdownGrid {
+    return new WBSBreakdownGrid('gridContainerSystemBreakdown', WBSBreakdownUSMechanicalGridColumns);
   }
 
   EventHandler: EventHandler;
@@ -43,6 +77,7 @@ export class BreakdownFactoringPage {
   );
   DrawingBreakdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]'));
   SystemBreakdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(0);
+  WBSBreakdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(1);
 
   // Drawing or System Breakdown section
   DrawingBreakdownText = element(by.css('[class="drawing-breakdown"]')).element(by.tagName('h4'));
@@ -71,15 +106,16 @@ export class BreakdownFactoringPage {
     .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
     .get(1)
     .element(by.css('[aria-colindex="6"]'));
+  WBSBreakdownText = element(by.css('[class="wbs-breakdown"]')).element(by.tagName('h4'));
 
   // Footer
   ProjectTotalInFooter = element.all(by.css('[class="total-value"]')).get(1);
   TotalLaborHoursInFooter = element.all(by.css('[class="total-value"]')).get(0);
 
   // Global Factor section
-  GlobalAdjHoursTextbox = element(by.css('[data-test-field="globalAdjHoursDisplay"]'));
+  GlobalAdjHoursTextbox = element.all(by.css('[data-test-field="globalAdjHoursDisplay"]')).get(0);
   GlobalFactorTextbox = element(by.css('[data-test-field="globalFactor"]'));
-  GlobalInitialHoursTextbox = element(by.css('[data-test-field="initialHours"]'));
+  GlobalInitialHoursTextbox = element.all(by.css('[data-test-field="initialHours"]')).get(0);
   TotalGlobalHoursTextbox = element(by.css('[data-test-field="totalGlobalHours"]'));
 
   public async ClickAddABreakdownButton() {
@@ -123,6 +159,8 @@ export class BreakdownFactoringPage {
       return await this.EventHandler.GetElementText(this.DrawingBreakdownText);
     } else if (drawingOrSystemBreakdownText === SystemBreakdownResources.SystemBreakdownText) {
       return await this.EventHandler.GetElementText(this.SystemBreakdownText);
+    } else if (drawingOrSystemBreakdownText === 'WBS') {
+      return await this.EventHandler.GetElementText(this.WBSBreakdownText);
     }
   }
 
@@ -156,17 +194,17 @@ export class BreakdownFactoringPage {
 
   public async SelectDrawingFromBreakdownDropdown() {
     await this.EventHandler.Click(this.BreakdownDropdown);
-    await browser.sleep(3000);
-    const CountOfDrawingBreakdowns = await this.DrawingBreakdown.count();
-    await browser.sleep(3000);
-    CountOfDrawingBreakdowns > 1
-      ? await this.EventHandler.Click(this.DrawingBreakdown, 1)
-      : await this.EventHandler.Click(this.DrawingBreakdown);
+    await this.EventHandler.Click(this.DrawingBreakdown, 0);
   }
 
   public async SelectSystemFromBreakdownDropdown() {
     await this.EventHandler.Click(this.BreakdownDropdown);
     await this.EventHandler.Click(this.SystemBreakdown);
+  }
+
+  public async SelectWBSBreakdownFromBreakdownDropdown() {
+    await this.EventHandler.Click(this.BreakdownDropdown);
+    await this.EventHandler.Click(this.WBSBreakdown);
   }
 
   public async UpdateValueInDrawingOrSystemFactorTextbox(value) {

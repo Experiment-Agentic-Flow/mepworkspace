@@ -4,10 +4,10 @@ import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Component, OnInit, HostListener, OnDestroy } from '@angular/core';
 import { takeWhile, map, delay, filter } from 'rxjs/operators';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
-import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { combineLatest, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 
 @Component({
   selector: 'mep-item-manager',
@@ -21,8 +21,9 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   itemLists: ItemManagerObject[];
   createdItemIdentifier: string;
   editedItemIdentifier: string;
-  showCreateListButton$: Observable<boolean>;
-  showAddNewButtonWithDropDown$: Observable<boolean>;
+  isItemListActive$: Observable<boolean>;
+  isFavoritesActive$: Observable<boolean>;
+  isItemLibraryActive$: Observable<boolean>;
   showNavSidebar$: Observable<boolean>;
   breadcrumbArray = [];
   navDataItems: NavigationElement[];
@@ -33,9 +34,8 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   breadCrumbs$: Observable<BreadCrumb[]>;
   itemFilters: string[] = [];
   header: string;
-  sidePanelOpen = false;
   browserLang: string;
-  toolbarItems: MEPToolbarItem[];
+  
   private activeArea$: Observable<{ id: string; isItemList: boolean; type: AreaType }>;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
 
@@ -45,6 +45,12 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private router: Router
   ) {
+
+    // NOTE: the code below including activeArea$ and observables that are based on activeArea$ is getting complicated. 
+    // Seems we could simplify this (along with the template code) by using activecomponent.activeArea, or if we need observalbes do one subscribe in the code
+    // Also the use of delay() seems unessary and makes testing extra challenging would be good if we can remove those
+    // https://jira.trimble.tools/browse/HON-11056
+
     // The use of the the transloco structural directive results in the change detection cycle starting before any of it's child components are constructed.
     // The reason looks to be transloco delaying the initilization process until the translations are loaded. It then kicks of the change detection cycle itself.
     // This differs from the default angular initalization process where all child components are constructed before the change detection cycle is kicked off.
@@ -55,10 +61,10 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
       filter((activeArea) => !!activeArea),
       delay(5)
     );
-    this.showCreateListButton$ = this.activeArea$.pipe(map((activeArea) => activeArea.type === AreaType.FavoriteLists));
-    this.showAddNewButtonWithDropDown$ = this.activeArea$.pipe(
-      map((activeArea) => activeArea.type === AreaType.ItemLibrary)
-    );
+
+    this.isItemListActive$ = this.activeArea$.pipe(map((activeArea) => activeArea.type === AreaType.ItemLists));
+    this.isFavoritesActive$ = this.activeArea$.pipe(map((activeArea) => [AreaType.FavoriteLists, AreaType.FavoriteItems].includes(activeArea.type)));
+    this.isItemLibraryActive$ = this.activeArea$.pipe(map((activeArea) => activeArea.type === AreaType.ItemLibrary));
     this.showNavSidebar$ = this.activeArea$.pipe(map((activeArea) => activeArea.type !== AreaType.ItemLists));
 
     this.selectedItemId$ = itemManagerFacade.selectedItemId$;
@@ -68,17 +74,11 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
     );
 
     this.header$ = itemManagerFacade.header$;
-    this.itemManagerFacade.createCustomItemModalState$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((state) => (this.sidePanelOpen = state));
-
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
 
     //Clear the selected estimate when Item manager is opened,this will stop other functions trying to read the selected estimate instead of the selected favorite or custom item.
     this.stateService.clearSelectedEstimate();
   }
-
-  isItemListUrl = () => this.router.url.includes('/mycontent/lists/') || false;
 
   ngOnInit() {
     this.stateService.featureFavoriteListMgmt$.pipe(takeWhile(() => this.alive)).subscribe((flag) => {
@@ -100,33 +100,6 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
         });
       }
     });
-
-    // delay to avoid eventchanged error - essentially waiting to update the value until it's already set
-    combineLatest([this.itemManagerFacade.toolbarItems$, this.selectedItemId$])
-      .pipe(
-        takeWhile(() => this.alive),
-        delay(5)
-      )
-      .subscribe(([toolbarItems, selectedId]) => {
-        this.toolbarItems = toolbarItems;
-        const isToolbarDisabled = !selectedId;
-
-        this.toolbarItems?.forEach((value) => {
-        switch (value.template) {
-            case 'editAction':
-            case 'deleteAction':
-              value.disableItem$ = of(isToolbarDisabled || (value.options?.isSeedData ?? false));
-              break;
-
-            case 'createAction':
-              value.disableItem$ = of(value.options?.isSeedData ?? false);
-              break;
-
-            default:
-              break;
-          }
-        });
-      });
 
     this.header$.pipe(takeWhile(() => this.alive)).subscribe((header) => (this.header = header));
     this.browserLang = getBrowserCultureLang();
@@ -178,19 +151,13 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
     this.activeComponent.deleteItem();
   }
 
-  createCustomItem() {
-    if (!this.sidePanelOpen) {
-      this.itemManagerFacade.openCreateCustomItemModal();
-    } else {
-      this.itemManagerFacade.closeCreateCustomItemModal();
-    }
-  }
-
   @HostListener('document:mousedown', ["$event.target.attributes.getNamedItem('data-dismiss')"])
   mousedown(event) {
-    if (event && event.value === 'selected') {
-      this.itemManagerFacade.setSelectedItem(undefined);
-      this.activeComponent.clearSelectedItem();
+    if (this.activeComponent.activeArea.type === AreaType.ItemLibrary) {
+      if (event && event.value === 'selected') {
+        this.itemManagerFacade.setSelectedItem(undefined);
+        this.activeComponent.clearSelectedItem();
+      }
     }
   }
 }
