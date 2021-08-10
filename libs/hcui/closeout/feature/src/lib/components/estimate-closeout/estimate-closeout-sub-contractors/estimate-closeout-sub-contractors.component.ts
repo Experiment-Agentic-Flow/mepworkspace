@@ -1,19 +1,22 @@
 import { getCurrencySymbol } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { Observable } from 'rxjs';
-import { map, take } from 'rxjs/operators';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { CloseoutFacade, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
+import { combineLatest, Observable } from 'rxjs';
+import { filter, map, take, takeWhile } from 'rxjs/operators';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-estimate-closeout-sub-contractors',
   templateUrl: './estimate-closeout-sub-contractors.component.html',
   styleUrls: ['./estimate-closeout-sub-contractors.component.scss'],
 })
-export class EstimateCloseoutSubContractorsComponent implements OnInit {
+export class EstimateCloseoutSubContractorsComponent implements OnInit, OnDestroy {
   currency$ = this.stateService.currency$;
   currencySymbol$: Observable<string>;
   subGroups$ = this.closeoutFacade.subGroups$;
+  subcontractorGroups: SubContractorGroup[];
+  alive = true;
 
   constructor(private stateService: CloseoutStateService, private closeoutFacade: CloseoutFacade) {}
 
@@ -26,5 +29,19 @@ export class EstimateCloseoutSubContractorsComponent implements OnInit {
         return getCurrencySymbol(data.toString(), 'narrow');
       })
     );
+
+    combineLatest([this.closeoutFacade.subGroups$, this.closeoutFacade.loadedSub$])
+      .pipe(
+        takeWhile(() => this.alive),
+        filter(([subcontractors, loadedSubcontractors]) => loadedSubcontractors === true)
+      )
+      .subscribe(([subcontractors, loadedSubcontractors]) => {
+        this.subcontractorGroups = _.cloneDeep(subcontractors);
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.alive = false;
+    this.closeoutFacade.unloadSubcontractors();
   }
 }
