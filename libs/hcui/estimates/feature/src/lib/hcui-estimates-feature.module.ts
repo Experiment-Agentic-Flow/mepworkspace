@@ -1,3 +1,4 @@
+import { HcuiSharedUiModule } from './../../../../shared/ui/src/lib/hcui-shared-ui.module';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
@@ -30,6 +31,9 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 import { UiCommonModule } from '@hcworkspace/ui-common';
+import { EstimateGridComponent } from './components/estimate-grid/estimate-grid.component';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 export const estimatesRoutes: Route[] = [
   {
@@ -61,7 +65,10 @@ export const estimatesRoutes: Route[] = [
     UtilsCommonModule,
     FeatureToggleModule,
     TranslocoModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.init(),
+    SharedUserInterfaceMepGridModule,
+    HcuiSharedUiModule,
+    SharedUiModule,
   ],
   declarations: [
     EstimatesComponent,
@@ -71,7 +78,8 @@ export const estimatesRoutes: Route[] = [
     StartsWithPipe,
     ContainsPipe,
     EstimateNameComponent,
-    DupestimateComponent
+    DupestimateComponent,
+    EstimateGridComponent,
   ],
   providers: [EstimatesResolverService, UserResolverService]
 })

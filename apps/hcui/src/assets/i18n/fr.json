@@ -85,7 +85,14 @@
     "estimateCreated": "Offre créée",
     "languageGermanSwitzerland": "Allemand (Suisse)",
     "languageFrenchSwitzerland": "Français (Suisse)",
-    "laborUnitsUpdateError": "Erreur lors de la mise à jour des unités de main d'œuvre"
+    "laborUnitsUpdateError": "Erreur lors de la mise à jour des unités de main d'œuvre",
+    "grid" : {
+      "noDataText":"Il n'y a aucune offre! Cliquez sur «Créer» pour créer une offre",
+      "name": "Nom",
+      "estimateId": "Numéro de l'offre",
+      "status": "Statut",
+      "submitByDate": "Date d'échéance de l'offre"
+    }
   },
   "menu": {
     "drawings": "Dessins",
