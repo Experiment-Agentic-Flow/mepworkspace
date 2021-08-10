@@ -26,7 +26,6 @@ import { ItemLibraryComponent } from './containers/item-library/item-library.com
 import { RouterModule, Routes } from '@angular/router';
 import { FavoriteListsComponent } from './containers/favorite-lists/favorite-lists.component';
 import { ItemManagerListComponent } from './components/item-list/item-list.component';
-import { UniqueItemNameDirective } from './components/item-manager-modal/unique-item-name.directive';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { NoItemsComponent } from './components/no-items/no-items.component';
 import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -145,7 +144,6 @@ export const itemManagerRoutes: Routes = [
     ItemManagerModalComponent,
     ItemLibraryComponent,
     FavoriteListsComponent,
-    UniqueItemNameDirective,
     ItemListGridComponent,
     NoItemsComponent,
     ItemListQuantityIsCellTemplateComponent,
