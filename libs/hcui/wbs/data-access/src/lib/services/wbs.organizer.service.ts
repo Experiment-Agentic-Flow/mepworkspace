@@ -70,13 +70,13 @@ export class WbsOrganizerService {
   createCustomerForest(
     forestId: string,
     treeId: string,
+    treeName: string,
     accountPolicyClaim: string
   ): Observable<TC.ServiceResponse<WbsTreeResponse>> {
     this.validateConfiguration();
     this.validateWbsReferenceTreeId(treeId);
 
     forestId = `${forestId}_${this.wbsConfig.environmentType}`;
-    const treeName = 'Work Breakdown';
 
     return this.createTreeWithRetry(forestId, treeId, treeName, accountPolicyClaim);
   }

@@ -46,5 +46,6 @@ export * from './lib/models/contract-management/sites/site';
 export * from './lib/models/catalog-translated';
 export * from './lib/models/menu-type';
 export * from './lib/models/symbol-points/symbol-points';
-export * from './lib/models/menu-type'
-export * from './lib/models/top-bar-elements'
+export * from './lib/models/menu-type';
+export * from './lib/models/top-bar-elements';
+export * from './lib/models/tier.model';

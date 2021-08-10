@@ -5,19 +5,29 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('WbsStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
-    token$: EMPTY
+    token$: EMPTY,
   };
 
   const appSettingsFacadeStub = <any>{
-    companySettings$: EMPTY
+    companySettings$: EMPTY,
   };
 
   const estimatesFacadeStub = <any>{
     selectedEstimateIndustry$: EMPTY,
-    selectedEstimateRegion$: EMPTY
+    selectedEstimateRegion$: EMPTY,
+  };
+
+  const licenseFacadeStub = <any>{
+    get featureProWBS$() {
+      return of(false);
+    },
+    get featureProFixedWBS$() {
+      return of(false);
+    },
   };
 
   beforeEach(() =>
@@ -26,15 +36,19 @@ describe('WbsStateService', () => {
         WbsStateApiService,
         {
           provide: MepAuthenticateFacade,
-          useFactory: () => mepAuthenticateFacadeStub
+          useFactory: () => mepAuthenticateFacadeStub,
         },
         {
           provide: ApplicationSettingsFacade,
-          useFactory: () => appSettingsFacadeStub
+          useFactory: () => appSettingsFacadeStub,
         },
         {
           provide: EstimatesFacade,
-          useFactory: () => estimatesFacadeStub
+          useFactory: () => estimatesFacadeStub,
+        },
+        {
+          provide: LicenseFacade,
+          useFactory: () => licenseFacadeStub,
         },
       ],
     })
@@ -47,7 +61,7 @@ describe('WbsStateService', () => {
     const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
 
     const emit = [];
-    subject.accessToken$.subscribe(result => emit.push(result));
+    subject.accessToken$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(<string>'testToken');
   });
@@ -59,7 +73,7 @@ describe('WbsStateService', () => {
     const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
 
     const emit = [];
-    subject.companySettings$.subscribe(result => emit.push(result));
+    subject.companySettings$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(<any>{});
   });

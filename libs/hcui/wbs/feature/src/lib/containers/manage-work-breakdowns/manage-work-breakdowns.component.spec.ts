@@ -55,6 +55,12 @@ describe('ManageWorkBreakdownsComponent', () => {
     get estimateIndustry$() {
       return EMPTY;
     },
+    get featureProWBS$() {
+      return of(false);
+    },
+    get featureProFixedWBS$() {
+      return of(false);
+    },
   };
 
   let wbsNodeEmpty: WbsNode;

@@ -9,6 +9,7 @@ import {
   ContentProvider,
   DiscriminatorIndustry,
   EstimateLineItem,
+  Tier,
   WbsNode,
 } from '@hcworkspace/data-models/estimate-models';
 import { getCurrencySymbol } from '@angular/common';
@@ -86,12 +87,28 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.deletedWbsNodes$ = this.wbsFacade.deletedWbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
+
+    //observable used only in wbs-nodes-resolver
+    //until tree ids are set on the estimate, the tree id will be selected from wbs reference data trees using the region, industry, tier and tree name (Pro is set to WorkBreakdown4 tree name as default)
+    //TODO: HON-11026 - once the tree ids are set on the estimate, we should get the tree id/ids from the estimate => in this way we don't have to use the getWbsReferenceData selector as we already have the trees on the estimate
     this.regionIndustryReferenceTree$ = this.licenseFacade.featureWBS$.pipe(
       filter((isWbsFeatureFlag) => isWbsFeatureFlag),
-      withLatestFrom(this.estimatesFacade.selectedEstimateRegion$, this.estimatesFacade.selectedEstimateIndustry$),
+      withLatestFrom(
+        this.estimatesFacade.selectedEstimateRegion$,
+        this.estimatesFacade.selectedEstimateIndustry$,
+        this.licenseFacade.featureProWBS$,
+        this.licenseFacade.featureProFixedWBS$
+      ),
       takeWhile(() => this.alive),
-      switchMap(([_, region, industry]) => {
-        return this.wbsFacade.getWbsReferenceData(region, industry, 'Work Breakdown');
+      switchMap(([_, region, industry, featureProWBS, featureProFixedWBS]) => {
+        let tier = Tier.Base;
+        let treeName = 'Work Breakdown';
+
+        if (featureProWBS && featureProFixedWBS) {
+          tier = Tier.Pro;
+          treeName = 'WorkBreakdown4';
+        }
+        return this.wbsFacade.getWbsReferenceData(region, industry, tier, treeName);
       })
     );
     this.customerForest$ = this.wbsFacade.customerForestId$;
