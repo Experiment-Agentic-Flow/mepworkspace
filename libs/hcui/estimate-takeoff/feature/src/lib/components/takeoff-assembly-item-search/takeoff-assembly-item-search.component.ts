@@ -125,12 +125,12 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
         this.isSpinnerVisible = true;
         this.estimateItemService.addAssemblyItem(creationConfig).subscribe(
           (res) => {
-            this.toastService.success(this.translocoService.translate('estimateTakeoff.addItem.successInsert'));
+            this.toastService.success(this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemSuccess'));
             this.contentSearchOptions.api?.clearSelectedResults();
             this.isSpinnerVisible = false;
           },
           (error) => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoff.addItem.FailureInsert'));
+            this.toastService.error(this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemFailure'));
             this.isSpinnerVisible = false;
           }
         );
@@ -171,7 +171,7 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
     selectedCustomItem.discountMultiplier = 1;
     selectedCustomItem.isAssembly = false;
     this.estimateTakeoffFacade.addAssemblyItem(selectedCustomItem);
-    this.toastService.success(this.translocoService.translate('estimateTakeoff.addItem.successInsert'));
+    this.toastService.success(this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemSuccess'));
     this.shouldDeselectRow.next(true);
   }
 

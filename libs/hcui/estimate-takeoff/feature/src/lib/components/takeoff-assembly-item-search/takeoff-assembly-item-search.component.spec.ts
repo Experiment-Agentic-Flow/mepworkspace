@@ -327,7 +327,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         .injector.get(ContentSearchComponent);
       contentSearchComponent.searchReady.emit(options);
       spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoff.addItem.successInsert')
+        .withArgs('estimateTakeoff.addItem.assemblyAddItemSuccess')
         .and.returnValue('Successfully added item to the assembly');
       addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
       fixture.detectChanges();
@@ -373,7 +373,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       const addSpy = spyOn(estimateLineItemService, 'addAssemblyItem').and.returnValue(throwError(response));
       const errorSpy = spyOn(toastService, 'error');
       spyOn(translocoService, 'translate')
-      .withArgs('estimateTakeoff.addItem.FailureInsert')
+      .withArgs('estimateTakeoff.addItem.assemblyAddItemFailure')
       .and.returnValue('Failed to add item to the assembly');
       const contentSearchComponent = fixture.debugElement
         .query(By.directive(ContentSearchComponent))
@@ -562,7 +562,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       const successSpy = spyOn(toastService, 'success');
       const deselectSpy = spyOn(component.shouldDeselectRow, 'next');
       spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoff.addItem.successInsert')
+        .withArgs('estimateTakeoff.addItem.assemblyAddItemSuccess')
         .and.returnValue('Successfully added item to the assembly');
       component.addCustomItemToAssembly();
       fixture.detectChanges();

@@ -757,8 +757,8 @@
       "delete": "Yes, Delete",
       "descriptionRequired": "Description is required",
       "assemblyDescriptionNotUnique": "Assembly Description must be unique",
-      "successInsert": "Successfully added item to the assembly",
-      "FailureInsert": "Failed to add item to the assembly"
+      "assemblyAddItemSuccess": "Successfully added item to the assembly",
+      "assemblyAddItemFailure": "Failed to add item to the assembly"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",

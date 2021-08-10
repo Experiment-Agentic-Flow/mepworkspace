@@ -193,11 +193,13 @@ export class EstimateLineItemService {
       .getContentDetails(estimateLineItemCreationConfig.itemId, true)
       .pipe(
         map((contentItem) => {
-          contentItem.quantity = 1;
-          const estimateLineItem = this.mapToEstimateLine(estimateLineItemCreationConfig.estimateId, contentItem);
-          return { estimateLineItem };
+          const estimateLineItem = this.mapToEstimateLine(estimateLineItemCreationConfig.estimateId, {
+            ...contentItem,
+            quantity: 1,
+          });
+          return estimateLineItem;
         }),
-        tap(({ estimateLineItem }) => {
+        tap((estimateLineItem) => {
           this.estimateTakeoffFacade.addAssemblyItem(estimateLineItem);
         })
       );
