@@ -47,7 +47,6 @@ describe('ProjectsGridConfig', () => {
       'name', 
       'startDate', 
       'endDate',
-      'lastVisited',
       'modifiedOn', 
       'modifiedBy'
     ];
