@@ -13,10 +13,11 @@ import {
   DxValidationSummaryModule,
   DxScrollViewModule,
   DxDropDownButtonModule,
-  DxRadioGroupModule
+  DxRadioGroupModule,
+  DxDateBoxModule
 } from 'devextreme-angular';
 import { EstimateListComponent } from './components/estimate-list/estimate-list.component';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { NewestimateComponent } from './components/newestimate/newestimate.component';
@@ -31,10 +32,12 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 import { UiCommonModule } from '@hcworkspace/ui-common';
+
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { EstimateGridComponent } from './components/estimate-grid/estimate-grid.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
-
 export const estimatesRoutes: Route[] = [
   {
     path: '',
@@ -49,10 +52,12 @@ export const estimatesRoutes: Route[] = [
 @NgModule({
   imports: [
     FormsModule,
+    ReactiveFormsModule,
     CommonModule,
     RouterModule,
     HttpClientModule,
     UiCommonModule,
+    HcuiSharedUiModule,
     DxButtonModule,
     DxPopupModule,
     DxMenuModule,
@@ -66,9 +71,11 @@ export const estimatesRoutes: Route[] = [
     FeatureToggleModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
+    NgSelectModule,
+    DxDateBoxModule,
+    SharedUiModule,
     SharedUserInterfaceMepGridModule,
     HcuiSharedUiModule,
-    SharedUiModule,
   ],
   declarations: [
     EstimatesComponent,
@@ -79,6 +86,7 @@ export const estimatesRoutes: Route[] = [
     ContainsPipe,
     EstimateNameComponent,
     DupestimateComponent,
+    CreateEstimateComponent,
     EstimateGridComponent,
   ],
   providers: [EstimatesResolverService, UserResolverService]
