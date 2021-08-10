@@ -3,8 +3,13 @@ import { SharedUserSettingsStateService } from './shared-user-settings-state.ser
 import { of } from 'rxjs';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { hot } from '@nrwl/angular/testing';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('SharedUserSettingsStateService', () => {
+  const licenseFacadeStub = <any>{
+    featureFlagData$: of()
+  }
+
   const symbolpointsFacadeStub = {
     allSymbolPoints$: of(),
     loadSymbolPoints() { },
@@ -17,7 +22,8 @@ describe('SharedUserSettingsStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         SharedUserSettingsStateService,
-        { provide: SymbolPointsFacade, useFactory: () => symbolpointsFacadeStub }
+        { provide: SymbolPointsFacade, useFactory: () => symbolpointsFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }, 
       ]
     });
   });
@@ -65,6 +71,17 @@ describe('SharedUserSettingsStateService', () => {
     const selectedIDs = ['1', '2'];
     service.updateSelectedSymbolPointIds(selectedIDs);
     expect(symbolPointsFacadeStub.saveSelectedSymbolPointIds).toHaveBeenCalled();
+  });
+
+  describe('enableNewScalesFeature$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Scales: value } });
+        const subject = TestBed.inject(SharedUserSettingsStateService);
+        expect(subject.enableNewScalesFeature$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 
 });

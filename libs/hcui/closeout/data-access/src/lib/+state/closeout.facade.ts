@@ -27,7 +27,8 @@ import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGener
   LoadTotalPriceFromLineItem,
   LoadFinalPricingUsingLineItemData,
   UnloadGeneralExpense,
-  UnloadEquipment
+  UnloadEquipment,
+  UnloadSubcontractors
   } from './closeout.actions';
 import { BehaviorSubject } from 'rxjs';
 import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel,
@@ -166,6 +167,10 @@ export class CloseoutFacade {
   //BEGIN SUBCONTRACTORS
   loadSubcontractors() {
     this.store.dispatch(new LoadSub());
+  }
+
+  unloadSubcontractors() {
+    this.store.dispatch(new UnloadSubcontractors());
   }
 
   saveSub(subPayloadModel: ContractPayloadModel) {
