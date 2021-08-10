@@ -29,7 +29,6 @@ export class HangersStatusEffects {
         this.clientService
           .getDistributionStatus(storeState.sessionId)
           .subscribe(status => {
-            alert("Checking calculation status:" + status);
             if (status === 'Succeeded') {
               this.store$.dispatch(statusActions.PollDistributionSuccess());
             } else if (status === 'InProgress' || status === 'Created') {
@@ -58,7 +57,6 @@ export class HangersStatusEffects {
     ofType(statusActions.PollDistributionSuccess),
     withLatestFrom(this.store$.select(store => store.hangers)),
     map(() => {
-      alert("Model can be downloaded")
       this.clientController.applyModel();
       return statusActions.PollDistributionProgress();
     })

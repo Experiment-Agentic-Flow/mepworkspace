@@ -21,7 +21,6 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
   isAlive = true;
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
-  isBaseManageWbsEnabled$: Observable<boolean>;
   selectedEstimateId: string;
   viewType$ = this.stateService.contentViewType$;
   isCustomItemSliderOpened = false;
@@ -109,7 +108,6 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
     });
 
     this.isLineItemDescriptionUniqueError$ = this.stateService.isLineItemDescriptionUniqueError$;
-    this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }

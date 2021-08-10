@@ -40,8 +40,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       this.MEPCanvas = canvasFramework;
     }
 
-    stateService.lcCopyPasteAnnotations$.pipe(takeWhile(() => this.isAlive)).subscribe((lcCopyPasteAnnotations) => {
-      this.useCopyPasteAnnotationsFeature = lcCopyPasteAnnotations;
+    stateService.enableCopyPasteAnnotations$.pipe(takeWhile(() => this.isAlive)).subscribe((enableCopyPasteAnnotations) => {
+      this.useCopyPasteAnnotationsFeature = enableCopyPasteAnnotations;
     });
   }
 
