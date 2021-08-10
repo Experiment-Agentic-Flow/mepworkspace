@@ -465,4 +465,19 @@ describe('LicenseFacade', () => {
 
     expect(emits).toEqual([true]);
   });
+
+  it('featureProFixedWBS$ should return whether the current user has the TruEst_ProFixedWBS feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_ProFixedWBS: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureProFixedWBS$.subscribe((data) => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
 });
