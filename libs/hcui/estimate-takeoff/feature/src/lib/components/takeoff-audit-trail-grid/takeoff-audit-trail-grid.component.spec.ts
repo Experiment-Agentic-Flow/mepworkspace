@@ -12,7 +12,6 @@ import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.compo
 import { ToastService } from '@hcworkspace/utils-common';
 import { take } from 'rxjs/operators';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const stateServiceStub = {
@@ -51,6 +50,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           dataField: 'drawingName',
         }
       ],
+      toolbarOptions: {},
       stateStoring: { storageKey: '' },
     },
   };
@@ -197,9 +197,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(result).toEqual(undefined);
   });
   describe('set grid configuration', () => {
-  it('should set specific configuration to the grid', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
+    it('should set specific configuration to the grid', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
 
       component.dataSource = new DataSource({
         store: {
@@ -231,6 +231,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.filterRow.visible).toBeTruthy();
       expect(mepGrid.gridOptions.allowColumnReordering).toBeTruthy();
     });
+
     it('should set grid with the correct filter options for alphanumeric columns', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -285,6 +286,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.filterRow.resetOperationText).toBeDefined();
     });
   });
+
   describe('OnContentReady', () => {
     it('should prepare no data text on content ready', fakeAsync(() => {
       const translocoService = TestBed.inject(TranslocoService);
@@ -335,55 +337,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
-  describe('onToolbarPreparing', () => {
-    it('should add the delete button to the beginning of the toolbar', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
-        },
-      });
-      fixture.detectChanges();
-
-      const args = { toolbarOptions: { items: [{ name: 'deleteButton' }] } };
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      mepGrid.gridOptions.onToolbarPreparing(args);
-      fixture.detectChanges();
-
-      expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'deleteButtonTemplate' });
-    });
-  });
-
-  it('onSelectionChanged() should show the delete button', () => {
+  it('onOptionChanged() should disable the delete button and reset selectedItemKeys on filter event', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
-
-    const selectedItemKeys: any[] = [];
-    selectedItemKeys.push({ key: '1' });
-
-    const options: any = { selectedRowKeys: selectedItemKeys };
-    fixture.detectChanges();
-
-    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-    mepGrid.gridOptions.onSelectionChanged(options);
-    let enableDeleteButton: boolean = false;
-    component.enableDeleteButton$.pipe(take(1)).subscribe((c) => (enableDeleteButton = c));
-    expect(enableDeleteButton).toBeTruthy();
-  });
-
-  it('onOptionChanged() should hide the delete button and reset selectedItemKeys on filter event', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
+    component.isAlive = true;
     fixture.detectChanges();
 
     const selectedItemKeys: any[] = [];
@@ -406,6 +363,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       mepGrid.gridOptions.onOptionChanged(event);
       let enableDeleteButton: boolean = false;
       component.enableDeleteButton$.pipe(take(1)).subscribe((c) => (enableDeleteButton = c));
+      fixture.detectChanges();
 
       expect(enableDeleteButton).toBe(false);
       expect(component.selectedItemKeys.length).toEqual(0);
@@ -432,73 +390,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       mepGrid.gridOptions.onRowRemoved(e);
 
       expect(createToastSpy).toHaveBeenCalledTimes(1);
-      let enableDeleteButton: boolean = false;
-      component.enableDeleteButton$.pipe(take(1)).subscribe((c) => (enableDeleteButton = c));
-      expect(enableDeleteButton).toBeFalsy();
-    });
-
-    it('should hide the delete button if hasGraphicalTakeoff is true', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.hasGraphicalTakeoff = true;
-
-      const e = <any>{
-        data: <any>{
-          itemDescription: 'Item Description',
-        },
-      };
-
-      const createToastSpy = spyOn(toastServiceStub, 'createToast');
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      mepGrid.gridOptions.onRowRemoved(e);
-
-      expect(createToastSpy).not.toHaveBeenCalled();
-      let enableDeleteButton = false;
-      component.enableDeleteButton$.pipe(take(1)).subscribe((c) => (enableDeleteButton = c));
-      expect(enableDeleteButton).toBeFalsy();
     });
   });
 
   describe('deleteSelectedRow()', () => {
-    it('should hide the delete button and reset selectedItemKeys', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
-        },
-      });
-      fixture.detectChanges();
-
-      component.mepGrid.dxGrid = <any>{
-        instance: <any>{
-          getRowIndexByKey: (key: string) => 1,
-          deleteRow: jasmine.createSpy('deleteRow'),
-        },
-      };
-      fixture.detectChanges();
-
-      component.selectedItemKeys = ['1'];
-      fixture.detectChanges();
-
-      component.deleteSelectedRow();
-      let enableDeleteButton: boolean = false;
-      component.enableDeleteButton$.pipe(take(1)).subscribe((c) => (enableDeleteButton = c));
-
-      expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
-      expect(component.selectedItemKeys.length).toEqual(0);
-      expect(enableDeleteButton).toBeFalsy();
-    });
-
     it('should get selected Rows Data and emit a removeRow event if hasGraphicalTakeoff is true', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -725,7 +620,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         },
         {
           dataField: 'drawingName',
-        }
+        },
       ],
     };
 
@@ -759,7 +654,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const component = fixture.componentInstance;
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
-      const mockData = <any>{ drawingName: null, estimateId: "asdf", drawingId: "qwerty" };
+      const mockData = <any>{ drawingName: null, estimateId: 'asdf', drawingId: 'qwerty' };
 
       component.getDrawingName(mockData);
 
@@ -771,7 +666,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const component = fixture.componentInstance;
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
-      const mockData = <any>{ drawingName: "abc42", estimateId: "qwerty", drawingId: "qwerty" };
+      const mockData = <any>{ drawingName: 'abc42', estimateId: 'qwerty', drawingId: 'qwerty' };
 
       component.getDrawingName(mockData);
 
@@ -781,11 +676,136 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should return the drawing name of the estimate line item as default behavior', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
-      const mockData = <any>{ drawingName: "abc42", estimateId: "asdf", drawingId: "qwerty" };
+      const mockData = <any>{ drawingName: 'abc42', estimateId: 'asdf', drawingId: 'qwerty' };
 
       const result = component.getDrawingName(mockData);
 
-      expect(result).toEqual("abc42");
+      expect(result).toEqual('abc42');
+    });
+  });
+
+  describe('delete audit trail item button', () => {
+    it('should be disabled if no rows are selected', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+
+      let buttonIsDisabled = false;
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+      fixture.detectChanges();
+
+      expect(buttonIsDisabled).toBeTruthy();
+    });
+
+    it('should enable if grid row selected while list has more than one item', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }],
+        },
+      });
+      component.isAlive = true;
+      fixture.detectChanges();
+
+      
+      let buttonIsDisabled = true;
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+      component.onSelectionChanged({ selectedRowKeys: [{ id: '1' }] });
+      fixture.detectChanges();
+
+      expect(buttonIsDisabled).toBeFalsy();
+    });
+
+    it('should provide a translated tooltip of delete button while list has more than one item and one is selected', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      fixture.detectChanges();
+
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
+      component.onSelectionChanged({ selectedRowKeys: [{ id: '1' }] });
+      fixture.detectChanges();
+
+      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.deleteButtonTooltip');
+    });
+
+    it('should provide a translated tooltip of delete button while list has more than one item and one is selected', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      fixture.detectChanges();
+
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
+      component.onSelectionChanged({ selectedRowKeys: [] });
+      fixture.detectChanges();
+
+      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.selectItemToDeleteAuditTrailButtonTooltip');
+    });
+
+    it('should call deleteRow() on the delete audit trail item button click if it is a non-graphical takeoff', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }],
+        },
+      });
+      component.isAlive = false;
+      component.hasGraphicalTakeoff = false;
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getRowIndexByKey: (key: string) => 1,
+          deleteRow: jasmine.createSpy('deleteRow'),
+        },
+      };
+
+      component.selectedItemKeys = [1];
+      component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
+    });
+
+    it('should call removeRow on the delete audit trail item button click if it is a non-graphical takeoff', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }],
+        },
+      });
+      component.isAlive = false;
+      component.hasGraphicalTakeoff = true;
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getRowIndexByKey: (key: string) => 1,
+          deleteRow: jasmine.createSpy('deleteRow'),
+          deselectAll: jasmine.createSpy('deselectAll'),
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
+        },
+      };
+
+      component.selectedItemKeys[0];
+      const removeRowSpy = spyOn(component.removeRow, 'emit');
+      fixture.detectChanges();
+      component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
+
+      expect(removeRowSpy).toHaveBeenCalledWith({ id: '123456' });
     });
   });
 });
