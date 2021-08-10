@@ -79,3 +79,9 @@
   </div>
 </dx-popup>
 
+<div id="createEstimateContainer" *ngIf="isNewEstimatesFeatureEnabled">
+  <mep-create-estimate (close)="onClosePopup()" [isPopUpVisible]="isCreateEstimatePopUpVisible"></mep-create-estimate>
+</div>
+
+
+

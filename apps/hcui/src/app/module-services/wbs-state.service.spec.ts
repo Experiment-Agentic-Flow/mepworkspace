@@ -30,6 +30,7 @@ describe('WbsStateService', () => {
     },
   };
 
+
   beforeEach(() =>
     TestBed.configureTestingModule({
       providers: [
@@ -101,4 +102,5 @@ describe('WbsStateService', () => {
 
     expect(emit[0]).toEqual(region);
   });
+
 });

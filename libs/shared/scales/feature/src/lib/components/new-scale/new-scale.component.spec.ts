@@ -6,17 +6,25 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxButtonModule } from 'devextreme-angular';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
+import { of } from 'rxjs';
+
 describe('NewScaleComponent', () => {
   let component: NewScaleComponent;
   let fixture: ComponentFixture<NewScaleComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
+  const scalesFacadeStub = {
+    scales$: of(),
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, NgSelectModule, DxButtonModule, ReactiveFormsModule, FormsModule, TranslocoLocaleModule],
       declarations: [ NewScaleComponent],
       providers: [  FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
       ]
     })
     .compileComponents();
@@ -39,6 +47,17 @@ describe('NewScaleComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('ngOnInit', ()=> {
+    it('should subscribe scales on Init', () => {
+      const scalesFacade = TestBed.inject(ScalesFacade);
+      scalesFacade.scales$ = of([{ id: 132557, name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches", drawingLength: 5, drawingUoM: "Meters", category: "Metric" }])
+      const fixture = TestBed.createComponent(NewScaleComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      expect(component.scales$).toEqual(scalesFacade.scales$);
+    });
+  });
+  
   describe('onClose', () => {
     it('should call createScaleCanceled emit and submitted to be false', () => {
       const emitSpy = spyOn(component.createScaleCanceled, 'emit').and.callThrough();

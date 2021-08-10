@@ -17,6 +17,10 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
       return of();
     },
     loadSubcontractors() {},
+    unloadSubcontractors() {},
+    get loadedSub$() {
+      return of(true);
+    },
   };
 
   const closeoutStateServiceStub: CloseoutStateService = <any>{
@@ -83,5 +87,31 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
     fixture.detectChanges();
 
     expect(loadSpy).toHaveBeenCalled();
+  });
+
+  it('should not set subcontractors model with what is coming from the state when loadedSub is false', () => {
+    const fixture = TestBed.createComponent(EstimateCloseoutSubContractorsComponent);
+    const component = fixture.componentInstance;
+
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+    spyOnProperty(closeoutFacade, 'loadedSub$').and.returnValue(of(false));
+
+    fixture.detectChanges();
+
+    expect(component.subcontractorGroups).toBeUndefined();
+  });
+
+  it('ngOnDestroy() should call unloadSubcontractors and set alive to false', () => {
+    const fixture = TestBed.createComponent(EstimateCloseoutSubContractorsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+    const unloadSpy = spyOn(closeoutFacade, 'unloadSubcontractors');
+
+    component.ngOnDestroy();
+
+    expect(unloadSpy).toHaveBeenCalled();
+    expect(component.alive).toBeFalsy();
   });
 });

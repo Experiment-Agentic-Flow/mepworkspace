@@ -83,7 +83,7 @@ export const checkAdditionalTreesForForest = createAction('[Wbs] Check Additiona
 
 export const additionalTreesForForestChecked = createAction('[Wbs] Additional Trees For Forest Checked');
 
-export const setLastUserWbsNode = createAction('[Wbs] Set Last User Wbs Node', props<{ lastUsedNode: WbsNode }>());
+export const setLastUserWbsNode = createAction('[Wbs] Set Last User Wbs Node', props<{ node: WbsNode }>());
 
 export const resetLastUserWbsNode = createAction('[Wbs] Reset Last User Wbs Node');
 
@@ -114,6 +114,11 @@ export const bulkUpdateDefaultNodesSuccess = createAction(
 );
 
 export const noDefaultNodeToUpdate = createAction('[Wbs] No Default Node To Update');
+
+export const setOrCreateWorkBreakdown = createAction(
+  '[Wbs] Set Or Create WorkBreakdown',
+  props<{ node: WbsNode }>()
+);
 
 const wbsActions = union({
   bulkUpdateNodes,
@@ -146,6 +151,7 @@ const wbsActions = union({
   bulkUpdateDefaultNodes,
   bulkUpdateDefaultNodesSuccess,
   noDefaultNodeToUpdate,
+  setOrCreateWorkBreakdown
 });
 
 export type WbsActionsUnion = typeof wbsActions;

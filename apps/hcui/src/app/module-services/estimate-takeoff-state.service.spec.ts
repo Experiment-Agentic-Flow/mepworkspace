@@ -7,8 +7,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
-import { EstimateItemHelper } from '../services/estimate-item-helper.service';
-import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 describe('EstimateTakeoffStateService', () => {
@@ -68,11 +67,6 @@ describe('EstimateTakeoffStateService', () => {
     toggleManageWbsSlider() {},
   };
 
-  const estimateItemHelperStub: EstimateItemHelper = <any>{
-    addEstimateItem() {},
-    buildItemWbsMetadata() {},
-  };
-
   beforeEach(() =>
     TestBed.configureTestingModule({
       providers: [
@@ -104,10 +98,6 @@ describe('EstimateTakeoffStateService', () => {
         {
           provide: WbsFacade,
           useFactory: () => wbsFacadeStub,
-        },
-        {
-          provide: EstimateItemHelper,
-          useFactory: () => estimateItemHelperStub,
         },
       ],
     })
@@ -210,21 +200,6 @@ describe('EstimateTakeoffStateService', () => {
     service.userId$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expected);
-  });
-
-  it('should call addEstimateItem method from estimateItemHelper when addEstimateItem is called ', () => {
-    const estimateItemHelper: EstimateItemHelper = TestBed.inject(EstimateItemHelper);
-    const addEstimateItemSpy = spyOn(estimateItemHelper, 'addEstimateItem');
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    const estimateLineItem = <EstimateLineItem>{
-      id: 'testId',
-      quantity: 6,
-    };
-    const node: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
-    service.addEstimateItem(estimateLineItem, node);
-
-    expect(addEstimateItemSpy).toHaveBeenCalledWith(estimateLineItem, node);
   });
 
   it('should set lastUsedNode$ with the lastUsedNode$ from WbsFacade', () => {
