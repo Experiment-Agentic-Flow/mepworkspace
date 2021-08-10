@@ -28,7 +28,7 @@ describe('EstimateLineItemService', () => {
 
   beforeEach(() => {
     const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
-      getLoadFunction() {},
+      getLoadFunction() { },
     };
 
     TestBed.configureTestingModule({
@@ -75,8 +75,8 @@ describe('EstimateLineItemService', () => {
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
       estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
-      estimateTakeoffFacade.clearSelectedLineItem = () => {};
-      estimateTakeoffFacade.setAvailableLineItemSizes = () => {};
+      estimateTakeoffFacade.clearSelectedLineItem = () => { };
+      estimateTakeoffFacade.setAvailableLineItemSizes = () => { };
 
       const contentProvider = <any>{
         providerKey: 'assemblies',
@@ -135,8 +135,8 @@ describe('EstimateLineItemService', () => {
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
       estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
-      estimateTakeoffFacade.clearSelectedLineItem = () => {};
-      estimateTakeoffFacade.setAvailableLineItemSizes = () => {};
+      estimateTakeoffFacade.clearSelectedLineItem = () => { };
+      estimateTakeoffFacade.setAvailableLineItemSizes = () => { };
 
       const contentProvider = <any>{
         providerKey: 'assemblies',
@@ -176,8 +176,8 @@ describe('EstimateLineItemService', () => {
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
       estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
-      estimateTakeoffFacade.clearSelectedLineItem = () => {};
-      estimateTakeoffFacade.setAvailableLineItemSizes = () => {};
+      estimateTakeoffFacade.clearSelectedLineItem = () => { };
+      estimateTakeoffFacade.setAvailableLineItemSizes = () => { };
 
       const contentProvider = <any>{
         providerKey: 'assemblies',
@@ -218,8 +218,8 @@ describe('EstimateLineItemService', () => {
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
       estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
-      estimateTakeoffFacade.clearSelectedLineItem = () => {};
-      estimateTakeoffFacade.setAvailableLineItemSizes = () => {};
+      estimateTakeoffFacade.clearSelectedLineItem = () => { };
+      estimateTakeoffFacade.setAvailableLineItemSizes = () => { };
 
       const contentProvider = <any>{
         providerKey: 'assemblies',
@@ -245,9 +245,9 @@ describe('EstimateLineItemService', () => {
 
     it('should clear the existing estimate line item', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.setSelectedLineItem = () => {};
+      estimateTakeoffFacade.setSelectedLineItem = () => { };
       estimateTakeoffFacade.clearSelectedLineItem = jasmine.createSpy('clearSelectedLineItem');
-      estimateTakeoffFacade.setAvailableLineItemSizes = () => {};
+      estimateTakeoffFacade.setAvailableLineItemSizes = () => { };
 
       const contentProvider = <any>{
         getContentDetails() {
@@ -273,9 +273,9 @@ describe('EstimateLineItemService', () => {
       };
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
-      estimateTakeoffFacade.clearSelectedLineItem = () => {};
+      estimateTakeoffFacade.clearSelectedLineItem = () => { };
       estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
-      estimateTakeoffFacade.setAvailableLineItemSizes = () => {};
+      estimateTakeoffFacade.setAvailableLineItemSizes = () => { };
 
       const contentProvider = <any>{
         providerKey: 'assemblies',
@@ -307,7 +307,7 @@ describe('EstimateLineItemService', () => {
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
       estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
-      estimateTakeoffFacade.setAvailableLineItemSizes = () => {};
+      estimateTakeoffFacade.setAvailableLineItemSizes = () => { };
 
       const contentProvider = <any>{
         providerKey: 'assemblies',
@@ -338,7 +338,7 @@ describe('EstimateLineItemService', () => {
       };
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
-      estimateTakeoffFacade.clearSelectedLineItem = () => {};
+      estimateTakeoffFacade.clearSelectedLineItem = () => { };
       estimateTakeoffFacade.setAvailableLineItemSizes = jasmine.createSpy('setAvailableLineItemSizes');
 
       const mockContentProvider = <any>{
@@ -378,9 +378,9 @@ describe('EstimateLineItemService', () => {
     };
     const options: AspNetData.Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
+      onBeforeSend: (method: any, options: any) => { },
       loadUrl: `summaryURI`,
-      errorHandler: (error) => {},
+      errorHandler: (error) => { },
     };
 
     spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
@@ -409,9 +409,9 @@ describe('EstimateLineItemService', () => {
     };
     const options: AspNetData.Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
+      onBeforeSend: (method: any, options: any) => { },
       loadUrl: `summaryURI`,
-      errorHandler: (error) => {},
+      errorHandler: (error) => { },
     };
 
     spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
@@ -632,7 +632,7 @@ describe('EstimateLineItemService', () => {
     it('should call reload on the auditTrail Datasource if not null', () => {
       const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       service.auditTrailDataSource = <any>{
-        reload() {},
+        reload() { },
       };
 
       const reloadSpy = spyOn(service.auditTrailDataSource, 'reload');
@@ -645,7 +645,7 @@ describe('EstimateLineItemService', () => {
     it('should not call reload on the auditTrail Datasource if falsy', () => {
       const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       service.auditTrailDataSource = <any>{
-        reload() {},
+        reload() { },
       };
       const reloadSpy = spyOn(service.auditTrailDataSource, 'reload');
 
@@ -673,6 +673,44 @@ describe('EstimateLineItemService', () => {
     );
     expect(request.request.method).toEqual('POST');
     expect(request.request.body).toEqual(mockScaleMultiplier);
+  });
+
+  describe('customItemIsUnique', () => {
+    it('should check for duplicate custom item descriptions', () => {
+      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+      config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      const emits = [];
+      subject.customItemIsUnique('test-item-id', 'estimate-id', 'duplicateDescription').subscribe(result => emits.push(result));
+
+      // Commented-out until HON-11171 is ready
+      // const request = httpTestingController.expectOne(
+      //   `http://estimatelineitem.service/estimatelineitem/records/custom-items/duplicateCheck`
+      // );
+      // expect(request.request.method).toEqual('POST');
+      expect(emits[0]).toBeTruthy();
+    });
+
+    it('should check for non-duplicate custom item descriptions', () => {
+      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+      config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      const emits = [];
+      subject.customItemIsUnique('test-item-id', 'estimate-id', 'uniqueDescription').subscribe(result => emits.push(result));
+
+      // Commented-out until HON-11171 is ready
+      // const request = httpTestingController.expectOne(
+      //   `http://estimatelineitem.service/estimatelineitem/records/custom-items/duplicateCheck`
+      // );
+      // expect(request.request.method).toEqual('POST');
+      expect(emits[0]).toBeFalsy();
+    });
   });
 
   describe('calculateAssemblyPriceLabor', () => {
@@ -736,9 +774,9 @@ describe('EstimateLineItemService', () => {
     };
     const options: AspNetData.Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
+      onBeforeSend: (method: any, options: any) => { },
       loadUrl: `summaryURI`,
-      errorHandler: (error) => {},
+      errorHandler: (error) => { },
     };
     const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
     const requestOptions: RequestOptions = {

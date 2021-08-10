@@ -1,4 +1,4 @@
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
 import {
   EstimateLineItem,
@@ -186,6 +186,19 @@ export class EstimateLineItemService {
         this.estimateTakeoffFacade.setAvailableLineItemSizes(availableSizes);
         this.estimateTakeoffFacade.setSelectedLineItem(estimateLineItem);
       });
+  }
+
+  customItemIsUnique(id: string, estimateId: string, itemDescription: string) {
+    // const parameters = {
+    //   id: id,
+    //   estimateId: estimateId,
+    //   itemDescription: itemDescription,
+    // }
+    // return this.httpClient.post(
+    //   `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/custom-items/duplicateCheck`, parameters
+    // );
+    // Hardcoded until HON-11171 is ready
+    return of(itemDescription === 'duplicateDescription');
   }
 
   private mapToEstimateLine(estimateId, contentItem: ContentItem, drawingId = null, drawingName = null) {
