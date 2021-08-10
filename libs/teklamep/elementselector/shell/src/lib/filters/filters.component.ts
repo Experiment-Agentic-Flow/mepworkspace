@@ -16,7 +16,7 @@ import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsigh
 import { take } from 'rxjs/operators';
 import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils/helpers';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
-import { ductShapes, getShapes } from '@hcworkspace/teklamep/elementselector/util';
+import { ductCategories, ductShapes, getShapes, pipeCategories } from '@hcworkspace/teklamep/elementselector/util';
 
 @Component({
   selector: 'hcworkspace-element-selector-filters',
@@ -94,7 +94,8 @@ export class FiltersComponent implements OnInit {
               this.categories.find((f) => {
                 return f.id === fitting;
               }) || this.categories[0];
-            if (UserConfig.PipesCategory === fitting) {
+
+            if (pipeCategories.has(fitting) || ductCategories.has(fitting)) {
               this.isFitting = false;
             }
           }
