@@ -12,6 +12,7 @@ import Selector from './selector';
 import { AnnotationsConstants, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import Constants from '../config/constants';
 import ActiveRun from '../+state/active-run';
+import WorkspaceUtil from './utilities.workspace';
 
 export default class Utilities {
   /**
@@ -112,7 +113,7 @@ export default class Utilities {
         object.lockScalingX = true;
         object.lockScalingY = true;
         break;
-    case 'polygon':
+      case 'polygon':
         object.hasControls = object.hasBorders = false;
         object.objectCaching = false;
         object.hasRotatingPoint = false;
@@ -243,56 +244,27 @@ export default class Utilities {
     detailScaleMultiplier?: number;
     workspaceId: string;
   } {
-    var detailScale = {
+    let detailScale = {
       detailScaleMultiplier: null,
       workspaceId: '',
     };
-    var workspaces = ActiveCanvas.canvas.getObjects('rectangleWorkspace') as any;
+    let workspaces = ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.rectangleWorkspace) as any;
+    workspaces = workspaces.concat(ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.polygonWorkspace));
 
     for (var space in workspaces) {
       if (workspaces.hasOwnProperty(space)) {
-        if (workspaces[space].intersectsWithObject(object) || object.isContainedWithinObject(workspaces[space])) {
-          if (workspaces[space].detailScale) {
-            if (workspaces[space].detailScale.screenUoM) {
-              detailScale.detailScaleMultiplier = Calculate.getScaleMultiplier(workspaces[space].detailScale);
-              detailScale.workspaceId = workspaces[space].id;
-            }
+        let workspace = workspaces[space];
+
+        if (WorkspaceUtil.areAnnotationsInWorkspace([object], workspace)) {
+          if (workspace.detailScale && workspace.detailScale.screenUoM) {
+            detailScale.detailScaleMultiplier = Calculate.getScaleMultiplier(workspace.detailScale);
+            detailScale.workspaceId = workspace.id;
           }
         }
       }
     }
 
     return detailScale;
-  }
-
-  static getObjectsWorkspace(object: any) {
-    // add different types when we support them
-    // TODO add support for hover cursor
-    var newWorkspaceId = '';
-    var detailScaleMultiplier = {};
-    var workspaces = ActiveCanvas.canvas.getObjects('rectangleWorkspace') as any;
-    for (var space in workspaces) {
-      if (workspaces.hasOwnProperty(space)) {
-        if (workspaces[space].intersectsWithObject(object) || object.isContainedWithinObject(workspaces[space])) {
-          newWorkspaceId = workspaces[space].id;
-          if (workspaces[space].detailScale !== undefined) {
-            if (workspaces[space].detailScale.screenUoM) {
-              detailScaleMultiplier = Calculate.getScaleMultiplier(workspaces[space].detailScale);
-            }
-          }
-        }
-      }
-    }
-
-    if (object.workspaceId !== newWorkspaceId) {
-      object.workspaceId = newWorkspaceId;
-      object.detailScaleMultiplier = detailScaleMultiplier;
-    }
-
-    if (!object.workspaceId) {
-      object.workspaceId = '';
-      object.detailScaleMultiplier = null;
-    }
   }
 
   static resetActiveTool() {
@@ -802,7 +774,7 @@ export default class Utilities {
 
   static displayAreaAndPerimeter(object: any) {
     this.clearCanvasTextObjects();
-    
+
     if (object.groupType === AnnotationsConstants.GROUP_TYPE.circle) {
       if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
         ActiveCanvas.circleAreaText.set({
