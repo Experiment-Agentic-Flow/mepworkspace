@@ -27,6 +27,7 @@ describe('LicenseFacade', () => {
         'TruEst_IndustrySetting',
         'TruEst_CompanySetting',
         'TruEst_NewTakeoff',
+        'TruEst_ProjectAttachments',
         'TruEst_Dev_SetCountLength',
         'TruEst_Assemblies',
         'TruEst_NewApplicationNavigation',
@@ -230,6 +231,21 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.featureNewTakeoff$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
+    it('featureProjectAttachments$ should return whether the current user has the TruEst_ProjectAttachments feature flag', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_ProjectAttachments: true });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureProjectAttachments$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([true]);
     });
