@@ -758,8 +758,8 @@
       "delete": "Ja, löschen",
       "descriptionRequired": "Die Bezeichnung ist erforderlich",
       "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein",
-      "successInsert": "Element erfolgreich zur Baugruppe hinzugefügt",
-      "FailureInsert": "Element konnte nicht zur Baugruppe hinzugefügt werden"
+      "assemblyAddItemSuccess": "Element erfolgreich zur Baugruppe hinzugefügt",
+      "assemblyAddItemFailure": "Element konnte nicht zur Baugruppe hinzugefügt werden"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",

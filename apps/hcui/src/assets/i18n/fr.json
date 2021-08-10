@@ -757,8 +757,8 @@
       "delete": "Oui, supprimer",
       "descriptionRequired": "La description est requise",
       "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique",
-      "successInsert": "Article ajouté avec succès dans l'assemblage",
-      "FailureInsert": "Erreur lors de l'ajout de l'article dans l'assemblage"
+      "assemblyAddItemSuccess": "Article ajouté avec succès dans l'assemblage",
+      "assemblyAddItemFailure": "Erreur lors de l'ajout de l'article dans l'assemblage"
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
