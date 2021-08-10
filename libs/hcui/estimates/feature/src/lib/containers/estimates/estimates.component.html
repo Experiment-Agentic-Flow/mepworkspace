@@ -2,7 +2,7 @@
   <div class="col">
     <mep-create *ngIf="!(estimatesExist$ | async) && (loggingOut$ | async)" ></mep-create>
 
-    <ng-container *ngIf="featureNewEstimates; else estimateList">
+    <ng-container *ngIf="isNewEstimatesFeatureEnabled; else estimateList">
       <mep-estimate-grid *ngIf="(estimatesExist$ | async) && (loggingOut$ | async)"></mep-estimate-grid>
     </ng-container>
 

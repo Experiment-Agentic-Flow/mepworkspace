@@ -16,7 +16,7 @@ describe('Service: EstimateGridConfig', () => {
     });
   });
 
-  it('should ...', inject([EstimateGridConfig], (service: EstimateGridConfig) => {
+  it('should create', inject([EstimateGridConfig], (service: EstimateGridConfig) => {
     expect(service).toBeTruthy();
   }));
   it('should provide the right columns to Direct Costs grid', () => {
