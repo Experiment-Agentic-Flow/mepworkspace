@@ -53,7 +53,7 @@ export class CreateEstimateComponent implements OnInit {
       measurementUnits: [],
     });
 
-    this.statuses = Object.entries(this.translocoService.translateObject('estimates.statusesDropdown')).map(([key, value]) => ({
+    this.statuses = Object.entries(this.translocoService.translateObject('status')).map(([key, value]) => ({
       type: key,
       name: value,
     }));
