@@ -85,7 +85,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
     };
-
     this.gridOptions.filterRow = {
       visible: true,
       resetOperationText: this.translocoService.translate('estimateTakeoff.grid.options.reset'),
@@ -123,15 +122,19 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       displayExpr: 'translation',
     };
 
-    this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar' });
+    this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'auditTrailGridToolbar' });
     this.gridOptions.toolbarOptions.visible = true;
+
     this.gridOptions.toolbarOptions.items = [
       {        
         ...defaultDeleteToolbarItem,
         tooltipText$: this.enableDeleteButton$.pipe(
           map((enabled) => {
             if (enabled) {
-              return this.translocoService.translate('estimateTakeoff.deleteItemAuditTrailButtonTooltip');
+              return this.translocoService.translate('estimateTakeoff.deleteButtonTooltip');
+            }
+            else {
+              return this.translocoService.translate('estimateTakeoff.selectItemToDeleteAuditTrailButtonTooltip');
             }
           })
         ),
