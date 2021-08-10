@@ -11,6 +11,8 @@ import { CustomItemFormModel, ItemManagerFacade } from '@hcworkspace/hcui/item-m
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 describe('ItemListGridComponent', () => {
+  let fixture;
+  let component;
   let itemManagerFacadeStub;
 
   const stateServiceStub = {
@@ -66,7 +68,6 @@ describe('ItemListGridComponent', () => {
       activeArea$: of({}),
       itemListLoaded$: of(false),
       itemListPartsLoaded$: of(false),
-      createCustomItemModalState$: of(),
       loadFolder() { },
       saveFolder() { },
       editFolder() { },
@@ -78,7 +79,6 @@ describe('ItemListGridComponent', () => {
       setBreadcrumbs(breadcrumbs: string) { },
       setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
       onOpen() {},
-      closeCreateCustomItemModal() {},
       setClearForm(clearForm: boolean) {},
       updateCreateItemFormState(event) {},
       createCustomItem(customItem: CustomItemFormModel) {},
@@ -87,7 +87,6 @@ describe('ItemListGridComponent', () => {
       loadMaterialsList(){},
       resetFolderState() { },
       editCustomItem() {},
-      openCreateCustomItemModal() {}
     };
 
     TestBed.configureTestingModule({
@@ -106,78 +105,94 @@ describe('ItemListGridComponent', () => {
     }).compileComponents();
   });
 
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ItemListGridComponent);
+    component = fixture.componentInstance;
+    component.mepGrid = <any>{
+      dxGrid: {
+        instance: {
+          repaint: jasmine.createSpy('repaint'),
+          refresh: jasmine.createSpy('refresh'),
+          deselectAll: jasmine.createSpy('deselectAll')
+        },
+      },
+    };
+    fixture.detectChanges();
+  });
+
   it('should create', () => {
-    const fixture = TestBed.createComponent(ItemListGridComponent);
-    const component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
 
-  it('should set alive to false when ngOnDestroy() is called', () => {
-    const fixture = TestBed.createComponent(ItemListGridComponent);
-    const component = fixture.componentInstance;
+  describe('ngOnInit', () => {
+    it('should set specific configuration to the grid', () => {
+      component.itemListParts$ = of({} as any);
+  
+      component.ngOnInit();
+  
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid).toBeTruthy();
+      expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+      expect(mepGrid.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
+      expect(mepGrid.gridOptions.scrolling.mode).toEqual('virtual');
+      expect(mepGrid.gridOptions.paging.pageSize).toEqual(100);
+      expect(mepGrid.gridOptions.onSelectionChanged).toBeDefined();
+    });
 
+    it('should provide a storage key for saving grid state that is unique to the user and item list grid', () => {
+      const stateservice = TestBed.inject(StateService);
+      stateservice.userId$ = of('user-id-1');
+  
+      component.ngOnInit();
+  
+      expect(component.gridOptions.stateStoring.storageKey).toEqual('item-list-grid-user-state-user-id-1');
+    });
+
+    it('should call repaint in ngOnInit', () => {
+      const stateservice = TestBed.inject(StateService);
+      stateservice.userId$ = of('user-id-1');
+      component.itemListParts$ = of({} as any);
+  
+      component.ngOnInit();
+  
+      expect(component.mepGrid.dxGrid.instance.repaint).toHaveBeenCalled();
+    });
+  
+    describe('deselect row', () => {
+      it('should deselect row when deselectRow is true', () => {
+        const itemManagerFacadestub = TestBed.inject(ItemManagerFacade);
+        const stateServiceStub = TestBed.inject(StateService);
+        itemManagerFacadestub.partList$ = EMPTY;
+        stateServiceStub.userId$ = EMPTY;
+        component.deselectRow = of(true);
+    
+        component.ngOnInit();
+    
+        expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
+      });
+  
+      it('should not deselect row when deselectRow is false', () => {
+        const itemManagerFacadestub = TestBed.inject(ItemManagerFacade);
+        const stateServiceStub = TestBed.inject(StateService);
+        itemManagerFacadestub.partList$ = EMPTY;
+        stateServiceStub.userId$ = EMPTY;
+        component.deselectRow = of(false);
+    
+        component.ngOnInit();
+    
+        expect(component.mepGrid.dxGrid.instance.deselectAll).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  it('should set alive to false when ngOnDestroy() is called', () => {
     component.ngOnDestroy();
     fixture.detectChanges();
 
     expect(component.isAlive).toBeFalsy();
   });
 
-  it('should set specific configuration to the grid', () => {
-    const fixture = TestBed.createComponent(ItemListGridComponent);
-    const component = fixture.componentInstance;
-
-    component.mepGrid = <any>{
-      dxGrid: {
-        instance: {
-          repaint: jasmine.createSpy('repaint'),
-        },
-      },
-    };
-
-    component.itemListParts$ = of({} as any);
-
-    fixture.detectChanges();
-
-    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-    expect(mepGrid).toBeTruthy();
-    expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
-    expect(mepGrid.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
-    expect(mepGrid.gridOptions.scrolling.mode).toEqual('virtual');
-    expect(mepGrid.gridOptions.paging.pageSize).toEqual(100);
-    expect(mepGrid.gridOptions.onSelectionChanged).toBeDefined();
-  });
-
-  it('should call repaint in ngOnInit', () => {
-    const fixture = TestBed.createComponent(ItemListGridComponent);
-    const component = fixture.componentInstance;
-
-    component.itemListParts$ = of({} as any);
-
-    component.mepGrid = <any>{
-      dxGrid: {
-        instance: {
-          repaint: jasmine.createSpy('repaint'),
-        },
-      },
-    };
-
-    fixture.detectChanges();
-
-    expect(component.mepGrid.dxGrid.instance.repaint).toHaveBeenCalled();
-  });
-
   it('reloadGridData should call mepGrid\'s refresh', () => {
-    const fixture = TestBed.createComponent(ItemListGridComponent);
-    const component = fixture.componentInstance;
-
-    component.mepGrid = <any>{
-      dxGrid: {
-        instance: {
-          refresh: jasmine.createSpy('refresh'),
-        },
-      },
-    };
-
     fixture.detectChanges();
 
     component.reloadGridData();
@@ -186,11 +201,7 @@ describe('ItemListGridComponent', () => {
   });
 
   it('onSelectionChanged should emit to selectedItems', () => {
-    const fixture = TestBed.createComponent(ItemListGridComponent);
-    const component = fixture.componentInstance;
-
     component.itemListParts$ = of({} as any);
-
     const emitSpy = spyOn(component.selectedItems, 'emit');
     const testObj = {selectedRowsData: [{}]};
 
@@ -199,17 +210,5 @@ describe('ItemListGridComponent', () => {
     component.gridOptions.onSelectionChanged(testObj);
 
     expect(emitSpy).toHaveBeenCalled();
-  });
-
-  it('should provide a storage key for saving grid state that is unique to the user and item list grid', () => {
-    const stateservice = TestBed.inject(StateService);
-    stateservice.userId$ = of('user-id-1');
-
-    const fixture = TestBed.createComponent(ItemListGridComponent);
-    const component = fixture.componentInstance;
-
-    fixture.detectChanges();
-
-    expect(component.gridOptions.stateStoring.storageKey).toEqual('item-list-grid-user-state-user-id-1');
   });
 });

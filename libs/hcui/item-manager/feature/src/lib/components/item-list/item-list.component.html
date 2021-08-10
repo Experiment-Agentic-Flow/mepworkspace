@@ -12,17 +12,10 @@
   (updateCreateItemFormState)="onUpdateCreateItemFormState($event)"
   (cancelEditClicked)="onCancelEditClicked()"
   [selectedItem]="selectedItem"
-  [isSliderOpen]="createCustomItemModalState$ | async"
-  (onClosePanel)="closePanel()"
+  [isSliderOpen]="isSliderOpen"
+  [inEditMode]="inEditMode"
+  (closeSliderPanel)="closePanel()"
 ></mep-mycontent-custom-item>
-
-<mep-filter-grouping-edit-toolbar
-  id="filterGroupingEditToolbar"
-  [showEdit]="selectedItemId"
-  [sidePanelOpen]="sidePanelOpen"
-  (editItemClicked)="onEditItemClicked()"
->
-</mep-filter-grouping-edit-toolbar>
 
 <div
   [mepBusy]="!isDataLoaded"
@@ -34,9 +27,10 @@
 
   <mep-item-list-grid
     *ngIf="isDataLoaded && (itemListParts$ | async).length > 0; else showNoItems"
-    (selectedItems)="updateRowSelection($event)">
+    [deselectRow]="deselectRow$"
+    (selectedItems)="onRowSelection($event)">
   </mep-item-list-grid>
-
+ 
 </div>
 <ng-template #showNoItems>
   <mep-no-items *ngIf="isDataLoaded" [message]="'itemList.noItemsMessage' | transloco"></mep-no-items>

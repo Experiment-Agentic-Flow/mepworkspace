@@ -12,7 +12,7 @@ describe('ToolsService', () => {
 
   const stateService: StateService = {
     lcFeatures$: of(true),
-    lcCopyPasteAnnotations$: of(true),
+    enableCopyPasteAnnotations$: of(true),
   };
 
   beforeEach(() => {
@@ -213,7 +213,7 @@ describe('ToolsService', () => {
 
       const result = toolsService.getCanvasTools();
 
-      expect(result.length).toEqual(14);
+      expect(result.length).toEqual(15);
     });
 
     describe('rectangular workspace', () => {

@@ -8,7 +8,7 @@ describe('Shared drawing feature transloco scope', () => {
 
   describe('Each language translation strings', () => {
 
-    const scalesKeys = ["name", "screenLength", "drawingLength"];
+    const scalesKeys = ["scales", "name", "screenLength", "drawingLength", "search"];
     it('should check translation strings for en-US', async () => {
       const result = await scopeLoader['en-US']();
       expect(Object.keys(result.scalesList)).toEqual(scalesKeys);
@@ -37,7 +37,7 @@ describe('Shared drawing feature transloco scope', () => {
         'en-US': {
           scalesList: {
             scales: 'Scales'
-          } 
+          }
         }
       });
       const result = await scopeLoader['en-US']();
@@ -49,7 +49,7 @@ describe('Shared drawing feature transloco scope', () => {
         'en-US': {
           scalesList: {
             scales: 'no Scales'
-          }  
+          }
         }
       });
       const result = await scopeLoader['en-GB']();

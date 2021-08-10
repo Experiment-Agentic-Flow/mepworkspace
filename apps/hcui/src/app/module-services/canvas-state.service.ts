@@ -3,18 +3,23 @@ import { Observable } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { StateService } from '@hcworkspace/canvas';
 import { map } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CanvasStateService extends StateService {
   lcFeatures$: Observable<boolean>;
-  lcCopyPasteAnnotations$: Observable<boolean>;
+  enableCopyPasteAnnotations$: Observable<boolean>;
 
   constructor(private licenseFacade: LicenseFacade) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
+    const environmentFeatures = environment.features;
+
     this.lcFeatures$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
-    this.lcCopyPasteAnnotations$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_CopyPasteAnnotations));
+    this.enableCopyPasteAnnotations$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_CopyPasteAnnotations || environmentFeatures.copyPasteAnnotations)
+    );
   }
 }

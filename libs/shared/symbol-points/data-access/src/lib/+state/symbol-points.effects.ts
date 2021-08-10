@@ -7,6 +7,7 @@ import { map, switchMap } from 'rxjs/operators';
 import { SymbolPointsService } from '../services/symbol-points.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { DefaultSymbolPointIds, SymbolPointIds, SymbolPoints } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class SymbolPointsEffects {
@@ -43,10 +44,11 @@ export class SymbolPointsEffects {
     switchMap((action) => {
       return this.symbolPointsService.saveSelectedSymbolPoints(action.payload).pipe(
         map((updatedSymbolPoints: SymbolPointIds) => {
-          this.toastService.success('symbol points updated');
+          this.toastService.success(this.translocoService.translate('settings.symbolPoints.symbolPointsUpdated'));
           return SymbolPointsActions.loadUpdatedSymbolPointIdsSuccess({ payload: updatedSymbolPoints.data.chosenSymbolPointIds })
         }),
         catchError(() => {
+          this.toastService.error(this.translocoService.translate('settings.symbolPoints.symbolPointsCouldNotBeUpdated'));
           return of(SymbolPointsActions.loadUpdatedSymbolPointIdsFailure());
         })
       );
@@ -55,5 +57,6 @@ export class SymbolPointsEffects {
   constructor(
     private actions$: Actions,
     private toastService: ToastService,
-    private symbolPointsService: SymbolPointsService) { }
+    private symbolPointsService: SymbolPointsService,
+    private translocoService: TranslocoService) { }
 }

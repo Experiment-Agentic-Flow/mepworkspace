@@ -1,6 +1,6 @@
 import { createReducer, on, Action } from '@ngrx/store';
 import * as SharedSettingsActions from './user-settings.actions';
-import { UserAppData } from '@hcworkspace/data-models/estimate-models';
+import { UserAppData, CanvasSettings } from '@hcworkspace/data-models/estimate-models';
 
 export const USER_SETTINGS_FEATURE_KEY = 'userSettings';
 
@@ -18,6 +18,18 @@ export const initialState: SettingsState = {
   settings: <UserAppData>{},
 };
 
+const defaultData: { canvasSettings: CanvasSettings } = {
+  canvasSettings: {
+    verticalLength: '',
+    adderValue: 0,
+    showOnCanvas: true,
+    polarSettings: {
+      polarCountEnabled: false,
+      angleInterval: 45,
+    }
+  }
+}
+
 const sharedSettingsReducer = createReducer(
   initialState,
   on(SharedSettingsActions.SaveUserSettingsSuccess, (state: SettingsState, action) => ({
@@ -27,10 +39,15 @@ const sharedSettingsReducer = createReducer(
 
   on(SharedSettingsActions.LoadUserSettingsSuccess, (state: SettingsState, action) => ({
     ...state,
-    settings: action.payload,
+    settings: action.payload ?? defaultData,
     isUserSettingsLoaded: true
   })),
 
+  on(SharedSettingsActions.LoadUserSettingsFailure, (state: SettingsState, action) => ({
+    ...state,
+    settings: defaultData,
+    isUserSettingsLoaded: true
+  }))
 );
 
 export function reducer(state: SettingsState | undefined, action: Action) {

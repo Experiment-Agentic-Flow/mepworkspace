@@ -78,7 +78,7 @@ describe('GraphicalTakeoffEffects', () => {
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
         { provide: ToolsService, useFactory: () => toolsServiceStub },
-        { provide: ToastService, useFacotry: () => MockService(ToastService) },
+        { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
       ],

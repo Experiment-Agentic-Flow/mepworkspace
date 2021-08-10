@@ -25,6 +25,6 @@ describe('Create New Estimate en-US Imperial and verify estimate creation', () =
   });
 
   it('should verify Estimate Name is present in header', async () => {
-    expect(await _estimatesPage.GetEstimateNameText()).toBe(_estimate.EstimateName);
+    expect(await _estimatesPage.GetEstimateTitleText()).toBe(_estimate.EstimateName);
   });
 });

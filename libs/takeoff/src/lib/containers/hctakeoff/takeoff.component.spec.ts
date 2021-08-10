@@ -349,8 +349,8 @@ describe('TakeoffComponent', () => {
     isNewApplicationNavigationEnabled$: of(false)
   }
 
-  canvasStateServiceStub = <CanvasStateService>{
-    lcCopyPasteAnnotations$: of(true),
+  canvasStateServiceStub = {
+    enableCopyPasteAnnotations$: of(true),
     lcFeatures$: of(true),
   };
 
