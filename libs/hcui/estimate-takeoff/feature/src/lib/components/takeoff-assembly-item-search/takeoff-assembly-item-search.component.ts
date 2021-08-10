@@ -1,13 +1,26 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { Catalog, ContentProvider, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemService, FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import {
+  Catalog,
+  ContentProvider,
+  EstimateLineItem,
+  EstimateLineItemCreationConfig,
+} from '@hcworkspace/data-models/estimate-models';
+import {
+  EstimateLineItemService,
+  EstimateTakeoffFacade,
+  FilterOptions,
+  RequestOptions,
+} from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
-import { map, switchMap, takeUntil, take, takeWhile } from 'rxjs/operators';
+import { Guid } from 'guid-typescript';
+import { ToastService } from 'libs/utils-common/src/lib/services/toast/toast.service';
+import { BehaviorSubject, combineLatest, EMPTY, Observable, Subject } from 'rxjs';
+import { map, switchMap, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-takeoff-assembly-item-search',
@@ -18,17 +31,21 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
   itemsDataSource: DataSource;
   selectedCustomItems: EstimateLineItem[] = [];
   isAlive = true;
-
+  FAVORITES_PROVIDER_KEY = 'favorites';
+  isSpinnerVisible = false;
   @Output() closeAssemblyItemSearch = new EventEmitter();
 
   private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Search);
   activeToolbarItem$ = this.activeToolbarItemSubject.asObservable();
+  shouldDeselectRow = new BehaviorSubject(false);
   contentSearchOptions = new ContentSearchOptions();
 
   constructor(
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private estimateItemService: EstimateLineItemService
+    private estimateItemService: EstimateLineItemService,
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private toastService: ToastService
   ) {}
 
   ngOnInit() {
@@ -92,6 +109,70 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
       .subscribe((providers) => {
         this.contentSearchOptions.providers = providers.map((provider) => provider.contentSearchConfig);
       });
+  }
+
+  onContentSearchReady(options: ContentSearchOptions) {
+    options.api.events.searchItemAdded$
+      .pipe(withLatestFrom(this.stateService.selectedEstimateId$, this.stateService.contentProviders$))
+      .subscribe(([addedItem, selectedEstimateId, contentProviders]) => {
+        const addedItemCasted = addedItem as any;
+        const creationConfig: EstimateLineItemCreationConfig = {
+          itemId:
+            addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
+          estimateId: selectedEstimateId,
+          contentProvider: this.getContentProvider(addedItem, contentProviders),
+        };
+        this.isSpinnerVisible = true;
+        this.estimateItemService.addAssemblyItem(creationConfig).subscribe(
+          (res) => {
+            this.toastService.success(this.translocoService.translate('estimateTakeoff.addItem.successInsert'));
+            this.contentSearchOptions.api?.clearSelectedResults();
+            this.isSpinnerVisible = false;
+          },
+          (error) => {
+            this.toastService.error(this.translocoService.translate('estimateTakeoff.addItem.FailureInsert'));
+            this.isSpinnerVisible = false;
+          }
+        );
+      });
+  }
+
+  getContentProvider(addedItem: any, contentProviders: ContentProvider[]): ContentProvider {
+    if (addedItem.providerKey === this.FAVORITES_PROVIDER_KEY) {
+      switch (addedItem.data.source) {
+        case Catalog.Assemblies:
+          return contentProviders.find((provider) => provider.providerKey === 'assemblies');
+        case Catalog.BuildingData:
+          return contentProviders.find((provider) => provider.providerKey === 'building-data');
+        case Catalog.ItemLibrary:
+          return contentProviders.find((provider) => provider.providerKey === 'item-library');
+        case Catalog.Luckins:
+          return contentProviders.find((provider) => provider.providerKey === 'luckins-uk');
+        case Catalog.LuckinsIGH:
+          return contentProviders.find((provider) => provider.providerKey === 'luckins-igh');
+        case Catalog.TopazNaElectrical:
+          return contentProviders.find(
+            (provider) =>
+              provider.providerKey === 'topaz-electrical-us' || provider.providerKey === 'topaz-electrical-ca'
+          );
+      }
+    } else {
+      return contentProviders.find((provider) => provider.providerKey === addedItem.providerKey);
+    }
+  }
+
+  addCustomItemToAssembly() {
+    const selectedCustomItem = _.cloneDeep(this.selectedCustomItems[0]);
+    selectedCustomItem.id = Guid.create().toString();
+    selectedCustomItem.quantity = 1;
+    selectedCustomItem.laborTotal = 0;
+    selectedCustomItem.netPrice = 0;
+    selectedCustomItem.priceTotal = 0;
+    selectedCustomItem.discountMultiplier = 1;
+    selectedCustomItem.isAssembly = false;
+    this.estimateTakeoffFacade.addAssemblyItem(selectedCustomItem);
+    this.toastService.success(this.translocoService.translate('estimateTakeoff.addItem.successInsert'));
+    this.shouldDeselectRow.next(true);
   }
 
   get toolbarOptions() {
