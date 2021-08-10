@@ -39,7 +39,7 @@ export class EstimateLineItemService {
     private httpClient: HttpClient,
     private toastService: ToastService,
     private translocoService: TranslocoService
-  ) {}
+  ) { }
 
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
     const formData = new FormData();
@@ -188,17 +188,13 @@ export class EstimateLineItemService {
       });
   }
 
-  customItemIsUnique(id: string, estimateId: string, itemDescription: string) {
-    // const parameters = {
-    //   id: id,
-    //   estimateId: estimateId,
-    //   itemDescription: itemDescription,
-    // }
-    // return this.httpClient.post(
-    //   `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/custom-items/duplicateCheck`, parameters
-    // );
-    // Hardcoded until HON-11171 is ready
-    return of(itemDescription === 'duplicateDescription');
+  customItemExists(id: string, estimateId: string, itemDescription: string) {
+    const encodedDescription = encodeURIComponent(itemDescription);
+    return this.httpClient.get(
+      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/custom-item-exists` +
+      `?itemId=${id}` +
+      `&estimateId=${estimateId}` +
+      `&itemDescription=${encodedDescription}`);
   }
 
   private mapToEstimateLine(estimateId, contentItem: ContentItem, drawingId = null, drawingName = null) {

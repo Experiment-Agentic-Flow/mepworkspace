@@ -469,9 +469,9 @@ describe('EstimateLineItemService', () => {
 
     const options: AspNetData.Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
+      onBeforeSend: (method: any, options: any) => { },
       loadUrl: `estimateLineItemUri`,
-      errorHandler: (error) => {},
+      errorHandler: (error) => { },
     };
 
     const estimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -713,41 +713,23 @@ describe('EstimateLineItemService', () => {
     expect(request.request.body).toEqual(mockScaleMultiplier);
   });
 
-  describe('customItemIsUnique', () => {
-    it('should check for duplicate custom item descriptions', () => {
+  describe('customItemExists', () => {
+    it('should check for duplicate custom item description', () => {
       const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
       config.estimateLineItemURI = 'http://estimatelineitem.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
-      const emits = [];
-      subject.customItemIsUnique('test-item-id', 'estimate-id', 'duplicateDescription').subscribe(result => emits.push(result));
+      let emittedResult = null;
+      subject.customItemExists('item-id', 'estimate-id', 'item-description').subscribe(result => emittedResult = result);
 
-      // Commented-out until HON-11171 is ready
-      // const request = httpTestingController.expectOne(
-      //   `http://estimatelineitem.service/estimatelineitem/records/custom-items/duplicateCheck`
-      // );
-      // expect(request.request.method).toEqual('POST');
-      expect(emits[0]).toBeTruthy();
-    });
+      const expectedUrl =
+        config.estimateLineItemURI + '/estimatelineitem/records/custom-item-exists?itemId=item-id&estimateId=estimate-id&itemDescription=item-description';
 
-    it('should check for non-duplicate custom item descriptions', () => {
-      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
-      config.estimateLineItemURI = 'http://estimatelineitem.service';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-      const emits = [];
-      subject.customItemIsUnique('test-item-id', 'estimate-id', 'uniqueDescription').subscribe(result => emits.push(result));
-
-      // Commented-out until HON-11171 is ready
-      // const request = httpTestingController.expectOne(
-      //   `http://estimatelineitem.service/estimatelineitem/records/custom-items/duplicateCheck`
-      // );
-      // expect(request.request.method).toEqual('POST');
-      expect(emits[0]).toBeFalsy();
+      const request = httpTestingController.expectOne(expectedUrl);
+      expect(request.request.method).toEqual('GET');
+      expect(emittedResult).toBeFalsy();
     });
   });
 
