@@ -67,7 +67,7 @@ describe('HttpInterceptService', () => {
         subject.intercept(request, next);
 
         const finalRequest: HttpRequest<unknown> = (next.handle as jasmine.Spy).calls.mostRecent().args[0];
-        expect(finalRequest.headers.get('Authorization')).toBe(tokenValue);
+        expect(finalRequest.headers.get('Authorization')).toBe(`Bearer ${tokenValue}`);
       });
 
       it('should set an Authorization header value using the latest mep token', () => {
@@ -79,18 +79,18 @@ describe('HttpInterceptService', () => {
         emitToken(tokenValue1);
         subject.intercept(request, next);
         const finalRequest1: HttpRequest<unknown> = (next.handle as jasmine.Spy).calls.mostRecent().args[0];
-        expect(finalRequest1.headers.get('Authorization')).toBe(tokenValue1);
+        expect(finalRequest1.headers.get('Authorization')).toBe(`Bearer ${tokenValue1}`);
 
         // no new token emitted, should continue using the previous one
         subject.intercept(request, next);
         const finalRequest2: HttpRequest<unknown> = (next.handle as jasmine.Spy).calls.mostRecent().args[0];
-        expect(finalRequest2.headers.get('Authorization')).toBe(tokenValue1);
+        expect(finalRequest2.headers.get('Authorization')).toBe(`Bearer ${tokenValue1}`);
 
         const tokenValue2 = 'anotherMepTokenValue';
         emitToken(tokenValue2);
         subject.intercept(request, next);
         const finalRequest3: HttpRequest<unknown> = (next.handle as jasmine.Spy).calls.mostRecent().args[0];
-        expect(finalRequest3.headers.get('Authorization')).toBe(tokenValue2);
+        expect(finalRequest3.headers.get('Authorization')).toBe(`Bearer ${tokenValue2}`);
       });
     });
   });
