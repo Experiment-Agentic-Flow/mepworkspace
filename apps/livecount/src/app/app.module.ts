@@ -65,7 +65,7 @@ import { MepFeatureAuthService } from './module-services/mep-feature-auth.servic
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/utils-common';
-import { SharedSettingsStateService } from './module-services/shared-user-settings-state.service';
+import { SharedUserSettingsStateService } from './module-services/shared-user-settings-state.service';
 import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/user-settings/feature';
 import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
@@ -76,6 +76,7 @@ import { userSettingsConfig } from './module-configs/user-settings.config';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-access';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
+import { scalesConfig } from './module-configs/scales.config';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -99,7 +100,7 @@ import { symbolPointsConfig } from './module-configs/symbolPoints.config';
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
-    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),   
+    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     HotkeyModule.forRoot(),
     // LivecountGraphicalTakeoffFeatureModule,
     GainsightModule.forRoot({} as any), // TODO: add config
@@ -113,7 +114,7 @@ import { symbolPointsConfig } from './module-configs/symbolPoints.config';
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
-    SharedScalesDataAccessModule,
+    SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig)
   ],
   providers: [
@@ -139,7 +140,7 @@ import { symbolPointsConfig } from './module-configs/symbolPoints.config';
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
-    { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedSettingsStateService },
+    { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     NotificationsFacade,
   ],

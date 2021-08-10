@@ -32,7 +32,13 @@ export const environment: IEnvironment = {
   },
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   systemURI: 'https://euservices.trimbleplatform.com/estimates/system',
-  symbolPointsURI: "https://dev-portal.mepdevelopment.com/symbolpoint",
+  symbolPointsURI: "https://euservices.trimbleplatform.com/symbolpoint",
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  features: {
+    copyPasteAnnotations: false,
+    drawingList: false,
+    newScales: false,
+  },
+  scalesURI: "https://euservices.trimbleplatform.com/drawings/scales",
 };
