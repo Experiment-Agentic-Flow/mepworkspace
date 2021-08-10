@@ -77,7 +77,9 @@ describe('TakeoffSearchComponent', () => {
     clearSelectedLineItem() {},
     createLineItem() {},
     setSelectedLineItemSize() {},
-    updateSelectedLineItemDescription() { },
+    updateSelectedLineItemDescription() {},
+    isAssemblyDescriptionUniqueError$: of(false),
+    setIsAssemblyDescriptionUniqueError() {},
   };
 
   const estimateLineItemServiceStub = <any>{
@@ -150,6 +152,7 @@ describe('TakeoffSearchComponent', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => {});
     const resetSpy = spyOn(estimateTakeoffFacade, 'clearSelectedLineItem').and.callFake(() => {});
+    const clearError = spyOn(estimateTakeoffFacadeStub, 'setIsAssemblyDescriptionUniqueError').and.callFake(() => {});
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
@@ -159,6 +162,7 @@ describe('TakeoffSearchComponent', () => {
 
     expect(toggleSpy).toHaveBeenCalledWith(false);
     expect(resetSpy).toHaveBeenCalled();
+    expect(clearError).toHaveBeenCalled();
   });
 
   it('should convert the item from search into an estimate line item', () => {
@@ -504,6 +508,48 @@ describe('TakeoffSearchComponent', () => {
         .injector.get(TakeoffAddItemComponent);
 
       expect(addTakeoffPanel.showBusy).toBeFalsy();
+    });
+
+    it('should hide busy spinner if there is an assembly description is unique error', () => {
+      const isUnique = new Subject<boolean>();
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isAssemblyDescriptionUniqueError$ = isUnique.asObservable();
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.isAddTakeoffBusy = true;
+      fixture.detectChanges();
+
+      isUnique.next(true);
+      fixture.detectChanges();
+
+      const addTakeoffPanel = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+
+      expect(addTakeoffPanel.showBusy).toEqual(false);
+    });
+
+    it('should not hide busy spinner if it is a unique assembly description', () => {
+      const isUnique = new Subject<boolean>();
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isAssemblyDescriptionUniqueError$ = isUnique.asObservable();
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.isAddTakeoffBusy = true;
+      fixture.detectChanges();
+
+      isUnique.next(false);
+      fixture.detectChanges();
+
+      const addTakeoffPanel = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+
+      expect(addTakeoffPanel.showBusy).toEqual(true);
     });
   });
 

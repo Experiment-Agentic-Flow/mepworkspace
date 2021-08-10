@@ -22,7 +22,7 @@ export class HttpInterceptService implements HttpInterceptor {
     if (!request.headers.has('Authorization') && this.token) {
       finalRequest = request.clone({
         setHeaders: {
-          Authorization: this.token,
+          Authorization: `Bearer ${this.token}`
         },
       });
     }

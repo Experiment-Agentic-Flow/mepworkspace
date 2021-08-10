@@ -22,7 +22,6 @@ import {
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Component({ selector: 'mep-parentnav', template: '' })
 class MepParentNavStubComponent {
@@ -87,11 +86,6 @@ describe('AppComponent', () => {
         return EMPTY;
       }
     };
-    const customerFacadeStub: CustomerFacade = <any>{
-      get sku$() {
-        return of(null);
-      }
-    };
     const appSettingsFacadeStub = {
       region$: EMPTY,
       get companySettings$() {
@@ -132,7 +126,6 @@ describe('AppComponent', () => {
         { provide: NavigationService, useFactory: () => navigationServiceStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: LoggerConfigService, useValue: {} },
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: ProductSetupService, useFactory: () => productSetupStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
@@ -233,7 +226,10 @@ describe('AppComponent', () => {
     '/estimate-takeoff',
     '/graphical-takeoff'
   ].forEach(route => {
-    it(`should set isMenuHidden to false if route url is ${route}`, () => {
+    it(`should set isMenuHidden to false if route url is ${route} and call getHeaderIcon with false`, () => {
+      const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
+      const productSetupServiceSpy = spyOn(productSetupService, 'getHeaderIcon');
+
       fixture = TestBed.createComponent(AppComponent);
       subject = fixture.componentInstance;
       fixture.detectChanges();
@@ -241,6 +237,7 @@ describe('AppComponent', () => {
       subject.onCurrentRouteChanged(route);
 
       expect(subject.isMenuHidden).toBe(false);
+      expect(productSetupServiceSpy).toHaveBeenCalledWith(false);
     });
   });
 
@@ -253,7 +250,10 @@ describe('AppComponent', () => {
     '/systems',
     '/scheduleitems'
   ].forEach(route => {
-    it(`should set isMenuHidden and showTopNav true when route url is ${route}`, () => {
+    it(`should set isMenuHidden and showTopNav true when route url is ${route} and call getHeaderIcon with true`, () => {
+      const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
+      const productSetupServiceSpy = spyOn(productSetupService, 'getHeaderIcon');
+
       fixture = TestBed.createComponent(AppComponent);
       subject = fixture.componentInstance;
       fixture.detectChanges();
@@ -262,6 +262,7 @@ describe('AppComponent', () => {
 
       expect(subject.isMenuHidden).toBe(true);
       expect(subject.showTopNav).toBe(true);
+      expect(productSetupServiceSpy).toHaveBeenCalledWith(true);
     });
   });
 
@@ -301,54 +302,41 @@ describe('AppComponent', () => {
     });
   });
 
-  it('should hide logo, gainsight, and settings cog and call setGenericPage when route url is /region', async done => {
+  it('should hide logo, gainsight, and settings cog when route url is /region', async done => {
     const router: Router = TestBed.inject(Router);
-    const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
-    const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
 
     router.navigate(['/region']).then(() => {
       expect(subject.isLogoHidden).toBe(true);
       expect(subject.isSettingsCogHidden).toBe(true);
       expect(subject.isGainsightIconHidden).toBe(true);
-      expect(productSetupServiceSpy).toHaveBeenCalledTimes(1);
       done();
     });
   });
 
-  it('should hide logo, gainsight, and settings cog and call setGenericPage when route url is /eula', async done => {
+  it('should hide logo, gainsight, and settings cog when route url is /eula', async done => {
     const router: Router = TestBed.inject(Router);
-    const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
-    const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
 
     router.navigate(['/eula']).then(() => {
       expect(subject.isLogoHidden).toBe(true);
       expect(subject.isSettingsCogHidden).toBe(true);
       expect(subject.isGainsightIconHidden).toBe(true);
-      expect(productSetupServiceSpy).toHaveBeenCalledTimes(1);
       done();
     });
   });
 
-  it('should hide logo, gainsight, and settings cog and call setGenericPage when route url is /customers', async done => {
+  it('should hide logo, gainsight, and settings cog when route url is /customers', async done => {
     const router: Router = TestBed.inject(Router);
-    const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
-    const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
 
     router.navigate(['/customers']).then(() => {
       expect(subject.isLogoHidden).toBe(true);
       expect(subject.isSettingsCogHidden).toBe(true);
       expect(subject.isGainsightIconHidden).toBe(true);
-      expect(productSetupServiceSpy).toHaveBeenCalledTimes(1);
       done();
     });
   });
 
-  it('should show logo, gainsight, and settings cog and call setFavicon when route url is not /region, /eula or /customers', async done => {
+  it('should show logo, gainsight, and settings cog when route url is not /region, /eula or /customers', async done => {
     const router: Router = TestBed.inject(Router);
-    const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
-    const productSetupServiceSpy = spyOn(productSetupService, 'setFavicon');
-    const product = 'TRUEST';
-    spyOn(productSetupService, 'getProduct').and.returnValue(product);
 
     fixture = TestBed.createComponent(AppComponent);
     subject = fixture.componentInstance;
@@ -358,23 +346,7 @@ describe('AppComponent', () => {
       expect(subject.isLogoHidden).toBe(false);
       expect(subject.isSettingsCogHidden).toBe(false);
       expect(subject.isGainsightIconHidden).toBe(false);
-      expect(productSetupServiceSpy).toHaveBeenCalledWith(product);
       done();
-    });
-  });
-
-  it('should call getHeaderIcon with TRIMMET product and isMenuHidden variables', () => {
-    const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
-    const productSetupServiceSpy = spyOn(productSetupService, 'getHeaderIcon');
-    const product = 'TRIMMET';
-    spyOn(productSetupService, 'getProduct').and.returnValue(product);
-
-    fixture = TestBed.createComponent(AppComponent);
-    subject = fixture.componentInstance;
-    fixture.detectChanges();
-
-    subject.headerIcon$.subscribe(() => {
-      expect(productSetupServiceSpy).toHaveBeenCalledWith(product, subject.isMenuHidden);
     });
   });
 
@@ -433,24 +405,18 @@ describe('AppComponent', () => {
 
   it('should set isNewNavTopBar to true when route url is /customers', async (done) => {
     const router: Router = TestBed.inject(Router);
-    const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
-    const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
 
     router.navigate(['/customers']).then(() => {
       expect(subject.isNewNavTopBar).toBe(true);
-      expect(productSetupServiceSpy).toHaveBeenCalledTimes(1);
       done();
     });
   });
 
   it('should set isNewNavTopBar to true when route url is /eula', async (done) => {
     const router: Router = TestBed.inject(Router);
-    const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
-    const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
 
     router.navigate(['/eula']).then(() => {
       expect(subject.isNewNavTopBar).toBe(true);
-      expect(productSetupServiceSpy).toHaveBeenCalledTimes(1);
       done();
     });
   });

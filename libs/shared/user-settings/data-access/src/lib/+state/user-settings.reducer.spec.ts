@@ -1,10 +1,22 @@
 
+import { CanvasSettings, UserAppData, UserData } from '@hcworkspace/data-models/estimate-models';
 import * as UserSettingsActions from '../+state/user-settings.actions';
 
 import { SettingsState, initialState, reducer } from './user-settings.reducer';
 
 describe('SharedUserSettingsDataAccess Reducer', () => {
   const userData = { 'canvasSettings': { 'verticalLength': 'Elevation', 'adderValue': 5, 'showOnCanvas': true, 'polarSettings': { 'polarCountEnabled': true, 'angleInterval': 45 } } };
+  const defaultData: { canvasSettings: CanvasSettings } = {
+    canvasSettings: {
+      verticalLength: '',
+      adderValue: 0,
+      showOnCanvas: true,
+      polarSettings: {
+        polarCountEnabled: false,
+        angleInterval: 45,
+      }
+    }
+  }
   beforeEach(() => { });
 
   describe('default', () => {
@@ -43,6 +55,24 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
       const result: SettingsState = reducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.settings).toEqual(mockPayload);
+      expect(result.isUserSettingsLoaded).toBeTruthy();
+    });
+
+    it('should call LoadUserSettingsSuccess and assign default values', () => {
+      const action = UserSettingsActions.LoadUserSettingsSuccess({ payload: null });
+      const result: SettingsState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.settings).toEqual(defaultData);
+      expect(result.isUserSettingsLoaded).toBeTruthy();
+    });
+  });
+
+  describe('LoadUserSettingsFailure', () => {
+    it('should call LoadUserSettingsFailure', () => {
+      const action = UserSettingsActions.LoadUserSettingsFailure(<any>{});
+      const result: SettingsState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.settings).toEqual(defaultData);
       expect(result.isUserSettingsLoaded).toBeTruthy();
     });
   });

@@ -8,7 +8,9 @@ import { Injectable } from '@angular/core';
 export class UserConfig {
   private static readonly stringEmpty = '';
   private static readonly categoryWPF = 'category';
+  private static readonly disciplineWPF = 'discipline';
   private static category = UserConfig.stringEmpty;
+  private static discipline = UserConfig.stringEmpty;
   private static editTrimbleId = UserConfig.stringEmpty;
   private static protractorTrimbleId = UserConfig.stringEmpty;
   private static protractorAccessToken = UserConfig.stringEmpty;
@@ -16,7 +18,7 @@ export class UserConfig {
   private static inputObjectName = UserConfig.stringEmpty;
   private static resultBoundObjectName: string;
 
-  private static readonly pipesCategory = 'flowpath';
+  private static readonly openMode = 'flowpath';
   private static readonly pipeDiscipline = 'Piping';
 
   static get StringEmpty(): string {
@@ -31,6 +33,10 @@ export class UserConfig {
     return UserConfig.category;
   }
 
+  static get Discipline(): string {
+    return UserConfig.discipline;
+  }
+
   static get AccessToken(): string {
     return UserConfig.accessToken;
   }
@@ -43,8 +49,8 @@ export class UserConfig {
     return UserConfig.resultBoundObjectName;
   }
 
-  static get PipesCategory(): string {
-    return UserConfig.pipesCategory;
+  static get OpenMode(): string {
+    return UserConfig.openMode;
   }
 
   static get PipeDiscipline(): string {
@@ -82,6 +88,10 @@ export class UserConfig {
     this.protractorAccessToken = params.searchParams.get(e2eAccessToken)
       ? params.searchParams.get(e2eAccessToken)
       : undefined;
+
+    this.discipline = params.searchParams.get(this.disciplineWPF)
+      ? params.searchParams.get(this.disciplineWPF).toString().toLowerCase()
+      : undefined;
   }
 
   /**
@@ -104,6 +114,10 @@ export class UserConfig {
     this.category =
       window[this.inputObjectName][this.categoryWPF] && window[this.inputObjectName][this.categoryWPF].toString()
         ? window[this.inputObjectName][this.categoryWPF].toString().toLowerCase()
+        : undefined;
+    this.discipline =
+      window[this.inputObjectName][this.disciplineWPF] && window[this.inputObjectName][this.disciplineWPF].toString()
+        ? window[this.inputObjectName][this.disciplineWPF].toString().toLowerCase()
         : undefined;
   }
 

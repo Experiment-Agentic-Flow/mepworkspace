@@ -26,7 +26,7 @@ import { HangersUiClientService } from '../services/hangers-ui-client.service';
 import { Issue } from '../models/issue.model';
 import { IssueDefinition } from '../models/issue-definition.model';
 import { IssueTypes } from '../models/issue-types.model';
-import { initTestScheduler } from 'jasmine-marbles';
+import { initTestScheduler } from 'jasmine-marbles/es6';
 
 describe('Hangers Prepare Distribution Effects Tests', () => {
   let actions: Observable<any>;
@@ -226,7 +226,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
         a: prepareActions.PollUploadModelStatusProgress({ status: 'Progress' }),
       })
     );
-    jasmine.clock().tick(500);
+    jasmine.clock().tick(600);
     effects.pollUploadModelStatus.subscribe(() =>
       expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollUploadModelStatus())
     );

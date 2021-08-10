@@ -27,7 +27,6 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
   featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
-  isBaseManageWbsEnabled$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
   userId: string = undefined;
   isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
@@ -40,7 +39,6 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
     private estimateLineItemService: EstimateLineItemService,
     private translocoService: TranslocoService
   ) {
-    this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
   }
 
@@ -139,6 +137,10 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
 
   toggleManageWbsSlider(isOpened: boolean) {
     this.stateService.toggleManageWbsSlider(isOpened);
+  }
+
+  onSizeChanged(sizeId) {
+    this.estimateTakeoffFacade.setSelectedLineItemSize(sizeId);
   }
 
   ngOnDestroy(): void {

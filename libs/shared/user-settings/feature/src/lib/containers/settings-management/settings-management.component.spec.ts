@@ -2,11 +2,12 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { SettingsManagementComponent } from './settings-management.component';
-import { SharedUserSettingsFacade} from '@hcworkspace/shared/user-settings/data-access';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { CanvasSettings, PolarSettings } from '@hcworkspace/data-models/estimate-models';
-
+import { StateService } from '../../application-services/state.service';
+import { By } from '@angular/platform-browser';
 
 describe('SettingsManagementComponent', () => {
   let component: SettingsManagementComponent;
@@ -27,6 +28,12 @@ describe('SettingsManagementComponent', () => {
       angleInterval: 45
     }
   }
+  const stateServiceStub = {
+    get enableNewScalesFeature$() {
+      return of(true);
+    }
+  };
+
   beforeEach(async () => {
     const sharedSettingsFacadeStub = <any>{
       canvasSettings$: of(''),
@@ -40,7 +47,7 @@ describe('SettingsManagementComponent', () => {
       ],
       declarations: [SettingsManagementComponent, MockUserSettingsManagementComponent],
       providers: [
-
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },
       ]
     })
@@ -63,22 +70,12 @@ describe('SettingsManagementComponent', () => {
 
       const sharedUserSettingsFacade = TestBed.inject(SharedUserSettingsFacade);
       sharedUserSettingsFacade.canvasSettings$ = of(settingsData.canvasSettings);
-      expect(component. canvasSettingsData.showOnCanvas).toBe(true);
+      expect(component.canvasSettingsData.showOnCanvas).toBe(true);
     });
-
-    it('should call canvasSettings, getting no data and  assign default values', waitForAsync(() => {
-      component.canvasSettingsData = null;
-
-      const sharedUserSettingsFacade = TestBed.inject(SharedUserSettingsFacade);
-      sharedUserSettingsFacade.canvasSettings$ = of(undefined);
-      component.ngOnInit();
-      expect(component.canvasSettingsData.showOnCanvas).toEqual(undefined);
-
-    }));
 
     it('should call onCanvasSettingsChanged', () => {
       const event = { value: settingsData.canvasSettings };
-     
+
       spyOn(component, 'saveSettings').and.callThrough();
       component.onCanvasSettingsChanged(event);
       expect(component.saveSettings).toHaveBeenCalled();
@@ -87,14 +84,14 @@ describe('SettingsManagementComponent', () => {
     it('should call onPolarSettingsChanged', () => {
       const event = { value: settingsData.canvasSettings };
       spyOn(component, 'saveSettings').and.callThrough();
-     
+
       component.onPolarSettingsChanged(event);
       expect(component.saveSettings).toHaveBeenCalled();
     });
 
     it('should call onCanvasSettingsChanged when no value', () => {
       const event = { value: null };
-     
+
       spyOn(component, 'saveSettings').and.callThrough();
       component.onCanvasSettingsChanged(event);
       expect(component.saveSettings).toHaveBeenCalled();
@@ -103,11 +100,42 @@ describe('SettingsManagementComponent', () => {
     it('should call onPolarSettingsChanged when no value', () => {
       const event = { value: null };
       spyOn(component, 'saveSettings').and.callThrough();
-     
+
       component.onPolarSettingsChanged(event);
       expect(component.saveSettings).toHaveBeenCalled();
     });
 
   });
+
+  describe('scales feature', () => {
+    it('should enable scales features tab when enableNewScalesFeature', () => {
+      fixture = TestBed.createComponent(SettingsManagementComponent);
+      component = fixture.componentInstance;
+
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, "enableNewScalesFeature$").and.returnValue(of(true));
+ 
+      fixture.detectChanges();
+
+      const scalesElement = fixture.debugElement.query(By.css('#scale-settings'));
+      expect(scalesElement).toBeDefined();
+    });
+
+    it('should not enable scales features tab when enableNewScalesFeature is false', () => {
+
+      fixture = TestBed.createComponent(SettingsManagementComponent);
+      component = fixture.componentInstance;  
+
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, "enableNewScalesFeature$").and.returnValue(of(false));
+
+      fixture.detectChanges();
+  
+      const scalesElement = fixture.debugElement.query(By.css('#scale-settings'));
+      expect(scalesElement).toBeNull();
+    });
+  });
+
+  
 });
 

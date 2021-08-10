@@ -43,7 +43,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isCustomItemSpinnerVisible: boolean;
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
-  isBaseManageWbsEnabled$: Observable<boolean>;
   estimateIndustry$;
   wbsNodes$;
   featureWbs;
@@ -112,6 +111,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   contentSearchOptions = new ContentSearchOptions();
   isCustomizeAssemblyFeatureFlagEnabled$: Observable<boolean>;
   isAssemblyItemSearchActive = false;
+  isAssemblyDescriptionUniqueError$ = this.stateService.isAssemblyDescriptionUniqueError$;
 
   emptyNewCustomItemObject = () => ({
     id: Guid.create().toString(),
@@ -125,7 +125,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade
   ) {
-    this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
 
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
@@ -190,7 +189,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.currentLineItemQuantity$
       .pipe(
         takeWhile(() => this.alive),
-        filter((quantity) => quantity !== undefined),
+        filter((quantity) => Boolean(quantity || quantity === 0)),
         distinctUntilChanged()
       )
       .subscribe((quantity) => {
@@ -513,6 +512,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stateService.clearSelectedLineItem();
         this.stateService.cancelCurrentTakeoff();
         this.isBottomPanelOpen = true;
+        this.isCustomItemSpinnerVisible = false;
 
         switch (this.takeoffMode) {
           case TakeoffMode.Favorites:

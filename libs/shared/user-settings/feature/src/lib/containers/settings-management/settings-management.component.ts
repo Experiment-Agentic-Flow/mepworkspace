@@ -3,6 +3,7 @@ import { CanvasSettings, PolarSettings } from '@hcworkspace/data-models/estimate
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-settings-management',
@@ -12,46 +13,46 @@ import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data
 export class SettingsManagementComponent implements OnInit, OnDestroy {
 
   alive = true;
-  defaultData: { canvasSettings: CanvasSettings, polarSettings: PolarSettings } = {
-    canvasSettings: {
-      verticalLength: '',
-      adderValue: 0,
-      showOnCanvas: true
-    },
-    polarSettings: {
-      polarCountEnabled: false,
-      angleInterval: 45,
-    }
-  }
   tabs = [
     {
       name: 'canvasSettings.userSettings',
       disabled: false,
       template: 'canvasSettings'
     },
-    {
-      name: 'scales',
-      disabled: false,
-      template: 'scalesList'
-    }
   ];
 
   canvasSettings$: Observable<CanvasSettings>;
   polarSettings$: Observable<PolarSettings>;
   canvasSettingsData: CanvasSettings;
   polarSettingsData: PolarSettings;
+  enableNewScalesFeature$: Observable<boolean>;
+  popupVisible: boolean;
 
-  constructor(private sharedUserSettingsFacade: SharedUserSettingsFacade) {
+  constructor(
+    private sharedUserSettingsFacade: SharedUserSettingsFacade,
+    private stateService: StateService
+  ) {
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
+    this.enableNewScalesFeature$ = this.stateService.enableNewScalesFeature$;
   }
 
   ngOnInit() {
     this.canvasSettings$.pipe(takeWhile(() => this.alive)).subscribe(canvasSettings => {
-      this.canvasSettingsData = canvasSettings ?? this.defaultData.canvasSettings;
+      this.canvasSettingsData = canvasSettings;
     });
     this.polarSettings$.pipe(takeWhile(() => this.alive)).subscribe(polarSettings => {
-      this.polarSettingsData = polarSettings ?? this.defaultData.polarSettings;
+      this.polarSettingsData = polarSettings;
+    });
+
+    this.enableNewScalesFeature$.pipe(takeWhile(() => this.alive)).subscribe(enableScalesFeature => {
+      if (enableScalesFeature) {
+        this.tabs.push({
+          name: 'scales',
+          disabled: false,
+          template: 'scalesList'
+        });
+      }
     });
   }
 
