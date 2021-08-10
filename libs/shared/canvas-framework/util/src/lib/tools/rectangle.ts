@@ -2,7 +2,6 @@ import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import Config from '../config/config';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
@@ -88,8 +87,6 @@ export default class RectangleTool {
 
         var width = coords.x - mouseStartCoord.x;
         var height = coords.y - mouseStartCoord.y;
-        ActiveCanvas.canvas.remove(ActiveCanvas.rectangleAreaText);
-        ActiveCanvas.canvas.remove(ActiveCanvas.rectangleLengthText);
 
         var centerX, centerY;
         if (event.e.altKey) {
@@ -102,27 +99,11 @@ export default class RectangleTool {
           centerY = mouseStartCoord.y + 0.5 * height;
         }
 
-        Calculate.setRectangleDimensions(rectangle, Math.abs(width), Math.abs(height));
-        // render the dimensions text on the object
-        if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
-          ActiveCanvas.rectangleAreaText.set({
-            left: rectangle.left,
-            top: rectangle.top,
-            text: Config.area + ': ' + rectangle.area + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-          });
-          // self.rectangleAreaText.setText('Area: ' + rectangle.area + self.DRAWINGSCALE.drawingUoM.abbreviation);
-          ActiveCanvas.canvas.add(ActiveCanvas.rectangleAreaText);
-
-          ActiveCanvas.rectangleLengthText.set({
-            left: rectangle.left,
-            top: rectangle.top + 25,
-            text: Config.perimeter + ': ' + rectangle.length + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-          });
-          //self.rectangleLengthText.setText('Perimeter: ' + rectangle.length + self.DRAWINGSCALE.drawingUoM.abbreviation);
-          ActiveCanvas.canvas.add(ActiveCanvas.rectangleLengthText);
-        }
         rectangle.set('left', centerX).set('top', centerY);
         rectangle.setCoords();
+        
+        Calculate.setRectangleDimensions(rectangle, Math.abs(width), Math.abs(height));
+        Utilities.displayAreaAndPerimeter(rectangle);
         ActiveCanvas.canvas.requestRenderAll();
       }
     });
