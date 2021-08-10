@@ -239,7 +239,7 @@ export class EstimateLineItemService {
 
   private onBeforeSend(method: any, options: any, requestOptions: RequestOptions): any {
     options.headers = {
-      Authorization: requestOptions.authorizationToken,
+      Authorization: `Bearer ${requestOptions.authorizationToken}`,
     };
 
     return options;
