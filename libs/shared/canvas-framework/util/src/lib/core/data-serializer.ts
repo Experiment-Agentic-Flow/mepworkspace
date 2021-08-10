@@ -110,6 +110,10 @@ export default class DataSerializer {
     for (var obj in objectsToSave) {
       if (objectsToSave.hasOwnProperty(obj)) {
         //TODO rethink adding extra behavior to save functions, it could introduce unexpected results
+
+        //move annotation to background canvas on save
+        this.moveToBackgroundCanvas(objectsToSave[obj]);
+        
         var hasShadow = false;
         if (options.unCount) {
           objectsToSave[obj].counted = false;
@@ -161,6 +165,24 @@ export default class DataSerializer {
         action: 'save',
         data: { objects: objects, options: options, groupCount: groupCount },
       });
+    }
+  }
+
+  private static moveToBackgroundCanvas(obj) {
+    this.moveToCanvas(obj, ActiveCanvas.canvas);
+  }
+
+  private static moveToCanvas(obj, targetCanvas) {
+    if (!obj.canvas || obj.canvas === targetCanvas) {
+      // no moving required
+      return;
+    }
+
+    obj.canvas.remove(obj);
+    targetCanvas.add(obj);
+
+    if (Array.isArray(obj.decorations)) {
+      obj.decorations.forEach((obj) => this.moveToCanvas(obj, targetCanvas));
     }
   }
 

@@ -10,14 +10,14 @@ describe('KeyboardEvents', () => {
 
   beforeAll(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
     // we should add a method to unbind at events (becose subscribe more times when open the canvas page)
+    spyOn(document, 'getElementById').and.callFake(() => ({ getElementsByClassName: () => <any>[element] } as any));
     KeyboardEvents.bindKeyboardEvents();
   });
 
   beforeEach(() => {
-    spyOn(document, 'getElementsByClassName').and.callFake(() => <any>[element]);
-
     spyOn(CallbackHandler, 'invoke');
     spyOn(Utilities, 'setCursors');
 
@@ -49,7 +49,7 @@ describe('KeyboardEvents', () => {
         const keydownEvent = new KeyboardEvent('keydown', <any>{ ctrlKey: true, keyCode: Constants.KEY_CODES.C });
 
         document.dispatchEvent(keydownEvent);
-        
+
         expect(CallbackHandler.invoke).toHaveBeenCalledWith({
           name: Constants.CALLBACK.copyAnnotationsCallback,
           type: 'keyboard',

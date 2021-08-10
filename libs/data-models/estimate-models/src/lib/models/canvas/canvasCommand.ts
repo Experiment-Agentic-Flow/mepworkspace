@@ -145,6 +145,7 @@ export enum CANVAS_CALLBACK {
   createWorkspaceCallback = 'createWorkspaceCallback',
   copyAnnotationsCallback = 'copyAnnotationsCallback',
   pasteAnnotationsCallback = 'pasteAnnotationsCallback',
+  foregroundCanvasCallback = 'foregroundCanvasCallback'
 }
 
 export enum CANVAS_CALLBACK_TYPE {
@@ -152,5 +153,6 @@ export enum CANVAS_CALLBACK_TYPE {
   input = 'input',
   notify = 'notify',
   keyboard = 'keyboard',
+  switchCanvas = 'switchCanvas',
   other = 'other'
 }
