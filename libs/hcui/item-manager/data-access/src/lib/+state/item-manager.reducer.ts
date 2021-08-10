@@ -11,7 +11,6 @@ import {
   setSelectedItem,
   loadItemListSuccess,
   setBreadCrumbs,
-  setToolbarItems,
   setHeader,
   openCreateCustomItemModal,
   closeCreateCustomItemModal,
@@ -33,7 +32,7 @@ import {
   saveSeedDataFailed,
   setIsFavoriteDataLoaded,
   deleteFavoriteItemSuccess
-  
+
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
@@ -56,7 +55,6 @@ export interface ItemManagerState  //get response object
   activeArea: ActiveArea | null;
   selectedItemId: string;
   breadCrumbs: BreadCrumb[];
-  toolbarItems: any[];
   header: string;
   favoriteListsLoaded: boolean;
   createCustomItemModalOpen: boolean
@@ -89,7 +87,6 @@ export const initialState: ItemManagerState = {
   activeArea: null,
   selectedItemId: null,
   breadCrumbs: null,
-  toolbarItems: null,
   header: null,
   favoriteListsLoaded: false,
   createCustomItemModalOpen: false,
@@ -188,14 +185,6 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       break;
     }
 
-    case setToolbarItems.type: {
-      state = {
-        ...state,
-        toolbarItems: action.payload
-      };
-      break;
-    }
-
     case setHeader.type: {
       state = {
         ...state,
@@ -212,6 +201,8 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       break;
     }
 
+    // Note: item manager state code related to openCreateCustomItemModal, closeCreateCustomItemModal, and createCustomItemModalOpen
+    // should be removed as noted in https://jira.trimble.tools/browse/HON-1105656
     case openCreateCustomItemModal.type: {
       state = {
         ...state,
@@ -339,7 +330,7 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     case loadFavoriteSuccess.type: {
       state = {
         ...state,
-        selectedFavorite: action.payload        
+        selectedFavorite: action.payload
       };
       break;
     }
@@ -365,17 +356,17 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       }
       break;
     }
-    
+
     case clearSelectedFavorite.type: {
       state = {
         ...state,
-        selectedFavorite: null        
+        selectedFavorite: null
       };
       break;
     }
 
     case saveSeedDataSuccess.type: {
-      const included = state.favoriteLists.filter(x => !action.payload.some(y => y.id === x.id));  
+      const included = state.favoriteLists.filter(x => !action.payload.some(y => y.id === x.id));
       //merge the two arrays and resort
       state = {
         ...state,

@@ -6,7 +6,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
 @Component({
   selector: 'mep-content-search-results',
   templateUrl: './results-grid.component.html',
-  styleUrls: ['./results-grid.component.scss']
+  styleUrls: ['./results-grid.component.scss'],
 })
 export class ResultsGridComponent implements ISearchResultsPanelComponent, OnInit {
   @ViewChild('resultsGrid') dataGrid: DxDataGridComponent;
@@ -15,6 +15,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() paginationMode: 'client' | 'server';
   @Input() pageSize: number;
   @Input() enableColumnFilter: boolean;
+  @Input() showBeginYourSearchImage = true;
 
   private _selectedItems: string[];
   get selectedItems(): string[] {
@@ -46,7 +47,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   setSearchResults(results: any[] = []) {
     this.changePageIndex(0);
 
-    this.componentBusy.emit(true);
+    this.emitComponentBusy(true);
     this.searchResults = [...results];
   }
 
@@ -54,7 +55,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.changePageIndex(pageNumber - 1);
 
     if (this.searchResults.length > 0 || totalCount > 0) {
-      this.componentBusy.emit(true);
+      this.emitComponentBusy(true);
     }
 
     this.formPagedSearchResults(results, totalCount);
@@ -72,9 +73,9 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     let paddedResults = [];
     if (totalCount > 0 && searchResults.length > 0) {
       const emptyItem = { ...searchResults[0] };
-      Object.keys(emptyItem).forEach(propertyName => (emptyItem[propertyName] = null));
+      Object.keys(emptyItem).forEach((propertyName) => (emptyItem[propertyName] = null));
       paddedResults = Array.from(new Array(totalCount), () => ({
-        ...emptyItem
+        ...emptyItem,
       }));
       paddedResults.splice(this.pageIndex * this.pageSize, this.pageSize, ...searchResults.slice(0, this.pageSize));
     }
@@ -102,7 +103,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
         (event.name === 'columns' &&
           (event.fullName.split('.')[1] === 'sortOrder' || event.fullName.split('.')[1] === 'filterValues'))
       ) {
-        this.componentBusy.emit(true);
+        this.emitComponentBusy(true);
       }
     }
   }
@@ -114,7 +115,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
   datasourceReady(event) {
     this.gridTotalCount = event.component.totalCount();
-    this.componentBusy.emit(false);
+    this.emitComponentBusy(false);
   }
 
   private selectRows(keys: string[]) {
@@ -124,6 +125,12 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
       } else {
         this.dataGrid.instance.clearSelection();
       }
+    }
+  }
+
+  private emitComponentBusy(isBusy: boolean) {
+    if (!this.showBeginYourSearchImage) {
+      this.componentBusy.emit(isBusy);
     }
   }
 }

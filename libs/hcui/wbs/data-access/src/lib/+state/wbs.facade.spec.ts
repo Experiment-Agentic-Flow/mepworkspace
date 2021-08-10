@@ -21,6 +21,7 @@ describe('WbsFacade', () => {
     lastUsedNode: <any>{},
     isManageWbsSliderOpened: false,
     isWbsUpdateInProgress: false,
+    defaultNodeCopies: [],
   };
 
   let store: MockStore<WbsPartialState>;
@@ -73,17 +74,6 @@ describe('WbsFacade', () => {
     expect(emits[0]).toEqual([<any>{ treeName: treeName, region: region }]);
   });
 
-  it('prepareNodeCreation() should dispatch an prepareNodeCreation() action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(WbsFacade);
-
-    const newNode = 'Level 43';
-    subject.prepareNodeCreation(newNode);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.prepareNodeCreation({ nodeName: newNode }));
-  });
-
   it('loadNodes() should dispatch an loadNodes() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -99,7 +89,7 @@ describe('WbsFacade', () => {
     const expectedNodes = [<any>{ treeName: 'treeName' }];
 
     spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === wbsQuery.getActiveNodes) {
+      if (selector === wbsQuery.getFilteredActiveNodes) {
         return of(expectedNodes);
       }
       return EMPTY;
@@ -183,7 +173,7 @@ describe('WbsFacade', () => {
     const wbsNode = <any>{ nodeName: 'testNode' };
     subject.setLastUserWbsNode(wbsNode);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setLastUserWbsNode({ lastUsedNode: wbsNode }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setLastUserWbsNode({ node: wbsNode }));
   });
 
   it('resetLastUserWbsNode() should dispatch an resetLastUserWbsNode() action', () => {
@@ -261,5 +251,47 @@ describe('WbsFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: forestId, treeId: treeId })
     );
+  });
+
+  it('defaultNodeCopies$ should return the default nodes copies from state', () => {
+    const expected: WbsNode[] = [
+      <any>{
+        id: '12',
+        nodeName: 'test',
+      },
+    ];
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getDefaultNodeCopies) {
+        return of(expected);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(WbsFacade);
+    const emits = [];
+    subject.defaultNodeCopies$.subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(expected);
+  });
+
+  it('activeWbsNodes$ should return the active nodes from state', () => {
+    const expected: WbsNode[] = [
+      <any>{
+        id: '12',
+        nodeName: 'test',
+      },
+    ];
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getActiveNodes) {
+        return of(expected);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(WbsFacade);
+    const emits = [];
+    subject.activeWbsNodes$.subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(expected);
   });
 });

@@ -12,20 +12,16 @@ const getAnnotationsTemplate = createSelector(
 const getCurrentAnnotationGroup = createSelector(getAnnotationsState, (state: AnnotationsState) => state.currentAnnotation);
 
 const getCurrentLineItemQuantity = createSelector(getAnnotationsState,(state) => {
-  const isLengthBased = state.currentAnnotation?.measureType === 'length';
-  return isLengthBased
-      ? state.currentAnnotation.annotations?.filter(x => x.length > 0 && x.type ==='line').reduce((totalLength, annotation) =>  totalLength + annotation.length, 0)
-      : state.currentAnnotation?.annotations?.length;
-});
+  if (!state.currentAnnotation?.estimateLineItemId || !state.currentAnnotation.annotations) {
+    return undefined;
+  }
 
-export const getFlattenedAnnotations = createSelector(getAnnotationsState, (state) => {
-  const annotations = [];
-  state.annotationGroups.forEach(g => {
-    g.annotations.forEach(a => {
-      annotations.push(a);
-    });
-  });
-  return {objects: annotations};
+  const isLengthBased = state.currentAnnotation.measureType === 'length';
+  return isLengthBased
+    ? state.currentAnnotation.annotations
+        .filter((x) => x.length > 0 && x.type === 'line')
+        .reduce((totalLength, annotation) => totalLength + annotation.length, 0)
+    : state.currentAnnotation.annotations.length;
 });
 
 const getAnnotationGroups = createSelector(getAnnotationsState, (state: AnnotationsState) => {
@@ -61,7 +57,6 @@ export const annotationsQuery = {
   getAnnotationsTemplate,
   getCurrentAnnotationGroup,
   getCurrentLineItemQuantity,
-  getFlattenedAnnotations,
   getAnnotationGroups,
   getIsAnnotationGroupUpdated,
   getIsAnnotationGroupDeleted,

@@ -54,8 +54,8 @@ import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/sh
 import { AccessGuard } from './services/guards/access.guard';
 import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { CanvasFrameworkResolver } from '@hcworkspace/canvas';
-import { MenuType } from '@hcworkspace/data-models/estimate-models';
-import { settingsRoutes } from '@hcworkspace/shared/settings/feature';
+import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
+import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -103,15 +103,59 @@ const appRoutes: Routes = [
     component: MepCustomerComponent,
     canActivate: [MepAuthenticateGuard],
     resolve: { CustomerResolverService },
+    data: {
+      topBarElements: <TopBarElements>{
+        isGainsightIconHidden: true,
+        isSettingsCogHidden: true,
+        isMenuIconAndEstimateNameHidden: true,
+        isUserSettingsHidden: true,
+        isEstimateIconLinkActive: false,
+      },
+    },
   },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   {
     path: 'eula',
     loadChildren: () =>
       import('@hcworkspace/shared/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
+    data: {
+      topBarElements: <TopBarElements>{
+        isGainsightIconHidden: true,
+        isSettingsCogHidden: true,
+        isMenuIconAndEstimateNameHidden: true,
+        isUserSettingsHidden: true,
+        isEstimateIconLinkActive: false,
+      },
+    },
   },
-  { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthenticateGuard] },
-  { path: 'companysettings', component: RegionSelectionComponent, canActivate: [MepAuthenticateGuard] },
+  {
+    path: 'region',
+    component: RegionSelectionComponent,
+    canActivate: [MepAuthenticateGuard],
+    data: {
+      topBarElements: <TopBarElements>{
+        isGainsightIconHidden: true,
+        isSettingsCogHidden: true,
+        isMenuIconAndEstimateNameHidden: true,
+        isUserSettingsHidden: false,
+        isEstimateIconLinkActive: true,
+      },
+    },
+  },
+  {
+    path: 'companysettings',
+    component: RegionSelectionComponent,
+    canActivate: [MepAuthenticateGuard],
+    data: {
+      topBarElements: <TopBarElements>{
+        isGainsightIconHidden: false,
+        isSettingsCogHidden: false,
+        isMenuIconAndEstimateNameHidden: true,
+        isUserSettingsHidden: false,
+        isEstimateIconLinkActive: true,
+      },
+    },
+  },
   {
     path: 'mcaaauthentication',
     component: McaaAuthenticationComponent,
@@ -121,7 +165,19 @@ const appRoutes: Routes = [
     },
   },
   { path: 'mcaareload', component: McaaAuthenticationComponent, canActivate: [MepAuthenticateGuard, AccessGuard] },
-  { path: 'apiError', component: ApierrorComponent },
+  {
+    path: 'apiError',
+    component: ApierrorComponent,
+    data: {
+      topBarElements: <TopBarElements>{
+        isGainsightIconHidden: true,
+        isSettingsCogHidden: true,
+        isMenuIconAndEstimateNameHidden: true,
+        isUserSettingsHidden: false,
+        isEstimateIconLinkActive: true,
+      },
+    },
+  },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   {
     path: 'estimates',
@@ -129,6 +185,16 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       menuType: MenuType.Home,
+    },
+  },
+  {
+    path: 'projects',
+    component: ProjectsComponent,
+    pathMatch: 'full',
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: { 
+      featureFlagGuard: { name: 'TruEst_Projects', redirectTo: 'estimates' },
+      menuType: MenuType.Home
     },
   },
   {
@@ -320,8 +386,9 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'graphical-takeoff/settings',
-    children: [...settingsRoutes],
+    path: 'settings',
+    loadChildren: () =>
+      import('@hcworkspace/shared/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
     data: { featureFlagGuard: { name: 'TruEst_LC_Settings', redirectTo: 'estimates' } },
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
   },
@@ -333,4 +400,4 @@ const appRoutes: Routes = [
   imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }

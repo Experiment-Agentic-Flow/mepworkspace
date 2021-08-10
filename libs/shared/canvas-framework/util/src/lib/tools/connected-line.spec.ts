@@ -1,5 +1,7 @@
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
+import { ActiveKeys } from '../+state/active-keys';
+import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
@@ -25,7 +27,11 @@ describe('Connected Line Tool', () => {
 
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+
+    ActiveTool.setDefaultTool();
     ActiveTool.tool.name = 'connectedLine';
+    ActiveKeys.keys.activeCode = -1;
+    ActiveMode.mode.name = 'Select';
     ConnectedLineTool.bindToolConnectedLine();
 
     spyOn(Calculate, 'calculatePolarAngle').and.returnValue({ x2: 0, y2: 0 });

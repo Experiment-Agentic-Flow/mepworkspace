@@ -30,7 +30,6 @@ export class SystemsPage {
   SelectOrTypeASystemTextbox = element(by.css('[class="ng-input"]')).element(by.tagName('input'));
 
   public async ClickAddNewSystemButton() {
-    await browser.sleep(5000);
     await this.EventHandler.Click(this.AddNewSystemButton);
   }
 
@@ -43,7 +42,6 @@ export class SystemsPage {
   }
 
   public async ClickAddThisSystemButton() {
-    await browser.sleep(5000);
     await this.EventHandler.Click(this.AddThisSystemButton);
   }
 
@@ -106,4 +104,5 @@ export class SystemsPage {
   public async ReturnCustomSystemText(nameToFind) {
     return await this.EventHandler.LoopThroughElements(this.CustomSystemText, nameToFind, true);
   }
+
 } // end SystemsPage

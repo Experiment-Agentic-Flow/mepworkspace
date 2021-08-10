@@ -8,20 +8,15 @@ import { ItemManagerHelper } from '../../../../common/helpers/item-manager/item-
 import * as CompanySettingsResources from '../../../../common/resources/company-settings/company-settings.resources.json';
 import * as CoordinatesResources from '../../../../common/resources/estimates/estimate-setup/drawings/coordinates.resources.json';
 import * as DrawingsResources from '../../../../common/resources/estimates/estimate-setup/drawings/drawings.resources.json';
-import * as BranchWiringResources from '../../../../common/resources/estimates/estimate-setup/systems/branch-wiring.resources.json';
-import * as ItemManagerResources from '../../../../common/resources/item-manager/item-manager.resources.json';
-import * as PagesResources from '../../../../common/resources/pages/pages.resources.json';
-import { HeaderPage } from '../../../../page-models/common/header.page';
-import { AuditTrailPage } from '../../../../page-models/estimates/takeoff/audit-trail.page';
-import { CustomItemPage } from '../../../../page-models/item-manager/item-library/custom-item.page';
 import * as CustomItemListsResources from '../../../../common/resources/estimates/estimate-setup/item-lists/custom-item-lists.resources.json';
+import * as BranchWiringResources from '../../../../common/resources/estimates/estimate-setup/systems/branch-wiring.resources.json';
+import * as PagesResources from '../../../../common/resources/pages/pages.resources.json';
+import { AuditTrailPage } from '../../../../page-models/estimates/takeoff/audit-trail.page';
 
 describe('Create custom item in full screen takeoff', () => {
   const _auditTrailPage = new AuditTrailPage();
-  const _customItemPage = new CustomItemPage();
   const _customerHelper = new CustomerHelper();
   const _estimate = new Estimate();
-  const _headerPage = new HeaderPage();
   const _itemManagerHelper = new ItemManagerHelper();
   const _navigationHelper = new NavigationHelper();
   const _newGraphicalTakeoffHelper = new NewGraphicalTakeoffHelper();
@@ -43,7 +38,7 @@ describe('Create custom item in full screen takeoff', () => {
 
   const customItemsArray = [
     CustomItemListsResources.CustomItemDescription1,
-    CustomItemListsResources.CustomItemCatalogNumberInitial,    
+    CustomItemListsResources.CustomItemCatalogNumberInitial,
     CustomItemListsResources.SizeOne,
     CustomItemListsResources.SizeTwo,
     CustomItemListsResources.SizeThree,
@@ -51,41 +46,57 @@ describe('Create custom item in full screen takeoff', () => {
     CustomItemListsResources.CustomItemManufacturerInitial,
     CustomItemListsResources.Price,
     CustomItemListsResources.PriceLaborUnit,
-    CustomItemListsResources.Labor
-  ]
+    CustomItemListsResources.Labor,
+  ];
 
   beforeAll(async () => {
-    if (!(await _headerPage.IsUserSettingsDisplayed())) {
+    if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
-      await browser.sleep(3000);
     }
   });
 
   afterEach(async () => {
     await _itemManagerHelper.Cleanup();
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
-  afterAll(async () => {    
-    await browser.sleep(3000);
+  afterAll(async () => {
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   describe('Create custom item in full screen takeoff for United States companies', () => {
-    // This is intentionally excluded so I have a placeholder for when NA Mechanical is in the new graphical space
-    xit('should create custom item in full screen takeoff for US Mechanical company', async () => {
+    it('should create custom item in full screen takeoff for US Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
-      await _itemManagerHelper.CreateDuplicateFolder(ItemManagerResources.Folder);
+      await _itemManagerHelper.Cleanup();
+      await _newGraphicalTakeoffHelper.CreateCustomItemInTakeoff(
+        _estimate,
+        DrawingsResources.WCO,
+        BranchWiringResources.OneEighthScale,
+        xArray,
+        yArray,
+        CompanySettingsResources.USMech,
+        customItemsArray
+      );
+
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await _customItemPage.GetDuplicateFolderText()).toBe(ItemManagerResources.DuplicateFolderError);
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe(
+        CustomItemListsResources.CustomItemCatalogNumberInitial
+      );
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe(CustomItemListsResources.CustomItemDescription1);
+      expect(await _auditTrailPage.ReturnSizeText(2)).toBe(CustomItemListsResources.SizeDisplayed);
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe(CustomItemListsResources.ReturnedQuantity);
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
+      expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe(CustomItemListsResources.DiscountMultiplier);
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe(CustomItemListsResources.Price);
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe(CustomItemListsResources.Labor);
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe(CustomItemListsResources.ReturnedTotalPrice);
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe(CustomItemListsResources.ReturnedTotalLaborHrs);
     });
 
     it('should create custom item in full screen takeoff for US Electrical company', async () => {
@@ -105,7 +116,9 @@ describe('Create custom item in full screen takeoff', () => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe(CustomItemListsResources.CustomItemCatalogNumberInitial);
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe(
+        CustomItemListsResources.CustomItemCatalogNumberInitial
+      );
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe(CustomItemListsResources.CustomItemDescription1);
       expect(await _auditTrailPage.ReturnSizeText(2)).toBe(CustomItemListsResources.SizeDisplayed);
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe(CustomItemListsResources.ReturnedQuantity);
@@ -120,15 +133,36 @@ describe('Create custom item in full screen takeoff', () => {
   });
 
   describe('Create custom item in full screen takeoff for Canada companies', () => {
-    // This is intentionally excluded so I have a placeholder for when NA Mechanical is in the new graphical space
-    xit('should create custom item in full screen takeoff for Canada Mechanical company', async () => {
+    it('should create custom item in full screen takeoff for Canada Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
-      await _itemManagerHelper.CreateDuplicateFolder(ItemManagerResources.Folder);
+      await _itemManagerHelper.Cleanup();
+      await _newGraphicalTakeoffHelper.CreateCustomItemInTakeoff(
+        _estimate,
+        DrawingsResources.WCO,
+        BranchWiringResources.OneEighthScale,
+        xArray,
+        yArray,
+        CompanySettingsResources.CAMech,
+        customItemsArray
+      );
+
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await _customItemPage.GetDuplicateFolderText()).toBe(ItemManagerResources.DuplicateFolderError);
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe(
+        CustomItemListsResources.CustomItemCatalogNumberInitial
+      );
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe(CustomItemListsResources.CustomItemDescription1);
+      expect(await _auditTrailPage.ReturnSizeText(2)).toBe(CustomItemListsResources.SizeDisplayed);
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe(CustomItemListsResources.ReturnedQuantity);
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
+      expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe(CustomItemListsResources.DiscountMultiplier);
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe(CustomItemListsResources.Price);
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe(CustomItemListsResources.Labor);
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe(CustomItemListsResources.ReturnedTotalPrice);
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe(CustomItemListsResources.ReturnedTotalLaborHrs);
     });
 
     it('should create custom item in full screen takeoff for Canada Electrical company', async () => {
@@ -140,15 +174,17 @@ describe('Create custom item in full screen takeoff', () => {
         BranchWiringResources.OneEighthScale,
         xArray,
         yArray,
-        CompanySettingsResources.USElec,
+        CompanySettingsResources.CAElec,
         customItemsArray
       );
 
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
-      
-      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe(CustomItemListsResources.CustomItemCatalogNumberInitial);
+
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe(
+        CustomItemListsResources.CustomItemCatalogNumberInitial
+      );
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe(CustomItemListsResources.CustomItemDescription1);
       expect(await _auditTrailPage.ReturnSizeText(2)).toBe(CustomItemListsResources.SizeDisplayed);
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe(CustomItemListsResources.ReturnedQuantity);
@@ -178,9 +214,11 @@ describe('Create custom item in full screen takeoff', () => {
 
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
-      });      
-      
-      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe(CustomItemListsResources.CustomItemCatalogNumberInitial);
+      });
+
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe(
+        CustomItemListsResources.CustomItemCatalogNumberInitial
+      );
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe(CustomItemListsResources.CustomItemDescription1);
       expect(await _auditTrailPage.ReturnSizeText(2)).toBe(CustomItemListsResources.SizeDisplayed);
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe(CustomItemListsResources.ReturnedQuantityMetric);
@@ -190,7 +228,9 @@ describe('Create custom item in full screen takeoff', () => {
       expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe(CustomItemListsResources.Labor);
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe(CustomItemListsResources.ReturnedTotalPriceMetric);
-      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe(CustomItemListsResources.ReturnedTotalLaborHrsMetric);
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe(
+        CustomItemListsResources.ReturnedTotalLaborHrsMetric
+      );
     });
 
     it('should create custom item in full screen takeoff for UK Electrical company', async () => {
@@ -210,7 +250,9 @@ describe('Create custom item in full screen takeoff', () => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe(CustomItemListsResources.CustomItemCatalogNumberInitial);
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe(
+        CustomItemListsResources.CustomItemCatalogNumberInitial
+      );
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe(CustomItemListsResources.CustomItemDescription1);
       expect(await _auditTrailPage.ReturnSizeText(2)).toBe(CustomItemListsResources.SizeDisplayed);
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe(CustomItemListsResources.ReturnedQuantityMetric);
@@ -220,7 +262,9 @@ describe('Create custom item in full screen takeoff', () => {
       expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe(CustomItemListsResources.Labor);
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe(CustomItemListsResources.ReturnedTotalPriceMetric);
-      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe(CustomItemListsResources.ReturnedTotalLaborHrsMetric);
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe(
+        CustomItemListsResources.ReturnedTotalLaborHrsMetric
+      );
     });
   });
 
@@ -242,7 +286,9 @@ describe('Create custom item in full screen takeoff', () => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe(CustomItemListsResources.CustomItemCatalogNumberInitial);
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe(
+        CustomItemListsResources.CustomItemCatalogNumberInitial
+      );
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe(CustomItemListsResources.CustomItemDescription1);
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe(CustomItemListsResources.ReturnedQuantityMetric);
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
@@ -251,7 +297,9 @@ describe('Create custom item in full screen takeoff', () => {
       expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe(CustomItemListsResources.Labor);
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe(CustomItemListsResources.ReturnedTotalPriceMetric);
-      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe(CustomItemListsResources.ReturnedTotalLaborHrsMetric);
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe(
+        CustomItemListsResources.ReturnedTotalLaborHrsMetric
+      );
     });
 
     it('should create custom item in full screen takeoff for Switzerland Electrical company', async () => {
@@ -271,7 +319,9 @@ describe('Create custom item in full screen takeoff', () => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe(CustomItemListsResources.CustomItemCatalogNumberInitial);
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe(
+        CustomItemListsResources.CustomItemCatalogNumberInitial
+      );
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe(CustomItemListsResources.CustomItemDescription1);
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe(CustomItemListsResources.ReturnedQuantityMetric);
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
@@ -280,7 +330,9 @@ describe('Create custom item in full screen takeoff', () => {
       expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe(CustomItemListsResources.Labor);
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe(CustomItemListsResources.ReturnedTotalPriceMetric);
-      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe(CustomItemListsResources.ReturnedTotalLaborHrsMetric);
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe(
+        CustomItemListsResources.ReturnedTotalLaborHrsMetric
+      );
     });
   });
 });

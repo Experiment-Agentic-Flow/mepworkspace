@@ -6,11 +6,12 @@
 >
   <mep-work-breakdown-selection
     [form]="workBreakDownForm"
-    [items]="wbsNodes"
+    [items]="loadWbsNodes(cell)"
     [selectedItem]="setSelectedItem(cell.data.workBreakdown1)"
     [showHeader]="false"
     [isEditMode]="true"
     (itemChanged)="onItemChanged($event, cell)"
+    [isManageOptionVisible]="false"
   >
   </mep-work-breakdown-selection>
 </div>

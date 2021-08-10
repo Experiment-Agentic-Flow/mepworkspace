@@ -51,6 +51,7 @@ describe('DrawingComponent', () => {
   @Component({ selector: 'mep-drawings-list', template: '' })
   class DrawingListStubComponent {
     @Input() drawings: Drawing[];
+    @Input() isNewGraphicalTakeoff: boolean;
   }
 
   @Component({ selector: 'mep-drawing-list-actions', template: '' })

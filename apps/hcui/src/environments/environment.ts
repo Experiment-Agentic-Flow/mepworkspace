@@ -1,7 +1,9 @@
 import { Product, LocalesRecord } from "@hcworkspace/data-models/estimate-models";
 import { IEnvironment } from "./ienvironment";
 
+// Note: Kept applicationId as 'mep' for compatibility as this is how it used in APIs for honeycomb
 export const environment: IEnvironment = {
+  applicationId: "mep",
   production: false,
   type: "dev",
   showToasts: true,
@@ -32,12 +34,20 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-UKESTPLUS-ELEC-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
     <Product>{ sku: 'SUB-UKESTPLUS-MECH-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
     <Product>{ sku: 'SUB-UKESTPLUS-COMB-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
+    <Product>{ sku: 'SUB-TC1VDCPROPLUS-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-TC1ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-TC1ACEEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
     <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
   ],
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  features: {
+    copyPasteAnnotations: false,
+    drawingList: false,
+    newScales: false,
+  },
 
   get ampURI() {
     return "https://ecom-stg.trimblepaas.com/account";
@@ -154,6 +164,10 @@ export const environment: IEnvironment = {
     return "https://dev-services.trimbleplatform.ninja/priceupdates";
     //return "http://localhost:49769/priceupdates";
   },
+  get scalesURI() {
+    return "https://dev-services.trimbleplatform.ninja/drawings/scales";
+    //return 'http://localhost:29791/drawings/scales';
+  },
   get scheduleItemsURI() {
     return "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem";
     //return 'http://localhost:50012/estimates/scheduleitem';
@@ -161,6 +175,9 @@ export const environment: IEnvironment = {
   get sitesURI() {
     return "https://dev-services.trimbleplatform.ninja/sites/site";
     //return "http://localhost:47000/sites/site";
+  },
+  get symbolPointsURI() {
+    return "https://dev-portal.mepdevelopment.com/symbolpoint";
   },
   get summaryV2_URI() {
     return "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary";

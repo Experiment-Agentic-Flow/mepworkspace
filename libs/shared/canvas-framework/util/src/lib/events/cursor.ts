@@ -20,7 +20,7 @@ export default class CursorEvents {
       if (
         ActiveMode.mode.name === Constants.MODES.pan ||
         ActiveMode.mode.name === 'Auto Count' ||
-        ActiveMode.mode.name.toLowerCase() === 'reviewondrawing' ||
+        ActiveMode.mode.name?.toLowerCase() === 'reviewondrawing' ||
         ActiveCanvas.locked
       ) {
         event.preventDefault();
@@ -117,11 +117,11 @@ export default class CursorEvents {
     ActiveCanvas.canvas.on('mouse:down', function (event: any) {
       CursorEvents.registerMostRecentMouseEvent(event);
 
-      if (ActiveMode.mode.name.toLowerCase() === 'select' && event.e.which === 2) {
+      if (ActiveMode.mode.name?.toLowerCase() === 'select' && event.e.which === 2) {
         ActiveCanvas.canvas.selection = false;
       }
 
-      if (ActiveMode.mode.name.toLowerCase() === 'reviewondrawing' && event.e.which === 1) {
+      if (ActiveMode.mode.name?.toLowerCase() === 'reviewondrawing' && event.e.which === 1) {
         var color;
         if (event.target && event.target.fill === 'rgba(255,255,0,0.4)') {
           return;
@@ -145,7 +145,7 @@ export default class CursorEvents {
     ActiveCanvas.canvas.on('mouse:up', function (event: any) {
       CursorEvents.registerMostRecentMouseEvent(event);
 
-      if (ActiveMode.mode.name.toLowerCase() === 'select' && event.e.which === 2) {
+      if (ActiveMode.mode.name?.toLowerCase() === 'select' && event.e.which === 2) {
       }
 
       if (ActiveCanvas.contextOpen && !event.e.ctrlKey) {

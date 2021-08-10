@@ -20,7 +20,7 @@ import {
   textEditor,
   textBoxId,
   treeViewItem,
-  selectedClassName
+  selectedClassName,
 } from '@hcworkspace/teklamep/elementselector/util';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
@@ -30,7 +30,7 @@ import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsigh
 @Component({
   selector: 'hcworkspace-tree-view',
   templateUrl: './tree-view.component.html',
-  styleUrls: ['./tree-view.component.scss']
+  styleUrls: ['./tree-view.component.scss'],
 })
 export class TreeViewComponent implements OnInit {
   constructor(
@@ -52,7 +52,7 @@ export class TreeViewComponent implements OnInit {
   readonly emptyProductLine: ProductLine = {
     id: this.emptyString,
     manufacturerId: this.emptyString,
-    name: this.emptyString
+    name: this.emptyString,
   };
   selectedProductLine = this.emptyProductLine;
   searchValue = this.emptyString;
@@ -65,7 +65,7 @@ export class TreeViewComponent implements OnInit {
    */
   ngOnInit() {
     this.initialPreselection = true;
-    this.productsStore.pipe(select(fromESState.getTreeViewManufacturers)).subscribe(result => {
+    this.productsStore.pipe(select(fromESState.getTreeViewManufacturers)).subscribe((result) => {
       // after reading the result from state we must create a deep colone
       // to add the additional needed data
       const data = _.cloneDeep(result);
@@ -87,7 +87,7 @@ export class TreeViewComponent implements OnInit {
           this.handlerService.toggleWarning(errorUtil.noDataWarning, true);
     });
 
-    this.productsStore.pipe(select(fromESState.getTreeViewLoadingScreen)).subscribe(showState => {
+    this.productsStore.pipe(select(fromESState.getTreeViewLoadingScreen)).subscribe((showState) => {
       if (showState) {
         this.manufacturers = [];
         this.deselectElement();
@@ -101,13 +101,13 @@ export class TreeViewComponent implements OnInit {
    * @param data containing the list of manufacturers with their produclines
    */
   private sortProductLinesAndSetTags(data: any): void {
-    data.manufacturers.forEach(manufacturer => {
+    data.manufacturers.forEach((manufacturer) => {
       manufacturer.productLineList = sortObjectsArrayByProperties(
         manufacturer.productLineList,
         nameof<ProductLine>('name')
       );
       if (manufacturer.productLineList && manufacturer.productLineList.length > 0) {
-        manufacturer.productLineList.forEach(productLine => {
+        manufacturer.productLineList.forEach((productLine) => {
           productLine.tags = manufacturer.name;
         });
       }
@@ -118,10 +118,10 @@ export class TreeViewComponent implements OnInit {
    * Preselects the productline
    */
   preselectProductLine() {
-    this.editCompStore.pipe(select(fromESState.getEditComponent)).subscribe(editComponent => {
+    this.editCompStore.pipe(select(fromESState.getEditComponent)).subscribe((editComponent) => {
       if (editComponent) {
         const selectedManufacturer = this.manufacturers.find(
-          manufacturer => manufacturer.id === editComponent.attributeSets.item.data.manufacturer
+          (manufacturer) => manufacturer.id === editComponent.attributeSets.item.data.manufacturer
         );
         if (
           selectedManufacturer &&
@@ -129,7 +129,7 @@ export class TreeViewComponent implements OnInit {
           selectedManufacturer.productLineList.length > 0
         ) {
           const selectedProductLine = selectedManufacturer.productLineList.find(
-            productline => productline.id === editComponent.attributeSets.item.data.productLine
+            (productline) => productline.id === editComponent.attributeSets.item.data.productLine
           );
           if (selectedProductLine) {
             this.selectItem({ itemData: selectedProductLine });
@@ -150,19 +150,20 @@ export class TreeViewComponent implements OnInit {
       this.selectedProductLine = itemData.id === this.selectedProductLine.id ? this.emptyProductLine : itemData;
       this.filtersStore.dispatch(
         fromESShellAction.changeProductLine({
-          newSelectedProductLine: this.selectedProductLine.id
+          newSelectedProductLine: this.selectedProductLine.id,
         })
       );
 
       if (itemData.id !== undefined) {
         this.selectedItemStore.dispatch(
           fromESShellAction.changeSelectedItemManufacturer({
-            manufacturer: this.manufacturers.filter(manufacturer => manufacturer.id === itemData.manufacturerId)[0].name
+            manufacturer: this.manufacturers.filter((manufacturer) => manufacturer.id === itemData.manufacturerId)[0]
+              .name,
           })
         );
         this.selectedItemStore.dispatch(
           fromESShellAction.changeSelectedItemProductLine({
-            productLine: itemData.name
+            productLine: itemData.name,
           })
         );
       }
@@ -180,7 +181,7 @@ export class TreeViewComponent implements OnInit {
 
       // find Unspecified manufacturer index
       const unspecifiedManufacturerIndex = manufacturers.findIndex(
-        manufacturer =>
+        (manufacturer) =>
           manufacturer.name.toLowerCase() === this.unspecifiedManufacturerName.toLowerCase() ||
           manufacturer.name.toLowerCase() === this.genericManufacturerName.toLowerCase()
       );
@@ -234,7 +235,7 @@ export class TreeViewComponent implements OnInit {
   private findMatchingProductLine() {
     const result = [];
     for (const manufacturer of this.manufacturers) {
-      const matchingProductLines = manufacturer.productLineList.filter(productLine => {
+      const matchingProductLines = manufacturer.productLineList.filter((productLine) => {
         return (
           productLine.name.toLowerCase().includes(this.searchValue.toLocaleLowerCase()) ||
           (productLine.tags && productLine.tags.toLowerCase().includes(this.searchValue.toLocaleLowerCase()))
@@ -273,7 +274,7 @@ export class TreeViewComponent implements OnInit {
         this.passFocus();
       }
       this.deselectElement({
-        itemElement: document.getElementsByClassName(selectedClassName).item(0)
+        itemElement: document.getElementsByClassName(selectedClassName).item(0),
       });
     }
   }
@@ -303,7 +304,7 @@ export class TreeViewComponent implements OnInit {
   noProductLines(): boolean {
     return (
       this.manufacturers.length === 0 ||
-      this.manufacturers.find(manufacturer => manufacturer.productLineList.length > 0) === undefined
+      this.manufacturers.find((manufacturer) => manufacturer.productLineList.length > 0) === undefined
     );
   }
 
@@ -341,7 +342,7 @@ export class TreeViewComponent implements OnInit {
       this.aptrinsicService.aptrinsicTrack(AptrinsicService.selectGenericManufacturer, {});
     } else {
       this.aptrinsicService.aptrinsicTrack(AptrinsicService.selectManufacturer, {
-        [AptrinsicService.newManufacturer]: event.itemData.name
+        [AptrinsicService.newManufacturer]: event.itemData.name,
       });
     }
   }
@@ -444,10 +445,7 @@ export class TreeViewComponent implements OnInit {
    * and the the selection was made by key press
    */
   selectLast(): void {
-    const lastElement = document
-      .getElementsByClassName(treeViewNodeLeaf)
-      .item(0)
-      .getElementsByClassName(treeViewItem);
+    const lastElement = document.getElementsByClassName(treeViewNodeLeaf).item(0).getElementsByClassName(treeViewItem);
     lastElement.item(0).classList.add(selectedClassName);
     this.selectedRowElement = { itemElement: lastElement.item(0) };
   }

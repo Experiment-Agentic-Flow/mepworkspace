@@ -5,7 +5,7 @@
 import { Action, createReducer, on, createFeatureSelector, createSelector } from '@ngrx/store';
 import * as ESActions from './elementselector-shell.actions';
 
-import { Property, Manufacturer } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { Property, Manufacturer, FilterItem } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { SelectableProperties, SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
 
 // ------------------------------------------- Interfaces  -------------------------------------------
@@ -32,6 +32,7 @@ export interface TreeViewState {
 export interface FiltersState {
   fittingsList: Array<string>;
   discipline: string;
+  shape: FilterItem;
   fitting: string;
   selectedProductLine: string;
   areFiltersDisabled: boolean;
@@ -77,7 +78,7 @@ export interface SelectedItemState {
  */
 export const initialErrorState: ErrorState = {
   error: undefined,
-  warning: undefined
+  warning: undefined,
 };
 
 /**
@@ -86,7 +87,7 @@ export const initialErrorState: ErrorState = {
 export const initialTreeViewState: TreeViewState = {
   manufacturers: [],
   showTreeViewLoading: false,
-  noContent: false
+  noContent: false,
 };
 
 /**
@@ -95,9 +96,13 @@ export const initialTreeViewState: TreeViewState = {
 export const initialFiltersState: FiltersState = {
   fittingsList: [],
   discipline: 'Piping',
+  shape: {
+    id: 'Round',
+    name: 'Round',
+  },
   fitting: '',
   selectedProductLine: undefined,
-  areFiltersDisabled: false
+  areFiltersDisabled: false,
 };
 
 /**
@@ -108,21 +113,21 @@ export const initialSelectablePropertiesState: SelectablePropertiesState = {
   selectablePropertiesHeader: [],
   components: [],
   showSelectablePropertiesLoading: false,
-  noContent: false
+  noContent: false,
 };
 
 /**
  * Initial Trimble Id State
  */
 export const initialTrimbleIdState: TrimbleIdState = {
-  trimbleId: ''
+  trimbleId: '',
 };
 
 /**
  * Initial Edit Component State
  */
 export const initialEditComponentState: EditComponentState = {
-  editComponent: undefined
+  editComponent: undefined,
 };
 
 /**
@@ -131,7 +136,7 @@ export const initialEditComponentState: EditComponentState = {
 export const initialSelectedItemState: SelectedItemState = {
   manufacturerName: '',
   productLineName: '',
-  properties: []
+  properties: [],
 };
 
 // ------------------------------------------- Selectors  -------------------------------------------
@@ -143,28 +148,27 @@ export const getFiltersState = createFeatureSelector<FiltersState>('Filters');
 /**
  * categories selector
  */
-export const getFittings = createSelector(
-  getFiltersState,
-  (state: FiltersState) => ({
-    fittingsList: state.fittingsList,
-    fitting: state.fitting
-  })
-);
+export const getDiscipline = createSelector(getFiltersState, (state: FiltersState) => ({
+  discipline: state.discipline,
+}));
 
-export const getCurrentFitting = createSelector(
-  getFiltersState,
-  (state: FiltersState) => ({
-    fitting: state.fitting,
-    productline: state.selectedProductLine
-  })
-);
+export const getShape = createSelector(getFiltersState, (state: FiltersState) => ({
+  shape: state.shape,
+}));
 
-export const getFiltersDisabledStatus = createSelector(
-  getFiltersState,
-  (state: FiltersState) => ({
-    areFiltersDisabled: state.areFiltersDisabled
-  })
-);
+export const getFittings = createSelector(getFiltersState, (state: FiltersState) => ({
+  fittingsList: state.fittingsList,
+  fitting: state.fitting,
+}));
+
+export const getCurrentFitting = createSelector(getFiltersState, (state: FiltersState) => ({
+  fitting: state.fitting,
+  productline: state.selectedProductLine,
+}));
+
+export const getFiltersDisabledStatus = createSelector(getFiltersState, (state: FiltersState) => ({
+  areFiltersDisabled: state.areFiltersDisabled,
+}));
 
 // SELECTABLE PROPERTIES SECTION
 export const getSelectablePropsState = createFeatureSelector<SelectablePropertiesState>('SelectableProperties');
@@ -215,7 +219,7 @@ export const getSelectablePropertiesList = createSelector(
     selectablePropertiesContent,
     selectablePropertiesHeader,
     components,
-    noContent
+    noContent,
   })
 );
 
@@ -225,25 +229,19 @@ export const getTreeViewState = createFeatureSelector<TreeViewState>('TreeView')
 /**
  * manufacturers selector
  */
-export const getManufacturers = createSelector(
-  getTreeViewState,
-  (state: TreeViewState) => state.manufacturers
-);
+export const getManufacturers = createSelector(getTreeViewState, (state: TreeViewState) => state.manufacturers);
 
 /**
  * no content for tree view selector
  */
-export const getNoContent = createSelector(
-  getTreeViewState,
-  (state: TreeViewState) => state.noContent
-);
+export const getNoContent = createSelector(getTreeViewState, (state: TreeViewState) => state.noContent);
 
 export const getTreeViewManufacturers = createSelector(
   getManufacturers,
   getNoContent,
   (manufacturers: Manufacturer[], noContent) => ({
     manufacturers,
-    noContent
+    noContent,
   })
 );
 
@@ -254,23 +252,14 @@ export const getTreeViewLoadingScreen = createSelector(
 // ERROR SECTION
 export const getErrorState = createFeatureSelector<ErrorState>('Error');
 
-export const getError = createSelector(
-  getErrorState,
-  (state: ErrorState) => state.error
-);
+export const getError = createSelector(getErrorState, (state: ErrorState) => state.error);
 
-export const getWarning = createSelector(
-  getErrorState,
-  (state: ErrorState) => state.warning
-);
+export const getWarning = createSelector(getErrorState, (state: ErrorState) => state.warning);
 
 // TRIMBLEID SECTION
 export const getTrimbleIdState = createFeatureSelector<TrimbleIdState>('TrimbleId');
 
-export const getTrimbleId = createSelector(
-  getTrimbleIdState,
-  (state: TrimbleIdState) => state.trimbleId
-);
+export const getTrimbleId = createSelector(getTrimbleIdState, (state: TrimbleIdState) => state.trimbleId);
 
 export const getSelectablePropertiesLoadingScreen = createSelector(
   getSelectablePropsState,
@@ -309,11 +298,11 @@ const errorReducer = createReducer(
   initialErrorState,
   on(ESActions.displayError, (state, { newError }) => ({
     ...state,
-    error: newError
+    error: newError,
   })),
   on(ESActions.displayWarning, (state, { newWarning }) => ({
     ...state,
-    warning: newWarning
+    warning: newWarning,
   }))
 );
 
@@ -324,7 +313,7 @@ const treeViewReducer = createReducer(
     (state, { manufacturers, noContent }): TreeViewState => ({
       ...state,
       manufacturers,
-      noContent
+      noContent,
     })
   ),
   on(
@@ -333,7 +322,7 @@ const treeViewReducer = createReducer(
       ...state,
       showTreeViewLoading,
       manufacturers,
-      noContent
+      noContent,
     })
   )
 );
@@ -345,14 +334,21 @@ const filtersReducer = createReducer(
     (state, { fittingsList, newFitting }): FiltersState => ({
       ...state,
       fittingsList,
-      fitting: newFitting
+      fitting: newFitting,
     })
   ),
   on(
     ESActions.changeDiscipline,
     (state, { newDiscipline }): FiltersState => ({
       ...state,
-      discipline: newDiscipline ? newDiscipline : state.discipline
+      discipline: newDiscipline ? newDiscipline : state.discipline,
+    })
+  ),
+  on(
+    ESActions.changeShape,
+    (state, { newShape }): FiltersState => ({
+      ...state,
+      shape: newShape ? newShape : state.shape,
     })
   ),
   on(
@@ -360,21 +356,21 @@ const filtersReducer = createReducer(
     (state, { newFitting }): FiltersState => ({
       ...state,
       fitting: newFitting ? newFitting : state.fitting,
-      selectedProductLine: undefined
+      selectedProductLine: undefined,
     })
   ),
   on(
     ESActions.changeProductLine,
     (state, { newSelectedProductLine }): FiltersState => ({
       ...state,
-      selectedProductLine: newSelectedProductLine ? newSelectedProductLine : undefined
+      selectedProductLine: newSelectedProductLine ? newSelectedProductLine : undefined,
     })
   ),
   on(
     ESActions.changeFiltersDisabledStatus,
     (state, { newValue }): FiltersState => ({
       ...state,
-      areFiltersDisabled: newValue
+      areFiltersDisabled: newValue,
     })
   )
 );
@@ -387,7 +383,7 @@ const selectablePropertiesReducer = createReducer(
       ...state,
       selectablePropertiesContent,
       components,
-      noContent
+      noContent,
     })
   ),
   on(
@@ -395,7 +391,7 @@ const selectablePropertiesReducer = createReducer(
     (state, { selectablePropertiesHeader }): SelectablePropertiesState => ({
       ...state,
       selectablePropertiesHeader,
-      selectablePropertiesContent: {}
+      selectablePropertiesContent: {},
     })
   ),
   on(
@@ -404,7 +400,7 @@ const selectablePropertiesReducer = createReducer(
       ...state,
       showSelectablePropertiesLoading,
       selectablePropertiesContent: showSelectablePropertiesLoading ? {} : state.selectablePropertiesContent,
-      noContent: showSelectablePropertiesLoading ? false : state.noContent
+      noContent: showSelectablePropertiesLoading ? false : state.noContent,
     })
   )
 );
@@ -415,7 +411,7 @@ const trimbleIdReducer = createReducer(
     ESActions.foundTrimbleId,
     (state, { trimbleId }): TrimbleIdState => ({
       ...state,
-      trimbleId
+      trimbleId,
     })
   )
 );
@@ -426,14 +422,14 @@ const editComponentReducer = createReducer(
     ESActions.loadToBeEditedComponentSuccess,
     (state, { editComponent }): EditComponentState => ({
       ...state,
-      editComponent
+      editComponent,
     })
   ),
   on(
     ESActions.loadToBeEditedComponentFail,
     (state): EditComponentState => ({
       ...state,
-      editComponent: null
+      editComponent: null,
     })
   )
 );
@@ -442,14 +438,14 @@ const selectedItemReducer = createReducer(
   initialSelectedItemState,
   on(ESActions.changeSelectedItemManufacturer, (state, { manufacturer }) => ({
     ...state,
-    manufacturerName: manufacturer
+    manufacturerName: manufacturer,
   })),
   on(ESActions.changeSelectedItemProductLine, (state, { productLine }) => ({
     ...state,
-    productLineName: productLine
+    productLineName: productLine,
   })),
   on(ESActions.changeSelectedItemProperties, (state, { item }) => {
-    const index = state.properties.findIndex(prop => prop.property === item.property);
+    const index = state.properties.findIndex((prop) => prop.property === item.property);
     const resultedProperties = state.properties.slice();
     if (index === -1) {
       resultedProperties.push(item);

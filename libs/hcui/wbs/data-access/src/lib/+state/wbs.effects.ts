@@ -1,6 +1,6 @@
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WbsFacade } from './wbs.facade';
-import { map, switchMap, tap, catchError, take, exhaustMap, withLatestFrom } from 'rxjs/operators';
+import { map, switchMap, tap, catchError, take, exhaustMap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import { Observable, of, zip } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -15,6 +15,7 @@ import { ListNodesResponse, ServiceResponse } from 'trimble-connect-sdk';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { WbsConfig } from '../config/wbsConfig';
+import { cloneDeep } from 'lodash';
 
 @Injectable()
 export class WbsEffects {
@@ -215,7 +216,18 @@ export class WbsEffects {
             result.forEach((nodeList) => {
               nodes = nodes.concat(
                 nodeList.data.items.map(
-                  (item) => <WbsNode>{ forestId: item.forestId, id: item.id, nodeName: item.name, treeId: item.treeId, deleted: item.deleted }
+                  (item) =>
+                    <WbsNode>{
+                      forestId: item.forestId,
+                      id: item.id,
+                      nodeName: item.name,
+                      treeId: item.treeId,
+                      deleted: item.deleted,
+                      isDefaultNodeCopy:
+                        item.metadata != null && item.metadata['isDefaultNodeCopy'] != null
+                          ? item.metadata['isDefaultNodeCopy']
+                          : false,
+                    }
                 )
               );
             });
@@ -258,7 +270,7 @@ export class WbsEffects {
                 id: null,
                 treeId: wbsRefData.treeId,
                 forestId: companySettings.estimationSettings.wbsForestId,
-                deleted: false
+                deleted: false,
               };
               return WbsActions.createNode({ node: newNode });
             }
@@ -431,7 +443,15 @@ export class WbsEffects {
   bulkUpdateNodes$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.bulkUpdateNodes),
-      exhaustMap((action) => {
+      withLatestFrom(this.wbsFacade.defaultNodeCopies$),
+      exhaustMap(([action, defaultNodeCopies]) => {
+        const defaultNodesToCreate = action.nodes.filter(
+          (node) =>
+            node.isDefaultNodeCopy === true &&
+            node.deleted === false &&
+            !defaultNodeCopies.some((copyNode) => copyNode.id === node.id)
+        );
+        const defaultNodesToDelete: WbsNode[] = [];
         return this.organizerService.bulkUpdateNodes(action.nodes, action.forestId, action.treeId).pipe(
           map((result) => {
             if (result.response.ok) {
@@ -441,11 +461,91 @@ export class WbsEffects {
                   forestId: node.forestId,
                   treeId: node.treeId,
                   nodeName: node.name,
+                  isDefaultNodeCopy:
+                    node.metadata != null && node.metadata['isDefaultNodeCopy'] != null
+                      ? node.metadata['isDefaultNodeCopy']
+                      : false,
                 };
                 nodeResult.deleted = node.deleted !== undefined ? node.deleted : false;
+
+                if (defaultNodesToCreate.some((defaultNode) => nodeResult.id === defaultNode.id)) {
+                  //a default node copy is created only when the user deletes a default node
+                  //when a default node copy is created for the first time, it is considered that the node copy should be marked as deleted
+                  //a new node can not be created as deleted in trimble organizer so it has to be updated as deleted after it was created
+                  nodeResult.deleted = true;
+                  defaultNodesToDelete.push(nodeResult);
+                }
                 return nodeResult;
               });
-              return WbsActions.bulkUpdateNodesSuccess({ nodes: resultNodes });
+              return WbsActions.bulkUpdateNodesSuccess({
+                nodes: resultNodes,
+                defaultDeletedNodes: defaultNodesToDelete,
+                forestId: action.forestId,
+                treeId: action.treeId,
+              });
+            } else {
+              const resultStatus = result.response.status;
+              const resultStatusText = result.response.statusText;
+
+              throw new Error(
+                this.translocoService.translate('workBreakdownStructure.workBreakdownData.bulkUpdateNodesFailed', {
+                  resultStatus: resultStatus,
+                  resultStatusText: resultStatusText,
+                })
+              );
+            }
+          }),
+          catchError((error) => {
+            this.logsFacade.saveLog(`${error.message}`, 'error');
+            return of(WbsActions.wbsError());
+          })
+        );
+      })
+    )
+  );
+
+  bulkUpdateNodesSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WbsActions.bulkUpdateNodesSuccess),
+      map((action) =>
+        WbsActions.bulkUpdateDefaultNodes({
+          defaultDeletedNodes: action.defaultDeletedNodes,
+          forestId: action.forestId,
+          treeId: action.treeId,
+        })
+      )
+    )
+  );
+
+  bulkUpdateDefaultNodes$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WbsActions.bulkUpdateDefaultNodes),
+      switchMap((action) => {
+        if (action.defaultDeletedNodes == null || action.defaultDeletedNodes.length === 0) {
+          return of(WbsActions.noDefaultNodeToUpdate());
+        }
+
+        return this.organizerService.bulkUpdateNodes(action.defaultDeletedNodes, action.forestId, action.treeId).pipe(
+          map((result) => {
+            if (result.response.ok) {
+              const resultNodes: WbsNode[] = result.data.nodes.map((node) => {
+                const nodeResult = <WbsNode>{
+                  id: node.id,
+                  forestId: node.forestId,
+                  treeId: node.treeId,
+                  nodeName: node.name,
+                  isDefaultNodeCopy:
+                    node.metadata != null && node.metadata['isDefaultNodeCopy'] != null
+                      ? node.metadata['isDefaultNodeCopy']
+                      : false,
+                };
+                nodeResult.deleted = node.deleted !== undefined ? node.deleted : false;
+
+                return nodeResult;
+              });
+              return WbsActions.bulkUpdateDefaultNodesSuccess({
+                nodes: resultNodes,
+              });
             } else {
               const resultStatus = result.response.status;
               const resultStatusText = result.response.statusText;
@@ -477,5 +577,48 @@ export class WbsEffects {
         })
       ),
     { dispatch: false }
+  );
+
+  setOrCreateWorkBreakdown$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WbsActions.setOrCreateWorkBreakdown),
+      withLatestFrom(this.wbsFacade.defaultNodeCopies$, this.wbsFacade.activeWbsNodes$),
+      mergeMap(([action, defaultNodeCopies, activeWbsNodes]) => {
+        if (action.node.id == null && action.node.nodeName == null) {
+          //no tag has been selected
+          return [WbsActions.setLastUserWbsNode({ node: null })];
+        } else if (action.node.id != null) {
+          //the selected tag exists
+          return [WbsActions.setLastUserWbsNode({ node: action.node })];
+        } else {
+          //check if the selected node is a default node and has a copy
+          const defaultNodeCopy = cloneDeep(defaultNodeCopies.find(
+            (defNodeCopy) => defNodeCopy.nodeName === action.node.nodeName)
+          );
+          const defaultNode =
+            defaultNodeCopy != null ? cloneDeep(activeWbsNodes.find((node) => node.id === defaultNodeCopy.id)) : undefined;
+
+          //if the node is a default node copy and the default node is not undefined, use the details of the default node and reactivate the copy
+          //it handles the case when a user reactivates a default deleted node once an estimate line item is committed
+          if (defaultNodeCopy != null && defaultNode != null) {
+            defaultNodeCopy.deleted = false;
+            return [
+              WbsActions.setLastUserWbsNode({ node: defaultNode }),
+              WbsActions.bulkUpdateNodes({
+                nodes: [defaultNodeCopy],
+                forestId: defaultNodeCopy.forestId,
+                treeId: defaultNodeCopy.treeId,
+              }),
+            ];
+          } else {
+            return [
+              WbsActions.prepareNodeCreation({
+                nodeName: action.node.nodeName,
+              }),
+            ];
+          }
+        }
+      })
+    )
   );
 }

@@ -1,8 +1,16 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { Component, Input } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TermsOfServiceFacade } from '@hcworkspace/shared/terms-of-service/data-access';
+import { PdfViewerConfig } from '@hcworkspace/shared/terms-of-service/ui';
+import { MockComponent } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-
 import { TermsRendererComponent } from './terms-renderer.component';
+
+@Component({ selector: 'mep-terms-view', template: '' })
+class TermsViewComponent {
+  @Input() pdfUrl;
+  @Input() pdfConfig: PdfViewerConfig;
+}
 
 describe('TermsRendererComponent', () => {
   let component: TermsRendererComponent;
@@ -12,15 +20,15 @@ describe('TermsRendererComponent', () => {
     termsDownloadUrl$: EMPTY
   };
 
-  beforeEach(async(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ TermsRendererComponent ],
+      declarations: [ TermsRendererComponent,  MockComponent(TermsViewComponent) ],
       providers: [
         { provide: TermsOfServiceFacade, useFactory: () => termsOfServiceFacadeStub }
       ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TermsRendererComponent);

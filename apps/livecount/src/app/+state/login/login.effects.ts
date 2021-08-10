@@ -21,6 +21,9 @@ import { ROUTE_PATHS } from './../../app.constants';
 import { EstimatesActionTypes } from '@hcworkspace/hcui/estimates/data-access';
 import { RouterNavigationAction, ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
+import { RequestSymbolPoints, RequestSelectedSymbolPointIDs } from '@hcworkspace/shared/symbol-points/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
+import { loadScales } from '@hcworkspace/shared/scales/data-access';
 
 @Injectable()
 export class LoginEffects {
@@ -78,7 +81,13 @@ export class LoginEffects {
   @Effect()
   fetchFlags$ = this.actions$.pipe(
     ofType(LicenseActionTypes.LicenseCheckedOut),
-    map(() => new RequestInitialFeatureFlags())
+    mergeMap(() => [
+      new RequestInitialFeatureFlags(),
+      new RequestSymbolPoints(),
+      new RequestSelectedSymbolPointIDs(),
+      new RequestLoadUserSettings(),
+      loadScales()]
+    )
   );
 
   @Effect({ dispatch: false })

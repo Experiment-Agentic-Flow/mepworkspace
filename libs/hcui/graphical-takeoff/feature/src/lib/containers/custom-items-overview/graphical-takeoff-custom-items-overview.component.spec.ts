@@ -9,7 +9,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import * as _ from 'lodash';
 
 import { GraphicalTakeoffCustomItemsOverviewComponent } from './graphical-takeoff-custom-items-overview.component';
@@ -40,11 +40,13 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     updateCustomItemSubmittedSource() {},
     customerWbsNodes$: EMPTY,
     lastUsedNode$: EMPTY,
-    isBaseManageWbsEnabled$: EMPTY,
     isManageWbsSliderOpened$: EMPTY,
     toggleManageWbsSlider() {},
     featureServerSideCalculations$: EMPTY,
     featureNewApplicationNavigation$: of(false),
+    isLineItemDescriptionUniqueError$: of(true),
+    setIsLineItemDescriptionUniqueError(isExists: boolean) {},
+    setIsAssemblyDescriptionUniqueError(isExists: boolean) {},
   };
 
   const config: EstimateTakeoffConfig = <any>{
@@ -100,6 +102,16 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('onCreateCustomItem should open the add custom item slider and emit createCustomItem ', () => {
+    component.isCustomItemSliderOpened = false;
+    spyOn(component.createCustomItem, 'emit');
+
+    component.onCreateCustomItem();
+
+    expect(component.isCustomItemSliderOpened).toBe(true);
+    expect(component.createCustomItem.emit).toHaveBeenCalled();
+  });
+
   it('handleCustomItemDescriptionChange should emit the customItemDescriptionChanged event', () => {
     spyOn(component.customItemDescriptionChanged, 'emit');
     component.handleCustomItemDescriptionChange('Item 2');
@@ -146,7 +158,9 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
       store() {},
       reload() {},
     };
-    const getDataSourceConfigurationSpy = spyOn(stateService, 'estimateItemServiceGetConfiguration').and.returnValue(dataSource);
+    const getDataSourceConfigurationSpy = spyOn(stateService, 'estimateItemServiceGetConfiguration').and.returnValue(
+      dataSource
+    );
 
     const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
     const component = fixture.componentInstance;
@@ -156,7 +170,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.featureWBS$ = of(false);
     component.isEstimateItemCreated$ = of();
     component.isEstimateItemError$ = of();
-    component.isCustomItemSubmitted$ = of();
+    component.isCustomItemSubmitted = false;
     component.wbsNodes$ = of([]);
 
     fixture.detectChanges();
@@ -188,7 +202,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isEstimateItemCreated$ = of();
     component.isEstimateItemError$ = of();
     component.featureWBS$ = of(true);
-    component.isCustomItemSubmitted$ = of();
+    component.isCustomItemSubmitted = false;
     fixture.detectChanges();
 
     let wbsNodesResult = [];
@@ -210,7 +224,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isEstimateItemCreated$ = of();
     component.isEstimateItemError$ = of();
     component.featureWBS$ = of(false);
-    component.isCustomItemSubmitted$ = of();
+    component.isCustomItemSubmitted = false;
 
     fixture.detectChanges();
 
@@ -221,8 +235,6 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
   it('should reload the grid, clear the form and stop the spinner only when a custom item is created', () => {
     const stateService: StateService = TestBed.inject(StateService);
 
-    const spinnerSubmittedSourceSpy = spyOn(stateService, 'updateCustomItemSubmittedSource');
-    const spinnerSourceSpy = spyOn(stateService, 'updateCustomItemSpinnerSource');
     const dataSource = <any>{
       store() {},
       reload() {},
@@ -240,18 +252,16 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isEstimateItemCreated$ = of(true);
     component.isEstimateItemError$ = of(false);
     component.featureWBS$ = of(false);
-    component.isCustomItemSubmitted$ = of();
+    component.isCustomItemSubmitted = false;
 
     fixture.detectChanges();
 
-    expect(spinnerSubmittedSourceSpy).toHaveBeenCalledWith(true);
-    expect(spinnerSourceSpy).toHaveBeenCalledWith(false);
+    expect(component.isCustomItemSubmitted).toBeTruthy();
+    expect(component.isCustomItemSpinnerVisible).toBeFalsy();
   });
 
   it('should stop the spinner and do not clear the form only for a custom item, in case of error', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    const spinnerSubmittedSourceSpy = spyOn(stateService, 'updateCustomItemSubmittedSource');
-    const spinnerSourceSpy = spyOn(stateService, 'updateCustomItemSpinnerSource');
 
     const dataSource = <any>{
       store() {},
@@ -268,12 +278,12 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isEstimateItemCreated$ = of(false);
     component.isEstimateItemError$ = of(true);
     component.featureWBS$ = of(false);
-    component.isCustomItemSubmitted$ = of();
+    component.isCustomItemSubmitted = false;
 
     fixture.detectChanges();
 
-    expect(spinnerSubmittedSourceSpy).toHaveBeenCalledWith(false);
-    expect(spinnerSourceSpy).toHaveBeenCalledWith(false);
+    expect(component.isCustomItemSubmitted).toBeFalsy();
+    expect(component.isCustomItemSpinnerVisible).toBeFalsy();
   });
 
   it('onCustomItemSelected should clone, edit, and emit the input element', () => {
@@ -331,7 +341,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isEstimateItemCreated$ = of(false);
     component.isEstimateItemError$ = of(true);
     component.featureWBS$ = of(false);
-    component.isCustomItemSubmitted$ = of();
+    component.isCustomItemSubmitted = false;
 
     fixture.detectChanges();
     const takeoffAddItemComponent = fixture.debugElement
@@ -356,7 +366,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isEstimateItemCreated$ = of(false);
     component.isEstimateItemError$ = of(true);
     component.featureWBS$ = of(false);
-    component.isCustomItemSubmitted$ = of();
+    component.isCustomItemSubmitted = false;
 
     fixture.detectChanges();
 
@@ -396,5 +406,33 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
       .query(By.directive(TakeoffAddCustomItemComponent))
       .injector.get(TakeoffAddCustomItemComponent);
     expect(addCustomItemSlider.isSliderOpen).toBeFalsy();
+  });
+
+  it('should call setIsLineItemDescriptionUniqueError with false on onCreateCustomItem', () => {
+    const setUniqueValidationSpy = spyOn(stateService, 'setIsLineItemDescriptionUniqueError');
+    fixture.detectChanges();
+    component.onCreateCustomItem();
+
+    expect(setUniqueValidationSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should call setIsAssemblyDescriptionUniqueError with false on onCreateCustomItem', () => {
+    const setUniqueValidationSpy = spyOn(stateService, 'setIsAssemblyDescriptionUniqueError');
+    fixture.detectChanges();
+    component.onCreateCustomItem();
+
+    expect(setUniqueValidationSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should show error duplicate item description on custom item slider', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isLineItemDescriptionUniqueError$ = new BehaviorSubject(true).asObservable();
+
+    fixture.detectChanges();
+
+    const addCustomItemSlider = fixture.debugElement
+      .query(By.directive(TakeoffAddCustomItemComponent))
+      .injector.get(TakeoffAddCustomItemComponent);
+    expect(addCustomItemSlider.isLineItemDescriptionUniqueError).toBeTruthy();
   });
 });

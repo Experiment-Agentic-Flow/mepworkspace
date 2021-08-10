@@ -1,4 +1,4 @@
-import { ContentItemSize, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { ContentItemSize, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
@@ -10,6 +10,7 @@ import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 })
 export class EstimateTakeoffFacade {
   isAddTakeoffItemSliderOpened$ = this.store.select(estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened);
+  isAssemblyDescriptionUniqueError$ = this.store.select(estimateTakeoffQuery.getIsAssemblyDescriptionUniqueError);
   isEstimateTakeoffActivated$ = this.store.select(estimateTakeoffQuery.getEstimateTakeoffActivated);
   isLineItemCreated$ = this.store.select(estimateTakeoffQuery.getIsLineItemCreated);
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
@@ -17,8 +18,9 @@ export class EstimateTakeoffFacade {
   isLineItemQuantityUpdated$ = this.store.select(estimateTakeoffQuery.getIsLineItemQuantityUpdated);
   selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
   availableLineItemSizes$ = this.store.select(estimateTakeoffQuery.getAvailableLineItemSizes);
-
-  constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
+  isLineItemDescriptionUniqueError$ = this.store.select(estimateTakeoffQuery.getIsLineItemDescriptionUniqueError);
+  estimateItemToCreate$ = this.store.select(estimateTakeoffQuery.getEstimateItemToCreate);
+  constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) { }
 
   clearSelectedLineItem() {
     this.store.dispatch(EstimateTakeoffActions.clearSelectedLineItem());
@@ -44,6 +46,10 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened }));
   }
 
+  updateSelectedLineItemDescription(description: string) {
+    this.store.dispatch(EstimateTakeoffActions.updateSelectedLineItemDescription({ description: description }));
+  }
+
   updateLineItemQuantity(itemId: string, quantity: number) {
     this.store.dispatch(EstimateTakeoffActions.updateLineItemQuantity({ itemId, quantity }));
   }
@@ -59,8 +65,24 @@ export class EstimateTakeoffFacade {
   setSelectedLineItemSize(size: string) {
     this.store.dispatch(EstimateTakeoffActions.setSelectedLineItemSize({ size }));
   }
-  
+
+  setIsLineItemDescriptionUniqueError(isError: boolean) {
+    this.store.dispatch(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError }));
+  }
+
   updateAssemblyItem(assemblyItem: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.updateAssemblyItem({ assemblyItem }));
+  }
+
+  deleteAssemblyItem(assemblyItem: EstimateLineItem) {
+    this.store.dispatch(EstimateTakeoffActions.deleteAssemblyItem({ assemblyItem }));
+  }
+
+  saveLineItem(estimateItem: EstimateLineItem, node: WbsNode, featureWbs: boolean) {
+    this.store.dispatch(EstimateTakeoffActions.saveLineItem({ estimateItem: estimateItem, node: node, featureWbs: featureWbs }));
+  }
+
+  setIsAssemblyDescriptionUniqueError(isError: boolean) {
+    this.store.dispatch(EstimateTakeoffActions.setIsAssemblyDescriptionUniqueError({ isError }));
   }
 }

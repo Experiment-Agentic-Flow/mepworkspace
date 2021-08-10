@@ -453,6 +453,44 @@ describe('EstimateLineItemService', () => {
     result.load().done((result) => expect(result[0].id).toEqual(123));
   });
 
+  it('should append token on header before making request', () => {
+    const getStore = (options: AspNetData.Options) => {
+      const store = new CustomStore(options);
+      const deferred = $.Deferred();
+      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
+        deferred.resolve(value)
+      );
+      store.load = (): any => {
+        return deferred.promise();
+      };
+
+      return store;
+    };
+
+    const options: AspNetData.Options = {
+      key: 'id',
+      onBeforeSend: (method: any, options: any) => {},
+      loadUrl: `estimateLineItemUri`,
+      errorHandler: (error) => {},
+    };
+
+    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+    const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+    const requestoptions: RequestOptions = {
+      authorizationToken: 'token',
+      filterOptions: <FilterOptions>{
+        catalog: 'Custom',
+        estimateId: '123',
+      }
+    };
+    estimateLineItemService.getDataSourceConfiguration(null, requestoptions);
+    const beforeSendOptions = { headers: <any>{} };
+    createStoreSpy.calls.first().args[0].onBeforeSend(undefined, beforeSendOptions);
+
+    expect(beforeSendOptions.headers.Authorization).toEqual('Bearer token');
+  });
+
   it('getDataSourceConfiguration should not set loadFunction when is undefined', () => {
     const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
 
@@ -560,32 +598,6 @@ describe('EstimateLineItemService', () => {
     const result = service.getDataSourceConfiguration(null, requestOptions);
 
     expect(result).toBeDefined();
-  });
-
-  describe('updateCustomItemSubmittedSource', () => {
-    it('should update isCustomItemSubmitted$', () => {
-      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-      const expected = true;
-      service.updateCustomItemSubmittedSource(expected);
-
-      const emits = [];
-      service.isCustomItemSubmitted$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(expected);
-    });
-  });
-
-  describe('updateCustomItemSpinnerSource', () => {
-    it('should update isCustomItemSpinnerVisible$', () => {
-      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-      const expected = true;
-      service.updateCustomItemSpinnerSource(expected);
-
-      const emits = [];
-      service.isCustomItemSpinnerVisible$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(expected);
-    });
   });
 
   it('should save the EstimateLineItem', () => {

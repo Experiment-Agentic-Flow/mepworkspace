@@ -2,6 +2,7 @@ import { LocalesRecord, Product } from "@hcworkspace/data-models/estimate-models
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
+    readonly applicationId: string;
     readonly production: boolean;
     readonly type: string;
     readonly showToasts: boolean;
@@ -14,6 +15,8 @@ export interface IEnvironment {
     readonly productSKUs: Array<Product>;
     readonly trialproductSKUs: Array<Product>;
     readonly regionLocales: LocalesRecord;
+    readonly features: IEnvironmentFeatures;
+
     readonly ampURI: string;
     readonly annotationsURI: string;
     readonly applicationSettingsURI: string;
@@ -46,8 +49,10 @@ export interface IEnvironment {
     readonly organizerURI: string;
     readonly picklistURI: string;
     readonly pricingUpdateURI: string;
+    readonly scalesURI: string;
     readonly scheduleItemsURI: string;
     readonly sitesURI: string;
+    readonly symbolPointsURI: string;
     readonly summaryV2_URI: string;
     readonly systemURI: string;
     readonly takeoffV2_URI: string;
@@ -57,12 +62,18 @@ export interface IEnvironment {
     readonly topazURI: string;
     readonly trimbleEcom: string;
     readonly wbsReferenceDataURI: string;
+}
 
+interface IEnvironmentFeatures {
+    copyPasteAnnotations: boolean;
+    drawingList: boolean;
+    newScales: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
 // If you add a new field on IEnvironment, you need to add it here (null value is OK) in order for the tests to work
 export class IEnvironmentTest implements IEnvironment {
+    applicationId = null;
     production = null;
     type = null;
     showToasts = null;
@@ -75,6 +86,7 @@ export class IEnvironmentTest implements IEnvironment {
     productSKUs = null;
     trialproductSKUs = null;
     regionLocales = null;
+    features = null;
 
     ampURI = null;
     annotationsURI = null;
@@ -108,8 +120,10 @@ export class IEnvironmentTest implements IEnvironment {
     organizerURI = null;
     picklistURI = null;
     pricingUpdateURI = null;
+    scalesURI = null;
     scheduleItemsURI = null;
     sitesURI = null;
+    symbolPointsURI = null;
     summaryV2_URI = null;
     systemURI = null;
     takeoffV2_URI = null;

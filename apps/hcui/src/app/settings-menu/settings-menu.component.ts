@@ -20,6 +20,7 @@ import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/d
 export class SettingsMenuComponent {
   @Input() isGainsightIconHidden: boolean;
   @Input() isSettingsCogHidden: boolean;
+  @Input() isUserSettingsHidden: boolean;
   isGainsightBotStarted = false;
   isGainsightBotShown = false;
   settingsPopupVisible = false;
