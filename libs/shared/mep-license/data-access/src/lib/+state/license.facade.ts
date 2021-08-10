@@ -35,6 +35,7 @@ export class LicenseFacade {
   isEUContent$ = this.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense || data.TruEst_SwissLicense));
   flagsByGroupLoaded$ = this.store.select(licenseQuery.getFlagsByGroupLoaded);
   featureNewTakeoff$ = this.featureFlagData$.pipe(map((data) => data.TruEst_NewTakeoff));
+  featureProjectAttachments$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ProjectAttachments));
   hideSystems$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Hide_Systems));
   featureWBS$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Dev_BaseWBS));
   featureProWBS$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Dev_ProWBS));
