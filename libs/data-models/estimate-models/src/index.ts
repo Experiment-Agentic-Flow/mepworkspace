@@ -18,7 +18,6 @@ export * from './lib/models/takeoff/takeoff-state.model';
 export * from './lib/models/discriminator.model';
 
 export * from './lib/models/canvas/canvasCommand';
-export * from './lib/models/canvas/IMEPCanvas';
 export * from './lib/models/canvas/canvasObjects';
 
 export * from './lib/models/product.model';
