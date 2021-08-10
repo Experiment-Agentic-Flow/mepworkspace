@@ -2449,7 +2449,11 @@
           "options": {
             "main": "libs/hcui/estimates/feature/src/test.ts",
             "tsConfig": "libs/hcui/estimates/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/estimates/feature/karma.conf.js"
+            "karmaConfig": "libs/hcui/estimates/feature/karma.conf.js",
+            "styles": ["apps/hcui/src/styles.scss"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
           },
           "outputs": ["testreports/hcui-estimates-feature"]
         }
@@ -5980,7 +5984,7 @@
           "style": "scss"
         }
       }
-    }, 
+    },
     "shared-scales-data-access": {
       "projectType": "library",
       "root": "libs/shared/scales/data-access",
