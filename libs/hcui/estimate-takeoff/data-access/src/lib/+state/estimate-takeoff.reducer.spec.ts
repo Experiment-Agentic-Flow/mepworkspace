@@ -495,9 +495,7 @@ describe('EstimateTakeoff Reducer', () => {
 
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
 
-      expect(updatedState.selectedEstimateLineItem.children).toBeDefined();
-      expect(updatedState.selectedEstimateLineItem.catalog).toEqual(Catalog.Custom);
-      expect(updatedState.selectedEstimateLineItem).toEqual(expectedLineItem);
+
       expect(updatedState.selectedEstimateLineItem.children[0]).toEqual(<EstimateLineItem>{ id: '12345', quantity: 1 });
     });
 
