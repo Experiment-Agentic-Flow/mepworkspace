@@ -44,16 +44,12 @@ export class WbsFacade {
     });
   }
 
-  prepareNodeCreation(nodeName: string) {
-    this.store.dispatch(WbsActions.prepareNodeCreation({ nodeName: nodeName }));
-  }
-
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
     this.store.dispatch(WbsActions.loadNodes({ treesInformation: treesInformation }));
   }
 
   setLastUserWbsNode(lastUsedNode: WbsNode) {
-    this.store.dispatch(WbsActions.setLastUserWbsNode({ lastUsedNode: lastUsedNode }));
+    this.store.dispatch(WbsActions.setLastUserWbsNode({ node: lastUsedNode }));
   }
   resetLastUserWbsNode() {
     this.store.dispatch(WbsActions.resetLastUserWbsNode());
