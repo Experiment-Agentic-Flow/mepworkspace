@@ -33,11 +33,11 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 import { UiCommonModule } from '@hcworkspace/ui-common';
 
-import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { EstimateGridComponent } from './components/estimate-grid/estimate-grid.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { CreateEstimateComponent } from './components/create-estimate/create-estimate.component';
 export const estimatesRoutes: Route[] = [
   {
     path: '',
