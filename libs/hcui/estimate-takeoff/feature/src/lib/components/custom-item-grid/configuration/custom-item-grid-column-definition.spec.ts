@@ -24,7 +24,7 @@ describe('CustomItemGridColumnDefinition', () => {
     });
   });
 
-  fdescribe('configure custom item columns', () => {
+  describe('configure custom item columns', () => {
     const cases = [
       {
         propertyName: 'catalogNumber',
@@ -131,7 +131,7 @@ describe('CustomItemGridColumnDefinition', () => {
     });
   });
 
-  fit('should validate that the item is unique', () => {
+  it('should validate that the item is unique', () => {
     const estimateLineItemService = TestBed.inject(EstimateLineItemService);
     estimateLineItemService.customItemIsUnique = jasmine.createSpy('customItemIsUnique').and.returnValue(of());
 
