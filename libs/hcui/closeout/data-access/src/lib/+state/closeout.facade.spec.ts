@@ -14,7 +14,7 @@ import { LaborLoaded, ResetFinalPricing, LoadTotalLabor, LoadLabor, StartLabor, 
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, LoadFinalPricing, CreateFinalPricingPayloadModel, UpdateTotals,
   UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel,
   UpdateSubContractorsPricingModel, LoadBreakdown, CreateBreakdownPayloadModel, UpdateGlobalFactorsModel, UpdateSystemsBreakdownsModel,
-  UpdateDrawingsBreakdownsModel, ApiErrorCloseout, UpdateWbsBreakdownsModel, LoadTotalLaborUsingLineItemData, LoadTotalLaborFromLineItem, LoadLaborDetailFromLineItem, LoadTotalPriceFromLineItem, LoadFinalPricingUsingLineItemData, UnloadEquipment, UnloadGeneralExpense } from './closeout.actions';
+  UpdateDrawingsBreakdownsModel, ApiErrorCloseout, UpdateWbsBreakdownsModel, LoadTotalLaborUsingLineItemData, LoadTotalLaborFromLineItem, LoadLaborDetailFromLineItem, LoadTotalPriceFromLineItem, LoadFinalPricingUsingLineItemData, UnloadEquipment, UnloadGeneralExpense, UnloadSubcontractors } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
 import { CloseoutService } from '../services/closeout.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -159,6 +159,12 @@ describe('CloseoutFacade', () => {
     const spy = spyOn(store, 'dispatch');
     facade.loadSubcontractors();
     expect(spy).toHaveBeenCalledWith(new LoadSub());
+  });
+
+  it('unloadSubcontractors() should dispatch UnloadSubcontractors', () => {
+    const spy = spyOn(store, 'dispatch');
+    facade.unloadSubcontractors();
+    expect(spy).toHaveBeenCalledWith(new UnloadSubcontractors());
   });
 
   it('saveSub() should dispatch CreateSubPayloadModel', () => {
