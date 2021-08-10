@@ -262,7 +262,7 @@ describe('Wbs Reducer', () => {
       lastUsedNode: null,
     };
     const expectedNode: WbsNode = <any>{ nodeName: 'testNode' };
-    const action = WbsActions.setLastUserWbsNode({ lastUsedNode: expectedNode });
+    const action = WbsActions.setLastUserWbsNode({ node: expectedNode });
 
     const newState = wbsReducer(initialState, action);
 

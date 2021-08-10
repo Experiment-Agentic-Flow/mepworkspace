@@ -10,10 +10,10 @@ import {
   EstimateSelected,
   EstimateDelete,
   DuplicateEstimate,
-  LoadEstimates, 
-  ApiErrorEstimates, 
-  ClearSelectedEstimate, 
-  ChangeLaborSavingStatus,
+  LoadEstimates,
+  ApiErrorEstimates,
+  ClearSelectedEstimate,
+  ChangeLaborSavingStatus
 } from './estimates.actions';
 
 import { EstimatesState, EstimatePartialState } from './estimates.reducer';

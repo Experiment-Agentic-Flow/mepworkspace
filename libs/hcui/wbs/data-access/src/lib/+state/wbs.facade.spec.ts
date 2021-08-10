@@ -76,17 +76,6 @@ describe('WbsFacade', () => {
     expect(emits[0]).toEqual([<any>{ treeName: treeName, region: region, tier: tier }]);
   });
 
-  it('prepareNodeCreation() should dispatch an prepareNodeCreation() action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(WbsFacade);
-
-    const newNode = 'Level 43';
-    subject.prepareNodeCreation(newNode);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.prepareNodeCreation({ nodeName: newNode }));
-  });
-
   it('loadNodes() should dispatch an loadNodes() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -186,7 +175,7 @@ describe('WbsFacade', () => {
     const wbsNode = <any>{ nodeName: 'testNode' };
     subject.setLastUserWbsNode(wbsNode);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setLastUserWbsNode({ lastUsedNode: wbsNode }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setLastUserWbsNode({ node: wbsNode }));
   });
 
   it('resetLastUserWbsNode() should dispatch an resetLastUserWbsNode() action', () => {

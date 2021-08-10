@@ -124,7 +124,7 @@ export const reducer = createReducer(
   })),
   on(WbsActions.setLastUserWbsNode, (state, action) => ({
     ...state,
-    lastUsedNode: action.lastUsedNode,
+    lastUsedNode: action.node,
   })),
   on(WbsActions.resetLastUserWbsNode, (state) => ({
     ...state,
