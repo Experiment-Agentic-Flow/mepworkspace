@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { map } from 'rxjs/operators';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
   PriceLaborUnitCellTemplateComponent,
@@ -13,7 +14,6 @@ import {
   createAsyncRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -27,7 +27,7 @@ export class CustomItemGridColumnDefinition {
   }
 
   asyncValidation(event) {
-    return this.estimateItemService.customItemIsUnique(event.data.id[0], event.data.estimateId, event.value)
+    return this.estimateItemService.customItemExists(event.data.itemId, event.data.estimateId, event.value)
       .pipe(map(result => !result))
       .toPromise();
   };
