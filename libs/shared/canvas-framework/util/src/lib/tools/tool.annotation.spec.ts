@@ -36,7 +36,7 @@ describe('AnnotationTool', () => {
           return { foo: 'bar' };
         }
         resetDirtyOptions() {
-          this.options = { foo: 'bar' };
+          this.options = { foo: 'notbar' };
           this.resetToolState();
           return this.options;
         }
