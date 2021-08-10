@@ -11,7 +11,7 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 export class WorkBreakdownSelectionComponent implements OnInit, OnChanges {
   @Input() form: FormGroup = null;
   @Input() items: WbsNode[];
-  @Input() isBaseManageWbsEnabled = false;
+  @Input() isManageOptionVisible = true;
   @Input() isEditMode = false;
 
   @Input() selectedItem: WbsNode;

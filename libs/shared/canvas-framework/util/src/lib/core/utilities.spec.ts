@@ -1,12 +1,25 @@
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
+import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
 import Decoration from './decoration';
 import Selector from './selector';
 import Utilities from './utilities';
 
 describe('Utilities', () => {
   beforeEach(() => {
+    FabricExtensionsAnnotationCanvas.initialize(true);
+    ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+
+    spyOn(ActiveCanvas.circleAreaText, 'set');
+    spyOn(ActiveCanvas.circleLengthText, 'set');
+    spyOn(ActiveCanvas.rectangleAreaText, 'set');
+    spyOn(ActiveCanvas.rectangleLengthText, 'set');
+    spyOn(ActiveCanvas.polygonAreaText, 'set');
+    spyOn(ActiveCanvas.polygonLengthText, 'set');
+
     spyOn(Decoration, 'attach').and.callFake((obj, decoration) => {
       obj.decorations = [decoration];
       obj.updateDecorations = jasmine.createSpy('object.updateDecorations');
@@ -112,6 +125,120 @@ describe('Utilities', () => {
         const result = Utilities.convertHexToRGBA(hex as string, opacity as number);
         expect(result).toBe(rgba as string);
       });
+    });
+  });
+
+  describe('displayAreaAndPerimeter()', () => {
+    beforeEach(() => {
+      spyOn(Utilities, 'clearCanvasTextObjects');
+    });
+
+    it('should set area and perimeter for circle', () => {
+      const circle = Object.assign(
+        AnnotationsHelper.generateAnnotationObjects_circles(1, {
+          groupType: AnnotationsConstants.GROUP_TYPE.circle,
+        })[0],
+        { area: 15.483, length: 26.894 }
+      );
+
+      Config.DRAWINGSCALE.scaleType = 'Scaled';
+      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
+      Config.area = 'Area';
+      Config.perimeter = 'Perimeter';
+
+      Utilities.displayAreaAndPerimeter(circle);
+
+      expect(ActiveCanvas.circleAreaText.set).toHaveBeenCalledWith({
+        left: circle.left,
+        top: circle.top,
+        text: 'Area: 15.48m',
+      });
+      expect(ActiveCanvas.circleLengthText.set).toHaveBeenCalledWith({
+        left: circle.left,
+        top: circle.top + 25,
+        text: 'Perimeter: 26.89m',
+      });
+
+      expect(Utilities.clearCanvasTextObjects).toHaveBeenCalledBefore(ActiveCanvas.canvas.add as jasmine.Spy);
+      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(ActiveCanvas.circleAreaText);
+      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(ActiveCanvas.circleLengthText);
+
+      expect(ActiveCanvas.canvas.add).not.toHaveBeenCalledWith(ActiveCanvas.rectangleAreaText);
+      expect(ActiveCanvas.canvas.add).not.toHaveBeenCalledWith(ActiveCanvas.rectangleLengthText);
+    });
+
+    it('should set area and perimeter for rectangle', () => {
+      const rectangle = Object.assign(
+        AnnotationsHelper.generateAnnotationObject({
+          groupType: AnnotationsConstants.GROUP_TYPE.rectangle,
+        }),
+        { area: 15.483, length: 26.894 }
+      );
+
+      Config.DRAWINGSCALE.scaleType = 'Scaled';
+      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
+      Config.area = 'Area';
+      Config.perimeter = 'Perimeter';
+
+      Utilities.displayAreaAndPerimeter(rectangle);
+
+      expect(ActiveCanvas.rectangleAreaText.set).toHaveBeenCalledWith({
+        left: rectangle.left,
+        top: rectangle.top,
+        text: 'Area: 15.48m',
+      });
+      expect(ActiveCanvas.rectangleLengthText.set).toHaveBeenCalledWith({
+        left: rectangle.left,
+        top: rectangle.top + 25,
+        text: 'Perimeter: 26.89m',
+      });
+
+      expect(Utilities.clearCanvasTextObjects).toHaveBeenCalledBefore(ActiveCanvas.canvas.add as jasmine.Spy);
+      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(ActiveCanvas.rectangleAreaText);
+      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(ActiveCanvas.rectangleLengthText);
+
+      expect(ActiveCanvas.canvas.add).not.toHaveBeenCalledWith(ActiveCanvas.circleAreaText);
+      expect(ActiveCanvas.canvas.add).not.toHaveBeenCalledWith(ActiveCanvas.circleLengthText);
+    });
+
+    it('should not display area and perimeter for circle if drawing scale = "NoScale"', () => {
+      const circle = Object.assign(
+        AnnotationsHelper.generateAnnotationObjects_circles(1, {
+          groupType: AnnotationsConstants.GROUP_TYPE.circle,
+        })[0],
+        { area: 15.483, length: 26.894 }
+      );
+
+      Config.DRAWINGSCALE.scaleType = 'NoScale';
+
+      Utilities.displayAreaAndPerimeter(circle);
+
+      expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
+
+      expect(ActiveCanvas.circleAreaText.set).not.toHaveBeenCalled();
+      expect(ActiveCanvas.circleLengthText.set).not.toHaveBeenCalled();
+
+      expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
+    });
+
+    it('should not display area and perimeter for rectangle if drawing scale = "NoScale"', () => {
+      const rectangle = Object.assign(
+        AnnotationsHelper.generateAnnotationObject({
+          groupType: AnnotationsConstants.GROUP_TYPE.rectangle,
+        }),
+        { area: 15.483, length: 26.894 }
+      );
+
+      Config.DRAWINGSCALE.scaleType = 'NoScale';
+
+      Utilities.displayAreaAndPerimeter(rectangle);
+
+      expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
+
+      expect(ActiveCanvas.circleAreaText.set).not.toHaveBeenCalled();
+      expect(ActiveCanvas.circleLengthText.set).not.toHaveBeenCalled();
+
+      expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
     });
   });
 });
