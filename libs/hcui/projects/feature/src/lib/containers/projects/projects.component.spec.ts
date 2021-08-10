@@ -108,12 +108,28 @@ describe('ProjectsComponent', () => {
         }));
     });
 
-    it('should configure test data', () => {
-      const testDataSpy = spyOn(component, 'loadTestData');
+    it('should set the datasource to the test data', () => {     
+      expect(component.gridOptions.dataSource[0].name).toEqual("Westminster Building");
+      expect(component.gridOptions.dataSource[1].name).toEqual("Project 1");
+      expect(component.gridOptions.dataSource[2].name).toEqual("Project 2");
+      expect(component.gridOptions.dataSource[3].name).toEqual("Project 3");
+      expect(component.gridOptions.dataSource[4].name).toEqual("Project 4");
+    });
+  });
 
-      fixture.detectChanges();
+  describe('DropDownButton Toolbar Item', () => {
+    it('Project item should throw not implemented error', () => {     
+      expect(component.gridOptions.toolbarOptions.items[2].items[0].itemClicked).toThrowError("Method not implemented.")
+    });
 
-      expect(testDataSpy).toHaveBeenCalled()
+    it('Estimate item should throw not implemented error', () => {     
+      expect(component.gridOptions.toolbarOptions.items[2].items[1].itemClicked).toThrowError("Method not implemented.")
+    });
+  });
+
+  describe('onProjectSelected', () => {
+    it('Project item should throw not implemented error', () => {     
+      expect(component.onProjectSelected).toThrowError("Method not implemented.")
     });
   });
 });
