@@ -288,8 +288,8 @@ describe('TopazSearchService', () => {
       };
       let expectedSearchResults = null;
 
-      subject.doRequest(params).subscribe((httpResponse) => (expectedSearchResults = httpResponse.body));
-      const expectedURL = `${config.topazURI}/Components?pageNumber=${params.pageNumber}&pageSize=${params.pageSize}&searchText=${params.searchWords}`;
+      subject.doRequest(params).subscribe(httpResponse => (expectedSearchResults = httpResponse.body));
+      const expectedURL = `${config.topazURI}/Components?pageNumber=${params.pageNumber}&pageSize=${params.pageSize}&searchText=${params.searchWords}&searchMode=AND`;
       const testRequest = httpTestingController.expectOne(expectedURL);
       testRequest.flush(mockSearchResponse);
 

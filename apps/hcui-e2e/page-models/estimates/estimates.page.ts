@@ -13,9 +13,10 @@ export class EstimatesPage {
   EventHandler: EventHandler;
 
   AllDrawingNames = element.all(by.css('[data-test="estimate-name"]'));
-  AreYouSureDeleteButton = element(by.css('.dx-popup-normal'))
-    .element(by.css('.dx-popup-bottom'))
-    .element(by.css('.modal-delete-button'));
+  // AreYouSureDeleteButton = element(by.css('.dx-popup-normal'))
+  //   .element(by.css('.dx-popup-bottom'))
+  //   .element(by.css('.modal-delete-button'));
+  AreYouSureDeleteButton = element(by.css('[aria-label="Delete"]'));
   CreateEstimateButton = element(by.id('estimate-create-button'));
   CreateYourFirstEstimateButton = element(by.id('btnCreateEstimate'));
   DeleteButton = element.all(by.id('deleteEstimateKebabMenu'));

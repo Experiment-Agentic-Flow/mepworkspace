@@ -1,6 +1,8 @@
 interface Coordinates {
     XCoord85: number,
     XCoord150: number,
+    XCoord200: number,
+    XCoord250: number,
     XCoord495: number,
     XCoord500: number,
     XCoord550: number,

@@ -351,7 +351,7 @@ describe('TakeoffComponent', () => {
   }
 
   canvasStateServiceStub = {
-    lcCopyPasteAnnotations$: of(true),
+    enableCopyPasteAnnotations$: of(true),
     lcFeatures$: of(true),
     newCanvasFramework$: of(true),
   };

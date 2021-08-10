@@ -1,29 +1,54 @@
 
 import { TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import {HttpClientTestingModule, HttpTestingController} from '@angular/common/http/testing';
+import {ScalesConfig} from '@hcworkspace/shared/scales/data-access';
 import { ScalesService } from './scales.service';
 
 describe('ScalesService', () => {
-  beforeEach(() =>
-    TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [
-        ScalesService,
-      ],
-    })
+  let httpTestingController: HttpTestingController;
+  let config: ScalesConfig;
+  let service: ScalesService;
+
+  beforeEach(() => {
+        TestBed.configureTestingModule({
+          imports: [HttpClientTestingModule],
+          providers: [
+            ScalesService,
+            {provide: ScalesConfig, useValue: {}}
+          ],
+        });
+
+        httpTestingController = TestBed.inject(HttpTestingController);
+        config = TestBed.inject(ScalesConfig);
+        config.scalesURI = 'http://scales.service';
+        service = TestBed.inject(ScalesService);
+      }
   );
 
   it('should be created', () => {
-    const service: ScalesService = TestBed.inject(ScalesService);
     expect(service).toBeTruthy();
   });
 
   describe('getScales', () => {
-    it('should return the scales  successfully ', () => {
-      const subject: ScalesService = TestBed.inject(ScalesService);
+    it('should call the scales service endpoint', () => {
       const results = [];
-      subject.getScales().subscribe(result => results.push(result));
-      expect(results.length).toBeGreaterThan(0);
+
+      service.getScales().subscribe(result => results.push(result));
+
+      const req = httpTestingController.expectOne('http://scales.service')
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  describe('createScale', () => {
+    it('should call the scales service endpoint', () => {
+      const mockScale =  <any>{ name: 'first' };
+      const results = [];
+
+      service.createScale(mockScale).subscribe(result => results.push(result));
+
+      const req = httpTestingController.expectOne('http://scales.service')
+      expect(req.request.method).toEqual('POST');
     });
   });
 
