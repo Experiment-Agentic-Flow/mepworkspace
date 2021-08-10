@@ -9,7 +9,6 @@ import { map } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class CanvasStateService extends StateService {
-  newCanvasFramework$ = of(true);
   lcFeatures$ = of(true);
   enableCopyPasteAnnotations$: Observable<boolean>;
 

@@ -39,10 +39,10 @@ import PointGroupTool from './tools/point-group';
 import PolygonTool from './tools/polygon';
 import HighlighterLineTool from './tools/highlighter-line';
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { Canvas } from 'fabric/fabric-impl';
 import { PolygonWorkspaceTool } from './tools/polygon-workspace';
+import { Injectable } from '@angular/core';
 
 /** Core Annotation Manager functions including "public" API
  *  DOES WAY TOO MUCH!!!
@@ -59,7 +59,11 @@ import { PolygonWorkspaceTool } from './tools/polygon-workspace';
  * this file is scary
  *
  */
-export class CanvasManager implements IMEPCanvas {
+
+@Injectable({
+  providedIn: 'root',
+})
+export class CanvasManager {
   constructor() {
     // TODO: extensions only need to be initialized once; investigate if we can leverage angular di and use FabricExtensionsService as a singleton
     FabricExtensionsService.initialize();
@@ -1538,7 +1542,7 @@ export class CanvasManager implements IMEPCanvas {
     DataSerializer.saveObjects(objectsToSave, options);
   }
 
-  getLastCanvasPointer(){
+  getLastCanvasPointer() {
     return CursorEvents.getLastCanvasPointer();
   }
 }

@@ -29,6 +29,7 @@ export enum CloseoutActionTypes {
   CreateGeneralExpensePayloadModelSaveError = '[Closeout] General Expense Save Error',
   CreateGeneralExpensePayloadModelSaved = '[Closeout] General Expense Saved',
   LoadSub = '[Closeout] Load Sub',
+  UnloadSubcontractors = '[Closeout] Unload Subcontractors',
   SubLoaded = '[Closeout] All Sub Loaded',
   SubLoadError = '[Closeout] All Sub Load Error',
   CreateSubPayloadModel = '[Closeout] Save Sub',
@@ -220,6 +221,10 @@ export class CreateGeneralExpensePayloadModelSaved implements Action {
 //BEGIN SUBCONTRACTORS
 export class LoadSub implements Action {
   readonly type = CloseoutActionTypes.LoadSub;
+}
+
+export class UnloadSubcontractors implements Action {
+  readonly type = CloseoutActionTypes.UnloadSubcontractors;
 }
 
 export class SubLoaded implements Action {
@@ -485,6 +490,7 @@ export type CloseoutAction =
   CreateGeneralExpensePayloadModelSaved |
 
   LoadSub |
+  UnloadSubcontractors | 
   SubLoaded |
   SubLoadError |
 
@@ -573,6 +579,7 @@ export const fromCloseoutActions = {
   CreateGeneralExpensePayloadModelSaved,
 
   LoadSub,
+  UnloadSubcontractors,
   SubLoaded,
   SubLoadError,
 
