@@ -1,0 +1,184 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs/internal/observable/of';
+import { NewDrawingListComponent } from './new-drawing-list.component';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import DataSource from 'devextreme/data/data_source';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MockComponent } from 'ng-mocks';
+import { By } from '@angular/platform-browser';
+
+describe('NewDrawingListComponent', () => {
+  let component: NewDrawingListComponent;
+  let fixture: ComponentFixture<NewDrawingListComponent>;
+  const drawingsFacadeStub = {
+    allDrawings$: of(),
+    convertingDrawings$: of(),
+  };
+
+  const scalesGridConfigMock = {
+    getGridOptions() {
+      return {
+        sorting: {
+          mode: ""
+        },
+        editing: {
+          mode: ""
+        },
+        scrolling: {
+          showScrollbar: "",
+          mode: "",
+          rowRenderingMode: ""
+        },
+        selection: {
+          mode: "",
+          showRowSelector: false,
+          showCheckBoxesMode: "",
+        },
+        remoteOperations: false,
+        dataSource: {
+          data: [{ id: "test" }]
+        },
+        hoverStateEnabled: false,
+      }
+    }
+  }
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      declarations: [NewDrawingListComponent, MockComponent(MEPGridComponent)],
+      providers: [
+        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
+        { provide: NewDrawingListGridConfig, useFactory: () => scalesGridConfigMock },
+        { provide: TranslocoService },
+      ]
+    })
+      .compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(NewDrawingListComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('constructor', () => {
+    it('should configure the grid options', () => {
+      fixture.detectChanges();
+
+      expect(component.gridOptions).toEqual(jasmine.objectContaining({
+        sorting: {
+          mode: "single"
+        },
+        editing: {
+          mode: "cell"
+        },
+        scrolling: {
+          showScrollbar: "onHover",
+          mode: "virtual",
+          rowRenderingMode: "virtual"
+        },
+        selection: {
+          mode: "multiple",
+          showRowSelector: true,
+          showCheckBoxesMode: "always",
+        },
+        hoverStateEnabled: true,
+      }));
+
+    });
+  });
+
+  describe('drawings$', () => {
+    it('should provide an observable that contains a list of drawings and currently converting drawings', () => {
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true }]);
+      drawingsFacade.convertingDrawings$ = <any>(
+        of([{ id: 'drawing-id-2', isConverting: true, isDigitalDrawing: true }])
+      );
+
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+      component.ngOnInit();
+      const emissions = [];
+      component.drawings$.subscribe(v => emissions.push(v));
+
+      expect(emissions).toEqual([
+        [
+          { id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true },
+          { id: 'drawing-id-2', isConverting: true, isDigitalDrawing: true }
+        ]
+      ]);
+    });
+
+    it('should filter out non physical drawings', () => {
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.allDrawings$ = <any>(
+        of([
+          { id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true },
+          { id: 'drawing-id-3', isConverting: false, isDigitalDrawing: false }
+        ])
+      );
+      drawingsFacade.convertingDrawings$ = <any>(
+        of([{ id: 'drawing-id-2', isConverting: true, isDigitalDrawing: true }])
+      );
+
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      fixture.detectChanges();
+
+      const emissions = [];
+      fixture.componentInstance.drawings$.subscribe(v => emissions.push(v));
+
+      expect(emissions).toEqual([
+        [
+          { id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true },
+          { id: 'drawing-id-2', isConverting: true, isDigitalDrawing: true }
+        ]
+      ]);
+    });
+
+    it('should always provide the same drawings observable', () => {
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.allDrawings$ = <any>of([]);
+      drawingsFacade.convertingDrawings$ = <any>of([]);
+
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      fixture.detectChanges();
+
+      const drawingsA = fixture.componentInstance.drawings$;
+      const drawingsB = fixture.componentInstance.drawings$;
+
+      expect(drawingsA === drawingsB).toBeTruthy();
+    });
+  });
+
+  describe('onToolbarPreparing', () => {
+    it('should add the upload drawing to the end of the toolbar', () => {
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+
+      component.gridOptions.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true },],
+        },
+      });
+      fixture.detectChanges();
+      const translateService = TestBed.inject(TranslocoService);
+      const args = { toolbarOptions: { items: [{ location: 'after', template: 'createAction', text: translateService.translate('drawingsFeature.newDrawingList.uploadDrawing') }] } };
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      mepGrid.gridOptions.onToolbarPreparing(args);
+      fixture.detectChanges();
+      expect(args.toolbarOptions.items[0]).toEqual({ location: 'after', template: 'createAction', text: translateService.translate('drawingsFeature.newDrawingList.uploadDrawing') });
+    });
+  });
+
+});
