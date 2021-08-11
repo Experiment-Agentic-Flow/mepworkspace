@@ -588,5 +588,6 @@ export class CloseoutComponent implements OnInit, OnDestroy {
     this.alive = false;
     this.closeoutFacade.unloadGeneralExpense();
     this.closeoutFacade.unloadEquipment();
+    this.closeoutFacade.unloadSubcontractors();
   }
 }

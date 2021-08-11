@@ -20,6 +20,7 @@ describe('WbsStateService', () => {
     selectedEstimateRegion$: EMPTY
   };
 
+
   beforeEach(() =>
     TestBed.configureTestingModule({
       providers: [
@@ -87,4 +88,5 @@ describe('WbsStateService', () => {
 
     expect(emit[0]).toEqual(region);
   });
+
 });
