@@ -27,7 +27,7 @@ export class CustomItemGridColumnDefinition {
   }
 
   asyncValidation(event) {
-    return this.estimateItemService.customItemExists(event.data.itemId, event.data.estimateId, event.value)
+    return this.estimateItemService.customItemExists(event.data.estimateId, event.value)
       .pipe(map(result => !result))
       .toPromise();
   };
