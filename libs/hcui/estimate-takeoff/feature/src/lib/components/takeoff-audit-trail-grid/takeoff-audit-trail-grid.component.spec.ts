@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockDirective } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
@@ -14,23 +14,16 @@ import { take } from 'rxjs/operators';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 
 describe('TakeoffAuditTrailGridComponent', () => {
-  const stateServiceStub = {
-    contentViewType$: of(ContentViewType.NAMechanical),
-    get featureWBS$() {
-      return of(true);
-    },
-    userId$: EMPTY,
-    customerWbsNodes$: of(),
-    deletedWbsNodes$: of(),
-  };
-
-  const gridConfig = <any>{
-    options: <any>{
+  const getMockGridOptions = () => {
+    return {
       editing: {
         mode: undefined,
       },
       scrolling: {
         showScrollbar: undefined,
+      },
+      selection: {
+        showRowSelector: undefined,
       },
       filterRow: undefined,
       paging: {
@@ -48,25 +41,33 @@ describe('TakeoffAuditTrailGridComponent', () => {
         },
         {
           dataField: 'drawingName',
-        }
+        },
       ],
       toolbarOptions: {},
       stateStoring: { storageKey: '' },
-    },
-  };
-
-  const toastServiceStub: ToastService = <any>{
-    createToast(): any {},
-  };
-
-  const gridConfigFactoryStub = {
-    getGridOptions() {
-      return gridConfig.options;
-    },
-    getSourceFilterValues() {},
+    };
   };
 
   beforeEach(() => {
+    const stateServiceStub = {
+      contentViewType$: of(ContentViewType.NAMechanical),
+      get featureWBS$() {
+        return of(true);
+      },
+      userId$: EMPTY,
+      customerWbsNodes$: of(),
+      deletedWbsNodes$: of(),
+    };
+
+    const toastServiceStub = MockService(ToastService);
+
+    const gridConfigFactoryStub = {
+      getGridOptions() {
+        return getMockGridOptions();
+      },
+      getSourceFilterValues() {},
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -196,6 +197,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     expect(result).toEqual(undefined);
   });
+
   describe('set grid configuration', () => {
     it('should set specific configuration to the grid', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -230,6 +232,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.filterRow).toBeDefined();
       expect(mepGrid.gridOptions.filterRow.visible).toBeTruthy();
       expect(mepGrid.gridOptions.allowColumnReordering).toBeTruthy();
+      expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
     });
 
     it('should set grid with the correct filter options for alphanumeric columns', () => {
@@ -289,7 +292,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   describe('OnContentReady', () => {
     it('should prepare no data text on content ready', fakeAsync(() => {
-      const translocoService = TestBed.inject(TranslocoService);
+      const translocoService = TestBed.inject<TranslocoService>(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
       translateSpy.withArgs('estimateTakeoff.grid.noDataText').and.returnValue('noDataText');
       translateSpy.and.callThrough();
@@ -381,7 +384,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           itemDescription: 'Item Description',
         },
       };
-
+      const toastServiceStub = TestBed.inject<ToastService>(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'createToast');
       fixture.detectChanges();
 
