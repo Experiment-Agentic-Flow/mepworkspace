@@ -607,29 +607,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     stateservice.contentViewType$ = of(ContentViewType.UK);
     stateservice.userId$ = of('user-id-1');
 
-    const takeoffAuditTrailGridConfigFactory: TakeoffAuditTrailGridConfigFactory = TestBed.inject(
-      TakeoffAuditTrailGridConfigFactory
-    );
-
-    const gridOptions = <any>{
-      editing: {},
-      scrolling: {},
-      dataSource: <any>{},
-      paging: {},
-      stateStoring: {},
-      columns: [
-        {
-          dataField: 'catalog',
-        },
-        {
-          dataField: 'drawingName',
-        },
-      ],
-      toolbarOptions: {}
-    };
-
-    spyOn(takeoffAuditTrailGridConfigFactory, 'getGridOptions').and.returnValue(gridOptions);
-
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = <any>{};
@@ -641,15 +618,19 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.gridOptions.stateStoring.storageKey).toEqual(expectedStorageKey);
   });
 
-  it('should hide the delete button if row has NOT been selected', async () => {
+  it('should disable the delete button if row has NOT been selected', async () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    const enableDeleteButton = [];
-    component.enableDeleteButton$.subscribe((enableDelete) => enableDeleteButton.push(enableDelete));
+
+    let disableDeleteButton = false;
+    component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe(
+      (disabled) => (disableDeleteButton = disabled)
+    );
+
     component.gridOptions.onSelectionChanged({ selectedRowKeys: [] });
 
-    expect(enableDeleteButton).toEqual([false && false]);
+    expect(disableDeleteButton).toEqual(true);
   });
 
   describe('getDrawingName()', () => {
@@ -714,7 +695,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.isAlive = true;
       fixture.detectChanges();
 
-      
       let buttonIsDisabled = true;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
       component.onSelectionChanged({ selectedRowKeys: [{ id: '1' }] });

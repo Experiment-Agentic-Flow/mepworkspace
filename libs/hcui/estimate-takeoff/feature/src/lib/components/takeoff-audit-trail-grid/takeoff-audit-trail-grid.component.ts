@@ -108,7 +108,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.extensionMethods = createExtensionMethods({
       loadCellLookupData: this.loadCellLookupData,
     });
-    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);    this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
+    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
+    this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.onRowRemoved = (event) => this.onRowRemoved(event);
 
@@ -127,14 +128,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.toolbarOptions.visible = true;
 
     this.gridOptions.toolbarOptions.items = [
-      {        
+      {
         ...defaultDeleteToolbarItem,
         tooltipText$: this.enableDeleteButton$.pipe(
           map((enabled) => {
             if (enabled) {
               return this.translocoService.translate('estimateTakeoff.deleteButtonTooltip');
-            }
-            else {
+            } else {
               return this.translocoService.translate('estimateTakeoff.selectItemToDeleteAuditTrailButtonTooltip');
             }
           })
@@ -198,6 +198,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     if (e.selectedRowKeys.length > 0) {
       this.selectedItemKeys = e.selectedRowKeys;
       this.enableDeleteButtonSource.next(true);
+    } else {
+      this.selectedItemKeys = [];
+      this.enableDeleteButtonSource.next(false);
     }
   }
 
