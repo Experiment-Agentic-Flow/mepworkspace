@@ -10,7 +10,6 @@ import { createGridOptions, createToolbarOptions, MEPGridOptions } from '@hcwork
 })
 export class NewDrawingListGridConfig {
   options: MEPGridOptions;
-
   constructor(private columnDefinitions: NewDrawingListGridColumnDefinition) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
