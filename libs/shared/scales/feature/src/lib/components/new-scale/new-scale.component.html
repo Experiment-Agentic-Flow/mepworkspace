@@ -4,9 +4,21 @@
         <div class="row">
           <div class="form-group col-md-6">
             <label class="theme-input-label theme-input-required-asterisk">{{t('newScales.name')}}</label>
-            <input type="text" class="theme-input" placeholder="{{t('newScales.enterName')}}" formControlName="name" [tabIndex]="0" maxlength="250">
+            <input  
+              type="text" 
+              class="theme-input" 
+              placeholder="{{t('newScales.enterName')}}" 
+              [tabIndex]="0" 
+              formControlName="name" 
+              maxlength="250"
+              [uniqueItemName]="scaleName"
+              [sourceListToCompare]="scales$"
+            >
             <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.required">
               {{ t('newScales.nameRequired') }}
+            </label>
+            <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.duplicateName">
+              {{ t('newScales.duplicateName') }}
             </label>
           </div>
         </div>
