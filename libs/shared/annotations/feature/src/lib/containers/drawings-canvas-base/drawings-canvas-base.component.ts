@@ -61,10 +61,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   activeCommand: CanvasCommand = null;
   activeCommand$: Observable<CanvasCommand>;
   activeScale = null;
-  // calibration variables
-  isCalibrateCanvasClicked = false;
   isCalibratePaneVisible = false;
-  isCalibrationSet = false;
   currentScale = null;
   scaleMultiplier = null;
 
@@ -394,42 +391,32 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     return scale.drawingUoM?.isMetric ? scaleMultiplier * inchToCmFactorValue : scaleMultiplier;
   }
 
-  //Calibration related
-  canvasClickHandler = () => {
-    if (!this.isCalibrateCanvasClicked) {
-      this.isCalibrateCanvasClicked = true;
-    } else {
-      this.isCalibrationSet = true;
-      setTimeout(() => {
-        const inputElement = document.getElementById('paneInput');
-        inputElement.focus();
-      }, 5);
-    }
-  };
-
-  setCalibrationEnabled() {
-    const canvas = document.getElementsByClassName('upper-canvas')[0];
-    canvas.classList.add('canvas-calibrate');
-    canvas.addEventListener('click', this.canvasClickHandler);
+  private focusCalibratePaneInput() {
+    setTimeout(() => {
+      const inputElement = document.getElementById('paneInput');
+      inputElement?.focus();
+    }, 5);
   }
 
-  setCalibrationDisabled() {
-    this.isCalibrationSet = false;
+  private enableCalibrateCanvasCss() {
     const canvas = document.getElementsByClassName('upper-canvas')[0];
-    canvas.removeEventListener('click', this.canvasClickHandler);
-    this.isCalibrateCanvasClicked = false;
+    canvas.classList.add('canvas-calibrate');
+  }
+
+  private disableCalibrateCanvasCss() {
+    const canvas = document.getElementsByClassName('upper-canvas')[0];
     canvas.classList.remove('canvas-calibrate');
   }
 
   onCalibrateClicked = ($event) => {
-    this.setCalibrationEnabled();
+    this.enableCalibrateCanvasCss();
     this.isCalibratePaneVisible = true;
-    this.onCalibrateScaleEvent($event);
+    this.enableCalibrateScaleMode($event);
   };
 
   onCalibrateCancel() {
     this.isCalibratePaneVisible = false;
-    this.onCancelCalibrateScaleEvent();
+    this.disableCalibrateScaleMode();
     setTimeout(() => {
       this.canvasToolbar.openScaleSelector();
     }, 5);
@@ -448,31 +435,33 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onCalibrateComplete() {
     this.isCalibratePaneVisible = false;
-    if (this.calculatedScale) {
-      if (this.calculatedScale.drawingUoM.isMetric) {
-        this.calculatedScale.name =
-          (this.calculatedScale.screenLength / 1.0).toFixed(2) +
-          'cm = ' +
-          (this.calculatedScale.drawingLength / 1.0).toFixed(2) +
-          'm';
-      } else if (!this.calculatedScale.drawingUoM.isMetric) {
-        this.calculatedScale.name =
-          (this.calculatedScale.screenLength / this.calculatedScale.drawingLength).toFixed(2) + '" = 1\'';
-      }
-
-      this.calculatedScale.id = Guid.create().toString();
-      this.calculatedScale.drawingId = this.activeDrawing.id;
-      this.stateService.saveCalibratedDrawingScale(this.calculatedScale);
-      this.stateService.setScaleOnDrawing(this.calculatedScale, this.activeDrawing);
-
-      this.scaleMultiplier = this.calculateScaleMultiplierRatio(this.calculatedScale, this.currentScale);
-      this.updateAnnotationsForScaleChange(this.activeDrawing.id, this.scaleMultiplier);
-
-      this.onCancelCalibrateScaleEvent();
+    if (!this.calculatedScale) {
+      return;
     }
+
+    if (this.calculatedScale.drawingUoM.isMetric) {
+      this.calculatedScale.name =
+        (this.calculatedScale.screenLength / 1.0).toFixed(2) +
+        'cm = ' +
+        (this.calculatedScale.drawingLength / 1.0).toFixed(2) +
+        'm';
+    } else {
+      this.calculatedScale.name =
+        (this.calculatedScale.screenLength / this.calculatedScale.drawingLength).toFixed(2) + '" = 1\'';
+    }
+
+    this.calculatedScale.id = Guid.create().toString();
+    this.calculatedScale.drawingId = this.activeDrawing.id;
+    this.stateService.saveCalibratedDrawingScale(this.calculatedScale);
+    this.stateService.setScaleOnDrawing(this.calculatedScale, this.activeDrawing);
+
+    this.scaleMultiplier = this.calculateScaleMultiplierRatio(this.calculatedScale, this.currentScale);
+    this.updateAnnotationsForScaleChange(this.activeDrawing.id, this.scaleMultiplier);
+
+    this.disableCalibrateScaleMode();
   }
 
-  onCalibrateScaleEvent(event: any) {
+  private enableCalibrateScaleMode(event) {
     const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, event, {
       displayName: 'set Scale',
       cssIcon: 'far fa-meh',
@@ -482,8 +471,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(command);
   }
 
-  onCancelCalibrateScaleEvent() {
-    this.setCalibrationDisabled();
+  private disableCalibrateScaleMode() {
+    this.disableCalibrateCanvasCss();
     this.calculatedScale = null;
     const command = this.toolsService.buildSimpleCommand(COMMAND.cleanupCalibration, null, {
       displayName: 'set Scale',
@@ -506,6 +495,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     switch (event.name) {
       case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
         this.calculatedScale = event.data.calculatedScale;
+        this.focusCalibratePaneInput();
         if (this.activeCommandId) {
           this.clearActiveCommand(this.activeCommandId);
         }

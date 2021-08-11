@@ -48,7 +48,7 @@
       [secondaryButtonText]="'cancel' | transloco"
       [primaryButtonText]="d('setScale')"
       [isInputRequired]="true"
-      [disablePrimaryButton]="!isCalibrationSet"
+      [disablePrimaryButton]="!calculatedScale"
       (secondaryButtonClicked)="onCalibrateCancel()"
       (primaryButtonClicked)="onCalibrateComplete()"
       (inputChanged)="onCalibrateInputChanged($event)"

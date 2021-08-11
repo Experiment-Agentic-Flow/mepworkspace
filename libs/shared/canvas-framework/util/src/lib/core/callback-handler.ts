@@ -17,6 +17,14 @@ export default class CallbackHandler {
     this.invokeInput(Constants.CALLBACK.createWorkspaceCallback, data);
   }
 
+  static invokePresentCalibratedScaleCallBack(calculatedScale) {
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.presentCalibratedScaleCallBack,
+      type: 'notify',
+      data: { calculatedScale },
+    });
+  }
+
   static setCallbackHandler(handler: any) {
     this.invoke = handler;
   }
