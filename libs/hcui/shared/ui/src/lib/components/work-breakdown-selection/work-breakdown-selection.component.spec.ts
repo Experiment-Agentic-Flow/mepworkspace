@@ -2,10 +2,11 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WorkBreakdownSelectionComponent } from './work-breakdown-selection.component';
 import { using } from 'jasmine-test-cases';
+import { FormControl, FormsModule, ReactiveFormsModule, FormGroup } from '@angular/forms';
 
 describe('WorkBreakdownSelectionComponent', () => {
   let component: WorkBreakdownSelectionComponent;
@@ -68,26 +69,30 @@ describe('WorkBreakdownSelectionComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), NgSelectModule],
+      imports: [FormsModule,
+        ReactiveFormsModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
+        NgSelectModule],
       declarations: [WorkBreakdownSelectionComponent],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();
+
+    fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
+    component = fixture.componentInstance;
+    component.form = new FormGroup({
+          workBreakdown: new FormControl(),
+        });
+    component.items = wbsMockData;
   }));
 
   it('should create', () => {
-    fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
-    component = fixture.componentInstance;
-    component.items = wbsMockData;
-
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
   });
 
   it('should sort the items list alphabetically', () => {
-    fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
-    component = fixture.componentInstance;
-    component.items = wbsMockData;
-
     fixture.detectChanges();
 
     expect(component.items).toEqual(sortedItems);
@@ -95,9 +100,6 @@ describe('WorkBreakdownSelectionComponent', () => {
 
   describe('onCreateNewWbs', () => {
     it('should return a new wbs node with node name set by user', () => {
-      fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
-      component = fixture.componentInstance;
-      component.items = wbsMockData;
       fixture.detectChanges();
 
       const nodeName = 'zorro';
@@ -119,10 +121,7 @@ describe('WorkBreakdownSelectionComponent', () => {
       .it(
         'should set the selectedItem with an existing wbs node name if trim of the node name set by user is found in items list',
         (nodeName) => {
-          fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
-          component = fixture.componentInstance;
 
-          component.items = wbsMockData;
           fixture.detectChanges();
 
           const createdWbsNode: WbsNode = component.onCreateNewWbs(nodeName);
@@ -134,10 +133,7 @@ describe('WorkBreakdownSelectionComponent', () => {
     using
       .cases(['Level 1', 'Level 1 ', ' Level 1', ' Level 1 '])
       .it('should close the ng-select if trim of the node name set by user is found in items list', (nodeName) => {
-        fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
-        component = fixture.componentInstance;
-
-        component.items = wbsMockData;
+        
         fixture.detectChanges();
 
         const wbsNgSelect: NgSelectComponent = component.wbsNgSelect;
@@ -151,10 +147,7 @@ describe('WorkBreakdownSelectionComponent', () => {
     using
       .cases(['Level 1', 'Level 1 ', ' Level 1', ' Level 1 '])
       .it('should return undefined if trim of the node name set by user is found in items list', (nodeName) => {
-        fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
-        component = fixture.componentInstance;
 
-        component.items = wbsMockData;
         fixture.detectChanges();
 
         const createdWbsNode: WbsNode = component.onCreateNewWbs(nodeName);
@@ -165,9 +158,7 @@ describe('WorkBreakdownSelectionComponent', () => {
 
   describe('ngOnChanges', () => {
     it('wbs items should be sorted', () => {
-      fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
-      component = fixture.componentInstance;
-      component.items = wbsMockData;
+
       fixture.detectChanges();
 
       component.ngOnChanges();
@@ -176,9 +167,7 @@ describe('WorkBreakdownSelectionComponent', () => {
     });
 
     it('should sort the items list alphabetically when a new wbs node is created', () => {
-      fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
-      component = fixture.componentInstance;
-      component.items = wbsMockData;
+
       fixture.detectChanges();
 
       const newWbsNode: WbsNode = <any>{
@@ -193,10 +182,6 @@ describe('WorkBreakdownSelectionComponent', () => {
     });
 
     it('should sort the items list alphabetically when an existing wbs node is selected', () => {
-      fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
-      component = fixture.componentInstance;
-
-      component.items = wbsMockData;
 
       fixture.detectChanges();
 
@@ -208,9 +193,7 @@ describe('WorkBreakdownSelectionComponent', () => {
     });
 
     it('should not sort the items list alphabetically when a clear change is detected', () => {
-      fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
-      component = fixture.componentInstance;
-      component.items = wbsMockData;
+
       fixture.detectChanges();
 
       component.onNodeChange(null);
@@ -219,9 +202,7 @@ describe('WorkBreakdownSelectionComponent', () => {
     });
 
     it('should emit the node if isEditMode is true', () => {
-      fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
-      component = fixture.componentInstance;
-      component.items = wbsMockData;
+
       component.isEditMode = true;
       spyOn(component.itemChanged, 'emit');
       fixture.detectChanges();
@@ -233,9 +214,7 @@ describe('WorkBreakdownSelectionComponent', () => {
     });
 
     it('should not emit the node if isEditMode is false', () => {
-      fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
-      component = fixture.componentInstance;
-      component.items = wbsMockData;
+
       component.isEditMode = false;
       spyOn(component.itemChanged, 'emit');
       fixture.detectChanges();
@@ -248,8 +227,7 @@ describe('WorkBreakdownSelectionComponent', () => {
   });
 
   it('should emit onManageWbsOptionClicked on onManageWbsClicked()', () => {
-    fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
-    component = fixture.componentInstance;
+
     spyOn(component.onManageWbsOptionClicked, 'emit');
 
     component.onManageWbsClicked();
@@ -258,9 +236,7 @@ describe('WorkBreakdownSelectionComponent', () => {
   });
 
   it('The header text from "work breakdown section" should be "Work Breakdown"', () => {
-    const fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
-    component = fixture.componentInstance;
-    component.items = wbsMockData;
+
 
     const expectedHeader = 'Work Breakdown';
 
@@ -277,9 +253,7 @@ describe('WorkBreakdownSelectionComponent', () => {
   });
 
   it('The placeholder value from "work breakdown form" should be "Filter or add new tag"', () => {
-    const fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
-    component = fixture.componentInstance;
-    component.items = wbsMockData;
+
 
     const expectedPlaceholder = 'Filter or add new tag';
 
