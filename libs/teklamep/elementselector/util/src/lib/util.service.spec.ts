@@ -12,12 +12,11 @@ import { UtilsService } from './utils-service';
 import { UtilServiceMocks } from './util.service.mocks';
 import { SelectableItem } from './selectable-item';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
-import { FilterItem } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { getShapes, RectangularRoundShape, RectangularShape, RoundRectangularShape, RoundShape } from '..';
 
 describe('UtilsService', () => {
   let utilService: UtilsService;
-  const mockedShapes: FilterItem[] = [
+  const mockedShapes = [
     {
       id: RoundShape,
       name: RoundShape,
@@ -35,7 +34,7 @@ describe('UtilsService', () => {
       name: RectangularRoundShape,
     },
   ];
-  const mockedVentilationShapes: FilterItem[] = [
+  const mockedVentilationShapes = [
     {
       id: RoundShape,
       name: RoundShape,
@@ -45,7 +44,7 @@ describe('UtilsService', () => {
       name: RectangularShape,
     },
   ];
-  const mockedPipingShapes: FilterItem[] = [
+  const mockedPipingShapes = [
     {
       id: RoundShape,
       name: RoundShape,
