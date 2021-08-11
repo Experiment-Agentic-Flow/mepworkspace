@@ -80,10 +80,10 @@ describe('WbsEffects', () => {
     estimateRegion$: EMPTY,
     estimateIndustry$: EMPTY,
     get featureProWBS$() {
-      return of(false)
+      return of(false);
     },
     get featureProFixedWBS$() {
-      return of(false)
+      return of(false);
     },
   };
 
@@ -412,6 +412,95 @@ describe('WbsEffects', () => {
       );
       expect(selectorSpy).toHaveBeenCalledTimes(1);
     });
+
+    it('should call getRegionalWbsReferenceDataByTier with the Tier.Pro when both featureProWBS and featureProFixedWBS are true', () => {
+      actions$ = hot('a', { a: WbsActions.loadWbsReferenceDataSuccess([]) });
+
+      const wbsStateService = TestBed.inject(WbsStateService);
+      const region = 'US';
+      const industry = DiscriminatorIndustry.Electrical;
+      const tier = Tier.Pro;
+      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
+        of(<any>{ industry: industry, region: region })
+      );
+      spyOnProperty(wbsStateService, 'featureProWBS$').and.returnValue(of(true));
+      spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(true));
+      const wbsFacade = TestBed.inject(WbsFacade);
+      const wbsReferenceDataList: WbsReferenceData[] = [
+        {
+          forestId: 'testForestId',
+          id: 'testId',
+          industry: industry,
+          region: region,
+          treeId: 'testTreeId',
+          treeName: 'testTreeName',
+          tier: tier,
+          color: 'red',
+        },
+      ];
+      const selectorSpy = spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTier').and.returnValue(
+        of(wbsReferenceDataList)
+      );
+
+      effects = TestBed.inject(WbsEffects);
+
+      const expectedReferenceTreeIdList = wbsReferenceDataList.map<{ treeId: string; treeName: string }>((wbs) => {
+        return { treeId: wbs.treeId, treeName: wbs.treeName };
+      });
+
+      expect(effects.loadReferenceDataSuccess$).toBeObservable(
+        hot('a', { a: WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: expectedReferenceTreeIdList }) })
+      );
+      expect(selectorSpy).toHaveBeenCalledWith(region, tier);
+    });
+
+    using
+      .cases([false, false], [true, false], [false, true])
+      .it(
+        'should call getRegionalWbsReferenceDataByTier with the Tier.Base when one or both featureProWBS and featureProFixedWBS are false',
+        (featureProWBS, featureProFixedWBS) => {
+          actions$ = hot('a', { a: WbsActions.loadWbsReferenceDataSuccess([]) });
+
+          const wbsStateService = TestBed.inject(WbsStateService);
+          const region = 'US';
+          const industry = DiscriminatorIndustry.Electrical;
+          const tier = Tier.Base;
+          spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
+            of(<any>{ industry: industry, region: region })
+          );
+          spyOnProperty(wbsStateService, 'featureProWBS$').and.returnValue(of(featureProWBS));
+          spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(featureProFixedWBS));
+          const wbsFacade = TestBed.inject(WbsFacade);
+          const wbsReferenceDataList: WbsReferenceData[] = [
+            {
+              forestId: 'testForestId',
+              id: 'testId',
+              industry: industry,
+              region: region,
+              treeId: 'testTreeId',
+              treeName: 'testTreeName',
+              tier: tier,
+              color: 'red',
+            },
+          ];
+          const selectorSpy = spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTier').and.returnValue(
+            of(wbsReferenceDataList)
+          );
+
+          effects = TestBed.inject(WbsEffects);
+
+          const expectedReferenceTreeIdList = wbsReferenceDataList.map<{ treeId: string; treeName: string }>((wbs) => {
+            return { treeId: wbs.treeId, treeName: wbs.treeName };
+          });
+
+          expect(effects.loadReferenceDataSuccess$).toBeObservable(
+            hot('a', {
+              a: WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: expectedReferenceTreeIdList }),
+            })
+          );
+          expect(selectorSpy).toHaveBeenCalledWith(region, tier);
+        }
+      );
   });
 
   describe('loadNodes$', () => {
@@ -571,6 +660,105 @@ describe('WbsEffects', () => {
       expect(selectorSpy).toHaveBeenCalledTimes(1);
       expect(logsFacadeSpy).toHaveBeenCalledWith(fakeError, 'error');
     });
+
+    it('should call getWbsReferenceData with Tier.Pro and WorkBreakdown4 tree name when both featureProWBS and featureProFixedWBS are true', () => {
+      const industry = DiscriminatorIndustry.Mechanical;
+      const region = 'US';
+      const estimationSettings: EstimationSettings = {
+        wbsForestId: 'forestId99',
+      };
+      const wbsStateService = TestBed.inject(WbsStateService);
+      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
+        of(<any>{ estimationSettings: estimationSettings })
+      );
+      wbsStateService.estimateIndustry$ = of(industry);
+      wbsStateService.estimateRegion$ = of(region);
+      spyOnProperty(wbsStateService, 'featureProWBS$').and.returnValue(of(true));
+      spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(true));
+
+      const wbsFacade = TestBed.inject(WbsFacade);
+      const tier = Tier.Pro;
+      const treeName = 'WorkBreakdown4';
+      const wbsReferenceData: WbsReferenceData = {
+        forestId: 'forestId123',
+        id: 'testId',
+        industry: industry,
+        region: region,
+        treeId: 'treeId123',
+        treeName: treeName,
+        tier: tier,
+        color: 'red',
+      };
+      const selectorSpy = spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
+
+      const expectedNode: WbsNode = {
+        forestId: estimationSettings.wbsForestId,
+        treeId: wbsReferenceData.treeId,
+        id: null,
+        nodeName: 'nodeName',
+        deleted: false,
+      };
+      actions$ = hot('a', { a: WbsActions.prepareNodeCreation({ nodeName: expectedNode.nodeName }) });
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.prepareNodeCreation$).toBeObservable(
+        hot('a', { a: WbsActions.createNode({ node: expectedNode }) })
+      );
+      expect(selectorSpy).toHaveBeenCalledWith(region, industry, tier, treeName);
+    });
+
+    using
+      .cases([false, false], [true, false], [false, true])
+      .it(
+        'should call getWbsReferenceData with Tier.Base and Work Breakdown tree name when one or both featureProWBS and featureProFixedWBS are false',
+        (featureProWBS, featureProFixedWBS) => {
+          const industry = DiscriminatorIndustry.Mechanical;
+          const region = 'US';
+          const estimationSettings: EstimationSettings = {
+            wbsForestId: 'forestId99',
+          };
+          const wbsStateService = TestBed.inject(WbsStateService);
+          spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
+            of(<any>{ estimationSettings: estimationSettings })
+          );
+          wbsStateService.estimateIndustry$ = of(industry);
+          wbsStateService.estimateRegion$ = of(region);
+          spyOnProperty(wbsStateService, 'featureProWBS$').and.returnValue(of(featureProWBS));
+          spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(featureProFixedWBS));
+
+          const wbsFacade = TestBed.inject(WbsFacade);
+          const tier = Tier.Base;
+          const treeName = 'Work Breakdown';
+          const wbsReferenceData: WbsReferenceData = {
+            forestId: 'forestId123',
+            id: 'testId',
+            industry: industry,
+            region: region,
+            treeId: 'treeId123',
+            treeName: treeName,
+            tier: tier,
+            color: 'red',
+          };
+          const selectorSpy = spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
+
+          const expectedNode: WbsNode = {
+            forestId: estimationSettings.wbsForestId,
+            treeId: wbsReferenceData.treeId,
+            id: null,
+            nodeName: 'nodeName',
+            deleted: false,
+          };
+          actions$ = hot('a', { a: WbsActions.prepareNodeCreation({ nodeName: expectedNode.nodeName }) });
+
+          effects = TestBed.inject(WbsEffects);
+
+          expect(effects.prepareNodeCreation$).toBeObservable(
+            hot('a', { a: WbsActions.createNode({ node: expectedNode }) })
+          );
+          expect(selectorSpy).toHaveBeenCalledWith(region, industry, tier, treeName);
+        }
+      );
   });
 
   describe('createNode$', () => {

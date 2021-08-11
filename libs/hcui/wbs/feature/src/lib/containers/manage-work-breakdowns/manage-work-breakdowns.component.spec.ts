@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ManageWorkBreakdownsComponent } from './manage-work-breakdowns.component';
 import { WbsFacade, WbsReferenceData, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import { DiscriminatorIndustry, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Tier, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { using } from 'jasmine-test-cases';
@@ -580,6 +580,75 @@ describe('ManageWorkBreakdownsComponent', () => {
 
         expect(component.regionIndustryReferenceTreeId).toEqual(expectedResult);
       });
+
+    using
+      .cases([false, false], [true, false], [false, true])
+      .it(
+        'should call getWbsReferenceData with Tier.Base and Work Breakdown tree name when one or both featureProWBS and featureProFixedWBS are false',
+        (featureProWBS, featureProFixedWBS) => {
+          const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+          const industry = DiscriminatorIndustry.Mechanical;
+          const region = 'US';
+          spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of(region));
+          spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(industry));
+          spyOnProperty(wbsStateService, 'featureProWBS$').and.returnValue(of(featureProWBS));
+          spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(featureProFixedWBS));
+
+          const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+          const tier = Tier.Base;
+          const treeName = 'Work Breakdown';
+          const wbsReferenceData: WbsReferenceData = {
+            forestId: 'forestId123',
+            id: 'testId',
+            industry: industry,
+            region: region,
+            treeId: 'treeId123',
+            treeName: treeName,
+            tier: tier,
+            color: 'red',
+          };
+          const selectorSpy = spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
+
+          component.ngOnInit();
+          fixture.detectChanges();
+
+          const expectedResult = wbsReferenceData.treeId;
+          expect(component.regionIndustryReferenceTreeId).toEqual(expectedResult);
+          expect(selectorSpy).toHaveBeenCalledWith(region, industry, tier, treeName);
+        }
+      );
+
+    it('should call getWbsReferenceData with Tier.Pro and WorkBreakdown4 tree name when both featureProWBS and featureProFixedWBS are true', () => {
+      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+      const industry = DiscriminatorIndustry.Mechanical;
+      const region = 'US';
+      spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of(region));
+      spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(industry));
+      spyOnProperty(wbsStateService, 'featureProWBS$').and.returnValue(of(true));
+      spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(true));
+
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      const tier = Tier.Pro;
+      const treeName = 'WorkBreakdown4';
+      const wbsReferenceData: WbsReferenceData = {
+        forestId: 'forestId123',
+        id: 'testId',
+        industry: industry,
+        region: region,
+        treeId: 'treeId123',
+        treeName: treeName,
+        tier: tier,
+        color: 'red',
+      };
+      const selectorSpy = spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      const expectedResult = wbsReferenceData.treeId;
+      expect(component.regionIndustryReferenceTreeId).toEqual(expectedResult);
+      expect(selectorSpy).toHaveBeenCalledWith(region, industry, tier, treeName);
+    });
 
     it('should set the grid options', () => {
       const updateDataSourceSpy = spyOn(component, 'updateDataSource');
