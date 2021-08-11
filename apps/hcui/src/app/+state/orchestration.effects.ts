@@ -112,7 +112,7 @@ export class OrchestrationEffects {
   @Effect()
   priceUpdateApplied$ = this.actions$.pipe(
     ofType(SummaryActionTypes.ApplyPricingUpdateSuccess),
-    map((action: ApplyPricingUpdateSuccess) => new LoadEstimate(action.payload, false))
+    map((action: ApplyPricingUpdateSuccess) => new LoadEstimate(action.payload))
   );
 
   @Effect()
