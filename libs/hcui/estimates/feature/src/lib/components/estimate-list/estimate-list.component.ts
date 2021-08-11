@@ -71,6 +71,7 @@ export class EstimateListComponent implements OnInit, OnDestroy {
   private showBusySpinner: BehaviorSubject<boolean> = new BehaviorSubject(false);
   showBusySpinner$ = this.showBusySpinner.asObservable();
   featureWbs: boolean;
+  isNewEstimatesFeatureEnabled: boolean;
 
   constructor(
     readonly estimatesFacade: EstimatesFacade,
@@ -85,6 +86,9 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     });
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
+    });
+    this.stateService.featureFlagData$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
+      this.isNewEstimatesFeatureEnabled = data.TruEst_NewEstimates;
     });
   }
 
@@ -177,7 +181,7 @@ export class EstimateListComponent implements OnInit, OnDestroy {
 
     result.then((dialogResult: any) => {
       if (dialogResult) {
-        this.estimatesFacade.deleteEstimate(estimate.id);
+        this.estimatesFacade.deleteEstimate(estimate.id, this.isNewEstimatesFeatureEnabled);
       }
     });
   }
@@ -219,7 +223,7 @@ export class EstimateListComponent implements OnInit, OnDestroy {
       this.estimatesFacade.setEstimateDuplicateSpinnerVisibleStatus(true);
       this.isDuplicateEstimateSpinnerVisible$ = this.estimatesFacade.estimateDuplicateSpinnerVisibleStatus$;
 
-      this.estimatesFacade.duplicateEstimate(estimate);
+      this.estimatesFacade.duplicateEstimate(estimate, this.isNewEstimatesFeatureEnabled);
       if (this.featureWbs) {
         this.stateService.resetLastUserWbsNode();
       }
@@ -255,7 +259,7 @@ export class EstimateListComponent implements OnInit, OnDestroy {
 
     if (estimate.status !== statusKey) {
       estimate.status = statusKey;
-      this.estimatesFacade.editEstimateStatus(estimate, this.scheduledItemsFlag);
+      this.estimatesFacade.editEstimateStatus(estimate, this.scheduledItemsFlag, this.isNewEstimatesFeatureEnabled);
     }
   }
 

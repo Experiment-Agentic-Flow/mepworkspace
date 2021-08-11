@@ -112,7 +112,7 @@ export class OrchestrationEffects {
   @Effect()
   priceUpdateApplied$ = this.actions$.pipe(
     ofType(SummaryActionTypes.ApplyPricingUpdateSuccess),
-    map((action: ApplyPricingUpdateSuccess) => new LoadEstimate(action.payload))
+    map((action: ApplyPricingUpdateSuccess) => new LoadEstimate(action.payload, false))
   );
 
   @Effect()
@@ -202,8 +202,8 @@ export class OrchestrationEffects {
   @Effect()
   laborUnitsChanged$ = this.actions$.pipe(
     ofType(EstimatesActionTypes.LaborUnitsChanged),
-    withLatestFrom(this.licenseFacade.featureScheduleItems$),
-    switchMap(([action, featureScheduleItems]: [LaborUnitsChanged, boolean]) => {
+    withLatestFrom(this.licenseFacade.featureScheduleItems$, this.licenseFacade.featureNewEstimates$),
+    switchMap(([action, featureScheduleItems, featureNewEstimates]: [LaborUnitsChanged, boolean, boolean]) => {
       return this.estimateLineItemSummaryService
         .getEstimateLineItemsForPriceUpdate(action.payload.id, [Catalog.BuildingData])
         .pipe(
@@ -243,7 +243,12 @@ export class OrchestrationEffects {
             if (laborUpdated) {
               return this.estimateLineItemsLaborUpdated();
             } else {
-              return this.revertEditedEstimateLaborUnits(action.payload, action.oldLaborUnits, featureScheduleItems);
+              return this.revertEditedEstimateLaborUnits(
+                action.payload,
+                action.oldLaborUnits,
+                featureScheduleItems,
+                featureNewEstimates
+              );
             }
           })
         );
@@ -260,9 +265,18 @@ export class OrchestrationEffects {
     return [new ChangeLaborSavingStatus(false)];
   }
 
-  private revertEditedEstimateLaborUnits(estimate: Estimate, oldLaborUnits: LaborUnits, featureScheduleItems: boolean) {
+  private revertEditedEstimateLaborUnits(
+    estimate: Estimate,
+    oldLaborUnits: LaborUnits,
+    featureScheduleItems: boolean,
+    isNewEstimatesFeatureEnabled: boolean
+  ) {
     estimate.laborUnits = oldLaborUnits;
     this.toastService.error(this.translocoService.translate('estimates.laborUnitsUpdateError'));
-    return [new RevertEditedEstimateLaborUnits(estimate, featureScheduleItems), new ChangeLaborSavingStatus(false)];
+
+    return [
+      new RevertEditedEstimateLaborUnits(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled),
+      new ChangeLaborSavingStatus(false),
+    ];
   }
 }

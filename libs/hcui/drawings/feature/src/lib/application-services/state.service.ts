@@ -19,7 +19,7 @@ export abstract class StateService {
     abstract clearSession();
     abstract clearToken();
     abstract canDeleteDrawing(id: string): Observable<boolean>;
-    abstract saveEstimate(estimate, featureScheduleItems);
+    abstract saveEstimate(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled);
     abstract loadEstimate(id: string);
     abstract selectPhysicalDrawing(drawingId: string);
 }
