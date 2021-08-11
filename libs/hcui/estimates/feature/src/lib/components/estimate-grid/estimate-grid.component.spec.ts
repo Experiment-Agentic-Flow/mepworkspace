@@ -12,8 +12,6 @@ import { MockComponent } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('EstimateGridComponent', () => {
-  let component: EstimateGridComponent;
-  let fixture: ComponentFixture<EstimateGridComponent>;
   const gridConfigFactoryStub = {
     options: <any>{
       editing: {
@@ -57,28 +55,28 @@ describe('EstimateGridComponent', () => {
       status: 'Draft',
       contentLanguage: 'en',
     },
-      {
-        id: 'abcd',
-        name: 'ekp1',
-        isDeleted: false,
-        projectId: '',
-        estimateid: 'id1',
-        estimatorName: 'string',
-        dueDate: null,
-        createdDate: null,
-        firstDrawingThumbUri: 'string',
-        measurementSystem: null,
-        laborUnits: null,
-        priceUpdateAvailable: false,
-        datePriceUpdateAvailable: new Date(),
-        physicalDrawings: [],
-        currency: Currency.USD,
-        mcaaLaborChosen: true,
-        region: 'US',
-        industry: DiscriminatorIndustry.Mechanical,
-        status: 'Draft',
-        contentLanguage: 'en',
-      },
+    {
+      id: 'abcd',
+      name: 'ekp1',
+      isDeleted: false,
+      projectId: '',
+      estimateid: 'id1',
+      estimatorName: 'string',
+      dueDate: null,
+      createdDate: null,
+      firstDrawingThumbUri: 'string',
+      measurementSystem: null,
+      laborUnits: null,
+      priceUpdateAvailable: false,
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: [],
+      currency: Currency.USD,
+      mcaaLaborChosen: true,
+      region: 'US',
+      industry: DiscriminatorIndustry.Mechanical,
+      status: 'Draft',
+      contentLanguage: 'en',
+    },
   ];
 
   let estimatesFacadeStub: EstimatesFacade;
@@ -86,23 +84,19 @@ describe('EstimateGridComponent', () => {
     get allEstimates$() {
       return of(estimates);
     },
-    get loaded$() { return of(); },
+    get loaded$() {
+      return of();
+    },
   };
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [EstimateGridComponent,  MockComponent(MEPGridComponent)],
+      declarations: [EstimateGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: EstimateGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
       ],
     }).compileComponents();
-  });
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(EstimateGridComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {
@@ -173,7 +167,7 @@ describe('EstimateGridComponent', () => {
 
       tick(100);
 
-      expect(fixture.debugElement.query(By.css(".dx-datagrid-nodata"))).toEqual(null);
+      expect(fixture.debugElement.query(By.css('.dx-datagrid-nodata'))).toEqual(null);
     }));
   });
 });

@@ -19,7 +19,7 @@ describe('Service: EstimateGridConfig', () => {
   it('should create', inject([EstimateGridConfig], (service: EstimateGridConfig) => {
     expect(service).toBeTruthy();
   }));
-  it('should provide the right columns to Direct Costs grid', () => {
+  it('should provide the right columns to Estimate grid', () => {
     const dataFields = ['name', 'estimateid', 'status', 'createdDate'];
     const config = TestBed.inject(EstimateGridConfig);
 
