@@ -13,7 +13,8 @@ export class ProjectsGridColumnDefinition {
     dataField: 'name',
     caption: this.translocoService.translate('name'),
     cssClass: 'read-only-cell',
-    minWidth: 100
+    minWidth: 100,
+    width: "20%"
   });
 
   startDate = createColumnOptions({
@@ -23,7 +24,8 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('startDate'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    sortOrder:"desc"
+    sortOrder:"desc",
+    width: "20%"
   });
 
   endDate = createColumnOptions({
@@ -32,7 +34,8 @@ export class ProjectsGridColumnDefinition {
     format: this.translocoService.translate('dateFormat'),
     caption: this.translocoService.translate('endDate'),
     cssClass: 'read-only-cell',
-    minWidth: 100   
+    minWidth: 100,
+    width: "20%"
   });
 
   lastVisited = createColumnOptions({
@@ -42,6 +45,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('lastVisited'),
     cssClass: 'read-only-cell',
     minWidth: 100,
+    width: "20%"
   });
 
   //Havent decided if column should be in the grid yet
@@ -52,6 +56,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('modifiedOn'),
     cssClass: 'read-only-cell',
     minWidth: 100,
+    width: "20%"
   });
 
   modifiedBy = createColumnOptions({
@@ -59,5 +64,6 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('modifiedBy'),
     cssClass: 'read-only-cell',
     minWidth: 100,
+    width: "20%"
   });
 }

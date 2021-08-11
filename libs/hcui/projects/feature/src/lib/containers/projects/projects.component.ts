@@ -87,6 +87,8 @@ export class ProjectsComponent implements OnInit {
     this.gridOptions.wordWrapEnabled = true;
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.width = '100%',
+    this.gridOptions.columnResizingMode = 'nextColumn',
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
@@ -97,9 +99,10 @@ export class ProjectsComponent implements OnInit {
      {
         ...defaultDropDownButtonItem,
         text: "Create",
+        id: "createDropDownButton",
         items: [
           {
-            id: "project",
+            id: "projectMenuItem",
             text: "Project",
             itemClicked: (e) => {
               //e =  {id: "project", text: "Project"}  
@@ -107,7 +110,7 @@ export class ProjectsComponent implements OnInit {
             }
           },
           {
-            id: "estimate",
+            id: "estimateMenuItem",
             text: "Estimate",
             itemClicked: (e) => {            
              //e = {id: "estimate", text: "estimate"}      
@@ -120,10 +123,6 @@ export class ProjectsComponent implements OnInit {
 
      
     ];
-  }
-
-  onProjectSelected(e){
-    throw new Error('Method not implemented.');      
   }
 
 }

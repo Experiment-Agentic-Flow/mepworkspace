@@ -97,13 +97,13 @@ describe('ProjectsComponent', () => {
       }));
       expect(component.gridOptions.toolbarOptions.items[2].items[0]).toEqual(jasmine.objectContaining(
           {
-            id: "project",
+            id: "projectMenuItem",
             text: "Project",  
           }
       ));
       expect(component.gridOptions.toolbarOptions.items[2].items[1]).toEqual(jasmine.objectContaining(
         {
-          id: "estimate",
+          id: "estimateMenuItem",
           text: "Estimate",
         }));
     });
@@ -124,12 +124,6 @@ describe('ProjectsComponent', () => {
 
     it('Estimate item should throw not implemented error', () => {     
       expect(component.gridOptions.toolbarOptions.items[2].items[1].itemClicked).toThrowError("Method not implemented.")
-    });
-  });
-
-  describe('onProjectSelected', () => {
-    it('Project item should throw not implemented error', () => {     
-      expect(component.onProjectSelected).toThrowError("Method not implemented.")
     });
   });
 });
