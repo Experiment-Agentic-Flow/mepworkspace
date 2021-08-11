@@ -14,6 +14,7 @@ export interface MEPToolbarItem extends dxToolbarItem {
   tooltipText?: string;
   templateCssClass?: string;
   items?: DropDownButtonItem[];
+  id?: string;
 }
 
 export const defaultToolbarItem: MEPToolbarItem = {
