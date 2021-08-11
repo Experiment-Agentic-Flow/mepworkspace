@@ -14,13 +14,14 @@ import { EType } from '../enums/eType';
 import { Value } from '../set-extend/value.entity';
 import '@hcworkspace/teklamep/shared/set-extend'; // Global declared extension cannot be used without this import
 import * as msdsAttributes from './msds.attributes';
-import * as util from '@hcworkspace/teklamep/elementselector/util';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DataAccessMsdsService {
+  private readonly roundShape = 'Round';
+
   private readonly stringEmpty = '';
   private readonly noPropValue = '-';
 
@@ -251,7 +252,7 @@ export class DataAccessMsdsService {
     if (fitting && productLine) {
       const pageFilters = `CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`;
       const shapeFilter =
-        shape === util.RoundShape && discipline === UserConfig.PipeDiscipline ? null : `SearchTerm=${shape}`;
+        shape === this.roundShape && discipline === UserConfig.PipeDiscipline ? null : `SearchTerm=${shape}`;
       const categoryFilter = `Filters=${encodeURIComponent(`item.data.category="${fitting.toUpperCase()}"`)}`;
       const productLineFilter = `${encodeURIComponent(`&&item.data.productLine="${productLine}"`)}`;
       const url = `${this.baseUrl}ComponentCollections/list?${pageFilters}&${shapeFilter}&${categoryFilter}${productLineFilter}`;
