@@ -2,6 +2,10 @@ import { Action } from '@ngrx/store';
 import { Scale } from '../models/scale-model';
 import { Drawing } from '../models/drawing-model';
 import { UnitOfMeasure } from '../models/uom-model';
+import { UploadRequestResponse } from '../models/upload-request-response';
+import { UploadRequest } from '../models/upload-request';
+import { HttpEvent } from '@angular/common/http';
+import { Page } from '../models/conversion-result';
 
 export enum DrawingsActionTypes {
   // This action is dispatched by ngrx on boostrap
@@ -45,7 +49,19 @@ export enum DrawingsActionTypes {
   UnitsOfMeasurementLoaded = '[Drawing UoM] UoM Loaded',
   UnitsOfMeasurementLoadError = '[Drawing UoM] UoM Load Error',
   SelectUnitOfMeasurement = '[Drawing UoM] Select UoM',
-  ActiveEstimateChanged = '[Drawings] Active Estimate Changed'
+  ActiveEstimateChanged = '[Drawings] Active Estimate Changed',
+
+  // Serverless Conversion Actions
+  RequestUploadDrawingBatch = '[Drawings] Request a batch of upload urls',
+  RequestUploadDrawingBatchError = '[Drawings] Error Requesting a batch of upload urls',
+
+  UploadDrawing = '[Drawings] Upload New Drawing',
+  UploadDrawingError = '[Drawings] Upload Drawing Error',
+  UploadDrawingSuccess = '[Drawings] Upload Drawing Success',
+
+  QueryUploadedDrawings = '[Drawings] Query Uploaded Drawings',
+  QueryUploadedDrawingsError = '[Drawings] Query Uploaded Drawings Error',
+  QueryUploadedDrawingsSuccess = '[Drawings] Query Uploaded Drawings Success'
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -55,17 +71,17 @@ export class EffectsInit implements Action {
 
 export class LoadDrawings implements Action {
   readonly type = DrawingsActionTypes.LoadDrawings;
-  constructor(public estimateId: string) {}
+  constructor(public estimateId: string) { }
 }
 
 export class ConvertDrawing implements Action {
   readonly type = DrawingsActionTypes.ConvertDrawing;
-  constructor(public convertId: string, public filename: string, public estimateId: string, public userId: string) {}
+  constructor(public convertId: string, public filename: string, public estimateId: string, public userId: string) { }
 }
 
 export class ConvertDrawingError implements Action {
   readonly type = DrawingsActionTypes.ConvertDrawingError;
-  constructor(public error, public convertId) {}
+  constructor(public error, public convertId) { }
 }
 
 export class ConvertDrawingSuccess implements Action {
@@ -76,27 +92,27 @@ export class ConvertDrawingSuccess implements Action {
 
 export class DrawingsLoadError implements Action {
   readonly type = DrawingsActionTypes.DrawingsLoadError;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
 
 export class DrawingsLoaded implements Action {
   readonly type = DrawingsActionTypes.DrawingsLoaded;
-  constructor(public payload: Drawing[]) {}
+  constructor(public payload: Drawing[]) { }
 }
 
 export class SelectDrawing implements Action {
   readonly type = DrawingsActionTypes.SelectDrawing;
-  constructor(public drawingId: string) {}
+  constructor(public drawingId: string) { }
 }
 
 export class ClearSelectedDrawing implements Action {
   readonly type = DrawingsActionTypes.ClearSelectedDrawing;
-  constructor() {}
+  constructor() { }
 }
 
 export class DeleteDrawing implements Action {
   readonly type = DrawingsActionTypes.DeleteDrawing;
-  constructor(public drawingId: string) {}
+  constructor(public drawingId: string) { }
 }
 
 export class DeleteDrawingSuccess implements Action {
@@ -106,105 +122,149 @@ export class DeleteDrawingSuccess implements Action {
 
 export class EditDrawingName implements Action {
   readonly type = DrawingsActionTypes.EditDrawingName;
-  constructor(public drawingId: string, public newName: string, public oldName: string) {}
+  constructor(public drawingId: string, public newName: string, public oldName: string) { }
 }
 
 export class EditDrawingNameError implements Action {
   readonly type = DrawingsActionTypes.EditDrawingNameError;
-  constructor(public drawingId: string, public oldName: string) {}
+  constructor(public drawingId: string, public oldName: string) { }
 }
 
 export class EditDrawingOrder implements Action {
   readonly type = DrawingsActionTypes.EditDrawingOrder;
-  constructor(public id: string, public newValue: number, public oldValue: number) {}
+  constructor(public id: string, public newValue: number, public oldValue: number) { }
 }
 
 export class EditDrawingOrderError implements Action {
   readonly type = DrawingsActionTypes.EditDrawingOrderError;
-  constructor(public id: string, public oldValue: number) {}
+  constructor(public id: string, public oldValue: number) { }
 }
 
 export class EditDrawingRotation implements Action {
   readonly type = DrawingsActionTypes.EditDrawingRotation;
-  constructor(public drawingId: string, public newRotation: any, public oldRotation: any) {}
+  constructor(public drawingId: string, public newRotation: any, public oldRotation: any) { }
 }
 
 export class EditDrawingRotationError implements Action {
   readonly type = DrawingsActionTypes.EditDrawingRotationError;
-  constructor(public drawingId: string, public oldRotation: any) {}
+  constructor(public drawingId: string, public oldRotation: any) { }
 }
 
 
 //TODO verify that drawing scales should be included with drawings or placed somewhere else...
 export class EditDrawingScale implements Action {
   readonly type = DrawingsActionTypes.EditDrawingScale;
-  constructor(public drawingId: string, public newScale: Scale, public oldScaleId: string) {}
+  constructor(public drawingId: string, public newScale: Scale, public oldScaleId: string) { }
 }
 
 export class EditDrawingScaleError implements Action {
   readonly type = DrawingsActionTypes.EditDrawingScaleError;
-  constructor(public drawingId: string, public oldScaleId: string) {}
+  constructor(public drawingId: string, public oldScaleId: string) { }
 }
 
 export class LoadDrawingScales implements Action {
   readonly type = DrawingsActionTypes.LoadDrawingScales;
-  constructor() {}
+  constructor() { }
 }
 
 export class DrawingScalesLoaded implements Action {
   readonly type = DrawingsActionTypes.DrawingScalesLoaded;
-  constructor(public payload: Scale[]) {}
+  constructor(public payload: Scale[]) { }
 }
 
 export class DrawingScalesLoadError implements Action {
   readonly type = DrawingsActionTypes.DrawingScalesLoadError;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
 
 export class SelectDrawingScale implements Action {
   readonly type = DrawingsActionTypes.SelectDrawingScale;
-  constructor(public scaleId: string) {}
+  constructor(public scaleId: string) { }
 }
 
 export class SetCalibratedDrawingScale implements Action {
   readonly type = DrawingsActionTypes.SetCalibratedDrawingScale;
-  constructor(public calibratedScale: Scale) {}
+  constructor(public calibratedScale: Scale) { }
 }
 
 export class SaveCalibratedDrawingScale implements Action {
   readonly type = DrawingsActionTypes.SaveCalibratedDrawingScale;
-  constructor(public calibratedScale: Scale) {}
+  constructor(public calibratedScale: Scale) { }
 }
 
 export class CalibratedScaleSaved implements Action {
   readonly type = DrawingsActionTypes.CalibratedScaleSaved;
-  constructor(public calibratedScale: Scale) {}
+  constructor(public calibratedScale: Scale) { }
 }
 
 export class SaveCalibratedDrawingScaleError implements Action {
   readonly type = DrawingsActionTypes.SaveCalibratedDrawingScaleError;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
 
 //TODO verify that units of measurement should be included with drawings or placed somewhere else...
 export class LoadUnitsOfMeasurement implements Action {
   readonly type = DrawingsActionTypes.LoadUnitsOfMeasurement;
-  constructor() {}
+  constructor() { }
 }
 
 export class UnitsOfMeasurementLoaded implements Action {
   readonly type = DrawingsActionTypes.UnitsOfMeasurementLoaded;
-  constructor(public payload: UnitOfMeasure[]) {}
+  constructor(public payload: UnitOfMeasure[]) { }
 }
 
 export class UnitsOfMeasurementLoadError implements Action {
   readonly type = DrawingsActionTypes.UnitsOfMeasurementLoadError;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
 
 export class SelectUnitOfMeasurement implements Action {
   readonly type = DrawingsActionTypes.SelectUnitOfMeasurement;
-  constructor(public scaleId: string) {}
+  constructor(public scaleId: string) { }
+}
+
+
+// Conversion Serverless
+export class RequestUploadDrawingBatch implements Action {
+  readonly type = DrawingsActionTypes.RequestUploadDrawingBatch;
+  constructor(public requests: UploadRequest) { }
+}
+
+export class RequestUploadDrawingBatchError implements Action {
+  readonly type = DrawingsActionTypes.RequestUploadDrawingBatchError;
+  constructor(public error) { }
+}
+
+export class UploadDrawing implements Action {
+  readonly type = DrawingsActionTypes.UploadDrawing;
+  constructor(public response: UploadRequestResponse[], public files: File[]) { }
+}
+
+export class UploadDrawingError implements Action {
+  readonly type = DrawingsActionTypes.UploadDrawingError;
+  constructor(public error) { }
+}
+
+export class UploadDrawingSuccess implements Action {
+  readonly type = DrawingsActionTypes.UploadDrawingSuccess;
+
+  constructor(public uploadedList: any[]) { }
+}
+
+export class QueryUploadedDrawings implements Action {
+  readonly type = DrawingsActionTypes.QueryUploadedDrawings;
+  constructor(public conversionId: string, public estimateId: string) { }
+}
+
+export class QueryUploadedDrawingsError implements Action {
+  readonly type = DrawingsActionTypes.QueryUploadedDrawingsError;
+  constructor(public error) { }
+}
+
+export class QueryUploadedDrawingsSuccess implements Action {
+  readonly type = DrawingsActionTypes.QueryUploadedDrawingsSuccess;
+
+  constructor(public drawingUploadStatus: Page[]) { }
 }
 
 export class SelectDrawingIds implements Action {
@@ -229,6 +289,11 @@ export type DrawingsAction =
   | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
   | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded
   | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement
+  | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError
+  // Conversion Serverless
+  | RequestUploadDrawingBatch | RequestUploadDrawingBatchError
+  | UploadDrawing | UploadDrawingError | UploadDrawingSuccess
+  | QueryUploadedDrawings | QueryUploadedDrawingsError | QueryUploadedDrawingsSuccess
   | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError | SelectDrawingIds | ClearSelectedDrawingIds;
 
 export const fromDrawingsActions = {
@@ -271,5 +336,17 @@ export const fromDrawingsActions = {
   LoadUnitsOfMeasurement,
   UnitsOfMeasurementLoaded,
   UnitsOfMeasurementLoadError,
-  SelectUnitOfMeasurement
+  SelectUnitOfMeasurement,
+
+  // Conversion Serverless
+  RequestUploadDrawingBatch,
+  RequestUploadDrawingBatchError,
+
+  UploadDrawing,
+  UploadDrawingError,
+  UploadDrawingSuccess,
+
+  QueryUploadedDrawings,
+  QueryUploadedDrawingsError,
+  QueryUploadedDrawingsSuccess
 };
