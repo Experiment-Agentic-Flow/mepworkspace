@@ -20,7 +20,7 @@
 
     <div id="estimatePopupContent" *dxTemplate="let data of 'content'">
       <dx-scroll-view [height]="'auto'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
-        <form [formGroup]="estimateForm" id="formEstimate">
+        <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
           <input type="hidden" name="id" formControlName="id" />
           <div class="form-group">
             <label class="theme-input-label t-input-required-asterisk">{{ t('estimates.estimateNameLabel') }}</label>
@@ -28,11 +28,17 @@
               #estimateName
               id="estimateName"
               class="theme-input"
+              [class.invalid]="showWarningForInvalidEstimateName"
               name="estimateName"
               formControlName="estimateName"
               [placeholder]="t('estimates.estimateNamePlaceholder')"
               clearButton
             />
+            <div>
+              <label class="theme-input-error-message" *ngIf="showWarningForInvalidEstimateName">
+                {{ t('nameRequired') }}
+              </label>
+            </div>
           </div>
 
           <div class="form-group">
@@ -131,13 +137,18 @@
     </div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-secondary" id="btnCancelNewEstimate" form="estimatesForm" (click)="closePopUp()">
+      <button class="theme-button-secondary" id="btnCancelNewEstimate" (click)="closePopUp()">
         {{ t('cancel') }}
       </button>
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-primary" id="btnCreateNewEstimate" form="estimatesForm" (click)="closePopUp()">
+      <button
+        class="theme-button-primary"
+        id="btnCreateNewEstimate"
+        form="formEstimate"
+        type="submit"
+      >
         {{ t('create') }}
       </button>
     </dxi-toolbar-item>

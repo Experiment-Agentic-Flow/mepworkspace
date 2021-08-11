@@ -66,6 +66,7 @@
     "metricMeasurementUnits": "Metric (centimeters, meters)",
     "imperialMeasurementUnits": "Imperial (feet, inches)",
     "createEstimateButton": "Create estimate",
+    "nameRequired": "Name is required",
     "saveEstimateButton": "Save estimate",
     "estimateNameLength": "Estimate name cannot exceed 100 characters",
     "estimateNameRequired": "Estimate name is required",
