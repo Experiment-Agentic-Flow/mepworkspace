@@ -15,7 +15,7 @@ import {
   FetchThumbNails,
   EditEstimateStatus,
   ClearSelectedEstimate,
-  ChangeLaborSavingStatus,
+  ChangeLaborSavingStatus
 } from './estimates.actions';
 import { Estimate, DuplicateEstimateViewModel } from '../models';
 import { BehaviorSubject } from 'rxjs';

@@ -16,6 +16,7 @@ import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsigh
 import { take } from 'rxjs/operators';
 import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils/helpers';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
+import { ductCategories, getShapes, pipeCategories } from '@hcworkspace/teklamep/elementselector/util';
 
 @Component({
   selector: 'hcworkspace-element-selector-filters',
@@ -26,12 +27,14 @@ export class FiltersComponent implements OnInit {
   categories = new Array<FilterItem>();
 
   disciplines: FilterItem[] = [];
+  shapes: FilterItem[] = [];
   searchModeOption = 'contains';
 
   searchExprOption = 'name';
   searchTimeoutOption = 0;
   minSearchLengthOption = 0;
   currentDiscipline: FilterItem;
+  currentShape: FilterItem;
   currentFitting: FilterItem;
   showDataBeforeSearchOption = false;
   currentElement: any;
@@ -43,7 +46,7 @@ export class FiltersComponent implements OnInit {
   constructor(
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
     private readonly translocoService: TranslocoService,
-    private readonly aptrinsicService: AptrinsicService,
+    private readonly aptrinsicService: AptrinsicService
   ) {}
 
   ngOnInit() {
@@ -62,6 +65,15 @@ export class FiltersComponent implements OnInit {
     this.filtersStore.pipe(select(fromESShellReducer.getDiscipline)).subscribe((data) => {
       this.currentDiscipline = this.disciplines.find(e => e.id === data.discipline);
     })
+
+    if (util.shapes && util.shapes.size > 0) {
+      this.filtersStore.pipe(select(fromESShellReducer.getShape)).subscribe((data) => {
+        if (data.shape) {
+          this.currentShape = data.shape;
+        }
+      });
+      this.shapes = [...util.getShapes()];
+    }
   }
 
   /**
@@ -83,7 +95,7 @@ export class FiltersComponent implements OnInit {
                 return f.id === fitting;
               }) || this.categories[0];
 
-            if (UserConfig.PipesCategory === fitting) {
+            if (pipeCategories.has(fitting) || ductCategories.has(fitting)) {
               this.isFitting = false;
             }
           }
@@ -101,9 +113,40 @@ export class FiltersComponent implements OnInit {
 
     if (!this.currentDiscipline || (this.currentDiscipline && this.currentDiscipline.name !== event.itemData.name)) {
       this.currentDiscipline = event.itemData;
+      if (this.currentDiscipline.name === UserConfig.PipeDiscipline) {
+        this.currentShape = getShapes().find((value) => value.name === 'Round');
+        this.filtersStore.dispatch(
+          fromESShellAction.changeShape({
+            newShape: this.currentShape,
+          })
+        );
+      }
       this.filtersStore.dispatch(
         fromESShellAction.changeDiscipline({
           newDiscipline: event.itemData.id,
+        })
+      );
+    }
+    this.filtersStore.dispatch(
+      fromESShellAction.initializeFilters({
+        editComponent: null,
+      })
+    );
+  }
+
+  /**
+   * Selects shape
+   */
+  selectShape(event: any) {
+    if (!event.itemData) {
+      return;
+    }
+
+    if (!this.currentShape || (this.currentShape && this.currentShape.name !== event.itemData.name)) {
+      this.currentShape = event.itemData;
+      this.filtersStore.dispatch(
+        fromESShellAction.changeShape({
+          newShape: event.itemData,
         })
       );
     }

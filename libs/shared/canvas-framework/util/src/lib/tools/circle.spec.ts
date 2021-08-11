@@ -1,6 +1,8 @@
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
+import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
@@ -11,20 +13,32 @@ import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extension
 import CircleTool from './circle';
 
 describe('Circle Tool', () => {
+  let spyResult: any;
+
   beforeEach(() => {
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
-    
+
     ActiveTool.tool.name = 'circle';
     CircleTool.bindToolCircle();
+
+    spyResult = {
+      ObjectFactory: {
+        buildCircle: AnnotationsHelper.generateAnnotationObjects_circles(1, {
+          groupType: AnnotationsConstants.GROUP_TYPE.circle,
+        })[0],
+      },
+    };
 
     spyOn(ActiveCanvas.circleAreaText, 'set');
     spyOn(ActiveCanvas.circleLengthText, 'set');
 
     spyOn(Calculate, 'setCircleDimensions');
 
-    spyOn(ObjectFactory, 'buildCircle').and.callFake(() => new fabric.Circle());
+    spyOn(ObjectFactory, 'buildCircle').and.callFake(() => spyResult.ObjectFactory.buildCircle);
 
+    spyOn(Utilities, 'displayAreaAndPerimeter').and.callThrough();
+    spyOn(Utilities, 'getDetailScale').and.returnValue({} as any);
     spyOn(Utilities, 'setObjectSpecialStyle');
   });
 
@@ -32,6 +46,7 @@ describe('Circle Tool', () => {
     it('should set text for area', () => {
       (Calculate.setCircleDimensions as jasmine.Spy).and.callFake((circle) => {
         circle.area = 12.34;
+        circle.length = 43.21;
       });
       Config.DRAWINGSCALE.scaleType = 'Scaled';
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
@@ -43,10 +58,13 @@ describe('Circle Tool', () => {
       expect(ActiveCanvas.circleAreaText.set).toHaveBeenCalled();
       const areaTextOptions = (ActiveCanvas.circleAreaText.set as jasmine.Spy).calls.mostRecent().args[0];
       expect(areaTextOptions.text).toBe('Area: 12.34ft');
+
+      expect(Utilities.displayAreaAndPerimeter).toHaveBeenCalledWith(spyResult.ObjectFactory.buildCircle);
     });
 
     it('should set text for perimeter', () => {
       (Calculate.setCircleDimensions as jasmine.Spy).and.callFake((circle) => {
+        circle.area = 12.34;
         circle.length = 43.21;
       });
       Config.DRAWINGSCALE.scaleType = 'Scaled';
@@ -59,6 +77,8 @@ describe('Circle Tool', () => {
       expect(ActiveCanvas.circleLengthText.set).toHaveBeenCalled();
       const perimeterTextOptions = (ActiveCanvas.circleLengthText.set as jasmine.Spy).calls.mostRecent().args[0];
       expect(perimeterTextOptions.text).toBe('Perimeter: 43.21m');
+
+      expect(Utilities.displayAreaAndPerimeter).toHaveBeenCalledWith(spyResult.ObjectFactory.buildCircle);
     });
   });
 });

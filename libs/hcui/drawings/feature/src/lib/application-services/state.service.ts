@@ -6,6 +6,7 @@ export abstract class StateService {
     abstract userId$: Observable<string>;
     abstract featureFlags$: Observable<any>;
     abstract featureScheduleItems$: Observable<boolean>;
+    abstract featureServerlessConversion$: Observable<boolean>;
     abstract accessToken$: Observable<string>;
     abstract selectedEstimateLoaded$: Observable<boolean>;
     abstract selectedEstimateId$: Observable<string>;

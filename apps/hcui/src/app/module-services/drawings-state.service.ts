@@ -16,6 +16,7 @@ export class DrawingsStateService extends StateService {
   physicalDrawings$: Observable<PhysicalDrawing[]>;
   featureFlags$: Observable<any>;
   featureScheduleItems$: Observable<boolean>;
+  featureServerlessConversion$: Observable<boolean>;
   selectedEstimateId$: Observable<string>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimateLoaded$: Observable<boolean>;
@@ -44,6 +45,7 @@ export class DrawingsStateService extends StateService {
     this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.featureScheduleItems$ = this.licenseFacade.featureScheduleItems$;
+    this.featureServerlessConversion$ = licenseFacade.featureServerlessConversion$;
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
   }
 

@@ -129,6 +129,10 @@ describe('ElementSelectorShellComponent', () => {
     },
     Filters: {
       discipline: 'test_discipline',
+      shape: {
+        id: 'test_shape',
+        name: 'test_shape',
+      },
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
       fittingsList: ['test-fitting'],
@@ -275,7 +279,7 @@ describe('ElementSelectorShellComponent', () => {
     spyOn(component as any, 'setNumberOfPropertyColumns').and.callFake(() => {});
     spyOn(component as any, 'loadEditComponent').and.callFake(() => {});
     spyOn(component as any, 'setSelectedItem').and.callFake(() => {});
-    spyOnProperty(UserConfig, 'Category').and.returnValue(UserConfig.PipesCategory);
+    spyOnProperty(UserConfig, 'Category').and.returnValue(UserConfig.OpenMode);
     spyOn((component as any).userInfoStore, 'dispatch');
 
     component.ngOnInit();

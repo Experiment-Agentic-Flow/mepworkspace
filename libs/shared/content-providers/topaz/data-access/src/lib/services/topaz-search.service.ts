@@ -71,7 +71,7 @@ export class TopazSearchService {
   }
 
   doRequest<T>({searchWords, pageNumber, pageSize}): Observable<HttpResponse<TopazSearchResponse>> {
-    const url = `${this.config.topazURI}/Components?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${searchWords}`;
+    const url = `${this.config.topazURI}/Components?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${searchWords}&searchMode=AND`;
     return this.httpClient.get<TopazSearchResponse>(url, { observe: 'response' });
   }
 

@@ -19,7 +19,6 @@ import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcu
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { EstimateItemHelper } from '../services/estimate-item-helper.service';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{
@@ -72,7 +71,6 @@ describe('GraphicalTakeoffStateService', () => {
 
     const licenseFacadeStub = <any>{
       featureWBS$: of(false),
-      featureBaseManageWBS$: of(false),
       featureFlagData$: of(),
     };
 
@@ -83,11 +81,6 @@ describe('GraphicalTakeoffStateService', () => {
       },
       isManageWbsSliderOpened$: of(),
       toggleManageWbsSlider() {},
-    };
-
-    const estimateItemHelperStub: EstimateItemHelper = <any>{
-      addEstimateItem() {},
-      buildItemWbsMetadata() {},
     };
 
     TestBed.configureTestingModule({
@@ -106,10 +99,6 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
-        {
-          provide: EstimateItemHelper,
-          useFactory: () => estimateItemHelperStub,
-        },
       ],
     });
   });
@@ -224,18 +213,18 @@ describe('GraphicalTakeoffStateService', () => {
     expect(result[0]).toEqual('$');
   });
 
-  it('should call addEstimateItem on the estimateItemHelper when addEstimateItem is called', () => {
-    const estimateItemHelperStub = TestBed.inject(EstimateItemHelper) as EstimateItemHelper;
-    estimateItemHelperStub.addEstimateItem = () => {};
+  it('should call saveLineItem on EstimateTakeoffFacade when saveLineItem is called', () => {
+    const estimateTakeoffFacadeStub = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacadeStub.saveLineItem = () => {};
 
-    const addEstimateItemSpy = spyOn(estimateItemHelperStub, 'addEstimateItem');
+    const saveLineItemSpy = spyOn(estimateTakeoffFacadeStub, 'saveLineItem');
     const subject = TestBed.inject(GraphicalTakeoffStateService);
     const wbsNode = <WbsNode>{ id: 'node123', nodeName: 'Level x', treeId: 'tree11', forestId: 'forest22' };
     const estimateItem = <EstimateLineItem>{ estimateId: '123', wbsMetadata: {} };
 
-    subject.addEstimateItem(estimateItem, wbsNode);
+    subject.saveLineItem(estimateItem, wbsNode, true);
 
-    expect(addEstimateItemSpy).toHaveBeenCalledWith(estimateItem, wbsNode);
+    expect(saveLineItemSpy).toHaveBeenCalledWith(estimateItem, wbsNode, true);
   });
 
   it('should set lastUsedNode$ with the lastUsedNode$ from WbsFacade', () => {
@@ -404,18 +393,6 @@ describe('GraphicalTakeoffStateService', () => {
     subject.saveNonTakeoffAnnotations(annotationGroup);
 
     expect(facadeSpy).toHaveBeenCalledWith(annotationGroup);
-  });
-
-  it('should return featureBaseManageWBS$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureBaseManageWBS$ = of(true);
-
-    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-    const emit = [];
-    subject.isBaseManageWbsEnabled$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
   });
 
   it('should return isManageWbsSliderOpened$ from WbsFacade', () => {
