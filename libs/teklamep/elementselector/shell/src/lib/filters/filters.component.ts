@@ -95,7 +95,7 @@ export class FiltersComponent implements OnInit {
             if (pipeCategories.has(fitting) || ductCategories.has(fitting)) {
               this.isFitting = false;
             }
-            this.shapes = [...util.getShapes(this.currentDiscipline.name, fitting)];
+            this.shapes = [...util.getShapes(this.currentDiscipline?.name, fitting)];
           }
         });
     }
