@@ -43,6 +43,11 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
   ],
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  features: {
+    copyPasteAnnotations: false,
+    drawingList: false,
+    newScales: false,
+  },
 
   get ampURI() {
     return "https://ecom-stg.trimblepaas.com/account";
@@ -62,6 +67,9 @@ export const environment: IEnvironment = {
   get authorizationURI() {
     return "https://dev-services.trimbleplatform.ninja/authorizations";
   },
+  get azureSignalRConnectionInfoURI() {
+    return "https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection";
+  },
   get closeoutURI() {
     return "https://dev-services.trimbleplatform.ninja/closeouts";
     //return "http://localhost:50011/closeouts";
@@ -77,6 +85,9 @@ export const environment: IEnvironment = {
     return "https://dev-services.trimbleplatform.ninja/contacts/contact";
     //return "http://localhost:49791/contacts/contact";
   },
+  get drawingConvertServerlessURI() {
+    return "https://dev-mepplatform.azure-api.net/conversionserverless";
+   },
   get drawingConvertURI() {
     return "https://dev-services.trimbleplatform.ninja/conversions";
   },
@@ -156,6 +167,10 @@ export const environment: IEnvironment = {
   get pricingUpdateURI() {
     return "https://dev-services.trimbleplatform.ninja/priceupdates";
     //return "http://localhost:49769/priceupdates";
+  },
+  get scalesURI() {
+    return "https://dev-services.trimbleplatform.ninja/drawings/scales";
+    //return 'http://localhost:29791/drawings/scales';
   },
   get scheduleItemsURI() {
     return "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem";

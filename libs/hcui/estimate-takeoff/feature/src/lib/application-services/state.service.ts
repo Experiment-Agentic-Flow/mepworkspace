@@ -26,15 +26,12 @@ export abstract class StateService {
   abstract nodesLoaded$: Observable<boolean>;
   abstract userId$: Observable<string>;
   abstract lastUsedNode$: Observable<WbsNode>;
-  abstract isBaseManageWbsEnabled$: Observable<boolean>;
   abstract isManageWbsSliderOpened$: Observable<boolean>;
   abstract featureServerSideCalculations$: Observable<boolean>;
   abstract isEditCustomItemsEnabled$: Observable<boolean>;
   abstract allDrawings$: Observable<Drawing[]>;
   abstract isCustomizeAssemblyEnabled$: Observable<boolean>;
   abstract selectedDrawing$: Observable<Drawing>;
-  abstract prepareWbsNodeCreation(nodeName: string);
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
-  abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode);
   abstract toggleManageWbsSlider(isOpened: boolean);
 }

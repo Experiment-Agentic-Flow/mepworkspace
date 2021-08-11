@@ -15,15 +15,19 @@ export interface IEnvironment {
     readonly productSKUs: Array<Product>;
     readonly trialproductSKUs: Array<Product>;
     readonly regionLocales: LocalesRecord;
+    readonly features: IEnvironmentFeatures;
+
     readonly ampURI: string;
     readonly annotationsURI: string;
     readonly applicationSettingsURI: string;
     readonly authenticationURI: string;
     readonly authorizationURI: string;
+    readonly azureSignalRConnectionInfoURI: string;
     readonly closeoutURI: string;
     readonly connectEcomURI: string;
     readonly consumerURI: string;
     readonly contactsURI: string;
+    readonly drawingConvertServerlessURI: string;
     readonly drawingConvertURI: string;
     readonly drawingScalesURI: string;
     readonly drawingsURI: string;
@@ -46,6 +50,7 @@ export interface IEnvironment {
     readonly organizerURI: string;
     readonly picklistURI: string;
     readonly pricingUpdateURI: string;
+    readonly scalesURI: string;
     readonly scheduleItemsURI: string;
     readonly sitesURI: string;
     readonly symbolPointsURI: string;
@@ -58,7 +63,12 @@ export interface IEnvironment {
     readonly topazURI: string;
     readonly trimbleEcom: string;
     readonly wbsReferenceDataURI: string;
+}
 
+interface IEnvironmentFeatures {
+    copyPasteAnnotations: boolean;
+    drawingList: boolean;
+    newScales: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -77,16 +87,19 @@ export class IEnvironmentTest implements IEnvironment {
     productSKUs = null;
     trialproductSKUs = null;
     regionLocales = null;
+    features = null;
 
     ampURI = null;
     annotationsURI = null;
     applicationSettingsURI = null;
     authenticationURI = null;
     authorizationURI = null;
+    azureSignalRConnectionInfoURI = null;
     closeoutURI = null;
     connectEcomURI = null;
     consumerURI = null;
     contactsURI = null;
+    drawingConvertServerlessURI = null;
     drawingConvertURI = null;
     drawingScalesURI = null;
     drawingsURI = null;
@@ -109,6 +122,7 @@ export class IEnvironmentTest implements IEnvironment {
     organizerURI = null;
     picklistURI = null;
     pricingUpdateURI = null;
+    scalesURI = null;
     scheduleItemsURI = null;
     sitesURI = null;
     symbolPointsURI = null;

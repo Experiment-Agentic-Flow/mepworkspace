@@ -104,4 +104,5 @@ export class SystemsPage {
   public async ReturnCustomSystemText(nameToFind) {
     return await this.EventHandler.LoopThroughElements(this.CustomSystemText, nameToFind, true);
   }
+
 } // end SystemsPage
