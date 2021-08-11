@@ -48,6 +48,7 @@ export class ApiErrorEstimates implements Action {
 
 export class LoadEstimates implements Action {
   readonly type = EstimatesActionTypes.LoadEstimates;
+  constructor(public isNewEstimatesFeatureEnabled: boolean) {}
 }
 
 export class FetchThumbNails implements Action {
@@ -77,7 +78,7 @@ export class EstimatesLoadError implements Action {
 
 export class CreateEstimate implements Action {
   readonly type = EstimatesActionTypes.CreateEstimate;
-  constructor(public payload: Estimate, public featureScheduleItems: boolean) {}
+  constructor(public payload: Estimate, public featureScheduleItems: boolean, public isNewEstimatesFeatureEnabled: boolean) {}
 }
 
 export class EstimateCreateError implements Action {
@@ -97,7 +98,7 @@ export class EstimateSelected implements Action {
 
 export class EstimateDelete implements Action {
   readonly type = EstimatesActionTypes.EstimateDelete;
-  constructor(public id: string) {}
+  constructor(public id: string, public isNewEstimatesFeatureEnabled: boolean) {}
 }
 
 export class EstimateDeleted implements Action {
@@ -126,7 +127,7 @@ export class EstimatesSavedError implements Action {
 
 export class EditEstimate implements Action {
   readonly type = EstimatesActionTypes.EditEstimate;
-  constructor(public payload: Estimate, public featureScheduleItems: boolean) {}
+  constructor(public payload: Estimate, public featureScheduleItems: boolean, public isNewEstimatesFeatureEnabled: boolean) {}
 }
 
 export class EditEstimateError implements Action {
@@ -141,7 +142,7 @@ export class EstimateEdited implements Action {
 
 export class DuplicateEstimate implements Action {
   readonly type = EstimatesActionTypes.DuplicateEstimate;
-  constructor(public payload: DuplicateEstimateViewModel) {}
+  constructor(public payload: DuplicateEstimateViewModel, public isNewEstimatesFeatureEnabled: boolean) {}
 }
 
 export class EstimateDuplicated implements Action {
@@ -175,7 +176,7 @@ export class SelectPhysicalDrawing implements Action {
 
 export class EditEstimateStatus implements Action {
   readonly type = EstimatesActionTypes.EditEstimateStatus;
-  constructor(public payload: Estimate, public featureScheduleItems: boolean) {}
+  constructor(public payload: Estimate, public featureScheduleItems: boolean, public isNewEstimatesFeatureEnabled: boolean) {}
 }
 
 export class ClearSelectedEstimate implements Action {
@@ -194,7 +195,7 @@ export class LaborUnitsChanged implements Action {
 
 export class RevertEditedEstimateLaborUnits implements Action {
   readonly type = EstimatesActionTypes.RevertEditedEstimateLaborUnits;
-  constructor(public payload: Estimate, public featureScheduleItems: boolean) {}
+  constructor(public payload: Estimate, public featureScheduleItems: boolean, public isNewEstimatesFeatureEnabled: boolean) {}
 }
 
 export type EstimatesAction =
