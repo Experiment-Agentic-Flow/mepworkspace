@@ -63,6 +63,8 @@
     "dateAndTime": "Estimate due date & time",
     "select": "Select",
     "measurementUnits": "Measurement Units",
+    "metricMeasurementUnits": "Metric (centimeters, meters)",
+    "imperialMeasurementUnits": "Imperial (feet, inches)",
     "createEstimateButton": "Create estimate",
     "saveEstimateButton": "Save estimate",
     "estimateNameLength": "Estimate name cannot exceed 100 characters",
@@ -85,7 +87,14 @@
     "estimateCreated": "Estimate created",
     "languageGermanSwitzerland": "German (Switzerland)",
     "languageFrenchSwitzerland": "French (Switzerland)",
-    "laborUnitsUpdateError": "Failed to update the labor units"
+    "laborUnitsUpdateError": "Failed to update the labor units",
+    "estimateStatus": "Status",
+    "submitDate": "Submit By Date",
+    "submitDatePlaceholder": "mm/dd/yyyy",
+    "submitDateDisplayFormat": "MM/dd/yyyy",
+    "estimateNameLabel": "Name",
+    "estimateNamePlaceholder": "Enter name",
+    "estimateIdPlaceholder": "Enter estimate ID"
   },
   "menu": {
     "drawings": "Drawings",
@@ -835,6 +844,7 @@
       "arrow": "Arrow",
       "note": "Note",
       "highlighter": "Highlighter",
+      "count": "Count",
       "currentDrawing": "Current Drawing",
       "pan": "Pan",
       "zoomIn": "Zoom In",
@@ -918,7 +928,7 @@
   "status": {
     "draft": "Draft",
     "lost": "Lost",
-    "pending": "Pending",
+    "pending": "Submitted",
     "won": "Won"
   },
   "region": {

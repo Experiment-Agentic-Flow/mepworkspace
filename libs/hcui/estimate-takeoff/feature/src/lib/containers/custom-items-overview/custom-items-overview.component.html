@@ -22,7 +22,6 @@
   [selectedEstimateId]="selectedEstimateId"
   [featureWbs]="featureWbs"
   [panelWidth]="382"
-  [isBaseManageWbsEnabled$]="isBaseManageWbsEnabled$"
   [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 133px)' : 'calc(100% - 143px)'"
   [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
   [isServerSideCalculationsEnabled]="isServerSideCalculationsFeatureFlagEnabled$ | async"
@@ -40,7 +39,6 @@
   [wbsNodes]="wbsNodes$ | async"
   [selectedWbsNode]="selectedWbsNode$ | async"
   [featureWbs]="featureWbs"
-  [isBaseManageWbsEnabled$]="isBaseManageWbsEnabled$"
   [showBusy]="isCustomItemSpinnerVisible"
   (estimateLineItemSubmitted)="onAddTakeoffItemSubmitted($event)"
   (formCanceled)="onCancelForm()"
@@ -52,7 +50,6 @@
 ></mep-takeoff-add-item>
 <mep-manage-work-breakdowns
   class="manage-work-breakdowns"
-  *ngIf="isBaseManageWbsEnabled$ | async"
   [isSliderOpened]="isManageWbsSliderOpened$ | async"
   [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
   [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 133px)' : 'calc(100% - 95px)'"

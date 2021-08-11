@@ -27,7 +27,6 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
   featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
-  isBaseManageWbsEnabled$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
   userId: string = undefined;
   isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
@@ -40,7 +39,6 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
     private estimateLineItemService: EstimateLineItemService,
     private translocoService: TranslocoService
   ) {
-    this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
   }
 
@@ -129,7 +127,7 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
 
   onEstimateLineItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.isAddTakeoffBusy = true;
-    this.stateService.addEstimateItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode);
+    this.estimateTakeoffFacade.saveLineItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode, this.featureWbs);
   }
 
   onCancelForm() {

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { DrawingsState } from './drawings.reducer';
-import { concatMap, skip, catchError, mergeMap, mapTo, map, take, switchMap, withLatestFrom } from 'rxjs/operators';
+import { concatMap, skip, catchError, mergeMap, mapTo, map, switchMap, withLatestFrom, take } from 'rxjs/operators';
 import { combineLatest, of } from 'rxjs';
 import {
   LoadDrawings,
@@ -27,6 +27,14 @@ import {
   EditDrawingRotation,
   EditDrawingRotationError,
   SaveCalibratedDrawingScaleError,
+  UploadDrawingSuccess,
+  UploadDrawing,
+  UploadDrawingError,
+  QueryUploadedDrawings,
+  QueryUploadedDrawingsSuccess,
+  QueryUploadedDrawingsError,
+  RequestUploadDrawingBatch,
+  RequestUploadDrawingBatchError
 } from './drawings.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingsService } from '../services/drawings.service';
@@ -34,6 +42,7 @@ import { ScalesService } from '../services/scales.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { Store } from '@ngrx/store';
 import { StateService } from '../application-services/state.service';
+import { Page } from '../models/conversion-result';
 import { IsometricScalesService } from '../services/isometric-scales.service';
 
 @Injectable({
@@ -215,4 +224,44 @@ export class DrawingsEffects {
       return new SaveCalibratedDrawingScaleError(error);
     },
   });
+
+  // Conversion Serverless
+  @Effect()
+  requestUploadDrawingBatch$ = this.actions$.pipe(
+    ofType<RequestUploadDrawingBatch>(DrawingsActionTypes.RequestUploadDrawingBatch),
+    concatMap((action) => this.drawingService.requestUploadDrawings(action.requests)
+      .pipe(
+        map(data => new UploadDrawing(data, action.requests.files)),
+        catchError(error => {
+          this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
+          return of(new RequestUploadDrawingBatchError(error));
+        })))
+  );
+
+  @Effect()
+  uploadDrawing$ = this.actions$.pipe(
+    ofType<UploadDrawing>(DrawingsActionTypes.UploadDrawing),
+    concatMap((action) => this.drawingService.uploadDrawings(action.response, action.files)
+      .pipe(map(data => new UploadDrawingSuccess(data)),
+        catchError(error => {
+          this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
+          return of(new UploadDrawingError(error));
+        })))
+  );
+
+  @Effect()
+  queryUploadedDrawings$ = this.actions$.pipe(
+    ofType<QueryUploadedDrawings>(DrawingsActionTypes.QueryUploadedDrawings),
+    concatMap((action) => {
+      return this.drawingService
+        .queryUploadedDrawing(action.conversionId, action.estimateId)
+        .pipe(
+          map((data: Page[]) => new QueryUploadedDrawingsSuccess(data)),
+          catchError(error => {
+            this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
+            return of(new QueryUploadedDrawingsError(error));
+          })
+        );
+    })
+  );
 }

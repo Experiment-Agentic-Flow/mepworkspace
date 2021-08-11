@@ -63,6 +63,8 @@
     "dateAndTime": "Eingabetermin",
     "select": "Auswählen",
     "measurementUnits": "Mengeneinheiten",
+    "metricMeasurementUnits": "Mengeneinheiten",
+    "imperialMeasurementUnits": "Imperial (Fuss, Zoll)",
     "createEstimateButton": "Offerte erstellen",
     "saveEstimateButton": "Offerte speichern",
     "estimateNameLength": "Der Offerten-Name darf nicht länger als 100 Zeichen sein",
@@ -85,7 +87,14 @@
     "estimateCreated": "Offerte erstellt",
     "languageGermanSwitzerland": "Deutsch (Schweiz)",
     "languageFrenchSwitzerland": "Französisch (Schweiz)",
-    "laborUnitsUpdateError": "Fehler beim Aktualisieren der Arbeitseinheiten"
+    "laborUnitsUpdateError": "Fehler beim Aktualisieren der Arbeitseinheiten",
+    "estimateStatus": "Status",
+    "submitDate": "Termin für die Angebotseingabe",
+    "submitDatePlaceholder": "TT.MM.JJJJ",
+    "submitDateDisplayFormat": "dd.MM.yyyy",
+    "estimateNameLabel": "Name",
+    "estimateNamePlaceholder": "Name eingeben",
+    "estimateIdPlaceholder": "Offerten-ID eingeben"
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -834,6 +843,7 @@
       "arrow": "Pfeil",
       "note": "Hinweis",
       "highlighter": "Textmarker",
+      "count": "Anzahl",
       "currentDrawing": "Aktuelle Zeichnung",
       "pan": "Schwenken",
       "zoomIn": "Vergrössern",
