@@ -109,7 +109,7 @@ describe('Wbs Actions', () => {
   });
 
   it('should return setLastUserWbsNode action', () => {
-    expect(fromWbs.setLastUserWbsNode({ lastUsedNode: <any>{} }).type).toBe('[Wbs] Set Last User Wbs Node');
+    expect(fromWbs.setLastUserWbsNode({ node: <any>{} }).type).toBe('[Wbs] Set Last User Wbs Node');
   });
 
   it('should return resetLastUserWbsNode action', () => {
