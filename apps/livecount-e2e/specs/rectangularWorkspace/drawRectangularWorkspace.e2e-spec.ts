@@ -31,15 +31,15 @@ describe('Draw Rectangular Workspace annotation and verify annotation properties
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
-      await browser.sleep(500);
+      await browser.sleep(1500);
     });
 
     it('should verify annotation Area property for placed Rectangular Workspace annotation with DEFAULT name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 0, 0)).toBe(17129.68);
+      expect(await _stateHandler.GetAnnotationPropertyValue('area', 0, 0)).toBe(16688.22);
     });
 
     it('should verify annotation Length property for placed Rectangular Workspace annotation with DEFAULT name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 0)).toBe(523.52);
+      expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 0)).toBe(516.73);
     });
 
     it('should verify annotation Type property for placed Rectangular Workspace annotation with DEFAULT name and scale', async () => {
@@ -74,11 +74,11 @@ describe('Draw Rectangular Workspace annotation and verify annotation properties
     });
 
     it('should verify annotation Area property for placed Rectangular Workspace annotation with CUSTOM name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 1, 0)).toBe(1989.22);
+      expect(await _stateHandler.GetAnnotationPropertyValue('area', 1, 0)).toBe(1937.96);
     });
 
     it('should verify annotation Length property for placed Rectangular Workspace annotation with CUSTOM name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 1, 0)).toBe(189.22);
+      expect(await _stateHandler.GetAnnotationPropertyValue('length', 1, 0)).toBe(186.77);
     });
 
     it('should verify annotation Type property for placed Rectangular Workspace annotation with CUSTOM name and scale', async () => {
