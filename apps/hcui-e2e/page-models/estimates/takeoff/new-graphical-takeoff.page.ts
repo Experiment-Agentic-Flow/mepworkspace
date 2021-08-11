@@ -54,6 +54,7 @@ export class NewGraphicalTakeoffPage {
   ManufacturerReturned = element(by.id('contentSearchContainer')).all(by.css('[aria-colindex="5"]'));
   NextSummaryButton = element(by.id('nextButton'));
   RectangleShape = element(by.id('canvasToolRectangle'));
+  ScaleDropdown = element(by.id('scale-selector'));
   SearchButton = element(by.id('contentSearchContainer')).element(by.id('btnSearch'));
   SearchIcon = element(by.id('estimateTakeoffSearch'));
   TakeoffButton = element(by.id('contentSearchContainer')).element(by.id('add-search-item'));
@@ -147,6 +148,10 @@ export class NewGraphicalTakeoffPage {
 
   public async ClickRighClickCommitItem() {
     await this.EventHandler.Click(this.RightMenuCommitItem);
+  }
+
+  public async ClickScaleDropdown() {
+    await this.EventHandler.Click(this.ScaleDropdown);
   }
 
   public async ClickSearchButton() {
