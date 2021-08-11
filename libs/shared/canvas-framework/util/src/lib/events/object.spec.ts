@@ -207,6 +207,22 @@ describe('ObjectEvents', () => {
           expect(DataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], { notify: false });
         });
       });
+
+      it('should not save calibrationLine circle', () => {
+        const circle = AnnotationsHelper.generateAnnotationObjects_circles(1, {
+          groupType: 'calibrationLine',
+        })[0];
+        CanvasMocks.fireObjectModified(ActiveCanvas.canvas, circle);
+        expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+      });
+
+      it('should not save calibrationLine line', () => {
+        const line = AnnotationsHelper.generateAnnotationObjects_lines(1, {
+          groupType: 'calibrationLine',
+        })[0];
+        CanvasMocks.fireObjectModified(ActiveCanvas.canvas, line);
+        expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+      });
     });
   });
 
