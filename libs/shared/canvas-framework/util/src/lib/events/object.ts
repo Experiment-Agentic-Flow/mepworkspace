@@ -58,7 +58,7 @@ export default class ObjectEvents {
     }
 
     function onObjectModified(object, objectsToSave: Set<any>) {
-      if (!object || object.id === undefined || !object.canvas) {
+      if (!object || object.id === undefined || !object.canvas || object.groupType === 'calibrationLine') {
         return;
       }
 
