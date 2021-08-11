@@ -69,7 +69,7 @@ export class ScalesSettingsComponent implements OnInit {
   }
 
   onToolbarPreparing(e) {
-    const items: [{ location: string; template: string; text?: string; onClick?: () => {}, disableItem$?: Observable<boolean>, tooltipText?: string, name?: string }] = e.toolbarOptions.items;
+    const { items } = e.toolbarOptions;
     const index = items.findIndex(item => item.name === 'searchPanel');
     items[index].location = 'before';
 
@@ -79,13 +79,13 @@ export class ScalesSettingsComponent implements OnInit {
         template: 'deleteAction',
         disableItem$: this.disableDeleteScale$,
         tooltipText: this.translocoService.translate('deleteButton'),
-        onClick: this.deleteScale.bind(this)
+        itemClicked: (_) => this.deleteScale()
       },
       {
         location: 'after',
         template: 'createAction',
         text: this.translocoService.translate('scalesFeature.newScales.createScale'),
-        onClick: this.createScale.bind(this)
+        itemClicked:(_) => this.createScale()
       });
   }
 
