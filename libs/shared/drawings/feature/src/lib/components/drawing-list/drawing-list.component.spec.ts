@@ -68,7 +68,8 @@ describe('DrawingListComponent', () => {
         const stateServiceStub = {
             canDeleteDrawing: () => of(false),
             enableMultiSelection$: of(true),
-            enableReordering$: of(true)
+            enableReordering$: of(true),
+            enableNewDrawingList$: of(false)
         };
 
         TestBed.configureTestingModule({
@@ -761,5 +762,38 @@ describe('DrawingListComponent', () => {
             // Assert
             expect(setSelectedDrawingIdsSpy).toHaveBeenCalledWith([]);
         });
-    })
+    });
+
+    describe('new drawing list feature', () => {
+        it('should enable new drawing list feature', () => {
+            //Arrange
+            const stateService = TestBed.inject(StateService);
+            stateService.enableNewDrawingList$ = of(true);
+
+            // Act
+            subject.ngOnInit();
+            fixture.detectChanges();
+            
+            const divElement = fixture.debugElement.query(By.css('#scale-settings'));
+
+            // Assert
+            expect(divElement).toBeDefined();
+        });
+
+        it('should not enable new drawing list feature', () => {
+            //Arrange
+            const stateService = TestBed.inject(StateService);
+            stateService.enableNewDrawingList$ = of(false);
+
+            // Act
+            subject.ngOnInit();
+            fixture.detectChanges();
+            
+            const divElement = fixture.debugElement.query(By.css('#scale-settings'));
+
+            // Assert
+            expect(divElement).toBeNull();
+        });
+
+    });
 });

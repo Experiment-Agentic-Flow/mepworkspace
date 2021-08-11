@@ -53,7 +53,6 @@ export class TakeoffAddCustomItemComponent implements OnInit, AfterViewInit, OnD
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() selectedWbsNode: WbsNode;
-  @Input() isBaseManageWbsEnabled$: Observable<boolean>;
   @Input() takeoffMode: TakeoffMode;
   @Input() isLineItemDescriptionUniqueError = false;
 

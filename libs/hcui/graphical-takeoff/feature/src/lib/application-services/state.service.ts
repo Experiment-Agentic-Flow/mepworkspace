@@ -38,7 +38,6 @@ export abstract class StateService {
   abstract isLineItemCreated$: Observable<any>;
   abstract isLineItemError$: Observable<any>;
   abstract isEUContent$: Observable<boolean>;
-  abstract isBaseManageWbsEnabled$: Observable<boolean>;
   abstract isManageWbsSliderOpened$: Observable<boolean>;
   abstract isSwissRegion$: Observable<boolean>;
   abstract selectedDrawing$: any;
@@ -56,7 +55,7 @@ export abstract class StateService {
   abstract isAssemblyDescriptionUniqueError$: Observable<boolean>;
 
   abstract addCanvasCommand(command: CanvasCommand);
-  abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode);
+  abstract saveLineItem(estimateItem: EstimateLineItem, node: WbsNode, featureWbs: boolean);
   abstract cancelCurrentTakeoff();
   abstract canDeleteDrawing(id: string): Observable<boolean>;
   abstract clearCanvasCommand(id: string);
