@@ -30,7 +30,6 @@ describe('WbsStateService', () => {
     },
   };
 
-
   beforeEach(() =>
     TestBed.configureTestingModule({
       providers: [
@@ -103,4 +102,25 @@ describe('WbsStateService', () => {
     expect(emit[0]).toEqual(region);
   });
 
+  it('should return featureProWBS$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureProWBS$').and.returnValue(of(true));
+    const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
+
+    const emit = [];
+    subject.featureProWBS$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
+
+  it('should return featureProFixedWBS$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureProFixedWBS$').and.returnValue(of(false));
+    const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
+
+    const emit = [];
+    subject.featureProFixedWBS$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(false);
+  });
 });

@@ -9,26 +9,13 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import { MockService } from 'ng-mocks';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
-    let estimateItemService: EstimateLineItemService = <any>{
-      addItem() {},
-      createLuckinsItemWithPrice() {},
-      createEstimateLineItem() {},
-      deleteEstimateLineItem() {},
-      calculateAssemblyPriceLabor() {
-        return of();
-      },
-      updateEstimateLineItemQuantity() {
-        return of();
-      },
-      reloadItems() {},
-    };
+
     const estimateItemServiceStub = MockService(EstimateLineItemService, {
       calculateAssemblyPriceLabor() {
         return EMPTY;
@@ -45,22 +32,17 @@ describe('EstimateTakeoffEffects', () => {
       updateEstimateItemsOnScaleChange() {
         return EMPTY;
       },
+      reloadItems() {},
     });
 
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
       selectedLineItem$: EMPTY,
     });
 
-    let toastServiceStub: ToastService = <any>{
+    const toastServiceStub: ToastService = <any>{
       success(): any {},
       error(message: string) {},
     };
-
-    const licenseFacadeStub = MockService(LicenseFacade, {
-      get featureWBS$() {
-        return of(true);
-      },
-    });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -70,7 +52,6 @@ describe('EstimateTakeoffEffects', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
