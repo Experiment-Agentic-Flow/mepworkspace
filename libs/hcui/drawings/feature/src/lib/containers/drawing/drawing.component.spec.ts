@@ -84,10 +84,11 @@ describe('DrawingComponent', () => {
     const stateServiceStub = {
       selectedEstimateId$: EMPTY,
       clearToken: () => { },
-      selectedEstimate$ :of({}),
+      selectedEstimate$: of({}),
       accessToken$: of('accessToken'),
       enableMultiselection: of(true),
       enableReordering: of(true),
+      enableNewDrawingList: of(true),
       featureNewApplicationNavigation$: EMPTY
     };
 
@@ -112,7 +113,7 @@ describe('DrawingComponent', () => {
             allDrawings$: of(),
             convertingDrawings$: of(),
             selectedDrawingIds$: of(),
-            clearSelectedDrawingIds: () => { return of()}
+            clearSelectedDrawingIds: () => { return of() }
           }
         },
         //these are referenced in MepFeatureService which inject MepFeatureConfigService
@@ -253,13 +254,16 @@ describe('DrawingComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', isDigitalDrawing: true }]);
       drawingsFacade.convertingDrawings$ = <any>of([{ id: 'drawing-id-2', isDigitalDrawing: true }]);
+      const stateService = TestBed.inject(StateService);
+      stateService.enableNewDrawingList$ = of(false);
 
       const testfixture = TestBed.createComponent(DrawingComponent);
+      testfixture.componentInstance.enableNewDrawingList$ = of(true);
+      testfixture.componentInstance.switchDrawingValue = false;
+      testfixture.detectChanges();
       const listComponentStub = testfixture.debugElement
         .queryAll(By.directive(DrawingListStubComponent))
         .map(e => e.injector.get(DrawingListStubComponent))[0];
-
-      testfixture.detectChanges();
 
       expect(listComponentStub.drawings).toEqual(
         jasmine.arrayContaining(<any[]>[
@@ -272,8 +276,12 @@ describe('DrawingComponent', () => {
     it('should bind the upload component httpHeaders property', () => {
       const stateService = TestBed.inject(StateService);
       stateService.accessToken$ = of('-accessToken-');
+      stateService.enableNewDrawingList$ = of(true);
 
       const testfixture = TestBed.createComponent(DrawingComponent);
+      testfixture.componentInstance.enableNewDrawingList$ = of(true);
+      testfixture.componentInstance.switchDrawingValue = false;
+      testfixture.detectChanges();
       const uploadComponentStub = testfixture.debugElement
         .queryAll(By.directive(FileUploadStubComponent))
         .map(e => e.injector.get(FileUploadStubComponent))[0];
@@ -314,13 +322,16 @@ describe('DrawingComponent', () => {
     it('should bind the file upload components upload url property with an upload url based on the drawings URI', () => {
       const configStub = TestBed.inject(DrawingsDataAccessConfig);
       configStub.drawingsConvertURI = 'www.convert.com';
+      const stateService = TestBed.inject(StateService);
+      stateService.enableNewDrawingList$ = of(true);
 
       const testfixture = TestBed.createComponent(DrawingComponent);
+      testfixture.componentInstance.enableNewDrawingList$ = of(true);
+      testfixture.componentInstance.switchDrawingValue = false;
+      testfixture.detectChanges();
       const uploadComponentStub = testfixture.debugElement
         .queryAll(By.directive(FileUploadStubComponent))
         .map(e => e.injector.get(FileUploadStubComponent))[0];
-
-      testfixture.detectChanges();
 
       expect(uploadComponentStub.uploadUrl).toEqual('www.convert.com/convert');
     });
@@ -329,30 +340,33 @@ describe('DrawingComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([{}]);
       drawingsFacade.loaded$ = of(false);
+      const stateService = TestBed.inject(StateService);
+      stateService.enableNewDrawingList$ = of(true);
 
       const testfixture = TestBed.createComponent(DrawingComponent);
+      testfixture.detectChanges();
+      testfixture.componentInstance.enableNewDrawingList$ = of(true);
+      testfixture.componentInstance.switchDrawingValue = false;
 
       const busyStub: NgBusyStubDirective = testfixture.debugElement
         .queryAll(By.directive(NgBusyStubDirective))
         .map(e => e.injector.get(NgBusyStubDirective))[0];
-
-      testfixture.detectChanges(); // Activates subscriptions.
-
       expect(busyStub.mepBusy).toBe(true);
     });
 
     it('should disable the busy indicator when drawings have loaded', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      const stateService = TestBed.inject(StateService);
+      stateService.enableNewDrawingList$ = of(true);
       drawingsFacade.allDrawings$ = <any>of([{}]);
       drawingsFacade.loaded$ = of(true);
-
       const testfixture = TestBed.createComponent(DrawingComponent);
-
+      testfixture.detectChanges(); // Activates subscriptions.
+      testfixture.componentInstance.enableNewDrawingList$ = of(true);
+      testfixture.componentInstance.switchDrawingValue = false;
       const busyStub: NgBusyStubDirective = testfixture.debugElement
         .queryAll(By.directive(NgBusyStubDirective))
         .map(e => e.injector.get(NgBusyStubDirective))[0];
-
-      testfixture.detectChanges(); // Activates subscriptions.
 
       expect(busyStub.mepBusy).toBe(false);
     });
@@ -361,6 +375,8 @@ describe('DrawingComponent', () => {
       const fixture = TestBed.createComponent(DrawingComponent);
       fixture.detectChanges();
       fixture.componentInstance.showContinueWithoutDrawings$ = of(true);
+      fixture.componentInstance.enableNewDrawingList$ = of(true);
+      fixture.componentInstance.switchDrawingValue = false;
       fixture.detectChanges();
       const nodrawings = fixture.debugElement.query(By.css('#no-drawings-card'));
       expect(nodrawings).not.toBeNull();
@@ -494,9 +510,9 @@ describe('DrawingComponent', () => {
   });
 
   describe('Cancel Drawing-List-Actions', () => {
-     it('selectedDrawingIds$ should return true if there are selected drawing ids', () => {
+    it('selectedDrawingIds$ should return true if there are selected drawing ids', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.selectedDrawingIds$ =  <any>of(['abc-1234']);
+      drawingsFacade.selectedDrawingIds$ = <any>of(['abc-1234']);
       const testFixture = TestBed.createComponent(DrawingComponent);
       testFixture.detectChanges();
       const component = testFixture.componentInstance;
@@ -509,8 +525,20 @@ describe('DrawingComponent', () => {
       const fixture = TestBed.createComponent(DrawingComponent);
       fixture.detectChanges();
       fixture.componentInstance.oncancelDrawingListPanel();
-      expect( fixture.componentInstance.oncancelDrawingListPanel).toBeTruthy();
+      expect(fixture.componentInstance.oncancelDrawingListPanel).toBeTruthy();
     });
+  });
+
+  it('should call onSwitchDrawingPage', () => {
+    const fixture = TestBed.createComponent(DrawingComponent);
+    const component = fixture.componentInstance;
+
+    const event = <any>{
+      value: true
+    };
+    component.onSwitchDrawingPage(event);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.switchDrawingValue).toBeTruthy();
   });
 
 });

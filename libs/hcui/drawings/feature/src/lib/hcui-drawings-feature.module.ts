@@ -8,7 +8,7 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule } from '@ngneat/transloco';
 import { DxLoadIndicatorModule, DxTemplateModule, DxPopupModule, DxScrollViewModule, 
-  DxFileUploaderModule, DxListModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxTooltipModule, DxDataGridModule } from 'devextreme-angular';
+  DxFileUploaderModule, DxListModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxTooltipModule, DxDataGridModule, DxSwitchModule } from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { ManageDrawingsComponent } from './components/manage-drawings/manage-drawings.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
@@ -29,7 +29,6 @@ export const drawingRoutes: Route[] = [
     CommonModule,
     RouterModule,
     HttpClientModule,
-    BrowserAnimationsModule,
     UtilsCommonModule,
     DxLoadIndicatorModule,
     DxTemplateModule,
@@ -37,6 +36,7 @@ export const drawingRoutes: Route[] = [
     DxScrollViewModule,
     DxFileUploaderModule,
     DxListModule,
+    DxSwitchModule,
     DxSelectBoxModule,
     DxButtonModule,
     DxTextBoxModule,
@@ -44,6 +44,7 @@ export const drawingRoutes: Route[] = [
     NgSelectModule,
     DxDataGridModule,
     TranslocoModule,
+    RouterModule.forChild(drawingRoutes),
     SharedDrawingsFeatureModule
   ],
   declarations: [
@@ -54,7 +55,8 @@ export const drawingRoutes: Route[] = [
   ],
   exports: [
     DrawingSelectComponent,
-    DrawingSelectComponent
+    DrawingSelectComponent,
+    RouterModule
   ]
   
 })
