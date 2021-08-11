@@ -1,11 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent, DxiColumnTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { By } from '@angular/platform-browser';
-import { BreakdownPayloadModel, CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
+import { Breakdown, BreakdownPayloadModel, CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { BreakWorkBreakdownStructureComponent } from './break-work-breakdown-structure.component';
+import { using } from 'jasmine-test-cases';
 
 describe('BreakWorkBreakdownStructureComponent', () => {
   let component: BreakWorkBreakdownStructureComponent;
@@ -223,5 +224,39 @@ describe('BreakWorkBreakdownStructureComponent', () => {
 
     const gridHeader = fixture.debugElement.query(By.css('h4')).nativeElement;
     expect(gridHeader.textContent).toEqual('en.breakdownFactoring.factorGrids.wbsBreakdown');
+  });
+
+  using
+  .cases(
+    [
+      [<Breakdown>{ name: 'wbs' }, <Breakdown>{ name: null }],
+      [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
+    ],
+    [
+      [<Breakdown>{ name: 'wbs' }, <Breakdown>{ name: undefined }],
+      [<Breakdown>{ name: undefined }, <Breakdown>{ name: 'wbs' }],
+    ],
+    [
+      [<Breakdown>{ name: 'wbs' }, <Breakdown>{ name: '' }],
+      [<Breakdown>{ name: '' }, <Breakdown>{ name: 'wbs' }],
+    ],
+    [
+      [<Breakdown>{ name: 'wbs2' }, <Breakdown>{ name: 'wbs1' }],
+      [<Breakdown>{ name: 'wbs1' }, <Breakdown>{ name: 'wbs2' }],
+    ],
+    [
+      [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
+      [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
+    ]
+  )
+  .it('should test if sortByName sorts the Breakdown ascending correctly', (unsortedList, expectedResult) => {
+    fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
+    component = fixture.componentInstance;
+    const result = component.sortByName(unsortedList);
+
+    expect(result.length).toEqual(expectedResult.length);
+    for (let index = 0; index < result.length; index++) {
+      expect(result[index].name).toEqual(expectedResult[index].name);
+    }
   });
 });

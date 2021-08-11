@@ -36,13 +36,18 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
     this.currentColumnWidths = this.determineColumnWidths();
 
     this.dataSource$ = this.closeoutFacade.breakdown$.pipe(
-      map(data => new DataSource({
-        store: new ArrayStore({
-          data: data.drawingBreakdowns.map(drawingBreakdownItem => new NewSystemBreakdownViewModel(drawingBreakdownItem)),
-          key: this.keyFieldName,
-          onUpdating: (key, update) => this.dataSourceUpdating(key, update)
-        })
-      }))
+      map(
+        (data) =>
+          new DataSource({
+            store: new ArrayStore({
+              data: this.sortByName(data.drawingBreakdowns).map(
+                (drawingBreakdownItem) => new NewSystemBreakdownViewModel(drawingBreakdownItem)
+              ),
+              key: this.keyFieldName,
+              onUpdating: (key, update) => this.dataSourceUpdating(key, update),
+            }),
+          })
+      )
     );
 
     this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data=>{
@@ -82,4 +87,19 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
     return currentLangWidths;
   }
 
+  sortByName(wbsBreakdowns: Breakdown[]) {
+    return this.sortBreakdowns(wbsBreakdowns);
+  }
+
+  sortBreakdowns(wbsBreakdowns: Breakdown[]) {
+    const sortFn = (a: Breakdown, b: Breakdown) => {
+      if (a.name == null) {
+        return -1;
+      } else if (b.name == null) {
+        return 1;
+      }
+      return a.name.localeCompare(b.name);
+    };
+    return wbsBreakdowns.sort(sortFn);
+  }
 }

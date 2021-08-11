@@ -6,6 +6,7 @@ import { Breakdown, BreakdownPayloadModel, SignedDecimalPipe } from '@hcworkspac
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { using } from 'jasmine-test-cases';
 
 describe('BreakdrawingComponent', () => {
   let component: BreakdrawingComponent;
@@ -151,4 +152,36 @@ describe('BreakdrawingComponent', () => {
       expect(component.currentColumnWidths.globalAdjHours).toEqual(4242);
     })
   })
+
+  using
+    .cases(
+      [
+        [<Breakdown>{ name: 'wbs' }, <Breakdown>{ name: null }],
+        [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
+      ],
+      [
+        [<Breakdown>{ name: 'wbs' }, <Breakdown>{ name: undefined }],
+        [<Breakdown>{ name: undefined }, <Breakdown>{ name: 'wbs' }],
+      ],
+      [
+        [<Breakdown>{ name: 'wbs' }, <Breakdown>{ name: '' }],
+        [<Breakdown>{ name: '' }, <Breakdown>{ name: 'wbs' }],
+      ],
+      [
+        [<Breakdown>{ name: 'wbs2' }, <Breakdown>{ name: 'wbs1' }],
+        [<Breakdown>{ name: 'wbs1' }, <Breakdown>{ name: 'wbs2' }],
+      ],
+      [
+        [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
+        [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
+      ]
+    )
+    .it('should test if sortByName sorts the Breakdown ascending correctly', (unsortedList, expectedResult) => {
+      const result = component.sortByName(unsortedList);
+
+      expect(result.length).toEqual(expectedResult.length);
+      for (let index = 0; index < result.length; index++) {
+        expect(result[index].name).toEqual(expectedResult[index].name);
+      }
+    });
 });
