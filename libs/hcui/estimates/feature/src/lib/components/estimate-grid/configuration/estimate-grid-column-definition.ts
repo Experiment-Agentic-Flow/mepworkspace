@@ -29,19 +29,17 @@ export class EstimateGridColumnDefinition {
     cssClass: 'read-only-cell',
     allowSorting: false,
     allowFiltering: false,
-     width: 400,
+    width: 400,
   });
   estimateId = createColumnOptions({
     dataField: 'estimateid',
     caption: this.translocoService.translate('estimates.grid.estimateId'),
     cssClass: 'read-only-cell',
     allowSorting: false,
-    // width: '20%',
     allowFiltering: false,
   });
   status = createColumnOptions({
     dataField: 'status',
-    // width: '20%',
     caption: this.translocoService.translate('estimates.grid.status'),
     cssClass: 'read-only-cell',
     allowSorting: false,
@@ -56,6 +54,5 @@ export class EstimateGridColumnDefinition {
     allowSorting: false,
     allowFiltering: false,
     sortOrder: 'desc',
-    // width: '20%',
   });
 }

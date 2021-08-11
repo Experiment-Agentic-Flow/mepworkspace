@@ -16,7 +16,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   isAlive = true;
   gridOptions: MEPGridOptions;
   estimates: DataSource;
-  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   constructor(private gridConfig: EstimateGridConfig, private estimatesFacade: EstimatesFacade) {
     this.gridOptions = this.gridConfig.options;
