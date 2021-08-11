@@ -47,13 +47,11 @@ export const drawingRoutes: Route[] = [
     SharedDrawingsFeatureModule
   ],
   declarations: [
-    DrawingSelectComponent,
     DrawingComponent,
     DrawingSelectComponent,
     ManageDrawingsComponent
   ],
   exports: [
-    DrawingSelectComponent,
     DrawingSelectComponent
   ]
   

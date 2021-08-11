@@ -7,13 +7,14 @@ export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 export interface EstimateTakeoffState {
   activated: boolean; // has the EstimateTakeoff been activated
   isAddTakeoffSliderOpened: boolean;
-  selectedEstimateLineItem: EstimateLineItem;
+  selectedEstimateLineItem: EstimateLineItem; // it's used when an item is selected after search
   isEstimateItemCreated: boolean;
   isEstimateItemQuantityUpdated: boolean;
   isEstimateItemDeleted: boolean;
   isEstimateItemError: boolean;
   availableLineItemSizes: ContentItemSize[];
   isLineItemDescriptionUniqueError: boolean;
+  lineItemToCreate: EstimateLineItem; // it's used when an item it's submitted from sliders
   isAssemblyDescriptionUniqueError: boolean;
 }
 
@@ -32,6 +33,7 @@ export const initialState: EstimateTakeoffState = {
   isEstimateItemError: false,
   availableLineItemSizes: [],
   isLineItemDescriptionUniqueError: false,
+  lineItemToCreate: undefined,
   isAssemblyDescriptionUniqueError: false,
 };
 
@@ -95,6 +97,7 @@ export function estimatesTakeoffReducer(
         isAddTakeoffSliderOpened: false,
         isEstimateItemCreated: true,
         isLineItemDescriptionUniqueError: false,
+        lineItemToCreate: undefined,
         isAssemblyDescriptionUniqueError: false,
       };
       break;
@@ -135,6 +138,7 @@ export function estimatesTakeoffReducer(
         selectedEstimateLineItem: { ...state.selectedEstimateLineItem, quantity: undefined },
         isEstimateItemError: true,
         isEstimateItemCreated: false,
+        lineItemToCreate: undefined,
       };
       break;
     }
@@ -217,6 +221,7 @@ export function estimatesTakeoffReducer(
         isLineItemDescriptionUniqueError: action.isError,
         isEstimateItemError: action.isError,
         isEstimateItemCreated: false,
+        lineItemToCreate: undefined,
       };
       break;
     }
@@ -269,6 +274,13 @@ export function estimatesTakeoffReducer(
           catalog: Catalog.Custom,
           children: lineItemChildrens,
         },
+      };
+      break;
+    }
+    case EstimateTakeoffActions.cacheLineItemToCreate.type: {
+      state = {
+        ...state,
+        lineItemToCreate: action.lineItem,
       };
       break;
     }

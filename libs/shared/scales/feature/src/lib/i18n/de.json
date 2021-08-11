@@ -26,7 +26,8 @@
     "screenLengthMinMessage": "Die Bildschirmlänge muss eine Zahl grösser als 0 sein",
     "drawingLengthRequired": "Die Zeichnungslänge ist erforderlich",
     "drawingLengthMinMessage": "Die Zeichnungslänge muss eine Zahl grösser als 0 sein",
-    "unitsRequired": "Die Einheiten sind erforderlich"
+    "unitsRequired": "Die Einheiten sind erforderlich",
+    "duplicateName": "Geben Sie bitte einen eindeutigen Massstab Name ein"
     },
   "scaleUnitTypes": {
     "Metric_Centimeters": "Zentimeter",
