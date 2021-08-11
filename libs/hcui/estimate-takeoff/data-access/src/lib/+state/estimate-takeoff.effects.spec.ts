@@ -9,6 +9,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import { MockService } from 'ng-mocks';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -55,6 +56,12 @@ describe('EstimateTakeoffEffects', () => {
       error(message: string) {},
     };
 
+    const licenseFacadeStub = MockService(LicenseFacade, {
+      get featureWBS$() {
+        return of(true);
+      },
+    });
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -63,6 +70,7 @@ describe('EstimateTakeoffEffects', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -479,6 +487,30 @@ describe('EstimateTakeoffEffects', () => {
           { id: '1234', quantity: 5 },
         ],
       });
+    });
+  });
+
+  describe('saveLineItem$', () => {
+    it('should dispatch cacheLineItemToCreate action when featureWbs is true', () => {
+      actions$.next(EstimateTakeoffActions.saveLineItem({ node: <any>{}, estimateItem: <any>{}, featureWbs: true }));
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.saveLineItem$.subscribe((result) => emits.push(result));
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.cacheLineItemToCreate({ lineItem: <any>{}, node: <any>{} }));
+    });
+
+    it('should dispatch createLineItem action when featureWbs is false', () => {
+      actions$.next(EstimateTakeoffActions.saveLineItem({ node: <any>{}, estimateItem: <any>{}, featureWbs: false }));
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.saveLineItem$.subscribe((result) => emits.push(result));
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.createLineItem({ item: <any>{} }));
     });
   });
 });

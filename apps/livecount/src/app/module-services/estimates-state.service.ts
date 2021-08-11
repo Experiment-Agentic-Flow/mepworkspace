@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
@@ -16,6 +16,7 @@ export class EstimatesStateService extends StateService {
   featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
+  featureNewEstimates$: Observable<boolean>;
   region$: Observable<Region>;
   userName$: Observable<string>;
   isAuthenticated$: Observable<boolean>;
@@ -24,7 +25,12 @@ export class EstimatesStateService extends StateService {
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   featureWBS$: Observable<boolean>;
 
-  constructor(licenseFacade: LicenseFacade, mepAuthenticateFacade: MepAuthenticateFacade, appSettingsFacade: ApplicationSettingsFacade,private drawingFacade: DrawingsFacade) {
+  constructor(
+    licenseFacade: LicenseFacade,
+    mepAuthenticateFacade: MepAuthenticateFacade,
+    appSettingsFacade: ApplicationSettingsFacade,
+    private drawingFacade: DrawingsFacade
+  ) {
     super();
     this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
@@ -32,14 +38,15 @@ export class EstimatesStateService extends StateService {
     this.featureMCAALabor$ = licenseFacade.featureMCAALabor$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
+    this.featureNewEstimates$ = licenseFacade.featureNewEstimates$;
     this.isAuthenticated$ = mepAuthenticateFacade.isAuthenticated$;
     this.userName$ = mepAuthenticateFacade.userName$;
     this.featureWBS$ = licenseFacade.featureWBS$;
     this.companySettings$ = appSettingsFacade.companySettings$;
-    this.allDrawings$ = this.drawingFacade.allDrawings$
+    this.allDrawings$ = this.drawingFacade.allDrawings$;
   }
 
-  resetUnassignedScheduleItems() { }
+  resetUnassignedScheduleItems() {}
 
-  resetLastUserWbsNode() { }
+  resetLastUserWbsNode() {}
 }
