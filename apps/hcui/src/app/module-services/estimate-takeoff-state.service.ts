@@ -1,4 +1,3 @@
-import { EstimateItemHelper } from './../services/estimate-item-helper.service';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
@@ -8,7 +7,6 @@ import { map, switchMap, takeWhile, withLatestFrom, filter } from 'rxjs/operator
 import {
   ContentProvider,
   DiscriminatorIndustry,
-  EstimateLineItem,
   WbsNode,
 } from '@hcworkspace/data-models/estimate-models';
 import { getCurrencySymbol } from '@angular/common';
@@ -44,7 +42,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   nodesLoaded$: Observable<boolean>;
   userId$: Observable<string>;
   lastUsedNode$: Observable<WbsNode>;
-  isBaseManageWbsEnabled$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
   featureServerSideCalculations$: Observable<boolean>;
   isEditCustomItemsEnabled$: Observable<boolean>;
@@ -60,7 +57,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private contentViewTypeService: ContentViewTypeService,
     private wbsFacade: WbsFacade,
-    private estimateItemHelper: EstimateItemHelper
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
@@ -99,7 +95,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.lastUsedNode$ = this.wbsFacade.lastUsedNode$;
-    this.isBaseManageWbsEnabled$ = this.licenseFacade.featureBaseManageWBS$;
     this.isManageWbsSliderOpened$ = this.wbsFacade.isManageWbsSliderOpened$;
     this.featureFavoriteListMgmt$ = this.licenseFacade.featureFavoriteListMgmt$;
     this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
@@ -110,16 +105,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
   }
 
-  prepareWbsNodeCreation(nodeName: string) {
-    this.wbsFacade.prepareNodeCreation(nodeName);
-  }
-
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
     this.wbsFacade.loadNodes(treesInformation);
-  }
-
-  addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode) {
-    this.estimateItemHelper.addEstimateItem(estimateLineItem, node);
   }
 
   toggleManageWbsSlider(isOpened: boolean) {

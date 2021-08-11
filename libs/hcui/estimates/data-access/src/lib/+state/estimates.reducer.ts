@@ -59,7 +59,7 @@ export function estimatesReducer(
       state = {
         ...state,
         loaded: false,
-        estimateLaborChangeSaving: false
+        estimateLaborChangeSaving: false,
       };
       break;
     }
@@ -142,7 +142,7 @@ export function estimatesReducer(
     case EstimatesActionTypes.EditEstimate: {
       state = {
         ...state,
-        estimateLaborChangeSaving: true
+        estimateLaborChangeSaving: true,
       };
       break;
     }
@@ -215,14 +215,14 @@ export function estimatesReducer(
       break;
     }
 
-    case EstimatesActionTypes.ClearSelectedEstimate: {      
+    case EstimatesActionTypes.ClearSelectedEstimate: {
       state = {
         ...state,
         selectedId: null,
-        selectedEstimateLoaded: false        
+        selectedEstimateLoaded: false,
       };
       break;
-    };
+    }
   }
   return state;
 }

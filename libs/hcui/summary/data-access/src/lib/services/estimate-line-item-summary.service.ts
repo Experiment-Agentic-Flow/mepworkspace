@@ -106,7 +106,7 @@ export class EstimateLineItemSummaryService {
 
   private onBeforeSend(method: any, options: any, requestOptions: SummaryRequestOptions): any {
     options.headers = {
-      Authorization: requestOptions.authorizationToken,
+      Authorization: `Bearer ${requestOptions.authorizationToken}`,
     };
 
     if (method === 'load') {

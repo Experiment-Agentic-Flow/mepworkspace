@@ -19,7 +19,6 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { EstimateItemHelper } from '../services/estimate-item-helper.service';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -60,7 +59,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   userId$: Observable<string>;
   featureWBS$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
-  isBaseManageWbsEnabled$: Observable<boolean>;
   lastUsedNode$: Observable<WbsNode>;
   isManageWbsSliderOpened$: Observable<boolean>;
   featureServerSideCalculations$: Observable<boolean>;
@@ -80,8 +78,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   isAssemblyDescriptionUniqueError$ = this.estimateTakeoffFacade.isAssemblyDescriptionUniqueError$;
 
   addCanvasCommand = (command: CanvasCommand) => this.annotationsFacade.setActiveCanvasCommand(command);
-  addEstimateItem = (estimateLineItem: EstimateLineItem, node: WbsNode) =>
-    this.estimateItemHelper.addEstimateItem(estimateLineItem, node);
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
   clearCanvasCommand = () => this.annotationsFacade.clearActiveCanvasCommand();
@@ -134,7 +130,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     private drawingsFacade: DrawingsFacade,
     private drawingsStateService: DrawingsStateService,
     private estimatesFacade: EstimatesFacade,
-    private estimateItemHelper: EstimateItemHelper,
     private estimateLineItemService: EstimateLineItemService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
@@ -167,7 +162,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.contentViewType$ = this.contentViewTypeService.viewType$;
     this.featureWBS$ = this.licenseFacade.featureWBS$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
-    this.isBaseManageWbsEnabled$ = this.licenseFacade.featureBaseManageWBS$;
     this.isManageWbsSliderOpened$ = this.wbsFacade.isManageWbsSliderOpened$;
     this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
@@ -183,6 +177,10 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
 
   reloadAuditTrail() {
     this.estimateLineItemService.reloadItems();
+  }
+
+  saveLineItem(estimateItem: EstimateLineItem, node: WbsNode, featureWbs: boolean) {
+    this.estimateTakeoffFacade.saveLineItem(estimateItem, node, featureWbs);
   }
 
   toggleManageWbsSlider(isOpened: boolean) {

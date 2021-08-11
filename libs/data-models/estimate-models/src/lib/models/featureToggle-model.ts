@@ -9,13 +9,13 @@ export interface IFeatureToggle {
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_TakeoffListMgmt: boolean;
   TruEst_NewTakeoff: boolean;
+  TruEst_ProjectAttachments: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_Dev_BaseWBS: boolean;
   TruEst_Dev_ProWBS: boolean;
   TruEst_Assemblies: boolean;
   TruEst_Contacts_Slider: boolean;
   TruEst_LMP: boolean;
-  TruEst_Dev_BaseManageWBS: boolean;
   TruEst_NewApplicationNavigation: boolean;
   TruEst_NewEstimates: boolean;
   TruEst_ContractManagement: boolean;
@@ -28,7 +28,10 @@ export interface IFeatureToggle {
   TruEst_CustomizeAssembly: boolean;
   TruEst_LC_IsometricScale: boolean;
   TruEst_LC_CopyPasteAnnotations: boolean;
+  TruEst_LC_DrawingList: boolean;
+  TruEst_LC_Scales: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
+  TruEst_ProFixedWBS: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -44,14 +47,15 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_TakeoffListMgmt: boolean;
   TruEst_NewCanvasFramework: boolean;
   TruEst_NewTakeoff: boolean;
+  TruEst_ProjectAttachments: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_Hide_Systems: boolean;
   TruEst_Dev_BaseWBS: boolean;
   TruEst_Dev_ProWBS: boolean;
+  TruEst_ServerlessConversion: boolean;
   TruEst_Assemblies: boolean;
   TruEst_Contacts_Slider: boolean;
   TruEst_LMP: boolean;
-  TruEst_Dev_BaseManageWBS: boolean;
   TruEst_NewApplicationNavigation: boolean;
   TruEst_NewEstimates: boolean;
   TruEst_ContractManagement: boolean;
@@ -64,7 +68,10 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_CustomizeAssembly: boolean;
   TruEst_LC_IsometricScale: boolean;
   TruEst_LC_CopyPasteAnnotations: boolean;
+  TruEst_LC_DrawingList: boolean;
+  TruEst_LC_Scales: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
+  TruEst_ProFixedWBS: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -80,14 +87,15 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_TakeoffListMgmt: false,
   TruEst_NewCanvasFramework: false,
   TruEst_NewTakeoff: false,
+  TruEst_ProjectAttachments: false,
   TruEst_Dev_SetCountLength: false,
   TruEst_Hide_Systems: false,
   TruEst_Dev_BaseWBS: false,
   TruEst_Dev_ProWBS: false,
+  TruEst_ServerlessConversion: false,
   TruEst_Assemblies: false,
   TruEst_Contacts_Slider: false,
   TruEst_LMP: false,
-  TruEst_Dev_BaseManageWBS: false,
   TruEst_NewApplicationNavigation: false,
   TruEst_NewEstimates: false,
   TruEst_ContractManagement: false,
@@ -100,5 +108,8 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_CustomizeAssembly: false,
   TruEst_LC_IsometricScale: false,
   TruEst_LC_CopyPasteAnnotations: false,
-  TruEst_DuplicateRowAuditTrail: false
+  TruEst_LC_DrawingList: false,
+  TruEst_LC_Scales: false,
+  TruEst_DuplicateRowAuditTrail: false,
+  TruEst_ProFixedWBS: false,
 };

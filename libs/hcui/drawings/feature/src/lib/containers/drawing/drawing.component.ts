@@ -4,12 +4,11 @@ import { Observable, combineLatest, BehaviorSubject, of } from 'rxjs';
 import {
   FileUploadedEvent,
   FileUploadErrorEvent,
-  FileUploadInvalidEvent,
+  FileUploadInvalidEvent
 } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsNavigationService } from '../../application-services/drawings-navigation.service';
-import { DrawingsDataAccessConfig, DrawingsFacade, Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsDataAccessConfig, DrawingsFacade, Drawing, UploadRequest } from '@hcworkspace/shared/drawings/data-access';
 import { StateService } from '../../application-services/state.service';
-
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { Router } from '@angular/router';
 
@@ -48,11 +47,17 @@ export class DrawingComponent implements OnInit, OnDestroy {
 
   scheduleItemsFeatureFlag$: Observable<boolean>;
 
+  serverlessConversionFeatureFlag$: Observable<boolean>;
+
   uploadingDrawings$ = new BehaviorSubject<number>(0);
 
   showContinueWithoutDrawings$: Observable<boolean>;
 
   hasUploadedFile = false;
+  userId = ""; 
+
+  pendingConversions$ = this.drawingsFacade.pendingConversions$;
+  conversionResults$ = this.drawingsFacade.conversionResults$;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   constructor(
@@ -71,6 +76,16 @@ export class DrawingComponent implements OnInit, OnDestroy {
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
+
+  // Conversion Serverless
+  requestUpload(event: UploadRequest){
+    this.drawingsFacade.uploadDrawingBatch(event);
+  }
+
+  queryUpload(event){
+    this.drawingsFacade.queryDrawings(event.conversionId, event.estimateId);
+  }
+
 
   fileUploadComplete = (event: FileUploadedEvent<{ convertId: string }>) => {
     this.uploadingDrawings$.next(this.uploadingDrawings$.value - 1);
@@ -112,7 +127,13 @@ export class DrawingComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+
+    this.stateService.userId$.pipe(map(id=>{
+      this.userId = id;
+    }))
+
     this.scheduleItemsFeatureFlag$ = this.stateService.featureScheduleItems$;
+    this.serverlessConversionFeatureFlag$ = this.stateService.featureServerlessConversion$;
     this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(map((hasloaded) => !hasloaded));
     this._drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
       map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting])
