@@ -727,13 +727,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.isCalibratePaneVisible).toBeFalsy();
     });
 
-    it('should call setCalibrationDisabled', () => {
-      component.isCalibrationSet = false;
-      component.setCalibrationDisabled();
-      component.onCancelCalibrateScaleEvent();
-      expect(component.isCalibrationSet).toBe(false);
-    });
-
     it('isMetric is true if the scales$ unit of measure is metric', () => {
       component.isMetric = false;
       stateService.allScales$ = of([{ drawingUoM: { isMetric: true } }] as Scale[]);
@@ -759,43 +752,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.ngOnInit();
 
       expect(component.isMetric).toBeFalsy();
-    });
-
-    describe('canvasClickHandler', () => {
-      it('should set isCalibrateCanvasClicked to true if it is false', () => {
-        component.isCalibrateCanvasClicked = false;
-
-        component.canvasClickHandler();
-
-        expect(component.isCalibrateCanvasClicked).toBeTruthy();
-      });
-
-      it('should set isCalibrationSet to true if it is false and isCalibrateCanvasClicked is true', () => {
-        component.isCalibrateCanvasClicked = true;
-        component.isCalibrationSet = false;
-        const inputElement = document.createElement('input');
-        inputElement.id = 'paneInput';
-        document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(inputElement);
-        spyOn(inputElement, 'focus');
-
-        component.canvasClickHandler();
-
-        expect(component.isCalibrationSet).toBeTruthy();
-      });
-
-      it('should call inputElement.focus if isCalibrateCanvasClicked is true', fakeAsync(() => {
-        component.isCalibrateCanvasClicked = true;
-        const inputElement = document.createElement('input');
-        inputElement.id = 'paneInput';
-        document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(inputElement);
-        const focusSpy = spyOn(inputElement, 'focus');
-
-        component.canvasClickHandler();
-        tick(5);
-        fixture.detectChanges();
-
-        expect(focusSpy).toHaveBeenCalled();
-      }));
     });
 
     describe('onCalibrateInputChanged', () => {
@@ -829,7 +785,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         spyOn(stateService, 'saveCalibratedDrawingScale');
         spyOn(stateService, 'setScaleOnDrawing');
-        spyOn(component, 'onCancelCalibrateScaleEvent');
         spyOn(component, 'updateAnnotationsForScaleChange');
 
         component.onCalibrateComplete();
@@ -840,7 +795,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           })
         );
         expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
-        expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
         expect(component.updateAnnotationsForScaleChange).toHaveBeenCalled();
       });
 
@@ -864,7 +818,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         spyOn(stateService, 'saveCalibratedDrawingScale');
         spyOn(stateService, 'setScaleOnDrawing');
-        spyOn(component, 'onCancelCalibrateScaleEvent');
         spyOn(component, 'updateAnnotationsForScaleChange');
 
         component.onCalibrateComplete();
@@ -875,7 +828,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           })
         );
         expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
-        expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
         expect(component.updateAnnotationsForScaleChange).toHaveBeenCalled();
       });
 
@@ -905,11 +857,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         };
         component.isCalibratePaneVisible = true;
 
-        spyOn(component, 'onCancelCalibrateScaleEvent');
         spyOn(component.canvasToolbar, 'openScaleSelector');
         component.onCalibrateCancel();
         flush();
-        expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
         expect(component.canvasToolbar.openScaleSelector).toHaveBeenCalled();
       }));
     });
