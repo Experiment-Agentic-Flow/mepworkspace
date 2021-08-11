@@ -1,1 +1,6 @@
-<p>projects works!</p>
+<div class="projects-view-container" [mepBusy]="!isDataLoaded" mepBusySize="large" mepBusyPosition="centre">
+    <mep-grid *ngIf="hasProjects; else showNoItems"
+      id="projectsListsGrid"
+      [gridOptions]="gridOptions"
+    ></mep-grid>
+  </div>
