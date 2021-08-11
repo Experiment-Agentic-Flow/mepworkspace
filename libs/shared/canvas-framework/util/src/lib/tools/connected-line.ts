@@ -514,8 +514,6 @@ export default class ConnectedLineTool extends AnnotationTool {
         runEnded: args.runEndedFromCanvas,
       });
 
-      CallbackHandler.invoke({ name: Constants.CALLBACK.endRunCallBack, type: 'notify', data: {} });
-
       this.resetToolState();
       this.canvas.requestRenderAll();
     } else {
