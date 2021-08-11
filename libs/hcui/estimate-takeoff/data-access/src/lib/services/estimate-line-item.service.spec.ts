@@ -722,10 +722,10 @@ describe('EstimateLineItemService', () => {
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
       let emittedResult = null;
-      subject.customItemExists('item-id', 'estimate-id', 'item-description').subscribe(result => emittedResult = result);
+      subject.customItemExists('estimate-id', 'item-description').subscribe(result => emittedResult = result);
 
       const expectedUrl =
-        config.estimateLineItemURI + '/customlineitem/records/exists?itemId=item-id&estimateId=estimate-id&itemDescription=item-description';
+        config.estimateLineItemURI + '/customlineitem/records/exists?estimateId=estimate-id&itemDescription=item-description';
 
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');
