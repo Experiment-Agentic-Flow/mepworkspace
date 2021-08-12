@@ -378,8 +378,8 @@
     "graphicalTakeoffSettings": "Graphical Takeoff Settings",
     "contacts": "Contacts",
     "sites": "Sites",
-    "acountManagementNewNavigation":"Manage MyTrimble Account",
-    "tooltip":{
+    "acountManagementNewNavigation": "Manage MyTrimble Account",
+    "tooltip": {
       "mainMenu": "Main menu",
       "home": "Home",
       "help": "Help",
@@ -772,7 +772,9 @@
       "deleteItemFromAssembly": "Delete item from assembly?",
       "delete": "Yes, Delete",
       "descriptionRequired": "Description is required",
-      "assemblyDescriptionNotUnique": "Assembly Description must be unique"
+      "assemblyDescriptionNotUnique": "Assembly Description must be unique",
+      "assemblyAddItemSuccess": "Successfully added item to the assembly",
+      "assemblyAddItemFailure": "Failed to add item to the assembly"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
@@ -851,6 +853,7 @@
       "note": "Note",
       "highlighter": "Highlighter",
       "count": "Count",
+      "length": "Length",
       "currentDrawing": "Current Drawing",
       "pan": "Pan",
       "zoomIn": "Zoom In",

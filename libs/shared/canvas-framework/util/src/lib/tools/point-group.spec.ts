@@ -394,7 +394,7 @@ describe('PointGroupTool', () => {
 
     it('should end run if key is enter', () => {
       pointGroupTool.onKeyDown({ which: Constants.KEY_CODES.Enter });
-      expect(pointGroupTool.endRun).toHaveBeenCalledWith(true);
+      expect(pointGroupTool.endRun).toHaveBeenCalledWith({ runEndedFromCanvas: true });
     });
 
     it('should do nothing for other keys', () => {
@@ -420,7 +420,7 @@ describe('PointGroupTool', () => {
 
   describe('endRun', () => {
     it('should not call saveObjects if these are not set', () => {
-      pointGroupTool.endRun(true);
+      pointGroupTool.endRun({ runEndedFromCanvas: true });
 
       expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
     });
@@ -430,7 +430,7 @@ describe('PointGroupTool', () => {
       pointGroupTool.onMouseUp({ e: new MouseEvent('upTest') });
       const addedObjects = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
 
-      pointGroupTool.endRun(true);
+      pointGroupTool.endRun({ runEndedFromCanvas: true });
 
       expect(DataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects, {
         isNew: true,
