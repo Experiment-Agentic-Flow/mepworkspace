@@ -18,7 +18,7 @@ export default class WorkspaceUtil {
           const workspace = groupedAnnotations[0];
 
           const objectsFromWorkspace = Selector.getAnnotationsByWorkspaceId(workspace.id);
-          const collidingObjects = WorkspaceUtil.getCollidingObjects(workspace);
+          const collidingObjects = WorkspaceUtil.getCollidingObjects(workspace); // get at least the workspace 
 
           collidingObjects.forEach((ann) => {
             if (!AnnotationObjectInfo.isWorkspace(ann)) {
@@ -116,37 +116,35 @@ export default class WorkspaceUtil {
   static updateAnnotationsScale(annotations: any[], newScale) {
     let detailScaleMultiplier = newScale ? Calculate.getScaleMultiplier(newScale) : null;
 
-    for (let obj in annotations) {
-      if (annotations.hasOwnProperty(obj)) {
-        annotations[obj].detailScaleMultiplier = detailScaleMultiplier;
+    annotations.forEach((annotation) => {
+      annotation.detailScaleMultiplier = detailScaleMultiplier;
 
-        if (
-          annotations[obj].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine ||
-          annotations[obj].groupType === AnnotationsConstants.GROUP_TYPE.dimensionLine
-        ) {
-          const lineLengths = Calculate.getScaledLineLengths(annotations[obj]);
-          annotations[obj].length = lineLengths.length;
-          annotations[obj].rawLength = lineLengths.rawLength;
-        } else if (
-          annotations[obj].groupType === AnnotationsConstants.GROUP_TYPE.areaAnnotation ||
-          annotations[obj].groupType === AnnotationsConstants.GROUP_TYPE.connectedPolygon
-        ) {
-          Calculate.setAndRenderPolygonArea(annotations[obj], false);
-          Calculate.setAndRenderPolygonPerimeter(annotations[obj], false);
-        } else if (
-          annotations[obj].groupType === AnnotationsConstants.GROUP_TYPE.rectangle ||
-          annotations[obj].groupType === AnnotationsConstants.GROUP_TYPE.rectangleWorkspace
-        ) {
-          Calculate.setRectangleDimensions(annotations[obj], annotations[obj].width, annotations[obj].height);
-        } else if (annotations[obj].groupType === AnnotationsConstants.GROUP_TYPE.circle) {
-          Calculate.setCircleDimensions(annotations[obj], annotations[obj].radius);
-        }
-
-        if (annotations[obj].decorations && annotations[obj].decorations.length > 0) {
-          annotations[obj].updateDecorations(true);
-        }
+      if (
+        annotation.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine ||
+        annotation.groupType === AnnotationsConstants.GROUP_TYPE.dimensionLine
+      ) {
+        const lineLengths = Calculate.getScaledLineLengths(annotation);
+        annotation.length = lineLengths.length;
+        annotation.rawLength = lineLengths.rawLength;
+      } else if (
+        annotation.groupType === AnnotationsConstants.GROUP_TYPE.areaAnnotation ||
+        annotation.groupType === AnnotationsConstants.GROUP_TYPE.connectedPolygon
+      ) {
+        Calculate.setAndRenderPolygonArea(annotation, false);
+        Calculate.setAndRenderPolygonPerimeter(annotation, false);
+      } else if (
+        annotation.groupType === AnnotationsConstants.GROUP_TYPE.rectangle ||
+        annotation.groupType === AnnotationsConstants.GROUP_TYPE.rectangleWorkspace
+      ) {
+        Calculate.setRectangleDimensions(annotation, annotation.width, annotation.height);
+      } else if (annotation.groupType === AnnotationsConstants.GROUP_TYPE.circle) {
+        Calculate.setCircleDimensions(annotation, annotation.radius);
       }
-    }
+
+      if (annotation.decorations && annotation.decorations.length > 0) {
+        annotation.updateDecorations(true);
+      }
+    });
 
     return annotations;
   }

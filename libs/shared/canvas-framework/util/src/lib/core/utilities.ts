@@ -248,21 +248,17 @@ export default class Utilities {
       detailScaleMultiplier: null,
       workspaceId: '',
     };
-    let workspaces = ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.rectangleWorkspace) as any;
+    let workspaces = ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.rectangleWorkspace) as any[];
     workspaces = workspaces.concat(ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.polygonWorkspace));
 
-    for (var space in workspaces) {
-      if (workspaces.hasOwnProperty(space)) {
-        let workspace = workspaces[space];
-
-        if (WorkspaceUtil.areAnnotationsInWorkspace([object], workspace)) {
-          if (workspace.detailScale && workspace.detailScale.screenUoM) {
-            detailScale.detailScaleMultiplier = Calculate.getScaleMultiplier(workspace.detailScale);
-            detailScale.workspaceId = workspace.id;
-          }
+    workspaces.forEach((workspace) => {
+      if (WorkspaceUtil.areAnnotationsInWorkspace([object], workspace)) {
+        if (workspace.detailScale && workspace.detailScale.screenUoM) {
+          detailScale.detailScaleMultiplier = Calculate.getScaleMultiplier(workspace.detailScale);
+          detailScale.workspaceId = workspace.id;
         }
       }
-    }
+    });
 
     return detailScale;
   }
