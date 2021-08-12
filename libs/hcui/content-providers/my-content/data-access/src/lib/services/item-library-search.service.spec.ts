@@ -210,6 +210,35 @@ describe('ItemLibrarySearchService', () => {
       expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/part/123456');
 
     });
+    it('should send a GET request to the component endpoint with No-Toast-On-Error header', () => {
+      const config = TestBed.inject(MyContentDataAccessConfig);
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject: any = TestBed.inject(ItemLibrarySearchService);
+
+      config.itemLibraryURI = 'https://dev-itemLibraryserviceTest/part';      
+
+
+      let searchData: any;    
+      subject.getItemDetails("123456").subscribe(result => (searchData = result));
+      const resultToReturn = <any> [
+          {
+            id: "123456",
+            description: "test"
+          },
+         
+        ];
+
+      const testRequest = httpTestingController.expectOne(`${config.itemLibraryURI}/123456`);
+      testRequest.flush(resultToReturn);
+
+      expect(searchData).toEqual([
+        {
+          id: "123456",
+          description: "test"
+        },
+      ]);
+      expect(testRequest.request.headers.get('No-Toast-On-Error')).toBeTruthy();
+    });
   });
 
   describe('getChildFolders', () => {
