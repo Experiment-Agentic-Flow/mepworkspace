@@ -26,6 +26,7 @@ export class DrawingsStateService extends StateService {
   selectedPhysicalDrawingId$: Observable<string>;
   userId$: Observable<string>;
   featureNewApplicationNavigation$: Observable<boolean>;
+  featureNewEstimates$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -47,6 +48,7 @@ export class DrawingsStateService extends StateService {
     this.featureScheduleItems$ = this.licenseFacade.featureScheduleItems$;
     this.featureServerlessConversion$ = licenseFacade.featureServerlessConversion$;
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
+    this.featureNewEstimates$ = this.licenseFacade.featureNewEstimates$;
   }
 
   clearToken() {
