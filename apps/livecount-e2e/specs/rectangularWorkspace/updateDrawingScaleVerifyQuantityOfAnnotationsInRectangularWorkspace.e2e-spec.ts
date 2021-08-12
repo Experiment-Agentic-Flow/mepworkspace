@@ -42,7 +42,7 @@ describe('Update Drawing Scale when Workspace Contains Annotations and verify pr
       await _drawingScaleHelper.ChangeActiveDrawingScale(scale);
     });
 
-    it('should verify annotation LENGTH property for Rectangle contained in Rectangular Workspace is not modified following drawing scale change', async () => {
+    it('should verify annotation AREA property for Rectangle contained in Rectangular Workspace is not modified following drawing scale change', async () => {
       expect(await _stateHandler.GetAnnotationPropertyValue('area', 1, 0)).toBe(242.24);
     });
 
@@ -65,7 +65,7 @@ describe('Update Drawing Scale when Workspace Contains Annotations and verify pr
       await _drawingScaleHelper.ChangeActiveDrawingScale(scale);
     });
 
-    it('should verify annotation LENGTH property for Circle contained in Rectangular Workspace is not modified following drawing scale change', async () => {
+    it('should verify annotation AREA property for Circle contained in Rectangular Workspace is not modified following drawing scale change', async () => {
       expect(await _stateHandler.GetAnnotationPropertyValue('area', 2, 0)).toBe(190.26);
     });
 
