@@ -56,7 +56,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       userId$: EMPTY,
       customerWbsNodes$: of(),
       deletedWbsNodes$: of(),
-      isDuplicateRowAuditTrail$: of(),
+      isDuplicateRowAuditTrailEnabled$: of(),
     };
 
     const toastServiceStub = MockService(ToastService);
@@ -132,22 +132,22 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.deletedWbsNodes).toEqual(deletedWbsNodes);
   });
 
-  it('should set isDuplicateRowAuditTrail to true when DuplicateRowAuditTrail feature enabled', () => {
+  it('should set isDuplicateRowAuditTrailEnabled to true when DuplicateRowAuditTrail feature enabled', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     const stateService = TestBed.inject(StateService);
-    stateService.isDuplicateRowAuditTrail$ = of(true);
+    stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
 
     component.ngOnInit();
 
     expect(component.isDuplicateRowAuditTrail).toBeTruthy();
   });
 
-  it('should set isDuplicateRowAuditTrail to false when DuplicateRowAuditTrail feature enabled', () => {
+  it('should set isDuplicateRowAuditTrailEnabled to false when DuplicateRowAuditTrail feature enabled', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     const stateService = TestBed.inject(StateService);
-    stateService.isDuplicateRowAuditTrail$ = of(false);
+    stateService.isDuplicateRowAuditTrailEnabled$ = of(false);
 
     component.ngOnInit();
 
@@ -878,12 +878,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.DisabledDuplicateButtonTooltip');
     });
 
-    it('should be visible while DuplicateRowAuditTrail is enabled', () => {
+    it('should be visible while isDuplicateRowAuditTrailEnabled is enabled', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
       const stateService = TestBed.inject(StateService);
-      stateService.isDuplicateRowAuditTrail$ = of(true);
+      stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
       fixture.detectChanges();
 
       const isVisible = component.gridOptions.toolbarOptions.items[0].visible;
@@ -893,12 +893,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(isVisible).toBeTruthy();
     });
 
-    it('should NOT be visible while DuplicateRowAuditTrail is false', () => {
+    it('should NOT be visible while isDuplicateRowAuditTrailEnabled is false', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
       const stateService = TestBed.inject(StateService);
-      stateService.isDuplicateRowAuditTrail$ = of(false);
+      stateService.isDuplicateRowAuditTrailEnabled$ = of(false);
       fixture.detectChanges();
 
       const isVisible = component.gridOptions.toolbarOptions.items[0].visible;
@@ -908,7 +908,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(isVisible).toBeFalsy();
     });
 
-    it('should call deleteRow() on the delete audit trail item button click if it is a non-graphical takeoff', () => {
+    it('should call duplicateEstimate() on the duplicate audit trail item button click', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = new DataSource({
@@ -921,7 +921,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.isAlive = false;
       component.hasGraphicalTakeoff = false;
       const stateService = TestBed.inject(StateService);
-      stateService.isDuplicateRowAuditTrail$ = of(true);
+      stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
       fixture.detectChanges();
 
       const duplicateSpy = spyOn(component, 'duplicateEstimate');
