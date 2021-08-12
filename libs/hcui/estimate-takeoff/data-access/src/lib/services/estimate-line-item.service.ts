@@ -190,7 +190,7 @@ export class EstimateLineItemService {
 
   addAssemblyItem(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {
     return estimateLineItemCreationConfig.contentProvider
-      .getContentDetails(estimateLineItemCreationConfig.itemId, true)
+      .getContentDetails(estimateLineItemCreationConfig.itemId)
       .pipe(
         map((contentItem) => {
           const estimateLineItem = this.mapToEstimateLine(estimateLineItemCreationConfig.estimateId, {

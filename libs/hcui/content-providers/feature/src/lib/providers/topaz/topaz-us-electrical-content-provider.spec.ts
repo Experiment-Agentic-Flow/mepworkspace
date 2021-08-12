@@ -259,7 +259,7 @@ describe('Topaz US Electrical Content Provider', () => {
       });
     });
 
-    it('should call getItemDetails service with default isNoToasterOnError=false value when no value provided', () => {
+    it('should call getItemDetails service', () => {
       const searchService = TestBed.inject(TopazSearchService);
       searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
         of({
@@ -278,29 +278,7 @@ describe('Topaz US Electrical Content Provider', () => {
       const subject = TestBed.inject(TopazUsElectricalContentProvider);
 
       subject.getContentDetails('item-id').subscribe();
-      expect(searchService.getItemDetails).toHaveBeenCalledWith('item-id', false);
-    });
-
-    it('should call getItemDetails service with input value of isNoToasterOnError', () => {
-      const searchService = TestBed.inject(TopazSearchService);
-      searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
-        of({
-          longDescription: 'item-description',
-          measureType: 'Length',
-          laborUnit: 'C',
-          usPrice: 10,
-          size: 'size',
-          itemId: 'item-id',
-          manufacturerName: 'manufacturer',
-          usCatalogueNumber: 'catalog-number',
-          product: 'item-type',
-          pricePerUnit: '',
-        })
-      );
-      const subject = TestBed.inject(TopazUsElectricalContentProvider);
-
-      subject.getContentDetails('item-id', true).subscribe();
-      expect(searchService.getItemDetails).toHaveBeenCalledWith('item-id', true);
+      expect(searchService.getItemDetails).toHaveBeenCalledWith('item-id');
     });
   });
 });

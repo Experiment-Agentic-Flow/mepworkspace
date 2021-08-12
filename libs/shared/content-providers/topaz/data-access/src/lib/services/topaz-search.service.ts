@@ -15,9 +15,9 @@ export class TopazSearchService {
 
   constructor(private config: TopazDataAccessConfig, private httpClient: HttpClient) {}
 
-  getItemDetails(itemId: string, isNoToasterOnError: boolean = false): Observable<TopazItemViewModel> {
+  getItemDetails(itemId: string): Observable<TopazItemViewModel> {
     return this.httpClient
-      .get<TopazItemResponse>(`${this.config.topazURI}/Components/${itemId}`, isNoToasterOnError ? this.headers : {})
+      .get<TopazItemResponse>(`${this.config.topazURI}/Components/${itemId}`, this.headers)
       .pipe(map((topazItem) => this.mapTopazResponseToViewModel(topazItem)));
   }
 
@@ -70,7 +70,7 @@ export class TopazSearchService {
     );
   }
 
-  doRequest<T>({searchWords, pageNumber, pageSize}): Observable<HttpResponse<TopazSearchResponse>> {
+  doRequest<T>({ searchWords, pageNumber, pageSize }): Observable<HttpResponse<TopazSearchResponse>> {
     const url = `${this.config.topazURI}/Components?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${searchWords}&searchMode=AND`;
     return this.httpClient.get<TopazSearchResponse>(url, { observe: 'response' });
   }
