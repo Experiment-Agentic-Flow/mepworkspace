@@ -188,11 +188,12 @@ export class EstimateLineItemService {
       });
   }
 
-  customItemExists(estimateId: string, itemDescription: string) {
+  customItemExists(itemId: string, estimateId: string, itemDescription: string) {
     const encodedDescription = encodeURIComponent(itemDescription);
     return this.httpClient.get(
       `${this.takeoffConfig.estimateLineItemURI}/customlineitem/records/exists` +
-      `?estimateId=${estimateId}` +
+      `?itemId=${itemId}` +
+      `&estimateId=${estimateId}` +
       `&itemDescription=${encodedDescription}`);
   }
 

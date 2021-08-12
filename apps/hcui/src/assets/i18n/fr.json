@@ -698,8 +698,7 @@
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Ajouter",
-    "deleteButtonTooltip": "Supprimer l'article",
-    "selectItemToDeleteAuditTrailButtonTooltip": "Pour supprimer un article, sélectionnez d'abord une ligne",
+    "deleteItemAuditTrailButton": "Supprimer",
     "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
     "discountMultiplierARequiredValue": "Le facteur de réduction est une valeur requise",
     "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",

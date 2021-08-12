@@ -1,12 +1,20 @@
 @import 'theme.scss';
 
-:host ::ng-deep .takeoff-audit-trail-container {
+.takeoff-audit-trail-container {
   height: calc(100vh - 96px);
-
-  .dx-datagrid-search-panel {
+  ::ng-deep.dx-toolbar-before {
+    right: 0 !important;
+    left: auto;
+    padding-right: 0px;
+  }
+  ::ng-deep.dx-toolbar-after {
+    left: 0 !important;
+    padding-left: 0px;
+  }
+  ::ng-deep.dx-datagrid-search-panel {
     margin: 0;
   }
-  .dx-datagrid {
+  ::ng-deep.dx-datagrid {
     .dx-datagrid-rowsview {
       border-bottom: 0;
     }
@@ -15,7 +23,7 @@
       padding: 5px;
     }
   }
-  .dx-datagrid-header-panel {
+  ::ng-deep.dx-datagrid-header-panel {
     .dx-toolbar {
       margin-bottom: 0px;
     }
