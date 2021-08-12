@@ -917,12 +917,6 @@ describe('ConnectedLineTool', () => {
         },
       });
 
-      expect(callbackHandlerInvokeArgs[3]).toEqual({
-        name: Constants.CALLBACK.endRunCallBack,
-        type: 'notify',
-        data: {},
-      });
-
       expect(DataSerializer.saveObjects).toHaveBeenCalled();
       const saveObjectsArgs = (DataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args;
       const saveObjects = saveObjectsArgs[0];
