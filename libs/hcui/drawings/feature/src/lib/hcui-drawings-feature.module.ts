@@ -44,7 +44,6 @@ export const drawingRoutes: Route[] = [
     NgSelectModule,
     DxDataGridModule,
     TranslocoModule,
-   // RouterModule.forChild(drawingRoutes),
     SharedDrawingsFeatureModule
   ],
   declarations: [
@@ -54,7 +53,6 @@ export const drawingRoutes: Route[] = [
   ],
   exports: [
     DrawingSelectComponent,
-    //RouterModule
   ]
   
 })
