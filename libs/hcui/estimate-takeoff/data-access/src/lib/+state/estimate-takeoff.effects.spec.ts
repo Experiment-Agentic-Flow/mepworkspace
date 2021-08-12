@@ -491,7 +491,7 @@ describe('EstimateTakeoffEffects', () => {
   });
 
   describe('calculateAssemblyPriceLabour$ with addAssemblyItem', () => {
-    it('should calculate assembly price/labor information for the selected assembly when the an assembly item is added', () => {
+    it('should calculate assembly price/labor information for the selected assembly when the assembly item is added', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 

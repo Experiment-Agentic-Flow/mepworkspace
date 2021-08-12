@@ -16,11 +16,11 @@ import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
-import { ToastService } from 'libs/utils-common/src/lib/services/toast/toast.service';
 import { BehaviorSubject, combineLatest, EMPTY, Observable, Subject } from 'rxjs';
 import { map, switchMap, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import * as _ from 'lodash';
+import { ToastService } from '@hcworkspace/utils-common';
 
 @Component({
   selector: 'mep-takeoff-assembly-item-search',

@@ -172,7 +172,7 @@ describe('TopazSearchService', () => {
       subject.doSearchRequests(topazDataFilter).subscribe((combinedItemResponseArray) => {
         expect(doRequestSpy).toHaveBeenCalledTimes(3);
         expect(combinedItemResponseArray.length).toEqual(5);
-        expect(combinedItemResponseArray.some((i) => i.componentId == 'foo5')).toEqual(true);
+        expect(combinedItemResponseArray.some((i) => i.componentId === 'foo5')).toEqual(true);
         const found = combinedItemResponseArray.find((i) => i.componentId === 'foo1');
         expect(found).toEqual(mockTopazItemResponse);
       });
@@ -237,7 +237,7 @@ describe('TopazSearchService', () => {
         expect(doRequestSpy).toHaveBeenCalledTimes(3);
         expect(doRequestSpy).not.toHaveBeenCalledTimes(4);
         expect(combinedItemResponseArray.length).toEqual(4);
-        expect(combinedItemResponseArray.some((i) => i.componentId == 'foo5')).toEqual(false);
+        expect(combinedItemResponseArray.some((i) => i.componentId === 'foo5')).toEqual(false);
         const found = combinedItemResponseArray.find((i) => i.componentId === 'foo1');
         expect(found).toEqual(mockTopazItemResponse);
       });
@@ -288,7 +288,7 @@ describe('TopazSearchService', () => {
       };
       let expectedSearchResults = null;
 
-      subject.doRequest(params).subscribe(httpResponse => (expectedSearchResults = httpResponse.body));
+      subject.doRequest(params).subscribe((httpResponse) => (expectedSearchResults = httpResponse.body));
       const expectedURL = `${config.topazURI}/Components?pageNumber=${params.pageNumber}&pageSize=${params.pageSize}&searchText=${params.searchWords}&searchMode=AND`;
       const testRequest = httpTestingController.expectOne(expectedURL);
       testRequest.flush(mockSearchResponse);
