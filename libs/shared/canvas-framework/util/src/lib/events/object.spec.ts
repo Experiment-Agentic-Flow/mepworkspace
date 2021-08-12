@@ -1,3 +1,4 @@
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
@@ -210,7 +211,7 @@ describe('ObjectEvents', () => {
 
       it('should not save calibrationLine circle', () => {
         const circle = AnnotationsHelper.generateAnnotationObjects_circles(1, {
-          groupType: 'calibrationLine',
+          groupType: AnnotationsConstants.GROUP_TYPE.calibrationLine,
         })[0];
         CanvasMocks.fireObjectModified(ActiveCanvas.canvas, circle);
         expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
@@ -218,7 +219,7 @@ describe('ObjectEvents', () => {
 
       it('should not save calibrationLine line', () => {
         const line = AnnotationsHelper.generateAnnotationObjects_lines(1, {
-          groupType: 'calibrationLine',
+          groupType: AnnotationsConstants.GROUP_TYPE.calibrationLine,
         })[0];
         CanvasMocks.fireObjectModified(ActiveCanvas.canvas, line);
         expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
