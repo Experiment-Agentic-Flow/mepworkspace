@@ -37,6 +37,22 @@
   }
 }
 
+.dropdown-button {
+  min-width: 93px; // using min width to force width when breadcrumbs set to 100% width
+  height: 32px;
+  font-family: $primary-font;
+  line-height: 17px;
+  text-align: center;
+  align-self: center;
+  padding-left: 16px;
+  padding-right: 9px;
+
+  &:disabled {
+    background-color: $tb_button_primary_disabled_background_color;
+    opacity: 1;
+  }
+}
+
 #createButton {
   &:lang(de),
   &:lang(fr) {
@@ -58,4 +74,33 @@
 
 #addButton {
   font-size: 23px;
+}
+
+#DropDownMenu {
+  width: 93px;
+  min-width: 93px;
+  border-radius: 0;
+  padding: 4px 0;
+  margin: 4px 0;
+
+  box-shadow: 0 0 4px rgba(54, 53, 69, 0.4);
+
+  &:lang(de) {
+    min-width: 150px;
+  }
+
+  & .dropdown-item {
+    font-size: 12px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    padding-left: 16px;
+  }
+}
+
+.menu-toggle-arrow { 
+  margin-top: -2px;
+  float: right;
+  margin-left: 3px;
+  font-size: 20px;
 }

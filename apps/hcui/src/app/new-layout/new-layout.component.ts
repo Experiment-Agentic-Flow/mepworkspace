@@ -7,9 +7,9 @@ import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom 
 import {
   NavigationEnd,
   Router,
-  NavigationStart,
   NavigationCancel,
   NavigationError,
+  ActivationStart,
 } from '@angular/router';
 import { Observable, race, merge, of } from 'rxjs';
 
@@ -132,7 +132,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
         }
       });
 
-    const routeStarted$ = this.router.events.pipe(filter((event) => event instanceof NavigationStart));
+    const routeStarted$ = this.router.events.pipe(filter((event) => event instanceof ActivationStart));
     const routeFinished$ = this.router.events.pipe(
       filter(
         (event) =>
