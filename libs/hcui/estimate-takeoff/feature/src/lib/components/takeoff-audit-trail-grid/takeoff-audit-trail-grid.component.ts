@@ -179,7 +179,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.stateService.deletedWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((deletedWbsNodes) => {
       this.deletedWbsNodes = deletedWbsNodes;
     });
-    this.stateService.isDuplicateRowAuditTrail$.pipe(takeWhile(() => this.isAlive)).subscribe((enabled) => {
+    this.stateService.isDuplicateRowAuditTrailEnabled$.pipe(takeWhile(() => this.isAlive)).subscribe((enabled) => {
       this.isDuplicateRowAuditTrail = enabled;
     });
     this.prepareGridToolBar();

@@ -254,14 +254,14 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(true);
   });
 
-  it('should return isDuplicateRowAuditTrail$ from LicenseFacade', () => {
+  it('should return isDuplicateRowAuditTrailEnabled$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureDuplicateRowAuditTrail$ = of(true);
 
     const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
     const emit = [];
-    subject.isDuplicateRowAuditTrail$.subscribe((result) => emit.push(result));
+    subject.isDuplicateRowAuditTrailEnabled$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
   });
