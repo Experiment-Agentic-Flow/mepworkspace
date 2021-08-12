@@ -7,6 +7,7 @@ import { SummaryNotficationCellTemplateComponent } from '../templates/summary-no
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { StateService } from '../../../application-services/state.service';
 import { take } from 'rxjs/operators';
+import { SummaryCustomGroupingTemplate } from '../templates/summary-custom-grouping-template.component';
 
 @Injectable({
   providedIn: 'root',
@@ -66,8 +67,11 @@ export class SummaryGridColumnDefinition {
       visible: false,
       allowFiltering: true,
       allowGrouping: true,
-      // This is used because we want to display the drawingName, even if the grouping is done by drawingId
-      calculateDisplayValue: 'drawingName',
+      customGroupCellTemplate: {
+        templateName: 'customGroupCellTemplate',
+        component: SummaryCustomGroupingTemplate,
+      },
+
     });
   }
 
