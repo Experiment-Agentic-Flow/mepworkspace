@@ -258,27 +258,5 @@ describe('Topaz US Electrical Content Provider', () => {
         unitPrice: 10,
       });
     });
-
-    it('should call getItemDetails service', () => {
-      const searchService = TestBed.inject(TopazSearchService);
-      searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
-        of({
-          longDescription: 'item-description',
-          measureType: 'Length',
-          laborUnit: 'C',
-          usPrice: 10,
-          size: 'size',
-          itemId: 'item-id',
-          manufacturerName: 'manufacturer',
-          usCatalogueNumber: 'catalog-number',
-          product: 'item-type',
-          pricePerUnit: '',
-        })
-      );
-      const subject = TestBed.inject(TopazUsElectricalContentProvider);
-
-      subject.getContentDetails('item-id').subscribe();
-      expect(searchService.getItemDetails).toHaveBeenCalledWith('item-id');
-    });
   });
 });
