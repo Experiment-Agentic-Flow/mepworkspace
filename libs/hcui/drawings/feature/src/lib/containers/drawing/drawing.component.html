@@ -1,12 +1,12 @@
 <div *ngIf="enableNewDrawingList$ | async">
 <div class="row">
   <div class="col">
-    <dx-switch [value]="switchDrawingValue" class="switch-position" (onValueChanged)="onSwitchDrawingPage($event)">
+    <dx-switch [value]="drawingFeatureSwitch " class="switch-position" (onValueChanged)="onSwitchDrawingPage($event)">
     </dx-switch>
   </div>
 </div>
-<mep-new-drawing-list *ngIf="switchDrawingValue"></mep-new-drawing-list>
-<div class="row" id="select-drawings-row" *ngIf="!switchDrawingValue"  [ngClass]="{ 'drawing-large': !(showSelectSystems$ | async) }">
+<mep-new-drawing-list *ngIf="drawingFeatureSwitch "></mep-new-drawing-list>
+<div class="row" id="select-drawings-row" *ngIf="!drawingFeatureSwitch "  [ngClass]="{ 'drawing-large': !(showSelectSystems$ | async) }">
   <div class="col">
     <div class="card mx-auto upload-card">
       <div class="card-body">
