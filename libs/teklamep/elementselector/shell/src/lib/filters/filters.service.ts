@@ -19,7 +19,7 @@ export class FiltersService {
   loadCategories(discipline: string, currentShape: FilterItem): Observable<any> {
     let categoriesList = null;
     if (UserConfig.Category && UserConfig.Category === UserConfig.OpenMode) {
-      let fittingsMap = discipline === UserConfig.PipeDiscipline ? pipeCategories : ductCategories;
+      const fittingsMap = discipline === UserConfig.PipeDiscipline ? pipeCategories : ductCategories;
       categoriesList = Array.from(fittingsMap.keys());
     } else {
       categoriesList = util.shapes.get(currentShape.id);
