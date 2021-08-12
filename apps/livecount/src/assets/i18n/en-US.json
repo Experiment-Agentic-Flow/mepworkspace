@@ -341,7 +341,7 @@
     },
     "drawingScale": {
       "noScaleSet": "No Scale Set",
-      "isometricScaleName":"Not To Scale / Isometric",
+      "isometricScaleName": "Not To Scale / Isometric",
       "meters": "Meter",
       "feet": "Feet"
     },
@@ -371,7 +371,8 @@
       "rectangleWorkspace": "Rectangular Workspace",
       "polygonWorkspace": "Polygon Workspace",
       "highlighter": "Highlighter",
-      "count": "Count"
+      "count": "Count",
+      "length": "Length"
     },
     "drawingScale": {
       "noScale": "No Scale",
