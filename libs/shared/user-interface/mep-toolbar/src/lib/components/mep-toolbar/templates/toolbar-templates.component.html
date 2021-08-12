@@ -115,3 +115,24 @@
     {{ action.text }}
   </button>
 </div>
+
+<div *dxTemplate="let action of 'duplicateAction'" id="duplicateContainer">
+  <button
+    id="duplicateButton"
+    type="button"
+    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
+    class="t-input-icon ticons ticons-content_copy action-icon"
+    (click)="onItemClicked('duplicate', action)"
+  ></button>
+  <dx-tooltip
+    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
+    target="#duplicateContainer"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend"
+    (onShowing)="onShowing($event)"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
+    </div>
+  </dx-tooltip>
+</div>

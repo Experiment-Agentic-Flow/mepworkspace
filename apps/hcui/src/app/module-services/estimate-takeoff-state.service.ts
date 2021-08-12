@@ -48,7 +48,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isCustomizeAssemblyEnabled$: Observable<boolean>;
   selectedDrawing$: Observable<Drawing>;
   featureNewApplicationNavigation$: Observable<boolean>;
-
+  isDuplicateRowAuditTrail$: Observable<boolean>;
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private licenseFacade: LicenseFacade,
@@ -100,6 +100,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
     this.isEditCustomItemsEnabled$ = this.licenseFacade.featureEditCustomItems$;
     this.isCustomizeAssemblyEnabled$ = this.licenseFacade.featureCustomizeAssembly$;
+    this.isDuplicateRowAuditTrail$ = this.licenseFacade.featureDuplicateRowAuditTrail$
 
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
