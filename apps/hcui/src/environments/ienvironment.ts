@@ -22,10 +22,12 @@ export interface IEnvironment {
     readonly applicationSettingsURI: string;
     readonly authenticationURI: string;
     readonly authorizationURI: string;
+    readonly azureSignalRConnectionInfoURI: string;
     readonly closeoutURI: string;
     readonly connectEcomURI: string;
     readonly consumerURI: string;
     readonly contactsURI: string;
+    readonly drawingConvertServerlessURI: string;
     readonly drawingConvertURI: string;
     readonly drawingScalesURI: string;
     readonly drawingsURI: string;
@@ -91,10 +93,12 @@ export class IEnvironmentTest implements IEnvironment {
     applicationSettingsURI = null;
     authenticationURI = null;
     authorizationURI = null;
+    azureSignalRConnectionInfoURI = null;
     closeoutURI = null;
     connectEcomURI = null;
     consumerURI = null;
     contactsURI = null;
+    drawingConvertServerlessURI = null;
     drawingConvertURI = null;
     drawingScalesURI = null;
     drawingsURI = null;

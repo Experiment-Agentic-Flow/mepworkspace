@@ -17,7 +17,7 @@ describe('ScalesService', () => {
     }
 
     TestBed.configureTestingModule({
-      imports:[HttpClientTestingModule],
+      imports: [HttpClientTestingModule],
       providers: [
         ScalesService,
         { provide: DrawingsDataAccessConfig, useFactory: () => drawingConfig },
@@ -39,7 +39,7 @@ describe('ScalesService', () => {
     const service: ScalesService = TestBed.inject(ScalesService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingsFacade.allDrawingScales$ =  of();
+    drawingsFacade.allDrawingScales$ = of();
     drawingConfig.drawingScalesURI = 'https://dev-canvasUtilities';
     const isMetric = false;
     const selectedDrawingId = '1234';
