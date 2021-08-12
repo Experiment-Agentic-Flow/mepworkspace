@@ -2,6 +2,8 @@ import { Type } from '@angular/core';
 import { MEPCellTemplate } from '../templates/common/common-cell-templates.component';
 import { MEPHeaderCellTemplate } from '../templates/common/common-header-cell-templates.component';
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
+import * as _ from 'lodash';
+import { defaultMEPGridOptions } from './grid-options';
 
 export interface MEPColumnOptions extends Omit<dxDataGridColumn, 'cellTemplate' | 'headerCellTemplate'> {
   /**
@@ -45,6 +47,7 @@ export const defaultColumnOptions: MEPColumnOptions = {
  **/
 export const createColumnOptions = (options: Partial<MEPColumnOptions>): MEPColumnOptions => {
   if (!options.dataField) throw new Error("specified column options missing property 'dataField'");
+  const defaultColumnOptions = _.cloneDeep(defaultMEPGridOptions);
   return { ...defaultColumnOptions, ...options };
 };
 
@@ -64,5 +67,5 @@ export const rowSelectorColumn: MEPColumnOptions = createColumnOptions({
   allowSorting: false,
   allowResizing: false,
   allowReordering: false,
-  cssClass: 'row-selector'
+  cssClass: 'row-selector',
 });
