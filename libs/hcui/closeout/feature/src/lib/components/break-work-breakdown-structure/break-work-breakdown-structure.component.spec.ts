@@ -249,10 +249,10 @@ describe('BreakWorkBreakdownStructureComponent', () => {
       [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
     ]
   )
-  .it('should test if sortByName sorts the Breakdown ascending correctly', (unsortedList, expectedResult) => {
+  .it('should test if sortBreakdownsByName sorts the Breakdown ascending correctly', (unsortedList, expectedResult) => {
     fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
     component = fixture.componentInstance;
-    const result = component.sortByName(unsortedList);
+    const result = component.sortBreakdownsByName(unsortedList);
 
     expect(result.length).toEqual(expectedResult.length);
     for (let index = 0; index < result.length; index++) {

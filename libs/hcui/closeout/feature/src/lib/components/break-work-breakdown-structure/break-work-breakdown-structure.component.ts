@@ -46,7 +46,7 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
         (data) =>
           new DataSource({
             store: new ArrayStore({
-              data: this.sortByName(data.wbsBreakdowns).map((wbsBreakdownItem) => new NewSystemBreakdownViewModel(wbsBreakdownItem)),
+              data: this.sortBreakdownsByName(data.wbsBreakdowns).map((wbsBreakdownItem) => new NewSystemBreakdownViewModel(wbsBreakdownItem)),
               key: this.keyFieldName,
               onUpdating: (key, update) => this.dataSourceUpdating(key, update),
             }),
@@ -86,11 +86,7 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
     return currentLangWidths;
   }
 
-  sortByName(wbsBreakdowns: Breakdown[]) {
-    return this.sortBreakdowns(wbsBreakdowns);
-  }
-
-  sortBreakdowns(wbsBreakdowns: Breakdown[]) {
+  sortBreakdownsByName(wbsBreakdowns: Breakdown[]) {
     const sortFn = (a: Breakdown, b: Breakdown) => {
       if (a.name == null) {
         return -1;
