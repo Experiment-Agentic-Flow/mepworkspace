@@ -47,6 +47,7 @@ import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/dat
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 import {
   DrawingsNavigationService,
+  HcuiDrawingsFeatureModule,
   StateService as DrawingsStateServiceInterface,
 } from '@hcworkspace/hcui/drawings/feature';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
@@ -96,6 +97,7 @@ import { scalesConfig } from './module-configs/scales.config';
     EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule,
+    HcuiDrawingsFeatureModule,
     FeatureToggleModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
