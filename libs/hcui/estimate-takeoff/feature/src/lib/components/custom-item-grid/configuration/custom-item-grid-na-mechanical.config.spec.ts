@@ -18,9 +18,7 @@ describe('CustomItemGridNaMechanicalConfig', () => {
       isEditCustomItemsEnabled$: EMPTY,
     });
 
-    const estimateItemServiceStub: EstimateLineItemService = <any>{
-      getDataSourceConfiguration() { },
-    };
+    const estimateItemServiceStub = MockService(EstimateLineItemService);
 
     TestBed.configureTestingModule({
       providers: [

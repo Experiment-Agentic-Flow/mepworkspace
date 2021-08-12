@@ -22,12 +22,10 @@ export class CustomItemGridColumnDefinition {
   constructor(
     private translocoService: TranslocoService,
     private estimateItemService: EstimateLineItemService
-  ) {
-    this.asyncValidation = this.asyncValidation.bind(this);
-  }
+  ) { }
 
   asyncValidation(event) {
-    return this.estimateItemService.customItemExists(event.data.estimateId, event.value)
+    return this.estimateItemService.customItemExists(event.data.itemId, event.data.estimateId, event.value)
       .pipe(map(result => !result))
       .toPromise();
   };
@@ -51,7 +49,8 @@ export class CustomItemGridColumnDefinition {
         createAsyncRule({
           type: 'async',
           message: this.translocoService.translate('estimateTakeoff.itemDescriptionMustBeUnique'),
-          validationCallback: this.asyncValidation,
+          validationCallback: this.asyncValidation.bind(this),
+          reevaluate: false,
         }),
       ],
     });

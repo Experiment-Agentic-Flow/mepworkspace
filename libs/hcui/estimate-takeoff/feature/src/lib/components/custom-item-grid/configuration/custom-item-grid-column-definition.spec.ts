@@ -137,8 +137,8 @@ describe('CustomItemGridColumnDefinition', () => {
 
     const customItemGridColumnDefinition = TestBed.inject(CustomItemGridColumnDefinition);
     const asyncRule = customItemGridColumnDefinition.itemDescription.validationRules.find(rule => rule.type === 'async') as AsyncRule;
-    asyncRule.validationCallback({ data: { estimateId: 'estimate-id' }, value: 'new-value' });
+    asyncRule.validationCallback({ data: { itemId: 'item-id', estimateId: 'estimate-id' }, value: 'new-value' });
 
-    expect(estimateLineItemService.customItemExists).toHaveBeenCalledWith('estimate-id', 'new-value');
+    expect(estimateLineItemService.customItemExists).toHaveBeenCalledWith('item-id', 'estimate-id', 'new-value');
   });
 });
