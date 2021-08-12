@@ -2,10 +2,10 @@
 
 .audit-trail-grid-container {
   height: 100%;
-} 
+}
 
 :host ::ng-deep .audit-trail-grid-container #auditTrailGrid {
-  #deleteButton {
-    margin-right: 16px;
+  .dx-toolbar {
+    padding-right: 8px !important;
   }
 }
