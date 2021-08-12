@@ -98,7 +98,7 @@ export class UtilsService {
         }
         let fittingsMap: Map<string, Property[]>;
         // getting the right fittings map
-        if (!UserConfig.Category || UserConfig.Category !== UserConfig.PipesCategory) {
+        if (!UserConfig.Category || UserConfig.Category !== UserConfig.OpenMode) {
           fittingsMap = pipeFittingsCategories;
         } else {
           fittingsMap = pipeCategories;

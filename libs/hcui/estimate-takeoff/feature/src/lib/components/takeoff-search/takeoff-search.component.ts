@@ -135,7 +135,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   onEstimateLineItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.isAddTakeoffBusy = true;
     this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false);
-    this.stateService.addEstimateItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode);
+    this.estimateTakeoffFacade.saveLineItem(eventObject.estimateItem, eventObject.node as WbsNode, this.featureWbs);
   }
 
   onCancelForm() {
