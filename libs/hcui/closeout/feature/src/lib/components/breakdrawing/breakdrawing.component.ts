@@ -40,7 +40,7 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
         (data) =>
           new DataSource({
             store: new ArrayStore({
-              data: this.sortByName(data.drawingBreakdowns).map(
+              data: this.sortBreakdownsByName(data.drawingBreakdowns).map(
                 (drawingBreakdownItem) => new NewSystemBreakdownViewModel(drawingBreakdownItem)
               ),
               key: this.keyFieldName,
@@ -87,11 +87,7 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
     return currentLangWidths;
   }
 
-  sortByName(wbsBreakdowns: Breakdown[]) {
-    return this.sortBreakdowns(wbsBreakdowns);
-  }
-
-  sortBreakdowns(wbsBreakdowns: Breakdown[]) {
+  sortBreakdownsByName(wbsBreakdowns: Breakdown[]) {
     const sortFn = (a: Breakdown, b: Breakdown) => {
       if (a.name == null) {
         return -1;
