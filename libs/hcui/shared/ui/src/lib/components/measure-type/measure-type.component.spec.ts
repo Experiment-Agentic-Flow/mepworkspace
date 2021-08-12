@@ -2,10 +2,30 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
-
 import { MeasureTypeComponent } from './measure-type.component';
+import { Component, Directive, Input } from '@angular/core';
+
+@Directive({ selector: '[value]' })
+class ValueStubDirective {
+  @Input() value;
+}
+
+@Directive({ selector: '[disabled]' })
+class DisabledStubDirective {
+  @Input() disabled;
+}
+
+@Directive({ selector: '[ngModel]' })
+class NgModelStubDirective {
+  @Input() ngModel;
+}
+
+@Component({selector: '[ng-option]', template: ''})
+class NgOptionStubComponent{
+  @Input() value;
+}
 
 describe('MeasureTypeComponent', () => {
   let component: MeasureTypeComponent;
@@ -13,8 +33,15 @@ describe('MeasureTypeComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [MeasureTypeComponent, MockComponent(NgSelectComponent)],
-      imports: [TranslocoTestingModule]
+      declarations: [MeasureTypeComponent,
+        MockComponent(NgSelectComponent),
+        ValueStubDirective,
+        NgOptionStubComponent,
+        NgModelStubDirective,
+        DisabledStubDirective],
+      imports: [TranslocoTestingModule],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     })
       .compileComponents();
   });

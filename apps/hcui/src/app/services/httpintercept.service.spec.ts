@@ -42,6 +42,45 @@ describe('HttpinterceptService', () => {
     expect(subject).toBeTruthy();
   }));
 
+  it('should should set skipLicense and skipIntercept based on header values and handle the case of skipIntercept', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.token$ = of('auth-token');
+
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.license$ = of(null);
+
+    const nextHandlerStub = { handle: () => {} };
+    nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
+
+    const fakeRequest = <any>{
+      clone(request) {
+        return { ...request };
+      },
+      url: 'testURI',
+      headers: { 
+        has: value => ( value === 'skipLicense' || value === 'skipIntercept' ),
+        delete(){} 
+      },
+    };
+
+    const hasSpy = spyOn(fakeRequest.headers, 'has').and.callThrough();
+    const headerDeleteSpy = spyOn(fakeRequest.headers, 'delete');
+
+    let translation = TestBed.inject(TranslocoService);
+    let activeLangSpyOn = spyOn(translation, 'getActiveLang');
+    activeLangSpyOn.and.returnValue('fr-CH');
+
+    const subject = TestBed.inject(HttpinterceptService);
+    subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
+      () => {},
+      () => {}
+    );
+
+    expect(hasSpy).toHaveBeenCalledWith('skipLicense');
+    expect(hasSpy).toHaveBeenCalledWith('skipIntercept');
+    expect(headerDeleteSpy).toHaveBeenCalled();
+  });
+
   it('should include authentication credentials for all http requests', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.token$ = of('auth-token');

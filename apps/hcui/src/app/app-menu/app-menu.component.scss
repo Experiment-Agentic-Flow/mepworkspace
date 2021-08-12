@@ -76,7 +76,13 @@
   .menu-item-content.menu-active.menu-children-container {
     padding-left: 15px;
   }
+
+  .menu-separator {
+    height: 1px;
+    background-color: $col_gray_2;
+  }
 }
+
 .menu-bottom {
   position: absolute;
   bottom: 0;
