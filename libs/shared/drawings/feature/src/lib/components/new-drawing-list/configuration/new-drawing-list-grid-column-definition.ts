@@ -11,7 +11,7 @@ export class NewDrawingListGridColumnDefinition {
   drawingThumbnail = createColumnOptions({
     dataField: 'drawingThumbnail',
     cssClass: 'read-only-cell',
-    width: '10%',
+    width: '10%'
   });
 
   name = createColumnOptions({
@@ -20,27 +20,27 @@ export class NewDrawingListGridColumnDefinition {
     cssClass: 'read-only-cell',
     allowSorting: true,
     allowEditing: true,
-    width: '25%',
+    width: '25%'
   });
 
   hasAnnotation = createColumnOptions({
     dataField: 'hasAnnotation',
     cssClass: 'read-only-cell',
-    width: '10%',
+    width: '10%'
   });
 
   status = createColumnOptions({
     dataField: 'status',
     caption: this.translocoService.translate('drawingsFeature.newDrawingList.status'),
     cssClass: 'read-only-cell',
-    width: '15%',
+    width: '15%'
   });
 
   scale = createColumnOptions({
     dataField: 'scale',
     caption: this.translocoService.translate('drawingsFeature.newDrawingList.scale'),
     cssClass: 'read-only-cell',
-    width: '10%',
+    width: '10%'
   });
 
   uploaded = createColumnOptions({
@@ -49,7 +49,7 @@ export class NewDrawingListGridColumnDefinition {
     format: this.translocoService.translate('drawingsFeature.newDrawingList.dateFormat'),
     caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
     cssClass: 'read-only-cell',
-    width: '30%',
+    width: '30%'
   });
 
 }

@@ -5,8 +5,6 @@ import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsFacade, Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-
-
 @Component({
   selector: 'mep-new-drawing-list',
   templateUrl: './new-drawing-list.component.html',
@@ -16,6 +14,7 @@ export class NewDrawingListComponent implements OnInit {
   alive = true;
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
+  
   constructor(
     private drawingsFacade: DrawingsFacade,
     private newDrawingsListGridConfig: NewDrawingListGridConfig,
@@ -24,7 +23,7 @@ export class NewDrawingListComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$,],).pipe(
+    this.drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
       map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting,])
     );
     this.drawings$.pipe(
@@ -60,7 +59,7 @@ export class NewDrawingListComponent implements OnInit {
   }
 
   onToolbarPreparing(e) {
-    const items: [{ location: string; template: string; text?: string; onClick?: () => {}, tooltipText?: string, name?: string }] = e.toolbarOptions.items;
+    const items: [{ location: string; template: string; text?: string; }] = e.toolbarOptions.items;
     items.unshift(
       {
         location: 'after',
