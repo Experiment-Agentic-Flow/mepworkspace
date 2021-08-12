@@ -34,6 +34,9 @@ export const defaultCreateToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'createAction',
 });
 
+export const defaultDuplicateActionToolbarItem: MEPToolbarItem = createToolbarItem({
+  template: 'duplicateAction',
+});
 export const defaultCommonButtonToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'commonButtonAction',
 });
