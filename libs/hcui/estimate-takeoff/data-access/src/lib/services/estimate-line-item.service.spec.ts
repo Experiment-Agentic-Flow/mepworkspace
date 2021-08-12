@@ -869,4 +869,56 @@ describe('EstimateLineItemService', () => {
 
     expect(toastService.error).toHaveBeenCalledWith('load error');
   });
+
+  describe('addAssemblyItem', () => {
+    it('should add an item to the children of the selected assembly', () => {
+      const assemblyItem = <ContentItem>{
+        itemId: 'itemId',
+        itemDescription: 'itemDescription',
+        catalog: Catalog.TopazNaElectrical,
+        manufacturerName: 'manufacturerName',
+        materialName: 'material',
+        priceLaborUnit: 1,
+        priceLaborUnitMeasure: 'M',
+        size: 'size',
+        unitPrice: 100,
+        laborHours: 10,
+        itemType: 'itemType',
+        catalogNumber: 'catalogNumber',
+        measureType: ItemMeasureType.Count,
+        estimateId: '1',
+      };
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
+      estimateTakeoffFacade.addAssemblyItem = jasmine.createSpy('addAssemblyItem');
+
+      const contentProvider = <any>{
+        providerKey: 'topaz-electrical-us',
+        getContentDetails() {
+          return of(assemblyItem);
+        },
+      };
+
+      Guid.create = jasmine.createSpy('create').and.returnValue('1');
+      const mockCreationConfig: EstimateLineItemCreationConfig = {
+        itemId: '1',
+        estimateId: '1',
+        contentProvider: contentProvider,
+      };
+
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      subject.addAssemblyItem(mockCreationConfig).subscribe();
+
+      expect(estimateTakeoffFacade.addAssemblyItem).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          id: '1',
+          itemId: 'itemId',
+          itemDescription: 'itemDescription',
+          catalog: Catalog.TopazNaElectrical,
+          quantity: 1,
+          drawingId: null,
+        })
+      );
+    });
+  });
 });

@@ -378,8 +378,8 @@
     "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
     "sites": "Sites",
-    "acountManagementNewNavigation":"Gérer mon compte Trimble",
-    "tooltip":{
+    "acountManagementNewNavigation": "Gérer mon compte Trimble",
+    "tooltip": {
       "mainMenu": "Menu principal",
       "home": "Accueil",
       "help": "Aide",
@@ -771,7 +771,9 @@
       "deleteItemFromAssembly": "Supprimer l'article de l'assemblage ?",
       "delete": "Oui, supprimer",
       "descriptionRequired": "La description est requise",
-      "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique"
+      "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique",
+      "assemblyAddItemSuccess": "Article ajouté avec succès dans l'assemblage",
+      "assemblyAddItemFailure": "Erreur lors de l'ajout de l'article dans l'assemblage"
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
