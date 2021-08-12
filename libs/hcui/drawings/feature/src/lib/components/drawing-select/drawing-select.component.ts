@@ -147,6 +147,10 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
       this.stateService.featureScheduleItems$
         .pipe(takeWhile(() => this.alive))
         .subscribe(result => (this.featureScheduleItems = result));
+
+      this.stateService.featureNewEstimates$
+        .pipe(takeWhile(() => this.alive))
+        .subscribe(result => (this.isNewEstimatesFeatureEnabled = result));
   }
 
   onUploadNewDrawing() {

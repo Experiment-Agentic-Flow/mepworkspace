@@ -128,10 +128,11 @@ describe('DrawingStateService', () => {
 
     const estimate = <any>{};
     const featureScheduleItems = true;
+    const isNewEstimatesFeatureEnabled = false;
 
-    subject.saveEstimate(estimate, featureScheduleItems);
+    subject.saveEstimate(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled);
 
-    expect(editEstimateSpy).toHaveBeenCalledWith(estimate, featureScheduleItems);
+    expect(editEstimateSpy).toHaveBeenCalledWith(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled);
   });
 
   it('should loadEstimate', () => {

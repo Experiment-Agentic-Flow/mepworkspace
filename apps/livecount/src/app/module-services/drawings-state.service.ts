@@ -24,6 +24,7 @@ export class DrawingsStateService extends StateService {
   selectedPhysicalDrawingId$: Observable<string>;
   userId$: Observable<string>;
   featureNewApplicationNavigation$: Observable<boolean>;
+  featureNewEstimates$: Observable<boolean>;
   constructor(
     private licenseFacade: LicenseFacade,
     private estimatesFacade: EstimatesFacade,
