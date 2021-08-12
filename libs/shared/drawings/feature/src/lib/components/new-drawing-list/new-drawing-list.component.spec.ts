@@ -167,8 +167,8 @@ describe('NewDrawingListComponent', () => {
         store: {
           type: 'array',
           key: 'id',
-          data: [{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true },],
-        },
+          data: [{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true }]
+        }
       });
       fixture.detectChanges();
       const translateService = TestBed.inject(TranslocoService);
