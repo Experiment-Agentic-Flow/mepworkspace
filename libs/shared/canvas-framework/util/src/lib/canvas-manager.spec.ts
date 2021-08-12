@@ -54,7 +54,6 @@ describe('Canvas Manager', () => {
     spyOn(CallbackHandler, 'setCallbackHandler');
 
     spyOn(CircleTool, 'bindToolCircle');
-    spyOn(ConnectedLineTool, 'bindToolConnectedLine');
     spyOn(CrosshairMode, 'bindCrosshairMode');
     spyOn(CursorEvents, 'bindCursorEvents');
 
@@ -147,6 +146,7 @@ describe('Canvas Manager', () => {
         jasmine.any(HighlighterLineTool),
         jasmine.any(RectangleWorkspaceTool),
         jasmine.any(PointGroupTool),
+        jasmine.any(ConnectedLineTool),
         jasmine.any(PolygonWorkspaceTool),
       ]);
     });

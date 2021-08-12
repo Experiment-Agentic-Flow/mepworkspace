@@ -59,7 +59,6 @@ describe('TakeoffSearchComponent', () => {
     featureWBS$: of(false),
     lastUsedNode$: EMPTY,
     customerWbsNodes$: of(),
-    addEstimateItem() {},
     toggleManageWbsSlider() {},
     userId$: of(''),
     featureServerSideCalculations$: EMPTY,
@@ -77,7 +76,8 @@ describe('TakeoffSearchComponent', () => {
     clearSelectedLineItem() {},
     createLineItem() {},
     setSelectedLineItemSize() {},
-    updateSelectedLineItemDescription() {},
+    updateSelectedLineItemDescription() { },
+    saveLineItem() {},
     isAssemblyDescriptionUniqueError$: of(false),
     setIsAssemblyDescriptionUniqueError() {},
   };
@@ -323,9 +323,11 @@ describe('TakeoffSearchComponent', () => {
     expect(component.wbsNodes$).toBe(EMPTY);
   });
 
-  it('onEstimateLineItemSubmitted() should call addEstimateItem()', () => {
+  it('onEstimateLineItemSubmitted() should call saveLineItem()', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
+    stateService.featureWBS$ = of(true);
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const saveLineItemSpy = spyOn(estimateTakeoffFacade, 'saveLineItem');
     const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
     const estimateItem = <EstimateLineItem>{};
     const eventOject = { estimateItem: estimateItem, node: selectedNode };
@@ -336,7 +338,7 @@ describe('TakeoffSearchComponent', () => {
 
     component.onEstimateLineItemSubmitted(eventOject);
 
-    expect(addEstimateItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node);
+    expect(saveLineItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node, true);
   });
 
   it('should set selectedWbsNode$ with lastUsedNode$ when featureWBS is true', () => {

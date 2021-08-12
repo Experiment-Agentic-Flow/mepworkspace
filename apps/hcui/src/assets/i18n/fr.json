@@ -1,4 +1,5 @@
 {
+  "dateFormat": "dd/MM/yyyy",
   "save": "Enregistrer",
   "create": "Créer",
   "cancel": "Annuler",
@@ -30,6 +31,11 @@
   "keepCreating": "Continuer la création",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
+  "startDate": "Date de début",
+  "endDate": "Date de fin",
+  "lastVisited": "Dernier visité",
+  "modifiedOn": "Modifié le",
+  "modifiedBy": "Modifié par",
   "allText": "Tout",
   "estimates": {
     "createEstimate": "Créer une offre",
@@ -63,6 +69,8 @@
     "dateAndTime": "Date limite pour la remise des offres",
     "select": "Sélectionner",
     "measurementUnits": "Unités de mesure",
+    "metricMeasurementUnits": "Unités de mesure",
+    "imperialMeasurementUnits": "Impériale (pieds, pouces)",
     "createEstimateButton": "Créer une offre",
     "saveEstimateButton": "Enregistrer l'offre",
     "estimateNameLength": "Le nom de l'offre ne doit pas excéder les 100 caractères",
@@ -85,7 +93,14 @@
     "estimateCreated": "Offre créée",
     "languageGermanSwitzerland": "Allemand (Suisse)",
     "languageFrenchSwitzerland": "Français (Suisse)",
-    "laborUnitsUpdateError": "Erreur lors de la mise à jour des unités de main d'œuvre"
+    "laborUnitsUpdateError": "Erreur lors de la mise à jour des unités de main d'œuvre",
+    "estimateStatus": "Statut",
+    "submitDate": "Date d'échéance de l'offre",
+    "submitDatePlaceholder": "jj/mm/aaaa",
+    "submitDateDisplayFormat": "dd/MM/yyyy",
+    "estimateNameLabel": "Nom",
+    "estimateNamePlaceholder": "Entrer un nom",
+    "estimateIdPlaceholder": "Entrer un ID d'offre"
   },
   "menu": {
     "drawings": "Dessins",
@@ -835,6 +850,7 @@
       "note": "Note",
       "highlighter": "Surligneur",
       "count": "Nombre",
+      "length": "Longueur",
       "currentDrawing": "Dessin actuel",
       "pan": "Vue panoramique",
       "zoomIn": "Zoomer",
@@ -1638,6 +1654,7 @@
     "finalPricing": "Prix final",
     "myContent": "Mes catalogues",
     "contacts": "Contacts",
-    "sites": "Sites"
+    "sites": "Sites",
+    "attachments": "[Attachments]"
   }
 }

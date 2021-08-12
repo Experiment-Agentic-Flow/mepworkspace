@@ -417,6 +417,9 @@
     },
     "shared-scales-feature": {
       "tags": ["scope:shared", "type:feature"]
-   }
- } 
+    },
+    "hcui-attachments-feature": {
+      "tags": ["scope:hcui", "type:feature"]
+    }
+  }
 }
