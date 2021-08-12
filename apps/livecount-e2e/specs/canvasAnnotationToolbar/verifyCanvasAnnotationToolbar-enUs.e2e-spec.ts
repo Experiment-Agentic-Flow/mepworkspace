@@ -59,4 +59,8 @@ describe('Verify Canvas Annotation Toolbar buttons - en US', () => {
     expect(await _canvasAnnotationToolbarPage.GetToolTipCanvasAnnotationToolbar('polygonWorkspace')).toBe('Polygon Workspace');
   });
 
+  it('should verify Manual Count Annotation Button is present on canvas annotation toolbar with tool tip', async () => {
+    expect(await _canvasAnnotationToolbarPage.GetToolTipCanvasAnnotationToolbar('manualCount')).toBe('Count');
+  });
+
 });
