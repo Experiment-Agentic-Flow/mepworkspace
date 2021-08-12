@@ -19,6 +19,7 @@ export interface MEPColumnOptions extends Omit<dxDataGridColumn, 'cellTemplate' 
    **/
   headerCellTemplate?: MEPHeaderCellTemplate;
   customCellTemplate?: { templateName: string; component: Type<any> };
+  customGroupCellTemplate?: { templateName: string; component: Type<any> };
   customEditCellTemplate?: { templateName: string; component: Type<any> };
   customHeaderCellTemplate?: { templateName: string; component: Type<any> };
 }

@@ -135,6 +135,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
   }
 
+  loadDrawingCellLookupData = (cell) => {
+    switch (cell.column.dataField) {
+      case 'drawingId':
+        return this.requestOptions.estimateId;
+    }
+  };
+
   ngOnDestroy() {
     this.isAlive = false;
   }
@@ -336,6 +343,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     });
     this.gridOptions.extensionMethods = createExtensionMethods({
       showCellNotification: this.showCellNotification,
+      loadCellLookupData: this.loadDrawingCellLookupData,
     });
     this.gridOptions.summary = this.setupSummaryTotals();
     this.gridOptions.export = { customizeExcelCell: this.customizeExcelCell };
