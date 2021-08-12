@@ -26,7 +26,8 @@
     "screenLengthMinMessage": "La longueur de l'écran doit être un nombre supérieur à 0",
     "drawingLengthRequired": "La longueur de dessin est requise",
     "drawingLengthMinMessage": "La longueur de dessin doit être un nombre supérieur à 0",
-    "unitsRequired": "Les unités sont requises"
+    "unitsRequired": "Les unités sont requises",
+    "duplicateName": "Veuillez entrer un nom de l'échelle unique"
     },
   "scaleUnitTypes": {
     "Metric_Centimeters": "Centimètres",

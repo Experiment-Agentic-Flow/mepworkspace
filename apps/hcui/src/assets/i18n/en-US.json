@@ -1,4 +1,5 @@
 {
+  "dateFormat": "MM/dd/yyyy",
   "save": "Save",
   "create": "Create",
   "cancel": "Cancel",
@@ -30,6 +31,11 @@
   "keepCreating": "Keep Creating",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
+  "startDate": "Start Date",
+  "endDate": "End Date",
+  "lastVisited": "Last Visited",
+  "modifiedOn": "Modified On",
+  "modifiedBy": "Modified By",
   "allText": "All",
   "estimates": {
     "createEstimate": "Create Estimate",
@@ -63,6 +69,8 @@
     "dateAndTime": "Estimate due date & time",
     "select": "Select",
     "measurementUnits": "Measurement Units",
+    "metricMeasurementUnits": "Metric (centimeters, meters)",
+    "imperialMeasurementUnits": "Imperial (feet, inches)",
     "createEstimateButton": "Create estimate",
     "saveEstimateButton": "Save estimate",
     "estimateNameLength": "Estimate name cannot exceed 100 characters",
@@ -85,7 +93,14 @@
     "estimateCreated": "Estimate created",
     "languageGermanSwitzerland": "German (Switzerland)",
     "languageFrenchSwitzerland": "French (Switzerland)",
-    "laborUnitsUpdateError": "Failed to update the labor units"
+    "laborUnitsUpdateError": "Failed to update the labor units",
+    "estimateStatus": "Status",
+    "submitDate": "Submit By Date",
+    "submitDatePlaceholder": "mm/dd/yyyy",
+    "submitDateDisplayFormat": "MM/dd/yyyy",
+    "estimateNameLabel": "Name",
+    "estimateNamePlaceholder": "Enter name",
+    "estimateIdPlaceholder": "Enter estimate ID"
   },
   "menu": {
     "drawings": "Drawings",
@@ -918,7 +933,7 @@
   "status": {
     "draft": "Draft",
     "lost": "Lost",
-    "pending": "Pending",
+    "pending": "Submitted",
     "won": "Won"
   },
   "region": {
@@ -1638,6 +1653,7 @@
     "finalPricing": "Final Pricing",
     "myContent": "My Content",
     "contacts": "Contacts",
-    "sites": "Sites"
+    "sites": "Sites",
+    "attachments": "Attachments"
   }
 }
