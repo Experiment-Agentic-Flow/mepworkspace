@@ -27,7 +27,8 @@ export class DrawingComponent implements OnInit, OnDestroy {
   hideSystems$: Observable<boolean>;
   takeoffLink$: Observable<string[]>;
   takeoffLink: string;
-  switchDrawingValue: boolean;
+  //it will be removed when we no longer need the FF
+  drawingFeatureSwitch: boolean;
   enableNewDrawingList$: Observable<boolean>;
   canShowDrawingActionPanel$ = this.drawingsFacade.selectedDrawingIds$.pipe(switchMap( ids => of ( ids.length >0 )));
   get headers$(): Observable<{ Authorization: string }> {
@@ -173,7 +174,7 @@ export class DrawingComponent implements OnInit, OnDestroy {
   }
 
   onSwitchDrawingPage(e){
-    this.switchDrawingValue = e.value;
+    this.drawingFeatureSwitch  = e.value;
   }
 
 }
