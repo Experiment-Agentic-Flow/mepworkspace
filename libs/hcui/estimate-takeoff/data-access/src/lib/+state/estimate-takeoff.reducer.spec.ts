@@ -481,15 +481,6 @@ describe('EstimateTakeoff Reducer', () => {
           { id: '1234', quantity: 3 },
         ],
       } as EstimateLineItem;
-      const expectedLineItem = {
-        quantity: 1,
-        catalog: Catalog.Custom,
-        children: [
-          { id: '12345', quantity: 1 },
-          { id: '123', quantity: 1 },
-          { id: '1234', quantity: 3 },
-        ],
-      } as EstimateLineItem;
 
       initialState.selectedEstimateLineItem = selectedLineItem;
 
@@ -498,7 +489,7 @@ describe('EstimateTakeoff Reducer', () => {
       expect(updatedState.selectedEstimateLineItem.children[0]).toEqual(<EstimateLineItem>{ id: '12345', quantity: 1 });
     });
 
-    it('add new assembly item should update the seleccted estimate line item children and catalog to Custom', () => {
+    it('should set catalog as custom while adding item to assembly', () => {
       const action = EstimateTakeoffActions.addAssemblyItem({
         assemblyItem: <EstimateLineItem>{ id: '12345', quantity: 1 },
       });
@@ -525,7 +516,6 @@ describe('EstimateTakeoff Reducer', () => {
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
 
       expect(updatedState.selectedEstimateLineItem.catalog).toEqual(Catalog.Custom);
-      expect(updatedState.selectedEstimateLineItem).toEqual(expectedLineItem);
     });
   });
   

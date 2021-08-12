@@ -306,7 +306,7 @@ describe('EstimateTakeoffFacade', () => {
     );
   });
 
-  it('addAssemblyItem should dispatch an action with new assemblyItem', () => {
+  it('should dispatch an addAssemblyItem action with the new assembly item', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);

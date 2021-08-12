@@ -3,9 +3,14 @@ import { ContentItemSize, EstimateLineItem, WbsNode } from '@hcworkspace/data-mo
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 
+export const addAssemblyItem = createAction(
+  '[EstimateTakeoff]  Add an Assembly Item',
+  props<{ assemblyItem: EstimateLineItem }>()
+);
+
 export const cacheLineItemToCreate = createAction(
   '[EstimateTakeoff] Cache Line Item To Create',
-  props<{ lineItem: EstimateLineItem, node: WbsNode }>()
+  props<{ lineItem: EstimateLineItem; node: WbsNode }>()
 );
 
 export const calculateAssemblyPriceLaborSuccess = createAction(
@@ -51,7 +56,7 @@ export const graphicalQuantityChanged = createAction(
 
 export const saveLineItem = createAction(
   '[EstimateTakeoff] Save Line Item',
-  props<{ estimateItem: EstimateLineItem; node: WbsNode,  featureWbs: boolean }>()
+  props<{ estimateItem: EstimateLineItem; node: WbsNode; featureWbs: boolean }>()
 );
 
 export const setActivateTakeoff = createAction(
@@ -100,6 +105,7 @@ export const setSelectedLineItemSize = createAction(
   '[EstimateTakeoff] Select Estimate Line Item Size',
   props<{ size: string }>()
 );
+
 export const setIsLineItemDescriptionUniqueError = createAction(
   '[EstimateTakeoff] Set Line Item Description Unique Error',
   props<{ isError: boolean }>()
@@ -114,12 +120,9 @@ export const setIsAssemblyDescriptionUniqueError = createAction(
   '[EstimateTakeoff] Set Assembly Description Unique Error',
   props<{ isError: boolean }>()
 );
-export const addAssemblyItem = createAction(
-  '[EstimateTakeoff]  Add an Assembly Item',
-  props<{ assemblyItem: EstimateLineItem }>()
-);
 
 const estimateTakeoffActions = union({
+  addAssemblyItem,
   cacheLineItemToCreate,
   calculateAssemblyPriceLaborSuccess,
   calculateAssemblyPriceLaborFailed,
@@ -147,7 +150,6 @@ const estimateTakeoffActions = union({
   setIsLineItemDescriptionUniqueError,
   updateAssemblyItem,
   setIsAssemblyDescriptionUniqueError,
-  addAssemblyItem,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

@@ -53,13 +53,12 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       });
       const estimateTakeoffFacadeStub = <any>{
         addAssemblyItem() {},
-
       };
       const estimateLineItemServiceStub: EstimateLineItemService = <any>{
         getDataSourceConfiguration() {},
         addAssemblyItem() {},
       };
-      let toastServiceStub: ToastService = <any>{
+      const toastServiceStub: ToastService = <any>{
         success(): any {},
         error(message: string) {},
       };
@@ -373,8 +372,8 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       const addSpy = spyOn(estimateLineItemService, 'addAssemblyItem').and.returnValue(throwError(response));
       const errorSpy = spyOn(toastService, 'error');
       spyOn(translocoService, 'translate')
-      .withArgs('estimateTakeoff.addItem.assemblyAddItemFailure')
-      .and.returnValue('Failed to add item to the assembly');
+        .withArgs('estimateTakeoff.addItem.assemblyAddItemFailure')
+        .and.returnValue('Failed to add item to the assembly');
       const contentSearchComponent = fixture.debugElement
         .query(By.directive(ContentSearchComponent))
         .injector.get(ContentSearchComponent);
