@@ -39,8 +39,8 @@ export class TopazUsElectricalContentProvider implements ContentProvider {
       });
   }
 
-  getContentDetails(itemId: string, isNoToasterOnError: boolean = false) {
-    return this.topazSearchService.getItemDetails(itemId, isNoToasterOnError).pipe(
+  getContentDetails(itemId: string) {
+    return this.topazSearchService.getItemDetails(itemId).pipe(
       map((topazFitting) => {
         const item: ContentItem = {
           itemDescription: topazFitting.longDescription,

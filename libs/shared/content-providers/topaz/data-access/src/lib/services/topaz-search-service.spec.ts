@@ -318,29 +318,9 @@ describe('TopazSearchService', () => {
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(expectedURL);
       expect(mapSpy).toHaveBeenCalledWith(mockTopazItemResponse);
-      expect(testRequest.request.headers.get('No-Toast-On-Error')).toBeFalsy();
-    });
-
-    it('should send a GET request with no-toast header to the component endpoint and return a mapped topaz view model when isNoToasterOnError is true', () => {
-      const config = TestBed.inject(TopazDataAccessConfig);
-      config.topazURI = 'https://topazdomain/consumer/v3';
-      const subject = TestBed.inject(TopazSearchService);
-      const httpTestingController = TestBed.inject(HttpTestingController);
-      const itemId = 'abc123';
-      let expectedMappedItem = null;
-      const mapSpy = spyOn<any>(subject, 'mapTopazResponseToViewModel').and.callThrough();
-
-      subject.getItemDetails(itemId, true).subscribe((item) => (expectedMappedItem = item));
-      const expectedURL = `${config.topazURI}/Components/${itemId}`;
-      const testRequest = httpTestingController.expectOne(expectedURL);
-      testRequest.flush(mockTopazItemResponse);
-
-      expect(expectedMappedItem).toEqual(mappedTopazViewModel);
-      expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(expectedURL);
-      expect(mapSpy).toHaveBeenCalledWith(mockTopazItemResponse);
       expect(testRequest.request.headers.get('No-Toast-On-Error')).toBeTruthy();
     });
+
   });
 
   describe('mapTopazToSearchResultViewModel()', () => {
