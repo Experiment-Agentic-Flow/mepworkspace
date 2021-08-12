@@ -10,6 +10,7 @@ import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
+import WorkspaceUtil from '../core/utilities.workspace';
 import ObjectEvents from './object';
 
 describe('ObjectEvents', () => {
@@ -45,6 +46,7 @@ describe('ObjectEvents', () => {
     spyOn(Utilities, 'deselectObjectsByGroup');
     spyOn(Utilities, 'displayAreaAndPerimeter');
     spyOn(Utilities, 'selectObjectsByGroup');
+    spyOn(WorkspaceUtil, 'updateWorkspaceOnObjects').and.callFake((modifiedObjects) => new Set(modifiedObjects));
   });
 
   describe('key:up events', () => {

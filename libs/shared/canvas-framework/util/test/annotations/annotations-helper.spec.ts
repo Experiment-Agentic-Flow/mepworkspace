@@ -239,6 +239,24 @@ export default class AnnotationsHelper {
       _calcDimensions: function () {},
     });
   }
+
+  static generateRectangleWorkspace() {
+    return AnnotationsHelper.generateAnnotationObject(
+      Object.assign({
+        type: AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+        groupType: AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+        height: 100,
+        width: 100,
+        aCoords: {
+          tl: { x: 100, y: 100 },
+          bl: { x: 100, y: 200 },
+          br: { x: 200, y: 200 },
+          tr: { x: 200, y: 100 },
+        },
+        getCenterPoint: jasmine.createSpy('fabric.getCenterPoint').and.returnValue({ x: 150, y: 150 }),
+      })
+    );
+  }
 }
 
 function getRandomInt(max = 100) {
