@@ -1,3 +1,6 @@
+import { defaultMEPGridOptions } from './grid-options';
+import * as _ from 'lodash';
+
 export interface dxGroupingOptions {
   allowCollapsing?: boolean;
   autoExpandAll?: boolean;
@@ -22,5 +25,6 @@ export const defaultGroupingOptions: dxGroupingOptions = {
  * @param options: Grid group Options. Overlapping options will override their defaults.
  **/
 export const createGroupingOptions = (options?: Partial<dxGroupingOptions>): dxGroupingOptions => {
+  const defaultGroupingOptions = _.cloneDeep(defaultMEPGridOptions);
   return { ...defaultGroupingOptions, ...options };
 };

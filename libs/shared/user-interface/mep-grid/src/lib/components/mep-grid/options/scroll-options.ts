@@ -1,11 +1,13 @@
 import { dxDataGridScrolling } from 'devextreme/ui/data_grid';
+import { defaultMEPGridOptions } from './grid-options';
+import * as _ from 'lodash';
 
 export const defaultScrollOptions: dxDataGridScrolling = {
   columnRenderingMode: 'standard',
   mode: 'standard',
   rowRenderingMode: 'standard',
   showScrollbar: 'onScroll',
-  useNative: 'auto'
+  useNative: 'auto',
 };
 
 /**
@@ -13,5 +15,6 @@ export const defaultScrollOptions: dxDataGridScrolling = {
  * @param options: Grid scroll Options. Overlapping options will override their defaults.
  **/
 export const createScrollOptions = (options?: Partial<dxDataGridScrolling>): dxDataGridScrolling => {
+  const defaultScrollOptions = _.cloneDeep(defaultMEPGridOptions);
   return { ...defaultScrollOptions, ...options };
 };

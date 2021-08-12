@@ -1,4 +1,6 @@
 import { dxDataGridEditing } from 'devextreme/ui/data_grid';
+import { defaultMEPGridOptions } from './grid-options';
+import * as _ from 'lodash';
 
 export const defaultEditingOptions: dxDataGridEditing = {
   allowAdding: false,
@@ -6,10 +8,10 @@ export const defaultEditingOptions: dxDataGridEditing = {
   allowUpdating: true,
   mode: 'row',
   texts: {
-    confirmDeleteMessage: null
+    confirmDeleteMessage: null,
   },
   useIcons: true,
-  selectTextOnEditStart: true
+  selectTextOnEditStart: true,
 };
 
 /**
@@ -17,5 +19,6 @@ export const defaultEditingOptions: dxDataGridEditing = {
  * @param options: Grid Editing Options. Overlapping options will override their defaults.
  **/
 export const createEditingOptions = (options?: Partial<dxDataGridEditing>): dxDataGridEditing => {
+  const defaultEditingOptions = _.cloneDeep(defaultMEPGridOptions);
   return { ...defaultEditingOptions, ...options };
 };
