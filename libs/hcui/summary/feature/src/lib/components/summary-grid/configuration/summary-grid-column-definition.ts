@@ -71,7 +71,6 @@ export class SummaryGridColumnDefinition {
         templateName: 'customGroupCellTemplate',
         component: SummaryCustomGroupingTemplate,
       },
-
     });
   }
 
