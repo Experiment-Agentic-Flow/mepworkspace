@@ -3,11 +3,10 @@
  */
 
 import { Injectable, Inject } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { UserDetails, IUserInfo } from '../models/user-details.models';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 @Injectable({
   providedIn: 'root',
