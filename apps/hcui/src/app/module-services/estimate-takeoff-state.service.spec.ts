@@ -12,7 +12,7 @@ import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-acces
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{};
-  const drawingFacadeStub=<any>{
+  const drawingFacadeStub = <any>{
     get selectedDrawing$() {
       return EMPTY;
     },
@@ -49,10 +49,10 @@ describe('EstimateTakeoffStateService', () => {
     get lastUsedNode$() {
       return EMPTY;
     },
-    get customerWbsNodes$(){
+    get customerWbsNodes$() {
       return EMPTY;
     },
-    get deletedWbsNodes$(){
+    get deletedWbsNodes$() {
       return EMPTY;
     },
     getWbsReferenceData() {},
@@ -254,6 +254,18 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(true);
   });
 
+  it('should return isDuplicateRowAuditTrail$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureDuplicateRowAuditTrail$ = of(true);
+
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.isDuplicateRowAuditTrail$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
+
   it('should set selectedDrawing$ with the selectedDrawing$ from DrawingsFacade', () => {
     const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
     const expected: Drawing = {
@@ -273,7 +285,7 @@ describe('EstimateTakeoffStateService', () => {
       scale: null,
       scaleId: 'scaleId',
       thumbnailPath: 'thumbnailPath',
-      userId: 'userId'
+      userId: 'userId',
     };
     spyOnProperty(drawingsFacade, 'selectedDrawing$').and.returnValue(of(expected));
 
@@ -285,7 +297,6 @@ describe('EstimateTakeoffStateService', () => {
   });
 
   it('ngOnDestroy: should set alive to false ', () => {
-
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     service.alive = true;
 
