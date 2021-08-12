@@ -143,14 +143,16 @@ export function estimatesTakeoffReducer(
       break;
     }
     case EstimateTakeoffActions.updateSelectedLineItemDescription.type: {
-      const myCatalog = state.selectedEstimateLineItem.isAssembly ? Catalog.Custom : state.selectedEstimateLineItem.catalog;
+      const myCatalog = state.selectedEstimateLineItem.isAssembly
+        ? Catalog.Custom
+        : state.selectedEstimateLineItem.catalog;
 
       state = {
         ...state,
         selectedEstimateLineItem: {
           ...state.selectedEstimateLineItem,
           itemDescription: action.description,
-          catalog:  myCatalog,
+          catalog: myCatalog,
         },
       };
       break;
@@ -262,10 +264,23 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
+    case EstimateTakeoffActions.addAssemblyItem.type: {
+      const lineItemChildrens = _.cloneDeep(state.selectedEstimateLineItem.children);
+      lineItemChildrens.unshift(action.assemblyItem);
+      state = {
+        ...state,
+        selectedEstimateLineItem: {
+          ...state.selectedEstimateLineItem,
+          catalog: Catalog.Custom,
+          children: lineItemChildrens,
+        },
+      };
+      break;
+    }
     case EstimateTakeoffActions.cacheLineItemToCreate.type: {
       state = {
         ...state,
-        lineItemToCreate: action.lineItem
+        lineItemToCreate: action.lineItem,
       };
       break;
     }

@@ -162,7 +162,8 @@ export default class AnnotationsHelper {
         return this;
       },
       setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-      showDecorations: function () {},
+      showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+      updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
       top: 5,
       left: 5,
       userName: 'Zaphod Beeblebrox',
@@ -183,6 +184,8 @@ export default class AnnotationsHelper {
         delete clone.group;
         return clone;
       },
+      removeConnection: jasmine.createSpy('fabric.Object.removeConnection'),
+      elevation: 0,
     };
 
     if (extension) {

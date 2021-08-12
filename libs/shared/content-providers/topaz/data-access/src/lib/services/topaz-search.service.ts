@@ -1,48 +1,48 @@
 import { Injectable } from '@angular/core';
 import { Observable, EMPTY } from 'rxjs';
-import { map, take, expand, toArray } from "rxjs/operators";
+import { map, take, expand, toArray } from 'rxjs/operators';
 import { TopazDataAccessConfig } from '../config/topaz-data-access.config';
 import { TopazDataFilter } from '../models/topaz-data-filter.model';
 import { TopazItemViewModel } from '../models/topaz-item-view.model';
 import { HttpClient, HttpResponse } from '@angular/common/http';
-import { TopazItemResponse, TopazSearchResponse  } from '../models/topaz-responses.model';
+import { TopazItemResponse, TopazSearchResponse } from '../models/topaz-responses.model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class TopazSearchService {
+  private headers = { headers: { 'No-Toast-On-Error': 'true' } };
 
   constructor(private config: TopazDataAccessConfig, private httpClient: HttpClient) {}
 
   getItemDetails(itemId: string): Observable<TopazItemViewModel> {
-    return this.httpClient.get<TopazItemResponse>(`${this.config.topazURI}/Components/${itemId}`).pipe(
-      map(topazItem => this.mapTopazResponseToViewModel(topazItem)
-    ));
+    return this.httpClient
+      .get<TopazItemResponse>(`${this.config.topazURI}/Components/${itemId}`, this.headers)
+      .pipe(map((topazItem) => this.mapTopazResponseToViewModel(topazItem)));
   }
 
   search(searchConfig: TopazDataFilter): Observable<TopazItemViewModel[]> {
     return this.doSearchRequests(searchConfig).pipe(
       take(1),
-      map(searchResults => searchResults.map(item => this.mapTopazResponseToViewModel(item))
-    ));
+      map((searchResults) => searchResults.map((item) => this.mapTopazResponseToViewModel(item)))
+    );
   }
 
   doSearchRequests(searchConfig: TopazDataFilter): Observable<TopazItemResponse[]> {
     return this.doRequest<TopazSearchResponse>(searchConfig).pipe(
-      expand( httpResponse => {
-
+      expand((httpResponse) => {
         // Guard for a 204 response which happens if:
         // 1. we request a page that doesn't exist (edge case comment below)
         // 2. this is the initial search request and search matched no results
         // ** NOTE ** this httpResponse will still be added to the accumulated responses, with body set to null -- this is handled in the map below
-        if ( httpResponse.status === 204 ) { 
+        if (httpResponse.status === 204) {
           return EMPTY;
         }
 
         // Topaz removed totalPages and totalItems in response, so we need to compare number of items in response with the page size
         // If itemCount less than pageSize, we're done, but if itemCount == pageSize, do another request
         // Edge case: if total results is exactly divisible by page size, we might request a non-existent page (but we will get a 204, see above)
-        if (httpResponse.body.itemCount < httpResponse.body.pageSize) { 
+        if (httpResponse.body.itemCount < httpResponse.body.pageSize) {
           return EMPTY;
         }
 
@@ -62,15 +62,15 @@ export class TopazSearchService {
         // }
       }),
       toArray(),
-      map((httpResponses: HttpResponse<TopazSearchResponse>[]) => { 
+      map((httpResponses: HttpResponse<TopazSearchResponse>[]) => {
         // If there was a 204 response we'll have a response object with a null body, need to exclude it
-        const filtered = httpResponses.filter(r => !!r.body);
-        return [].concat(...filtered.map(r => r.body.items));
+        const filtered = httpResponses.filter((r) => !!r.body);
+        return [].concat(...filtered.map((r) => r.body.items));
       })
     );
   }
 
-  doRequest<T>({searchWords, pageNumber, pageSize}): Observable<HttpResponse<TopazSearchResponse>> {
+  doRequest<T>({ searchWords, pageNumber, pageSize }): Observable<HttpResponse<TopazSearchResponse>> {
     const url = `${this.config.topazURI}/Components?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${searchWords}&searchMode=AND`;
     return this.httpClient.get<TopazSearchResponse>(url, { observe: 'response' });
   }
@@ -92,18 +92,18 @@ export class TopazSearchService {
       // TODO: consolidate these in the view model and content data providers
       mappedData.usCatalogueNumber = topazItem.catalogNumber;
       mappedData.canCatalogueNumber = topazItem.catalogNumber;
-      if ( "accubid" in topazItem ) {
+      if ('accubid' in topazItem) {
         // Note: occasionally accubid data is missing labor, eg, LT350 Connector - Liquidtight Malleable
         mappedData.trimbleLabor = topazItem.accubid.accubidLabor;
-        mappedData.laborUnit = topazItem.accubid.uom?.trim(); 
+        mappedData.laborUnit = topazItem.accubid.uom?.trim();
       }
 
-      if ( "traser" in topazItem ) {
+      if ('traser' in topazItem) {
         // Topaz V3: usaColumn3Price and canColumn3Price were consolidated into column3Price
         // TODO: consolidate these in the view model and content data providers
-        mappedData.usPrice = topazItem.traser.column3Price; 
+        mappedData.usPrice = topazItem.traser.column3Price;
         mappedData.canPrice = topazItem.traser.column3Price;
-        mappedData.netPrice = topazItem.traser.column3Price; // FYI in Topaz V2 netPrice was mappepd from usaColumn3Price 
+        mappedData.netPrice = topazItem.traser.column3Price; // FYI in Topaz V2 netPrice was mappepd from usaColumn3Price
         mappedData.pricePerUnit = topazItem.traser.uom?.trim();
       }
 
@@ -116,31 +116,30 @@ export class TopazSearchService {
         }
       }
       if (mappedData.pricePerUnit in uoms) {
-          mappedData.pricePerUnit = uoms[mappedData.pricePerUnit].toString();
+        mappedData.pricePerUnit = uoms[mappedData.pricePerUnit].toString();
       }
 
       // Topaz contains components that have a mismatch between the labor and material price uom quantity
       // Multiply up the smaller of the two in order to keep a single pricePerUnit divisor.
       // We will either need to support two different values here or have the data returned to be the same for both.
-      if(topazItem.traser?.uom && topazItem.accubid?.uom) {
+      if (topazItem.traser?.uom && topazItem.accubid?.uom) {
         const priceUoMQuantity = uoms[topazItem.traser.uom.trim()];
         const laborUoMQuantity = uoms[topazItem.accubid.uom.trim()];
 
-        if(priceUoMQuantity < laborUoMQuantity) {
+        if (priceUoMQuantity < laborUoMQuantity) {
           const price = topazItem.traser.column3Price * (laborUoMQuantity / priceUoMQuantity);
           mappedData.usPrice = mappedData.canPrice = mappedData.netPrice = price;
           mappedData.pricePerUnit = laborUoMQuantity.toString();
-        }
-        else if(laborUoMQuantity < priceUoMQuantity) {
+        } else if (laborUoMQuantity < priceUoMQuantity) {
           const labor = topazItem.accubid.accubidLabor * (priceUoMQuantity / laborUoMQuantity);
           mappedData.trimbleLabor = labor;
           mappedData.pricePerUnit = priceUoMQuantity.toString();
         }
       }
-      
+
       // Remove duplicated manufacturers (in some cases they appear like "John Deere - John Deere")
       if (!!mappedData.manufacturerName) {
-        const splitManufacturer = mappedData.manufacturerName.split(" - ");
+        const splitManufacturer = mappedData.manufacturerName.split(' - ');
         if (splitManufacturer[0] === splitManufacturer[1]) {
           mappedData.manufacturerName = splitManufacturer[0];
         }
@@ -158,17 +157,15 @@ export class TopazSearchService {
 
   // We have seen some items returned from Topaz with componentName all caps string "NULL"
   determineSize(componentName: string): string {
-    return (componentName && componentName !== "NULL" ) ? componentName : "No Size";
+    return componentName && componentName !== 'NULL' ? componentName : 'No Size';
   }
 
   // TODO: Seems to be relic from Topaz V1/V2, can likely go away but need to confirm
   getValueAsTranslatedString(value: any): string {
     if (!value || typeof value === 'string') {
       return value;
-    }
-    else {
-      return value.master || value.en || "";
+    } else {
+      return value.master || value.en || '';
     }
   }
-
 }

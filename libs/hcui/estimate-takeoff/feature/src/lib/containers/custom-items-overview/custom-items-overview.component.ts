@@ -64,7 +64,10 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
           authorizationToken: accessToken,
           filterOptions: filter,
         };
-        this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(this.itemsDataSource, requestOptions);
+        this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(
+          this.itemsDataSource,
+          requestOptions
+        );
         this.selectedEstimateId = selectedEstimateId;
       });
 
@@ -125,7 +128,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   }
 
   onAddTakeoffItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
-   this.isCustomItemSpinnerVisible = true;
+    this.isCustomItemSpinnerVisible = true;
     this.isCustomFormSubmitted = false;
     const estimateTakeoffItem: EstimateLineItem = {
       id: null,
