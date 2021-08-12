@@ -1,6 +1,4 @@
-/* tslint:disable:no-unused-variable */
-
-import { TestBed, async, inject } from '@angular/core/testing';
+import { TestBed, inject } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
 import { MenuDefinition } from './menu-definition';
 
@@ -44,6 +42,20 @@ describe('Service: MenuDefinition', () => {
     expect(data.id).toEqual('menuEstimates');
   });
 
+  it(`should provide the attachments menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.attachments();
+    expect(data.link).toEqual('/attachments');
+    expect(data.icon).toEqual('icon-attachments.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuAttachments');
+  });
+
   it(`should provide the drawings menu item`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
@@ -57,6 +69,7 @@ describe('Service: MenuDefinition', () => {
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuDrawings');
   });
+
   it(`should provide the systems menu item`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
@@ -140,6 +153,7 @@ describe('Service: MenuDefinition', () => {
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuSummary');
   });
+
   it(`should provide the myContent menu item`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
@@ -153,6 +167,7 @@ describe('Service: MenuDefinition', () => {
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuMycontent');
   });
+
   it(`should provide the sites menu item`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
@@ -166,6 +181,7 @@ describe('Service: MenuDefinition', () => {
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuSites');
   });
+
   it(`should provide the contacts menu item`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
@@ -179,6 +195,7 @@ describe('Service: MenuDefinition', () => {
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuContacts');
   });
+
   it(`should provide the labour menu item`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
@@ -234,6 +251,7 @@ describe('Service: MenuDefinition', () => {
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuSubContractors');
   });
+
   it(`should provide the finalPricing menu item`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
@@ -247,6 +265,7 @@ describe('Service: MenuDefinition', () => {
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuFinalPricing');
   });
+
   it(`should provide the closeout menu item`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
@@ -273,5 +292,16 @@ describe('Service: MenuDefinition', () => {
     expect(data.icon).toEqual('icon-closeout.svg');
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuCloseout');
+  });
+
+  it(`should provide the menu separator`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.separator();
+    expect(data.isSeparator).toBeTruthy();
   });
 });

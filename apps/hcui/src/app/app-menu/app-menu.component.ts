@@ -24,7 +24,7 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
     }, 300);
   }
 
-  sidebarExpanded;
+  sidebarExpanded: boolean;
   activeItem: string;
   expanded = false;
   constructor(private router: Router) {}
@@ -131,6 +131,9 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
         break;
       case 'closeout':
         this.setActiveElement(document.getElementById('menuCloseout'));
+        break;
+      case 'attachments':
+        this.setActiveElement(document.getElementById('menuAttachments'));
         break;
     }
   }

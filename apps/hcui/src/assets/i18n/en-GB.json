@@ -1,4 +1,5 @@
 {
+  "dateFormat": "dd/MM/yyyy",
   "save": "Save",
   "create": "Create",
   "cancel": "Cancel",
@@ -30,6 +31,11 @@
   "keepCreating": "Keep Creating",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
+  "startDate": "Start Date",
+  "endDate": "End Date",
+  "lastVisited": "Last Visited",
+  "modifiedOn": "Modified On",
+  "modifiedBy": "Modified By",
   "allText": "All",
   "estimates": {
     "createEstimate": "Create Estimate",
@@ -1647,6 +1653,7 @@
     "finalPricing": "Final Pricing",
     "myContent": "My Content",
     "contacts": "Contacts",
-    "sites": "Sites"
+    "sites": "Sites",
+    "attachments": "Attachments"
   }
 }

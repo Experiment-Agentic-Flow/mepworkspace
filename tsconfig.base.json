@@ -147,7 +147,8 @@
       "@hcworkspace/hcui/projects/feature": ["libs/hcui/projects/feature/src/index.ts"],
       "@hcworkspace/shared/annotations/model": ["libs/shared/annotations/model/src/index.ts"],
       "@hcworkspace/shared/scales/data-access": ["libs/shared/scales/data-access/src/index.ts"],
-      "@hcworkspace/shared/scales/feature": ["libs/shared/scales/feature/src/index.ts"]
+      "@hcworkspace/shared/scales/feature": ["libs/shared/scales/feature/src/index.ts"],
+      "@hcworkspace/hcui/attachments/feature": ["libs/hcui/attachments/feature/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
