@@ -6127,7 +6127,8 @@
             "main": "libs/hcui/attachments/feature/src/test.ts",
             "tsConfig": "libs/hcui/attachments/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/attachments/feature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-attachments-feature"]
         }
       },
       "schematics": {
