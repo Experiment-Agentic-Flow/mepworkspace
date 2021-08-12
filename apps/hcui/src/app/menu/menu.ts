@@ -5,4 +5,5 @@ export class Menu {
   link: string;
   icon: string;
   items: Menu[];
+  isSeparator: boolean = false;
 }
