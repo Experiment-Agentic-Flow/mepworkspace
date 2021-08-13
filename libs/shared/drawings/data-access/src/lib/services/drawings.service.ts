@@ -6,6 +6,7 @@ import { Observable, interval, of, throwError, forkJoin } from 'rxjs';
 import { Drawing } from '../models/drawing-model';
 import { UploadRequestResponse } from '../models/upload-request-response';
 import { UploadRequest } from '../models/upload-request';
+import { Scale } from '../models/scale-model';
 
 @Injectable({
   providedIn: 'root'
@@ -69,6 +70,12 @@ export class DrawingsService {
     return this.httpClient.patch(
       `${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`,
       [{ op: 'replace', path: '/scaleId', value: newScaleId }]);
+  }
+
+  updateDrawingScaleFullInformation(drawingId: string, newScale: Scale) {
+    return this.httpClient.patch(
+      `${this.drawingsConfig.drawingsURI}/drawing/scale/${drawingId}`,
+      [{ op: 'replace', path: '/scale', value: newScale }]);
   }
 
   updateDrawingRotation(drawingId: string, rotation: any) {

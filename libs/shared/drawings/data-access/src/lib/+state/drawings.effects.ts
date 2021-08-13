@@ -59,7 +59,7 @@ export class DrawingsEffects {
     private store: Store<any>,
     private stateService: StateService,
     private isometricScaleService: IsometricScalesService
-  ) {}
+  ) { }
 
   @Effect()
   loadDrawings$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawings, {
@@ -160,14 +160,25 @@ export class DrawingsEffects {
   @Effect()
   editDrawingScale$ = this.actions$.pipe(
     ofType<EditDrawingScale>(DrawingsActionTypes.EditDrawingScale),
-    concatMap((action) => {
-      return this.drawingService.updateDrawingScale(action.drawingId, action.newScale.id).pipe(
-        skip(1), // ignore the OK response but still return an error observable if necessary.
-        catchError((err) => {
-          this.toastService.error(this.translocoService.translate('drawings.editDrawingScale') + action.newScale.name);
-          return of(new EditDrawingScaleError(action.drawingId, action.oldScaleId));
-        })
-      );
+    withLatestFrom(this.stateService.enableNewScales$),
+    concatMap(([action, enableNewDrwingList]) => {
+      if (enableNewDrwingList) {
+        return this.drawingService.updateDrawingScaleFullInformation(action.drawingId, action.newScale).pipe(
+          skip(1), // ignore the OK response but still return an error observable if necessary.
+          catchError((err) => {
+            this.toastService.error(this.translocoService.translate('drawings.editDrawingScale') + action.newScale.name);
+            return of(new EditDrawingScaleError(action.drawingId, action.oldScaleId));
+          })
+        );
+      } else {
+        return this.drawingService.updateDrawingScale(action.drawingId, action.newScale.id).pipe(
+          skip(1), // ignore the OK response but still return an error observable if necessary.
+          catchError((err) => {
+            this.toastService.error(this.translocoService.translate('drawings.editDrawingScale') + action.newScale.name);
+            return of(new EditDrawingScaleError(action.drawingId, action.oldScaleId));
+          })
+        );
+      }
     })
   );
 
