@@ -921,13 +921,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(duplicateSpy).toHaveBeenCalled();
     });
   });
-  
+
   describe('onOptionChanged', () => {
     it('should deselect row while applying grid filter', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
-
-      fixture.componentInstance.selectedItemKeys = ['1'];
       const optionChangeArgs = {
         fullName: 'filterValue',
         component: {
@@ -941,22 +939,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       mepGrid.gridOptions.onOptionChanged(<any>optionChangeArgs);
 
       expect(optionChangeArgs.component.deselectRows).toHaveBeenCalledWith(['1']);
-      expect(fixture.componentInstance.selectedItemKeys).toEqual([]);
-    });
-
-    it('should not deselect row grid option change other than filtering', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      fixture.detectChanges();
-
-      fixture.componentInstance.selectedItemKeys = ['1'];
-      const optionChangeArgs = {
-        fullName: 'sortValue',
-      };
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onOptionChanged(optionChangeArgs);
-
-      expect(fixture.componentInstance.selectedItemKeys).toEqual(['1']);
     });
   });
 });
