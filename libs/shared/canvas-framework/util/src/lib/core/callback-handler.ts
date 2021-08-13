@@ -1,4 +1,5 @@
 import Constants from '../config/constants';
+import { UnitOfMeasure } from '@hcworkspace/shared/drawings/data-access';
 
 export default class CallbackHandler {
   static invoke = function (funcargs: any) {
@@ -17,7 +18,16 @@ export default class CallbackHandler {
     this.invokeInput(Constants.CALLBACK.createWorkspaceCallback, data);
   }
 
-  static invokePresentCalibratedScaleCallBack(calculatedScale) {
+  static invokeCalibrateWorkspaceCallback(data: CreateWorkspaceCallbackData) {
+    this.invokeInput(Constants.CALLBACK.calibrateWorkspaceCallback, data);
+  }
+
+  static invokePresentCalibratedScaleCallBack(calculatedScale: {
+    screenLength: number;
+    screenUoM: UnitOfMeasure;
+    drawingLength: number;
+    drawingUoM: UnitOfMeasure;
+  }) {
     CallbackHandler.invoke({
       name: Constants.CALLBACK.presentCalibratedScaleCallBack,
       type: 'notify',

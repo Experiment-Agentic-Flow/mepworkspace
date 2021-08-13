@@ -1083,6 +1083,7 @@
     "area": "Bereich",
     "rectangleWorkspaceLabel": "[Workspace]",
     "polygonWorkspaceLabel": "[Polygon Workspace]",
+    "calibratedScaleName": "[Calibrated]",
     "stickyNoteText": "Ihr Hinweis eingeben",
     "copy-paste": {
       "rulesWarningMessages": {

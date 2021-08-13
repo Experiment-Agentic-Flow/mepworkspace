@@ -8,7 +8,7 @@ import {
   KEY_BINDING_ACTION,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, defaultKnownLength } from '@hcworkspace/shared/annotations/model';
 import { Drawing, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TranslocoService } from '@ngneat/transloco';
@@ -17,11 +17,11 @@ import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
 import { filter, map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
-import { defaultKnownLength } from '../../utils/constants/default-known-length.model';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import * as _ from 'lodash';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
+import { CreateWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -55,13 +55,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isScaleSet = false;
   isMetric = false;
   activeCommandId: string;
-  knownLength: any = defaultKnownLength;
+  knownLength = defaultKnownLength;
   activeDrawing: Drawing = null;
   currentRotation = 0;
   activeCommand: CanvasCommand = null;
   activeCommand$: Observable<CanvasCommand>;
   activeScale = null;
   isCalibratePaneVisible = false;
+  pendingWorkspaceCalibration: CreateWorkspaceCallbackData = null;
   currentScale = null;
   scaleMultiplier = null;
 
@@ -408,18 +409,25 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     canvas.classList.remove('canvas-calibrate');
   }
 
-  onCalibrateClicked = ($event) => {
+  startCalibration() {
     this.enableCalibrateCanvasCss();
     this.isCalibratePaneVisible = true;
-    this.enableCalibrateScaleMode($event);
-  };
+    this.enableCalibrateScaleMode();
+  }
 
   onCalibrateCancel() {
     this.isCalibratePaneVisible = false;
+
+    if (this.pendingWorkspaceCalibration) {
+      this.pendingWorkspaceCalibration.cancelCallback();
+      this.pendingWorkspaceCalibration = null;
+    } else {
+      setTimeout(() => {
+        this.canvasToolbar.openScaleSelector();
+      }, 5);
+    }
+
     this.disableCalibrateScaleMode();
-    setTimeout(() => {
-      this.canvasToolbar.openScaleSelector();
-    }, 5);
   }
 
   onCalibrateInputChanged = (knownLengthValue) => {
@@ -439,30 +447,45 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.calculatedScale.drawingUoM.isMetric) {
-      this.calculatedScale.name =
-        (this.calculatedScale.screenLength / 1.0).toFixed(2) +
-        'cm = ' +
-        (this.calculatedScale.drawingLength / 1.0).toFixed(2) +
-        'm';
+    this.setCalculatedScaleProperties();
+
+    if (this.pendingWorkspaceCalibration) {
+      this.applyCalculatedScaleToPendingWorkspace();
     } else {
-      this.calculatedScale.name =
-        (this.calculatedScale.screenLength / this.calculatedScale.drawingLength).toFixed(2) + '" = 1\'';
+      this.applyCalculatedScaleToActiveDrawing();
     }
 
-    this.calculatedScale.id = Guid.create().toString();
-    this.calculatedScale.drawingId = this.activeDrawing.id;
+    this.disableCalibrateScaleMode();
+  }
+
+  private applyCalculatedScaleToPendingWorkspace() {
+    this.pendingWorkspaceCalibration.workspace.detailScale = this.calculatedScale;
+    this.pendingWorkspaceCalibration.saveCallback();
+    this.pendingWorkspaceCalibration = null;
+  }
+
+  private applyCalculatedScaleToActiveDrawing() {
     this.stateService.saveCalibratedDrawingScale(this.calculatedScale);
     this.stateService.setScaleOnDrawing(this.calculatedScale, this.activeDrawing);
 
     this.scaleMultiplier = this.calculateScaleMultiplierRatio(this.calculatedScale, this.currentScale);
     this.updateAnnotationsForScaleChange(this.activeDrawing.id, this.scaleMultiplier);
-
-    this.disableCalibrateScaleMode();
   }
 
-  private enableCalibrateScaleMode(event) {
-    const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, event, {
+  private setCalculatedScaleProperties() {
+    this.calculatedScale.name = this.generateScaleName(this.calculatedScale);
+    this.calculatedScale.id = Guid.create().toString();
+    this.calculatedScale.drawingId = this.activeDrawing.id;
+  }
+
+  private generateScaleName(scale: Scale) {
+    return scale.drawingUoM.isMetric
+      ? `${(scale.screenLength / 1.0).toFixed(2)}cm = ${(scale.drawingLength / 1.0).toFixed(2)}m`
+      : `${(scale.screenLength / scale.drawingLength).toFixed(2)}" = 1'`;
+  }
+
+  private enableCalibrateScaleMode() {
+    const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, null, {
       displayName: 'set Scale',
       cssIcon: 'far fa-meh',
       executeImmediately: true,
@@ -483,11 +506,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(command);
   }
 
-  clearActiveCommand(commandId) {
-    this.activeCommandId = null;
-    this.activeCommand = null;
-  }
-
   endRun = () => this.runEnded.emit();
 
   onNotifyUser(event: any) {
@@ -496,14 +514,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
         this.calculatedScale = event.data.calculatedScale;
         this.focusCalibratePaneInput();
-        if (this.activeCommandId) {
-          this.clearActiveCommand(this.activeCommandId);
-        }
-        break;
-      case CANVAS_CALLBACK.calibrationCompleteCallBack:
-        if (this.activeCommandId) {
-          this.clearActiveCommand(this.activeCommandId);
-        }
         break;
       case CANVAS_CALLBACK.endRunCallBack:
         this.endRun();
@@ -604,6 +614,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     switch (event?.name) {
       case CANVAS_CALLBACK.createWorkspaceCallback:
         this.createWorkspacePopupComponent.display(event.data);
+        break;
+      case CANVAS_CALLBACK.calibrateWorkspaceCallback:
+        this.pendingWorkspaceCalibration = event.data;
+        this.startCalibration();
         break;
     }
   }

@@ -113,7 +113,7 @@ export default class CalibrateScaleTool {
     });
 
     function calculate() {
-      const uom = ActiveCanvas.knownLength.uom;
+      const uom = ActiveCanvas.knownLength?.uom;
       if (!uom || !(ActiveCanvas.knownLength.value > 0) || !(line?.rawLength > 0)) {
         CallbackHandler.invokePresentCalibratedScaleCallBack(null);
         return;
@@ -142,9 +142,9 @@ export default class CalibrateScaleTool {
       var simplifiedScaleLength = ActiveCanvas.knownLength.value / lineLength;
 
       var calculatedScale = {
-        screenLength: '1',
-        screenUoM: ActiveCanvas.knownLength.uom, // displayUoM,
-        drawingLength: simplifiedScaleLength.toFixed(2),
+        screenLength: 1,
+        screenUoM: ActiveCanvas.knownLength.uom,
+        drawingLength: +simplifiedScaleLength.toFixed(2),
         drawingUoM: ActiveCanvas.knownLength.uom,
       };
 
