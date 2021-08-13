@@ -45,12 +45,12 @@
       [messageText]="d('message')"
       [inputLabelText]="isMetric ? d('labelMetric') : d('labelUS')"
       [inputPlaceholderText]="d('placeholder')"
-      [secondaryButtonText]="'cancel' | transloco"
-      [primaryButtonText]="d('setScale')"
+      [cancelText]="'cancel' | transloco"
+      [submitText]="d('setScale')"
       [isInputRequired]="true"
-      [disablePrimaryButton]="!calculatedScale"
-      (secondaryButtonClicked)="onCalibrateCancel()"
-      (primaryButtonClicked)="onCalibrateComplete()"
+      [disableSubmit]="!calculatedScale"
+      (onCancel)="onCalibrateCancel()"
+      (onSubmit)="onCalibrateComplete()"
       (inputChanged)="onCalibrateInputChanged($event)"
   >
   </mep-calibrate-drawing-pane>
