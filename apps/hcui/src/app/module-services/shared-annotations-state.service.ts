@@ -1,15 +1,15 @@
 import { Injectable } from '@angular/core';
-import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
 import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { DrawingsStateService } from './drawings-state.service';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
+import { combineLatest, Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { DrawingsStateService } from './drawings-state.service';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -54,7 +54,13 @@ export class SharedAnnotationStateService extends StateService {
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.allScales$ = this.drawingsFacade.allScales$;
     this.allCalibratedScales$ = this.drawingsFacade.allCalibratedDrawingScales$;
-    this.allNewScales$ = this.scalesFacade.scales$;
+    this.allNewScales$ = combineLatest([this.scalesFacade.scales$, this.estimatesFacade.selectedEstimateMeasurementSystem$]).pipe(
+      map(([scales, measurementSystem]) =>{
+        return measurementSystem === MeasurementSystem.UsScale
+          ? scales.filter(scale => scale.scaleType !== 'Metric')
+          : scales.filter(scale => scale.scaleType !== 'Imperial')
+      })
+    );
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.convertingDrawings$ = this.drawingsFacade.convertingDrawings$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
