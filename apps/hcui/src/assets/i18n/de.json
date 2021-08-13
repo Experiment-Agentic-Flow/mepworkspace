@@ -110,6 +110,17 @@
       "submitByDate": "Termin für die Angebotseingabe"
     }
   },
+  "projects": {
+    "createProject": "Projekt erstellen",
+    "projectNameLabel": "Name",
+    "projectNamePlaceholder": "Name eingeben",
+    "projectDescription": "Bezeichnung",
+    "projectDescriptionPlaceholder": "Beschreibung eingeben",
+    "startDate": "Startdatum",
+    "endDate": "Enddatum",
+    "dateDisplayFormat": "dd.MM.yyyy",
+    "datePlaceholder": "TT.MM.JJJJ"
+  },
   "menu": {
     "drawings": "Zeichnungen",
     "systems": "Systeme",

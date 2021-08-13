@@ -6,6 +6,7 @@ import {
   defaultDropDownButtonItem,
   defaultEditToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-projects',
@@ -14,15 +15,22 @@ import {
 })
 export class ProjectsComponent implements OnInit {
 
+  alive = true;
   hasProjects = true;
   gridOptions: MEPGridOptions;
+  isCreateProjectPopUpVisible: boolean;
   isDataLoaded = false;
+  isNewEstimatesFeatureEnabled = false;
 
   constructor(private projectsGridConfig: ProjectsGridConfig) {
     this.configureGridOptions();
     this.loadTestData();
 
     this.isDataLoaded = true;
+
+    // this.stateService.featureNewEstimates$.pipe(takeWhile(() => this.alive)).subscribe((flagSet) => {
+    //   this.isNewEstimatesFeatureEnabled = flagSet;
+    // });
    }
 
    //Can be removed when real data is implemented
@@ -77,6 +85,10 @@ export class ProjectsComponent implements OnInit {
 
   }
 
+  ngOnDestroy() {
+    this.alive = false;
+  }
+
   private configureGridOptions() {
     this.gridOptions = this.projectsGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
@@ -105,8 +117,7 @@ export class ProjectsComponent implements OnInit {
             id: "projectMenuItem",
             text: "Project",
             itemClicked: (e) => {
-              //e =  {id: "project", text: "Project"}  
-              throw new Error('Method not implemented.'); 
+              this.isCreateProjectPopUpVisible = true;
             }
           },
           {
@@ -123,6 +134,10 @@ export class ProjectsComponent implements OnInit {
 
      
     ];
+  }
+
+  onCloseCreateProjectPopup() {
+    this.isCreateProjectPopUpVisible = false;
   }
 
 }
