@@ -208,15 +208,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     });
   }
 
-  onToolbarPreparing(e) {
-    const items: [{ location: string; template: string; name?: string; click?: any }] = e.toolbarOptions.items;
-
-    items.unshift({
-      location: 'before',
-      template: 'deleteButtonTemplate',
-    });
-  }
-
   onOptionChanged(e) {
     if (e.fullName.indexOf('filterValue') !== -1) {
       const dataGrid = e.component;
