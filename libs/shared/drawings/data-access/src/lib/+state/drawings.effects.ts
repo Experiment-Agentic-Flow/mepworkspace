@@ -163,7 +163,7 @@ export class DrawingsEffects {
     withLatestFrom(this.stateService.enableNewScales$),
     concatMap(([action, enableNewDrwingList]) => {
       if (enableNewDrwingList) {
-        return this.drawingService.updateDrawingScaleFullInformation(action.drawingId, action.newScale).pipe(
+        return this.drawingService.updateDrawingFullScale(action.drawingId, action.newScale).pipe(
           skip(1), // ignore the OK response but still return an error observable if necessary.
           catchError((err) => {
             this.toastService.error(this.translocoService.translate('drawings.editDrawingScale') + action.newScale.name);
