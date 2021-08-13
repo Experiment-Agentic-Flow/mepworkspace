@@ -1,7 +1,7 @@
 import { combineLatest, Observable } from 'rxjs';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { Component, Input, OnInit, OnChanges, ViewChild, OnDestroy } from '@angular/core';
-import { Tier, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { BehaviorSubject } from 'rxjs';
@@ -114,9 +114,14 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
             tier = Tier.Pro;
             treeName = 'WorkBreakdown4';
           }
-          return this.wbsFacade
-            .getWbsReferenceData(region, industry, tier, treeName)
-            .pipe(map((referenceTree) => referenceTree?.treeId));
+          const wbsTreeFilter: WbsTreeFilter = {
+            region: region,
+            industry: industry,
+            tier: tier,
+            treeName: treeName,
+          };
+
+          return this.wbsFacade.getWbsReferenceData(wbsTreeFilter).pipe(map((referenceTree) => referenceTree?.treeId));
         })
       )
       .pipe(takeWhile(() => this.isAlive))

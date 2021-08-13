@@ -7,7 +7,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
-import { DiscriminatorIndustry, Tier, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { using } from 'jasmine-test-cases';
 
@@ -184,7 +184,14 @@ describe('EstimateTakeoffStateService', () => {
           service.regionIndustryReferenceTree$.subscribe((res) => result.push(res));
 
           expect(result[0]).toEqual(wbsReferenceDataTree);
-          expect(spyOnGetWbsReferenceData).toHaveBeenCalledWith(region, industry, tier, treeName);
+
+          const expectedWbsTreeFilter: WbsTreeFilter = {
+            region: region,
+            industry: industry,
+            tier: tier,
+            treeName: treeName,
+          };
+          expect(spyOnGetWbsReferenceData).toHaveBeenCalledWith(expectedWbsTreeFilter);
         }
       );
 
@@ -222,7 +229,14 @@ describe('EstimateTakeoffStateService', () => {
       service.regionIndustryReferenceTree$.subscribe((res) => result.push(res));
 
       expect(result[0]).toEqual(wbsReferenceDataTree);
-      expect(spyOnGetWbsReferenceData).toHaveBeenCalledWith(region, industry, tier, treeName);
+
+      const expectedWbsTreeFilter: WbsTreeFilter = {
+        region: region,
+        industry: industry,
+        tier: tier,
+        treeName: treeName,
+      };
+      expect(spyOnGetWbsReferenceData).toHaveBeenCalledWith(expectedWbsTreeFilter);
     });
   });
 

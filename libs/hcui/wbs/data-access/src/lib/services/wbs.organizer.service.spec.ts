@@ -23,6 +23,7 @@ import { from, of, throwError } from 'rxjs';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoService } from '@ngneat/transloco';
+import { WbsTreeToCreate } from './../models/wbsTreeToCreate';
 
 describe('WbsOrganizerService', () => {
   const wbsConfig: WbsConfig = <any>{
@@ -78,7 +79,13 @@ describe('WbsOrganizerService', () => {
     const serviceSpy = spyOn(service, 'createTreeWithRetry').and.returnValue(from(Promise.resolve(resultResponse)));
     const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
 
-    service.createCustomerForest(WBS_FOREST, '3', 'Work Breakdown', 'accounIdClaim').subscribe((serviceResponse) => {
+    const wbsTreeToCreate: WbsTreeToCreate = {
+      forestId: '',
+      id: '3',
+      treeName: 'Work Breakdown',
+      accountPolicyClaim: 'accounIdClaim',
+    };
+    service.createCustomerForest(WBS_FOREST, wbsTreeToCreate).subscribe((serviceResponse) => {
       expect(serviceResponse).toBeTruthy();
       expect(serviceResponse).toEqual(resultResponse);
     });
@@ -100,9 +107,13 @@ describe('WbsOrganizerService', () => {
     const fakeError = 'Failed to authenticate with Work Breakdown repository';
     spyOn(translocoService, 'translate').and.returnValue(fakeError);
 
-    expect(() => service.createCustomerForest('forestId1001', '3', 'Work Breakdown', 'accounIdClaim')).toThrowError(
-      fakeError
-    );
+    const wbsTreeToCreate: WbsTreeToCreate = {
+      forestId: '',
+      id: '3',
+      treeName: 'Work Breakdown',
+      accountPolicyClaim: 'accounIdClaim',
+    };
+    expect(() => service.createCustomerForest('forestId1001', wbsTreeToCreate)).toThrowError(fakeError);
 
     expect(logsFacadeSpy).toHaveBeenCalledTimes(1);
   });
@@ -122,9 +133,13 @@ describe('WbsOrganizerService', () => {
 
       const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
 
-      expect(() => service.createCustomerForest('forestId1000', '3', 'Work Breakdown', 'accounIdClaim')).toThrowError(
-        fakeError
-      );
+      const wbsTreeToCreate: WbsTreeToCreate = {
+        forestId: '',
+        id: '3',
+        treeName: 'Work Breakdown',
+        accountPolicyClaim: 'accounIdClaim',
+      };
+      expect(() => service.createCustomerForest('forestId1000', wbsTreeToCreate)).toThrowError(fakeError);
 
       expect(logsFacadeSpy).toHaveBeenCalledTimes(1);
     });
@@ -139,9 +154,13 @@ describe('WbsOrganizerService', () => {
     const fakeError = 'Work Breakdown data reference category not defined';
     spyOn(translocoService, 'translate').and.returnValue(fakeError);
 
-    expect(() => service.createCustomerForest('testForestId', treeId, 'Work Breakdown', 'accounIdClaim')).toThrowError(
-      fakeError
-    );
+    const wbsTreeToCreate: WbsTreeToCreate = {
+      forestId: '',
+      id: treeId,
+      treeName: 'Work Breakdown',
+      accountPolicyClaim: 'accounIdClaim',
+    };
+    expect(() => service.createCustomerForest('testForestId', wbsTreeToCreate)).toThrowError(fakeError);
   });
 
   it('listNodes should list all nodes based on forest and tree id', fakeAsync(() => {
@@ -272,7 +291,13 @@ describe('WbsOrganizerService', () => {
     const orgClientSpy = spyOn(orgClient, 'createTree').and.returnValue(Promise.resolve(expectedServiceResponse));
 
     const results = [];
-    service.createTree(forestId, treeId, treeName, accountPolicyClaim).subscribe((result) => {
+    const wbsTreeToCreate: WbsTreeToCreate = {
+      forestId: forestId,
+      id: treeId,
+      treeName: treeName,
+      accountPolicyClaim: accountPolicyClaim,
+    };
+    service.createTree(wbsTreeToCreate).subscribe((result) => {
       results.push(result);
     });
     tick();
@@ -329,7 +354,13 @@ describe('WbsOrganizerService', () => {
     const orgClientSpy = spyOn(orgClient, 'createTree').and.returnValue(Promise.resolve(expectedServiceResponse));
 
     const results = [];
-    service.createTreeWithRetry(forestId, treeId, treeName, accountPolicyClaim).subscribe((result) => {
+    const wbsTreeToCreate: WbsTreeToCreate = {
+      forestId: forestId,
+      id: treeId,
+      treeName: treeName,
+      accountPolicyClaim: accountPolicyClaim,
+    };
+    service.createTreeWithRetry(wbsTreeToCreate).subscribe((result) => {
       results.push(result);
     });
     tick();
@@ -365,7 +396,13 @@ describe('WbsOrganizerService', () => {
     const refreshCacheSpy = spyOn(service, 'refreshClaimsCache').and.returnValue(of(<any>{}));
 
     const errors = [];
-    service.createTreeWithRetry('testForest', 'testtreeId', 'testreename', 'test_account').subscribe({
+    const wbsTreeToCreate: WbsTreeToCreate = {
+      forestId: 'testForest',
+      id: 'testtreeId',
+      treeName: 'testreename',
+      accountPolicyClaim: 'test_account',
+    };
+    service.createTreeWithRetry(wbsTreeToCreate).subscribe({
       error: (result) => {
         errors.push(result);
       },
@@ -388,7 +425,13 @@ describe('WbsOrganizerService', () => {
     const refreshCacheSpy = spyOn(service, 'refreshClaimsCache');
 
     const errors = [];
-    service.createTreeWithRetry('testForest', 'testtreeId', 'testreename', 'test_account').subscribe({
+    const wbsTreeToCreate: WbsTreeToCreate = {
+      forestId: 'testForest',
+      id: 'testtreeId',
+      treeName: 'testreename',
+      accountPolicyClaim: 'test_account',
+    };
+    service.createTreeWithRetry(wbsTreeToCreate).subscribe({
       error: (result) => {
         errors.push(result);
       },
