@@ -46,7 +46,7 @@ export class ScalesSettingsComponent implements OnInit {
 
     combineLatest([this.stateService.region$, this.scalesFacade.scales$]).pipe(
       takeWhile(() => this.alive),
-      map(([region, scalesData]) => (region !== 'US' && region !== 'CA')
+      map(([region, scalesData]) => (region && region !== 'US' && region !== 'CA')
         ? scalesData.filter(d => d.scaleType !== 'Imperial')
         : scalesData)
     ).subscribe((scales) => this.gridOptions.dataSource = scales);
