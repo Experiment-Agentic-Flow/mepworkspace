@@ -1,4 +1,4 @@
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
 import {
   EstimateLineItem,
@@ -15,7 +15,7 @@ import { AuditTrailLoadService } from './audit-trail-load.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
 import { RequestOptions } from '../models/request-options';
-import { map } from 'rxjs/operators';
+import { map, tap } from 'rxjs/operators';
 import { CalculateAssemblyPriceLaborRequest } from '../models/calculate-assembly-price-labor-request.model';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -39,7 +39,7 @@ export class EstimateLineItemService {
     private httpClient: HttpClient,
     private toastService: ToastService,
     private translocoService: TranslocoService
-  ) {}
+  ) { }
 
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
     const formData = new FormData();
@@ -186,6 +186,32 @@ export class EstimateLineItemService {
         this.estimateTakeoffFacade.setAvailableLineItemSizes(availableSizes);
         this.estimateTakeoffFacade.setSelectedLineItem(estimateLineItem);
       });
+  }
+
+  customItemExists(itemId: string, estimateId: string, itemDescription: string) {
+    const encodedDescription = encodeURIComponent(itemDescription);
+    return this.httpClient.get(
+      `${this.takeoffConfig.estimateLineItemURI}/customlineitem/records/exists` +
+      `?itemId=${itemId}` +
+      `&estimateId=${estimateId}` +
+      `&itemDescription=${encodedDescription}`);
+  }
+
+  addAssemblyItem(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {
+    return estimateLineItemCreationConfig.contentProvider
+      .getContentDetails(estimateLineItemCreationConfig.itemId)
+      .pipe(
+        map((contentItem) => {
+          const estimateLineItem = this.mapToEstimateLine(estimateLineItemCreationConfig.estimateId, {
+            ...contentItem,
+            quantity: 1,
+          });
+          return estimateLineItem;
+        }),
+        tap((estimateLineItem) => {
+          this.estimateTakeoffFacade.addAssemblyItem(estimateLineItem);
+        })
+      );
   }
 
   private mapToEstimateLine(estimateId, contentItem: ContentItem, drawingId = null, drawingName = null) {
