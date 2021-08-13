@@ -3,7 +3,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-summary-custom-grouping-template',
+  selector: 'mep-summary-drawing-grouping-template',
   template: `
     <div
       *dxTemplate="let cell of 'customGroupCellTemplate'"
@@ -14,27 +14,26 @@ import { TranslocoService } from '@ngneat/transloco';
     </div>
   `,
 })
-export class SummaryCustomGroupingTemplate extends BaseCellTemplateComponent {
+export class SummaryDrawingGroupingTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
-  estimateId: any;
 
   constructor(private translocoService: TranslocoService) {
     super();
   }
 
-  loadEstimateId(cell) {
+  loadCellInfo(cell) {
     return super.loadCellLookupData(cell);
   }
 
   getDrawingName = (rowData) => {
-    this.estimateId = this.loadEstimateId(rowData);
+    const cellInfo = this.loadCellInfo(rowData);
 
     // Do not check for drawingName === 'No drawing' since drawingName can be a translated value like 'Aucun dessin' (and magic strings are bad practice anyways).
-    if (!rowData.drawingName || this.estimateId === rowData.data.key) {
+    if (!cellInfo.drawingName || cellInfo.estimateId === rowData.data.key) {
       return this.translocoService.translate('estimateTakeoff.grid.noDrawing');
     } else {
-      return rowData.drawingName;
+      return cellInfo.drawingName;
     }
   };
 }

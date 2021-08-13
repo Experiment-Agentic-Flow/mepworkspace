@@ -7,7 +7,7 @@ import { SummaryNotficationCellTemplateComponent } from '../templates/summary-no
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { StateService } from '../../../application-services/state.service';
 import { take } from 'rxjs/operators';
-import { SummaryCustomGroupingTemplate } from '../templates/summary-custom-grouping-template.component';
+import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-drawing-grouping-template.component';
 
 @Injectable({
   providedIn: 'root',
@@ -69,7 +69,7 @@ export class SummaryGridColumnDefinition {
       allowGrouping: true,
       customGroupCellTemplate: {
         templateName: 'customGroupCellTemplate',
-        component: SummaryCustomGroupingTemplate,
+        component: SummaryDrawingGroupingTemplateComponent,
       },
     });
   }
