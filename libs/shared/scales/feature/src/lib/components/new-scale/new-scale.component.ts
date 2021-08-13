@@ -3,7 +3,10 @@ import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/fo
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+
 @Component({
   selector: 'mep-new-scale',
   templateUrl: './new-scale.component.html',
@@ -11,28 +14,42 @@ import { Observable } from 'rxjs';
 })
 export class NewScaleComponent implements OnInit {
   @Input() createScaleForm: FormGroup;
-  screenLengths = [];
-  drawingLengths = [];
   @Input() submitted = false;
   scales$: Observable<Scale[]>;
   scaleName: string = '';
   @Output() createScaleCanceled: EventEmitter<any> = new EventEmitter();
   @Output() createScaleSaved: EventEmitter<any> = new EventEmitter();
 
+  allDrawingLengths$ = of([
+    { label: this.transLoco.translate('scalesFeature.newScales.feet'), name: 'Imperial_Feet' },
+    { label: this.transLoco.translate('scalesFeature.newScales.centimeters'), name: 'Metric_Centimeters' },
+    { label: this.transLoco.translate('scalesFeature.newScales.meters'), name: 'Metric_Meter' }
+  ]);
+
+  allScreenLengths$ = of([
+    { label: this.transLoco.translate('scalesFeature.newScales.inches'), name: 'Imperial_Inches' },
+    { label: this.transLoco.translate('scalesFeature.newScales.centimeters'), name: 'Metric_Centimeters' }
+  ]);
+
+  screenLengths$ = combineLatest([this.stateService.companySettings$, this.allScreenLengths$]).pipe(
+    map(([{ region }, screenLengths]) => (region !== 'US' && region !== 'CA')
+      ? screenLengths.filter(d => d.label !== this.transLoco.translate('scalesFeature.newScales.inches'))
+      : screenLengths
+    )
+  );
+
+  drawingLengths$ = combineLatest([this.stateService.companySettings$, this.allDrawingLengths$]).pipe(
+    map(([{ region }, drawingLengths]) => (region !== 'US' && region !== 'CA')
+      ? drawingLengths.filter(d => d.label !== this.transLoco.translate('scalesFeature.newScales.feet'))
+      : drawingLengths
+    )
+  );
+
   constructor( 
     public formBuilder: FormBuilder, 
     private transLoco: TranslocoService, 
-    private scalesFacade: ScalesFacade )
-    {
-      this.screenLengths = [
-        { label: this.transLoco.translate('scalesFeature.newScales.inches'), name: 'Imperial_Inches' },
-        { label: this.transLoco.translate('scalesFeature.newScales.centimeters'), name: 'Metric_Centimeters' }
-      ];
-      this.drawingLengths = [
-        { label: this.transLoco.translate('scalesFeature.newScales.feet'), name: 'Imperial_Feet' },
-        { label: this.transLoco.translate('scalesFeature.newScales.centimeters'), name: 'Metric_Centimeters'}, {label: this.transLoco.translate('scalesFeature.newScales.meters'), name: 'Metric_Meter' }
-      ];
-    }
+    private scalesFacade: ScalesFacade,
+    private stateService: StateService ) { }
 
   get formControls(): { [key: string]: AbstractControl } {
     return this.createScaleForm.controls;
