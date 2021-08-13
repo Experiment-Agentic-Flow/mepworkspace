@@ -110,6 +110,17 @@
       "submitByDate": "Submit By Date"
     }
   },
+  "projects": {
+    "createProject": "Create Project",
+    "projectNameLabel": "Project",
+    "projectNamePlaceholder": "Enter Name",
+    "projectDescription": "Description",
+    "projectDescriptionPlaceholder": "Enter description",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "dateDisplayFormat": "dd/MM/yyyy",
+    "datePlaceholder": "dd/mm/yyyy"
+  },
   "menu": {
     "drawings": "Drawings",
     "systems": "Systems",

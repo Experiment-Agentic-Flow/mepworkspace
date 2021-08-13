@@ -110,6 +110,17 @@
       "submitByDate": "Date d'échéance de l'offre"
     }
   },
+  "projects": {
+    "createProject": "Créer un projet",
+    "projectNameLabel": "Nom",
+    "projectNamePlaceholder": "Entrer un nom",
+    "projectDescription": "Description",
+    "projectDescriptionPlaceholder": "Entrer une description",
+    "startDate": "Date de début",
+    "endDate": "Date de fin",
+    "dateDisplayFormat": "dd/MM/yyyy",
+    "datePlaceholder": "jj/mm/aaaa"
+  },
   "menu": {
     "drawings": "Dessins",
     "systems": "Systèmes",

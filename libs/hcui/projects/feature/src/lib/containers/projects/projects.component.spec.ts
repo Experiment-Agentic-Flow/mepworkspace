@@ -4,7 +4,11 @@ import { ProjectsGridConfig } from './configuration/projects-grid.config';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent } from 'ng-mocks';
 
+import { BusyDirective } from '@hcworkspace/utils-common';
 import { ProjectsComponent } from './projects.component';
+import { MockComponent } from 'ng-mocks';
+import { CreateProjectComponent } from '../../components/create-project/create-project.component';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
@@ -46,11 +50,7 @@ describe('ProjectsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [],
-      declarations: [ 
-        ProjectsComponent,
-        BusyStubDirective,
-        MockComponent(MEPGridComponent), 
-      ],
+      declarations: [ ProjectsComponent, MockComponent(CreateProjectComponent), MockComponent(BusyDirective), MockComponent(MEPGridComponent) ],
       providers: [
         { provide: ProjectsGridConfig, useFactory: () => projectsGridConfigStub },
       ]
@@ -130,12 +130,20 @@ describe('ProjectsComponent', () => {
   });
 
   describe('DropDownButton Toolbar Item', () => {
-    it('Project item should throw not implemented error', () => {     
-      expect(component.gridOptions.toolbarOptions.items[2].items[0].itemClicked).toThrowError("Method not implemented.")
+    it('Project item should set isCreateProjectPopupVisible to true', () => {   
+      component.isCreateProjectPopUpVisible = false;
+      component.gridOptions.toolbarOptions.items[2].items[0].itemClicked('test');
+      expect(component.isCreateProjectPopUpVisible).toEqual(true);
     });
 
     it('Estimate item should throw not implemented error', () => {     
       expect(component.gridOptions.toolbarOptions.items[2].items[1].itemClicked).toThrowError("Method not implemented.")
     });
+  });
+
+  it('onCloseCreateProjectPopup sets isCreateProjectPopupVisible to false', () => {
+    component.isCreateProjectPopUpVisible = true;
+    component.onCloseCreateProjectPopup();
+    expect(component.isCreateProjectPopUpVisible).toEqual(false);
   });
 });
