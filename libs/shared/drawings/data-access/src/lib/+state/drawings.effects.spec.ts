@@ -61,23 +61,25 @@ describe('DrawingsEffects', () => {
     actions$ = new ReplaySubject(1);
 
     const scalesServiceStub = <any>{
-      getScalesForTenant() {},
-      saveScale() {},
+      getScalesForTenant() { },
+      saveScale() { },
     };
 
     mockStateService = {
       selectedEstimateId$: of('estimate-id'),
       isometricScale$: of(false),
+      enableNewScales$: of(false)
     };
 
     const drawingsServiceStub = <any>{
-      getDrawingsForEstimate(id: string) {},
-      convertDrawing() {},
-      deleteDrawing(drawingId: string) {},
-      updateDrawingName() {},
-      updateDrawingOrder() {},
-      updateDrawingScale() {},
-      updateDrawingRotation() {},
+      getDrawingsForEstimate(id: string) { },
+      convertDrawing() { },
+      deleteDrawing(drawingId: string) { },
+      updateDrawingName() { },
+      updateDrawingOrder() { },
+      updateDrawingScale() { },
+      updateDrawingFullScale() { },
+      updateDrawingRotation() { },
       requestUploadDrawings(uploadRequest: UploadRequest) { },
       uploadDrawings(uploadRequestResponse: UploadRequestResponse[], files: File[]) { },
       queryUploadedDrawing(conversionId: string, estimateId: string) { }
@@ -306,8 +308,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.deleteDrawing$.subscribe(
-        () => {},
-        () => {}
+        () => { },
+        () => { }
       );
       getTestScheduler().flush();
 
@@ -374,8 +376,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.editDrawingName$.subscribe(
-        () => {},
-        () => {}
+        () => { },
+        () => { }
       );
 
       getTestScheduler().flush();
@@ -421,12 +423,38 @@ describe('DrawingsEffects', () => {
     it('it should call the drawings service to update the scale with the correct values', () => {
       actions$ = hot('a', { a: new EditDrawingScale('drawing-a', { id: '2' }, '1') });
 
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.enableNewScales$ = of(false);
+
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingScale').and.returnValue(cold('a|', {}));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(subject.editDrawingScale$).toBeObservable(hot('-'));
       expect(updateSpy).toHaveBeenCalledWith('drawing-a', '2');
+    });
+
+    it('it should call the drawings service to update the full scale with the correct values with new scales feature', () => {
+      const scaleInfo = {
+        id: '2',
+        screenLength: 50,
+        drawingLength: 30,
+        name: "mock-scale"
+      }
+
+      actions$ = hot('a', {
+        a: new EditDrawingScale('drawing-a', scaleInfo, '1')
+      });
+
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.enableNewScales$ = of(true);
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingFullScale').and.returnValue(cold('a|', {}));
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.editDrawingScale$).toBeObservable(hot('-'));
+      expect(updateSpy).toHaveBeenCalledWith('drawing-a', scaleInfo);
     });
 
     it('it should call the toast service when an error occurs and emit an error action with the drawing id and previous value', () => {
@@ -517,8 +545,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.loadDrawingScales$.subscribe(
-        () => {},
-        () => {}
+        () => { },
+        () => { }
       );
       getTestScheduler().flush();
 
@@ -546,8 +574,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.loadDrawingScales$.subscribe(
-        () => {},
-        () => {}
+        () => { },
+        () => { }
       );
       getTestScheduler().flush();
 
