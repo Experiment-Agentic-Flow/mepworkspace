@@ -15,6 +15,7 @@ import { StateService } from '../application-services/state.service';
 export class ToolsService implements OnDestroy {
   private newCanvasFramework = false;
   private showLiveCountFeatures = false;
+  private enableDimensionTool = false;
   alive = true;
 
   constructor(stateService: StateService, private translocoService: TranslocoService) {
@@ -23,6 +24,9 @@ export class ToolsService implements OnDestroy {
     });
     stateService.lcFeatures$.pipe(takeWhile(() => this.alive)).subscribe((lcFeatures) => {
       this.showLiveCountFeatures = lcFeatures;
+    });
+    stateService.enableDimensionTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDimensionTool) => {
+      this.enableDimensionTool = enableDimensionTool;
     });
   }
 
@@ -723,6 +727,22 @@ export class ToolsService implements OnDestroy {
       },
     ];
 
+    if (this.enableDimensionTool) {
+      tools.push({
+        id: 'canvasToolDimensionLine',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.dimension'),
+        tool: { name: CANVAS_OBJECT_GROUP_TYPE.dimensionLine },
+        cssIcon: 'fas fa-ruler-combined',
+        enabled: true,
+        active: false,
+        order: 19,
+      });
+    }
+
     if (this.newCanvasFramework) {
       tools.push({
         id: 'canvasToolPolygon',
@@ -740,20 +760,6 @@ export class ToolsService implements OnDestroy {
       });
 
       if (this.showLiveCountFeatures) {
-        tools.push({
-          id: 'canvasToolDimensionLine',
-          type: TOOL_TYPE.annotation,
-          command: COMMAND.drawAnnotation,
-          category: TOOL_CATEGORY.annotations,
-          executeImmediately: true,
-          name: this.translocoService.translate('takeoff.footer.dimension'),
-          tool: { name: CANVAS_OBJECT_GROUP_TYPE.dimensionLine },
-          cssIcon: 'fas fa-ruler-combined',
-          enabled: true,
-          active: false,
-          order: 19,
-        });
-
         tools.push({
           id: 'canvasHighlighterLine',
           type: TOOL_TYPE.annotation,

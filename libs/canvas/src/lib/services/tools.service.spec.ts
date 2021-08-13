@@ -14,6 +14,7 @@ describe('ToolsService', () => {
     newCanvasFramework$: of(true),
     lcFeatures$: of(true),
     enableCopyPasteAnnotations$: of(true),
+    enableDimensionTool$: of(true),
   };
 
   beforeEach(() => {
@@ -205,7 +206,7 @@ describe('ToolsService', () => {
 
       const result = toolsService.getCanvasTools();
 
-      expect(result.length).toEqual(9);
+      expect(result.length).toEqual(10);
     });
 
     it('should return an filtered list of tools if using new canvas framework but not lc features', () => {
@@ -215,7 +216,7 @@ describe('ToolsService', () => {
 
       const result = toolsService.getCanvasTools();
 
-      expect(result.length).toEqual(10);
+      expect(result.length).toEqual(11);
     });
 
     it('should return an unfiltered list of tools if using new canvas framework and lc features', () => {
