@@ -73,8 +73,8 @@ export class DistributionComponent implements OnInit {
   onPresetChange(event) {
     this.table = this.tables.find((tb) => tb.id === event.value);
     this.table = JSON.parse(JSON.stringify(this.table));
-    this.store.dispatch(PollUploadModelStatus());
     this.store.dispatch(UpdateTableId({tableId: event.value}))
+    this.store.dispatch(PollUploadModelStatus());
   }
 
   menuItems(event) {
