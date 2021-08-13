@@ -80,4 +80,38 @@ describe('ScalesFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
   });
+
+  describe('setSelectedScale', () => {
+    it('should dispatch the action setSelectedScale', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+      const subject = TestBed.inject(ScalesFacade);
+      subject.setSelectedScale('test-id');
+      const action = ScalesActions.setSelectedScale({ scaleId: 'test-id' });
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
+  describe('clearSelectedScale', () => {
+    it('should dispatch the action clearSelectedScale', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+      const subject = TestBed.inject(ScalesFacade);
+      subject.clearSelectedScale();
+      const action = ScalesActions.clearSelectedScale();
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
+  describe('deleteScale', () => {
+    it('should dispatch the action deleteScale', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+      const subject = TestBed.inject(ScalesFacade);
+      subject.deleteScale();
+      const action = ScalesActions.deleteScale();
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
 });

@@ -1,4 +1,5 @@
 {
+  "dateFormat": "dd.MM.yyyy",
   "save": "Speichern",
   "create": "Erstellen",
   "cancel": "Abbrechen",
@@ -30,6 +31,11 @@
   "keepCreating": "Erstellung fortsetzen",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
+  "startDate": "Startdatum",
+  "endDate": "Enddatum",
+  "lastVisited": "Zuletzt besucht",
+  "modifiedOn": "Geändert am",
+  "modifiedBy": "Geändert von",
   "allText": "Alle",
   "estimates": {
     "createEstimate": "Offerte erstellen",
@@ -63,8 +69,9 @@
     "dateAndTime": "Eingabetermin",
     "select": "Auswählen",
     "measurementUnits": "Mengeneinheiten",
-    "metricMeasurementUnits": "Mengeneinheiten",
+    "metricMeasurementUnits": "Metrisch (Zentimeter, Meter)",
     "imperialMeasurementUnits": "Imperial (Fuss, Zoll)",
+    "nameRequired": "Name ist erforderlich",
     "createEstimateButton": "Offerte erstellen",
     "saveEstimateButton": "Offerte speichern",
     "estimateNameLength": "Der Offerten-Name darf nicht länger als 100 Zeichen sein",
@@ -94,7 +101,14 @@
     "submitDateDisplayFormat": "dd.MM.yyyy",
     "estimateNameLabel": "Name",
     "estimateNamePlaceholder": "Name eingeben",
-    "estimateIdPlaceholder": "Offerten-ID eingeben"
+    "estimateIdPlaceholder": "Offerten-ID eingeben",
+    "grid": {
+      "noDataText": "Es sind keine Offerten vorhanden! Klicken Sie auf „Erstellen“, um eine Offerte zu erstellen",
+      "name": "Name",
+      "estimateId": "Offerten-ID",
+      "status": "Status",
+      "submitByDate": "Termin für die Angebotseingabe"
+    }
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -372,8 +386,8 @@
     "graphicalTakeoffSettings": "Grafische Mengenermittlung Einstellungen",
     "contacts": "Kontakte",
     "sites": "Standorte",
-    "acountManagementNewNavigation":"MyTrimble-Konto verwalten",
-    "tooltip":{
+    "acountManagementNewNavigation": "MyTrimble-Konto verwalten",
+    "tooltip": {
       "mainMenu": "Hauptmenü",
       "home": "Startseite",
       "help": "Hilfe",
@@ -692,8 +706,7 @@
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Hinzufügen",
-    "deleteButtonTooltip": "Artikel löschen",
-    "selectItemToDeleteAuditTrailButtonTooltip": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
+    "deleteItemAuditTrailButton": "Löschen",
     "discountMultiplierGreater": "Der Rabattfaktor muss eine Zahl grösser oder gleich 0 sein",
     "discountMultiplierARequiredValue": "Der Rabattfaktor ist ein erforderlicher Wert",
     "netPrice": "Der Nettopreis muss zwischen 0.00 und 99999.00 liegen",
@@ -702,6 +715,7 @@
     "linkedAnnotation": "Dieser Wert ist mit einer Anmerkung verknüpft und kann nur in der Zeichnung bearbeitet werden.",
     "assemblyQuantityMessage": "Die Menge kan niet 0 zijn",
     "itemDescriptionRequired": "Die Bezeichnung ist erforderlich",
+    "itemDescriptionMustBeUnique": "Geben Sie bitte eine eindeutige Artikelbeschreibung ein",
     "priceValidationMessage": "Der Preis muss eine Zahl zwischen 0.00 und 99999.00 sein",
     "priceLaborValidationMessage": "Die Preis / Arbeitseinheit muss eine Zahl grösser als 0 sein",
     "changeNotSavedMessage": "Änderungen konnten nicht gespeichert werden",
@@ -767,7 +781,10 @@
       "deleteItemFromAssembly": "Element aus Baugruppe löschen?",
       "delete": "Ja, löschen",
       "descriptionRequired": "Die Bezeichnung ist erforderlich",
-      "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein"
+      "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein",
+      "assemblyAddItemSuccess": "Element erfolgreich zur Baugruppe hinzugefügt",
+      "assemblyAddItemFailure": "Element konnte nicht zur Baugruppe hinzugefügt werden",
+      "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
@@ -805,7 +822,8 @@
     "Custom": "Benutzerdefiniert",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
-    "TopazNaElectrical": "Trade Service"
+    "TopazNaElectrical": "Trade Service",
+    "CustomAssembly": "Benutzerdefinierte Baugruppe"
   },
   "takeoff": {
     "countBased": "Anzahl",
@@ -844,6 +862,7 @@
       "note": "Hinweis",
       "highlighter": "Textmarker",
       "count": "Anzahl",
+      "length": "Länge",
       "currentDrawing": "Aktuelle Zeichnung",
       "pan": "Schwenken",
       "zoomIn": "Vergrössern",

@@ -2449,7 +2449,11 @@
           "options": {
             "main": "libs/hcui/estimates/feature/src/test.ts",
             "tsConfig": "libs/hcui/estimates/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/estimates/feature/karma.conf.js"
+            "karmaConfig": "libs/hcui/estimates/feature/karma.conf.js",
+            "styles": ["apps/hcui/src/styles.scss"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
           },
           "outputs": ["testreports/hcui-estimates-feature"]
         }
@@ -6067,7 +6071,8 @@
             "main": "libs/hcui/projects/feature/src/test.ts",
             "tsConfig": "libs/hcui/projects/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/projects/feature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-projects-feature"]
         }
       },
       "schematics": {}
@@ -6126,7 +6131,8 @@
             "main": "libs/hcui/attachments/feature/src/test.ts",
             "tsConfig": "libs/hcui/attachments/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/attachments/feature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-attachments-feature"]
         }
       },
       "schematics": {
