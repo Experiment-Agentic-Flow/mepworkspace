@@ -1,4 +1,4 @@
-import  * as scalesActions from './scales.actions';
+import * as scalesActions from './scales.actions';
 import { createReducer, on, Action } from '@ngrx/store';
 export const SCALES_FEATURE_KEY = 'scales';
 export interface ScalesState {
@@ -6,6 +6,7 @@ export interface ScalesState {
   scalesLoaded: boolean;
   error: boolean,
   isSavingScale: boolean,
+  selectedScaleId: string,
   createSuccess: boolean,
   createError: boolean,
   popupVisible: boolean
@@ -17,6 +18,7 @@ export const initialState: ScalesState = {
   error: false,
   isSavingScale: false,
   createSuccess: false,
+  selectedScaleId: null,
   createError: false,
   popupVisible: false
 };
@@ -56,8 +58,7 @@ const scalesReducer = createReducer(
     }
   }),
 
-
-    on(scalesActions.createScale,(state) => {
+  on(scalesActions.createScale,(state) => {
     return {
       ...state,
       isSavingScale: true
@@ -67,7 +68,7 @@ const scalesReducer = createReducer(
   on(scalesActions.createScaleSuccess, (state, action) => {
     return {
       ...state,
-      scales: [ ...state.scales, action.payload ],
+      scales: [ ...state.scales, action.payload],
       createSuccess: true,
       isSavingScale: false,
       createError: false,
@@ -84,6 +85,28 @@ const scalesReducer = createReducer(
       popupVisible: false
     };
   }),
+
+  on(scalesActions.setSelectedScale, (state, action) => {
+    return {
+      ...state,
+      selectedScaleId: action.scaleId
+    };
+  }),
+
+  on(scalesActions.clearSelectedScale, (state) => {
+    return {
+      ...state,
+      selectedScaleId: null
+    };
+  }),
+
+  on(scalesActions.deleteScaleSuccess, (state, action) => {
+    return {
+      ...state,
+      scales: state.scales.filter((scale) => scale.id !== action.scaleId),
+      selectedScaleId: null
+    };
+  })
 );
 
 export function reducer(state: ScalesState | undefined, action: Action) {

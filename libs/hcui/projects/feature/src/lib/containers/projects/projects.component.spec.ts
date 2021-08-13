@@ -1,12 +1,20 @@
+import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MockComponent } from 'ng-mocks';
 
 import { ProjectsComponent } from './projects.component';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
   let fixture: ComponentFixture<ProjectsComponent>;
+
+  @Directive({ selector: '[mepBusy]' })
+  class BusyStubDirective {
+  @Input() mepBusy;
+  @Input() mepBusySize;
+}
 
   const projectsGridConfigStub = {
     getGridOptions() {
@@ -38,7 +46,11 @@ describe('ProjectsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [],
-      declarations: [ ProjectsComponent ],
+      declarations: [ 
+        ProjectsComponent,
+        BusyStubDirective,
+        MockComponent(MEPGridComponent), 
+      ],
       providers: [
         { provide: ProjectsGridConfig, useFactory: () => projectsGridConfigStub },
       ]
