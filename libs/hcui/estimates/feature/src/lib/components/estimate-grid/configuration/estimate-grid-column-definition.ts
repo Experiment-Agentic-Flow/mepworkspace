@@ -1,0 +1,58 @@
+import { Injectable } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
+import { DateFnsType } from '../../../models/date-fns-type';
+import { parse, toDate, isValid } from 'date-fns';
+import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class EstimateGridColumnDefinition {
+  constructor(private translocoService: TranslocoService) {}
+
+  dateFns: DateFnsType = { isValid, parse, toDate };
+  dateOptions = { year: 'numeric', month: '2-digit', day: '2-digit' } as const;
+
+  dateFormatter = {
+    formatter: (date) => {
+      const value = new Intl.DateTimeFormat(this.translocoService.getActiveLang(), this.dateOptions).format(date);
+      return value;
+    },
+    parser: (value) => {
+      const date = this.dateFns.parse(value, 's', new Date());
+      return this.dateFns.isValid(date) ? this.dateFns.toDate(date) : '';
+    },
+  };
+  name = createColumnOptions({
+    dataField: 'name',
+    caption: this.translocoService.translate('estimates.grid.name'),
+    cssClass: 'read-only-cell',
+    allowSorting: false,
+    allowFiltering: false,
+    width: 400,
+  });
+  estimateId = createColumnOptions({
+    dataField: 'estimateid',
+    caption: this.translocoService.translate('estimates.grid.estimateId'),
+    cssClass: 'read-only-cell',
+    allowSorting: false,
+    allowFiltering: false,
+  });
+  status = createColumnOptions({
+    dataField: 'status',
+    caption: this.translocoService.translate('estimates.grid.status'),
+    cssClass: 'read-only-cell',
+    allowSorting: false,
+    allowFiltering: false,
+  });
+  submitByDate = createColumnOptions({
+    dataField: 'createdDate',
+    caption: this.translocoService.translate('estimates.grid.submitByDate'),
+    cssClass: 'read-only-cell',
+    dataType: 'date',
+    format: this.dateFormatter,
+    allowSorting: false,
+    allowFiltering: false,
+    sortOrder: 'desc',
+  });
+}
