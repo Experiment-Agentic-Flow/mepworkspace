@@ -1,11 +1,18 @@
-import ArrayStore from 'devextreme/data/array_store';
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import DataSource from 'devextreme/data/data_source';
-import { EstimateGridConfig } from './configuration/estimate-grid-config';
-import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import * as $ from 'jquery';
+import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@ngneat/transloco';
+import { of } from 'rxjs';
+import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import {
+  createToolbarItem,
+  defaultCreateToolbarItem,
+  MEPToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Component({
   selector: 'mep-estimate-grid',
@@ -16,8 +23,13 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   isAlive = true;
   gridOptions: MEPGridOptions;
   estimates: DataSource;
+  toolbarItems = [];
 
-  constructor(private gridConfig: EstimateGridConfig, private estimatesFacade: EstimatesFacade) {
+  constructor(
+    private gridConfig: EstimateGridConfig,
+    private estimatesFacade: EstimatesFacade,
+    private translocoService: TranslocoService
+  ) {
     this.gridOptions = this.gridConfig.options;
     this.createGridOptions();
   }
@@ -39,6 +51,8 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
           this.gridOptions.dataSource = this.estimates;
         }
       });
+
+    this.setToolbarItems();
   }
   private createGridOptions() {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
@@ -59,6 +73,28 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       setTimeout(() => {
         noDataSpan.html(noDataContainer.html());
       }, 100);
+    }
+  }
+
+  setToolbarItems() {
+    this.toolbarItems = [
+      createToolbarItem({
+        ...defaultCreateToolbarItem,
+        disableItem$: of(true),
+        text: this.translocoService.translate('estimates.createEstimate'),
+      }),
+    ] as MEPToolbarItem[];
+  }
+
+  onActionItemClicked(action: string) {
+    switch (action) {
+      case 'create': {
+        //this.addNewClicked();
+        break;
+      }
+      default: {
+        break;
+      }
     }
   }
 
