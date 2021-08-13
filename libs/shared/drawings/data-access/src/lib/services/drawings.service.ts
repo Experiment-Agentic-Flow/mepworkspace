@@ -72,10 +72,13 @@ export class DrawingsService {
       [{ op: 'replace', path: '/scaleId', value: newScaleId }]);
   }
 
-  updateDrawingScaleFullInformation(drawingId: string, newScale: Scale) {
+  updateDrawingFullScale(drawingId: string, newScale: Scale) {
     return this.httpClient.patch(
       `${this.drawingsConfig.drawingsURI}/drawing/scale/${drawingId}`,
-      [{ op: 'replace', path: '/scale', value: newScale }]);
+      [
+        { op: 'replace', path: '/scale', value: newScale },
+        { op: 'replace', path: '/scaleId', value: newScale.id }
+      ]);
   }
 
   updateDrawingRotation(drawingId: string, rotation: any) {
