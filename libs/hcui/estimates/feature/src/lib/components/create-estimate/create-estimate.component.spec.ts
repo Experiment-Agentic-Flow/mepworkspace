@@ -1,13 +1,13 @@
 import { getDebugNode } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { EstimatesFacade, LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
+import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-
+import { using } from 'jasmine-test-cases';
 import { CreateEstimateComponent } from './create-estimate.component';
 
 describe('CreateEstimateComponent', () => {
@@ -230,6 +230,17 @@ describe('CreateEstimateComponent', () => {
 
         expect(component.currentLaborUnit).toBeNull();
       });
+
+      it('closePopUp should set isOnSubmit to false', () => {
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.isOnSubmit = true;
+        component.closePopUp();
+
+        expect(component.isOnSubmit).toBe(false);
+      });
     });
 
     describe('setDefaultValues', () => {
@@ -386,5 +397,118 @@ describe('CreateEstimateComponent', () => {
         expect(element.focus).toHaveBeenCalled();
       });
     });
+
+    describe('onSubmit', () => {
+      it('onSubmit should set isOnSubmit to true', () => {
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.isOnSubmit = false;
+        component.onSubmit();
+
+        expect(component.isOnSubmit).toBe(true);
+      });
+
+      it('onSubmit should not close the dialog if the form is invalid', () => {
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(true);
+        spyOn(component.close, 'emit');
+
+        component.onSubmit();
+
+        expect(component.close.emit).not.toHaveBeenCalledWith(false);
+      });
+
+      it('onSubmit should close the dialog if the form is valid', () => {
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
+        spyOn(component.close, 'emit');
+
+        component.onSubmit();
+
+        expect(component.close.emit).toHaveBeenCalledWith(false);
+      });
+    });
+
+    using
+      .cases([''], [' '], [null], [undefined])
+      .it(
+        'get() estimateName should show warning when estimate name is empty, empty with space, null or undefined and create button/enter is pressed',
+        (estimateName) => {
+          const fixture = TestBed.createComponent(CreateEstimateComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+
+          component.estimateName.setValue(estimateName);
+          component.isOnSubmit = true;
+
+          expect(component.estimateName.errors).toBeDefined();
+          expect(component.showWarningForInvalidEstimateName).toBe(true);
+        }
+      );
+    using
+      .cases([''], [' '], [null], [undefined])
+      .it(
+        'get() estimateName should not show warning when estimate name is empty, empty with space, null or undefined and create button/enter is not pressed',
+        (estimateName) => {
+          const fixture = TestBed.createComponent(CreateEstimateComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+
+          component.estimateName.setValue(estimateName);
+
+          expect(component.estimateName.errors).toBeDefined();
+          expect(component.showWarningForInvalidEstimateName).toBeFalsy();
+        }
+      );
+
+    it('should have whitespace validator on empty name in form control', fakeAsync(() => {
+      const fixture = TestBed.createComponent(CreateEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.estimateForm.setValue({
+        id: '1',
+        estimateId: '123',
+        status: null,
+        submitDate: null,
+        laborUnits: null,
+        measurementUnits: null,
+        estimateName: '',
+      });
+
+      fixture.detectChanges();
+      tick();
+
+      const control = component.estimateForm.controls['estimateName'];
+      const estimateNameValidator = control.validator(control);
+      expect(estimateNameValidator).toEqual({ whitespace: true });
+    }));
+
+    it('should have whitespace validator on name in form control', fakeAsync(() => {
+      const fixture = TestBed.createComponent(CreateEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.estimateForm.setValue({
+        id: '1',
+        estimateId: '123',
+        status: null,
+        submitDate: null,
+        laborUnits: null,
+        measurementUnits: null,
+        estimateName: 'name',
+      });
+
+      fixture.detectChanges();
+      tick();
+
+      const control = component.estimateForm.controls['estimateName'];
+      const estimateNameValidator = control.validator(control);
+      expect(estimateNameValidator).toEqual(null);
+    }));
   });
 });

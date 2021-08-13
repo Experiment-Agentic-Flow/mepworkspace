@@ -20,7 +20,7 @@ export class DrawingsResolver implements Resolve<boolean> {
     )
       .subscribe(estimateId => this.drawingsFacade.loadAll(estimateId));
 
-    this.drawingsFacade.loaded$.pipe(filter(x => x === true)).subscribe(_ =>
+    this.drawingsFacade.loaded$.pipe(filter(x => x === true),take(1)).subscribe(_ => 
         this.drawingsFacade.loadAllScales()
     )
 

@@ -77,6 +77,7 @@ import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-ac
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { scalesConfig } from './module-configs/scales.config';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -115,7 +116,8 @@ import { scalesConfig } from './module-configs/scales.config';
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
-    SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig)
+    SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
+    SharedUiModule
   ],
   providers: [
     EstimatesGuard,

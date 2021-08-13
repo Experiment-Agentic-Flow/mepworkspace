@@ -2,6 +2,9 @@ import {ComponentFixture, fakeAsync, flush, TestBed, waitForAsync} from '@angula
 import { FormBuilder } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ItemCatalogDescriptionComponent } from './item-catalog-description.component';
+import { Directive, Input } from '@angular/core';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { of } from 'rxjs';
 
 describe('ItemCatalogDescriptionComponent', () => {
   let component: ItemCatalogDescriptionComponent;
@@ -16,11 +19,26 @@ describe('ItemCatalogDescriptionComponent', () => {
   const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(waitForAsync(() => {
+    const translocoServiceStub: TranslocoService = <any>{
+      translate() {},
+      getActiveLang() {
+        return '';
+      },
+      config: {
+        availableLangs: ['ro-ro'],
+        defaultLang: 'ro-ro',
+        reRenderOnLangChange: false
+      },
+      langChanges$: of()
+    };
     TestBed.configureTestingModule({
-      declarations: [ ItemCatalogDescriptionComponent ],
+      imports: [TranslocoTestingModule],
+      declarations: [ ItemCatalogDescriptionComponent],
       providers: [
         FormBuilder,
-        { provide: FormBuilder, useFactory: () => formBuilder }
+        { provide: FormBuilder, useFactory: () => formBuilder },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     })
     .compileComponents();
