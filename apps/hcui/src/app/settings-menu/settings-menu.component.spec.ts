@@ -244,11 +244,7 @@ describe('SettingsMenuComponent', () => {
 
     fixture = TestBed.createComponent(SettingsMenuComponent);
     component = fixture.componentInstance;
-
-    component.featureToggleData$ = <Observable<FeatureToggleData>>of(<any>{
-     TruEst_LC_Settings: true
-    });
-
+    component.isSettingsEnabled$ = of(true);
     fixture.detectChanges();
     const graphicalTakeoffSettings: HTMLElement = fixture.debugElement.nativeElement.querySelector('#graphicalTakeoffSettingsMenuLink');
     expect(graphicalTakeoffSettings).toBeTruthy();
@@ -258,10 +254,7 @@ describe('SettingsMenuComponent', () => {
 
     fixture = TestBed.createComponent(SettingsMenuComponent);
     component = fixture.componentInstance;
-
-    component.featureToggleData$ = <Observable<FeatureToggleData>>of(<any>{
-     TruEst_LC_Settings: false
-    });
+    component.isSettingsEnabled$ = of(false);
 
     fixture.detectChanges();
     const graphicalTakeoffSettings: HTMLElement = fixture.debugElement.nativeElement.querySelector('#graphicalTakeoffSettingsMenuLink');
@@ -605,11 +598,14 @@ describe('SettingsMenuComponent', () => {
     expect(menuItemsUnderUserSettingsCog[0].nativeElement.id).toBe('termsMenuLink');
   });
 
-  describe('enableAddersElevationFeature$', () => {
+  describe('isSettingsEnabled$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        fixture = TestBed.createComponent(SettingsMenuComponent);
+        component = fixture.componentInstance;
         const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Settings: value } });
+
         expect(component.isSettingsEnabled$).toBeObservable(hot('a', { a: value }));
       })
     );

@@ -3,6 +3,7 @@ import { CanvasSettings } from '@hcworkspace/data-models/estimate-models';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from "rxjs/operators";
 import { Observable } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-canvas-settings',
@@ -13,10 +14,15 @@ import { Observable } from 'rxjs';
 export class CanvasSettingsComponent implements OnChanges {
 
   canvasSettingsForm: FormGroup;
+  enableAddersElevationFeature$: Observable<boolean>;
   @Input() canvasSettingsViewModel: CanvasSettings;
   @Output() canvasSettingsChanged: EventEmitter<any> = new EventEmitter<any>();
-  @Input() enableAddersElevationFeature$: Observable<boolean>;
-  constructor(public formBuilder: FormBuilder) {
+  
+  constructor(
+    public formBuilder: FormBuilder,
+    private stateService: StateService
+  ) {
+    this.enableAddersElevationFeature$ = this.stateService.enableAddersElevationFeature$;
   }
 
   ngOnChanges(changes: SimpleChanges) {
