@@ -717,7 +717,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     it('onCalibrateClicked sets isCalibratePaneVisible to true', () => {
       component.isCalibratePaneVisible = false;
-      component.onCalibrateClicked(null);
+      component.startCalibration();
       expect(component.isCalibratePaneVisible).toBeTruthy();
     });
 
@@ -865,143 +865,99 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  describe('Canvas - onNotifyUser', () => {
-    it('should return immediately if event is null', () => {
-      const clearSpy = spyOn(component, 'clearActiveCommand');
-      component.onNotifyUser(null);
+  describe('onNotifyUser()', () => {
+    describe('presentCalibratedScaleCallBack', () => {
+      it('should set calculatedScale', () => {
+        const calculatedScale = 'calculatedScale';
+        const event = {
+          name: CANVAS_CALLBACK.presentCalibratedScaleCallBack,
+          data: { calculatedScale },
+        };
 
-      expect(clearSpy).not.toHaveBeenCalled();
+        component.onNotifyUser(event);
+
+        expect(component.calculatedScale).toEqual(calculatedScale);
+      });
     });
 
-    it('should set calculatedScale and call clearActiveCommand with the commandId if called with presentCalibratedScaleCallBack', () => {
-      const calculatedScale = 'calculatedScale';
-      const activeCommandId = 'activeCommandId';
-      const event = {
-        name: CANVAS_CALLBACK.presentCalibratedScaleCallBack,
-        data: { calculatedScale: calculatedScale },
-      };
-      const clearSpy = spyOn(component, 'clearActiveCommand');
-      component.activeCommandId = activeCommandId;
+    describe('getCurrentRunCallBack', () => {
+      it('should update the count and call updateCurrentAnnotationGroup with all raw shape data', () => {
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        const updateCurrentAnnotationGroupSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
 
-      component.onNotifyUser(event);
-      fixture.detectChanges();
+        const dummyRawShapes: Annotation[] = [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }];
 
-      expect(component.calculatedScale).toEqual(calculatedScale);
-      expect(clearSpy).toHaveBeenCalledWith(activeCommandId);
+        const dummyEvent = { name: CANVAS_CALLBACK.getCurrentRunCallBack, data: { currentRun: [...dummyRawShapes] } };
+
+        component.activeCommand = <CanvasCommand>{
+          commandArgs: {},
+        };
+
+        component.onNotifyUser(dummyEvent);
+        fixture.detectChanges();
+
+        expect(annotationSerializer.groupObjects).toHaveBeenCalled();
+        expect(updateCurrentAnnotationGroupSpy).toHaveBeenCalled();
+      });
+
+      it('should NOT update the count or call updateCurrentAnnotationGroup when the activeCommand is null', () => {
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        const updateCurrentAnnotationGroupSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
+
+        const dummyRawShapes: Annotation[] = [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }];
+
+        const dummyEvent = { name: CANVAS_CALLBACK.getCurrentRunCallBack, data: { currentRun: [...dummyRawShapes] } };
+
+        component.activeCommand = null;
+        fixture.detectChanges();
+        component.onNotifyUser(dummyEvent);
+        fixture.detectChanges();
+
+        expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
+        expect(updateCurrentAnnotationGroupSpy).not.toHaveBeenCalled();
+      });
     });
 
-    it('should call clearActiveCommand with the commandId if called with calibrationCompleteCallBack', () => {
-      const activeCommandId = 'activeCommandId';
-      const event = { name: CANVAS_CALLBACK.calibrationCompleteCallBack };
-      const clearSpy = spyOn(component, 'clearActiveCommand');
-      component.activeCommandId = activeCommandId;
+    describe('endRunCallBack', () => {
+      it('should call endRun', () => {
+        spyOn(component, 'endRun');
+        const event = { name: CANVAS_CALLBACK.endRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
 
-      component.onNotifyUser(event);
-      fixture.detectChanges();
+        component.onNotifyUser(event);
+        fixture.detectChanges();
 
-      expect(clearSpy).toHaveBeenCalledWith(activeCommandId);
+        expect(component.endRun).toHaveBeenCalled();
+      });
     });
 
-    it('should set calculatedScale and NOT call clearActiveCommand with the commandId if called with presentCalibratedScaleCallBack and activeCommandId is null', () => {
-      const calculatedScale = 'calculatedScale';
-      const activeCommandId = null;
-      const event = {
-        name: CANVAS_CALLBACK.presentCalibratedScaleCallBack,
-        data: { calculatedScale: calculatedScale },
-      };
-      const clearSpy = spyOn(component, 'clearActiveCommand');
-      component.activeCommandId = activeCommandId;
+    describe('deleteAnnotationCallBack', () => {
+      it('should set takeoffIdToDelete to the takeoffId of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
+        const event = { name: CANVAS_CALLBACK.deleteAnnotationCallBack, data: { takeoffId: '123456' } };
+        component.takeoffIdToDelete = null;
+        component.isDeleteTakeoffDialogVisible = false;
 
-      component.onNotifyUser(event);
-      fixture.detectChanges();
+        component.onNotifyUser(event);
+        fixture.detectChanges();
 
-      expect(component.calculatedScale).toEqual(calculatedScale);
-      expect(clearSpy).not.toHaveBeenCalled();
-    });
+        expect(component.takeoffIdToDelete).toBe('123456');
+        expect(component.isDeleteTakeoffDialogVisible).toBe(true);
+      });
 
-    it('should NOT call clearActiveCommand with the commandId if called with calibrationCompleteCallBack and activeCommandId is null', () => {
-      const activeCommandId = null;
-      const event = { name: CANVAS_CALLBACK.calibrationCompleteCallBack };
-      const clearSpy = spyOn(component, 'clearActiveCommand');
-      component.activeCommandId = activeCommandId;
+      it('should call deleteAnnotationGroupById with groupId if takeoffId of the object passed in is null', () => {
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        spyOn(annotationsFacade, 'deleteAnnotationGroupById');
+        const event = {
+          name: CANVAS_CALLBACK.deleteAnnotationCallBack,
+          data: { takeoffId: null, groupId: 'groupId_234' },
+        };
 
-      component.onNotifyUser(event);
-      fixture.detectChanges();
+        component.takeoffIdToDelete = null;
+        component.onNotifyUser(event);
+        fixture.detectChanges();
 
-      expect(clearSpy).not.toHaveBeenCalled();
-    });
-
-    it('should update the count and call updateCurrentAnnotationGroup method on the stateService with all raw shape data', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const updateCurrentAnnotationGroupSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
-
-      const dummyRawShapes: Annotation[] = [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }];
-
-      const dummyEvent = { name: CANVAS_CALLBACK.getCurrentRunCallBack, data: { currentRun: [...dummyRawShapes] } };
-
-      component.activeCommand = <CanvasCommand>{
-        commandArgs: {},
-      };
-
-      component.onNotifyUser(dummyEvent);
-      fixture.detectChanges();
-
-      expect(annotationSerializer.groupObjects).toHaveBeenCalled();
-      expect(updateCurrentAnnotationGroupSpy).toHaveBeenCalled();
-    });
-
-    it('should NOT update the count and call updateCurrentAnnotationGroup method on the stateService when the activeCommand is null', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const updateCurrentAnnotationGroupSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
-
-      const dummyRawShapes: Annotation[] = [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }];
-
-      const dummyEvent = { name: CANVAS_CALLBACK.getCurrentRunCallBack, data: { currentRun: [...dummyRawShapes] } };
-
-      component.activeCommand = null;
-      fixture.detectChanges();
-      component.onNotifyUser(dummyEvent);
-      fixture.detectChanges();
-
-      expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
-      expect(updateCurrentAnnotationGroupSpy).not.toHaveBeenCalled();
-    });
-
-    it('should call EndRun when called with endRunCallBack', () => {
-      spyOn(component, 'endRun');
-      const event = { name: CANVAS_CALLBACK.endRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
-
-      component.onNotifyUser(event);
-      fixture.detectChanges();
-
-      expect(component.endRun).toHaveBeenCalled();
-    });
-    it('should set takeoffIdToDelete to the takeoffId of the object passed in and set isDeleteTakeoffDialogVisible to true when called with deleteAnnotationCallBack', () => {
-      const event = { name: CANVAS_CALLBACK.deleteAnnotationCallBack, data: { takeoffId: '123456' } };
-      component.takeoffIdToDelete = null;
-      component.isDeleteTakeoffDialogVisible = false;
-
-      component.onNotifyUser(event);
-      fixture.detectChanges();
-
-      expect(component.takeoffIdToDelete).toBe('123456');
-      expect(component.isDeleteTakeoffDialogVisible).toBe(true);
-    });
-
-    it('should call deleteAnnotationGroupById on the stateservice passing in the groupId if takeoffId of the object passed in is null when called with deleteAnnotationCallBack', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'deleteAnnotationGroupById');
-      const event = {
-        name: CANVAS_CALLBACK.deleteAnnotationCallBack,
-        data: { takeoffId: null, groupId: 'groupId_234' },
-      };
-
-      component.takeoffIdToDelete = null;
-      component.onNotifyUser(event);
-      fixture.detectChanges();
-
-      expect(component.takeoffIdToDelete).toBe(null);
-      expect(annotationsFacade.deleteAnnotationGroupById).toHaveBeenCalledWith('groupId_234');
+        expect(component.takeoffIdToDelete).toBe(null);
+        expect(annotationsFacade.deleteAnnotationGroupById).toHaveBeenCalledWith('groupId_234');
+      });
     });
   });
 
@@ -1296,21 +1252,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
   });
+
   describe('onDeleteTakeoffDialogHidden', () => {
     it('should set isDeleteTakeoffDialogVisible to false', () => {
       component.isDeleteTakeoffDialogVisible = true;
       component.onDeleteTakeoffDialogHidden();
       expect(component.isDeleteTakeoffDialogVisible).toBe(false);
     });
-  });
-
-  it('clearActiveCommand() should set the activeCommandId and activeCommand to null', () => {
-    component.activeCommandId = '123';
-    component.activeCommand = <any>{ id: '123' };
-    component.clearActiveCommand('123');
-    fixture.detectChanges();
-    expect(component.activeCommand).toBeFalsy();
-    expect(component.activeCommandId).toBeFalsy();
   });
 
   it('deleteAnnotations() should emit canvasAnnotationsDeleted with takeoff ItemId to delete', () => {
