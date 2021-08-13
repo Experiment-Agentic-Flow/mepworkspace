@@ -14,6 +14,6 @@ export const defaultToolbarOptions: MEPToolbarOptions = {
 };
 
 export const createToolbarOptions = (options?: Partial<MEPToolbarOptions>): MEPToolbarOptions => {
-  const defaultToolbarOptions = _.cloneDeep(defaultMEPGridOptions);
-  return { ...defaultToolbarOptions, ...options };
+  const newDefaultToolbarOptions = _.cloneDeep(defaultToolbarOptions);
+  return { ...newDefaultToolbarOptions, ...options };
 };

@@ -15,6 +15,6 @@ export const defaultScrollOptions: dxDataGridScrolling = {
  * @param options: Grid scroll Options. Overlapping options will override their defaults.
  **/
 export const createScrollOptions = (options?: Partial<dxDataGridScrolling>): dxDataGridScrolling => {
-  const defaultScrollOptions = _.cloneDeep(defaultMEPGridOptions);
-  return { ...defaultScrollOptions, ...options };
+  const newDefaultScrollOptions = _.cloneDeep(defaultScrollOptions);
+  return { ...newDefaultScrollOptions, ...options };
 };

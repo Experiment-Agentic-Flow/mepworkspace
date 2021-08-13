@@ -47,8 +47,8 @@ export const defaultColumnOptions: MEPColumnOptions = {
  **/
 export const createColumnOptions = (options: Partial<MEPColumnOptions>): MEPColumnOptions => {
   if (!options.dataField) throw new Error("specified column options missing property 'dataField'");
-  const defaultColumnOptions = _.cloneDeep(defaultMEPGridOptions);
-  return { ...defaultColumnOptions, ...options };
+  const newDefaultColumnOptions = _.cloneDeep(defaultColumnOptions);
+  return { ...newDefaultColumnOptions, ...options };
 };
 
 export const addOrRemoveReadOnlyCSS = (canEdit: boolean, className: string) => {

@@ -17,6 +17,6 @@ export const defaultKeyboardNavigationOptions: dxKeyboardNavigationOptions = {};
 export const createKeyboardNavigationOptions = (
   options?: Partial<dxKeyboardNavigationOptions>
 ): dxKeyboardNavigationOptions => {
-  const defaultKeyboardNavigationOptions = _.cloneDeep(defaultMEPGridOptions);
-  return { ...defaultKeyboardNavigationOptions, ...options };
+  const newDefaultKeyboardNavigationOptions = _.cloneDeep(defaultKeyboardNavigationOptions);
+  return { ...newDefaultKeyboardNavigationOptions, ...options };
 };
