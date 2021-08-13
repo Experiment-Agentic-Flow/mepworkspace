@@ -45,6 +45,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         },
       ],
       stateStoring: { storageKey: '' },
+      toolbarOptions: {},
     };
   };
 
@@ -340,7 +341,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('onToolbarPreparing', () => {
-    it('should add the delete button to the beginning of the toolbar', () => {
+    it('should add id for grid toolbar', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
 
@@ -357,70 +358,19 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
       fixture.detectChanges();
 
-      const args = { toolbarOptions: { items: [{ name: 'deleteButton' }] } };
+      const args = <any>{ toolbarOptions: {} };
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
       mepGrid.gridOptions.onToolbarPreparing(args);
       fixture.detectChanges();
 
-      expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'deleteButtonTemplate' });
-    });
-  });
-
-  it('onSelectionChanged() should show the delete button', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-
-    const selectedItemKeys: any[] = [];
-    selectedItemKeys.push({ key: '1' });
-
-    const options: any = { selectedRowKeys: selectedItemKeys };
-    fixture.detectChanges();
-
-    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-    mepGrid.gridOptions.onSelectionChanged(options);
-    let showDeleteButton: boolean = false;
-    component.showDeleteButton$.pipe(take(1)).subscribe((c) => (showDeleteButton = c));
-    expect(showDeleteButton).toBeTruthy();
-  });
-
-  it('onOptionChanged() should hide the delete button and reset selectedItemKeys on filter event', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const selectedItemKeys: any[] = [];
-    selectedItemKeys.push({ key: '1' });
-
-    const event: any = {
-      fullName: 'columns[2].filterValue',
-      component: {
-        deselectRows: (keys) => {},
-        getSelectedRowKeys: () => {
-          return selectedItemKeys;
-        },
-      },
-    };
-
-    fixture.whenStable().then(() => {
-      spyOn(event.component, 'deselectRows');
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      mepGrid.gridOptions.onOptionChanged(event);
-      let showDeleteButton: boolean = false;
-      component.showDeleteButton$.pipe(take(1)).subscribe((c) => (showDeleteButton = c));
-
-      expect(showDeleteButton).toBe(false);
-      expect(component.selectedItemKeys.length).toEqual(0);
-      expect(event.component.deselectRows).toHaveBeenCalledWith(selectedItemKeys);
+      expect(args.toolbarOptions.elementAttr.id).toEqual('auditTrailGridToolbar');
     });
   });
 
   describe('onRowRemoved()', () => {
     it('should create the success toast and hide the delete button if hasGraphicalTakeoff is false', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
 
       const e = <any>{
         data: <any>{
@@ -440,42 +390,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('deleteSelectedRow()', () => {
-    it('should hide the delete button and reset selectedItemKeys', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
-        },
-      });
-      fixture.detectChanges();
-
-      component.mepGrid.dxGrid = <any>{
-        instance: <any>{
-          getRowIndexByKey: (key: string) => 1,
-          deleteRow: jasmine.createSpy('deleteRow'),
-        },
-      };
-      fixture.detectChanges();
-
-      component.selectedItemKeys = ['1'];
-      fixture.detectChanges();
-
-      component.deleteSelectedRow();
-      let showDeleteButton: boolean = false;
-      component.showDeleteButton$.pipe(take(1)).subscribe((c) => (showDeleteButton = c));
-
-      expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
-      expect(component.selectedItemKeys.length).toEqual(0);
-      expect(showDeleteButton).toBeFalsy();
-    });
-
     it('should get selected Rows Data and emit a removeRow event if hasGraphicalTakeoff is true', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -869,6 +783,44 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
 
       expect(removeRowSpy).toHaveBeenCalledWith({ id: '123456' });
+    });
+  });
+
+  describe('onOptionChanged', () => {
+    it('should deselect row while applying grid filter', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      fixture.componentInstance.selectedItemKeys = ['1'];
+      const optionChangeArgs = {
+        fullName: 'filterValue',
+        component: {
+          getSelectedRowKeys: () => ['1'],
+          deselectRows: () => {},
+        },
+      };
+      spyOn(optionChangeArgs.component, 'deselectRows');
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.onOptionChanged(<any>optionChangeArgs);
+
+      expect(optionChangeArgs.component.deselectRows).toHaveBeenCalledWith(['1']);
+      expect(fixture.componentInstance.selectedItemKeys).toEqual([]);
+    });
+
+    it('should not deselect row grid option change other than filtering', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      fixture.componentInstance.selectedItemKeys = ['1'];
+      const optionChangeArgs = {
+        fullName: 'sortValue',
+      };
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.onOptionChanged(optionChangeArgs);
+
+      expect(fixture.componentInstance.selectedItemKeys).toEqual(['1']);
     });
   });
 });
