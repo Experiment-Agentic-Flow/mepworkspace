@@ -19,7 +19,7 @@ describe('NewScaleComponent', () => {
   };
 
   const stateServiceStub = {
-    companySettings$: of(<any>{ region: null })
+    region$: of(null)
   }
 
   beforeEach(async () => {
@@ -57,7 +57,7 @@ describe('NewScaleComponent', () => {
     it('should subscribe scales on Init', () => {
       const scalesFacade = TestBed.inject(ScalesFacade);
       const stateService = TestBed.inject(StateService);
-      stateService.companySettings$ = of(<any>{ region: 'US' });
+      stateService.region$ = of('US');
 
       scalesFacade.scales$ = of([{ id: 132557, name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches", drawingLength: 5, drawingUoM: "Meters", category: "Metric" }])
       const fixture = TestBed.createComponent(NewScaleComponent);
@@ -70,7 +70,7 @@ describe('NewScaleComponent', () => {
   it('should get screenLengths when region is UK', () => {
     const screenLengths = [];
     const stateService = TestBed.inject(StateService);
-    stateService.companySettings$ = of(<any>{ region: 'UK' });
+    stateService.region$ = of('UK');
     const fixture = TestBed.createComponent(NewScaleComponent);
 
     const component = fixture.componentInstance;

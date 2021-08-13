@@ -58,7 +58,7 @@ describe('ScalesSettingsComponent', () => {
   };
 
   const stateServiceStub = {
-    companySettings$: of(<any>{ region: null })
+    region$: of(null)
   }
 
   beforeEach(async () => {
@@ -121,7 +121,7 @@ describe('ScalesSettingsComponent', () => {
   it('should assign scales data to gridOptions dataSource when region is US', () => {
     const scalesFacade = TestBed.inject(ScalesFacade);
     const stateService = TestBed.inject(StateService);
-    stateService.companySettings$ = of(<any>{ region: 'CA' });
+    stateService.region$ = of('CA');
     scalesFacade.scales$ = of([{ id: 132557, name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches", drawingLength: 5, drawingUoM: "Meters", category: "Imperial" }])
 
     const fixture = TestBed.createComponent(ScalesSettingsComponent);
@@ -137,7 +137,7 @@ describe('ScalesSettingsComponent', () => {
     const stateService = TestBed.inject(StateService);
     scalesFacade.scales$ = of([{ id: 132557, name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches", drawingLength: 5, drawingUoM: "Meters", scaleType: "Metric" }])
 
-    stateService.companySettings$ = of(<any>{ region: 'UK' });
+    stateService.region$ = of('UK');
     const fixture = TestBed.createComponent(ScalesSettingsComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();

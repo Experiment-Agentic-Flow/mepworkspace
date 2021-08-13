@@ -44,13 +44,12 @@ export class ScalesSettingsComponent implements OnInit {
     this.isPopupVisible$ = this.scalesFacade.isPopupVisible$;
     this.disableDeleteScale$ = this.scalesFacade.disableDeleteScale$;
 
-    combineLatest([this.stateService.companySettings$, this.scalesFacade.scales$]).pipe(
+    combineLatest([this.stateService.region$, this.scalesFacade.scales$]).pipe(
       takeWhile(() => this.alive),
-      map(([{ region }, scalesData]) => (region !== 'US' && region !== 'CA')
-        ? this.gridOptions.dataSource = scalesData.filter(d => d.scaleType !== 'Imperial')
-        : this.gridOptions.dataSource = scalesData
-      )
-    ).subscribe();
+      map(([region, scalesData]) => (region !== 'US' && region !== 'CA')
+        ? scalesData.filter(d => d.scaleType !== 'Imperial')
+        : scalesData)
+    ).subscribe((scales) => this.gridOptions.dataSource = scales);
   }
 
   private configureGridOptions() {
@@ -59,7 +58,7 @@ export class ScalesSettingsComponent implements OnInit {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.scrolling.rowRenderingMode = 'virtual',
-    this.gridOptions.paging.enabled = true;
+      this.gridOptions.paging.enabled = true;
     this.gridOptions.paging.pageSize = 25;
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.hoverStateEnabled = true;

@@ -22,10 +22,10 @@ describe('SharedScalesStateService', () => {
   it('should get region from companySettings$', () => {
     const result = [];
     const subject = TestBed.inject(SharedScalesStateService);
-    subject.companySettings$ = of(<any>{ region: 'US' });
+    subject.region$ = of('US');
 
-    subject.companySettings$.subscribe((res) => result.push(res));
-    expect(result[0]).toEqual({ region: 'US' });
+    subject.region$.subscribe((res) => result.push(res));
+    expect(result[0]).toEqual('US');
   });
 
 });
