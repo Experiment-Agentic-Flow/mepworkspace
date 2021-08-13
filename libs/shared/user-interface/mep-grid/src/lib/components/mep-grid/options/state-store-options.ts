@@ -24,6 +24,6 @@ export const defaultStateStoreOptions: dxStateStoringOptions = {
  * @param options: Grid storage Options. Overlapping options will override their defaults.
  **/
 export const createStateStoreOptions = (options?: Partial<dxStateStoringOptions>): dxStateStoringOptions => {
-  const defaultStateStoreOptions = _.cloneDeep(defaultMEPGridOptions);
-  return { ...defaultStateStoreOptions, ...options };
+  const newDefaultStateStoreOptions = _.cloneDeep(defaultStateStoreOptions);
+  return { ...newDefaultStateStoreOptions, ...options };
 };

@@ -19,6 +19,6 @@ export const defaultEditingOptions: dxDataGridEditing = {
  * @param options: Grid Editing Options. Overlapping options will override their defaults.
  **/
 export const createEditingOptions = (options?: Partial<dxDataGridEditing>): dxDataGridEditing => {
-  const defaultEditingOptions = _.cloneDeep(defaultMEPGridOptions);
-  return { ...defaultEditingOptions, ...options };
+  const newDefaultEditingOptions = _.cloneDeep(defaultEditingOptions);
+  return { ...newDefaultEditingOptions, ...options };
 };

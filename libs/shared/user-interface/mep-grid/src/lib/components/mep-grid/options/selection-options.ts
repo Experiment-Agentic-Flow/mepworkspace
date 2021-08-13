@@ -13,6 +13,6 @@ export const defaultSelectionOptions: MEPSelectionOptions = {
 };
 
 export const createSelectionOptions = (options?: Partial<MEPSelectionOptions>): MEPSelectionOptions => {
-  const defaultSelectionOptions = _.cloneDeep(defaultMEPGridOptions);
-  return { ...defaultSelectionOptions, ...options };
+  const newDefaultSelectionOptions = _.cloneDeep(defaultSelectionOptions);
+  return { ...newDefaultSelectionOptions, ...options };
 };

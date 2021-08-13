@@ -25,6 +25,6 @@ export const defaultExportOptions: ExcelExportOptions = {
  * @param options: Grid export Options. Overlapping options will override their defaults.
  **/
 export const createExcelExportOptions = (options?: Partial<ExcelExportOptions>): ExcelExportOptions => {
-  const defaultExportOptions = _.cloneDeep(defaultMEPGridOptions);
-  return { ...defaultExportOptions, ...options };
+  const newDefaultExportOptions = _.cloneDeep(defaultExportOptions);
+  return { ...newDefaultExportOptions, ...options };
 };
