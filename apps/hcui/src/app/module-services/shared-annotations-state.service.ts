@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
+import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
 import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
@@ -8,12 +9,15 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { DrawingsStateService } from './drawings-state.service';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
   activeDrawingScale$: Observable<Scale>;
   allDrawings$: Observable<Drawing[]>;
   allScales$: Observable<Scale[]>;
+  allNewScales$: Observable<Scale[]>;
+  allCalibratedScales$: Observable<Scale[]>;
   selectedDrawing$: any;
   lcFeatures$: Observable<boolean>;
   convertingDrawings$: Observable<Drawing[]>;
@@ -22,9 +26,10 @@ export class SharedAnnotationStateService extends StateService {
   userId$: Observable<string>;
   featureFlagData$: Observable<FeatureToggleData>;
   addCanvasCommand$: Observable<any>
-  currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
+  currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$; //CHANGE
   drawingsConvertURI =  this.config.drawingsConvertURI;
   featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
+  enableNewScales$: Observable<boolean>;
 
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing  = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
@@ -40,19 +45,25 @@ export class SharedAnnotationStateService extends StateService {
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private config: DrawingsDataAccessConfig,
     private drawingsStateService: DrawingsStateService,
-    private licenseFacade:LicenseFacade,
+    private licenseFacade: LicenseFacade,
+    private scalesFacade: ScalesFacade
     ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.allScales$ = this.drawingsFacade.allScales$;
+    this.allCalibratedScales$ = this.drawingsFacade.allCalibratedDrawingScales$;
+    this.allNewScales$ = this.scalesFacade.scales$;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.convertingDrawings$ = this.drawingsFacade.convertingDrawings$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticationFacade.token$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
+
+    const environmentFeatures = environment.features;
+    this.enableNewScales$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales));
      }
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {

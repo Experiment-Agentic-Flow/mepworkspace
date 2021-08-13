@@ -35,7 +35,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawings$: Observable<any>;
   activeDrawing$ = this.stateService.selectedDrawing$;
   drawingToDelete = null;
-  scales$ = this.stateService.allScales$;
+  scales$ = combineLatest([
+      this.stateService.allScales$,
+      this.stateService.allNewScales$,
+      this.stateService.enableNewScales$,
+      this.stateService.allCalibratedScales$,
+  ]).pipe(
+      map(([oldScales, newScales, newScalesEnabled, calibratedScales]) =>
+          newScalesEnabled ? [...newScales, ...calibratedScales]: oldScales)
+  );
   drawingsAndConversions$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingSearchText$ = this.drawingSearchText.asObservable();
@@ -115,6 +123,19 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public canvasRefreshEnabled: boolean;
 
   /*****/
+
+  selectedScale$ = combineLatest([
+        this.stateService.selectedDrawing$,
+        this.stateService.activeDrawingScale$,
+        this.stateService.enableNewScales$
+      ]).pipe(
+    map(([selectedDrawing, activeDrawingScale, newScalesEnabled]) =>{
+            if(newScalesEnabled && selectedDrawing?.scale) {
+              return selectedDrawing.scale;
+            }
+            return activeDrawingScale;
+          })
+  );
 
   constructor(
     private annotationSerializer: AnnotationSerializer,

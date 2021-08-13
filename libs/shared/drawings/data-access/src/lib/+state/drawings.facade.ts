@@ -42,6 +42,8 @@ export class DrawingsFacade {
 
   activeDrawingScale$ = this.store.select(drawingsQuery.getActiveDrawingScale);
 
+  allCalibratedDrawingScales$ = this.store.select(drawingsQuery.getAlLCalibratedDrawingScales);
+
   selectedId$ = this.store.select(drawingsQuery.getSelectedId);
 
   scalesLoaded$ = this.store.select(drawingsQuery.getScalesLoaded);
@@ -69,7 +71,7 @@ export class DrawingsFacade {
       return conversions ? conversions.filter(drawing => drawing.estimateId === estId) : []
     })
   );
-  
+
   selectedDrawingIds$ = this.store.select(drawingsQuery.getSelectedDrawingIds);
 
   // Conversion Serverless
@@ -137,7 +139,7 @@ export class DrawingsFacade {
   queryDrawings(conversionId: string, estimateId: string) {
     this.store.dispatch(new QueryUploadedDrawings(conversionId, estimateId));
   }
-  
+
   setSelectedDrawingIds(drawingIds: string[]) {
     this.store.dispatch(new SelectDrawingIds(drawingIds));
   }
