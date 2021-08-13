@@ -27,7 +27,8 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   polarSettingsData: PolarSettings;
   enableNewScalesFeature$: Observable<boolean>;
   popupVisible: boolean;
-
+  enableAddersElevationFeature$: Observable<boolean>;
+  enableSettingsFeature$: Observable<boolean>;
   constructor(
     private sharedUserSettingsFacade: SharedUserSettingsFacade,
     private stateService: StateService
@@ -35,6 +36,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
     this.enableNewScalesFeature$ = this.stateService.enableNewScalesFeature$;
+    this.enableAddersElevationFeature$ = this.stateService.enableAddersElevationFeature$;
   }
 
   ngOnInit() {

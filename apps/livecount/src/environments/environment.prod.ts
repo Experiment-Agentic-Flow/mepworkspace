@@ -39,6 +39,8 @@ export const environment: IEnvironment = {
     copyPasteAnnotations: false,
     drawingList: false,
     newScales: false,
+    addersElevation: false,
+    settings: false
   },
   scalesURI: "https://services.trimbleplatform.com/drawings/scales",
 };

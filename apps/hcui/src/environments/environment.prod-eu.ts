@@ -29,6 +29,8 @@ export const environment: IEnvironment = {
     copyPasteAnnotations: false,
     drawingList: false,
     newScales: false,
+    addersElevation: false,
+    settings: false
   },
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
