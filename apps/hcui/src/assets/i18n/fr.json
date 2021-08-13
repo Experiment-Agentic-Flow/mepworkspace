@@ -101,7 +101,14 @@
     "submitDateDisplayFormat": "dd/MM/yyyy",
     "estimateNameLabel": "Nom",
     "estimateNamePlaceholder": "Entrer un nom",
-    "estimateIdPlaceholder": "Entrer un ID d'offre"
+    "estimateIdPlaceholder": "Entrer un ID d'offre",
+    "grid": {
+      "noDataText": "Il n'y a aucune offre! Cliquez sur «Créer» pour créer une offre",
+      "name": "Nom",
+      "estimateId": "Numéro de l'offre",
+      "status": "Statut",
+      "submitByDate": "Date d'échéance de l'offre"
+    }
   },
   "menu": {
     "drawings": "Dessins",
