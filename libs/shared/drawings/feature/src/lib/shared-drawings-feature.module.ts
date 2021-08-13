@@ -16,6 +16,10 @@ import { UniqueDrawingNameValidatorDirective } from './components/drawing-list-i
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NewDrawingListComponent } from './components/new-drawing-list/new-drawing-list.component';
+import { DxDataGridModule } from 'devextreme-angular';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @NgModule({
   imports: [
@@ -36,10 +40,13 @@ import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
     DxCheckBoxModule,
     DxButtonModule,
     NgSelectModule,
-    UtilsCommonModule
+    UtilsCommonModule,
+    DxDataGridModule,
+    SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepToolbarModule
   ],
-  declarations: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingListItemComponent, DrawingTabComponent, FileUploadServerlessComponent],
-  exports: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingTabComponent, FileUploadServerlessComponent],
+  declarations: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingListItemComponent, DrawingTabComponent, FileUploadServerlessComponent, NewDrawingListComponent],
+  exports: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingTabComponent, FileUploadServerlessComponent, NewDrawingListComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
