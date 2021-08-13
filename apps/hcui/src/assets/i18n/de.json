@@ -775,7 +775,8 @@
       "descriptionRequired": "Die Bezeichnung ist erforderlich",
       "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein",
       "assemblyAddItemSuccess": "Element erfolgreich zur Baugruppe hinzugefügt",
-      "assemblyAddItemFailure": "Element konnte nicht zur Baugruppe hinzugefügt werden"
+      "assemblyAddItemFailure": "Element konnte nicht zur Baugruppe hinzugefügt werden",
+      "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
@@ -813,7 +814,8 @@
     "Custom": "Benutzerdefiniert",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
-    "TopazNaElectrical": "Trade Service"
+    "TopazNaElectrical": "Trade Service",
+    "CustomAssembly": "Benutzerdefinierte Baugruppe"
   },
   "takeoff": {
     "countBased": "Anzahl",
