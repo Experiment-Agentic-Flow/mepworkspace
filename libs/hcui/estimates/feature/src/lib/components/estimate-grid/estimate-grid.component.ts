@@ -13,6 +13,7 @@ import {
   defaultCreateToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { DxPopupComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-estimate-grid',
@@ -24,6 +25,10 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   estimates: DataSource;
   toolbarItems = [];
+
+  @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
+  isCreateEstimatePopUpVisible: boolean;
+
 
   constructor(
     private gridConfig: EstimateGridConfig,
@@ -54,6 +59,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
     this.setToolbarItems();
   }
+
   private createGridOptions() {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = false;
@@ -65,6 +71,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       this.addNoDataText(event);
     };
   }
+
   private addNoDataText(event: any) {
     const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
     if (noDataSpan.length > 0) {
@@ -76,11 +83,15 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     }
   }
 
+  createEstimate() {
+    this.isCreateEstimatePopUpVisible = true;
+  }
+
   setToolbarItems() {
     this.toolbarItems = [
       createToolbarItem({
         ...defaultCreateToolbarItem,
-        disableItem$: of(true),
+        disableItem$: of(false),
         text: this.translocoService.translate('estimates.createEstimate'),
       }),
     ] as MEPToolbarItem[];
@@ -89,13 +100,16 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   onActionItemClicked(action: string) {
     switch (action) {
       case 'create': {
-        //this.addNewClicked();
+        this.createEstimate();
         break;
       }
       default: {
         break;
       }
     }
+  }
+  onClosePopup() {
+    this.isCreateEstimatePopUpVisible = false;
   }
 
   ngOnDestroy() {
