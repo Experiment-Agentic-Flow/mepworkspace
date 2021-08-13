@@ -24,12 +24,6 @@ export class CustomItemGridColumnDefinition {
     private estimateItemService: EstimateLineItemService
   ) { }
 
-  asyncValidation(event) {
-    return this.estimateItemService.customItemExists(event.data.itemId, event.data.estimateId, event.value)
-      .pipe(map(result => !result))
-      .toPromise();
-  };
-
   get catalogNumber(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'catalogNumber',
@@ -49,7 +43,7 @@ export class CustomItemGridColumnDefinition {
         createAsyncRule({
           type: 'async',
           message: this.translocoService.translate('estimateTakeoff.itemDescriptionMustBeUnique'),
-          validationCallback: this.asyncValidation.bind(this),
+          validationCallback: this.validateItemDescriptionUnique.bind(this),
           reevaluate: false,
         }),
       ],
@@ -141,4 +135,10 @@ export class CustomItemGridColumnDefinition {
       ],
     });
   }
+
+  private validateItemDescriptionUnique (event) {
+    return this.estimateItemService.customItemExists(event.data.itemId, event.data.estimateId, event.value)
+      .pipe(map(result => !result))
+      .toPromise();
+  };
 }
