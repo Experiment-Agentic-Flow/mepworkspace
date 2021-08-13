@@ -49,3 +49,4 @@ export * from './lib/models/symbol-points/symbol-points';
 export * from './lib/models/menu-type';
 export * from './lib/models/top-bar-elements';
 export * from './lib/models/tier.model';
+export * from './lib/models/wbs/wbs-tree-filter.model';

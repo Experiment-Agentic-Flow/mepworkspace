@@ -6,7 +6,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { WbsPartialState, WbsState } from './wbs.reducer';
 import { EMPTY, of } from 'rxjs';
 import * as WbsActions from './wbs.actions';
-import { Tier, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
 
 describe('WbsFacade', () => {
   const initialState: WbsState = {
@@ -43,7 +43,7 @@ describe('WbsFacade', () => {
     const subject = TestBed.inject(WbsFacade);
     const treeName = 'Wbs test tree';
     const region = 'UK';
-    const industry = 'Electrical';
+    const industry = DiscriminatorIndustry.Electrical;
     const tier = Tier.Base;
 
     spyOn(store, 'select').and.callFake((selector) => {
@@ -53,8 +53,16 @@ describe('WbsFacade', () => {
       return EMPTY;
     });
 
+    const wbsTreeFilter: WbsTreeFilter = {
+      region: region,
+      industry: industry,
+      tier: tier,
+      treeName: treeName,
+    };
     const emits = [];
-    subject.getWbsReferenceData(region, industry, tier, treeName).subscribe((data) => emits.push(data));
+
+    subject.getWbsReferenceData(wbsTreeFilter).subscribe((data) => emits.push(data));
+
     expect(emits[0]).toEqual(<any>{ treeName: treeName, region: region, industry: industry, tier: tier });
   });
 

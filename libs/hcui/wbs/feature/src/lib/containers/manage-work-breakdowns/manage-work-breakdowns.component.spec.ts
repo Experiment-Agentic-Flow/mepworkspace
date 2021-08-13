@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ManageWorkBreakdownsComponent } from './manage-work-breakdowns.component';
 import { WbsFacade, WbsReferenceData, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import { DiscriminatorIndustry, Tier, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { using } from 'jasmine-test-cases';
@@ -614,7 +614,14 @@ describe('ManageWorkBreakdownsComponent', () => {
 
           const expectedResult = wbsReferenceData.treeId;
           expect(component.regionIndustryReferenceTreeId).toEqual(expectedResult);
-          expect(selectorSpy).toHaveBeenCalledWith(region, industry, tier, treeName);
+
+          const expectedWbsTreeFilter: WbsTreeFilter = {
+            region: region,
+            industry: industry,
+            tier: tier,
+            treeName: treeName,
+          };
+          expect(selectorSpy).toHaveBeenCalledWith(expectedWbsTreeFilter);
         }
       );
 
@@ -647,7 +654,14 @@ describe('ManageWorkBreakdownsComponent', () => {
 
       const expectedResult = wbsReferenceData.treeId;
       expect(component.regionIndustryReferenceTreeId).toEqual(expectedResult);
-      expect(selectorSpy).toHaveBeenCalledWith(region, industry, tier, treeName);
+
+      const expectedWbsTreeFilter: WbsTreeFilter = {
+        region: region,
+        industry: industry,
+        tier: tier,
+        treeName: treeName,
+      };
+      expect(selectorSpy).toHaveBeenCalledWith(expectedWbsTreeFilter);
     });
 
     it('should set the grid options', () => {

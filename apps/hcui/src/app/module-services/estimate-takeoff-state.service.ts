@@ -9,6 +9,7 @@ import {
   DiscriminatorIndustry,
   Tier,
   WbsNode,
+  WbsTreeFilter,
 } from '@hcworkspace/data-models/estimate-models';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
@@ -57,7 +58,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private drawingFacade: DrawingsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private contentViewTypeService: ContentViewTypeService,
-    private wbsFacade: WbsFacade,
+    private wbsFacade: WbsFacade
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
@@ -105,7 +106,15 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
           tier = Tier.Pro;
           treeName = 'WorkBreakdown4';
         }
-        return this.wbsFacade.getWbsReferenceData(region, industry, tier, treeName);
+
+        const wbsTreeFilter: WbsTreeFilter = {
+          region: region,
+          industry: industry,
+          tier: tier,
+          treeName: treeName,
+        };
+
+        return this.wbsFacade.getWbsReferenceData(wbsTreeFilter);
       })
     );
     this.customerForest$ = this.wbsFacade.customerForestId$;

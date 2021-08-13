@@ -22,6 +22,7 @@ import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { switchMap, catchError, concatMap } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
+import { WbsTreeToCreate } from './../models/wbsTreeToCreate';
 
 @Injectable({
   providedIn: 'root',
@@ -67,39 +68,29 @@ export class WbsOrganizerService {
     return from(changesetResult);
   }
 
-  createCustomerForest(
-    forestId: string,
-    treeId: string,
-    treeName: string,
-    accountPolicyClaim: string
-  ): Observable<TC.ServiceResponse<WbsTreeResponse>> {
+  createCustomerForest(forest: string, treeToCreate: WbsTreeToCreate): Observable<TC.ServiceResponse<WbsTreeResponse>> {
     this.validateConfiguration();
-    this.validateWbsReferenceTreeId(treeId);
+    this.validateWbsReferenceTreeId(treeToCreate.id);
 
-    forestId = `${forestId}_${this.wbsConfig.environmentType}`;
+    treeToCreate.forestId = `${forest}_${this.wbsConfig.environmentType}`;
 
-    return this.createTreeWithRetry(forestId, treeId, treeName, accountPolicyClaim);
+    return this.createTreeWithRetry(treeToCreate);
   }
 
   //creates a tree using the account claim policy set with customer id in order to allow read/write operations only for users who are part of that customer
-  createTree(
-    forestId: string,
-    treeId: string,
-    treeName: string,
-    accountPolicyClaim: string
-  ): Observable<TC.ServiceResponse<WbsTreeResponse>> {
+  createTree(treeToCreate: WbsTreeToCreate): Observable<TC.ServiceResponse<WbsTreeResponse>> {
     this.validateConfiguration();
-    this.validateWbsReferenceTreeId(treeId);
+    this.validateWbsReferenceTreeId(treeToCreate.id);
 
     const treeRequest: CreateTreeRequest = {
-      id: treeId,
+      id: treeToCreate.id,
       type: 'MEP Estimation WBS',
-      name: treeName,
+      name: treeToCreate.treeName,
       policy: {
         statements: [
           {
             effect: 'Allow',
-            principal: `account:${accountPolicyClaim}`,
+            principal: `account:${treeToCreate.accountPolicyClaim}`,
             action: '*',
             resource: '*',
           },
@@ -107,7 +98,7 @@ export class WbsOrganizerService {
       },
     };
 
-    const createTreeResult = this.organizerClient.createTree(forestId, treeRequest) as Promise<
+    const createTreeResult = this.organizerClient.createTree(treeToCreate.forestId, treeRequest) as Promise<
       TC.ServiceResponse<WbsTreeResponse>
     >;
     return from(createTreeResult);
@@ -162,13 +153,8 @@ export class WbsOrganizerService {
   //A retry mechanism was introduced here which checks if the user already contains a tree with the same id (there is the assumption that each forest should contain only unique trees based on the wbs reference data trees)
   //In case it is a 409 error (the tree already exists), it means the user was not authorized to access it on the first login so the calls to refresh Connect Activations and Claims Cache are done and an error set with 'retry' boolean on true is thrown (which will be handled in effect)
   //If there is another error, that error is thrown
-  createTreeWithRetry(
-    forestId: string,
-    treeId: string,
-    treeName: string,
-    accountPolicyClaim: string
-  ): Observable<TC.ServiceResponse<WbsTreeResponse>> {
-    return this.createTree(forestId, treeId, treeName, accountPolicyClaim).pipe(
+  createTreeWithRetry(treeToCreate: WbsTreeToCreate): Observable<TC.ServiceResponse<WbsTreeResponse>> {
+    return this.createTree(treeToCreate).pipe(
       catchError((error) => {
         if (error.response.status === 409) {
           return this.refreshConnectActivations()

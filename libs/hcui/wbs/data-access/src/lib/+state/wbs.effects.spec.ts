@@ -18,6 +18,7 @@ import {
   Region,
   Tier,
   WbsNode,
+  WbsTreeFilter,
 } from '@hcworkspace/data-models/estimate-models';
 import { WbsFacade } from './wbs.facade';
 import { WbsStateService } from '../application-services/wbs-state.service';
@@ -379,12 +380,14 @@ describe('WbsEffects', () => {
 
       effects = TestBed.inject(WbsEffects);
 
-      const expectedReferenceTreeIdList = wbsReferenceDataList.map<{ treeId: string; treeName: string }>((wbs) => {
+      const expectedReferenceTreeIdNameList = wbsReferenceDataList.map<{ treeId: string; treeName: string }>((wbs) => {
         return { treeId: wbs.treeId, treeName: wbs.treeName };
       });
 
       expect(effects.loadReferenceDataSuccess$).toBeObservable(
-        hot('a', { a: WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: expectedReferenceTreeIdList }) })
+        hot('a', {
+          a: WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: expectedReferenceTreeIdNameList }),
+        })
       );
       expect(selectorSpy).toHaveBeenCalledTimes(1);
     });
@@ -444,12 +447,14 @@ describe('WbsEffects', () => {
 
       effects = TestBed.inject(WbsEffects);
 
-      const expectedReferenceTreeIdList = wbsReferenceDataList.map<{ treeId: string; treeName: string }>((wbs) => {
+      const expectedReferenceTreeIdNameList = wbsReferenceDataList.map<{ treeId: string; treeName: string }>((wbs) => {
         return { treeId: wbs.treeId, treeName: wbs.treeName };
       });
 
       expect(effects.loadReferenceDataSuccess$).toBeObservable(
-        hot('a', { a: WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: expectedReferenceTreeIdList }) })
+        hot('a', {
+          a: WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: expectedReferenceTreeIdNameList }),
+        })
       );
       expect(selectorSpy).toHaveBeenCalledWith(region, tier);
     });
@@ -489,13 +494,15 @@ describe('WbsEffects', () => {
 
           effects = TestBed.inject(WbsEffects);
 
-          const expectedReferenceTreeIdList = wbsReferenceDataList.map<{ treeId: string; treeName: string }>((wbs) => {
-            return { treeId: wbs.treeId, treeName: wbs.treeName };
-          });
+          const expectedReferenceTreeIdNameList = wbsReferenceDataList.map<{ treeId: string; treeName: string }>(
+            (wbs) => {
+              return { treeId: wbs.treeId, treeName: wbs.treeName };
+            }
+          );
 
           expect(effects.loadReferenceDataSuccess$).toBeObservable(
             hot('a', {
-              a: WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: expectedReferenceTreeIdList }),
+              a: WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: expectedReferenceTreeIdNameList }),
             })
           );
           expect(selectorSpy).toHaveBeenCalledWith(region, tier);
@@ -705,7 +712,14 @@ describe('WbsEffects', () => {
       expect(effects.prepareNodeCreation$).toBeObservable(
         hot('a', { a: WbsActions.createNode({ node: expectedNode }) })
       );
-      expect(selectorSpy).toHaveBeenCalledWith(region, industry, tier, treeName);
+
+      const expectedWbsTreeFilter: WbsTreeFilter = {
+        region: region,
+        industry: industry,
+        tier: tier,
+        treeName: treeName,
+      };
+      expect(selectorSpy).toHaveBeenCalledWith(expectedWbsTreeFilter);
     });
 
     using
@@ -756,7 +770,14 @@ describe('WbsEffects', () => {
           expect(effects.prepareNodeCreation$).toBeObservable(
             hot('a', { a: WbsActions.createNode({ node: expectedNode }) })
           );
-          expect(selectorSpy).toHaveBeenCalledWith(region, industry, tier, treeName);
+
+          const expectedWbsTreeFilter: WbsTreeFilter = {
+            region: region,
+            industry: industry,
+            tier: tier,
+            treeName: treeName,
+          };
+          expect(selectorSpy).toHaveBeenCalledWith(expectedWbsTreeFilter);
         }
       );
   });

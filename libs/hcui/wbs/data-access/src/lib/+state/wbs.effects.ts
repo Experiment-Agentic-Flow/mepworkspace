@@ -12,10 +12,11 @@ import { WbsService } from '../services/wbs.service';
 import { WbsStateService } from '../application-services/wbs-state.service';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { ListNodesResponse, ServiceResponse } from 'trimble-connect-sdk';
-import { Tier, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { WbsConfig } from '../config/wbsConfig';
 import { cloneDeep } from 'lodash';
+import { WbsTreeToCreate } from './../models/wbsTreeToCreate';
 
 @Injectable()
 export class WbsEffects {
@@ -102,50 +103,50 @@ export class WbsEffects {
         if (action.referenceTreeIdNameList.length > 1) {
           additionalTreesForForest = action.referenceTreeIdNameList.slice(1, action.referenceTreeIdNameList.length);
         }
-        return this.organizerService
-          .createCustomerForest(
-            `${this.WBS_CUSTOMER_KEY}_${action.customerId}`,
-            firstTreeInForest.treeId,
-            firstTreeInForest.treeName,
-            action.customerId
-          )
-          .pipe(
-            map((result) => {
-              if (result.response.ok) {
-                return WbsActions.createCustomerForestWbsSuccess({
-                  wbsTreeResponse: result.data,
-                  additionalTreesToCreate: additionalTreesForForest,
-                });
-              } else {
-                const resultStatus = result.response.status;
-                return WbsActions.wbsSetupError({
-                  message: this.translocoService.translate(
-                    'workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailedStatus',
-                    { resultStatus: resultStatus }
-                  ),
-                  error: result.response.statusText,
-                });
-              }
-            }),
-            catchError((error) => {
-              if (error.retry === true) {
-                return of(
-                  WbsActions.checkAndCreateCustomerWbsForest({
-                    customerId: action.customerId,
-                    referenceTreeIdNameList: action.referenceTreeIdNameList,
-                  })
-                );
-              }
+
+        const customerForest = `${this.WBS_CUSTOMER_KEY}_${action.customerId}`;
+        const treeToCreate: WbsTreeToCreate = <any>{
+          id: firstTreeInForest.treeId,
+          treeName: firstTreeInForest.treeName,
+          accountPolicyClaim: action.customerId,
+        };
+        return this.organizerService.createCustomerForest(customerForest, treeToCreate).pipe(
+          map((result) => {
+            if (result.response.ok) {
+              return WbsActions.createCustomerForestWbsSuccess({
+                wbsTreeResponse: result.data,
+                additionalTreesToCreate: additionalTreesForForest,
+              });
+            } else {
+              const resultStatus = result.response.status;
+              return WbsActions.wbsSetupError({
+                message: this.translocoService.translate(
+                  'workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailedStatus',
+                  { resultStatus: resultStatus }
+                ),
+                error: result.response.statusText,
+              });
+            }
+          }),
+          catchError((error) => {
+            if (error.retry === true) {
               return of(
-                WbsActions.wbsSetupError({
-                  message: this.translocoService.translate(
-                    'workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailed'
-                  ),
-                  error,
+                WbsActions.checkAndCreateCustomerWbsForest({
+                  customerId: action.customerId,
+                  referenceTreeIdNameList: action.referenceTreeIdNameList,
                 })
               );
-            })
-          );
+            }
+            return of(
+              WbsActions.wbsSetupError({
+                message: this.translocoService.translate(
+                  'workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailed'
+                ),
+                error,
+              })
+            );
+          })
+        );
       })
     )
   );
@@ -285,7 +286,14 @@ export class WbsEffects {
           treeName = 'WorkBreakdown4';
         }
 
-        return this.wbsFacade.getWbsReferenceData(region, industry, tier, treeName).pipe(
+        const wbsTreeFilter: WbsTreeFilter = {
+          region: region,
+          industry: industry,
+          tier: tier,
+          treeName: treeName,
+        };
+
+        return this.wbsFacade.getWbsReferenceData(wbsTreeFilter).pipe(
           take(1),
           map((wbsRefData: WbsReferenceData) => {
             if (wbsRefData == null) {
@@ -413,14 +421,13 @@ export class WbsEffects {
       switchMap((action) => {
         const additionalTrees: Observable<ServiceResponse<WbsTreeResponse>>[] = [];
         action.referenceTreeIdNameList.forEach((referenceTree) => {
-          additionalTrees.push(
-            this.organizerService.createTreeWithRetry(
-              action.forestId,
-              referenceTree.treeId,
-              referenceTree.treeName,
-              action.customerId
-            )
-          );
+          const treeToCreate: WbsTreeToCreate = {
+            forestId: action.forestId,
+            id: referenceTree.treeId,
+            treeName: referenceTree.treeName,
+            accountPolicyClaim: action.customerId,
+          };
+          additionalTrees.push(this.organizerService.createTreeWithRetry(treeToCreate));
         });
         return zip(...additionalTrees).pipe(
           map((result) =>
@@ -623,11 +630,13 @@ export class WbsEffects {
           return [WbsActions.setLastUserWbsNode({ node: action.node })];
         } else {
           //check if the selected node is a default node and has a copy
-          const defaultNodeCopy = cloneDeep(defaultNodeCopies.find(
-            (defNodeCopy) => defNodeCopy.nodeName === action.node.nodeName)
+          const defaultNodeCopy = cloneDeep(
+            defaultNodeCopies.find((defNodeCopy) => defNodeCopy.nodeName === action.node.nodeName)
           );
           const defaultNode =
-            defaultNodeCopy != null ? cloneDeep(activeWbsNodes.find((node) => node.id === defaultNodeCopy.id)) : undefined;
+            defaultNodeCopy != null
+              ? cloneDeep(activeWbsNodes.find((node) => node.id === defaultNodeCopy.id))
+              : undefined;
 
           //if the node is a default node copy and the default node is not undefined, use the details of the default node and reactivate the copy
           //it handles the case when a user reactivates a default deleted node once an estimate line item is committed
