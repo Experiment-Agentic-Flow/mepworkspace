@@ -109,7 +109,7 @@ export class EstimateTakeoffEffects {
               return EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess({ calculated: response });
             }),
             catchError(() => {
-              this.toastService.error('Assembly price and labor information could not be calculated');
+              this.toastService.error(this.translocoService.translate('estimateTakeoff.addItem.assemblyPriceLaborCalculationError'));
               return of(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
             })
           );

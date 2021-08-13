@@ -774,7 +774,8 @@
       "descriptionRequired": "La description est requise",
       "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique",
       "assemblyAddItemSuccess": "Article ajouté avec succès dans l'assemblage",
-      "assemblyAddItemFailure": "Erreur lors de l'ajout de l'article dans l'assemblage"
+      "assemblyAddItemFailure": "Erreur lors de l'ajout de l'article dans l'assemblage",
+      "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées."
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
@@ -813,7 +814,8 @@
     "Custom": "Personnaliser",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
-    "TopazNaElectrical": "Trade Service"
+    "TopazNaElectrical": "Trade Service",
+    "CustomAssembly": "Assemblage personnalisé"
   },
   "takeoff": {
     "countBased": "Coût",
