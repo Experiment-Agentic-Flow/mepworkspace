@@ -286,7 +286,6 @@ export class CanvasManager implements IMEPCanvas {
     CursorEvents.bindCursorEvents();
 
     //tools
-    ConnectedLineTool.bindToolConnectedLine();
     PolygonTool.bindTool();
     CalibrateScaleTool.bindToolCalibrateScale();
     ArrowLineTool.bindToolArrowLine();
@@ -304,7 +303,8 @@ export class CanvasManager implements IMEPCanvas {
       new HighlighterLineTool(),
       new RectangleWorkspaceTool(),
       new PointGroupTool(),
-      new PolygonWorkspaceTool()
+      new ConnectedLineTool(),
+      new PolygonWorkspaceTool(),
     ]);
 
     //modes

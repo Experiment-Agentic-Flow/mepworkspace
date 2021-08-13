@@ -96,7 +96,8 @@ export class EstimateTakeoffEffects {
       ofType(
         EstimateTakeoffActions.updateSelectedLineItemQuantity,
         EstimateTakeoffActions.updateAssemblyItem,
-        EstimateTakeoffActions.deleteAssemblyItem
+        EstimateTakeoffActions.deleteAssemblyItem,
+        EstimateTakeoffActions.addAssemblyItem,
       ),
       withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$),
       filter(([action, selectedEstimateLineItem]) => selectedEstimateLineItem.isAssembly),
