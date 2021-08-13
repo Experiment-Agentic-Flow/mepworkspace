@@ -296,4 +296,16 @@ describe('NewLayoutComponent', () => {
     subject.menuType = MenuType.Home;
     expect(subject.title).toEqual('');
   });
+
+  it('should call store.dispatch() from renderer.listen()', () => {
+    fixture = TestBed.createComponent(NewLayoutComponent)
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+    window.dispatchEvent(new Event('storage'));
+
+    expect(dispatchSpy).toHaveBeenCalled()
+  });
 });

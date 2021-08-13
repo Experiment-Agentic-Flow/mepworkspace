@@ -14,9 +14,10 @@ export abstract class AnnotationTool {
   onMouseUp?(ev: IEvent): void;
   onMouseMove?(ev: IEvent): void;
   onKeyDown?(ev: IEvent): void;
-  endRun?(runEndedFromCanvas?: boolean): void;
+  endRun?(args?: { continueRun?: boolean; notify?: boolean; runEndedFromCanvas?: boolean }): void;
   cancelRun?(external?: boolean): void;
-  onObjectModified?(event: IEvent): void;
+  onObjectModified?(): void;
+  setElevation?(args: { elevation: number }): void;
 
   abstract isActive(): boolean;
 
@@ -25,7 +26,8 @@ export abstract class AnnotationTool {
   }
 
   protected resetToolState() {
-    this.resetOptions(this.options);
+    this.options = this.resetOptions();
+    
     Utilities.resetActiveTool();
   }
 
