@@ -6,6 +6,7 @@ import { of } from 'rxjs';
 import { TakeoffView, TakeoffDataModel } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffService } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { hot } from '@nrwl/angular/testing';
 
 describe('DrawingStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
@@ -19,6 +20,10 @@ describe('DrawingStateService', () => {
     selectPhysicalDrawing() {},
   };
 
+  const licenseFacadeStub = <any>{
+    featureFlagData$: of()
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -26,7 +31,7 @@ describe('DrawingStateService', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: TakeoffService, useValue: {} },
-        { provide: LicenseFacade, useValue: {} },
+        { provide: LicenseFacade, useValue: licenseFacadeStub },
       ],
     });
   });
@@ -173,5 +178,16 @@ describe('DrawingStateService', () => {
     subject.featureNewApplicationNavigation$.subscribe((res) => (result = res));
 
     expect(result).toEqual(false);
+  });
+
+  describe('enableNewDrawingList$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingList: value } });
+        const subject = TestBed.inject(DrawingsStateService);
+        expect(subject.enableNewDrawingList$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 });
