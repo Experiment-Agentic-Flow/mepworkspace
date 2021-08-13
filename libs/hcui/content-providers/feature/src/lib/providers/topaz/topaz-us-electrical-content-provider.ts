@@ -8,20 +8,19 @@ import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-
 import { TopazSearchAdapter, TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
-
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class TopazUsElectricalContentProvider implements ContentProvider {
-  providerKey = 'topaz-electrical-us'
+  providerKey = 'topaz-electrical-us';
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
     private topazSearchService: TopazSearchService,
     topazContentSearchAdapter: TopazSearchAdapter,
-    private translocoService: TranslocoService) {
-
+    private translocoService: TranslocoService
+  ) {
     this.translocoService.events$
       .pipe(
-        filter(event => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
+        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
         take(1)
       )
       .subscribe(() => {
@@ -33,7 +32,7 @@ export class TopazUsElectricalContentProvider implements ContentProvider {
             resultsComponent: {
               componentConfig: {
                 columnDefinitions: this.getGridColumns(),
-              }
+              },
             },
           },
         };
@@ -42,11 +41,11 @@ export class TopazUsElectricalContentProvider implements ContentProvider {
 
   getContentDetails(itemId: string) {
     return this.topazSearchService.getItemDetails(itemId).pipe(
-      map(topazFitting => {
+      map((topazFitting) => {
         const item: ContentItem = {
           itemDescription: topazFitting.longDescription,
           size: topazFitting.size,
-          measureType: topazFitting.measureType === "Length" ? ItemMeasureType.Length : ItemMeasureType.Count,
+          measureType: topazFitting.measureType === 'Length' ? ItemMeasureType.Length : ItemMeasureType.Count,
           laborHours: topazFitting.trimbleLabor || 0,
           unitPrice: topazFitting.usPrice,
           itemId: itemId,
@@ -68,49 +67,49 @@ export class TopazUsElectricalContentProvider implements ContentProvider {
         dataField: 'usCatalogueNumber',
         caption: this.translocoService.translate(`${scopeName}.topaz.catalogNumber`),
         allowFiltering: true,
-        allowSorting: true
+        allowSorting: true,
       },
       {
         dataField: 'longDescription',
         caption: this.translocoService.translate(`${scopeName}.topaz.description`),
-        allowSorting: true
+        allowSorting: true,
       },
       {
         dataField: 'size',
         caption: this.translocoService.translate(`${scopeName}.topaz.size`),
         allowFiltering: true,
-        allowSorting: true
+        allowSorting: true,
       },
       {
         dataField: 'itemType',
         caption: this.translocoService.translate(`${scopeName}.topaz.itemType`),
         allowFiltering: true,
-        allowSorting: true
+        allowSorting: true,
       },
       {
         dataField: 'manufacturerName',
         caption: this.translocoService.translate(`${scopeName}.topaz.manufacturer`),
         allowFiltering: true,
-        allowSorting: true
+        allowSorting: true,
       },
       {
         dataField: 'usPrice',
         caption: this.translocoService.translate(`${scopeName}.topaz.price`),
         cellTextAlign: 'right',
         precision: 2,
-        allowSorting: true
+        allowSorting: true,
       },
       {
         dataField: 'trimbleLabor',
         caption: this.translocoService.translate(`${scopeName}.topaz.laborHours`),
         precision: 3,
-        allowSorting: true
+        allowSorting: true,
       },
       {
         dataField: 'pricePerUnit',
         caption: this.translocoService.translate(`${scopeName}.topaz.priceLaborUnit`),
         cellTextAlign: 'left',
-        allowSorting: true
+        allowSorting: true,
       },
     ];
   }

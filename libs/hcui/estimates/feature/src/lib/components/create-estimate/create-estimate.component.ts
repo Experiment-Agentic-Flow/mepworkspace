@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
 import { StateService } from '../../application-services/state.service';
@@ -29,6 +29,7 @@ export class CreateEstimateComponent implements OnInit {
   currentLaborUnit: any;
   selectedMeasuringUnit: string;
   isMechanicalNA: boolean;
+  isOnSubmit: boolean;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -45,7 +46,7 @@ export class CreateEstimateComponent implements OnInit {
   ngOnInit(): void {
     this.estimateForm = this.formBuilder.group({
       id: [],
-      estimateName: [],
+      estimateName: ['', [this.whitespaceValidator]],
       estimateId: [],
       status: [],
       submitDate: [],
@@ -83,6 +84,7 @@ export class CreateEstimateComponent implements OnInit {
     this.estimateForm.reset();
     this.currentStatus = null;
     this.currentLaborUnit = null;
+    this.isOnSubmit = false;
   }
 
   setDefaultValues() {
@@ -98,5 +100,27 @@ export class CreateEstimateComponent implements OnInit {
   onShown() {
     this.estimateNameInput.nativeElement.focus();
     this.setDefaultValues();
+  }
+
+  public get estimateName() {
+    return this.estimateForm.get('estimateName');
+  }
+
+  public get showWarningForInvalidEstimateName() {
+    return this.estimateName.invalid && this.isOnSubmit;
+  }
+
+  whitespaceValidator(control: AbstractControl) {
+    const isWhitespace = ((control && control.value && control.value.toString()) || '').trim().length === 0;
+
+    return isWhitespace ? { whitespace: true } : null;
+  }
+
+  onSubmit(): void {
+    this.isOnSubmit = true;
+    if (this.estimateForm.invalid) {
+      return;
+    }
+    this.close.emit(false);
   }
 }
