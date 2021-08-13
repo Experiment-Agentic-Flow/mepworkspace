@@ -416,8 +416,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onCalibrateCancel() {
-    this.isCalibratePaneVisible = false;
-
     if (this.pendingWorkspaceCalibration) {
       this.pendingWorkspaceCalibration.cancelCallback();
       this.pendingWorkspaceCalibration = null;
@@ -442,7 +440,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   };
 
   onCalibrateComplete() {
-    this.isCalibratePaneVisible = false;
     if (!this.calculatedScale) {
       return;
     }
@@ -495,8 +492,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private disableCalibrateScaleMode() {
+    this.isCalibratePaneVisible = false;
     this.disableCalibrateCanvasCss();
     this.calculatedScale = null;
+
     const command = this.toolsService.buildSimpleCommand(COMMAND.cleanupCalibration, null, {
       displayName: 'set Scale',
       cssIcon: 'far fa-meh',
