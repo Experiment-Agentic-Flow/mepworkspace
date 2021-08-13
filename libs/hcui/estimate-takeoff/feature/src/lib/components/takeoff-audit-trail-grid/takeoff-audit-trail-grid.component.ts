@@ -89,6 +89,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
     };
+
     this.gridOptions.filterRow = {
       visible: true,
       resetOperationText: this.translocoService.translate('estimateTakeoff.grid.options.reset'),
@@ -204,6 +205,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       if (!featureWbs) {
         this.mepGrid.dxGrid.instance.columnOption('workBreakdown1', 'visible', false);
       }
+    });
+  }
+
+  onToolbarPreparing(e) {
+    const items: [{ location: string; template: string; name?: string; click?: any }] = e.toolbarOptions.items;
+
+    items.unshift({
+      location: 'before',
+      template: 'deleteButtonTemplate',
     });
   }
 
