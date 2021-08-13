@@ -1,4 +1,4 @@
-import { DxoStateStoringModule } from "devextreme-angular/ui/nested";
+import { UnitOfMeasure } from "@hcworkspace/data-models/estimate-models";
 
 export interface Scale {
   id?: number;
@@ -6,8 +6,10 @@ export interface Scale {
   name:string;
   screenLength:number;
   screenUnitType:string;
+  screenUoM?: UnitOfMeasure,
   drawingLength:number;
   drawingUnitType:string;
+  drawingUoM?:UnitOfMeasure,
   category?:string;
   createdOn?: Date;
   createdBy?: string;
