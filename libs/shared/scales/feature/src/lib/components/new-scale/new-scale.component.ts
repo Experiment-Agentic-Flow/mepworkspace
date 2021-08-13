@@ -31,15 +31,15 @@ export class NewScaleComponent implements OnInit {
     { label: this.transLoco.translate('scalesFeature.newScales.centimeters'), name: 'Metric_Centimeters' }
   ]);
 
-  screenLengths$ = combineLatest([this.stateService.companySettings$, this.allScreenLengths$]).pipe(
-    map(([{ region }, screenLengths]) => (region !== 'US' && region !== 'CA')
+  screenLengths$ = combineLatest([this.stateService.region$, this.allScreenLengths$]).pipe(
+    map(([region, screenLengths]) => (region !== 'US' && region !== 'CA')
       ? screenLengths.filter(d => d.label !== this.transLoco.translate('scalesFeature.newScales.inches'))
       : screenLengths
     )
   );
 
-  drawingLengths$ = combineLatest([this.stateService.companySettings$, this.allDrawingLengths$]).pipe(
-    map(([{ region }, drawingLengths]) => (region !== 'US' && region !== 'CA')
+  drawingLengths$ = combineLatest([this.stateService.region$, this.allDrawingLengths$]).pipe(
+    map(([region, drawingLengths]) => (region !== 'US' && region !== 'CA')
       ? drawingLengths.filter(d => d.label !== this.transLoco.translate('scalesFeature.newScales.feet'))
       : drawingLengths
     )
