@@ -755,7 +755,8 @@
       },
       "workBreakdown": "Subdivision",
       "drawing": "Dessin",
-      "noDrawing": "Aucun dessin"
+      "noDrawing": "Aucun dessin",
+      "attachments": "Pièces jointes"
     },
     "addItem": {
       "takeoffItem": "Ajouter un article",
@@ -1668,6 +1669,6 @@
     "myContent": "Mes catalogues",
     "contacts": "Contacts",
     "sites": "Sites",
-    "attachments": "[Attachments]"
+    "attachments": "Pièces jointes"
   }
 }

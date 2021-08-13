@@ -756,7 +756,8 @@
       },
       "workBreakdown": "Gliederung",
       "drawing": "Zeichnung",
-      "noDrawing": "Keine Zeichnung"
+      "noDrawing": "Keine Zeichnung",
+      "attachments": "Anhänge"
     },
     "addItem": {
       "takeoffItem": "Artikel hinzufügen",
@@ -1668,6 +1669,6 @@
     "myContent": "Meine Kataloge",
     "contacts": "Kontakte",
     "sites": "Standorte",
-    "attachments": "[Attachments]"
+    "attachments": "Anhänge"
   }
 }
