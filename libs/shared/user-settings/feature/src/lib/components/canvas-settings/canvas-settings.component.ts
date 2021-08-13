@@ -2,6 +2,7 @@ import { Component, Input, OnChanges, EventEmitter, Output, SimpleChanges } from
 import { CanvasSettings } from '@hcworkspace/data-models/estimate-models';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from "rxjs/operators";
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-canvas-settings',
@@ -14,7 +15,7 @@ export class CanvasSettingsComponent implements OnChanges {
   canvasSettingsForm: FormGroup;
   @Input() canvasSettingsViewModel: CanvasSettings;
   @Output() canvasSettingsChanged: EventEmitter<any> = new EventEmitter<any>();
-
+  @Input() enableAddersElevationFeature$: Observable<boolean>;
   constructor(public formBuilder: FormBuilder) {
   }
 

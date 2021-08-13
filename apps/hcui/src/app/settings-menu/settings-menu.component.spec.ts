@@ -19,6 +19,7 @@ import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { using } from 'jasmine-test-cases';
 import { MepAuthenticateFacade, mepAuthenticateQuery, MepAuthenticateState, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { hot } from 'jasmine-marbles';
 
 @Component({ template: '' })
 class FakeComponent { }
@@ -602,5 +603,15 @@ describe('SettingsMenuComponent', () => {
     expect(userSettings).toBeTruthy();
     expect(menuItemsUnderUserSettingsCog.length).toBe(1);
     expect(menuItemsUnderUserSettingsCog[0].nativeElement.id).toBe('termsMenuLink');
+  });
+
+  describe('enableAddersElevationFeature$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
+        expect(component.isSettingsEnabled$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 });
