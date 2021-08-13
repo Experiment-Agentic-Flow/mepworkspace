@@ -1,4 +1,5 @@
 {
+  "dateFormat": "MM/dd/yyyy",
   "save": "Save",
   "create": "Create",
   "cancel": "Cancel",
@@ -30,6 +31,11 @@
   "keepCreating": "Keep Creating",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
+  "startDate": "Start Date",
+  "endDate": "End Date",
+  "lastVisited": "Last Visited",
+  "modifiedOn": "Modified On",
+  "modifiedBy": "Modified By",
   "allText": "All",
   "estimates": {
     "createEstimate": "Create Estimate",
@@ -66,6 +72,7 @@
     "metricMeasurementUnits": "Metric (centimeters, meters)",
     "imperialMeasurementUnits": "Imperial (feet, inches)",
     "createEstimateButton": "Create estimate",
+    "nameRequired": "Name is required",
     "saveEstimateButton": "Save estimate",
     "estimateNameLength": "Estimate name cannot exceed 100 characters",
     "estimateNameRequired": "Estimate name is required",
@@ -372,8 +379,8 @@
     "graphicalTakeoffSettings": "Graphical Takeoff Settings",
     "contacts": "Contacts",
     "sites": "Sites",
-    "acountManagementNewNavigation":"Manage MyTrimble Account",
-    "tooltip":{
+    "acountManagementNewNavigation": "Manage MyTrimble Account",
+    "tooltip": {
       "mainMenu": "Main menu",
       "home": "Home",
       "help": "Help",
@@ -700,6 +707,7 @@
     "quantityMessage": "Quantity must be a number between -9999999999.999 and 9999999999.999",
     "assemblyQuantityMessage": "Quantity cannot be 0",
     "itemDescriptionRequired": "Description is required",
+    "itemDescriptionMustBeUnique": "Please enter a unique item description",
     "priceValidationMessage": "Price must be a number between 0.00 and 99999.00",
     "priceLaborValidationMessage": "Price/Labor Unit must be a number greater than 0",
     "changeNotSavedMessage": "Changes could not be saved",
@@ -765,7 +773,10 @@
       "deleteItemFromAssembly": "Delete item from assembly?",
       "delete": "Yes, Delete",
       "descriptionRequired": "Description is required",
-      "assemblyDescriptionNotUnique": "Assembly Description must be unique"
+      "assemblyDescriptionNotUnique": "Assembly Description must be unique",
+      "assemblyAddItemSuccess": "Successfully added item to the assembly",
+      "assemblyAddItemFailure": "Failed to add item to the assembly",
+      "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
@@ -804,7 +815,8 @@
     "Custom": "Custom",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
-    "TopazNaElectrical": "Trade Service"
+    "TopazNaElectrical": "Trade Service",
+    "CustomAssembly": "Custom Assembly"
   },
   "takeoff": {
     "countBased": "Count Based",
@@ -844,6 +856,7 @@
       "note": "Note",
       "highlighter": "Highlighter",
       "count": "Count",
+      "length": "Length",
       "currentDrawing": "Current Drawing",
       "pan": "Pan",
       "zoomIn": "Zoom In",
@@ -1647,6 +1660,7 @@
     "finalPricing": "Final Pricing",
     "myContent": "My Content",
     "contacts": "Contacts",
-    "sites": "Sites"
+    "sites": "Sites",
+    "attachments": "Attachments"
   }
 }

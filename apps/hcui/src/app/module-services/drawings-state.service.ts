@@ -8,6 +8,7 @@ import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { TakeoffService } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class DrawingsStateService extends StateService {
@@ -27,6 +28,7 @@ export class DrawingsStateService extends StateService {
   userId$: Observable<string>;
   featureNewApplicationNavigation$: Observable<boolean>;
   featureNewEstimates$: Observable<boolean>;
+  enableNewDrawingList$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -35,6 +37,7 @@ export class DrawingsStateService extends StateService {
     private takeoffService: TakeoffService
   ) {
     super();
+    const environmentFeatures = environment.features;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
@@ -49,6 +52,7 @@ export class DrawingsStateService extends StateService {
     this.featureServerlessConversion$ = licenseFacade.featureServerlessConversion$;
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
     this.featureNewEstimates$ = this.licenseFacade.featureNewEstimates$;
+    this.enableNewDrawingList$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingList || environmentFeatures.drawingList));
   }
 
   clearToken() {

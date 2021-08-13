@@ -3,6 +3,10 @@ import { AnnotationsConstants } from './config/annotation-constants';
 
 export class ObjectUtils {
   static destroy(obj) {
+    if (!obj) {
+      return;
+    }
+
     if (obj.decorations) {
       obj.removeDecorations();
     }

@@ -37,5 +37,13 @@
       "noScale": "No Scale",
       "unitOfMeasurement": "Unit of Measurement"
     }
+  },
+  "newDrawingList": {
+    "name": "Name",
+    "status": "Status",
+    "scale": "Scale",
+    "uploaded": "Uploaded",
+    "uploadDrawing": "Upload Drawing",
+    "dateFormat": "dd/MM/yyyy"
   }
 }

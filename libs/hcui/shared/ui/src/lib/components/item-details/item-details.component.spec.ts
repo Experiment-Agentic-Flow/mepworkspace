@@ -1,16 +1,24 @@
 import { FormBuilder } from '@angular/forms';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { ItemDetailsComponent } from './item-details.component';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { Directive, Input } from '@angular/core';
+import { NgSelectModule } from '@ng-select/ng-select';
+
+@Directive({ selector: '[formGroup]' })
+class FormGroupStubDirective {
+  @Input() formGroup;
+}
 
 describe('ItemDetailsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [ItemDetailsComponent],
+      imports: [TranslocoTestingModule, NgSelectModule],
+      declarations: [ItemDetailsComponent,
+        FormGroupStubDirective
+      ],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));
