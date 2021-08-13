@@ -379,8 +379,8 @@
     "graphicalTakeoffSettings": "Grafische Mengenermittlung Einstellungen",
     "contacts": "Kontakte",
     "sites": "Standorte",
-    "acountManagementNewNavigation":"MyTrimble-Konto verwalten",
-    "tooltip":{
+    "acountManagementNewNavigation": "MyTrimble-Konto verwalten",
+    "tooltip": {
       "mainMenu": "Hauptmenü",
       "home": "Startseite",
       "help": "Hilfe",
@@ -773,7 +773,9 @@
       "deleteItemFromAssembly": "Element aus Baugruppe löschen?",
       "delete": "Ja, löschen",
       "descriptionRequired": "Die Bezeichnung ist erforderlich",
-      "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein"
+      "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein",
+      "assemblyAddItemSuccess": "Element erfolgreich zur Baugruppe hinzugefügt",
+      "assemblyAddItemFailure": "Element konnte nicht zur Baugruppe hinzugefügt werden"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
@@ -850,6 +852,7 @@
       "note": "Hinweis",
       "highlighter": "Textmarker",
       "count": "Anzahl",
+      "length": "Länge",
       "currentDrawing": "Aktuelle Zeichnung",
       "pan": "Schwenken",
       "zoomIn": "Vergrössern",
