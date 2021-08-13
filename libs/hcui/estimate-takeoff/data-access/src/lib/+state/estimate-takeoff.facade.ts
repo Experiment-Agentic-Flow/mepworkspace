@@ -22,6 +22,10 @@ export class EstimateTakeoffFacade {
   estimateItemToCreate$ = this.store.select(estimateTakeoffQuery.getEstimateItemToCreate);
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) { }
 
+  addAssemblyItem(assemblyItem: EstimateLineItem) {
+    this.store.dispatch(EstimateTakeoffActions.addAssemblyItem({ assemblyItem }));
+  }
+
   clearSelectedLineItem() {
     this.store.dispatch(EstimateTakeoffActions.clearSelectedLineItem());
   }

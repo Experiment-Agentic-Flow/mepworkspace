@@ -15,12 +15,12 @@ import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
-import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/utils-common';
 import { BehaviorSubject } from 'rxjs';
 import { CatalogTranslated, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -86,6 +86,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
     };
+
     this.gridOptions.filterRow = {
       visible: true,
       resetOperationText: this.translocoService.translate('estimateTakeoff.grid.options.reset'),
@@ -181,6 +182,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       if (!featureWbs) {
         this.mepGrid.dxGrid.instance.columnOption('workBreakdown1', 'visible', false);
       }
+    });
+  }
+
+  onToolbarPreparing(e) {
+    const items: [{ location: string; template: string; name?: string; click?: any }] = e.toolbarOptions.items;
+
+    items.unshift({
+      location: 'before',
+      template: 'deleteButtonTemplate',
     });
   }
 

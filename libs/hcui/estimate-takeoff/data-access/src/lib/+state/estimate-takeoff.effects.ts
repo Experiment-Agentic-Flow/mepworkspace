@@ -96,7 +96,8 @@ export class EstimateTakeoffEffects {
       ofType(
         EstimateTakeoffActions.updateSelectedLineItemQuantity,
         EstimateTakeoffActions.updateAssemblyItem,
-        EstimateTakeoffActions.deleteAssemblyItem
+        EstimateTakeoffActions.deleteAssemblyItem,
+        EstimateTakeoffActions.addAssemblyItem,
       ),
       withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$),
       filter(([action, selectedEstimateLineItem]) => selectedEstimateLineItem.isAssembly),
@@ -108,7 +109,7 @@ export class EstimateTakeoffEffects {
               return EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess({ calculated: response });
             }),
             catchError(() => {
-              this.toastService.error('Assembly price and labor information could not be calculated');
+              this.toastService.error(this.translocoService.translate('estimateTakeoff.addItem.assemblyPriceLaborCalculationError'));
               return of(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
             })
           );

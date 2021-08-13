@@ -9,6 +9,8 @@
     [panelWidth]="'100%'"
     [showCloseBtn]="true"
     [isHeaderHidden]="false"
+    [showMepBusy]="isSpinnerVisible"
+    [mepBusySize]="'medium'"
   >
     <ng-template #headerTitleTemplate>
       <h2 class="title" id="headerTitle">{{ 'estimateTakeoff.assemblyItemSearch.title' | transloco }}</h2>
@@ -48,12 +50,21 @@
   </mep-slider-panel>
 
   <ng-template #assemblyItemSearch let-dataTest="dataTest">
-    <mep-content-search [attr.data-test]="dataTest" [options]="contentSearchOptions"></mep-content-search>
+    <mep-content-search
+      [attr.data-test]="dataTest"
+      [options]="contentSearchOptions"
+      (searchReady)="onContentSearchReady($event)"
+    ></mep-content-search>
   </ng-template>
   <ng-template #assemblyItemSearchCustomItems>
     <div class="custom-items-search-panel">
       <div>
-        <button type="button" [disabled]="selectedCustomItems.length === 0" class="t-button --small action-item">
+        <button
+          type="button"
+          [disabled]="selectedCustomItems.length === 0"
+          class="t-button --small action-item"
+          (click)="addCustomItemToAssembly()"
+        >
           {{ 'estimateTakeoff.assemblyItemSearch.add' | transloco }}
         </button>
       </div>
@@ -64,6 +75,7 @@
       [isToolbarVisible]="false"
       gridStoreKey="add-assembly-custom-item-grid"
       (selectionChanged)="onCustomItemSelectionChanged($event)"
+      [deselectRow]="shouldDeselectRow"
     ></mep-custom-item-grid>
   </ng-template>
 </div>

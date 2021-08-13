@@ -1,4 +1,5 @@
 {
+  "dateFormat": "dd/MM/yyyy",
   "save": "Enregistrer",
   "create": "Créer",
   "cancel": "Annuler",
@@ -30,6 +31,11 @@
   "keepCreating": "Continuer la création",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
+  "startDate": "Date de début",
+  "endDate": "Date de fin",
+  "lastVisited": "Dernier visité",
+  "modifiedOn": "Modifié le",
+  "modifiedBy": "Modifié par",
   "allText": "Tout",
   "estimates": {
     "createEstimate": "Créer une offre",
@@ -63,9 +69,10 @@
     "dateAndTime": "Date limite pour la remise des offres",
     "select": "Sélectionner",
     "measurementUnits": "Unités de mesure",
-    "metricMeasurementUnits": "Unités de mesure",
+    "metricMeasurementUnits": "Métrique (centimètres, mètres)",
     "imperialMeasurementUnits": "Impériale (pieds, pouces)",
     "createEstimateButton": "Créer une offre",
+    "nameRequired": "Le nom est requis",
     "saveEstimateButton": "Enregistrer l'offre",
     "estimateNameLength": "Le nom de l'offre ne doit pas excéder les 100 caractères",
     "estimateNameRequired": "Le nom de l'offre est requis",
@@ -94,7 +101,14 @@
     "submitDateDisplayFormat": "dd/MM/yyyy",
     "estimateNameLabel": "Nom",
     "estimateNamePlaceholder": "Entrer un nom",
-    "estimateIdPlaceholder": "Entrer un ID d'offre"
+    "estimateIdPlaceholder": "Entrer un ID d'offre",
+    "grid": {
+      "noDataText": "Il n'y a aucune offre! Cliquez sur «Créer» pour créer une offre",
+      "name": "Nom",
+      "estimateId": "Numéro de l'offre",
+      "status": "Statut",
+      "submitByDate": "Date d'échéance de l'offre"
+    }
   },
   "menu": {
     "drawings": "Dessins",
@@ -372,8 +386,8 @@
     "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
     "sites": "Sites",
-    "acountManagementNewNavigation":"Gérer mon compte Trimble",
-    "tooltip":{
+    "acountManagementNewNavigation": "Gérer mon compte Trimble",
+    "tooltip": {
       "mainMenu": "Menu principal",
       "home": "Accueil",
       "help": "Aide",
@@ -692,8 +706,7 @@
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Ajouter",
-    "deleteButtonTooltip": "Supprimer l'article",
-    "selectItemToDeleteAuditTrailButtonTooltip": "Pour supprimer un article, sélectionnez d'abord une ligne",
+    "deleteItemAuditTrailButton": "Supprimer",
     "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
     "discountMultiplierARequiredValue": "Le facteur de réduction est une valeur requise",
     "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
@@ -701,6 +714,7 @@
     "quantityMessage": "La quantité doit être un nombre compris entre -9999999999,999 et 9999999999,999",
     "assemblyQuantityMessage": "Quantité ne peut pas être égale à 0",
     "itemDescriptionRequired": "La description est requise",
+    "itemDescriptionMustBeUnique": "Veuillez entrer une description de l'article unique",
     "priceValidationMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
     "priceLaborValidationMessage": "L'Unité Main d'œuvre / Prix doit être un nombre supérieur à 0",
     "changeNotSavedMessage": "Les modifications n'ont pas pu être enregistrées",
@@ -766,7 +780,10 @@
       "deleteItemFromAssembly": "Supprimer l'article de l'assemblage ?",
       "delete": "Oui, supprimer",
       "descriptionRequired": "La description est requise",
-      "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique"
+      "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique",
+      "assemblyAddItemSuccess": "Article ajouté avec succès dans l'assemblage",
+      "assemblyAddItemFailure": "Erreur lors de l'ajout de l'article dans l'assemblage",
+      "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées."
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
@@ -805,7 +822,8 @@
     "Custom": "Personnaliser",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
-    "TopazNaElectrical": "Trade Service"
+    "TopazNaElectrical": "Trade Service",
+    "CustomAssembly": "Assemblage personnalisé"
   },
   "takeoff": {
     "countBased": "Coût",
@@ -845,6 +863,7 @@
       "note": "Note",
       "highlighter": "Surligneur",
       "count": "Nombre",
+      "length": "Longueur",
       "currentDrawing": "Dessin actuel",
       "pan": "Vue panoramique",
       "zoomIn": "Zoomer",
