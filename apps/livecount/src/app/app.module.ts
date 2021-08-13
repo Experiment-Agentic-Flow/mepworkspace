@@ -78,6 +78,8 @@ import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-p
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedScalesStateService } from './module-services/shared-scales-state.service';
+import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/scales/feature';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -144,6 +146,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
+    { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     NotificationsFacade,
   ],
   bootstrap: [AppComponent],
