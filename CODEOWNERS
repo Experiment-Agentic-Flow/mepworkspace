@@ -41,7 +41,7 @@ apps/livecount/                                                   @@Panthers
 canvaslib/                                                        @@Panthers @@Phoenix william_thomas@trimble.com
 libs/adminpicklist/                                               @@EstimationGroup
 libs/application-settings/                                        @@Quantum @@Phoenix
-libs/canvas/                                                      @@EstimationGroup
+libs/canvas/                                                      @@Panthers @@Phoenix william_thomas@trimble.com
 libs/content-data/                                                @@EstimationGroup
 libs/data-models/                                                 @@EstimationGroup
 libs/gainsight/                                                   @@EstimationGroup
@@ -81,8 +81,7 @@ libs/persist/                                                     @@EstimationGr
 libs/schedule-items/                                              @@EstimationGroup
 libs/share/                                                       @@EstimationGroup
 libs/shared/	                                                    @@EstimationGroup
-libs/shared/annotations/	                                        @@Phoenix
-libs/shared/annotations/feature                                     @@Phoenix @@Galaxy
+libs/shared/annotations/	                                        @@Panthers @@Phoenix @@Galaxy
 libs/shared/drawings                                                @@EstimationGroup @@Galaxy
 libs/shared/canvas-framework/	                                  @@Panthers @@Phoenix william_thomas@trimble.com
 libs/shared/contacts/	                                            @@Bizet
