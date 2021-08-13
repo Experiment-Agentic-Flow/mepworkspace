@@ -1,4 +1,11 @@
 <div class="estimate-grid-container mep-grid mep-grid-list" *transloco="let t; read: 'estimates'">
+  <mep-toolbar
+    id="actionToolBar"
+    [toolbarItems]="toolbarItems"
+    [toolbarHeight]="50"
+    (actionItemClicked)="onActionItemClicked($event)"
+  >
+  </mep-toolbar>
   <mep-grid id="estimateGrid" [gridOptions]="gridOptions"> </mep-grid>
   <div id="noDataContainer" class="hide">
     <div class="no-data-container">
