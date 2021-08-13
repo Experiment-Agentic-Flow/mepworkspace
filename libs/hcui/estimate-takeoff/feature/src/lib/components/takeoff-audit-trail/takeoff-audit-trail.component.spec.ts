@@ -4,6 +4,8 @@ import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
+import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
+import { MockComponent } from 'ng-mocks';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
@@ -28,7 +30,7 @@ describe('TakeoffAuditTrailComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [TakeoffAuditTrailComponent],
+      declarations: [TakeoffAuditTrailComponent, MockComponent(TakeoffAuditTrailGridComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: estimateTakeoffStateServiceStub },

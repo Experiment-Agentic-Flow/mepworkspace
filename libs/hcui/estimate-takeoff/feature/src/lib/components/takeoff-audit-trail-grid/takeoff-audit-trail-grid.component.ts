@@ -158,6 +158,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.mepGrid.dxGrid.instance.columnOption('workBreakdown1', 'visible', false);
       }
     });
+    this.stateService.featureLineItemAttachments$.pipe(takeWhile(() => this.isAlive)).subscribe((featureLineItemAttachments) => {
+      if (!featureLineItemAttachments) {
+        this.mepGrid.dxGrid.instance.columnOption('attachments', 'visible', false);
+      }
+    });
   }
 
   onToolbarPreparing(e) {
