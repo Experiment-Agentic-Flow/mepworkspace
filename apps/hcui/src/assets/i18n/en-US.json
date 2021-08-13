@@ -101,7 +101,14 @@
     "submitDateDisplayFormat": "MM/dd/yyyy",
     "estimateNameLabel": "Name",
     "estimateNamePlaceholder": "Enter name",
-    "estimateIdPlaceholder": "Enter estimate ID"
+    "estimateIdPlaceholder": "Enter estimate ID",
+    "grid": {
+      "noDataText": "There are no Estimates! Click \"Create\" to create an Estimate.",
+      "name": "Name",
+      "estimateId": "Estimate ID",
+      "status": "Status",
+      "submitByDate": "Submit By Date"
+    }
   },
   "menu": {
     "drawings": "Drawings",
