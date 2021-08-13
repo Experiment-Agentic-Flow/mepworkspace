@@ -27,7 +27,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   polarSettingsData: PolarSettings;
   enableNewScalesFeature$: Observable<boolean>;
   popupVisible: boolean;
-  enableSettingsFeature$: Observable<boolean>;
+
   constructor(
     private sharedUserSettingsFacade: SharedUserSettingsFacade,
     private stateService: StateService

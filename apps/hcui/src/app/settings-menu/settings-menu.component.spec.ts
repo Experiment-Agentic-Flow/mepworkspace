@@ -601,10 +601,10 @@ describe('SettingsMenuComponent', () => {
   describe('isSettingsEnabled$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        fixture = TestBed.createComponent(SettingsMenuComponent);
-        component = fixture.componentInstance;
         const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Settings: value } });
+        fixture = TestBed.createComponent(SettingsMenuComponent);
+        component = fixture.componentInstance;
 
         expect(component.isSettingsEnabled$).toBeObservable(hot('a', { a: value }));
       })
