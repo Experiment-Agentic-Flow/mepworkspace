@@ -31,9 +31,6 @@ describe('SettingsManagementComponent', () => {
   const stateServiceStub = {
     get enableNewScalesFeature$() {
       return of(true);
-    },
-    get enableAddersElevationFeature$() {
-      return of(true);
     }
   };
 
