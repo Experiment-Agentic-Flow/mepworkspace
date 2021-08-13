@@ -1,8 +1,9 @@
 import  * as scalesActions from './scales.actions';
 import { createReducer, on, Action } from '@ngrx/store';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 export const SCALES_FEATURE_KEY = 'scales';
 export interface ScalesState {
-  scales: any;
+  scales: Scale[];
   scalesLoaded: boolean;
   error: boolean,
   isSavingScale: boolean,
