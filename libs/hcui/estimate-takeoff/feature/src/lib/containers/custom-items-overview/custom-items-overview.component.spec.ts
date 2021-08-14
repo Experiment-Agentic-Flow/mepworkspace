@@ -19,6 +19,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('CustomItemsOverviewComponent', () => {
   const stateService: StateService = <any>{
@@ -66,6 +67,7 @@ describe('CustomItemsOverviewComponent', () => {
     setIsLineItemDescriptionUniqueError(isExists: boolean) {},
     setIsAssemblyDescriptionUniqueError() {},
     saveLineItem() {},
+    setIsAssemblyDescriptionUniqueError() {}
   };
 
   let toastServiceStub: ToastService = <any>{
@@ -81,6 +83,7 @@ describe('CustomItemsOverviewComponent', () => {
         MockComponent(TakeoffAddCustomItemComponent),
         MockComponent(TakeoffAddItemComponent),
         MockComponent(CustomItemGridComponent),
+        MockComponent(ManageWorkBreakdownsComponent)
       ],
       providers: [
         { provide: StateService, useFactory: () => stateService },

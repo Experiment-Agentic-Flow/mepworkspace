@@ -3,6 +3,7 @@ import { WbsMetadata } from '../wbs/wbs-metadata';
 import { Catalog } from '../catalog';
 
 export interface EstimateLineItem {
+  attachments?: number;
   annotationGroupId?: string;
   catalog: Catalog;
   catalogNumber?: string;
