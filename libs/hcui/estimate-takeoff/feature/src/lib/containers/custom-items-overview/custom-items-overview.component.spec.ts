@@ -66,8 +66,7 @@ describe('CustomItemsOverviewComponent', () => {
     isLineItemDescriptionUniqueError$: EMPTY,
     setIsLineItemDescriptionUniqueError(isExists: boolean) {},
     setIsAssemblyDescriptionUniqueError() {},
-    saveLineItem() {},
-    setIsAssemblyDescriptionUniqueError() {}
+    saveLineItem() {}
   };
 
   let toastServiceStub: ToastService = <any>{
