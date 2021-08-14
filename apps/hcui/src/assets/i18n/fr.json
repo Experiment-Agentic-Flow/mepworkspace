@@ -111,6 +111,9 @@
     }
   },
   "projects": {
+    "create": "Créer",
+    "project": "Projet",
+    "estimate": "Offre",
     "createProject": "Créer un projet",
     "projectNameLabel": "Nom",
     "projectNamePlaceholder": "Entrer un nom",

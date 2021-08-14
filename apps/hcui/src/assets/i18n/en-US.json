@@ -111,9 +111,12 @@
     }
   },
   "projects": {
+    "create": "Create",
+    "project": "Project",
+    "estimate": "Estimate",
     "createProject": "Create Project",
-    "projectNameLabel": "Project",
-    "projectNamePlaceholder": "Enter Name",
+    "projectNameLabel": "Name",
+    "projectNamePlaceholder": "Enter name",
     "projectDescription": "Description",
     "projectDescriptionPlaceholder": "Enter description",
     "startDate": "Start Date",

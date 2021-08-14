@@ -5,6 +5,7 @@ import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CreateProjectComponent } from './create-project.component';
+import { using } from 'jasmine-test-cases';
 
 describe('CreateProjectComponent', () => {
   let component: CreateProjectComponent;
@@ -56,5 +57,24 @@ describe('CreateProjectComponent', () => {
     element.focus = jasmine.createSpy('focus');
     fixture.componentInstance.onShown();
     expect(element.focus).toHaveBeenCalled();
-  })
+  });
+
+  describe('submitForm', () => {
+
+    using.cases(
+      ['Enter', 'test', 1],
+      ['Enter', 'projectDescription', 0],
+      ['Backspace', 'projectDescription', 0],
+      ['Backspace', 'test', 0]
+    ).
+    it('should call closePopUp [times] number of times',
+      (keyPressed: string, focusId: string, times: number) => {
+      const popSpy = spyOn(component, "closePopUp");
+      const event = {key: keyPressed, target: {id: focusId}};
+
+      component.submitForm(event);
+
+      expect(popSpy).toHaveBeenCalledTimes(times);
+    });
+  });
 });
