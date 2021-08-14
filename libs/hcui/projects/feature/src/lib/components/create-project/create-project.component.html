@@ -22,7 +22,7 @@
 
     <div id="projectPopupContent" *dxTemplate="let data of 'content'">
       <dx-scroll-view [height]="'auto'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
-        <form [formGroup]="projectForm" id="formProject">
+        <form [formGroup]="projectForm" id="formProject" (keyup)="submitForm($event)">
           <input type="hidden" name="id" formControlName="id" />
           <div class="form-group">
             <label class="theme-input-label t-input-required-asterisk">{{ t('projects.projectNameLabel') }}</label>
@@ -34,6 +34,7 @@
               formControlName="projectName"
               [placeholder]="t('projects.projectNamePlaceholder')"
               clearButton
+              maxlength="255"
             />
           </div>
 

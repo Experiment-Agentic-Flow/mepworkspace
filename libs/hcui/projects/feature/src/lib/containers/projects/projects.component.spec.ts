@@ -1,14 +1,13 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockComponent } from 'ng-mocks';
-
 import { BusyDirective } from '@hcworkspace/utils-common';
 import { ProjectsComponent } from './projects.component';
 import { MockComponent } from 'ng-mocks';
 import { CreateProjectComponent } from '../../components/create-project/create-project.component';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { of } from 'rxjs';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
@@ -16,46 +15,69 @@ describe('ProjectsComponent', () => {
 
   @Directive({ selector: '[mepBusy]' })
   class BusyStubDirective {
-  @Input() mepBusy;
-  @Input() mepBusySize;
-}
+    @Input() mepBusy;
+    @Input() mepBusySize;
+  }
 
   const projectsGridConfigStub = {
     getGridOptions() {
-        return {
+      return {
         editing: {
-          mode:"",
-          refreshMode:""
+          mode: '',
+          refreshMode: '',
         },
         scrolling: {
-          showScrollbar:"",
-          rowRenderingMode: "",
-          mode: ""
+          showScrollbar: '',
+          rowRenderingMode: '',
+          mode: '',
         },
-        paging:{
-          pageSize: 0
+        paging: {
+          pageSize: 0,
         },
-        toolbarOptions:{
+        toolbarOptions: {
           visible: false,
-          items:[]
+          items: [],
         },
         remoteOperations: false,
         wordWrapEnabled: false,
-        hoverStateEnabled: false
+        hoverStateEnabled: false,
+      };
+    },
+  };
 
-      } 
-    }
-  }
+  const translocoServiceStub: TranslocoService = <any>{
+    translateObject() {
+      return {};
+    },
+    translate(item) {
+      return item;
+    },
+    getActiveLang() {
+      return '';
+    },
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [],
-      declarations: [ ProjectsComponent, MockComponent(CreateProjectComponent), MockComponent(BusyDirective), MockComponent(MEPGridComponent) ],
+      imports: [TranslocoTestingModule],
+      declarations: [
+        ProjectsComponent,
+        MockComponent(CreateProjectComponent),
+        MockComponent(BusyDirective),
+        MockComponent(MEPGridComponent),
+      ],
       providers: [
         { provide: ProjectsGridConfig, useFactory: () => projectsGridConfigStub },
-      ]
-    })
-    .compileComponents();
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -70,74 +92,82 @@ describe('ProjectsComponent', () => {
 
   describe('constructor', () => {
     it('should configure the Grid Options', () => {
-
-      expect(component.gridOptions).toEqual(jasmine.objectContaining({
-        editing:{
-          mode: 'cell',
-          refreshMode: 'repaint'
-        },
-        scrolling:{
-          showScrollbar: 'onHover',
-          rowRenderingMode: "",
-          mode: ""
-        },
-        remoteOperations: true,
-        paging: {
-          pageSize: 100
-        },
-        wordWrapEnabled: true,
-        hoverStateEnabled: true,
-        
-      }));
+      expect(component.gridOptions).toEqual(
+        jasmine.objectContaining({
+          editing: {
+            mode: 'cell',
+            refreshMode: 'repaint',
+          },
+          scrolling: {
+            showScrollbar: 'onHover',
+            rowRenderingMode: '',
+            mode: '',
+          },
+          remoteOperations: true,
+          paging: {
+            pageSize: 100,
+          },
+          wordWrapEnabled: true,
+          hoverStateEnabled: true,
+        })
+      );
     });
- 
+
     it('should configure the ToolBar on the Grid', () => {
-
       expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
-      expect(component.gridOptions.toolbarOptions.items[0]).toEqual(jasmine.objectContaining({
-        template: 'deleteAction',         
-        location: 'after'     
-      }));
-      expect(component.gridOptions.toolbarOptions.items[1]).toEqual(jasmine.objectContaining({
-        template: 'editAction',    
-        location: 'after'
-      }));
-      expect(component.gridOptions.toolbarOptions.items[2]).toEqual(jasmine.objectContaining({
-        template: 'dropDownButtonAction',
-        location: 'after',
-        text: "Create",
-      }));
-      expect(component.gridOptions.toolbarOptions.items[2].items[0]).toEqual(jasmine.objectContaining(
-          {
-            id: "projectMenuItem",
-            text: "Project",  
-          }
-      ));
-      expect(component.gridOptions.toolbarOptions.items[2].items[1]).toEqual(jasmine.objectContaining(
-        {
-          id: "estimateMenuItem",
-          text: "Estimate",
-        }));
+      expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
+        jasmine.objectContaining({
+          template: 'deleteAction',
+          location: 'after',
+        })
+      );
+      expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
+        jasmine.objectContaining({
+          template: 'editAction',
+          location: 'after',
+        })
+      );
+      expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
+        jasmine.objectContaining({
+          template: 'dropDownButtonAction',
+          location: 'after',
+          text: 'projects.create',
+        })
+      );
+      expect(component.gridOptions.toolbarOptions.items[2].items[0]).toEqual(
+        jasmine.objectContaining({
+          id: 'projectMenuItem',
+          text: 'projects.project',
+        })
+      );
+      expect(component.gridOptions.toolbarOptions.items[2].items[1]).toEqual(
+        jasmine.objectContaining({
+          id: 'estimateMenuItem',
+          text: 'projects.estimate',
+        })
+      );
     });
 
-    it('should set the datasource to the test data', () => {     
-      expect(component.gridOptions.dataSource[0].name).toEqual("Westminster Building");
-      expect(component.gridOptions.dataSource[1].name).toEqual("Project 1");
-      expect(component.gridOptions.dataSource[2].name).toEqual("Project 2");
-      expect(component.gridOptions.dataSource[3].name).toEqual("Project 3");
-      expect(component.gridOptions.dataSource[4].name).toEqual("Project 4");
+    it('should set the datasource to the test data', () => {
+      expect(component.gridOptions.dataSource[0].name).toEqual('Westminster Building');
+      expect(component.gridOptions.dataSource[1].name).toEqual('Project 1');
+      expect(component.gridOptions.dataSource[2].name).toEqual('Project 2');
+      expect(component.gridOptions.dataSource[3].name).toEqual('Project 3');
+      expect(component.gridOptions.dataSource[4].name).toEqual('Project 4');
     });
   });
 
   describe('DropDownButton Toolbar Item', () => {
-    it('Project item should set isCreateProjectPopupVisible to true', () => {   
+    it('Project item should set isCreateProjectPopupVisible to true', () => {
       component.isCreateProjectPopUpVisible = false;
       component.gridOptions.toolbarOptions.items[2].items[0].itemClicked('test');
       expect(component.isCreateProjectPopUpVisible).toEqual(true);
     });
 
-    it('Estimate item should throw not implemented error', () => {     
-      expect(component.gridOptions.toolbarOptions.items[2].items[1].itemClicked).toThrowError("Method not implemented.")
+    it('Estimate item should throw not implemented error', () => {
+      expect(component.gridOptions.toolbarOptions.items[2].items[1].itemClicked).toThrowError(
+        'Method not implemented.'
+      );
     });
   });
 

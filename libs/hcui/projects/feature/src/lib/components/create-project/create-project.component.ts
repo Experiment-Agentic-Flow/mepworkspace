@@ -5,7 +5,7 @@ import { FormBuilder, FormGroup } from '@angular/forms';
   selector: 'mep-create-project',
   templateUrl: './create-project.component.html',
   styleUrls: ['./create-project.component.scss']
-})  
+})
 export class CreateProjectComponent implements OnInit {
 
   @Input() isPopUpVisible: boolean;
@@ -31,11 +31,17 @@ export class CreateProjectComponent implements OnInit {
 
   }
 
+  submitForm(event) {
+    if(event.key === "Enter" && event.target.id !== "projectDescription") {
+      // change to match submit logic once implemented
+      this.closePopUp();
+    }
+  }
+
   closePopUp() {
     this.close.emit(false);
     this.projectForm.reset();
   }
-
 
   onShown() {
     this.projectNameInput.nativeElement.focus();
