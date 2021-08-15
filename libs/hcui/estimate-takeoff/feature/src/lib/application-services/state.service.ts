@@ -18,6 +18,7 @@ export abstract class StateService {
   abstract featureFavoriteListMgmt$: Observable<boolean>;
   abstract isSwissRegion$: Observable<boolean>;
   abstract featureWBS$: Observable<boolean>;
+  abstract featureLineItemAttachments$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
   abstract deletedWbsNodes$: Observable<WbsNode[]>;
   abstract wbsLastCreatedNode$: Observable<WbsNode>;
