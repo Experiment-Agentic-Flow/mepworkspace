@@ -11,7 +11,6 @@ import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audi
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { ToastService } from '@hcworkspace/utils-common';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
