@@ -58,6 +58,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       customerWbsNodes$: of(),
       deletedWbsNodes$: of(),
       isDuplicateRowAuditTrailEnabled$: of(),
+      featureLineItemAttachments$: of(),
     };
 
     const toastServiceStub = MockService(ToastService);
@@ -615,6 +616,21 @@ describe('TakeoffAuditTrailGridComponent', () => {
     fixture.detectChanges();
 
     expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('workBreakdown1', 'visible', false);
+  });
+
+  it('should hide `attachments` column when featureLineItemAttachments$ is false', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureLineItemAttachments$ = of(false);
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+
+    const dataGridStub = { dxGrid: { instance: { columnOption: jasmine.createSpy('columnOption') } } };
+    Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
+
+    fixture.detectChanges();
+
+    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('attachments', 'visible', false);
   });
 
   it('should provide a storage key for saving grid state that is unique for the user and the audit trail grid', () => {

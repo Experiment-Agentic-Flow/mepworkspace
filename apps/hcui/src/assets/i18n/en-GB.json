@@ -757,7 +757,8 @@
       },
       "workBreakdown": "Work Breakdown",
       "drawing": "Drawing",
-      "noDrawing": "No drawing"
+      "noDrawing": "No drawing",
+      "attachments": "Attachments"
     },
     "addItem": {
       "takeoffItem": "Takeoff Item",
