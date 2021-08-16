@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, isDevMode } from '@angular/core';
 import { EstimateLineItem, EstimateLineItemCreationConfig, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
@@ -164,6 +164,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   }
 
   onAddAssemblyItemClicked() {
+    if(isDevMode()) console.log("add assembly item clicked");
     this.isAssemblyItemSearchActive = true;
   }
 
