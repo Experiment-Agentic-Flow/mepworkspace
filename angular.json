@@ -60,8 +60,6 @@
               "node_modules/jquery/dist/jquery.min.js",
               "node_modules/lodash/lodash.min.js",
               "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js",
-              "node_modules/fabric/dist/fabric.min.js",
-              "canvaslib/dist/mep.canvas.js",
               "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
             ],
             "stylePreprocessorOptions": {
@@ -796,7 +794,7 @@
             "aot": false,
             "assets": ["apps/livecountcustomelements/src/assets"],
             "styles": ["apps/livecountcustomelements/src/styles.scss"],
-            "scripts": ["canvaslib/dist/mep.canvas.js"],
+            "scripts": [],
             "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
           },
           "configurations": {
@@ -4887,9 +4885,7 @@
               "node_modules/ngx-extended-pdf-viewer/assets/pdf.js",
               "node_modules/ngx-extended-pdf-viewer/assets/viewer.js",
               "node_modules/lodash/lodash.min.js",
-              "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js",
-              "node_modules/fabric/dist/fabric.min.js",
-              "canvaslib/dist/mep.canvas.js"
+              "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js"
             ],
             "stylePreprocessorOptions": {
               "includePaths": ["apps/contentbrowser/src/styles"]
