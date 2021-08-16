@@ -1,4 +1,4 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 
 import { EstimateGridComponent } from './estimate-grid.component';
 import { of } from 'rxjs';
@@ -10,6 +10,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { By } from '@angular/platform-browser';
 import { MockComponent } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { CreateEstimateComponent } from '../create-estimate/create-estimate.component';
 
 describe('EstimateGridComponent', () => {
   const gridConfigFactoryStub = {
@@ -91,7 +92,7 @@ describe('EstimateGridComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [EstimateGridComponent, MockComponent(MEPGridComponent)],
+      declarations: [EstimateGridComponent, MockComponent(MEPGridComponent), MockComponent(CreateEstimateComponent)],
       providers: [
         { provide: EstimateGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
@@ -169,5 +170,35 @@ describe('EstimateGridComponent', () => {
 
       expect(fixture.debugElement.query(By.css('.dx-datagrid-nodata'))).toEqual(null);
     }));
+
+    it('createEstimate should set isCreateEstimatePopUpVisible to true', () => {
+      const testFixture = TestBed.createComponent(EstimateGridComponent);
+      const component = testFixture.componentInstance;
+
+      component.createEstimate();
+
+      expect(component.isCreateEstimatePopUpVisible).toBeTruthy();
+    });
+
+    it('onClosePopup should set isCreateEstimatePopUpVisible to false', () => {
+      const testFixture = TestBed.createComponent(EstimateGridComponent);
+      const component = testFixture.componentInstance;
+
+      component.onClosePopup();
+
+      expect(component.isCreateEstimatePopUpVisible).toBeFalsy();
+    });
+  });
+
+  describe('onActionItemClicked()', () => {
+    it('should call createEstimate() if action is create', () => {
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      const addSpy = spyOn(component, 'createEstimate');
+
+      component.onActionItemClicked('create');
+
+      expect(addSpy).toHaveBeenCalled();
+    });
   });
 });
