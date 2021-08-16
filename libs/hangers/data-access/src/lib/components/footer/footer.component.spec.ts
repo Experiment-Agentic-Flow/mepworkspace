@@ -7,9 +7,10 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { HangersState } from '../../+state/hangers.reducer';
-import { getValidSelection } from '../../+state/hangers.selectors';
+import { getDistributionPreferences, getValidSelection } from '../../+state/hangers.selectors';
 import { FooterComponent } from './footer.component';
 import { DotNetRequestMessageService } from 'web-browser-bridge';
+import { DistributionPreferences } from '../../models/distribution-preferences.model';
 
 
 const mockedState = {
@@ -86,6 +87,7 @@ describe('FooterComponent', () => {
     fixture = TestBed.createComponent(FooterComponent);
     component = fixture.componentInstance;
     store.overrideSelector(getValidSelection, true);
+    store.overrideSelector(getDistributionPreferences, <DistributionPreferences>{distanceFromFitting: 100, equalDistances: true, tableId: "3"})
     fixture.detectChanges();
   });
 
