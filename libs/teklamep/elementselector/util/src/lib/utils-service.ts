@@ -54,7 +54,7 @@ export class UtilsService {
 
     return !productLine || !fitting
       ? of({ components, selectableItems: {} })
-      : this.service.getCollectionList(fitting, productLine).pipe(
+      : this.service.getCollectionList(fitting, discipline,shape, productLine).pipe(
           map((data) => {
             components = data;
 
@@ -98,7 +98,7 @@ export class UtilsService {
         }
         let fittingsMap: Map<string, Property[]>;
         // getting the right fittings map
-        if (!UserConfig.Category || UserConfig.Category !== UserConfig.PipesCategory) {
+        if (!UserConfig.Category || UserConfig.Category !== UserConfig.OpenMode) {
           fittingsMap = pipeFittingsCategories;
         } else {
           fittingsMap = pipeCategories;

@@ -18,6 +18,7 @@ export abstract class StateService {
   abstract featureFavoriteListMgmt$: Observable<boolean>;
   abstract isSwissRegion$: Observable<boolean>;
   abstract featureWBS$: Observable<boolean>;
+  abstract featureLineItemAttachments$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
   abstract deletedWbsNodes$: Observable<WbsNode[]>;
   abstract wbsLastCreatedNode$: Observable<WbsNode>;
@@ -32,8 +33,6 @@ export abstract class StateService {
   abstract allDrawings$: Observable<Drawing[]>;
   abstract isCustomizeAssemblyEnabled$: Observable<boolean>;
   abstract selectedDrawing$: Observable<Drawing>;
-  abstract prepareWbsNodeCreation(nodeName: string);
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
-  abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode);
   abstract toggleManageWbsSlider(isOpened: boolean);
 }

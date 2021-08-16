@@ -5,29 +5,17 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import { MockService } from 'ng-mocks';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
-    let estimateItemService: EstimateLineItemService = <any>{
-      addItem() {},
-      createLuckinsItemWithPrice() {},
-      createEstimateLineItem() {},
-      deleteEstimateLineItem() {},
-      calculateAssemblyPriceLabor() {
-        return of();
-      },
-      updateEstimateLineItemQuantity() {
-        return of();
-      },
-      reloadItems() {},
-    };
     const estimateItemServiceStub = MockService(EstimateLineItemService, {
       calculateAssemblyPriceLabor() {
         return EMPTY;
@@ -55,6 +43,12 @@ describe('EstimateTakeoffEffects', () => {
       error(message: string) {},
     };
 
+    const licenseFacadeStub = MockService(LicenseFacade, {
+      get featureWBS$() {
+        return of(true);
+      },
+    });
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -63,6 +57,7 @@ describe('EstimateTakeoffEffects', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -246,16 +241,25 @@ describe('EstimateTakeoffEffects', () => {
         .and.returnValue(throwError(errorMessage));
       lineItemfacade.selectedLineItem$ = of(<any>{ isAssembly: true });
 
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').withArgs('estimateTakeoff.addItem.assemblyPriceLaborCalculationError').and.returnValue('Assembly Price Labor Calculation Error');
+
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+
       const effect = TestBed.inject(EstimateTakeoffEffects);
       actions$.next(EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 3 }));
 
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'error');
+      
 
+      const emits = [];
       effect.calculateAssemblyPriceLabour$.subscribe((action) => {
-        expect(createToastSpy).toHaveBeenCalledTimes(1);
-        expect(action).toEqual(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
+        emits.push(action);
       });
+
+      
+      expect(emits[0]).toEqual(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
+      expect(toastService.error).toHaveBeenCalledWith('Assembly Price Labor Calculation Error');
     });
 
     it('should dispatch a failure action when the calculation failed', () => {
@@ -479,6 +483,69 @@ describe('EstimateTakeoffEffects', () => {
           { id: '1234', quantity: 5 },
         ],
       });
+    });
+  });
+
+  describe('calculateAssemblyPriceLabour$ with addAssemblyItem', () => {
+    it('should calculate assembly price/labor information for the selected assembly when the assembly item is added', () => {
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
+
+      estimateItemService.calculateAssemblyPriceLabor = jasmine
+        .createSpy('calculateAssemblyPriceLabor')
+        .and.returnValue(of({}));
+      lineItemfacade.selectedLineItem$ = of(<any>{
+        quantity: 1,
+        isAssembly: true,
+        children: [
+          { id: '123', quantity: 3 },
+          { id: '1234', quantity: 5 },
+          { id: '12345', quantity: 10 },
+        ],
+      });
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+      effect.calculateAssemblyPriceLabour$.subscribe(
+        () => {},
+        () => {}
+      );
+      actions$.next(
+        EstimateTakeoffActions.addAssemblyItem({ assemblyItem: <EstimateLineItem>{ id: '12345', quantity: 10 } })
+      );
+
+      expect(estimateItemService.calculateAssemblyPriceLabor).toHaveBeenCalledWith(1, {
+        quantity: 1,
+        isAssembly: true,
+        children: [
+          { id: '123', quantity: 3 },
+          { id: '1234', quantity: 5 },
+          { id: '12345', quantity: 10 },
+        ],
+      });
+    });
+  });
+  
+  describe('saveLineItem$', () => {
+    it('should dispatch cacheLineItemToCreate action when featureWbs is true', () => {
+      actions$.next(EstimateTakeoffActions.saveLineItem({ node: <any>{}, estimateItem: <any>{}, featureWbs: true }));
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.saveLineItem$.subscribe((result) => emits.push(result));
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.cacheLineItemToCreate({ lineItem: <any>{}, node: <any>{} }));
+    });
+
+    it('should dispatch createLineItem action when featureWbs is false', () => {
+      actions$.next(EstimateTakeoffActions.saveLineItem({ node: <any>{}, estimateItem: <any>{}, featureWbs: false }));
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.saveLineItem$.subscribe((result) => emits.push(result));
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.createLineItem({ item: <any>{} }));
     });
   });
 });

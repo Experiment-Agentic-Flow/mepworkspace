@@ -1,4 +1,12 @@
-<div class="row" id="select-drawings-row" [ngClass]="{ 'drawing-large': !(showSelectSystems$ | async) }">
+<div *ngIf="enableNewDrawingList$ | async">
+<div class="row">
+  <div class="col">
+    <dx-switch [value]="drawingFeatureSwitch " class="switch-position" (onValueChanged)="onSwitchDrawingPage($event)">
+    </dx-switch>
+  </div>
+</div>
+<mep-new-drawing-list *ngIf="drawingFeatureSwitch "></mep-new-drawing-list>
+<div class="row" id="select-drawings-row" *ngIf="!drawingFeatureSwitch "  [ngClass]="{ 'drawing-large': !(showSelectSystems$ | async) }">
   <div class="col">
     <div class="card mx-auto upload-card">
       <div class="card-body">
@@ -8,7 +16,8 @@
           </div>
         </div>
         <div class="uploader-holder">
-          <mep-file-upload
+
+        <mep-file-upload *ngIf="!(serverlessConversionFeatureFlag$ | async)"
             [uploadUrl]="uploadUrl"
             [httpHeaders]="headers$ | async"
             (uploadStarted)="fileUploadStarted()"
@@ -18,6 +27,22 @@
             (uploadInvalidType)="fileUploadInvalidType($event)"
           >
           </mep-file-upload>
+
+          <mep-file-upload-serverless  *ngIf="serverlessConversionFeatureFlag$ | async"
+            [estimateId]="this.selectedEstimate.id"
+            [pendingConversions]="pendingConversions$ | async"
+            [conversionResults]="conversionResults$ | async"
+            [httpHeaders]="headers$ | async"
+            (uploadStarted)="fileUploadStarted()"
+            (uploadAborted)="fileUploadAborted()"
+            (uploaded)="fileUploadComplete($event)"
+            (uploadError)="fileUploadError($event)"
+            (uploadInvalidType)="fileUploadInvalidType($event)"
+            (requestUpload)="requestUpload($event)"
+            (queryUpload)="queryUpload($event)"
+          >
+          </mep-file-upload-serverless>
+
         </div>
         <div class="row search-list-holder">
           <div class="col">
@@ -80,7 +105,7 @@
     </div>
   </div>
 </div>
-
+</div>
 <div *ngIf="!(isNewApplicationNavigationEnabled$ | async)" class="footer">
   <div class="drawing-list-actions" *ngIf="canShowDrawingActionPanel$ | async">
     <mep-drawing-list-actions  (cancelDrawingListPanel)="oncancelDrawingListPanel($event)"></mep-drawing-list-actions>

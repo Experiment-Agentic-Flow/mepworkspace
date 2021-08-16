@@ -68,7 +68,7 @@ describe('DrawingListComponent', () => {
         const stateServiceStub = {
             canDeleteDrawing: () => of(false),
             enableMultiSelection$: of(true),
-            enableReordering$: of(true)
+            enableReordering$: of(true),
         };
 
         TestBed.configureTestingModule({
@@ -761,5 +761,5 @@ describe('DrawingListComponent', () => {
             // Assert
             expect(setSelectedDrawingIdsSpy).toHaveBeenCalledWith([]);
         });
-    })
+    });
 });

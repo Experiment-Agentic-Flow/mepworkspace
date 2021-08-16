@@ -1,4 +1,4 @@
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 describe('EstimateTakeoff Actions', () => {
@@ -41,14 +41,32 @@ describe('EstimateTakeoff Actions', () => {
   });
 
   it('should return setLineItemDescriptionUniqueError action', () => {
-    expect(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({isError:true}).type).toBe(
+    expect(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }).type).toBe(
       '[EstimateTakeoff] Set Line Item Description Unique Error'
     );
   });
 
   it('should return deleteAssemblyItem action', () => {
     expect(EstimateTakeoffActions.deleteAssemblyItem({ assemblyItem: <EstimateLineItem>{} }).type).toBe(
-      '[EstimateTakeoff]  Deleting an Assembly Item'
+      '[EstimateTakeoff] Deleting an Assembly Item'
+    );
+  });
+
+  it('should return cacheLineItemToCreate action', () => {
+    expect(EstimateTakeoffActions.cacheLineItemToCreate({ lineItem: <EstimateLineItem>{}, node: <WbsNode>{} }).type).toBe(
+      '[EstimateTakeoff] Cache Line Item To Create'
+    );
+  });
+
+  it('should return saveLineItem action', () => {
+    expect(EstimateTakeoffActions.saveLineItem({ node: <WbsNode>{}, estimateItem: <EstimateLineItem>{}, featureWbs: true }).type).toBe(
+      '[EstimateTakeoff] Save Line Item'
+    );
+  });
+
+  it('should return addAssemblyItem action', () => {
+    expect(EstimateTakeoffActions.addAssemblyItem({ assemblyItem: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff]  Add an Assembly Item'
     );
   });
 });
