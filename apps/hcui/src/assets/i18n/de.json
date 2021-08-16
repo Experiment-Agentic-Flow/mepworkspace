@@ -367,6 +367,7 @@
     "nextTakeOff": "Weiter: Stückliste erstellen",
     "calibrate": {
       "title": "Zeichnung kalibrieren",
+      "titleWorkspace": "Arbeitsbereich kalibrieren",
       "message": "Klicken Sie auf die Zeichnung, um die Entfernung zwischen zwei bekannten Punkten einzuzeichnen.",
       "labelUS": "Entfernung in Fuss",
       "labelMetric": "Entfernung in Metern",
