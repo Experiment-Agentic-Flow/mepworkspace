@@ -53,7 +53,6 @@ import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AccessGuard } from './services/guards/access.guard';
 import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feature';
-import { CanvasFrameworkResolver } from '@hcworkspace/canvas';
 import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
@@ -235,7 +234,7 @@ const appRoutes: Routes = [
       ScheduleItemsSavingGuard,
       TakeoffGuard,
     ],
-    resolve: { TakeoffResolverService, canvasFramework: CanvasFrameworkResolver },
+    resolve: { TakeoffResolverService },
     data: {
       estimateV1Guard: {
         routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
@@ -299,7 +298,7 @@ const appRoutes: Routes = [
       },
       menuType: MenuType.Estimates,
     },
-    resolve: { WbsNodesResolverService, canvasFramework: CanvasFrameworkResolver },
+    resolve: { WbsNodesResolverService },
   },
   {
     path: 'summary',
