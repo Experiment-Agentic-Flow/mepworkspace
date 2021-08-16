@@ -200,16 +200,19 @@ describe('WorkspaceUtil', () => {
       const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(2);
       const updatedConnectedLine = WorkspaceUtil.updateAnnotationsScale(connectedLine, {});
 
-      updatedConnectedLine.forEach((ann) => {
-        expect(ann.detailScaleMultiplier).toEqual(23.489);
-        expect(ann.length).toEqual(4.123);
-        expect(ann.rawLength).toEqual(5.789);
+      updatedConnectedLine
+        .filter((a) => a.type === 'line')
+        .forEach((ann) => {
+          expect(ann.detailScaleMultiplier).toEqual(23.489);
+          expect(ann.length).toEqual(4.123);
+          expect(ann.rawLength).toEqual(5.789);
 
-        expect(Calculate.getScaledLineLengths).toHaveBeenCalledWith(ann);
-      });
+          expect(Calculate.getScaledLineLengths).toHaveBeenCalledWith(ann);
+        });
 
       const dimensions = [
         AnnotationsHelper.generateAnnotationObject({
+          type: 'line',
           groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
         }),
       ];
@@ -328,8 +331,9 @@ describe('WorkspaceUtil', () => {
 
       annotations.forEach((ann) => {
         expect(ann.workspaceId).toEqual(workspace.id);
-        expect(WorkspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith([ann], workspace.detailScale);
       });
+
+      expect(WorkspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith(annotations, workspace.detailScale);
 
       expect([...modifiedAnnotations]).toEqual(annotations);
     });
@@ -348,14 +352,17 @@ describe('WorkspaceUtil', () => {
 
       annotations.forEach((ann) => {
         expect(ann.workspaceId).toEqual(null);
-        expect(WorkspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith([ann], null);
       });
+
+      expect(WorkspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith(annotations, null);
 
       expect([...modifiedAnnotations]).toEqual(annotations);
     });
 
     it('should not update detailScaleMultiplier for workspace annotations when modify a workspace', () => {
-      const rectangleWorkspace = AnnotationsHelper.generateRectangleWorkspace();
+      const rectangleWorkspace = AnnotationsHelper.generateRectangleWorkspace() as any;
+
+      workspace.detailScale = {};
 
       spyOn(Selector, 'getAnnotationsByWorkspaceId').and.returnValue([]);
       spyOn(WorkspaceUtil, 'getCollidingObjects').and.returnValue([rectangleWorkspace]);
@@ -363,7 +370,8 @@ describe('WorkspaceUtil', () => {
       const modifiedAnnotations = WorkspaceUtil.updateWorkspaceOnObjects([workspace]);
 
       expect([...modifiedAnnotations]).toEqual([rectangleWorkspace]);
-      expect(WorkspaceUtil.updateAnnotationsScale).not.toHaveBeenCalled();
+      expect(WorkspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith([], {});
+      expect(WorkspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith([], null);
     });
   });
 });
