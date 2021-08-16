@@ -19,7 +19,9 @@ export class CanvasAnnotationToolbarPage {
   dimensionAnnotationButton = element(by.id('canvasToolDimensionLine'));
   lineHighlighterAnnotationButton = element(by.id('canvasHighlighterLine'));
   rectangularWorkspaceAnnotationButton = element(by.id('canvasRectangleWorkspace'));
-
+  polygonWorkspaceAnnotationButton = element(by.id('canvasPolygonWorkspace'));
+  manualCountAnnotationButton = element(by.id('canvasToolManualCount'));
+  
   public async GetToolTipCanvasAnnotationToolbar(annotation) {
     let toolTip = '';
 
@@ -44,6 +46,12 @@ export class CanvasAnnotationToolbarPage {
         break;
       case 'rectangularWorkspace':
         toolTip = await this.EventHandler.GetElementAttribute(this.rectangularWorkspaceAnnotationButton, 'title');
+        break;
+      case 'polygonWorkspace':
+        toolTip = await this.EventHandler.GetElementAttribute(this.polygonWorkspaceAnnotationButton, 'title');
+        break;
+      case 'manualCount':
+        toolTip = await this.EventHandler.GetElementAttribute(this.manualCountAnnotationButton, 'title');
         break;
       default:
         console.log('Annotation Type is invalid !!!' + annotation);
@@ -75,6 +83,12 @@ export class CanvasAnnotationToolbarPage {
         break;
       case 'rectangularWorkspace':
         await this.EventHandler.Click(this.rectangularWorkspaceAnnotationButton);
+        break;
+      case 'polygonWorkspace':
+        await this.EventHandler.Click(this.polygonWorkspaceAnnotationButton);
+        break;
+      case 'manualCount':
+        await this.EventHandler.Click(this.manualCountAnnotationButton);
         break;
       default:
         console.log('Annotation Type is invalid !!!' + annotationType);

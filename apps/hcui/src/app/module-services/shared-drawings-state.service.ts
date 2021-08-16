@@ -3,14 +3,13 @@ import { Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/shared/drawings/feature';
 import { TakeoffService } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { map } from 'rxjs/operators';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-
-
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access'
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
   lcFeatures$: Observable<boolean>;
   enableMultiSelection$: Observable<boolean> = of(false);
   enableReordering$: Observable<boolean> = of(false);
+  enableNewDrawingList$: Observable<boolean>;
   constructor( 
     private takeoffService: TakeoffService,
     private licenseFacade:LicenseFacade, 

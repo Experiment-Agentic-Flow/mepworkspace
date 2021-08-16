@@ -3,11 +3,10 @@ import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { of } from 'rxjs';
 
 describe('SharedDrawingsStateService', () => {
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        SharedDrawingsStateService        
+        SharedDrawingsStateService,
       ]
     });
   });
@@ -63,5 +62,5 @@ describe('SharedDrawingsStateService', () => {
       expect(result[0]).toEqual(false);
     });
   })
-
+  
 });

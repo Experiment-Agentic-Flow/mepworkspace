@@ -47,7 +47,7 @@ describe('AppMenuComponent', () => {
 
   describe('setDefaultActiveElement', () => {
     using
-      .cases('estimates', 'drawings', 'systems', 'takeoff', 'ticksheet', 'search', 'closeout')
+      .cases(['estimates'], ['drawings'], ['systems'], ['takeoff'], ['ticksheet'], ['search'], ['closeout'], ['attachments'])
       .it('should call setActiveElement if activeItem has estimates value', (value) => {
         const fixture = TestBed.createComponent(AppMenuComponent);
         const component = fixture.componentInstance;
@@ -191,6 +191,7 @@ describe('AppMenuComponent', () => {
       expect(menuEstimateTakeoffElement.classList).toContain('menu-active');
     });
   });
+
   it('navigateTo should call router navigate and set expanded to false', () => {
     const url = '/estimates';
     const fixture = TestBed.createComponent(AppMenuComponent);

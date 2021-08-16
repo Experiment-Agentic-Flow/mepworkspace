@@ -47,6 +47,7 @@ import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/dat
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 import {
   DrawingsNavigationService,
+  HcuiDrawingsFeatureModule,
   StateService as DrawingsStateServiceInterface,
 } from '@hcworkspace/hcui/drawings/feature';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
@@ -65,7 +66,7 @@ import { MepFeatureAuthService } from './module-services/mep-feature-auth.servic
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/utils-common';
-import { SharedSettingsStateService } from './module-services/shared-user-settings-state.service';
+import { SharedUserSettingsStateService } from './module-services/shared-user-settings-state.service';
 import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/user-settings/feature';
 import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
@@ -77,6 +78,7 @@ import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-ac
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { scalesConfig } from './module-configs/scales.config';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -96,6 +98,7 @@ import { scalesConfig } from './module-configs/scales.config';
     EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule,
+    HcuiDrawingsFeatureModule,
     FeatureToggleModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
@@ -115,7 +118,8 @@ import { scalesConfig } from './module-configs/scales.config';
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
-    SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig)
+    SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
+    SharedUiModule
   ],
   providers: [
     EstimatesGuard,
@@ -140,7 +144,7 @@ import { scalesConfig } from './module-configs/scales.config';
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
-    { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedSettingsStateService },
+    { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     NotificationsFacade,
   ],

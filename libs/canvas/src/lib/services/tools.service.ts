@@ -4,13 +4,19 @@ import { of, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import {
-  CanvasCommandRequest, CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY,
-  CANVAS_OBJECT_GROUP_TYPE, KEY_BINDING_ACTION
+  CanvasCommandRequest,
+  CanvasCommand,
+  COMMAND,
+  TOOL_TYPE,
+  TOOL_CATEGORY,
+  CANVAS_OBJECT_GROUP_TYPE,
+  KEY_BINDING_ACTION,
+  CANVAS_OBJECT_TYPE,
 } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ToolsService implements OnDestroy {
   private newCanvasFramework = false;
@@ -54,7 +60,11 @@ export class ToolsService implements OnDestroy {
   }
 
   // use this to create one off tool commands. move hard coded ones to here.
-  buildSingleUseCommand(commandName: COMMAND, commandArgs, options = { displayName: commandName.toString(), cssIcon: 'far fa-meh' }) {
+  buildSingleUseCommand(
+    commandName: COMMAND,
+    commandArgs,
+    options = { displayName: commandName.toString(), cssIcon: 'far fa-meh' }
+  ) {
     const command: CanvasCommand = {
       id: Guid.create().toString(), // single use commands need a guid so we can remove them easily after execution
       type: TOOL_TYPE.simple,
@@ -63,12 +73,21 @@ export class ToolsService implements OnDestroy {
       category: TOOL_CATEGORY.singleUseCommand,
       name: options.displayName,
       cssIcon: options.cssIcon,
-      enabled: true
+      enabled: true,
     };
     return command;
   }
 
-  buildSimpleCommand(commandName: COMMAND, commandArgs, options = { displayName: "command: " + commandName, cssIcon: 'far fa-meh', executeImmediately: false, blocking: false }) {
+  buildSimpleCommand(
+    commandName: COMMAND,
+    commandArgs,
+    options = {
+      displayName: 'command: ' + commandName,
+      cssIcon: 'far fa-meh',
+      executeImmediately: false,
+      blocking: false,
+    }
+  ) {
     const command: CanvasCommand = {
       id: Guid.create().toString(), // simple commands need an id too
       type: TOOL_TYPE.simple,
@@ -79,7 +98,7 @@ export class ToolsService implements OnDestroy {
       cssIcon: options.cssIcon,
       executeImmediately: options.executeImmediately,
       blocking: options.blocking,
-      enabled: true
+      enabled: true,
     };
     return command;
   }
@@ -87,11 +106,12 @@ export class ToolsService implements OnDestroy {
   buildAddTakeoffCommand(data) {
     const styleArgs = this.createStyleArgs(data);
     const toolArgs = this.createTakeoffArgs(data, styleArgs);
-    const command = this.buildSimpleCommand(
-      COMMAND.changeTool,
-      toolArgs,
-      { displayName: "command: add takeoff", cssIcon: 'far fa-meh', executeImmediately: true, blocking: true }
-    );
+    const command = this.buildSimpleCommand(COMMAND.changeTool, toolArgs, {
+      displayName: 'command: add takeoff',
+      cssIcon: 'far fa-meh',
+      executeImmediately: true,
+      blocking: true,
+    });
     command.instructions = this.translocoService.translate('takeoff.addTakeoffText');
     return command;
   }
@@ -101,7 +121,7 @@ export class ToolsService implements OnDestroy {
       displayName: 'endRun',
       cssIcon: 'far fa-meh',
       executeImmediately: true,
-      blocking: false
+      blocking: false,
     });
     return command;
   }
@@ -111,7 +131,7 @@ export class ToolsService implements OnDestroy {
       displayName: 'Cancel Run',
       cssIcon: 'far fa-meh',
       executeImmediately: true,
-      blocking: false
+      blocking: false,
     });
 
     return command;
@@ -122,7 +142,7 @@ export class ToolsService implements OnDestroy {
       displayName: 'Delete Takeoff',
       cssIcon: 'far fa-meh',
       executeImmediately: true,
-      blocking: false
+      blocking: false,
     });
     return command;
   }
@@ -138,7 +158,7 @@ export class ToolsService implements OnDestroy {
       name: data.type === 'count' ? CANVAS_OBJECT_GROUP_TYPE.pointGroup : CANVAS_OBJECT_GROUP_TYPE.connectedLine,
       isAddition: data.isAddition ? true : false,
       takeoffItem: { materialJointId: data.materialJointId, configuredSystemId: data.systemId },
-      style: style
+      style: style,
     };
     return args;
   }
@@ -147,7 +167,7 @@ export class ToolsService implements OnDestroy {
     const args = {
       fill: data.systemColor,
       stroke: data.systemColor,
-      vertexStroke: data.systemColor
+      vertexStroke: data.systemColor,
     };
     return args;
   }
@@ -164,7 +184,7 @@ export class ToolsService implements OnDestroy {
       CANVAS_OBJECT_GROUP_TYPE.polygon,
       CANVAS_OBJECT_GROUP_TYPE.rectangle,
       CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace,
-      CANVAS_OBJECT_GROUP_TYPE.stickyNote
+      CANVAS_OBJECT_GROUP_TYPE.stickyNote,
     ];
   }
 
@@ -197,7 +217,7 @@ export class ToolsService implements OnDestroy {
         active: true,
         allowAnnotations: true,
         hotkey: KEY_BINDING_ACTION.select,
-        order: 0
+        order: 0,
       },
       {
         // Pan Mode
@@ -221,7 +241,7 @@ export class ToolsService implements OnDestroy {
         active: false,
         allowAnnotations: false,
         hotkey: KEY_BINDING_ACTION.pan,
-        order: 2
+        order: 2,
       },
       {
         // Zoom In
@@ -238,7 +258,7 @@ export class ToolsService implements OnDestroy {
         enabled: true,
         active: false,
         hotkey: null,
-        order: 3
+        order: 3,
       },
       {
         // Zoom Out
@@ -255,7 +275,7 @@ export class ToolsService implements OnDestroy {
         enabled: true,
         active: false,
         hotkey: null,
-        order: 4
+        order: 4,
       },
       {
         // Zoom Actual Size
@@ -272,30 +292,9 @@ export class ToolsService implements OnDestroy {
         enabled: true,
         active: false,
         hotkey: null,
-        order: 5
+        order: 5,
       },
 
-      // {
-      //   // Length Annotation Tool
-      //   id: '9',
-      //   type: TOOL_TYPE.annotation,
-      //   command: COMMAND.drawAnnotation,
-      //   category: TOOL_CATEGORY.annotations,
-      //   name: 'Length',
-      //   tool: {
-      //     name: 'connectedLine',
-      //     isAddition: false,
-      //     groupId: '',
-      //     hoverCursor: 'default'
-      //   },
-      //   cssIcon: 'fas fa-share-alt',
-      //   svgIcon: null,
-      //   enabled: true,
-      //   active: false,
-      //   hotkey: KEY_BINDING_ACTION.length,
-      //   order: 10,
-      //   takeoff: true
-      // },
       {
         // Rectangle Annotation Tool
         id: 'canvasToolRectangle',
@@ -310,7 +309,7 @@ export class ToolsService implements OnDestroy {
         enabled: true,
         active: false,
         hotkey: null,
-        order: 14
+        order: 14,
       },
       {
         // Circle Annotation Tool
@@ -326,7 +325,7 @@ export class ToolsService implements OnDestroy {
         enabled: true,
         active: false,
         hotkey: null,
-        order: 15
+        order: 15,
       },
       {
         // Arrow Annotation Tool
@@ -342,7 +341,7 @@ export class ToolsService implements OnDestroy {
         enabled: true,
         active: false,
         hotkey: null,
-        order: 16
+        order: 16,
       },
       {
         // Note Annotation Tool
@@ -358,7 +357,7 @@ export class ToolsService implements OnDestroy {
         enabled: true,
         active: false,
         hotkey: null,
-        order: 17
+        order: 17,
       },
       {
         // Highlighter Annotation Tool
@@ -374,7 +373,7 @@ export class ToolsService implements OnDestroy {
         enabled: true,
         active: false,
         hotkey: null,
-        order: 18
+        order: 18,
       },
       // {
       //   id:'99',
@@ -425,7 +424,7 @@ export class ToolsService implements OnDestroy {
         active: false,
         hotkey: null,
         enabled: true,
-        order: 21
+        order: 21,
       },
       // {
       //   // Show/Hide Shadows
@@ -542,7 +541,7 @@ export class ToolsService implements OnDestroy {
         active: true,
         allowAnnotations: true,
         hotkey: KEY_BINDING_ACTION.select,
-        order: 0
+        order: 0,
       },
       {
         // Zoom In
@@ -559,7 +558,7 @@ export class ToolsService implements OnDestroy {
         enabled: true,
         active: false,
         hotkey: null,
-        order: 3
+        order: 3,
       },
       {
         // Zoom Out
@@ -576,7 +575,7 @@ export class ToolsService implements OnDestroy {
         enabled: true,
         active: false,
         hotkey: null,
-        order: 4
+        order: 4,
       },
       {
         // Pan Mode
@@ -600,7 +599,7 @@ export class ToolsService implements OnDestroy {
         active: false,
         allowAnnotations: false,
         hotkey: KEY_BINDING_ACTION.pan,
-        order: 2
+        order: 2,
       },
       {
         // Zoom Actual Size
@@ -617,7 +616,7 @@ export class ToolsService implements OnDestroy {
         enabled: true,
         active: false,
         hotkey: null,
-        order: 5
+        order: 5,
       },
       {
         // Rectangle Annotation Tool
@@ -633,7 +632,7 @@ export class ToolsService implements OnDestroy {
         enabled: true,
         active: false,
         hotkey: null,
-        order: 14
+        order: 14,
       },
       {
         // Circle Annotation Tool
@@ -649,7 +648,7 @@ export class ToolsService implements OnDestroy {
         enabled: true,
         active: false,
         hotkey: null,
-        order: 15
+        order: 15,
       },
       // Disabled as per HON-7822. Not yet implemented.
       // {
@@ -682,7 +681,7 @@ export class ToolsService implements OnDestroy {
         enabled: true,
         active: false,
         hotkey: null,
-        order: 17
+        order: 17,
       },
       // Disabled as per HON-7822. Not yet implemented.
       // {
@@ -719,7 +718,7 @@ export class ToolsService implements OnDestroy {
         active: false,
         hotkey: null,
         enabled: true,
-        order: 21
+        order: 21,
       },
     ];
 
@@ -823,6 +822,30 @@ export class ToolsService implements OnDestroy {
           active: false,
           hotkey: KEY_BINDING_ACTION.count,
           order: 9,
+          //takeoff: true,
+        });
+
+        tools.push({
+          // Length Annotation Tool
+          id: 'canvasToolLength',
+          type: TOOL_TYPE.annotation,
+          command: COMMAND.drawAnnotation,
+          category: TOOL_CATEGORY.annotations,
+          executeImmediately: true,
+          name: this.translocoService.translate('takeoff.footer.length'),
+          tool: {
+            name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+            isAddition: false,
+            groupId: '',
+            hoverCursor: 'default',
+          },
+          cssIcon: 'fas fa-share-alt',
+          svgIcon: null,
+          enabled: true,
+          active: false,
+          hotkey: KEY_BINDING_ACTION.length,
+          order: 10,
+          //takeoff: true,
         });
       }
     }
