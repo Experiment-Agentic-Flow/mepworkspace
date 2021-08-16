@@ -40,17 +40,17 @@
               formControlName="assemblyDescriptionFormControl"
               [placeholder]="t('assemblyDescription')"
               title="{{ assemblyDescriptionControl.value }}"
-              [class.invalid]="assemblyDescriptionControl.errors"
+              [class.invalid]="assemblyDescriptionControl.errors || isAssemblyDescriptionUniqueError"
               maxlength="100"
               clearButton
               (focusout)="onAssemblyDescriptionEndEdit()"
             >
             </textarea>
-            <div
-              class="theme-input-error-message"
-              *ngIf="assemblyDescriptionControl.errors && assemblyDescriptionControl.errors.required"
-            >
+            <div class="theme-input-error-message" *ngIf="assemblyDescriptionControl.errors && assemblyDescriptionControl.errors.required">
               {{ t('descriptionRequired') }}
+            </div>
+            <div class="theme-input-error-message" *ngIf="isAssemblyDescriptionUniqueError && !assemblyDescriptionControl.errors">
+              {{ t('assemblyDescriptionNotUnique') }}
             </div>
           </div>
           <ng-template #notAssembly>
@@ -107,6 +107,7 @@
             [measureType]="estimateLineItem?.measureType"
             [measureTypeTitle]="t(estimateLineItem?.isAssembly ? 'assemblyIs' : 'itemIs')"
             [measureTypeDisabled]="estimateLineItem?.isAssembly"
+            [parentId]="takeoffIdentifier.AddItem"
             [takeoffMode]="takeoffMode"
             [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
             (quantityEdited)="onQuantityEdited($event)"
