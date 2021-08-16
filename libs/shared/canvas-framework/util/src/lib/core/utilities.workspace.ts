@@ -18,27 +18,34 @@ export default class WorkspaceUtil {
           const workspace = groupedAnnotations[0];
 
           const objectsFromWorkspace = Selector.getAnnotationsByWorkspaceId(workspace.id);
-          const collidingObjects = WorkspaceUtil.getCollidingObjects(workspace); // get at least the workspace 
+          const collidingObjects = WorkspaceUtil.getCollidingObjects(workspace); // get at least the workspace
 
-          collidingObjects.forEach((ann) => {
+          const toUpdateScale = collidingObjects.filter((ann) => {
+            objectsToSave.add(ann);
+
             if (!AnnotationObjectInfo.isWorkspace(ann)) {
               ann.workspaceId = workspace.id;
-              WorkspaceUtil.updateAnnotationsScale([ann], workspace.detailScale);
+              return true;
             }
-
-            objectsToSave.add(ann);
+            return false;
           });
 
-          objectsFromWorkspace.forEach((outsideWorkspace) => {
+          WorkspaceUtil.updateAnnotationsScale(toUpdateScale, workspace.detailScale);
+
+          const toRemoveScale = objectsFromWorkspace.filter((outsideWorkspace) => {
             if (collidingObjects.indexOf(outsideWorkspace) === -1) {
+              objectsToSave.add(outsideWorkspace);
+
               if (!AnnotationObjectInfo.isWorkspace(outsideWorkspace)) {
                 outsideWorkspace.workspaceId = null;
-                WorkspaceUtil.updateAnnotationsScale([outsideWorkspace], null);
-              }
 
-              objectsToSave.add(outsideWorkspace);
+                return true;
+              }
             }
+            return false;
           });
+
+          WorkspaceUtil.updateAnnotationsScale(toRemoveScale, null);
         } else {
           WorkspaceUtil.setObjectsWorkspace(groupedAnnotations);
 
@@ -120,8 +127,9 @@ export default class WorkspaceUtil {
       annotation.detailScaleMultiplier = detailScaleMultiplier;
 
       if (
-        annotation.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine ||
-        annotation.groupType === AnnotationsConstants.GROUP_TYPE.dimensionLine
+        annotation.type === 'line' &&
+        (annotation.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine ||
+          annotation.groupType === AnnotationsConstants.GROUP_TYPE.dimensionLine)
       ) {
         const lineLengths = Calculate.getScaledLineLengths(annotation);
         annotation.length = lineLengths.length;
