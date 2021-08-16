@@ -718,6 +718,8 @@
     "priceValidationMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
     "priceLaborValidationMessage": "L'Unité Main d'œuvre / Prix doit être un nombre supérieur à 0",
     "changeNotSavedMessage": "Les modifications n'ont pas pu être enregistrées",
+    "duplicateButtonTooltip": "Dupliquer la sélection",
+    "DisabledDuplicateButtonTooltip": "Pour dupliquer la sélection, sélectionnez une ligne",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Référence catalogue",
