@@ -10,12 +10,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { By } from '@angular/platform-browser';
 import { MockComponent } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { Component, Input } from '@angular/core';
-
-@Component({ selector: 'mep-create-estimate', template: '' })
-class CreateEstimateStubComponent {
-  @Input() isCreateEstimatePopUpVisible;
-}
+import { CreateEstimateComponent } from '../create-estimate/create-estimate.component';
 
 describe('EstimateGridComponent', () => {
   const gridConfigFactoryStub = {
@@ -97,7 +92,7 @@ describe('EstimateGridComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [EstimateGridComponent, MockComponent(MEPGridComponent), CreateEstimateStubComponent],
+      declarations: [EstimateGridComponent, MockComponent(MEPGridComponent),MockComponent(CreateEstimateComponent)],
       providers: [
         { provide: EstimateGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
