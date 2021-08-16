@@ -28,6 +28,7 @@ import { MenuType } from '@hcworkspace/data-models/estimate-models';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TakeoffAssemblyItemSearchComponent } from './components/takeoff-assembly-item-search/takeoff-assembly-item-search.component';
+import { TakeoffAddItemComponent } from './components/takeoff-add-item/takeoff-add-item.component';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -127,6 +128,7 @@ export const estimateTakeoffRoutes: Route[] = [
     CustomItemsOverviewComponent,
     TakeoffAuditTrailGridComponent,
     TakeoffAssemblyItemSearchComponent,
+    TakeoffAddItemComponent
   ],
   providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory],
   exports: [TakeoffAuditTrailComponent, CustomItemGridComponent, TakeoffAssemblyItemSearchComponent]
