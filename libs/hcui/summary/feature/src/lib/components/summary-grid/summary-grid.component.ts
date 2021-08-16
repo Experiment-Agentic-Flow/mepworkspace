@@ -53,7 +53,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   private updatePropertyName = '';
   private isColumnFilterActive = false;
   private allDrawings: Drawing[]  = [];
-  private drawing: Drawing;
   
   constructor(
     private stateService: StateService,
@@ -145,10 +144,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   loadCellLookupData = (cell) => {
     switch (cell.column.dataField) {
       case this.summaryGridColumnDefinition.drawing.dataField:
-        this.drawing = this.allDrawings.find((drawing) => drawing.id === cell.data.key);
+        const drawing = this.allDrawings.find((drawing) => drawing.id === cell.data.key);
         return {
           estimateId: this.requestOptions.estimateId,
-          drawingName: this.drawing?.name
+          drawingName: drawing?.name
         };
     }
   };

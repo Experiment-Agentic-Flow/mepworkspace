@@ -1325,7 +1325,7 @@ describe('SummaryGridComponent', () => {
     });
   });
 
-  it('loadCellLookupData() should return estimateId and drawingName if case is "drawingId"', () => {
+  it('loadCellLookupData() should return estimateId and drawingName if the case is "drawingId"', () => {
     const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
       spyOnProperty(columnDefinitions, 'drawing', 'get').and.returnValue({
         dataField: 'drawingId',
