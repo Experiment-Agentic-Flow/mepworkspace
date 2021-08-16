@@ -2,17 +2,18 @@ import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  applicationId: "livecount-next",
+  applicationId: 'livecount-next',
   production: false,
   productId: 'edb2161f-a79e-45c5-b3d3-2d477b2edc12',
-  tpassUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-stg&response_type=code&redirect_uri=',
+  tpassUrl:
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-stg&response_type=code&redirect_uri=',
   redirectUrl: 'https://stg-livecountapp.mepdevelopment.com/login',
   clientIdQ: '&client_id=',
   consumerKey: '09c63cf8-8f33-412c-96db-b0846bec5989',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
-  annotationsURI:  "https://stg-services.trimbleplatform.ninja/annotations",
+  annotationsURI: 'https://stg-services.trimbleplatform.ninja/annotations',
 
   productSKUs: [
     //TODO:
@@ -31,7 +32,7 @@ export const environment: IEnvironment = {
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
-  symbolPointsURI: "https://dev-portal.mepdevelopment.com/symbolpoint",
+  symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
   systemURI: 'https://stg-services.trimbleplatform.ninja/estimates/system',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
@@ -39,6 +40,7 @@ export const environment: IEnvironment = {
     copyPasteAnnotations: false,
     drawingList: false,
     newScales: false,
+    dimensionTool: false,
   },
-  scalesURI: "https://dev-portal.mepdevelopment.com/drawings/scales",
+  scalesURI: 'https://dev-portal.mepdevelopment.com/drawings/scales',
 };
