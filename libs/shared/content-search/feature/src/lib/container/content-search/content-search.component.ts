@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, isDevMode, OnInit, Output } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map, withLatestFrom, takeWhile } from 'rxjs/operators';
 import { ContentSearchOptions } from '../../models/content-search-options';
@@ -47,6 +47,7 @@ export class ContentSearchComponent implements OnInit {
     searchFilterFacade: SearchFilterFacade,
     searchProviderFacade: SearchProviderFacade,
   ) {
+    if(isDevMode()) console.log("DEBUG: content search create start");
     scopeService.addFeatureScope([searchEffects, filterEffects]);
 
     this.showSearchPanel$ = searchProviderFacade.selectedSearchProvider$.pipe(
@@ -61,9 +62,12 @@ export class ContentSearchComponent implements OnInit {
       withLatestFrom(this.showFilterPanel$),
       map(([selectedFilters, showFilterPanel]) => selectedFilters?.length > 0 && showFilterPanel && this.options.breadcrumbsEnabled)
     );
+
+    if(isDevMode()) console.log("DEBUG: content search create finish");
   }
 
   ngOnInit() {
+    if(isDevMode()) console.log("DEBUG: content search init");
     this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey);
   }
 
