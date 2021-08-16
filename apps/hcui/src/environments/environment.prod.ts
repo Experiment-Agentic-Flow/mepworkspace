@@ -41,7 +41,8 @@ export const environment: IEnvironment = {
     drawingList: false,
     newScales: false,
     addersElevation: false,
-    settings: false
+    settings: false,
+    dimensionTool: false
   },
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',

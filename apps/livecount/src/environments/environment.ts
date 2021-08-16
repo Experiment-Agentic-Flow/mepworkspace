@@ -2,17 +2,18 @@ import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  applicationId: "livecount-next",
+  applicationId: 'livecount-next',
   production: false,
   productId: '7aac7237-b154-4263-85c4-c432e633792e',
-  tpassUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-localhost&response_type=code&redirect_uri=',
+  tpassUrl:
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-localhost&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login',
   clientIdQ: '&client_id=',
   consumerKey: '3ed728f3-6447-4ac6-b315-ac8c2b141c7f',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
-  annotationsURI:  "https://dev-services.trimbleplatform.ninja/annotations",
+  annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
   productSKUs: [
     // TODO: these are HCUI specific skus
     { sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
@@ -40,7 +41,7 @@ export const environment: IEnvironment = {
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  symbolPointsURI: "https://dev-portal.mepdevelopment.com/symbolpoint",
+  symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {
@@ -48,8 +49,9 @@ export const environment: IEnvironment = {
     drawingList: false,
     newScales: false,
     addersElevation: false,
-    settings: false
+    settings: false,
+    dimensionTool: false
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
-  scalesURI: "https://dev-services.trimbleplatform.ninja/drawings/scales",
+  scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
 };

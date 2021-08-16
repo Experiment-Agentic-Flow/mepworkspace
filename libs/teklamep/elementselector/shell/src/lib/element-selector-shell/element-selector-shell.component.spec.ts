@@ -295,25 +295,25 @@ describe('ElementSelectorShellComponent', () => {
     expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
     expect((component as any).userInfoStore.dispatch).toHaveBeenCalledWith(fromSharedState.getUserInfo());
   });
-  
-  using
-  .cases(
-    [
-      '46365c0c-9c48-49c4-a3d2-6db6165399a9',
-      actions.loadToBeEditedComponent({
-        id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
-      }),
-    ],
-    [undefined, actions.initializeFilters({ editComponent: null })],
-    [null, actions.initializeFilters({ editComponent: null })]
-  )
-  .it('loadEditComponent', (trimbleId, parameterToHaveBeenCalledWith) => {
-    spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(trimbleId);
 
-    spyOn((component as any).storeEditComponent, 'dispatch').and.callFake(() => {});
-    (component as any).loadEditComponent();
-    expect((component as any).storeEditComponent.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
-  });
+  using
+    .cases(
+      [
+        '46365c0c-9c48-49c4-a3d2-6db6165399a9',
+        actions.loadToBeEditedComponent({
+          id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
+        }),
+      ],
+      [undefined, actions.initializeFilters({ editComponent: null })],
+      [null, actions.initializeFilters({ editComponent: null })]
+    )
+    .it('loadEditComponent', (trimbleId, parameterToHaveBeenCalledWith) => {
+      spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(trimbleId);
+
+      spyOn((component as any).storeEditComponent, 'dispatch').and.callFake(() => {});
+      (component as any).loadEditComponent();
+      expect((component as any).storeEditComponent.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
+    });
 
   using
     .cases(
@@ -569,12 +569,11 @@ describe('ElementSelectorShellComponent', () => {
 
   it('SetupGainsight', () => {
     const testUserDetials: UserDetails = {
-      country: 'mockCountry',
+      localization: 'en',
       email: 'test@mock.com',
       firstName: 'mockFirstName',
       id: 'mockId',
       lastName: 'mockLastName',
-      signUpDate: 1234567890000,
     };
     spyOn((component as any).identifyService, 'setupAptrinsic');
 
