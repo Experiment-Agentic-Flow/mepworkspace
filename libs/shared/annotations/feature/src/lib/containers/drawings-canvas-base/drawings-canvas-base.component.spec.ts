@@ -24,7 +24,7 @@ import { ToolsService } from '@hcworkspace/canvas';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { Guid } from 'guid-typescript';
-import { CreateWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
+import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -1343,7 +1343,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should start workspace calibration', () => {
         spyOn(component, 'startCalibration');
 
-        const data = { workspace: { id: 'workspaceId' } } as CreateWorkspaceCallbackData;
+        const data = { workspace: { id: 'workspaceId' } } as SaveWorkspaceCallbackData;
         component.onCanvasInputRequiredEvent({
           name: CANVAS_CALLBACK.calibrateWorkspaceCallback,
           type: CANVAS_CALLBACK_TYPE.input,

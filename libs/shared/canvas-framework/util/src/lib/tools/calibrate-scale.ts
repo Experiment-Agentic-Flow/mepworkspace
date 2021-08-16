@@ -1,5 +1,4 @@
 import ActiveCanvas from '../+state/active-canvas';
-import { ActiveKeys } from '../+state/active-keys';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
@@ -100,7 +99,7 @@ export default class CalibrateScaleTool {
         };
         ActiveCanvas.calibratingScale = false;
         ActiveCanvas.canvas.requestRenderAll();
-        CallbackHandler.invoke({ name: Constants.CALLBACK.calibrationCompleteCallBack, type: 'notify', data: {} });
+        CallbackHandler.invokeNotify(Constants.CALLBACK.calibrationCompleteCallBack);
       }
     });
 
