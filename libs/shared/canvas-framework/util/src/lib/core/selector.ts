@@ -108,4 +108,10 @@ export default class Selector {
 
     return null;
   }
+
+  static getAnnotationsByWorkspaceId(workspaceId: string) {
+    const allObjects = ActiveCanvas.canvas.getObjects() as any[];
+
+    return allObjects.filter((a) => a.workspaceId === workspaceId);
+  }
 }
