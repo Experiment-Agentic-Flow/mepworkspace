@@ -1,4 +1,3 @@
-import { defaultMEPGridOptions } from './grid-options';
 import * as _ from 'lodash';
 
 export interface dxKeyboardNavigationOptions {

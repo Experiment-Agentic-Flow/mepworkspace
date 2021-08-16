@@ -1,5 +1,4 @@
 import { dxDataGridScrolling } from 'devextreme/ui/data_grid';
-import { defaultMEPGridOptions } from './grid-options';
 import * as _ from 'lodash';
 
 export const defaultScrollOptions: dxDataGridScrolling = {

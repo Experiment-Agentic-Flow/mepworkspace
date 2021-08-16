@@ -1,5 +1,4 @@
 import { GridBasePaging } from 'devextreme/ui/data_grid';
-import { defaultMEPGridOptions } from './grid-options';
 import * as _ from 'lodash';
 
 export interface dxPagingOptions extends GridBasePaging {}
