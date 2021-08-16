@@ -101,7 +101,14 @@
     "submitDateDisplayFormat": "MM/dd/yyyy",
     "estimateNameLabel": "Name",
     "estimateNamePlaceholder": "Enter name",
-    "estimateIdPlaceholder": "Enter estimate ID"
+    "estimateIdPlaceholder": "Enter estimate ID",
+    "grid": {
+      "noDataText": "There are no Estimates! Click \"Create\" to create an Estimate.",
+      "name": "Name",
+      "estimateId": "Estimate ID",
+      "status": "Status",
+      "submitByDate": "Submit By Date"
+    }
   },
   "menu": {
     "drawings": "Drawings",
@@ -699,7 +706,8 @@
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Takeoff",
-    "deleteItemAuditTrailButton": "Delete",
+    "deleteButtonTooltip": "Delete Item",
+    "selectItemToDeleteAuditTrailButtonTooltip": "To delete an item, select a row first",
     "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
     "discountMultiplierARequiredValue": "Discount multiplier is a required value",
     "netPrice": "Net price must be between 0.00 and 99999.00",
@@ -707,6 +715,7 @@
     "quantityMessage": "Quantity must be a number between -9999999999.999 and 9999999999.999",
     "assemblyQuantityMessage": "Quantity cannot be 0",
     "itemDescriptionRequired": "Description is required",
+    "itemDescriptionMustBeUnique": "Please enter a unique item description",
     "priceValidationMessage": "Price must be a number between 0.00 and 99999.00",
     "priceLaborValidationMessage": "Price/Labor Unit must be a number greater than 0",
     "changeNotSavedMessage": "Changes could not be saved",
@@ -747,7 +756,8 @@
       },
       "workBreakdown": "Work Breakdown",
       "drawing": "Drawing",
-      "noDrawing": "No drawing"
+      "noDrawing": "No drawing",
+      "attachments": "Attachments"
     },
     "addItem": {
       "takeoffItem": "Takeoff Item",
@@ -774,7 +784,8 @@
       "descriptionRequired": "Description is required",
       "assemblyDescriptionNotUnique": "Assembly Description must be unique",
       "assemblyAddItemSuccess": "Successfully added item to the assembly",
-      "assemblyAddItemFailure": "Failed to add item to the assembly"
+      "assemblyAddItemFailure": "Failed to add item to the assembly",
+      "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
@@ -813,7 +824,8 @@
     "Custom": "Custom",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
-    "TopazNaElectrical": "Trade Service"
+    "TopazNaElectrical": "Trade Service",
+    "CustomAssembly": "Custom Assembly"
   },
   "takeoff": {
     "countBased": "Count Based",

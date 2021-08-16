@@ -5,7 +5,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import { MockService } from 'ng-mocks';
@@ -16,19 +16,6 @@ describe('EstimateTakeoffEffects', () => {
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
-    let estimateItemService: EstimateLineItemService = <any>{
-      addItem() {},
-      createLuckinsItemWithPrice() {},
-      createEstimateLineItem() {},
-      deleteEstimateLineItem() {},
-      calculateAssemblyPriceLabor() {
-        return of();
-      },
-      updateEstimateLineItemQuantity() {
-        return of();
-      },
-      reloadItems() {},
-    };
     const estimateItemServiceStub = MockService(EstimateLineItemService, {
       calculateAssemblyPriceLabor() {
         return EMPTY;
@@ -254,16 +241,25 @@ describe('EstimateTakeoffEffects', () => {
         .and.returnValue(throwError(errorMessage));
       lineItemfacade.selectedLineItem$ = of(<any>{ isAssembly: true });
 
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').withArgs('estimateTakeoff.addItem.assemblyPriceLaborCalculationError').and.returnValue('Assembly Price Labor Calculation Error');
+
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+
       const effect = TestBed.inject(EstimateTakeoffEffects);
       actions$.next(EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 3 }));
 
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'error');
+      
 
+      const emits = [];
       effect.calculateAssemblyPriceLabour$.subscribe((action) => {
-        expect(createToastSpy).toHaveBeenCalledTimes(1);
-        expect(action).toEqual(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
+        emits.push(action);
       });
+
+      
+      expect(emits[0]).toEqual(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
+      expect(toastService.error).toHaveBeenCalledWith('Assembly Price Labor Calculation Error');
     });
 
     it('should dispatch a failure action when the calculation failed', () => {
