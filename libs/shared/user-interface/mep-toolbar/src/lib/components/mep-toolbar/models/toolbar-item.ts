@@ -4,7 +4,7 @@ import { Observable, of } from 'rxjs';
 export interface DropDownButtonItem {
   itemClicked?: (e: any) => void;
   text: string;
-  id: string;  
+  id: string;
 }
 
 export interface MEPToolbarItem extends dxToolbarItem {
@@ -34,6 +34,7 @@ export const defaultDeleteToolbarItem: MEPToolbarItem = createToolbarItem({
 export const defaultEditToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'editAction',
 });
+
 export const defaultAddToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'addAction',
 });
@@ -45,6 +46,7 @@ export const defaultCreateToolbarItem: MEPToolbarItem = createToolbarItem({
 export const defaultDuplicateActionToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'duplicateAction',
 });
+
 export const defaultCommonButtonToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'commonButtonAction',
 });
@@ -60,5 +62,5 @@ export const defaultSecondaryButtonToolbarItem: MEPToolbarItem = createToolbarIt
 });
 
 export const defaultDropDownButtonItem: MEPToolbarItem = createToolbarItem({
-  template: 'dropDownButtonAction' 
+  template: 'dropDownButtonAction',
 });

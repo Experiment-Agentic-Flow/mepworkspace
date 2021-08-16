@@ -126,7 +126,7 @@
   ></button>
   <dx-tooltip
     *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
-    target="#duplicateContainer"
+    [target]="duplicateContainer"
     showEvent="dxhoverstart"
     hideEvent="dxhoverend"
     (onShowing)="onShowing($event)"
