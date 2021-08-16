@@ -24,7 +24,7 @@ import {
 import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/utils-common';
 import { BehaviorSubject } from 'rxjs';
-import { CatalogTranslated, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { CatalogTranslated, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -36,7 +36,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isAlive = true;
   gridOptions: MEPGridOptions;
 
-  private selectedRows = new BehaviorSubject<any[]>(undefined);
+  private selectedRows = new BehaviorSubject<EstimateLineItem[]>([]);
   sourceFilterValues: CatalogTranslated[] = [];
 
   wbsNodes: WbsNode[];
@@ -138,7 +138,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDuplicateActionToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => (rows?.length > 0 ? false : true))),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
@@ -155,7 +155,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       },
       {
         ...defaultDeleteToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => (rows?.length > 0 ? false : true))),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
@@ -180,7 +180,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.stateService.deletedWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((deletedWbsNodes) => {
       this.deletedWbsNodes = deletedWbsNodes;
     });
-    this.stateService.isDuplicateRowAuditTrailEnabled$.pipe(takeWhile(() => this.isAlive)).subscribe((enabled) => {
+    this.stateService.isDuplicateRowAuditTrailEnabled$.pipe(take(1)).subscribe((enabled) => {
       this.isDuplicateRowAuditTrail = enabled;
     });
     this.prepareGridToolBar();
