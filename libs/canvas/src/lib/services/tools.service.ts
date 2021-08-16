@@ -726,22 +726,6 @@ export class ToolsService implements OnDestroy {
       },
     ];
 
-    if (this.enableDimensionTool) {
-      tools.push({
-        id: 'canvasToolDimensionLine',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        executeImmediately: true,
-        name: this.translocoService.translate('takeoff.footer.dimension'),
-        tool: { name: CANVAS_OBJECT_GROUP_TYPE.dimensionLine },
-        cssIcon: 'fas fa-ruler-combined',
-        enabled: true,
-        active: false,
-        order: 19,
-      });
-    }
-
     if (this.newCanvasFramework) {
       tools.push({
         id: 'canvasToolPolygon',
@@ -757,6 +741,22 @@ export class ToolsService implements OnDestroy {
         hotkey: KEY_BINDING_ACTION.polygon,
         order: 13, // TODO: order is not used
       });
+
+      if (this.enableDimensionTool) {
+        tools.push({
+          id: 'canvasToolDimensionLine',
+          type: TOOL_TYPE.annotation,
+          command: COMMAND.drawAnnotation,
+          category: TOOL_CATEGORY.annotations,
+          executeImmediately: true,
+          name: this.translocoService.translate('takeoff.footer.dimension'),
+          tool: { name: CANVAS_OBJECT_GROUP_TYPE.dimensionLine },
+          cssIcon: 'fas fa-ruler-combined',
+          enabled: true,
+          active: false,
+          order: 19,
+        });
+      }
 
       if (this.showLiveCountFeatures) {
         tools.push({

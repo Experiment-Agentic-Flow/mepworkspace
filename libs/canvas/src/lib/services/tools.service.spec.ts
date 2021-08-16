@@ -206,7 +206,7 @@ describe('ToolsService', () => {
 
       const result = toolsService.getCanvasTools();
 
-      expect(result.length).toEqual(10);
+      expect(result.length).toEqual(9);
     });
 
     it('should return an filtered list of tools if using new canvas framework but not lc features', () => {
