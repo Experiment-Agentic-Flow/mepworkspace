@@ -3,7 +3,6 @@ import { MEPCellTemplate } from '../templates/common/common-cell-templates.compo
 import { MEPHeaderCellTemplate } from '../templates/common/common-header-cell-templates.component';
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 import * as _ from 'lodash';
-import { defaultMEPGridOptions } from './grid-options';
 
 export interface MEPColumnOptions extends Omit<dxDataGridColumn, 'cellTemplate' | 'headerCellTemplate'> {
   /**

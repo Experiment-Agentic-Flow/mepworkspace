@@ -1,5 +1,4 @@
 import { CustomizeExcelCellOptions, ExcelExportOptions } from '../../../models/excel-export-options-type';
-import { defaultMEPGridOptions } from './grid-options';
 import * as _ from 'lodash';
 
 export const defaultCustomizeExcelCell = (options: CustomizeExcelCellOptions): any => {};
