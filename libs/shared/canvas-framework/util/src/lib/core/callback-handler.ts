@@ -6,7 +6,7 @@ export default class CallbackHandler {
     console.log('callback handler not set.');
   };
 
-  static invokeInput(name, data) {
+  static invokeInput(name, data = {}) {
     CallbackHandler.invoke({
       type: 'input',
       name,
@@ -14,11 +14,19 @@ export default class CallbackHandler {
     });
   }
 
-  static invokeCreateWorkspaceCallback(data: CreateWorkspaceCallbackData) {
+  static invokeNotify(name, data = {}) {
+    CallbackHandler.invoke({
+      type: 'notify',
+      name,
+      data,
+    });
+  }
+
+  static invokeCreateWorkspaceCallback(data: SaveWorkspaceCallbackData) {
     this.invokeInput(Constants.CALLBACK.createWorkspaceCallback, data);
   }
 
-  static invokeCalibrateWorkspaceCallback(data: CreateWorkspaceCallbackData) {
+  static invokeCalibrateWorkspaceCallback(data: SaveWorkspaceCallbackData) {
     this.invokeInput(Constants.CALLBACK.calibrateWorkspaceCallback, data);
   }
 
@@ -28,11 +36,7 @@ export default class CallbackHandler {
     drawingLength: number;
     drawingUoM: UnitOfMeasure;
   }) {
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.presentCalibratedScaleCallBack,
-      type: 'notify',
-      data: { calculatedScale },
-    });
+    this.invokeNotify(Constants.CALLBACK.presentCalibratedScaleCallBack, { calculatedScale });
   }
 
   static setCallbackHandler(handler: any) {
@@ -46,7 +50,7 @@ export default class CallbackHandler {
   static deleteRemoteAnnotationById: any;
 }
 
-export interface CreateWorkspaceCallbackData {
+export interface SaveWorkspaceCallbackData {
   workspace: any;
   saveCallback: () => void;
   cancelCallback: () => void;

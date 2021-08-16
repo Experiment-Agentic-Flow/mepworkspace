@@ -21,7 +21,7 @@ import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import * as _ from 'lodash';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
-import { CreateWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
+import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -62,7 +62,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   activeCommand$: Observable<CanvasCommand>;
   activeScale = null;
   isCalibratePaneVisible = false;
-  pendingWorkspaceCalibration: CreateWorkspaceCallbackData = null;
+  pendingWorkspaceCalibration: SaveWorkspaceCallbackData = null;
   currentScale = null;
   scaleMultiplier = null;
 
