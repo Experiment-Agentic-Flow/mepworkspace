@@ -15,11 +15,16 @@ import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
+import {
+  defaultDeleteToolbarItem,
+  defaultDuplicateActionToolbarItem,
+  MEPToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/utils-common';
 import { BehaviorSubject } from 'rxjs';
-import { CatalogTranslated, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { CatalogTranslated, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -31,14 +36,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isAlive = true;
   gridOptions: MEPGridOptions;
 
-  private showDeleteButtonSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  showDeleteButton$ = this.showDeleteButtonSource.asObservable();
-
-  selectedItemKeys: any[] = [];
+  private selectedRows = new BehaviorSubject<EstimateLineItem[]>([]);
   sourceFilterValues: CatalogTranslated[] = [];
 
   wbsNodes: WbsNode[];
   deletedWbsNodes: WbsNode[];
+  isDuplicateRowAuditTrail: boolean;
+
   @Input() dataSource: DataSource;
   @Input() hasGraphicalTakeoff: boolean;
 
@@ -109,7 +113,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       loadCellLookupData: this.loadCellLookupData,
     });
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
-    this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.onRowRemoved = (event) => this.onRowRemoved(event);
@@ -125,7 +128,48 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       displayExpr: 'translation',
     };
 
+    this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'auditTrailGridToolbar' });
+    this.gridOptions.toolbarOptions.visible = true;
+
     this.gridOptions.columns.find((col) => col.dataField === 'drawingName').calculateCellValue = this.getDrawingName;
+  }
+
+  private prepareGridToolBar() {
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultDuplicateActionToolbarItem,
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              rows?.length > 0
+                ? this.translocoService.translate('estimateTakeoff.duplicateButtonTooltip')
+                : this.translocoService.translate('estimateTakeoff.DisabledDuplicateButtonTooltip')
+            )
+          ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.duplicateEstimate();
+        },
+        visible: this.isDuplicateRowAuditTrail,
+      },
+      {
+        ...defaultDeleteToolbarItem,
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              rows?.length > 0
+                ? this.translocoService.translate('estimateTakeoff.deleteButtonTooltip')
+                : this.translocoService.translate('estimateTakeoff.selectItemToDeleteAuditTrailButtonTooltip')
+            )
+          ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteSelectedRow();
+        },
+      },
+    ];
   }
 
   ngOnInit() {
@@ -136,6 +180,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.stateService.deletedWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((deletedWbsNodes) => {
       this.deletedWbsNodes = deletedWbsNodes;
     });
+    this.stateService.isDuplicateRowAuditTrailEnabled$.pipe(take(1)).subscribe((enabled) => {
+      this.isDuplicateRowAuditTrail = enabled;
+    });
+    this.prepareGridToolBar();
   }
 
   private addNoDataText(event: any) {
@@ -158,14 +206,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.mepGrid.dxGrid.instance.columnOption('workBreakdown1', 'visible', false);
       }
     });
-  }
-
-  onToolbarPreparing(e) {
-    const items: [{ location: string; template: string; name?: string; click?: any }] = e.toolbarOptions.items;
-
-    items.unshift({
-      location: 'before',
-      template: 'deleteButtonTemplate',
+    this.stateService.featureLineItemAttachments$.pipe(takeWhile(() => this.isAlive)).subscribe((featureLineItemAttachments) => {
+      if (!featureLineItemAttachments) {
+        this.mepGrid.dxGrid.instance.columnOption('attachments', 'visible', false);
+      }
     });
   }
 
@@ -174,21 +218,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       const dataGrid = e.component;
       const selectedKeys = dataGrid.getSelectedRowKeys();
       dataGrid.deselectRows(selectedKeys);
-      this.selectedItemKeys = [];
-      this.showDeleteButtonSource.next(false);
     }
   }
 
   onSelectionChanged(e) {
-    if (e.selectedRowKeys.length > 0) {
-      this.selectedItemKeys = e.selectedRowKeys;
-      this.showDeleteButtonSource.next(true);
-    }
+    this.selectedRows.next(e.selectedRowsData);
   }
 
   deleteSelectedRow() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
-    const selectedRowIndex = dxGridInstance.getRowIndexByKey(this.selectedItemKeys[0]);
+    const selectedRowIndex = dxGridInstance.getRowIndexByKey(this.selectedRows.value[0].id);
 
     //Let Graphical takeoff handle deleting the row
     if (this.hasGraphicalTakeoff) {
@@ -196,12 +235,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.removeRow.emit(selectedRowsData[0]);
       // added deselect to resolve a possible broken state if the audit fails to delete with only one item
       dxGridInstance.deselectAll();
-      this.showDeleteButtonSource.next(false);
     } else {
       dxGridInstance.deleteRow(selectedRowIndex);
     }
-    this.selectedItemKeys = [];
   }
+
+  duplicateEstimate() {}
 
   onEditorPreparing(e) {
     if (e.dataField === 'discountMultiplier' && e.row?.data.unitPrice === 0) {
@@ -222,8 +261,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         'success'
       );
     }
-
-    this.showDeleteButtonSource.next(false);
   }
 
   ngOnDestroy() {
