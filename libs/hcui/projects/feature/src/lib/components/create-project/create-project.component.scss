@@ -31,10 +31,3 @@ textarea {
 #projectDescription {
     height: 150px;
 }
-
-::ng-deep .dx-overlay-content.dx-popup-normal.dx-resizable.dx-popup-flex-height {
-  padding: 0px !important;
-  & .dx-popup-content {
-    padding: 0px 20px;
-  }
-}
