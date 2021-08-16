@@ -48,6 +48,7 @@ exports.config = {
     // './specs/polygonWorkspace/drawPolygonWorkspace.e2e-spec.ts',
     // './specs/manualCount/drawManualCount.e2e-spec.ts',
     // './specs/rectangularWorkspace/updateDrawingScaleVerifyQuantityOfAnnotationsInRectangularWorkspace.e2e-spec.ts',
+    // './specs/rectangularWorkspace/annotationDrawnInWorkspaceHonorsDetailScale.e2e-spec.ts',
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!

@@ -68,6 +68,9 @@ export class AppPage {
   getDisciplineFilter() {
     return element(by.id('discipline'));
   }
+  getShapeFilter() {
+    return element(by.id('shape'));
+  }
   getFittingsFilter() {
     return element(by.id('fiiting'));
   }
