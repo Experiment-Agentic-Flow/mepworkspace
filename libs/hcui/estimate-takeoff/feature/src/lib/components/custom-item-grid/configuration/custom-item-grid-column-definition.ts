@@ -1,4 +1,6 @@
 import { Injectable } from '@angular/core';
+import { map } from 'rxjs/operators';
+import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
   PriceLaborUnitCellTemplateComponent,
   SizeCellTemplateComponent,
@@ -9,6 +11,7 @@ import {
   MEPColumnOptions,
   createRangeRule,
   createRequiredRule,
+  createAsyncRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -16,7 +19,10 @@ import { TranslocoService } from '@ngneat/transloco';
   providedIn: 'root',
 })
 export class CustomItemGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private estimateItemService: EstimateLineItemService
+  ) { }
 
   get catalogNumber(): MEPColumnOptions {
     return createColumnOptions({
@@ -33,6 +39,12 @@ export class CustomItemGridColumnDefinition {
         createRequiredRule({
           type: 'required',
           message: this.translocoService.translate('estimateTakeoff.itemDescriptionRequired'),
+        }),
+        createAsyncRule({
+          type: 'async',
+          message: this.translocoService.translate('estimateTakeoff.itemDescriptionMustBeUnique'),
+          validationCallback: this.validateItemDescriptionUnique.bind(this),
+          reevaluate: false,
         }),
       ],
     });
@@ -123,4 +135,10 @@ export class CustomItemGridColumnDefinition {
       ],
     });
   }
+
+  private validateItemDescriptionUnique (event) {
+    return this.estimateItemService.customItemExists(event.data.itemId, event.data.estimateId, event.value)
+      .pipe(map(result => !result))
+      .toPromise();
+  };
 }

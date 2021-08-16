@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -9,7 +10,7 @@ import { CustomItemGridSwissConfig } from './custom-item-grid-swiss.config';
 describe('CustomItemGridSwissConfig', () => {
   beforeEach(() => {
     const translocoServiceStub = {
-      translate() {},
+      translate() { },
     };
 
     const stateServiceStub = MockService(StateService, {
@@ -17,12 +18,15 @@ describe('CustomItemGridSwissConfig', () => {
       isEditCustomItemsEnabled$: EMPTY,
     });
 
+    const estimateItemServiceStub = MockService(EstimateLineItemService);
+
     TestBed.configureTestingModule({
       providers: [
         CustomItemGridSwissConfig,
         CustomItemGridColumnDefinition,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
       ],
     });
   });

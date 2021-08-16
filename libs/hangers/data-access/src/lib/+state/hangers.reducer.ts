@@ -117,6 +117,24 @@ const reducerHangers = createReducer(
       ...state,
       validSelection,
     };
+  }),
+  on(HangersInitializeActions.UpdateEqualDistance, (state, { useEqualDistance }) => {
+    return {
+      ...state,     
+      distributionPreferences: {...state.distributionPreferences, equalDistances: useEqualDistance}
+    };
+  }),
+  on(HangersInitializeActions.UpdateDistanceFromFitting, (state, { distance }) => {
+    return {
+      ...state,     
+      distributionPreferences: {...state.distributionPreferences, distanceFromFitting: distance}
+    };
+  }),
+  on(HangersInitializeActions.UpdateTableId, (state, { tableId }) => {
+    return {
+      ...state,     
+      distributionPreferences: {...state.distributionPreferences, tableId: tableId}
+    };
   })
 );
 

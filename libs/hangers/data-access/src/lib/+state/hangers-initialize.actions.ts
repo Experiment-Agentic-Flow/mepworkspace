@@ -46,15 +46,6 @@ export const InitTablesSuccess = createAction(
   }>()
 );
 
-
-export const UpdateValidSelection = createAction(
-  '[HangersInitialize] UpdateValidSelection',
-  props<{
-    validSelection:boolean;
-  }>()
-);
-
-
 export const InitDistributionFailure = createAction(
   '[HangersInitialize] InitDistributionFailure',
   props<{ nullParams: Array<string> }>()
@@ -77,3 +68,31 @@ export const InitPlaceDistributionSuccess = createAction(
 );
 
 export const InitDistributionNoAction = createAction('[HangersInitialize] InitDistributionNoAction');
+
+export const UpdateValidSelection = createAction(
+  '[HangersInitialize] UpdateValidSelection',
+  props<{
+    validSelection:boolean;
+  }>()
+);
+
+export const UpdateEqualDistance = createAction(
+  '[HangersInitialize] UpdateEqualDistance',
+  props<{
+    useEqualDistance:boolean;
+  }>()
+);
+
+export const UpdateDistanceFromFitting = createAction(
+  '[HangersInitialize] UpdateDistanceFromFitting',
+  props<{
+    distance:number;
+  }>()
+);
+
+export const UpdateTableId = createAction(
+  '[HangersInitialize] UpdateTableId',
+  props<{
+    tableId:string;
+  }>()
+);

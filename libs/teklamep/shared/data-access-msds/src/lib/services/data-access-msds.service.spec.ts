@@ -238,14 +238,16 @@ describe('DataAccessMsdsService', () => {
       cold('a', { a: DataAccessMSDSServiceMocks.getCollectionListResult })
     );
 
-    expect(service.getCollectionList('bend', 'generic')).toBeObservable(
+    expect(service.getCollectionList('bend', 'Piping', 'Round', 'generic')).toBeObservable(
       hot('a', { a: DataAccessMSDSServiceMocks.getCollectionListResult })
     );
   });
 
-  using.cases([undefined, 'generic'], ['bend', undefined]).it('getCollectionList - empty result', (fitting, pls) => {
-    expect(service.getCollectionList(fitting, pls)).toBeObservable(hot('|'));
-  });
+  using
+    .cases([undefined, 'Piping', 'Round', 'generic'], ['bend', 'Piping', 'Round', undefined])
+    .it('getCollectionList - empty result', (fitting, discipline, shape, pls) => {
+      expect(service.getCollectionList(fitting, discipline, shape, pls)).toBeObservable(hot('|'));
+    });
 
   it('getModelById', () => {
     spyOn((service as any).httpClient, 'get').and.returnValue(

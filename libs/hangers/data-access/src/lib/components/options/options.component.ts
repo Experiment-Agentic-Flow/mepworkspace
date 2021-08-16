@@ -4,6 +4,7 @@
 
 import { Component, OnInit } from '@angular/core';
 import { select, Store } from '@ngrx/store';
+import { UpdateDistanceFromFitting, UpdateEqualDistance } from '../../+state/hangers-initialize.actions';
 import { HangersState } from '../../+state/hangers.reducer';
 import { getDistributionPreferences } from '../../+state/hangers.selectors';
 
@@ -26,5 +27,13 @@ export class OptionsComponent implements OnInit {
       this.equalDistance = value.equalDistances;
       this.distanceFromFitting = value.distanceFromFitting + ' mm';
     });
+  }
+
+  updateEqualDistance(event: any) {
+    this.store.dispatch(UpdateEqualDistance({useEqualDistance: event.value}))
+  }
+
+  updateDistanceFromFitting(event: any) {
+    this.store.dispatch(UpdateDistanceFromFitting({distance: parseFloat(event.value)}))
   }
 }
