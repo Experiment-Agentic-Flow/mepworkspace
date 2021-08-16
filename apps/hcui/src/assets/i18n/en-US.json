@@ -151,7 +151,8 @@
       "supplier": "Supplier",
       "quote": "Quote",
       "material": "Material",
-      "workBreakdown": "Work Breakdown"
+      "workBreakdown": "Work Breakdown",
+      "noDrawing":"No drawing"
     },
     "grid": {
       "search": "Search...",

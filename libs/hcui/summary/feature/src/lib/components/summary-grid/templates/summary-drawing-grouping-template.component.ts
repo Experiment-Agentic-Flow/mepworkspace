@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -13,6 +13,7 @@ import { TranslocoService } from '@ngneat/transloco';
       {{ getDrawingName(cell) }}
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SummaryDrawingGroupingTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
@@ -22,18 +23,14 @@ export class SummaryDrawingGroupingTemplateComponent extends BaseCellTemplateCom
     super();
   }
 
-  loadCellInfo(cell) {
-    return super.loadCellLookupData(cell);
-  }
-
   getDrawingName = (rowData) => {
-    const cellInfo = this.loadCellInfo(rowData);
+    const cellLookupData = super.loadCellLookupData(rowData);
 
     // Do not check for drawingName === 'No drawing' since drawingName can be a translated value like 'Aucun dessin' (and magic strings are bad practice anyways).
-    if (!cellInfo.drawingName || cellInfo.estimateId === rowData.data.key) {
-      return this.translocoService.translate('estimateTakeoff.grid.noDrawing');
+    if (!cellLookupData.drawingName || cellLookupData.estimateId === rowData.data.key) {
+      return this.translocoService.translate('summary.grouping.noDrawing');
     } else {
-      return cellInfo.drawingName;
+      return cellLookupData.drawingName;
     }
   };
 }
