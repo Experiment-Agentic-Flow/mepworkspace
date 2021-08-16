@@ -706,7 +706,8 @@
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Hinzufügen",
-    "deleteItemAuditTrailButton": "Löschen",
+    "deleteButtonTooltip": "Artikel löschen",
+    "selectItemToDeleteAuditTrailButtonTooltip": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
     "discountMultiplierGreater": "Der Rabattfaktor muss eine Zahl grösser oder gleich 0 sein",
     "discountMultiplierARequiredValue": "Der Rabattfaktor ist ein erforderlicher Wert",
     "netPrice": "Der Nettopreis muss zwischen 0.00 und 99999.00 liegen",
