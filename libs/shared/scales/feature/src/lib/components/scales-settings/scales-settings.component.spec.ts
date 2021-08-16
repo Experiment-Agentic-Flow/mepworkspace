@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { of } from 'rxjs/internal/observable/of';
 import { ScalesSettingsComponent } from './scales-settings.component';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
@@ -9,6 +9,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { StateService } from '../../application-services/state.service';
 
 describe('ScalesSettingsComponent', () => {
   let component: ScalesSettingsComponent;
@@ -56,6 +57,10 @@ describe('ScalesSettingsComponent', () => {
     deleteConfirmation() { }
   };
 
+  const stateServiceStub = {
+    region$: of(null)
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -65,6 +70,7 @@ describe('ScalesSettingsComponent', () => {
         { provide: ScalesSettingsGridConfig, useFactory: () => scalesGridConfigMock },
         { provide: TranslocoService },
         { provide: ConfirmationDialog, useValue: confirmationDialogStub },
+        { provide: StateService, useFactory: () => stateServiceStub }
       ]
     })
       .compileComponents();
@@ -112,9 +118,11 @@ describe('ScalesSettingsComponent', () => {
     expect(component.isScalesLoaded$).toEqual(scalesFacade.isScalesLoaded$);
   });
 
-  it('should assign scales data to gridOptions dataSource', () => {
+  it('should assign scales data to gridOptions dataSource when region is US', () => {
     const scalesFacade = TestBed.inject(ScalesFacade);
-    scalesFacade.scales$ = of([{ id: 132557, name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches", drawingLength: 5, drawingUoM: "Meters", category: "Metric" }])
+    const stateService = TestBed.inject(StateService);
+    stateService.region$ = of('CA');
+    scalesFacade.scales$ = of([{ id: 132557, name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches", drawingLength: 5, drawingUoM: "Meters", category: "Imperial" }])
 
     const fixture = TestBed.createComponent(ScalesSettingsComponent);
     const component = fixture.componentInstance;
@@ -123,6 +131,20 @@ describe('ScalesSettingsComponent', () => {
       expect(component.gridOptions.dataSource).toEqual(data);
     });
   });
+
+  it('should assign scales data to gridOptions dataSource when region is UK', waitForAsync(() => {
+    const scalesFacade = TestBed.inject(ScalesFacade);
+    const stateService = TestBed.inject(StateService);
+    scalesFacade.scales$ = of([{ id: 132557, name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches", drawingLength: 5, drawingUoM: "Meters", scaleType: "Metric" }])
+
+    stateService.region$ = of('UK');
+    const fixture = TestBed.createComponent(ScalesSettingsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    scalesFacade.scales$.subscribe(data => {
+      expect(component.gridOptions.dataSource).toEqual(data);
+    });
+  }));
 
   describe('onToolbarPreparing', () => {
     it('should add the search panel to the beginning of the toolbar', () => {

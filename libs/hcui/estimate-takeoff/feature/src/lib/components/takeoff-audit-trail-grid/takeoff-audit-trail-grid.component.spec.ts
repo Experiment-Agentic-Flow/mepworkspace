@@ -10,9 +10,7 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { ToastService } from '@hcworkspace/utils-common';
-import { take } from 'rxjs/operators';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -58,7 +56,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       userId$: EMPTY,
       customerWbsNodes$: of(),
       deletedWbsNodes$: of(),
-      featureLineItemAttachments$: of()
+      isDuplicateRowAuditTrailEnabled$: of(),
+      featureLineItemAttachments$: of(),
     };
 
     const toastServiceStub = MockService(ToastService);
@@ -132,6 +131,28 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     expect(component.wbsNodes).toEqual(wbsNodes);
     expect(component.deletedWbsNodes).toEqual(deletedWbsNodes);
+  });
+
+  it('should set isDuplicateRowAuditTrailEnabled to true when DuplicateRowAuditTrail feature enabled', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    const stateService = TestBed.inject(StateService);
+    stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
+
+    component.ngOnInit();
+
+    expect(component.isDuplicateRowAuditTrail).toBeTruthy();
+  });
+
+  it('should set isDuplicateRowAuditTrailEnabled to false when DuplicateRowAuditTrail feature enabled', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    const stateService = TestBed.inject(StateService);
+    stateService.isDuplicateRowAuditTrailEnabled$ = of(false);
+
+    component.ngOnInit();
+
+    expect(component.isDuplicateRowAuditTrail).toBeFalsy();
   });
 
   it('loadCellLookupData() should return wbsNodes and deletedWbsNodes if case is "workBreakdown1"', () => {
@@ -417,7 +438,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       };
 
       component.hasGraphicalTakeoff = true;
-      component.selectedItemKeys = ['1'];
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '123456' }] });
       const removeRowSpy = spyOn(component.removeRow, 'emit');
       fixture.detectChanges();
 
@@ -451,7 +472,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         },
       };
 
-      component.selectedItemKeys = ['1'];
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '123456' }] });
       component.hasGraphicalTakeoff = false;
       const removeRowSpy = spyOn(component.removeRow, 'emit');
       fixture.detectChanges();
@@ -683,15 +704,17 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
+      fixture.detectChanges();
 
       let buttonIsDisabled = false;
-      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+      component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toBeTruthy();
     });
 
-    it('should enable if grid row selected while list has more than one item', () => {
+    it('should enable if grid row selected', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = new DataSource({
@@ -705,8 +728,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       let buttonIsDisabled = true;
-      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.onSelectionChanged({ selectedRowKeys: [{ id: '1' }] });
+      component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{}] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toBeFalsy();
@@ -716,12 +739,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
       fixture.detectChanges();
 
-      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-      component.onSelectionChanged({ selectedRowKeys: [{ id: '1' }] });
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe();
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{}] });
       fixture.detectChanges();
 
       expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.deleteButtonTooltip');
@@ -731,12 +754,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
       fixture.detectChanges();
 
-      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-      component.onSelectionChanged({ selectedRowKeys: [] });
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe();
+      component.gridOptions.onSelectionChanged({ selectedRowKeys: [] });
       fixture.detectChanges();
 
       expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.selectItemToDeleteAuditTrailButtonTooltip');
@@ -762,9 +785,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
           deleteRow: jasmine.createSpy('deleteRow'),
         },
       };
-
-      component.selectedItemKeys = [1];
-      component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '123456' }] });
+      component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
       fixture.detectChanges();
 
       expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
@@ -792,13 +814,126 @@ describe('TakeoffAuditTrailGridComponent', () => {
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
         },
       };
-
-      component.selectedItemKeys[0];
       const removeRowSpy = spyOn(component.removeRow, 'emit');
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '123456' }] });
+      component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
       fixture.detectChanges();
-      component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
 
       expect(removeRowSpy).toHaveBeenCalledWith({ id: '123456' });
+    });
+  });
+
+  describe('duplicate audit trail item button', () => {
+    it('should be disabled if no rows are selected', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      fixture.detectChanges();
+
+      let buttonIsDisabled = false;
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
+      fixture.detectChanges();
+
+      expect(buttonIsDisabled).toBeTruthy();
+    });
+
+    it('should enable if grid row selected while list has more than one item', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      fixture.detectChanges();
+
+      let buttonIsDisabled = false;
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{}] });
+      fixture.detectChanges();
+
+      expect(buttonIsDisabled).toBeFalsy();
+    });
+
+    it('should provide a translated tooltip of duplicate button while items selected', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      fixture.detectChanges();
+
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{}] });
+      fixture.detectChanges();
+
+      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.duplicateButtonTooltip');
+    });
+
+    it('should provide a translated tooltip of delete button while no items selected', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      fixture.detectChanges();
+
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
+      component.gridOptions.onSelectionChanged({ selectedRowKeys: [] });
+      fixture.detectChanges();
+
+      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.DisabledDuplicateButtonTooltip');
+    });
+
+    it('should be visible while isDuplicateRowAuditTrailEnabled is enabled', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      const stateService = TestBed.inject(StateService);
+      stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
+      fixture.detectChanges();
+
+      const isVisible = component.gridOptions.toolbarOptions.items[0].visible;
+      component.gridOptions.onSelectionChanged({ selectedRowKeys: [] });
+      fixture.detectChanges();
+
+      expect(isVisible).toBeTruthy();
+    });
+
+    it('should NOT be visible while isDuplicateRowAuditTrailEnabled is false', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      const stateService = TestBed.inject(StateService);
+      stateService.isDuplicateRowAuditTrailEnabled$ = of(false);
+      fixture.detectChanges();
+
+      const isVisible = component.gridOptions.toolbarOptions.items[0].visible;
+      component.gridOptions.onSelectionChanged({ selectedRowKeys: [] });
+      fixture.detectChanges();
+
+      expect(isVisible).toBeFalsy();
+    });
+
+    it('should call duplicateEstimate() on the duplicate audit trail item button click', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }],
+        },
+      });
+      component.isAlive = false;
+      component.hasGraphicalTakeoff = false;
+      const stateService = TestBed.inject(StateService);
+      stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
+      fixture.detectChanges();
+
+      const duplicateSpy = spyOn(component, 'duplicateEstimate');
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '123456' }] });
+      component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(duplicateSpy).toHaveBeenCalled();
     });
   });
 
@@ -806,8 +941,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should deselect row while applying grid filter', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
-
-      fixture.componentInstance.selectedItemKeys = ['1'];
       const optionChangeArgs = {
         fullName: 'filterValue',
         component: {
@@ -821,22 +954,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       mepGrid.gridOptions.onOptionChanged(<any>optionChangeArgs);
 
       expect(optionChangeArgs.component.deselectRows).toHaveBeenCalledWith(['1']);
-      expect(fixture.componentInstance.selectedItemKeys).toEqual([]);
-    });
-
-    it('should not deselect row grid option change other than filtering', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      fixture.detectChanges();
-
-      fixture.componentInstance.selectedItemKeys = ['1'];
-      const optionChangeArgs = {
-        fullName: 'sortValue',
-      };
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onOptionChanged(optionChangeArgs);
-
-      expect(fixture.componentInstance.selectedItemKeys).toEqual(['1']);
     });
   });
 });

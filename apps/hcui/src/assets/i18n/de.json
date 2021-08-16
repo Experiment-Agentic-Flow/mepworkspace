@@ -719,6 +719,8 @@
     "priceValidationMessage": "Der Preis muss eine Zahl zwischen 0.00 und 99999.00 sein",
     "priceLaborValidationMessage": "Die Preis / Arbeitseinheit muss eine Zahl grösser als 0 sein",
     "changeNotSavedMessage": "Änderungen konnten nicht gespeichert werden",
+    "duplicateButtonTooltip": "Auswahl duplizieren",
+    "DisabledDuplicateButtonTooltip": "Wählen Sie zum Duplizieren der Auswahl eine Zeile aus",
     "grid": {
       "source": "Quelle",
       "catalogueNumber": "Katalognummer",
