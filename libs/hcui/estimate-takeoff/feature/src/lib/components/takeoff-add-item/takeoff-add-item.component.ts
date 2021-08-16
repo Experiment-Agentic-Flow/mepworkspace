@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter, OnInit, ViewChild, OnDestroy } 
 import { EstimateLineItem, TakeoffMode, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { combineLatest, Observable, of, Subject } from 'rxjs';
-import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
+import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity, TakeoffIdentifier } from '@hcworkspace/hcui/shared/ui';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '../../application-services/state.service';
 import { filter, take, takeUntil } from 'rxjs/operators';
@@ -47,8 +47,9 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
-  isBaseManageWbsEnabled: boolean;
   private unsubscribe = new Subject();
+  
+  takeoffIdentifier = TakeoffIdentifier;
   
   get assemblyDescriptionControl() {
     return this.addTakeoffForm?.get('assemblyDescriptionFormControl') || undefined;
@@ -128,9 +129,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([featureWBS, isManageWbsSliderOpen]) => {
         this.isWbsEnabled = featureWBS;
-        if (this.isWbsEnabled) {
-          this.addTakeoffForm.addControl('workBreakdown', new FormControl(null));
-        }
+        this.addTakeoffForm.addControl('workBreakdown', new FormControl(null));
 
         // Remove below wbs specific state as part of https://jira.trimble.tools/browse/HON-10808
         this.isManageWbsVisible = isManageWbsSliderOpen;
@@ -219,7 +218,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     };
 
     this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false); // Replace with async-validator
-    this.stateService.addEstimateItem(this.estimateLineItem, selectedNode);
+    this.estimateTakeoffFacade.saveLineItem(this.estimateLineItem, selectedNode, this.isWbsEnabled);
     this.takeoffCommitted.emit({ estimateItem: this.estimateLineItem, node: selectedNode });
     this.isFormSubmitted = false;
   }

@@ -27,13 +27,11 @@ describe('TakeoffAddItemComponent', () => {
       const stateServiceStub = MockService(StateService, {
         featureWBS$: of(false),
         isManageWbsSliderOpened$: of(false),
-        isBaseManageWbsEnabled$: of(false),
         featureServerSideCalculations$: of(undefined),
         isCustomizeAssemblyEnabled$: of(false),
         contentViewType$: of(undefined),
         currencySymbol$: of(undefined),
         userId$: of(undefined),
-        addEstimateItem: () => {},
       });
       const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
         availableLineItemSizes$: EMPTY,
@@ -252,31 +250,6 @@ describe('TakeoffAddItemComponent', () => {
       .injector.get(SliderPanelComponent);
 
     expect(sliderPanel.showMepBusy).toBeFalsy();
-  });
-
-  it('should add workBreakdown control on form when featureWbs is true', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isBaseManageWbsEnabled$ = of(true);
-    stateService.featureWBS$ = of(true);
-
-    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-    const component = fixture.componentInstance;
-
-    fixture.detectChanges();
-
-    expect(component.addTakeoffForm.controls.workBreakdown).toBeTruthy();
-  });
-
-  it('should not add wbs control when featureWbs is false', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isBaseManageWbsEnabled$ = of(false);
-    stateService.featureWBS$ = of(false);
-
-    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.addTakeoffForm.controls.workBreakdown).toBeFalsy();
   });
 
   describe('WBS', () => {
