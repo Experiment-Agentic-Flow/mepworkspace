@@ -306,6 +306,20 @@ describe('EstimateTakeoffFacade', () => {
     );
   });
 
+  it('should dispatch an addAssemblyItem action with the new assembly item', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const newAssemblyItem: EstimateLineItem = <any>{ id: 123 };
+
+    subject.addAssemblyItem(newAssemblyItem);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.addAssemblyItem({ assemblyItem: newAssemblyItem })
+    );
+  });
+
   it('saveLineItem should dispatch saveLineItem action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
