@@ -67,6 +67,9 @@ export const environment: IEnvironment = {
   get authorizationURI() {
     return "https://dev-services.trimbleplatform.ninja/authorizations";
   },
+  get azureSignalRConnectionInfoURI() {
+    return "https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection";
+  },
   get closeoutURI() {
     return "https://dev-services.trimbleplatform.ninja/closeouts";
     //return "http://localhost:50011/closeouts";
@@ -82,6 +85,9 @@ export const environment: IEnvironment = {
     return "https://dev-services.trimbleplatform.ninja/contacts/contact";
     //return "http://localhost:49791/contacts/contact";
   },
+  get drawingConvertServerlessURI() {
+    return "https://dev-mepplatform.azure-api.net/conversionserverless";
+   },
   get drawingConvertURI() {
     return "https://dev-services.trimbleplatform.ninja/conversions";
   },
@@ -95,7 +101,7 @@ export const environment: IEnvironment = {
   },
   get estimateLineItemURI() {
     return "https://dev-services.trimbleplatform.ninja/estimatelineitem";
-    // return "http://localhost:50648/estimatelineitem";
+    //return "http://localhost:50648/estimatelineitem";
   },
   get estimateURI() {
     return "https://dev-services.trimbleplatform.ninja/estimates/estimate";

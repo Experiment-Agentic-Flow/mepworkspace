@@ -4,12 +4,11 @@ import { Observable, combineLatest, BehaviorSubject, of } from 'rxjs';
 import {
   FileUploadedEvent,
   FileUploadErrorEvent,
-  FileUploadInvalidEvent,
+  FileUploadInvalidEvent
 } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsNavigationService } from '../../application-services/drawings-navigation.service';
-import { DrawingsDataAccessConfig, DrawingsFacade, Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsDataAccessConfig, DrawingsFacade, Drawing, UploadRequest } from '@hcworkspace/shared/drawings/data-access';
 import { StateService } from '../../application-services/state.service';
-
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { Router } from '@angular/router';
 
@@ -28,6 +27,9 @@ export class DrawingComponent implements OnInit, OnDestroy {
   hideSystems$: Observable<boolean>;
   takeoffLink$: Observable<string[]>;
   takeoffLink: string;
+  //it will be removed when we no longer need the FF
+  drawingFeatureSwitch: boolean;
+  enableNewDrawingList$: Observable<boolean>;
   canShowDrawingActionPanel$ = this.drawingsFacade.selectedDrawingIds$.pipe(switchMap( ids => of ( ids.length >0 )));
   get headers$(): Observable<{ Authorization: string }> {
     return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
@@ -48,11 +50,17 @@ export class DrawingComponent implements OnInit, OnDestroy {
 
   scheduleItemsFeatureFlag$: Observable<boolean>;
 
+  serverlessConversionFeatureFlag$: Observable<boolean>;
+
   uploadingDrawings$ = new BehaviorSubject<number>(0);
 
   showContinueWithoutDrawings$: Observable<boolean>;
 
   hasUploadedFile = false;
+  userId = ""; 
+
+  pendingConversions$ = this.drawingsFacade.pendingConversions$;
+  conversionResults$ = this.drawingsFacade.conversionResults$;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   constructor(
@@ -70,7 +78,18 @@ export class DrawingComponent implements OnInit, OnDestroy {
     );
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
+    this.enableNewDrawingList$ = this.stateService.enableNewDrawingList$;
   }
+
+  // Conversion Serverless
+  requestUpload(event: UploadRequest){
+    this.drawingsFacade.uploadDrawingBatch(event);
+  }
+
+  queryUpload(event){
+    this.drawingsFacade.queryDrawings(event.conversionId, event.estimateId);
+  }
+
 
   fileUploadComplete = (event: FileUploadedEvent<{ convertId: string }>) => {
     this.uploadingDrawings$.next(this.uploadingDrawings$.value - 1);
@@ -112,7 +131,13 @@ export class DrawingComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+
+    this.stateService.userId$.pipe(map(id=>{
+      this.userId = id;
+    }))
+
     this.scheduleItemsFeatureFlag$ = this.stateService.featureScheduleItems$;
+    this.serverlessConversionFeatureFlag$ = this.stateService.featureServerlessConversion$;
     this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(map((hasloaded) => !hasloaded));
     this._drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
       map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting])
@@ -146,6 +171,10 @@ export class DrawingComponent implements OnInit, OnDestroy {
 
   oncancelDrawingListPanel() {
     this.drawingsFacade.clearSelectedDrawingIds();
+  }
+
+  onSwitchDrawingPage(e){
+    this.drawingFeatureSwitch  = e.value;
   }
 
 }

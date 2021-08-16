@@ -6,7 +6,7 @@ import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import * as EstimateTakeoffSelectors from './estimate-takeoff.selectors';
 import { EMPTY, of } from 'rxjs';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 
 describe('EstimateTakeoffFacade', () => {
   beforeEach(() => {
@@ -303,6 +303,35 @@ describe('EstimateTakeoffFacade', () => {
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       EstimateTakeoffActions.setIsAssemblyDescriptionUniqueError({ isError: true })
+    );
+  });
+
+  it('should dispatch an addAssemblyItem action with the new assembly item', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const newAssemblyItem: EstimateLineItem = <any>{ id: 123 };
+
+    subject.addAssemblyItem(newAssemblyItem);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.addAssemblyItem({ assemblyItem: newAssemblyItem })
+    );
+  });
+
+  it('saveLineItem should dispatch saveLineItem action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const node: WbsNode = <any>{};
+    const estimateLineItem: EstimateLineItem = <any>{};
+
+    subject.saveLineItem(estimateLineItem, node, true);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.saveLineItem({ node: node, estimateItem: estimateLineItem, featureWbs: true })
     );
   });
 });

@@ -14,6 +14,8 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { ClearButtonDirective } from './components/directives/clear-button.directive';
 import { CustomDialogComponent } from './components/custom-dialog/custom-dialog.component';
 import { DialogModule } from '@ngneat/dialog';
+import { UniqueItemNameDirective } from './components/directives/unique-item-name.directive';
+
 @NgModule({
   imports: [
     CommonModule,
@@ -34,7 +36,8 @@ import { DialogModule } from '@ngneat/dialog';
     CountrySelectComponent,
     ClearButtonDirective,
     AddressComponent,
-    CustomDialogComponent
+    CustomDialogComponent,
+    UniqueItemNameDirective
   ],
   declarations: [
     NavigationBreadcrumbsComponent,
@@ -45,6 +48,7 @@ import { DialogModule } from '@ngneat/dialog';
     ClearButtonDirective,
     AddressComponent,
     CustomDialogComponent,
+    UniqueItemNameDirective
   ],
   entryComponents: [NavigationBreadcrumbsComponent, SelectionGroupingComponent],
 })
