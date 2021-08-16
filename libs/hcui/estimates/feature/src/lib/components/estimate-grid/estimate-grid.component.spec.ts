@@ -191,7 +191,7 @@ describe('EstimateGridComponent', () => {
   });
 
   describe('onActionItemClicked()', () => {
-    it('should call addNewClicked() if action is create', () =>{
+    it('should call createEstimate() if action is create', () =>{
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
       const addSpy = spyOn(component, 'createEstimate');
