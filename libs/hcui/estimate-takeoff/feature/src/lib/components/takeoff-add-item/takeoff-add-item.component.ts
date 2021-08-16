@@ -15,8 +15,6 @@ import { filter, take, takeUntil } from 'rxjs/operators';
 export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   @ViewChild(ItemQuantityComponent) itemQuantity: ItemQuantityComponent;
 
-  @Input() itemId: string;
-  @Input() contentProviderKey: string;
   @Input() isQuantityReadonly: boolean;
   @Input() isOpen: boolean;
   @Input() alwaysShowClearButtonOnQuantity = false;
