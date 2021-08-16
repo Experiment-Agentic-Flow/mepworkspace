@@ -48,6 +48,7 @@ export const environment: IEnvironment = {
     drawingList: false,
     newScales: false,
     dimensionTool: false,
+    highlighterTool: false,
   },
 
   get ampURI() {

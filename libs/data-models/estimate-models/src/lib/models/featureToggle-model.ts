@@ -34,6 +34,7 @@ export interface IFeatureToggle {
   TruEst_ProFixedWBS: boolean;
   TruEst_LineItemAttachments: boolean;
   TruEst_LC_Dimension: boolean;
+  TruEst_LC_Highlighter: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -76,6 +77,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_ProFixedWBS: boolean;
   TruEst_LineItemAttachments: boolean;
   TruEst_LC_Dimension: boolean;
+  TruEst_LC_Highlighter: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -118,4 +120,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_ProFixedWBS: false,
   TruEst_LineItemAttachments: false,
   TruEst_LC_Dimension: false,
+  TruEst_LC_Highlighter: false,
 };
