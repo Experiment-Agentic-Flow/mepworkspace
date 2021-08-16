@@ -271,7 +271,6 @@ describe('ElementSelectorShellComponent', () => {
     });
 
   it('onInit', () => {
-    spyOn(component as any, 'setDiscipline').and.callFake(() => {});
     spyOn(UserConfig, 'setBoundObject').and.callFake(() => '');
     spyOn(component as any, 'setPrimaryButtonText').and.callFake(() => {});
     spyOn(component as any, 'setTrimbleId').and.callFake(() => {});
@@ -284,7 +283,6 @@ describe('ElementSelectorShellComponent', () => {
 
     component.ngOnInit();
 
-    expect((component as any).setDiscipline).toHaveBeenCalledTimes(1);
     expect(component.isPipeSelector).toBe(true);
     expect(UserConfig.setBoundObject).toHaveBeenCalledTimes(1);
     expect((component as any).setPrimaryButtonText).toHaveBeenCalledTimes(1);
@@ -314,29 +312,6 @@ describe('ElementSelectorShellComponent', () => {
     (component as any).loadEditComponent();
     expect((component as any).storeEditComponent.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
   });
-
-  using
-    .cases(
-      [
-        'ventilation',
-        actions.changeDiscipline({
-          newDiscipline: 'Ventilation',
-        }),
-      ],
-      [
-        undefined,
-        actions.changeDiscipline({
-          newDiscipline: 'Piping',
-        }),
-      ]
-    )
-    .it('setDiscipline', (discipline, parameterToHaveBeenCalledWith) => {
-      spyOnProperty(UserConfig, 'Discipline').and.returnValue(discipline);
-
-      spyOn((component as any).storeFilters, 'dispatch').and.callFake(() => {});
-      (component as any).setDiscipline();
-      expect((component as any).storeFilters.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
-    });
 
   using
     .cases([null, false], ['46365c0c-9c48-49c4-a3d2-6db6165399a9', true])
