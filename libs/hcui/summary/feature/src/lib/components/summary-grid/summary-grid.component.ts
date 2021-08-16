@@ -148,7 +148,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         this.drawing = this.allDrawings.find((drawing) => drawing.id === cell.data.key);
         return {
           estimateId: this.requestOptions.estimateId,
-          drawingName: this.drawing.name
+          drawingName: this.drawing?.name
         };
     }
   };
