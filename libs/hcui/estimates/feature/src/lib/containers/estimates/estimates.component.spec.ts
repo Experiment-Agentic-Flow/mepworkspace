@@ -4,7 +4,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimatesComponent } from './estimates.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from "@angular/router";
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { Component, Input } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { hot, getTestScheduler } from 'jasmine-marbles';
@@ -33,7 +33,9 @@ describe('EstimatesComponent', () => {
     };
 
     const stateServiceStub = <any>{
-      get isAuthenticated$() { return of(); }
+      get isAuthenticated$() { return of(); },
+
+      featureFlagData$: EMPTY,
     };
 
     TestBed.configureTestingModule({
@@ -66,6 +68,7 @@ describe('EstimatesComponent', () => {
 
     const stateServiceStub = TestBed.inject(StateService);
     spyOnProperty(stateServiceStub, 'isAuthenticated$').and.returnValue(hot('-a--', { a: true }));
+    stateServiceStub.featureFlagData$ = of(<any>{TruEst_NewEstimates: false});
 
     const testfixture = TestBed.createComponent(EstimatesComponent);
     testfixture.detectChanges();
@@ -84,6 +87,9 @@ describe('EstimatesComponent', () => {
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id' }]));
     spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
 
+    const stateServiceStub = TestBed.inject(StateService);
+    stateServiceStub.featureFlagData$ = of(<any>{TruEst_NewEstimates: false});
+
     const testfixture = TestBed.createComponent(EstimatesComponent);
     testfixture.detectChanges();
 
@@ -101,7 +107,7 @@ describe('EstimatesComponent', () => {
 
     const stateServiceStub = TestBed.inject(StateService);
     spyOnProperty(stateServiceStub, 'isAuthenticated$').and.returnValue(hot('-a--', { a: true }));
-
+    stateServiceStub.featureFlagData$ = of(<any>{TruEst_NewEstimates: false});
     const testfixture = TestBed.createComponent(EstimatesComponent);
     testfixture.detectChanges() // Initial subscription
     getTestScheduler().flush(); // Emit values
@@ -121,7 +127,7 @@ describe('EstimatesComponent', () => {
 
     const stateServiceStub = TestBed.inject(StateService);
     spyOnProperty(stateServiceStub, 'isAuthenticated$').and.returnValue(hot('-a--', { a: true }));
-
+    stateServiceStub.featureFlagData$ = of(<any>{TruEst_NewEstimates: false});
     const testfixture = TestBed.createComponent(EstimatesComponent);
     testfixture.detectChanges();
     getTestScheduler().flush(); // Emit values
@@ -137,6 +143,8 @@ describe('EstimatesComponent', () => {
   it('should NOT display the estimates list view when there are no existing estimates', () => {
     const estimateFacadeStub = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([]));
+    const stateServiceStub = TestBed.inject(StateService);
+    stateServiceStub.featureFlagData$ = of(<any>{TruEst_NewEstimates: false});
 
     const testfixture = TestBed.createComponent(EstimatesComponent);
     testfixture.detectChanges();

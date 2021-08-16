@@ -226,7 +226,7 @@ describe('ToolsService', () => {
 
       const result = toolsService.getCanvasTools();
 
-      expect(result.length).toEqual(15);
+      expect(result.length).toEqual(16);
     });
 
     describe('rectangular workspace', () => {
