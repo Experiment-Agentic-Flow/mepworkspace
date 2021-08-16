@@ -109,7 +109,7 @@ export default class PointGroupTool extends AnnotationTool {
 
   onKeyDown(event) {
     if (event.which === Constants.KEY_CODES.Enter) {
-      this.endRun(true); //need to notify the outside world to end the run
+      this.endRun({ runEndedFromCanvas: true }); //need to notify the outside world to end the run
     } else if (event.which === Constants.KEY_CODES.Escape) {
       if (this.objectsToSave.length > 1) {
         this.undo();
@@ -123,9 +123,13 @@ export default class PointGroupTool extends AnnotationTool {
     this.isDraggedPoint = true;
   }
 
-  endRun(runEndedFromCanvas: boolean) {
+  endRun(args?: { continueRun?: boolean; notify?: boolean; runEndedFromCanvas?: boolean }) {
+    if (!args) {
+      args = {};
+    }
+
     if (this.objectsToSave.length < 1) {
-      this.cancelRun(!runEndedFromCanvas);
+      this.cancelRun(!args.runEndedFromCanvas);
       return;
     }
 
@@ -138,7 +142,7 @@ export default class PointGroupTool extends AnnotationTool {
       unCount: false,
       notify: true,
       context: null,
-      runEnded: runEndedFromCanvas,
+      runEnded: args.runEndedFromCanvas,
     });
 
     this.resetToolState();
