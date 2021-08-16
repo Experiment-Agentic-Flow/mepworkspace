@@ -63,7 +63,6 @@ export class ElementSelectorShellComponent implements OnInit {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
     this.isPipeSelector = UserConfig.Category === UserConfig.OpenMode;
-    console.log(UserConfig.Discipline);
     
     this.setupGainsight();
     this.setPrimaryButtonText();
