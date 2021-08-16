@@ -92,7 +92,7 @@ describe('EstimateGridComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [EstimateGridComponent, MockComponent(MEPGridComponent),MockComponent(CreateEstimateComponent)],
+      declarations: [EstimateGridComponent, MockComponent(MEPGridComponent), MockComponent(CreateEstimateComponent)],
       providers: [
         { provide: EstimateGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
@@ -191,7 +191,7 @@ describe('EstimateGridComponent', () => {
   });
 
   describe('onActionItemClicked()', () => {
-    it('should call createEstimate() if action is create', () =>{
+    it('should call createEstimate() if action is create', () => {
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
       const addSpy = spyOn(component, 'createEstimate');

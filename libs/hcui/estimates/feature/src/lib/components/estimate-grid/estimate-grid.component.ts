@@ -2,6 +2,7 @@ import * as $ from 'jquery';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { DxPopupComponent } from 'devextreme-angular';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -13,7 +14,7 @@ import {
   defaultCreateToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { DxPopupComponent } from 'devextreme-angular';
+
 
 @Component({
   selector: 'mep-estimate-grid',
@@ -29,7 +30,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
 
-
   constructor(
     private gridConfig: EstimateGridConfig,
     private estimatesFacade: EstimatesFacade,
@@ -37,6 +37,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   ) {
     this.gridOptions = this.gridConfig.options;
     this.createGridOptions();
+    this.setToolbarItems();
   }
 
   ngOnInit(): void {
@@ -56,8 +57,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
           this.gridOptions.dataSource = this.estimates;
         }
       });
-
-    this.setToolbarItems();
   }
 
   private createGridOptions() {
@@ -108,6 +107,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       }
     }
   }
+
   onClosePopup() {
     this.isCreateEstimatePopUpVisible = false;
   }
