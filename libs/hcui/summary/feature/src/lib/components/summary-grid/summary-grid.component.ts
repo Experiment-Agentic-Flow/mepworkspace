@@ -144,7 +144,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   loadCellLookupData = (cell) => {
     switch (cell.column.dataField) {
-      case 'drawingId':
+      case this.summaryGridColumnDefinition.drawing.dataField:
         this.drawing = this.allDrawings.find((drawing) => drawing.id === cell.data.key);
         return {
           estimateId: this.requestOptions.estimateId,

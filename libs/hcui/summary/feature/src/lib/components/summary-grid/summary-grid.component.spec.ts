@@ -41,6 +41,7 @@ describe('SummaryGridComponent', () => {
         contentViewType$: of(ContentViewType.NAMechanical),
         selectedEstimateId$: EMPTY,
         sessionToken$: EMPTY,
+        allDrawings$: EMPTY,
       });
 
       const summaryFacadeStub = MockService(SummaryFacade, {
@@ -1322,5 +1323,30 @@ describe('SummaryGridComponent', () => {
         });
       });
     });
+  });
+
+  it('loadCellLookupData() should return estimateId and drawingName if case is "drawingId"', () => {
+    const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
+      spyOnProperty(columnDefinitions, 'drawing', 'get').and.returnValue({
+        dataField: 'drawingId',
+      });
+    const estimateId = 'estimateId';
+    const drawings = <any>[{
+      id: 'drawingId',
+      name: 'drawing test'
+    }];
+
+    const fixture = TestBed.createComponent(SummaryGridComponent);
+    const component = fixture.componentInstance;
+    const cell = { column: { dataField: 'drawingId',  }, data: { key: 'drawingId' } };
+    const stateService = TestBed.inject(StateService);
+
+    stateService.allDrawings$ = of(drawings);
+    component.requestOptions.estimateId = estimateId;
+
+    component.ngOnInit();
+    const result = component.loadCellLookupData(cell);
+
+    expect(result).toEqual({ estimateId: estimateId, drawingName: drawings[0].name });
   });
 });
