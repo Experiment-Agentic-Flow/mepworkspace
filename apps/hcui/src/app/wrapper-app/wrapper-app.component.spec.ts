@@ -1,4 +1,4 @@
-import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EMPTY, of } from 'rxjs';
 
@@ -13,9 +13,9 @@ class AppStubComponent {
   @Input() topBarElements: TopBarElements;
 }
 @Component({ selector: 'mep-new-layout', template: '' })
-class NewLayoutStubComponent {}
+class NewLayoutStubComponent { }
 @Component({ template: '' })
-class StubComponent {}
+class StubComponent { }
 
 describe('WrapperAppComponent', () => {
   let routes: Routes;
@@ -177,17 +177,6 @@ describe('WrapperAppComponent', () => {
     expect(component.isSidebarShown).toEqual(true);
     expect(document.body.style.height).toEqual('100%');
   }));
-
-  it('should set the body height to regular value if the NewApplicationNavigation flag is not present', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(false));
-
-    const fixture = TestBed.createComponent(WrapperAppComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(document.body.style.height).toEqual('calc(100% - 164px)');
-  });
 
   it('should set topBarElements and menuType for specific route', fakeAsync(() => {
     const router: Router = TestBed.inject(Router);
