@@ -19,6 +19,7 @@ import { using } from 'jasmine-test-cases';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
+import { ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('TakeoffSearchComponent', () => {
   const estimateLineItem: EstimateLineItem = {
@@ -95,6 +96,7 @@ describe('TakeoffSearchComponent', () => {
           MockComponent(ContentSearchComponent),
           MockComponent(TakeoffAddItemComponent),
           MockComponent(TakeoffAssemblyItemSearchComponent),
+          MockComponent(ManageWorkBreakdownsComponent)
         ],
         providers: [
           { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },

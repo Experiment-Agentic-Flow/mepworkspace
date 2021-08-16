@@ -12,6 +12,7 @@ import { By } from '@angular/platform-browser';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { using } from 'jasmine-test-cases';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
+import { ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('FavoritesTakeoffComponent', () => {
   const estimateLineItem: EstimateLineItem = {
@@ -83,6 +84,7 @@ describe('FavoritesTakeoffComponent', () => {
         FavoritesTakeoffComponent,
         MockComponent(ContentSearchComponent),
         MockComponent(TakeoffAddItemComponent),
+        MockComponent(ManageWorkBreakdownsComponent)
       ],
       providers: [
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
