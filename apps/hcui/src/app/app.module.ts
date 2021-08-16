@@ -185,6 +185,9 @@ import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-ac
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { scalesConfig } from './module-configs/scales.config';
+import { SharedScalesStateService } from './module-services/shared-scales-state.service';
+import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/scales/feature';
+
 @NgModule({
   declarations: [
     AppComponent,
@@ -227,6 +230,7 @@ import { scalesConfig } from './module-configs/scales.config';
     { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
     { provide: SitesStateServiceInterface, useExisting: SitesStateService },
+    { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     {
       provide: ScheduleItemsNavigationService,
       useExisting: NavigationService,
