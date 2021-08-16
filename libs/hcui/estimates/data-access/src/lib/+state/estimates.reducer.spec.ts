@@ -14,7 +14,7 @@ import {
   LoadEstimates,
   EstimateDeleted,
   ChangeLaborSavingStatus,
-  ClearSelectedEstimate 
+  ClearSelectedEstimate
 } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, draft } from '../models';

@@ -16,7 +16,7 @@ export class WbsStateApiService extends WbsStateService {
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
-    private estimatesFacade: EstimatesFacade
+    private estimatesFacade: EstimatesFacade,
   ) {
     super();
     this.accessToken$ = this.mepAuthenticateFacade.token$;

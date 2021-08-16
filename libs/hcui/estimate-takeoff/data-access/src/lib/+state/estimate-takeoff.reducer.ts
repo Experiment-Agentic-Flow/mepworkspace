@@ -7,13 +7,14 @@ export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 export interface EstimateTakeoffState {
   activated: boolean; // has the EstimateTakeoff been activated
   isAddTakeoffSliderOpened: boolean;
-  selectedEstimateLineItem: EstimateLineItem;
+  selectedEstimateLineItem: EstimateLineItem; // it's used when an item is selected after search
   isEstimateItemCreated: boolean;
   isEstimateItemQuantityUpdated: boolean;
   isEstimateItemDeleted: boolean;
   isEstimateItemError: boolean;
   availableLineItemSizes: ContentItemSize[];
   isLineItemDescriptionUniqueError: boolean;
+  lineItemToCreate: EstimateLineItem; // it's used when an item it's submitted from sliders
   isAssemblyDescriptionUniqueError: boolean;
 }
 
@@ -32,6 +33,7 @@ export const initialState: EstimateTakeoffState = {
   isEstimateItemError: false,
   availableLineItemSizes: [],
   isLineItemDescriptionUniqueError: false,
+  lineItemToCreate: undefined,
   isAssemblyDescriptionUniqueError: false,
 };
 
@@ -95,6 +97,7 @@ export function estimatesTakeoffReducer(
         isAddTakeoffSliderOpened: false,
         isEstimateItemCreated: true,
         isLineItemDescriptionUniqueError: false,
+        lineItemToCreate: undefined,
         isAssemblyDescriptionUniqueError: false,
       };
       break;
@@ -135,18 +138,26 @@ export function estimatesTakeoffReducer(
         selectedEstimateLineItem: { ...state.selectedEstimateLineItem, quantity: undefined },
         isEstimateItemError: true,
         isEstimateItemCreated: false,
+        lineItemToCreate: undefined,
       };
       break;
     }
     case EstimateTakeoffActions.updateSelectedLineItemDescription.type: {
-      const myCatalog = state.selectedEstimateLineItem.isAssembly ? Catalog.Custom : state.selectedEstimateLineItem.catalog;
+      let catalog = state.selectedEstimateLineItem.catalog;
+      let itemId = state.selectedEstimateLineItem.itemId;
+
+      if (state.selectedEstimateLineItem.isAssembly) {
+        catalog = Catalog.Custom;
+        itemId = undefined;
+      }
 
       state = {
         ...state,
         selectedEstimateLineItem: {
           ...state.selectedEstimateLineItem,
           itemDescription: action.description,
-          catalog:  myCatalog,
+          catalog,
+          itemId,
         },
       };
       break;
@@ -215,6 +226,7 @@ export function estimatesTakeoffReducer(
         isLineItemDescriptionUniqueError: action.isError,
         isEstimateItemError: action.isError,
         isEstimateItemCreated: false,
+        lineItemToCreate: undefined,
       };
       break;
     }
@@ -225,6 +237,7 @@ export function estimatesTakeoffReducer(
         selectedEstimateLineItem: {
           ...state.selectedEstimateLineItem,
           catalog: Catalog.Custom,
+          itemId: undefined,
           children: state.selectedEstimateLineItem.children.map((assemblyItem) =>
             assemblyItem.id === action.assemblyItem.id
               ? { ...assemblyItem, quantity: action.assemblyItem.quantity, quantityManuallyChanged: true }
@@ -243,6 +256,7 @@ export function estimatesTakeoffReducer(
           selectedEstimateLineItem: {
             ...state.selectedEstimateLineItem,
             catalog: Catalog.Custom,
+            itemId: undefined,
             children: lineItemChildren,
           },
         });
@@ -254,6 +268,27 @@ export function estimatesTakeoffReducer(
         isAssemblyDescriptionUniqueError: action.isError,
         isEstimateItemError: action.isError,
         isEstimateItemCreated: false,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.addAssemblyItem.type: {
+      const lineItemChildrens = _.cloneDeep(state.selectedEstimateLineItem.children);
+      lineItemChildrens.unshift(action.assemblyItem);
+      state = {
+        ...state,
+        selectedEstimateLineItem: {
+          ...state.selectedEstimateLineItem,
+          catalog: Catalog.Custom,
+          itemId: undefined,
+          children: lineItemChildrens,
+        },
+      };
+      break;
+    }
+    case EstimateTakeoffActions.cacheLineItemToCreate.type: {
+      state = {
+        ...state,
+        lineItemToCreate: action.lineItem,
       };
       break;
     }
