@@ -6,6 +6,7 @@ import { EMPTY, of } from 'rxjs';
 import { TakeoffView, TakeoffDataModel } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffService } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { hot } from '@nrwl/angular/testing';
 
 describe('DrawingStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
@@ -23,6 +24,7 @@ describe('DrawingStateService', () => {
     get featureNewApplicationNavigation$() {
       return EMPTY;
     },
+    featureFlagData$: of()
   };
 
   beforeEach(() => {
@@ -210,5 +212,16 @@ describe('DrawingStateService', () => {
     subject.featureNewApplicationNavigation$.subscribe((res) => (result = res));
 
     expect(result).toEqual(true);
+  });
+
+  describe('enableNewDrawingList$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingList: value } });
+        const subject = TestBed.inject(DrawingsStateService);
+        expect(subject.enableNewDrawingList$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 });

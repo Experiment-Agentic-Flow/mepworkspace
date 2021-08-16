@@ -31,6 +31,9 @@ export class AnnotationToolsHandler {
     if (tool.onObjectModified) {
       canvas.on('object:modified', this.createHandler(tool, 'onObjectModified'));
     }
+    if (tool.setElevation) {
+      canvas.on(Constants.EVENTS.setElevation, this.createHandler(tool, 'setElevation'));
+    }
   }
 
   /**

@@ -1,4 +1,5 @@
 import { CustomizeExcelCellOptions, ExcelExportOptions } from '../../../models/excel-export-options-type';
+import * as _ from 'lodash';
 
 export const defaultCustomizeExcelCell = (options: CustomizeExcelCellOptions): any => {};
 
@@ -23,5 +24,6 @@ export const defaultExportOptions: ExcelExportOptions = {
  * @param options: Grid export Options. Overlapping options will override their defaults.
  **/
 export const createExcelExportOptions = (options?: Partial<ExcelExportOptions>): ExcelExportOptions => {
-  return { ...defaultExportOptions, ...options };
+  const newDefaultExportOptions = _.cloneDeep(defaultExportOptions);
+  return { ...newDefaultExportOptions, ...options };
 };
