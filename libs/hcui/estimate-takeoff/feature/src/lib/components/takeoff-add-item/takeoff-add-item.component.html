@@ -1,4 +1,4 @@
-<span *transloco="let t; read: 'estimateTakeoff.addItem'">
+<ng-container *transloco="let t; read: 'estimateTakeoff.addItem'">
   <mep-slider-panel
     *ngIf="isOpen"
     id="addTakeoffItemSlider"
@@ -195,4 +195,4 @@
     *ngIf="isAssemblyItemSearchVisible"
     (closeAssemblyItemSearch)="onAssemblyItemSearchClosed()"
   ></mep-takeoff-assembly-item-search>
-</span>
+</ng-container>

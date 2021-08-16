@@ -18,7 +18,7 @@ import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
 
-fdescribe('TakeoffAddItemComponent', () => {
+describe('TakeoffAddItemComponent', () => {
   beforeEach(
     waitForAsync(() => {
       const formBuilder: FormBuilder = new FormBuilder();
@@ -285,8 +285,6 @@ fdescribe('TakeoffAddItemComponent', () => {
       stateService.isManageWbsSliderOpened$ = of(true);
 
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      const component = fixture.componentInstance;
-      component.isOpen;
       fixture.detectChanges();
 
       const manageWbs = fixture.debugElement
@@ -808,15 +806,15 @@ fdescribe('TakeoffAddItemComponent', () => {
         component.isAssemblyItemSearchVisible = true;
         fixture.detectChanges();
 
-        let asemblyItemSearch = fixture.debugElement
+        const asemblyItemSearch = fixture.debugElement
           .query(By.directive(TakeoffAssemblyItemSearchComponent))
           .injector.get(TakeoffAssemblyItemSearchComponent);
 
         asemblyItemSearch.closeAssemblyItemSearch.emit();
+        fixture.detectChanges();
 
         const asemblyItemSearchElement = fixture.debugElement
           .query(By.directive(TakeoffAssemblyItemSearchComponent))
-          .query(By.directive(TakeoffAssemblyItemSearchComponent));
 
         expect(asemblyItemSearchElement).toBeNull();
       });
