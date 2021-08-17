@@ -27,4 +27,22 @@ describe('CallbackHandler', () => {
       expect(CallbackHandler.invokeInput).toHaveBeenCalledWith(Constants.CALLBACK.createWorkspaceCallback, data);
     });
   });
+
+  describe('invokeCreateForegroundCanvasCallback', () => {
+    [true, false].forEach((value) =>
+      it(`should invoke invokeCreateForegroundCanvasCallback with ${value}`, () => {
+        spyOn(CallbackHandler, 'invoke');
+
+        CallbackHandler.invokeCreateForegroundCanvasCallback(value);
+
+        const expectedArguments = {
+          type: 'switchCanvas',
+          name: 'foregroundCanvasCallback',
+          data: { visibleForegroundCanvas: value },
+        };
+
+        expect(CallbackHandler.invoke).toHaveBeenCalledWith(expectedArguments);
+      })
+    );
+  });
 });
