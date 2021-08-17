@@ -139,6 +139,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       selectedEstimateId$: of(),
       activeDrawingScale$: of(),
       currentDrawingScale$: of(),
+      enableNewScales$: of(false),
       userId$: of(),
       lcFeatures$: of(),
       allDrawings$: of([
@@ -168,6 +169,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         },
       ]),
       allScales$: of([]),
+      allNewScales$: of([]),
+      allCalibratedScales$: of([]),
       selectedDrawing$: of({
         id: 'mockDrawingId1',
         name: 'MockSVGDrawing',
