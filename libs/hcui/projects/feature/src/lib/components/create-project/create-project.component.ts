@@ -43,6 +43,7 @@ export class CreateProjectComponent implements OnInit {
     if (this.projectForm.invalid) {
       return;
     }
+    this.isFormSubmitted = false;
     this.closePopUp();
   }
 

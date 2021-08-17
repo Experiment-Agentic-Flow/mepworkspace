@@ -148,13 +148,24 @@ describe('CreateProjectComponent', () => {
       expect(submitSpy).toHaveBeenCalled();
     });
 
-    it('should set project form submitted status to true', () => {
+    it('should set form submitted status to true if the form is invalid', () => {
       component.projectForm = <any>{ invalid: true };
       component.isFormSubmitted = false;
+      spyOn(component, "closePopUp");
 
       component.onSubmit({});
 
       expect(component.isFormSubmitted).toEqual(true);
+    });
+
+    it('should set form submitted status to false if the form is valid', () => {
+      component.projectForm = <any>{ invalid: false };
+      component.isFormSubmitted = true;
+      spyOn(component, "closePopUp");
+
+      component.onSubmit({});
+
+      expect(component.isFormSubmitted).toEqual(false);
     });
 
     it('should NOT proceed with form submission if form is invalid', () => {
