@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { BehaviorSubject, of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { ContentSearchComponent } from './content-search.component';
@@ -69,12 +69,10 @@ describe('ContentSearchComponent', () => {
           MockComponent(BreadcrumbPanelComponent),
           MockComponent(BeginYourSearchComponent),
         ],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        ],
+        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
       }).compileComponents();
 
-      TestBed.overrideProvider(ContentSearchService, { useFactory: () => contentSearchServiceStub });      
+      TestBed.overrideProvider(ContentSearchService, { useFactory: () => contentSearchServiceStub });
       TestBed.overrideProvider(EventPublisherService, { useFactory: () => eventPublisherServiceStub });
       TestBed.overrideProvider(SearchProviderFacade, { useFactory: () => searchProviderFacadeStub });
       TestBed.overrideProvider(SearchFilterFacade, { useFactory: () => searchFilterFacadeStub });
@@ -95,29 +93,34 @@ describe('ContentSearchComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should add feature scope for the current instance', () => {
+  it('should add feature scope for the current instance', fakeAsync(() => {
     const scopeService = TestBed.inject(ScopeService);
     const searchEffects = TestBed.inject(SearchEffects);
     const filterEffects = TestBed.inject(SearchFilterEffects);
     scopeService.addFeatureScope = jasmine.createSpy('addFeatureScope');
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     testFixture.detectChanges();
+    tick(10);
 
-    expect(scopeService.addFeatureScope).toHaveBeenCalledWith([searchEffects, filterEffects])
-  });
+    expect(scopeService.addFeatureScope).toHaveBeenCalledWith([searchEffects, filterEffects]);
+  }));
 
-  it('should register the configured search providers including any default selected provider', () => {
+  it('should register the configured search providers including any default selected provider', fakeAsync(() => {
     const contentSearchService = TestBed.inject(ContentSearchService);
     contentSearchService.addSearchProviders = jasmine.createSpy('addSearchProviders');
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     component = testFixture.componentInstance;
     component.options.providers = <any>[{ providerKey: 'provider-key' }];
-    component.options.selectedProviderKey = 'provider-key'
+    component.options.selectedProviderKey = 'provider-key';
     testFixture.detectChanges();
+    tick(10);
 
-    expect(contentSearchService.addSearchProviders).toHaveBeenCalledWith(<any>[{ providerKey: 'provider-key' }], 'provider-key');
-  });
+    expect(contentSearchService.addSearchProviders).toHaveBeenCalledWith(
+      <any>[{ providerKey: 'provider-key' }],
+      'provider-key'
+    );
+  }));
 
   it('should provide the content search service as an api back to the consumer via the searchReady event', () => {
     const contentSearchService = TestBed.inject(ContentSearchService);
@@ -158,7 +161,7 @@ describe('ContentSearchComponent', () => {
 
     it('should provide the search panel with the configured search options', () => {
       const configuredOptions = new ContentSearchOptions();
-      configuredOptions.search.searchTerm = 'search-term'
+      configuredOptions.search.searchTerm = 'search-term';
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
@@ -232,7 +235,6 @@ describe('ContentSearchComponent', () => {
   });
 
   describe('Search Results', () => {
-
     it('should provide the results panel with the configured search results options', () => {
       const configuredOptions = new ContentSearchOptions();
       configuredOptions.searchResults.pageSize = 100;

@@ -35,21 +35,19 @@ export class ContentSearchComponent implements OnInit {
   @Output() searchReady = new EventEmitter<any>();
 
   showFilterPanel$: Observable<boolean>;
-  showBreadcrumb$: Observable<boolean>;  
+  showBreadcrumb$: Observable<boolean>;
   showSearchPanel$: Observable<boolean>;
+  isFeatureScopAdded = false;
 
   constructor(
-    private contentSearchService: ContentSearchService,    
+    private contentSearchService: ContentSearchService,
     private eventPublisherService: EventPublisherService,
-    scopeService: ScopeService,
-    searchEffects: SearchEffects,
-    filterEffects: SearchFilterEffects,
+    private scopeService: ScopeService,
+    private searchEffects: SearchEffects,
+    private filterEffects: SearchFilterEffects,
     searchFilterFacade: SearchFilterFacade,
-    searchProviderFacade: SearchProviderFacade,
+    searchProviderFacade: SearchProviderFacade
   ) {
-    if(isDevMode()) console.log("DEBUG: content search create start");
-    scopeService.addFeatureScope([searchEffects, filterEffects]);
-
     this.showSearchPanel$ = searchProviderFacade.selectedSearchProvider$.pipe(
       map((provider) => provider.searchAdapter.keywordSearchSupported)
     );
@@ -60,15 +58,19 @@ export class ContentSearchComponent implements OnInit {
 
     this.showBreadcrumb$ = searchFilterFacade.selectedFilterCategories$.pipe(
       withLatestFrom(this.showFilterPanel$),
-      map(([selectedFilters, showFilterPanel]) => selectedFilters?.length > 0 && showFilterPanel && this.options.breadcrumbsEnabled)
+      map(
+        ([selectedFilters, showFilterPanel]) =>
+          selectedFilters?.length > 0 && showFilterPanel && this.options.breadcrumbsEnabled
+      )
     );
-
-    if(isDevMode()) console.log("DEBUG: content search create finish");
   }
 
   ngOnInit() {
-    if(isDevMode()) console.log("DEBUG: content search init");
-    this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey);
+    setTimeout(() => {
+      this.scopeService.addFeatureScope([this.searchEffects, this.filterEffects]);
+      this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey);
+      this.isFeatureScopAdded=true;
+    }, 0);
   }
 
   ngAfterViewInit() {
