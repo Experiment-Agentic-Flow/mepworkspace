@@ -60,19 +60,24 @@ import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
 import { ActionWithFeatureFlag } from '../orchestration.reducer';
-import * as ScalesActions from '@hcworkspace/shared/scales/data-access'
+import * as ScalesActions from '@hcworkspace/shared/scales/data-access';
+
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
 
   beforeEach(() => {
     const router: Router = <any>{
-      navigate() { },
+      navigate() {},
     };
 
     const mepCredentialService = {
-      get logoutUrl() { return ''; },
-      get redirectUrl() { return ''; },
-      loginAuthViaTpass() { },
+      get logoutUrl() {
+        return '';
+      },
+      get redirectUrl() {
+        return '';
+      },
+      loginAuthViaTpass() {},
     };
 
     const customerFacadeStub = <any>{
@@ -82,8 +87,8 @@ describe('LoginOrchestrationEffects', () => {
     };
 
     const mcaaFacadeStub = {
-      authenticateMcaaTokenWithExistingDetails() { },
-      clearMcaaToken() { },
+      authenticateMcaaTokenWithExistingDetails() {},
+      clearMcaaToken() {},
     };
 
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
@@ -91,7 +96,7 @@ describe('LoginOrchestrationEffects', () => {
     };
 
     const aptrinsicServiceStub = {
-      aptrinsicIdentify() { },
+      aptrinsicIdentify() {},
     };
 
     const orchestrationFacadeStub: OrchestrationFacade = <any>{
@@ -149,7 +154,10 @@ describe('LoginOrchestrationEffects', () => {
 
       subject.loggedOut$.subscribe(() => {
         expect(mcaaFacade.clearMcaaToken).toHaveBeenCalled();
-        expect(routerSpy).toHaveBeenCalledWith(['externalRedirect', { externalUrl: 'logout-url?id_token_hint=undefined&post_logout_redirect_uri=redirect_uri' }]);
+        expect(routerSpy).toHaveBeenCalledWith([
+          'externalRedirect',
+          { externalUrl: 'logout-url?id_token_hint=undefined&post_logout_redirect_uri=redirect_uri' },
+        ]);
         done();
       });
       getTestScheduler().flush();
@@ -316,8 +324,9 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: new SessionAcquired() });
     expect(subject.fetchFlags$).toBeObservable(
       hot('(a)', {
-         a: new RequestInitialFeatureFlags(),
-      }));
+        a: new RequestInitialFeatureFlags(),
+      })
+    );
   });
 
   it('should redirect to region page on SelectRegionForCompanySettings action', () => {
@@ -501,7 +510,7 @@ describe('LoginOrchestrationEffects', () => {
       actions$ = hot('a', {
         a: WbsActions.updateWbsForestAndTrees({
           forestId: forestId,
-          additionalTreeIdList: [],
+          additionalTreeIdNameList: [{ treeId: '1', treeName: 'test' }],
           existingTrees: [existingTree],
         }),
       });

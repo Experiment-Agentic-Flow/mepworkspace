@@ -61,13 +61,13 @@ const testProduct: Product = {
   productLineId: 'product_line_id_test',
   category: 'category_test',
   id: 'id_test',
-  name: 'name_test'
+  name: 'name_test',
 };
 
 const mockedState = {
   Error: {
     error: null,
-    warning: null
+    warning: null,
   },
   Filters: {
     categories: [],
@@ -84,7 +84,7 @@ const mockedState = {
     showManufacturersLoadingScreen: false,
     showDiametersLoadingScreen: false,
     error: undefined,
-    areFiltersDisabled: false
+    areFiltersDisabled: false,
   },
   Products: {
     lastLoadedProducts: [],
@@ -92,10 +92,10 @@ const mockedState = {
     selectedProduct: testProduct,
     editProduct: null,
     error: undefined,
-    editTrimbleId: stringEmpty
+    editTrimbleId: stringEmpty,
   },
   TrimbleId: {
-    trimbleId: stringEmpty
+    trimbleId: stringEmpty,
   },
   UserInfo: {
     user: {
@@ -104,9 +104,9 @@ const mockedState = {
       firstName: stringEmpty,
       id: stringEmpty,
       lastName: stringEmpty,
-      signUpDate: 0
-    }
-  }
+      signUpDate: 0,
+    },
+  },
 };
 
 describe('ProductSelectorShellComponent', () => {
@@ -130,7 +130,7 @@ describe('ProductSelectorShellComponent', () => {
         TeklamepSharedButtonsModule,
         TeklamepSharedUtilsPipesMarkTextModule,
         TeklamepSharedLoadingScreenModule,
-        HttpClientTestingModule
+        HttpClientTestingModule,
       ],
       providers: [
         ErrorHandlerService,
@@ -138,21 +138,21 @@ describe('ProductSelectorShellComponent', () => {
         { provide: ErrorHandler, useClass: ErrorHandlerService },
         {
           provide: 'msdsApiUrl',
-          useValue: stringEmpty
+          useValue: stringEmpty,
         },
         {
           provide: 'trimbleIdentityUrl',
-          useValue: stringEmpty
+          useValue: stringEmpty,
         },
         provideMockStore({ initialState: mockedState }),
         {
           provide: TRANSLOCO_CONFIG,
           useValue: {
             prodMode: true,
-            missingHandler: { logMissingKey: false }
-          }
-        }
-      ]
+            missingHandler: { logMissingKey: false },
+          },
+        },
+      ],
     }).compileComponents();
     store = TestBed.inject<
       Store<{
@@ -225,14 +225,14 @@ describe('ProductSelectorShellComponent', () => {
     .it('setTrimbleId', (returnedTrimbleId, buttonEnabledState) => {
       store.setState({
         ...mockedState,
-        TrimbleId: { trimbleId: returnedTrimbleId }
+        TrimbleId: { trimbleId: returnedTrimbleId },
       });
 
       component.boundObjectName = 'bndObjName';
       window[component.boundObjectName] = {
         getSelectionResult(param: string) {
           return param;
-        }
+        },
       };
 
       (component as any).currentError = undefined;
@@ -250,7 +250,7 @@ describe('ProductSelectorShellComponent', () => {
     const trimbimUrl = 'url_test';
     store.setState({
       ...mockedState,
-      TrimbleId: { trimbleId: returnedTrimbleId }
+      TrimbleId: { trimbleId: returnedTrimbleId },
     });
 
     component.boundObjectName = 'bndObjName';
@@ -280,7 +280,7 @@ describe('ProductSelectorShellComponent', () => {
     // when error is changed in state, the subscribe from setError will be triggerd
     store.setState({
       ...mockedState,
-      Error: { ...mockedState.Error, error: mockedError }
+      Error: { ...mockedState.Error, error: mockedError },
     });
 
     expect((component as any).currentError).toEqual(expectedCurrentError);
@@ -305,14 +305,14 @@ describe('ProductSelectorShellComponent', () => {
         JSON.stringify(new HttpErrorResponse({ error: 'unauthorized', status: 401 })),
         1,
         1,
-        1
+        1,
       ],
       [
         new HttpErrorResponse({ error: 'forbidden', status: 403 }),
         JSON.stringify(new HttpErrorResponse({ error: 'forbidden', status: 403 })),
         1,
         1,
-        1
+        1,
       ],
       [new HttpErrorResponse({ error: 'not found', status: 404 }), undefined, 0, 1, 1]
     )
@@ -323,7 +323,7 @@ describe('ProductSelectorShellComponent', () => {
         window[component.boundObjectName] = {
           setErrorCode(param: string) {
             return param;
-          }
+          },
         };
         spyOn(window[component.boundObjectName], 'setErrorCode');
         spyOn((component as any).handlerService, 'handleError');
@@ -335,7 +335,7 @@ describe('ProductSelectorShellComponent', () => {
         // when error is changed in state, the subscribe from setError will be triggerd
         store.setState({
           ...mockedState,
-          Error: { ...mockedState.Error, error: mockedError }
+          Error: { ...mockedState.Error, error: mockedError },
         });
 
         expect((component as any).currentError).toEqual(expectedCurrentError);
@@ -361,7 +361,7 @@ describe('ProductSelectorShellComponent', () => {
       // when warning is changed in state, the subscribe from setError will be triggerd
       store.setState({
         ...mockedState,
-        Error: { ...mockedState.Error, warning: mockedWarning }
+        Error: { ...mockedState.Error, warning: mockedWarning },
       });
 
       expect((component as any).handlerService.toggleWarning).toHaveBeenCalledTimes(toggleWarningCalledTimes);
@@ -430,7 +430,7 @@ describe('ProductSelectorShellComponent', () => {
       [AptrinsicService.tagDiameter1]: testProduct.diameter1,
       [AptrinsicService.tagDiameter2]: testProduct.diameter2,
       [AptrinsicService.tagManufacturer]: testProduct.manufacturerName,
-      [AptrinsicService.tagId]: testProduct.id
+      [AptrinsicService.tagId]: testProduct.id,
     });
   });
 
@@ -453,7 +453,7 @@ describe('ProductSelectorShellComponent', () => {
   it('SetSelectedItem', () => {
     store.setState({
       ...mockedState,
-      Products: { ...mockedState.Products, selectedProduct: testProduct }
+      Products: { ...mockedState.Products, selectedProduct: testProduct },
     });
 
     (component as any).setSelectedItem();
@@ -471,7 +471,7 @@ describe('ProductSelectorShellComponent', () => {
 
     expect((component as any).aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(AptrinsicService.tagErrorEvent, {
       [AptrinsicService.tagType]: type,
-      [AptrinsicService.tagInfo]: info
+      [AptrinsicService.tagInfo]: info,
     });
   });
 
@@ -485,24 +485,23 @@ describe('ProductSelectorShellComponent', () => {
 
     expect((component as any).aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(AptrinsicService.tagScrollBarUsed, {
       [AptrinsicService.tagPageNumber]: ++pageNumber,
-      [AptrinsicService.tagSelectedElementIndex]: index
+      [AptrinsicService.tagSelectedElementIndex]: index,
     });
   });
 
   it('SetupGainsight', () => {
     const testUserDetials: UserDetails = {
-      country: 'mockCountry',
+      localization: 'en',
       email: 'test@mock.com',
       firstName: 'mockFirstName',
       id: 'mockId',
       lastName: 'mockLastName',
-      signUpDate: 1234567890000
     };
     spyOn((component as any).identifyService, 'setupAptrinsic');
 
     store.setState({
       ...mockedState,
-      UserInfo: { ...mockedState.UserInfo, user: testUserDetials }
+      UserInfo: { ...mockedState.UserInfo, user: testUserDetials },
     });
 
     (component as any).setupGainsight();
