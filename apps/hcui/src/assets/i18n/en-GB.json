@@ -110,6 +110,20 @@
       "submitByDate": "Submit By Date"
     }
   },
+  "projects": {
+    "create": "Create",
+    "project": "Project",
+    "estimate": "Estimate",
+    "createProject": "Create Project",
+    "projectNameLabel": "Name",
+    "projectNamePlaceholder": "Enter name",
+    "projectDescription": "Description",
+    "projectDescriptionPlaceholder": "Enter description",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "dateDisplayFormat": "dd/MM/yyyy",
+    "datePlaceholder": "dd/mm/yyyy"
+  },
   "menu": {
     "drawings": "Drawings",
     "systems": "Systems",
@@ -718,6 +732,8 @@
     "priceValidationMessage": "Price must be a number between 0.00 and 99999.00",
     "priceLaborValidationMessage": "Price/Labour Unit must be a number greater than 0",
     "changeNotSavedMessage": "Changes could not be saved",
+    "duplicateButtonTooltip": "Duplicate Selection",
+    "DisabledDuplicateButtonTooltip": "To duplicate selection, select a row",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Catalogue Number",

@@ -46,9 +46,12 @@ describe('WbsNodesResolverService', () => {
     .cases(
       [
         <any>{ treeId: 'refTree', forestId: 'refForest', region: 'UK', industry: 'Electrical' },
-        [
-          { forestId: 'customerForest', treeId: 'refTree', deletedNodes: true },
-        ],
+        [{ forestId: 'customerForest', treeId: 'refTree', deletedNodes: true }],
+        'customerForest',
+      ],
+      [
+        <any>{ treeId: 'refTree', forestId: 'refForest', region: 'UK', industry: 'Mechanical' },
+        [{ forestId: 'customerForest', treeId: 'refTree', deletedNodes: true }],
         'customerForest',
       ],
       [
@@ -57,6 +60,24 @@ describe('WbsNodesResolverService', () => {
           { forestId: 'customerForest', treeId: 'refTree', deletedNodes: true },
           { forestId: 'refForest', treeId: 'refTree', deletedNodes: false },
         ],
+        'customerForest',
+      ],
+      [
+        <any>{ treeId: 'refTree', forestId: 'refForest', region: 'US', industry: 'Electrical' },
+        [{ forestId: 'customerForest', treeId: 'refTree', deletedNodes: true }],
+        'customerForest',
+      ],
+      [
+        <any>{ treeId: 'refTree', forestId: 'refForest', region: 'CA', industry: 'Mechanical' },
+        [
+          { forestId: 'customerForest', treeId: 'refTree', deletedNodes: true },
+          { forestId: 'refForest', treeId: 'refTree', deletedNodes: false },
+        ],
+        'customerForest',
+      ],
+      [
+        <any>{ treeId: 'refTree', forestId: 'refForest', region: 'CA', industry: 'Electrical' },
+        [{ forestId: 'customerForest', treeId: 'refTree', deletedNodes: true }],
         'customerForest',
       ]
     )
