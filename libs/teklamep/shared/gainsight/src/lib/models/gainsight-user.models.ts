@@ -9,5 +9,5 @@ export class GainsightUser implements IUser {
   email: string;
   firstName: string;
   lastName: string;
-  signUpDate: number;
+  localization: string;
 }

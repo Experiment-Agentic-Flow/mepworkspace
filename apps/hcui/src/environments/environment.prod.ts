@@ -40,6 +40,7 @@ export const environment: IEnvironment = {
     copyPasteAnnotations: false,
     drawingList: false,
     newScales: false,
+    dimensionTool: false,
   },
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
