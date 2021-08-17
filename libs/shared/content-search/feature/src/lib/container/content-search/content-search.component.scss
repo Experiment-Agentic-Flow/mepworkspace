@@ -1,5 +1,10 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
+.content-search-container {
+  height: 100%;
+  position: relative;
+}
+
 #content-search-view {
   height: 100%;
   display: flex;

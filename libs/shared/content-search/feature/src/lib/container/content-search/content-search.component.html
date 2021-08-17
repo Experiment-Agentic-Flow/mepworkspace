@@ -1,24 +1,26 @@
-<div id="content-search-view" [mepBusy]="!isFeatureScopAdded" >
-  <div id="header-container" >
-    <div id="search-panel" *ngIf="showSearchPanel$ | async">
-      <mep-content-search-search-panel [options]="options.search"></mep-content-search-search-panel>
+<div class="content-search-container">
+  <div id="content-search-view" [mepSpinner]="!isFeatureScopeAdded" mepSpinnerSize="medium" mepSpinnerPosition="centre">
+    <div id="header-container">
+      <div id="search-panel" *ngIf="showSearchPanel$ | async">
+        <mep-content-search-search-panel [options]="options.search"></mep-content-search-search-panel>
+      </div>
+      <div id="action-panel">
+        <mep-content-search-action-panel [options]="options.actions" (actionClicked)="onActionClicked($event)">
+        </mep-content-search-action-panel>
+      </div>
     </div>
-    <div id="action-panel">
-      <mep-content-search-action-panel [options]="options.actions" (actionClicked)="onActionClicked($event)">
-      </mep-content-search-action-panel>
-    </div>
-  </div>
 
-  <div id="breadcrumb-container" *ngIf="showBreadcrumb$ | async">
-    <mep-content-search-breadcrumb-panel></mep-content-search-breadcrumb-panel>
-  </div>
-
-  <div id="main-container">
-    <div id="search-filter-panel" *ngIf="showFilterPanel$ | async">
-      <mep-content-search-filter-panel></mep-content-search-filter-panel>
+    <div id="breadcrumb-container" *ngIf="showBreadcrumb$ | async">
+      <mep-content-search-breadcrumb-panel></mep-content-search-breadcrumb-panel>
     </div>
-    <div id="search-results-panel">
-      <mep-content-search-results-panel [options]="options.searchResults"></mep-content-search-results-panel>
+
+    <div id="main-container">
+      <div id="search-filter-panel" *ngIf="showFilterPanel$ | async">
+        <mep-content-search-filter-panel></mep-content-search-filter-panel>
+      </div>
+      <div id="search-results-panel">
+        <mep-content-search-results-panel [options]="options.searchResults"></mep-content-search-results-panel>
+      </div>
     </div>
   </div>
 </div>

@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, isDevMode, OnInit, Output } from '@angular/core';
 import { Observable } from 'rxjs';
-import { map, withLatestFrom, takeWhile } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
 import { ContentSearchOptions } from '../../models/content-search-options';
 import {
   ScopedStore,
@@ -37,7 +37,7 @@ export class ContentSearchComponent implements OnInit {
   showFilterPanel$: Observable<boolean>;
   showBreadcrumb$: Observable<boolean>;
   showSearchPanel$: Observable<boolean>;
-  isFeatureScopAdded = false;
+  isFeatureScopeAdded = false;
 
   constructor(
     private contentSearchService: ContentSearchService,
@@ -69,7 +69,7 @@ export class ContentSearchComponent implements OnInit {
     setTimeout(() => {
       this.scopeService.addFeatureScope([this.searchEffects, this.filterEffects]);
       this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey);
-      this.isFeatureScopAdded=true;
+      this.isFeatureScopeAdded = true;
     }, 0);
   }
 

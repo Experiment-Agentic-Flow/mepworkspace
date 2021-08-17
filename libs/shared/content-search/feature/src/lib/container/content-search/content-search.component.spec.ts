@@ -1,8 +1,8 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
-import { BehaviorSubject, of } from 'rxjs';
+import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { ContentSearchComponent } from './content-search.component';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { SearchPanelComponent } from '../../components/content-panels/search-panel/search-panel.component';
 import { By } from '@angular/platform-browser';
 import { ActionPanelComponent } from '../../components/content-panels/action-panel/action-panel.component';
@@ -11,7 +11,6 @@ import {
   ScopedStore,
   ScopeService,
   SearchEffects,
-  SearchFacade,
   SearchFilterEffects,
   SearchFilterFacade,
   SearchProviderFacade,
@@ -23,6 +22,7 @@ import { BreadcrumbPanelComponent } from '../../components/content-panels/breadc
 import { BeginYourSearchComponent } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchService } from '../../services/content-search.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
 
 describe('ContentSearchComponent', () => {
   let component: ContentSearchComponent;
@@ -46,13 +46,6 @@ describe('ContentSearchComponent', () => {
         selectedFilterCategories$: of([]),
       });
 
-      const searchFacadeStub = MockService(SearchFacade, {
-        cancelSearch() {},
-        clearState() {},
-        isSearching$: of(false),
-        searchTerm$: of(''),
-      });
-
       const scopedStoreStub = MockService(ScopedStore);
       const scopeServiceStub = MockService(ScopeService);
       const searchEffectsStub = MockService(SearchEffects);
@@ -68,6 +61,7 @@ describe('ContentSearchComponent', () => {
           MockComponent(ActionPanelComponent),
           MockComponent(BreadcrumbPanelComponent),
           MockComponent(BeginYourSearchComponent),
+          MockDirective(SpinnerDirective),
         ],
         providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
       }).compileComponents();
@@ -100,7 +94,7 @@ describe('ContentSearchComponent', () => {
     scopeService.addFeatureScope = jasmine.createSpy('addFeatureScope');
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     testFixture.detectChanges();
-    tick(10);
+    tick(0);
 
     expect(scopeService.addFeatureScope).toHaveBeenCalledWith([searchEffects, filterEffects]);
   }));
@@ -114,7 +108,7 @@ describe('ContentSearchComponent', () => {
     component.options.providers = <any>[{ providerKey: 'provider-key' }];
     component.options.selectedProviderKey = 'provider-key';
     testFixture.detectChanges();
-    tick(10);
+    tick(0);
 
     expect(contentSearchService.addSearchProviders).toHaveBeenCalledWith(
       <any>[{ providerKey: 'provider-key' }],
