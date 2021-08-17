@@ -7,6 +7,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
+import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-drawing-grouping-template.component';
 
 describe('SummaryGridColumnDefinition', () => {
   beforeEach(() => {
@@ -270,7 +271,10 @@ describe('SummaryGridColumnDefinition', () => {
           visible: false,
           allowFiltering: true,
           allowGrouping: true,
-          calculateDisplayValue: 'drawingName',
+          customGroupCellTemplate: {
+            templateName: 'customGroupCellTemplate',
+            component: SummaryDrawingGroupingTemplateComponent,
+          },
         },
       },
     ];
