@@ -41,7 +41,7 @@
   <mep-calibrate-drawing-pane
       #calibratePane
       *ngIf="isCalibratePaneVisible"
-      [titleText]="d('title')"
+      [titleText]="d(pendingWorkspaceCalibration ? 'titleWorkspace' : 'title')"
       [messageText]="d('message')"
       [inputLabelText]="isMetric ? d('labelMetric') : d('labelUS')"
       [inputPlaceholderText]="d('placeholder')"

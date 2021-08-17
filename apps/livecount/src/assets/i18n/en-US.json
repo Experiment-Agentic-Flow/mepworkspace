@@ -60,6 +60,7 @@
     "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
     "calibrate": {
       "title": "Calibrate Drawing",
+      "titleWorkspace": "Calibrate Workspace",
       "message": "Click on the drawing to draw the distance between two known points.",
       "labelUS": "Distance In Feet",
       "labelMetric": "Distance In Meters",
