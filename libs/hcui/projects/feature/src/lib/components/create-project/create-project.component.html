@@ -1,5 +1,3 @@
-<div id="testRightNow">Test</div>
-
 <div *transloco="let t">
   <dx-popup
     [width]="415"
@@ -11,7 +9,6 @@
     [tabIndex]="-1"
     id="projectPopup"
     [showCloseButton]="false"
-    (onHidden)="closePopUp()"
     (onShown)="onShown()"
   >
     <dxi-toolbar-item toolbar="top" location="after">
@@ -22,7 +19,7 @@
 
     <div id="projectPopupContent" *dxTemplate="let data of 'content'">
       <dx-scroll-view [height]="'auto'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
-        <form [formGroup]="projectForm" id="formProject" (keyup)="submitForm($event)">
+        <form [formGroup]="projectForm" id="projectForm" name="projectForm" (ngSubmit)="onSubmit($event)">
           <input type="hidden" name="id" formControlName="id" />
           <div class="form-group">
             <label class="theme-input-label t-input-required-asterisk">{{ t('projects.projectNameLabel') }}</label>
@@ -30,12 +27,18 @@
               #projectName
               id="projectName"
               class="theme-input"
+              [class.invalid]="invalidProjectName()"
               name="projectName"
               formControlName="projectName"
               [placeholder]="t('projects.projectNamePlaceholder')"
               clearButton
               maxlength="255"
             />
+             <div>
+              <label class="theme-input-error-message" *ngIf="invalidProjectName()">
+                {{ t('projects.projectNameRequired') }}
+              </label>
+            </div>
           </div>
 
           <div class="form-group">
@@ -88,13 +91,13 @@
     </div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-secondary" id="btnCancelNewEstimate" form="projectsForm" (click)="closePopUp()">
+      <button class="theme-button-secondary" id="btnCancelProject" (click)="closePopUp()">
         {{ t('cancel') }}
       </button>
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-primary" id="btnCreateNewEstimate" form="projectsForm" (click)="closePopUp()">
+      <button class="theme-button-primary" id="btnCreateProject" form="projectForm" type="submit">
         {{ t('create') }}
       </button>
     </dxi-toolbar-item>
