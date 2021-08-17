@@ -159,7 +159,7 @@ describe('NewDrawingListComponent', () => {
   });
 
   describe('onToolbarPreparing', () => {
-    it('should add the upload drawing to the end of the toolbar', () => {
+    it('should add the search panel to the beginning of the toolbar', () => {
       const fixture = TestBed.createComponent(NewDrawingListComponent);
       const component = fixture.componentInstance;
 
