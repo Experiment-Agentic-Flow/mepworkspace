@@ -9,7 +9,7 @@ describe('WorkBreakdownEditCellTemplateComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        declarations: [WorkBreakdownEditCellTemplateComponent,MockDirective(DxTemplateDirective)],
+        declarations: [WorkBreakdownEditCellTemplateComponent, MockDirective(DxTemplateDirective)],
       }).compileComponents();
     })
   );

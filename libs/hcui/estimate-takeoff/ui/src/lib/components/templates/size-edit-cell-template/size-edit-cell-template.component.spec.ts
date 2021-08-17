@@ -6,7 +6,7 @@ import { DxTemplateDirective } from 'devextreme-angular';
 describe('SizeEditTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SizeEditCellTemplateComponent,MockDirective(DxTemplateDirective)],
+      declarations: [SizeEditCellTemplateComponent, MockDirective(DxTemplateDirective)],
     }).compileComponents();
   });
 
