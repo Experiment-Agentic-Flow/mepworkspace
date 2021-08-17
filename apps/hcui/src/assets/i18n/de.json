@@ -117,6 +117,7 @@
     "createProject": "Projekt erstellen",
     "projectNameLabel": "Name",
     "projectNamePlaceholder": "Name eingeben",
+    "projectNameRequired": "Name ist erforderlich",
     "projectDescription": "Bezeichnung",
     "projectDescriptionPlaceholder": "Beschreibung eingeben",
     "startDate": "Startdatum",
