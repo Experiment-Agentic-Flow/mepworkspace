@@ -110,6 +110,20 @@
       "submitByDate": "Date d'échéance de l'offre"
     }
   },
+  "projects": {
+    "create": "Créer",
+    "project": "Projet",
+    "estimate": "Offre",
+    "createProject": "Créer un projet",
+    "projectNameLabel": "Nom",
+    "projectNamePlaceholder": "Entrer un nom",
+    "projectDescription": "Description",
+    "projectDescriptionPlaceholder": "Entrer une description",
+    "startDate": "Date de début",
+    "endDate": "Date de fin",
+    "dateDisplayFormat": "dd/MM/yyyy",
+    "datePlaceholder": "jj/mm/aaaa"
+  },
   "menu": {
     "drawings": "Dessins",
     "systems": "Systèmes",
@@ -706,7 +720,8 @@
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Ajouter",
-    "deleteItemAuditTrailButton": "Supprimer",
+    "deleteButtonTooltip": "Supprimer l'article",
+    "selectItemToDeleteAuditTrailButtonTooltip": "Pour supprimer un article, sélectionnez d'abord une ligne",
     "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
     "discountMultiplierARequiredValue": "Le facteur de réduction est une valeur requise",
     "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
@@ -718,6 +733,8 @@
     "priceValidationMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
     "priceLaborValidationMessage": "L'Unité Main d'œuvre / Prix doit être un nombre supérieur à 0",
     "changeNotSavedMessage": "Les modifications n'ont pas pu être enregistrées",
+    "duplicateButtonTooltip": "Dupliquer la sélection",
+    "DisabledDuplicateButtonTooltip": "Pour dupliquer la sélection, sélectionnez une ligne",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Référence catalogue",
@@ -755,7 +772,8 @@
       },
       "workBreakdown": "Subdivision",
       "drawing": "Dessin",
-      "noDrawing": "Aucun dessin"
+      "noDrawing": "Aucun dessin",
+      "attachments": "Pièces jointes"
     },
     "addItem": {
       "takeoffItem": "Ajouter un article",
@@ -1668,6 +1686,6 @@
     "myContent": "Mes catalogues",
     "contacts": "Contacts",
     "sites": "Sites",
-    "attachments": "[Attachments]"
+    "attachments": "Pièces jointes"
   }
 }

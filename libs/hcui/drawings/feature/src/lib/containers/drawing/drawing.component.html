@@ -1,5 +1,4 @@
-<div *ngIf="enableNewDrawingList$ | async">
-<div class="row">
+<div class="row" *ngIf="enableNewDrawingList$ | async">
   <div class="col">
     <dx-switch [value]="drawingFeatureSwitch " class="switch-position" (onValueChanged)="onSwitchDrawingPage($event)">
     </dx-switch>
@@ -104,7 +103,6 @@
       </div>
     </div>
   </div>
-</div>
 </div>
 <div *ngIf="!(isNewApplicationNavigationEnabled$ | async)" class="footer">
   <div class="drawing-list-actions" *ngIf="canShowDrawingActionPanel$ | async">

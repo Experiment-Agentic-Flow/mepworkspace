@@ -90,6 +90,48 @@ describe('ReducerTests', () => {
     expect(newState.validSelection).toBe(expectedValidSelection);
   });
 
+  it('UpdateEqualDistance reducer test', () => {
+    // Arrange
+    const expectedUseEqualDistance = true;
+    const action = initActions.UpdateEqualDistance({
+      useEqualDistance: true,
+    });
+
+    // Act
+    const newState = hangersReducer(initialHangersState, action);
+
+    // Assert
+    expect(newState.distributionPreferences.equalDistances).toBe(expectedUseEqualDistance);
+  });
+
+  it('UpdateDistanceFromFitting reducer test', () => {
+    // Arrange
+    const expectedDistance = 300;
+    const action = initActions.UpdateDistanceFromFitting({
+      distance: 300,
+    });
+
+    // Act
+    const newState = hangersReducer(initialHangersState, action);
+
+    // Assert
+    expect(newState.distributionPreferences.distanceFromFitting).toBe(expectedDistance);
+  });
+
+  it('UpdateTableId reducer test', () => {
+    // Arrange
+    const expectedTableId = "3";
+    const action = initActions.UpdateTableId({
+      tableId: "3",
+    });
+
+    // Act
+    const newState = hangersReducer(initialHangersState, action);
+
+    // Assert
+    expect(newState.distributionPreferences.tableId).toBe(expectedTableId);
+  });
+
   it('PollDistributionSuccess reducer test', () => {
     // Arrange
     const progressStatus = 'Succeded';
