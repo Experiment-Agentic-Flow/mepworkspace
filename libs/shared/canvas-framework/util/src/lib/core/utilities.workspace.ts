@@ -17,6 +17,8 @@ export default class WorkspaceUtil {
         if (AnnotationObjectInfo.isWorkspace(groupedAnnotations[0])) {
           const workspace = groupedAnnotations[0];
 
+          objectsToSave.add(workspace);
+
           const objectsFromWorkspace = Selector.getAnnotationsByWorkspaceId(workspace.id);
           const collidingObjects = WorkspaceUtil.getCollidingObjects(workspace); // get at least the workspace
 
