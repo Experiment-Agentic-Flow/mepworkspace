@@ -4,8 +4,9 @@ import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
 import { StateService } from '../../application-services/state.service';
 import { take } from 'rxjs/operators';
-import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { EstimateViewModel, LaborUnits, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { estimateStatus, draft } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({
   selector: 'mep-create-estimate',
@@ -14,11 +15,16 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 })
 export class CreateEstimateComponent implements OnInit {
   @Input() isPopUpVisible: boolean;
+  @Input() estimateViewModel: EstimateViewModel;
+
   @Output() close: EventEmitter<boolean> = new EventEmitter();
+  @Output() created: EventEmitter<boolean> = new EventEmitter();
 
   @ViewChild('estimateName') estimateNameInput: ElementRef;
 
   estimateForm: FormGroup;
+  name = "";
+  estimateId: string;
   statuses: { type: string; name: any }[];
   currentStatus: { type: string; name: any };
   allowedLaborUnits: any;
@@ -26,10 +32,13 @@ export class CreateEstimateComponent implements OnInit {
   isCHLicense: boolean;
   laborUnits: Array<LaborUnits | { text: string; disabled: boolean }> = [...Object.values(LaborUnits)];
   industry: DiscriminatorIndustry;
-  currentLaborUnit: any;
+  region: Region;
+  currentLaborUnit: LaborUnits;
   selectedMeasuringUnit: string;
   isMechanicalNA: boolean;
-  isOnSubmit: boolean;
+  isOnSubmit: boolean;  
+  localizationLanguage: string;
+  isNewEstimate: boolean;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -40,7 +49,9 @@ export class CreateEstimateComponent implements OnInit {
     this.estimateStateService.isCHLicense$.pipe(take(1)).subscribe((result) => (this.isCHLicense = result));
     this.estimateStateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
       this.industry = companySettings.industry;
+      this.region = companySettings.region;
     });
+    this.localizationLanguage = this.translocoService.getActiveLang();
   }
 
   ngOnInit(): void {
@@ -76,7 +87,8 @@ export class CreateEstimateComponent implements OnInit {
 
     this.setDefaultValues();
 
-    locale(this.translocoService.getActiveLang());
+    locale(this.localizationLanguage);
+    this.isNewEstimate = ( this.estimateViewModel && this.estimateViewModel.name === "");
   }
 
   closePopUp() {
@@ -89,7 +101,9 @@ export class CreateEstimateComponent implements OnInit {
 
   setDefaultValues() {
     this.selectedMeasuringUnit = this.isUkLicense || this.isCHLicense ? 'metric' : 'imperial';
-    this.currentStatus = this.statuses.filter((status) => status.type === 'draft')[0];
+    this.currentStatus = this.statuses.filter(
+      (status) => status.type.localeCompare(draft, undefined, { sensitivity: 'accent' }) === 0
+    )[0];
     if (this.isUkLicense || this.isCHLicense) {
       this.currentLaborUnit = this.isUkLicense ? LaborUnits.UKLabour : LaborUnits.CHLabour;
     } else {
@@ -102,12 +116,12 @@ export class CreateEstimateComponent implements OnInit {
     this.setDefaultValues();
   }
 
-  public get estimateName() {
+  public get estimateNameControl() {
     return this.estimateForm.get('estimateName');
   }
 
   public get showWarningForInvalidEstimateName() {
-    return this.estimateName.invalid && this.isOnSubmit;
+    return this.estimateNameControl.invalid && this.isOnSubmit;
   }
 
   whitespaceValidator(control: AbstractControl) {
@@ -116,11 +130,33 @@ export class CreateEstimateComponent implements OnInit {
     return isWhitespace ? { whitespace: true } : null;
   }
 
+  mapFormFieldsToViewModel() {
+    this.estimateViewModel.name = this.name;
+    this.estimateViewModel.id = this.estimateId;
+    this.estimateViewModel.industry = this.industry;
+    this.estimateViewModel.region = this.region;
+    this.estimateViewModel.laborUnits = this.currentLaborUnit;
+    this.estimateViewModel.status = (this.currentStatus as unknown) as estimateStatus;
+    this.estimateViewModel.measurementSystem = this.getMeasurementSystem(this.selectedMeasuringUnit);
+    this.estimateViewModel.version = 2;
+  }
+
+  getMeasurementSystem = (measurementString: string) => this.measurementLookup[measurementString];
+  measurementLookup = {
+    'imperial': MeasurementSystem.UsScale,
+    'metric': MeasurementSystem.MetricScale
+  };
+
   onSubmit(): void {
     this.isOnSubmit = true;
     if (this.estimateForm.invalid) {
       return;
     }
-    this.close.emit(false);
+    this.mapFormFieldsToViewModel();
+
+    // this.estimateFacade.createEstimate(this.estimateViewModel, this.featureScheduleItems, this.isNewEstimatesFeatureEnabled);
+    //     this.logsFacade.saveLog(this.translocoService.translate('estimates.estimateCreated'), 'success');
+    //   }
+    this.created.emit(true);
   }
 }

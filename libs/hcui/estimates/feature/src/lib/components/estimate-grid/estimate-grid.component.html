@@ -6,7 +6,7 @@
     (actionItemClicked)="onActionItemClicked($event)"
   >
   </mep-toolbar>
-  <mep-create-estimate (close)="onClosePopup()" [isPopUpVisible]="isCreateEstimatePopUpVisible"></mep-create-estimate>
+  <mep-create-estimate (close)="onClosePopup()" [isPopUpVisible]="isCreateEstimatePopUpVisible" [estimateViewModel]="estimateViewModel"></mep-create-estimate>
 
   <div class="estimate-grid-container mep-grid mep-grid-list" *transloco="let t; read: 'estimates'">
     <mep-grid id="estimateGrid" [gridOptions]="gridOptions"> </mep-grid>
