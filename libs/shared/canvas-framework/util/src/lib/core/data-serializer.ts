@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
@@ -105,62 +106,72 @@ export default class DataSerializer {
     };
     options = Object.assign(defaultOptions, options);
 
-    var objects = [];
-    var groupCount = Utilities.getObjectGroupCounts(objectsToSave);
-    for (var obj in objectsToSave) {
-      if (objectsToSave.hasOwnProperty(obj)) {
-        //TODO rethink adding extra behavior to save functions, it could introduce unexpected results
-        var hasShadow = false;
-        if (options.unCount) {
-          objectsToSave[obj].counted = false;
-          groupCount.countedCount--;
-          Utilities.setObjectSpecialStyle(objectsToSave[obj]);
-        }
-        if (objectsToSave[obj].shadow) {
-          objectsToSave[obj].set('shadow', null);
-          hasShadow = true;
-        }
-        if (objectsToSave[obj].groupId === undefined) {
-          objectsToSave[obj].groupId = ObjectUtils.generateGuid();
-        }
+    const groupedObjects = _.groupBy(objectsToSave, 'groupId');
 
-        if (options.recalcOrdinal) {
-          objectsToSave[obj].ordinal = +obj + 1;
-        }
+    for (let key in groupedObjects) {
+      if (groupedObjects.hasOwnProperty(key)) {
+        const groupedAnnotations = groupedObjects[key];
 
-        //if object is a multidrawing link we need to update the counts to update the related drawings annotation in the api
-        if (objectsToSave[obj].multiDrawingLink) {
-          objectsToSave[obj].multiDrawingLink.thisLength = groupCount.countedLength;
-          objectsToSave[obj].multiDrawingLink.thisCount = groupCount.countedCount;
-          var storedDrawingCounts = objectsToSave[obj].multiDrawingLink.allCounts;
-          for (var obj2 in storedDrawingCounts) {
-            if (storedDrawingCounts.hasOwnProperty(obj2)) {
-              if (storedDrawingCounts[obj2].revisionId === objectsToSave[obj].drawingId) {
-                storedDrawingCounts[obj2].length = groupCount.countedLength;
-                storedDrawingCounts[obj2].count = groupCount.countedCount;
-                storedDrawingCounts[obj2].segment = groupCount.countedSegments;
+        let objects = [];
+        let groupCount = Utilities.getObjectGroupCounts(groupedAnnotations);
+        for (let obj in groupedAnnotations) {
+          if (objectsToSave.hasOwnProperty(obj)) {
+            //TODO rethink adding extra behavior to save functions, it could introduce unexpected results
+            let hasShadow = false;
+            let annotation = groupedAnnotations[obj];
+
+            if (options.unCount) {
+              annotation.counted = false;
+              groupCount.countedCount--;
+              Utilities.setObjectSpecialStyle(annotation);
+            }
+            if (annotation.shadow) {
+              annotation.set('shadow', null);
+              hasShadow = true;
+            }
+            if (annotation.groupId === undefined) {
+              annotation.groupId = ObjectUtils.generateGuid();
+            }
+
+            if (options.recalcOrdinal) {
+              annotation.ordinal = +obj + 1;
+            }
+
+            //if object is a multidrawing link we need to update the counts to update the related drawings annotation in the api
+            if (annotation.multiDrawingLink) {
+              annotation.multiDrawingLink.thisLength = groupCount.countedLength;
+              annotation.multiDrawingLink.thisCount = groupCount.countedCount;
+              var storedDrawingCounts = annotation.multiDrawingLink.allCounts;
+              for (var obj2 in storedDrawingCounts) {
+                if (storedDrawingCounts.hasOwnProperty(obj2)) {
+                  if (storedDrawingCounts[obj2].revisionId === annotation.drawingId) {
+                    storedDrawingCounts[obj2].length = groupCount.countedLength;
+                    storedDrawingCounts[obj2].count = groupCount.countedCount;
+                    storedDrawingCounts[obj2].segment = groupCount.countedSegments;
+                  }
+                }
               }
             }
+
+            const object = DataSerializer.serializeObject(annotation);
+
+            objects.push(object);
+            //  objects.push(annotation);
+            //TODO remove side effects
+            if (Config.renderShadows && hasShadow)
+              annotation.set('shadow', new fabric.Shadow(Utilities.drawShadow(Config.UNLINKED_SHADOW)));
           }
         }
-
-        var object = DataSerializer.serializeObject(objectsToSave[obj]);
-
-        objects.push(object);
-        //  objects.push(objectsToSave[obj]);
-        //TODO remove side effects
-        if (Config.renderShadows && hasShadow)
-          objectsToSave[obj].set('shadow', new fabric.Shadow(Utilities.drawShadow(Config.UNLINKED_SHADOW)));
+        // prevent null saves
+        if (objects.length > 0) {
+          CallbackHandler.invoke({
+            name: Constants.CALLBACK.saveAnnotationsCallBack,
+            type: 'data',
+            action: 'save',
+            data: { objects: objects, options: options, groupCount: groupCount },
+          });
+        }
       }
-    }
-    // prevent null saves
-    if (objects.length > 0) {
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.saveAnnotationsCallBack,
-        type: 'data',
-        action: 'save',
-        data: { objects: objects, options: options, groupCount: groupCount },
-      });
     }
   }
 

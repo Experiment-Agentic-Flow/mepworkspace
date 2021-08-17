@@ -11,6 +11,7 @@ import { map } from 'rxjs/operators';
 export class CanvasStateService extends StateService {
   lcFeatures$ = of(true);
   enableCopyPasteAnnotations$: Observable<boolean>;
+  enableDimensionTool$: Observable<boolean>;
 
   constructor(private licenseFacade: LicenseFacade) {
     super();
@@ -19,6 +20,9 @@ export class CanvasStateService extends StateService {
 
     this.enableCopyPasteAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_CopyPasteAnnotations || environmentFeatures.copyPasteAnnotations)
+    );
+    this.enableDimensionTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_Dimension || environmentFeatures.dimensionTool)
     );
   }
 }

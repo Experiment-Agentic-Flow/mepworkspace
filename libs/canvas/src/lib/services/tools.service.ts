@@ -20,11 +20,15 @@ import { StateService } from '../application-services/state.service';
 })
 export class ToolsService implements OnDestroy {
   private showLiveCountFeatures = false;
+  private enableDimensionTool = false;
   alive = true;
 
   constructor(stateService: StateService, private translocoService: TranslocoService) {
     stateService.lcFeatures$.pipe(takeWhile(() => this.alive)).subscribe((lcFeatures) => {
       this.showLiveCountFeatures = lcFeatures;
+    });
+    stateService.enableDimensionTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDimensionTool) => {
+      this.enableDimensionTool = enableDimensionTool;
     });
   }
 
@@ -733,7 +737,7 @@ export class ToolsService implements OnDestroy {
       order: 13, // TODO: order is not used
     });
 
-    if (this.showLiveCountFeatures) {
+    if (this.enableDimensionTool) {
       tools.push({
         id: 'canvasToolDimensionLine',
         type: TOOL_TYPE.annotation,
@@ -747,7 +751,9 @@ export class ToolsService implements OnDestroy {
         active: false,
         order: 19,
       });
+    }
 
+    if (this.showLiveCountFeatures) {
       tools.push({
         id: 'canvasHighlighterLine',
         type: TOOL_TYPE.annotation,

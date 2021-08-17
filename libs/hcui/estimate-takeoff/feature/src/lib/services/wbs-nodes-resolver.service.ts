@@ -30,7 +30,7 @@ export class WbsNodesResolverService implements Resolve<boolean> {
           });
         }
         if (
-          (regionIndustryReferenceTree.region === 'US' || 'CA') &&
+          (regionIndustryReferenceTree.region === 'US' || regionIndustryReferenceTree.region === 'CA') &&
           regionIndustryReferenceTree.industry === DiscriminatorIndustry.Mechanical
         ) {
           treeInformationList.push({
