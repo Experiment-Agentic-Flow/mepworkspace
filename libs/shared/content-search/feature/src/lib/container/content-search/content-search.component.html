@@ -1,5 +1,5 @@
-<div id="content-search-view">
-  <div id="header-container">
+<div id="content-search-view" [mepBusy]="!isFeatureScopAdded" >
+  <div id="header-container" >
     <div id="search-panel" *ngIf="showSearchPanel$ | async">
       <mep-content-search-search-panel [options]="options.search"></mep-content-search-search-panel>
     </div>

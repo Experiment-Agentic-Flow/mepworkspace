@@ -21,7 +21,6 @@ import { map, switchMap, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import * as _ from 'lodash';
 import { ToastService } from '@hcworkspace/utils-common';
-import { isDevMode } from '@angular/core';
 
 @Component({
   selector: 'mep-takeoff-assembly-item-search',
@@ -50,8 +49,6 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    if(isDevMode()) console.log("DEBUG: assembly item search init");
-
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translate(
       'estimateTakeoff.assemblyItemSearch.add'
     );
@@ -100,7 +97,6 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
               contentProviders = this.stateService.assemblyAddItemFavoritesContentProviders$;
               break;
             case ToolbarOptions.Search:
-              if(isDevMode()) console.log("DEBUG: loading providers for search");
               contentProviders = this.stateService.contentProviders$.pipe(
                 map((providers) => providers.filter((provider) => provider.providerKey !== 'assemblies'))
               );
@@ -111,13 +107,11 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
         })
       )
       .subscribe((providers) => {
-        if(isDevMode()) console.log("DEBUG: search providers loaded");
         this.contentSearchOptions.providers = providers.map((provider) => provider.contentSearchConfig);
       });
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
-    if(isDevMode()) console.log("content search ready");
     options.api.events.searchItemAdded$
       .pipe(withLatestFrom(this.stateService.selectedEstimateId$, this.stateService.contentProviders$))
       .subscribe(([addedItem, selectedEstimateId, contentProviders]) => {
