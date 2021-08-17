@@ -5,6 +5,7 @@ import { CompanySettings, DiscriminatorIndustry, Region } from '@hcworkspace/dat
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class WbsStateApiService extends WbsStateService {
@@ -12,16 +13,21 @@ export class WbsStateApiService extends WbsStateService {
   companySettings$: Observable<CompanySettings>;
   estimateRegion$: Observable<Region>;
   estimateIndustry$: Observable<DiscriminatorIndustry>;
+  featureProWBS$: Observable<boolean>;
+  featureProFixedWBS$: Observable<boolean>;
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
     private estimatesFacade: EstimatesFacade,
+    private licenseFacade: LicenseFacade
   ) {
     super();
     this.accessToken$ = this.mepAuthenticateFacade.token$;
     this.companySettings$ = this.appSettingsFacade.companySettings$;
     this.estimateIndustry$ = this.estimatesFacade.selectedEstimateIndustry$;
     this.estimateRegion$ = this.estimatesFacade.selectedEstimateRegion$;
+    this.featureProWBS$ = this.licenseFacade.featureProWBS$;
+    this.featureProFixedWBS$ = this.licenseFacade.featureProFixedWBS$;
   }
 }
