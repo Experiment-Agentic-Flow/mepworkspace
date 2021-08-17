@@ -105,12 +105,12 @@ export default class CursorEvents {
         selObjectId: selObjectId,
       };
       ActiveCanvas.canvas.requestRenderAll();
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.openContextMenuCallBack,
-        type: 'notify',
-        data: { contextInfo: contextInfo },
-      });
-      ActiveCanvas.contextOpen = true;
+      // CallbackHandler.invoke({
+      //   name: Constants.CALLBACK.openContextMenuCallBack,
+      //   type: 'notify',
+      //   data: { contextInfo: contextInfo },
+      // });
+      // ActiveCanvas.contextOpen = true;
     });
 
     //left click of object in review on drawing search results
@@ -144,17 +144,6 @@ export default class CursorEvents {
     //clears context or active selection on mouse up
     ActiveCanvas.canvas.on('mouse:up', function (event: any) {
       CursorEvents.registerMostRecentMouseEvent(event);
-
-      if (ActiveMode.mode.name?.toLowerCase() === 'select' && event.e.which === 2) {
-      }
-
-      if (ActiveCanvas.contextOpen && !event.e.ctrlKey) {
-        CallbackHandler.invoke({ name: Constants.CALLBACK.closeContextMenuCallBack, type: 'notify', data: {} });
-        ActiveCanvas.contextOpen = false;
-        if (ActiveCanvas.activeSelectionGroupId) Utilities.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
-
-        CallbackHandler.invoke({ name: Constants.CALLBACK.selectionClearedCallBack, type: 'notify', data: {} });
-      }
 
       if (ActiveCanvas.tempObjects.length > 0) {
         for (var obj in ActiveCanvas.tempObjects) {
