@@ -47,11 +47,9 @@ export class NewGraphicalTakeoffPage {
   MeasureType = element(by.id('measureTypeSelect'));
   MeasureTypeToSelect = element.all(by.css('[class="ng-option-label"]'));
   ItemToSelectInScaleDropdown = element.all(by.css('[class="ng-option-label"]'));
-  ManufacturerFilteredNames = element(by.id('contentSearchContainer')).all(by.css('[aria-colindex="5"]'));
-  ManufacturerFilterIcon = element(by.id('contentSearchContainer')).element(
-    by.css('[aria-label="Column Manufacturer"]')
-  );
-  ManufacturerReturned = element(by.id('contentSearchContainer')).all(by.css('[aria-colindex="5"]'));
+  ManufacturerFilteredNames = element.all(by.css('[class="dx-item-content dx-list-item-content"]'));
+  ManufacturerFilterIcon = element.all(by.css('[class="dx-column-indicators"]')).get(4);
+  ManufacturerReturned = element.all(by.css('[data-test-field="manufacturerName"]')).get(0);
   NextSummaryButton = element(by.id('nextButton'));
   RectangleShape = element(by.id('canvasToolRectangle'));
   SearchButton = element(by.id('contentSearchContainer')).element(by.id('btnSearch'));
@@ -178,11 +176,11 @@ export class NewGraphicalTakeoffPage {
   }
 
   public async ReturnManufacturerFilteredNames() {
-    return this.EventHandler.GetElementText(this.ManufacturerFilteredNames, '1');
+    return this.EventHandler.GetElementText(this.ManufacturerFilteredNames, '0');
   }
 
   public async ReturnManufacturerReturnedValue() {
-    return await this.EventHandler.GetElementText(this.ManufacturerReturned, '1');
+    return await this.EventHandler.GetElementText(this.ManufacturerReturned);
   }
 
   public async ReturnValueOfEnterQuantityTextbox() {
