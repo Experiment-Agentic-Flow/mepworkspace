@@ -19,6 +19,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('CustomItemsOverviewComponent', () => {
   const stateService: StateService = <any>{
@@ -38,7 +39,6 @@ describe('CustomItemsOverviewComponent', () => {
     get isSwissRegion$() {
       return of();
     },
-    addEstimateItem() {},
     toggleManageWbsSlider() {},
     featureServerSideCalculations$: EMPTY,
     get selectedDrawing$() {
@@ -58,13 +58,15 @@ describe('CustomItemsOverviewComponent', () => {
   const estimateTakeoffFacadeStub = <any>{
     createEstimateLineItem() {},
     get isLineItemCreated$() {
-      return EMPTY
+      return EMPTY;
     },
     get isLineItemError$() {
-      return EMPTY
+      return EMPTY;
     },
     isLineItemDescriptionUniqueError$: EMPTY,
     setIsLineItemDescriptionUniqueError(isExists: boolean) {},
+    setIsAssemblyDescriptionUniqueError() {},
+    saveLineItem() {}
   };
 
   let toastServiceStub: ToastService = <any>{
@@ -80,6 +82,7 @@ describe('CustomItemsOverviewComponent', () => {
         MockComponent(TakeoffAddCustomItemComponent),
         MockComponent(TakeoffAddItemComponent),
         MockComponent(CustomItemGridComponent),
+        MockComponent(ManageWorkBreakdownsComponent)
       ],
       providers: [
         { provide: StateService, useFactory: () => stateService },
@@ -100,9 +103,11 @@ describe('CustomItemsOverviewComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('onCustomItemFormSubmit() should set isCustomItemSpinnerVisible with true and addEstimateItem()', () => {
+  it('onCustomItemFormSubmit() should set isCustomItemSpinnerVisible with true and saveLineItem()', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
+    stateService.featureWBS$ = of(true);
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const saveLineItemSpy = spyOn(estimateTakeoffFacade, 'saveLineItem');
 
     const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
     const estimateItem = <EstimateLineItem>{};
@@ -120,7 +125,7 @@ describe('CustomItemsOverviewComponent', () => {
     component.onCustomItemFormSubmit(eventOject);
 
     expect(component.isCustomItemSpinnerVisible).toBeTruthy();
-    expect(addEstimateItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node);
+    expect(saveLineItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node, true);
     expect(component.isCustomFormSubmitted).toBeTruthy();
   });
 
@@ -128,13 +133,15 @@ describe('CustomItemsOverviewComponent', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const estimateId = '88877434532432';
     stateService.selectedEstimateId$ = of(estimateId);
+    stateService.featureWBS$ = of(false);
     const drawing: Drawing = <any>{
       id: 'id',
       name: 'name',
     };
     spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
 
-    const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const saveLineItemSpy = spyOn(estimateTakeoffFacade, 'saveLineItem');
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
@@ -173,7 +180,7 @@ describe('CustomItemsOverviewComponent', () => {
 
     component.onAddTakeoffItemSubmitted(eventOject);
 
-    expect(addEstimateItemSpy).toHaveBeenCalledWith(estimateLineItem, selectedNode);
+    expect(saveLineItemSpy).toHaveBeenCalledWith(estimateLineItem, selectedNode, false);
     expect(component.isCustomFormSubmitted).toBeFalsy();
   });
 
@@ -440,6 +447,7 @@ describe('CustomItemsOverviewComponent', () => {
 
   it('onCustomItemFormSubmit should call addEstimateItem with activeDrawing details', () => {
     const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(true);
     const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
     const estimateItem = <EstimateLineItem>{};
     const eventOject = { estimateItem: estimateItem, node: selectedNode };
@@ -448,7 +456,8 @@ describe('CustomItemsOverviewComponent', () => {
       name: 'name',
     };
     spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
-    const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const saveLineItemSpy = spyOn(estimateTakeoffFacade, 'saveLineItem');
 
     const newEstimateItem = <EstimateLineItem>{
       drawingId: drawing.id,
@@ -461,11 +470,12 @@ describe('CustomItemsOverviewComponent', () => {
 
     component.onCustomItemFormSubmit(eventOject);
 
-    expect(addEstimateItemSpy).toHaveBeenCalledWith(newEstimateItem, selectedNode);
+    expect(saveLineItemSpy).toHaveBeenCalledWith(newEstimateItem, selectedNode, true);
   });
 
-  it('onAddTakeoffItemSubmitted should call addEstimateItem with activeDrawing details', () => {
+  it('onAddTakeoffItemSubmitted should call saveLineItem with activeDrawing details', () => {
     const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(true);
     const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
     const estimateItem = <EstimateLineItem>{};
     const eventOject = { estimateItem: estimateItem, node: selectedNode };
@@ -474,7 +484,8 @@ describe('CustomItemsOverviewComponent', () => {
       name: 'name',
     };
     spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
-    const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const saveLineItemSpy = spyOn(estimateTakeoffFacade, 'saveLineItem');
 
     const newEstimateItem = <EstimateLineItem>{
       id: null,
@@ -510,7 +521,7 @@ describe('CustomItemsOverviewComponent', () => {
 
     component.onAddTakeoffItemSubmitted(eventOject);
 
-    expect(addEstimateItemSpy).toHaveBeenCalledWith(newEstimateItem, selectedNode);
+    expect(saveLineItemSpy).toHaveBeenCalledWith(newEstimateItem, selectedNode, true);
   });
 
   it('should set activeDrawing', () => {

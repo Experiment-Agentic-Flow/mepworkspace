@@ -299,7 +299,6 @@ export class CanvasManager {
     CursorEvents.bindCursorEvents();
 
     //tools
-    ConnectedLineTool.bindToolConnectedLine();
     PolygonTool.bindTool();
     CalibrateScaleTool.bindToolCalibrateScale();
     ArrowLineTool.bindToolArrowLine();
@@ -317,7 +316,8 @@ export class CanvasManager {
       new HighlighterLineTool(),
       new RectangleWorkspaceTool(),
       new PointGroupTool(),
-      new PolygonWorkspaceTool()
+      new ConnectedLineTool(),
+      new PolygonWorkspaceTool(),
     ]);
 
     //modes
@@ -1238,7 +1238,7 @@ export class CanvasManager {
       x: settings.x,
       y: settings.y,
       xr: settings.xr,
-      xy: settings.yr,
+      yr: settings.yr,
     };
 
     ActiveCanvas.canvas.requestRenderAll();
@@ -1263,6 +1263,7 @@ export class CanvasManager {
   endRun(continueRun: boolean) {
     this.changeMode({ name: 'Select' });
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
+    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
   }
 
   sendElevationChange(elevation: number) {
@@ -1292,6 +1293,7 @@ export class CanvasManager {
   cancelRun(isExternal: boolean) {
     CallbackHandler.invoke({ name: Constants.CALLBACK.closeContextMenuCallBack, type: 'notify', data: {} });
     ActiveCanvas.canvas.fire(Constants.EVENTS.cancelRun, isExternal);
+    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.cancelRun, isExternal);
   }
 
   setUoMList(uomList: any) {

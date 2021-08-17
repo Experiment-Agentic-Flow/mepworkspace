@@ -162,7 +162,8 @@ export default class AnnotationsHelper {
         return this;
       },
       setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-      showDecorations: function () {},
+      showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+      updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
       top: 5,
       left: 5,
       userName: 'Zaphod Beeblebrox',
@@ -183,6 +184,8 @@ export default class AnnotationsHelper {
         delete clone.group;
         return clone;
       },
+      removeConnection: jasmine.createSpy('fabric.Object.removeConnection'),
+      elevation: 0,
     };
 
     if (extension) {
@@ -238,6 +241,24 @@ export default class AnnotationsHelper {
       initialize: function () {},
       _calcDimensions: function () {},
     });
+  }
+
+  static generateRectangleWorkspace() {
+    return AnnotationsHelper.generateAnnotationObject(
+      Object.assign({
+        type: AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+        groupType: AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+        height: 100,
+        width: 100,
+        aCoords: {
+          tl: { x: 100, y: 100 },
+          bl: { x: 100, y: 200 },
+          br: { x: 200, y: 200 },
+          tr: { x: 200, y: 100 },
+        },
+        getCenterPoint: jasmine.createSpy('fabric.getCenterPoint').and.returnValue({ x: 150, y: 150 }),
+      })
+    );
   }
 }
 

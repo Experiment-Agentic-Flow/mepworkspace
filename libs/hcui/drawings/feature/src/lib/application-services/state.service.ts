@@ -6,6 +6,7 @@ export abstract class StateService {
     abstract userId$: Observable<string>;
     abstract featureFlags$: Observable<any>;
     abstract featureScheduleItems$: Observable<boolean>;
+    abstract featureServerlessConversion$: Observable<boolean>;
     abstract accessToken$: Observable<string>;
     abstract selectedEstimateLoaded$: Observable<boolean>;
     abstract selectedEstimateId$: Observable<string>;
@@ -15,6 +16,7 @@ export abstract class StateService {
     abstract selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
     abstract selectedPhysicalDrawingId$: Observable<string>;
     abstract featureNewApplicationNavigation$: Observable<boolean>;
+    abstract enableNewDrawingList$: Observable<boolean>;
 
     abstract clearSession();
     abstract clearToken();

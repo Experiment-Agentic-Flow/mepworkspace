@@ -64,7 +64,10 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
           authorizationToken: accessToken,
           filterOptions: filter,
         };
-        this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(this.itemsDataSource, requestOptions);
+        this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(
+          this.itemsDataSource,
+          requestOptions
+        );
         this.selectedEstimateId = selectedEstimateId;
       });
 
@@ -120,12 +123,12 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     const estimateLineItem: EstimateLineItem = eventObject.estimateItem as EstimateLineItem;
     estimateLineItem.drawingId = this.activeDrawing == undefined ? this.selectedEstimateId : this.activeDrawing.id;
     estimateLineItem.drawingName = this.activeDrawing?.name;
-    this.stateService.addEstimateItem(estimateLineItem, eventObject.node as WbsNode);
+    this.estimateTakeoffFacade.saveLineItem(estimateLineItem, eventObject.node as WbsNode, this.featureWbs);
     this.isCustomFormSubmitted = true;
   }
 
   onAddTakeoffItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
-   this.isCustomItemSpinnerVisible = true;
+    this.isCustomItemSpinnerVisible = true;
     this.isCustomFormSubmitted = false;
     const estimateTakeoffItem: EstimateLineItem = {
       id: null,
@@ -162,7 +165,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     estimateTakeoffItem.drawingId = this.activeDrawing == undefined ? this.selectedEstimateId : this.activeDrawing.id;
     estimateTakeoffItem.drawingName = this.activeDrawing?.name;
 
-    this.stateService.addEstimateItem(estimateTakeoffItem, node);
+    this.estimateTakeoffFacade.saveLineItem(estimateTakeoffItem, eventObject.node as WbsNode, this.featureWbs);
   }
 
   onCustomItemSelected(rowEventObject) {

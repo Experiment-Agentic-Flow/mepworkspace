@@ -2447,7 +2447,11 @@
           "options": {
             "main": "libs/hcui/estimates/feature/src/test.ts",
             "tsConfig": "libs/hcui/estimates/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/estimates/feature/karma.conf.js"
+            "karmaConfig": "libs/hcui/estimates/feature/karma.conf.js",
+            "styles": ["apps/hcui/src/styles.scss"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
           },
           "outputs": ["testreports/hcui-estimates-feature"]
         }
@@ -5976,7 +5980,7 @@
           "style": "scss"
         }
       }
-    }, 
+    },
     "shared-scales-data-access": {
       "projectType": "library",
       "root": "libs/shared/scales/data-access",
@@ -6063,7 +6067,8 @@
             "main": "libs/hcui/projects/feature/src/test.ts",
             "tsConfig": "libs/hcui/projects/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/projects/feature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-projects-feature"]
         }
       },
       "schematics": {}
@@ -6092,6 +6097,38 @@
             "karmaConfig": "libs/shared/annotations/model/karma.conf.js"
           },
           "outputs": ["testreports/shared-annotations-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-attachments-feature": {
+      "projectType": "library",
+      "root": "libs/hcui/attachments/feature",
+      "sourceRoot": "libs/hcui/attachments/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/attachments/feature/tsconfig.lib.json",
+              "libs/hcui/attachments/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/attachments/feature/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/attachments/feature/src/test.ts",
+            "tsConfig": "libs/hcui/attachments/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/attachments/feature/karma.conf.js"
+          },
+          "outputs": ["testreports/hcui-attachments-feature"]
         }
       },
       "schematics": {

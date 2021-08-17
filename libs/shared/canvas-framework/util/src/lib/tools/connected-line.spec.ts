@@ -1,53 +1,140 @@
-import { fabric } from 'fabric';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
-import { ActiveKeys } from '../+state/active-keys';
-import ActiveMode from '../+state/active-mode';
+import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
-import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
+import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import Config from '../config/config';
+import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
+import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
+import { DisconnectUtils } from '../core/utilities.disconnect';
+import { PolarUtils } from '../core/utilities.polar';
+import { UncountUtils } from '../core/utilities.uncount';
 import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
 import ConnectedLineTool from './connected-line';
 
-describe('Connected Line Tool', () => {
-  let spyResults;
+describe('ConnectedLineTool', () => {
+  let connectedLineTool: ConnectedLineTool;
+  let spyResults: any;
 
   beforeEach(() => {
+    connectedLineTool = new ConnectedLineTool();
     spyResults = {
+      ActiveCanvas: {
+        foregroundCanvas: {
+          getPointer: {
+            x: 2,
+            y: 3,
+          },
+        },
+      },
+      DisconnectUtils: {
+        isDisconnectActive: false,
+      },
+      ObjectFactory: {
+        buildCircle: AnnotationsHelper.generateAnnotationObjects_circles(1, {
+          groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        })[0],
+        buildLine: AnnotationsHelper.generateAnnotationObjects_lines(1, {
+          groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          x1: 100,
+          y1: 200,
+          x2: 150,
+          y2: 250,
+        })[0],
+      },
+      PolarUtils: {
+        isPolarActive: false,
+        getPointerOrPolarCoords: { x: 10, y: 20 },
+      },
       Selector: {
-        getObjectGroup: [{}],
+        getObjectGroup: [
+          AnnotationsHelper.generateAnnotationObjects_circles(1, {
+            ordinal: 1,
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          })[0],
+          AnnotationsHelper.generateAnnotationObjects_lines(1, {
+            ordinal: 2,
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          })[0],
+          AnnotationsHelper.generateAnnotationObjects_circles(1, {
+            ordinal: 3,
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          })[0],
+        ],
+      },
+      UncountUtils: {
+        isUncountActive: false,
       },
     };
 
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
+    connectedLineTool.initialize(ActiveCanvas.foregroundCanvas);
 
     ActiveTool.setDefaultTool();
-    ActiveTool.tool.name = 'connectedLine';
-    ActiveKeys.keys.activeCode = -1;
-    ActiveMode.mode.name = 'Select';
-    ConnectedLineTool.bindToolConnectedLine();
+    ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
+
+    (ActiveCanvas.foregroundCanvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.ActiveCanvas.foregroundCanvas.getPointer);
 
     spyOn(Calculate, 'calculatePolarAngle').and.returnValue({ x2: 0, y2: 0 });
     spyOn(Calculate, 'getScaledLineLengths').and.returnValue({ length: 1, rawLength: 1 });
 
     spyOn(CallbackHandler, 'invoke');
 
+    spyOn(Connection, 'connect').and.callThrough();
+
     spyOn(DataSerializer, 'saveObjects');
-    spyOn(DataSerializer, 'serializeAllObjects');
+    spyOn(DataSerializer, 'serializeAllObjects').and.callFake(() => [{ id: 'serialized_object_Id' }]);
 
-    spyOn(Decoration, 'attach');
-    spyOn(Decoration, 'drawLengthText').and.returnValue(new fabric.Text(''));
+    spyOn(Decoration, 'attach').and.callThrough();
+    spyOn(Decoration, 'drawLengthText').and.callFake((text: string, options: any) =>
+      Object.assign({ specialType: 'lengthDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
+    );
+    spyOn(Decoration, 'drawAdderText').and.callFake((text: string, options) =>
+      Object.assign({ specialType: 'adderDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
+    );
+    spyOn(Decoration, 'drawElevationText').and.callFake((value: number, uom: string, options) =>
+      Object.assign(
+        {
+          specialType: 'elevationDecoration',
+          text: (value > 0 ? '+' : '') + value + uom,
+          set: jasmine.createSpy('decoration.set'),
+        },
+        options
+      )
+    );
+    spyOn(Decoration, 'drawCrossPoint').and.callFake((x: number, y: number, radius: number, style: any) =>
+      Object.assign(
+        { set: jasmine.createSpy('decoration.set') },
+        {
+          line1: { specialType: 'crossPoint', x, y, radius, strokeDashArray: style },
+          line2: { specialType: 'crossPoint', x, y, radius, strokeDashArray: style },
+        }
+      )
+    );
 
-    spyOn(ObjectFactory, 'buildCircle').and.callThrough();
+    spyOn(DisconnectUtils, 'isDisconnectActive').and.callFake(() => spyResults.DisconnectUtils.isDisconnectActive);
+
+    spyOn(ObjectFactory, 'buildCircle').and.callFake(() => Object.assign({}, spyResults.ObjectFactory.buildCircle));
+    spyOn(ObjectFactory, 'buildLine').and.callFake(() => Object.assign({}, spyResults.ObjectFactory.buildLine));
+
+    spyOn(ObjectUtils, 'generateGuid').and.returnValue('newTestGuid');
+    spyOn(ObjectUtils, 'destroy');
+
+    spyOn(PolarUtils, 'getPointerOrPolarCoords').and.callFake(() => spyResults.PolarUtils.getPointerOrPolarCoords);
+    spyOn(PolarUtils, 'isPolarActive').and.callFake(() => spyResults.PolarUtils.isPolarActive);
 
     spyOn(Selector, 'getObjectGroup').and.callFake(() => spyResults.Selector.getObjectGroup);
+
+    spyOn(UncountUtils, 'isUncountActive').and.callFake(() => spyResults.UncountUtils.isUncountActive);
 
     spyOn(Utilities, 'getDetailScale').and.returnValue({ workspaceId: '' });
     spyOn(Utilities, 'resetActiveTool');
@@ -55,17 +142,16 @@ describe('Connected Line Tool', () => {
     spyOn(Utilities, 'setObjectsSelectionBehavior');
   });
 
-  function fireMouseUp() {
-    CanvasMocks.fireMouseUp(ActiveCanvas.foregroundCanvas, {});
-  }
+  afterEach(() => {
+    ActiveTool.setDefaultTool();
+    ActiveRun.run = [];
 
-  function fireMouseMove() {
-    CanvasMocks.fireMouseMove(ActiveCanvas.foregroundCanvas, {});
-  }
-
-  function fireCustomEndRun(args?) {
-    CanvasMocks.fireEndRun(ActiveCanvas.foregroundCanvas, args || {});
-  }
+    ActiveCanvas.adderMode = false;
+    ActiveCanvas.adderValue = 0;
+    ActiveTool.properties.elevation = 0;
+    ActiveRun.valid = false;
+    Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
+  });
 
   /**
    * Returns options argument (0) of ObjectFactory.buildCircle's most recent call.
@@ -74,12 +160,16 @@ describe('Connected Line Tool', () => {
     return (ObjectFactory.buildCircle as jasmine.Spy).calls.mostRecent().args[0];
   }
 
-  describe('end run (custom:endRun)', function () {
+  function getBuildLineOptions() {
+    return (ObjectFactory.buildLine as jasmine.Spy).calls.mostRecent().args[0];
+  }
+
+  describe('getDefaultOptions()', function () {
     [
       { propName: 'groupId', expected: '' },
       { propName: 'counted', expected: true },
-      { propName: 'takeoffId', expected: null },
-      { propName: 'takeoffItem', expected: null },
+      { propName: 'takeoffId', expected: undefined },
+      { propName: 'takeoffItem', expected: undefined },
       { propName: 'industry', expected: undefined },
       { propName: 'layer', expected: undefined },
       { propName: 'layerId', expected: undefined },
@@ -95,8 +185,7 @@ describe('Connected Line Tool', () => {
       { propName: 'strokeWidth', expected: undefined },
       { propName: 'circleStyle', expected: undefined },
       { propName: 'symbolPointId', expected: undefined },
-      { propName: 'radius', expected: 1 },
-      // { propName: 'radius', expected: undefined },
+      { propName: 'radius', expected: undefined },
       { propName: 'vertexStroke', expected: undefined },
       { propName: 'strokeDashArray', expected: undefined },
       { propName: 'opacity', expected: undefined },
@@ -114,13 +203,887 @@ describe('Connected Line Tool', () => {
         lastPoint[testCase.propName] = 'testValue';
         spyResults.Selector.getObjectGroup = [{}, lastPoint];
 
-        fireMouseMove();
-        fireMouseUp();
-        const options = getBuildCircleOptions();
+        connectedLineTool.onMouseMove({ e: new MouseEvent('test') });
+        connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
 
-        fireCustomEndRun();
+        connectedLineTool.endRun({});
+        const options = connectedLineTool.getDefaultOptions();
+
         expect(options[testCase.propName]).toEqual(testCase.expected);
       })
     );
+  });
+
+  describe('isActive', () => {
+    it('should return true if active tool is connected line', () => {
+      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
+      const result = connectedLineTool.isActive();
+      expect(result).toBe(true);
+    });
+
+    it('should return false if active tool is NOT connected line', () => {
+      ActiveTool.tool.name = 'not_' + AnnotationsConstants.GROUP_TYPE.connectedLine;
+      const result = connectedLineTool.isActive();
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('onMouseUp', () => {
+    let event: MouseEvent;
+
+    describe('if secondary button (right click) was pressed', () => {
+      beforeEach(() => {
+        event = new MouseEvent('test', { button: 2 });
+      });
+
+      it('should do nothing', () => {
+        connectedLineTool.onMouseUp({ e: event });
+
+        expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
+        expect(ObjectFactory.buildCircle).not.toHaveBeenCalled();
+        expect(Utilities.setObjectSpecialStyle).not.toHaveBeenCalled();
+        expect(ActiveCanvas.foregroundCanvas.add).not.toHaveBeenCalled();
+        expect(ActiveCanvas.foregroundCanvas.requestRenderAll).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('if main button (left click) was pressed', () => {
+      beforeEach(() => {
+        event = new MouseEvent('test');
+      });
+
+      it('should build circle and line as takeoff', () => {
+        ActiveTool.tool.takeoffId = 'test_takeoffId';
+
+        connectedLineTool.onMouseUp({ e: event });
+
+        const circleOptions = getBuildCircleOptions();
+
+        expect(circleOptions).toEqual(
+          jasmine.objectContaining({
+            counted: true,
+            detailScaleMultiplier: undefined,
+            elevation: 0,
+            groupId: 'newTestGuid',
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            isIsometric: false,
+            ordinal: 2,
+            takeoffId: 'test_takeoffId',
+            takeoffItem: null,
+            workspaceId: '',
+          })
+        );
+
+        const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
+
+        expect(addedCircle).toEqual(
+          jasmine.objectContaining({
+            circleStyle: 'circle',
+            counted: true,
+            detailScaleMultiplier: undefined,
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            id: 'circle-id-0',
+            left: 5,
+            ordinal: 1,
+            radius: 7,
+            selectable: true,
+            strokeWidth: 4,
+            top: 5,
+            type: 'circle',
+            userName: 'Zaphod Beeblebrox',
+            visible: true,
+            workspaceId: '',
+          })
+        );
+
+        expect(PolarUtils.getPointerOrPolarCoords).not.toHaveBeenCalled();
+        expect(ActiveCanvas.foregroundCanvas.getPointer).toHaveBeenCalled();
+
+        const lineOptions = getBuildLineOptions();
+
+        expect(lineOptions).toEqual(
+          jasmine.objectContaining({
+            counted: true,
+            detailScaleMultiplier: undefined,
+            elevation: 0,
+            groupId: 'newTestGuid',
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            isIsometric: false,
+            ordinal: 2,
+            takeoffId: 'test_takeoffId',
+            takeoffItem: null,
+            workspaceId: '',
+          })
+        );
+
+        const addedLine = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.mostRecent().args[0];
+
+        expect(addedLine).toEqual(
+          jasmine.objectContaining({
+            counted: true,
+            detailScaleMultiplier: undefined,
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            id: 'line-id-1',
+            left: 5,
+            length: 1,
+            selectable: true,
+            top: 5,
+            type: 'line',
+            userName: 'Zaphod Beeblebrox',
+            visible: true,
+            workspaceId: '',
+          })
+        );
+      });
+
+      it('should build circle and line', () => {
+        connectedLineTool.onMouseUp({ e: event });
+
+        const circleOptions = getBuildCircleOptions();
+
+        expect(circleOptions).toEqual(
+          jasmine.objectContaining({
+            counted: true,
+            detailScaleMultiplier: undefined,
+            elevation: 0,
+            groupId: 'newTestGuid',
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            isIsometric: false,
+            ordinal: 2,
+            workspaceId: '',
+          })
+        );
+
+        const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
+
+        expect(addedCircle).toEqual(
+          jasmine.objectContaining({
+            circleStyle: 'circle',
+            counted: true,
+            detailScaleMultiplier: undefined,
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            id: 'circle-id-0',
+            left: 5,
+            ordinal: 1,
+            radius: 7,
+            selectable: true,
+            strokeWidth: 4,
+            top: 5,
+            type: 'circle',
+            userName: 'Zaphod Beeblebrox',
+            visible: true,
+            workspaceId: '',
+          })
+        );
+
+        expect(PolarUtils.getPointerOrPolarCoords).not.toHaveBeenCalled();
+
+        const lineOptions = getBuildLineOptions();
+
+        expect(lineOptions).toEqual(
+          jasmine.objectContaining({
+            counted: true,
+            detailScaleMultiplier: undefined,
+            elevation: 0,
+            groupId: 'newTestGuid',
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            isIsometric: false,
+            ordinal: 2,
+            workspaceId: '',
+          })
+        );
+
+        const addedLine = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.mostRecent().args[0];
+
+        expect(addedLine).toEqual(
+          jasmine.objectContaining({
+            counted: true,
+            detailScaleMultiplier: undefined,
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            id: 'line-id-1',
+            left: 5,
+            length: 1,
+            selectable: true,
+            top: 5,
+            type: 'line',
+            userName: 'Zaphod Beeblebrox',
+            visible: true,
+            workspaceId: '',
+          })
+        );
+
+        expect(ObjectUtils.generateGuid).toHaveBeenCalled();
+        expect(ActiveCanvas.foregroundCanvas.getPointer).toHaveBeenCalledWith(event);
+        expect(PolarUtils.isPolarActive).toHaveBeenCalled();
+        expect(ObjectFactory.buildLine).toHaveBeenCalledWith(circleOptions, [2, 3, 2, 3]);
+        expect(Decoration.drawLengthText).toHaveBeenCalledWith('', {
+          groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        });
+        expect(Decoration.attach).toHaveBeenCalled();
+        expect(UncountUtils.isUncountActive).toHaveBeenCalled();
+        expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(circleOptions, 100, 200);
+        expect(Utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
+        expect(ActiveCanvas.foregroundCanvas.add).toHaveBeenCalled();
+        expect(Utilities.getDetailScale).toHaveBeenCalled();
+        expect(CallbackHandler.invoke).toHaveBeenCalledWith({
+          name: Constants.CALLBACK.getCurrentRunCallBack,
+          type: 'notify',
+          data: { currentRun: [{ id: 'serialized_object_Id' }] },
+        });
+        expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
+
+        expect(PolarUtils.getPointerOrPolarCoords).not.toHaveBeenCalled();
+      });
+
+      [
+        {
+          uncounted: true,
+          disconected: true,
+          expectedCountedCircle: false,
+          expectedCountedLine: false,
+        },
+        {
+          uncounted: true,
+          disconected: false,
+          expectedCountedCircle: false,
+          expectedCountedLine: true,
+        },
+        {
+          uncounted: false,
+          disconected: true,
+          expectedCountedCircle: true,
+          expectedCountedLine: false,
+        },
+        {
+          uncounted: false,
+          disconected: false,
+          expectedCountedCircle: true,
+          expectedCountedLine: true,
+        },
+      ].forEach((testCase) => {
+        it(`should build ${testCase.expectedCountedCircle ? 'counted' : 'uncounted'} circle and ${
+          testCase.expectedCountedLine ? 'counted' : 'uncounted'
+        } line on uncounted = ${testCase.uncounted} and disconnected = ${testCase.disconected}`, () => {
+          spyResults.UncountUtils.isUncountActive = testCase.uncounted;
+          spyResults.DisconnectUtils.isDisconnectActive = testCase.disconected;
+
+          connectedLineTool.onMouseUp({ e: event });
+
+          const circleOptions = getBuildCircleOptions();
+          expect(circleOptions.counted).toBe(!testCase.uncounted);
+
+          const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
+          expect(addedCircle.counted).toBe(testCase.expectedCountedCircle);
+
+          const lineOptions = getBuildLineOptions();
+          expect(lineOptions.counted).toBe(!testCase.uncounted);
+
+          const addedLine = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.mostRecent().args[0];
+          expect(addedLine.counted).toBe(testCase.expectedCountedLine);
+        });
+      });
+
+      it('should build polar circles and line when polar mode is active', () => {
+        spyResults.PolarUtils.isPolarActive = true;
+
+        connectedLineTool.onMouseUp({ e: event });
+        connectedLineTool.onMouseMove({ e: event });
+        connectedLineTool.onMouseUp({ e: event });
+
+        expect(ObjectFactory.buildLine).toHaveBeenCalledWith(
+          {
+            groupId: 'newTestGuid',
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            ordinal: 4,
+            counted: true,
+            detailScaleMultiplier: undefined,
+            workspaceId: '',
+            elevation: 0,
+            isIsometric: false,
+          },
+          [10, 20, 2, 3]
+        );
+        expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(
+          {
+            groupId: 'newTestGuid',
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            ordinal: 4,
+            counted: true,
+            detailScaleMultiplier: undefined,
+            workspaceId: '',
+            elevation: 0,
+            isIsometric: false,
+          },
+          10,
+          20
+        );
+
+        expect(PolarUtils.isPolarActive).toHaveBeenCalled();
+        expect(PolarUtils.getPointerOrPolarCoords).toHaveBeenCalled();
+      });
+
+      it('should build circles and lines with adder value', () => {
+        ActiveCanvas.adderMode = true;
+        ActiveCanvas.adderValue = 45;
+
+        connectedLineTool.onMouseUp({ e: event });
+
+        const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
+
+        expect(addedCircle.adder).toEqual(45);
+        expect(addedCircle.counted).toEqual(false);
+
+        const decorationAttachArgs = (Decoration.attach as jasmine.Spy).calls.mostRecent().args;
+
+        expect(decorationAttachArgs[0]).toEqual(addedCircle);
+        expect(decorationAttachArgs[1]).toEqual(
+          jasmine.objectContaining({
+            isVisible: false,
+            persist: true,
+            specialType: 'adderDecoration',
+            text: '45' + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+          })
+        );
+        expect(decorationAttachArgs[2]).toEqual(true);
+
+        expect(addedCircle.showDecorations).toHaveBeenCalledWith(true);
+      });
+
+      it('should build multipage circle on continuedRun', () => {
+        const mockRunInfo = {
+          revisionId: 'revisionId',
+          drawingName: 'drawingName',
+          linkPointId: 'linkPointId',
+          length: 23,
+          count: 15,
+          layer: { id: 'layerId' },
+          layerId: 'layerId',
+          styleId: 'styleId',
+          baseFill: 'baseFill',
+          baseStroke: 'baseStroke',
+          baseVertexStroke: 'baseVertexStroke',
+          strokeWidth: 'strokeWidth',
+        };
+        const mockDrawingCounts = { id: 'mockDrawingCounts' };
+        ActiveTool.tool.continuedRun = true;
+        ActiveTool.tool.runInfo = mockRunInfo;
+        ActiveTool.tool.drawingCounts = mockDrawingCounts;
+
+        connectedLineTool.onMouseUp({ e: event });
+
+        const circleOptions = getBuildCircleOptions();
+
+        expect(circleOptions).toEqual({
+          groupId: 'newTestGuid',
+          groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          layer: mockRunInfo.layer,
+          layerId: mockRunInfo.layerId,
+          styleId: mockRunInfo.styleId,
+          baseFill: mockRunInfo.baseFill,
+          baseStroke: mockRunInfo.baseStroke,
+          baseVertexStroke: mockRunInfo.baseVertexStroke,
+          strokeWidth: mockRunInfo.strokeWidth,
+          ordinal: 2,
+          counted: true,
+          detailScaleMultiplier: undefined,
+          workspaceId: '',
+          elevation: 0,
+        });
+
+        const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
+
+        expect(addedCircle.multiDrawingLink).toEqual({
+          linkRevisionId: mockRunInfo.revisionId,
+          linkDrawingName: mockRunInfo.drawingName,
+          linkPointId: mockRunInfo.linkPointId,
+          linkLength: 23,
+          linkCount: 15,
+          thisLength: 0,
+          thisCount: 0,
+          thisRevisionId: undefined,
+          thisDrawingName: undefined,
+          allCounts: mockDrawingCounts,
+        });
+      });
+
+      it('should build circle with elevation when it is set', () => {
+        connectedLineTool.setElevation({ elevation: 45 });
+
+        connectedLineTool.onMouseUp({ e: event });
+
+        const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
+
+        expect(addedCircle.elevation).toEqual(45);
+        expect(addedCircle.showDecorations).toHaveBeenCalled();
+        expect(Decoration.attach).toHaveBeenCalledWith(
+          addedCircle,
+          jasmine.objectContaining({
+            isVisible: false,
+            persist: true,
+            specialType: 'elevationDecoration',
+            text: '+45' + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+          }),
+          true
+        );
+        expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
+      });
+
+      it('should build a circle with new elevation and display crossPoint lines ', () => {
+        Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
+
+        connectedLineTool.onMouseUp({ e: event });
+        connectedLineTool.setElevation({ elevation: 55 });
+        // mock new annotations before mouseUp
+        spyResults.ObjectFactory.buildCircle = AnnotationsHelper.generateAnnotationObjects_circles(1, {
+          groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        })[0];
+        spyResults.ObjectFactory.buildLine = AnnotationsHelper.generateAnnotationObjects_lines(1, {
+          groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        })[0];
+
+        connectedLineTool.onMouseUp({ e: event });
+        // mock new annotations before mouseUp
+        spyResults.ObjectFactory.buildCircle = AnnotationsHelper.generateAnnotationObjects_circles(1, {
+          groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          ordinal: 5,
+        })[0];
+        spyResults.ObjectFactory.buildLine = AnnotationsHelper.generateAnnotationObjects_lines(1, {
+          groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          ordinal: 6,
+        })[0];
+
+        connectedLineTool.onMouseUp({ e: event });
+        connectedLineTool.setElevation({ elevation: 85 });
+
+        const addedAnnotations = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+
+        expect(addedAnnotations[0].elevation).toEqual(55);
+        expect(addedAnnotations[0].decorations[0]).toEqual(
+          jasmine.objectContaining({
+            isVisible: false,
+            persist: true,
+            specialType: 'elevationDecoration',
+            text: '+55' + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+          })
+        );
+        expect(addedAnnotations[1].elevation).toEqual(55);
+        expect(addedAnnotations[2].elevation).toEqual(0);
+        expect(addedAnnotations[3].elevation).toEqual(0);
+        expect(addedAnnotations[4].elevation).toEqual(85);
+        expect(addedAnnotations[4].decorations[0]).toEqual(
+          jasmine.objectContaining({
+            isVisible: false,
+            persist: true,
+            radius: 7,
+            specialType: 'crossPoint',
+            strokeDashArray: [0, 0],
+            x: 5,
+            y: 5,
+          })
+        );
+        expect(addedAnnotations[4].decorations[1]).toEqual(
+          jasmine.objectContaining({
+            isVisible: false,
+            persist: true,
+            radius: 7,
+            specialType: 'crossPoint',
+            strokeDashArray: [0, 0],
+            x: 5,
+            y: 5,
+          })
+        );
+        expect(addedAnnotations[4].decorations[2]).toEqual(
+          jasmine.objectContaining({
+            isVisible: false,
+            persist: true,
+            specialType: 'elevationDecoration',
+            text: '+85' + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+          })
+        );
+        expect(addedAnnotations[5].elevation).toEqual(85);
+
+        expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('onMouseMove', () => {
+    let event: MouseEvent;
+    beforeEach(() => {
+      event = new MouseEvent('test');
+    });
+
+    it('should set coords x2, y2 for line', () => {
+      connectedLineTool.onMouseUp({ e: event });
+
+      const line = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all()[1].args[0];
+
+      expect(line.x1).toBe(100);
+      expect(line.x2).toBe(150);
+      expect(line.y1).toBe(200);
+      expect(line.y2).toBe(250);
+
+      const newPointer = { x: 26, y: 49 };
+      spyResults.PolarUtils.getPointerOrPolarCoords = newPointer;
+
+      connectedLineTool.onMouseMove(event);
+
+      expect(line.x2).toBe(newPointer.x);
+      expect(line.y2).toBe(newPointer.y);
+
+      expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('should build line as uncounted when DisconnectUtils.isDisconnectActive = true', () => {
+      connectedLineTool.onMouseUp({ e: event });
+
+      const line = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all()[1].args[0];
+
+      spyResults.DisconnectUtils.isDisconnectActive = true;
+
+      connectedLineTool.onMouseMove(event);
+
+      expect(line.counted).toBeFalsy();
+    });
+
+    it('should do nothing if the run is not started', () => {
+      connectedLineTool.onMouseMove(event);
+
+      expect(ActiveCanvas.foregroundCanvas.requestRenderAll).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onKeyDown', () => {
+    beforeEach(() => {
+      spyOn(connectedLineTool, 'cancelRun');
+      spyOn(connectedLineTool, 'endRun');
+      spyOn(connectedLineTool, 'undo');
+    });
+
+    it('should end run if key is Enter', () => {
+      ActiveRun.valid = true;
+      connectedLineTool.onKeyDown({ which: Constants.KEY_CODES.Enter });
+      expect(connectedLineTool.endRun).toHaveBeenCalledWith({
+        continueRun: false,
+        notify: false,
+        runEndedFromCanvas: true,
+      });
+    });
+
+    it('should not end run if key is Enter and ActiveRun.valid = false', () => {
+      ActiveRun.valid = false;
+      connectedLineTool.onKeyDown({ which: Constants.KEY_CODES.Enter });
+      expect(connectedLineTool.endRun).not.toHaveBeenCalled();
+    });
+
+    it('should do nothing for other keys', () => {
+      connectedLineTool.onKeyDown({ which: 'unknown' });
+      expect(connectedLineTool.cancelRun).not.toHaveBeenCalled();
+      expect(connectedLineTool.endRun).not.toHaveBeenCalled();
+    });
+
+    it('should cancel run if key is Escape', () => {
+      connectedLineTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
+      expect(connectedLineTool.cancelRun).toHaveBeenCalledWith(false);
+      expect(connectedLineTool.undo).not.toHaveBeenCalled();
+    });
+
+    it('should undo run if key is Escape and are annotations in progress', () => {
+      const event = new MouseEvent('test');
+      connectedLineTool.onMouseUp({ e: event });
+      connectedLineTool.onMouseUp({ e: event });
+      connectedLineTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
+
+      expect(connectedLineTool.undo).toHaveBeenCalled();
+      expect(connectedLineTool.cancelRun).not.toHaveBeenCalled();
+    });
+
+    it('should set the line in progress as disconected if DisconnectUtils.isDisconnectActive = true', () => {
+      const event = new MouseEvent('test');
+      connectedLineTool.onMouseUp({ e: event });
+      spyResults.DisconnectUtils.isDisconnectActive = true;
+
+      connectedLineTool.onKeyDown(event);
+
+      expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
+    });
+  });
+
+  describe('endRun', () => {
+    it('should not call saveObjects if these are not set', () => {
+      connectedLineTool.endRun({});
+
+      expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+    });
+
+    it('should save a valid run', () => {
+      connectedLineTool.onMouseUp({ e: new MouseEvent('upTest') });
+      connectedLineTool.onMouseMove({ e: new MouseEvent('upTest') });
+      connectedLineTool.onMouseUp({ e: new MouseEvent('upTest') });
+
+      const addedObjects = [...ActiveRun.run];
+
+      connectedLineTool.endRun({ runEndedFromCanvas: true });
+
+      expect(DataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects, {
+        isNew: true,
+        unCount: false,
+        notify: true,
+        context: null,
+        runEnded: true,
+      });
+    });
+
+    it('should reset the adder mode', () => {
+      ActiveCanvas.adderMode = true;
+
+      connectedLineTool.endRun({});
+
+      expect(ActiveCanvas.adderMode).toBeFalsy();
+    });
+
+    it('should save annotations with the "multiDrawingLink" property on ActiveTool.tool.continuedRun = true', () => {
+      const mockRunInfo = {
+        revisionId: 'revisionId',
+        drawingName: 'drawingName',
+        linkPointId: 'linkPointId',
+        length: 23,
+        count: 15,
+        layer: { id: 'layerId' },
+        layerId: 'layerId',
+        styleId: 'styleId',
+        baseFill: 'baseFill',
+        baseStroke: 'baseStroke',
+        baseVertexStroke: 'baseVertexStroke',
+        strokeWidth: 'strokeWidth',
+      };
+      ActiveTool.tool.runInfo = mockRunInfo;
+      ActiveTool.tool.continuedRun = true;
+
+      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+
+      connectedLineTool.endRun({ continueRun: true });
+
+      const callbackHandlerInvokeArgs = (CallbackHandler.invoke as jasmine.Spy).calls.all().map((call) => call.args[0]);
+
+      const allCounts = [
+        {
+          count: 2,
+          drawingName: undefined,
+          groupId: 'newTestGuid',
+          length: 1,
+          linkPointId: 'circle-id-0',
+          revisionId: undefined,
+          segment: 1,
+        },
+        {
+          count: 2,
+          drawingName: undefined,
+          groupId: 'newTestGuid',
+          length: 1,
+          linkPointId: 'circle-id-0',
+          revisionId: undefined,
+          segment: 1,
+        },
+      ];
+
+      expect(callbackHandlerInvokeArgs[2]).toEqual({
+        name: Constants.CALLBACK.continueRunCallBack,
+        type: 'notify',
+        data: {
+          runInfo: {
+            baseFill: undefined,
+            baseStroke: undefined,
+            baseVertexStroke: undefined,
+            count: 2,
+            drawingCount: allCounts,
+            drawingName: undefined,
+            fill: undefined,
+            groupId: undefined,
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            layer: undefined,
+            layerId: undefined,
+            length: 1,
+            linkPointId: 'circle-id-0',
+            revisionId: undefined,
+            stroke: undefined,
+            strokeWidth: undefined,
+            styleId: undefined,
+            takeoffId: undefined,
+            takeoffItem: undefined,
+            vertexStroke: undefined,
+          },
+        },
+      });
+
+      expect(DataSerializer.saveObjects).toHaveBeenCalled();
+      const saveObjectsArgs = (DataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args;
+      const saveObjects = saveObjectsArgs[0];
+
+      const firstCircle = saveObjects[0];
+      const lastCircle = saveObjects[2];
+
+      expect(firstCircle.multiDrawingLink).toEqual({
+        allCounts: allCounts,
+        linkCount: 15,
+        linkDrawingName: 'drawingName',
+        linkLength: 23,
+        linkPointId: 'linkPointId',
+        linkRevisionId: 'revisionId',
+        thisCount: 2,
+        thisDrawingName: undefined,
+        thisLength: 1,
+        thisRevisionId: undefined,
+      });
+
+      expect(lastCircle.multiDrawingLink).toEqual({
+        linkRevisionId: 'PENDING',
+        linkDrawingName: 'PENDING',
+        linkPointId: 'PENDING',
+        linkLength: 0,
+        linkCount: 0,
+        thisRevisionId: ActiveCanvas.drawingId,
+        thisDrawingName: ActiveCanvas.drawingName,
+        thisLength: 1,
+        thisCount: 2,
+        allCounts: allCounts,
+      });
+
+      const options = saveObjectsArgs[1];
+      expect(options).toEqual({
+        isNew: true,
+        unCount: false,
+        notify: false,
+        context: null,
+        runEnded: undefined,
+      });
+
+      expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('should call cancelRun() if are annotations to save', () => {
+      spyOn(connectedLineTool, 'cancelRun');
+      connectedLineTool.endRun({});
+
+      expect(connectedLineTool.cancelRun).toHaveBeenCalledWith();
+    });
+  });
+
+  describe('cancelRun', () => {
+    let event: MouseEvent;
+    beforeEach(() => {
+      event = new MouseEvent('test');
+    });
+
+    it('should destroy the canvas objects', () => {
+      connectedLineTool.onMouseUp({ e: event });
+      connectedLineTool.onMouseMove({ e: event });
+      connectedLineTool.onMouseUp({ e: event });
+
+      connectedLineTool.cancelRun();
+
+      expect(ObjectUtils.destroy).toHaveBeenCalledTimes(4);
+    });
+
+    [true, false].forEach((external) => {
+      it('should invoke cancelRunCallBack', () => {
+        connectedLineTool.onMouseUp({ e: event });
+
+        (ActiveCanvas.foregroundCanvas.requestRenderAll as jasmine.Spy).calls.reset();
+        (CallbackHandler.invoke as jasmine.Spy).calls.reset();
+
+        connectedLineTool.cancelRun(external);
+
+        expect(ObjectUtils.destroy).toHaveBeenCalledTimes(2);
+
+        expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalledTimes(1);
+
+        expect(CallbackHandler.invoke).toHaveBeenCalledWith({
+          name: Constants.CALLBACK.cancelRunCallBack,
+          type: 'notify',
+          data: { external: external, groupId: 'newTestGuid' },
+        });
+
+        expect(CallbackHandler.invoke).toHaveBeenCalledBefore(Utilities.resetActiveTool as jasmine.Spy);
+      });
+    });
+
+    it('should remove conections for the point with start addition on Addition = true', () => {
+      ActiveTool.tool.isAddition = true;
+
+      connectedLineTool.onMouseMove({ e: event });
+      connectedLineTool.onMouseUp({ e: event });
+
+      const addedObjects = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+
+      connectedLineTool.cancelRun();
+
+      expect(spyResults.Selector.getObjectGroup[2].removeConnection).toHaveBeenCalled();
+      const destroyArgs = (ObjectUtils.destroy as jasmine.Spy).calls.all().map((call) => call.args[0]);
+
+      for (let i = 0; i < destroyArgs.length; i++) {
+        expect(destroyArgs[i]).toEqual(addedObjects[i]);
+      }
+    });
+
+    it('should reset adderMode', () => {
+      ActiveCanvas.adderMode = true;
+
+      connectedLineTool.cancelRun();
+
+      expect(ActiveCanvas.adderMode).toBeFalsy();
+    });
+  });
+
+  describe('undo', () => {
+    it('should remove last line and circle', () => {
+      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+
+      const addCanvasArgs = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+      const latestSavedLine = addCanvasArgs[1];
+      const lastCircle = addCanvasArgs[2];
+      const lineInProgress = addCanvasArgs[3];
+
+      connectedLineTool.undo();
+
+      const removeArgs = (ObjectUtils.destroy as jasmine.Spy).calls.all().map((call) => call.args[0]);
+      expect(removeArgs[0]).toEqual(lineInProgress);
+      expect(removeArgs[1]).toEqual(lastCircle);
+      expect(removeArgs[2]).toEqual(latestSavedLine);
+
+      expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
+
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith({
+        name: Constants.CALLBACK.getCurrentRunCallBack,
+        type: 'notify',
+        data: { currentRun: [{ id: 'serialized_object_Id' }] },
+      });
+    });
+
+    it('should remove last line and circle and set the latest saved line as line in progres', () => {
+      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+
+      const addCanvasArgs = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+      const latestSavedLine = addCanvasArgs[3];
+      const lastCircle = addCanvasArgs[4];
+      const lineInProgrss = addCanvasArgs[5];
+
+      connectedLineTool.undo();
+
+      const removeArgs = (ObjectUtils.destroy as jasmine.Spy).calls.all().map((call) => call.args[0]);
+      expect(removeArgs[0]).toEqual(lineInProgrss);
+      expect(removeArgs[1]).toEqual(lastCircle);
+      expect(removeArgs[2]).toEqual(latestSavedLine);
+
+      const lastAddOnCanvas = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.mostRecent().args[0];
+
+      expect(lastAddOnCanvas).toEqual(latestSavedLine);
+
+      expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
+    });
   });
 });

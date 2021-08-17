@@ -6,17 +6,31 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxButtonModule } from 'devextreme-angular';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
+import { of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+
 describe('NewScaleComponent', () => {
   let component: NewScaleComponent;
   let fixture: ComponentFixture<NewScaleComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
+  const scalesFacadeStub = {
+    scales$: of(),
+  };
+
+  const stateServiceStub = {
+    region$: of(null)
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, NgSelectModule, DxButtonModule, ReactiveFormsModule, FormsModule, TranslocoLocaleModule],
       declarations: [ NewScaleComponent],
       providers: [  FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub }
       ]
     })
     .compileComponents();
@@ -37,6 +51,33 @@ describe('NewScaleComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', ()=> {
+    it('should subscribe scales on Init', () => {
+      const scalesFacade = TestBed.inject(ScalesFacade);
+      const stateService = TestBed.inject(StateService);
+      stateService.region$ = of('US');
+
+      scalesFacade.scales$ = of([{ id: 132557, name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches", drawingLength: 5, drawingUoM: "Meters", category: "Metric" }])
+      const fixture = TestBed.createComponent(NewScaleComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      expect(component.scales$).toEqual(scalesFacade.scales$);
+    });
+  });
+  
+  it('should get screenLengths when region is UK', () => {
+    const screenLengths = [];
+    const stateService = TestBed.inject(StateService);
+    stateService.region$ = of('UK');
+    const fixture = TestBed.createComponent(NewScaleComponent);
+
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    
+    component.screenLengths$.subscribe(result => screenLengths.push(result));
+    expect(screenLengths.length).toEqual(1);
   });
 
   describe('onClose', () => {

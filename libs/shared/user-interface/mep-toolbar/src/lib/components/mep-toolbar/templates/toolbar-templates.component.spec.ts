@@ -100,28 +100,26 @@ describe('ToolbarTemplatesComponent', () => {
     }));
 
     [
-      { actionButtonId: 'deleteButton', actionKey: 'deleteAction'},
-      { actionButtonId: 'editButton', actionKey: 'editAction'},
-      { actionButtonId: 'addButton', actionKey: 'addAction'},
-      { actionButtonId: 'createButton', actionKey: 'createAction'},
-    ].forEach(testCase => {
+      { actionButtonId: 'deleteButton', actionKey: 'deleteAction' },
+      { actionButtonId: 'editButton', actionKey: 'editAction' },
+      { actionButtonId: 'addButton', actionKey: 'addAction' },
+      { actionButtonId: 'createButton', actionKey: 'createAction' },
+    ].forEach((testCase) => {
       it(`should invoke the toolbar items click event handler when the ${testCase.actionKey} item clicked`, () => {
         const fixture = TestBed.createComponent(WrapperComponent);
         const component = fixture.componentInstance;
-  
+
         const toolbarItem = {
           template: testCase.actionKey,
-          itemClicked: jasmine.createSpy('itemClicked')
+          itemClicked: jasmine.createSpy('itemClicked'),
         };
-        component.toolbarItems = [
-          toolbarItem
-        ];
-  
+        component.toolbarItems = [toolbarItem];
+
         fixture.detectChanges();
-  
+
         const button = fixture.debugElement.nativeElement.querySelector(`#${testCase.actionButtonId}`) as HTMLElement;
         button.click();
-  
+
         expect(toolbarItem.itemClicked).toHaveBeenCalledWith(toolbarItem);
       });
     });
@@ -134,9 +132,9 @@ describe('ToolbarTemplatesComponent', () => {
         {
           location: 'after',
           template: 'commonButtonAction',
-          itemClicked: (_)=>{
+          itemClicked: (_) => {
             emits.push('Common button clicked.');
-          }
+          },
         },
       ];
 
@@ -148,5 +146,46 @@ describe('ToolbarTemplatesComponent', () => {
 
       expect(emits[0]).toEqual('Common button clicked.');
     }));
+
+    it('should emit the toolbarItemClicked event when duplicate is clicked', fakeAsync(() => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      component.toolbarItems = [
+        {
+          location: 'after',
+          template: 'duplicateAction',
+          disableItem$: of(false),
+          tooltipText$: of('dont eat yellow snow'),
+        },
+      ];
+
+      fixture.detectChanges();
+      tick(100);
+
+      const duplicateButton = fixture.debugElement.nativeElement.querySelector('#duplicateButton') as HTMLElement;
+      duplicateButton.click();
+
+      expect(component.actionResult).toBe('duplicate');
+    }));
+  });
+
+  describe('dropDownButtonAction', () => {
+    it(`should invoke the dropDownButton items click event handler when an item in the dropdown is clicked`, () => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+
+      const toolbarItem = {
+        template: 'dropDownButtonAction',
+        items: [{ id: 'test_item', itemClicked: jasmine.createSpy('itemClicked') }],
+      };
+      component.toolbarItems = [toolbarItem];
+
+      fixture.detectChanges();
+
+      const button = fixture.debugElement.nativeElement.querySelector(`#test_item`) as HTMLElement;
+      button.click();
+
+      expect(toolbarItem.items[0].itemClicked).toHaveBeenCalledWith(toolbarItem.items[0]);
+    });
   });
 });

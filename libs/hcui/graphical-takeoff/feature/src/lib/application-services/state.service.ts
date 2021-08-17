@@ -55,7 +55,7 @@ export abstract class StateService {
   abstract isAssemblyDescriptionUniqueError$: Observable<boolean>;
 
   abstract addCanvasCommand(command: CanvasCommand);
-  abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode);
+  abstract saveLineItem(estimateItem: EstimateLineItem, node: WbsNode, featureWbs: boolean);
   abstract cancelCurrentTakeoff();
   abstract canDeleteDrawing(id: string): Observable<boolean>;
   abstract clearCanvasCommand(id: string);

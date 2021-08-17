@@ -6,7 +6,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { WbsPartialState, WbsState } from './wbs.reducer';
 import { EMPTY, of } from 'rxjs';
 import * as WbsActions from './wbs.actions';
-import { WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
 
 describe('WbsFacade', () => {
   const initialState: WbsState = {
@@ -39,50 +39,49 @@ describe('WbsFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('getWbsByRegionIndustryName should return WbsReferenceData by region, industry and treeName', () => {
+  it('getWbsReferenceData should return WbsReferenceData by region, industry, tier and treeName', () => {
     const subject = TestBed.inject(WbsFacade);
-
     const treeName = 'Wbs test tree';
     const region = 'UK';
-    const industry = 'Electrical';
+    const industry = DiscriminatorIndustry.Electrical;
+    const tier = Tier.Base;
+
     spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === wbsQuery.getWbsByRegionIndustryName) {
-        return of(<any>{ treeName: treeName, region: region, industry: industry });
+      if (selector === wbsQuery.getWbsReferenceDataTree) {
+        return of(<any>{ treeName: treeName, region: region, industry: industry, tier: tier });
+      }
+      return EMPTY;
+    });
+
+    const wbsTreeFilter: WbsTreeFilter = {
+      region: region,
+      industry: industry,
+      tier: tier,
+      treeName: treeName,
+    };
+    const emits = [];
+
+    subject.getWbsReferenceData(wbsTreeFilter).subscribe((data) => emits.push(data));
+
+    expect(emits[0]).toEqual(<any>{ treeName: treeName, region: region, industry: industry, tier: tier });
+  });
+
+  it('getRegionalWbsReferenceDataByTier should return WbsReferenceData list by region and tier', () => {
+    const subject = TestBed.inject(WbsFacade);
+    const treeName = 'Wbs test tree';
+    const region = 'UK';
+    const tier = Tier.Base;
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getWbsByRegionTier) {
+        return of([<any>{ treeName: treeName, region: region, tier: tier }]);
       }
       return EMPTY;
     });
 
     const emits = [];
-    subject.getWbsReferenceData(region, industry, treeName).subscribe((data) => emits.push(data));
-    expect(emits[0]).toEqual(<any>{ treeName: treeName, region: region, industry: industry });
-  });
-
-  it('getRegionalWbsReferenceData should return WbsReferenceData list by region and treeName', () => {
-    const subject = TestBed.inject(WbsFacade);
-
-    const treeName = 'Wbs test tree';
-    const region = 'UK';
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === wbsQuery.getWbsByRegionName) {
-        return of([<any>{ treeName: treeName, region: region }]);
-      }
-      return EMPTY;
-    });
-
-    const emits = [];
-    subject.getRegionalWbsReferenceData(region, treeName).subscribe((data) => emits.push(data));
-    expect(emits[0]).toEqual([<any>{ treeName: treeName, region: region }]);
-  });
-
-  it('prepareNodeCreation() should dispatch an prepareNodeCreation() action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(WbsFacade);
-
-    const newNode = 'Level 43';
-    subject.prepareNodeCreation(newNode);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.prepareNodeCreation({ nodeName: newNode }));
+    subject.getRegionalWbsReferenceDataByTier(region, tier).subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual([<any>{ treeName: treeName, region: region, tier: tier }]);
   });
 
   it('loadNodes() should dispatch an loadNodes() action', () => {
@@ -184,7 +183,7 @@ describe('WbsFacade', () => {
     const wbsNode = <any>{ nodeName: 'testNode' };
     subject.setLastUserWbsNode(wbsNode);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setLastUserWbsNode({ lastUsedNode: wbsNode }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setLastUserWbsNode({ node: wbsNode }));
   });
 
   it('resetLastUserWbsNode() should dispatch an resetLastUserWbsNode() action', () => {

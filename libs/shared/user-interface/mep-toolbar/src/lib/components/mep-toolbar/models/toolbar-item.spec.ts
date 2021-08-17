@@ -4,6 +4,7 @@ import {
   defaultCommonButtonToolbarItem,
   defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
+  defaultDuplicateActionToolbarItem,
   defaultEditToolbarItem,
   defaultPrimaryButtonToolbarItem,
   defaultSecondaryButtonToolbarItem,
@@ -64,5 +65,11 @@ describe('MEPToolbarItem', () => {
     const item = defaultSecondaryButtonToolbarItem;
 
     expect(item.templateCssClass).toEqual('btn btn-secondary');
+  });
+
+  it('should provide default configuration for create toolbar item', () => {
+    const item = defaultDuplicateActionToolbarItem;
+
+    expect(item.template).toEqual('duplicateAction');
   });
 });
