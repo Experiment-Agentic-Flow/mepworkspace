@@ -4,7 +4,7 @@
   IT SHOULD NOT CONTAIN TEMPLATES SPECIFIC TO A PARTICULAR LIBRARY.
 -->
 
-<div *dxTemplate="let action of 'deleteAction'" id="deleteContainer">
+<div *dxTemplate="let action of 'deleteAction'" id="deleteContainer" #deleteContainer>
   <button
     id="deleteButton"
     type="button"
@@ -14,7 +14,7 @@
   ></button>
   <dx-tooltip
     *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
-    target="#deleteContainer"
+    [target]="deleteContainer"
     showEvent="dxhoverstart"
     hideEvent="dxhoverend"
     (onShowing)="onShowing($event)"
@@ -25,7 +25,7 @@
   </dx-tooltip>
 </div>
 
-<div *dxTemplate="let action of 'editAction'" id="editContainer">
+<div *dxTemplate="let action of 'editAction'" id="editContainer" #editContainer>
   <button
     id="editButton"
     type="button"
@@ -35,7 +35,7 @@
   ></button>
   <dx-tooltip
     *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
-    target="#editContainer"
+    [target]="editContainer"
     showEvent="dxhoverstart"
     hideEvent="dxhoverend"
     (onShowing)="onShowing($event)"
@@ -46,7 +46,7 @@
   </dx-tooltip>
 </div>
 
-<div *dxTemplate="let action of 'addAction'" id="addContainer">
+<div *dxTemplate="let action of 'addAction'" id="addContainer" #addContainer>
   <button
     id="addButton"
     type="button"
@@ -56,7 +56,7 @@
   ></button>
   <dx-tooltip
     *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
-    target="#addContainer"
+    [target]="addContainer"
     showEvent="dxhoverstart"
     hideEvent="dxhoverend"
     (onShowing)="onShowing($event)"
@@ -67,7 +67,7 @@
   </dx-tooltip>
 </div>
 
-<div *dxTemplate="let action of 'createAction'" id="createContainer">
+<div *dxTemplate="let action of 'createAction'" id="createContainer" #createContainer>
   <button
     id="createButton"
     [disabled]="action.disableItem$ | async"
@@ -81,7 +81,7 @@
   </button>
   <dx-tooltip
     *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
-    target="#createContainer"
+    [target]="createContainer"
     showEvent="dxhoverstart"
     hideEvent="dxhoverend"
     (onShowing)="onShowing($event)"
@@ -114,4 +114,49 @@
   >
     {{ action.text }}
   </button>
+</div>
+
+<div *dxTemplate="let action of 'duplicateAction'" id="duplicateContainer" #duplicateContainer>
+  <button
+    id="duplicateButton"
+    type="button"
+    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
+    class="t-input-icon ticons ticons-content_copy action-icon"
+    (click)="onItemClicked('duplicate', action)"
+  ></button>
+  <dx-tooltip
+    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
+    [target]="duplicateContainer"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend"
+    (onShowing)="onShowing($event)"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
+    </div>
+  </dx-tooltip>
+</div>
+
+<div *dxTemplate="let action of 'dropDownButtonAction'" id="dropDownButtonContainer">
+  <button
+    class="btn btn-primary dropdown-button"
+    id="{{ action.id }}"
+    type="button"
+    data-toggle="dropdown"
+    data-dismiss="selected"
+    lang="{{ browserLang }}"
+  >
+    {{ action.text }}
+    <i class="menu-toggle-arrow center ticons ticons-arrow_drop_down"></i>
+  </button>
+
+  <div id="DropDownMenu" class="dropdown-menu" lang="{{ browserLang }}">
+    <a
+      *ngFor="let item of action.items"
+      id="{{ item.id }}"
+      class="dropdown-item"
+      (click)="onItemClicked(item.text, item)"
+      >{{ item.text }}</a
+    >
+  </div>
 </div>

@@ -16,17 +16,17 @@ export const bulkUpdateNodesSuccess = createAction(
 
 export const checkForCustomerWbsForest = createAction(
   '[Wbs] Check For Customer Wbs Forest',
-  props<{ referenceTreeIdList: string[] }>()
+  props<{ referenceTreeIdNameList: { treeId: string; treeName: string }[] }>()
 );
 
 export const createCustomerWbsForest = createAction(
   '[Wbs] Create Customer Wbs Forest',
-  props<{ customerId: string; referenceTreeIdList: string[] }>()
+  props<{ customerId: string; referenceTreeIdNameList: { treeId: string; treeName: string }[] }>()
 );
 
 export const createCustomerForestWbsSuccess = createAction(
   '[Wbs] Create Customer Wbs Forest Success',
-  props<{ wbsTreeResponse: WbsTreeResponse; additionalTreesToCreate: string[] }>()
+  props<{ wbsTreeResponse: WbsTreeResponse; additionalTreesToCreate: { treeId: string; treeName: string }[] }>()
 );
 
 export const wbsSetupError = createAction(
@@ -45,7 +45,7 @@ export const loadWbsReferenceDataSuccess = createAction(
 
 export const setCustomerForest = createAction(
   '[Wbs] Set Customer Forest',
-  props<{ forestId: string; referenceTreeIdList: string[] }>()
+  props<{ forestId: string; referenceTreeIdNameList: { treeId: string; treeName: string }[] }>()
 );
 
 export const loadNodes = createAction(
@@ -62,7 +62,7 @@ export const createNodeSuccess = createAction('[Wbs] Create Node Success', props
 
 export const createAdditionalTreesForForest = createAction(
   '[Wbs] Create Additional Trees For Forest',
-  props<{ forestId: string; referenceTreeIdList: string[]; customerId: string }>()
+  props<{ forestId: string; referenceTreeIdNameList: { treeId: string; treeName: string }[]; customerId: string }>()
 );
 
 export const createAdditionalTreesForForestSuccess = createAction(
@@ -74,7 +74,7 @@ export const createTree = createAction('[Wbs] Create Tree', props<{ forestId: st
 
 export const checkExistingCustomerTrees = createAction(
   '[Wbs] Check Existing Customer Trees',
-  props<{ forestId: string; referenceTreeIdList: string[] }>()
+  props<{ forestId: string; referenceTreeIdNameList: { treeId: string; treeName: string }[] }>()
 );
 
 export const setCustomerTrees = createAction('[Wbs] Set Customer Trees', props<{ customerTrees: TreeResponse[] }>());
@@ -83,7 +83,7 @@ export const checkAdditionalTreesForForest = createAction('[Wbs] Check Additiona
 
 export const additionalTreesForForestChecked = createAction('[Wbs] Additional Trees For Forest Checked');
 
-export const setLastUserWbsNode = createAction('[Wbs] Set Last User Wbs Node', props<{ lastUsedNode: WbsNode }>());
+export const setLastUserWbsNode = createAction('[Wbs] Set Last User Wbs Node', props<{ node: WbsNode }>());
 
 export const resetLastUserWbsNode = createAction('[Wbs] Reset Last User Wbs Node');
 
@@ -91,12 +91,16 @@ export const toggleManageWbsSlider = createAction('[Wbs] Toggle Manage WBS Slide
 
 export const checkAndCreateCustomerWbsForest = createAction(
   '[Wbs] Check And Create Customer Wbs Forest',
-  props<{ customerId: string; referenceTreeIdList: string[] }>()
+  props<{ customerId: string; referenceTreeIdNameList: { treeId: string; treeName: string }[] }>()
 );
 
 export const updateWbsForestAndTrees = createAction(
   '[Wbs] Update Wbs Forest And Trees',
-  props<{ forestId: string; additionalTreeIdList: string[]; existingTrees: WbsTreeResponse[] }>()
+  props<{
+    forestId: string;
+    additionalTreeIdNameList: { treeId: string; treeName: string }[];
+    existingTrees: WbsTreeResponse[];
+  }>()
 );
 
 export const bulkUpdateDefaultNodes = createAction(
@@ -110,6 +114,11 @@ export const bulkUpdateDefaultNodesSuccess = createAction(
 );
 
 export const noDefaultNodeToUpdate = createAction('[Wbs] No Default Node To Update');
+
+export const setOrCreateWorkBreakdown = createAction(
+  '[Wbs] Set Or Create WorkBreakdown',
+  props<{ node: WbsNode }>()
+);
 
 const wbsActions = union({
   bulkUpdateNodes,
@@ -142,6 +151,7 @@ const wbsActions = union({
   bulkUpdateDefaultNodes,
   bulkUpdateDefaultNodesSuccess,
   noDefaultNodeToUpdate,
+  setOrCreateWorkBreakdown
 });
 
 export type WbsActionsUnion = typeof wbsActions;

@@ -70,7 +70,9 @@ describe('Drawings Selectors', () => {
           createUoMs('r2d2'),
           createUoMs('c3p0'),
         ],
-        selectedDrawingIds: []
+        selectedDrawingIds: [],
+        pendingConversions: [],
+        conversionResults: []
       }
     };
   });
@@ -122,19 +124,19 @@ describe('Drawings Selectors', () => {
     describe('selectedDrawingIds Selectors', () => {
       it("getSelectedDrawingIds() should return the current 'selectedDrawingIds' values", () => {
         const result = drawingsQuery.getSelectedDrawingIds(storeState);
-  
+
         expect(result).toEqual([]);
       });
-  
+
       it("getSelectedDrawingIds() should return the updated 'selectedDrawingIds' values", () => {
         storeState.drawings.selectedDrawingIds = ['drawing-1', 'drawing2'];
         const results = drawingsQuery.getSelectedDrawingIds(storeState);
-  
+
         expect(results.length).toEqual(2);
       });
 
     });
-    
+
 
     it("getConvertingDrawings() should return the converting list", () => {
       const results = drawingsQuery.getConvertingDrawings(storeState);
@@ -284,6 +286,20 @@ describe('Drawings Selectors', () => {
 
         expect(results.length).toEqual(0);
       });
+    });
+
+    it('should return the pending conversion list', () => {
+      storeState.drawings.uomsLoaded = false;
+      const results = drawingsQuery.getPendingConversions(storeState);
+
+      expect(results.length).toEqual(0);
+    });
+
+    it('should return the conversion result list', () => {
+      storeState.drawings.uomsLoaded = false;
+      const results = drawingsQuery.getConversionResults(storeState);
+
+      expect(results.length).toEqual(0);
     });
   });
 });

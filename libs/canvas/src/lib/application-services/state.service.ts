@@ -4,5 +4,6 @@ export abstract class StateService {
   abstract newCanvasFramework$: Observable<boolean>;
   abstract lcFeatures$: Observable<boolean>;
   abstract enableCopyPasteAnnotations$: Observable<boolean>;
+  abstract enableDimensionTool$: Observable<boolean>;
   
 }
