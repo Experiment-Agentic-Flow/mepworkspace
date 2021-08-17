@@ -7,7 +7,7 @@ import { FiltersService } from './filters.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 
-import { shapes } from '@hcworkspace/teklamep/elementselector/util';
+import { ductCategories, pipeCategories, shapes } from '@hcworkspace/teklamep/elementselector/util';
 
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { of } from 'rxjs';
@@ -42,11 +42,26 @@ describe('FiltersService', () => {
 
   using
     .cases(
-      ['Piping', 'bend', Array.from(shapes.get('Round'))],
-      ['Ventilation', 'bend', Array.from(shapes.get('Round'))]
+      ['flowpath', 'Piping', { id: 'Round', name: 'Round' }, 'flowpath', Array.from(pipeCategories.keys())],
+      ['flowpath', 'Ventilation', { id: 'Round', name: 'Round' }, 'flowpath', Array.from(pipeCategories.keys())],
+      [
+        'flowpath',
+        'Ventilation',
+        { id: 'Rectangular', name: 'Rectangular' },
+        'flowpathrect',
+        Array.from(ductCategories.keys()),
+      ],
+      [
+        null,
+        'Ventilation',
+        { id: 'Rectangular', name: 'Rectangular' },
+        'bendrect',
+        Array.from(shapes.get('Rectangular')),
+      ]
     )
-    .it('load categories', (discipline, fitting, expectedCategories) => {
-      service.loadCategories(discipline, { id: 'Round', name: 'Round' }).subscribe((loadedCategories) => {
+    .it('load categories', (openMode, discipline, shape, fitting, expectedCategories) => {
+      (UserConfig as any).category = openMode;
+      service.loadCategories(discipline, shape).subscribe((loadedCategories) => {
         expect(loadedCategories.categoriesList.length).toBe(expectedCategories.length);
         expect(loadedCategories.categoriesList).toEqual(expectedCategories);
         expect(loadedCategories.defaultFitting).toBe(fitting);
