@@ -31,7 +31,7 @@ describe('WbsService', () => {
     const subject: WbsService = TestBed.inject(WbsService);
 
     const wbsReferenceDataResponse: WbsReferenceData[] = [
-      {
+      <any>{
         forestId: 'testForestId',
         id: 'testId',
         industry: DiscriminatorIndustry.Electrical,

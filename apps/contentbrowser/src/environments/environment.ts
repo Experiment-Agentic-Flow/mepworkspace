@@ -9,7 +9,7 @@
 export const environment = {
   production: false,
   apiUrl: 'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/',
-  trimbleIdentityUrl: 'https://identity-stg.trimble.com/userinfo-v2?schema=openid',
+  trimbleIdentityUrl: 'https://stage.id.trimblecloud.com/oauth/userinfo',
   topazV3ConsumerUrl: 'https://dev-topaz.mepdevelopment.net/discovery/',
 };
 
