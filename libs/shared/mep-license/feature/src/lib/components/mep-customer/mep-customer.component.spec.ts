@@ -96,23 +96,6 @@ describe('MepCustomerComponent', () => {
     expect(component.selectedCustomer).toEqual(customer1);
   });
 
-  it('should not sort companies by accountName if they are already in alphabetical order', () => {
-    const customer0 = newCustomer('0');
-    customer0.accountName = 'aTest';
-    const customer1 = newCustomer('1');
-    customer1.accountName = 'bTest';
-    const customerArray = new Array<Customer>(customer0, customer1);
-    const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.allCustomer$ = of(customerArray);
-
-    fixture = TestBed.createComponent(MepCustomerComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.customers[0].accountName).toEqual('aTest');
-    expect(component.customers[1].accountName).toEqual('bTest');
-  });
-
   it('should trigger mousedownEvent onSelectClicked and localName is ng-select', () => {
     const dispatchEventFunction = (event) => {};
     const event = { target: { localName: 'ng-select', firstElementChild: { dispatchEvent: dispatchEventFunction } } };
