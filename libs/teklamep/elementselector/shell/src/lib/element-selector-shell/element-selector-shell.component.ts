@@ -62,9 +62,8 @@ export class ElementSelectorShellComponent implements OnInit {
   ngOnInit() {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
-    this.isPipeSelector = UserConfig.Category === UserConfig.PipesCategory;
-
-    this.setDiscipline();
+    this.isPipeSelector = UserConfig.Category === UserConfig.OpenMode;
+    
     this.setupGainsight();
     this.setPrimaryButtonText();
     this.setTrimbleId();
@@ -88,17 +87,6 @@ export class ElementSelectorShellComponent implements OnInit {
       );
     } else {
       this.storeFilters.dispatch(fromESShellAction.initializeFilters({ editComponent: null }));
-    }
-  }
-
-  /**
-   * Sets the discipline with the one received from the user or with the default one
-   */
-  private setDiscipline() {
-    if (util.disciplines && util.disciplines.length > 0) {
-      const receivedDiscipline = util.disciplines.find((e) => e.id.toLocaleLowerCase() === UserConfig.Discipline);
-      const currentDiscipline = receivedDiscipline ?? util.disciplines[0];
-      this.storeFilters.dispatch(fromESShellAction.changeDiscipline({ newDiscipline: currentDiscipline.id }));
     }
   }
 

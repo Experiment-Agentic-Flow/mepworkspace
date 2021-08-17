@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
+import { AnnotationsConstants } from '../config/annotation-constants';
 
 /**
  * Provides information about annotation objects (fabric canvas objects that represent annotations).
- * 
+ *
  * @note This class's functions should have no side effects.
  */
 @Injectable({
@@ -19,6 +20,20 @@ export class AnnotationObjectInfo {
       case 'connectedLine':
       case 'pointGroup':
       case 'searchResults':
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  static isWorkspace(obj: { groupType: string }) {
+    if (!obj || !obj.groupType) {
+      return false;
+    }
+
+    switch (obj.groupType.toLowerCase()) {
+      case AnnotationsConstants.GROUP_TYPE.rectangleWorkspace.toLowerCase():
+      case AnnotationsConstants.GROUP_TYPE.polygonWorkspace.toLowerCase():
         return true;
       default:
         return false;

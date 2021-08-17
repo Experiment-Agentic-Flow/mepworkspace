@@ -8,12 +8,7 @@ import './array.extend'; // Global declared extension cannot be used without thi
 import { SelectableProperties } from './selectable-properties';
 import { SelectableItem } from './selectable-item';
 import { MeasureUnit } from './measure-unit';
-import {
-  pipeCategories,
-  pipeFittingsCategories,
-  ductCategories,
-  shapeFittings,
-} from './util-data';
+import { RoundShape, pipeCategories, pipeFittingsCategories, ductCategories, shapeFittings } from './util-data';
 import { Property, DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { map } from 'rxjs/operators';
@@ -42,7 +37,8 @@ export class UtilsService {
     fitting: string,
     productLine: string
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
-    const categories = UserConfig.PipeDiscipline === discipline ? pipeCategories : ductCategories;
+    const categories =
+      UserConfig.PipeDiscipline === discipline || shape === RoundShape ? pipeCategories : ductCategories;
     const fittingCategories = shapeFittings.get(shape);
     const properties = categories.get(fitting)
       ? categories.get(fitting)
@@ -54,7 +50,7 @@ export class UtilsService {
 
     return !productLine || !fitting
       ? of({ components, selectableItems: {} })
-      : this.service.getCollectionList(fitting, productLine).pipe(
+      : this.service.getCollectionList(fitting, discipline, shape, productLine).pipe(
           map((data) => {
             components = data;
 
@@ -98,7 +94,7 @@ export class UtilsService {
         }
         let fittingsMap: Map<string, Property[]>;
         // getting the right fittings map
-        if (!UserConfig.Category || UserConfig.Category !== UserConfig.PipesCategory) {
+        if (!UserConfig.Category || UserConfig.Category !== UserConfig.OpenMode) {
           fittingsMap = pipeFittingsCategories;
         } else {
           fittingsMap = pipeCategories;

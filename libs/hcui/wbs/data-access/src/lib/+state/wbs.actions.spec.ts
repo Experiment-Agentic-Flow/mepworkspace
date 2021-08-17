@@ -4,15 +4,18 @@ import * as fromWbs from './wbs.actions';
 
 describe('Wbs Actions', () => {
   it('should return checkforCustomerWbsForest action', () => {
-    expect(fromWbs.checkForCustomerWbsForest({ referenceTreeIdList: [''] }).type).toBe(
+    expect(fromWbs.checkForCustomerWbsForest({ referenceTreeIdNameList: [{ treeId: '', treeName: '' }] }).type).toBe(
       '[Wbs] Check For Customer Wbs Forest'
     );
   });
 
   it('should return createCustomerWbsForest action', () => {
-    expect(fromWbs.createCustomerWbsForest({ customerId: 'customerId123', referenceTreeIdList: [''] }).type).toBe(
-      '[Wbs] Create Customer Wbs Forest'
-    );
+    expect(
+      fromWbs.createCustomerWbsForest({
+        customerId: 'customerId123',
+        referenceTreeIdNameList: [{ treeId: '', treeName: '' }],
+      }).type
+    ).toBe('[Wbs] Create Customer Wbs Forest');
   });
 
   it('should return createCustomerForestWbsSuccess action', () => {
@@ -66,7 +69,9 @@ describe('Wbs Actions', () => {
   });
 
   it('should return setCustomerForest action', () => {
-    expect(fromWbs.setCustomerForest({ forestId: '', referenceTreeIdList: [] }).type).toBe('[Wbs] Set Customer Forest');
+    expect(fromWbs.setCustomerForest({ forestId: '', referenceTreeIdNameList: [] }).type).toBe(
+      '[Wbs] Set Customer Forest'
+    );
   });
 
   it('should return loadNodesError action', () => {
@@ -75,8 +80,11 @@ describe('Wbs Actions', () => {
 
   it('should return createAdditionalTreesForForest action', () => {
     expect(
-      fromWbs.createAdditionalTreesForForest({ forestId: '', referenceTreeIdList: [''], customerId: 'test_customerId' })
-        .type
+      fromWbs.createAdditionalTreesForForest({
+        forestId: '',
+        referenceTreeIdNameList: [{ treeId: '', treeName: '' }],
+        customerId: 'test_customerId',
+      }).type
     ).toBe('[Wbs] Create Additional Trees For Forest');
   });
 
@@ -91,7 +99,7 @@ describe('Wbs Actions', () => {
   });
 
   it('should return checkExistingCustomerTrees action', () => {
-    expect(fromWbs.checkExistingCustomerTrees({ forestId: '', referenceTreeIdList: [] }).type).toBe(
+    expect(fromWbs.checkExistingCustomerTrees({ forestId: '', referenceTreeIdNameList: [] }).type).toBe(
       '[Wbs] Check Existing Customer Trees'
     );
   });
@@ -109,7 +117,7 @@ describe('Wbs Actions', () => {
   });
 
   it('should return setLastUserWbsNode action', () => {
-    expect(fromWbs.setLastUserWbsNode({ lastUsedNode: <any>{} }).type).toBe('[Wbs] Set Last User Wbs Node');
+    expect(fromWbs.setLastUserWbsNode({ node: <any>{} }).type).toBe('[Wbs] Set Last User Wbs Node');
   });
 
   it('should return resetLastUserWbsNode action', () => {
@@ -121,14 +129,14 @@ describe('Wbs Actions', () => {
   });
 
   it('should return checkAndCreateCustomerWbsForest action', () => {
-    expect(fromWbs.checkAndCreateCustomerWbsForest({ customerId: '1234', referenceTreeIdList: [] }).type).toBe(
+    expect(fromWbs.checkAndCreateCustomerWbsForest({ customerId: '1234', referenceTreeIdNameList: [] }).type).toBe(
       '[Wbs] Check And Create Customer Wbs Forest'
     );
   });
 
   it('should return updateWbsForestAndTrees action', () => {
     expect(
-      fromWbs.updateWbsForestAndTrees({ forestId: '1234_testId', additionalTreeIdList: [], existingTrees: [] }).type
+      fromWbs.updateWbsForestAndTrees({ forestId: '1234_testId', additionalTreeIdNameList: [], existingTrees: [] }).type
     ).toBe('[Wbs] Update Wbs Forest And Trees');
   });
 

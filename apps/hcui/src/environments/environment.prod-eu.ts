@@ -29,6 +29,10 @@ export const environment: IEnvironment = {
     copyPasteAnnotations: false,
     drawingList: false,
     newScales: false,
+    addersElevation: false,
+    settings: false,
+    dimensionTool: false,
+    highlighterTool: false,
   },
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
@@ -36,10 +40,12 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: "https://services.trimbleplatform.com/authorizations",
+  azureSignalRConnectionInfoURI: "", // no prod-eu url yet
   closeoutURI: 'https://euservices.trimbleplatform.com/closeouts',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
   contactsURI: 'https://euservices.trimbleplatform.com/contacts/contact',
+  drawingConvertServerlessURI: "", // no prod-eu url yet
   drawingConvertURI: 'https://euservices.trimbleplatform.com/conversions',
   drawingScalesURI: 'https://euservices.trimbleplatform.com/canvasutilities',
   drawingsURI: 'https://euservices.trimbleplatform.com/drawings',

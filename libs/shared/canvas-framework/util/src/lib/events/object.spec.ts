@@ -1,3 +1,4 @@
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
@@ -10,6 +11,7 @@ import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
+import WorkspaceUtil from '../core/utilities.workspace';
 import ObjectEvents from './object';
 
 describe('ObjectEvents', () => {
@@ -45,6 +47,7 @@ describe('ObjectEvents', () => {
     spyOn(Utilities, 'deselectObjectsByGroup');
     spyOn(Utilities, 'displayAreaAndPerimeter');
     spyOn(Utilities, 'selectObjectsByGroup');
+    spyOn(WorkspaceUtil, 'updateWorkspaceOnObjects').and.callFake((modifiedObjects) => new Set(modifiedObjects));
   });
 
   describe('key:up events', () => {
@@ -206,6 +209,22 @@ describe('ObjectEvents', () => {
           CanvasMocks.fireObjectModified(ActiveCanvas.canvas, eventTarget);
           expect(DataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], { notify: false });
         });
+      });
+
+      it('should not save calibrationLine circle', () => {
+        const circle = AnnotationsHelper.generateAnnotationObjects_circles(1, {
+          groupType: AnnotationsConstants.GROUP_TYPE.calibrationLine,
+        })[0];
+        CanvasMocks.fireObjectModified(ActiveCanvas.canvas, circle);
+        expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+      });
+
+      it('should not save calibrationLine line', () => {
+        const line = AnnotationsHelper.generateAnnotationObjects_lines(1, {
+          groupType: AnnotationsConstants.GROUP_TYPE.calibrationLine,
+        })[0];
+        CanvasMocks.fireObjectModified(ActiveCanvas.canvas, line);
+        expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
       });
     });
   });

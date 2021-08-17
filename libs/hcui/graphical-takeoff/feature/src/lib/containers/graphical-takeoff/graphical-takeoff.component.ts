@@ -241,6 +241,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           drawingName: this.activeDrawing?.name,
         };
         this.stateService.createEstimateLineItem(creationConfig);
+        // Once duplicate custom assembly/item description error occured in takeoff slider. dont close the slider
+        // Navigate to estimates. Click another estimate and takeoff assembly
+        // Duplicate description error show as default.
+        // Need to reset description error on opening add takeoff slider. 
+        // Will create tech debt to remove this
+        this.stateService.setIsAssemblyDescriptionUniqueError(false);
+        this.stateService.setIsLineItemDescriptionUniqueError(false);
       });
   }
 
@@ -634,7 +641,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     this.stateService.setSelectedLineItem(customItem);
-    this.stateService.addEstimateItem(customItem, eventObject.node);
+    this.stateService.saveLineItem(customItem, eventObject.node as WbsNode, this.featureWbs);
     this.newCustomItem.quantity = eventObject.estimateItem.quantity;
     this.commitTakeoff();
     this.shouldDeselectCustomItemRow.next(true);
@@ -646,7 +653,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       eventObject.estimateItem.annotationGroupId = this.currentAnnotation.id;
     }
 
-    this.stateService.addEstimateItem(eventObject.estimateItem, eventObject.node);
+    this.stateService.saveLineItem(
+      eventObject.estimateItem as EstimateLineItem,
+      eventObject.node as WbsNode,
+      this.featureWbs
+    );
     this.stateService.setSelectedLineItem({
       ...eventObject.estimateItem,
       drawingId: this.activeDrawing?.id,

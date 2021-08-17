@@ -1,0 +1,307 @@
+import { Component, Input, Output, EventEmitter, OnInit, ViewChild, OnDestroy } from '@angular/core';
+import { EstimateLineItem, TakeoffMode, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { combineLatest, Observable, of, Subject } from 'rxjs';
+import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity, TakeoffIdentifier } from '@hcworkspace/hcui/shared/ui';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { StateService } from '../../application-services/state.service';
+import { filter, take, takeUntil } from 'rxjs/operators';
+
+@Component({
+  selector: 'mep-takeoff-item',
+  templateUrl: './takeoff-add-item.component.html',
+  styleUrls: ['./takeoff-add-item.component.scss'],
+})
+export class TakeoffAddItemComponent implements OnInit, OnDestroy {
+  @ViewChild(ItemQuantityComponent) itemQuantity: ItemQuantityComponent;
+
+  @Input() isQuantityReadonly: boolean;
+  @Input() isOpen: boolean;
+  @Input() alwaysShowClearButtonOnQuantity = false;
+  @Input() panelHeight: string = null;
+  @Input() panelTopPosition: string = null;
+  @Input() showBusy = true;
+  @Input() takeoffMode: TakeoffMode; // Should be removed once panel fully implemented
+
+  @Output() takeoffCommitted = new EventEmitter();
+  @Output() takeoffCancelled = new EventEmitter();
+  @Output() quantityCleared = new EventEmitter();
+  @Output() measureTypeChanged = new EventEmitter();
+  @Output() isOpenChange = new EventEmitter<boolean>();
+
+  shouldDeselectRow = of(false); // Should be removed once panel fully implemented
+  isWbsEnabled: boolean;
+  estimateLineItem: EstimateLineItem;
+  viewType: ContentViewType;
+  currencySymbol: string;
+  userId: string = undefined;
+  isServerSideCalculationsEnabled: boolean;
+  sizes: string[] = [];
+  isFormSubmitted = false;
+  isCustomizeAssemblyEnabled: boolean;
+  priceLaborQuantity: PriceLaborQuantity;
+  addTakeoffForm: FormGroup;
+
+  isAssemblyItemSearchVisible = false;
+  isManageWbsVisible = false;
+
+  wbsNodes$: Observable<WbsNode[]>;
+  selectedWbsNode$: Observable<WbsNode>;
+  private unsubscribe = new Subject();
+  
+  takeoffIdentifier = TakeoffIdentifier;
+  
+  get assemblyDescriptionControl() {
+    return this.addTakeoffForm?.get('assemblyDescriptionFormControl') || undefined;
+  }
+
+  get quantityControl() {
+    return this.itemQuantity?.quantityForm?.get('quantity') || undefined;
+  }
+
+  get submitDisabled() {
+    return (
+      !this.addTakeoffForm ||
+      this.addTakeoffForm.invalid ||
+      !this.quantityControl ||
+      (!this.quantityControl.value && this.quantityControl.value !== 0) ||
+      this.quantityControl.invalid ||
+      this.quantityControl.errors
+    );
+  }
+
+  get sizeString(): string {
+    if (
+      this.viewType === ContentViewType.Swiss ||
+      this.estimateLineItem?.isAssembly ||
+      !this.estimateLineItem?.sizeString?.trim() ||
+      this.estimateLineItem.sizeString.trim().toLocaleLowerCase() === 'no size'
+    ) {
+      return '--';
+    }
+
+    return this.estimateLineItem.sizeString;
+  }
+
+  get catalogNumber(): string {
+    if (this.estimateLineItem?.isAssembly || !this.estimateLineItem?.catalogNumber?.trim()) {
+      return '--';
+    }
+
+    return this.estimateLineItem.catalogNumber;
+  }
+
+  constructor(
+    private formBuilder: FormBuilder,
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private stateService: StateService
+  ) {}
+
+  ngOnInit() {
+    this.addTakeoffForm = this.formBuilder.group({
+      selectedSizeFormControl: new FormControl(null, [this.sizeRequiredValidator.bind(this)]),
+    });
+
+    combineLatest([
+      this.stateService.featureServerSideCalculations$,
+      this.stateService.isCustomizeAssemblyEnabled$,
+      this.stateService.contentViewType$,
+      this.stateService.currencySymbol$,
+      this.stateService.userId$,
+    ])
+      .pipe(take(1))
+      .subscribe(([serverCalcsEnabled, customizeAssembliesEnabled, viewType, currencySymbol, userId]) => {
+        this.isServerSideCalculationsEnabled = serverCalcsEnabled;
+        this.isCustomizeAssemblyEnabled = customizeAssembliesEnabled;
+        this.viewType = viewType;
+        this.currencySymbol = currencySymbol;
+        this.userId = userId;
+      });
+
+    this.estimateTakeoffFacade.availableLineItemSizes$.subscribe((sizes) => {
+      this.sizes = sizes;
+    });
+
+    combineLatest([
+      this.stateService.featureWBS$,
+      this.stateService.isManageWbsSliderOpened$,
+    ])
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(([featureWBS, isManageWbsSliderOpen]) => {
+        this.isWbsEnabled = featureWBS;
+        this.addTakeoffForm.addControl('workBreakdown', new FormControl(null));
+
+        // Remove below wbs specific state as part of https://jira.trimble.tools/browse/HON-10808
+        this.isManageWbsVisible = isManageWbsSliderOpen;
+        this.wbsNodes$ = this.stateService.customerWbsNodes$;
+        this.selectedWbsNode$ = this.stateService.lastUsedNode$;
+      });
+
+    this.estimateTakeoffFacade.selectedLineItem$
+      .pipe(
+        filter((selectedItem) => this.isOpen && this.estimateLineItem && !selectedItem),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe(() => {
+        this.resetForm();
+        this.isOpen = false;
+        this.isOpenChange.emit(this.isOpen);
+      });
+
+    this.estimateTakeoffFacade.selectedLineItem$
+      .pipe(
+        filter((item) => !!item),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((lineItem) => {
+        this.estimateLineItem = lineItem;
+        this.showBusy = false;
+
+        if (this.isCustomizeAssemblyEnabled && this.estimateLineItem.isAssembly) {
+          this.addTakeoffForm.addControl(
+            'assemblyDescriptionFormControl',
+            new FormControl(null, [Validators.required, Validators.maxLength(100)])
+          );
+          this.assemblyDescriptionControl?.setValue(this.estimateLineItem.itemDescription);
+        }
+
+        this.updateLaborAndPriceModel();
+      });
+
+    // Replace with async-validator: https://jira.trimble.tools/browse/HON-11304
+    this.estimateTakeoffFacade.isAssemblyDescriptionUniqueError$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((result) => {
+        if (result) {
+          this.showBusy = false;
+        }
+      });
+
+      this.updateLaborAndPriceModel();
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
+  }
+
+  onAddAssemblyItemClicked() {
+    this.isAssemblyItemSearchVisible = true;
+  }
+
+  onAssemblyDescriptionEndEdit() {
+    const trimmedDescription = this.assemblyDescriptionControl.value.trim();
+    this.assemblyDescriptionControl.setValue(trimmedDescription);
+    this.estimateTakeoffFacade.updateSelectedLineItemDescription(trimmedDescription);
+  }
+
+  onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
+    this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
+  }
+
+  onAssemblyItemSearchClosed() {
+    this.isAssemblyItemSearchVisible = false;
+  }
+
+  onCommitButtonClicked() {
+    this.isFormSubmitted = true;
+    this.showBusy = true;
+  
+    if (!this.addTakeoffForm?.valid || !this.itemQuantity.quantityForm.valid) {
+      return;
+    }
+
+    const selectedNode: WbsNode = this.addTakeoffForm.value?.workBreakdown ?? {
+      id: null,
+      treeId: null,
+      nodeName: null,
+      forestId: null,
+    };
+
+    this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false); // Replace with async-validator
+    this.estimateTakeoffFacade.saveLineItem(this.estimateLineItem, selectedNode, this.isWbsEnabled);
+    this.takeoffCommitted.emit({ estimateItem: this.estimateLineItem, node: selectedNode });
+    this.isFormSubmitted = false;
+  }
+
+  onCancelButtonClicked() {
+    this.cancelForm();
+  }
+
+  onManageWbsClicked() {
+    this.stateService.toggleManageWbsSlider(true);
+  }
+
+  onMeasureTypeChanged(measureType) {
+    this.estimateTakeoffFacade.setSelectedLineItemMeasureType(measureType);
+  }
+
+  onPanelClosed() {
+    this.cancelForm();
+  }
+
+  onPanelOpen() {
+    this.itemQuantity?.setFocus();
+  }
+
+  onQuantityCleared() {
+    this.quantityCleared.emit();
+  }
+
+  onQuantityEdited(quantity: number) {
+    this.estimateTakeoffFacade.updateSelectedLineItemQuantity(quantity);
+  }
+
+  onSizeChanged(size: string) {
+    this.estimateTakeoffFacade.setSelectedLineItemSize(size);
+  }
+
+  onDeleteAssemblyItemClicked(assemblyItem: EstimateLineItem) {
+    this.estimateTakeoffFacade.deleteAssemblyItem(assemblyItem);
+  }
+
+  cancelForm() {
+    this.resetForm();
+    this.isOpen = false;
+    this.isOpenChange.next(this.isOpen);
+    this.estimateTakeoffFacade.clearSelectedLineItem();
+    this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false); // Replace with async-validator
+    this.takeoffCancelled.emit();
+  }
+
+  sizeRequiredValidator(control: AbstractControl) {
+    if (this.sizes?.length > 1 && !control.value) {
+      return { required: true };
+    }
+    return null;
+  }
+
+  private resetForm() {
+    this.addTakeoffForm.reset();
+    this.itemQuantity?.resetForm();
+    this.isFormSubmitted = false;
+  }
+
+  private updateLaborAndPriceModel() {
+    this.priceLaborQuantity = this.estimateLineItem
+      ? {
+          price: {
+            price: this.estimateLineItem.unitPrice,
+            totalPrice: this.estimateLineItem.priceTotal,
+          },
+          labor: {
+            labor: this.estimateLineItem.labor,
+            totalLabor: this.estimateLineItem.laborTotal,
+          },
+          quantity: this.estimateLineItem.quantity,
+          priceLaborUnit: this.estimateLineItem.priceLaborUnit,
+          priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue,
+        }
+      : {
+          price: { price: 0, totalPrice: 0 },
+          labor: { labor: 0, totalLabor: 0 },
+          quantity: 0,
+          priceLaborUnit: 1,
+          priceLaborUnitDisplayValue: '1',
+        };
+  }
+}

@@ -2,17 +2,18 @@ import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  applicationId: "livecount-next",
+  applicationId: 'livecount-next',
   production: true,
   productId: '2b3c583c-73ce-4470-9cb5-97f3f533c781',
-  tpassUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep-workspace-livecount-prod&response_type=code&redirect_uri=',
+  tpassUrl:
+    'https://id.trimble.com/oauth/authorize?scope=openid%20mep-workspace-livecount-prod&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login', // TODO:we have not yet deployment for PROD (also update logout url)
   clientIdQ: '&client_id=',
   consumerKey: '9fcc6073-ca7c-41c1-ae00-7e35dfc6ecff',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
-  annotationsURI:  "https://services.trimbleplatform.com/annotations",
+  annotationsURI: 'https://services.trimbleplatform.com/annotations',
 
   productSKUs: [
     //TODO:
@@ -31,7 +32,7 @@ export const environment: IEnvironment = {
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
-  symbolPointsURI: "https://services.trimbleplatform.com/symbolpoint",
+  symbolPointsURI: 'https://services.trimbleplatform.com/symbolpoint',
   systemURI: 'https://services.trimbleplatform.com/estimates/system',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
@@ -39,6 +40,10 @@ export const environment: IEnvironment = {
     copyPasteAnnotations: false,
     drawingList: false,
     newScales: false,
+    addersElevation: false,
+    settings: false,
+    dimensionTool: false,
+    highlighterTool: false,
   },
-  scalesURI: "https://services.trimbleplatform.com/drawings/scales",
+  scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
 };

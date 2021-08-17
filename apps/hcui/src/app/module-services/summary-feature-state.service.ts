@@ -84,7 +84,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     this.isLuckinsPriceUpdateFailed$ = luckinsFacade.isPriceUpdateFailed$;
     this.isLuckinsPriceUpdateUndefined$ = luckinsFacade.isPriceUpdateUndefined$;
     this.isLuckinsPriceUpdatePending$ = luckinsFacade.isPriceUpdatePending$;
-    this.allDrawings$ = this.drawingFacade.allDrawings$
+    this.allDrawings$ = this.drawingFacade.allDrawings$;
     this.featureNewApplicationNavigation$ = licenseFacade.featureNewApplicationNavigation$;
     this.datePriceUpdateAvailable$ = estimatesFacade.selectedEstimate$.pipe(
       take(1),
