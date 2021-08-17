@@ -3,7 +3,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
@@ -14,6 +14,7 @@ import {
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { DxPopupComponent } from 'devextreme-angular';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mep-estimate-grid',
@@ -25,18 +26,21 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   estimates: DataSource;
   toolbarItems = [];
+  user: string;
+  estimateViewModel: EstimateViewModel;
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
 
-
   constructor(
     private gridConfig: EstimateGridConfig,
     private estimatesFacade: EstimatesFacade,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private route: ActivatedRoute
   ) {
     this.gridOptions = this.gridConfig.options;
     this.createGridOptions();
+    this.estimateViewModel = new EstimateViewModel(this.user);
   }
 
   ngOnInit(): void {
@@ -57,6 +61,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         }
       });
 
+    this.user = this.route.snapshot.data['user'];
     this.setToolbarItems();
   }
 

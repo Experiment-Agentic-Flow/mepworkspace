@@ -30,6 +30,7 @@
               class="theme-input"
               [class.invalid]="showWarningForInvalidEstimateName"
               name="estimateName"
+              [ngModel]="name"
               formControlName="estimateName"
               [placeholder]="t('estimates.estimateNamePlaceholder')"
               clearButton
@@ -48,6 +49,7 @@
               class="theme-input"
               name="estimateId"
               formControlName="estimateId"
+              [ngModel]="estimateId"
               [placeholder]="t('estimates.estimateIdPlaceholder')"
               clearButton
             />
