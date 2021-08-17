@@ -3,7 +3,7 @@ import { TakeoffSearchComponent } from './takeoff-search.component';
 import { EMPTY, of, ReplaySubject, Subject } from 'rxjs';
 import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
@@ -70,18 +70,11 @@ describe('TakeoffSearchComponent', () => {
     featureNewApplicationNavigation$: EMPTY,
   };
 
-  const estimateTakeoffFacadeStub = <any>{
-    isAddTakeoffItemSliderOpened$: of(),
+  const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
+    isAddTakeoffItemSliderOpened$: EMPTY,
     selectedLineItem$: of(estimateLineItem),
-    toggleAddTakeoffItemSlider() {},
-    clearSelectedLineItem() {},
-    createLineItem() {},
-    setSelectedLineItemSize() {},
-    updateSelectedLineItemDescription() { },
-    saveLineItem() {},
     isAssemblyDescriptionUniqueError$: of(false),
-    setIsAssemblyDescriptionUniqueError() {},
-  };
+  });
 
   const estimateLineItemServiceStub = <any>{
     createEstimateLineItemFromCatalog() {},
@@ -212,6 +205,47 @@ describe('TakeoffSearchComponent', () => {
       drawingName: undefined,
     };
     expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
+  });
+
+  it('should not show assembly or item description duplicate error message while takeoff assembly', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    spyOn(estimateTakeoffFacade, 'setIsAssemblyDescriptionUniqueError');
+    spyOn(estimateTakeoffFacade, 'setIsLineItemDescriptionUniqueError');
+    const stateService: StateService = TestBed.inject(StateService);
+    const contentProviders = [
+      {
+        providerKey: 'assemblyItemProvider',
+        getContentDetails() {
+          return EMPTY;
+        },
+        contentSearchConfig: <any>{},
+      },
+    ];
+    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
+    spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
+    spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(undefined));
+
+    const addItemSubject = new Subject();
+    const options = new ContentSearchOptions();
+    options.api = <any>{
+      events: {
+        searchItemAdded$: addItemSubject.asObservable(),
+      },
+    };
+
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    fixture.detectChanges();
+
+    const contentSearchComponent = fixture.debugElement
+      .query(By.directive(ContentSearchComponent))
+      .injector.get(ContentSearchComponent);
+    contentSearchComponent.searchReady.emit(options);
+    fixture.detectChanges();
+
+    addItemSubject.next({ providerKey: 'assemblyItemProvider', data: { id: '1' } });
+
+    expect(estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError).toHaveBeenCalledWith(false);
+    expect(estimateTakeoffFacade.setIsLineItemDescriptionUniqueError).toHaveBeenCalledWith(false);
   });
 
   it('should NOT update the estimateLineItem if there is no selectedEstimate', () => {
@@ -615,7 +649,7 @@ describe('TakeoffSearchComponent', () => {
     });
   });
 
-  describe(' Delete Assembly Item', () => {
+  describe('Delete Assembly Item', () => {
     it('should call the deleteAssemblyItem of facade  with assmbly item deleted', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.deleteAssemblyItem = jasmine.createSpy('deleteAssemblyItem');
