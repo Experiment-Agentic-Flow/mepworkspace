@@ -1,5 +1,5 @@
 import { wbsQuery } from './wbs.selectors';
-import { DiscriminatorIndustry, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Tier, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WbsState } from './wbs.reducer';
 import { using } from 'jasmine-test-cases';
@@ -16,6 +16,8 @@ describe('Wbs Selectors', () => {
       region: 'US',
       treeId: '1',
       treeName: 'FirstTestTree',
+      tier: Tier.Base,
+      color: 'red',
     },
     {
       forestId: 'testForest2',
@@ -24,6 +26,8 @@ describe('Wbs Selectors', () => {
       region: 'US',
       treeId: '3',
       treeName: 'Work Breakdown',
+      tier: Tier.Base,
+      color: 'blue',
     },
   ];
   const wbsNode: WbsNode = {
@@ -57,25 +61,27 @@ describe('Wbs Selectors', () => {
     expect(result).toEqual(wbsReferenceDataStub);
   });
 
-  it('getWbsByRegionIndustryName should return null when a tree is not found by provided region, industry and treeName', () => {
+  it('getWbsReferenceDataTree should return null when a tree is not found by provided region, industry, tier and treeName', () => {
     const emptyRefDataState = {
       workBreakdownStructures: {
         customerHasWbsForest: false,
       },
     };
-    const result = wbsQuery.getWbsByRegionIndustryName(emptyRefDataState, {
+    const result = wbsQuery.getWbsReferenceDataTree(emptyRefDataState, {
       region: 'UK',
       industry: 'Electrical',
+      tier: Tier.Base,
       treeName: 'testTree',
     });
     expect(result).toBeNull();
   });
 
-  it('getWbsByRegionIndustryName should return a WbsReferenceData object by provided region, industry and treeName', () => {
+  it('getWbsReferenceDataTree should return a WbsReferenceData object by provided region, industry, tier and treeName', () => {
     const treeName = 'Work Breakdown';
-    const result = wbsQuery.getWbsByRegionIndustryName(storeState, {
+    const result = wbsQuery.getWbsReferenceDataTree(storeState, {
       region: 'US',
       industry: 'Mechanical',
+      tier: Tier.Base,
       treeName: treeName,
     });
 
@@ -107,16 +113,18 @@ describe('Wbs Selectors', () => {
     expect(result).toEqual(wbsNode);
   });
 
-  it('getWbsByRegionName should return a WbsReferenceData list by provided region and treeName', () => {
-    const treeName = 'Work Breakdown';
-    const expectedwbsReferenceDataList = [
+  it('getWbsByRegionTier should return a WbsReferenceData list by provided region and tier', () => {
+    const tier = Tier.Pro;
+    const region = 'US';
+    const expectedwbsReferenceDataList: WbsReferenceData[] = [
       <any>{
         forestId: 'testForest',
         id: '1234',
         industry: DiscriminatorIndustry.Electrical,
-        region: 'US',
+        region: region,
         treeId: '1',
-        treeName: treeName,
+        treeName: 'treeName',
+        tier: tier,
       },
     ];
 
@@ -126,9 +134,9 @@ describe('Wbs Selectors', () => {
       },
     };
 
-    const result = wbsQuery.getWbsByRegionName(storeState, {
-      region: 'US',
-      treeName: treeName,
+    const result = wbsQuery.getWbsByRegionTier(storeState, {
+      region: region,
+      tier: tier,
     });
 
     expect(result).toBeTruthy();
@@ -136,15 +144,14 @@ describe('Wbs Selectors', () => {
     expect(result).toEqual(expectedwbsReferenceDataList);
   });
 
-  it('getWbsByRegionName should return null when a tree is not found by provided region and treeName', () => {
+  it('getWbsByRegionTier should return null when a tree is not found by provided region and tier', () => {
     const emptyRefDataState = {
-      workBreakdownStructures: {
-        customerHasWbsForest: false,
-      },
+      workBreakdownStructures: {},
     };
-    const result = wbsQuery.getWbsByRegionName(emptyRefDataState, {
+
+    const result = wbsQuery.getWbsByRegionTier(emptyRefDataState, {
       region: 'UK',
-      treeName: 'testTree',
+      tier: Tier.Pro,
     });
     expect(result).toBeNull();
   });
