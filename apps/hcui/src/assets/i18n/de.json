@@ -173,7 +173,8 @@
       "supplier": "Lieferant",
       "quote": "Angebot",
       "material": "Material",
-      "workBreakdown": "Gliederung"
+      "workBreakdown": "Gliederung",
+      "noDrawing": "Keine Zeichnung"
     },
     "grid": {
       "search": "Suche...",
