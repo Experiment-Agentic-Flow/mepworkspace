@@ -17,9 +17,9 @@ describe('ScalesSettingsComponent', () => {
     isScalesLoaded$: of(),
     scales$: of(),
     scaleCreated$: of(),
-    createScale() {},
-    openCreateScaleDialog(){},
-    cancelScaleDialog(){},
+    createScale() { },
+    openCreateScaleDialog() { },
+    cancelScaleDialog() { },
     setSelectedScale(scaleId) { },
     deleteScale() { },
     clearSelectedScale() { }
@@ -114,7 +114,11 @@ describe('ScalesSettingsComponent', () => {
 
   it('should assign scales data to gridOptions dataSource', () => {
     const scalesFacade = TestBed.inject(ScalesFacade);
-    scalesFacade.scales$ = of([{ id: 132557, name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches", drawingLength: 5, drawingUoM: "Meters", category: "Metric" }])
+    scalesFacade.scales$ = of([{
+      id: "132557", name: "1/39 = 1", screenLength: 1,
+      screenLengthUoM: "Inches", drawingLength: 5,
+      drawingUoM: null, category: "Metric"
+    }])
 
     const fixture = TestBed.createComponent(ScalesSettingsComponent);
     const component = fixture.componentInstance;
@@ -153,10 +157,10 @@ describe('ScalesSettingsComponent', () => {
 
     const scale = <any>{
       name: 'data',
-      screenLength:1,
-      screenLengthUoM: { name:'cm' },
+      screenLength: 1,
+      screenLengthUoM: { name: 'cm' },
       drawingLength: 1,
-      drawingLengthUoM: { name: 'feet'},
+      drawingLengthUoM: { name: 'feet' },
       scaleType: 'custom'
     };
     const scalesFacade = TestBed.inject(ScalesFacade);

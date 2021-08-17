@@ -5,10 +5,10 @@ export interface Scale {
   identifier?: Platformidentifier;
   name: string;
   screenLength: number;
-  screenUnitType: string;
+  screenUnitType?: string;
   screenUoM?: UnitOfMeasure,
   drawingLength: number;
-  drawingUnitType: string;
+  drawingUnitType?: string;
   drawingUoM?: UnitOfMeasure,
   category?: string;
   createdOn?: Date;
