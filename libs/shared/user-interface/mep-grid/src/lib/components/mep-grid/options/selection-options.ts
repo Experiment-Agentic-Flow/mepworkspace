@@ -1,4 +1,5 @@
 import { dxDataGridSelection } from 'devextreme/ui/data_grid';
+import * as _ from 'lodash';
 
 export interface MEPSelectionOptions extends dxDataGridSelection {
   showRowSelector?: boolean;
@@ -7,9 +8,10 @@ export interface MEPSelectionOptions extends dxDataGridSelection {
 export const defaultSelectionOptions: MEPSelectionOptions = {
   mode: 'single',
   showCheckBoxesMode: 'none',
-  showRowSelector: false
+  showRowSelector: false,
 };
 
 export const createSelectionOptions = (options?: Partial<MEPSelectionOptions>): MEPSelectionOptions => {
-  return { ...defaultSelectionOptions, ...options };
+  const newDefaultSelectionOptions = _.cloneDeep(defaultSelectionOptions);
+  return { ...newDefaultSelectionOptions, ...options };
 };

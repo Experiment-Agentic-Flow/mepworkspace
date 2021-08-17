@@ -38,6 +38,12 @@ class MockHeaderCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
 }
 
+@Component({ selector: 'mep-mock-group-cell-template' })
+class MockGroupCellTemplateComponent extends BaseCellTemplateComponent {
+  isGroupingApplied: boolean;
+  @Input() extensionMethods: MEPExtensionMethods;
+}
+
 @Component({
   selector: 'wrapper-component',
   template: `
@@ -246,6 +252,25 @@ describe('MEPGridComponent', () => {
           .query(By.directive(MockHeaderCellTemplateComponent))
           .injector.get(MockHeaderCellTemplateComponent);
         expect(templateElement.extensionMethods).toEqual(defaultMEPExtensionMethods);
+      });
+
+      it(`should create the groupCellTemplate and configure the groupCellTemplate name`, () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+        fixture.componentInstance.gridOptions = <any>{
+          columns: [
+            {
+              customGroupCellTemplate: {
+                templateName: 'groupedHeaderCell',
+                component: MockGroupCellTemplateComponent,
+              },
+            },
+          ],
+        };
+        fixture.detectChanges();
+
+        const templateElement = fixture.debugElement.query(By.directive(MockGroupCellTemplateComponent));
+        expect(templateElement).toBeTruthy();
+        expect(fixture.componentInstance.gridOptions.columns[0].groupCellTemplate).toEqual('groupedHeaderCell');
       });
     });
   });

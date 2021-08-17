@@ -180,6 +180,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
 
     // Assert
+    jasmine.clock().tick(500);
     expect(effects.pollUploadModelStatus).toBeObservable(
       hot('-a', {
         a: prepareActions.PollUploadModelStatusSuccess(),

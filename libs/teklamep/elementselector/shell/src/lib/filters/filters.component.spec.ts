@@ -9,7 +9,7 @@ import { using } from 'jasmine-test-cases';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-
+import * as actions from '../+state/elementselector-shell.actions';
 import * as util from '@hcworkspace/teklamep/elementselector/util';
 import { FiltersComponent } from './filters.component';
 import { FilterItem, Property } from '@hcworkspace/teklamep/shared/data-access-msds';
@@ -24,6 +24,7 @@ import {
   TrimbleIdState,
   EditComponentState
 } from '../+state/elementselector-shell.reducer';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 describe('FiltersComponent', () => {
   let store: MockStore<{
@@ -230,6 +231,29 @@ describe('FiltersComponent', () => {
     component.ngOnInit();
 
     expect(component.disciplines).toBe(util.disciplines);
+  });
+
+  using
+  .cases(
+    [
+      'ventilation',
+      actions.changeDiscipline({
+        newDiscipline: 'Ventilation',
+      }),
+    ],
+    [
+      undefined,
+      actions.changeDiscipline({
+        newDiscipline: 'Piping',
+      }),
+    ]
+  )
+  .it('ngOnInit - initialize discipline', (discipline, parameterToHaveBeenCalledWith) => {
+    spyOnProperty(UserConfig, 'Discipline').and.returnValue(discipline);
+
+    spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {});
+    component.ngOnInit();
+    expect((component as any).filtersStore.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
   });
 
   using
