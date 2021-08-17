@@ -37,5 +37,13 @@
       "noScale": "Kein Masstab",
       "unitOfMeasurement": "Masseinheit"
     }
+  },
+  "newDrawingList": {
+    "name": "Name",
+    "status": "Status",
+    "scale": "Massstab",
+    "uploaded": "Hochgeladen",
+    "uploadDrawing": "Zeichnung hochladen",
+    "dateFormat": "dd.MM.yyyy"
   }
 }

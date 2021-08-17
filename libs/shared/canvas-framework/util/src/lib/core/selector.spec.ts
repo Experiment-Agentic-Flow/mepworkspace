@@ -1,3 +1,5 @@
+import ActiveCanvas from '../+state/active-canvas';
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Selector from './selector';
 
 describe('Selector', () => {
@@ -26,6 +28,32 @@ describe('Selector', () => {
       expect(Selector.getObjectGroup).not.toHaveBeenCalledWith();
       expect(result).toEqual([obj]);
       expect(result[0]).toBe(obj);
+    });
+  });
+
+  describe('getAnnotationsByWorkspaceId()', () => {
+    beforeEach(() => {
+      ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    });
+
+    it('should return the annotations list which constains workspaceId', () => {
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([
+        { workspaceId: 'workspaceId:1' },
+        { workspaceId: 'workspaceId:2' },
+      ] as any[]);
+
+      const result = Selector.getAnnotationsByWorkspaceId('workspaceId:1');
+      expect(result).toEqual([{ workspaceId: 'workspaceId:1' }]);
+    });
+
+    it('should return an empty annotations list', () => {
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([
+        { workspaceId: 'workspaceId:1' },
+        { workspaceId: 'workspaceId:2' },
+      ] as any[]);
+
+      const result = Selector.getAnnotationsByWorkspaceId('workspaceId:3');
+      expect(result).toEqual([]);
     });
   });
 });

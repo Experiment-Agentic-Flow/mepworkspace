@@ -1,12 +1,20 @@
 import { dxToolbarItem } from 'devextreme/ui/toolbar';
 import { Observable, of } from 'rxjs';
 
+export interface DropDownButtonItem {
+  itemClicked?: (e: any) => void;
+  text: string;
+  id: string;
+}
+
 export interface MEPToolbarItem extends dxToolbarItem {
   disableItem$?: Observable<boolean>;
   tooltipText$?: Observable<string>;
   itemClicked?: (e: any) => void;
   tooltipText?: string;
   templateCssClass?: string;
+  items?: DropDownButtonItem[];
+  id?: string;
 }
 
 export const defaultToolbarItem: MEPToolbarItem = {
@@ -26,12 +34,17 @@ export const defaultDeleteToolbarItem: MEPToolbarItem = createToolbarItem({
 export const defaultEditToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'editAction',
 });
+
 export const defaultAddToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'addAction',
 });
 
 export const defaultCreateToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'createAction',
+});
+
+export const defaultDuplicateActionToolbarItem: MEPToolbarItem = createToolbarItem({
+  template: 'duplicateAction',
 });
 
 export const defaultCommonButtonToolbarItem: MEPToolbarItem = createToolbarItem({
@@ -46,4 +59,8 @@ export const defaultPrimaryButtonToolbarItem: MEPToolbarItem = createToolbarItem
 export const defaultSecondaryButtonToolbarItem: MEPToolbarItem = createToolbarItem({
   ...defaultCommonButtonToolbarItem,
   templateCssClass: 'btn btn-secondary',
+});
+
+export const defaultDropDownButtonItem: MEPToolbarItem = createToolbarItem({
+  template: 'dropDownButtonAction',
 });

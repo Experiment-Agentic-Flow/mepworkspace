@@ -1,4 +1,4 @@
-import { concatMap, filter, withLatestFrom, switchMap, count } from 'rxjs/operators';
+import { concatMap, filter, withLatestFrom, switchMap } from 'rxjs/operators';
 import { catchError, map } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -16,7 +16,7 @@ export class EstimateTakeoffEffects {
     private estimateItemService: EstimateLineItemService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
   ) {}
 
   createEstimateLineItem$ = createEffect(() =>
@@ -96,7 +96,8 @@ export class EstimateTakeoffEffects {
       ofType(
         EstimateTakeoffActions.updateSelectedLineItemQuantity,
         EstimateTakeoffActions.updateAssemblyItem,
-        EstimateTakeoffActions.deleteAssemblyItem
+        EstimateTakeoffActions.deleteAssemblyItem,
+        EstimateTakeoffActions.addAssemblyItem,
       ),
       withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$),
       filter(([action, selectedEstimateLineItem]) => selectedEstimateLineItem.isAssembly),
@@ -108,10 +109,25 @@ export class EstimateTakeoffEffects {
               return EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess({ calculated: response });
             }),
             catchError(() => {
-              this.toastService.error('Assembly price and labor information could not be calculated');
+              this.toastService.error(this.translocoService.translate('estimateTakeoff.addItem.assemblyPriceLaborCalculationError'));
               return of(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
             })
           );
+      })
+    )
+  );
+
+  saveLineItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.saveLineItem),
+      map((action) => {
+        if (action.featureWbs) {
+          // if the user has the wbs feature enabled, a line item with wbs will be created
+          return EstimateTakeoffActions.cacheLineItemToCreate({ lineItem: action.estimateItem, node: action.node });
+        } else {
+          // if the user doesn't have the wbs feature enabled, a line item without wbs will be created 
+          return EstimateTakeoffActions.createLineItem({ item: action.estimateItem });
+        }
       })
     )
   );

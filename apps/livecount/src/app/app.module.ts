@@ -47,6 +47,7 @@ import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/dat
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 import {
   DrawingsNavigationService,
+  HcuiDrawingsFeatureModule,
   StateService as DrawingsStateServiceInterface,
 } from '@hcworkspace/hcui/drawings/feature';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
@@ -77,6 +78,9 @@ import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-ac
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { scalesConfig } from './module-configs/scales.config';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedScalesStateService } from './module-services/shared-scales-state.service';
+import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/scales/feature';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -96,6 +100,7 @@ import { scalesConfig } from './module-configs/scales.config';
     EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule,
+    HcuiDrawingsFeatureModule,
     FeatureToggleModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
@@ -115,7 +120,8 @@ import { scalesConfig } from './module-configs/scales.config';
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
-    SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig)
+    SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
+    SharedUiModule
   ],
   providers: [
     EstimatesGuard,
@@ -142,6 +148,7 @@ import { scalesConfig } from './module-configs/scales.config';
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
+    { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     NotificationsFacade,
   ],
   bootstrap: [AppComponent],

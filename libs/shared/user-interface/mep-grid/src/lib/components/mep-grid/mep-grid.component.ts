@@ -83,6 +83,10 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
         customCellTemplates.push(column.customHeaderCellTemplate);
         column.headerCellTemplate = <any>column.customHeaderCellTemplate.templateName;
       }
+      if(column.customGroupCellTemplate) {
+        customCellTemplates.push(column.customGroupCellTemplate);
+        column.groupCellTemplate = <any>column.customGroupCellTemplate.templateName;
+      }
     });
 
     const templateViewContainerRef = this.templateHost.viewContainerRef;

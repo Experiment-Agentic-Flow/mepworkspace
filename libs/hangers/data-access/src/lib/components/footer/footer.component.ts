@@ -6,9 +6,10 @@ import { Component, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { DotNetRequestMessageService } from 'web-browser-bridge';
 import { HangersState } from '../../+state/hangers.reducer';
-import { getValidSelection } from '../../+state/hangers.selectors';
+import { getDistributionPreferences, getValidSelection } from '../../+state/hangers.selectors';
 import * as HangersInitializeActions from '../../+state/hangers-initialize.actions';
 import * as HangersPrepareActions from '../../+state/hangers-prepare.actions';
+import { DistributionPreferences } from '../../models/distribution-preferences.model';
 
 @Component({
   selector: 'mep-hangers-footer',
@@ -20,6 +21,7 @@ export class FooterComponent implements OnInit {
   placeButtonTextName: string;
   cancelButtonEnableState: boolean;
   cancelButtonTextName: string;
+  userPreferences: DistributionPreferences;
 
   constructor(protected store: Store<HangersState>, private messageHandler: DotNetRequestMessageService) {}
 
@@ -38,7 +40,11 @@ export class FooterComponent implements OnInit {
   }
 
   sendPlaceRequest() {
-    const requestResponse = this.messageHandler.sendRequest('OnPlaceCommand');
+    this.store.select(getDistributionPreferences).subscribe((value: DistributionPreferences) => {
+      this.userPreferences = value;
+    });
+
+    const requestResponse = this.messageHandler.sendRequest('OnPlaceCommand', [this.userPreferences.equalDistances, this.userPreferences.distanceFromFitting, this.userPreferences.tableId]);
 
     if (requestResponse === null) {
       console.log('Distribute hangers has failed');

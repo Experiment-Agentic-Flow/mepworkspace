@@ -16,6 +16,7 @@ export class MenuDefinition {
     menuEstimates.id = 'menuEstimates';
     return menuEstimates;
   }
+
   estimatesHome() {
     const menuEstimates = new Menu();
     menuEstimates.text = this.translocoService.translate('leftNavigation.estimates');
@@ -75,6 +76,7 @@ export class MenuDefinition {
     menuTakeoff.items = [];
     return menuTakeoff;
   }
+
   estimateTakeoff() {
     const menuTakeoff = new Menu();
     menuTakeoff.text = this.translocoService.translate('leftNavigation.takeoff');
@@ -114,6 +116,7 @@ export class MenuDefinition {
     menuSites.items = [];
     return menuSites;
   }
+
   contacts() {
     const menuContacts = new Menu();
     menuContacts.text = this.translocoService.translate('leftNavigation.contacts');
@@ -123,6 +126,7 @@ export class MenuDefinition {
     menuContacts.items = [];
     return menuContacts;
   }
+
   labor() {
     const menuLabour = new Menu();
     menuLabour.text = this.translocoService.translate('leftNavigation.labor');
@@ -142,6 +146,7 @@ export class MenuDefinition {
     menuPrelims.items = [];
     return menuPrelims;
   }
+
   rentalEquipment() {
     const menuRentalEquipment = new Menu();
     menuRentalEquipment.text = this.translocoService.translate('leftNavigation.rentalEquipment');
@@ -198,5 +203,23 @@ export class MenuDefinition {
     menuOldCloseOut.items = [];
 
     return menuOldCloseOut;
+  }
+
+  attachments() {
+    const menuAttachments = new Menu();
+    menuAttachments.text = this.translocoService.translate('leftNavigation.attachments');
+    menuAttachments.link = '/attachments';
+    menuAttachments.icon = 'icon-attachments.svg';
+    menuAttachments.items = [];
+    menuAttachments.id = 'menuAttachments';
+
+    return menuAttachments;
+  }
+
+  separator() {
+    const menuSeparator = new Menu();
+    menuSeparator.isSeparator = true;
+
+    return menuSeparator;
   }
 }

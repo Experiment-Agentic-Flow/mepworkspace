@@ -44,18 +44,23 @@ export class HttpinterceptService implements HttpInterceptor {
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     let finalRequest = request;
     let skipLicense = false;
+    let skipIntercept = false;
 
     if (request.headers != null) {
       skipLicense = request.headers.has('skipLicense');
+      skipIntercept = request.headers.has("skipIntercept");
     }
 
     const currentLang = this.translocoService.getActiveLang();
     const isConnectRequest = request.url.startsWith(this.wbsConfig.organizerURI) || request.url.startsWith(this.wbsConfig.connectEcomURI);
     const authToken = `Bearer ${this.token}`;
 
+    if(skipIntercept){
+      finalRequest = request.clone({ headers: request.headers.delete('skipIntercept','true') });
+    }
     // Raised HON-9862 sorrounding the removal of the license header on each request.
     // We can deal with the below and any other code cleanup as part of that ticket.
-    if (this.license && this.token && !skipLicense && !isConnectRequest) {
+    else if (this.license && this.token && !skipLicense && !isConnectRequest) {
       finalRequest = request.clone({
         setHeaders: {
           Authorization: authToken,
