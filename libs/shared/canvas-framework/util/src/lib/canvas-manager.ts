@@ -1233,7 +1233,7 @@ export class CanvasManager implements IMEPCanvas {
       x: settings.x,
       y: settings.y,
       xr: settings.xr,
-      xy: settings.yr,
+      yr: settings.yr,
     };
 
     ActiveCanvas.canvas.requestRenderAll();
