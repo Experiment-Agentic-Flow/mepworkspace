@@ -66,16 +66,15 @@ export class ContentSearchComponent implements OnInit {
   }
 
   ngOnInit() {
-// The timeout below is to defer the registration of the effects which
-// is a fairly expensive and therefore blocking synchronous action.
-// By deferring it we can continue unblocked and render the view.
-// Possible optimization would be to do this concurrently by using
-// a web-worker.
+    // The timeout below is to defer the registration of the effects which is a fairly expensive and therefore 
+    // blocking synchronous action. By deferring it we can continue unblocked and render the view.
+    // Possible optimizations would be to do this concurrently using a web-worker and also allow for scope
+    // to be maintained. https://jira.trimble.tools/browse/HON-11344
     setTimeout(() => {
       this.scopeService.addFeatureScope([this.searchEffects, this.filterEffects]);
       this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey);
       this.isFeatureScopeAdded = true;
-    }, 0);
+    });
   }
 
   ngAfterViewInit() {
