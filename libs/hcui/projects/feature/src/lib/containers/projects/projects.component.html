@@ -4,3 +4,7 @@
       [gridOptions]="gridOptions"
     ></mep-grid>
   </div>
+
+<div id="createProjectContainer">
+  <mep-create-project (close)="onCloseCreateProjectPopup()" [isPopUpVisible]="isCreateProjectPopUpVisible"></mep-create-project>
+</div>

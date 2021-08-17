@@ -14,7 +14,7 @@ import {
   DxScrollViewModule,
   DxDropDownButtonModule,
   DxRadioGroupModule,
-  DxDateBoxModule
+  DxDateBoxModule,
 } from 'devextreme-angular';
 import { EstimateListComponent } from './components/estimate-list/estimate-list.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -35,18 +35,21 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+
 import { EstimateGridComponent } from './components/estimate-grid/estimate-grid.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CreateEstimateComponent } from './components/create-estimate/create-estimate.component';
+import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+
 export const estimatesRoutes: Route[] = [
   {
     path: '',
     component: EstimatesComponent,
     resolve: {
       EstimatesResolverService,
-      user: UserResolverService
-    }
-  }
+      user: UserResolverService,
+    },
+  },
 ];
 
 @NgModule({
@@ -74,8 +77,9 @@ export const estimatesRoutes: Route[] = [
     NgSelectModule,
     DxDateBoxModule,
     SharedUiModule,
-    SharedUserInterfaceMepGridModule,
     HcuiSharedUiModule,
+    SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepToolbarModule,
   ],
   declarations: [
     EstimatesComponent,
@@ -89,6 +93,6 @@ export const estimatesRoutes: Route[] = [
     CreateEstimateComponent,
     EstimateGridComponent,
   ],
-  providers: [EstimatesResolverService, UserResolverService]
+  providers: [EstimatesResolverService, UserResolverService],
 })
-export class HcuiEstimatesFeatureModule { }
+export class HcuiEstimatesFeatureModule {}
