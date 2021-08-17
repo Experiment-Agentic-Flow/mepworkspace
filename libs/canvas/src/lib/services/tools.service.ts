@@ -22,6 +22,7 @@ export class ToolsService implements OnDestroy {
   private newCanvasFramework = false;
   private showLiveCountFeatures = false;
   private enableDimensionTool = false;
+  private enableHighlighterTool = false;
   alive = true;
 
   constructor(stateService: StateService, private translocoService: TranslocoService) {
@@ -33,6 +34,9 @@ export class ToolsService implements OnDestroy {
     });
     stateService.enableDimensionTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDimensionTool) => {
       this.enableDimensionTool = enableDimensionTool;
+    });
+    stateService.enableHighlighterTool$.pipe(takeWhile(() => this.alive)).subscribe((enableHighlighterTool) => {
+      this.enableHighlighterTool = enableHighlighterTool;
     });
   }
 
@@ -183,7 +187,7 @@ export class ToolsService implements OnDestroy {
       CANVAS_OBJECT_GROUP_TYPE.connectedLine,
       CANVAS_OBJECT_GROUP_TYPE.connectedPolygon,
       CANVAS_OBJECT_GROUP_TYPE.dimensionLine,
-      CANVAS_OBJECT_GROUP_TYPE.highlighter,
+      CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
       CANVAS_OBJECT_GROUP_TYPE.pointGroup,
       CANVAS_OBJECT_GROUP_TYPE.polygon,
       CANVAS_OBJECT_GROUP_TYPE.rectangle,
@@ -758,7 +762,7 @@ export class ToolsService implements OnDestroy {
         });
       }
 
-      if (this.showLiveCountFeatures) {
+      if (this.enableHighlighterTool) {
         tools.push({
           id: 'canvasHighlighterLine',
           type: TOOL_TYPE.annotation,
@@ -766,13 +770,15 @@ export class ToolsService implements OnDestroy {
           category: TOOL_CATEGORY.annotations,
           executeImmediately: true,
           name: this.translocoService.translate('takeoff.footer.highlighter'),
-          tool: { name: 'highlighterLine' },
+          tool: { name: CANVAS_OBJECT_GROUP_TYPE.highlighterLine },
           cssIcon: 'fas fa-highlighter',
           enabled: true,
           active: false,
           order: 181,
         });
+      }
 
+      if (this.showLiveCountFeatures) {
         tools.push({
           id: 'canvasRectangleWorkspace',
           type: TOOL_TYPE.annotation,

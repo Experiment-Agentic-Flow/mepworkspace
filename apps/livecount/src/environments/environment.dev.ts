@@ -50,7 +50,8 @@ export const environment: IEnvironment = {
     newScales: false,
     addersElevation: false,
     settings: false,
-    dimensionTool: false
+    dimensionTool: false,
+    highlighterTool: false,
   },
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
 };
