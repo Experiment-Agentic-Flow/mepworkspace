@@ -1,5 +1,11 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Catalog, ContentProvider, EstimateLineItem, EstimateLineItemCreationConfig, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import {
+  Catalog,
+  ContentProvider,
+  EstimateLineItem,
+  EstimateLineItemCreationConfig,
+  WbsNode,
+} from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
@@ -10,11 +16,10 @@ import { StateService } from '../../application-services/state.service';
 @Component({
   selector: 'hcworkspace-favorites-takeoff',
   templateUrl: './favorites-takeoff.component.html',
-  styleUrls: ['./favorites-takeoff.component.scss']
+  styleUrls: ['./favorites-takeoff.component.scss'],
 })
 export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
-
-  FAVORITES_PROVIDER_KEY = "favorites";
+  FAVORITES_PROVIDER_KEY = 'favorites';
   alive = true;
   isAddTakeoffBusy = false;
   estimateLineItem: EstimateLineItem;
@@ -32,6 +37,9 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
   isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
   contentSearchOptions = new ContentSearchOptions();
   sizes$ = this.estimateTakeoffFacade.availableLineItemSizes$;
+  isAssemblyItemSearchActive = false;
+  isCustomizeAssemblyFeatureFlagEnabled$ = this.stateService.isCustomizeAssemblyEnabled$;
+  isAssemblyDescriptionUniqueError$ = this.estimateTakeoffFacade.isAssemblyDescriptionUniqueError$;
 
   constructor(
     private stateService: StateService,
@@ -44,10 +52,10 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.contentSearchOptions.breadcrumbsEnabled = false;
-    this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
-    this.stateService.favoritesContentProviders$.pipe(
-      take(1)
-    ).subscribe((providers) => {
+    this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
+      'takeoff.addTakeoffButton'
+    );
+    this.stateService.favoritesContentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
 
@@ -75,23 +83,35 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => (this.userId = userId));
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
+    this.isAssemblyDescriptionUniqueError$.pipe(takeWhile(() => this.alive)).subscribe((result) => {
+      if (result) {
+        this.isAddTakeoffBusy = false;
+      }
+    });
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.searchItemAdded$.pipe(
-      withLatestFrom(this.stateService.selectedEstimateId$, this.stateService.contentProviders$)
-    )
+    options.api.events.searchItemAdded$
+      .pipe(withLatestFrom(this.stateService.selectedEstimateId$, this.stateService.contentProviders$))
       .subscribe(([addedItem, selectedEstimateId, contentProviders]) => {
         const addedItemCasted = addedItem as any;
         this.isAddTakeoffBusy = true;
         this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
 
         const creationConfig: EstimateLineItemCreationConfig = {
-          itemId: addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
+          itemId:
+            addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
           estimateId: selectedEstimateId,
           contentProvider: this.getContentProvider(addedItem, contentProviders),
         };
         this.estimateLineItemService.createEstimateLineItemFromCatalog(creationConfig);
+        // Once duplicate custom assembly/item description error occured in takeoff slider. dont close the slider
+        // Navigate to estimates. Click another estimate and takeoff assembly
+        // Duplicate description error show as default.
+        // Need to reset description error on opening add takeoff slider. 
+        // Will create tech debt to remove this
+        this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false);
+        this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(false);
       });
   }
 
@@ -101,18 +121,20 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
         case Catalog.Assemblies:
           return contentProviders.find((provider) => provider.providerKey === 'assemblies');
         case Catalog.BuildingData:
-          return contentProviders.find((provider) => provider.providerKey === 'building-data')
+          return contentProviders.find((provider) => provider.providerKey === 'building-data');
         case Catalog.ItemLibrary:
-          return contentProviders.find((provider) => provider.providerKey === 'item-library')
+          return contentProviders.find((provider) => provider.providerKey === 'item-library');
         case Catalog.Luckins:
           return contentProviders.find((provider) => provider.providerKey === 'luckins-uk');
         case Catalog.LuckinsIGH:
           return contentProviders.find((provider) => provider.providerKey === 'luckins-igh');
         case Catalog.TopazNaElectrical:
-          return contentProviders.find((provider) => provider.providerKey === 'topaz-electrical-us' || provider.providerKey === 'topaz-electrical-ca')
+          return contentProviders.find(
+            (provider) =>
+              provider.providerKey === 'topaz-electrical-us' || provider.providerKey === 'topaz-electrical-ca'
+          );
       }
-    }
-    else {
+    } else {
       return contentProviders.find((provider) => provider.providerKey === addedItem.providerKey);
     }
   }
@@ -127,12 +149,18 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
 
   onEstimateLineItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.isAddTakeoffBusy = true;
-    this.estimateTakeoffFacade.saveLineItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode, this.featureWbs);
+    this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false);
+    this.estimateTakeoffFacade.saveLineItem(
+      eventObject.estimateItem as EstimateLineItem,
+      eventObject.node as WbsNode,
+      this.featureWbs
+    );
   }
 
   onCancelForm() {
     this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(false);
     this.estimateTakeoffFacade.clearSelectedLineItem();
+    this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false);
   }
 
   toggleManageWbsSlider(isOpened: boolean) {
@@ -141,6 +169,22 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
 
   onSizeChanged(sizeId) {
     this.estimateTakeoffFacade.setSelectedLineItemSize(sizeId);
+  }
+
+  onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
+    this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
+  }
+
+  onDeleteAssemblyItemClicked(assemblyItem: EstimateLineItem) {
+    this.estimateTakeoffFacade.deleteAssemblyItem(assemblyItem);
+  }
+
+  onAddAssemblyItemClicked() {
+    this.isAssemblyItemSearchActive = true;
+  }
+
+  closeAssemblyItemSearch() {
+    this.isAssemblyItemSearchActive = false;
   }
 
   ngOnDestroy(): void {

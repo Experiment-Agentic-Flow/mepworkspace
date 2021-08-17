@@ -33,12 +33,23 @@ describe('CanvasStateService', () => {
       })
     );
   });
+
   describe('enableCopyPasteAnnotations$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_CopyPasteAnnotations: value } });
         const subject = TestBed.inject(CanvasStateService);
         expect(subject.enableCopyPasteAnnotations$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('enableDimensionTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Dimension: value } });
+        const subject = TestBed.inject(CanvasStateService);
+        expect(subject.enableDimensionTool$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

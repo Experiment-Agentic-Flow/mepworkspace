@@ -7,16 +7,14 @@ export interface IUser {
   email: string;
   firstName: string;
   lastName: string;
-  signUpDate: number;
 }
 
 export interface IUserInfo {
   email: string;
-  address: Address;
-  userCreateTimeStamp: Date;
-  uuid: string;
+  sub: string;
   given_name: string;
   family_name: string;
+  locale: string;
 }
 
 export class UserDetails implements IUser {
@@ -24,10 +22,5 @@ export class UserDetails implements IUser {
   email: string;
   firstName: string;
   lastName: string;
-  signUpDate: number;
-  country: string;
-}
-
-interface Address {
-  country: string;
+  localization: string;
 }
