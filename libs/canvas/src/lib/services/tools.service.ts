@@ -109,7 +109,10 @@ export class ToolsService implements OnDestroy {
 
   buildAddTakeoffCommand(data) {
     const styleArgs = this.createStyleArgs(data);
-    const toolArgs = this.createTakeoffArgs(data, styleArgs);
+    const toolArgs = {
+      tool: this.createTakeoffArgs(data, styleArgs),
+      command: COMMAND.drawAnnotation
+    };
     const command = this.buildSimpleCommand(COMMAND.changeTool, toolArgs, {
       displayName: 'command: add takeoff',
       cssIcon: 'far fa-meh',
