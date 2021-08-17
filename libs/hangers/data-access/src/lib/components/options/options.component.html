@@ -5,9 +5,16 @@
     [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
     [(value)]="this.equalDistance"
     text="Distribute with equal distances"
+    (onValueChanged)="updateEqualDistance($event)"
   ></dx-check-box>
   <div class="fitting text">
     <div class="textinput text test dx-field-label">Distance from fitting</div>
-    <dx-text-box [height]="24" [width]="60" class="text" [(value)]="this.distanceFromFitting"></dx-text-box>
+    <dx-text-box 
+    [height]="24" 
+    [width]="60" 
+    class="text" 
+    [(value)]="this.distanceFromFitting"
+    (onValueChanged)="updateDistanceFromFitting($event)"
+    ></dx-text-box>
   </div>
 </div>
