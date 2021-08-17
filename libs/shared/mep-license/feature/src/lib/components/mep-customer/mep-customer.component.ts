@@ -44,7 +44,7 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
         a.accountName.toLowerCase().trim() > b.accountName.toLowerCase().trim() ? 1 : -1
       );
 
-      if (sortedCustomers !== this.customers) {
+      if (!_.isEqual(sortedCustomers, this.customers)) {
         this.customers = sortedCustomers;
       }
 
