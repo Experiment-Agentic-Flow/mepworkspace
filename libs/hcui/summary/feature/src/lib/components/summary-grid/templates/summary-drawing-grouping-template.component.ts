@@ -9,6 +9,7 @@ import { TranslocoService } from '@ngneat/transloco';
       *dxTemplate="let cell of 'customGroupCellTemplate'"
       [attr.data-test-group-header]="cell.column.dataField"
       [attr.data-test-group-value]="cell.key"
+      style="margin-left:8px"
     >
       {{ getDrawingName(cell) }}
     </div>
