@@ -58,15 +58,15 @@ describe('CustomItemsOverviewComponent', () => {
   const estimateTakeoffFacadeStub = <any>{
     createEstimateLineItem() {},
     get isLineItemCreated$() {
-      return EMPTY
+      return EMPTY;
     },
     get isLineItemError$() {
-      return EMPTY
+      return EMPTY;
     },
     isLineItemDescriptionUniqueError$: EMPTY,
     setIsLineItemDescriptionUniqueError(isExists: boolean) {},
-    saveLineItem() {},
-    setIsAssemblyDescriptionUniqueError() {}
+    setIsAssemblyDescriptionUniqueError() {},
+    saveLineItem() {}
   };
 
   let toastServiceStub: ToastService = <any>{
@@ -483,7 +483,7 @@ describe('CustomItemsOverviewComponent', () => {
       id: 'id',
       name: 'name',
     };
-    spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));    
+    spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const saveLineItemSpy = spyOn(estimateTakeoffFacade, 'saveLineItem');
 

@@ -1,48 +1,56 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WBS_FEATURE_KEY, WbsState } from './wbs.reducer';
+import { Tier } from '@hcworkspace/data-models/estimate-models';
 
 const getWbsState = createFeatureSelector<WbsState>(WBS_FEATURE_KEY);
+
+//WBS reference data
 const getAllWbsReferenceData = createSelector(getWbsState, (state) => state.wbsReferenceDataList);
 
-const getWbsByRegionIndustryName = createSelector(
+const getWbsReferenceDataTree = createSelector(
   getAllWbsReferenceData,
-  (wbsReferenceData: WbsReferenceData[], props: { region: string; industry: string; treeName: string }) =>
+  (wbsReferenceData: WbsReferenceData[], props: { region: string; industry: string; tier: Tier; treeName: string }) =>
     wbsReferenceData
       ? wbsReferenceData.find(
-          (data) => data.region === props.region && data.industry === props.industry && data.treeName === props.treeName
+          (data) =>
+            data.region === props.region &&
+            data.industry === props.industry &&
+            data.tier === props.tier &&
+            data.treeName === props.treeName
         )
       : null
 );
 
-//returns the default nodes and customer nodes
+const getWbsByRegionTier = createSelector(
+  getAllWbsReferenceData,
+  (wbsReferenceData: WbsReferenceData[], props: { region: string; tier: Tier }) =>
+    wbsReferenceData
+      ? wbsReferenceData.filter((data) => data.region === props.region && data.tier === props.tier)
+      : null
+);
+
+//WBS forest
+const getForestId = createSelector(getWbsState, (state) => state.customerForest);
+
+//WBS trees
+const getAdditionalTreesToCreate = createSelector(getWbsState, (state) => state.additionalTreesToCreate);
+
+//WBS nodes
+const getNodesLoaded = createSelector(getWbsState, (state) => state.nodesLoaded);
+
+//getActiveNodes - returns the default nodes and customer nodes
 //a default node is always considered active because is managed by the application and not the customer
 const getActiveNodes = createSelector(getWbsState, (state) => (state.activeNodes ? state.activeNodes : []));
 
 const getLastCreatedNode = createSelector(getWbsState, (state) => state.lastCreatedNode);
-
-const getWbsByRegionName = createSelector(
-  getAllWbsReferenceData,
-  (wbsReferenceData: WbsReferenceData[], props: { region: string; treeName: string }) =>
-    wbsReferenceData
-      ? wbsReferenceData.filter((data) => data.region === props.region && data.treeName === props.treeName)
-      : null
-);
-
-const getForestId = createSelector(getWbsState, (state) => state.customerForest);
-
-const getNodesLoaded = createSelector(getWbsState, (state) => state.nodesLoaded);
-
-const getAdditionalTreesToCreate = createSelector(getWbsState, (state) => state.additionalTreesToCreate);
 const getLastUsedNode = createSelector(getWbsState, (state) => state.lastUsedNode);
-const getIsManageWbsSliderOpened = createSelector(getWbsState, (state) => state.isManageWbsSliderOpened);
-const getIsWbsUpdateInProgress = createSelector(getWbsState, (state) => state.isWbsUpdateInProgress);
 const getDeletedNodes = createSelector(getWbsState, (state) => state.deletedNodes);
 const getDefaultNodeCopies = createSelector(getWbsState, (state) =>
   state.defaultNodeCopies ? state.defaultNodeCopies : []
 );
 
-//returns filtered active nodes (default nodes and customer nodes) which are still active
+//getFilteredActiveNodes - returns filtered active nodes (default nodes and customer nodes) which are still active
 //a default node is not active if it is copied in defaultNodeCopies array and has the deleted property set to true
 const getFilteredActiveNodes = createSelector(getActiveNodes, getDefaultNodeCopies, (activeNodes, defaultNodeCopies) =>
   activeNodes.filter(
@@ -50,19 +58,23 @@ const getFilteredActiveNodes = createSelector(getActiveNodes, getDefaultNodeCopi
   )
 );
 
+//WBS progress
+const getIsManageWbsSliderOpened = createSelector(getWbsState, (state) => state.isManageWbsSliderOpened);
+const getIsWbsUpdateInProgress = createSelector(getWbsState, (state) => state.isWbsUpdateInProgress);
+
 export const wbsQuery = {
   getAllWbsReferenceData,
-  getWbsByRegionIndustryName,
+  getWbsReferenceDataTree,
+  getWbsByRegionTier,
+  getForestId,
+  getAdditionalTreesToCreate,
+  getNodesLoaded,
   getActiveNodes,
   getLastCreatedNode,
-  getWbsByRegionName,
-  getForestId,
-  getNodesLoaded,
-  getAdditionalTreesToCreate,
   getLastUsedNode,
-  getIsManageWbsSliderOpened,
-  getIsWbsUpdateInProgress,
   getDeletedNodes,
   getDefaultNodeCopies,
   getFilteredActiveNodes,
+  getIsManageWbsSliderOpened,
+  getIsWbsUpdateInProgress,
 };
