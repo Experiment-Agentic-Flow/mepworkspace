@@ -173,7 +173,8 @@
       "supplier": "Fournisseur",
       "quote": "Offre",
       "material": "Matériel",
-      "workBreakdown": "Subdivision"
+      "workBreakdown": "Subdivision",
+      "noDrawing": "Aucun dessin"
     },
     "grid": {
       "search": "Rechercher...",
