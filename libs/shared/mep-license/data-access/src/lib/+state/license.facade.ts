@@ -49,7 +49,8 @@ export class LicenseFacade {
   featureCustomizeAssembly$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CustomizeAssembly));
   featureDuplicateRowAuditTrail$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DuplicateRowAuditTrail));
   featureProFixedWBS$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ProFixedWBS));
-  
+  featureServerlessConversion$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ServerlessConversion));
+  featureLineItemAttachments$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LineItemAttachments));
 
   constructor(private store: Store<{ license: LicenseState }>) {}
 

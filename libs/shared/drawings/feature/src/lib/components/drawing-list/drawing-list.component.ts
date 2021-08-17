@@ -19,7 +19,6 @@ export class DrawingListComponent implements OnInit, OnDestroy {
 
   alive = true;
   allowReordering$: Observable<boolean>;
-  enableNewDrawingList$: Observable<boolean>;
   private allDrawings$: BehaviorSubject<DrawingListModel[]> = new BehaviorSubject(null);
   currentlyEditingDrawing$: BehaviorSubject<DrawingListModel> = new BehaviorSubject(null);
   currentlyPreviewingDrawing: DrawingListModel;
@@ -40,7 +39,6 @@ export class DrawingListComponent implements OnInit, OnDestroy {
   ngOnInit(): void {    
     this.drawingsFacade.selectedDrawingIds$.pipe(takeWhile(_ => this.alive)).subscribe(ids => this.selectedDrawingIds = ids);
     this.stateService.enableMultiSelection$.pipe(takeWhile(_ => this.alive)).subscribe(value => this.selectionModeValue = value ? 'multiple' : 'none' );
-    this.enableNewDrawingList$ = this.stateService.enableNewDrawingList$;
     const isConverting$ = this.allDrawings$.pipe(
       switchMap(drawings => of(drawings.findIndex(x => x.isConverting) >= 0))
     );

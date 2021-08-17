@@ -55,6 +55,7 @@ import { AccessGuard } from './services/guards/access.guard';
 import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
+import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -191,7 +192,7 @@ const appRoutes: Routes = [
     component: ProjectsComponent,
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
-    data: { 
+    data: {
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: 'estimates' },
       menuType: MenuType.Home
     },
@@ -390,6 +391,16 @@ const appRoutes: Routes = [
       import('@hcworkspace/shared/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
     data: { featureFlagGuard: { name: 'TruEst_LC_Settings', redirectTo: 'estimates' } },
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+  },
+  {
+    path: 'attachments',
+    component: AttachmentsComponent,
+    pathMatch: 'full',
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      featureFlagGuard: { name: 'TruEst_ProjectAttachments', redirectTo: 'estimates' },
+      menuType: MenuType.Home
+    },
   },
 ];
 

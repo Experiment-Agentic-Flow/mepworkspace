@@ -3,7 +3,7 @@ import { TakeoffSearchComponent } from './takeoff-search.component';
 import { EMPTY, of, ReplaySubject, Subject } from 'rxjs';
 import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
@@ -19,6 +19,7 @@ import { using } from 'jasmine-test-cases';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
+import { ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('TakeoffSearchComponent', () => {
   const estimateLineItem: EstimateLineItem = {
@@ -59,7 +60,6 @@ describe('TakeoffSearchComponent', () => {
     featureWBS$: of(false),
     lastUsedNode$: EMPTY,
     customerWbsNodes$: of(),
-    addEstimateItem() {},
     toggleManageWbsSlider() {},
     userId$: of(''),
     featureServerSideCalculations$: EMPTY,
@@ -70,17 +70,11 @@ describe('TakeoffSearchComponent', () => {
     featureNewApplicationNavigation$: EMPTY,
   };
 
-  const estimateTakeoffFacadeStub = <any>{
-    isAddTakeoffItemSliderOpened$: of(),
+  const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
+    isAddTakeoffItemSliderOpened$: EMPTY,
     selectedLineItem$: of(estimateLineItem),
-    toggleAddTakeoffItemSlider() {},
-    clearSelectedLineItem() {},
-    createLineItem() {},
-    setSelectedLineItemSize() {},
-    updateSelectedLineItemDescription() {},
     isAssemblyDescriptionUniqueError$: of(false),
-    setIsAssemblyDescriptionUniqueError() {},
-  };
+  });
 
   const estimateLineItemServiceStub = <any>{
     createEstimateLineItemFromCatalog() {},
@@ -95,6 +89,7 @@ describe('TakeoffSearchComponent', () => {
           MockComponent(ContentSearchComponent),
           MockComponent(TakeoffAddItemComponent),
           MockComponent(TakeoffAssemblyItemSearchComponent),
+          MockComponent(ManageWorkBreakdownsComponent)
         ],
         providers: [
           { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
@@ -212,6 +207,47 @@ describe('TakeoffSearchComponent', () => {
     expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
   });
 
+  it('should not show assembly or item description duplicate error message while takeoff assembly', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    spyOn(estimateTakeoffFacade, 'setIsAssemblyDescriptionUniqueError');
+    spyOn(estimateTakeoffFacade, 'setIsLineItemDescriptionUniqueError');
+    const stateService: StateService = TestBed.inject(StateService);
+    const contentProviders = [
+      {
+        providerKey: 'assemblyItemProvider',
+        getContentDetails() {
+          return EMPTY;
+        },
+        contentSearchConfig: <any>{},
+      },
+    ];
+    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
+    spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
+    spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(undefined));
+
+    const addItemSubject = new Subject();
+    const options = new ContentSearchOptions();
+    options.api = <any>{
+      events: {
+        searchItemAdded$: addItemSubject.asObservable(),
+      },
+    };
+
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    fixture.detectChanges();
+
+    const contentSearchComponent = fixture.debugElement
+      .query(By.directive(ContentSearchComponent))
+      .injector.get(ContentSearchComponent);
+    contentSearchComponent.searchReady.emit(options);
+    fixture.detectChanges();
+
+    addItemSubject.next({ providerKey: 'assemblyItemProvider', data: { id: '1' } });
+
+    expect(estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError).toHaveBeenCalledWith(false);
+    expect(estimateTakeoffFacade.setIsLineItemDescriptionUniqueError).toHaveBeenCalledWith(false);
+  });
+
   it('should NOT update the estimateLineItem if there is no selectedEstimate', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const contentProviders = [
@@ -323,9 +359,11 @@ describe('TakeoffSearchComponent', () => {
     expect(component.wbsNodes$).toBe(EMPTY);
   });
 
-  it('onEstimateLineItemSubmitted() should call addEstimateItem()', () => {
+  it('onEstimateLineItemSubmitted() should call saveLineItem()', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
+    stateService.featureWBS$ = of(true);
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const saveLineItemSpy = spyOn(estimateTakeoffFacade, 'saveLineItem');
     const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
     const estimateItem = <EstimateLineItem>{};
     const eventOject = { estimateItem: estimateItem, node: selectedNode };
@@ -336,7 +374,7 @@ describe('TakeoffSearchComponent', () => {
 
     component.onEstimateLineItemSubmitted(eventOject);
 
-    expect(addEstimateItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node);
+    expect(saveLineItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node, true);
   });
 
   it('should set selectedWbsNode$ with lastUsedNode$ when featureWBS is true', () => {
@@ -611,7 +649,7 @@ describe('TakeoffSearchComponent', () => {
     });
   });
 
-  describe(' Delete Assembly Item', () => {
+  describe('Delete Assembly Item', () => {
     it('should call the deleteAssemblyItem of facade  with assmbly item deleted', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.deleteAssemblyItem = jasmine.createSpy('deleteAssemblyItem');

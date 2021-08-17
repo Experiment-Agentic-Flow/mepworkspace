@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
@@ -9,7 +10,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       [attr.data-test-field]="cell.column.dataField"
     >
       <div *transloco="let t; read: 'source'">
-        {{ t(cell.data.catalog) }}
+        {{ t(getCatalog(cell.data)) }}
       </div>
     </div>
   `,
@@ -17,4 +18,8 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
 export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
+
+  getCatalog(lineItem: EstimateLineItem) {
+    return lineItem.isAssembly && lineItem.catalog === Catalog.Custom ? 'CustomAssembly' : lineItem.catalog;
+  }
 }

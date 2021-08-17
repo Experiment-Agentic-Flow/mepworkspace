@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { of } from 'rxjs/internal/observable/of';
 import { ScalesSettingsComponent } from './scales-settings.component';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
@@ -8,6 +8,8 @@ import DataSource from 'devextreme/data/data_source';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { StateService } from '../../application-services/state.service';
 
 describe('ScalesSettingsComponent', () => {
   let component: ScalesSettingsComponent;
@@ -19,6 +21,9 @@ describe('ScalesSettingsComponent', () => {
     createScale() {},
     openCreateScaleDialog(){},
     cancelScaleDialog(){},
+    setSelectedScale(scaleId) { },
+    deleteScale() { },
+    clearSelectedScale() { }
   };
 
   const scalesGridConfigMock = {
@@ -42,8 +47,18 @@ describe('ScalesSettingsComponent', () => {
         },
         wordWrapEnabled: false,
         hoverStateEnabled: false,
+        onSelectionChanged: undefined,
+        onRowClick: undefined
       }
     }
+  }
+
+  const confirmationDialogStub: ConfirmationDialog = <any>{
+    deleteConfirmation() { }
+  };
+
+  const stateServiceStub = {
+    region$: of(null)
   }
 
   beforeEach(async () => {
@@ -54,6 +69,8 @@ describe('ScalesSettingsComponent', () => {
         { provide: ScalesFacade, useFactory: () => scalesFacadetub },
         { provide: ScalesSettingsGridConfig, useFactory: () => scalesGridConfigMock },
         { provide: TranslocoService },
+        { provide: ConfirmationDialog, useValue: confirmationDialogStub },
+        { provide: StateService, useFactory: () => stateServiceStub }
       ]
     })
       .compileComponents();
@@ -101,9 +118,11 @@ describe('ScalesSettingsComponent', () => {
     expect(component.isScalesLoaded$).toEqual(scalesFacade.isScalesLoaded$);
   });
 
-  it('should assign scales data to gridOptions dataSource', () => {
+  it('should assign scales data to gridOptions dataSource when region is US', () => {
     const scalesFacade = TestBed.inject(ScalesFacade);
-    scalesFacade.scales$ = of([{ id: 132557, name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches", drawingLength: 5, drawingUoM: "Meters", category: "Metric" }])
+    const stateService = TestBed.inject(StateService);
+    stateService.region$ = of('CA');
+    scalesFacade.scales$ = of([{ id: 132557, name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches", drawingLength: 5, drawingUoM: "Meters", category: "Imperial" }])
 
     const fixture = TestBed.createComponent(ScalesSettingsComponent);
     const component = fixture.componentInstance;
@@ -112,6 +131,20 @@ describe('ScalesSettingsComponent', () => {
       expect(component.gridOptions.dataSource).toEqual(data);
     });
   });
+
+  it('should assign scales data to gridOptions dataSource when region is UK', waitForAsync(() => {
+    const scalesFacade = TestBed.inject(ScalesFacade);
+    const stateService = TestBed.inject(StateService);
+    scalesFacade.scales$ = of([{ id: 132557, name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches", drawingLength: 5, drawingUoM: "Meters", scaleType: "Metric" }])
+
+    stateService.region$ = of('UK');
+    const fixture = TestBed.createComponent(ScalesSettingsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    scalesFacade.scales$.subscribe(data => {
+      expect(component.gridOptions.dataSource).toEqual(data);
+    });
+  }));
 
   describe('onToolbarPreparing', () => {
     it('should add the search panel to the beginning of the toolbar', () => {
@@ -182,4 +215,111 @@ describe('ScalesSettingsComponent', () => {
       expect(expectedSpy).toHaveBeenCalled();
     });
   });
+
+  describe('onRowClick', () => {
+    it('should deselect the rows on the data grid when selectionChangedRaised is false', () => {
+      const mockEvent = {
+        component: {
+          getSelectedRowKeys() { return 'test-id' },
+          deselectRows() { }
+        }
+      };
+
+      const fixture = TestBed.createComponent(ScalesSettingsComponent);
+      const component = fixture.componentInstance;
+      component.selectionChangedRaised = false;
+      spyOn(mockEvent.component, 'getSelectedRowKeys');
+      spyOn(mockEvent.component, 'deselectRows');
+
+      component.onRowClick(mockEvent);
+
+      expect(mockEvent.component.getSelectedRowKeys).toHaveBeenCalled();
+      expect(mockEvent.component.deselectRows).toHaveBeenCalled();
+      expect(component.selectionChangedRaised).toBe(false);
+    });
+
+    it('should not deselect the rows on the data grid when selectionChangedRaised is true', () => {
+      const fixture = TestBed.createComponent(ScalesSettingsComponent);
+      const component = fixture.componentInstance;
+      component.selectionChangedRaised = true;
+      component.onRowClick(<any>{});
+      expect(component.selectionChangedRaised).toBe(false);
+    });
+  });
+
+  describe('onSelectionChanged', () => {
+    it('should call onSelectionChanged() when event.selectedRowsData have data', () => {
+      const fixture = TestBed.createComponent(ScalesSettingsComponent);
+      const component = fixture.componentInstance;
+      const event = { selectedRowsData: [{ name: 'test', id: '123' }] }
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      mepGrid.gridOptions.onSelectionChanged(event);
+      expect(component.selectionChangedRaised).toBeTruthy();
+    });
+
+    it('should call onSelectionChanged() when event.selectedRowsData have no data', () => {
+      const fixture = TestBed.createComponent(ScalesSettingsComponent);
+      const component = fixture.componentInstance;
+      const event = { selectedRowsData: [] }
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      mepGrid.gridOptions.onSelectionChanged(event);
+      expect(component.selectionChangedRaised).toBeTruthy();
+    });
+  });
+
+  describe('deleteScale', () => {
+    let confirmationDialogStub;
+    let scalesFacadeStub;
+
+    beforeEach(() => {
+      confirmationDialogStub = TestBed.inject(ConfirmationDialog);
+      scalesFacadeStub = TestBed.inject(ScalesFacade);
+      fixture = TestBed.createComponent(ScalesSettingsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      scalesFacadeStub.setSelectedScale = jasmine.createSpy('setSelectedScale');
+    });
+
+    it('should call scalesFacade.deleteScale if dialogResult is true', () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      const deleteScaleSpy = spyOn(scalesFacadeStub, 'deleteScale');
+
+      component.deleteScale();
+      fixture.detectChanges();
+
+      expect(deleteScaleSpy).toHaveBeenCalled();
+    });
+
+    it('should deselectAll if dialogResult is true', () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: { deselectAll() { } }
+        }
+      }
+      const gridSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+      component.deleteScale();
+
+      expect(gridSpy).toHaveBeenCalled();
+    });
+
+    it('should NOT call scalesFacade.deleteScale with the selectedScaleId if dialogResult is false', () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const deleteScaleSpy = spyOn(scalesFacadeStub, 'deleteScale');
+
+      component.deleteScale();
+      fixture.detectChanges();
+
+      expect(deleteScaleSpy).not.toHaveBeenCalled();
+    });
+  });
+
 });

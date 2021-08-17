@@ -7,6 +7,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
 import { DrawingRotationComponent } from './components/drawing-rotation/drawing-rotation.component';
 import { FormsModule } from '@angular/forms';
+import { FileUploadServerlessComponent } from './components/file-upload-serverless/file-upload-serverless.component';
 import { DrawingListActionsComponent } from './components/drawing-list-actions/drawing-list-actions.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
@@ -15,6 +16,10 @@ import { UniqueDrawingNameValidatorDirective } from './components/drawing-list-i
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NewDrawingListComponent } from './components/new-drawing-list/new-drawing-list.component';
+import { DxDataGridModule } from 'devextreme-angular';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @NgModule({
   imports: [
@@ -35,10 +40,13 @@ import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
     DxCheckBoxModule,
     DxButtonModule,
     NgSelectModule,
-    UtilsCommonModule
+    UtilsCommonModule,
+    DxDataGridModule,
+    SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepToolbarModule
   ],
-  declarations: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingListItemComponent, DrawingTabComponent],
-  exports: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingTabComponent],
+  declarations: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingListItemComponent, DrawingTabComponent, FileUploadServerlessComponent, NewDrawingListComponent],
+  exports: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingTabComponent, FileUploadServerlessComponent, NewDrawingListComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

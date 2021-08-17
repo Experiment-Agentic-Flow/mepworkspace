@@ -4,9 +4,12 @@ import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
 import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
+import CallbackHandler from './callback-handler';
+import Calculate from './calculate';
 import Decoration from './decoration';
 import Selector from './selector';
 import Utilities from './utilities';
+import WorkspaceUtil from './utilities.workspace';
 
 describe('Utilities', () => {
   beforeEach(() => {
@@ -20,20 +23,62 @@ describe('Utilities', () => {
     spyOn(ActiveCanvas.polygonAreaText, 'set');
     spyOn(ActiveCanvas.polygonLengthText, 'set');
 
+    spyOn(CallbackHandler, 'invokeCreateForegroundCanvasCallback');
+
     spyOn(Decoration, 'attach').and.callFake((obj, decoration) => {
       obj.decorations = [decoration];
       obj.updateDecorations = jasmine.createSpy('object.updateDecorations');
       obj.showDecorations = jasmine.createSpy('object.showDecorations');
       obj.removeDecorations = jasmine.createSpy('object.removeDecorations');
     });
+
+    spyOn(WorkspaceUtil, 'areAnnotationsInWorkspace').and.returnValue(false);
   });
 
   describe('getDetailScale', () => {
-    it('should return falsy detailScaleMultiplier if not in a workspace', () => {
+    it('should return falsy detailScaleMultiplier if are not workspaces', () => {
       // see MANTA-2858, HON-8654
       ActiveCanvas.canvas = <any>{ getObjects: jasmine.createSpy().and.returnValue([]) };
       const detailScale = Utilities.getDetailScale({});
       expect(detailScale.detailScaleMultiplier).toBeFalsy();
+    });
+
+    it('should return detailScaleMultiplier of workspace if annotation in workspace', () => {
+      (WorkspaceUtil.areAnnotationsInWorkspace as jasmine.Spy).and.returnValue(true);
+      spyOn(Calculate, 'getScaleMultiplier').and.returnValue(2.456);
+
+      const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace() as any;
+      polygonWorkspace.detailScale = {
+        screenUoM: {},
+      };
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([polygonWorkspace]);
+
+      const detailScale = Utilities.getDetailScale({});
+
+      expect(detailScale.detailScaleMultiplier).toEqual(2.456);
+      expect(detailScale.workspaceId).toEqual('test-id');
+    });
+
+    it('should return falsy detailScaleMultiplier if the workspace has not detailScale', () => {
+      (WorkspaceUtil.areAnnotationsInWorkspace as jasmine.Spy).and.returnValue(true);
+      const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace() as any;
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([polygonWorkspace]);
+
+      const detailScale = Utilities.getDetailScale({});
+      expect(detailScale.detailScaleMultiplier).toBeFalsy();
+      expect(detailScale.workspaceId).toBeFalsy();
+    });
+
+    it('should return falsy detailScaleMultiplier if annotations are not in workspace', () => {
+      const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace() as any;
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([polygonWorkspace]);
+
+      const detailScale = Utilities.getDetailScale({});
+      expect(detailScale.detailScaleMultiplier).toBeFalsy();
+      expect(detailScale.workspaceId).toBeFalsy();
     });
   });
 
@@ -239,6 +284,14 @@ describe('Utilities', () => {
       expect(ActiveCanvas.circleLengthText.set).not.toHaveBeenCalled();
 
       expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('reset active tool', () => {
+    it('should disable foreground canvas when tool is reset', () => {
+      Utilities.resetActiveTool();
+
+      expect(CallbackHandler.invokeCreateForegroundCanvasCallback).toHaveBeenCalledWith(false);
     });
   });
 });

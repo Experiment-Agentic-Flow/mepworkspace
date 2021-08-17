@@ -217,7 +217,7 @@ describe('CustomItemGridComponent', () => {
     const component = fixture.componentInstance;
     component.dataSource = <any>{};
     component.deselectRow = of(true);
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() { } } } };
     const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
 
     fixture.detectChanges();
@@ -359,7 +359,7 @@ describe('CustomItemGridComponent', () => {
   });
 
   describe('onEditingStart()', () => {
-    it('onEditingStart() of Sizes column should set sizes to  previousSize value', () => {
+    it('onEditingStart() of Sizes column should set sizes to previousSize value', () => {
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);

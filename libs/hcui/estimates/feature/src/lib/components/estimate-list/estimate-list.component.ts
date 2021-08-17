@@ -54,9 +54,11 @@ export class EstimateListComponent implements OnInit, OnDestroy {
   translationEstimates: any;
   alive = true;
   scheduledItemsFlag = false;
+  isNewEstimatesFeatureEnabled = false;
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isPopupCreated: boolean;
+  isCreateEstimatePopUpVisible: boolean;
 
   statusList: Array<{ statusKey: estimateStatus; localisedStatus: string }> = [
     { statusKey: 'Draft', localisedStatus: this.translocoService.translate('status.draft') },
@@ -82,6 +84,9 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     this.translationEstimates = translocoService.translateObject('estimates');
     this.stateService.featureScheduleItems$.pipe(takeWhile(() => this.alive)).subscribe((flagSet) => {
       this.scheduledItemsFlag = flagSet;
+    });
+    this.stateService.featureNewEstimates$.pipe(takeWhile(() => this.alive)).subscribe((flagSet) => {
+      this.isNewEstimatesFeatureEnabled = flagSet;
     });
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
@@ -142,11 +147,16 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     this.estimateViewModel = new EstimateViewModel(this.user);
     this.estimatesFacade.setEstimateCreatePopupVisibleStatus(true);
     this.isCreateEstimatePopupVisible$ = this.estimatesFacade.estimateCreatePopupVisibleStatus$;
-    this.isPopupCreated = true;
+    if(this.isNewEstimatesFeatureEnabled){
+      this.isCreateEstimatePopUpVisible = true;
+    } else{
+      this.isPopupCreated = true;
+    }
     if (this.featureWbs) {
       this.stateService.resetLastUserWbsNode();
     }
   }
+
 
   deleteEstimate(estimate: EstimateCard) {
     const result = custom({
@@ -291,5 +301,9 @@ export class EstimateListComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
+  }
+
+  onClosePopup() {
+    this.isCreateEstimatePopUpVisible = false;
   }
 }

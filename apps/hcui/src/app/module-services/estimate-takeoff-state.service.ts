@@ -1,4 +1,3 @@
-import { EstimateItemHelper } from './../services/estimate-item-helper.service';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
@@ -8,8 +7,9 @@ import { map, switchMap, takeWhile, withLatestFrom, filter } from 'rxjs/operator
 import {
   ContentProvider,
   DiscriminatorIndustry,
-  EstimateLineItem,
+  Tier,
   WbsNode,
+  WbsTreeFilter,
 } from '@hcworkspace/data-models/estimate-models';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
@@ -50,6 +50,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isCustomizeAssemblyEnabled$: Observable<boolean>;
   selectedDrawing$: Observable<Drawing>;
   featureNewApplicationNavigation$: Observable<boolean>;
+  isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
+  featureLineItemAttachments$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -58,8 +60,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private drawingFacade: DrawingsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private contentViewTypeService: ContentViewTypeService,
-    private wbsFacade: WbsFacade,
-    private estimateItemHelper: EstimateItemHelper
+    private wbsFacade: WbsFacade
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
@@ -86,12 +87,36 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.deletedWbsNodes$ = this.wbsFacade.deletedWbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
+
+    //observable used only in wbs-nodes-resolver
+    //until tree ids are set on the estimate, the tree id will be selected from wbs reference data trees using the region, industry, tier and tree name (Pro is set to WorkBreakdown4 tree name as default)
+    //TODO: HON-11026 - once the tree ids are set on the estimate, we should get the tree id/ids from the estimate => in this way we don't have to use the getWbsReferenceData selector as we already have the trees on the estimate
     this.regionIndustryReferenceTree$ = this.licenseFacade.featureWBS$.pipe(
       filter((isWbsFeatureFlag) => isWbsFeatureFlag),
-      withLatestFrom(this.estimatesFacade.selectedEstimateRegion$, this.estimatesFacade.selectedEstimateIndustry$),
+      withLatestFrom(
+        this.estimatesFacade.selectedEstimateRegion$,
+        this.estimatesFacade.selectedEstimateIndustry$,
+        this.licenseFacade.featureProWBS$,
+        this.licenseFacade.featureProFixedWBS$
+      ),
       takeWhile(() => this.alive),
-      switchMap(([_, region, industry]) => {
-        return this.wbsFacade.getWbsReferenceData(region, industry, 'Work Breakdown');
+      switchMap(([_, region, industry, featureProWBS, featureProFixedWBS]) => {
+        let tier = Tier.Base;
+        let treeName = 'Work Breakdown';
+
+        if (featureProWBS && featureProFixedWBS) {
+          tier = Tier.Pro;
+          treeName = 'WorkBreakdown4';
+        }
+
+        const wbsTreeFilter: WbsTreeFilter = {
+          region: region,
+          industry: industry,
+          tier: tier,
+          treeName: treeName,
+        };
+
+        return this.wbsFacade.getWbsReferenceData(wbsTreeFilter);
       })
     );
     this.customerForest$ = this.wbsFacade.customerForestId$;
@@ -103,21 +128,15 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
     this.isEditCustomItemsEnabled$ = this.licenseFacade.featureEditCustomItems$;
     this.isCustomizeAssemblyEnabled$ = this.licenseFacade.featureCustomizeAssembly$;
+    this.isDuplicateRowAuditTrailEnabled$ = this.licenseFacade.featureDuplicateRowAuditTrail$
 
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
-  }
-
-  prepareWbsNodeCreation(nodeName: string) {
-    this.wbsFacade.prepareNodeCreation(nodeName);
+    this.featureLineItemAttachments$ = this.licenseFacade.featureLineItemAttachments$;
   }
 
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
     this.wbsFacade.loadNodes(treesInformation);
-  }
-
-  addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode) {
-    this.estimateItemHelper.addEstimateItem(estimateLineItem, node);
   }
 
   toggleManageWbsSlider(isOpened: boolean) {

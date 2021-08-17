@@ -1,5 +1,5 @@
 import { Component, OnDestroy } from '@angular/core';
-import { ActivatedRoute, ActivationStart, NavigationEnd, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { TopBarElements } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { combineLatest } from 'rxjs';
@@ -70,8 +70,6 @@ export class WrapperAppComponent implements OnDestroy {
           this.activeMenu = this.router.url.split('/').pop();
         }
       });
-
-    document.body.style.height = document.body.style.height = 'calc(100% - 164px)';
   }
   ngOnDestroy(): void {
     this.isAlive = false;
