@@ -53,4 +53,13 @@ describe('CanvasStateService', () => {
       })
     );
   });
+  describe('enableHighlighterTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Highlighter: value } });
+        const subject = TestBed.inject(CanvasStateService);
+        expect(subject.enableHighlighterTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
 });

@@ -42,7 +42,8 @@ export const environment: IEnvironment = {
     newScales: false,
     addersElevation: false,
     settings: false,
-    dimensionTool: false
+    dimensionTool: false,
+    highlighterTool: false,
   },
   scalesURI: 'https://dev-portal.mepdevelopment.com/drawings/scales',
 };
