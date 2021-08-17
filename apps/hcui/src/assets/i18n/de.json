@@ -110,6 +110,20 @@
       "submitByDate": "Termin für die Angebotseingabe"
     }
   },
+  "projects": {
+    "create": "Erstellen",
+    "project": "Projekt",
+    "estimate": "Offerte",
+    "createProject": "Projekt erstellen",
+    "projectNameLabel": "Name",
+    "projectNamePlaceholder": "Name eingeben",
+    "projectDescription": "Bezeichnung",
+    "projectDescriptionPlaceholder": "Beschreibung eingeben",
+    "startDate": "Startdatum",
+    "endDate": "Enddatum",
+    "dateDisplayFormat": "dd.MM.yyyy",
+    "datePlaceholder": "TT.MM.JJJJ"
+  },
   "menu": {
     "drawings": "Zeichnungen",
     "systems": "Systeme",
@@ -706,7 +720,8 @@
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Hinzufügen",
-    "deleteItemAuditTrailButton": "Löschen",
+    "deleteButtonTooltip": "Artikel löschen",
+    "selectItemToDeleteAuditTrailButtonTooltip": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
     "discountMultiplierGreater": "Der Rabattfaktor muss eine Zahl grösser oder gleich 0 sein",
     "discountMultiplierARequiredValue": "Der Rabattfaktor ist ein erforderlicher Wert",
     "netPrice": "Der Nettopreis muss zwischen 0.00 und 99999.00 liegen",

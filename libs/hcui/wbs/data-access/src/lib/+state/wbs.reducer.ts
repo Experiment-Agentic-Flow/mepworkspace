@@ -17,7 +17,7 @@ export interface WbsState {
 
   //This property is populated only when an estimate line item is created
   lastCreatedNode: WbsNode;
-  additionalTreesToCreate: string[];
+  additionalTreesToCreate: { treeId: string; treeName: string }[];
   lastUsedNode: WbsNode;
   isManageWbsSliderOpened: boolean;
   isWbsUpdateInProgress: boolean;
@@ -138,7 +138,7 @@ export const reducer = createReducer(
     ...state,
     customerForest: action.forestId,
     customerTrees: [...state.customerTrees, ...action.existingTrees],
-    additionalTreesToCreate: [...state.additionalTreesToCreate, ...action.additionalTreeIdList],
+    additionalTreesToCreate: [...state.additionalTreesToCreate, ...action.additionalTreeIdNameList],
   })),
   on(WbsActions.bulkUpdateNodes, (state) => ({
     ...state,

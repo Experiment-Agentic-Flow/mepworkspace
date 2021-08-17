@@ -5,7 +5,7 @@ import { Store } from '@ngrx/store';
 import { WbsPartialState } from './wbs.reducer';
 import * as WbsActions from './wbs.actions';
 import { WbsReferenceData } from '../models/wbsReferenceData';
-import { WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { Region, Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
@@ -29,18 +29,19 @@ export class WbsFacade {
     this.store.dispatch(WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: forestId, treeId: treeId }));
   }
 
-  getWbsReferenceData(region: string, industry: string, treeName: string): Observable<WbsReferenceData> {
-    return this.store.select(wbsQuery.getWbsByRegionIndustryName, {
-      region: region,
-      industry: industry,
-      treeName: treeName,
+  getWbsReferenceData(wbsTreeFilter: WbsTreeFilter): Observable<WbsReferenceData> {
+    return this.store.select(wbsQuery.getWbsReferenceDataTree, {
+      region: wbsTreeFilter.region,
+      industry: wbsTreeFilter.industry,
+      tier: wbsTreeFilter.tier,
+      treeName: wbsTreeFilter.treeName,
     });
   }
 
-  getRegionalWbsReferenceData(region: string, treeName: string): Observable<WbsReferenceData[]> {
-    return this.store.select(wbsQuery.getWbsByRegionName, {
+  getRegionalWbsReferenceDataByTier(region: Region, tier: Tier): Observable<WbsReferenceData[]> {
+    return this.store.select(wbsQuery.getWbsByRegionTier, {
       region: region,
-      treeName: treeName,
+      tier: tier,
     });
   }
 
