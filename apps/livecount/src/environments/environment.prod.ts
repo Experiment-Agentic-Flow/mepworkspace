@@ -42,6 +42,7 @@ export const environment: IEnvironment = {
     newScales: false,
     dimensionTool: false,
     highlighterTool: false,
+    rectangularWorkspaceTool: false,
   },
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
 };
