@@ -51,10 +51,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   activeDrawing: any = {}; //Needed here
   alive = true;
   calculatedScale = null;
-  contextInfo = null;
   customItemQuantity = 0;
   activeToolbarItem = undefined;
-  displayContext = false;
   displaySelectedObjectBar = false;
   takeoffIdToDelete = null;
   estimateLineItem: EstimateLineItem = <any>{};

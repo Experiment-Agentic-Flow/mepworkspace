@@ -19,7 +19,6 @@ export default class ActiveCanvas {
   static selection = true;
   static isIsoMode = false;
   static polarMode = false;
-  static contextOpen = false;
   static detached = false;
 
   static knownLength = { value: 0, uom: { isMetric: false } };
