@@ -20,6 +20,7 @@ export class NewDrawingListGridColumnDefinition {
     cssClass: 'read-only-cell',
     allowSorting: true,
     allowEditing: true,
+    allowSearch: true,
     width: '25%'
   });
 

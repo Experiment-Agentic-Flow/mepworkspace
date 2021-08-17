@@ -29,6 +29,7 @@ import { SummaryGridColumnDefinition } from './configuration/summary-grid-column
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 import { GroupingService } from '../../services/grouping.service';
 import { FilteringService } from '../../services/filtering.service';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 
 @Component({
   selector: 'mep-summary-grid',
@@ -51,6 +52,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   private priceUpdateItems: { [key: string]: boolean } = {};
   private updatePropertyName = '';
   private isColumnFilterActive = false;
+  private allDrawings: Drawing[]  = [];
   
   constructor(
     private stateService: StateService,
@@ -133,7 +135,22 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         this.mepGrid.dxGrid?.instance.filter(filter);
       });
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
+
+    this.stateService.allDrawings$.pipe(takeWhile(() => this.isAlive)).subscribe((drawings) => {
+      this.allDrawings = drawings;
+    });
   }
+
+  loadCellLookupData = (cell) => {
+    switch (cell.column.dataField) {
+      case this.summaryGridColumnDefinition.drawing.dataField:
+        const drawing = this.allDrawings.find((drawing) => drawing.id === cell.data.key);
+        return {
+          estimateId: this.requestOptions.estimateId,
+          drawingName: drawing?.name
+        };
+    }
+  };
 
   ngOnDestroy() {
     this.isAlive = false;
@@ -336,6 +353,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     });
     this.gridOptions.extensionMethods = createExtensionMethods({
       showCellNotification: this.showCellNotification,
+      loadCellLookupData: this.loadCellLookupData,
     });
     this.gridOptions.summary = this.setupSummaryTotals();
     this.gridOptions.export = { customizeExcelCell: this.customizeExcelCell };
