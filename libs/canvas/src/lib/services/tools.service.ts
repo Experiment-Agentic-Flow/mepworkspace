@@ -107,7 +107,7 @@ export class ToolsService implements OnDestroy {
     const styleArgs = this.createStyleArgs(data);
     const toolArgs = {
       tool: this.createTakeoffArgs(data, styleArgs),
-      command: COMMAND.drawAnnotation
+      command: COMMAND.drawAnnotation,
     };
     const command = this.buildSimpleCommand(COMMAND.changeTool, toolArgs, {
       displayName: 'command: add takeoff',
@@ -799,31 +799,30 @@ export class ToolsService implements OnDestroy {
               label: this.translocoService.translate('canvas.rectangleWorkspaceLabel'),
             },
           },
-        },
-        cssIcon: 'fa fa-object-group',
-        enabled: true,
-        active: false,
-        order: 80,
-      });
+          cssIcon: 'fa fa-object-group',
+          enabled: true,
+          active: false,
+          order: 80,
+        });
 
-      tools.push({
-        id: 'canvasPolygonWorkspace',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        executeImmediately: true,
-        name: this.translocoService.translate('takeoff.footer.polygonWorkspace'),
-        tool: {
-          name: 'polygonWorkspace',
-          style: {
-            label: this.translocoService.translate('canvas.polygonWorkspaceLabel'),
+        tools.push({
+          id: 'canvasPolygonWorkspace',
+          type: TOOL_TYPE.annotation,
+          command: COMMAND.drawAnnotation,
+          category: TOOL_CATEGORY.annotations,
+          executeImmediately: true,
+          name: this.translocoService.translate('takeoff.footer.polygonWorkspace'),
+          tool: {
+            name: 'polygonWorkspace',
+            style: {
+              label: this.translocoService.translate('canvas.polygonWorkspaceLabel'),
+            },
           },
-        },
-        cssIcon: 'fa fa-draw-polygon',
-        enabled: true,
-        active: false,
-        order: 90,
-      });
+          cssIcon: 'fa fa-draw-polygon',
+          enabled: true,
+          active: false,
+          order: 90,
+        });
 
         tools.push({
           id: 'canvasToolManualCount',
