@@ -1330,16 +1330,17 @@ describe('SummaryGridComponent', () => {
       spyOnProperty(columnDefinitions, 'drawing', 'get').and.returnValue({
         dataField: 'drawingId',
       });
-    const estimateId = 'estimateId';
-    const drawings = <any>[{
-      id: 'drawingId',
-      name: 'drawing test'
-    }];
 
     const fixture = TestBed.createComponent(SummaryGridComponent);
     const component = fixture.componentInstance;
     const cell = { column: { dataField: 'drawingId',  }, data: { key: 'drawingId' } };
     const stateService = TestBed.inject(StateService);
+
+    const estimateId = 'estimateId';
+    const drawings = <any>[{
+      id: 'drawingId',
+      name: 'drawing test'
+    }];
 
     stateService.allDrawings$ = of(drawings);
     component.requestOptions.estimateId = estimateId;

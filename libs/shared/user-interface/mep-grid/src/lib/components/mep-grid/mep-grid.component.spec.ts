@@ -38,7 +38,7 @@ class MockHeaderCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
 }
 
-@Component({ selector: 'hcworkspace-mock-group-cell-template' })
+@Component({ selector: 'mep-mock-group-cell-template' })
 class MockGroupCellTemplateComponent extends BaseCellTemplateComponent {
   isGroupingApplied: boolean;
   @Input() extensionMethods: MEPExtensionMethods;
