@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { SummaryDrawingGroupingTemplateComponent } from './summary-drawing-grouping-template.component';
+import { using } from 'jasmine-test-cases';
 
 describe('SummaryDrawingGroupingTemplateComponent', () => {
   const translocoServiceStub = <any>{
@@ -20,33 +21,43 @@ describe('SummaryDrawingGroupingTemplateComponent', () => {
   });
 
   describe('groupByDrawing', () => {
-    it('loadCellLookupData() should return the estimateId and drawingName for estimates with no drawing', () => {
-        const fixture = TestBed.createComponent(SummaryDrawingGroupingTemplateComponent);
-        const component = fixture.componentInstance;
-        const rowData = { column: { dataField: 'drawingId',  }, data: { key: '1234' } };
-        const cellLookupData = { estimateId: '1234', drawingName: 'No drawing'};
+    using
+      .cases([undefined, 'No drawing'])
+      .it(
+        'getDrawingName() should return the cellLookupData.drawingName when drawingName is defined and estimateId is equal with drawingId',
+        (drawingName) => {
+          const fixture = TestBed.createComponent(SummaryDrawingGroupingTemplateComponent);
+          const component = fixture.componentInstance;
+          const rowData = { column: { dataField: 'drawingId' }, data: { key: '1234' } };
+          const cellLookupData = { estimateId: '1234', drawingName: drawingName };
 
-        const translocoServiceStub = TestBed.inject(TranslocoService);
-        spyOn(translocoServiceStub, 'translate').and.returnValue(cellLookupData.drawingName);
-    
-        spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
-    
-        const result = component.getDrawingName(rowData);
-        expect(BaseCellTemplateComponent.prototype.loadCellLookupData).toHaveBeenCalled();
-        expect(result).toEqual(cellLookupData.drawingName);
-      });
+          const translocoServiceStub = TestBed.inject(TranslocoService);
+          spyOn(translocoServiceStub, 'translate').and.returnValue(cellLookupData.drawingName);
 
-      it('loadCellLookupData() should return the drawingName for an existing drawing', () => {
+          spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
+
+          const result = component.getDrawingName(rowData);
+          expect(BaseCellTemplateComponent.prototype.loadCellLookupData).toHaveBeenCalled();
+          expect(result).toEqual(cellLookupData.drawingName);
+        }
+      );
+
+      it('getDrawingName() should return the cellLookupData.drawingName when drawingName is defined and estimateId is not equal with drawingId', () => {
         const fixture = TestBed.createComponent(SummaryDrawingGroupingTemplateComponent);
         const component = fixture.componentInstance;
         const rowData = { column: { dataField: 'drawingId',  }, data: { key: 'drawingId' } };
         const cellLookupData = { estimateId: 'estimateId', drawingName: 'Drawing 1'};
+
+        const translocoServiceStub = TestBed.inject(TranslocoService);
+        const translocoServiceSpy = spyOn(translocoServiceStub, 'translate');
     
         spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
     
         const result = component.getDrawingName(rowData);
+
         expect(BaseCellTemplateComponent.prototype.loadCellLookupData).toHaveBeenCalled();
         expect(result).toEqual(cellLookupData.drawingName);
+        expect(translocoServiceSpy).not.toHaveBeenCalled();
       });
   });
 });
