@@ -1,11 +1,12 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { takeWhile, filter, first } from 'rxjs/operators';
 import { Customer, CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-mep-customer',
   templateUrl: './mep-customer.component.html',
-  styleUrls: ['./mep-customer.component.scss']
+  styleUrls: ['./mep-customer.component.scss'],
 })
 export class MepCustomerComponent implements OnInit, OnDestroy {
   alive = true;
@@ -24,23 +25,28 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
     this.customerFacade.allCustomer$
       .pipe(
         takeWhile(() => this.alive),
-        filter(x => x.length > 0),
+        filter((x) => x.length > 0),
         first()
       )
-      .subscribe(data => {
+      .subscribe((data) => {
         this.customers = data;
       });
 
     this.customerFacade.selectedCustomer$
       .pipe(takeWhile(() => this.alive))
-      .subscribe(currentCustomer => (this.previousCustomer = currentCustomer));
+      .subscribe((currentCustomer) => (this.previousCustomer = currentCustomer));
   }
 
   ngOnInit() {
     if (this.customers) {
-      this.customers = this.customers.sort((a, b) =>
+      let sortedCustomers = _.cloneDeep(this.customers);
+      sortedCustomers.sort((a, b) =>
         a.accountName.toLowerCase().trim() > b.accountName.toLowerCase().trim() ? 1 : -1
       );
+
+      if (sortedCustomers !== this.customers) {
+        this.customers = sortedCustomers;
+      }
 
       if (!this.selectedCustomer) {
         this.selectedCustomer = this.customers[0];
