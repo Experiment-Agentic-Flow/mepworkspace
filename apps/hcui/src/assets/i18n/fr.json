@@ -381,6 +381,7 @@
     "nextTakeOff": "Suivant : Commencer la saisie",
     "calibrate": {
       "title": "Calibrer le dessin",
+      "titleWorkspace": "Calibrer l'espace de travail",
       "message": "Cliquez sur le dessin pour dessiner la distance entre deux points connus.",
       "labelUS": "Distance en pieds",
       "labelMetric": "Distance en mètres",

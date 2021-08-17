@@ -755,6 +755,26 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.startCalibration();
         expect(canvasElement.classList.add).toHaveBeenCalledWith('canvas-calibrate');
       });
+
+      it('should set pane title for drawing calibration if a workspace calibration is not pending', () => {
+        component.pendingWorkspaceCalibration = null;
+
+        component.startCalibration();
+        fixture.detectChanges();
+
+        const paneElement = fixture.debugElement.query(By.css('mep-calibrate-drawing-pane'));
+        expect(paneElement.properties['titleText']).toEqual('en.drawings.calibrate.title');
+      });
+
+      it('should set pane title for workspace calibration if pending', () => {
+        component.pendingWorkspaceCalibration = {} as SaveWorkspaceCallbackData;
+
+        component.startCalibration();
+        fixture.detectChanges();
+
+        const paneElement = fixture.debugElement.query(By.css('mep-calibrate-drawing-pane'));
+        expect(paneElement.properties['titleText']).toEqual('en.drawings.calibrate.titleWorkspace');
+      });
     });
 
     describe('onCalibrateComplete()', () => {
@@ -1320,7 +1340,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  describe(' onCanvasInputRequiredEvent()', () => {
+  describe('onCanvasInputRequiredEvent()', () => {
     describe('on "createWorkspaceCallback"', () => {
       it('should display create workspace popup', () => {
         fixture.detectChanges();
