@@ -1,17 +1,19 @@
 import { fabric } from 'fabric';
+import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import { ActiveKeys } from '../+state/active-keys';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import ActiveUser from '../+state/active-user';
 import Config from '../config/config';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
+import WorkspaceUtil from '../core/utilities.workspace';
 
 export default class ObjectEvents {
   static bindObjectEvents = function () {
@@ -48,49 +50,31 @@ export default class ObjectEvents {
 
       const objects = [args.target];
 
-      const objectsToSave = new Set();
-      objects.forEach((obj) => onObjectModified(obj, objectsToSave));
+      const modifiedObjects = new Set();
 
-      if (!args.skipSave && objectsToSave.size > 0) {
+      objects.forEach((obj) => onObjectModified(obj, modifiedObjects));
+
+      if (!args.skipSave && modifiedObjects.size > 0) {
+       
+        const objectsToSave = WorkspaceUtil.updateWorkspaceOnObjects([...modifiedObjects]);
+
         DataSerializer.saveObjects([...objectsToSave], { notify: notifyToEstimating });
       }
+      
       notifyToEstimating = false;
     }
 
     function onObjectModified(object, objectsToSave: Set<any>) {
-      if (!object || object.id === undefined || !object.canvas) {
+      if (
+        !object ||
+        object.id === undefined ||
+        !object.canvas ||
+        object.groupType === AnnotationsConstants.GROUP_TYPE.calibrationLine
+      ) {
         return;
       }
 
-      if (object.type === 'rect' || object.type === 'rectangleWorkspace') {
-        object.resizeToScale();
-        const newDimensions = Calculate.getRectanglePerimeterAndArea(
-          object.width,
-          object.height,
-          object.detailScaleMultiplier
-        );
-
-        object
-          .set('rawLength', newDimensions.rawLength)
-          .set('length', newDimensions.calcLength)
-          .set('area', newDimensions.area);
-      }
-
-      if (object.type === 'circle') {
-        object.resizeToScale();
-        Calculate.setCircleDimensions(object, object.radius);
-      }
-
-      if (object.type === 'polygon') {
-        object.resizeToScale();
-        Calculate.setAndRenderPolygonArea(object);
-        Calculate.setAndRenderPolygonPerimeter(object);
-      }
-
-      if (object.type === 'polygonCircle' && object.groupType === 'polygonCircle') {
-        Calculate.setAndRenderPolygonArea(object.polygon);
-        Calculate.setAndRenderPolygonPerimeter(object.polygon);
-      }
+      setObjectDimensions(object);
 
       notifyToEstimating ||= object.groupType === 'connectedLine';
 
@@ -546,6 +530,42 @@ export default class ObjectEvents {
         (obj.groupType === 'polygonWorkspaceCircle' && obj.type === 'polygonWorkspaceCircle') ||
         (obj.groupType === 'polygonCircle' && obj.type === 'polygonCircle')
       );
+    }
+
+    function setObjectDimensions(object: any) {
+      if (!object) {
+        return;
+      }
+
+      if (object.type === 'rect' || object.type === 'rectangleWorkspace') {
+        object.resizeToScale();
+        const newDimensions = Calculate.getRectanglePerimeterAndArea(
+          object.width,
+          object.height,
+          object.detailScaleMultiplier
+        );
+
+        object
+          .set('rawLength', newDimensions.rawLength)
+          .set('length', newDimensions.calcLength)
+          .set('area', newDimensions.area);
+      }
+
+      if (object.type === 'circle') {
+        object.resizeToScale();
+        Calculate.setCircleDimensions(object, object.radius);
+      }
+
+      if (object.type === 'polygon') {
+        object.resizeToScale();
+        Calculate.setAndRenderPolygonArea(object);
+        Calculate.setAndRenderPolygonPerimeter(object);
+      }
+
+      if (object.type === 'polygonCircle' && object.groupType === 'polygonCircle') {
+        Calculate.setAndRenderPolygonArea(object.polygon);
+        Calculate.setAndRenderPolygonPerimeter(object.polygon);
+      }
     }
   };
 }

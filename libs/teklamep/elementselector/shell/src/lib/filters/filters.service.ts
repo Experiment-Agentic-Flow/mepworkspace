@@ -8,6 +8,7 @@ import { Observable, of } from 'rxjs';
 import * as util from '@hcworkspace/teklamep/elementselector/util';
 import { FilterItem } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { RoundShape, ductCategories, pipeCategories } from '@hcworkspace/teklamep/elementselector/util';
 
 @Injectable({
   providedIn: 'root',
@@ -16,12 +17,15 @@ export class FiltersService {
   constructor() {}
 
   loadCategories(discipline: string, currentShape: FilterItem): Observable<any> {
-    const shapesList = [...util.shapes.keys()];
+    let categoriesList = null;
+    if (UserConfig.Category && UserConfig.Category === UserConfig.OpenMode) {
+      const fittingsMap =
+        discipline === UserConfig.PipeDiscipline || currentShape.name === RoundShape ? pipeCategories : ductCategories;
+      categoriesList = Array.from(fittingsMap.keys());
+    } else {
+      categoriesList = util.shapes.get(currentShape.id);
+    }
 
-    const shape =
-      discipline === UserConfig.PipeDiscipline ? shapesList.find((value) => value === 'Round') : currentShape.id;
-
-    const categoriesList = util.shapes.get(shape);
     const defaultFitting = categoriesList[0];
     return of({ categoriesList, defaultFitting });
   }

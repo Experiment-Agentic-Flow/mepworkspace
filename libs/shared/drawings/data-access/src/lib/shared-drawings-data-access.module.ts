@@ -18,7 +18,9 @@ export class SharedDrawingsDataAccessModule {
   static forRoot(config: DrawingsDataAccessConfig): ModuleWithProviders<SharedDrawingsDataAccessModule> {
     return {
       ngModule: SharedDrawingsDataAccessModule,
-      providers: [{ provide: DrawingsDataAccessConfig, useValue: config }]
+      providers: [
+        { provide: DrawingsDataAccessConfig, useValue: config }
+      ]
     };
   }
 }
