@@ -5,8 +5,11 @@
   ::ng-deep .dx-datagrid-header-panel {
     border: 1px solid $col_gray_half;
     border-bottom: none;
-    padding: 4px 4px;
   }
+  ::ng-deep  #createContainer{
+    padding: 0px 6px;
+    margin: 0px;
+   }
   ::ng-deep tr.dx-row.dx-header-row td.dx-editor-cell {
     background-color: $col_gray_half;
   }
