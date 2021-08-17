@@ -206,4 +206,13 @@ describe('MepCustomerComponent', () => {
 
     expect(component.customers[0].accountId).toEqual('1');
   });
+
+  it('should not select the first customer initially if it is already set', () => {
+    fixture = TestBed.createComponent(MepCustomerComponent);
+    component = fixture.componentInstance;
+    component.selectedCustomer = <any>{};
+    fixture.detectChanges();
+
+    expect(component.selectedCustomer).toEqual(<any>{});
+  });
 });
