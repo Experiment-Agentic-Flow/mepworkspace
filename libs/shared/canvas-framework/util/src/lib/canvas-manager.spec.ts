@@ -4,6 +4,7 @@ import ActiveCanvas from './+state/active-canvas';
 import ActiveTool from './+state/active-tool';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
+import Constants from './config/constants';
 import CallbackHandler from './core/callback-handler';
 import Connection from './core/connection';
 import Selector from './core/selector';
@@ -62,6 +63,8 @@ describe('Canvas Manager', () => {
     spyOn(ActiveCanvas.foregroundCanvas, 'zoomToPoint');
     spyOn(ActiveCanvas.canvas, 'setPosition');
     spyOn(ActiveCanvas.foregroundCanvas, 'setPosition');
+    spyOn(ActiveCanvas.canvas, 'fire');
+    spyOn(ActiveCanvas.foregroundCanvas, 'fire');
 
     spyOn(ActiveCanvas.canvas, 'requestRenderAll');
     spyOn(ActiveCanvas.foregroundCanvas, 'requestRenderAll');
@@ -334,14 +337,12 @@ describe('Canvas Manager', () => {
         angle: 20,
         height: 10,
         width: 10,
-        calcCoords: jasmine
-          .createSpy('fabric.Image.calcCoords')
-          .and.returnValue({
-            br: { x: 100, y: 150 },
-            tl: { x: 200, y: 250 },
-            bl: { x: 300, y: 350 },
-            tr: { x: 400, y: 450 },
-          }),
+        calcCoords: jasmine.createSpy('fabric.Image.calcCoords').and.returnValue({
+          br: { x: 100, y: 150 },
+          tl: { x: 200, y: 250 },
+          bl: { x: 300, y: 350 },
+          tr: { x: 400, y: 450 },
+        }),
       };
 
       ActiveCanvas.canvas.backgroundImage = backgroundImage;
@@ -394,7 +395,7 @@ describe('Canvas Manager', () => {
 
       canvasManager.setPosition(settings);
 
-      var delta = new fabric.Point(-settings.x, -settings.y);
+      const delta = new fabric.Point(-settings.x, -settings.y);
 
       expect(ActiveCanvas.canvas.setZoom).toHaveBeenCalledWith(settings.scale);
       expect(ActiveCanvas.foregroundCanvas.setZoom).toHaveBeenCalledWith(settings.scale);
@@ -421,5 +422,30 @@ describe('Canvas Manager', () => {
         height: 150,
       });
     });
+  });
+
+  describe('cancel run', () => {
+    [true, false].forEach((value) => 
+      it(`it should fire cancel run for each canvas with isExternal ${value}`, () => {
+        canvasManager.cancelRun(value);
+
+        expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, value);
+        expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, value);
+      })
+    );
+  });
+
+  describe('end run', () => {
+    [true, false].forEach((value) => 
+      it(`it should fire end run for each canvas with continueRun ${value}`, () => {
+        canvasManager.endRun(value);
+
+        const lastEventAnnotationCanvas = (ActiveCanvas.canvas.fire as jasmine.Spy).calls.mostRecent().args[0];
+        const lastEventForegroundCanvas = (ActiveCanvas.foregroundCanvas.fire as jasmine.Spy).calls.mostRecent().args[0];
+
+        expect(lastEventAnnotationCanvas).toBe(Constants.EVENTS.endRun, value);
+        expect(lastEventForegroundCanvas).toBe(Constants.EVENTS.endRun, value);
+      })
+    );
   });
 });

@@ -1258,6 +1258,7 @@ export class CanvasManager implements IMEPCanvas {
   endRun(continueRun: boolean) {
     this.changeMode({ name: 'Select' });
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
+    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
   }
 
   sendElevationChange(elevation: number) {
@@ -1287,6 +1288,7 @@ export class CanvasManager implements IMEPCanvas {
   cancelRun(isExternal: boolean) {
     CallbackHandler.invoke({ name: Constants.CALLBACK.closeContextMenuCallBack, type: 'notify', data: {} });
     ActiveCanvas.canvas.fire(Constants.EVENTS.cancelRun, isExternal);
+    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.cancelRun, isExternal);
   }
 
   setUoMList(uomList: any) {
