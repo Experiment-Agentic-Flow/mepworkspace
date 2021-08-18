@@ -13,6 +13,7 @@ export class SharedUserSettingsStateService extends StateService {
   allSymbolPoints$;
   selectedSymbolPointIds$;
   enableNewScalesFeature$: Observable<boolean>;
+  enableAddersElevationFeature$:  Observable<boolean>;
 
   constructor(
     private symbolPointsFacade: SymbolPointsFacade,
@@ -24,6 +25,7 @@ export class SharedUserSettingsStateService extends StateService {
     this.allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
     this.selectedSymbolPointIds$ = this.symbolPointsFacade.selectedSymbolPointIds$;
     this.enableNewScalesFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales));
+    this.enableAddersElevationFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
   }
   public loadAllSymbolPoints() {
     this.symbolPointsFacade.loadSymbolPoints();

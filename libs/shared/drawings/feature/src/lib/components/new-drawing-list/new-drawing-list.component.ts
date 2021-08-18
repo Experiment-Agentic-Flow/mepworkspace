@@ -55,11 +55,18 @@ export class NewDrawingListComponent implements OnInit {
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.selection.showCheckBoxesMode = 'always';
     this.gridOptions.hoverStateEnabled = true;
+    this.gridOptions.searchPanel = {
+      visible: true,
+      width: 240,
+      placeholder: this.translocoService.translate('drawingsFeature.newDrawingList.search'),
+    };
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
   }
 
   onToolbarPreparing(e) {
-    const items: [{ location: string; template: string; text?: string; }] = e.toolbarOptions.items;
+    const items: [{ location: string; template: string; text?: string; name?: string }] = e.toolbarOptions.items;
+    const index = items.findIndex(item => item.name === 'searchPanel');
+    items[index].location = 'before';
     items.unshift(
       {
         location: 'after',

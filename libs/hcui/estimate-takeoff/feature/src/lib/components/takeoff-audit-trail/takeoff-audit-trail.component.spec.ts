@@ -1,11 +1,11 @@
-import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
+import { MockComponent } from 'ng-mocks';
+import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
-import { MockComponent } from 'ng-mocks';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
@@ -85,10 +85,10 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   describe('onRemoveRow', () => {
-    it('should emit removeRow event with the estimateLineitem', () => {        
+    it('should emit removeRow event with the estimateLineitem', () => {
       const eventMock = <any>{
-        id: "123456",
-        itemDescription: "Test description"       
+        id: '123456',
+        itemDescription: 'Test description',
       };
 
       const removeRowSpy = spyOn(component.removeRow, 'emit');
@@ -99,6 +99,4 @@ describe('TakeoffAuditTrailComponent', () => {
       expect(removeRowSpy).toHaveBeenCalledWith(eventMock);
     });
   });
-  
-
 });
