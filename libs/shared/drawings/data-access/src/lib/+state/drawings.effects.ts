@@ -227,14 +227,23 @@ export class DrawingsEffects {
   });
 
   @Effect()
-  saveCalibratedDrawingScales$ = this.dataPersistence.fetch(DrawingsActionTypes.SaveCalibratedDrawingScale, {
-    run: (action: SaveCalibratedDrawingScale, state: DrawingsState) => {
-      return this.scalesService.saveScale(action.calibratedScale).pipe(map((data) => new CalibratedScaleSaved(data)));
-    },
-    onError: (action: SaveCalibratedDrawingScale, error) => {
-      return new SaveCalibratedDrawingScaleError(error);
-    },
-  });
+  saveCalibratedDrawingScale$ = this.actions$.pipe(
+    ofType<SaveCalibratedDrawingScale>(DrawingsActionTypes.SaveCalibratedDrawingScale),
+    withLatestFrom(this.stateService.enableNewScales$),
+    concatMap(([action, enableNewDrawingList]) => {
+      if (enableNewDrawingList) {
+        return this.drawingService.updateDrawingFullScale(action.calibratedScale.drawingId, action.calibratedScale).pipe(
+          map((data) => new CalibratedScaleSaved(action.calibratedScale)),
+          catchError((error) => of(new SaveCalibratedDrawingScaleError(error)))
+        );
+      } else {
+        return this.scalesService.saveScale(action.calibratedScale).pipe(
+          map((data) => new CalibratedScaleSaved(data)),
+          catchError((error) => of(new SaveCalibratedDrawingScaleError(error)))
+        );
+      }
+    })
+  );
 
   // Conversion Serverless
   @Effect()
