@@ -5,8 +5,11 @@
   ::ng-deep .dx-datagrid-header-panel {
     border: 1px solid $col_gray_half;
     border-bottom: none;
-    padding: 4px 4px;
   }
+  ::ng-deep  #createContainer{
+    padding: 0 6px;
+    margin: 0;
+   }
   ::ng-deep tr.dx-row.dx-header-row td.dx-editor-cell {
     background-color: $col_gray_half;
   }
@@ -39,6 +42,19 @@
       & div.dx-template-wrapper {
         background-color: $col_white;
       }
+    }
+  }
+  
+  // search box styles
+  ::ng-deep .dx-texteditor.dx-state-focused {
+    border: 1px solid $col_gray_1;
+  }
+  ::ng-deep .dx-texteditor.dx-state-hover {
+    border: 1px solid $col_gray_1;
+  }
+  ::ng-deep .dx-datagrid .dx-clear-button-area .dx-icon-clear {
+    &:hover {
+      color: $col_gray_8;
     }
   }
 }
