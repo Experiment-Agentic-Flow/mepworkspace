@@ -10,6 +10,7 @@ import { HarcodedUserTables } from '../repositories/harcoded-user-tables.reposit
 import * as HangersInitializeActions from './hangers-initialize.actions';
 import * as HangersStatusActions from './hangers-status.actions';
 import * as HangersStartActions from './hangers-start.actions';
+import * as HangersApplyModelActions from './hangers-apply-model.actions';
 
 export const HANGERS_FEATURE_KEY = 'hangers';
 
@@ -27,6 +28,8 @@ export interface HangersState {
   tables: Table[];
   distributionPreferences: DistributionPreferences;
   validSelection: boolean;
+  spinnerLabel: string;
+  spinnerVisible: boolean;
 }
 
 export interface HangersPartialState {
@@ -52,6 +55,8 @@ export const initialHangersState: HangersState = {
   hangersOptionsLoaded: false,
   distributionPreferences: { equalDistances: false, distanceFromFitting: 250, tableId: HarcodedUserTables.Table.id },
   validSelection: false,
+  spinnerLabel: '',
+  spinnerVisible: false
 };
 
 export class HangersOptions {
@@ -87,11 +92,27 @@ const reducerHangers = createReducer(
       progressStatus: 'Canceled',
     };
   }),
-  on(HangersInitializeActions.InitPlaceDistributionSuccess, (state, { accessToken, sessionId }) => {
+  on(HangersInitializeActions.InitPlaceDistributionSuccess, (state, { accessToken, sessionId, spinnerLabel, spinnerVisible}) => {
     return {
       ...state,
       accessToken,
       sessionId,
+      spinnerLabel: spinnerLabel,
+      spinnerVisible: spinnerVisible
+    };
+  }),
+  on(HangersApplyModelActions.StartApplyModel, (state, { spinnerLabel, spinnerVisible}) => {
+    return {
+      ...state,
+      spinnerLabel: spinnerLabel,
+      spinnerVisible: spinnerVisible
+    };
+  }),
+  on(HangersApplyModelActions.ApplyModelIgnore, (state, { spinnerLabel, spinnerVisible}) => {
+    return {
+      ...state,
+      spinnerLabel: spinnerLabel,
+      spinnerVisible: spinnerVisible
     };
   }),
   on(HangersInitializeActions.InitPreferencesSuccess, (state, { distributionPreferences }) => {
