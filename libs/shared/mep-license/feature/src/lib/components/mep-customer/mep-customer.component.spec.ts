@@ -20,37 +20,38 @@ describe('MepCustomerComponent', () => {
       expiration: undefined,
       licenseState: 0,
       sku: undefined,
-      uuid: undefined
+      uuid: undefined,
     } as Customer);
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(
+    waitForAsync(() => {
+      const licenseFacade = {
+        sameCustomerSelection() {},
+        newCustomerSelection() {},
+      };
+      const customerFacade = {
+        allCustomer$: of(<any>[{}]),
+        selectedCustomer$: EMPTY,
+      };
 
-    const licenseFacade = {
-      sameCustomerSelection() {},
-      newCustomerSelection() {}
-    };
-    const customerFacade = {
-      allCustomer$: of(<any>[{}]),
-      selectedCustomer$: EMPTY,
-    };
-
-    TestBed.configureTestingModule({
-      declarations: [MepCustomerComponent],
-      imports: [
-        DevextremeTestDoublesModule,
-        TranslocoTestingModule,
-        CommonModule,
-        NgSelectModule,
-        FormsModule,
-        UtilsCommonModule
-      ],
-      providers: [
-        { provide: CustomerFacade, useFactory: () => customerFacade },
-        { provide: LicenseFacade, useFactory: () => licenseFacade },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ]
-    }).compileComponents();
-  }));
+      TestBed.configureTestingModule({
+        declarations: [MepCustomerComponent],
+        imports: [
+          DevextremeTestDoublesModule,
+          TranslocoTestingModule,
+          CommonModule,
+          NgSelectModule,
+          FormsModule,
+          UtilsCommonModule,
+        ],
+        providers: [
+          { provide: CustomerFacade, useFactory: () => customerFacade },
+          { provide: LicenseFacade, useFactory: () => licenseFacade },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        ],
+      }).compileComponents();
+    })
+  );
 
   it('should create', () => {
     fixture = TestBed.createComponent(MepCustomerComponent);
@@ -79,8 +80,24 @@ describe('MepCustomerComponent', () => {
     expect(component.customers[2].accountName).toEqual('cTest');
   });
 
+  it('should sort companies by accountName and select the first one', () => {
+    const customer0 = newCustomer('0');
+    customer0.accountName = 'bTest';
+    const customer1 = newCustomer('1');
+    customer1.accountName = 'aTest';
+    const customerArray = new Array<Customer>(customer0, customer1);
+    const customerFacade = TestBed.inject(CustomerFacade);
+    customerFacade.allCustomer$ = of(customerArray);
+
+    fixture = TestBed.createComponent(MepCustomerComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.selectedCustomer).toEqual(customer1);
+  });
+
   it('should trigger mousedownEvent onSelectClicked and localName is ng-select', () => {
-    const dispatchEventFunction = event => {};
+    const dispatchEventFunction = (event) => {};
     const event = { target: { localName: 'ng-select', firstElementChild: { dispatchEvent: dispatchEventFunction } } };
     const eventSpy = spyOn(event.target.firstElementChild, 'dispatchEvent');
 
@@ -93,7 +110,7 @@ describe('MepCustomerComponent', () => {
   });
 
   it('should NOT trigger mousedownEvent onSelectClicked and localName is NOT ng-select', () => {
-    const dispatchEventFunction = event => {};
+    const dispatchEventFunction = (event) => {};
     const event = { target: { localName: 'test', firstElementChild: { dispatchEvent: dispatchEventFunction } } };
     const eventSpy = spyOn(event.target.firstElementChild, 'dispatchEvent');
 
@@ -171,5 +188,14 @@ describe('MepCustomerComponent', () => {
     customersSource.next([newCustomer('2')]);
 
     expect(component.customers[0].accountId).toEqual('1');
+  });
+
+  it('should not select the first customer initially if it is already set', () => {
+    fixture = TestBed.createComponent(MepCustomerComponent);
+    component = fixture.componentInstance;
+    component.selectedCustomer = <any>{};
+    fixture.detectChanges();
+
+    expect(component.selectedCustomer).toEqual(<any>{});
   });
 });
