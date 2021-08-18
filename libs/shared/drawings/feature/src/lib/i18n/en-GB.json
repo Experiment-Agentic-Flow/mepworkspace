@@ -44,6 +44,7 @@
     "scale": "Scale",
     "uploaded": "Uploaded",
     "uploadDrawing": "Upload Drawing",
-    "dateFormat": "dd/MM/yyyy"
+    "dateFormat": "dd/MM/yyyy",
+    "search": "Search"
   }
 }

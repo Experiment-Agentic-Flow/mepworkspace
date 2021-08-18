@@ -19,6 +19,7 @@ import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { using } from 'jasmine-test-cases';
 import { MepAuthenticateFacade, mepAuthenticateQuery, MepAuthenticateState, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { hot } from 'jasmine-marbles';
 
 @Component({ template: '' })
 class FakeComponent { }
@@ -243,11 +244,7 @@ describe('SettingsMenuComponent', () => {
 
     fixture = TestBed.createComponent(SettingsMenuComponent);
     component = fixture.componentInstance;
-
-    component.featureToggleData$ = <Observable<FeatureToggleData>>of(<any>{
-     TruEst_LC_Settings: true
-    });
-
+    component.isSettingsEnabled$ = of(true);
     fixture.detectChanges();
     const graphicalTakeoffSettings: HTMLElement = fixture.debugElement.nativeElement.querySelector('#graphicalTakeoffSettingsMenuLink');
     expect(graphicalTakeoffSettings).toBeTruthy();
@@ -257,10 +254,7 @@ describe('SettingsMenuComponent', () => {
 
     fixture = TestBed.createComponent(SettingsMenuComponent);
     component = fixture.componentInstance;
-
-    component.featureToggleData$ = <Observable<FeatureToggleData>>of(<any>{
-     TruEst_LC_Settings: false
-    });
+    component.isSettingsEnabled$ = of(false);
 
     fixture.detectChanges();
     const graphicalTakeoffSettings: HTMLElement = fixture.debugElement.nativeElement.querySelector('#graphicalTakeoffSettingsMenuLink');
@@ -602,5 +596,18 @@ describe('SettingsMenuComponent', () => {
     expect(userSettings).toBeTruthy();
     expect(menuItemsUnderUserSettingsCog.length).toBe(1);
     expect(menuItemsUnderUserSettingsCog[0].nativeElement.id).toBe('termsMenuLink');
+  });
+
+  describe('isSettingsEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Settings: value } });
+        fixture = TestBed.createComponent(SettingsMenuComponent);
+        component = fixture.componentInstance;
+
+        expect(component.isSettingsEnabled$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 });
