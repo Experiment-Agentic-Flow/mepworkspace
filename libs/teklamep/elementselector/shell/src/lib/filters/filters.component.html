@@ -56,8 +56,8 @@
         (onItemClick)="selectShape($event)"
         (onInput)="inputValueChange($event, shapes)"
         showClearButton="true"
-        (onFocusOut)="resetSearchTextOnCloseDropdown(shapes, currentShape)"
-        (onClosed)="resetSearchTextOnCloseDropdown(shapes, currentShape)"
+        (onFocusOut)="resetSearchTextOnCloseDropdown(shape, currentShape)"
+        (onClosed)="resetSearchTextOnCloseDropdown(shape, currentShape)"
         (onKeyUp)="openList($event)"
       >
       </dx-select-box>
