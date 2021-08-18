@@ -5,7 +5,7 @@ import {
   SizeCellTemplateComponent,
   SizeEditCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AsyncRule } from 'devextreme/ui/validation_engine';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -20,6 +20,7 @@ describe('CustomItemGridColumnDefinition', () => {
       providers: [
         CustomItemGridColumnDefinition,
         { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });
@@ -35,9 +36,7 @@ describe('CustomItemGridColumnDefinition', () => {
         expected: {
           dataField: 'itemDescription',
           alignment: 'left',
-          validationRules: [
-            { type: 'required', message: 'caption', },
-          ],
+          validationRules: [{ type: 'required', message: 'caption' }],
         },
       },
       { propertyName: 'material', expected: { dataField: 'material', alignment: 'left' } },
@@ -122,8 +121,7 @@ describe('CustomItemGridColumnDefinition', () => {
         Object.keys(testData.expected).forEach((key) => {
           if (key === 'validationRules') {
             expect(definitions[testData.propertyName][key]).toEqual(jasmine.arrayContaining(testData.expected[key]));
-          }
-          else {
+          } else {
             expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
           }
         });
@@ -136,7 +134,9 @@ describe('CustomItemGridColumnDefinition', () => {
     estimateLineItemService.customItemExists = jasmine.createSpy('customItemExists').and.returnValue(of());
 
     const customItemGridColumnDefinition = TestBed.inject(CustomItemGridColumnDefinition);
-    const asyncRule = customItemGridColumnDefinition.itemDescription.validationRules.find(rule => rule.type === 'async') as AsyncRule;
+    const asyncRule = customItemGridColumnDefinition.itemDescription.validationRules.find(
+      (rule) => rule.type === 'async'
+    ) as AsyncRule;
     asyncRule.validationCallback({ data: { itemId: 'item-id', estimateId: 'estimate-id' }, value: 'new-value' });
 
     expect(estimateLineItemService.customItemExists).toHaveBeenCalledWith('item-id', 'estimate-id', 'new-value');

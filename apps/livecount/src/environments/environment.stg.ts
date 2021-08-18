@@ -40,7 +40,11 @@ export const environment: IEnvironment = {
     copyPasteAnnotations: false,
     drawingList: false,
     newScales: false,
+    addersElevation: false,
+    settings: false,
     dimensionTool: false,
+    highlighterTool: false,
+    rectangularWorkspaceTool: false,
   },
   scalesURI: 'https://dev-portal.mepdevelopment.com/drawings/scales',
 };

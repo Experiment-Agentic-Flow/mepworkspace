@@ -6,6 +6,8 @@ import { DxTabPanelModule } from 'devextreme-angular';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CanvasSettingsComponent } from './canvas-settings.component';
 import { SimpleChange } from '@angular/core';
+import { StateService } from '../../application-services/state.service';
+import { of } from 'rxjs';
 
 describe('CanvasSettingsComponent', () => {
   let component: CanvasSettingsComponent;
@@ -17,6 +19,12 @@ describe('CanvasSettingsComponent', () => {
     showOnCanvas: true
   }
 
+  const stateServiceStub = {
+    get enableAddersElevationFeature$() {
+      return of(true);
+    }
+  };
+  
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -29,7 +37,9 @@ describe('CanvasSettingsComponent', () => {
       declarations: [CanvasSettingsComponent],
       providers: [
         FormBuilder,
-        { provide: FormBuilder, useFactory: () => formBuilder }]
+        { provide: FormBuilder, useFactory: () => formBuilder },
+        { provide: StateService, useFactory: () => stateServiceStub }
+      ]
     })
       .compileComponents();
   });
