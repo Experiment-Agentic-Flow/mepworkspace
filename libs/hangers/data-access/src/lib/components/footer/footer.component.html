@@ -18,11 +18,11 @@
   >
   </hcworkspace-button>
   
-  <div *ngIf="true" class="spinner-container" >
+  <div *ngIf="spinnerVisible" class="spinner-container" >
     <div>
       <mat-spinner [diameter]="16"></mat-spinner>
     </div>
-    <p class="text">Processing distribution</p>
+    <p class="text">{{spinnerLabel}}</p>
   </div>
 
   
