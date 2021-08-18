@@ -750,7 +750,7 @@ export class ToolsService implements OnDestroy {
       order: 13, // TODO: order is not used
     });
 
-    if (this.showLiveCountFeatures) {
+    if (this.enableDimensionTool) {
       tools.push({
         id: 'canvasToolDimensionLine',
         type: TOOL_TYPE.annotation,
@@ -764,123 +764,107 @@ export class ToolsService implements OnDestroy {
         active: false,
         order: 19,
       });
+    }
 
-      if (this.enableDimensionTool) {
-        tools.push({
-          id: 'canvasToolDimensionLine',
-          type: TOOL_TYPE.annotation,
-          command: COMMAND.drawAnnotation,
-          category: TOOL_CATEGORY.annotations,
-          executeImmediately: true,
-          name: this.translocoService.translate('takeoff.footer.dimension'),
-          tool: { name: CANVAS_OBJECT_GROUP_TYPE.dimensionLine },
-          cssIcon: 'fas fa-ruler-combined',
-          enabled: true,
-          active: false,
-          order: 19,
-        });
-      }
+    if (this.enableHighlighterTool) {
+      tools.push({
+        id: 'canvasHighlighterLine',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.highlighter'),
+        tool: { name: CANVAS_OBJECT_GROUP_TYPE.highlighterLine },
+        cssIcon: 'fas fa-highlighter',
+        enabled: true,
+        active: false,
+        order: 181,
+      });
+    }
 
-      if (this.enableHighlighterTool) {
-        tools.push({
-          id: 'canvasHighlighterLine',
-          type: TOOL_TYPE.annotation,
-          command: COMMAND.drawAnnotation,
-          category: TOOL_CATEGORY.annotations,
-          executeImmediately: true,
-          name: this.translocoService.translate('takeoff.footer.highlighter'),
-          tool: { name: CANVAS_OBJECT_GROUP_TYPE.highlighterLine },
-          cssIcon: 'fas fa-highlighter',
-          enabled: true,
-          active: false,
-          order: 181,
-        });
-      }
-
-      if (this.enableRectangularWorkspaceTool) {
-        tools.push({
-          id: 'canvasRectangleWorkspace',
-          type: TOOL_TYPE.annotation,
-          command: COMMAND.drawAnnotation,
-          category: TOOL_CATEGORY.annotations,
-          executeImmediately: true,
-          name: this.translocoService.translate('takeoff.footer.rectangleWorkspace'),
-          tool: {
-            name: 'rectangleWorkspace',
-            style: {
-              label: this.translocoService.translate('canvas.rectangleWorkspaceLabel'),
-            },
+    if (this.enableRectangularWorkspaceTool) {
+      tools.push({
+        id: 'canvasRectangleWorkspace',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.rectangleWorkspace'),
+        tool: {
+          name: 'rectangleWorkspace',
+          style: {
+            label: this.translocoService.translate('canvas.rectangleWorkspaceLabel'),
           },
-          cssIcon: 'fa fa-object-group',
-          enabled: true,
-          active: false,
-          order: 80,
-        });
-      }
+        },
+        cssIcon: 'fa fa-object-group',
+        enabled: true,
+        active: false,
+        order: 80,
+      });
+    }
 
-      if (this.showLiveCountFeatures) {
-        tools.push({
-          id: 'canvasPolygonWorkspace',
-          type: TOOL_TYPE.annotation,
-          command: COMMAND.drawAnnotation,
-          category: TOOL_CATEGORY.annotations,
-          executeImmediately: true,
-          name: this.translocoService.translate('takeoff.footer.polygonWorkspace'),
-          tool: {
-            name: 'polygonWorkspace',
-            style: {
-              label: this.translocoService.translate('canvas.polygonWorkspaceLabel'),
-            },
+    if (this.showLiveCountFeatures) {
+      tools.push({
+        id: 'canvasPolygonWorkspace',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.polygonWorkspace'),
+        tool: {
+          name: 'polygonWorkspace',
+          style: {
+            label: this.translocoService.translate('canvas.polygonWorkspaceLabel'),
           },
-          cssIcon: 'fa fa-draw-polygon',
-          enabled: true,
-          active: false,
-          order: 90,
-        });
+        },
+        cssIcon: 'fa fa-draw-polygon',
+        enabled: true,
+        active: false,
+        order: 90,
+      });
 
-        tools.push({
-          id: 'canvasToolManualCount',
-          type: TOOL_TYPE.annotation,
-          command: COMMAND.drawAnnotation,
-          category: TOOL_CATEGORY.annotations,
-          executeImmediately: true,
-          name: this.translocoService.translate('takeoff.footer.count'),
-          tool: {
-            name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
-            isAddition: false,
-            groupId: '',
-          },
-          cssIcon: 'fas fa-grip-horizontal',
-          enabled: true,
-          active: false,
-          hotkey: KEY_BINDING_ACTION.count,
-          order: 9,
-          //takeoff: true,
-        });
+      tools.push({
+        id: 'canvasToolManualCount',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.count'),
+        tool: {
+          name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+          isAddition: false,
+          groupId: '',
+        },
+        cssIcon: 'fas fa-grip-horizontal',
+        enabled: true,
+        active: false,
+        hotkey: KEY_BINDING_ACTION.count,
+        order: 9,
+        //takeoff: true,
+      });
 
-        tools.push({
-          // Length Annotation Tool
-          id: 'canvasToolLength',
-          type: TOOL_TYPE.annotation,
-          command: COMMAND.drawAnnotation,
-          category: TOOL_CATEGORY.annotations,
-          executeImmediately: true,
-          name: this.translocoService.translate('takeoff.footer.length'),
-          tool: {
-            name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
-            isAddition: false,
-            groupId: '',
-            hoverCursor: 'default',
-          },
-          cssIcon: 'fas fa-share-alt',
-          svgIcon: null,
-          enabled: true,
-          active: false,
-          hotkey: KEY_BINDING_ACTION.length,
-          order: 10,
-          //takeoff: true,
-        });
-      }
+      tools.push({
+        // Length Annotation Tool
+        id: 'canvasToolLength',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.length'),
+        tool: {
+          name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          isAddition: false,
+          groupId: '',
+          hoverCursor: 'default',
+        },
+        cssIcon: 'fas fa-share-alt',
+        svgIcon: null,
+        enabled: true,
+        active: false,
+        hotkey: KEY_BINDING_ACTION.length,
+        order: 10,
+        //takeoff: true,
+      });
     }
 
     return tools;

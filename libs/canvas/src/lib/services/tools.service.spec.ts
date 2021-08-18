@@ -201,17 +201,7 @@ describe('ToolsService', () => {
   });
 
   describe('getCanvasTools()', () => {
-    it('should return a filtered list of tools if using old canvas framework', () => {
-      stateService.newCanvasFramework$ = of(false);
-      const toolsService: ToolsService = TestBed.inject(ToolsService);
-
-      const result = toolsService.getCanvasTools();
-
-      expect(result.length).toEqual(9);
-    });
-
     it('should return a filtered list of tools if using new canvas framework but not lc features', () => {
-      stateService.newCanvasFramework$ = of(true);
       stateService.lcFeatures$ = of(false);
       const toolsService: ToolsService = TestBed.inject(ToolsService);
 
