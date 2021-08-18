@@ -8,6 +8,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { hangersReducer, HangersState } from '../../+state/hangers.reducer';
 import { getDistributionPreferences } from '../../+state/hangers.selectors';
 import { OptionsComponent } from './options.component';
+import * as initializeActions from './../../+state/hangers-initialize.actions';
 
 const mockedState = {
   accessToken: '',
@@ -91,5 +92,33 @@ describe('OptionsComponent', () => {
     setTimeout(() => {
       expect(component.distanceFromFitting).toEqual(mockedState.hangersOptions.DistanceFromFitting + ' mm');
     }, 100);
+  });
+
+  it('should dispatch UpdateEqualDistance', () => {
+    const spyDispatch = spyOn(store, 'dispatch').and.callThrough();
+
+    const e = {
+      value: true
+    };
+    component.updateEqualDistance(e);
+
+    const actionArgs = spyDispatch.calls.first().args[0];
+
+    expect(actionArgs.type).toEqual(initializeActions.UpdateEqualDistance.type);
+    expect(actionArgs['useEqualDistance']).toEqual(true);
+  });
+
+  it('should dispatch updateDistanceFromFitting', () => {
+    const spyDispatch = spyOn(store, 'dispatch').and.callThrough();
+
+    const e = {
+      value: 123
+    };
+    component.updateDistanceFromFitting(e);
+
+    const actionArgs = spyDispatch.calls.first().args[0];
+
+    expect(actionArgs.type).toEqual(initializeActions.UpdateDistanceFromFitting.type);
+    expect(actionArgs['distance']).toEqual(123);
   });
 });

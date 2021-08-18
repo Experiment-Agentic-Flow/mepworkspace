@@ -43,6 +43,7 @@ import { CompanySettingsHelper } from '../../../../common/helpers/company-settin
 import { CreateAndAddTakeoffItemPage } from '../../../../page-models/estimates/takeoff/create-add-takeoff-item.page';
 import { ManageWbsPage } from '../../../../page-models/estimates/takeoff/manage-wbs.page';
 import { AddTakeoffItemSliderPage } from "../../../../page-models/estimates/takeoff/add-takeoff-item-slider.page";
+import { LeftHandMenuPage } from '../../../../page-models/common/left-hand-menu.page';
 
 describe('Full Screen Takeoff - WBS test cases', () => {
   const _customerHelper = new CustomerHelper();
@@ -65,6 +66,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
   const _manageWbs = new ManageWbsPage();
   const _addTakeOffItemSliderPage = new AddTakeoffItemSliderPage();
   const _searchHelper = new SearchHelper();
+  const _leftHandMenuPage = new LeftHandMenuPage();
 
   beforeAll(async () => {
     if (!(await _headerPage.IsUserSettingsDisplayed())) {
@@ -83,8 +85,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
     beforeAll(async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
       await _estimatesHelper.createNewEstimate(testEstimate);
-      await _drawingsPage.ClickContinueWithoutDrawingsLink();
-      await _estimateTakeoffPage.clickCustomItemButton();
+      await _leftHandMenuPage.ClickTakeoffLink('fullScreen');
     });
 
     it('verify able to create a custom item with WBS and add it to audit trail and custom item grid', async () => {
@@ -352,8 +353,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);
       await _estimatesHelper.createNewEstimate(testEstimate);
-      await _drawingsPage.ClickContinueWithoutDrawingsLink();
-      await _estimateTakeoffPage.clickCustomItemButton();
+      await _leftHandMenuPage.ClickTakeoffLink('fullScreen');
     });
 
     it('verify able to create a custom item with WBS and add it to audit trail and custom item grid', async () => {
@@ -631,8 +631,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
       await _estimatesHelper.createNewEstimate(testEstimate);
-      await _drawingsPage.ClickNextBeginTakeoffButton();
-      await _estimateTakeoffPage.clickCustomItemButton();
+      await _leftHandMenuPage.ClickTakeoffLink('fullScreen');
     });
 
     it('verify able to create a custom item and add it to audit trail and custom item grid', async () => {
@@ -973,9 +972,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await _estimatesHelper.createNewEstimate(testEstimate);
       await browser.sleep(1000);
-      await _drawingsPage.ClickNextBeginTakeoffButton();
-      await browser.sleep(2000);
-      await _estimateTakeoffPage.clickCustomItemButton();
+      await _leftHandMenuPage.ClickTakeoffLink('fullScreen');
     });
 
     it('verify able to create a custom item and add it to audit trail and custom item grid', async () => {

@@ -81,4 +81,15 @@ describe('SharedSettingsStateService', () => {
       })
     );
   });
+
+  describe('enableAddersElevationFeature$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
+        const subject = TestBed.inject(SharedUserSettingsStateService);
+        expect(subject.enableAddersElevationFeature$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
 });

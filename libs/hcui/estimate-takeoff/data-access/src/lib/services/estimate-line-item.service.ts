@@ -39,7 +39,7 @@ export class EstimateLineItemService {
     private httpClient: HttpClient,
     private toastService: ToastService,
     private translocoService: TranslocoService
-  ) {}
+  ) { }
 
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
     const formData = new FormData();
@@ -186,6 +186,15 @@ export class EstimateLineItemService {
         this.estimateTakeoffFacade.setAvailableLineItemSizes(availableSizes);
         this.estimateTakeoffFacade.setSelectedLineItem(estimateLineItem);
       });
+  }
+
+  customItemExists(itemId: string, estimateId: string, itemDescription: string) {
+    const encodedDescription = encodeURIComponent(itemDescription);
+    return this.httpClient.get(
+      `${this.takeoffConfig.estimateLineItemURI}/customlineitem/records/exists` +
+      `?itemId=${itemId}` +
+      `&estimateId=${estimateId}` +
+      `&itemDescription=${encodedDescription}`);
   }
 
   addAssemblyItem(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {

@@ -37,5 +37,14 @@
       "noScale": "Aucune échelle",
       "unitOfMeasurement": "Unité de mesure"
     }
+  },
+  "newDrawingList": {
+    "name": "Nom",
+    "status": "Statut",
+    "scale": "Échelle",
+    "uploaded": "Téléchargé",
+    "uploadDrawing": "Télécharger un dessin",
+    "dateFormat": "dd/MM/yyyy",
+    "search": "Rechercher"
   }
 }

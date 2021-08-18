@@ -19,6 +19,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('CustomItemsOverviewComponent', () => {
   const stateService: StateService = <any>{
@@ -57,14 +58,15 @@ describe('CustomItemsOverviewComponent', () => {
   const estimateTakeoffFacadeStub = <any>{
     createEstimateLineItem() {},
     get isLineItemCreated$() {
-      return EMPTY
+      return EMPTY;
     },
     get isLineItemError$() {
-      return EMPTY
+      return EMPTY;
     },
     isLineItemDescriptionUniqueError$: EMPTY,
     setIsLineItemDescriptionUniqueError(isExists: boolean) {},
-    saveLineItem() {},
+    setIsAssemblyDescriptionUniqueError() {},
+    saveLineItem() {}
   };
 
   let toastServiceStub: ToastService = <any>{
@@ -80,6 +82,7 @@ describe('CustomItemsOverviewComponent', () => {
         MockComponent(TakeoffAddCustomItemComponent),
         MockComponent(TakeoffAddItemComponent),
         MockComponent(CustomItemGridComponent),
+        MockComponent(ManageWorkBreakdownsComponent)
       ],
       providers: [
         { provide: StateService, useFactory: () => stateService },
@@ -480,7 +483,7 @@ describe('CustomItemsOverviewComponent', () => {
       id: 'id',
       name: 'name',
     };
-    spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));    
+    spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const saveLineItemSpy = spyOn(estimateTakeoffFacade, 'saveLineItem');
 
