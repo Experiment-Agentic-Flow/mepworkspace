@@ -319,6 +319,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           if (callbackEvent.name === CANVAS_CALLBACK.foregroundCanvasCallback) {
             this.foregroundCanvasVisible = Boolean(callbackEvent.data.visibleForegroundCanvas);
           }
+          break;
         default:
           console.log('Invalid callback event type');
       }

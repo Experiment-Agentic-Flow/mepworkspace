@@ -1204,9 +1204,7 @@ export class CanvasManager {
     let width = ActiveCanvas.canvas.width ? ActiveCanvas.canvas.width / 2 : 0;
     let height = ActiveCanvas.canvas.height ? ActiveCanvas.canvas.height / 2 : 0;
     let point = new fabric.Point(width, height);
-
-    //ActiveCanvas.canvas.zoomToPoint(point, zoom);
-
+    
     this.forEachCanvas((canvas) => {
       canvas.zoomToPoint(point, zoom);
     });

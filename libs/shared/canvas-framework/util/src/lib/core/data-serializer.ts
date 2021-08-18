@@ -120,7 +120,6 @@ export default class DataSerializer {
             let hasShadow = false;
             let annotation = groupedAnnotations[obj];
 
-            //move annotation to background canvas on save
             this.moveToBackgroundCanvas(annotation);
 
             if (options.unCount) {
