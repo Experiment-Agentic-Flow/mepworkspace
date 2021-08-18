@@ -383,6 +383,7 @@
     "nextTakeOff": "Weiter: Stückliste erstellen",
     "calibrate": {
       "title": "Zeichnung kalibrieren",
+      "titleWorkspace": "Arbeitsbereich kalibrieren",
       "message": "Klicken Sie auf die Zeichnung, um die Entfernung zwischen zwei bekannten Punkten einzuzeichnen.",
       "labelUS": "Entfernung in Fuss",
       "labelMetric": "Entfernung in Metern",
@@ -1117,6 +1118,7 @@
     "area": "Bereich",
     "rectangleWorkspaceLabel": "[Workspace]",
     "polygonWorkspaceLabel": "[Polygon Workspace]",
+    "calibratedScaleName": "[Calibrated]",
     "stickyNoteText": "Ihr Hinweis eingeben",
     "copy-paste": {
       "rulesWarningMessages": {

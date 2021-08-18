@@ -23,6 +23,8 @@ import {
 import { ToolsService } from '@hcworkspace/canvas';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
+import { Guid } from 'guid-typescript';
+import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -213,8 +215,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       createAnnotationGroup(payload: any) { },
       loadAnnotationsForDrawing(drawingId: string) { },
       loadAllScales() { },
-      setScaleOnDrawing(scale, drawing) { },
-      saveCalibratedDrawingScale() { },
+      setScaleOnDrawing: jasmine.createSpy('setScaleOnDrawing'),
+      saveCalibratedDrawingScale: jasmine.createSpy('saveCalibratedDrawingScale'),
       toggleManageWbsSlider() { },
     };
 
@@ -363,6 +365,32 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.currentScale).toEqual({ id: 'test-scale-1' });
     });
 
+    it('isMetric is true if the scales$ unit of measure is metric', () => {
+      component.isMetric = false;
+      stateService.allScales$ = of([{ drawingUoM: { isMetric: true } }] as Scale[]);
+
+      component.ngOnInit();
+
+      expect(component.isMetric).toBeTruthy();
+    });
+
+    it('isMetric is false if the scales$ unit of measure is not metric', () => {
+      component.isMetric = false;
+      stateService.allScales$ = of([{ drawingUoM: { isMetric: false } }] as Scale[]);
+
+      component.ngOnInit();
+
+      expect(component.isMetric).toBeFalsy();
+    });
+
+    it('isMetric is false if the scales$ does not have a 0th element', () => {
+      component.isMetric = false;
+      stateService.allScales$ = of([]);
+
+      component.ngOnInit();
+
+      expect(component.isMetric).toBeFalsy();
+    });
   });
 
   describe('list of drawings in dropdown', () => {
@@ -690,11 +718,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('onScaleChanged() calls setScaleOnDrawing() on the state service', () => {
-      const stateService = TestBed.inject(StateService);
-      const setScaleSpy = spyOn(stateService, 'setScaleOnDrawing');
       component.activeDrawing = <any>{ id: 'drawing1' };
       component.onScaleChanged(<any>{ id: 'test-scale' });
-      expect(setScaleSpy).toHaveBeenCalled();
+      expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
     });
 
     it('should emit scaleChanged when isAnnotationScaleUpdated$ emits a value on ngOnInit', () => {
@@ -708,191 +734,195 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(scaleChangedSpy).toHaveBeenCalled();
     });
-
   });
 
   describe('Calibration', () => {
+    let canvasElement: HTMLElement;
     beforeEach(() => {
-      const canvasElement = document.createElement('canvas');
-      canvasElement.classList.add('upper-canvas');
-      document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([canvasElement]);
+      canvasElement = document.createElement('canvas');
+      spyOn(canvasElement.classList, 'add');
+      spyOn(canvasElement.classList, 'remove');
+      spyOn(document, 'getElementsByClassName').and.callFake(((classNames) => {
+        return classNames === 'upper-canvas' ? [canvasElement] : null;
+      }) as any);
     });
 
-    it('onCalibrateClicked sets isCalibratePaneVisible to true', () => {
-      component.isCalibratePaneVisible = false;
-      component.onCalibrateClicked(null);
-      expect(component.isCalibratePaneVisible).toBeTruthy();
-    });
-
-    it('onCalibrateComplete sets isCalibratePaneVisible to false', () => {
-      component.isCalibratePaneVisible = true;
-      component.onCalibrateComplete();
-      expect(component.isCalibratePaneVisible).toBeFalsy();
-    });
-
-    it('should call setCalibrationDisabled', () => {
-      component.isCalibrationSet = false;
-      component.setCalibrationDisabled();
-      component.onCancelCalibrateScaleEvent();
-      expect(component.isCalibrationSet).toBe(false);
-    });
-
-    it('isMetric is true if the scales$ unit of measure is metric', () => {
-      component.isMetric = false;
-      stateService.allScales$ = of([{ drawingUoM: { isMetric: true } }] as Scale[]);
-
-      component.ngOnInit();
-
-      expect(component.isMetric).toBeTruthy();
-    });
-
-    it('isMetric is false if the scales$ unit of measure is not metric', () => {
-      component.isMetric = false;
-      stateService.allScales$ = of([{ drawingUoM: { isMetric: false } }] as Scale[]);
-
-      component.ngOnInit();
-
-      expect(component.isMetric).toBeFalsy();
-    });
-
-    it('isMetric is false if the scales$ does not have a 0th element', () => {
-      component.isMetric = false;
-      stateService.allScales$ = of([]);
-
-      component.ngOnInit();
-
-      expect(component.isMetric).toBeFalsy();
-    });
-
-    describe('canvasClickHandler', () => {
-      it('should set isCalibrateCanvasClicked to true if it is false', () => {
-        component.isCalibrateCanvasClicked = false;
-
-        component.canvasClickHandler();
-
-        expect(component.isCalibrateCanvasClicked).toBeTruthy();
+    describe('startCalibration()', () => {
+      it('should set isCalibratePaneVisible to true', () => {
+        component.isCalibratePaneVisible = false;
+        component.startCalibration();
+        expect(component.isCalibratePaneVisible).toBeTruthy();
       });
 
-      it('should set isCalibrationSet to true if it is false and isCalibrateCanvasClicked is true', () => {
-        component.isCalibrateCanvasClicked = true;
-        component.isCalibrationSet = false;
-        const inputElement = document.createElement('input');
-        inputElement.id = 'paneInput';
-        document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(inputElement);
-        spyOn(inputElement, 'focus');
-
-        component.canvasClickHandler();
-
-        expect(component.isCalibrationSet).toBeTruthy();
+      it('should add css class to canvas element', () => {
+        component.startCalibration();
+        expect(canvasElement.classList.add).toHaveBeenCalledWith('canvas-calibrate');
       });
 
-      it('should call inputElement.focus if isCalibrateCanvasClicked is true', fakeAsync(() => {
-        component.isCalibrateCanvasClicked = true;
-        const inputElement = document.createElement('input');
-        inputElement.id = 'paneInput';
-        document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(inputElement);
-        const focusSpy = spyOn(inputElement, 'focus');
+      it('should set pane title for drawing calibration if a workspace calibration is not pending', () => {
+        component.pendingWorkspaceCalibration = null;
 
-        component.canvasClickHandler();
-        tick(5);
+        component.startCalibration();
         fixture.detectChanges();
 
-        expect(focusSpy).toHaveBeenCalled();
-      }));
+        const paneElement = fixture.debugElement.query(By.css('mep-calibrate-drawing-pane'));
+        expect(paneElement.properties['titleText']).toEqual('en.drawings.calibrate.title');
+      });
+
+      it('should set pane title for workspace calibration if pending', () => {
+        component.pendingWorkspaceCalibration = {} as SaveWorkspaceCallbackData;
+
+        component.startCalibration();
+        fixture.detectChanges();
+
+        const paneElement = fixture.debugElement.query(By.css('mep-calibrate-drawing-pane'));
+        expect(paneElement.properties['titleText']).toEqual('en.drawings.calibrate.titleWorkspace');
+      });
     });
 
-    describe('onCalibrateInputChanged', () => {
+    describe('onCalibrateComplete()', () => {
+      it('should do nothing if calculatedScale is not set', () => {
+        component.calculatedScale = null;
+        component.isCalibratePaneVisible = true;
+
+        component.onCalibrateComplete();
+
+        expect(component.isCalibratePaneVisible).toBeTruthy();
+      });
+
+      describe('if calculated scale is set', () => {
+        beforeEach(() => {
+          component.isCalibratePaneVisible = true;
+
+          component.activeDrawing = {
+            id: 'activeDrawingId',
+            scaleId: 'originalScaleId',
+          } as Drawing;
+
+          component.calculatedScale = {
+            drawingUoM: { isMetric: true },
+            screenLength: 10,
+            drawingLength: 1,
+          };
+
+          spyOn(component, 'updateAnnotationsForScaleChange');
+        });
+
+        describe('applyCalculatedScaleToPendingWorkspace()', () => {
+          beforeEach(() => {
+            component.pendingWorkspaceCalibration = {
+              workspace: { id: 'workspace-id' },
+              saveCallback: jasmine.createSpy('saveCallback'),
+              cancelCallback: jasmine.createSpy('cancelCallback'),
+            };
+
+            spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as any);
+          });
+
+          it('should set a metric detail scale and save', (done) => {
+            component.calculatedScale.drawingUoM.isMetric = true;
+
+            (component.pendingWorkspaceCalibration.saveCallback as jasmine.Spy).and.callFake(() => {
+              expect(component.pendingWorkspaceCalibration.workspace.detailScale).toEqual({
+                drawingId: 'activeDrawingId',
+                drawingLength: 1,
+                drawingUoM: { isMetric: true },
+                id: 'new-guid',
+                name: '10.00cm = 1.00m',
+                screenLength: 10,
+              });
+              done();
+            });
+
+            component.onCalibrateComplete();
+
+            expect(component.pendingWorkspaceCalibration).toBeFalsy();
+          });
+
+          it('should set an imperial detail scale and save', (done) => {
+            component.calculatedScale.drawingUoM.isMetric = false;
+
+            (component.pendingWorkspaceCalibration.saveCallback as jasmine.Spy).and.callFake(() => {
+              expect(component.pendingWorkspaceCalibration.workspace.detailScale).toEqual({
+                drawingId: 'activeDrawingId',
+                drawingLength: 1,
+                drawingUoM: { isMetric: false },
+                id: 'new-guid',
+                name: `10.00" = 1'`,
+                screenLength: 10,
+              });
+              done();
+            });
+
+            component.onCalibrateComplete();
+
+            expect(component.pendingWorkspaceCalibration).toBeFalsy();
+          });
+        });
+
+        describe('applyCalculatedScaleToActiveDrawing()', () => {
+          beforeEach(() => {
+            component.pendingWorkspaceCalibration = null;
+          });
+
+          it('should call saveCalibratedDrawingScale, setScaleOnDrawing and updateAnnotationsForScaleChange with metric scale', () => {
+            component.calculatedScale.drawingUoM.isMetric = true;
+
+            component.onCalibrateComplete();
+
+            expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(
+              jasmine.objectContaining({
+                name: '10.00cm = 1.00m',
+              })
+            );
+            expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
+            expect(component.updateAnnotationsForScaleChange).toHaveBeenCalled();
+          });
+
+          it('should saveCalibratedDrawingScale, setScaleOnDrawing and updateAnnotationsForScaleChange with imperial scale', () => {
+            component.calculatedScale.drawingUoM.isMetric = false;
+
+            component.onCalibrateComplete();
+
+            expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(
+              jasmine.objectContaining({
+                name: '10.00" = 1\'',
+              })
+            );
+            expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
+            expect(component.updateAnnotationsForScaleChange).toHaveBeenCalled();
+          });
+        });
+
+        describe('disableCalibrateScaleMode()', () => {
+          it('should remove css class from canvas element', () => {
+            component.onCalibrateComplete();
+            expect(canvasElement.classList.remove).toHaveBeenCalledWith('canvas-calibrate');
+          });
+
+          it('should set isCalibratePaneVisible to false', () => {
+            component.onCalibrateComplete();
+            expect(component.isCalibratePaneVisible).toBeFalsy();
+          });
+
+          it('should reset calculatedScale', () => {
+            component.onCalibrateComplete();
+            expect(component.calculatedScale).toBeFalsy();
+          });
+        });
+      });
+    });
+
+    describe('onCalibrateInputChanged()', () => {
       it('should call setActiveCommand with knownValue', () => {
         const commandSpy = spyOn(component, 'setActiveCommand');
-
         component.onCalibrateInputChanged(123);
-
         expect(commandSpy).toHaveBeenCalled();
       });
     });
 
-    describe('onCalibrateComplete', () => {
-      it('should call saveCalibratedDrawingScale, setScaleOnDrawing and updateAnnotationsForScaleChange from AnnotationsFacade with metric scale', () => {
-        const stateService = TestBed.inject(StateService);
-
-        component.activeDrawing = {
-          id: 'activeDrawingId',
-          scaleId: 'originalScaleId',
-        } as Drawing;
-
-        component.calculatedScale = {
-          id: 'newScaleId',
-          drawingId: 'drawingId',
-          drawingUoM: {
-            isMetric: true,
-          },
-          screenLength: '10',
-          drawingLength: '1',
-        };
-
-        spyOn(stateService, 'saveCalibratedDrawingScale');
-        spyOn(stateService, 'setScaleOnDrawing');
-        spyOn(component, 'onCancelCalibrateScaleEvent');
-        spyOn(component, 'updateAnnotationsForScaleChange');
-
-        component.onCalibrateComplete();
-
-        expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            name: '10.00cm = 1.00m',
-          })
-        );
-        expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
-        expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
-        expect(component.updateAnnotationsForScaleChange).toHaveBeenCalled();
-      });
-
-      it('should call saveCalibratedDrawingScale, setScaleOnDrawing from stateService with imperial scale & updateAnnotationsForScaleChange', () => {
-        const stateService = TestBed.inject(StateService);
-
-        component.activeDrawing = {
-          id: 'activeDrawingId',
-          scaleId: 'originalScaleId',
-        } as Drawing;
-
-        component.calculatedScale = {
-          id: 'newScaleId',
-          drawingId: 'drawingId',
-          drawingUoM: {
-            isMetric: false,
-          },
-          screenLength: '10',
-          drawingLength: '1',
-        };
-
-        spyOn(stateService, 'saveCalibratedDrawingScale');
-        spyOn(stateService, 'setScaleOnDrawing');
-        spyOn(component, 'onCancelCalibrateScaleEvent');
-        spyOn(component, 'updateAnnotationsForScaleChange');
-
-        component.onCalibrateComplete();
-
-        expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            name: '10.00" = 1\'',
-          })
-        );
-        expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
-        expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
-        expect(component.updateAnnotationsForScaleChange).toHaveBeenCalled();
-      });
-
-      it('isCalibratePaneVisible should be set to false', () => {
-        component.isCalibratePaneVisible = true;
-
-        component.onCalibrateComplete();
-
-        expect(component.isCalibratePaneVisible).toBeFalsy();
-      });
-    });
-
     describe('onCalibrateCancel', () => {
-      it('should call onCancelCalibrateScaleEvent() and set the isCalibratePaneVisible to false and open the scale selector', fakeAsync(() => {
+      beforeEach(() => {
         component.activeDrawing = {
           id: 'activeDrawingId',
           scaleId: 'originalScaleId',
@@ -903,158 +933,178 @@ describe('DrawingsCanvasBaseComponent', () => {
           drawingUoM: {
             isMetric: true,
           },
-          screenLength: '10',
-          drawingLength: '1',
+          screenLength: 10,
+          drawingLength: 1,
         };
         component.isCalibratePaneVisible = true;
-
-        spyOn(component, 'onCancelCalibrateScaleEvent');
         spyOn(component.canvasToolbar, 'openScaleSelector');
+      });
+
+      describe('if workspace is pending calibration', () => {
+        beforeEach(() => {
+          component.pendingWorkspaceCalibration = {
+            workspace: { id: 'workspace-id' },
+            saveCallback: jasmine.createSpy('saveCallback'),
+            cancelCallback: jasmine.createSpy('cancelCallback'),
+          };
+        });
+
+        it('should cancel the workspace', (done) => {
+          (component.pendingWorkspaceCalibration.cancelCallback as jasmine.Spy).and.callFake(() => {
+            done();
+          });
+
+          component.onCalibrateCancel();
+
+          expect(component.pendingWorkspaceCalibration).toBeFalsy();
+        });
+
+        it('should NOT reopen the scales dropdown', fakeAsync(() => {
+          component.onCalibrateCancel();
+          flush();
+
+          expect(component.canvasToolbar.openScaleSelector).not.toHaveBeenCalled();
+        }));
+      });
+
+      it('if calibrating the active drawing, should reopen the scales dropdown', fakeAsync(() => {
         component.onCalibrateCancel();
         flush();
-        expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
+
         expect(component.canvasToolbar.openScaleSelector).toHaveBeenCalled();
       }));
+
+      describe('disableCalibrateScaleMode()', () => {
+        it('should remove css class from canvas element', () => {
+          component.onCalibrateCancel();
+          expect(canvasElement.classList.remove).toHaveBeenCalledWith('canvas-calibrate');
+        });
+
+        it('should set isCalibratePaneVisible to false', () => {
+          component.onCalibrateCancel();
+          expect(component.isCalibratePaneVisible).toBeFalsy();
+        });
+
+        it('should reset calculatedScale', () => {
+          component.onCalibrateCancel();
+          expect(component.calculatedScale).toBeFalsy();
+        });
+      });
     });
   });
 
-  describe('Canvas - onNotifyUser', () => {
-    it('should return immediately if event is null', () => {
-      const clearSpy = spyOn(component, 'clearActiveCommand');
-      component.onNotifyUser(null);
+  describe('onNotifyUser()', () => {
+    describe('presentCalibratedScaleCallBack', () => {
+      it('should set calculatedScale', () => {
+        const calculatedScale = 'calculatedScale';
+        const event = {
+          name: CANVAS_CALLBACK.presentCalibratedScaleCallBack,
+          data: { calculatedScale },
+        };
 
-      expect(clearSpy).not.toHaveBeenCalled();
+        component.onNotifyUser(event);
+
+        expect(component.calculatedScale).toEqual(calculatedScale);
+      });
+
+      it('should focus calibrate pane input after 5ms', fakeAsync(() => {
+        const element = { focus:  jasmine.createSpy('focus') };
+        spyOn(document, 'getElementById').and.callFake(((elementId) => {
+          if (elementId === 'paneInput') {
+            return element;
+          }
+          return null;
+        }) as any);
+
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK.presentCalibratedScaleCallBack,
+          data: {},
+        });
+        expect(element.focus).not.toHaveBeenCalled();
+
+        tick(5);
+        expect(element.focus).toHaveBeenCalled();
+      }));
     });
 
-    it('should set calculatedScale and call clearActiveCommand with the commandId if called with presentCalibratedScaleCallBack', () => {
-      const calculatedScale = 'calculatedScale';
-      const activeCommandId = 'activeCommandId';
-      const event = {
-        name: CANVAS_CALLBACK.presentCalibratedScaleCallBack,
-        data: { calculatedScale: calculatedScale },
-      };
-      const clearSpy = spyOn(component, 'clearActiveCommand');
-      component.activeCommandId = activeCommandId;
+    describe('getCurrentRunCallBack', () => {
+      it('should update the count and call updateCurrentAnnotationGroup with all raw shape data', () => {
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        const updateCurrentAnnotationGroupSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
 
-      component.onNotifyUser(event);
-      fixture.detectChanges();
+        const dummyRawShapes: Annotation[] = [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }];
 
-      expect(component.calculatedScale).toEqual(calculatedScale);
-      expect(clearSpy).toHaveBeenCalledWith(activeCommandId);
+        const dummyEvent = { name: CANVAS_CALLBACK.getCurrentRunCallBack, data: { currentRun: [...dummyRawShapes] } };
+
+        component.activeCommand = <CanvasCommand>{
+          commandArgs: {},
+        };
+
+        component.onNotifyUser(dummyEvent);
+        fixture.detectChanges();
+
+        expect(annotationSerializer.groupObjects).toHaveBeenCalled();
+        expect(updateCurrentAnnotationGroupSpy).toHaveBeenCalled();
+      });
+
+      it('should NOT update the count or call updateCurrentAnnotationGroup when the activeCommand is null', () => {
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        const updateCurrentAnnotationGroupSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
+
+        const dummyRawShapes: Annotation[] = [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }];
+
+        const dummyEvent = { name: CANVAS_CALLBACK.getCurrentRunCallBack, data: { currentRun: [...dummyRawShapes] } };
+
+        component.activeCommand = null;
+        fixture.detectChanges();
+        component.onNotifyUser(dummyEvent);
+        fixture.detectChanges();
+
+        expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
+        expect(updateCurrentAnnotationGroupSpy).not.toHaveBeenCalled();
+      });
     });
 
-    it('should call clearActiveCommand with the commandId if called with calibrationCompleteCallBack', () => {
-      const activeCommandId = 'activeCommandId';
-      const event = { name: CANVAS_CALLBACK.calibrationCompleteCallBack };
-      const clearSpy = spyOn(component, 'clearActiveCommand');
-      component.activeCommandId = activeCommandId;
+    describe('endRunCallBack', () => {
+      it('should call endRun', () => {
+        spyOn(component, 'endRun');
+        const event = { name: CANVAS_CALLBACK.endRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
 
-      component.onNotifyUser(event);
-      fixture.detectChanges();
+        component.onNotifyUser(event);
+        fixture.detectChanges();
 
-      expect(clearSpy).toHaveBeenCalledWith(activeCommandId);
+        expect(component.endRun).toHaveBeenCalled();
+      });
     });
 
-    it('should set calculatedScale and NOT call clearActiveCommand with the commandId if called with presentCalibratedScaleCallBack and activeCommandId is null', () => {
-      const calculatedScale = 'calculatedScale';
-      const activeCommandId = null;
-      const event = {
-        name: CANVAS_CALLBACK.presentCalibratedScaleCallBack,
-        data: { calculatedScale: calculatedScale },
-      };
-      const clearSpy = spyOn(component, 'clearActiveCommand');
-      component.activeCommandId = activeCommandId;
+    describe('deleteAnnotationCallBack', () => {
+      it('should set takeoffIdToDelete to the takeoffId of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
+        const event = { name: CANVAS_CALLBACK.deleteAnnotationCallBack, data: { takeoffId: '123456' } };
+        component.takeoffIdToDelete = null;
+        component.isDeleteTakeoffDialogVisible = false;
 
-      component.onNotifyUser(event);
-      fixture.detectChanges();
+        component.onNotifyUser(event);
+        fixture.detectChanges();
 
-      expect(component.calculatedScale).toEqual(calculatedScale);
-      expect(clearSpy).not.toHaveBeenCalled();
-    });
+        expect(component.takeoffIdToDelete).toBe('123456');
+        expect(component.isDeleteTakeoffDialogVisible).toBe(true);
+      });
 
-    it('should NOT call clearActiveCommand with the commandId if called with calibrationCompleteCallBack and activeCommandId is null', () => {
-      const activeCommandId = null;
-      const event = { name: CANVAS_CALLBACK.calibrationCompleteCallBack };
-      const clearSpy = spyOn(component, 'clearActiveCommand');
-      component.activeCommandId = activeCommandId;
+      it('should call deleteAnnotationGroupById with groupId if takeoffId of the object passed in is null', () => {
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        spyOn(annotationsFacade, 'deleteAnnotationGroupById');
+        const event = {
+          name: CANVAS_CALLBACK.deleteAnnotationCallBack,
+          data: { takeoffId: null, groupId: 'groupId_234' },
+        };
 
-      component.onNotifyUser(event);
-      fixture.detectChanges();
+        component.takeoffIdToDelete = null;
+        component.onNotifyUser(event);
+        fixture.detectChanges();
 
-      expect(clearSpy).not.toHaveBeenCalled();
-    });
-
-    it('should update the count and call updateCurrentAnnotationGroup method on the stateService with all raw shape data', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const updateCurrentAnnotationGroupSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
-
-      const dummyRawShapes: Annotation[] = [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }];
-
-      const dummyEvent = { name: CANVAS_CALLBACK.getCurrentRunCallBack, data: { currentRun: [...dummyRawShapes] } };
-
-      component.activeCommand = <CanvasCommand>{
-        commandArgs: {},
-      };
-
-      component.onNotifyUser(dummyEvent);
-      fixture.detectChanges();
-
-      expect(annotationSerializer.groupObjects).toHaveBeenCalled();
-      expect(updateCurrentAnnotationGroupSpy).toHaveBeenCalled();
-    });
-
-    it('should NOT update the count and call updateCurrentAnnotationGroup method on the stateService when the activeCommand is null', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const updateCurrentAnnotationGroupSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
-
-      const dummyRawShapes: Annotation[] = [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }];
-
-      const dummyEvent = { name: CANVAS_CALLBACK.getCurrentRunCallBack, data: { currentRun: [...dummyRawShapes] } };
-
-      component.activeCommand = null;
-      fixture.detectChanges();
-      component.onNotifyUser(dummyEvent);
-      fixture.detectChanges();
-
-      expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
-      expect(updateCurrentAnnotationGroupSpy).not.toHaveBeenCalled();
-    });
-
-    it('should call EndRun when called with endRunCallBack', () => {
-      spyOn(component, 'endRun');
-      const event = { name: CANVAS_CALLBACK.endRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
-
-      component.onNotifyUser(event);
-      fixture.detectChanges();
-
-      expect(component.endRun).toHaveBeenCalled();
-    });
-    it('should set takeoffIdToDelete to the takeoffId of the object passed in and set isDeleteTakeoffDialogVisible to true when called with deleteAnnotationCallBack', () => {
-      const event = { name: CANVAS_CALLBACK.deleteAnnotationCallBack, data: { takeoffId: '123456' } };
-      component.takeoffIdToDelete = null;
-      component.isDeleteTakeoffDialogVisible = false;
-
-      component.onNotifyUser(event);
-      fixture.detectChanges();
-
-      expect(component.takeoffIdToDelete).toBe('123456');
-      expect(component.isDeleteTakeoffDialogVisible).toBe(true);
-    });
-
-    it('should call deleteAnnotationGroupById on the stateservice passing in the groupId if takeoffId of the object passed in is null when called with deleteAnnotationCallBack', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'deleteAnnotationGroupById');
-      const event = {
-        name: CANVAS_CALLBACK.deleteAnnotationCallBack,
-        data: { takeoffId: null, groupId: 'groupId_234' },
-      };
-
-      component.takeoffIdToDelete = null;
-      component.onNotifyUser(event);
-      fixture.detectChanges();
-
-      expect(component.takeoffIdToDelete).toBe(null);
-      expect(annotationsFacade.deleteAnnotationGroupById).toHaveBeenCalledWith('groupId_234');
+        expect(component.takeoffIdToDelete).toBe(null);
+        expect(annotationsFacade.deleteAnnotationGroupById).toHaveBeenCalledWith('groupId_234');
+      });
     });
   });
 
@@ -1293,7 +1343,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  describe('Canvas - onCanvasInputRequiredEvent', () => {
+  describe('onCanvasInputRequiredEvent()', () => {
     describe('on "createWorkspaceCallback"', () => {
       it('should display create workspace popup', () => {
         fixture.detectChanges();
@@ -1310,7 +1360,23 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(popup.display).toHaveBeenCalledWith({ workspace: { id: 'workspaceId' } });
       });
-    })
+    });
+
+    describe('on "calibrateWorkspaceCallback"', () => {
+      it('should start workspace calibration', () => {
+        spyOn(component, 'startCalibration');
+
+        const data = { workspace: { id: 'workspaceId' } } as SaveWorkspaceCallbackData;
+        component.onCanvasInputRequiredEvent({
+          name: CANVAS_CALLBACK.calibrateWorkspaceCallback,
+          type: CANVAS_CALLBACK_TYPE.input,
+          data,
+        });
+
+        expect(component.pendingWorkspaceCalibration).toBe(data);
+        expect(component.startCalibration).toHaveBeenCalled();
+      });
+    });
   });
 
   it('should set activeAnnotations with data from drawingAnnotations$ on ngOnInit', () => {
@@ -1349,21 +1415,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
   });
+
   describe('onDeleteTakeoffDialogHidden', () => {
     it('should set isDeleteTakeoffDialogVisible to false', () => {
       component.isDeleteTakeoffDialogVisible = true;
       component.onDeleteTakeoffDialogHidden();
       expect(component.isDeleteTakeoffDialogVisible).toBe(false);
     });
-  });
-
-  it('clearActiveCommand() should set the activeCommandId and activeCommand to null', () => {
-    component.activeCommandId = '123';
-    component.activeCommand = <any>{ id: '123' };
-    component.clearActiveCommand('123');
-    fixture.detectChanges();
-    expect(component.activeCommand).toBeFalsy();
-    expect(component.activeCommandId).toBeFalsy();
   });
 
   it('deleteAnnotations() should emit canvasAnnotationsDeleted with takeoff ItemId to delete', () => {
