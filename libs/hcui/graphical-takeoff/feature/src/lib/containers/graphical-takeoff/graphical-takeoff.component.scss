@@ -34,10 +34,6 @@
   }
 }
 
-::ng-deep .canvas-calibrate {
-  cursor: crosshair !important;
-}
-
 :host ::ng-deep #takeoff-toolbar.disabled .takeoff-toolbar-container .trimble-icon-anchor {
   border-color: #d3d3d3;
   background-color: white;
