@@ -82,18 +82,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   systems;
   takeoffItems;
   userId = null;
-  takeoffCanvasContextMenuCommands = [
-    {
-      id: 'commitRunMenuItem',
-      text: this.translocoService.translate('graphicalTakeoff.contextMenu.commit'),
-      command: COMMAND.endRun,
-    },
-    {
-      id: 'cancelRunMenuItem',
-      text: this.translocoService.translate('graphicalTakeoff.contextMenu.cancel'),
-      command: COMMAND.cancelRun,
-    },
-  ];
   newCustomItem: { id: string; itemDescription: string; measureType: string; quantity: number };
   takeoffMode: TakeoffMode = TakeoffMode.ContentSearch;
   viewType$ = this.stateService.contentViewType$;
@@ -275,24 +263,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   updateAnnotationGroup({ annotationGroup, quantity }) {
     this.graphicalTakeoffFacade.updateAnnotationGroup(annotationGroup, quantity);
-  }
-
-  // Handles commands from the canvas right-click menu
-  // Not ideal but we need a way to trigger methods in the form components in order to save the estimate item, etc
-  processCanvasContextMenuCommandRequest(command: string) {
-    switch (command) {
-      case COMMAND.endRun:
-        this.endRun();
-        break;
-      case COMMAND.cancelRun:
-        if (this.takeoffMode === TakeoffMode.NewCustomItem) {
-          this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.onCancelForm();
-        } else {
-          // Resets values in add takeoff form which then emits + calls onCancelForm()
-          this.takeoffAddItemComponent.onCancelForm();
-        }
-        break;
-    }
   }
 
   deleteTakeoff(estimateLineItemId, estimateLineItemDescription) {
@@ -488,6 +458,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.onFormSubmit();
     } else {
       this.takeoffAddItemComponent.onFormSubmit();
+    }
+  }
+
+  cancelRun() {
+    if (this.takeoffMode === TakeoffMode.NewCustomItem) {
+      this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.onCancelForm();
+    } else {
+      // Resets values in add takeoff form which then emits + calls onCancelForm()
+      this.takeoffAddItemComponent.onCancelForm();
     }
   }
 

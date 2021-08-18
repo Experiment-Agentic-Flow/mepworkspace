@@ -1,4 +1,6 @@
+import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 import { fabric } from 'fabric';
+import { AnnotationCanvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -12,105 +14,62 @@ import Utilities from '../core/utilities';
 export default class CursorEvents {
   private static lastCanvasMouseEvent: MouseEvent;
 
-  static bindCursorEvents() {
-    // Right click context menu
-    fabric.util.addListener(document.getElementsByClassName('upper-canvas')[0] as HTMLElement, 'contextmenu', function (
-      event: any
+  // TODO: move to CursorEventsProcessor
+  static buildContextInfo(event: MouseEvent) {
+    if (
+      ActiveMode.mode.name === Constants.MODES.pan ||
+      ActiveMode.mode.name === 'Auto Count' ||
+      ActiveMode.mode.name?.toLowerCase() === 'reviewondrawing'
     ) {
-      if (
-        ActiveMode.mode.name === Constants.MODES.pan ||
-        ActiveMode.mode.name === 'Auto Count' ||
-        ActiveMode.mode.name?.toLowerCase() === 'reviewondrawing' ||
-        ActiveCanvas.locked
-      ) {
-        event.preventDefault();
-        return;
-      }
+      return;
+    }
 
-      var objectFound = false;
-      var topObject = 0;
-      var object = {} as any;
-      var activeRun = false;
-      var runLength = 0;
-      var runType = ActiveTool.tool.name;
-      var objects = [];
-      var selObjectId = null;
+    const canvas = ActiveCanvas.canvas;
 
-      if (ActiveRun.run.length > 0 || ActiveRun.inProgress) {
-        activeRun = true;
-        runLength = ActiveRun.run.length;
-      }
+    const runLength = ActiveRun.run.length;
+    const activeRun = runLength > 0 || ActiveRun.inProgress;
 
-      var clickPoint = new fabric.Point(event.offsetX, event.offsetY);
-      object.clickPoint = clickPoint;
-      event.preventDefault();
+    const objects = [];
+    const group = [];
+    let selObjectId: string = null;
 
-      if (!activeRun && !Config.showStaticContextMenu) {
-        return;
-      }
+    const htmlClickPoint = new fabric.Point(event.offsetX, event.offsetY);
 
-      if (!activeRun) {
-        ActiveCanvas.canvas.forEachObject(function (obj: any) {
-          if (obj.containsPoint(clickPoint)) {
-            objectFound = true;
-            object = obj;
-            object.clickPoint = clickPoint;
-            var objIndex = ActiveCanvas.canvas.getObjects().indexOf(obj);
-            if (objIndex > topObject) {
-              topObject = objIndex;
-              object = obj;
-              object.clickPoint = clickPoint;
-            }
-          } else {
-            object.clickPoint = clickPoint;
-          }
-        });
-
-        if (objectFound && object.evented) {
-          if (object.specialType === 'textDecoration')
-            //no context menu for length indicators.
-            return;
-
-          if (!object.selectable && ActiveCanvas.detached)
-            //no context menu if running in detached mode and object is linked
-            return;
-
-          if (object.locked && object.type !== 'rectangleWorkspace') return;
-
-          if (object.groupType) runType = object.groupType;
-
-          selObjectId = object.id;
-
-          if (ActiveCanvas.groupMode) {
-            objects = Selector.getObjectGroup(object.groupId);
-            for (var item in objects) {
-              if (objects.hasOwnProperty(item)) {
-                objects[item].set('active', true);
-              }
-            }
-          } else {
-            object.set('active', true);
-            objects.push(object);
-          }
+    if (!activeRun) {
+      const object = this.findSelectionObj(htmlClickPoint, canvas);
+      if (object) {
+        if (!this.objectAllowsContextMenu(object)) {
+          return;
         }
-      }
 
-      //build new object for context call back that is the click point and the object group
-      var contextInfo = {
-        clickPoint: clickPoint,
-        objects: objects,
-        activeRun: activeRun,
-        runType: runType,
-        runLength: runLength,
-        selObjectId: selObjectId,
-      };
-      ActiveCanvas.canvas.requestRenderAll();
-      // CallbackHandler.invoke({
-      //   name: Constants.CALLBACK.openContextMenuCallBack,
-      //   type: 'notify',
-      //   data: { contextInfo: contextInfo },
-      // });
-      // ActiveCanvas.contextOpen = true;
+        selObjectId = object.id;
+
+        objects.push(...this.getObjectWithActiveSelection(object));
+        group.push(...Selector.getObjectGroup(object.groupId));
+      }
+    }
+
+    setTimeout(() => {
+      // launching context menu via right click, so cancel pan toggle that may be also be initiated via right click
+      ActiveCanvas.canvas.fire('pan:cancelled');
+    });
+
+    return {
+      htmlClickPoint,
+      objects,
+      group,
+      selObjectId,
+      activeRun,
+      runLength,
+      canvasClickPoint: canvas.getPointer(event),
+      runType: ActiveTool.tool.name,
+      isDetached: ActiveCanvas.detached,
+    };
+  }
+
+  static bindCursorEvents() {
+    fabric.util.addListener(document.getElementsByClassName('upper-canvas')[0] as HTMLElement, 'contextmenu', (e) => {
+      e.preventDefault();
     });
 
     //left click of object in review on drawing search results
@@ -213,5 +172,109 @@ export default class CursorEvents {
 
   private static registerMostRecentMouseEvent(e: any) {
     this.lastCanvasMouseEvent = e.e;
+  }
+
+  private static findSelectionObj(clickPoint: fabric.Point, canvas: AnnotationCanvas) {
+    const objectsFound = [];
+    let object: any = {};
+
+    canvas.forEachObject((obj: any) => {
+      if (canvas.searchPossibleTarget(obj, clickPoint)) {
+        const isCountedLine = !(obj.type === 'line' && !obj.counted && obj.length === 0);
+
+        if (obj.id && isCountedLine && obj.visible && !(ActiveCanvas.readOnly || obj.lockedOnCanvas)) {
+          obj.clickPoint = clickPoint;
+          objectsFound.push(obj);
+        }
+      } else {
+        object.clickPoint = clickPoint;
+      }
+    });
+
+    if (objectsFound.length > 0) {
+      this.sortByTypePriority(objectsFound);
+      object = objectsFound[0];
+    }
+
+    return object;
+  }
+
+  private static objectAllowsContextMenu(obj) {
+    if (obj.specialType === 'textDecoration') {
+      return false;
+    }
+
+    if (!obj.selectable) {
+      return false;
+    }
+
+    if (obj.locked && AnnotationObjectInfo.isWorkspace(obj)) {
+      return false;
+    }
+
+    return true;
+  }
+
+  /**
+   * @returns array including the given object and, if the given object is among actively selected objects, the other objects in the active selection.
+   */
+  private static getObjectWithActiveSelection(object) {
+    if (!object.groupId) {
+      return [];
+    }
+
+    const activeObjects = ActiveCanvas.canvas.getActiveObjects();
+    if (!this.isObjectAmongObjects(object, activeObjects)) {
+      if (object.canvas) {
+        object.canvas.setActiveObject(object);
+        object.canvas.requestRenderAll();
+      }
+
+      return [object];
+    }
+
+    const objects = [];
+
+    activeObjects.forEach((activeObject: any) => {
+      objects.push(activeObject);
+    });
+
+    return objects;
+  }
+
+  private static isObjectAmongObjects(object, objects: any[]) {
+    return Array.isArray(objects) && objects.length > 1 && objects.includes(object);
+  }
+
+  private static sortByTypePriority(objects) {
+    const typesAndPriorities = [
+      { type: 'circle', priority: 10 },
+      { type: 'amorphousVertex', priority: 15 },
+      { type: 'line', priority: 20 },
+      { type: 'rect', priority: 30 },
+      { type: 'area', priority: 39 },
+      { type: 'polygon', priority: 40 },
+      { type: 'stickyNote', priority: 50 },
+      { type: 'rectangleWorkspace', priority: 60 },
+      { type: 'polygonWorkspace', priority: 70 },
+    ];
+
+    objects.sort((x, y) => {
+      const xRule = typesAndPriorities.find((rule) => rule.type === x.type);
+      if (!xRule) {
+        return 1;
+      }
+
+      const yRule = typesAndPriorities.find((rule) => rule.type === y.type);
+      if (!yRule) {
+        return -1;
+      }
+
+      if (xRule.priority === yRule.priority) {
+        return 0;
+      }
+
+      return xRule.priority > yRule.priority ? 1 : -1;
+    });
   }
 }

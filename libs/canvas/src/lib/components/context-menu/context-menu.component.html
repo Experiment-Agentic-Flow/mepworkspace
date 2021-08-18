@@ -1,1 +1,13 @@
-<!-- TODO -->
+<dx-context-menu
+  [elementAttr]="{ id: 'context-menu' }"
+  [dataSource]="items"
+  target="{{ target }}"
+  (onItemClick)="onItemClick($event)"
+  (onShowing)="onShowing($event)"
+>
+  <div *dxTemplate="let item of 'item'">
+    <div class="menu-item">
+      <span id="{{ item.id }}">{{ item.text }}</span>
+    </div>
+  </div>
+</dx-context-menu>
