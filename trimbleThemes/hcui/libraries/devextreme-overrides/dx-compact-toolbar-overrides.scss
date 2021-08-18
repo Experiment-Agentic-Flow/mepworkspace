@@ -1,0 +1,11 @@
+:host ::ng-deep .mep-toolbar-compact {
+  height: 34px;
+
+  .dx-toolbar-after {
+    top: -3px;
+  }
+
+  .dx-toolbar-items-container {
+    border: 1px solid $col_gray_2;
+  }
+}
