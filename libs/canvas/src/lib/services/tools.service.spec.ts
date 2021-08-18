@@ -16,6 +16,7 @@ describe('ToolsService', () => {
     enableCopyPasteAnnotations$: of(true),
     enableDimensionTool$: of(true),
     enableHighlighterTool$: of(true),
+    enableRectangularWorkspaceTool$: of(true),
   };
 
   beforeEach(() => {
@@ -210,14 +211,14 @@ describe('ToolsService', () => {
       expect(result.length).toEqual(9);
     });
 
-    it('should return an filtered list of tools if using new canvas framework but not lc features', () => {
+    it('should return a filtered list of tools if using new canvas framework but not lc features', () => {
       stateService.newCanvasFramework$ = of(true);
       stateService.lcFeatures$ = of(false);
       const toolsService: ToolsService = TestBed.inject(ToolsService);
 
       const result = toolsService.getCanvasTools();
 
-      expect(result.length).toEqual(12);
+      expect(result.length).toEqual(13);
     });
 
     it('should return an unfiltered list of tools if using new canvas framework and lc features', () => {

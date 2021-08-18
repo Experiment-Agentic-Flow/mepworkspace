@@ -33,6 +33,7 @@ export const environment: IEnvironment = {
     settings: false,
     dimensionTool: false,
     highlighterTool: false,
+    rectangularWorkspaceTool: false,
   },
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
