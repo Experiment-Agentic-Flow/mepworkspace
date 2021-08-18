@@ -1,4 +1,4 @@
-<div class="validating">
-  <mat-spinner [diameter]="16"></mat-spinner>
-  <p class="text">Validating...</p>
-</div>
+  <div *ngIf="spinnerVisible" class="validating" >
+    <mat-spinner [diameter]="16"></mat-spinner>
+    <p class="text">{{spinnerLabel}}</p>
+  </div>

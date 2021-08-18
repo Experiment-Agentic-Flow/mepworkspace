@@ -8,6 +8,7 @@ import { Store } from '@ngrx/store';
 import { catchError, concatMap, map, withLatestFrom } from 'rxjs/operators';
 import { HangersUiClientService } from '../services/hangers-ui-client.service';
 import * as statusActions from './hangers-status.actions';
+import * as applyModelActions from './hangers-apply-model.actions';
 import { ClientController } from '../services/client-controller';
 
 
@@ -47,7 +48,7 @@ export class HangersStatusEffects {
         );
       }
 
-      return statusActions.PollDistributionProgress();
+      return statusActions.PollDistributionFinished();
     })
   )
   );
@@ -57,8 +58,9 @@ export class HangersStatusEffects {
     ofType(statusActions.PollDistributionSuccess),
     withLatestFrom(this.store$.select(store => store.hangers)),
     map(() => {
-      this.clientController.applyModel();
-      return statusActions.PollDistributionProgress();
+      this.store$.dispatch(applyModelActions.StartApplyModel({spinnerLabel: "Updating model", spinnerVisible: true}));
+      
+      return statusActions.PollDistributionFinished();
     })
   )
   );

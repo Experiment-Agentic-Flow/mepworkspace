@@ -33,13 +33,15 @@ import { LoadingSpinnerComponent } from './components/loading-spinner/loading-sp
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { HangersStatusEffects } from './+state/hangers-status.effects';
 import { HangersStartEffects } from './+state/hangers-start.effects';
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { HangersApplyModelEffects } from './+state/hangers-apply-model.effects';
 
 @NgModule({
   imports: [
     CommonModule,
     HttpClientModule,
     TeklamepSharedButtonModule,
-    EffectsModule.forFeature([HangersInitializeEffects, HangersPrepareEffects, HangersStatusEffects, HangersStartEffects]),
+    EffectsModule.forFeature([HangersInitializeEffects, HangersPrepareEffects, HangersStatusEffects, HangersStartEffects, HangersApplyModelEffects]),
     StoreModule.forFeature(fromHangers.HANGERS_FEATURE_KEY, fromHangers.hangersReducer),
     DistributionServiceClientModule.forRoot(HangersTokenProvider, HangerURLProvider),
     BrowserModule,
@@ -54,7 +56,8 @@ import { HangersStartEffects } from './+state/hangers-start.effects';
     ReactiveFormsModule,
     DxDataGridModule,
     DxTreeListModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    StoreDevtoolsModule.instrument({ name: 'Hangers', maxAge: 50 }),
   ],
   declarations: [
     FooterComponent,

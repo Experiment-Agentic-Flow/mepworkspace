@@ -33,10 +33,6 @@ export class FooterComponent implements OnInit {
     this.store.select(getValidSelection).subscribe((value: boolean) => {
       this.placeButtonEnableState = value;
     });
-
-    this.store.select(getValidSelection).subscribe((value: boolean) => {
-      this.placeButtonEnableState = value;
-    });
   }
 
   sendPlaceRequest() {
@@ -55,6 +51,8 @@ export class FooterComponent implements OnInit {
       HangersInitializeActions.InitPlaceDistributionSuccess({
         accessToken: requestResponse.result.item1,
         sessionId: requestResponse.result.item2,
+        spinnerLabel: 'Processing distribution',
+        spinnerVisible: true,
       })
     );
 
