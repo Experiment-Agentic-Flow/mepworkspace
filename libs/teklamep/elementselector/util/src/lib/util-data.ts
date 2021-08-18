@@ -184,6 +184,8 @@ export const ductFittingsCategories: Map<string, Property[]> = new Map([
   ['bendrect', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
   ['reducerrect', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
   ['teerect', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth, branchHeight3, branchWidth3]],
+  ['saddlerect', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
+  ['couplingrect', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
 ]);
 
 export const ductRoundRectangularFittingsCategories: Map<string, Property[]> = new Map([['saddle', [type, diameter]]]);

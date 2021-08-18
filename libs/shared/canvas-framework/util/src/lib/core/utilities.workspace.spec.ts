@@ -335,7 +335,28 @@ describe('WorkspaceUtil', () => {
 
       expect(WorkspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith(annotations, workspace.detailScale);
 
-      expect([...modifiedAnnotations]).toEqual(annotations);
+      expect([...modifiedAnnotations]).toEqual([workspace].concat(annotations));
+    });
+
+    it('should set workspace once if it is colliding with annotations when modify it', () => {
+      const annotations = AnnotationsHelper.generateAnnotationObjects_connectedLine(2);
+
+      annotations.forEach((ann) => {
+        expect(ann.workspaceId).toBeFalsy;
+      });
+
+      spyOn(Selector, 'getAnnotationsByWorkspaceId').and.returnValue([]);
+      spyOn(WorkspaceUtil, 'getCollidingObjects').and.returnValue([workspace, ...annotations]);
+
+      const modifiedAnnotations = WorkspaceUtil.updateWorkspaceOnObjects([workspace]);
+
+      annotations.forEach((ann) => {
+        expect(ann.workspaceId).toEqual(workspace.id);
+      });
+
+      expect(WorkspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith(annotations, workspace.detailScale);
+
+      expect([...modifiedAnnotations]).toEqual([workspace].concat(annotations));
     });
 
     it('should reset workspace detailsScale for outside workspace annotations when modify a workspace', () => {
@@ -356,7 +377,7 @@ describe('WorkspaceUtil', () => {
 
       expect(WorkspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith(annotations, null);
 
-      expect([...modifiedAnnotations]).toEqual(annotations);
+      expect([...modifiedAnnotations]).toEqual([workspace].concat(annotations));
     });
 
     it('should not update detailScaleMultiplier for workspace annotations when modify a workspace', () => {
@@ -369,7 +390,7 @@ describe('WorkspaceUtil', () => {
 
       const modifiedAnnotations = WorkspaceUtil.updateWorkspaceOnObjects([workspace]);
 
-      expect([...modifiedAnnotations]).toEqual([rectangleWorkspace]);
+      expect([...modifiedAnnotations]).toEqual([workspace, rectangleWorkspace]);
       expect(WorkspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith([], {});
       expect(WorkspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith([], null);
     });
