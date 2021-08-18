@@ -20,6 +20,7 @@ export abstract class StateService {
     abstract featureNewApplicationNavigation$:Observable<boolean>;
     abstract enableNewScales$: Observable<boolean>;
     abstract scales$: Observable<Scale[]>;
+    abstract selectedScale$: Observable<Scale>;
     abstract clearSession();
     abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
     abstract canDeleteDrawing(id: string): Observable<boolean>;
