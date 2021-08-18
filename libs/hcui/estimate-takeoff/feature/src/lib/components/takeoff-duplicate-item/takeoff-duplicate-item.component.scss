@@ -1,0 +1,37 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+/* mep-slider overrides */
+:host ::ng-deep #duplicateTakeoffItemPanel {
+  .side-panel {
+    margin-top: 48px;
+  }
+  .header {
+    background-color: $col_trimble_gray_light;
+    height: 44px;
+    width: 100%;
+  }
+  #closePanel {
+    background-color: $col_trimble_gray_light;
+    padding: 8px;
+    margin: 4px 0px 0px 0px;
+  }
+  .panel-footer {
+    padding: 0px;
+  }
+}
+/* /mep-slider overrides */
+
+#duplicateTakeoffItemPanel {
+  .panel-header {
+    width: 100%;
+    height: 44px;
+    background-color: $col_trimble_gray_light;
+
+    .panel-title {
+      font-size: 18px;
+      color: $col_gray_8;
+      padding: 8px;
+      margin: 4px 0px 0px 0px;
+    }
+  }
+}

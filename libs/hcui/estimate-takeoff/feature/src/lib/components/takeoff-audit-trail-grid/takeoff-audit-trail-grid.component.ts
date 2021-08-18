@@ -47,6 +47,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Input() hasGraphicalTakeoff: boolean;
 
   @Output() removeRow = new EventEmitter<any>();
+  @Output() duplicateSelectionClicked = new EventEmitter<EstimateLineItem[]>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -149,7 +150,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.duplicateEstimate();
+          this.duplicateSelectedRow();
         },
         visible: this.isDuplicateRowAuditTrail,
       },
@@ -240,7 +241,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
   }
 
-  duplicateEstimate() {}
+  duplicateSelectedRow() {
+    this.selectedRows.pipe(
+      take(1)
+    )
+    .subscribe((selectedRowsData)=> { 
+      this.duplicateSelectionClicked.emit(selectedRowsData);
+    }); 
+  }
 
   onEditorPreparing(e) {
     if (e.dataField === 'discountMultiplier' && e.row?.data.unitPrice === 0) {

@@ -819,6 +819,9 @@
       "successDeleteGeneric": "Successfully deleted",
       "failureDelete": "Failed to delete from Estimate"
     },
+    "duplicateItem": {
+      "duplicateItem": "Duplicate Item"
+    },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
       "failedInsert": "Failed to add to Audit Trail"

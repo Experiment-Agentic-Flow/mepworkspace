@@ -4,6 +4,7 @@ import { combineLatest, Observable } from 'rxjs';
 import { filter, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { StateService } from '../../application-services/state.service';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'hcworkspace-takeoff-audit-trail',
@@ -16,7 +17,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   currencySymbol$: Observable<string>;
   auditTrail: DataSource;
   filter: FilterOptions;
-
+  isDuplicateTakeoffPanelOpen = false;
   @Input() hasGraphicalTakeoff: boolean;
 
   @Output() removeRow = new EventEmitter<any>();
@@ -45,6 +46,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   onRemoveRow(estimateLineItem){
     this.removeRow.emit(estimateLineItem);
+  }
+
+  onAuditTrailDuplicateSelectionClicked(selectedRows: EstimateLineItem[]) {
+    this.isDuplicateTakeoffPanelOpen = true;
   }
 
   ngOnDestroy() {
