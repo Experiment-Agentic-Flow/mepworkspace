@@ -52,7 +52,7 @@ export class SelectedObjectBarComponent implements OnInit, OnChanges {
       case CANVAS_OBJECT_GROUP_TYPE.rectangle:
       case CANVAS_OBJECT_GROUP_TYPE.circle:
       case CANVAS_OBJECT_GROUP_TYPE.polygon:
-      case CANVAS_OBJECT_GROUP_TYPE.highlighter:
+      case CANVAS_OBJECT_GROUP_TYPE.highlighterLine:
       case CANVAS_OBJECT_GROUP_TYPE.stickyNote:
       case CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace:
       case CANVAS_OBJECT_GROUP_TYPE.dimensionLine:

@@ -1,8 +1,8 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { BehaviorSubject, of } from 'rxjs';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { ContentSearchComponent } from './content-search.component';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { SearchPanelComponent } from '../../components/content-panels/search-panel/search-panel.component';
 import { By } from '@angular/platform-browser';
 import { ActionPanelComponent } from '../../components/content-panels/action-panel/action-panel.component';
@@ -11,7 +11,6 @@ import {
   ScopedStore,
   ScopeService,
   SearchEffects,
-  SearchFacade,
   SearchFilterEffects,
   SearchFilterFacade,
   SearchProviderFacade,
@@ -23,6 +22,7 @@ import { BreadcrumbPanelComponent } from '../../components/content-panels/breadc
 import { BeginYourSearchComponent } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchService } from '../../services/content-search.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
 
 describe('ContentSearchComponent', () => {
   let component: ContentSearchComponent;
@@ -46,13 +46,6 @@ describe('ContentSearchComponent', () => {
         selectedFilterCategories$: of([]),
       });
 
-      const searchFacadeStub = MockService(SearchFacade, {
-        cancelSearch() {},
-        clearState() {},
-        isSearching$: of(false),
-        searchTerm$: of(''),
-      });
-
       const scopedStoreStub = MockService(ScopedStore);
       const scopeServiceStub = MockService(ScopeService);
       const searchEffectsStub = MockService(SearchEffects);
@@ -68,13 +61,12 @@ describe('ContentSearchComponent', () => {
           MockComponent(ActionPanelComponent),
           MockComponent(BreadcrumbPanelComponent),
           MockComponent(BeginYourSearchComponent),
+          MockDirective(SpinnerDirective),
         ],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        ],
+        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
       }).compileComponents();
 
-      TestBed.overrideProvider(ContentSearchService, { useFactory: () => contentSearchServiceStub });      
+      TestBed.overrideProvider(ContentSearchService, { useFactory: () => contentSearchServiceStub });
       TestBed.overrideProvider(EventPublisherService, { useFactory: () => eventPublisherServiceStub });
       TestBed.overrideProvider(SearchProviderFacade, { useFactory: () => searchProviderFacadeStub });
       TestBed.overrideProvider(SearchFilterFacade, { useFactory: () => searchFilterFacadeStub });
@@ -95,29 +87,34 @@ describe('ContentSearchComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should add feature scope for the current instance', () => {
+  it('should add feature scope for the current instance', fakeAsync(() => {
     const scopeService = TestBed.inject(ScopeService);
     const searchEffects = TestBed.inject(SearchEffects);
     const filterEffects = TestBed.inject(SearchFilterEffects);
     scopeService.addFeatureScope = jasmine.createSpy('addFeatureScope');
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     testFixture.detectChanges();
+    tick(0);
 
-    expect(scopeService.addFeatureScope).toHaveBeenCalledWith([searchEffects, filterEffects])
-  });
+    expect(scopeService.addFeatureScope).toHaveBeenCalledWith([searchEffects, filterEffects]);
+  }));
 
-  it('should register the configured search providers including any default selected provider', () => {
+  it('should register the configured search providers including any default selected provider', fakeAsync(() => {
     const contentSearchService = TestBed.inject(ContentSearchService);
     contentSearchService.addSearchProviders = jasmine.createSpy('addSearchProviders');
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     component = testFixture.componentInstance;
     component.options.providers = <any>[{ providerKey: 'provider-key' }];
-    component.options.selectedProviderKey = 'provider-key'
+    component.options.selectedProviderKey = 'provider-key';
     testFixture.detectChanges();
+    tick(0);
 
-    expect(contentSearchService.addSearchProviders).toHaveBeenCalledWith(<any>[{ providerKey: 'provider-key' }], 'provider-key');
-  });
+    expect(contentSearchService.addSearchProviders).toHaveBeenCalledWith(
+      <any>[{ providerKey: 'provider-key' }],
+      'provider-key'
+    );
+  }));
 
   it('should provide the content search service as an api back to the consumer via the searchReady event', () => {
     const contentSearchService = TestBed.inject(ContentSearchService);
@@ -158,7 +155,7 @@ describe('ContentSearchComponent', () => {
 
     it('should provide the search panel with the configured search options', () => {
       const configuredOptions = new ContentSearchOptions();
-      configuredOptions.search.searchTerm = 'search-term'
+      configuredOptions.search.searchTerm = 'search-term';
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
@@ -232,7 +229,6 @@ describe('ContentSearchComponent', () => {
   });
 
   describe('Search Results', () => {
-
     it('should provide the results panel with the configured search results options', () => {
       const configuredOptions = new ContentSearchOptions();
       configuredOptions.searchResults.pageSize = 100;

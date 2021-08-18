@@ -1,0 +1,78 @@
+import { Component, OnInit } from '@angular/core';
+import { Observable, combineLatest } from 'rxjs';
+import { map, takeWhile } from 'rxjs/operators';
+import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { DrawingsFacade, Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+@Component({
+  selector: 'mep-new-drawing-list',
+  templateUrl: './new-drawing-list.component.html',
+  styleUrls: ['./new-drawing-list.component.scss']
+})
+export class NewDrawingListComponent implements OnInit {
+  alive = true;
+  gridOptions: MEPGridOptions;
+  drawings$: Observable<Drawing[]>;
+  
+  constructor(
+    private drawingsFacade: DrawingsFacade,
+    private newDrawingsListGridConfig: NewDrawingListGridConfig,
+    private translocoService: TranslocoService) {
+    this.configureGridOptions();
+  }
+
+  ngOnInit(): void {
+    this.drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
+      map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting,])
+    );
+    this.drawings$.pipe(
+      takeWhile(() => this.alive),
+      map(allDrawings => {
+        return allDrawings.map(drawing => {
+          return {
+            ...drawing,
+            drawingThumbnail: '',
+            status: '',
+            hasAnnotation: '',
+            scale: ''
+          }
+        })
+      }),
+    ).subscribe(allDrawings => {
+      this.gridOptions.dataSource = allDrawings;
+    });
+  }
+
+  private configureGridOptions() {
+    this.gridOptions = this.newDrawingsListGridConfig.getGridOptions();
+    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.scrolling.mode = 'virtual';
+    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
+    this.gridOptions.sorting.mode = 'single';
+    this.gridOptions.selection.mode = 'multiple';
+    this.gridOptions.selection.showRowSelector = true;
+    this.gridOptions.selection.showCheckBoxesMode = 'always';
+    this.gridOptions.hoverStateEnabled = true;
+    this.gridOptions.searchPanel = {
+      visible: true,
+      width: 240,
+      placeholder: this.translocoService.translate('drawingsFeature.newDrawingList.search'),
+    };
+    this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
+  }
+
+  onToolbarPreparing(e) {
+    const items: [{ location: string; template: string; text?: string; name?: string }] = e.toolbarOptions.items;
+    const index = items.findIndex(item => item.name === 'searchPanel');
+    items[index].location = 'before';
+    items.unshift(
+      {
+        location: 'after',
+        template: 'createAction',
+        text: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing')
+      });
+  }
+
+}

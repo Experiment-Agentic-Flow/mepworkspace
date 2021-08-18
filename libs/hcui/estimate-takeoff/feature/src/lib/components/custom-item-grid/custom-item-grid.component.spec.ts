@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { CustomItemGridComponent } from './custom-item-grid.component';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
@@ -38,6 +38,7 @@ describe('CustomItemGridComponent', () => {
       providers: [
         { provide: CustomItemGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: StateService, useFactory: () => stateService },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });
@@ -217,12 +218,26 @@ describe('CustomItemGridComponent', () => {
     const component = fixture.componentInstance;
     component.dataSource = <any>{};
     component.deselectRow = of(true);
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() { } } } };
     const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
 
     fixture.detectChanges();
 
     expect(deselectSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should NOT call deselect row when deselectRow input is not supplied', () => {
+    const stateservice = TestBed.inject(StateService);
+    stateservice.contentViewType$ = of(ContentViewType.UK);
+    const fixture = TestBed.createComponent(CustomItemGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = <any>{};
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
+    const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+
+    fixture.detectChanges();
+
+    expect(deselectSpy).not.toHaveBeenCalled();
   });
 
   it('should hide the error row message on grid', () => {
@@ -359,7 +374,7 @@ describe('CustomItemGridComponent', () => {
   });
 
   describe('onEditingStart()', () => {
-    it('onEditingStart() of Sizes column should set sizes to  previousSize value', () => {
+    it('onEditingStart() of Sizes column should set sizes to previousSize value', () => {
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);

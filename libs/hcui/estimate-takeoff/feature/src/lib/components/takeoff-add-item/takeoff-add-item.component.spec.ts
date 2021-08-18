@@ -1,0 +1,803 @@
+import { waitForAsync, TestBed } from '@angular/core/testing';
+import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import {
+  ContentViewType,
+  ItemQuantityComponent,
+  PricingLaborComponent,
+  SliderPanelComponent,
+} from '@hcworkspace/hcui/shared/ui';
+import { AssemblyDetailsComponent } from '@hcworkspace/hcui/takeoff/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { BusyDirective } from '@hcworkspace/utils-common';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockComponent, MockDirective, MockModule, MockPipe, MockProvider, MockService } from 'ng-mocks';
+import { TakeoffAddItemComponent } from './takeoff-add-item.component';
+import { StateService } from '../../application-services/state.service';
+import { EMPTY, of, ReplaySubject } from 'rxjs';
+import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
+
+describe('TakeoffAddItemComponent', () => {
+  beforeEach(
+    waitForAsync(() => {
+      const formBuilder: FormBuilder = new FormBuilder();
+      const translocoPipeStub = <any>{ transform() {} };
+
+      const stateServiceStub = MockService(StateService, {
+        featureWBS$: of(false),
+        isManageWbsSliderOpened$: of(false),
+        featureServerSideCalculations$: of(undefined),
+        isCustomizeAssemblyEnabled$: of(false),
+        contentViewType$: of(undefined),
+        currencySymbol$: of(undefined),
+        userId$: of(undefined),
+      });
+      const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
+        availableLineItemSizes$: EMPTY,
+        selectedLineItem$: EMPTY,
+        isAssemblyDescriptionUniqueError$: EMPTY,
+      });
+
+      TestBed.configureTestingModule({
+        imports: [
+          TranslocoTestingModule,
+          TranslocoLocaleModule.init(),
+          FormsModule,
+          ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
+          MockModule(NgSelectModule),
+        ],
+        declarations: [
+          TakeoffAddItemComponent,
+          SliderPanelComponent,
+          MockDirective(CdkTrapFocus),
+          MockDirective(SpinnerDirective),
+          MockDirective(BusyDirective),
+          MockDirective(SpinnerDirective),
+          MockComponent(ItemQuantityComponent),
+          MockComponent(AssemblyDetailsComponent),
+          MockComponent(TakeoffAssemblyItemSearchComponent),
+          MockComponent(ManageWorkBreakdownsComponent),
+          MockComponent(PricingLaborComponent),
+          MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
+        ],
+        providers: [
+          { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: FormBuilder, useFactory: () => formBuilder },
+          { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+          { provide: StateService, useFactory: () => stateServiceStub },
+        ],
+      }).compileComponents();
+    })
+  );
+
+  it('should create', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    expect(component).toBeTruthy();
+  });
+
+  // When consuming this panel need to verify the slider is destroyed when isOpen is false meaning no reset should be required
+  // at which point this test should be removed.
+  xit('should reset the quantity form when the panel opens or closes', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const quantityFormInstance = { reset: jasmine.createSpy('reset') };
+    component.itemQuantity = <any>{
+      quantityForm: {
+        get() {
+          return quantityFormInstance;
+        },
+      },
+    };
+
+    //component.ngOnChanges({ isSliderOpened: { firstChange: false } });
+
+    expect(quantityFormInstance.reset).toHaveBeenCalled();
+  });
+
+  // When consuming this panel the price and labor calculations should be handled as a side effect of quantity changed
+  // at which point this test should be removed.
+  xit("should update the price and labor when it's emited", () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+
+    component.priceLaborQuantity = {
+      price: {
+        price: 1,
+      },
+      labor: {
+        labor: 1,
+      },
+      quantity: 1,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
+    };
+    fixture.detectChanges();
+
+    component.onQuantityEdited(1);
+
+    expect(component.priceLaborQuantity.quantity).toEqual(1);
+  });
+
+  // Unsure why we are doing this, this does not seem to be the responsibility of the add takeoff panel.
+  // Investigate and remove this test when behavior has been re-implemented.
+  xit('onSubmitButtonClicked() should create null selected node when workbreakdown is null', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    const estimateLineItemSubmittedSpy = spyOn(component.takeoffCommitted, 'emit');
+
+    //component.estimateLineItem = estimateLineItem;
+    component.priceLaborQuantity = {
+      price: {
+        price: 2,
+      },
+      labor: {
+        labor: 2,
+      },
+      quantity: 1,
+      priceLaborUnit: 2,
+      priceLaborUnitDisplayValue: '2',
+    };
+    fixture.detectChanges();
+    //component.itemQuantity = mockItemQuantityComponent;
+
+    const expectedNode = { id: null, treeId: null, nodeName: null, forestId: null };
+    component.addTakeoffForm = new FormBuilder().group({
+      ...component.estimateLineItem,
+      workBreakdown: null,
+    });
+
+    spyOnProperty(component.itemQuantity.quantityForm, 'valid').and.returnValue(true);
+
+    component.onCommitButtonClicked();
+
+    expect(estimateLineItemSubmittedSpy).toHaveBeenCalledWith({
+      estimateItem: component.estimateLineItem,
+      node: expectedNode,
+    });
+  });
+
+  it('should update the labor and price when estimateLineItem changes', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+      unitPrice: 10,
+      labor: 10,
+      quantity: 10,
+      priceLaborUnitDisplayValue: '10 M',
+      priceLaborUnit: 10,
+    });
+
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.priceLaborQuantity.labor.labor).toEqual(10);
+    expect(component.priceLaborQuantity.price.price).toEqual(10);
+    expect(component.priceLaborQuantity.priceLaborUnit).toEqual(10);
+    expect(component.priceLaborQuantity.priceLaborUnitDisplayValue).toEqual('10 M');
+    expect(component.priceLaborQuantity.quantity).toEqual(10);
+  });
+
+  it('should update the current takeoff item quantity when changed', () => {
+    const takeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    takeoffFacade.updateSelectedLineItemQuantity = jasmine.createSpy('updateSelectedLineItemQuantity');
+
+    fixture.detectChanges();
+    component.onQuantityEdited(3);
+
+    expect(takeoffFacade.updateSelectedLineItemQuantity).toHaveBeenCalledWith(3);
+  });
+
+  it('should update the measureType when measure type is changed', () => {
+    const takeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    takeoffFacade.setSelectedLineItemMeasureType = jasmine.createSpy('setSelectedLineItemMeasureType');
+
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+
+    component.onMeasureTypeChanged('test');
+
+    expect(takeoffFacade.setSelectedLineItemMeasureType).toHaveBeenCalledWith('test');
+  });
+
+  it('should close the slider when the form is canceled', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onCancelButtonClicked();
+
+    expect(component.isOpen).toBeFalsy();
+  });
+
+  it('should emit an event when the quantity is cleared', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    spyOn(component.quantityCleared, 'emit');
+    component.onQuantityCleared();
+    fixture.detectChanges();
+    expect(component.quantityCleared.emit).toHaveBeenCalled();
+  });
+
+  it('should show a spinner when configured as busy', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.isOpen = true;
+    component.showBusy = true;
+
+    fixture.detectChanges();
+    const sliderPanel = fixture.debugElement
+      .query(By.directive(SliderPanelComponent))
+      .injector.get(SliderPanelComponent);
+
+    expect(sliderPanel.showMepBusy).toBeTruthy();
+    expect(sliderPanel.mepBusySize).toEqual('medium');
+  });
+
+  it('should NOT show a spinner when configured as not being busy', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.isOpen = true;
+    component.showBusy = false;
+
+    fixture.detectChanges();
+    const sliderPanel = fixture.debugElement
+      .query(By.directive(SliderPanelComponent))
+      .injector.get(SliderPanelComponent);
+
+    expect(sliderPanel.showMepBusy).toBeFalsy();
+  });
+
+  describe('WBS', () => {
+    it('should show the manage wbs panel when the manage wbs slider state is open', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isManageWbsSliderOpened$ = of(true);
+
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.detectChanges();
+
+      const manageWbs = fixture.debugElement
+        .query(By.directive(ManageWorkBreakdownsComponent))
+        .injector.get(ManageWorkBreakdownsComponent);
+
+      expect(manageWbs.isSliderOpened).toBeTruthy();
+    });
+
+    it('should hide the manage wbs panel when the manage wbs slider state is closed', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isManageWbsSliderOpened$ = of(false);
+
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      const manageWbs = fixture.debugElement.query(By.directive(ManageWorkBreakdownsComponent));
+
+      expect(manageWbs).toBeNull();
+    });
+  });
+
+  describe('onCommitButtonClicked()', () => {
+    it('should not complete function if form is invalid', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.addTakeoffForm.controls['selectedSizeFormControl'].setErrors({ required: true });
+      component.onCommitButtonClicked();
+
+      expect(component.isFormSubmitted).toBe(true);
+    });
+
+    it('should complete function if form is valid', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{});
+
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+
+      spyOn(component.takeoffCommitted, 'emit');
+
+      fixture.detectChanges();
+      component.itemQuantity = <any>{ quantityForm: { valid: true } };
+      spyOnProperty(component.addTakeoffForm, 'valid').and.returnValue(true);
+
+      component.onCommitButtonClicked();
+
+      expect(component.takeoffCommitted.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('Sizes', () => {
+    it('should show the dropdown to select size from multiple sizes for an item', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{ itemId: 'Item Id' };
+      component.sizes = ['size 1', 'size 2'];
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      const sizeDropdown = fixture.debugElement.query(By.directive(NgSelectComponent)).injector.get(NgSelectComponent);
+      expect(sizeDropdown).toBeDefined();
+    });
+
+    it('should not show the size dropdown if estimate line item is undefined', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.sizes = ['size 1', 'size 2'];
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      const sizeDropdown = fixture.debugElement.query(By.directive(NgSelectComponent));
+      expect(sizeDropdown).toBeNull();
+    });
+
+    it('should not show the size dropdown if one/empty size for an item', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{ itemId: 'Item Id' };
+      component.sizes = ['size 1'];
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      const sizeDropdown = fixture.debugElement.query(By.directive(NgSelectComponent));
+      expect(sizeDropdown).toBeNull();
+    });
+
+    // it('should set size details to selected estimate line item if you select a size from dropdown', () => {
+    //   const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    //   const component = fixture.componentInstance;
+    //   component.estimateLineItem = <any>{ itemId: 'Item Id' };
+    //   component.sizes = ['size 1', 'size 2'];
+    //   component.isOpen = true;
+    //   fixture.detectChanges();
+
+    //   spyOn(component.sizeChanged, 'emit');
+
+    //   const sizeDropdown = fixture.debugElement.query(By.directive(NgSelectComponent)).injector.get(NgSelectComponent);
+    //   sizeDropdown.changeEvent.emit('size 1');
+
+    //   expect(component.sizeChanged.emit).toHaveBeenCalledWith('size 1');
+    // });
+  });
+
+  describe('SizeString', () => {
+    it('should show default non size string text if customer region is swiss', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.Swiss;
+      fixture.componentInstance.isOpen = true;
+
+      fixture.detectChanges();
+
+      const sizeString = fixture.debugElement.query(By.css('#sizeString')).query(By.css('.takeoff-item-detail-content'))
+        .nativeElement as HTMLDivElement;
+      expect(sizeString.innerText).toEqual('--');
+    });
+
+    it('should show default non size string text if estimate line item is assembly', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.UK;
+      fixture.componentInstance.isOpen = true;
+      fixture.componentInstance.estimateLineItem = <any>{ isAssembly: true };
+
+      fixture.detectChanges();
+
+      const sizeString = fixture.debugElement.query(By.css('#sizeString')).query(By.css('.takeoff-item-detail-content'))
+        .nativeElement as HTMLDivElement;
+      expect(sizeString.innerText).toEqual('--');
+    });
+
+    it('should show default non size string text if estimate line item is not defined', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.UK;
+      fixture.componentInstance.isOpen = true;
+
+      fixture.detectChanges();
+
+      const sizeString = fixture.debugElement.query(By.css('#sizeString')).query(By.css('.takeoff-item-detail-content'))
+        .nativeElement as HTMLDivElement;
+      expect(sizeString.innerText).toEqual('--');
+    });
+
+    it("should show default non size string text if estimate line item's size string is empty/whitespace", () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.UK;
+      fixture.componentInstance.estimateLineItem = <any>{ sizeString: '   ' };
+      fixture.componentInstance.isOpen = true;
+
+      fixture.detectChanges();
+
+      const sizeString = fixture.debugElement.query(By.css('#sizeString')).query(By.css('.takeoff-item-detail-content'))
+        .nativeElement as HTMLDivElement;
+      expect(sizeString.innerText).toEqual('--');
+    });
+
+    it("should show default non size string text if estimate line item's size string is 'No Size'", () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.UK;
+      fixture.componentInstance.estimateLineItem = <any>{ sizeString: 'No Size' };
+      fixture.componentInstance.isOpen = true;
+
+      fixture.detectChanges();
+
+      const sizeString = fixture.debugElement.query(By.css('#sizeString')).query(By.css('.takeoff-item-detail-content'))
+        .nativeElement as HTMLDivElement;
+      expect(sizeString.innerText).toEqual('--');
+    });
+
+    it('should show appropriate size string', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.UK;
+      fixture.componentInstance.estimateLineItem = <any>{ sizeString: '1*1*1' };
+      fixture.componentInstance.isOpen = true;
+
+      fixture.detectChanges();
+
+      const sizeString = fixture.debugElement.query(By.css('#sizeString')).query(By.css('.takeoff-item-detail-content'))
+        .nativeElement as HTMLDivElement;
+      expect(sizeString.innerText).toEqual('1*1*1');
+    });
+  });
+
+  describe('CatalogNumber', () => {
+    it('should show default non catalog number text if estimate line item is assembly', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.UK;
+      fixture.componentInstance.isOpen = true;
+      fixture.componentInstance.estimateLineItem = <any>{ isAssembly: true };
+
+      fixture.detectChanges();
+
+      const catalogNumber = fixture.debugElement
+        .query(By.css('#catalogNumber'))
+        .query(By.css('.takeoff-item-detail-content')).nativeElement as HTMLDivElement;
+      expect(catalogNumber.innerText).toEqual('--');
+    });
+
+    it('should show default non catalog number text if estimate line item is not defined', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.UK;
+      fixture.componentInstance.isOpen = true;
+
+      fixture.detectChanges();
+
+      const catalogNumber = fixture.debugElement
+        .query(By.css('#catalogNumber'))
+        .query(By.css('.takeoff-item-detail-content')).nativeElement as HTMLDivElement;
+      expect(catalogNumber.innerText).toEqual('--');
+    });
+
+    it("should show default non catalog number text if estimate line item's catalog number is empty/whitespace", () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.UK;
+      fixture.componentInstance.estimateLineItem = <any>{ catalogNumber: '   ' };
+      fixture.componentInstance.isOpen = true;
+
+      fixture.detectChanges();
+
+      const catalogNumber = fixture.debugElement
+        .query(By.css('#catalogNumber'))
+        .query(By.css('.takeoff-item-detail-content')).nativeElement as HTMLDivElement;
+      expect(catalogNumber.innerText).toEqual('--');
+    });
+
+    it('should show appropriate catalogNumber', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.UK;
+      fixture.componentInstance.estimateLineItem = <any>{ catalogNumber: 'Catalog Number' };
+      fixture.componentInstance.isOpen = true;
+
+      fixture.detectChanges();
+
+      const catalogNumber = fixture.debugElement
+        .query(By.css('#catalogNumber'))
+        .query(By.css('.takeoff-item-detail-content')).nativeElement as HTMLDivElement;
+      expect(catalogNumber.innerText).toEqual('Catalog Number');
+    });
+  });
+
+  describe('sizeRequiredValidator', () => {
+    it('should return required error on control having no value', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      const control = new FormControl(null);
+      component.sizes = ['size1', 'size2'];
+
+      const result = component.sizeRequiredValidator(control);
+
+      expect(result).toEqual({ required: true });
+    });
+
+    [{ sizes: [null] }, { sizes: ['size'] }].forEach((testData) => {
+      it('should not display required error without many sizes that require a dropdown', () => {
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        const control = new FormControl(null);
+        component.sizes = testData.sizes;
+
+        const result = component.sizeRequiredValidator(control);
+
+        expect(result).toEqual(null);
+      });
+    });
+  });
+
+  describe('Validation', () => {
+    describe('Selected Size', () => {
+      it('should fail validation when a size was not selected with a required error', () => {
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        component.sizes = ['size-1', 'size-2'];
+
+        const control = { value: undefined };
+        const result = component.sizeRequiredValidator(<any>control);
+        expect(result).toEqual({ required: true });
+      });
+
+      it('should pass validation when a size was selected', () => {
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        component.sizes = ['size-1', 'size-2'];
+
+        const control = { value: 'size' };
+        const result = component.sizeRequiredValidator(<any>control);
+        expect(result).toBeFalsy();
+      });
+    });
+  });
+
+  describe('onSliderOpen()', () => {
+    it('should call setFocus on the itemQuantity component if isSliderOpen is true', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.itemQuantity = <any>{
+        setFocus() {},
+      };
+      const setFocusSpy = spyOn(component.itemQuantity, 'setFocus');
+      component.onPanelOpen();
+      expect(setFocusSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('Submit button', () => {
+    it('should be disabled when a quantity value has not been entered', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      spyOnProperty(component, 'quantityControl').and.returnValue({ value: null });
+
+      fixture.detectChanges();
+
+      expect(component.submitDisabled).toBeTruthy();
+    });
+
+    it('should be disabled when the form is invalid', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.sizes = ['size-1', 'size-2'];
+      fixture.detectChanges();
+
+      spyOnProperty(component, 'quantityControl').and.returnValue({ value: 1 });
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(true);
+      fixture.detectChanges();
+
+      expect(component.submitDisabled).toBeTruthy();
+    });
+
+    it('should be enabled when a quantity has been entered and the form is valid', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.sizes = ['size-1', 'size-2'];
+      fixture.detectChanges();
+
+      spyOnProperty(component, 'quantityControl').and.returnValue({ value: 1 });
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
+      fixture.detectChanges();
+
+      expect(component.submitDisabled).toBeFalsy();
+    });
+  });
+
+  describe('Assemblies', () => {
+    beforeEach(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isCustomizeAssemblyEnabled$ = of(true);
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ isAssembly: true });
+    });
+
+    describe('Assembly details', () => {
+      it('should NOT show assembly details when the current line item is not assembly item', () => {
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        estimateTakeoffFacade.selectedLineItem$ = of(<any>{ isAssembly: false });
+
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        component.isOpen = true;
+        fixture.detectChanges();
+
+        const assemblyDetailsComponent = fixture.debugElement.query(By.directive(AssemblyDetailsComponent));
+        expect(assemblyDetailsComponent).toBeNull();
+      });
+
+      it('should show assembly details section when the current line item is an assembly', () => {
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+          isAssembly: true,
+          children: <any>[
+            {
+              id: '1',
+            },
+          ],
+        });
+
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        component.isOpen = true;
+        fixture.detectChanges();
+
+        const assemblyDetailsComponent = fixture.debugElement
+          .query(By.directive(AssemblyDetailsComponent))
+          .injector.get(AssemblyDetailsComponent);
+
+        expect(assemblyDetailsComponent).not.toBeNull();
+        expect(assemblyDetailsComponent.assemblyItems).toEqual(<any>[{ id: '1' }]);
+      });
+
+      it('should refresh the assembly details when the assembly line item has been updated with a new quantity', () => {
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        const lineItemSubject = new ReplaySubject<EstimateLineItem>(1);
+        estimateTakeoffFacade.selectedLineItem$ = lineItemSubject.asObservable();
+        const lineItem = <any>{
+          isAssembly: true,
+          quantity: 10,
+          children: <any>[{ id: '1' }],
+        };
+        lineItemSubject.next(lineItem);
+
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+
+        component.isOpen = true;
+        fixture.detectChanges();
+
+        // Act
+        lineItemSubject.next({ ...lineItem, quantity: 100 });
+        fixture.detectChanges();
+
+        const assemblyDetailsComponent = fixture.debugElement
+          .query(By.directive(AssemblyDetailsComponent))
+          .injector.get(AssemblyDetailsComponent);
+
+        // Assert
+        expect(assemblyDetailsComponent.assemblyQuantity).toEqual(100);
+      });
+
+      it('should update the assembly item in state when the assembly item is changed', () => {
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        estimateTakeoffFacade.updateAssemblyItem = jasmine.createSpy('updateAssemblyItem');
+
+        const subject = TestBed.createComponent(TakeoffAddItemComponent).componentInstance;
+        const assemblyItem = <any>{ id: '1', quantity: 2 };
+        subject.onAssemblyItemChanged(assemblyItem);
+
+        expect(estimateTakeoffFacade.updateAssemblyItem).toHaveBeenCalledWith(assemblyItem);
+      });
+
+      it('should delete the assembly item in state when the delete assembly item is clicked', () => {
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        estimateTakeoffFacade.deleteAssemblyItem = jasmine.createSpy('deleteAssemblyItem');
+        const subject = TestBed.createComponent(TakeoffAddItemComponent).componentInstance;
+
+        const assemblyItemDeleted = <any>{ id: '1', quantity: 2 };
+        subject.onDeleteAssemblyItemClicked(assemblyItemDeleted);
+
+        expect(estimateTakeoffFacade.deleteAssemblyItem).toHaveBeenCalledWith(assemblyItemDeleted);
+      });
+    });
+
+    describe('Assembly description', () => {
+      it('should add assemblyDescriptionFormControl control on form when isCustomizeAssemblyEnabled is true', () => {
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        estimateTakeoffFacade.selectedLineItem$ = of(<any>{ isAssembly: true });
+
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        component.isCustomizeAssemblyEnabled = true;
+
+        fixture.detectChanges();
+
+        expect(component.assemblyDescriptionControl).toBeTruthy();
+      });
+
+      it('should not add assemblyDescriptionFormControl control on form when isCustomizeAssemblyEnabled is false', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isCustomizeAssemblyEnabled$ = of(false);
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        component.isCustomizeAssemblyEnabled = false;
+
+        fixture.detectChanges();
+
+        expect(component.assemblyDescriptionControl).toBeFalsy();
+      });
+
+      it('should fail validation when a description is not specified', () => {
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        component.isCustomizeAssemblyEnabled = true;
+        fixture.detectChanges();
+
+        const errors = component.assemblyDescriptionControl.validator(<any>{ value: undefined });
+        expect(errors).toEqual({ required: true });
+      });
+
+      it('should fail validation when a description is too long', () => {
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const errors = component.assemblyDescriptionControl.validator(<any>{ value: 'x'.repeat(101) });
+        expect(errors).toEqual({ maxlength: { requiredLength: 100, actualLength: 101 } });
+      });
+
+      it('should pass validation when a description is specified', () => {
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        component.isOpen = true;
+        fixture.detectChanges();
+
+        const errors = component.assemblyDescriptionControl.validator(<any>{ value: 'Assembly description' });
+        expect(errors).toEqual(null);
+      });
+    });
+
+    describe('Assembly Item Search', () => {
+      it('should show the search assembly item panel when the add assembly item option is clicked', () => {
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.onAddAssemblyItemClicked();
+        fixture.detectChanges();
+
+        const asemblyItemSearch = fixture.debugElement
+          .query(By.directive(TakeoffAssemblyItemSearchComponent))
+          .injector.get(TakeoffAssemblyItemSearchComponent);
+
+        expect(asemblyItemSearch).not.toBeNull();
+      });
+
+      it('should hide the search assembly item panel when the user closes the search', () => {
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        component.isAssemblyItemSearchVisible = true;
+        fixture.detectChanges();
+
+        const asemblyItemSearch = fixture.debugElement
+          .query(By.directive(TakeoffAssemblyItemSearchComponent))
+          .injector.get(TakeoffAssemblyItemSearchComponent);
+
+        asemblyItemSearch.closeAssemblyItemSearch.emit();
+        fixture.detectChanges();
+
+        const asemblyItemSearchElement = fixture.debugElement.query(By.directive(TakeoffAssemblyItemSearchComponent));
+
+        expect(asemblyItemSearchElement).toBeNull();
+      });
+    });
+  });
+});

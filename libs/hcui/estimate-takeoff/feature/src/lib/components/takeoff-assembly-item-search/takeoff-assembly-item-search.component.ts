@@ -125,7 +125,9 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
         this.isSpinnerVisible = true;
         this.estimateItemService.addAssemblyItem(creationConfig).subscribe(
           (res) => {
-            this.toastService.success(this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemSuccess'));
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemSuccess')
+            );
             this.contentSearchOptions.api?.clearSelectedResults();
             this.isSpinnerVisible = false;
           },

@@ -47,6 +47,7 @@ import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/dat
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 import {
   DrawingsNavigationService,
+  HcuiDrawingsFeatureModule,
   StateService as DrawingsStateServiceInterface,
 } from '@hcworkspace/hcui/drawings/feature';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
@@ -78,6 +79,8 @@ import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-p
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedScalesStateService } from './module-services/shared-scales-state.service';
+import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/scales/feature';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -97,6 +100,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule,
+    HcuiDrawingsFeatureModule,
     FeatureToggleModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
@@ -144,6 +148,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
+    { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     NotificationsFacade,
   ],
   bootstrap: [AppComponent],

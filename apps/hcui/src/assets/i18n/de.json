@@ -101,7 +101,29 @@
     "submitDateDisplayFormat": "dd.MM.yyyy",
     "estimateNameLabel": "Name",
     "estimateNamePlaceholder": "Name eingeben",
-    "estimateIdPlaceholder": "Offerten-ID eingeben"
+    "estimateIdPlaceholder": "Offerten-ID eingeben",
+    "grid": {
+      "noDataText": "Es sind keine Offerten vorhanden! Klicken Sie auf „Erstellen“, um eine Offerte zu erstellen",
+      "name": "Name",
+      "estimateId": "Offerten-ID",
+      "status": "Status",
+      "submitByDate": "Termin für die Angebotseingabe"
+    }
+  },
+  "projects": {
+    "create": "Erstellen",
+    "project": "Projekt",
+    "estimate": "Offerte",
+    "createProject": "Projekt erstellen",
+    "projectNameLabel": "Name",
+    "projectNamePlaceholder": "Name eingeben",
+    "projectNameRequired": "Name ist erforderlich",
+    "projectDescription": "Bezeichnung",
+    "projectDescriptionPlaceholder": "Beschreibung eingeben",
+    "startDate": "Startdatum",
+    "endDate": "Enddatum",
+    "dateDisplayFormat": "dd.MM.yyyy",
+    "datePlaceholder": "TT.MM.JJJJ"
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -152,7 +174,8 @@
       "supplier": "Lieferant",
       "quote": "Angebot",
       "material": "Material",
-      "workBreakdown": "Gliederung"
+      "workBreakdown": "Gliederung",
+      "noDrawing": "Keine Zeichnung"
     },
     "grid": {
       "search": "Suche...",
@@ -699,7 +722,8 @@
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Hinzufügen",
-    "deleteItemAuditTrailButton": "Löschen",
+    "deleteButtonTooltip": "Artikel löschen",
+    "selectItemToDeleteAuditTrailButtonTooltip": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
     "discountMultiplierGreater": "Der Rabattfaktor muss eine Zahl grösser oder gleich 0 sein",
     "discountMultiplierARequiredValue": "Der Rabattfaktor ist ein erforderlicher Wert",
     "netPrice": "Der Nettopreis muss zwischen 0.00 und 99999.00 liegen",
@@ -708,9 +732,12 @@
     "linkedAnnotation": "Dieser Wert ist mit einer Anmerkung verknüpft und kann nur in der Zeichnung bearbeitet werden.",
     "assemblyQuantityMessage": "Die Menge kan niet 0 zijn",
     "itemDescriptionRequired": "Die Bezeichnung ist erforderlich",
+    "itemDescriptionMustBeUnique": "Geben Sie bitte eine eindeutige Artikelbeschreibung ein",
     "priceValidationMessage": "Der Preis muss eine Zahl zwischen 0.00 und 99999.00 sein",
     "priceLaborValidationMessage": "Die Preis / Arbeitseinheit muss eine Zahl grösser als 0 sein",
     "changeNotSavedMessage": "Änderungen konnten nicht gespeichert werden",
+    "duplicateButtonTooltip": "Auswahl duplizieren",
+    "DisabledDuplicateButtonTooltip": "Wählen Sie zum Duplizieren der Auswahl eine Zeile aus",
     "grid": {
       "source": "Quelle",
       "catalogueNumber": "Katalognummer",
@@ -748,7 +775,8 @@
       },
       "workBreakdown": "Gliederung",
       "drawing": "Zeichnung",
-      "noDrawing": "Keine Zeichnung"
+      "noDrawing": "Keine Zeichnung",
+      "attachments": "Anhänge"
     },
     "addItem": {
       "takeoffItem": "Artikel hinzufügen",
@@ -775,7 +803,8 @@
       "descriptionRequired": "Die Bezeichnung ist erforderlich",
       "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein",
       "assemblyAddItemSuccess": "Element erfolgreich zur Baugruppe hinzugefügt",
-      "assemblyAddItemFailure": "Element konnte nicht zur Baugruppe hinzugefügt werden"
+      "assemblyAddItemFailure": "Element konnte nicht zur Baugruppe hinzugefügt werden",
+      "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
@@ -813,7 +842,8 @@
     "Custom": "Benutzerdefiniert",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
-    "TopazNaElectrical": "Trade Service"
+    "TopazNaElectrical": "Trade Service",
+    "CustomAssembly": "Benutzerdefinierte Baugruppe"
   },
   "takeoff": {
     "countBased": "Anzahl",
@@ -1658,6 +1688,6 @@
     "myContent": "Meine Kataloge",
     "contacts": "Kontakte",
     "sites": "Standorte",
-    "attachments": "[Attachments]"
+    "attachments": "Anhänge"
   }
 }

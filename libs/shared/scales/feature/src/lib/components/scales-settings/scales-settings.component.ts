@@ -2,11 +2,13 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.config';
-import { Observable } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { combineLatest, Observable } from 'rxjs';
+import { map, takeWhile } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { StateService } from '../../application-services/state.service';
+
 @Component({
   selector: 'mep-scales-settings',
   templateUrl: './scales-settings.component.html',
@@ -29,7 +31,8 @@ export class ScalesSettingsComponent implements OnInit {
     private scalesFacade: ScalesFacade,
     private scalesGridConfig: ScalesSettingsGridConfig,
     private translocoService: TranslocoService,
-    private confirmationDialog: ConfirmationDialog
+    private confirmationDialog: ConfirmationDialog,
+    private stateService: StateService
   ) {
     this.configureGridOptions();
     this.scalesFacade.clearSelectedScale();
@@ -41,9 +44,12 @@ export class ScalesSettingsComponent implements OnInit {
     this.isPopupVisible$ = this.scalesFacade.isPopupVisible$;
     this.disableDeleteScale$ = this.scalesFacade.disableDeleteScale$;
 
-    this.scalesFacade.scales$.pipe(takeWhile(() => this.alive)).subscribe(scalesData => {
-      this.gridOptions.dataSource = scalesData;
-    });
+    combineLatest([this.stateService.region$, this.scalesFacade.scales$]).pipe(
+      takeWhile(() => this.alive),
+      map(([region, scalesData]) => (region && region !== 'US' && region !== 'CA')
+        ? scalesData.filter(d => d.scaleType !== 'Imperial')
+        : scalesData)
+    ).subscribe((scales) => this.gridOptions.dataSource = scales);
   }
 
   private configureGridOptions() {
@@ -52,7 +58,7 @@ export class ScalesSettingsComponent implements OnInit {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.scrolling.rowRenderingMode = 'virtual',
-    this.gridOptions.paging.enabled = true;
+      this.gridOptions.paging.enabled = true;
     this.gridOptions.paging.pageSize = 25;
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.hoverStateEnabled = true;
@@ -85,7 +91,7 @@ export class ScalesSettingsComponent implements OnInit {
         location: 'after',
         template: 'createAction',
         text: this.translocoService.translate('scalesFeature.newScales.createScale'),
-        itemClicked:(_) => this.createScale()
+        itemClicked: (_) => this.createScale()
       });
   }
 

@@ -101,7 +101,29 @@
     "submitDateDisplayFormat": "dd/MM/yyyy",
     "estimateNameLabel": "Nom",
     "estimateNamePlaceholder": "Entrer un nom",
-    "estimateIdPlaceholder": "Entrer un ID d'offre"
+    "estimateIdPlaceholder": "Entrer un ID d'offre",
+    "grid": {
+      "noDataText": "Il n'y a aucune offre! Cliquez sur «Créer» pour créer une offre",
+      "name": "Nom",
+      "estimateId": "Numéro de l'offre",
+      "status": "Statut",
+      "submitByDate": "Date d'échéance de l'offre"
+    }
+  },
+  "projects": {
+    "create": "Créer",
+    "project": "Projet",
+    "estimate": "Offre",
+    "createProject": "Créer un projet",
+    "projectNameLabel": "Nom",
+    "projectNamePlaceholder": "Entrer un nom",
+    "projectNameRequired": "Le nom est requis",
+    "projectDescription": "Description",
+    "projectDescriptionPlaceholder": "Entrer une description",
+    "startDate": "Date de début",
+    "endDate": "Date de fin",
+    "dateDisplayFormat": "dd/MM/yyyy",
+    "datePlaceholder": "jj/mm/aaaa"
   },
   "menu": {
     "drawings": "Dessins",
@@ -152,7 +174,8 @@
       "supplier": "Fournisseur",
       "quote": "Offre",
       "material": "Matériel",
-      "workBreakdown": "Subdivision"
+      "workBreakdown": "Subdivision",
+      "noDrawing": "Aucun dessin"
     },
     "grid": {
       "search": "Rechercher...",
@@ -699,7 +722,8 @@
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Ajouter",
-    "deleteItemAuditTrailButton": "Supprimer",
+    "deleteButtonTooltip": "Supprimer l'article",
+    "selectItemToDeleteAuditTrailButtonTooltip": "Pour supprimer un article, sélectionnez d'abord une ligne",
     "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
     "discountMultiplierARequiredValue": "Le facteur de réduction est une valeur requise",
     "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
@@ -707,9 +731,12 @@
     "quantityMessage": "La quantité doit être un nombre compris entre -9999999999,999 et 9999999999,999",
     "assemblyQuantityMessage": "Quantité ne peut pas être égale à 0",
     "itemDescriptionRequired": "La description est requise",
+    "itemDescriptionMustBeUnique": "Veuillez entrer une description de l'article unique",
     "priceValidationMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
     "priceLaborValidationMessage": "L'Unité Main d'œuvre / Prix doit être un nombre supérieur à 0",
     "changeNotSavedMessage": "Les modifications n'ont pas pu être enregistrées",
+    "duplicateButtonTooltip": "Dupliquer la sélection",
+    "DisabledDuplicateButtonTooltip": "Pour dupliquer la sélection, sélectionnez une ligne",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Référence catalogue",
@@ -747,7 +774,8 @@
       },
       "workBreakdown": "Subdivision",
       "drawing": "Dessin",
-      "noDrawing": "Aucun dessin"
+      "noDrawing": "Aucun dessin",
+      "attachments": "Pièces jointes"
     },
     "addItem": {
       "takeoffItem": "Ajouter un article",
@@ -774,7 +802,8 @@
       "descriptionRequired": "La description est requise",
       "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique",
       "assemblyAddItemSuccess": "Article ajouté avec succès dans l'assemblage",
-      "assemblyAddItemFailure": "Erreur lors de l'ajout de l'article dans l'assemblage"
+      "assemblyAddItemFailure": "Erreur lors de l'ajout de l'article dans l'assemblage",
+      "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées."
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
@@ -813,7 +842,8 @@
     "Custom": "Personnaliser",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
-    "TopazNaElectrical": "Trade Service"
+    "TopazNaElectrical": "Trade Service",
+    "CustomAssembly": "Assemblage personnalisé"
   },
   "takeoff": {
     "countBased": "Coût",
@@ -1658,6 +1688,6 @@
     "myContent": "Mes catalogues",
     "contacts": "Contacts",
     "sites": "Sites",
-    "attachments": "[Attachments]"
+    "attachments": "Pièces jointes"
   }
 }

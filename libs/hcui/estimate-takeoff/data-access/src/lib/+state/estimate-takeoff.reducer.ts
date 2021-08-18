@@ -143,16 +143,21 @@ export function estimatesTakeoffReducer(
       break;
     }
     case EstimateTakeoffActions.updateSelectedLineItemDescription.type: {
-      const myCatalog = state.selectedEstimateLineItem.isAssembly
-        ? Catalog.Custom
-        : state.selectedEstimateLineItem.catalog;
+      let catalog = state.selectedEstimateLineItem.catalog;
+      let itemId = state.selectedEstimateLineItem.itemId;
+
+      if (state.selectedEstimateLineItem.isAssembly) {
+        catalog = Catalog.Custom;
+        itemId = undefined;
+      }
 
       state = {
         ...state,
         selectedEstimateLineItem: {
           ...state.selectedEstimateLineItem,
           itemDescription: action.description,
-          catalog: myCatalog,
+          catalog,
+          itemId,
         },
       };
       break;
@@ -232,6 +237,7 @@ export function estimatesTakeoffReducer(
         selectedEstimateLineItem: {
           ...state.selectedEstimateLineItem,
           catalog: Catalog.Custom,
+          itemId: undefined,
           children: state.selectedEstimateLineItem.children.map((assemblyItem) =>
             assemblyItem.id === action.assemblyItem.id
               ? { ...assemblyItem, quantity: action.assemblyItem.quantity, quantityManuallyChanged: true }
@@ -250,6 +256,7 @@ export function estimatesTakeoffReducer(
           selectedEstimateLineItem: {
             ...state.selectedEstimateLineItem,
             catalog: Catalog.Custom,
+            itemId: undefined,
             children: lineItemChildren,
           },
         });
@@ -272,6 +279,7 @@ export function estimatesTakeoffReducer(
         selectedEstimateLineItem: {
           ...state.selectedEstimateLineItem,
           catalog: Catalog.Custom,
+          itemId: undefined,
           children: lineItemChildrens,
         },
       };

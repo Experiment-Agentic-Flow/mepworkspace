@@ -6,6 +6,7 @@ import {
   defaultDropDownButtonItem,
   defaultEditToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-projects',
@@ -14,15 +15,24 @@ import {
 })
 export class ProjectsComponent implements OnInit {
 
+  alive = true;
   hasProjects = true;
   gridOptions: MEPGridOptions;
+  isCreateProjectPopUpVisible: boolean;
   isDataLoaded = false;
+  isNewEstimatesFeatureEnabled = false;
 
-  constructor(private projectsGridConfig: ProjectsGridConfig) {
+  constructor(
+    private translocoService: TranslocoService,
+    private projectsGridConfig: ProjectsGridConfig) {
     this.configureGridOptions();
     this.loadTestData();
 
     this.isDataLoaded = true;
+
+    // this.stateService.featureNewEstimates$.pipe(takeWhile(() => this.alive)).subscribe((flagSet) => {
+    //   this.isNewEstimatesFeatureEnabled = flagSet;
+    // });
    }
 
    //Can be removed when real data is implemented
@@ -33,15 +43,15 @@ export class ProjectsComponent implements OnInit {
         startDate: new Date(2021,6,4),
         endDate: new Date(2021,7,4),
         lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,21), 
-        modifiedBy: "Ken Adams"        
+        modifiedOn: new Date(2021,6,21),
+        modifiedBy: "Ken Adams"
       },
       {
         name: "Project 1",
         startDate: new Date(2021,4,3),
         endDate: new Date(2021,7,4),
         lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,21), 
+        modifiedOn: new Date(2021,6,21),
         modifiedBy: "Ken Adams"
       },
       {
@@ -49,7 +59,7 @@ export class ProjectsComponent implements OnInit {
         startDate: new Date(2020,11,4),
         endDate: new Date(2021,3,31),
         lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,21), 
+        modifiedOn: new Date(2021,6,21),
         modifiedBy: "Ken Adams"
       },
       {
@@ -57,7 +67,7 @@ export class ProjectsComponent implements OnInit {
         startDate: new Date(2021,2,28),
         endDate: new Date(2021,7,4),
         lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,21), 
+        modifiedOn: new Date(2021,6,21),
         modifiedBy: "Ken Adams"
       },
       {
@@ -65,7 +75,7 @@ export class ProjectsComponent implements OnInit {
         startDate: new Date(2021,5,19),
         endDate: new Date(2021,7,4),
         lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,21), 
+        modifiedOn: new Date(2021,6,21),
         modifiedBy: "Ken Adams"
       }
     ]
@@ -75,6 +85,10 @@ export class ProjectsComponent implements OnInit {
 
   ngOnInit(): void {
 
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 
   private configureGridOptions() {
@@ -98,31 +112,46 @@ export class ProjectsComponent implements OnInit {
       },
      {
         ...defaultDropDownButtonItem,
-        text: "Create",
+        text: this.getCreateText(),
         id: "createDropDownButton",
         items: [
           {
             id: "projectMenuItem",
-            text: "Project",
+            text: this.getProjectText(),
             itemClicked: (e) => {
-              //e =  {id: "project", text: "Project"}  
-              throw new Error('Method not implemented.'); 
+              this.isCreateProjectPopUpVisible = true;
             }
           },
           {
             id: "estimateMenuItem",
-            text: "Estimate",
-            itemClicked: (e) => {            
-             //e = {id: "estimate", text: "estimate"}      
-             throw new Error('Method not implemented.');      
+            text: this.getEstimateText(),
+            itemClicked: (e) => {
+             //e = {id: "estimate", text: "estimate"}
+             throw new Error('Method not implemented.');
             }
           }
 
         ]
       }
 
-     
+
     ];
+  }
+
+  getCreateText(): string {
+    return this.translocoService.translate('projects.create');
+  }
+
+  getProjectText(): string {
+    return this.translocoService.translate('projects.project');
+  }
+
+  getEstimateText(): string {
+    return this.translocoService.translate('projects.estimate');
+  }
+
+  onCloseCreateProjectPopup() {
+    this.isCreateProjectPopUpVisible = false;
   }
 
 }
