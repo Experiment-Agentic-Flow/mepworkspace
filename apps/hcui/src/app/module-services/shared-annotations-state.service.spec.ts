@@ -344,4 +344,40 @@ describe('SharedAnnotationStateService', () => {
       expect(emits[0]).toEqual(newScalesMock);
     });
   });
+
+  describe('selectedScale$', () => {
+    let licenseFacadeStub;
+    let drawingsFacadeStub;
+
+    beforeEach(() => {
+      licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+      drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+    });
+
+    it('should return activeDrawingScale when the new scales feature flag is disabled', () =>{
+      licenseFacadeStub.featureFlagData$ = of(<any>{ TruEst_LC_Scales: false } );
+      const mockActiveDrawingScale = <any>{id: 'old-scale'};
+      drawingsFacadeStub.activeDrawingScale$ = of(mockActiveDrawingScale);
+      drawingsFacadeStub.selectedDrawing$ = of(<any>{});
+
+      const subject = TestBed.inject(SharedAnnotationStateService);
+      const emits = [];
+      subject.selectedScale$.subscribe(e => emits.push(e));
+
+      expect(emits[0]).toEqual(mockActiveDrawingScale);
+    });
+
+    it('should return scale on the drawing when the new scales feature flag is enabled', () =>{
+      licenseFacadeStub.featureFlagData$ = of(<any>{ TruEst_LC_Scales: true } );
+      const mockActiveDrawingScale = <any>{id: 'old-scale'};
+      drawingsFacadeStub.activeDrawingScale$ = of(mockActiveDrawingScale);
+      drawingsFacadeStub.selectedDrawing$ = of(<any>{ scale: <any>{id: 'new-scale'}});
+
+      const subject = TestBed.inject(SharedAnnotationStateService);
+      const emits = [];
+      subject.selectedScale$.subscribe(e => emits.push(e));
+
+      expect(emits[0]).toEqual(<any>{id: 'new-scale'});
+    });
+  });
 });

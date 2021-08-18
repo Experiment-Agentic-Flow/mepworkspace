@@ -84,6 +84,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   );
 
+  public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
@@ -111,21 +112,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public takeoffIdToDelete = null;
   public annotationGroups: AnnotationGroup[];
   public canvasRefreshEnabled: boolean;
-
   /*****/
 
-  selectedScale$ = combineLatest([
-        this.stateService.selectedDrawing$,
-        this.stateService.activeDrawingScale$,
-        this.stateService.enableNewScales$
-      ]).pipe(
-    map(([selectedDrawing, activeDrawingScale, newScalesEnabled]) =>{
-            if(newScalesEnabled && selectedDrawing?.scale) {
-              return selectedDrawing.scale;
-            }
-            return activeDrawingScale;
-          })
-  );
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
@@ -188,6 +176,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     );
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
+    this.selectedScale$ = this.stateService.selectedScale$;
     }
 
   startSubscriptions() {

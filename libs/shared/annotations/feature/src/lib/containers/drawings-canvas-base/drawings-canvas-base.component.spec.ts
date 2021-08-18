@@ -271,7 +271,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   it('scales$ should be stateService.allScales$', () => {
     // must be defined for use in template
-    expect(component.scales$).toBe(stateService.allScales$);
+    expect(component.scales$).toBe(stateService.scales$);
   });
 
   it('should create', () => {
