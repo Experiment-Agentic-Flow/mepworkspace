@@ -5,6 +5,7 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 
 export abstract class StateService {
 
@@ -34,6 +35,7 @@ export abstract class StateService {
   abstract selectedEstimateId$: Observable<string>;
   abstract sessionToken$: Observable<SessionToken>;
   abstract userId$: Observable<string>;
+  abstract allDrawings$: Observable<Drawing[]>;
   
   abstract applyPriceUpdateForLuckinsItems();
   abstract closeContactsPanel();

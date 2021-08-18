@@ -159,7 +159,7 @@ describe('NewDrawingListComponent', () => {
   });
 
   describe('onToolbarPreparing', () => {
-    it('should add the upload drawing to the end of the toolbar', () => {
+    it('should add the search panel to the beginning of the toolbar', () => {
       const fixture = TestBed.createComponent(NewDrawingListComponent);
       const component = fixture.componentInstance;
 
@@ -171,13 +171,12 @@ describe('NewDrawingListComponent', () => {
         }
       });
       fixture.detectChanges();
-      const translateService = TestBed.inject(TranslocoService);
-      const args = { toolbarOptions: { items: [{ location: 'after', template: 'createAction', text: translateService.translate('drawingsFeature.newDrawingList.uploadDrawing') }] } };
+      const args = { toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }] } };
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
       mepGrid.gridOptions.onToolbarPreparing(args);
       fixture.detectChanges();
-      expect(args.toolbarOptions.items[0]).toEqual({ location: 'after', template: 'createAction', text: translateService.translate('drawingsFeature.newDrawingList.uploadDrawing') });
+      expect(args.toolbarOptions.items[1]).toEqual({ location: 'before', name: 'searchPanel' });
     });
   });
 
