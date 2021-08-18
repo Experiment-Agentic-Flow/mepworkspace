@@ -485,6 +485,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
+  describe('duplicateSelectedRow', () => {
+    it('should emit the item that was selected to be duplicated', () => {
+
+    });
+  });
+
   describe('Window Resize', () => {
     it('should prepare no data text on window resize', fakeAsync(() => {
       const translocoService = TestBed.inject(TranslocoService);
@@ -912,28 +918,27 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(isVisible).toBeFalsy();
     });
 
-    it('should call duplicateEstimate() on the duplicate audit trail item button click', () => {
+    it('should emit the selected rows when clicked', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
+      const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }]
       component.dataSource = new DataSource({
         store: {
           type: 'array',
           key: 'id',
-          data: [<any>{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }],
+          data: mockData,
         },
       });
-      component.isAlive = false;
-      component.hasGraphicalTakeoff = false;
       const stateService = TestBed.inject(StateService);
       stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
       fixture.detectChanges();
 
-      const duplicateSpy = spyOn(component, 'duplicateEstimate');
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '123456' }] });
+      component.duplicateSelectionClicked.emit = jasmine.createSpy('emit');
+      component.gridOptions.onSelectionChanged({ selectedRowsData: mockData });
       component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
       fixture.detectChanges();
 
-      expect(duplicateSpy).toHaveBeenCalled();
+      expect(component.duplicateSelectionClicked.emit).toHaveBeenCalledWith(mockData);
     });
   });
 

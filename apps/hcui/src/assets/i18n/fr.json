@@ -819,6 +819,9 @@
       "successDeleteGeneric": "Supprimé avec succès",
       "failureDelete": "Erreur lors de la suppression depuis l'offre"
     },
+    "duplicateItem": {
+      "duplicateItem": "Dupliquer l'article"
+    },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
       "failedInsert": "Erreur lors de l'ajout à la liste d'articles"

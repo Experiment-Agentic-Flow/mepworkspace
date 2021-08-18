@@ -6,6 +6,8 @@ import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
+import { By } from '@angular/platform-browser';
+import { TakeoffDuplicateItemComponent } from '../takeoff-duplicate-item/takeoff-duplicate-item.component';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
@@ -30,7 +32,11 @@ describe('TakeoffAuditTrailComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [TakeoffAuditTrailComponent, MockComponent(TakeoffAuditTrailGridComponent)],
+      declarations: [
+        TakeoffAuditTrailComponent, 
+        MockComponent(TakeoffAuditTrailGridComponent),
+        MockComponent(TakeoffDuplicateItemComponent)
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: estimateTakeoffStateServiceStub },
@@ -97,6 +103,24 @@ describe('TakeoffAuditTrailComponent', () => {
       fixture.detectChanges();
 
       expect(removeRowSpy).toHaveBeenCalledWith(eventMock);
+    });
+  });
+
+  describe('Duplicate Takeoff', () => {
+    it('should open the duplicate takeoff item panel when a row is selected for duplication', () => {
+      const auditTrailGrid = fixture.debugElement
+        .query(By.directive(TakeoffAuditTrailGridComponent))
+        .injector.get(TakeoffAuditTrailGridComponent);
+
+        // Act
+      auditTrailGrid.duplicateSelectionClicked.emit([]);
+      fixture.detectChanges();
+
+      const duplicatePanel = fixture.debugElement
+        .query(By.directive(TakeoffDuplicateItemComponent))
+        .injector.get(TakeoffDuplicateItemComponent);
+
+      expect(duplicatePanel.isOpen).toBeTruthy();
     });
   });
 });

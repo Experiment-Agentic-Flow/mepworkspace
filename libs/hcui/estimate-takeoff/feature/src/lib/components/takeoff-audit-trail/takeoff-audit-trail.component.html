@@ -1,8 +1,11 @@
 <div class="takeoff-audit-trail-container">
-  <mep-takeoff-audit-trail-grid 
+  <mep-takeoff-audit-trail-grid
     [dataSource]="auditTrail"
     (removeRow)="onRemoveRow($event)"
     [hasGraphicalTakeoff]="hasGraphicalTakeoff"
+    (duplicateSelectionClicked)="onAuditTrailDuplicateSelectionClicked($event)"
   >
-</mep-takeoff-audit-trail-grid>
+  </mep-takeoff-audit-trail-grid>
+
+  <mep-takeoff-duplicate-item [(isOpen)]="isDuplicateTakeoffPanelOpen"> </mep-takeoff-duplicate-item>
 </div>
