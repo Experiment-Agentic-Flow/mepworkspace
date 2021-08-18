@@ -69,8 +69,8 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
         // Once duplicate custom assembly/item description error occured in takeoff slider. dont close the slider
         // Navigate to estimates. Click another estimate and takeoff assembly
         // Duplicate description error show as default.
-        // Need to reset description error on opening add takeoff slider. 
-        // Will create tech debt to remove this  
+        // Need to reset description error on opening add takeoff slider.
+        // Will create tech debt to remove this
         this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false);
         this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(false);
       });
@@ -121,10 +121,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
         this.contentSearchOptions.api?.clearSelectedResults();
       });
 
-    this.isAssemblyDescriptionUniqueError$.pipe(
-      takeWhile(() => this.alive)
-    )
-    .subscribe(result => {
+    this.isAssemblyDescriptionUniqueError$.pipe(takeWhile(() => this.alive)).subscribe((result) => {
       if (result) {
         this.isAddTakeoffBusy = false;
       }

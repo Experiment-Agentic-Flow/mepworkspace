@@ -110,6 +110,21 @@
       "submitByDate": "Date d'échéance de l'offre"
     }
   },
+  "projects": {
+    "create": "Créer",
+    "project": "Projet",
+    "estimate": "Offre",
+    "createProject": "Créer un projet",
+    "projectNameLabel": "Nom",
+    "projectNamePlaceholder": "Entrer un nom",
+    "projectNameRequired": "Le nom est requis",
+    "projectDescription": "Description",
+    "projectDescriptionPlaceholder": "Entrer une description",
+    "startDate": "Date de début",
+    "endDate": "Date de fin",
+    "dateDisplayFormat": "dd/MM/yyyy",
+    "datePlaceholder": "jj/mm/aaaa"
+  },
   "menu": {
     "drawings": "Dessins",
     "systems": "Systèmes",
@@ -159,7 +174,8 @@
       "supplier": "Fournisseur",
       "quote": "Offre",
       "material": "Matériel",
-      "workBreakdown": "Subdivision"
+      "workBreakdown": "Subdivision",
+      "noDrawing": "Aucun dessin"
     },
     "grid": {
       "search": "Rechercher...",

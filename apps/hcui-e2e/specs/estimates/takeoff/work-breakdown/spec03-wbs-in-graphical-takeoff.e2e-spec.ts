@@ -48,6 +48,7 @@ import { NewGraphicalTakeoffPage } from '../../../../page-models/estimates/takeo
 import * as BranchWiringResources from '../../../../common/resources/estimates/estimate-setup/systems/branch-wiring.resources.json';
 import * as GraphicalTakeoffResources from '../../../../common/resources/estimates/estimate-takeoff/graphical-takeoff.resources.json';
 import * as DrawingsResources from '../../../../common/resources/estimates/estimate-setup/drawings/drawings.resources.json';
+import { LeftHandMenuPage } from '../../../../page-models/common/left-hand-menu.page';
 
 describe('Full Screen Takeoff - WBS test cases', () => {
   const _customerHelper = new CustomerHelper();
@@ -73,6 +74,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
   const _drawingsHelper = new DrawingsHelper();
   const _newGraphicalTakeoffPage = new NewGraphicalTakeoffPage();
   const drawingName = DrawingsResources.WCO;
+  const _leftHandMenuPage = new LeftHandMenuPage();
 
   beforeAll(async () => {
     if (!(await _headerPage.IsUserSettingsDisplayed())) {
@@ -93,7 +95,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await _estimatesHelper.createNewEstimate(testEstimate);
       await _drawingsHelper.UploadAnyDrawingFile(drawingName);
       await browser.sleep(6000);
-      await _drawingsPage.ClickNextBeginTakeoffButton();
+      await _leftHandMenuPage.ClickTakeoffLink();
       await browser.sleep(500);
       await _newGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(GraphicalTakeoffResources.OneInTenScale);
     });
@@ -366,7 +368,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await _estimatesHelper.createNewEstimate(testEstimate);
       await _drawingsHelper.UploadAnyDrawingFile(drawingName);
       await browser.sleep(6000);
-      await _drawingsPage.ClickNextBeginTakeoffButton();
+      await _leftHandMenuPage.ClickTakeoffLink();
       await browser.sleep(500);
       await _newGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(GraphicalTakeoffResources.OneInTenScale);
     });
@@ -650,7 +652,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await browser.sleep(1000);
       await _drawingsHelper.UploadAnyDrawingFile(drawingName);
       await browser.sleep(6000);
-      await _drawingsPage.ClickNextBeginTakeoffButton();
+      await _leftHandMenuPage.ClickTakeoffLink();
       await browser.sleep(2000);
       await _newGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(BranchWiringResources.OneEighthScale);
     });
@@ -838,7 +840,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await _estimateTakeoffPage.clickSearchButton();
       await _searchPage.ClickContentSourcesDropdownArrow();
       await browser.sleep(1000);
-      await _searchPage.ClickItemLibraryContentThrid();
+      await _searchPage.ClickItemLibraryContent();
       await browser.sleep(1000);
       await _searchItemHelper.SearchAndAddTakeoffItem(
         CustomItemListsResources.CustomItemDescription1,
@@ -871,7 +873,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await _estimateTakeoffPage.clickSearchButton();
       await _searchPage.ClickContentSourcesDropdownArrow();
       await browser.sleep(1000);
-      await _searchPage.ClickItemLibraryContentThrid();
+      await _searchPage.ClickItemLibraryContent();
       await _searchItemHelper.SearchText(CustomItemListsResources.CustomItemDescription1, true);
       await _searchPage.grid.selectRow(1);
       await _searchItemHelper.ClickTakeoffItemButton();
@@ -995,7 +997,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await browser.sleep(1000);
       await _drawingsHelper.UploadAnyDrawingFile(drawingName);
       await browser.sleep(6000);
-      await _drawingsPage.ClickNextBeginTakeoffButton();
+      await _leftHandMenuPage.ClickTakeoffLink();
       await browser.sleep(2000);
       await _newGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(BranchWiringResources.OneEighthScale);
     });
