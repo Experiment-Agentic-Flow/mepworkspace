@@ -8,7 +8,7 @@ describe('AnnotationObjectInfo', () => {
     annotationObjectInfo = TestBed.inject(AnnotationObjectInfo);
   });
 
-  describe('isTakeoffType', function () {
+  describe('isTakeoffType', () => {
     [
       { expected: true, groupType: 'areaAnnotation' },
       { expected: true, groupType: 'connectedLine' },
@@ -41,5 +41,28 @@ describe('AnnotationObjectInfo', () => {
       const result = annotationObjectInfo.isTakeoffType(null);
       expect(result).toBe(false);
     });
+  });
+
+  describe('isWorkspace()', () => {
+    [
+      { expected: true, type: 'rectangleWorkspace' },
+      { expected: true, type: 'polygonWorkspace' },
+
+      { expected: false, type: 'circle' },
+      { expected: false, type: 'line' },
+      { expected: false, type: 'rectangle' },
+      { expected: false, type: null },
+      { expected: false, type: undefined },
+      { expected: false, type: '' },
+      { expected: false, type: 'nothing' },
+    ].forEach((testCase) =>
+      it(`should return ${testCase.expected} for object's type: ${testCase.type}`, function () {
+        const testObject = { groupType: testCase.type };
+
+        const result = AnnotationObjectInfo.isWorkspace(testObject);
+
+        expect(result).toBe(testCase.expected);
+      })
+    );
   });
 });

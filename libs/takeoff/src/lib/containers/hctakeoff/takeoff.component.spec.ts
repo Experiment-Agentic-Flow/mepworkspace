@@ -353,6 +353,8 @@ describe('TakeoffComponent', () => {
   canvasStateServiceStub = {
     enableCopyPasteAnnotations$: of(true),
     enableDimensionTool$: of(true),
+    enableHighlighterTool$: of(true),
+    enableRectangularWorkspaceTool$: of(true),
     lcFeatures$: of(true),
     newCanvasFramework$: of(true),
   };

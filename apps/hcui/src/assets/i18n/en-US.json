@@ -110,6 +110,21 @@
       "submitByDate": "Submit By Date"
     }
   },
+  "projects": {
+    "create": "Create",
+    "project": "Project",
+    "estimate": "Estimate",
+    "createProject": "Create Project",
+    "projectNameLabel": "Name",
+    "projectNamePlaceholder": "Enter name",
+    "projectNameRequired": "Name is required",
+    "projectDescription": "Description",
+    "projectDescriptionPlaceholder": "Enter description",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "dateDisplayFormat": "MM/dd/yyyy",
+    "datePlaceholder": "mm/dd/yyyy"
+  },
   "menu": {
     "drawings": "Drawings",
     "systems": "Systems",
@@ -159,7 +174,8 @@
       "supplier": "Supplier",
       "quote": "Quote",
       "material": "Material",
-      "workBreakdown": "Work Breakdown"
+      "workBreakdown": "Work Breakdown",
+      "noDrawing": "No drawing"
     },
     "grid": {
       "search": "Search...",

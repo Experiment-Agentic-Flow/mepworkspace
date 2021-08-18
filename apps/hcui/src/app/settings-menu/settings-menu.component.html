@@ -86,7 +86,7 @@
         <ng-container *ngTemplateOutlet="mcaaToken"></ng-container>
 
         <div class="settings-menu">
-          <a  id="graphicalTakeoffSettingsMenuLink" [routerLink]="['/settings']" *featureToggle="'TruEst_LC_Settings'" (click)="closePopover()">
+          <a  id="graphicalTakeoffSettingsMenuLink" [routerLink]="['/settings']" *ngIf="isSettingsEnabled$ | async" (click)="closePopover()">
             {{ t('graphicalTakeoffSettings') }}  </a>
           <div *ngIf="isTrimbleAdmin$ | async">
             <a id="picklistMenuLink" [routerLink]="['/adminpicklist']" routerLinkActive="active">{{
