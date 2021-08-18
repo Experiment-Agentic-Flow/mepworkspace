@@ -1545,4 +1545,8 @@ export class CanvasManager {
   getLastCanvasPointer() {
     return CursorEvents.getLastCanvasPointer();
   }
+
+  buildContextInfo(event: MouseEvent) {
+    return CursorEvents.buildContextInfo(event);
+  }
 }
