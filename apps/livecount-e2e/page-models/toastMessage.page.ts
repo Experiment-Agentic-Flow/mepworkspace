@@ -5,6 +5,7 @@ import { BrowserWaitHelper } from '../../hcui-e2e/common/helpers/common/browser-
 export class ToastMessagePage {
   constructor() {
     this.EventHandler = new EventHandler();
+    this.BrowserWaitHelper = new BrowserWaitHelper();
   }
 
   EventHandler: EventHandler;
