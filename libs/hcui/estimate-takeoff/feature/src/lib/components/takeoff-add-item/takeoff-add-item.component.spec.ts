@@ -2,14 +2,19 @@ import { waitForAsync, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { ContentViewType, ItemQuantityComponent, PricingLaborComponent, SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
+import {
+  ContentViewType,
+  ItemQuantityComponent,
+  PricingLaborComponent,
+  SliderPanelComponent,
+} from '@hcworkspace/hcui/shared/ui';
 import { AssemblyDetailsComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { BusyDirective } from '@hcworkspace/utils-common';
-import { NgSelectComponent } from '@ng-select/ng-select';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent, MockDirective, MockPipe, MockProvider, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockModule, MockPipe, MockProvider, MockService } from 'ng-mocks';
 import { TakeoffAddItemComponent } from './takeoff-add-item.component';
 import { StateService } from '../../application-services/state.service';
 import { EMPTY, of, ReplaySubject } from 'rxjs';
@@ -40,7 +45,13 @@ describe('TakeoffAddItemComponent', () => {
       });
 
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), FormsModule, ReactiveFormsModule],
+        imports: [
+          TranslocoTestingModule,
+          TranslocoLocaleModule.init(),
+          FormsModule,
+          ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
+          MockModule(NgSelectModule),
+        ],
         declarations: [
           TakeoffAddItemComponent,
           SliderPanelComponent,
@@ -51,10 +62,8 @@ describe('TakeoffAddItemComponent', () => {
           MockComponent(ItemQuantityComponent),
           MockComponent(AssemblyDetailsComponent),
           MockComponent(TakeoffAssemblyItemSearchComponent),
-          MockComponent(NgSelectComponent),
           MockComponent(ManageWorkBreakdownsComponent),
           MockComponent(PricingLaborComponent),
-          MockComponent(NgSelectComponent),
           MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
         ],
         providers: [
@@ -276,8 +285,7 @@ describe('TakeoffAddItemComponent', () => {
       component.isOpen = true;
       fixture.detectChanges();
 
-      const manageWbs = fixture.debugElement
-        .query(By.directive(ManageWorkBreakdownsComponent))
+      const manageWbs = fixture.debugElement.query(By.directive(ManageWorkBreakdownsComponent));
 
       expect(manageWbs).toBeNull();
     });
@@ -322,7 +330,7 @@ describe('TakeoffAddItemComponent', () => {
       component.isOpen = true;
       fixture.detectChanges();
 
-      const sizeDropdown = fixture.debugElement.query(By.directive(NgSelectComponent));
+      const sizeDropdown = fixture.debugElement.query(By.directive(NgSelectComponent)).injector.get(NgSelectComponent);
       expect(sizeDropdown).toBeDefined();
     });
 
@@ -786,8 +794,7 @@ describe('TakeoffAddItemComponent', () => {
         asemblyItemSearch.closeAssemblyItemSearch.emit();
         fixture.detectChanges();
 
-        const asemblyItemSearchElement = fixture.debugElement
-          .query(By.directive(TakeoffAssemblyItemSearchComponent))
+        const asemblyItemSearchElement = fixture.debugElement.query(By.directive(TakeoffAssemblyItemSearchComponent));
 
         expect(asemblyItemSearchElement).toBeNull();
       });

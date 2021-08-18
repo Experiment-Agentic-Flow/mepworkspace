@@ -3,6 +3,7 @@
  */
 
 import { Component, OnInit } from '@angular/core';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
 @Component({
   selector: 'mep-hangers-shell',
@@ -10,7 +11,13 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./hangers-shell.component.scss']
 })
 export class HangersShellComponent implements OnInit {
-  constructor() {}
+  constructor(private messageHandler: DotNetRequestMessageService) { }
 
-  ngOnInit() {}
+  ngOnInit() {} 
+
+  // Send OnResizeCommand to the client side, in order to be able to resize the
+  // entire window, without changing the client source code
+  ngAfterViewInit() {
+    this.messageHandler.sendRequest('OnResizeCommand', [window.screen.width, window.screen.height]);
+  }
 }

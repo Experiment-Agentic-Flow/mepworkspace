@@ -117,6 +117,7 @@
     "createProject": "Créer un projet",
     "projectNameLabel": "Nom",
     "projectNamePlaceholder": "Entrer un nom",
+    "projectNameRequired": "Le nom est requis",
     "projectDescription": "Description",
     "projectDescriptionPlaceholder": "Entrer une description",
     "startDate": "Date de début",
@@ -173,7 +174,8 @@
       "supplier": "Fournisseur",
       "quote": "Offre",
       "material": "Matériel",
-      "workBreakdown": "Subdivision"
+      "workBreakdown": "Subdivision",
+      "noDrawing": "Aucun dessin"
     },
     "grid": {
       "search": "Rechercher...",

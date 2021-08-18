@@ -663,7 +663,6 @@ describe('EstimateLineItemService', () => {
     const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem/records');
     expect(request.request.method).toEqual('PUT');
     expect(request.request.body).toEqual(new FormData());
-    console.log(request.request.body.toString());
   });
 
   describe('reloadItems', () => {
@@ -769,13 +768,16 @@ describe('EstimateLineItemService', () => {
           { discountMultiplier: 6, quantity: 7, unitPrice: 8, priceLaborUnit: 9, laborTotal: 10 },
         ],
       };
-      subject.calculateAssemblyPriceLabor(3, estimateLineItem).subscribe();
+      let resultResponse: any;
+      subject.calculateAssemblyPriceLabor(3, estimateLineItem).subscribe((result) => (resultResponse = result));
 
       const request = httpTestingController.expectOne(
         'http://estimatelineitem.service/estimatelineitem/records/calculate-assembly-pricelabor'
       );
       const expectedResult = <any>{};
       request.flush(expectedResult);
+
+      expect(resultResponse).toBeDefined();
     });
   });
 

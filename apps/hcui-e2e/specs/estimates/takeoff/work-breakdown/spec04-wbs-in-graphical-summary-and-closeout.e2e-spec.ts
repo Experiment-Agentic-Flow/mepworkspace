@@ -39,6 +39,7 @@ import { NewGraphicalTakeoffPage } from '../../../../page-models/estimates/takeo
 import { DrawingsPage } from '../../../../page-models/estimates/estimate-setup/drawings.page';
 import { SearchItemHelper } from '../../../../common/helpers/estimates/takeoff/search-item.helper';
 const drawingName = DrawingsResources.WCO;
+import { LeftHandMenuPage } from '../../../../page-models/common/left-hand-menu.page';
 
 describe('Full screen takeoff , Summary and grouping items tests', () => {
     beforeAll(async () => {
@@ -52,7 +53,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         }
     });
 
-    describe('Swiss Company - WBS - Summary grouping and closeout breakdown factoring items tests', () => {
+    /*describe('Swiss Company - WBS - Summary grouping and closeout breakdown factoring items tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateSwissFrench, 'WBSGroupingItemsTests', 'WBSGroupingItemsTests');
         const expectedHours = '24.166';
         const expectedTotal = 'CHF 373.98';
@@ -61,7 +62,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingsHelper().UploadAnyDrawingFile(drawingName);
             await browser.sleep(2500);
-            await new NavigationHelper().NavigateToTakeoff();
+            await new LeftHandMenuPage().ClickTakeoffLink();
             await new NewGraphicalTakeoffPage().ClickItemToSelectInScaleDropdown(GraphicalTakeoffResources.OneInTenScale);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissWBSCustomItem1,'Graphical');
             await browser.refresh();
@@ -139,8 +140,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         });
 
         it('Verify Initial Hours and Total Global Hours in Breakdown Factoring Page', async () => {
-            await new NavigationHelper().NavigateToCloseout();
-            await new NavigationHelper().NavigateToLabor();
+            await new NavigationHelper().DirectlyTo(PagesResources.Closeout);
             await new LaborPage().ClickBreakdownFactoringStartButton();
             await browser.sleep(1000);
             expect(await new BreakdownFactoringPage().globalFactorGridCH.getAllCellValuesForRow(0)).toEqual([expectedHours, '1.000', '0.000', expectedHours]);
@@ -152,15 +152,14 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new BreakdownFactoringPage().ClickAddABreakdownButton();
             await new BreakdownFactoringPage().SelectWBSBreakdownFromBreakdownDropdown();
             await browser.sleep(2000);
-            expect(await new BreakdownFactoringPage().wbsBreakdownGridCH.getValueInGridCell(0, WBSBreakdownCHGridColumns.InitialHours)).toEqual('10.000');
-            expect(await new BreakdownFactoringPage().wbsBreakdownGridCH.getValueInGridCell(0, WBSBreakdownCHGridColumns.TotalWorkBreakdownHours)).toEqual('10.000');
-            expect(await new BreakdownFactoringPage().wbsBreakdownGridCH.getValueInGridCell(1, WBSBreakdownCHGridColumns.InitialHours)).toEqual('14.166');
-            expect(await new BreakdownFactoringPage().wbsBreakdownGridCH.getValueInGridCell(1, WBSBreakdownCHGridColumns.TotalWorkBreakdownHours)).toEqual('14.166');
-            await new NavigationHelper().NavigateBackToLabor();
+            expect(await new BreakdownFactoringPage().wbsBreakdownGridCH.getValueInGridCell(1, WBSBreakdownCHGridColumns.InitialHours)).toEqual('10.000');
+            expect(await new BreakdownFactoringPage().wbsBreakdownGridCH.getValueInGridCell(1, WBSBreakdownCHGridColumns.TotalWorkBreakdownHours)).toEqual('10.000');
+            expect(await new BreakdownFactoringPage().wbsBreakdownGridCH.getValueInGridCell(2, WBSBreakdownCHGridColumns.InitialHours)).toEqual('14.166');
+            expect(await new BreakdownFactoringPage().wbsBreakdownGridCH.getValueInGridCell(2, WBSBreakdownCHGridColumns.TotalWorkBreakdownHours)).toEqual('14.166');
         });
 
         afterAll(async () => {
-            await new NavigationHelper().NavigateToTakeoff();
+            await new LeftHandMenuPage().ClickTakeoffLink();
             await new EstimateTakeoffPage().clickCustomItemButton();
             await new CreateAndAddTakeoffItemPage().clickCreateItemButton();
             await new CreateAndAddTakeoffItemPage().clickWorkBreakdownInputBox();
@@ -182,7 +181,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingsHelper().UploadAnyDrawingFile(drawingName);
             await browser.sleep(2500);
-            await new NavigationHelper().NavigateToTakeoff();
+            await new LeftHandMenuPage().ClickTakeoffLink();
             await new NewGraphicalTakeoffPage().ClickItemToSelectInScaleDropdown(GraphicalTakeoffResources.OneInTenScale);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKWBSCustomItem1,'Graphical');
             await browser.refresh();
@@ -260,8 +259,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         });
 
         it('Verify Initial Hours and Total Global Hours in Breakdown Factoring Page', async () => {
-            await new NavigationHelper().NavigateToCloseout();
-            await new NavigationHelper().NavigateToLabor();
+            await new NavigationHelper().DirectlyTo(PagesResources.Closeout);
             await new LaborPage().ClickBreakdownFactoringStartButton();
             await browser.sleep(1000);
             expect(await new BreakdownFactoringPage().globalFactorGridUK.getAllCellValuesForRow(0)).toEqual([expectedHours, '1.000', '0.000', expectedHours]);
@@ -273,15 +271,14 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new BreakdownFactoringPage().ClickAddABreakdownButton();
             await new BreakdownFactoringPage().SelectWBSBreakdownFromBreakdownDropdown();
             await browser.sleep(2000);
-            expect(await new BreakdownFactoringPage().wbsBreakdownGridUK.getValueInGridCell(0, WBSBreakdownUKGridColumns.InitialHours)).toEqual('10.000');
-            expect(await new BreakdownFactoringPage().wbsBreakdownGridUK.getValueInGridCell(0, WBSBreakdownUKGridColumns.TotalWorkBreakdownHours)).toEqual('10.000');
-            expect(await new BreakdownFactoringPage().wbsBreakdownGridUK.getValueInGridCell(1, WBSBreakdownUKGridColumns.InitialHours)).toEqual('14.166');
-            expect(await new BreakdownFactoringPage().wbsBreakdownGridUK.getValueInGridCell(1, WBSBreakdownUKGridColumns.TotalWorkBreakdownHours)).toEqual('14.166');
-            await new NavigationHelper().NavigateBackToLabor();
+            expect(await new BreakdownFactoringPage().wbsBreakdownGridUK.getValueInGridCell(1, WBSBreakdownUKGridColumns.InitialHours)).toEqual('10.000');
+            expect(await new BreakdownFactoringPage().wbsBreakdownGridUK.getValueInGridCell(1, WBSBreakdownUKGridColumns.TotalWorkBreakdownHours)).toEqual('10.000');
+            expect(await new BreakdownFactoringPage().wbsBreakdownGridUK.getValueInGridCell(2, WBSBreakdownUKGridColumns.InitialHours)).toEqual('14.166');
+            expect(await new BreakdownFactoringPage().wbsBreakdownGridUK.getValueInGridCell(2, WBSBreakdownUKGridColumns.TotalWorkBreakdownHours)).toEqual('14.166');
         });
 
         afterAll(async () => {
-            await new NavigationHelper().NavigateToTakeoff();
+            await new LeftHandMenuPage().ClickTakeoffLink();
             await new EstimateTakeoffPage().clickCustomItemButton();
             await new CreateAndAddTakeoffItemPage().clickCreateItemButton();
             await new CreateAndAddTakeoffItemPage().clickWorkBreakdownInputBox();
@@ -290,7 +287,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new ItemManagerHelper().DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
             await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         });
-    }); 
+    });*/ 
 
     describe('US Electrical Company - WBS - Summary grouping and closeout breakdown factoring items tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'WBSGroupingItemsTests', 'WBSGroupingItemsTests');
@@ -303,7 +300,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingsHelper().UploadAnyDrawingFile(drawingName);
             await browser.sleep(2500);
-            await new NavigationHelper().NavigateToTakeoff();
+            await new LeftHandMenuPage().ClickTakeoffLink();
             await browser.sleep(2000);
             await new NewGraphicalTakeoffPage().ClickItemToSelectInScaleDropdown(GraphicalTakeoffResources.OneInTenScale);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USWBSCustomItem1,'Graphical');
@@ -384,8 +381,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         });
 
         it('Verify Initial Hours and Total Global Hours in Breakdown Factoring Page', async () => {
-            await new NavigationHelper().NavigateToCloseout();
-            await new NavigationHelper().NavigateToLabor();
+            await new NavigationHelper().DirectlyTo(PagesResources.Closeout);
             await new LaborPage().ClickBreakdownFactoringStartButton();
             await browser.sleep(1000);
             expect(await new BreakdownFactoringPage().globalFactorGrid.getAllCellValuesForRow(0)).toEqual([expectedHours, '1.000', '0.000', expectedHours]);
@@ -398,15 +394,14 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await browser.sleep(2000);
             await new BreakdownFactoringPage().SelectWBSBreakdownFromBreakdownDropdown();
             await browser.sleep(3000);
-            expect(await new BreakdownFactoringPage().wbsBreakdownGridUSElectrical.getValueInGridCell(0, WBSBreakdownUSElectricalGridColumns.InitialHours)).toEqual('10.200');
-            expect(await new BreakdownFactoringPage().wbsBreakdownGridUSElectrical.getValueInGridCell(0, WBSBreakdownUSElectricalGridColumns.TotalWorkBreakdownHours)).toEqual('10.200');
-            expect(await new BreakdownFactoringPage().wbsBreakdownGridUSElectrical.getValueInGridCell(1, WBSBreakdownUSElectricalGridColumns.InitialHours)).toEqual('14.666');
-            expect(await new BreakdownFactoringPage().wbsBreakdownGridUSElectrical.getValueInGridCell(1, WBSBreakdownUSElectricalGridColumns.TotalWorkBreakdownHours)).toEqual('14.666');
-            await new NavigationHelper().NavigateBackToLabor();
+            expect(await new BreakdownFactoringPage().wbsBreakdownGridUSElectrical.getValueInGridCell(1, WBSBreakdownUSElectricalGridColumns.InitialHours)).toEqual('10.200');
+            expect(await new BreakdownFactoringPage().wbsBreakdownGridUSElectrical.getValueInGridCell(1, WBSBreakdownUSElectricalGridColumns.TotalWorkBreakdownHours)).toEqual('10.200');
+            expect(await new BreakdownFactoringPage().wbsBreakdownGridUSElectrical.getValueInGridCell(2, WBSBreakdownUSElectricalGridColumns.InitialHours)).toEqual('14.666');
+            expect(await new BreakdownFactoringPage().wbsBreakdownGridUSElectrical.getValueInGridCell(2, WBSBreakdownUSElectricalGridColumns.TotalWorkBreakdownHours)).toEqual('14.666');
         });
 
         afterAll(async () => {
-            await new NavigationHelper().NavigateToTakeoff();
+            await new LeftHandMenuPage().ClickTakeoffLink();
             await new EstimateTakeoffPage().clickCustomItemButton();
             await new CreateAndAddTakeoffItemPage().clickCreateItemButton();
             await new CreateAndAddTakeoffItemPage().clickWorkBreakdownInputBox();
@@ -428,7 +423,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
                 await new EstimatesHelper().createNewEstimate(testEstimate);
                 await new DrawingsHelper().UploadAnyDrawingFile(drawingName);
                 await browser.sleep(2500);
-                await new NavigationHelper().NavigateToTakeoff();
+                await new LeftHandMenuPage().ClickTakeoffLink();
                 await browser.sleep(2000);
                 await new NewGraphicalTakeoffPage().ClickItemToSelectInScaleDropdown(GraphicalTakeoffResources.OneInTenScale);
                 await new CreateCustomItemHelper().createAndTakeoffCustomItem(USMechWBSCustomItem,'Graphical');
@@ -510,8 +505,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             });
     
             it('Verify Initial Hours and Total Global Hours in Breakdown Factoring Page', async () => {
-                await new NavigationHelper().NavigateToCloseout();
-                await new NavigationHelper().NavigateToLabor();
+                await new NavigationHelper().DirectlyTo(PagesResources.Closeout);
                 await new LaborPage().ClickBreakdownFactoringStartButton();
                 await browser.sleep(1000);
                 expect(await new BreakdownFactoringPage().globalFactorGrid.getAllCellValuesForRow(0)).toEqual([expectedHours, '1.000', '0.000', expectedHours]);
@@ -524,15 +518,14 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
                 await browser.sleep(2000);
                 await new BreakdownFactoringPage().SelectWBSBreakdownFromBreakdownDropdown();
                 await browser.sleep(3000);
-                expect(await new BreakdownFactoringPage().wbsBreakdownGridUSMechanical.getValueInGridCell(0, WBSBreakdownUSMechanicalGridColumns.InitialHours)).toEqual('15.741');
-                expect(await new BreakdownFactoringPage().wbsBreakdownGridUSMechanical.getValueInGridCell(0, WBSBreakdownUSMechanicalGridColumns.TotalWorkBreakdownHours)).toEqual('15.741');
                 expect(await new BreakdownFactoringPage().wbsBreakdownGridUSMechanical.getValueInGridCell(1, WBSBreakdownUSMechanicalGridColumns.InitialHours)).toEqual('11.575');
                 expect(await new BreakdownFactoringPage().wbsBreakdownGridUSMechanical.getValueInGridCell(1, WBSBreakdownUSMechanicalGridColumns.TotalWorkBreakdownHours)).toEqual('11.575');
-                await new NavigationHelper().NavigateBackToLabor();
+                expect(await new BreakdownFactoringPage().wbsBreakdownGridUSMechanical.getValueInGridCell(2, WBSBreakdownUSMechanicalGridColumns.InitialHours)).toEqual('15.741');
+                expect(await new BreakdownFactoringPage().wbsBreakdownGridUSMechanical.getValueInGridCell(2, WBSBreakdownUSMechanicalGridColumns.TotalWorkBreakdownHours)).toEqual('15.741');
             });
     
             afterAll(async () => {
-                await new NavigationHelper().NavigateToTakeoff();
+                await new LeftHandMenuPage().ClickTakeoffLink();
                 await new EstimateTakeoffPage().clickCustomItemButton();
                 await new CreateAndAddTakeoffItemPage().clickCreateItemButton();
                 await new CreateAndAddTakeoffItemPage().clickWorkBreakdownInputBox();

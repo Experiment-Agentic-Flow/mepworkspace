@@ -7,7 +7,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { environment } from '../../environments/environment';
-import { takeWhile } from 'rxjs/operators';
+import { map, takeWhile } from 'rxjs/operators';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
@@ -42,7 +42,7 @@ export class SettingsMenuComponent {
   private isAlive = true;
   lmpURI = environment.lmpURI;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
-
+  isSettingsEnabled$: Observable<boolean>;
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private mcaaFacade: McaaFacade,
@@ -67,6 +67,7 @@ export class SettingsMenuComponent {
     });
 
     this.isNewApplicationNavigationEnabled$ = this.licenseFacade.featureNewApplicationNavigation$;
+    this.isSettingsEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Settings || environment.features.settings));
   }
 
   ngOnDestroy(): void {
