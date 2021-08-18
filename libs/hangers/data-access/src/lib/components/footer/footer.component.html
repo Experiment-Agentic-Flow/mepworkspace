@@ -18,5 +18,13 @@
   >
   </hcworkspace-button>
   
-  <mep-hangers-spinner></mep-hangers-spinner>
+  <div *ngIf="true" class="spinner-container" >
+    <div>
+      <mat-spinner [diameter]="16"></mat-spinner>
+    </div>
+    <p class="text">Processing distribution</p>
+  </div>
+
+  
+
 </div>

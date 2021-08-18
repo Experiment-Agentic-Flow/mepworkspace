@@ -3,10 +3,10 @@
  */
 
 import { Component, OnInit } from '@angular/core';
-import { Store } from '@ngrx/store';
+import { select, Store } from '@ngrx/store';
 import { DotNetRequestMessageService } from 'web-browser-bridge';
 import { HangersState } from '../../+state/hangers.reducer';
-import { getDistributionPreferences, getValidSelection } from '../../+state/hangers.selectors';
+import { getDistributionPreferences, getSpinnerLabel, getSpinnerVisible, getValidSelection } from '../../+state/hangers.selectors';
 import * as HangersInitializeActions from '../../+state/hangers-initialize.actions';
 import * as HangersPrepareActions from '../../+state/hangers-prepare.actions';
 import { DistributionPreferences } from '../../models/distribution-preferences.model';
@@ -22,6 +22,8 @@ export class FooterComponent implements OnInit {
   cancelButtonEnableState: boolean;
   cancelButtonTextName: string;
   userPreferences: DistributionPreferences;
+  spinnerLabel: string; 
+  spinnerVisible: boolean;
 
   constructor(protected store: Store<HangersState>, private messageHandler: DotNetRequestMessageService) {}
 
@@ -32,6 +34,13 @@ export class FooterComponent implements OnInit {
 
     this.store.select(getValidSelection).subscribe((value: boolean) => {
       this.placeButtonEnableState = value;
+    });
+    
+    this.store.pipe(select(getSpinnerLabel)).subscribe((value : string) => {
+      this.spinnerLabel = value;
+    });
+    this.store.pipe(select(getSpinnerVisible)).subscribe((value : boolean) => {
+      this.spinnerVisible = value === undefined ? false : value;
     });
   }
 
