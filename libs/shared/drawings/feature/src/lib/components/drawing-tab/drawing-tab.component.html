@@ -42,7 +42,7 @@
                   <div class="drawing-option-scale">
                       {{t('footer.scale')}}:
                       <span *ngIf="item.scaleId && item.scaleId != 'Not Set'" class="drawing-option-scale-value">
-                          {{getScaleStringById(item.scaleId)}}
+                          {{ item?.scale?.name ||  t('takeoff.drawingScale.noScale') }}
                       </span>
                       <span *ngIf="!item.scaleId || item.scaleId == 'Not Set'" class="drawing-option-scale-value no-scale">
                           {{t('drawingScale.noScaleSet')}}

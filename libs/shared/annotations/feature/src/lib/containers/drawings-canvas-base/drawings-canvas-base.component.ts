@@ -35,20 +35,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawings$: Observable<any>;
   activeDrawing$ = this.stateService.selectedDrawing$;
   drawingToDelete = null;
-  scales$ = combineLatest([
-      this.stateService.allScales$,
-      this.stateService.allNewScales$,
-      this.stateService.enableNewScales$,
-      this.stateService.allCalibratedScales$,
-      this.stateService.selectedDrawing$
-  ]).pipe(
-      map(([oldScales, newScales, newScalesEnabled, calibratedScales, drawing]) =>
-          {
-            const currentScale = oldScales.filter(scale => scale.id === drawing?.scaleId);
-            return newScalesEnabled ? [...newScales,...currentScale, ...calibratedScales]: oldScales;
-          }
-      )
-  );
+  scales$ = this.stateService.scales$;
   drawingsAndConversions$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingSearchText$ = this.drawingSearchText.asObservable();

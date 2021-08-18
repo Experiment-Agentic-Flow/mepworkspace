@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';;
+import { TestBed } from '@angular/core/testing';
 import { hot } from 'jasmine-marbles/es6';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
 import { of } from 'rxjs';
@@ -23,6 +23,44 @@ describe('SharedAnnotationStateService', () => {
     selectedEstimateId$: of('id'),
     selectedEstimateMeasurementSystem$: of()
   }
+
+  const drawingFacadeStub = {
+    loaded$: of(),
+    selectedDrawing$: of(),
+    isDigitalDrawing$: of(),
+    activeDrawingScale$: of(),
+    allCalibratedDrawingScales$: of(),
+    selectedId$: of(),
+    scalesLoaded$: of(),
+    allDrawingScales$: of(),
+    selectedScaleId$: of(),
+    selectedScale$: of(),
+    suggestedScale$: of(),
+    allDrawings$: of(),
+    allScales$: of(),
+    convertingDrawings$: of(),
+    selectedDrawingIds$: of(),
+    pendingConversions$: of(),
+    conversionResults$: of(),
+    loadAll() {},
+    loadAllScales() {},
+    convertDrawing() {},
+    selectDrawing() {},
+    clearSelectedDrawing() {},
+    deleteDrawing() {},
+    editDrawingName() {},
+    editDrawingOrder() {},
+    editDrawingRotation() {},
+    editDrawingScale() {},
+    selectDrawingScale() {},
+    setCalibratedDrawingScale() {},
+    saveCalibratedDrawingScale() {},
+    uploadDrawingBatch() {},
+    queryDrawings() {},
+    setSelectedDrawingIds() {},
+    clearSelectedDrawingIds() {},
+  }
+
   const scalesFacadeStub = {
     scales$: of()
   }
@@ -34,7 +72,7 @@ describe('SharedAnnotationStateService', () => {
       providers: [
         SharedAnnotationStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: DrawingsFacade, useValue: {} },
+        { provide: DrawingsFacade, useFactory:() => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
@@ -168,7 +206,7 @@ describe('SharedAnnotationStateService', () => {
       })
     );
   });
-  
+
   it('should call saveCalibratedDrawingScale on the drawingsFacade when saveCalibratedDrawingScale is called', () => {
     const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
     drawingFacadeStub.saveCalibratedDrawingScale = () => { };
@@ -182,7 +220,7 @@ describe('SharedAnnotationStateService', () => {
   });
 
   describe('allNewScales$', () => {
-    let mockScales = of([
+    const mockScales = of([
       {
         id: "132557", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
         drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: "Imperial"
@@ -230,6 +268,80 @@ describe('SharedAnnotationStateService', () => {
           drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: 'Metric'
         }
       ]);
+    });
+  });
+
+  describe('scales$',() => {
+    const oldScalesMock = <any>[{id: 'old-scaleId', name: 'old-scale-name'}];
+    const oldScalesMock$ = of(oldScalesMock);
+    const newScalesMock = [
+      {
+        id: "132558", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
+        drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: "Metric"
+      }
+    ];
+
+    const newScalesMock$ = of(newScalesMock);
+    let licenseFacadeStub;
+    let scalesFacadeStub;
+    let drawingsFacadeStub;
+    let estimateFacadeStub;
+    beforeEach(() => {
+      licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+      scalesFacadeStub = TestBed.inject(ScalesFacade);
+      drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      estimateFacadeStub = TestBed.inject(EstimatesFacade);
+
+      scalesFacadeStub.scales$ = newScalesMock$;
+      drawingsFacadeStub.allScales$ = oldScalesMock$;
+      drawingsFacadeStub.allCalibratedDrawingScales$ = of(<any>[]);
+      estimateFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.MetricScale);
+
+    });
+
+    it('should return old scales when the new scales feature flag is disabled',  () =>{
+      licenseFacadeStub.featureFlagData$ = of(<any>{ TruEst_LC_Scales: false } );
+      drawingsFacadeStub.selectedDrawing$ = of(<any>{});
+      const subject = TestBed.inject(SharedAnnotationStateService);
+      const emits = [];
+      subject.scales$.subscribe(e => emits.push(e));
+
+      expect(emits[0]).toEqual(oldScalesMock);
+    });
+
+    it('should return the new scales when the new scales feature flag is enabled', () =>{
+      licenseFacadeStub.featureFlagData$ = of(<any>{ TruEst_LC_Scales: true } );
+      drawingsFacadeStub.selectedDrawing$ = of(<any>{ scaleId: '132558', scale: <any> { id: '132558'} });
+
+      const subject = TestBed.inject(SharedAnnotationStateService);
+      const emits = [];
+      subject.scales$.subscribe(e => emits.push(e));
+
+      expect(emits[0]).toEqual(newScalesMock);
+    });
+
+    it('should return the new scales + the orphaned old scale when the new scales feature flag is enabled', () =>{
+      licenseFacadeStub.featureFlagData$ = of(<any>{ TruEst_LC_Scales: true } );
+      drawingsFacadeStub.selectedDrawing$ = of(<any>{ scaleId: 'old-scaleId', scale: null });
+
+      const subject = TestBed.inject(SharedAnnotationStateService);
+      const emits = [];
+      subject.scales$.subscribe(e => emits.push(e));
+
+      expect(emits[0].length).toEqual(2);
+      expect(emits[0].some(scale => scale.id === 'old-scaleId')).toBe(true);
+      expect(emits[0].some(scale => scale.id === '132558')).toBe(true);
+    });
+
+    it('should return the new scales + calibrated scales when the new scales feature flag is enabled and scaleId on the drawing is not set.', () =>{
+      licenseFacadeStub.featureFlagData$ = of(<any>{ TruEst_LC_Scales: true } );
+      drawingsFacadeStub.selectedDrawing$ = of(<any>{ scaleId: null, scale: null });
+
+      const subject = TestBed.inject(SharedAnnotationStateService);
+      const emits = [];
+      subject.scales$.subscribe(e => emits.push(e));
+
+      expect(emits[0]).toEqual(newScalesMock);
     });
   });
 });
