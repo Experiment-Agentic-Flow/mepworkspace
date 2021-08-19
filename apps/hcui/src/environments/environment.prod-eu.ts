@@ -33,6 +33,7 @@ export const environment: IEnvironment = {
     settings: false,
     dimensionTool: false,
     highlighterTool: false,
+    rectangularWorkspaceTool: false,
   },
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
@@ -49,6 +50,7 @@ export const environment: IEnvironment = {
   drawingConvertURI: 'https://euservices.trimbleplatform.com/conversions',
   drawingScalesURI: 'https://euservices.trimbleplatform.com/canvasutilities',
   drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
+  estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata/estimate',
   estimateLineItemURI: 'https://euservices.trimbleplatform.com/estimatelineitem',
   estimateURI: 'https://euservices.trimbleplatform.com/estimates/estimate',
   favoriteURI: "https://euservices.trimbleplatform.com/inventories/favorite",

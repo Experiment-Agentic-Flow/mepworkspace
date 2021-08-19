@@ -1,5 +1,4 @@
 import ActiveCanvas from '../+state/active-canvas';
-import { ActiveKeys } from '../+state/active-keys';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
@@ -82,9 +81,7 @@ export default class CalibrateScaleTool {
     });
 
     ActiveCanvas.canvas.on(Constants.EVENTS.calculateCalibration, function () {
-      if (ActiveCanvas.knownLength.value > 0 && ActiveCanvas.knownLength.uom !== null && line && line.rawLength > 0) {
-        calculate();
-      }
+      calculate();
     });
 
     ActiveCanvas.canvas.on(Constants.EVENTS.cleanupCalibration, function () {
@@ -102,21 +99,25 @@ export default class CalibrateScaleTool {
         };
         ActiveCanvas.calibratingScale = false;
         ActiveCanvas.canvas.requestRenderAll();
-        CallbackHandler.invoke({ name: Constants.CALLBACK.calibrationCompleteCallBack, type: 'notify', data: {} });
+        CallbackHandler.invokeNotify(Constants.CALLBACK.calibrationCompleteCallBack);
       }
     });
 
     ActiveCanvas.canvas.on('object:modified', function () {
       if (ActiveCanvas.calibratingScale) {
-        if (ActiveCanvas.knownLength.value > 0 && ActiveCanvas.knownLength.uom !== null && line.rawLength > 0) {
-          const rawLength = Calculate.getLineLength(line.x1, line.y1, line.x2, line.y2);
-          line.rawLength = rawLength;
-          calculate();
-        }
+        const rawLength = Calculate.getLineLength(line.x1, line.y1, line.x2, line.y2);
+        line.rawLength = rawLength;
+        calculate();
       }
     });
 
     function calculate() {
+      const uom = ActiveCanvas.knownLength?.uom;
+      if (!uom || !(ActiveCanvas.knownLength.value > 0) || !(line?.rawLength > 0)) {
+        CallbackHandler.invokePresentCalibratedScaleCallBack(null);
+        return;
+      }
+
       var linePixelsX = line.x1 - line.x2;
       var linePixelsY = line.y1 - line.y2;
 
@@ -140,19 +141,15 @@ export default class CalibrateScaleTool {
       var simplifiedScaleLength = ActiveCanvas.knownLength.value / lineLength;
 
       var calculatedScale = {
-        screenLength: '1',
-        screenUoM: ActiveCanvas.knownLength.uom, // displayUoM,
-        drawingLength: simplifiedScaleLength.toFixed(2),
+        screenLength: 1,
+        screenUoM: ActiveCanvas.knownLength.uom,
+        drawingLength: +simplifiedScaleLength.toFixed(2),
         drawingUoM: ActiveCanvas.knownLength.uom,
       };
 
       ActiveCanvas.canvas.requestRenderAll();
 
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.presentCalibratedScaleCallBack,
-        type: 'notify',
-        data: { calculatedScale: calculatedScale },
-      });
+      CallbackHandler.invokePresentCalibratedScaleCallBack(calculatedScale);
     }
   }
 }

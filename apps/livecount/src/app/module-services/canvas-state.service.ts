@@ -14,6 +14,7 @@ export class CanvasStateService extends StateService {
   enableCopyPasteAnnotations$: Observable<boolean>;
   enableDimensionTool$: Observable<boolean>;
   enableHighlighterTool$: Observable<boolean>;
+  enableRectangularWorkspaceTool$: Observable<boolean>;
 
   constructor(private licenseFacade: LicenseFacade) {
     super();
@@ -28,6 +29,9 @@ export class CanvasStateService extends StateService {
     );
     this.enableHighlighterTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Highlighter || environmentFeatures.highlighterTool)
+    );
+    this.enableRectangularWorkspaceTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_RectangularWorkspace || environmentFeatures.rectangularWorkspaceTool)
     );
   }
 }

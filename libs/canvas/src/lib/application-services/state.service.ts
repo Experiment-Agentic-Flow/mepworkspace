@@ -6,5 +6,6 @@ export abstract class StateService {
   abstract enableCopyPasteAnnotations$: Observable<boolean>;
   abstract enableDimensionTool$: Observable<boolean>;
   abstract enableHighlighterTool$: Observable<boolean>;
+  abstract enableRectangularWorkspaceTool$: Observable<boolean>;
   
 }
