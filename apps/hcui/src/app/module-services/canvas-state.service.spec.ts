@@ -33,12 +33,41 @@ describe('CanvasStateService', () => {
       })
     );
   });
+
   describe('enableCopyPasteAnnotations$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_CopyPasteAnnotations: value } });
         const subject = TestBed.inject(CanvasStateService);
         expect(subject.enableCopyPasteAnnotations$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('enableDimensionTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Dimension: value } });
+        const subject = TestBed.inject(CanvasStateService);
+        expect(subject.enableDimensionTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enableHighlighterTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Highlighter: value } });
+        const subject = TestBed.inject(CanvasStateService);
+        expect(subject.enableHighlighterTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enableRectangularWorkspaceTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_RectangularWorkspace: value } });
+        const subject = TestBed.inject(CanvasStateService);
+        expect(subject.enableRectangularWorkspaceTool$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

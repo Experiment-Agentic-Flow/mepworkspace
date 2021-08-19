@@ -7,7 +7,7 @@ import { GainsightUser, GainsightAccount } from '@hcworkspace/teklamep/shared/ga
 import { IUser } from '@hcworkspace/teklamep/shared/user-info';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class IdentifyService {
   // Default user
@@ -17,22 +17,21 @@ export class IdentifyService {
     email: 'psUser@address.com',
     firstName: 'Jan',
     lastName: 'Do',
-    // unix time in ms
-    signUpDate: 1522697426479
+    localization: 'en',
   };
 
   // Default product selector account
   public static defaultPSAccount: GainsightAccount = {
     id: 'PS', // Required
     name: 'Product Selector',
-    Program: 'Platinum' // flat custom attributes
+    Program: 'Platinum', // flat custom attributes
   };
 
   // Default account
   public static defaultESAccount: GainsightAccount = {
     id: 'ES1', // Required
     name: 'Element Selector',
-    Program: 'Platinum' // flat custom attributes
+    Program: 'Platinum', // flat custom attributes
   };
 
   /**

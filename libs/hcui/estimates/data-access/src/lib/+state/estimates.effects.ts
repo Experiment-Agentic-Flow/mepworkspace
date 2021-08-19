@@ -46,14 +46,8 @@ export class EstimatesEffects {
   @Effect()
   loadEstimates$ = this.dataPersistence.fetch(EstimatesActionTypes.LoadEstimates, {
     run: (a: LoadEstimates, state: EstimatesState) => {
-      if (a.isNewEstimatesFeatureEnabled) {
-        return this.estimateDataService.getEstimates().pipe(
-          map((data) => {
-            return new EstimatesLoaded(data);
-          })
-        );
-      }
-      return this.estimateService.getEstimates().pipe(
+      const service = a.isNewEstimatesFeatureEnabled ? this.estimateDataService : this.estimateService;
+      return service.getEstimates().pipe(
         map((data) => {
           return new EstimatesLoaded(data);
         })
@@ -106,24 +100,12 @@ export class EstimatesEffects {
   @Effect()
   createEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.CreateEstimate, {
     run: (action: CreateEstimate) => {
-      if (action.isNewEstimatesFeatureEnabled) {
-        return this.estimateDataService.createEstimate(action.payload).pipe(
-          map((data) => {
-            if (data) {
-              return new EstimateCreated(data);
-            } else {
-              console.log('create estimates returned null for ' + action.payload.name);
-            }
-          })
-        );
-      }
-      return this.estimateService.createEstimate(action.payload, action.featureScheduleItems).pipe(
+      const service = action.isNewEstimatesFeatureEnabled
+        ? this.estimateDataService.createEstimate(action.payload)
+        : this.estimateService.createEstimate(action.payload, action.featureScheduleItems);
+      return service.pipe(
         map((data) => {
-          if (data) {
-            return new EstimateCreated(data);
-          } else {
-            console.log('create estimates returned null for ' + action.payload.name);
-          }
+          return new EstimateCreated(data);
         })
       );
     },
@@ -141,32 +123,13 @@ export class EstimatesEffects {
   @Effect()
   editEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimate, {
     run: (action: EditEstimate, state: any) => {
-      if (action.isNewEstimatesFeatureEnabled) {
-        return this.estimateDataService.updateEstimate(action.payload).pipe(
-          mergeMap((data) => {
-            const emits: Action[] = [new EstimateEdited(data)];
-            const estimate = state.estimates.estimateList.find((estimate) => estimate.id === action.payload.id);
-            if (
-              action.payload.region === 'US' &&
-              action.payload.industry === DiscriminatorIndustry.Mechanical &&
-              action.payload.version === 2 &&
-              action.payload.laborUnits !== estimate.laborUnits
-            ) {
-              emits.push(new LaborUnitsChanged(action.payload, estimate.laborUnits));
-            } else {
-              this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
-              emits.push(new ChangeLaborSavingStatus(false));
-            }
-            return emits;
-          })
-        );
-      }
-      // devnote: createEstimate handles save and update
-      return this.estimateService.createEstimate(action.payload, action.featureScheduleItems).pipe(
+      const service = action.isNewEstimatesFeatureEnabled
+        ? this.estimateDataService.updateEstimate(action.payload)
+        : this.estimateService.createEstimate(action.payload, action.featureScheduleItems);
+      return service.pipe(
         mergeMap((data) => {
           const emits: Action[] = [new EstimateEdited(data)];
           const estimate = state.estimates.estimateList.find((estimate) => estimate.id === action.payload.id);
-
           if (
             action.payload.region === 'US' &&
             action.payload.industry === DiscriminatorIndustry.Mechanical &&
@@ -178,7 +141,6 @@ export class EstimatesEffects {
             this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
             emits.push(new ChangeLaborSavingStatus(false));
           }
-
           return emits;
         })
       );
@@ -195,15 +157,10 @@ export class EstimatesEffects {
     EstimatesActionTypes.RevertEditedEstimateLaborUnits,
     {
       run: (action: RevertEditedEstimateLaborUnits, state: EstimatesState) => {
-        if (action.isNewEstimatesFeatureEnabled) {
-          return this.estimateDataService.updateEstimate(action.payload).pipe(
-            map((data) => {
-              return new EstimateEdited(data);
-            })
-          );
-        }
-        // devnote: createEstimate handles save and update
-        return this.estimateService.createEstimate(action.payload, action.featureScheduleItems).pipe(
+        const service = action.isNewEstimatesFeatureEnabled
+          ? this.estimateDataService.updateEstimate(action.payload)
+          : this.estimateService.createEstimate(action.payload, action.featureScheduleItems);
+        return service.pipe(
           map((data) => {
             return new EstimateEdited(data);
           })
@@ -220,11 +177,8 @@ export class EstimatesEffects {
   @Effect()
   deleteEstimate$ = this.dataPersistence.fetch(EstimatesActionTypes.EstimateDelete, {
     run: (action: EstimateDelete) => {
-      if (action.isNewEstimatesFeatureEnabled) {
-        return this.estimateDataService.deleteEstimate(action.id).pipe(mapTo(new EstimateDeleted(action.id)));
-      }
-      // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return this.estimateService.deleteEstimate(action.id).pipe(mapTo(new EstimateDeleted(action.id)));
+      const service = action.isNewEstimatesFeatureEnabled ? this.estimateDataService : this.estimateService;
+      return service.deleteEstimate(action.id).pipe(mapTo(new EstimateDeleted(action.id)));
     },
     onError: (action: EstimateDelete, error) => {
       console.error('Error', error);
@@ -236,12 +190,8 @@ export class EstimatesEffects {
   @Effect()
   duplicateEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.DuplicateEstimate, {
     run: (action: DuplicateEstimate, state: any) => {
-      if (action.isNewEstimatesFeatureEnabled) {
-        return this.estimateDataService
-          .duplicateEstimate(action.payload)
-          .pipe(mergeMap((data) => [new EstimateDuplicated(action.payload, data)]));
-      }
-      return this.estimateService
+      const service = action.isNewEstimatesFeatureEnabled ? this.estimateDataService : this.estimateService;
+      return service
         .duplicateEstimate(action.payload)
         .pipe(mergeMap((data) => [new EstimateDuplicated(action.payload, data)]));
     },
@@ -255,16 +205,10 @@ export class EstimatesEffects {
   @Effect()
   editEstimateStatus$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimateStatus, {
     run: (action: EditEstimateStatus) => {
-      if (action.isNewEstimatesFeatureEnabled) {
-        return this.estimateDataService.updateEstimate(action.payload).pipe(
-          map((data) => {
-            this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
-            return new EstimateEdited(data);
-          })
-        );
-      }
-      // devnote: createEstimate handles save and update
-      return this.estimateService.createEstimate(action.payload, action.featureScheduleItems).pipe(
+      const service = action.isNewEstimatesFeatureEnabled
+        ? this.estimateDataService.updateEstimate(action.payload)
+        : this.estimateService.createEstimate(action.payload, action.featureScheduleItems);
+      return service.pipe(
         map((data) => {
           this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
           return new EstimateEdited(data);

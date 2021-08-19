@@ -18,7 +18,7 @@ describe('UserInfoService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientModule],
-      providers: [TeklamepSharedUserInfoModule, { provide: 'trimbleIdentityUrl', useValue: 'fakeUrl' }]
+      providers: [TeklamepSharedUserInfoModule, { provide: 'trimbleIdentityUrl', useValue: 'fakeUrl' }],
     });
     service = TestBed.inject(UserInfoService);
   });
@@ -31,18 +31,17 @@ describe('UserInfoService', () => {
 
   it('getUserInfo', () => {
     const testUserDetails: IUserInfo = {
-      uuid: 'uuid',
+      sub: 'uuid',
       email: 'test@mail.com',
       family_name: 'testFamalyName',
       given_name: 'test',
-      userCreateTimeStamp: new Date(Date.now()),
-      address: { country: 'testCountry' }
+      locale: 'en',
     };
     spyOn((service as any).httpClient, 'get').and.returnValue(of(testUserDetails));
 
     expect(service.getUserInfo()).toBeObservable(
       hot('(a|)', {
-        a: (service as any).convertToUserDetails(testUserDetails)
+        a: (service as any).convertToUserDetails(testUserDetails),
       })
     );
   });
@@ -52,21 +51,19 @@ describe('UserInfoService', () => {
       [undefined, null],
       [
         {
-          uuid: 'uuid',
+          sub: 'uuid',
           email: 'test@mail.com',
           family_name: 'testFamalyName',
           given_name: 'test',
-          userCreateTimeStamp: new Date(1234567890000),
-          address: { country: 'testCountry' }
+          locale: 'en',
         },
         {
-          country: 'testCountry',
           email: 'test@mail.com',
           firstName: 'test',
           id: 'uuid',
           lastName: 'testFamalyName',
-          signUpDate: 1234567890000
-        }
+          localization: 'en',
+        },
       ]
     )
     .it('convertToUserDetails', (userInfo, expectedResult) => {
