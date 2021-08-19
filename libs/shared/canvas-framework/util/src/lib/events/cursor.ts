@@ -5,11 +5,9 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
-import Config from '../config/config';
 import Constants from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import Selector from '../core/selector';
-import Utilities from '../core/utilities';
 
 export default class CursorEvents {
   private static lastCanvasMouseEvent: MouseEvent;
