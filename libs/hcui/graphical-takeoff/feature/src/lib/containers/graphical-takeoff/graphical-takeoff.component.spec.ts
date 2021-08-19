@@ -868,7 +868,7 @@ describe('GraphicalTakeoffComponent', () => {
         );
         component.takeoffMode = TakeoffMode.NewCustomItem;
 
-        component.processCanvasContextMenuCommandRequest(COMMAND.endRun);
+        component.endRun();
 
         expect(submitSpy).toHaveBeenCalled();
       });
@@ -878,7 +878,7 @@ describe('GraphicalTakeoffComponent', () => {
         const submitSpy = spyOn(component.takeoffAddItemComponent, 'onFormSubmit');
         component.takeoffMode = TakeoffMode.ExistingCustomItem;
 
-        component.processCanvasContextMenuCommandRequest(COMMAND.endRun);
+        component.endRun();
 
         expect(submitSpy).toHaveBeenCalled();
       });
@@ -888,14 +888,14 @@ describe('GraphicalTakeoffComponent', () => {
         const submitSpy = spyOn(component.takeoffAddItemComponent, 'onFormSubmit');
         component.takeoffMode = TakeoffMode.ContentSearch;
 
-        component.processCanvasContextMenuCommandRequest(COMMAND.endRun);
+        component.endRun();
 
         expect(submitSpy).toHaveBeenCalled();
       });
     });
 
-    describe('processCanvasContextMenuCommandRequest', () => {
-      it('should call this.onCancelForm() and takeoffAddCustomItem.onCancelForm() when command is cancelRun and takeoff mode is new custom item', () => {
+    describe('cancelRun', () => {
+      it('should call this.onCancelForm() and takeoffAddCustomItem.onCancelForm() when takeoff mode is new custom item', () => {
         component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview = mockGraphicalTakeoffCustomItemsOverview;
         const clearItemSpy = spyOn(
           component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem,
@@ -903,7 +903,7 @@ describe('GraphicalTakeoffComponent', () => {
         );
         component.takeoffMode = TakeoffMode.NewCustomItem;
 
-        component.processCanvasContextMenuCommandRequest(COMMAND.cancelRun);
+        component.cancelRun();
 
         expect(clearItemSpy).toHaveBeenCalled();
       });
@@ -911,27 +911,17 @@ describe('GraphicalTakeoffComponent', () => {
       using
         .cases(TakeoffMode.ExistingCustomItem, TakeoffMode.ContentSearch)
         .it(
-          'should call takeoffAddItemComponent.cancelForm() when command is cancelRun and takeoff mode is NOT new custom item',
+          'should call takeoffAddItemComponent.cancelForm() when takeoff mode is NOT new custom item',
           (takeoffMode) => {
             component.takeoffAddItemComponent = <any>{ onCancelForm: () => {} };
             const cancelSpy = spyOn(component.takeoffAddItemComponent, 'onCancelForm');
             component.takeoffMode = takeoffMode;
 
-            component.processCanvasContextMenuCommandRequest(COMMAND.cancelRun);
+            component.cancelRun();
 
             expect(cancelSpy).toHaveBeenCalled();
           }
         );
-
-      it('should call EndRun when command is endRun', () => {
-        const stateService = TestBed.inject(StateService);
-        spyOn(component, 'endRun');
-
-        component.processCanvasContextMenuCommandRequest(COMMAND.endRun);
-        fixture.detectChanges();
-
-        expect(component.endRun).toHaveBeenCalled();
-      });
     });
   });
 

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 import { ContextMenuComponent } from './context-menu.component';
 
@@ -9,7 +10,7 @@ describe('ContextMenuComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [ContextMenuComponent],
-      imports: [],
+      imports: [TranslocoTestingModule],
       providers: [],
     }).compileComponents();
   });
