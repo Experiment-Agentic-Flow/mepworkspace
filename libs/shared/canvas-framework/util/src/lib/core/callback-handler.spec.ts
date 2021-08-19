@@ -67,12 +67,12 @@ describe('CallbackHandler', () => {
     });
   });
 
-  describe('invokeCreateForegroundCanvasCallback', () => {
+  describe('invokeToggleForegroundCanvasCallback', () => {
     [true, false].forEach((value) =>
-      it(`should invoke invokeCreateForegroundCanvasCallback with ${value}`, () => {
+      it(`should invoke invokeToggleForegroundCanvasCallback with ${value}`, () => {
         spyOn(CallbackHandler, 'invoke');
 
-        CallbackHandler.invokeCreateForegroundCanvasCallback(value);
+        CallbackHandler.invokeToggleForegroundCanvasCallback(value);
 
         const expectedArguments = {
           type: 'switchCanvas',

@@ -76,7 +76,7 @@ describe('Canvas Manager', () => {
     spyOn(CalibrateScaleTool, 'bindToolCalibrateScale');
 
     spyOn(CallbackHandler, 'setCallbackHandler');
-    spyOn(CallbackHandler, 'invokeCreateForegroundCanvasCallback');
+    spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
 
     spyOn(CircleTool, 'bindToolCircle');
     spyOn(CrosshairMode, 'bindCrosshairMode');
@@ -206,12 +206,12 @@ describe('Canvas Manager', () => {
 
     it('should enable foreground canvas if tool is draw tool ', () => {
       canvasManager.changeTool({ tool: {}, command: COMMAND.drawAnnotation });
-      expect(CallbackHandler.invokeCreateForegroundCanvasCallback).toHaveBeenCalledWith(true);
+      expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(true);
     });
 
     it('should not enable/disable foreground canvas if tool is not draw tool ', () => {
       canvasManager.changeTool({ tool: {}, command: COMMAND.toggleCrosshair });
-      expect(CallbackHandler.invokeCreateForegroundCanvasCallback).toHaveBeenCalledWith(false);
+      expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
     });
   });
 

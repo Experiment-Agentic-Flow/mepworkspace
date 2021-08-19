@@ -265,7 +265,7 @@ export default class Utilities {
 
   static resetActiveTool() {
     ActiveTool.setDefaultTool();
-    CallbackHandler.invokeCreateForegroundCanvasCallback(false);
+    CallbackHandler.invokeToggleForegroundCanvasCallback(false);
     ActiveCanvas.canvas.defaultCursor = 'grab';
     ActiveCanvas.canvas.hoverCursor = 'move';
     ActiveCanvas.foregroundCanvas.defaultCursor = 'grab';
