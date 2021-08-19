@@ -25,7 +25,7 @@
         </div>
     </form>
     <div class="pane-button-container" id="paneButtonContainer">
-        <button id="pane-button-secondary" class="t-button secondary-color" (click)="onSecondaryButtonClicked($event)">{{secondaryButtonText}}</button>
-        <button id="pane-button-primary" class="t-button" (click)="onPrimaryButtonClicked($event)" [disabled]="isPrimaryButtonDisabled">{{primaryButtonText}}</button>
+        <button id="pane-button-secondary" class="t-button secondary-color" (click)="cancel($event)">{{cancelText}}</button>
+        <button id="pane-button-primary" class="t-button" (click)="submit($event)" [disabled]="isSubmitDisabled">{{submitText}}</button>
     </div>
 </div>
