@@ -1,6 +1,7 @@
 import { COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { fabric } from 'fabric';
 import ActiveCanvas from './+state/active-canvas';
+import ActiveRun from './+state/active-run';
 import ActiveTool from './+state/active-tool';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
@@ -191,6 +192,7 @@ describe('Canvas Manager', () => {
   describe('changeTool', () => {
     beforeEach(() => {
       spyOn(canvasManager, 'changeToolProperties');
+      spyOn(canvasManager, 'cancelRun');
     });
 
     it('should change tool properties if given a style', () => {
@@ -204,9 +206,19 @@ describe('Canvas Manager', () => {
       expect(canvasManager.changeToolProperties).not.toHaveBeenCalled();
     });
 
-    it('should enable foreground canvas if tool is draw tool ', () => {
+    it('should enable foreground canvas if tool is draw tool', () => {
       canvasManager.changeTool({ tool: {}, command: COMMAND.drawAnnotation });
       expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(true);
+    });
+
+    it('should call invokeToggleForegroundCanvasCallback afer cancelRun', () => {
+      ActiveRun.inProgress = true;
+      ActiveTool.tool.name = 'pointGroup';
+      canvasManager.changeTool({ tool: { name: 'connectedLine' }, command: COMMAND.drawAnnotation });
+
+      expect(canvasManager.cancelRun).toHaveBeenCalledBefore(
+        CallbackHandler.invokeToggleForegroundCanvasCallback as jasmine.Spy
+      );
     });
 
     it('should not enable/disable foreground canvas if tool is not draw tool ', () => {
@@ -425,7 +437,7 @@ describe('Canvas Manager', () => {
   });
 
   describe('cancel run', () => {
-    [true, false].forEach((value) => 
+    [true, false].forEach((value) =>
       it(`it should fire cancel run for each canvas with isExternal ${value}`, () => {
         canvasManager.cancelRun(value);
 
@@ -436,12 +448,13 @@ describe('Canvas Manager', () => {
   });
 
   describe('end run', () => {
-    [true, false].forEach((value) => 
+    [true, false].forEach((value) =>
       it(`it should fire end run for each canvas with continueRun ${value}`, () => {
         canvasManager.endRun(value);
 
         const lastEventAnnotationCanvas = (ActiveCanvas.canvas.fire as jasmine.Spy).calls.mostRecent().args[0];
-        const lastEventForegroundCanvas = (ActiveCanvas.foregroundCanvas.fire as jasmine.Spy).calls.mostRecent().args[0];
+        const lastEventForegroundCanvas = (ActiveCanvas.foregroundCanvas.fire as jasmine.Spy).calls.mostRecent()
+          .args[0];
 
         expect(lastEventAnnotationCanvas).toBe(Constants.EVENTS.endRun, value);
         expect(lastEventForegroundCanvas).toBe(Constants.EVENTS.endRun, value);
