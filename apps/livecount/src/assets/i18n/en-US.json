@@ -60,6 +60,7 @@
     "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
     "calibrate": {
       "title": "Calibrate Drawing",
+      "titleWorkspace": "Calibrate Workspace",
       "message": "Click on the drawing to draw the distance between two known points.",
       "labelUS": "Distance In Feet",
       "labelMetric": "Distance In Meters",
@@ -360,6 +361,12 @@
       "doNotAskAgainThisSession": "Don't ask me again this session"
     }
   },
+  "estimateTakeoff": {
+    "deleteItem": {
+      "successDeleteGeneric": "Successfully deleted",
+      "failureDelete": "Failed to delete from Estimate"
+    }
+  },
   "takeoff": {
     "footer": {
       "rectangle": "Rectangle",
@@ -389,6 +396,7 @@
     "area": "Area",
     "rectangleWorkspaceLabel": "Workspace",
     "polygonWorkspaceLabel": "Polygon Workspace",
+    "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
     "copy-paste": {
       "rulesWarningMessages": {
