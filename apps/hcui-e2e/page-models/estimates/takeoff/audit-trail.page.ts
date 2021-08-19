@@ -10,17 +10,20 @@ export class AuditTrailPage {
   EventHandler: EventHandler;
 
   BusySpinnerInSearch = element(by.css('[class="dx-loadindicator-content"]'));
-  CatalogNumber = element.all(by.css('[class="text-truncate dx-template-wrapper"]'));
+  CatalogNumber = element.all(by.css('[data-test-field="catalogNumber"]'));
+  Drawing = element.all(by.css('[data-test-field="drawingName"]'));
   DiscountMultiplier = element.all(by.css('[data-test-field="discountMultiplier"]'));
   ItemDescription = element.all(by.css('[data-test-field="itemDescription"]'));
-  LaborHrs = element.all(by.css('[class="dx-template-wrapper"]'));  
+  LaborHrs = element.all(by.css('[data-test-field="labor"]'));
   NetPrice = element.all(by.css('[data-test-field="netPrice"]'));
   Price = element.all(by.css('[data-test-field="unitPrice"]'));
   PriceLaborUnit = element.all(by.css('[data-test-field="priceLaborUnit"]'));
   Quantity = element.all(by.css('[data-test-field="quantity"]'));
-  Size = element.all(by.css('[class="text-truncate dx-template-wrapper"]'));
+  Size = element.all(by.css('[data-test-field="sizeString"]'));
+  Source = element.all(by.css('[data-test-field="catalog"]'));
   TotalLaborHrs = element.all(by.css('[data-test-field="laborTotal"]'));
   TotalPrice = element.all(by.css('[data-test-field="priceTotal"]'));
+  WorkBreakdown = element.all(by.css('[data-test-field="workBreakdown1"]'));
 
   public async ReturnCatalogNumberText(index) {
     return await this.EventHandler.GetElementText(this.CatalogNumber, index);
@@ -28,6 +31,9 @@ export class AuditTrailPage {
 
   public async ReturnDiscountMultiplierText(index) {
     return await this.EventHandler.GetElementText(this.DiscountMultiplier, index);
+  }
+  public async ReturnDrawingText(index) {
+    return await this.EventHandler.GetElementText(this.Drawing, index);
   }
 
   public async ReturnItemDescriptionText(index) {
@@ -58,12 +64,20 @@ export class AuditTrailPage {
     return await this.EventHandler.GetElementText(this.Size, index);
   }
 
+  public async ReturnSourceText(index) {
+    return await this.EventHandler.GetElementText(this.Source, index);
+  }
+
   public async ReturnTotalLaborHrsText(index) {
     return await this.EventHandler.GetElementText(this.TotalLaborHrs, index);
   }
 
   public async ReturnTotalPriceText(index) {
     return await this.EventHandler.GetElementText(this.TotalPrice, index);
+  }
+
+  public async ReturnWorkBreakdownText(index) {
+    return await this.EventHandler.GetElementText(this.WorkBreakdown, index);
   }
 
   public async WaitForBusySpinnerInSearchToDisappear(timeout) {
