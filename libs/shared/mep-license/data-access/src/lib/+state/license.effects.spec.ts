@@ -25,7 +25,7 @@ import {
 } from './license.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
-import { RestEstimateService } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimateService } from '@hcworkspace/hcui/estimates/data-access';
 import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
 import { RestLicenseService } from '../services/rest-license.service';
 
@@ -59,7 +59,7 @@ describe('LicenseEffects', () => {
 
     };
 
-    const restEstimateServiceStub: RestEstimateService = <any>{};
+    const EstimateServiceStub: EstimateService = <any>{};
 
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
@@ -68,7 +68,7 @@ describe('LicenseEffects', () => {
         DataPersistence,
         { provide: RestLicenseService, useFactory: () => restLicenseServiceStub },
         { provide: MepFeatureService, useFactory: () => mepFeatureServiceStub },
-        { provide: RestEstimateService, useFactory: () => restEstimateServiceStub },
+        { provide: EstimateService, useFactory: () => EstimateServiceStub },
         provideMockActions(() => actions$)
       ]
     });
