@@ -1,6 +1,6 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { RestEstimateService, UOMLookups } from './rest-estimate.service';
+import { EstimateService, UOMLookups } from './estimate.service';
 import { cold } from 'jasmine-marbles';
 import { httpStreamMocker } from './http-stream-mocker';
 import { EstimatesConfig } from '../config/estimatesConfig';
@@ -9,14 +9,14 @@ import { draft, Estimate } from '../models/estimate';
 import { DuplicateEstimateViewModel } from './../models/estimate';
 import { DiscriminatorIndustry, DrawingView } from '@hcworkspace/data-models/estimate-models';
 
-describe('RestEstimateService', () => {
+describe('EstimateService', () => {
   let httpTestingController: HttpTestingController;
   const config: EstimatesConfig = <any>{};
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [RestEstimateService, { provide: EstimatesConfig, useFactory: () => config }],
+      providers: [EstimateService, { provide: EstimatesConfig, useFactory: () => config }],
     });
 
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -26,7 +26,7 @@ describe('RestEstimateService', () => {
     httpTestingController.verify();
   });
 
-  it('should be created', inject([RestEstimateService], (service: RestEstimateService) => {
+  it('should be created', inject([EstimateService], (service: EstimateService) => {
     expect(service).toBeTruthy();
   }));
 
@@ -35,7 +35,7 @@ describe('RestEstimateService', () => {
       config.estimateURI = 'http://service/estimates/estimate';
 
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject = TestBed.inject(RestEstimateService);
+      const subject = TestBed.inject(EstimateService);
 
       const emissions = [];
       subject.getEstimate('estimate-id').subscribe((e) => emissions.push(e));
@@ -56,7 +56,7 @@ describe('RestEstimateService', () => {
       config.estimateURI = 'http://service/estimates/estimate';
 
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject = TestBed.inject(RestEstimateService);
+      const subject = TestBed.inject(EstimateService);
 
       const emissions = [];
       subject.getEstimates().subscribe((e) => emissions.push(e));
@@ -82,7 +82,7 @@ describe('RestEstimateService', () => {
           Name: 'Metric (centimeters, meters)',
         },
       ];
-      const subject = TestBed.inject(RestEstimateService);
+      const subject = TestBed.inject(EstimateService);
 
       const result = subject.getUOMList();
 
@@ -95,7 +95,7 @@ describe('RestEstimateService', () => {
       config.estimateURI = 'http://service/estimates/estimate';
 
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject = TestBed.inject(RestEstimateService);
+      const subject = TestBed.inject(EstimateService);
 
       const emissions = [];
       const featureScheduleItems = true;
@@ -114,7 +114,7 @@ describe('RestEstimateService', () => {
       config.estimateURI = 'http://service/estimates/estimate';
 
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject = TestBed.inject(RestEstimateService);
+      const subject = TestBed.inject(EstimateService);
 
       const emissions = [];
       const featureScheduleItems = false;
@@ -132,8 +132,8 @@ describe('RestEstimateService', () => {
 
   describe('getFirstDrawingForEstimate', () => {
     it('should make get request to the correct endpoint', inject(
-      [RestEstimateService],
-      (service: RestEstimateService) => {
+      [EstimateService],
+      (service: EstimateService) => {
         config.drawingsURI = 'http://www.drawings.com';
         const estimateId = 'estimate-id';
         service.getFirstDrawingForEstimate(estimateId).subscribe();
@@ -148,8 +148,8 @@ describe('RestEstimateService', () => {
     ));
 
     it('should return an observable that emits first element of array returned', inject(
-      [RestEstimateService],
-      (service: RestEstimateService) => {
+      [EstimateService],
+      (service: EstimateService) => {
         config.drawingsURI = 'http://www.drawings.com';
 
         const test$ = httpStreamMocker(
@@ -170,8 +170,8 @@ describe('RestEstimateService', () => {
     ));
 
     it('should return an observable that emits object with estimateId and thumbnailPath == null if returned array is empty', inject(
-      [RestEstimateService],
-      (service: RestEstimateService) => {
+      [EstimateService],
+      (service: EstimateService) => {
         config.drawingsURI = 'http://www.drawings.com';
 
         const test$ = httpStreamMocker(
@@ -190,7 +190,7 @@ describe('RestEstimateService', () => {
 
   describe('duplicateEstimate()', () => {
     it('should call duplicateEstimate() and httpClient post with correct URL.', () => {
-      const service: RestEstimateService = TestBed.inject(RestEstimateService);
+      const service: EstimateService = TestBed.inject(EstimateService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const est = new DuplicateEstimateViewModel('id1', 'estimator1', 'en');
@@ -208,7 +208,7 @@ describe('RestEstimateService', () => {
     });
 
     it('should return an observable that emits the result.', () => {
-      const service: RestEstimateService = TestBed.inject(RestEstimateService);
+      const service: EstimateService = TestBed.inject(EstimateService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const duplicatedEstimate = new DuplicateEstimateViewModel('id1', 'estimator1', 'en');
@@ -230,7 +230,7 @@ describe('RestEstimateService', () => {
 
   describe('getThumbNails()', () => {
     it('should call getThumbNails() and httpClient post with correct URL.', () => {
-      const service: RestEstimateService = TestBed.inject(RestEstimateService);
+      const service: EstimateService = TestBed.inject(EstimateService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const payload: string[] = ['drawing1', 'drawing2'];
@@ -247,7 +247,7 @@ describe('RestEstimateService', () => {
     });
 
     it('should return an observable that emits the result.', () => {
-      const service: RestEstimateService = TestBed.inject(RestEstimateService);
+      const service: EstimateService = TestBed.inject(EstimateService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const payload: string[] = ['drawing1', 'drawing2'];
@@ -269,7 +269,7 @@ describe('RestEstimateService', () => {
 
   describe('deleteEstimate()', () => {
     it('should call deleteEstimate() and httpClient delete with correct URL.', () => {
-      const service: RestEstimateService = TestBed.inject(RestEstimateService);
+      const service: EstimateService = TestBed.inject(EstimateService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const estimateId: string = 'estimateId';
       config.estimateURI = 'http://service/estimates/estimate';
@@ -285,7 +285,7 @@ describe('RestEstimateService', () => {
     });
 
     it('should return an observable that emits the result.', () => {
-      const service: RestEstimateService = TestBed.inject(RestEstimateService);
+      const service: EstimateService = TestBed.inject(EstimateService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const estimateId: string = 'estimateId';
       config.estimateURI = 'http://service/estimates/estimate';
@@ -302,7 +302,7 @@ describe('RestEstimateService', () => {
 
   describe('saveEstimates()', () => {
     it('should call saveEstimates() and httpClient put with correct URL.', () => {
-      const service: RestEstimateService = TestBed.inject(RestEstimateService);
+      const service: EstimateService = TestBed.inject(EstimateService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const est: Estimate = {
@@ -343,7 +343,7 @@ describe('RestEstimateService', () => {
     });
 
     it('should return an observable that emits the result.', () => {
-      const service: RestEstimateService = TestBed.inject(RestEstimateService);
+      const service: EstimateService = TestBed.inject(EstimateService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const estimate: Estimate = {
@@ -385,7 +385,7 @@ describe('RestEstimateService', () => {
 
   describe('saveConfigureMaterialsandItemsSeed()', () => {
     it('should call saveConfigureMaterialsandItemsSeed() and httpClient get with correct URL.', () => {
-      const service: RestEstimateService = TestBed.inject(RestEstimateService);
+      const service: EstimateService = TestBed.inject(EstimateService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       config.systemURI = 'http://service/system';
@@ -401,7 +401,7 @@ describe('RestEstimateService', () => {
     });
 
     it('should return an observable that emits the result.', () => {
-      const service: RestEstimateService = TestBed.inject(RestEstimateService);
+      const service: EstimateService = TestBed.inject(EstimateService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       config.systemURI = 'http://service/system';
