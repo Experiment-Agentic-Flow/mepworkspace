@@ -38,9 +38,12 @@ export class EstimatesHelper {
     value?: any
   ) {
     isFirst ? await this.CreateFirstEstimate(estimate) : await this.CreateSubsequentEstimate(estimate);
+    await browser.sleep(500);
     await this.ValidateEstimateTest(estimate, resultType, field, value);
+    await browser.sleep(500);
     if (resultType === ResultType.ValidParameters) {
       await this.DeleteEstimate(estimate.EstimateName.trim());
+      await browser.sleep(500);
     }
   }
 
@@ -96,7 +99,8 @@ export class EstimatesHelper {
   }
 
   public async DeleteAllEstimates() {
-    await this.NavigationHelper.NavigateToEstimates();
+    await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
+    await browser.sleep(500);
     const countOfEstimates = await this.EstimatesPage.CountOfElipsisIcon();
     await browser.sleep(500);
     for (let i = 0; i < (await countOfEstimates); i++) {
@@ -110,11 +114,16 @@ export class EstimatesHelper {
   }
 
   public async DeleteEstimate(estimateName: string) {
-    await this.NavigationHelper.NavigateToEstimates();
+    await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
+    await browser.sleep(500);
     await this.EstimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
+    await browser.sleep(500);
     await this.EstimatesPage.ClickElipsisIcon();
+    await browser.sleep(500);
     await this.EstimatesPage.ClickDeleteButton();
+    await browser.sleep(500);
     await this.EstimatesPage.ClickAreYouSureDeleteButton();
+    await browser.sleep(500);
   }
 
   public async EditEstimate(estimate: Estimate) {
