@@ -57,4 +57,7 @@
       color: $col_gray_8;
     }
   }
+  ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
+    height: 90px;
+  }
 }

@@ -420,6 +420,9 @@
     },
     "hcui-attachments-feature": {
       "tags": ["scope:hcui", "type:feature"]
+    },
+    "shared-drawings-ui": {
+      "tags": ["scope:shared", "type:ui"]
     }
   }
 }
