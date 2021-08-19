@@ -675,14 +675,14 @@ export class CanvasManager {
       this.changeToolProperties(tool.style);
     }
 
-    const shouldEnableForegroundCanvas = command.command === COMMAND.drawAnnotation;
-
-    CallbackHandler.invokeCreateForegroundCanvasCallback(shouldEnableForegroundCanvas);
-
     if (ActiveRun.inProgress && ActiveTool.tool && ActiveTool.tool.name !== tool.name) {
       this.cancelRun(true);
     }
 
+    const shouldEnableForegroundCanvas = command.command === COMMAND.drawAnnotation;
+
+    CallbackHandler.invokeToggleForegroundCanvasCallback(shouldEnableForegroundCanvas);
+    
     ActiveTool.tool = {...tool};
     if (tool.name === 'connectedLine' || tool.name === 'pointGroup' || tool.name === 'linkedView') {
       ActiveRun.inProgress = true;

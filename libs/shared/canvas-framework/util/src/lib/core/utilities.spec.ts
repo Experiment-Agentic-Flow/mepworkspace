@@ -23,7 +23,7 @@ describe('Utilities', () => {
     spyOn(ActiveCanvas.polygonAreaText, 'set');
     spyOn(ActiveCanvas.polygonLengthText, 'set');
 
-    spyOn(CallbackHandler, 'invokeCreateForegroundCanvasCallback');
+    spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
 
     spyOn(Decoration, 'attach').and.callFake((obj, decoration) => {
       obj.decorations = [decoration];
@@ -291,7 +291,7 @@ describe('Utilities', () => {
     it('should disable foreground canvas when tool is reset', () => {
       Utilities.resetActiveTool();
 
-      expect(CallbackHandler.invokeCreateForegroundCanvasCallback).toHaveBeenCalledWith(false);
+      expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
     });
   });
 });
