@@ -108,7 +108,8 @@
       "estimateId": "Offerten-ID",
       "status": "Status",
       "submitByDate": "Termin für die Angebotseingabe"
-    }
+    },
+    "createEstimateError":"Voranschlag konnte nicht gespeichert werden"
   },
   "menu": {
     "drawings": "Zeichnungen",

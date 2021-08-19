@@ -108,7 +108,8 @@
       "estimateId": "Numéro de l'offre",
       "status": "Statut",
       "submitByDate": "Date d'échéance de l'offre"
-    }
+    },
+    "createEstimateError":"Erreur lors de l'enregistrement de l'offre"
   },
   "menu": {
     "drawings": "Dessins",

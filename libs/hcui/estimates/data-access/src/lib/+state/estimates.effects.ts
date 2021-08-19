@@ -129,7 +129,11 @@ export class EstimatesEffects {
     },
     onError: (action: CreateEstimate, error) => {
       console.error('Error', error);
-      this.apiErrorRaise(error, 'CreateEstimate');
+      if (action.isNewEstimatesFeatureEnabled) {
+        this.toastService.error(this.translocoService.translate('estimates.createEstimateError'));
+      } else {
+        this.apiErrorRaise(error, 'CreateEstimate');
+      }
       return new EstimateCreateError(error);
     },
   });
