@@ -1,4 +1,6 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+const { GROUP_TYPE } = AnnotationsConstants;
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -38,11 +40,7 @@ export class ContextMenuComponent {
       return;
     }
 
-    const { runType, runLength } = contextInfo;
-
-    // TODO: group type consts
-    const canEndRun = (runType === 'connectedLine' && runLength >= 3) || (runType === 'pointGroup' && runLength >= 1);
-    if (canEndRun) {
+    if (this.canEndRun(contextInfo)) {
       this.items.push({
         id: 'commitRunMenuItem',
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.commit'),
@@ -50,13 +48,33 @@ export class ContextMenuComponent {
       });
     }
 
-    const canCancelRun = runType === 'connectedLine' || runType === 'pointGroup';
-    if (canCancelRun) {
+    if (this.canCancelRun(contextInfo)) {
       this.items.push({
         id: 'cancelRunMenuItem',
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.cancel'),
         callback: () => this.canvasManager.cancelRun(false),
       });
+    }
+  }
+
+  private canEndRun(contextInfo: ContextInfo) {
+    switch (contextInfo.runType) {
+      case GROUP_TYPE.connectedLine:
+        return contextInfo.runLength >= 3;
+      case GROUP_TYPE.pointGroup:
+        return contextInfo.runLength >= 1;
+      default:
+        return false;
+    }
+  }
+
+  private canCancelRun(contextInfo: ContextInfo) {
+    switch (contextInfo.runType) {
+      case GROUP_TYPE.connectedLine:
+      case GROUP_TYPE.pointGroup:
+        return true;
+      default:
+        return false;
     }
   }
 
@@ -74,8 +92,7 @@ export class ContextMenuComponent {
   }
 
   private addMenuItemsForAnnotationOrder(selectedObject) {
-    //TODO: grouptype
-    if (selectedObject.groupType === 'legend') {
+    if (selectedObject.groupType === GROUP_TYPE.legend) {
       return;
     }
 
