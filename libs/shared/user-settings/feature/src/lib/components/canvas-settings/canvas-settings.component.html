@@ -1,7 +1,7 @@
 <div class="canvas-settings" id="canvas-settings" *transloco="let t; read: 'settings'">
   <form [formGroup]="canvasSettingsForm" novalidate class="settings-form" *ngIf="canvasSettingsForm">
 
-    <div class="form-group">
+    <div class="form-group" *ngIf="enableAddersElevationFeature$ | async">
       <label>{{ t('canvasSettings.verticalLength')}}<span class="text-danger" *ngIf="canvasSettingsForm.get('verticalLength').errors && 
                           canvasSettingsForm.get('verticalLength').hasError('required')">*</span></label>
       <div>
@@ -19,7 +19,7 @@
       </div>
     </div>
 
-    <div class="form-group">
+    <div class="form-group" *ngIf="enableAddersElevationFeature$ | async">
       <label>{{ t('canvasSettings.adderValue') }} <span class="text-danger" *ngIf="canvasSettingsForm.get('adderValue').errors && 
                               canvasSettingsForm.get('adderValue').hasError('required')">*</span></label>
       <dx-number-box #adderValue id="adderValue" class="form-control adderValue"

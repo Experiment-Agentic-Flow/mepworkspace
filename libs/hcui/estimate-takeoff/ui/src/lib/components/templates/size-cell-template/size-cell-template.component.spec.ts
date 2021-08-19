@@ -6,27 +6,27 @@ import { SizeCellTemplateComponent } from './size-cell-template.component';
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column dataField="sizes" caption="Size" cellTemplate="sizeCellTemplate"></dxi-column>
-    <mep-size-cell-template
-    ></mep-size-cell-template>
+    <mep-size-cell-template></mep-size-cell-template>
   </dx-data-grid>`,
 })
 class WrapperComponent {
   dataSource = [
     {
-      sizes: ["1", "2", "3"],
-      sizeString: "1x2x3"
+      sizes: ['1', '2', '3'],
+      sizeString: '1x2x3',
     },
   ];
 }
 
 describe('SizeViewTemplateComponent', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule],
-      declarations: [SizeCellTemplateComponent, WrapperComponent]
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [DxDataGridModule, DxTemplateModule],
+        declarations: [SizeCellTemplateComponent, WrapperComponent],
+      }).compileComponents();
     })
-      .compileComponents();
-  }));
+  );
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

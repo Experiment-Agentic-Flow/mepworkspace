@@ -40,7 +40,7 @@
           <div class="form-group col-md-6">
             <label class="theme-input-label theme-input-required-asterisk">{{t('newScales.selectUnits')}}</label>
             <ng-select
-                    [items]="screenLengths"
+                    [items]="screenLengths$ | async"
                     [addTag]="true"
                     [selectOnTab]="true"
                     formControlName="screenLengthUoM"
@@ -68,7 +68,7 @@
           <div class="form-group col-md-6">
             <label class="theme-input-label theme-input-required-asterisk">{{t('newScales.selectUnits')}}</label>
             <ng-select
-                    [items]="drawingLengths"
+                    [items]="drawingLengths$ | async"
                     [addTag]="true"
                     [selectOnTab]="true"
                     addTagText=""

@@ -32,7 +32,7 @@
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
-    (calibrateClickedEvent)="onCalibrateClicked($event)"
+    (calibrateClickedEvent)="startCalibration()"
   >
   </mep-canvas-toolbar>
 </div>
@@ -41,16 +41,16 @@
   <mep-calibrate-drawing-pane
       #calibratePane
       *ngIf="isCalibratePaneVisible"
-      [titleText]="d('title')"
+      [titleText]="d(pendingWorkspaceCalibration ? 'titleWorkspace' : 'title')"
       [messageText]="d('message')"
       [inputLabelText]="isMetric ? d('labelMetric') : d('labelUS')"
       [inputPlaceholderText]="d('placeholder')"
-      [secondaryButtonText]="'cancel' | transloco"
-      [primaryButtonText]="d('setScale')"
+      [cancelText]="'cancel' | transloco"
+      [submitText]="d('setScale')"
       [isInputRequired]="true"
-      [disablePrimaryButton]="!isCalibrationSet"
-      (secondaryButtonClicked)="onCalibrateCancel()"
-      (primaryButtonClicked)="onCalibrateComplete()"
+      [disableSubmit]="!calculatedScale"
+      (onCancel)="onCalibrateCancel()"
+      (onSubmit)="onCalibrateComplete()"
       (inputChanged)="onCalibrateInputChanged($event)"
   >
   </mep-calibrate-drawing-pane>

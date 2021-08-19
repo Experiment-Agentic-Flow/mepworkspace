@@ -104,7 +104,7 @@ export default class Calculate {
     return (angle * 180) / Math.PI;
   }
 
-  static setAndRenderPolygonArea(polygon: any) {
+  static setAndRenderPolygonArea(polygon: any, render = true) {
     // http://www.wikihow.com/Calculate-the-Area-of-a-Polygon
 
     //think we need to translate points
@@ -147,9 +147,7 @@ export default class Calculate {
     // someone that's better at math should look at
     if (polygon.detailScaleMultiplier !== null && polygon.detailScaleMultiplier !== undefined) {
       area = area * polygon.detailScaleMultiplier;
-      area = area * polygon.detailScaleMultiplier;
     } else {
-      area = area * Config.SCALEMULTIPLIER;
       area = area * Config.SCALEMULTIPLIER;
     }
 
@@ -157,7 +155,7 @@ export default class Calculate {
     area = Math.abs(area);
     polygon.area = area;
 
-    if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
+    if (render && Config.DRAWINGSCALE.scaleType !== 'NoScale') {
       ActiveCanvas.polygonAreaText.set({
         left: polygonCenter.x + 25,
         top: polygonCenter.y + 25,
@@ -171,7 +169,7 @@ export default class Calculate {
     }
   }
 
-  static setAndRenderPolygonPerimeter(polygon: any) {
+  static setAndRenderPolygonPerimeter(polygon: any, render = true) {
     if (!polygon?.points) {
       return;
     }
@@ -204,7 +202,7 @@ export default class Calculate {
     polygon.length = calcLength;
 
     // render the perimeter text on the object
-    if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
+    if (render && Config.DRAWINGSCALE.scaleType !== 'NoScale') {
       ActiveCanvas.polygonLengthText.set({
         left: polygonCenter.x,
         top: polygonCenter.y,
