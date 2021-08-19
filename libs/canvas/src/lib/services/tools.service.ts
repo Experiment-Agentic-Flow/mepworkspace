@@ -23,6 +23,7 @@ export class ToolsService implements OnDestroy {
   private showLiveCountFeatures = false;
   private enableDimensionTool = false;
   private enableHighlighterTool = false;
+  private enableRectangularWorkspaceTool = false;
   alive = true;
 
   constructor(stateService: StateService, private translocoService: TranslocoService) {
@@ -38,6 +39,11 @@ export class ToolsService implements OnDestroy {
     stateService.enableHighlighterTool$.pipe(takeWhile(() => this.alive)).subscribe((enableHighlighterTool) => {
       this.enableHighlighterTool = enableHighlighterTool;
     });
+    stateService.enableRectangularWorkspaceTool$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((enableRectangularWorkspaceTool) => {
+        this.enableRectangularWorkspaceTool = enableRectangularWorkspaceTool;
+      });
   }
 
   ngOnDestroy() {
@@ -778,7 +784,7 @@ export class ToolsService implements OnDestroy {
         });
       }
 
-      if (this.showLiveCountFeatures) {
+      if (this.enableRectangularWorkspaceTool) {
         tools.push({
           id: 'canvasRectangleWorkspace',
           type: TOOL_TYPE.annotation,
@@ -797,7 +803,9 @@ export class ToolsService implements OnDestroy {
           active: false,
           order: 80,
         });
+      }
 
+      if (this.showLiveCountFeatures) {
         tools.push({
           id: 'canvasPolygonWorkspace',
           type: TOOL_TYPE.annotation,

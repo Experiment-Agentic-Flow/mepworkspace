@@ -31,6 +31,7 @@ export interface IEnvironment {
     readonly drawingConvertURI: string;
     readonly drawingScalesURI: string;
     readonly drawingsURI: string;
+    readonly estimateDataURI: string;
     readonly estimateLineItemURI: string;
     readonly estimateURI: string;
     readonly favoriteURI: string;
@@ -72,6 +73,7 @@ interface IEnvironmentFeatures {
     settings: boolean;
     dimensionTool: boolean;
     highlighterTool: boolean;
+    rectangularWorkspaceTool: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -106,6 +108,7 @@ export class IEnvironmentTest implements IEnvironment {
     drawingConvertURI = null;
     drawingScalesURI = null;
     drawingsURI = null;
+    estimateDataURI = null;
     estimateLineItemURI = null;
     estimateURI = null;
     favoriteURI = null;

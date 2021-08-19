@@ -1,9 +1,0 @@
-﻿export const defaultKnownLength = {
-    value: 0,
-    uom: {
-      id: '57868145abcf3357ba547073',
-      name: 'Feet',
-      abbreviation: 'ft',
-      isMetric: false,
-    },
-  };

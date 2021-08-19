@@ -85,6 +85,11 @@
 //   color: $white;
 // }
 
+//To show toaster above all other components
+.dx-overlay-wrapper.dx-toast-wrapper {
+  z-index: 10100 !important;
+}
+
 .dx-overlay-wrapper {
   z-index: 10011 !important;
 }
