@@ -82,7 +82,7 @@ export class EstimatesFacade {
     this.store.dispatch(new FetchThumbNails(estimateIds));
   }
 
-  createEstimate(estimate: Estimate, featureScheduleItems: boolean, isNewEstimatesFeatureEnabled: boolean) {
+  createEstimate(estimate: Estimate, featureScheduleItems: boolean, isNewEstimatesFeatureEnabled: boolean = true) {
     this.store.dispatch(new CreateEstimate(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled));
   }
 

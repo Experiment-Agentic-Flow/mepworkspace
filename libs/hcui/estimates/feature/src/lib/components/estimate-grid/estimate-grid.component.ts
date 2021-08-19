@@ -40,7 +40,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   ) {
     this.gridOptions = this.gridConfig.options;
     this.createGridOptions();
-    this.estimateViewModel = new EstimateViewModel(this.user);
   }
 
   ngOnInit(): void {
@@ -89,7 +88,9 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   }
 
   createEstimate() {
+    this.estimateViewModel = new EstimateViewModel(this.user);
     this.isCreateEstimatePopUpVisible = true;
+    this.estimatesFacade.setEstimateCreatePopupVisibleStatus(true);
   }
 
   setToolbarItems() {
@@ -113,8 +114,14 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       }
     }
   }
+
+  onEstimateCreated() {
+    this.onClosePopup();
+  }
+
   onClosePopup() {
     this.isCreateEstimatePopUpVisible = false;
+    this.estimatesFacade.setEstimateCreatePopupVisibleStatus(false);
   }
 
   ngOnDestroy() {

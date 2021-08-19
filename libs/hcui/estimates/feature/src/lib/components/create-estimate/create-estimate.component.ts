@@ -1,29 +1,41 @@
-import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
+import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
 import { StateService } from '../../application-services/state.service';
-import { take } from 'rxjs/operators';
-import { EstimateViewModel, LaborUnits, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import { take, takeWhile } from 'rxjs/operators';
+import {
+  EstimatesFacade,
+  EstimateViewModel,
+  LaborUnits,
+  MeasurementSystem,
+} from '@hcworkspace/hcui/estimates/data-access';
 import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { estimateStatus, draft } from '@hcworkspace/hcui/estimates/data-access';
+import { Currency } from '@hcworkspace/utils-common';
 
 @Component({
   selector: 'mep-create-estimate',
   templateUrl: './create-estimate.component.html',
   styleUrls: ['./create-estimate.component.scss'],
 })
-export class CreateEstimateComponent implements OnInit {
+export class CreateEstimateComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;
   @Input() estimateViewModel: EstimateViewModel;
 
   @Output() close: EventEmitter<boolean> = new EventEmitter();
-  @Output() created: EventEmitter<boolean> = new EventEmitter();
+  @Output() saved: EventEmitter<boolean> = new EventEmitter();
 
   @ViewChild('estimateName') estimateNameInput: ElementRef;
 
+  measurementLookup = {
+    imperial: MeasurementSystem.UsScale,
+    metric: MeasurementSystem.MetricScale,
+  };
+
+  alive = true;
   estimateForm: FormGroup;
-  name = "";
+  name: string;
   estimateId: string;
   statuses: { type: string; name: any }[];
   currentStatus: { type: string; name: any };
@@ -36,14 +48,16 @@ export class CreateEstimateComponent implements OnInit {
   currentLaborUnit: LaborUnits;
   selectedMeasuringUnit: string;
   isMechanicalNA: boolean;
-  isOnSubmit: boolean;  
-  localizationLanguage: string;
+  isOnSubmit: boolean;
   isNewEstimate: boolean;
+  dateValue: Date = null;
+  featureScheduleItems = false;
 
   constructor(
     private formBuilder: FormBuilder,
     private translocoService: TranslocoService,
-    private estimateStateService: StateService
+    private estimateStateService: StateService,
+    private estimateFacade: EstimatesFacade
   ) {
     this.estimateStateService.isUkLicense$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
     this.estimateStateService.isCHLicense$.pipe(take(1)).subscribe((result) => (this.isCHLicense = result));
@@ -51,7 +65,9 @@ export class CreateEstimateComponent implements OnInit {
       this.industry = companySettings.industry;
       this.region = companySettings.region;
     });
-    this.localizationLanguage = this.translocoService.getActiveLang();
+    this.estimateStateService.featureFlagData$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
+      this.featureScheduleItems = data.TruEst_Schedule_Items;
+    });
   }
 
   ngOnInit(): void {
@@ -87,8 +103,7 @@ export class CreateEstimateComponent implements OnInit {
 
     this.setDefaultValues();
 
-    locale(this.localizationLanguage);
-    this.isNewEstimate = ( this.estimateViewModel && this.estimateViewModel.name === "");
+    locale(this.translocoService.getActiveLang());
   }
 
   closePopUp() {
@@ -132,31 +147,47 @@ export class CreateEstimateComponent implements OnInit {
 
   mapFormFieldsToViewModel() {
     this.estimateViewModel.name = this.name;
-    this.estimateViewModel.id = this.estimateId;
+    this.estimateViewModel.estimateid = this.estimateId;
     this.estimateViewModel.industry = this.industry;
     this.estimateViewModel.region = this.region;
     this.estimateViewModel.laborUnits = this.currentLaborUnit;
-    this.estimateViewModel.status = (this.currentStatus as unknown) as estimateStatus;
+    this.estimateViewModel.mcaaLaborChosen = this.currentLaborUnit === LaborUnits.MCAALabor;
+    this.estimateViewModel.currency = this.getCurrencyBasedOnLabor(this.currentLaborUnit);
+    this.estimateViewModel.status = this.currentStatus.type as estimateStatus;
     this.estimateViewModel.measurementSystem = this.getMeasurementSystem(this.selectedMeasuringUnit);
+    this.estimateViewModel.dueDate = this.dateValue;
     this.estimateViewModel.version = 2;
   }
 
+  getCurrencyBasedOnLabor(labor: LaborUnits) {
+    switch (labor) {
+      case LaborUnits.UKLabour:
+        return Currency.GBP;
+      case LaborUnits.CHLabour:
+        return Currency.CHF;
+      default:
+        return Currency.USD;
+    }
+  }
+
   getMeasurementSystem = (measurementString: string) => this.measurementLookup[measurementString];
-  measurementLookup = {
-    'imperial': MeasurementSystem.UsScale,
-    'metric': MeasurementSystem.MetricScale
-  };
 
   onSubmit(): void {
     this.isOnSubmit = true;
     if (this.estimateForm.invalid) {
       return;
     }
-    this.mapFormFieldsToViewModel();
+    this.isNewEstimate = this.estimateViewModel && this.estimateViewModel.name === '';
 
-    // this.estimateFacade.createEstimate(this.estimateViewModel, this.featureScheduleItems, this.isNewEstimatesFeatureEnabled);
-    //     this.logsFacade.saveLog(this.translocoService.translate('estimates.estimateCreated'), 'success');
-    //   }
-    this.created.emit(true);
+    this.mapFormFieldsToViewModel();
+    if (this.isNewEstimate) {
+      this.estimateFacade.createEstimate(this.estimateViewModel, false);
+      //     this.logsFacade.saveLog(this.translocoService.translate('estimates.estimateCreated'), 'success');
+      this.saved.emit(true);
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.alive = false;
   }
 }
