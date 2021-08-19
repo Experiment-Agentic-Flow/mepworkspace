@@ -49,6 +49,7 @@ exports.config = {
     // './specs/manualCount/drawManualCount.e2e-spec.ts',
     // './specs/rectangularWorkspace/updateDrawingScaleVerifyQuantityOfAnnotationsInRectangularWorkspace.e2e-spec.ts',
     // './specs/rectangularWorkspace/annotationDrawnInWorkspaceHonorsDetailScale.e2e-spec.ts',
+    // './specs/length/drawLengthRun.e2e-spec.ts',
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
