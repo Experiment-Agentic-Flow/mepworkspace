@@ -1,0 +1,51 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ItemQuantityComponent, SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { BusyDirective } from '@hcworkspace/utils-common';
+import { NgSelectComponent } from '@ng-select/ng-select';
+import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockComponent, MockDirective, MockPipe } from 'ng-mocks';
+import { AssemblyDetailsComponent } from '../assembly-details/assembly-details.component';
+import { TakeoffAuditTrailAttachmentsComponent } from './takeoff-audit-trail-attachments.component';
+
+describe('TakeoffAuditTrailAttachmentsComponent', () => {
+  let component: TakeoffAuditTrailAttachmentsComponent;
+  let fixture: ComponentFixture<TakeoffAuditTrailAttachmentsComponent>;
+
+  const translocoPipeStub = <any>{ transform() {} };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      declarations: [
+        TakeoffAuditTrailAttachmentsComponent,
+        SliderPanelComponent,
+        MockDirective(SpinnerDirective),
+        MockDirective(BusyDirective),
+        MockComponent(ItemQuantityComponent),
+        MockComponent(AssemblyDetailsComponent),
+        MockComponent(NgSelectComponent),
+        MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
+      ],
+      providers: [
+        { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    }).compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(TakeoffAuditTrailAttachmentsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailAttachmentsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    expect(component).toBeTruthy();
+  });
+
+});
