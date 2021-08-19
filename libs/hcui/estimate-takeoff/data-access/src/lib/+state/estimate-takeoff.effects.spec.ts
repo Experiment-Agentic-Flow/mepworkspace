@@ -9,7 +9,6 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { ToastService } from '@hcworkspace/utils-common';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import { MockService } from 'ng-mocks';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -32,22 +31,17 @@ describe('EstimateTakeoffEffects', () => {
       updateEstimateItemsOnScaleChange() {
         return EMPTY;
       },
+      reloadItems() {},
     });
 
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
       selectedLineItem$: EMPTY,
     });
 
-    let toastServiceStub: ToastService = <any>{
+    const toastServiceStub: ToastService = <any>{
       success(): any {},
       error(message: string) {},
     };
-
-    const licenseFacadeStub = MockService(LicenseFacade, {
-      get featureWBS$() {
-        return of(true);
-      },
-    });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -57,7 +51,6 @@ describe('EstimateTakeoffEffects', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -250,14 +243,14 @@ describe('EstimateTakeoffEffects', () => {
       const effect = TestBed.inject(EstimateTakeoffEffects);
       actions$.next(EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 3 }));
 
-      
+
 
       const emits = [];
       effect.calculateAssemblyPriceLabour$.subscribe((action) => {
         emits.push(action);
       });
 
-      
+
       expect(emits[0]).toEqual(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
       expect(toastService.error).toHaveBeenCalledWith('Assembly Price Labor Calculation Error');
     });
@@ -524,7 +517,7 @@ describe('EstimateTakeoffEffects', () => {
       });
     });
   });
-  
+
   describe('saveLineItem$', () => {
     it('should dispatch cacheLineItemToCreate action when featureWbs is true', () => {
       actions$.next(EstimateTakeoffActions.saveLineItem({ node: <any>{}, estimateItem: <any>{}, featureWbs: true }));

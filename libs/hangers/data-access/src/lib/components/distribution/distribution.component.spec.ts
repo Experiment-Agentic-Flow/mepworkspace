@@ -13,6 +13,7 @@ import { DistributionComponent } from './distribution.component';
 import { getDistributionPreferences, getTablePreferences, getTables } from '../../+state/hangers.selectors';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpResponse } from '@angular/common/http';
+import * as initializeActions from './../../+state/hangers-initialize.actions';
 
 export const mockTable: Table = {
   id: '',
@@ -214,6 +215,20 @@ describe('DistributionComponent', () => {
     };
     component.onPresetChange(e);
     expect(component.table).toEqual(mockedState.table);
+  });
+
+  it('should dispatch UpdateTableId', () => {
+    const spyDispatch = spyOn(store, 'dispatch').and.callThrough();
+
+    const e = {
+      value: '2'
+    };
+    component.onPresetChange(e);
+
+    const actionArgs = spyDispatch.calls.first().args[0];
+
+    expect(actionArgs.type).toEqual(initializeActions.UpdateTableId.type);
+    expect(actionArgs['tableId']).toEqual('2');
   });
 
   it('should not create menu', () => {

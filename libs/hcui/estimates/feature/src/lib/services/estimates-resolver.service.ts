@@ -11,7 +11,7 @@ export class EstimatesResolverService implements Resolve<boolean> {
   isNewEstimatesFeatureEnabled: boolean;
 
   constructor(private estimatesFacade: EstimatesFacade, private actions$: Actions, private stateService: StateService) {
-    this.stateService.featureFlagData$.subscribe((data) => {
+    this.stateService.featureFlagData$.pipe(take(1)).subscribe((data) => {
       this.isNewEstimatesFeatureEnabled = data.TruEst_NewEstimates;
     });
   }

@@ -180,6 +180,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
 
     // Assert
+    jasmine.clock().tick(500);
     expect(effects.pollUploadModelStatus).toBeObservable(
       hot('-a', {
         a: prepareActions.PollUploadModelStatusSuccess(),
@@ -226,7 +227,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
         a: prepareActions.PollUploadModelStatusProgress({ status: 'Progress' }),
       })
     );
-    jasmine.clock().tick(600);
+    jasmine.clock().tick(700);
     effects.pollUploadModelStatus.subscribe(() =>
       expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollUploadModelStatus())
     );

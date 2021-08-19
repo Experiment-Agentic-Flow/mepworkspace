@@ -1,3 +1,4 @@
+import { MockService } from 'ng-mocks';
 import { EstimateService } from '../services/estimate.service';
 import { TestBed } from '@angular/core/testing';
 
@@ -65,14 +66,6 @@ describe('EstimatesEffects', () => {
       deleteEstimate(estimateId: string) {},
     };
 
-    const estimateDataServiceStub: EstimateDataService = <any>{
-      createEstimate(estimate: Estimate) {},
-      updateEstimate(estimate: Estimate) {},
-      getEstimates() {},
-      duplicateEstimate(estimateViewModel: DuplicateEstimateViewModel) {},
-      deleteEstimate(estimateId: string) {},
-    };
-
     const estimatesFacade: EstimatesFacade = <any>{
       setFinalPricingCheckInProgress: () => {},
       raiseApiError: () => {},
@@ -103,7 +96,7 @@ describe('EstimatesEffects', () => {
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
       providers: [
         { provide: EstimateService, useFactory: () => estimateServiceStub },
-        { provide: EstimateDataService, useFactory: () => estimateDataServiceStub },
+        { provide: EstimateDataService, useFactory: () => MockService(EstimateDataService) },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
@@ -181,7 +174,7 @@ describe('EstimatesEffects', () => {
         actions$ = of(new LoadEstimates(testData.isNewEstimatesFeatureEnabled));
 
         subject.loadEstimates$.subscribe((res) => {
-          let response = res;
+          const response = res;
         });
 
         expect(serviceSpy).toHaveBeenCalled();
@@ -280,7 +273,7 @@ describe('EstimatesEffects', () => {
         );
 
         subject.createEstimate$.subscribe((res) => {
-          let response = res;
+          const response = res;
         });
 
         expect(serviceSpy).toHaveBeenCalled();
@@ -589,7 +582,7 @@ describe('EstimatesEffects', () => {
           );
 
           subject.editEstimate$.subscribe((res) => {
-            let response = res;
+            const response = res;
           });
 
           expect(serviceSpy).toHaveBeenCalled();
@@ -666,7 +659,7 @@ describe('EstimatesEffects', () => {
           );
 
           subject.revertEditedEstimateLaborUnits$.subscribe((res) => {
-            let response = res;
+            const response = res;
           });
 
           expect(serviceSpy).toHaveBeenCalled();
@@ -741,7 +734,7 @@ describe('EstimatesEffects', () => {
           );
 
           subject.editEstimateStatus$.subscribe((res) => {
-            let response = res;
+            const response = res;
           });
 
           expect(serviceSpy).toHaveBeenCalled();
@@ -778,7 +771,7 @@ describe('EstimatesEffects', () => {
           actions$ = of(new EstimateDelete('estimate-id', testData.isNewEstimatesFeatureEnabled));
 
           subject.deleteEstimate$.subscribe((res) => {
-            let response = res;
+            const response = res;
           });
 
           expect(serviceSpy).toHaveBeenCalled();
@@ -840,7 +833,7 @@ describe('EstimatesEffects', () => {
           actions$ = of(new DuplicateEstimate(<any>{ id: 'estimate-id' }, testData.isNewEstimatesFeatureEnabled));
 
           subject.duplicateEstimate$.subscribe((res) => {
-            let response = res;
+            const response = res;
           });
 
           expect(serviceSpy).toHaveBeenCalled();
