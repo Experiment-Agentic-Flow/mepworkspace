@@ -1,11 +1,12 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { takeWhile, filter, first } from 'rxjs/operators';
 import { Customer, CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-mep-customer',
   templateUrl: './mep-customer.component.html',
-  styleUrls: ['./mep-customer.component.scss']
+  styleUrls: ['./mep-customer.component.scss'],
 })
 export class MepCustomerComponent implements OnInit, OnDestroy {
   alive = true;
@@ -24,16 +25,16 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
     this.customerFacade.allCustomer$
       .pipe(
         takeWhile(() => this.alive),
-        filter(x => x.length > 0),
+        filter((x) => x.length > 0),
         first()
       )
-      .subscribe(data => {
-        this.customers = data;
+      .subscribe((data) => {
+        this.customers =  _.cloneDeep(data);
       });
 
     this.customerFacade.selectedCustomer$
       .pipe(takeWhile(() => this.alive))
-      .subscribe(currentCustomer => (this.previousCustomer = currentCustomer));
+      .subscribe((currentCustomer) => (this.previousCustomer = currentCustomer));
   }
 
   ngOnInit() {

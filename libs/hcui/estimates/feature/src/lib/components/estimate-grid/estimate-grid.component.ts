@@ -2,6 +2,7 @@ import * as $ from 'jquery';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { DxPopupComponent } from 'devextreme-angular';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { EstimatesFacade, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -13,7 +14,6 @@ import {
   defaultCreateToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { DxPopupComponent } from 'devextreme-angular';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
@@ -40,6 +40,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   ) {
     this.gridOptions = this.gridConfig.options;
     this.createGridOptions();
+    this.setToolbarItems();
   }
 
   ngOnInit(): void {
@@ -61,7 +62,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       });
 
     this.user = this.route.snapshot.data['user'];
-    this.setToolbarItems();
   }
 
   private createGridOptions() {

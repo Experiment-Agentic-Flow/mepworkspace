@@ -110,6 +110,21 @@
       "submitByDate": "Submit By Date"
     }
   },
+  "projects": {
+    "create": "Create",
+    "project": "Project",
+    "estimate": "Estimate",
+    "createProject": "Create Project",
+    "projectNameLabel": "Name",
+    "projectNamePlaceholder": "Enter name",
+    "projectNameRequired": "Name is required",
+    "projectDescription": "Description",
+    "projectDescriptionPlaceholder": "Enter description",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "dateDisplayFormat": "MM/dd/yyyy",
+    "datePlaceholder": "mm/dd/yyyy"
+  },
   "menu": {
     "drawings": "Drawings",
     "systems": "Systems",
@@ -159,7 +174,8 @@
       "supplier": "Supplier",
       "quote": "Quote",
       "material": "Material",
-      "workBreakdown": "Work Breakdown"
+      "workBreakdown": "Work Breakdown",
+      "noDrawing": "No drawing"
     },
     "grid": {
       "search": "Search...",
@@ -367,6 +383,7 @@
     "nextTakeOff": "Next: Begin Takeoff",
     "calibrate": {
       "title": "Calibrate Drawing",
+      "titleWorkspace": "Calibrate Workspace",
       "message": "Click on the drawing to draw the distance between two known points.",
       "labelUS": "Distance In Feet",
       "labelMetric": "Distance In Meters",
@@ -719,6 +736,8 @@
     "priceValidationMessage": "Price must be a number between 0.00 and 99999.00",
     "priceLaborValidationMessage": "Price/Labor Unit must be a number greater than 0",
     "changeNotSavedMessage": "Changes could not be saved",
+    "duplicateButtonTooltip": "Duplicate Selection",
+    "DisabledDuplicateButtonTooltip": "To duplicate selection, select a row",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Catalog Number",
@@ -1099,6 +1118,7 @@
     "area": "Area",
     "rectangleWorkspaceLabel": "Workspace",
     "polygonWorkspaceLabel": "Polygon Workspace",
+    "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
     "copy-paste": {
       "rulesWarningMessages": {
