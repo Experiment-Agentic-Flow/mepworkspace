@@ -2,8 +2,7 @@
   [selectedItemId]="this.getItemId()"
   (scaleChanged)="onScaleChanged($event)"
   (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
-  (runEnded)="endRun()"
-  (runCanceled)="cancelRun()"
+  (canvasCallback)="onCanvasCallback($event)"
   (canvasAnnotationsUpdated)="updateAnnotationGroup($event)"
   (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
 >

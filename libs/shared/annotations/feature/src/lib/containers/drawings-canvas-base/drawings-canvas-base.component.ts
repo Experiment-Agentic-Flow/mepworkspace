@@ -100,8 +100,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   tools: Array<CanvasCommand>;
 
   /*Canvas*/
-  @Output() runEnded: EventEmitter<any> = new EventEmitter<any>();
-  @Output() runCanceled: EventEmitter<any> = new EventEmitter<any>();
+  @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK }>();
   @Output() canvasAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
@@ -504,10 +503,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(command);
   }
 
-  // TODO: notify using one output
-  endRun = () => this.runEnded.emit();
-  cancelRun = () => this.runCanceled.emit();
-
   onNotifyUser(event: any) {
     if (!event) return;
     switch (event.name) {
@@ -516,10 +511,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.focusCalibratePaneInput();
         break;
       case CANVAS_CALLBACK.endRunCallBack:
-        this.endRun();
+        this.canvasCallback.emit(event);
         break;
       case CANVAS_CALLBACK.cancelRunCallBack:
-        this.cancelRun();
+        this.canvasCallback.emit(event);
         break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         if (this.activeCommand) {
@@ -568,7 +563,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (isLinked) {
       if (options?.runEnded || options?.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
-        this.runEnded.emit();
+        this.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
         return;
       }
       this.updateLinkedAnnotationObjects(objects, groupCount);

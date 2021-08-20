@@ -7,6 +7,7 @@ import {
   TakeoffMode,
   ContentProvider,
   Catalog,
+  CANVAS_CALLBACK,
 } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
@@ -450,6 +451,17 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         return this.estimateLineItem?.id;
       case TakeoffMode.NewCustomItem:
         return this.newCustomItem?.id;
+    }
+  }
+
+  onCanvasCallback(e: { name: CANVAS_CALLBACK }) {
+    switch (e.name) {
+      case CANVAS_CALLBACK.endRunCallBack:
+        this.endRun();
+        break;
+      case CANVAS_CALLBACK.cancelRunCallBack:
+        this.cancelRun();
+        break;
     }
   }
 
