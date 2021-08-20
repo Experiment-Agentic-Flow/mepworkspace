@@ -11,6 +11,7 @@ interface Coordinates {
     XCoord495: number,
     XCoord500: number,
     XCoord550: number,
+    XCoord695: number,
     XCoord600: number,
     XCoord700: number,
     XCoord800: number,
@@ -29,6 +30,8 @@ interface Coordinates {
     YCoord400: number,
     YCoord500: number,
     YCoord595: number,
+    YCoord600: number,
+    YCoord695: number,
     YCoord1000: number
 }
 declare const value: Coordinates;

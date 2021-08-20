@@ -13,16 +13,13 @@ export class EstimatesPage {
   EventHandler: EventHandler;
 
   AllDrawingNames = element.all(by.css('[data-test="estimate-name"]'));
-  // AreYouSureDeleteButton = element(by.css('.dx-popup-normal'))
-  //   .element(by.css('.dx-popup-bottom'))
-  //   .element(by.css('.modal-delete-button'));
   AreYouSureDeleteButton = element(by.css('[aria-label="Delete"]'));
   CreateEstimateButton = element(by.id('estimate-create-button'));
   CreateYourFirstEstimateButton = element(by.id('btnCreateEstimate'));
   DeleteButton = element.all(by.id('deleteEstimateKebabMenu'));
   EditButton = element(by.css('[data-test="estimate-edit"]'));
   ElipsisIcon = element.all(by.id('dropdownMenuLink'));
-  EstimateName = element(by.id('estimate-name-header'));//.element(by.css('[data-test="selected-estimate-name"]'));
+  EstimateName = element(by.id('estimate-name-header'));
   FilterEstimatesTextbox = element(by.id('estimate-filter-box')).element(by.css('[class="dx-texteditor-input"]'));
   createEstimateTrimbleButton = element(by.id('main-content')).element(by.css('trimble-button[class="btn btn-primary"]'));
   getEstimateCardElement(estimateName): ElementFinder { return browser.element(by.css('[data-test="estimate-name:' + estimateName + '"]')); }
