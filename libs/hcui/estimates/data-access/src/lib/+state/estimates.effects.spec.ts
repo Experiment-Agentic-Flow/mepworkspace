@@ -235,8 +235,8 @@ describe('EstimatesEffects', () => {
     });
 
     [
-      { service: EstimateService, isNewEstimatesFeatureEnabled: false },
-      { service: EstimateDataService, isNewEstimatesFeatureEnabled: true },
+      { service: EstimateService, isNewEstimatesFeatureEnabled: false, consoleErrorCalls: 2 },
+      { service: EstimateDataService, isNewEstimatesFeatureEnabled: true, consoleErrorCalls: 1 },
     ].forEach((testData) => {
       it('should emit an error action when there has been error creating an estimate', () => {
         const serviceStub = TestBed.inject(testData.service as Type<EstimateService | EstimateDataService>);
@@ -254,7 +254,7 @@ describe('EstimatesEffects', () => {
         });
 
         expect(subject.createEstimate$).toBeObservable(hot('-a', { a: new EstimateCreateError('error') }));
-        expect(console.error).toHaveBeenCalledTimes(2);
+        expect(console.error).toHaveBeenCalledTimes(testData.consoleErrorCalls);
       });
     });
 
@@ -278,6 +278,28 @@ describe('EstimatesEffects', () => {
 
         expect(serviceSpy).toHaveBeenCalled();
       });
+    });
+
+    it('should display red toaster when there has been error creating an estimate and NewEstimates feature flag is enabled', () => {
+      const serviceStub = TestBed.inject(EstimateDataService);
+
+      const createEstimateResponse = cold('#', null, 'error');
+      spyOn(serviceStub, 'createEstimate').and.returnValue(createEstimateResponse);
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimates.createEstimateError')
+        .and.returnValue('Failed to save estimate');
+
+      const featureScheduleItems = false;
+      const featureNewEstimates = true;
+      actions$ = hot('-a', {
+        a: new CreateEstimate(<any>{ id: 'estimate-id' }, featureScheduleItems, featureNewEstimates),
+      });
+
+      expect(subject.createEstimate$).toBeObservable(hot('-a', { a: new EstimateCreateError('error') }));
+      expect(toastService.error).toHaveBeenCalledWith('Failed to save estimate');
     });
   });
 
