@@ -2,6 +2,7 @@ import { CompanySettings, FeatureToggleData, Region } from '@hcworkspace/data-mo
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { Observable } from 'rxjs';
+import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 
 export abstract class StateService {
   abstract isUkLicense$: Observable<boolean>;
@@ -21,4 +22,5 @@ export abstract class StateService {
   abstract allDrawings$: Observable<Drawing[]>;
   abstract resetUnassignedScheduleItems();
   abstract resetLastUserWbsNode();
+  abstract estimateWbsTrees$: Observable<WbsReferenceData[]>;
 }

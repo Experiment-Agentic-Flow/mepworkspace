@@ -14,6 +14,7 @@ import { locale } from 'devextreme/localization';
 import { StateService } from '../../application-services/state.service';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { parse, toDate, isValid } from 'date-fns';
+import { WorkBreakdownTree } from 'libs/hcui/estimates/data-access/src/lib/models/workBreakdownTree';
 
 interface DateFnsType {
   isValid: Function;
@@ -62,6 +63,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   region: Region;
   industry: DiscriminatorIndustry;
+  estimateWbsTreeList: WorkBreakdownTree[] = [];
 
   measurementLookup = {
     US: MeasurementSystem.UsScale,
@@ -114,6 +116,12 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
       this.region = companySettings.region;
       this.industry = companySettings.industry;
+    });
+
+    this.estimateStateService.estimateWbsTrees$.pipe(take(1)).subscribe((estimateWbsTree) => {
+      estimateWbsTree.forEach((data) => {
+        this.estimateWbsTreeList.push({ id: data.treeId, name: data.treeName, color: data.color })
+      })
     });
 
     this.isExistingEstimate = this.estimateViewModel && this.estimateViewModel.id !== undefined;
@@ -337,6 +345,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         if ((isMechanicalNA && this.featureNewTakeoffNAMech) || (!isMechanicalNA && this.featureNewTakeoff)) {
           this.estimateViewModel.version = 2;
         }
+        this.estimateViewModel.workBreakdownTreeList = this.estimateWbsTreeList;
 
         this.estimateFacade.createEstimate(this.estimateViewModel, this.featureScheduleItems);
         this.logsFacade.saveLog(this.translocoService.translate('estimates.estimateCreated'), 'success');
