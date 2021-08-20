@@ -3,9 +3,15 @@
     [dataSource]="auditTrail"
     (removeRow)="onRemoveRow($event)"
     [hasGraphicalTakeoff]="hasGraphicalTakeoff"
-    (duplicateSelectionClicked)="onAuditTrailDuplicateSelectionClicked($event)"
+    (duplicateSelectedRowClicked)="onAuditTrailGridDuplicateRowClicked($event)"
   >
   </mep-takeoff-audit-trail-grid>
 
-  <mep-takeoff-duplicate-item [(isOpen)]="isDuplicateTakeoffPanelOpen"> </mep-takeoff-duplicate-item>
+  <mep-takeoff-duplicate-item
+    *ngIf="isDuplicateTakeoffPanelOpen"
+    [duplicateItem]="duplicateItem"
+    [(isOpen)]="isDuplicateTakeoffPanelOpen"
+    (isOpenChange)="onDuplicateItemPanelOpenChange($event)"
+  >
+  </mep-takeoff-duplicate-item>
 </div>

@@ -837,6 +837,11 @@
     "assemblyItemSearch": {
       "title": "Element zur Baugruppe hinzufügen",
       "add": "Hinzufügen"
+    },
+    "itemDetailsView": {
+      "description": "Artikel Bezeichnung",
+      "catalogNumber": "Katalognummer",
+      "size": "Abmessung"
     }
   },
   "source": {

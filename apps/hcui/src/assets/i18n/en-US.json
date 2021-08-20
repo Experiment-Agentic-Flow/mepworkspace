@@ -837,6 +837,11 @@
     "assemblyItemSearch": {
       "title": "Add Item to Assembly",
       "add": "Add"
+    },
+    "itemDetailsView": {
+      "description": "Item Description",
+      "catalogNumber": "Catalog Number",
+      "size": "Size"
     }
   },
   "source": {
