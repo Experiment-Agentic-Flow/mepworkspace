@@ -52,23 +52,17 @@ describe('Canvas Manager', () => {
     spyOn(ActiveCanvas.canvas, 'sendBackwards');
     spyOn(ActiveCanvas.canvas, 'sendToBack');
 
-    spyOn(ActiveCanvas.canvas, 'setZoom');
-    spyOn(ActiveCanvas.foregroundCanvas, 'setZoom');
-    spyOn(ActiveCanvas.canvas, 'setDimensions');
-    spyOn(ActiveCanvas.foregroundCanvas, 'setDimensions');
-    spyOn(ActiveCanvas.canvas, 'absolutePan');
-    spyOn(ActiveCanvas.foregroundCanvas, 'absolutePan');
-    spyOn(ActiveCanvas.canvas, 'clear');
-    spyOn(ActiveCanvas.foregroundCanvas, 'clear');
-    spyOn(ActiveCanvas.canvas, 'zoomToPoint');
-    spyOn(ActiveCanvas.foregroundCanvas, 'zoomToPoint');
-    spyOn(ActiveCanvas.canvas, 'setPosition');
-    spyOn(ActiveCanvas.foregroundCanvas, 'setPosition');
-    spyOn(ActiveCanvas.canvas, 'fire');
-    spyOn(ActiveCanvas.foregroundCanvas, 'fire');
-
-    spyOn(ActiveCanvas.canvas, 'requestRenderAll');
-    spyOn(ActiveCanvas.foregroundCanvas, 'requestRenderAll');
+    [ActiveCanvas.canvas, ActiveCanvas.foregroundCanvas].forEach((canvas) => {
+      spyOn(canvas, 'setZoom');
+      spyOn(canvas, 'setDimensions');
+      spyOn(canvas, 'absolutePan');
+      spyOn(canvas, 'clear');
+      spyOn(canvas, 'zoomToPoint');
+      spyOn(canvas, 'setPosition');
+      spyOn(canvas, 'fire');
+      spyOn(canvas, 'calcOffset');
+      spyOn(canvas, 'requestRenderAll');
+    });
 
     spyOn(ActiveTool, 'changeProperties');
 
@@ -361,16 +355,15 @@ describe('Canvas Manager', () => {
 
       canvasManager.setViewport(viewport, false, false);
 
-      expect(ActiveCanvas.canvas.setZoom).toHaveBeenCalledWith(1);
-      expect(ActiveCanvas.foregroundCanvas.setZoom).toHaveBeenCalledWith(1);
+      [ActiveCanvas.canvas, ActiveCanvas.foregroundCanvas].forEach((canvas) => {
+        expect(canvas.setZoom).toHaveBeenCalledWith(1);
 
-      expect(ActiveCanvas.canvas.setDimensions).toHaveBeenCalledWith({
-        width: viewport.width,
-        height: viewport.height,
-      });
-      expect(ActiveCanvas.foregroundCanvas.setDimensions).toHaveBeenCalledWith({
-        width: viewport.width,
-        height: viewport.height,
+        expect(canvas.setDimensions).toHaveBeenCalledWith({
+          width: viewport.width,
+          height: viewport.height,
+        });
+
+        expect(canvas.calcOffset).toHaveBeenCalled();
       });
 
       canvasManager.setViewport(viewport, false, true);
@@ -378,6 +371,23 @@ describe('Canvas Manager', () => {
 
       expect(ActiveCanvas.canvas.absolutePan).toHaveBeenCalledWith(point);
       expect(ActiveCanvas.foregroundCanvas.absolutePan).toHaveBeenCalledWith(point);
+    });
+
+    it('it should not call calcOffset, setDimensions and absolutePan if there is no backgroundImage loaded', () => {
+      const viewport = {
+        width: 1000,
+        height: 500,
+      };
+
+      ActiveCanvas.canvas.backgroundImage = null;
+
+      canvasManager.setViewport(viewport, false, true);
+
+      [ActiveCanvas.canvas, ActiveCanvas.foregroundCanvas].forEach((canvas) => {
+        expect(canvas.calcOffset).not.toHaveBeenCalled();
+        expect(canvas.setDimensions).not.toHaveBeenCalled();
+        expect(canvas.absolutePan).not.toHaveBeenCalled();
+      });
     });
   });
 

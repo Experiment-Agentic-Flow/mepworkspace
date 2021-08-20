@@ -446,42 +446,44 @@ export class CanvasManager {
       }
       const isPortraitOrientation = derivedImgHeight > derivedImgWidth;
       zoom = this.determineZoom(isPortraitOrientation, derivedImgHeight, derivedImgWidth, viewport, zoom);
-    }
 
-    this.forEachCanvas((canvas) => {
-      canvas.setDimensions({ width: viewport.width, height: viewport.height });
-    });
-
-    ActiveCanvas.canvas.calcOffset();
-
-    if (centerDrawing) {
-      // get coordinates of top-left corner of background image (drawing) on the canvas then pan the viewport to there
-      // https://stackoverflow.com/questions/32207966/how-to-zoom-in-and-center-on-an-object-with-fabricjs
-
-      // passing true argument returns absolute coordinates (aCoords)
-      const imgCoordinates = backgroundImage.calcCoords(true);
-
-      // top-left of the drawing is actually found in different location names depending on rotation
-      const imgTopLeftPosition = this.determineTopLeft(imgCoordinates, imgRotation, imgAbsRotation);
-
-      // for X value, might need to calculate an offset to account for the takeoff list (approx 448px wide)
-      const zoomedViewPortWidth = viewport.width / zoom;
-      const zoomedTakeoffListWidth = isListExpanded ? 448 / zoom : 0;
-      const offsetX = (zoomedViewPortWidth - zoomedTakeoffListWidth - derivedImgWidth) / 2 + zoomedTakeoffListWidth;
-      let panToLocationX = imgTopLeftPosition.x - offsetX;
-      let panToLocationY = imgTopLeftPosition.y;
-
-      const panToLocation = new fabric.Point(panToLocationX, panToLocationY);
-
-      // move the viewport so that top-left of viewport matches the given canvas coordinates
       this.forEachCanvas((canvas) => {
-        canvas.absolutePan(panToLocation);
+        canvas.setDimensions({ width: viewport.width, height: viewport.height });
+      });
+      
+      this.forEachCanvas((canvas) => {
+        canvas.calcOffset();
+      });
+
+      if (centerDrawing) {
+        // get coordinates of top-left corner of background image (drawing) on the canvas then pan the viewport to there
+        // https://stackoverflow.com/questions/32207966/how-to-zoom-in-and-center-on-an-object-with-fabricjs
+
+        // passing true argument returns absolute coordinates (aCoords)
+        const imgCoordinates = backgroundImage.calcCoords(true);
+
+        // top-left of the drawing is actually found in different location names depending on rotation
+        const imgTopLeftPosition = this.determineTopLeft(imgCoordinates, imgRotation, imgAbsRotation);
+
+        // for X value, might need to calculate an offset to account for the takeoff list (approx 448px wide)
+        const zoomedViewPortWidth = viewport.width / zoom;
+        const zoomedTakeoffListWidth = isListExpanded ? 448 / zoom : 0;
+        const offsetX = (zoomedViewPortWidth - zoomedTakeoffListWidth - derivedImgWidth) / 2 + zoomedTakeoffListWidth;
+        let panToLocationX = imgTopLeftPosition.x - offsetX;
+        let panToLocationY = imgTopLeftPosition.y;
+
+        const panToLocation = new fabric.Point(panToLocationX, panToLocationY);
+
+        // move the viewport so that top-left of viewport matches the given canvas coordinates
+        this.forEachCanvas((canvas) => {
+          canvas.absolutePan(panToLocation);
+        });
+      }
+
+      this.forEachCanvas((canvas) => {
+        canvas.setZoom(zoom);
       });
     }
-
-    this.forEachCanvas((canvas) => {
-      canvas.setZoom(zoom);
-    });
 
     ActiveCanvas.canvas.requestRenderAll();
   }
@@ -682,8 +684,8 @@ export class CanvasManager {
     const shouldEnableForegroundCanvas = command.command === COMMAND.drawAnnotation;
 
     CallbackHandler.invokeToggleForegroundCanvasCallback(shouldEnableForegroundCanvas);
-    
-    ActiveTool.tool = {...tool};
+
+    ActiveTool.tool = { ...tool };
     if (tool.name === 'connectedLine' || tool.name === 'pointGroup' || tool.name === 'linkedView') {
       ActiveRun.inProgress = true;
     }
@@ -1205,7 +1207,7 @@ export class CanvasManager {
     let width = ActiveCanvas.canvas.width ? ActiveCanvas.canvas.width / 2 : 0;
     let height = ActiveCanvas.canvas.height ? ActiveCanvas.canvas.height / 2 : 0;
     let point = new fabric.Point(width, height);
-    
+
     this.forEachCanvas((canvas) => {
       canvas.zoomToPoint(point, zoom);
     });
