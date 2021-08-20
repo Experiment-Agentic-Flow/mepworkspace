@@ -48,8 +48,6 @@ export default class ActiveCanvas {
   static adderValue = 0;
   static adderMode = false;
 
-  static tempObjects = [];
-
   static groupMode = true;
   static mouseTarget = false; // formally hasTarget active mouse over target
   static nextLinkedView: any = null;

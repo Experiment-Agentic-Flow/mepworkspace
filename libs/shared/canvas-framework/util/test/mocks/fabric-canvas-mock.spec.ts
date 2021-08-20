@@ -21,12 +21,12 @@ export default class FabricCanvasMock {
       setActiveObject: jasmine.createSpy('canvas.setActiveObject'),
       setHeight: jasmine.createSpy('canvas.setHeight'),
       setWidth: jasmine.createSpy('canvas.setWidth'),
-      on: (eventType, handler) => {
+      on: jasmine.createSpy('canvas.on').and.callFake((eventType, handler) => {
         if (!eventHandler.has(eventType)) {
           eventHandler.set(eventType, []);
         }
         eventHandler.get(eventType).push(handler);
-      },
+      }),
       requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
       Canvas: function () {},
     };

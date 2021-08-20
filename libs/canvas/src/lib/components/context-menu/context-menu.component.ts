@@ -1,7 +1,10 @@
 import { Component, Input } from '@angular/core';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
-const { GROUP_TYPE } = AnnotationsConstants;
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import {
+  CanvasManager,
+  ContextInfo,
+  ContextProcessor,
+  CursorEventsProcessor,
+} from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -13,7 +16,12 @@ export class ContextMenuComponent {
   /** HTML selector for the target element where context menu event should be handled. */
   @Input() target: string;
 
-  constructor(private canvasManager: CanvasManager, private translocoService: TranslocoService) {}
+  constructor(
+    private canvasManager: CanvasManager,
+    private contextProcessor: ContextProcessor,
+    private cursorProcessor: CursorEventsProcessor,
+    private translocoService: TranslocoService
+  ) {}
 
   readonly items: ContextMenuItem[] = [];
 
@@ -23,7 +31,7 @@ export class ContextMenuComponent {
       return;
     }
 
-    const contextInfo = this.canvasManager.buildContextInfo(mouseEvent);
+    const contextInfo = this.cursorProcessor.onContextMenu(mouseEvent);
     if (!contextInfo) {
       e.cancel = true;
       return;
@@ -31,16 +39,12 @@ export class ContextMenuComponent {
 
     this.items.length = 0;
 
-    this.addMenuItemsForSelectedObject(contextInfo);
+    this.addMenuItemsForAnnotationOrder(contextInfo);
     this.addMenuItemsForActiveRun(contextInfo);
   }
 
   private addMenuItemsForActiveRun(contextInfo: ContextInfo) {
-    if (!contextInfo.activeRun) {
-      return;
-    }
-
-    if (this.canEndRun(contextInfo)) {
+    if (this.contextProcessor.canEndRun(contextInfo)) {
       this.items.push({
         id: 'commitRunMenuItem',
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.commit'),
@@ -48,7 +52,7 @@ export class ContextMenuComponent {
       });
     }
 
-    if (this.canCancelRun(contextInfo)) {
+    if (this.contextProcessor.canCancelRun(contextInfo)) {
       this.items.push({
         id: 'cancelRunMenuItem',
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.cancel'),
@@ -57,45 +61,12 @@ export class ContextMenuComponent {
     }
   }
 
-  private canEndRun(contextInfo: ContextInfo) {
-    switch (contextInfo.runType) {
-      case GROUP_TYPE.connectedLine:
-        return contextInfo.runLength >= 3;
-      case GROUP_TYPE.pointGroup:
-        return contextInfo.runLength >= 1;
-      default:
-        return false;
-    }
-  }
-
-  private canCancelRun(contextInfo: ContextInfo) {
-    switch (contextInfo.runType) {
-      case GROUP_TYPE.connectedLine:
-      case GROUP_TYPE.pointGroup:
-        return true;
-      default:
-        return false;
-    }
-  }
-
-  private addMenuItemsForSelectedObject(contextInfo: ContextInfo) {
-    if (!contextInfo.selObjectId) {
+  private addMenuItemsForAnnotationOrder(contextInfo: ContextInfo) {
+    if (!this.contextProcessor.canChangeZOrder(contextInfo)) {
       return;
     }
 
-    const selectedObject = contextInfo.objects.find((x) => x.id === contextInfo.selObjectId);
-    if (!selectedObject) {
-      return;
-    }
-
-    this.addMenuItemsForAnnotationOrder(selectedObject);
-  }
-
-  private addMenuItemsForAnnotationOrder(selectedObject) {
-    if (selectedObject.groupType === GROUP_TYPE.legend) {
-      return;
-    }
-
+    const { selectedObject } = contextInfo;
     this.items.push(
       {
         id: 'annotationBringToFront',
@@ -130,6 +101,3 @@ interface ContextMenuItem {
   text: string;
   callback: () => void;
 }
-
-// TODO: maybe export from canvas-framework
-type ContextInfo = ReturnType<CanvasManager['buildContextInfo']>;
