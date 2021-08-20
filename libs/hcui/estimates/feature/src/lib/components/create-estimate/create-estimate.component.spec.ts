@@ -1,7 +1,7 @@
 import { getDebugNode } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { EstimatesFacade, EstimateViewModel, LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade, EstimateViewModel, LaborUnits, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
@@ -9,6 +9,7 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { using } from 'jasmine-test-cases';
 import { CreateEstimateComponent } from './create-estimate.component';
+import { Currency } from '@hcworkspace/utils-common';
 
 describe('CreateEstimateComponent', () => {
   const stateServiceStub = {
@@ -461,6 +462,105 @@ describe('CreateEstimateComponent', () => {
         component.onSubmit();
 
         expect(createEstimateSpy).not.toHaveBeenCalled();
+      });
+
+      it('onSubmit should call mapFormFieldsToViewModel()', () => {
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
+        spyOn(component, 'mapFormFieldsToViewModel');
+
+        component.onSubmit();
+
+        expect(component.mapFormFieldsToViewModel).toHaveBeenCalled();
+      });
+    });
+
+    describe('mapFormFieldsToViewModel', () => {
+      it('mapFormFieldsToViewModel should set name fields to estimateViewModel', () => {
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isUkLicense$ = of(true);
+        stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: "Mechanical" });
+        const component = fixture.componentInstance;
+
+        component.name = 'test_estimate_name';
+        component.estimateId = 'test_estimate_id';
+        let date: Date = new Date();
+        component.dateValue = date;
+        component.estimateViewModel = new EstimateViewModel('testUser');
+
+        fixture.detectChanges();
+
+        component.currentStatus = { type: 'draft', name: 'Draft' };
+        component.currentLaborUnit = LaborUnits.MCAALabor;
+
+        component.mapFormFieldsToViewModel();
+
+        expect(component.estimateViewModel.name).toEqual('test_estimate_name');
+        expect(component.estimateViewModel.estimateid).toEqual('test_estimate_id');
+        expect(component.estimateViewModel.laborUnits).toEqual(LaborUnits.MCAALabor);
+        expect(component.estimateViewModel.mcaaLaborChosen).toEqual(true);
+        expect(component.estimateViewModel.currency).toEqual(Currency.USD);
+        expect(component.estimateViewModel.status).toEqual("draft");
+        expect(component.estimateViewModel.dueDate).toEqual(date);
+        expect(component.estimateViewModel.version).toEqual(2);
+
+        // expect(component.estimateViewModel.industry).toEqual('Mechanical');
+        // expect(component.estimateViewModel.region).toEqual('US');
+        // expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale);
+      });
+
+      it('mapFormFieldsToViewModel should set currency based on laborUnits.CHLabour', () => {
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+
+        component.name = 'test_estimate_name';
+        component.estimateViewModel = new EstimateViewModel('testUser');
+        fixture.detectChanges();
+
+        component.currentStatus = { type: 'draft', name: 'Draft' };
+        component.currentLaborUnit = LaborUnits.CHLabour;
+
+        component.mapFormFieldsToViewModel();
+
+        expect(component.estimateViewModel.laborUnits).toEqual(LaborUnits.CHLabour);
+        expect(component.estimateViewModel.currency).toEqual(Currency.CHF);
+      });
+
+      it('mapFormFieldsToViewModel should set currency based on laborUnits.TrimbleLabor', () => {
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+
+        component.name = 'test_estimate_name';
+        component.estimateViewModel = new EstimateViewModel('testUser');
+        fixture.detectChanges();
+
+        component.currentStatus = { type: 'draft', name: 'Draft' };
+        component.currentLaborUnit = LaborUnits.TrimbleLabor;
+
+        component.mapFormFieldsToViewModel();
+
+        expect(component.estimateViewModel.laborUnits).toEqual(LaborUnits.TrimbleLabor);
+        expect(component.estimateViewModel.currency).toEqual(Currency.USD);
+      });
+
+      it('mapFormFieldsToViewModel should set currency based on laborUnits.UKLabour', () => {
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+
+        component.name = 'test_estimate_name';
+        component.estimateViewModel = new EstimateViewModel('testUser');
+        fixture.detectChanges();
+
+        component.currentStatus = { type: 'draft', name: 'Draft' };
+        component.currentLaborUnit = LaborUnits.UKLabour;
+
+        component.mapFormFieldsToViewModel();
+
+        expect(component.estimateViewModel.laborUnits).toEqual(LaborUnits.UKLabour);
+        expect(component.estimateViewModel.currency).toEqual(Currency.GBP);
       });
     });
 
