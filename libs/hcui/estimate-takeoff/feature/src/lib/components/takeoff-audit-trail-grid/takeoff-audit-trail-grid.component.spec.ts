@@ -933,12 +933,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
       stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
       fixture.detectChanges();
 
-      component.duplicateSelectionClicked.emit = jasmine.createSpy('emit');
-      component.gridOptions.onSelectionChanged({ selectedRowsData: mockData });
+      component.duplicateSelectedRowClicked.emit = jasmine.createSpy('emit');
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [mockData[0]] });
       component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
       fixture.detectChanges();
 
-      expect(component.duplicateSelectionClicked.emit).toHaveBeenCalledWith(mockData);
+      expect(component.duplicateSelectedRowClicked.emit).toHaveBeenCalledWith(mockData[0]);
     });
   });
 

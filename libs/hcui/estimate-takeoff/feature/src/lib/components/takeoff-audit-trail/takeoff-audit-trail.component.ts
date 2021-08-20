@@ -7,7 +7,7 @@ import { StateService } from '../../application-services/state.service';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
-  selector: 'hcworkspace-takeoff-audit-trail',
+  selector: 'mep-takeoff-audit-trail',
   templateUrl: './takeoff-audit-trail.component.html',
   styleUrls: ['./takeoff-audit-trail.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,9 +18,12 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   auditTrail: DataSource;
   filter: FilterOptions;
   isDuplicateTakeoffPanelOpen = false;
+  duplicateItem: EstimateLineItem;
+  
   @Input() hasGraphicalTakeoff: boolean;
 
   @Output() removeRow = new EventEmitter<any>();
+  @Output() auditTrailDuplicating = new EventEmitter<any>();
 
   constructor(private stateService: StateService, private estimateLineItemService: EstimateLineItemService) {}
 
@@ -30,7 +33,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(
         takeWhile(() => this.alive),
-        filter(([selectedEstimateId, accessToken]) => (selectedEstimateId != null) && (accessToken != null))
+        filter(([selectedEstimateId, accessToken]) => selectedEstimateId != null && accessToken != null)
       )
       .subscribe(([selectedEstimateId, accessToken]) => {
         this.filter = {
@@ -44,12 +47,21 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       });
   }
 
-  onRemoveRow(estimateLineItem){
+  onRemoveRow(estimateLineItem) {
     this.removeRow.emit(estimateLineItem);
   }
 
-  onAuditTrailDuplicateSelectionClicked(selectedRows: EstimateLineItem[]) {
+  onAuditTrailGridDuplicateRowClicked(item: EstimateLineItem) {
+    this.duplicateItem = item; 
     this.isDuplicateTakeoffPanelOpen = true;
+  }
+
+  onDuplicateItemPanelOpenChange(isOpen) {
+    if (!isOpen) {
+      this.duplicateItem = undefined;
+    }
+
+    this.auditTrailDuplicating.emit(isOpen);
   }
 
   ngOnDestroy() {

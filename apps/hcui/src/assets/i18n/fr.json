@@ -837,6 +837,11 @@
     "assemblyItemSearch": {
       "title": "Ajouter l'article dans l'assemblage",
       "add": "Ajouter"
+    },
+    "itemDetailsView": {
+      "description": "Description de l'article",
+      "catalogNumber": "Référence catalogue",
+      "size": "Dimensions"
     }
   },
   "source": {

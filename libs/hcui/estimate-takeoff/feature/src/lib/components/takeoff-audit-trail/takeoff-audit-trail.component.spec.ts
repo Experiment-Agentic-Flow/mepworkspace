@@ -107,13 +107,13 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   describe('Duplicate Takeoff', () => {
-    it('should open the duplicate takeoff item panel when a row is selected for duplication', () => {
+    it('should open the duplicate takeoff item panel when there is a selection for duplication', () => {
       const auditTrailGrid = fixture.debugElement
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);
 
         // Act
-      auditTrailGrid.duplicateSelectionClicked.emit([]);
+      auditTrailGrid.duplicateSelectedRowClicked.emit(<any>[{ id: 'item-id'}]);
       fixture.detectChanges();
 
       const duplicatePanel = fixture.debugElement
@@ -121,6 +121,40 @@ describe('TakeoffAuditTrailComponent', () => {
         .injector.get(TakeoffDuplicateItemComponent);
 
       expect(duplicatePanel.isOpen).toBeTruthy();
+    });
+
+    it('should set the item for duplication on the duplicate takeoff item panel', () => {
+      const auditTrailGrid = fixture.debugElement
+        .query(By.directive(TakeoffAuditTrailGridComponent))
+        .injector.get(TakeoffAuditTrailGridComponent);
+
+        // Act
+      auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ description: 'item-description'});
+      fixture.detectChanges();
+
+      const duplicatePanel = fixture.debugElement
+        .query(By.directive(TakeoffDuplicateItemComponent))
+        .injector.get(TakeoffDuplicateItemComponent);
+
+      expect(duplicatePanel.duplicateItem).toEqual(<any>{ description: 'item-description'});
+    });
+
+    it('should clear the item for duplication when the duplication panel closes', () => {
+      const auditTrailGrid = fixture.debugElement
+        .query(By.directive(TakeoffAuditTrailGridComponent))
+        .injector.get(TakeoffAuditTrailGridComponent);
+
+        // Act
+      auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ description: 'item-description'});
+      fixture.detectChanges();
+
+      const duplicatePanel = fixture.debugElement
+        .query(By.directive(TakeoffDuplicateItemComponent))
+        .injector.get(TakeoffDuplicateItemComponent);
+        
+        duplicatePanel.isOpenChange.emit(false);
+
+      expect(component.duplicateItem).toBeUndefined();
     });
   });
 });

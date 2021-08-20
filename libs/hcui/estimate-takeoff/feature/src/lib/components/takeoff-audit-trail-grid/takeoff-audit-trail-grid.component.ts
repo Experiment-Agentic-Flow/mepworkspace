@@ -10,7 +10,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { createExtensionMethods, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { filter, map, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
@@ -47,7 +47,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Input() hasGraphicalTakeoff: boolean;
 
   @Output() removeRow = new EventEmitter<any>();
-  @Output() duplicateSelectionClicked = new EventEmitter<EstimateLineItem[]>();
+  @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -139,7 +139,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDuplicateActionToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => (rows.length !== 1))),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
@@ -246,7 +246,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       take(1)
     )
     .subscribe((selectedRowsData)=> { 
-      this.duplicateSelectionClicked.emit(selectedRowsData);
+      this.duplicateSelectedRowClicked.emit(selectedRowsData[0]);
     }); 
   }
 
