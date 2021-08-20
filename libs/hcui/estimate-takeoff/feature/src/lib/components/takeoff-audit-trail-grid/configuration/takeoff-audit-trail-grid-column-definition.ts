@@ -26,7 +26,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     },
     allowSorting: false,
     allowFiltering: true,
-    calculateFilterExpression:this.catalogFilterExpression
+    calculateFilterExpression: this.catalogFilterExpression,
   });
 
   catalogNumber = createColumnOptions({
@@ -187,14 +187,10 @@ export class TakeoffAuditTrailGridColumnDefinition {
     }
     return true;
   }
-  
+
   catalogFilterExpression(value) {
-    if (value === Catalog.CustomAssembly) {
-      return [['Catalog', '=', Catalog.Custom], 'and', ['IsAssembly', '=', true]];
-    } else if (value === Catalog.Custom) {
-      return [['Catalog', '=', Catalog.Custom], 'and', ['IsAssembly', '<>', true]];
-    } else {
-      return ['Catalog', '=', value];
-    }
+    return value === Catalog.CustomAssembly || value === Catalog.Custom
+      ? [['Catalog', '=', Catalog.Custom], 'and', ['IsAssembly', '=', value === Catalog.CustomAssembly]]
+      : ['Catalog', '=', value];
   }
 }
