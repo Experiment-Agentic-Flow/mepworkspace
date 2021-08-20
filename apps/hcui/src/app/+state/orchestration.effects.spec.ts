@@ -70,6 +70,7 @@ describe('Orchestration effects', () => {
         return EMPTY;
       },
       featureScheduleItems$: of(false),
+      featureNewEstimates$: of(false),
     };
 
     const priceLaborServiceStub = <any>{
@@ -527,7 +528,7 @@ describe('Orchestration effects', () => {
 
       expect(subject.laborUnitsChanged$).toBeObservable(
         hot('(ab)', {
-          a: new RevertEditedEstimateLaborUnits(<any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor }, false),
+          a: new RevertEditedEstimateLaborUnits(<any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor }, false, false),
           b: new ChangeLaborSavingStatus(false),
         })
       );
@@ -582,7 +583,7 @@ describe('Orchestration effects', () => {
 
       expect(subject.laborUnitsChanged$).toBeObservable(
         hot('(ab)', {
-          a: new RevertEditedEstimateLaborUnits(<any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor }, false),
+          a: new RevertEditedEstimateLaborUnits(<any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor }, false, false),
           b: new ChangeLaborSavingStatus(false),
         })
       );
@@ -613,7 +614,7 @@ describe('Orchestration effects', () => {
 
       expect(subject.laborUnitsChanged$).toBeObservable(
         hot('(ab)', {
-          a: new RevertEditedEstimateLaborUnits(<any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor }, false),
+          a: new RevertEditedEstimateLaborUnits(<any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor }, false, false),
           b: new ChangeLaborSavingStatus(false),
         })
       );
@@ -640,7 +641,7 @@ describe('Orchestration effects', () => {
 
       expect(subject.laborUnitsChanged$).toBeObservable(
         hot('(ab)', {
-          a: new RevertEditedEstimateLaborUnits(<any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor }, false),
+          a: new RevertEditedEstimateLaborUnits(<any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor }, false, false),
           b: new ChangeLaborSavingStatus(false),
         })
       );

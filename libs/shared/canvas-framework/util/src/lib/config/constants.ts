@@ -41,6 +41,7 @@ export default class Constants {
     svgExportedCallback: 'svgExportedCallback',
     annotationsExtracted: 'annotationsExtracted',
     createWorkspaceCallback: 'createWorkspaceCallback',
+    calibrateWorkspaceCallback: 'calibrateWorkspaceCallback',
     copyAnnotationsCallback: 'copyAnnotationsCallback',
     pasteAnnotationsCallback: 'pasteAnnotationsCallback',
   };

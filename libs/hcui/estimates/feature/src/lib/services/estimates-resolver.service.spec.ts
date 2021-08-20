@@ -6,6 +6,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { hot, getTestScheduler, cold } from 'jasmine-marbles';
 import { Observable, of, throwError, empty } from 'rxjs';
 import { Store } from '@ngrx/store';
+import { StateService } from '../application-services/state.service';
 
 describe('Estimates Resolver Service', () => {
 
@@ -19,12 +20,17 @@ describe('Estimates Resolver Service', () => {
       dispatch() {}
     }
 
+    const stateServiceStub: StateService = <any>{
+      featureFlagData$: of([]),
+    };
+
     TestBed.configureTestingModule({
 
       providers: [
         EstimatesResolverService,
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         { provide: Store, useFactory: () => storeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         provideMockActions(() => actions$)
       ]
     });
