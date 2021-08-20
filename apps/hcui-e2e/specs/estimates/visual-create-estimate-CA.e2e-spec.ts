@@ -24,7 +24,6 @@ describe('Visual Create Estimate Canada', () => {
   });
 
   afterAll(async () => {
-    await _itemManagerHelper.Cleanup();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 

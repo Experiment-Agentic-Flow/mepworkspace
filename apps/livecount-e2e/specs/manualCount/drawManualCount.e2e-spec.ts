@@ -8,7 +8,7 @@ import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordi
 describe('Draw Manual Count annotation and verify annotation properties', () => {
   const _stateHandler = new StateHandler();
   const drawingId = _stateHandler.GetDrawingPropertyValue('id', 1);
-  const groupId = _stateHandler.GetDrawingPropertyValue('groupId', 0);
+  const groupId = _stateHandler.GetAnnotationPropertyValue('groupId', 0, 0);
 
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
