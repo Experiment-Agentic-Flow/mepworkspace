@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
@@ -9,7 +10,6 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
-import { Catalog } from '../../../../../../../../data-models/estimate-models/src/lib/models/catalog';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
   beforeEach(() => {
