@@ -17,7 +17,7 @@
         (onRowCollapsing)="onRowCollapsing($event)" (onContentReady)="onContentReady($event)"
         (onOptionChanged)="onOptionChanged($event)" (onRowPrepared)="onRowPrepared($event)"
         (onCellPrepared)="onCellPrepared($event)" (onEditorPreparing)="onEditorPreparing($event)"
-        (onSelectionChanged)="onSelectionChanged($event)" [selectedRowKeys]="selectedPricedItems$ | async"
+        (onSelectionChanged)="onSelectionChanged($event)" [selectedRowKeys]="selectedPricedItemIds"
         (onToolbarPreparing)="onToolbarPreparing($event)">
 
         <dxo-load-panel text="{{ t('loading') }}"></dxo-load-panel>

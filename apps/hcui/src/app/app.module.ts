@@ -310,7 +310,7 @@ import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
-        strictStateImmutability: false,
+        strictStateImmutability: true,
         strictActionImmutability: false,
         strictStateSerializability: false,
         strictActionSerializability: false,
