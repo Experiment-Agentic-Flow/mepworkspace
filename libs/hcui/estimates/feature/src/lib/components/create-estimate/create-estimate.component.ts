@@ -1,15 +1,16 @@
-import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { Currency } from '@hcworkspace/utils-common';
-import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '../../application-services/state.service';
-import { TranslocoService } from '@ngneat/transloco';
-import { estimateStatus, draft } from '@hcworkspace/hcui/estimates/data-access';
-import { locale } from 'devextreme/localization';
 import { take } from 'rxjs/operators';
+import { locale } from 'devextreme/localization';
+import { TranslocoService } from '@ngneat/transloco';
+import { StateService } from '../../application-services/state.service';
+import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { Currency } from '@hcworkspace/utils-common';
+import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef, OnDestroy, Type } from '@angular/core';
+import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import {
+  draft,
   EstimatesFacade,
   EstimateViewModel,
+  estimateStatus,
   LaborUnits,
   MeasurementSystem,
 } from '@hcworkspace/hcui/estimates/data-access';
@@ -22,16 +23,10 @@ import {
 export class CreateEstimateComponent implements OnInit {
   @Input() isPopUpVisible: boolean;
   @Input() estimateViewModel: EstimateViewModel;
-
   @Output() close: EventEmitter<boolean> = new EventEmitter();
-
   @ViewChild('estimateName') estimateNameInput: ElementRef;
 
-  measurementLookup = {
-    imperial: MeasurementSystem.UsScale,
-    metric: MeasurementSystem.MetricScale,
-  };
-
+  MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;
   name: string;
   estimateId: string;
@@ -112,8 +107,15 @@ export class CreateEstimateComponent implements OnInit {
     this.isOnSubmit = false;
   }
 
+  getEnumKeyAsString(scale: MeasurementSystem) {
+    return Object.keys(MeasurementSystem).filter((key) => MeasurementSystem[key] === scale)[0];
+  }
+
   setDefaultValues() {
-    this.selectedMeasuringUnit = this.isUkLicense || this.isCHLicense ? 'metric' : 'imperial';
+    this.selectedMeasuringUnit =
+      this.isUkLicense || this.isCHLicense
+        ? this.getEnumKeyAsString(MeasurementSystem.MetricScale)
+        : this.getEnumKeyAsString(MeasurementSystem.UsScale);
     this.currentStatus = this.statuses.filter(
       (status) => status.type.localeCompare(draft, undefined, { sensitivity: 'accent' }) === 0
     )[0];
@@ -152,7 +154,7 @@ export class CreateEstimateComponent implements OnInit {
     this.estimateViewModel.mcaaLaborChosen = this.currentLaborUnit === LaborUnits.MCAALabor;
     this.estimateViewModel.currency = this.getCurrencyBasedOnLabor(this.currentLaborUnit);
     this.estimateViewModel.status = this.currentStatus.type as estimateStatus;
-    this.estimateViewModel.measurementSystem = this.getMeasurementSystem(this.selectedMeasuringUnit);
+    this.estimateViewModel.measurementSystem = MeasurementSystem[this.selectedMeasuringUnit];
     this.estimateViewModel.dueDate = this.dateValue;
     this.estimateViewModel.version = 2;
   }
@@ -168,8 +170,6 @@ export class CreateEstimateComponent implements OnInit {
     }
   }
 
-  getMeasurementSystem = (measurementString: string) => this.measurementLookup[measurementString];
-
   onSubmit(): void {
     this.isOnSubmit = true;
     if (this.estimateForm.invalid) {
@@ -180,6 +180,15 @@ export class CreateEstimateComponent implements OnInit {
     this.mapFormFieldsToViewModel();
     if (this.isNewEstimate) {
       this.estimateFacade.createEstimate(this.estimateViewModel, false);
+    }
+  }
+
+  getTranslationString(choice) {
+    switch (MeasurementSystem[choice]) {
+      case MeasurementSystem.MetricScale:
+        return 'estimates.metricMeasurementUnits';
+      case MeasurementSystem.UsScale:
+        return 'estimates.imperialMeasurementUnits';
     }
   }
 }
