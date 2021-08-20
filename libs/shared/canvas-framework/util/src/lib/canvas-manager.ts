@@ -16,7 +16,7 @@ import Filter from './core/filter';
 import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
-import CursorEvents from './events/cursor';
+import CursorEventsHandler from './events/cursor-events.handler';
 import KeyboardEvents from './events/keyboard';
 import ObjectEvents from './events/object';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
@@ -65,7 +65,7 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export class CanvasManager {
-  constructor() {
+  constructor(private cursorEventsHandler: CursorEventsHandler) {
     // TODO: extensions only need to be initialized once; investigate if we can leverage angular di and use FabricExtensionsService as a singleton
     FabricExtensionsService.initialize();
   }
@@ -287,7 +287,7 @@ export class CanvasManager {
     //events
     ObjectEvents.bindObjectEvents();
     KeyboardEvents.bindKeyboardEvents();
-    CursorEvents.bindCursorEvents();
+    this.cursorEventsHandler.bindCursorEvents();
 
     //tools
     PolygonTool.bindTool();
@@ -656,7 +656,7 @@ export class CanvasManager {
       this.cancelRun(true);
     }
 
-    ActiveTool.tool = {...tool};
+    ActiveTool.tool = { ...tool };
     if (tool.name === 'connectedLine' || tool.name === 'pointGroup' || tool.name === 'linkedView') {
       ActiveRun.inProgress = true;
     }
@@ -1541,13 +1541,5 @@ export class CanvasManager {
 
   saveObjects(objectsToSave: any[], options: any) {
     DataSerializer.saveObjects(objectsToSave, options);
-  }
-
-  getLastCanvasPointer() {
-    return CursorEvents.getLastCanvasPointer();
-  }
-
-  buildContextInfo(event: MouseEvent) {
-    return CursorEvents.buildContextInfo(event);
   }
 }
