@@ -189,7 +189,7 @@ describe('Search Topaz', () => {
       expect(await _newGraphicalTakeoffPage.ReturnManufacturerFilteredNames()).not.toBe(
         SearchTopaz.TrimbleGeneric_TrimbleGeneric
       );
-      expect(await _newGraphicalTakeoffPage.ReturnManufacturerFilteredNames()).toBe(SearchTopaz.ThreeM);
+      expect(await _newGraphicalTakeoffPage.ReturnManufacturerFilteredNames()).toBe(SearchTopaz.TrimbleGeneric);
     });
   });
 });

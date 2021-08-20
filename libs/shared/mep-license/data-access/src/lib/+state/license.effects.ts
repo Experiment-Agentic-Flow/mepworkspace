@@ -1,4 +1,4 @@
-import { RestEstimateService } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimateService } from '@hcworkspace/hcui/estimates/data-access';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
@@ -33,7 +33,7 @@ export class LicenseEffects {
   @Effect()
   loadedLicense$ = this.dataPersistence.fetch(LicenseActionTypes.LicenseCheckedOut, {
     run: (action: LicenseCheckedOut, state: LicenseState) => {
-      return this.restEstimateService.saveConfigureMaterialsandItemsSeed().pipe(
+      return this.estimateService.saveConfigureMaterialsandItemsSeed().pipe(
         map(data => {
           return new MaterialsAndItemsSeededTenant();
         })
@@ -131,7 +131,7 @@ export class LicenseEffects {
     private actions$: Actions,
     private dataPersistence: DataPersistence<LicenseState>,
     private restLicenseService: RestLicenseService,
-    private restEstimateService: RestEstimateService,
+    private estimateService: EstimateService,
     private mepFeatureService: MepFeatureService
   ) {}
 }
