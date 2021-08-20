@@ -837,7 +837,7 @@
       "title": "Add Item to Assembly",
       "add": "Add"
     },
-    "itemDetailsView": {
+    "takeoffItemBasicDetail": {
       "description": "Item Description",
       "catalogNumber": "Catalogue Number",
       "size": "Size"

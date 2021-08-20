@@ -838,7 +838,7 @@
       "title": "Element zur Baugruppe hinzufügen",
       "add": "Hinzufügen"
     },
-    "itemDetailsView": {
+    "takeoffItemBasicDetail": {
       "description": "Artikel Bezeichnung",
       "catalogNumber": "Katalognummer",
       "size": "Abmessung"

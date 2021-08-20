@@ -838,7 +838,7 @@
       "title": "Ajouter l'article dans l'assemblage",
       "add": "Ajouter"
     },
-    "itemDetailsView": {
+    "takeoffItemBasicDetail": {
       "description": "Description de l'article",
       "catalogNumber": "Référence catalogue",
       "size": "Dimensions"
