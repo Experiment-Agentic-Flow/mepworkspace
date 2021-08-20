@@ -285,9 +285,6 @@ describe('Create Subsequent Estimate', () => {
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.BidDateMinRange);
     });
 
-    // completion of this test is pending clarification of expected result
-    xit('Today', async () => {});
-
     it('Tomorrow', async () => {
       const estimate = new Estimate(_estimate);
       estimate.BidDate = _dateHandler.GetDate(1);

@@ -23,7 +23,7 @@ describe('Add Item List', () => {
     if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.ItemManager();
     } else {
-      await _navigationHelper.NavigateToMyContent();
+      await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
     }
   });
 
@@ -34,7 +34,7 @@ describe('Add Item List', () => {
   afterEach(async () => {
     await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
     await _itemManagerHelper.Cleanup();
-    await _navigationHelper.NavigateToMyContent();
+    await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
   });
 
   afterAll(async () => {
