@@ -144,7 +144,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           .asObservable()
           .pipe(
             map((rows) =>
-              rows?.length > 0
+              rows.length > 0
                 ? this.translocoService.translate('estimateTakeoff.duplicateButtonTooltip')
                 : this.translocoService.translate('estimateTakeoff.DisabledDuplicateButtonTooltip')
             )
@@ -156,12 +156,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       },
       {
         ...defaultDeleteToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
             map((rows) =>
-              rows?.length > 0
+              rows.length > 0
                 ? this.translocoService.translate('estimateTakeoff.deleteButtonTooltip')
                 : this.translocoService.translate('estimateTakeoff.selectItemToDeleteAuditTrailButtonTooltip')
             )
@@ -223,7 +223,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   onSelectionChanged(e) {
-    this.selectedRows.next(e.selectedRowsData);
+    this.selectedRows.next(e.selectedRowsData || []);
   }
 
   deleteSelectedRow() {
