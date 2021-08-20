@@ -36,10 +36,10 @@ export class FooterComponent implements OnInit {
       this.placeButtonEnableState = value;
     });
     
-    this.store.pipe(select(getSpinnerLabel)).subscribe((value : string) => {
+    this.store.select(getSpinnerLabel).subscribe((value : string) => {
       this.spinnerLabel = value;
     });
-    this.store.pipe(select(getSpinnerVisible)).subscribe((value : boolean) => {
+    this.store.select(getSpinnerVisible).subscribe((value : boolean) => {
       this.spinnerVisible = value === undefined ? false : value;
     });
   }
