@@ -329,8 +329,8 @@ describe('EstimatesFacade', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     const featureScheduleItems = false;
-    const isNewEstimatesFeatureEnabled = false;
-    facade.createEstimate(<Estimate>{ id: '1' }, featureScheduleItems, isNewEstimatesFeatureEnabled);
+    const isNewEstimatesFeatureEnabled = true;
+    facade.createEstimate(<Estimate>{ id: '1' }, featureScheduleItems);
 
     const action = dispatchSpy.calls.first().args[0];
 
