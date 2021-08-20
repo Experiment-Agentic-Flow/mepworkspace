@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TakeoffItemBasicDetailComponent } from './takeoff-item-basic-detail.component';
 
-fdescribe('TakeoffItemDetailsViewComponent', () => {
+describe('TakeoffItemDetailsViewComponent', () => {
   let component: TakeoffItemBasicDetailComponent;
   let fixture: ComponentFixture<TakeoffItemBasicDetailComponent>;
 
