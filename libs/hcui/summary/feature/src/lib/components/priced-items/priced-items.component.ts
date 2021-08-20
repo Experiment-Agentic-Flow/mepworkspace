@@ -73,12 +73,10 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   @Output() canDeactivateChanged = new EventEmitter<boolean>();
 
   currentSelectBox: SelectBox;
+  selectedPricedItemIds: string[] = [];
 
   get selectedPricedItems$() {
-    return this.summaryFacade.selectedPricedItemIds$.pipe(
-      distinctUntilChanged(),
-      map((itemIds) => _.cloneDeep(itemIds))
-    );
+    return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
   }
 
   get allowEditing$(): Observable<boolean> {
@@ -370,6 +368,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
       'en'
     )}`;
   }
+
   onExported(e) {
     e.component.columnOption('laborFactor', 'visible', true);
     e.component.columnOption('pricePerUnit', 'visible', false);
@@ -393,7 +392,8 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   }
 
   onSelectionChanged(e) {
-    this.summaryFacade.updateSelectedPricedItems(e.selectedRowKeys);
+    this.selectedPricedItemIds = [...e.selectedRowKeys];
+    this.summaryFacade.updateSelectedPricedItems(this.selectedPricedItemIds);
   }
 
   onCellPrepared(e) {
