@@ -19,6 +19,7 @@ import {
   WbsNode,
   TakeoffMode,
   Catalog,
+  CANVAS_CALLBACK,
 } from '@hcworkspace/data-models/estimate-models';
 import {
   DxContextMenuDoubleComponent,
@@ -856,6 +857,20 @@ describe('GraphicalTakeoffComponent', () => {
         fixture.detectChanges();
 
         expect(deleteTakeoffSpy).toHaveBeenCalledWith('123456', 'Test description');
+      });
+    });
+
+    describe('onCanvasCallback()', () => {
+      it('should call endRun on endRunCallBack', () => {
+        spyOn(component, 'endRun');
+        component.onCanvasCallback({ name: CANVAS_CALLBACK.endRunCallBack });
+        expect(component.endRun).toHaveBeenCalled();
+      });
+
+      it('should call cancelRun on cancelRunCallBack', () => {
+        spyOn(component, 'cancelRun');
+        component.onCanvasCallback({ name: CANVAS_CALLBACK.cancelRunCallBack });
+        expect(component.cancelRun).toHaveBeenCalled();
       });
     });
 

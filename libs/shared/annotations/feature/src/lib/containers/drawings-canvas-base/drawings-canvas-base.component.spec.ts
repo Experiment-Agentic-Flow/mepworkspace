@@ -1063,14 +1063,26 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('endRunCallBack', () => {
-      it('should call endRun', () => {
-        spyOn(component, 'endRun');
+      it('should emit canvas callback', () => {
+        spyOn(component.canvasCallback, 'emit');
         const event = { name: CANVAS_CALLBACK.endRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
 
         component.onNotifyUser(event);
         fixture.detectChanges();
 
-        expect(component.endRun).toHaveBeenCalled();
+        expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
+      });
+    });
+
+    describe('cancelRunCallBack', () => {
+      it('should emit canvas callback', () => {
+        spyOn(component.canvasCallback, 'emit');
+        const event = { name: CANVAS_CALLBACK.cancelRunCallBack, data: {} };
+
+        component.onNotifyUser(event);
+        fixture.detectChanges();
+
+        expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
       });
     });
 
@@ -1108,7 +1120,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   describe('onDataChanged()', () => {
     beforeEach(() => {
       spyOn(component.canvasAnnotationsUpdated, 'emit');
-      spyOn(component.runEnded, 'emit');
+      spyOn(component.canvasCallback, 'emit');
     });
 
     it('should do nothing if invalid event action', () => {
@@ -1266,7 +1278,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           };
           component.onDataChanged(fakeEvent);
 
-          expect(component.runEnded.emit).toHaveBeenCalled();
+          expect(component.canvasCallback.emit).toHaveBeenCalledWith({ name: CANVAS_CALLBACK.endRunCallBack });
           expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();;
         })
 
@@ -1430,13 +1442,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       itemId: '123',
       itemDescription: null
     });
-  });
-
-  it('endRun() should emit runEnded event', () => {
-    spyOn(component.runEnded, 'emit');
-    component.endRun();
-    fixture.detectChanges();
-    expect(component.runEnded.emit).toHaveBeenCalled();
   });
 
   it('toggleCanvasRefresh() should invoke toggleCanvasRefresh(true) of annotationsFacade', () => {
