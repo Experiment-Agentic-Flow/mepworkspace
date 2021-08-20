@@ -3,6 +3,10 @@
 
   .dx-toolbar-after {
     top: -3px;
+
+    .dx-toolbar-item {
+      padding: 0;
+    }
   }
 
   .dx-toolbar-items-container {
