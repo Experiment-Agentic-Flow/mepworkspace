@@ -251,4 +251,39 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       expect(result).toBeTruthy();
     });
   });
+
+  describe('catlog filtering', () => {
+    it('should apply with Catalog=Custom and IsAssembly=false on Custom Items filtering', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'caption';
+      };
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.catalogFilterExpression('Custom');
+
+      expect(result).toEqual([['Catalog','=','Custom'],'and',['IsAssembly','=',false]]);
+    });
+
+    it('should apply with Catalog=Custom and IsAssembly=false on Custom Assembly Items filtering', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'caption';
+      };
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.catalogFilterExpression('CustomAssembly');
+
+      expect(result).toEqual([['Catalog','=','Custom'],'and',['IsAssembly','=',true]]);
+    });
+
+    it('should apply catalog with same as selected value when its not equal to Custom Assembly or Custom Items ', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'caption';
+      };
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.catalogFilterExpression('abc');
+
+      expect(result).toEqual(['Catalog','=','abc']);
+    });
+  });
 });
