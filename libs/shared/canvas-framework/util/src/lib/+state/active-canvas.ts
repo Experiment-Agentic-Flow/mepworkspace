@@ -1,5 +1,6 @@
 import { fabric } from 'fabric';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
+import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
 
 export default class ActiveCanvas {
   static canvas: AnnotationCanvas;
@@ -21,7 +22,7 @@ export default class ActiveCanvas {
   static polarMode = false;
   static detached = false;
 
-  static knownLength = { value: 0, uom: { isMetric: false } };
+  static knownLength? = { value: 0, uom: { isMetric: false } } as CalibrationKnownLength;
   static uomList: any = null;
 
   static drawingId: string;

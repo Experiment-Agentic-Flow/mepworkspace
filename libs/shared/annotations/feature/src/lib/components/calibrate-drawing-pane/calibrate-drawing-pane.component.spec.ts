@@ -29,42 +29,42 @@ describe('CalibrateDrawingPaneComponent', () => {
   describe('ngOnInit', () => {
     it('should set isPrimaryButtonDisabled to true is isInputRequired is true and disablePrimaryButton is false', () => {
       component.isInputRequired = true;
-      component.isPrimaryButtonDisabled = false;
-      component.disablePrimaryButton = false;
+      component.isSubmitDisabled = false;
+      component.disableSubmit = false;
   
       component.ngOnInit();
   
-      expect(component.isPrimaryButtonDisabled).toBeTruthy();
+      expect(component.isSubmitDisabled).toBeTruthy();
     });
   
     it('should set isPrimaryButtonDisabled to true is isInputRequired is false and disablePrimaryButton is true', () => {
       component.isInputRequired = false;
-      component.disablePrimaryButton = true;
-      component.isPrimaryButtonDisabled = false;
+      component.disableSubmit = true;
+      component.isSubmitDisabled = false;
   
       component.ngOnInit();
   
-      expect(component.isPrimaryButtonDisabled).toBeTruthy();
+      expect(component.isSubmitDisabled).toBeTruthy();
     });
   
     it('should set isPrimaryButtonDisabled to true is isInputRequired is true and disablePrimaryButton is true', () => {
       component.isInputRequired = true;
-      component.disablePrimaryButton = true;
-      component.isPrimaryButtonDisabled = false;
+      component.disableSubmit = true;
+      component.isSubmitDisabled = false;
   
       component.ngOnInit();
   
-      expect(component.isPrimaryButtonDisabled).toBeTruthy();
+      expect(component.isSubmitDisabled).toBeTruthy();
     });
   
     it('should leave isPrimaryButtonDisabled as false is isInputRequired is false and disablePrimaryButton is false', () => {
       component.isInputRequired = false;
-      component.disablePrimaryButton = false;
-      component.isPrimaryButtonDisabled = false;
+      component.disableSubmit = false;
+      component.isSubmitDisabled = false;
   
       component.ngOnInit();
   
-      expect(component.isPrimaryButtonDisabled).toBeFalsy();
+      expect(component.isSubmitDisabled).toBeFalsy();
     });
   });
 
@@ -76,17 +76,15 @@ describe('CalibrateDrawingPaneComponent', () => {
     expect(paneInput).toBeUndefined();
   });
 
-  it('onSecondaryButtonClicked should emit secondaryButtonClicked', () => {
-    const secondarySpy = spyOn(component.secondaryButtonClicked, 'emit');
-    component.onSecondaryButtonClicked(null);
-   
+  it('cancel should emit onCancel', () => {
+    const secondarySpy = spyOn(component.onCancel, 'emit');
+    component.cancel(null);
     expect(secondarySpy).toHaveBeenCalledWith(null);
   });
 
-  it('onPrimaryButtonClicked should emit primaryButtonClicked', () => {
-    const primarySpy = spyOn(component.primaryButtonClicked, 'emit');
-    component.onPrimaryButtonClicked(null);
-   
+  it('submit should emit onSubmit', () => {
+    const primarySpy = spyOn(component.onSubmit, 'emit');
+    component.submit(null);
     expect(primarySpy).toHaveBeenCalledWith(null);
   });
 
@@ -94,8 +92,8 @@ describe('CalibrateDrawingPaneComponent', () => {
     describe('if isInputRequired is true and disablePrimaryButton is false', () => {
       beforeEach(() => {
         component.isInputRequired = true;
-        component.disablePrimaryButton = false;
-        component.isPrimaryButtonDisabled = false;
+        component.disableSubmit = false;
+        component.isSubmitDisabled = false;
       });
   
       it('onInputReset should set isPrimaryButtonDisabled to true if paneInputAsNumber is 0 and errors is truthy', () => {
@@ -104,7 +102,7 @@ describe('CalibrateDrawingPaneComponent', () => {
     
         component.onInputReset();
        
-        expect(component.isPrimaryButtonDisabled).toBeTruthy();
+        expect(component.isSubmitDisabled).toBeTruthy();
       });
     
       it('onInputReset should set isPrimaryButtonDisabled to false if paneInputAsNumber is 1 and errors is falsy', () => {
@@ -112,7 +110,7 @@ describe('CalibrateDrawingPaneComponent', () => {
     
         component.onInputReset();
        
-        expect(component.isPrimaryButtonDisabled).toBeFalsy();
+        expect(component.isSubmitDisabled).toBeFalsy();
       });
   
       it('onInputReset should set isPrimaryButtonDisabled to true if paneInputAsNumber is 0 and errors is falsy', () => {
@@ -120,7 +118,7 @@ describe('CalibrateDrawingPaneComponent', () => {
     
         component.onInputReset();
        
-        expect(component.isPrimaryButtonDisabled).toBeTruthy();
+        expect(component.isSubmitDisabled).toBeTruthy();
       });
     
       it('onInputReset should set isPrimaryButtonDisabled to true if paneInputAsNumber is 1 and errors is truthy', () => {
@@ -129,18 +127,18 @@ describe('CalibrateDrawingPaneComponent', () => {
     
         component.onInputReset();
        
-        expect(component.isPrimaryButtonDisabled).toBeTruthy();
+        expect(component.isSubmitDisabled).toBeTruthy();
       });
     });
   
     it('onInputReset should leave isPrimaryButtonDisabled as false if isInputRequired is false, paneInputAsNumber is 0 and errors is falsy', () => {
       component.paneInputAsNumber = 1;
       component.isInputRequired = false;
-      component.isPrimaryButtonDisabled = false;
+      component.isSubmitDisabled = false;
   
       component.onInputReset();
      
-      expect(component.isPrimaryButtonDisabled).toBeFalsy();
+      expect(component.isSubmitDisabled).toBeFalsy();
     });
   });
 
@@ -148,8 +146,8 @@ describe('CalibrateDrawingPaneComponent', () => {
     describe('if isInputRequired is true and disablePrimaryButton is false', () => {
       beforeEach(() => {
         component.isInputRequired = true;
-        component.disablePrimaryButton = false;
-        component.isPrimaryButtonDisabled = false;
+        component.disableSubmit = false;
+        component.isSubmitDisabled = false;
       });
   
       it('onInputChanged should set isPrimaryButtonDisabled to true if event length is 0 and valid is true', () => {
@@ -157,7 +155,7 @@ describe('CalibrateDrawingPaneComponent', () => {
     
         component.onInputChanged(event);
        
-        expect(component.isPrimaryButtonDisabled).toBeTruthy();
+        expect(component.isSubmitDisabled).toBeTruthy();
       });
     
       it('onInputChanged should set isPrimaryButtonDisabled to false if event length is not 0 and valid is true', () => {
@@ -165,7 +163,7 @@ describe('CalibrateDrawingPaneComponent', () => {
     
         component.onInputChanged(event);
        
-        expect(component.isPrimaryButtonDisabled).toBeFalsy();
+        expect(component.isSubmitDisabled).toBeFalsy();
       });
   
       it('onInputChanged should set isPrimaryButtonDisabled to true if event length is 0 and valid is false', () => {
@@ -173,7 +171,7 @@ describe('CalibrateDrawingPaneComponent', () => {
     
         component.onInputChanged(event);
        
-        expect(component.isPrimaryButtonDisabled).toBeTruthy();
+        expect(component.isSubmitDisabled).toBeTruthy();
       });
     
       it('onInputChanged should set isPrimaryButtonDisabled to true if event length is not 0 and valid is false', () => {
@@ -181,18 +179,18 @@ describe('CalibrateDrawingPaneComponent', () => {
     
         component.onInputChanged(event);
        
-        expect(component.isPrimaryButtonDisabled).toBeTruthy();
+        expect(component.isSubmitDisabled).toBeTruthy();
       });
     });
   
     it('onInputChanged should leave isPrimaryButtonDisabled as false if isInputRequired is false and valid is true', () => {
       const event = {target: {validity: {valid: true}}};
       component.isInputRequired = false;
-      component.isPrimaryButtonDisabled = false;
+      component.isSubmitDisabled = false;
   
       component.onInputChanged(event);
      
-      expect(component.isPrimaryButtonDisabled).toBeFalsy();
+      expect(component.isSubmitDisabled).toBeFalsy();
     });
   });
 

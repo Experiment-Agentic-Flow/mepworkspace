@@ -38,6 +38,7 @@ import StickyNoteTool from './tools/sticky-note';
 import PointGroupTool from './tools/point-group';
 import PolygonTool from './tools/polygon';
 import HighlighterLineTool from './tools/highlighter-line';
+import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { Canvas } from 'fabric/fabric-impl';
@@ -1258,12 +1259,12 @@ export class CanvasManager {
     ActiveCanvas.uomList = uomList;
   }
 
-  calibrateScaleMode(knownLength: any) {
+  calibrateScaleMode(knownLength?: CalibrationKnownLength) {
     ActiveCanvas.knownLength = knownLength;
     ActiveCanvas.calibratingScale = true;
   }
 
-  setCalibrateKnownLength(knownLength: any) {
+  setCalibrateKnownLength(knownLength: CalibrationKnownLength) {
     ActiveCanvas.knownLength = knownLength;
     ActiveCanvas.canvas.fire(Constants.EVENTS.calculateCalibration);
   }

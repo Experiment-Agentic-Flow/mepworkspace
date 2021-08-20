@@ -187,7 +187,7 @@ export class EstimateListComponent implements OnInit, OnDestroy {
 
     result.then((dialogResult: any) => {
       if (dialogResult) {
-        this.estimatesFacade.deleteEstimate(estimate.id);
+        this.estimatesFacade.deleteEstimate(estimate.id, this.isNewEstimatesFeatureEnabled);
       }
     });
   }
@@ -229,7 +229,7 @@ export class EstimateListComponent implements OnInit, OnDestroy {
       this.estimatesFacade.setEstimateDuplicateSpinnerVisibleStatus(true);
       this.isDuplicateEstimateSpinnerVisible$ = this.estimatesFacade.estimateDuplicateSpinnerVisibleStatus$;
 
-      this.estimatesFacade.duplicateEstimate(estimate);
+      this.estimatesFacade.duplicateEstimate(estimate, this.isNewEstimatesFeatureEnabled);
       if (this.featureWbs) {
         this.stateService.resetLastUserWbsNode();
       }
@@ -265,7 +265,7 @@ export class EstimateListComponent implements OnInit, OnDestroy {
 
     if (estimate.status !== statusKey) {
       estimate.status = statusKey;
-      this.estimatesFacade.editEstimateStatus(estimate, this.scheduledItemsFlag);
+      this.estimatesFacade.editEstimateStatus(estimate, this.scheduledItemsFlag, this.isNewEstimatesFeatureEnabled);
     }
   }
 

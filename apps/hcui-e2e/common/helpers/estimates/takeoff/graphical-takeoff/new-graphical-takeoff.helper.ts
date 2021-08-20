@@ -101,7 +101,7 @@ export class NewGraphicalTakeoffHelper {
     language?
   ) {
     await this.FavoritesListsHelper.CreateFavoriteList(favoriteListName, region, source1, itemToSearch, language);
-    await this.NavigationHelper.NavigateToEstimates();
+    await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
 
     await this.CommonStepsToGetToDrawingScale(estimate, region, drawing, scale, language);
     
@@ -215,11 +215,16 @@ export class NewGraphicalTakeoffHelper {
     await this.CommonStepsToGetToDrawingScale(estimate, null, drawing, scale);
 
     await this.NewGraphicalTakeoffPage.ClickSearchIcon();
+    await this.PowerNap();
     await this.NewGraphicalTakeoffPage.ClickContentSource();
+    await this.PowerNap();
     await this.NewGraphicalTakeoffPage.ClickContentSourceToSelect(source);
+    await this.PowerNap();
     await this.NewGraphicalTakeoffPage.EnterValueInTypeHereToSearchTextbox(itemToSearch);
+    await this.PowerNap();
     await this.NewGraphicalTakeoffPage.ClickSearchButton();
     await browser.sleep(3000);
+
     if (itemToSearch === SearchTopaz.TrimbleGeneric) {
       // needed because its taking roughly 3 minutes to get the results back
       // and if you have too long a timeout in the BrowserWaitUntilInvisibilityOf it throws error:
@@ -227,14 +232,13 @@ export class NewGraphicalTakeoffHelper {
       // which results in a hung test that never cleans up and keeps the window open
       await browser.sleep(90000);
     }
-    await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(60000);
-    await browser.sleep(3000);
+    await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearch2ToDisappear(60000);
   }
 
   public async SearchForManufacturersAndFilter(scale, takeoffList, itemToSearch, estimate, drawing) {
     await this.SearchForManufacturers(scale, takeoffList, itemToSearch, estimate, drawing);
     await this.NewGraphicalTakeoffPage.ClickManufacturerFilterIcon();
-    await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(60000);
+    await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearch2ToDisappear(60000);
   }
 
   private async PowerNap() {

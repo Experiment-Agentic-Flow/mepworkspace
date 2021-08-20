@@ -142,6 +142,7 @@ export enum CANVAS_CALLBACK {
   svgExportedCallback = 'svgExportedCallback',
   deleteAnnotationCallBack ='deleteAnnotationCallBack',
   createWorkspaceCallback = 'createWorkspaceCallback',
+  calibrateWorkspaceCallback = 'calibrateWorkspaceCallback',
   copyAnnotationsCallback = 'copyAnnotationsCallback',
   pasteAnnotationsCallback = 'pasteAnnotationsCallback',
 }
