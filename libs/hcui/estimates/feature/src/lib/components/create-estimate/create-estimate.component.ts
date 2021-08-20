@@ -1,30 +1,29 @@
-import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { TranslocoService } from '@ngneat/transloco';
-import { locale } from 'devextreme/localization';
+import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Currency } from '@hcworkspace/utils-common';
+import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
-import { take, takeWhile } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
+import { estimateStatus, draft } from '@hcworkspace/hcui/estimates/data-access';
+import { locale } from 'devextreme/localization';
+import { take } from 'rxjs/operators';
 import {
   EstimatesFacade,
   EstimateViewModel,
   LaborUnits,
   MeasurementSystem,
 } from '@hcworkspace/hcui/estimates/data-access';
-import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
-import { estimateStatus, draft } from '@hcworkspace/hcui/estimates/data-access';
-import { Currency } from '@hcworkspace/utils-common';
 
 @Component({
   selector: 'mep-create-estimate',
   templateUrl: './create-estimate.component.html',
   styleUrls: ['./create-estimate.component.scss'],
 })
-export class CreateEstimateComponent implements OnInit, OnDestroy {
+export class CreateEstimateComponent implements OnInit {
   @Input() isPopUpVisible: boolean;
   @Input() estimateViewModel: EstimateViewModel;
 
   @Output() close: EventEmitter<boolean> = new EventEmitter();
-  @Output() saved: EventEmitter<boolean> = new EventEmitter();
 
   @ViewChild('estimateName') estimateNameInput: ElementRef;
 
@@ -33,7 +32,6 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     metric: MeasurementSystem.MetricScale,
   };
 
-  alive = true;
   estimateForm: FormGroup;
   name: string;
   estimateId: string;
@@ -65,7 +63,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
       this.industry = companySettings.industry;
       this.region = companySettings.region;
     });
-    this.estimateStateService.featureFlagData$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
+    this.estimateStateService.featureFlagData$.pipe(take(1)).subscribe((data) => {
       this.featureScheduleItems = data.TruEst_Schedule_Items;
     });
   }
@@ -182,12 +180,6 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     this.mapFormFieldsToViewModel();
     if (this.isNewEstimate) {
       this.estimateFacade.createEstimate(this.estimateViewModel, false);
-      //     this.logsFacade.saveLog(this.translocoService.translate('estimates.estimateCreated'), 'success');
-      this.saved.emit(true);
     }
-  }
-
-  ngOnDestroy(): void {
-    this.alive = false;
   }
 }
