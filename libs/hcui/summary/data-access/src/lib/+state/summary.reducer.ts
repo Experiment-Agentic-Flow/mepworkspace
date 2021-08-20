@@ -236,7 +236,7 @@ export function summaryReducer(
     case SummaryActionTypes.UpdateSelectedPricedItems: {
       state = {
         ...state,
-        selectedPricedItemIds: action.payload.ids,
+        selectedPricedItemIds: [...action.payload.ids],
       };
       break;
     }
