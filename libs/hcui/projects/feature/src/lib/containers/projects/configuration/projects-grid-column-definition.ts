@@ -24,7 +24,6 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('startDate'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    sortOrder:"desc",
     width: "20%"
   });
 
@@ -46,6 +45,18 @@ export class ProjectsGridColumnDefinition {
     cssClass: 'read-only-cell',
     minWidth: 100,
     width: "20%"
+  });
+
+  createdOn = createColumnOptions({
+    dataField: 'createdOn',
+    dataType: 'date',
+    format: this.translocoService.translate('dateFormat'),
+    caption: this.translocoService.translate('createdOn'),
+    cssClass: 'read-only-cell',
+    minWidth: 100,
+    width: "20%",
+    sortOrder:"desc",
+    visible: false
   });
 
   //Havent decided if column should be in the grid yet
