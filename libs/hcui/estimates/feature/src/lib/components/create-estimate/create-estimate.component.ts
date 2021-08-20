@@ -179,7 +179,7 @@ export class CreateEstimateComponent implements OnInit {
 
     this.mapFormFieldsToViewModel();
     if (this.isNewEstimate) {
-      this.estimateFacade.createEstimate(this.estimateViewModel, false);
+      this.estimateFacade.createEstimate(this.estimateViewModel, this.featureScheduleItems);
     }
   }
 
