@@ -85,7 +85,7 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
         translation: translocoService.translate(`source.${Catalog.CustomAssembly}`),
       },
     ];
-    
+
     const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
     const result = config.getSourceFilterValues();
 
