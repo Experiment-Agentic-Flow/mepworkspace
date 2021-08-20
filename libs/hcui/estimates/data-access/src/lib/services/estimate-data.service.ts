@@ -1,0 +1,32 @@
+import { Injectable, Inject } from '@angular/core';
+import { Observable } from 'rxjs/internal/Observable';
+import { HttpClient } from '@angular/common/http';
+import { Estimate, DuplicateEstimateViewModel } from '../models/index';
+import { EstimatesConfig } from '../config/estimatesConfig';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class EstimateDataService {
+  constructor(@Inject(EstimatesConfig) private env: EstimatesConfig, private httpClient: HttpClient) {}
+
+  getEstimates(): Observable<Estimate[]> {
+    return this.httpClient.get<Estimate[]>(this.env.estimateDataURI + '/list');
+  }
+
+  createEstimate(estimate: Estimate): Observable<Estimate> {
+    return this.httpClient.post<Estimate>(this.env.estimateDataURI, estimate);
+  }
+
+  deleteEstimate(estimateId: string): Observable<boolean> {
+    return this.httpClient.delete<boolean>(this.env.estimateDataURI + '/' + estimateId);
+  }
+
+  updateEstimate(estimate: Estimate): Observable<Estimate> {
+    return this.httpClient.put<Estimate>(this.env.estimateDataURI, estimate);
+  }
+
+  duplicateEstimate(estimate: DuplicateEstimateViewModel): Observable<Estimate> {
+    return this.httpClient.post<Estimate>(this.env.estimateDataURI + '/duplicate', estimate);
+  }
+}

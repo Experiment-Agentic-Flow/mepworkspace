@@ -383,6 +383,7 @@
     "nextTakeOff": "Suivant : Commencer la saisie",
     "calibrate": {
       "title": "Calibrer le dessin",
+      "titleWorkspace": "Calibrer l'espace de travail",
       "message": "Cliquez sur le dessin pour dessiner la distance entre deux points connus.",
       "labelUS": "Distance en pieds",
       "labelMetric": "Distance en mètres",
@@ -1117,6 +1118,7 @@
     "area": "Zone",
     "rectangleWorkspaceLabel": "[Workspace]",
     "polygonWorkspaceLabel": "[Polygon Workspace]",
+    "calibratedScaleName": "[Calibrated]",
     "stickyNoteText": "Entrer votre note",
     "copy-paste": {
       "rulesWarningMessages": {

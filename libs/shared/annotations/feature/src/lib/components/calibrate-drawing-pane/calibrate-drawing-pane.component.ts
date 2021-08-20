@@ -15,22 +15,22 @@ export class CalibrateDrawingPaneComponent implements OnInit {
   @Input() messageText: string;
   @Input() inputLabelText: string;
   @Input() inputPlaceholderText: string;
-  @Input() secondaryButtonText: string;
-  @Input() primaryButtonText: string;
+  @Input() cancelText: string;
+  @Input() submitText: string;
   @Input() isInputRequired: boolean;
-  @Input() disablePrimaryButton: boolean;
+  @Input() disableSubmit: boolean;
 
-  @Output() secondaryButtonClicked: EventEmitter<any> = new EventEmitter<any>();
-  @Output() primaryButtonClicked: EventEmitter<any> = new EventEmitter<any>();
+  @Output() onCancel: EventEmitter<any> = new EventEmitter<any>();
+  @Output() onSubmit: EventEmitter<any> = new EventEmitter<any>();
   @Output() inputChanged: EventEmitter<any> = new EventEmitter<any>();
 
-  isPrimaryButtonDisabled = false;
+  isSubmitDisabled = false;
 
   constructor(private formBuilder: FormBuilder) { }
 
   ngOnInit() {
-    if(this.isInputRequired || this.disablePrimaryButton) {
-      this.isPrimaryButtonDisabled = true;
+    if(this.isInputRequired || this.disableSubmit) {
+      this.isSubmitDisabled = true;
     }
 
     this.paneForm = this.formBuilder.group({
@@ -42,12 +42,12 @@ export class CalibrateDrawingPaneComponent implements OnInit {
     return this.paneForm.get('paneInput') || undefined;
   }
 
-  onSecondaryButtonClicked($event) {
-    this.secondaryButtonClicked.emit($event);
+  cancel($event) {
+    this.onCancel.emit($event);
   }
 
-  onPrimaryButtonClicked($event) {
-    this.primaryButtonClicked.emit($event);
+  submit($event) {
+    this.onSubmit.emit($event);
   }
 
   clearPaneInput() {
@@ -57,26 +57,25 @@ export class CalibrateDrawingPaneComponent implements OnInit {
   }
 
   onInputReset() {
-    if(this.isInputRequired && !this.disablePrimaryButton) {
+    if(this.isInputRequired && !this.disableSubmit) {
       if(this.paneInputAsNumber < 1 || this.paneInput.errors) {
-        this.isPrimaryButtonDisabled = true;
+        this.isSubmitDisabled = true;
       }
       else {
-        this.isPrimaryButtonDisabled = false;
+        this.isSubmitDisabled = false;
       }
     }
   }
 
   onInputChanged($event) {
-    if(this.isInputRequired && !this.disablePrimaryButton) {
+    if(this.isInputRequired && !this.disableSubmit) {
       if($event.target.value.length == 0 || !$event.target.validity.valid) {
-        this.isPrimaryButtonDisabled = true;
+        this.isSubmitDisabled = true;
       }
       else {
-        this.isPrimaryButtonDisabled = false;
+        this.isSubmitDisabled = false;
       }
     }
     this.inputChanged.emit($event.target.value);
   }
-
 }
