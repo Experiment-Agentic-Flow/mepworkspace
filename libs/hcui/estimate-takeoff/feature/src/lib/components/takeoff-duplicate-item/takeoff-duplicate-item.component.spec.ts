@@ -161,6 +161,8 @@ describe('TakeoffDuplicateItemComponent', () => {
     it('should display correct currency for the price labor details', () => {
       const stateService = TestBed.inject(StateService);
       stateService.currencySymbol$ = of("$");
+
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       fixture.componentInstance.isOpen = true;
       fixture.detectChanges();
 

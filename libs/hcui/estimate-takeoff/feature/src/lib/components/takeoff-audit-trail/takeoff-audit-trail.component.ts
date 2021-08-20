@@ -23,7 +23,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   @Input() hasGraphicalTakeoff: boolean;
 
   @Output() removeRow = new EventEmitter<any>();
-  @Output() auditTrailDuplicating = new EventEmitter<any>();
 
   constructor(private stateService: StateService, private estimateLineItemService: EstimateLineItemService) {}
 
@@ -60,8 +59,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     if (!isOpen) {
       this.duplicateItem = undefined;
     }
-
-    this.auditTrailDuplicating.emit(isOpen);
   }
 
   ngOnDestroy() {
