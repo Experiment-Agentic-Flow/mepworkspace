@@ -262,7 +262,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.catalogFilterExpression(Catalog.Custom);
 
-      expect(result).toEqual([['Catalog','=','Custom'],'and',['IsAssembly','=',false]]);
+      expect(result).toEqual([['Catalog', '=', 'Custom'], 'and', ['IsAssembly', '=', false]]);
     });
 
     it('should apply with Catalog=Custom and IsAssembly=false on Custom Assembly Items filtering', () => {
@@ -273,10 +273,10 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.catalogFilterExpression(Catalog.CustomAssembly);
 
-      expect(result).toEqual([['Catalog','=','Custom'],'and',['IsAssembly','=',true]]);
+      expect(result).toEqual([['Catalog', '=', 'Custom'], 'and', ['IsAssembly', '=', true]]);
     });
 
-    it('should apply catalog with same as selected value when its not equal to Custom Assembly or Custom Items ', () => {
+    it('should apply catalog with same as selected value when not equal to Custom Assembly or Custom Items', () => {
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = <T>() => {
         return <any>'caption';
@@ -284,7 +284,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.catalogFilterExpression(Catalog.Assemblies);
 
-      expect(result).toEqual(['Catalog','=','Assemblies']);
+      expect(result).toEqual(['Catalog', '=', 'Assemblies']);
     });
   });
 });
