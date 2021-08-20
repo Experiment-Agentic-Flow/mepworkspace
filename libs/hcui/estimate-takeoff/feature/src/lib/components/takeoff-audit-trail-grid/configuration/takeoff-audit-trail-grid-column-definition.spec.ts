@@ -9,6 +9,7 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
+import { Catalog } from '../../../../../../../../data-models/estimate-models/src/lib/models/catalog';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
   beforeEach(() => {
@@ -259,7 +260,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         return <any>'caption';
       };
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-      const result = definitions.catalogFilterExpression('Custom');
+      const result = definitions.catalogFilterExpression(Catalog.Custom);
 
       expect(result).toEqual([['Catalog','=','Custom'],'and',['IsAssembly','=',false]]);
     });
@@ -270,7 +271,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         return <any>'caption';
       };
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-      const result = definitions.catalogFilterExpression('CustomAssembly');
+      const result = definitions.catalogFilterExpression(Catalog.CustomAssembly);
 
       expect(result).toEqual([['Catalog','=','Custom'],'and',['IsAssembly','=',true]]);
     });
@@ -281,9 +282,9 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         return <any>'caption';
       };
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-      const result = definitions.catalogFilterExpression('abc');
+      const result = definitions.catalogFilterExpression(Catalog.Assemblies);
 
-      expect(result).toEqual(['Catalog','=','abc']);
+      expect(result).toEqual(['Catalog','=','Assemblies']);
     });
   });
 });
