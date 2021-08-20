@@ -26,7 +26,7 @@ export class SharedAnnotationStateService extends StateService {
   userId$: Observable<string>;
   featureFlagData$: Observable<FeatureToggleData>;
   addCanvasCommand$: Observable<any>
-  currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$; //CHANGE
+  currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   drawingsConvertURI =  this.config.drawingsConvertURI;
   featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
   enableNewScales$: Observable<boolean>;
