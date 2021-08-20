@@ -1,7 +1,7 @@
 import { getDebugNode } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade, LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
@@ -15,6 +15,11 @@ describe('CreateEstimateComponent', () => {
     isUkLicense$: EMPTY,
     isCHLicense$: EMPTY,
     companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
+    featureFlagData$: EMPTY,
+  };
+
+  const estimateFacadeStub = {
+    createEstimate() {},
   };
 
   beforeEach(
@@ -28,6 +33,7 @@ describe('CreateEstimateComponent', () => {
             useValue: { missingHandler: { logMissingKey: false } },
           },
           { provide: StateService, useFactory: () => stateServiceStub },
+          { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         ],
       }).compileComponents();
     })
@@ -444,10 +450,10 @@ describe('CreateEstimateComponent', () => {
           const component = fixture.componentInstance;
           fixture.detectChanges();
 
-          component.estimateName.setValue(estimateName);
+          component.estimateNameControl.setValue(estimateName);
           component.isOnSubmit = true;
 
-          expect(component.estimateName.errors).toBeDefined();
+          expect(component.estimateNameControl.errors).toBeDefined();
           expect(component.showWarningForInvalidEstimateName).toBe(true);
         }
       );
@@ -460,9 +466,9 @@ describe('CreateEstimateComponent', () => {
           const component = fixture.componentInstance;
           fixture.detectChanges();
 
-          component.estimateName.setValue(estimateName);
+          component.estimateNameControl.setValue(estimateName);
 
-          expect(component.estimateName.errors).toBeDefined();
+          expect(component.estimateNameControl.errors).toBeDefined();
           expect(component.showWarningForInvalidEstimateName).toBeFalsy();
         }
       );
