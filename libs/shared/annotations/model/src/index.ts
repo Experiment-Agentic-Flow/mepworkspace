@@ -2,3 +2,5 @@ export * from './lib/shared-annotations-model.module';
 
 export * from './lib/annotation-group.model';
 export * from './lib/annotation.model';
+
+export * from './lib/calibration-known-length.model';
