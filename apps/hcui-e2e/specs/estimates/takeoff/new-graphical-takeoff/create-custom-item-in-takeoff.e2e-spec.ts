@@ -154,12 +154,12 @@ describe('Create custom item in full screen takeoff', () => {
         CustomItemListsResources.CustomItemCatalogNumberInitial
       );
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe(CustomItemListsResources.CustomItemDescription1);
-      expect(await _auditTrailPage.ReturnSizeText(2)).toBe(CustomItemListsResources.SizeDisplayed);
+      expect(await _auditTrailPage.ReturnSizeText(0)).toBe(CustomItemListsResources.SizeDisplayed);
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe(CustomItemListsResources.ReturnedQuantity);
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe(CustomItemListsResources.DiscountMultiplier);
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe(CustomItemListsResources.Price);
-      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe(CustomItemListsResources.Labor);
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe(CustomItemListsResources.Labor);
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe(CustomItemListsResources.ReturnedTotalPrice);
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe(CustomItemListsResources.ReturnedTotalLaborHrs);
@@ -186,12 +186,12 @@ describe('Create custom item in full screen takeoff', () => {
         CustomItemListsResources.CustomItemCatalogNumberInitial
       );
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe(CustomItemListsResources.CustomItemDescription1);
-      expect(await _auditTrailPage.ReturnSizeText(2)).toBe(CustomItemListsResources.SizeDisplayed);
+      expect(await _auditTrailPage.ReturnSizeText(0)).toBe(CustomItemListsResources.SizeDisplayed);
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe(CustomItemListsResources.ReturnedQuantity);
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe(CustomItemListsResources.DiscountMultiplier);
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe(CustomItemListsResources.Price);
-      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe(CustomItemListsResources.Labor);
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe(CustomItemListsResources.Labor);
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe(CustomItemListsResources.ReturnedTotalPrice);
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe(CustomItemListsResources.ReturnedTotalLaborHrs);
@@ -220,12 +220,12 @@ describe('Create custom item in full screen takeoff', () => {
         CustomItemListsResources.CustomItemCatalogNumberInitial
       );
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe(CustomItemListsResources.CustomItemDescription1);
-      expect(await _auditTrailPage.ReturnSizeText(2)).toBe(CustomItemListsResources.SizeDisplayed);
+      expect(await _auditTrailPage.ReturnSizeText(0)).toBe(CustomItemListsResources.SizeDisplayed);
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe(CustomItemListsResources.ReturnedQuantityMetric);
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe(CustomItemListsResources.DiscountMultiplier);
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe(CustomItemListsResources.Price);
-      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe(CustomItemListsResources.Labor);
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe(CustomItemListsResources.Labor);
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe(CustomItemListsResources.ReturnedTotalPriceMetric);
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe(
@@ -254,12 +254,12 @@ describe('Create custom item in full screen takeoff', () => {
         CustomItemListsResources.CustomItemCatalogNumberInitial
       );
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe(CustomItemListsResources.CustomItemDescription1);
-      expect(await _auditTrailPage.ReturnSizeText(2)).toBe(CustomItemListsResources.SizeDisplayed);
+      expect(await _auditTrailPage.ReturnSizeText(0)).toBe(CustomItemListsResources.SizeDisplayed);
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe(CustomItemListsResources.ReturnedQuantityMetric);
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe(CustomItemListsResources.DiscountMultiplier);
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe(CustomItemListsResources.Price);
-      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe(CustomItemListsResources.Labor);
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe(CustomItemListsResources.Labor);
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe(CustomItemListsResources.ReturnedTotalPriceMetric);
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe(
@@ -294,7 +294,7 @@ describe('Create custom item in full screen takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe(CustomItemListsResources.DiscountMultiplier);
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe(CustomItemListsResources.Price);
-      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe(CustomItemListsResources.Labor);
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe(CustomItemListsResources.Labor);
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe(CustomItemListsResources.ReturnedTotalPriceMetric);
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe(
@@ -327,7 +327,7 @@ describe('Create custom item in full screen takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe(CustomItemListsResources.DiscountMultiplier);
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe(CustomItemListsResources.Price);
-      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe(CustomItemListsResources.Labor);
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe(CustomItemListsResources.Labor);
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe(CustomItemListsResources.ReturnedTotalPriceMetric);
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe(

@@ -9,7 +9,7 @@ import { EstimatesConfig } from '../config/estimatesConfig';
 @Injectable({
   providedIn: 'root'
 })
-export class RestEstimateService {
+export class EstimateService {
   constructor(
     @Inject(EstimatesConfig) private env: EstimatesConfig,
     private httpClient: HttpClient

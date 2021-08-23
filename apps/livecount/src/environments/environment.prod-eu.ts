@@ -23,6 +23,7 @@ export const environment: IEnvironment = {
   ],
   licenseURIv2: 'TODO',
 
+  estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata/estimate',
   estimateURI: '', // TODO
   drawingsURI: '', //TODO
   drawingConvertURI: '',
@@ -45,6 +46,9 @@ export const environment: IEnvironment = {
     dimensionTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
+    showOnDrawing: false,
+    polarModeSettings: false,
+    symbolPoints: false
   },
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
 };

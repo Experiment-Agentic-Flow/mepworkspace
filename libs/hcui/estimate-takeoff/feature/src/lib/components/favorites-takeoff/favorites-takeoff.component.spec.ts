@@ -59,6 +59,9 @@ describe('FavoritesTakeoffComponent', () => {
     get favoritesContentProviders$() {
       return of();
     },
+    get selectedDrawing$() {
+      return of({});
+    },
     featureWBS$: of(false),
     lastUsedNode$: EMPTY,
     customerWbsNodes$: of(),
@@ -195,8 +198,63 @@ describe('FavoritesTakeoffComponent', () => {
       itemId: '1',
       estimateId: 'estimate-1',
       contentProvider: contentProviders[0],
+      drawingId: 'estimate-1',
+      drawingName: undefined
     };
     expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
+  });
+
+  [
+    { selectedDrawing: null, expectedId: 'estimate42', expectedName: undefined },
+    { selectedDrawing: { id: null, name: 'asdf' }, expectedId: 'estimate42', expectedName: 'asdf' },
+    { selectedDrawing: { name: 'qwerty' }, expectedId: 'estimate42', expectedName: 'qwerty' },
+  ]
+  .forEach(({ selectedDrawing, expectedId, expectedName }) => {
+    it('should set drawingId to the estimateId when converting item to line item and drawing info is missing', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const contentProviders = [
+        {
+          providerKey: 'estimatelineprovider',
+          getContentDetails() {
+            return EMPTY;
+          },
+          contentSearchConfig: <any>{},
+        },
+      ];
+      spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of(expectedId));
+      spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
+      spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(selectedDrawing));
+  
+      const addItemSubject = new Subject();
+      const options = new ContentSearchOptions();
+      options.api = <any>{
+        events: {
+          searchItemAdded$: addItemSubject.asObservable(),
+        },
+      };
+  
+      const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => {});
+  
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      fixture.detectChanges();
+  
+      const contentSearchComponent = fixture.debugElement
+        .query(By.directive(ContentSearchComponent))
+        .injector.get(ContentSearchComponent);
+      contentSearchComponent.searchReady.emit(options);
+  
+      addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
+  
+      const expectedCreationConfig: EstimateLineItemCreationConfig = {
+        itemId: '1',
+        estimateId: expectedId,
+        contentProvider: contentProviders[0],
+        drawingId: expectedId,
+        drawingName: expectedName
+      };
+      expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
+    });
   });
 
   it('should not show assembly or item description duplicate error message while takeoff assembly', () => {
@@ -612,6 +670,8 @@ describe('FavoritesTakeoffComponent', () => {
             itemId: '123456',
             estimateId: 'estimate-1',
             contentProvider: <any>{ providerKey: providerName, name: providerName },
+            drawingId: 'estimate-1',
+            drawingName: undefined
           };
           expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
         }
@@ -671,6 +731,8 @@ describe('FavoritesTakeoffComponent', () => {
             itemId: '1',
             estimateId: 'estimate-1',
             contentProvider: contentProviders[0],
+            drawingId: 'estimate-1',
+            drawingName: undefined
           };
           expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
         }
@@ -722,6 +784,8 @@ describe('FavoritesTakeoffComponent', () => {
         itemId: '123456',
         estimateId: 'estimate-1',
         contentProvider: <any>{ providerKey: 'topaz-electrical-ca', name: 'topaz-electrical-ca' },
+        drawingId: 'estimate-1',
+        drawingName: undefined
       };
       expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
     });

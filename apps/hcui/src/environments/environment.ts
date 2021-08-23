@@ -52,6 +52,9 @@ export const environment: IEnvironment = {
     dimensionTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
+    showOnDrawing: false,
+    polarModeSettings: false,
+    symbolPoints: false
   },
 
   get ampURI() {
@@ -103,6 +106,10 @@ export const environment: IEnvironment = {
   get drawingsURI() {
     return "https://dev-services.trimbleplatform.ninja/drawings";
     //return "http://localhost:49791/drawings";
+  },
+  get estimateDataURI() {
+    return "https://dev-services.trimbleplatform.ninja/estimatedata/estimate";
+    //return 'http://localhost:50013/estimatedata/estimate';
   },
   get estimateLineItemURI() {
     return "https://dev-services.trimbleplatform.ninja/estimatelineitem";

@@ -927,6 +927,8 @@ describe('EstimateLineItemService', () => {
         itemId: '1',
         estimateId: '1',
         contentProvider: contentProvider,
+        drawingId: 'artoo-detoo',
+        drawingName: 'see-threepio'
       };
 
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -939,7 +941,8 @@ describe('EstimateLineItemService', () => {
           itemDescription: 'itemDescription',
           catalog: Catalog.TopazNaElectrical,
           quantity: 1,
-          drawingId: null,
+          drawingId: 'artoo-detoo',
+          drawingName: 'see-threepio'
         })
       );
     });

@@ -287,7 +287,7 @@ describe('ViewComponent', () => {
 
     expect(setItemSpy).toHaveBeenCalledWith(false);
     expect(setSpinnerSpy).toHaveBeenCalledWith(true);
-    expect(duplicateSpy).toHaveBeenCalledWith(estimate);
+    expect(duplicateSpy).toHaveBeenCalledWith(estimate, false);
     expect(component.isDuplicateEstimatePopupVisible$).toBeUndefined();
   });
 
@@ -452,7 +452,7 @@ describe('ViewComponent', () => {
     component.onStatusChanged(status, estimateId);
 
     expect(estimate.status).toEqual(status);
-    expect(spyOnEditEstimate).toHaveBeenCalledWith(estimate, featureScheduledItem);
+    expect(spyOnEditEstimate).toHaveBeenCalledWith(estimate, featureScheduledItem, false);
   });
 
   it('should not set status or call estimateFacade.editEstimateStatus when the status is the same as current one', () => {
