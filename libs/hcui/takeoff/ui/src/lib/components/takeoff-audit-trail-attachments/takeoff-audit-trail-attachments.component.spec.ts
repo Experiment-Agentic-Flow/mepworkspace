@@ -23,9 +23,6 @@ describe('TakeoffAuditTrailAttachmentsComponent', () => {
         SliderPanelComponent,
         MockDirective(SpinnerDirective),
         MockDirective(BusyDirective),
-        MockComponent(ItemQuantityComponent),
-        MockComponent(AssemblyDetailsComponent),
-        MockComponent(NgSelectComponent),
         MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
       ],
       providers: [
@@ -46,6 +43,17 @@ describe('TakeoffAuditTrailAttachmentsComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
     expect(component).toBeTruthy();
+  });
+
+  it('should close the slider when the form is canceled', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailAttachmentsComponent);
+    const component = fixture.componentInstance;
+    const formCanceledSpy = spyOn(component.formCanceled, 'emit');
+    fixture.detectChanges();
+
+    component.onCancelForm();
+
+    expect(formCanceledSpy).toHaveBeenCalled();
   });
 
 });
