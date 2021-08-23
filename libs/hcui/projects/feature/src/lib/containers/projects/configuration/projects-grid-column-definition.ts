@@ -50,11 +50,7 @@ export class ProjectsGridColumnDefinition {
   createdOn = createColumnOptions({
     dataField: 'createdOn',
     dataType: 'date',
-    format: this.translocoService.translate('dateFormat'),
-    caption: this.translocoService.translate('createdOn'),
-    cssClass: 'read-only-cell',
-    minWidth: 100,
-    width: "20%",
+    cssClass: 'read-only-cell',    
     sortOrder:"desc",
     visible: false
   });
