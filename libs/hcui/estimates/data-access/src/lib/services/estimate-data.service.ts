@@ -1,8 +1,8 @@
-import { Injectable, Inject } from '@angular/core';
-import { Observable } from 'rxjs/internal/Observable';
-import { HttpClient } from '@angular/common/http';
 import { Estimate, DuplicateEstimateViewModel } from '../models/index';
 import { EstimatesConfig } from '../config/estimatesConfig';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, Inject } from '@angular/core';
+import { Observable } from 'rxjs/internal/Observable';
 
 @Injectable({
   providedIn: 'root',

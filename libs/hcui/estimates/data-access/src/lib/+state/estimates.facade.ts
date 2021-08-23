@@ -1,7 +1,3 @@
-import { Injectable } from '@angular/core';
-import { select, Store } from '@ngrx/store';
-import { EstimatesState } from './estimates.reducer';
-import { estimatesQuery } from './estimates.selectors';
 import {
   LoadEstimates,
   CreateEstimate,
@@ -15,11 +11,14 @@ import {
   FetchThumbNails,
   EditEstimateStatus,
   ClearSelectedEstimate,
-  ChangeLaborSavingStatus
+  ChangeLaborSavingStatus,
 } from './estimates.actions';
-import { Estimate, DuplicateEstimateViewModel } from '../models';
 import { BehaviorSubject } from 'rxjs';
-
+import { Estimate, DuplicateEstimateViewModel } from '../models';
+import { EstimatesState } from './estimates.reducer';
+import { Injectable } from '@angular/core';
+import { estimatesQuery } from './estimates.selectors';
+import { select, Store } from '@ngrx/store';
 @Injectable({
   providedIn: 'root',
 })

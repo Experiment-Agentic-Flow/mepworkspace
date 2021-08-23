@@ -1,6 +1,7 @@
 import * as $ from 'jquery';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
+import { ActivatedRoute } from '@angular/router';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DxPopupComponent } from 'devextreme-angular';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
@@ -14,7 +15,6 @@ import {
   defaultCreateToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mep-estimate-grid',

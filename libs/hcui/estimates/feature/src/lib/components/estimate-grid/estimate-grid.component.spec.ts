@@ -1,17 +1,16 @@
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-
-import { EstimateGridComponent } from './estimate-grid.component';
-import { of } from 'rxjs';
-import { Estimate, EstimatesFacade, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { By } from '@angular/platform-browser';
+import { CreateEstimateComponent } from '../create-estimate/create-estimate.component';
 import { Currency } from '@hcworkspace/utils-common';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, EstimatesFacade, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimateGridComponent } from './estimate-grid.component';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { By } from '@angular/platform-browser';
 import { MockComponent } from 'ng-mocks';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { CreateEstimateComponent } from '../create-estimate/create-estimate.component';
 import { RouterTestingModule } from '@angular/router/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { of } from 'rxjs';
 
 describe('EstimateGridComponent', () => {
   const gridConfigFactoryStub = {

@@ -1,20 +1,20 @@
-import { getDebugNode } from '@angular/core';
-import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { CreateEstimateComponent } from './create-estimate.component';
+import { Currency } from '@hcworkspace/utils-common';
+import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
+import { EMPTY, of } from 'rxjs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { StateService } from '../../application-services/state.service';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { getDebugNode } from '@angular/core';
+import { using } from 'jasmine-test-cases';
 import {
   EstimatesFacade,
   EstimateViewModel,
   LaborUnits,
   MeasurementSystem,
 } from '@hcworkspace/hcui/estimates/data-access';
-import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
-import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
-import { using } from 'jasmine-test-cases';
-import { CreateEstimateComponent } from './create-estimate.component';
-import { Currency } from '@hcworkspace/utils-common';
 
 describe('CreateEstimateComponent', () => {
   const stateServiceStub = {
@@ -493,7 +493,7 @@ describe('CreateEstimateComponent', () => {
 
         component.name = 'test_estimate_name';
         component.estimateId = 'test_estimate_id';
-        let date: Date = new Date();
+        const date: Date = new Date();
         component.dateValue = date;
         component.estimateViewModel = new EstimateViewModel('testUser');
 
@@ -512,7 +512,6 @@ describe('CreateEstimateComponent', () => {
         expect(component.estimateViewModel.status).toEqual('draft');
         expect(component.estimateViewModel.dueDate).toEqual(date);
         expect(component.estimateViewModel.version).toEqual(2);
-
         expect(component.estimateViewModel.industry).toEqual('Mechanical');
         expect(component.estimateViewModel.region).toEqual('US');
         expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale);
