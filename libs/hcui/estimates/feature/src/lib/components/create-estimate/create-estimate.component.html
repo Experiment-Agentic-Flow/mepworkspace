@@ -30,7 +30,6 @@
               class="theme-input"
               [class.invalid]="showWarningForInvalidEstimateName"
               name="estimateName"
-              [(ngModel)]="name"
               formControlName="estimateName"
               [placeholder]="t('estimates.estimateNamePlaceholder')"
               clearButton
@@ -49,7 +48,6 @@
               class="theme-input"
               name="estimateId"
               formControlName="estimateId"
-              [(ngModel)]="estimateId"
               [placeholder]="t('estimates.estimateIdPlaceholder')"
               clearButton
             />
@@ -98,8 +96,8 @@
               class="estimate-laborUnits-select"
               [items]="allowedLaborUnits"
               name="laborUnits"
-              formControlName="laborUnits"
               [(ngModel)]="currentLaborUnit"
+              [ngModelOptions]="{ standalone: true }"
               [multiple]="false"
               [clearable]="false"
               [searchable]="false"
@@ -115,7 +113,6 @@
                 type="radio"
                 [value]="choice"
                 formControlName="measurementUnits"
-                [(ngModel)]="selectedMeasuringUnit"
                 [checked]="selectedMeasuringUnit == choice"
               />
               <label class="theme-radio-label" [for]="choice">{{ t(getTranslationString(choice)) }}</label>
