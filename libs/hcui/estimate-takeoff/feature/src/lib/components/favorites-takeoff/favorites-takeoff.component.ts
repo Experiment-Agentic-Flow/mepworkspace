@@ -92,8 +92,12 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemAdded$
-      .pipe(withLatestFrom(this.stateService.selectedEstimateId$, this.stateService.contentProviders$))
-      .subscribe(([addedItem, selectedEstimateId, contentProviders]) => {
+      .pipe(withLatestFrom(
+        this.stateService.selectedEstimateId$, 
+        this.stateService.contentProviders$,
+        this.stateService.selectedDrawing$
+      ))
+      .subscribe(([addedItem, selectedEstimateId, contentProviders, selectedDrawing]) => {
         const addedItemCasted = addedItem as any;
         this.isAddTakeoffBusy = true;
         this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
@@ -103,6 +107,8 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
             addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
           estimateId: selectedEstimateId,
           contentProvider: this.getContentProvider(addedItem, contentProviders),
+          drawingId: selectedDrawing?.id ?? selectedEstimateId,
+          drawingName: selectedDrawing?.name
         };
         this.estimateLineItemService.createEstimateLineItemFromCatalog(creationConfig);
         // Once duplicate custom assembly/item description error occured in takeoff slider. dont close the slider
