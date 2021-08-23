@@ -7,7 +7,6 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { hot } from 'jasmine-marbles/es6';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
-
 describe('SharedDrawingsStateService', () => {
   const licenseFacadeStub = <any>{
     featureFlagData$: of()
