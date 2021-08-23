@@ -68,7 +68,7 @@ const getActiveDrawingScale = createSelector(
   }
 );
 
-const getAlLCalibratedDrawingScales = createSelector(getAllScales, (state) => state.filter(x => x.scaleType === 0));
+const getAllCalibratedDrawingScales = createSelector(getAllScales, (state) => state.filter(x => x.scaleType === 0));
 
 const getSelectedDrawingScale = createSelector(getAllScales, getSelectedScaleId, (scales, id) => {
   const result = scales.find(it => it['id'] === id);
@@ -130,5 +130,5 @@ export const drawingsQuery = {
   getConversionResults,
 
   getSelectedDrawingIds,
-  getAlLCalibratedDrawingScales
+  getAllCalibratedDrawingScales
 };
