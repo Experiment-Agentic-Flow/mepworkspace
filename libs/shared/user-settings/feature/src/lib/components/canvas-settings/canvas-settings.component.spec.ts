@@ -22,6 +22,9 @@ describe('CanvasSettingsComponent', () => {
   const stateServiceStub = {
     get enableAddersElevationFeature$() {
       return of(true);
+    },
+    get enableShowOnDrawingFeature$() {
+      return of(true);
     }
   };
   
