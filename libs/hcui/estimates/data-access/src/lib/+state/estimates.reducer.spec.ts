@@ -412,7 +412,8 @@ describe('Estimates Reducer', () => {
       estimateList: [{ id: 'id1', name: 'estimate1', laborUnits: LaborUnits.UKLabour }],
     };
 
-    const result = estimatesReducer(<any>state, new LoadEstimates());
+    const isNewEstimatesFeatureEnabled = false;
+    const result = estimatesReducer(<any>state, new LoadEstimates(isNewEstimatesFeatureEnabled));
 
     expect(result.loaded).toBeFalsy();
   });
@@ -422,7 +423,8 @@ describe('Estimates Reducer', () => {
       estimateLaborChangeSaving: true
     };
 
-    const result = estimatesReducer(<any>state, new LoadEstimates());
+    const isNewEstimatesFeatureEnabled = false;
+    const result = estimatesReducer(<any>state, new LoadEstimates(isNewEstimatesFeatureEnabled));
 
     expect(result.estimateLaborChangeSaving).toBeFalsy();
   });

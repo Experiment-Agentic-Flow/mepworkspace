@@ -3,7 +3,8 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 import { PolarSettings } from '@hcworkspace/data-models/estimate-models';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-
+import { StateService } from '../../application-services/state.service';
+import { Observable } from 'rxjs';
 @Component({
   selector: 'mep-polar-settings',
   templateUrl: './polar-settings.component.html',
@@ -24,8 +25,14 @@ export class PolarSettingsComponent implements OnChanges {
 
   @Input() polarSettingsViewModel: PolarSettings;
   @Output() polarSettingsChanged: EventEmitter<any> = new EventEmitter();
-
-  constructor(public formBuilder: FormBuilder, private translocoService: TranslocoService) { }
+  enablePolarModeFeature$: Observable<boolean>;
+  constructor(
+    public formBuilder: FormBuilder, 
+    private translocoService: TranslocoService, 
+    private stateService: StateService
+  ) {
+    this.enablePolarModeFeature$ = this.stateService.enablePolarModeSettingsfeature$;
+  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.polarSettingsViewModel?.currentValue) {

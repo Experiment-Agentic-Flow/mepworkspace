@@ -72,12 +72,12 @@ describe('Graphical Takeoff', () => {
 
       expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('1810173');
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('PA 1810173 Plastic Box FB');
-      expect(await _auditTrailPage.ReturnSizeText(2)).toBe('SizeAfter');
+      expect(await _auditTrailPage.ReturnSizeText(0)).toBe('SizeAfter');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('0.00');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('0.00');
-      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('0.000');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.000');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('0.00');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.000');
@@ -106,12 +106,12 @@ describe('Graphical Takeoff', () => {
 
       expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('52171-1');
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('4" Square Box 1" KO');
-      expect(await _auditTrailPage.ReturnSizeText(2)).toBe('2-1/8" D');
+      expect(await _auditTrailPage.ReturnSizeText(0)).toBe('2-1/8" D');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('1,442.97');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('1,442.97');
-      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('23.000');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('23.000');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('57.72');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.920');
@@ -138,12 +138,12 @@ describe('Graphical Takeoff', () => {
 
       expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('LTA200-50');
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Conduit - LFMC Aluminum Gray');
-      expect(await _auditTrailPage.ReturnSizeText(2)).toBe('2"');
+      expect(await _auditTrailPage.ReturnSizeText(0)).toBe('2"');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('53.48');
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('0.00');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('0.00');
-      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('15.800');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('15.800');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('0.00');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('8.450');
