@@ -124,6 +124,7 @@ export class CreateEstimateComponent implements OnInit {
     } else {
       this.currentLaborUnit = this.isMechanicalNA ? LaborUnits.MCAALabor : LaborUnits.TrimbleLabor;
     }
+    this.estimateForm.get('measurementUnits').setValue(this.selectedMeasuringUnit);
   }
 
   onShown() {
@@ -146,16 +147,16 @@ export class CreateEstimateComponent implements OnInit {
   }
 
   mapFormFieldsToViewModel() {
-    this.estimateViewModel.name = this.name;
-    this.estimateViewModel.estimateid = this.estimateId;
+    this.estimateViewModel.name = this.estimateForm.get('estimateName').value;
+    this.estimateViewModel.estimateid = this.estimateForm.get('estimateId').value;
     this.estimateViewModel.industry = this.industry;
     this.estimateViewModel.region = this.region;
     this.estimateViewModel.laborUnits = this.currentLaborUnit;
     this.estimateViewModel.mcaaLaborChosen = this.currentLaborUnit === LaborUnits.MCAALabor;
     this.estimateViewModel.currency = this.getCurrencyBasedOnLabor(this.currentLaborUnit);
     this.estimateViewModel.status = this.currentStatus.type as estimateStatus;
-    this.estimateViewModel.measurementSystem = MeasurementSystem[this.selectedMeasuringUnit];
-    this.estimateViewModel.dueDate = this.dateValue;
+    this.estimateViewModel.measurementSystem = this.estimateForm.get('measurementUnits').value as MeasurementSystem;
+    this.estimateViewModel.dueDate = this.estimateForm.get('submitDate').value;
     this.estimateViewModel.version = 2;
   }
 
