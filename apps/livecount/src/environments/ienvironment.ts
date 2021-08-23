@@ -18,6 +18,7 @@ export interface IEnvironment {
   readonly productSKUs: Product[];
   readonly trialproductSKUs: Product[];
   readonly licenseURIv2: string;
+  readonly estimateDataURI: string;
   readonly estimateURI: string;
   readonly drawingsURI: string;
   readonly drawingConvertURI: string;
@@ -65,6 +66,7 @@ export class IEnvironmentTest implements IEnvironment {
   trialproductSKUs = null;
   licenseURIv2 = null;
 
+  estimateDataURI = null;
   estimateURI = null;
   drawingsURI = null;
   drawingConvertURI = null;
