@@ -978,6 +978,21 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [
+            <any>{ sizes: '1', quantity: 10 },
+            <any>{ sizes: '1', quantity: 20 },
+            <any>{ sizes: '2', quantity: 10 },
+          ],
+        },
+      });
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }])},
+      };
       fixture.detectChanges();
 
       let buttonIsDisabled = false;
@@ -993,6 +1008,21 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [
+            <any>{ sizes: '1', quantity: 10 },
+            <any>{ sizes: '1', quantity: 20 },
+            <any>{ sizes: '2', quantity: 10 },
+          ],
+        },
+      });
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }])},
+      };
       fixture.detectChanges();
 
       let buttonIsDisabled = false;
@@ -1008,6 +1038,21 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [
+            <any>{ sizes: '1', quantity: 10 },
+            <any>{ sizes: '1', quantity: 20 },
+            <any>{ sizes: '2', quantity: 10 },
+          ],
+        },
+      });
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }])},
+      };
       fixture.detectChanges();
 
       const translateService = TestBed.inject(TranslocoService);
@@ -1024,6 +1069,21 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [
+            <any>{ sizes: '1', quantity: 10 },
+            <any>{ sizes: '1', quantity: 20 },
+            <any>{ sizes: '2', quantity: 10 },
+          ],
+        },
+      });
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }])},
+      };
       fixture.detectChanges();
 
       const translateService = TestBed.inject(TranslocoService);
@@ -1056,6 +1116,21 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [
+            <any>{ sizes: '1', quantity: 10 },
+            <any>{ sizes: '1', quantity: 20 },
+            <any>{ sizes: '2', quantity: 10 },
+          ],
+        },
+      });
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }])},
+      };
       const stateService = TestBed.inject(StateService);
       stateService.featureLineItemAttachments$ = of(false);
       fixture.detectChanges();
@@ -1078,7 +1153,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
           data: [<any>{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }],
         },
       });
-      component.isAlive = false;
+      component.isAlive = true;
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }])},
+      };
       component.hasGraphicalTakeoff = false;
       const stateService = TestBed.inject(StateService);
       stateService.featureLineItemAttachments$ = of(true);
@@ -1112,12 +1191,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       fixture.detectChanges();
       component.mepGrid.dxGrid = <any>{
-        instance: <any>{
-          getRowIndexByKey: (key: string) => 1,
-          deleteRow: jasmine.createSpy('deleteRow'),
-          deselectAll: jasmine.createSpy('deselectAll'),
-          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
-        },
+        instance: <any>{getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }])},
       };
 
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '123456' }] });
