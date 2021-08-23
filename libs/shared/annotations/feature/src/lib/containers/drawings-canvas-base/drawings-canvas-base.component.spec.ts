@@ -25,13 +25,15 @@ import { CreateWorkspacePopupComponent } from '../../components/create-workspace
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { Guid } from 'guid-typescript';
 import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
+import { ScalesService } from '../../services/scales.service';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
   let fixture: ComponentFixture<DrawingsCanvasBaseComponent>;
   let stateService: StateService;
   let annotationsFacade: AnnotationsFacade;
-
+  let scalesService: ScalesService;
+  
   @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
@@ -220,6 +222,30 @@ describe('DrawingsCanvasBaseComponent', () => {
       toggleManageWbsSlider() { },
     };
 
+    scalesService = <any>{
+      scales$: of([]),
+      selectedScale$: of({
+        id: 'scale1',
+        name: "1' = 10 feet",
+        screenLength: 1.0,
+        scaleType: 'Engineering',
+        screenUoM: {
+          id: '5786b056abcf3357ba547080',
+          name: 'Inches',
+          abbreviation: 'In',
+          isMetric: false,
+        },
+        drawingLength: 10.0,
+        drawingUoM: {
+          id: '57868145abcf3357ba547073',
+          name: 'Feet',
+          abbreviation: 'ft',
+          isMetric: false,
+        },
+        order: 200,
+      }),
+    };
+
     annotationsFacade = <any>{
       annotationGroups$: of([]),
       flattenedAnnotations$: of([]),
@@ -236,6 +262,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       isAnnotationScaleUpdated$: of(),
       updateAnnotationsScale() { }
     };
+
     await TestBed.configureTestingModule({
       declarations: [
         DrawingsCanvasBaseComponent,
@@ -253,7 +280,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: ToolsService, useFactory: () => toolsServiceStub },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
         { provide: StateService, useFactory: () => stateService },
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacade }
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
+        { provide: ScalesService, useFactory: () => scalesService }
       ]
     }).compileComponents();
   });
@@ -271,7 +299,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   it('scales$ should be stateService.allScales$', () => {
     // must be defined for use in template
-    expect(component.scales$).toBe(stateService.scales$);
+    expect(component.scales$).toBe(scalesService.scales$);
   });
 
   it('should create', () => {
