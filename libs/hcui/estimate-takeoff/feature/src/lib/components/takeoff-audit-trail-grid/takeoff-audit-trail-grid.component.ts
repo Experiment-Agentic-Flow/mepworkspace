@@ -139,7 +139,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDuplicateActionToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => (rows.length !== 1))),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length !== 1)),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
@@ -207,11 +207,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.mepGrid.dxGrid.instance.columnOption('workBreakdown1', 'visible', false);
       }
     });
-    this.stateService.featureLineItemAttachments$.pipe(takeWhile(() => this.isAlive)).subscribe((featureLineItemAttachments) => {
-      if (!featureLineItemAttachments) {
-        this.mepGrid.dxGrid.instance.columnOption('attachments', 'visible', false);
-      }
-    });
+    this.stateService.featureLineItemAttachments$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((featureLineItemAttachments) => {
+        if (!featureLineItemAttachments) {
+          this.mepGrid.dxGrid.instance.columnOption('attachments', 'visible', false);
+        }
+      });
   }
 
   onOptionChanged(e) {
@@ -242,12 +244,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   duplicateSelectedRow() {
-    this.selectedRows.pipe(
-      take(1)
-    )
-    .subscribe((selectedRowsData)=> { 
-      this.duplicateSelectedRowClicked.emit(selectedRowsData[0]);
-    }); 
+    this.duplicateSelectedRowClicked.emit(this.selectedRows.value[0]);
   }
 
   onEditorPreparing(e) {
