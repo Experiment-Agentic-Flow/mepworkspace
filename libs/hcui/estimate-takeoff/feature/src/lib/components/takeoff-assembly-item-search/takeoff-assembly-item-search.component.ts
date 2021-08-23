@@ -113,14 +113,20 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemAdded$
-      .pipe(withLatestFrom(this.stateService.selectedEstimateId$, this.stateService.contentProviders$))
-      .subscribe(([addedItem, selectedEstimateId, contentProviders]) => {
+      .pipe(withLatestFrom(
+        this.stateService.selectedEstimateId$, 
+        this.stateService.contentProviders$,
+        this.stateService.selectedDrawing$
+      ))
+      .subscribe(([addedItem, selectedEstimateId, contentProviders, selectedDrawing]) => {
         const addedItemCasted = addedItem as any;
         const creationConfig: EstimateLineItemCreationConfig = {
           itemId:
             addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
           estimateId: selectedEstimateId,
           contentProvider: this.getContentProvider(addedItem, contentProviders),
+          drawingId: selectedDrawing?.id ?? selectedEstimateId,
+          drawingName: selectedDrawing?.name
         };
         this.isSpinnerVisible = true;
         this.estimateItemService.addAssemblyItem(creationConfig).subscribe(
