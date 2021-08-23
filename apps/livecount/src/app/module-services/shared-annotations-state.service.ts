@@ -8,7 +8,7 @@ import { DrawingsStateService } from './drawings-state.service';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { distinctUntilChanged, map } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -30,8 +30,6 @@ export class SharedAnnotationStateService extends StateService {
   featureFlagData$: Observable<FeatureToggleData>;
   featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
   enableNewScales$: Observable<boolean>;
-  scales$: Observable<Scale[]>;
-  selectedScale$: Observable<Scale>;
 
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
@@ -71,54 +69,6 @@ export class SharedAnnotationStateService extends StateService {
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
     const environmentFeatures = environment.features;
     this.enableNewScales$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales));
-    this.scales$ = combineLatest([
-      this.allScales$,
-      this.allNewScales$,
-      this.allCalibratedScales$,
-      this.selectedDrawing$,
-      this.enableNewScales$,
-    ]).pipe(
-      distinctUntilChanged(),
-      map(([oldScales, newScales,  calibratedScales, drawing, isNewScalesFeatureEnabled]) =>
-        {
-          if (!isNewScalesFeatureEnabled) {
-            return [...oldScales];  //Remember: oldScales have calibrated scales in them!
-          }
-
-          const isScaleFoundInNewScalesList = [...newScales, ...calibratedScales].some(scale => scale.id === drawing?.scaleId);
-
-          // Is the scale set via new method?
-          const isNewScaleSet = isScaleFoundInNewScalesList && drawing?.scaleId === drawing?.scale?.id;
-
-          const orphanedOldScale = oldScales.find(x => x.id === drawing?.scaleId);
-
-          if (!isNewScaleSet && drawing?.scaleId && orphanedOldScale ) {
-            // If scale not set with the new method and the drawing has a scale id which is not present in the 'new scales list' then
-            // extract the orphaned scale from oldScales and append it to the list.
-            return [...newScales, orphanedOldScale, ...calibratedScales]
-          }
-          //The scale set on the drawing has been deleted from the new scales list
-          if (!isScaleFoundInNewScalesList && drawing?.scale) {
-            return [...newScales, drawing.scale, ...calibratedScales]
-          }
-
-          return [...newScales, ...calibratedScales];
-        }
-      )
-    );
-
-    this.selectedScale$ = combineLatest([
-      this.selectedDrawing$,
-      this.activeDrawingScale$,
-      this.enableNewScales$
-    ]).pipe(
-      map(([selectedDrawing, activeDrawingScale, newScalesEnabled]) =>{
-        if(newScalesEnabled && selectedDrawing?.scale) {
-          return selectedDrawing.scale;
-        }
-        return activeDrawingScale;
-      })
-    );
   }
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {
