@@ -21,6 +21,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   duplicateItem: EstimateLineItem;
   
   @Input() hasGraphicalTakeoff: boolean;
+  @Input() duplicatePanelTopPosition: string = '85px'; // fullscreen default to open below application menu bar and tabs menu bar.
 
   @Output() removeRow = new EventEmitter<any>();
 
