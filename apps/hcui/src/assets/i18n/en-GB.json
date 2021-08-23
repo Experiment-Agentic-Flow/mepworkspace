@@ -819,6 +819,8 @@
       "failureDelete": "Failed to delete from Estimate"
     },
     "duplicateItem": {
+      "cancel": "Cancel",
+      "duplicate": "Duplicate",
       "duplicateItem": "Duplicate Item"
     },
     "insertItem": {
