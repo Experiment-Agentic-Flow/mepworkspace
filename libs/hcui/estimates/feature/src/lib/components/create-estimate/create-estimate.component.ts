@@ -1,11 +1,11 @@
-import { take } from 'rxjs/operators';
-import { locale } from 'devextreme/localization';
-import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from '../../application-services/state.service';
-import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
-import { Currency } from '@hcworkspace/utils-common';
-import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef, OnDestroy, Type } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
+import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef, OnDestroy, Type } from '@angular/core';
+import { Currency } from '@hcworkspace/utils-common';
+import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '../../application-services/state.service';
+import { TranslocoService } from '@ngneat/transloco';
+import { locale } from 'devextreme/localization';
+import { take } from 'rxjs/operators';
 import {
   draft,
   EstimatesFacade,

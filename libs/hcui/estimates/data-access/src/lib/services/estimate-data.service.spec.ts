@@ -1,11 +1,11 @@
-import { TestBed, inject } from '@angular/core/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { EstimatesConfig } from '../config/estimatesConfig';
 import { Currency } from '@hcworkspace/utils-common';
-import { draft, Estimate } from '../models/estimate';
-import { DuplicateEstimateViewModel } from './../models/estimate';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DuplicateEstimateViewModel } from './../models/estimate';
 import { EstimateDataService } from './estimate-data.service';
+import { EstimatesConfig } from '../config/estimatesConfig';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { TestBed, inject } from '@angular/core/testing';
+import { draft, Estimate } from '../models/estimate';
 
 describe('EstimateDataService', () => {
   let httpTestingController: HttpTestingController;

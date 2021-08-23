@@ -1,18 +1,23 @@
-import { MockService } from 'ng-mocks';
-import { EstimateService } from '../services/estimate.service';
-import { TestBed } from '@angular/core/testing';
-
-import { Observable, of } from 'rxjs';
-
-import { EffectsModule } from '@ngrx/effects';
-import { Store, StoreModule } from '@ngrx/store';
-import { provideMockActions } from '@ngrx/effects/testing';
-
-import { NxModule } from '@nrwl/angular';
 import { DataPersistence } from '@nrwl/angular';
-import { hot, cold } from '@nrwl/angular/testing';
-
+import { DiscriminatorIndustry, LaborUnits } from '@hcworkspace/data-models/estimate-models';
+import { DuplicateEstimateViewModel, Estimate } from '../models';
+import { EffectsModule } from '@ngrx/effects';
+import { EstimateDataService } from '../services/estimate-data.service';
+import { EstimateService } from '../services/estimate.service';
 import { EstimatesEffects } from './estimates.effects';
+import { EstimatesFacade } from './estimates.facade';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { MockService } from 'ng-mocks';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { NxModule } from '@nrwl/angular';
+import { Observable, of } from 'rxjs';
+import { Store, StoreModule } from '@ngrx/store';
+import { TestBed } from '@angular/core/testing';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+import { Type } from '@angular/core';
+import { hot, cold } from '@nrwl/angular/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
 import {
   LoadEstimates,
   EstimatesLoaded,
@@ -38,15 +43,6 @@ import {
   ChangeLaborSavingStatus,
   RevertEditedEstimateLaborUnits,
 } from './estimates.actions';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { DuplicateEstimateViewModel, Estimate } from '../models';
-import { ToastService } from '@hcworkspace/utils-common';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { TranslocoService } from '@ngneat/transloco';
-import { EstimatesFacade } from './estimates.facade';
-import { DiscriminatorIndustry, LaborUnits } from '@hcworkspace/data-models/estimate-models';
-import { EstimateDataService } from '../services/estimate-data.service';
-import { Type } from '@angular/core';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;

@@ -1,13 +1,17 @@
-import { EstimateDataService } from './../services/estimate-data.service';
-import { EstimatesFacade } from './estimates.facade';
-import { Injectable } from '@angular/core';
-import { Effect } from '@ngrx/effects';
+import { Action } from '@ngrx/store';
 import { DataPersistence } from '@nrwl/angular';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Effect } from '@ngrx/effects';
+import { EstimateDataService } from './../services/estimate-data.service';
+import { EstimateService } from '../services/estimate.service';
+import { EstimatesFacade } from './estimates.facade';
+import { EstimatesState } from './estimates.reducer';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
 import { map, mergeMap, mapTo } from 'rxjs/operators';
-import { EstimatesState } from './estimates.reducer';
-import { EstimateService } from '../services/estimate.service';
-
 import {
   LoadEstimates,
   EstimatesLoaded,
@@ -35,11 +39,6 @@ import {
   LaborUnitsChanged,
   RevertEditedEstimateLaborUnits,
 } from './estimates.actions';
-import { HttpErrorResponse } from '@angular/common/http';
-import { ToastService } from '@hcworkspace/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Action } from '@ngrx/store';
 
 @Injectable()
 export class EstimatesEffects {
