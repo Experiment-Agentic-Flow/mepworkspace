@@ -28,7 +28,8 @@ export class DrawingTabComponent implements OnInit{
 
   drawingSearchText;
   isUploadDrawingModalVisible = false;
-  showLiveCountFeatures: boolean = false;
+  showLiveCountFeatures = false;
+  enableNewScales$ = this.stateService.enableNewScales$;
 
   constructor( private translocoService: TranslocoService, private stateService: StateService){
   }
@@ -39,7 +40,15 @@ export class DrawingTabComponent implements OnInit{
     });
   }
 
-  onDeleteClicked(item, $event){
+  getScaleStringById(scaleId){
+    const foundScale = this.allScales.find(x => x.id === scaleId);
+    if (foundScale) {
+      return foundScale.name;
+    }
+    return this.translocoService.translate('takeoff.drawingScale.noScale');
+  }
+
+    onDeleteClicked(item, $event){
     const drawing : DrawingListModel = item;
     this.deleteDrawing.emit(drawing);
     $event.stopPropagation();

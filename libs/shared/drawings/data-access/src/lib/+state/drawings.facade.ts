@@ -42,7 +42,7 @@ export class DrawingsFacade {
 
   activeDrawingScale$ = this.store.select(drawingsQuery.getActiveDrawingScale);
 
-  allCalibratedDrawingScales$ = this.store.select(drawingsQuery.getAlLCalibratedDrawingScales);
+  allCalibratedDrawingScales$ = this.store.select(drawingsQuery.getAllCalibratedDrawingScales);
 
   selectedId$ = this.store.select(drawingsQuery.getSelectedId);
 
