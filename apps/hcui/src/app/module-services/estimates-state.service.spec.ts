@@ -84,7 +84,7 @@ describe('EstimatesStateService', () => {
     expect(wbsFacade.resetLastUserWbsNode).toHaveBeenCalled();
   });
 
-  describe('getRegionalWbsReferenceDataByTierAndIndustry', () => {
+  describe('estimateWbsTrees$', () => {
     it('should set estimateWbsTrees$ with the object returned from getRegionalWbsReferenceDataByTierAndIndustry selector when featureWBS$ is true', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureWBS$').and.returnValue(of(true));
@@ -94,7 +94,7 @@ describe('EstimatesStateService', () => {
       spyOnProperty(appSettingsFacade, 'industry$').and.returnValue(of('Mechanical'));
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      const expectedWbsTrees = <any>{ industry: 'Mechanical', region: 'UK', tier: 'Base' };
+      const expectedWbsTrees = <WbsReferenceData[]>[{ industry: 'Mechanical', region: 'UK', tier: 'Base', treeId: 'treeId' }];
       const spyOnGetRegionalWbsReferenceData = spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTierAndIndustry').and.returnValue(
         of(expectedWbsTrees)
       );

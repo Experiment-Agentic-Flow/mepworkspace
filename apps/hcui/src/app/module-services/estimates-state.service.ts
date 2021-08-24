@@ -89,7 +89,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
           tier = Tier.Pro;
         }
 
-        let wbsFilter: WbsTreeFilter = {
+        const wbsFilter: WbsTreeFilter = {
           industry: industry,
           region: region,
           tier: tier
