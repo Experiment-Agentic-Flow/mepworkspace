@@ -1,11 +1,12 @@
 import { Action } from '@ngrx/store';
 import { Scale } from '../models/scale-model';
 import { Drawing } from '../models/drawing-model';
-import { UnitOfMeasure } from '../models/uom-model';
+
 import { UploadRequestResponse } from '../models/upload-request-response';
 import { UploadRequest } from '../models/upload-request';
 import { HttpEvent } from '@angular/common/http';
 import { Page } from '../models/conversion-result';
+import { UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 
 export enum DrawingsActionTypes {
   // This action is dispatched by ngrx on boostrap

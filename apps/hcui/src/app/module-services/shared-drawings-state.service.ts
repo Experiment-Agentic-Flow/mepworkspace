@@ -3,7 +3,8 @@ import { Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/shared/drawings/feature';
 import { TakeoffService } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { map } from 'rxjs/operators';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access'
+import { environment } from '../../environments/environment';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Injectable({ providedIn: 'root' })
@@ -12,16 +13,19 @@ export class SharedDrawingsStateService extends StateService {
   enableMultiSelection$: Observable<boolean> = of(false);
   enableReordering$: Observable<boolean> = of(false);
   enableNewDrawingList$: Observable<boolean>;
+  enableNewScales$: Observable<boolean>;
   userId$: Observable<string>;
-  
-  constructor( 
+
+  constructor(
     private takeoffService: TakeoffService,
     private licenseFacade:LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade 
   ) {
     super();
+    const environmentFeatures = environment.features;
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
+    this.enableNewScales$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales));
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
