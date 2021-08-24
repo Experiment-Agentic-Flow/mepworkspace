@@ -128,7 +128,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     // Assert
     expect(effects.pollDistribution).toBeObservable(
       hot('b', {
-        b: statusActions.PollDistributionProgress(),
+        b: statusActions.PollDistributionFinished(),
       })
     );
 
@@ -162,7 +162,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     // Assert
     expect(effects.pollDistribution).toBeObservable(
       hot('b', {
-        b: statusActions.PollDistributionProgress(),
+        b: statusActions.PollDistributionFinished(),
       })
     );
 
@@ -197,7 +197,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     // Assert
     expect(effects.pollDistribution).toBeObservable(
       hot('b', {
-        b: statusActions.PollDistributionProgress(),
+        b: statusActions.PollDistributionFinished(),
       })
     );
 
@@ -228,7 +228,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     // Assert
     expect(effects.pollDistribution).toBeObservable(
       hot('b', {
-        b: statusActions.PollDistributionProgress(),
+        b: statusActions.PollDistributionFinished(),
       })
     );
 
@@ -238,7 +238,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     );
   });
 
-  it('PollDistributionStatusSuccess should dispatch PollDistributionProgress', () => {
+  it('PollDistributionStatusSuccess should dispatch PollDistributionFinished', () => {
     // Arrange
     const effects = TestBed.inject<HangersStatusEffects>(HangersStatusEffects);
     const controller = TestBed.inject<ClientController>(ClientController);
@@ -263,7 +263,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
       })
     );
     effects.pollDistribution.subscribe(() =>
-      expect(spyDispatch).toHaveBeenCalledWith(statusActions.PollDistributionProgress())
+      expect(spyDispatch).toHaveBeenCalledWith(statusActions.PollDistributionFinished())
     );
     expect(spyUiControllerApplyModel).toHaveBeenCalledTimes(1);
   });

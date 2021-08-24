@@ -6,6 +6,7 @@ import { initialHangersState, hangersReducer } from './hangers.reducer';
 import * as initActions from './hangers-initialize.actions';
 import * as statusActions from './hangers-status.actions';
 import * as startActions from './hangers-start.actions';
+import * as applyModelActions from './hangers-apply-model.actions';
 import { Table } from '../models/table.model';
 
 describe('ReducerTests', () => {
@@ -166,5 +167,33 @@ describe('ReducerTests', () => {
 
     // Assert
     expect(newState.progressStatus).toBe(progressStatus);
+  });
+
+  it('StartApplyModel reducer test', () => {
+    // Arrange
+    const spinnerLabel = 'Dummy-spinnerLabel';
+    const spinnerVisible = true;
+    const action = applyModelActions.StartApplyModel({spinnerLabel:spinnerLabel, spinnerVisible: spinnerVisible});
+
+    // Act
+    const newState = hangersReducer(initialHangersState, action);
+
+    // Assert
+    expect(newState.spinnerLabel).toBe(spinnerLabel);
+    expect(newState.spinnerVisible).toBe(spinnerVisible);
+  });
+
+  it('ApplyModelFinished reducer test', () => {
+    // Arrange
+    const spinnerLabel = 'Dummy-spinnerLabel';
+    const spinnerVisible = true;
+    const action = applyModelActions.ApplyModelFinished({spinnerLabel:spinnerLabel, spinnerVisible: spinnerVisible});
+
+    // Act
+    const newState = hangersReducer(initialHangersState, action);
+
+    // Assert
+    expect(newState.spinnerLabel).toBe(spinnerLabel);
+    expect(newState.spinnerVisible).toBe(spinnerVisible);
   });
 });
