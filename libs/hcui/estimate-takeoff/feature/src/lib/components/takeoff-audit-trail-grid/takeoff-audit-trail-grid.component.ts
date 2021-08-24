@@ -49,6 +49,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Input() hasGraphicalTakeoff: boolean;
 
   @Output() removeRow = new EventEmitter<any>();
+  @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() showAttachments = new EventEmitter<any>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -158,29 +159,29 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       },
       {
         ...defaultDuplicateToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length !== 1)),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
             map((rows) =>
-              rows?.length > 0
+              rows.length > 0
                 ? this.translocoService.translate('estimateTakeoff.duplicateButtonTooltip')
                 : this.translocoService.translate('estimateTakeoff.DisabledDuplicateButtonTooltip')
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.duplicateEstimate();
+          this.duplicateSelectedRow();
         },
         visible: this.isDuplicateRowAuditTrail,
       },
       {
         ...defaultDeleteToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
             map((rows) =>
-              rows?.length > 0
+              rows.length > 0
                 ? this.translocoService.translate('estimateTakeoff.deleteButtonTooltip')
                 : this.translocoService.translate('estimateTakeoff.selectItemToDeleteAuditTrailButtonTooltip')
             )
@@ -229,11 +230,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.mepGrid.dxGrid.instance.columnOption('workBreakdown1', 'visible', false);
       }
     });
-    this.stateService.featureLineItemAttachments$.pipe(takeWhile(() => this.isAlive)).subscribe((featureLineItemAttachments) => {
-      if (!featureLineItemAttachments) {
-        this.mepGrid.dxGrid.instance.columnOption('attachments', 'visible', false);
-      }
-    });
+    this.stateService.featureLineItemAttachments$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((featureLineItemAttachments) => {
+        if (!featureLineItemAttachments) {
+          this.mepGrid.dxGrid.instance.columnOption('attachments', 'visible', false);
+        }
+      });
   }
 
   onOptionChanged(e) {
@@ -245,7 +248,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   onSelectionChanged(e) {
-    this.selectedRows.next(e.selectedRowsData);
+    this.selectedRows.next(e.selectedRowsData || []);
   }
 
   deleteSelectedRow() {
@@ -263,6 +266,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
   }
 
+  duplicateSelectedRow() {
+    this.duplicateSelectedRowClicked.emit(this.selectedRows.value[0]);
+  }
+  
   openAttachmentsPanel() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
