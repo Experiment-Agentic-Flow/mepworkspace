@@ -356,22 +356,6 @@ describe('TakeoffAddItemComponent', () => {
       const sizeDropdown = fixture.debugElement.query(By.directive(NgSelectComponent));
       expect(sizeDropdown).toBeNull();
     });
-
-    // it('should set size details to selected estimate line item if you select a size from dropdown', () => {
-    //   const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-    //   const component = fixture.componentInstance;
-    //   component.estimateLineItem = <any>{ itemId: 'Item Id' };
-    //   component.sizes = ['size 1', 'size 2'];
-    //   component.isOpen = true;
-    //   fixture.detectChanges();
-
-    //   spyOn(component.sizeChanged, 'emit');
-
-    //   const sizeDropdown = fixture.debugElement.query(By.directive(NgSelectComponent)).injector.get(NgSelectComponent);
-    //   sizeDropdown.changeEvent.emit('size 1');
-
-    //   expect(component.sizeChanged.emit).toHaveBeenCalledWith('size 1');
-    // });
   });
 
   describe('SizeString', () => {
