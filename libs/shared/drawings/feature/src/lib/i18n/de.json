@@ -45,6 +45,7 @@
     "uploaded": "Hochgeladen",
     "uploadDrawing": "Zeichnung hochladen",
     "dateFormat": "dd.MM.yyyy",
-    "search": "Suchen"
+    "search": "Suchen",
+    "drawingNameRequired": "Der Zeichnungsname ist erforderlich"
   }
 }
