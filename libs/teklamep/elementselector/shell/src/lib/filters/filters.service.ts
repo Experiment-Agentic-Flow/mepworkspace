@@ -7,7 +7,7 @@ import { Observable, of } from 'rxjs';
 
 import * as util from '@hcworkspace/teklamep/elementselector/util';
 import { FilterItem } from '@hcworkspace/teklamep/shared/data-access-msds';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { OpenMode, Discipline, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { RoundShape, ductCategories, pipeCategories } from '@hcworkspace/teklamep/elementselector/util';
 
 @Injectable({
@@ -18,9 +18,11 @@ export class FiltersService {
 
   loadCategories(discipline: string, currentShape: FilterItem): Observable<any> {
     let categoriesList = null;
-    if (UserConfig.Category && UserConfig.Category === UserConfig.OpenMode) {
+    if (UserConfig.OpenMode == OpenMode.ForFlowpaths) {
       const fittingsMap =
-        discipline === UserConfig.PipeDiscipline || currentShape.name === RoundShape ? pipeCategories : ductCategories;
+        discipline === Discipline.Piping || currentShape.name === RoundShape
+          ? pipeCategories
+          : ductCategories;
       categoriesList = Array.from(fittingsMap.keys());
     } else {
       categoriesList = util.shapes.get(currentShape.id);
