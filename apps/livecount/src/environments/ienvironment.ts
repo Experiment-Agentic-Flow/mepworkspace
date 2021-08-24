@@ -44,6 +44,9 @@ interface IEnvironmentFeatures {
   dimensionTool: boolean;
   highlighterTool: boolean;
   rectangularWorkspaceTool: boolean;
+  showOnDrawing: boolean;
+  polarModeSettings: boolean;
+  symbolPoints: boolean;
   polygonWorkspaceTool: boolean;
   manualCountTool: boolean;
   lengthTool: boolean;
