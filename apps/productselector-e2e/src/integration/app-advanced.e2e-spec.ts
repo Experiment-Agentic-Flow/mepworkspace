@@ -788,7 +788,7 @@ describe('Product Selector Advanced - pump category', async () => {
     await browser.driver.manage().window().maximize();
   });
   beforeEach(async () => {
-    await page.navigateTo(accessToken, 'pump');
+    await page.navigateTo(accessToken, 'forpumps');
     await browser.waitForAngular();
     await browser.driver.sleep(sleepTime * 2);
   });
