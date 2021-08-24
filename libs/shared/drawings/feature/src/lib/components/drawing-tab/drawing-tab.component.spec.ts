@@ -89,7 +89,7 @@ describe('DrawingTabComponent', () => {
     const translateSpy = spyOn(translocoService, 'translate');
     translateSpy.withArgs('takeoff.drawingScale.noScale').and.returnValue('No Scale');
     translateSpy.and.callThrough();
-    
+
     expect(component.getScaleStringById('fake scale')).toEqual("No Scale");
   });
 
@@ -100,7 +100,7 @@ describe('DrawingTabComponent', () => {
       const selectedDrawingChangedSpy = spyOn(component.selectedDrawingChanged, 'emit');
       const expected = { id: "id2", name: "abc" };
       component.onSelectedDrawingChanged(expected);
-  
+
       expect(selectedDrawingChangedSpy).toHaveBeenCalledWith(expected);
     });
 
@@ -110,7 +110,7 @@ describe('DrawingTabComponent', () => {
       const selectedDrawingChangedSpy = spyOn(component.selectedDrawingChanged, 'emit');
       const expected = { id: "notadrawing", name: "not a drawing" };
       component.onSelectedDrawingChanged(expected);
-  
+
       expect(selectedDrawingChangedSpy).not.toHaveBeenCalled();
     });
   });
@@ -119,9 +119,9 @@ describe('DrawingTabComponent', () => {
     it('should detect if the drawing upload modal is open and prevent being closed', () => {
       const openSpy = spyOn(component.drawingsSelect, 'open');
       component.isUploadDrawingModalVisible = true;
-  
+
       component.onCloseDrawingSelect();
-  
+
       expect(openSpy).toHaveBeenCalled();
     });
 
@@ -129,9 +129,9 @@ describe('DrawingTabComponent', () => {
       const clearSpy = spyOn(component, 'clearDrawingSearch');
       component.isUploadDrawingModalVisible = false;
       component.drawingSearchText = "hamburger";
-  
+
       component.onCloseDrawingSelect();
-  
+
       expect(clearSpy).toHaveBeenCalled();
     });
   });
@@ -154,7 +154,7 @@ describe('DrawingTabComponent', () => {
     component.onDeleteClicked(
         new DrawingListModel({name: "test"} as Drawing), {stopPropagation: function(){}}
     );
-   
+
     expect(deleteDrawingSpy).toHaveBeenCalledWith(
       new DrawingListModel({name: "test"} as Drawing)
     );
@@ -164,7 +164,7 @@ describe('DrawingTabComponent', () => {
     const uploadSpy = spyOn(component.fileUploadComplete, 'emit');
     const event = { response: {}, file: {} } as FileUploadedEvent<{ convertId: string }>;
     component.handleFileUploadComplete(event);
-   
+
     expect(uploadSpy).toHaveBeenCalledWith(event);
   });
 
@@ -174,7 +174,7 @@ describe('DrawingTabComponent', () => {
    // const stateSpy = spyOn(stateService, "clearSession");
     const event = { httpStatus: 401 } as FileUploadErrorEvent;
     component.handleFileUploadError(event);
-   
+
     expect(uploadSpy).toHaveBeenCalledWith(event);
   });
 
@@ -199,11 +199,11 @@ describe('DrawingTabComponent', () => {
     expect(component.drawingSearchText).toEqual(expected);
     expect(searchSpy).toHaveBeenCalledWith(expected);
   });
- 
+
   it('should add lcFeatures configuration from the feature flag data', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.lcFeatures$ = of(true);
-    
+
     fixture = TestBed.createComponent(DrawingTabComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -215,7 +215,7 @@ describe('DrawingTabComponent', () => {
   it('should not load new tab button if lcFeatures feature flag is turned off', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.lcFeatures$ = of(false);
-    
+
     fixture = TestBed.createComponent(DrawingTabComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -225,4 +225,3 @@ describe('DrawingTabComponent', () => {
   });
 
  });
- 

@@ -137,6 +137,27 @@
   </dx-tooltip>
 </div>
 
+<div *dxTemplate="let action of 'attachmentsAction'" id="attachmentsContainer" #attachmentsContainer>
+  <button
+    id="attachmentsButton"
+    type="button"
+    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
+    class="t-input-icon ticons ticons-attach_file action-icon"
+    (click)="onItemClicked('attachments', action)"
+  ></button>
+  <dx-tooltip
+    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
+    [target]="attachmentsContainer"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend"
+    (onShowing)="onShowing($event)"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
+    </div>
+  </dx-tooltip>
+</div>
+
 <div *dxTemplate="let action of 'dropDownButtonAction'" id="dropDownButtonContainer">
   <button
     class="btn btn-primary dropdown-button"

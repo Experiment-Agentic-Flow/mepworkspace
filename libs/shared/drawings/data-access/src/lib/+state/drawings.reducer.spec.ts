@@ -54,7 +54,8 @@ describe('Drawings Reducer', () => {
 
     const mockStateService: StateService = {
       selectedEstimateId$: of('estimate-id-1'),
-      isometricScale$: of(false)
+      isometricScale$: of(false),
+      enableNewScales$: of(false)
     };
 
     TestBed.configureTestingModule({
