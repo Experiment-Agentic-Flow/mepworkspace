@@ -4,22 +4,40 @@
 
 import { Injectable } from '@angular/core';
 
+export enum OpenMode {
+  /// Pipes and Ducts
+  ForFlowpaths = 'forflowpaths',
+  ///  Fittings
+  ForFittings = 'forfittings',
+  /// Valves
+  ForValves = 'forvalves',
+  /// Pumps
+  ForPumps = 'forpumps',
+  /// Equipment
+  ForEquipment = 'forequipment',
+}
+
+export enum Discipline {
+  /// Piping
+  Piping = 'Piping',
+  /// Ventilation
+  Ventilation = 'Ventilation',
+}
+
 @Injectable()
 export class UserConfig {
   private static readonly stringEmpty = '';
-  private static readonly categoryWPF = 'category';
-  private static readonly disciplineWPF = 'discipline';
-  private static category = UserConfig.stringEmpty;
-  private static discipline = UserConfig.stringEmpty;
+  private static readonly wpfOpenModeUrlParam = 'openMode';
+  private static readonly wpfDisciplineUrlParam = 'discipline';
+
+  private static openMode: string = OpenMode.ForFittings.toString();
+  private static discipline: string = Discipline.Piping.toString();
   private static editTrimbleId = UserConfig.stringEmpty;
   private static protractorTrimbleId = UserConfig.stringEmpty;
   private static protractorAccessToken = UserConfig.stringEmpty;
   private static accessToken = UserConfig.stringEmpty;
   private static inputObjectName = UserConfig.stringEmpty;
   private static resultBoundObjectName: string;
-
-  private static readonly openMode = 'flowpath';
-  private static readonly pipeDiscipline = 'Piping';
 
   static get StringEmpty(): string {
     return UserConfig.stringEmpty;
@@ -29,8 +47,8 @@ export class UserConfig {
     return UserConfig.editTrimbleId;
   }
 
-  static get Category(): string {
-    return UserConfig.category;
+  static get OpenMode(): string {
+    return UserConfig.openMode;
   }
 
   static get Discipline(): string {
@@ -47,14 +65,6 @@ export class UserConfig {
 
   static get ResultBoundObjectName(): string {
     return UserConfig.resultBoundObjectName;
-  }
-
-  static get OpenMode(): string {
-    return UserConfig.openMode;
-  }
-
-  static get PipeDiscipline(): string {
-    return UserConfig.pipeDiscipline;
   }
 
   static setBoundObject(params: URL): string {
@@ -75,12 +85,15 @@ export class UserConfig {
     const inputObjectParameter = 'input_object_name';
     const e2eTrimbleId = 'e2etrimbleid';
     const e2eAccessToken = 'e2etoken';
+
     this.inputObjectName = params.searchParams.get(inputObjectParameter)
       ? params.searchParams.get(inputObjectParameter)
       : UserConfig.stringEmpty;
-    this.category = params.searchParams.get(this.categoryWPF)
-      ? params.searchParams.get(this.categoryWPF).toString().toLowerCase()
-      : undefined;
+
+    this.openMode = params.searchParams.get(this.wpfOpenModeUrlParam)
+      ? params.searchParams.get(this.wpfOpenModeUrlParam).toString().toLowerCase()
+      : OpenMode.ForFittings.toString();
+
     this.protractorTrimbleId = params.searchParams.get(e2eTrimbleId)
       ? params.searchParams.get(e2eTrimbleId)
       : undefined;
@@ -89,36 +102,42 @@ export class UserConfig {
       ? params.searchParams.get(e2eAccessToken)
       : undefined;
 
-    this.discipline = params.searchParams.get(this.disciplineWPF)
-      ? params.searchParams.get(this.disciplineWPF).toString().toLowerCase()
-      : undefined;
+    this.discipline = params.searchParams.get(this.wpfDisciplineUrlParam)
+      ? params.searchParams.get(this.wpfDisciplineUrlParam).toString().toLowerCase()
+      : Discipline.Piping.toString();
   }
 
   /**
    * Get the parameters from the bound object
    */
   private static getParametersFromBoundObject(): void {
-    const accessTokenWPF = 'accessToken';
-    const resultBoundObjectNameWPF = 'resultBoundObjectName';
     const wpfTrimbleId = 'trimbleID';
+    const wpfAccessToken = 'accessToken';
+    const wpfResultBoundObjectName = 'resultBoundObjectName';
 
-    this.accessToken = window[this.inputObjectName][accessTokenWPF]
-      ? window[this.inputObjectName][accessTokenWPF]
+    this.openMode =
+      window[this.inputObjectName][this.wpfOpenModeUrlParam] &&
+      window[this.inputObjectName][this.wpfOpenModeUrlParam].toString()
+        ? window[this.inputObjectName][this.wpfOpenModeUrlParam].toString().toLowerCase()
+        : OpenMode.ForFittings.toString();
+
+    this.discipline =
+      window[this.inputObjectName][this.wpfDisciplineUrlParam] &&
+      window[this.inputObjectName][this.wpfDisciplineUrlParam].toString()
+        ? window[this.inputObjectName][this.wpfDisciplineUrlParam].toString().toLowerCase()
+        : Discipline.Piping.toString();
+
+    this.accessToken = window[this.inputObjectName][wpfAccessToken]
+      ? window[this.inputObjectName][wpfAccessToken]
       : undefined;
-    this.resultBoundObjectName = window[this.inputObjectName][resultBoundObjectNameWPF]
-      ? window[this.inputObjectName][resultBoundObjectNameWPF]
-      : undefined;
+
     this.editTrimbleId = window[this.inputObjectName][wpfTrimbleId]
       ? window[this.inputObjectName][wpfTrimbleId]
       : undefined;
-    this.category =
-      window[this.inputObjectName][this.categoryWPF] && window[this.inputObjectName][this.categoryWPF].toString()
-        ? window[this.inputObjectName][this.categoryWPF].toString().toLowerCase()
-        : undefined;
-    this.discipline =
-      window[this.inputObjectName][this.disciplineWPF] && window[this.inputObjectName][this.disciplineWPF].toString()
-        ? window[this.inputObjectName][this.disciplineWPF].toString().toLowerCase()
-        : undefined;
+
+    this.resultBoundObjectName = window[this.inputObjectName][wpfResultBoundObjectName]
+      ? window[this.inputObjectName][wpfResultBoundObjectName]
+      : undefined;
   }
 
   /**
