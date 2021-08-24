@@ -141,7 +141,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_RectangularWorkspace: false,
   TruEst_LC_ShowOnDrawing: false,
   TruEst_LC_PolarMode: false,
-  TruEst_LC_SymbolPoints: false
+  TruEst_LC_SymbolPoints: false,
   TruEst_LC_PolygonWorkspace: false,
   TruEst_LC_ManualCountAnnotation: false,
   TruEst_LC_LengthAnnotation: false,
