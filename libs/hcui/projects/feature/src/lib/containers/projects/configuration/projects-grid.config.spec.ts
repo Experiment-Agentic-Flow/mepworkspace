@@ -13,6 +13,9 @@ describe('ProjectsGridConfig', () => {
         startDate: {
             dataField: 'startDate',
         }, 
+        createdOn: {
+          dataField: 'createdOn',
+      }, 
         endDate:{
             dataField: 'endDate',
         },
@@ -47,6 +50,7 @@ describe('ProjectsGridConfig', () => {
       'name', 
       'startDate', 
       'endDate',
+      'createdOn',
       'modifiedOn', 
       'modifiedBy'
     ];

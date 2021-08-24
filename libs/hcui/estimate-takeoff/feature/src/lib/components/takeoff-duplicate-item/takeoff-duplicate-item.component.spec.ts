@@ -10,9 +10,9 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { MockComponent, MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
-import { TakeoffItemBasicDetailComponent } from 'libs/hcui/estimate-takeoff/ui/src/lib/components/takeoff-item-basic-detail/takeoff-item-basic-detail.component';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxNumberBoxComponent } from 'devextreme-angular';
+import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui'
 
 describe('TakeoffDuplicateItemComponent', () => {
   let component: TakeoffDuplicateItemComponent;
@@ -114,8 +114,6 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     it('should close the panel when slider panel close icon is clicked', () => {
       const component = fixture.componentInstance;
-      spyOn(component.isOpenChange, 'emit');
-
       sliderPanel.close.emit();
 
       expect(component.isOpen).toBeFalsy();
