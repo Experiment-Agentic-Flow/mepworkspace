@@ -40,9 +40,33 @@ describe('UserConfig', () => {
         'testdiscipline',
         'inputObject',
       ],
-      [null, undefined, undefined, undefined, OpenMode.ForFlowpaths, Discipline.Piping, 'inputObject'],
-      [{}, undefined, undefined, undefined, OpenMode.ForFlowpaths, Discipline.Piping, 'inputObject'],
-      [{}, undefined, undefined, undefined, OpenMode.ForFlowpaths, Discipline.Piping, 'wrongInputObjectName']
+      [
+        null,
+        undefined,
+        undefined,
+        undefined,
+        OpenMode.ForFlowpaths,
+        Discipline.Piping.toLocaleLowerCase(),
+        'inputObject',
+      ],
+      [
+        {},
+        undefined,
+        undefined,
+        undefined,
+        OpenMode.ForFlowpaths,
+        Discipline.Piping.toLocaleLowerCase(),
+        'inputObject',
+      ],
+      [
+        {},
+        undefined,
+        undefined,
+        undefined,
+        OpenMode.ForFlowpaths,
+        Discipline.Piping.toLocaleLowerCase(),
+        'wrongInputObjectName',
+      ]
     )
     .it(
       'Set parameters',
@@ -76,13 +100,17 @@ describe('UserConfig', () => {
       [OpenMode.ForEquipment, OpenMode.ForEquipment]
     )
     .it('Set open mode from URL', (openMode, expectedOpenMode) => {
-      const params = new URL(`http://test.com/?openMode=${openMode}`);
+      const params = new URL(`http://test.com/?openmode=${openMode}`);
       UserConfig.setBoundObject(params);
       expect(UserConfig.OpenMode).toEqual(expectedOpenMode);
     });
 
   using
-    .cases(['', Discipline.Piping], ['Piping', Discipline.Piping], ['Ventilation', Discipline.Ventilation])
+    .cases(
+      ['', Discipline.Piping.toLocaleLowerCase()],
+      ['Piping', Discipline.Piping.toLowerCase()],
+      ['Ventilation', Discipline.Ventilation.toLowerCase()]
+    )
     .it('Set discipline from URL', (discipline, expectedDiscipline) => {
       const params = new URL(`http://test.com/?discipline=${discipline}`);
       UserConfig.setBoundObject(params);

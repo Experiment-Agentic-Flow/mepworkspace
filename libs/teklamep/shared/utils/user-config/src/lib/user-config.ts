@@ -19,15 +19,14 @@ export enum OpenMode {
 
 export enum Discipline {
   /// Piping
-  Piping = 'piping',
+  Piping = 'Piping',
   /// Ventilation
-  Ventilation = 'ventilation',
+  Ventilation = 'Ventilation',
 }
 
 @Injectable()
 export class UserConfig {
   private static readonly stringEmpty = '';
-  private static readonly wpfOpenModeUrlParam = 'openMode';
   private static readonly wpfDisciplineUrlParam = 'discipline';
 
   private static openMode: string = OpenMode.ForFittings.toString();
@@ -85,13 +84,14 @@ export class UserConfig {
     const inputObjectParameter = 'input_object_name';
     const e2eTrimbleId = 'e2etrimbleid';
     const e2eAccessToken = 'e2etoken';
+    const openMode = 'openmode';
 
     this.inputObjectName = params.searchParams.get(inputObjectParameter)
       ? params.searchParams.get(inputObjectParameter)
       : UserConfig.stringEmpty;
 
-    this.openMode = params.searchParams.get(this.wpfOpenModeUrlParam)
-      ? params.searchParams.get(this.wpfOpenModeUrlParam).toString().toLowerCase()
+    this.openMode = params.searchParams.get(openMode)
+      ? params.searchParams.get(openMode).toString().toLowerCase()
       : OpenMode.ForFlowpaths;
 
     this.protractorTrimbleId = params.searchParams.get(e2eTrimbleId)
@@ -104,7 +104,7 @@ export class UserConfig {
 
     this.discipline = params.searchParams.get(this.wpfDisciplineUrlParam)
       ? params.searchParams.get(this.wpfDisciplineUrlParam).toString().toLowerCase()
-      : Discipline.Piping;
+      : Discipline.Piping.toLowerCase();
   }
 
   /**
@@ -113,19 +113,19 @@ export class UserConfig {
   private static getParametersFromBoundObject(): void {
     const wpfTrimbleId = 'trimbleID';
     const wpfAccessToken = 'accessToken';
+    const wpfOpenModeUrlParam = 'openMode';
     const wpfResultBoundObjectName = 'resultBoundObjectName';
 
     this.openMode =
-      window[this.inputObjectName][this.wpfOpenModeUrlParam] &&
-      window[this.inputObjectName][this.wpfOpenModeUrlParam].toString()
-        ? window[this.inputObjectName][this.wpfOpenModeUrlParam].toString().toLowerCase()
+      window[this.inputObjectName][wpfOpenModeUrlParam] && window[this.inputObjectName][wpfOpenModeUrlParam].toString()
+        ? window[this.inputObjectName][wpfOpenModeUrlParam].toString().toLowerCase()
         : OpenMode.ForFlowpaths;
 
     this.discipline =
       window[this.inputObjectName][this.wpfDisciplineUrlParam] &&
       window[this.inputObjectName][this.wpfDisciplineUrlParam].toString()
         ? window[this.inputObjectName][this.wpfDisciplineUrlParam].toString().toLowerCase()
-        : Discipline.Piping;
+        : Discipline.Piping.toLowerCase();
 
     this.accessToken = window[this.inputObjectName][wpfAccessToken]
       ? window[this.inputObjectName][wpfAccessToken]
