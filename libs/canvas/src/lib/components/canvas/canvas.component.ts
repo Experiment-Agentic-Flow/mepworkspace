@@ -26,6 +26,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   private isAlive = true;
 
   // tslint:disable-next-line:no-shadowed-variable
+  foregroundCanvasVisible: boolean;
   constructor(
     public MEPCanvas: CanvasManager,
     stateService: StateService,
@@ -210,7 +211,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           break;
         case TOOL_TYPE.annotation:
         case TOOL_TYPE.annotationList:
-          this.MEPCanvas.changeTool(command.tool);
+          this.MEPCanvas.changeTool(command);
           break;
         case TOOL_TYPE.toggle:
           this.toggleTool(command);
@@ -312,6 +313,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
             if (callbackEvent.name === CANVAS_CALLBACK.pasteAnnotationsCallback) {
               this.annotationClipboard.paste(this.MEPCanvas);
             }
+          }
+          break;
+        case CANVAS_CALLBACK_TYPE.switchCanvas:
+          if (callbackEvent.name === CANVAS_CALLBACK.foregroundCanvasCallback) {
+            this.foregroundCanvasVisible = Boolean(callbackEvent.data.visibleForegroundCanvas);
           }
           break;
         default:

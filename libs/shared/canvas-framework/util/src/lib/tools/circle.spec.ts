@@ -19,7 +19,8 @@ describe('Circle Tool', () => {
   beforeEach(() => {
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
-
+    ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
+    
     ActiveTool.tool.name = 'circle';
     ActiveMode.mode.name = 'Select';
     CircleTool.bindToolCircle();
@@ -54,8 +55,8 @@ describe('Circle Tool', () => {
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
       Config.area = 'Area';
 
-      CanvasMocks.fireMouseDown(ActiveCanvas.canvas, { x: 50 });
-      CanvasMocks.fireMouseMove(ActiveCanvas.canvas, { x: 25 });
+      CanvasMocks.fireMouseDown(ActiveCanvas.foregroundCanvas, { x: 50 });
+      CanvasMocks.fireMouseMove(ActiveCanvas.foregroundCanvas, { x: 25 });
 
       expect(ActiveCanvas.circleAreaText.set).toHaveBeenCalled();
       const areaTextOptions = (ActiveCanvas.circleAreaText.set as jasmine.Spy).calls.mostRecent().args[0];
@@ -73,8 +74,8 @@ describe('Circle Tool', () => {
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
       Config.perimeter = 'Perimeter';
 
-      CanvasMocks.fireMouseDown(ActiveCanvas.canvas, { x: 50 });
-      CanvasMocks.fireMouseMove(ActiveCanvas.canvas, { x: 25 });
+      CanvasMocks.fireMouseDown(ActiveCanvas.foregroundCanvas, { x: 50 });
+      CanvasMocks.fireMouseMove(ActiveCanvas.foregroundCanvas, { x: 25 });
 
       expect(ActiveCanvas.circleLengthText.set).toHaveBeenCalled();
       const perimeterTextOptions = (ActiveCanvas.circleLengthText.set as jasmine.Spy).calls.mostRecent().args[0];
