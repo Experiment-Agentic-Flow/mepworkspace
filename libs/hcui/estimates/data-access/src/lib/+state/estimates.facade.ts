@@ -68,6 +68,9 @@ export class EstimatesFacade {
   private EstimateDuplicateSpinnerVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
   estimateDuplicateSpinnerVisibleStatus$ = this.EstimateDuplicateSpinnerVisible.asObservable();
 
+  private AttachmentsSliderOpened: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  isAttachmentsSliderOpened$ = this.AttachmentsSliderOpened.asObservable();
+
   constructor(private store: Store<{ estimates: EstimatesState }>) {}
 
   loadAll(isNewEstimatesFeatureEnabled: boolean) {
@@ -137,5 +140,9 @@ export class EstimatesFacade {
 
   changeLaborSavingStatus(status: boolean) {
     this.store.dispatch(new ChangeLaborSavingStatus(status));
+  }
+
+  toggleAttachmentsSlider(status: boolean) {
+    this.AttachmentsSliderOpened.next(status);
   }
 }
