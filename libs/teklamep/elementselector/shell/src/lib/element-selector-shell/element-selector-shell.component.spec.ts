@@ -263,7 +263,7 @@ describe('ElementSelectorShellComponent', () => {
     .cases([null, true, 'draw'], [null, false, 'place'])
     .it('Set Primary Button Text', (trimbleID: string, isPipeCategory: boolean, expectedResult: string) => {
       spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(trimbleID);
-      component.isPipeSelector = isPipeCategory;
+      component.isFlowpathSelector = isPipeCategory;
 
       (component as any).setPrimaryButtonText();
 
@@ -278,12 +278,12 @@ describe('ElementSelectorShellComponent', () => {
     spyOn(component as any, 'setNumberOfPropertyColumns').and.callFake(() => {});
     spyOn(component as any, 'loadEditComponent').and.callFake(() => {});
     spyOn(component as any, 'setSelectedItem').and.callFake(() => {});
-    spyOnProperty(UserConfig, 'Category').and.returnValue(UserConfig.OpenMode);
+    spyOnProperty(UserConfig, 'OpenMode').and.returnValue(UserConfig.OpenMode);
     spyOn((component as any).userInfoStore, 'dispatch');
 
     component.ngOnInit();
 
-    expect(component.isPipeSelector).toBe(true);
+    expect(component.isFlowpathSelector).toBe(false);
     expect(UserConfig.setBoundObject).toHaveBeenCalledTimes(1);
     expect((component as any).setPrimaryButtonText).toHaveBeenCalledTimes(1);
     expect((component as any).setNumberOfPropertyColumns).toHaveBeenCalledTimes(1);
