@@ -43,11 +43,11 @@ export const defaultCreateToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'createAction',
 });
 
-export const defaultDuplicateActionToolbarItem: MEPToolbarItem = createToolbarItem({
+export const defaultDuplicateToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'duplicateAction',
 });
 
-export const defaultAttachmentsActionToolbarItem: MEPToolbarItem = createToolbarItem({
+export const defaultAttachmentsToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'attachmentsAction',
 });
 

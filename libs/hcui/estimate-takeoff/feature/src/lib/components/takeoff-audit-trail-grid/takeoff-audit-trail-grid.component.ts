@@ -17,8 +17,8 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import {
   defaultDeleteToolbarItem,
-  defaultDuplicateActionToolbarItem,
-  defaultAttachmentsActionToolbarItem,
+  defaultDuplicateToolbarItem,
+  defaultAttachmentsToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
@@ -140,7 +140,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
       {
-        ...defaultAttachmentsActionToolbarItem,
+        ...defaultAttachmentsToolbarItem,
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
         tooltipText$: this.selectedRows
           .asObservable()
@@ -157,7 +157,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         visible: this.isLineItemAttachmentsEnabled,
       },
       {
-        ...defaultDuplicateActionToolbarItem,
+        ...defaultDuplicateToolbarItem,
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
         tooltipText$: this.selectedRows
           .asObservable()
