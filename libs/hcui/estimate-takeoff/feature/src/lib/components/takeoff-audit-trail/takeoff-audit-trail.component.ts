@@ -4,9 +4,10 @@ import { combineLatest, Observable } from 'rxjs';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { StateService } from '../../application-services/state.service';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
-  selector: 'hcworkspace-takeoff-audit-trail',
+  selector: 'mep-takeoff-audit-trail',
   templateUrl: './takeoff-audit-trail.component.html',
   styleUrls: ['./takeoff-audit-trail.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -17,6 +18,8 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isAttachmentsSliderOpened$: Observable<boolean>;
   auditTrail: DataSource;
   filter: FilterOptions;
+  isDuplicateTakeoffPanelOpen = false;
+  duplicateItem: EstimateLineItem;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   @Input() hasGraphicalTakeoff: boolean;
@@ -35,7 +38,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(
         takeWhile(() => this.alive),
-        filter(([selectedEstimateId, accessToken]) => (selectedEstimateId != null) && (accessToken != null))
+        filter(([selectedEstimateId, accessToken]) => selectedEstimateId != null && accessToken != null)
       )
       .subscribe(([selectedEstimateId, accessToken]) => {
         this.filter = {
@@ -49,10 +52,21 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       });
   }
 
-  onRemoveRow(estimateLineItem){
+  onRemoveRow(estimateLineItem) {
     this.removeRow.emit(estimateLineItem);
   }
 
+  onAuditTrailGridDuplicateRowClicked(item: EstimateLineItem) {
+    this.duplicateItem = item; 
+    this.isDuplicateTakeoffPanelOpen = true;
+  }
+
+  onDuplicateItemPanelOpenChange(isOpen) {
+    if (!isOpen) {
+      this.duplicateItem = undefined;
+    }
+  }
+  
   onShowAttachments(estimateLineItem) {
     // add logic to provide estimate line item data to slider panel
     this.stateService.toggleAttachmentsSlider(true);

@@ -825,6 +825,9 @@
       "successDeleteGeneric": "Erfolgreich gelöscht",
       "failureDelete": "Fehler beim Löschen aus der Offerte"
     },
+    "duplicateItem": {
+      "duplicateItem": "Artikel duplizieren"
+    },
     "insertItem": {
       "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
       "failedInsert": "Fehler beim Hinzufügen zur Stückliste"
@@ -839,6 +842,11 @@
     "assemblyItemSearch": {
       "title": "Element zur Baugruppe hinzufügen",
       "add": "Hinzufügen"
+    },
+    "takeoffItemBasicDetail": {
+      "description": "Artikel Bezeichnung",
+      "catalogNumber": "Katalognummer",
+      "size": "Abmessung"
     }
   },
   "source": {
