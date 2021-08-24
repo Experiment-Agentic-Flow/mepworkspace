@@ -33,6 +33,24 @@ describe('CursorEventsHandler', () => {
   });
 
   describe('bindCursorEvents', () => {
+    describe('on upper-canvas contextmenu', () => {
+      it('should prevent default', (done) => {
+        spyOn(document, 'getElementsByClassName').and.callFake((className) => [{ className }] as any);
+        spyOn(fabric.util, 'addListener').and.callFake((el, type, callback) => {
+          if (el?.className !== 'upper-canvas' || type !== 'contextmenu') {
+            return;
+          }
+
+          const preventDefault = jasmine.createSpy('preventDefault');
+          callback({ preventDefault });
+          expect(preventDefault).toHaveBeenCalled();
+
+          done();
+        });
+        handler.bindCursorEvents();
+      });
+    });
+
     it('should bind mouse:down', () => {
       handler.bindCursorEvents();
 

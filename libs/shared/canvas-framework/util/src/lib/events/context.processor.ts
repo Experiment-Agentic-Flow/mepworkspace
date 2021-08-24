@@ -23,7 +23,7 @@ export class ContextProcessor {
       ActiveMode.mode.name === 'Auto Count' ||
       ActiveMode.mode.name?.toLowerCase() === 'reviewondrawing'
     ) {
-      return;
+      return null;
     }
 
     const canvas = ActiveCanvas.canvas;
@@ -39,7 +39,7 @@ export class ContextProcessor {
       const object = this.findSelectionObj(pointer, canvas);
       if (object) {
         if (!this.objectAllowsContextMenu(object)) {
-          return;
+          return null;
         }
 
         selectedObject = object;
@@ -50,14 +50,12 @@ export class ContextProcessor {
     }
 
     return {
-      pointer,
       objects,
       group,
       selectedObject,
       activeRun,
       runLength,
       runType: ActiveTool.tool.name,
-      isDetached: ActiveCanvas.detached,
     };
   }
 

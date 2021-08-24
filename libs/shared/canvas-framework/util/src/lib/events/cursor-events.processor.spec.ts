@@ -1,16 +1,24 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import CallbackHandler from '../core/callback-handler';
-import { ContextProcessor } from './context.processor';
+import { ContextInfo, ContextProcessor } from './context.processor';
 import { CursorEventsProcessor } from './cursor-events.processor';
 
 describe('CursorEventsProcessor', () => {
-  let processor: CursorEventsProcessor;
+  let subject: CursorEventsProcessor;
+
+  let contextProcessor: ContextProcessor;
+
   let mouseEvent: MouseEvent;
   let target;
 
   beforeEach(() => {
+    contextProcessor = MockService(ContextProcessor);
+    spyOnAllFunctions(contextProcessor);
+
     mouseEvent = {
       which: 1,
       offsetX: 444,
@@ -18,87 +26,125 @@ describe('CursorEventsProcessor', () => {
     } as MouseEvent;
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    ActiveMode.mode.name = '';
 
     spyOn(CallbackHandler, 'invoke');
 
-    processor = TestBed.configureTestingModule({
+    subject = TestBed.configureTestingModule({
       providers: [
         {
           provide: ContextProcessor,
-          useValue: {},
+          useValue: contextProcessor,
         },
       ],
     }).inject(CursorEventsProcessor);
   });
 
-  describe('on mouse:down', () => {
+  describe('onContextMenu', () => {
+    it('should build and return context info', () => {
+      const contextInfo = {
+        activeRun: true,
+      } as ContextInfo;
+      (contextProcessor.buildContextInfo as jasmine.Spy).and.returnValue(contextInfo);
+
+      const result = subject.onContextMenu(mouseEvent);
+
+      expect(contextProcessor.buildContextInfo).toHaveBeenCalled();
+      const pointer = (contextProcessor.buildContextInfo as jasmine.Spy).calls.mostRecent().args[0];
+      expect(pointer.x).toBe(444);
+      expect(pointer.y).toBe(555);
+
+      expect(result).toBe(contextInfo);
+    });
+
+    it('should cancel pan if returning context info', fakeAsync(() => {
+      (contextProcessor.buildContextInfo as jasmine.Spy).and.returnValue({});
+
+      subject.onContextMenu(mouseEvent);
+
+      expect(ActiveCanvas.canvas.fire).not.toHaveBeenCalledWith('pan:cancelled');
+      tick();
+      expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith('pan:cancelled');
+    }));
+
+    it('should NOT cancel pan if NOT returning context info', fakeAsync(() => {
+      (contextProcessor.buildContextInfo as jasmine.Spy).and.returnValue(null);
+
+      subject.onContextMenu(mouseEvent);
+      tick();
+
+      expect(ActiveCanvas.canvas.fire).not.toHaveBeenCalledWith('pan:cancelled');
+    }));
+  });
+
+  describe('onMouseDown', () => {
     it_shouldRegisterMostRecentMouseEvent(() => {
-      processor.onMouseDown(mouseEvent, target);
+      subject.onMouseDown(mouseEvent, target);
     });
   });
 
-  describe('on mouse:up', () => {
+  describe('onMouseUp', () => {
     it_shouldRegisterMostRecentMouseEvent(() => {
-      processor.onMouseUp(mouseEvent);
+      subject.onMouseUp(mouseEvent);
     });
   });
 
-  describe('on mouse:over', () => {
+  describe('onMouseOver', () => {
     it_shouldRegisterMostRecentMouseEvent(() => {
-      processor.onMouseOver(mouseEvent, target);
+      subject.onMouseOver(mouseEvent, target);
     });
   });
 
-  describe('on mouse:move', () => {
+  describe('onMouseMove', () => {
     it_shouldRegisterMostRecentMouseEvent(() => {
-      processor.onMouseMove(mouseEvent);
+      subject.onMouseMove(mouseEvent);
     });
   });
 
   describe('getLastCanvasPointer()', () => {
     it('should return the last canvas pointer after mouse down', () => {
       shouldGetLastCanvasPointer(() => {
-        processor.onMouseDown(mouseEvent, target);
+        subject.onMouseDown(mouseEvent, target);
       });
     });
 
     it('should return the last canvas pointer after mouse up', () => {
       shouldGetLastCanvasPointer(() => {
-        processor.onMouseUp(mouseEvent);
+        subject.onMouseUp(mouseEvent);
       });
     });
 
     it('should return the last canvas pointer after mouse over', () => {
       shouldGetLastCanvasPointer(() => {
-        processor.onMouseOver(mouseEvent, target);
+        subject.onMouseOver(mouseEvent, target);
       });
     });
 
     it('should return the last canvas pointer after mouse move', () => {
       shouldGetLastCanvasPointer(() => {
-        processor.onMouseMove(mouseEvent);
+        subject.onMouseMove(mouseEvent);
       });
     });
 
     it('should return the center canvas pointer after mouse out', () => {
       shouldGetCenterCanvasPointer(() => {
-        processor.onMouseDown(mouseEvent, target);
-        processor.onMouseOut();
+        subject.onMouseDown(mouseEvent, target);
+        subject.onMouseOut();
       });
 
       shouldGetCenterCanvasPointer(() => {
-        processor.onMouseUp(mouseEvent);
-        processor.onMouseOut();
+        subject.onMouseUp(mouseEvent);
+        subject.onMouseOut();
       });
 
       shouldGetCenterCanvasPointer(() => {
-        processor.onMouseOver(mouseEvent, target);
-        processor.onMouseOut();
+        subject.onMouseOver(mouseEvent, target);
+        subject.onMouseOut();
       });
 
       shouldGetCenterCanvasPointer(() => {
-        processor.onMouseMove(mouseEvent);
-        processor.onMouseOut();
+        subject.onMouseMove(mouseEvent);
+        subject.onMouseOut();
       });
     });
   });
@@ -107,7 +153,7 @@ describe('CursorEventsProcessor', () => {
     it('should register most recent mouse event', () => {
       callback();
 
-      processor.getLastCanvasPointer();
+      subject.getLastCanvasPointer();
 
       expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(mouseEvent);
     });
@@ -115,10 +161,10 @@ describe('CursorEventsProcessor', () => {
 
   function shouldGetLastCanvasPointer(callback: Function) {
     (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => ({ x: 56, y: 78 }));
-  
+
     callback();
 
-    const lastPoint = processor.getLastCanvasPointer();
+    const lastPoint = subject.getLastCanvasPointer();
 
     expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(mouseEvent);
     expect(lastPoint.x).toBe(56);
@@ -132,7 +178,7 @@ describe('CursorEventsProcessor', () => {
 
     callback();
 
-    const canvasPointer = processor.getLastCanvasPointer();
+    const canvasPointer = subject.getLastCanvasPointer();
 
     expect(ActiveCanvas.canvas.getPointer).not.toHaveBeenCalled();
     expect(ActiveCanvas.canvas.getVpCenter).toHaveBeenCalled();
