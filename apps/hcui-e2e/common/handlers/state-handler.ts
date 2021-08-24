@@ -137,4 +137,13 @@ export class StateHandler {
     }
   };
 
+  public async GetAnnotationConnectionIds(key: string, index1: number, index2: number, index3: number) {
+    try {
+      return await browser.executeScript(
+        "return JSON.parse(window.localStorage.getItem('annotations')).annotationGroups[" + index1 + "]." + "annotations[" + index2 + "]." + "connectionIds[" + index3 + "]." + key + ";" );
+    } catch (e) {
+      throw e;
+    }
+  };
+
 }
