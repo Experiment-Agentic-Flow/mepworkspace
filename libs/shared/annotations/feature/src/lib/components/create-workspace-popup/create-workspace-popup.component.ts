@@ -1,13 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { SessionStorageService } from '@hcworkspace/shared/storage/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
+import { ScalesService } from '../../services/scales.service';
 
 @Component({
   selector: 'mep-create-workspace-popup',
@@ -35,9 +34,9 @@ export class CreateWorkspacePopupComponent implements OnInit {
 
   constructor(
     formBuilder: FormBuilder,
-    stateService: StateService,
     private sessionStorage: SessionStorageService,
-    translocoService: TranslocoService
+    translocoService: TranslocoService,
+    scalesService: ScalesService
   ) {
     this.form = formBuilder.group({
       label: ['', [Validators.required]],
@@ -45,11 +44,7 @@ export class CreateWorkspacePopupComponent implements OnInit {
       skip: false,
     });
 
-    const calibratedScale = {
-      id: SCALE_TO_BE_CALIBRATED_ID,
-      name: translocoService.translate('canvas.calibratedScaleName'),
-    } as Scale;
-    this.scales$ = stateService.allScales$.pipe(map((scales) => [...scales, calibratedScale]));
+    this.scales$ = scalesService.scales$;
   }
 
   ngOnInit(): void {
