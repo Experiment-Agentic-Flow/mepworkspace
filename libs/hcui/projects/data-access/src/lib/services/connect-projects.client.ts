@@ -13,7 +13,7 @@ export class ConnectProjectsClient extends TC.TCPS implements OnDestroy {
   isAlive = true;
 
   connectObject: ConnectObject = <ConnectObject> {
-    origin: "//app.stage.connect.trimble.com"
+    origin: this.projectConfig.connectURI
   }
 
   constructor(@Inject(ProjectsConfig) private projectConfig: ProjectsConfig, private stateService: ProjectsStateService) {
