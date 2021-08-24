@@ -108,7 +108,7 @@ const reducerHangers = createReducer(
       spinnerVisible: spinnerVisible
     };
   }),
-  on(HangersApplyModelActions.ApplyModelIgnore, (state, { spinnerLabel, spinnerVisible}) => {
+  on(HangersApplyModelActions.ApplyModelFinished, (state, { spinnerLabel, spinnerVisible}) => {
     return {
       ...state,
       spinnerLabel: spinnerLabel,

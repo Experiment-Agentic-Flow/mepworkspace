@@ -48,9 +48,7 @@ export class HangersApplyModelEffects {
             break;
         }
 
-        return HangersApplyModelActions.PollApplyModelProgress({
-          progressStatus: applyStatus.status,
-        });
+        return HangersApplyModelActions.ApplyModelFinished({spinnerLabel: '', spinnerVisible: false});
       })
     )
   );
@@ -59,7 +57,7 @@ export class HangersApplyModelEffects {
   this.action$.pipe(
     ofType(HangersApplyModelActions.ApplyModelSuccess),
     map(() => {
-      return HangersApplyModelActions.ApplyModelIgnore({spinnerLabel: '', spinnerVisible: false});
+      return HangersApplyModelActions.ApplyModelFinished({spinnerLabel: '', spinnerVisible: false});
     })
   )
 );
@@ -68,7 +66,7 @@ export class HangersApplyModelEffects {
     this.action$.pipe(
       ofType(HangersApplyModelActions.ApplyModelFailed),
       map(() => {
-        return HangersApplyModelActions.ApplyModelIgnore({spinnerLabel: '', spinnerVisible: false});
+        return HangersApplyModelActions.ApplyModelFinished({spinnerLabel: '', spinnerVisible: false});
       })
     )
   );

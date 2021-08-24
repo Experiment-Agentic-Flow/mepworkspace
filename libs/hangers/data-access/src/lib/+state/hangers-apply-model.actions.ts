@@ -23,8 +23,7 @@ export const ApplyModelSuccess = createAction(
 );
 
 export const ApplyModelIgnore = createAction(
-    'ApplyModelIgnore',
-    props<{spinnerLabel: string, spinnerVisible: boolean }>()
+    'ApplyModelIgnore'  
 );
 
 export const ApplyModelFailed = createAction(
@@ -32,7 +31,8 @@ export const ApplyModelFailed = createAction(
 );
 
 export const ApplyModelFinished = createAction(
-    'ApplyModelFinished'
+    'ApplyModelFinished',
+    props<{spinnerLabel: string, spinnerVisible: boolean }>()
 );
 
 export const ApplyModelCanceled = createAction(
