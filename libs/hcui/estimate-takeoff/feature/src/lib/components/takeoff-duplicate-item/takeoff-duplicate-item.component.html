@@ -26,7 +26,7 @@
           </label>
           <dx-number-box
             id="quantityInput"
-            class="number-input"
+            class="dx-number-input"
             formControlName="quantity"
             (onValueChanged)="onQuantityChanged($event)"
             valueChangeEvent="keyup"
@@ -35,15 +35,12 @@
             [placeholder]="t('quantityPlaceholder')"
             [alwaysShowClearButton]="true"
             [ngClass]="{
-              invalid: quantity.errors && (quantity.dirty || quantity.touched)
+              invalid: quantity.invalid && (quantity.dirty || quantity.touched)
             }"
           >
           </dx-number-box>
-          <div
-            class="theme-input-error-message"
-            *ngIf="quantity.invalid && quantity.errors && (quantity.dirty || quantity.touched)"
-          >
-            <div>{{ t('quantityValidationRangeMessage') }}</div>
+          <div class="theme-input-error-message" *ngIf="quantity.invalid && (quantity.dirty || quantity.touched)">
+            <div id="duplicateQuantityValidationRangeError">{{ t('quantityValidationRangeMessage') }}</div>
           </div>
         </div>
         <mep-pricing-labor
