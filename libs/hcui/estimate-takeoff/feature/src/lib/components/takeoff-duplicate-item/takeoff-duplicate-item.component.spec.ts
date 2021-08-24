@@ -11,7 +11,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { TakeoffItemBasicDetailComponent } from 'libs/hcui/estimate-takeoff/ui/src/lib/components/takeoff-item-basic-detail/takeoff-item-basic-detail.component';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 
 describe('TakeoffDuplicateItemComponent', () => {
   let component: TakeoffDuplicateItemComponent;
@@ -44,7 +44,6 @@ describe('TakeoffDuplicateItemComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
     component = fixture.componentInstance;
-    component.duplicateAuditTrailForm = new FormGroup({});
     component.duplicateItem = {} as any;
     fixture.detectChanges();
   });
@@ -63,7 +62,6 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
     component = fixture.componentInstance;
-    component.duplicateAuditTrailForm = new FormGroup({});
     component.duplicateItem = {} as any;
     component.isOpen = true;
     fixture.detectChanges();
@@ -80,7 +78,6 @@ describe('TakeoffDuplicateItemComponent', () => {
     beforeEach(() => {
       fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       component = fixture.componentInstance;
-      component.duplicateAuditTrailForm = new FormGroup({});
       component.duplicateItem = {} as any;
       component.isOpen = true;
       fixture.detectChanges();
@@ -184,7 +181,6 @@ describe('TakeoffDuplicateItemComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       component = fixture.componentInstance;
-      component.duplicateAuditTrailForm = new FormGroup({});
       component.duplicateItem = {} as any;
       component.isOpen = true;
       fixture.detectChanges();
@@ -207,7 +203,6 @@ describe('TakeoffDuplicateItemComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       component = fixture.componentInstance;
-      component.duplicateAuditTrailForm = new FormGroup({});
       component.duplicateItem = {} as any;
       component.isOpen = true;
       fixture.detectChanges();
@@ -251,7 +246,6 @@ describe('TakeoffDuplicateItemComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       component = fixture.componentInstance;
-      component.duplicateAuditTrailForm = new FormGroup({});
       component.duplicateItem = {} as any;
       component.isOpen = true;
       fixture.detectChanges();
@@ -305,7 +299,7 @@ describe('TakeoffDuplicateItemComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       component = fixture.componentInstance;
-      component.duplicateAuditTrailForm = new FormGroup({});
+
       component.duplicateItem = {} as any;
       component.isOpen = true;
       fixture.detectChanges();
@@ -316,10 +310,9 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(quantityLabel.innerText).toContain('translated-quantity');
     });
 
-    it('should set duplicate item quantity to qunatity text box while pop up opens', () => {
+    it('should set duplicate item quantity to qunatity text box by default', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       component = fixture.componentInstance;
-      component.duplicateAuditTrailForm = new FormGroup({});
       component.duplicateItem = { quantity: 1 } as any;
       component.isOpen = true;
       fixture.detectChanges();
@@ -335,12 +328,23 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(component.quantity.setValue).toHaveBeenCalledWith(1234);
     });
 
-    it('quantity field should be inavlid when the value is greater than 999999999999999', () => {
+    it('should show a translated range validation error message when the value is greater than 999999999999999', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('estimateTakeoff.duplicateItem.quantityValidationRangeMessage', undefined, 'en')
+        .and.returnValue('translated-quantityValidationRangeMessage');
       const valueChangedArgs = { value: 99999999999999999999999 };
       component.onQuantityChanged(valueChangedArgs);
+      component.duplicateAuditTrailForm.get('quantity').markAsTouched();
+      fixture.detectChanges();
+
+      const quantityLabel = fixture.debugElement.query(By.css('#duplicateQuantityValidationRangeError'))
+        .nativeElement as HTMLElement;
 
       expect(component.quantity.invalid).toBeTruthy();
-      expect(component.quantity.errors).toBeTruthy();
+      expect(quantityLabel.innerText).toContain('translated-quantityValidationRangeMessage');
     });
   });
 });

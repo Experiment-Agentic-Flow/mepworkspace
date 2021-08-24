@@ -1,4 +1,4 @@
-:host ::ng-deep .number-input {
+:host ::ng-deep .dx-number-input {
   border-radius: 0;
   outline: none;
   border: 1px solid $col_gray_1;
@@ -30,11 +30,15 @@
   }
 }
 
-:host ::ng-deep .number-input.dx-state-focused {
+:host ::ng-deep .dx-number-input.dx-state-focused {
   border: 1px solid $col_gray_1;
   border-bottom: 2px solid $col_trimble_blue;
 }
 
-:host ::ng-deep .number-input div.dx-placeholder::before {
+:host ::ng-deep .dx-number-input div.dx-placeholder::before {
   padding: 1px 2px 2px 8px;
+}
+
+:host ::ng-deep .dx-number-input.invalid {
+  border-bottom: 2px solid $col_red;
 }
