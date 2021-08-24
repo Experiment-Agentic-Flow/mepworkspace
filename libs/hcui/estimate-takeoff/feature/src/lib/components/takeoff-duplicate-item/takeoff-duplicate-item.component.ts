@@ -87,7 +87,6 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   }
 
   onQuantityChanged(e) {
-    let newQuantity = e.value;
-    this.quantity.setValue(newQuantity);
+    this.quantity.setValue(e.value);
   }
 }

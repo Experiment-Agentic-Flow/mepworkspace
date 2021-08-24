@@ -21,7 +21,7 @@
       <form autocomplete="off" [formGroup]="duplicateAuditTrailForm">
         <mep-takeoff-item-basic-detail [itemDetails]="itemDetails"></mep-takeoff-item-basic-detail>
         <div class="form-group" id="duplicateItemQuantity">
-          <label class="theme-input-label theme-input-required-asterisk">
+          <label id="duplicateItemQuantityLabel" class="theme-input-label theme-input-required-asterisk">
             {{ t('quantity') }}
           </label>
           <dx-number-box
@@ -34,6 +34,9 @@
             clearButton
             [placeholder]="t('quantityPlaceholder')"
             [alwaysShowClearButton]="true"
+            [ngClass]="{
+              invalid: quantity.errors && (quantity.dirty || quantity.touched)
+            }"
           >
           </dx-number-box>
           <div
