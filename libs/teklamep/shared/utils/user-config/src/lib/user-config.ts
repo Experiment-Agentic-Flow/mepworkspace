@@ -92,7 +92,7 @@ export class UserConfig {
 
     this.openMode = params.searchParams.get(this.wpfOpenModeUrlParam)
       ? params.searchParams.get(this.wpfOpenModeUrlParam).toString().toLowerCase()
-      : OpenMode.ForFittings;
+      : OpenMode.ForFlowpaths;
 
     this.protractorTrimbleId = params.searchParams.get(e2eTrimbleId)
       ? params.searchParams.get(e2eTrimbleId)
@@ -119,7 +119,7 @@ export class UserConfig {
       window[this.inputObjectName][this.wpfOpenModeUrlParam] &&
       window[this.inputObjectName][this.wpfOpenModeUrlParam].toString()
         ? window[this.inputObjectName][this.wpfOpenModeUrlParam].toString().toLowerCase()
-        : OpenMode.ForFittings;
+        : OpenMode.ForFlowpaths;
 
     this.discipline =
       window[this.inputObjectName][this.wpfDisciplineUrlParam] &&
