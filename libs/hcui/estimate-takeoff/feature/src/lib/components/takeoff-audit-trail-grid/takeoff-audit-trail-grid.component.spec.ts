@@ -485,12 +485,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
-  describe('duplicateSelectedRow', () => {
-    it('should emit the item that was selected to be duplicated', () => {
-
-    });
-  });
-
   describe('Window Resize', () => {
     it('should prepare no data text on window resize', fakeAsync(() => {
       const translocoService = TestBed.inject(TranslocoService);
