@@ -1,0 +1,63 @@
+import { Injectable } from '@angular/core';
+import { combineLatest, Observable } from 'rxjs';
+import { StateService } from '../application-services/state.service';
+import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { distinctUntilChanged, map } from 'rxjs/operators';
+@Injectable({
+  providedIn: 'root'
+})
+export class ScalesService {
+  scales$: Observable<Scale[]>;
+  selectedScale$: Observable<Scale>;
+
+  constructor(private stateService: StateService) {
+    this.scales$ = combineLatest([
+      this.stateService.allScales$,
+      this.stateService.allNewScales$,
+      this.stateService.allCalibratedScales$,
+      this.stateService.selectedDrawing$,
+      this.stateService.enableNewScales$,
+    ]).pipe(
+      distinctUntilChanged(),
+      map(([oldScales, newScales, calibratedScales, drawing, isNewScalesFeatureEnabled]) => {
+        if (!isNewScalesFeatureEnabled) {
+          return [...oldScales];  //Remember: oldScales have calibrated scales in them!
+        }
+
+        const isScaleFoundInNewScalesList = [...newScales, ...calibratedScales].some(scale => scale.id === drawing?.scaleId);
+
+        // Is the scale set via new method?
+        const isNewScaleSet = isScaleFoundInNewScalesList && drawing?.scaleId === drawing?.scale?.id;
+
+        const orphanedOldScale = oldScales.find(x => x.id === drawing?.scaleId);
+
+        if (!isNewScaleSet && drawing?.scaleId && orphanedOldScale) {
+          // If scale not set with the new method and the drawing has a scale id which is not present in the 'new scales list' then
+          // extract the orphaned scale from oldScales and append it to the list.
+          return [...newScales, orphanedOldScale, ...calibratedScales]
+        }
+
+        //The scale set on the drawing has been deleted from the new scales list.
+        if (!isScaleFoundInNewScalesList && drawing?.scale) {
+          return [...newScales, drawing.scale, ...calibratedScales]
+        }
+
+        return [...newScales, ...calibratedScales];
+      }
+      )
+    );
+    
+    this.selectedScale$ = combineLatest([
+      this.stateService.selectedDrawing$,
+      this.stateService.activeDrawingScale$,
+      this.stateService.enableNewScales$
+    ]).pipe(
+      map(([selectedDrawing, activeDrawingScale, newScalesEnabled]) =>{
+          if(newScalesEnabled && selectedDrawing?.scale) {
+            return selectedDrawing.scale;
+          }
+          return activeDrawingScale;
+        })
+    );
+  }
+}
