@@ -56,10 +56,11 @@ describe('NewScaleComponent', () => {
   describe('ngOnInit', ()=> {
     it('should subscribe scales on Init', () => {
       const scalesFacade = TestBed.inject(ScalesFacade);
+      scalesFacade.scales$ = of([{ id: "132557", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches", drawingLength: 5, drawingUoM: null, category: "Metric" }])
+      
       const stateService = TestBed.inject(StateService);
       stateService.region$ = of('US');
-
-      scalesFacade.scales$ = of([{ id: 132557, name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches", drawingLength: 5, drawingUoM: "Meters", category: "Metric" }])
+      
       const fixture = TestBed.createComponent(NewScaleComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -92,6 +93,7 @@ describe('NewScaleComponent', () => {
   describe('onCreateScale', () => {
     it('should return if form is invalid on onCreateScale', () => {
       const scale: Scale = {
+        id:'',
         name: 'Kevin',
         screenLength:0,
         screenUnitType:'',
