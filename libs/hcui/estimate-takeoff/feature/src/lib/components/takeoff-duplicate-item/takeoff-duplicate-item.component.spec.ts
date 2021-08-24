@@ -11,7 +11,8 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { TakeoffItemBasicDetailComponent } from 'libs/hcui/estimate-takeoff/ui/src/lib/components/takeoff-item-basic-detail/takeoff-item-basic-detail.component';
-import { FormBuilder } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { DxNumberBoxComponent } from 'devextreme-angular';
 
 describe('TakeoffDuplicateItemComponent', () => {
   let component: TakeoffDuplicateItemComponent;
@@ -25,17 +26,17 @@ describe('TakeoffDuplicateItemComponent', () => {
       });
 
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule],
+        imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
         declarations: [
           TakeoffDuplicateItemComponent,
           SliderPanelTestDoubleComponent,
           MockComponent(TakeoffItemBasicDetailComponent),
           MockComponent(PricingLaborComponent),
+          MockComponent(DxNumberBoxComponent),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: FormBuilder, useFactory: () => formBuilder },
         ],
       }).compileComponents();
     })
@@ -214,22 +215,28 @@ describe('TakeoffDuplicateItemComponent', () => {
     });
 
     it('duplicate button should be disabled when quantity is greater than 999999999999999', () => {
-      const valueChangedArgs = { value: 99999999999999999999999 };
-      component.onQuantityChanged(valueChangedArgs);
+      const quantityNumberBox = fixture.debugElement
+        .query(By.directive(DxNumberBoxComponent))
+        .injector.get(DxNumberBoxComponent);
+      quantityNumberBox.onValueChanged.emit({ value: 99999999999999999999999 });
 
       expect(component.duplicateDisabled).toBeTruthy();
     });
 
     it('duplicate button should be disabled when quantity is null', () => {
-      const valueChangedArgs = { value: null };
-      component.onQuantityChanged(valueChangedArgs);
+      const quantityNumberBox = fixture.debugElement
+        .query(By.directive(DxNumberBoxComponent))
+        .injector.get(DxNumberBoxComponent);
+      quantityNumberBox.onValueChanged.emit({ value: null });
 
       expect(component.duplicateDisabled).toBeTruthy();
     });
 
     it('duplicate button should be NOT be disabled when the qunatity is not null and in range', () => {
-      const valueChangedArgs = { value: 123 };
-      component.onQuantityChanged(valueChangedArgs);
+      const quantityNumberBox = fixture.debugElement
+        .query(By.directive(DxNumberBoxComponent))
+        .injector.get(DxNumberBoxComponent);
+      quantityNumberBox.onValueChanged.emit({ value: 123 });
 
       expect(component.duplicateDisabled).toBeFalsy();
     });
@@ -321,9 +328,11 @@ describe('TakeoffDuplicateItemComponent', () => {
     });
 
     it('should set the quantity on value change', () => {
-      const valueChangedArgs = { value: 1234 };
       component.quantity.setValue = jasmine.createSpy('setValue');
-      component.onQuantityChanged(valueChangedArgs);
+      const quantityNumberBox = fixture.debugElement
+        .query(By.directive(DxNumberBoxComponent))
+        .injector.get(DxNumberBoxComponent);
+      quantityNumberBox.onValueChanged.emit({ value: 1234 });
 
       expect(component.quantity.setValue).toHaveBeenCalledWith(1234);
     });
@@ -335,16 +344,31 @@ describe('TakeoffDuplicateItemComponent', () => {
         .and.returnValue('')
         .withArgs('estimateTakeoff.duplicateItem.quantityValidationRangeMessage', undefined, 'en')
         .and.returnValue('translated-quantityValidationRangeMessage');
-      const valueChangedArgs = { value: 99999999999999999999999 };
-      component.onQuantityChanged(valueChangedArgs);
       component.duplicateAuditTrailForm.get('quantity').markAsTouched();
+      const quantityNumberBox = fixture.debugElement
+        .query(By.directive(DxNumberBoxComponent))
+        .injector.get(DxNumberBoxComponent);
+      quantityNumberBox.onValueChanged.emit({ value: 99999999999999999999999 });
       fixture.detectChanges();
 
-      const quantityLabel = fixture.debugElement.query(By.css('#duplicateQuantityValidationRangeError'))
+      const quantityErrorDiv = fixture.debugElement.query(By.css('#duplicateQuantityValidationRangeError'))
         .nativeElement as HTMLElement;
 
       expect(component.quantity.invalid).toBeTruthy();
-      expect(quantityLabel.innerText).toContain('translated-quantityValidationRangeMessage');
+      expect(quantityErrorDiv.innerText).toContain('translated-quantityValidationRangeMessage');
+    });
+
+    it('should add invlaid class to quantityNumberbox when there is a Range Validation Error', () => {
+      component.duplicateAuditTrailForm.get('quantity').markAsTouched();
+      const quantityNumberBox = fixture.debugElement
+        .query(By.directive(DxNumberBoxComponent))
+        .injector.get(DxNumberBoxComponent);
+      quantityNumberBox.onValueChanged.emit({ value: 99999999999999999999999 });
+      fixture.detectChanges();
+
+      const quantityNumberBoxDiv = fixture.debugElement.query(By.css('#quantityInput')).nativeElement as HTMLElement;
+
+      expect(quantityNumberBoxDiv.classList.contains('invalid')).toBeTruthy();
     });
   });
 });
