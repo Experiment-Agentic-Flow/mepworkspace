@@ -11,7 +11,7 @@ import { WindowHandlerService } from '../services/window-handler.service';
 @Component({
   selector: 'hcworkspace-system-manager-shell',
   templateUrl: './system-manager-shell.component.html',
-  styleUrls: ['./system-manager-shell.component.scss']
+  styleUrls: ['./system-manager-shell.component.scss'],
 })
 export class SystemManagerShellComponent implements OnInit {
   private readonly unselectIndex = -1;
@@ -248,7 +248,7 @@ export class SystemManagerShellComponent implements OnInit {
     }
 
     // verify if value already exists, if not leave it unchanged
-    const exists = this.systemNameAndCodeList.find(systemNameCode => {
+    const exists = this.systemNameAndCodeList.find((systemNameCode) => {
       return systemNameCode.name === listProperty.name;
     });
     if (!exists) {
@@ -259,7 +259,7 @@ export class SystemManagerShellComponent implements OnInit {
     const systemNameCodeListClone = this.systemNameAndCodeList.slice();
     const expectedSort = this.sortListsCriteria === SortingCriteria.Ascending && this.sortListsProperty === 'name';
     if (!expectedSort) {
-      systemNameCodeListClone.sort(function(first: SystemManagerItem, second: SystemManagerItem): number {
+      systemNameCodeListClone.sort(function (first: SystemManagerItem, second: SystemManagerItem): number {
         return first.name.toLowerCase() < second.name.toLowerCase() ? -1 : 1;
       });
     }
@@ -337,10 +337,12 @@ export class SystemManagerShellComponent implements OnInit {
    */
   private preselectDiscipline(preselectedDiscipline: string) {
     const preslectedDisciplineIndex = this.disciplineList.findIndex(
-      discipline => discipline.name === preselectedDiscipline
+      (discipline) => discipline.name === preselectedDiscipline
     );
     if (preslectedDisciplineIndex !== -1) {
       this.onSelectDiscipline(preslectedDisciplineIndex);
+    } else {
+      this.onSelectDiscipline(0);
     }
   }
 
