@@ -8,6 +8,8 @@ export class SharedDrawingsStateService extends StateService {
   lcFeatures$: Observable<boolean> = of(true);
   enableMultiSelection$: Observable<boolean> = of(true);
   enableReordering$: Observable<boolean> = of(true);
+  enableNewScales$: Observable<boolean> = of(true);
+
   userId$: Observable<string>;
   
   constructor(
