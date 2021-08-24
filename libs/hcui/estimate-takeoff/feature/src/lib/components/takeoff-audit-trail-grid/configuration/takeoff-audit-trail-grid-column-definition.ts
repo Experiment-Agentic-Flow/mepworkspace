@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
@@ -25,6 +26,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     },
     allowSorting: false,
     allowFiltering: true,
+    calculateFilterExpression: this.catalogFilterExpression,
   });
 
   catalogNumber = createColumnOptions({
@@ -184,5 +186,11 @@ export class TakeoffAuditTrailGridColumnDefinition {
       return false;
     }
     return true;
+  }
+
+  catalogFilterExpression(value) {
+    return value === Catalog.CustomAssembly || value === Catalog.Custom
+      ? [['Catalog', '=', Catalog.Custom], 'and', ['IsAssembly', '=', value === Catalog.CustomAssembly]]
+      : ['Catalog', '=', value];
   }
 }
