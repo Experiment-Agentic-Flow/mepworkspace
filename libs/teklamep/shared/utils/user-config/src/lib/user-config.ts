@@ -19,9 +19,9 @@ export enum OpenMode {
 
 export enum Discipline {
   /// Piping
-  Piping = 'Piping',
+  Piping = 'piping',
   /// Ventilation
-  Ventilation = 'Ventilation',
+  Ventilation = 'ventilation',
 }
 
 @Injectable()
@@ -92,7 +92,7 @@ export class UserConfig {
 
     this.openMode = params.searchParams.get(this.wpfOpenModeUrlParam)
       ? params.searchParams.get(this.wpfOpenModeUrlParam).toString().toLowerCase()
-      : OpenMode.ForFittings.toString();
+      : OpenMode.ForFittings;
 
     this.protractorTrimbleId = params.searchParams.get(e2eTrimbleId)
       ? params.searchParams.get(e2eTrimbleId)
@@ -104,7 +104,7 @@ export class UserConfig {
 
     this.discipline = params.searchParams.get(this.wpfDisciplineUrlParam)
       ? params.searchParams.get(this.wpfDisciplineUrlParam).toString().toLowerCase()
-      : Discipline.Piping.toString();
+      : Discipline.Piping;
   }
 
   /**
@@ -119,13 +119,13 @@ export class UserConfig {
       window[this.inputObjectName][this.wpfOpenModeUrlParam] &&
       window[this.inputObjectName][this.wpfOpenModeUrlParam].toString()
         ? window[this.inputObjectName][this.wpfOpenModeUrlParam].toString().toLowerCase()
-        : OpenMode.ForFittings.toString();
+        : OpenMode.ForFittings;
 
     this.discipline =
       window[this.inputObjectName][this.wpfDisciplineUrlParam] &&
       window[this.inputObjectName][this.wpfDisciplineUrlParam].toString()
         ? window[this.inputObjectName][this.wpfDisciplineUrlParam].toString().toLowerCase()
-        : Discipline.Piping.toString();
+        : Discipline.Piping;
 
     this.accessToken = window[this.inputObjectName][wpfAccessToken]
       ? window[this.inputObjectName][wpfAccessToken]
