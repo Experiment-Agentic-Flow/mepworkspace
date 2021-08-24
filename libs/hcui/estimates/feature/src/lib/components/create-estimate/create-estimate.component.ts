@@ -147,16 +147,16 @@ export class CreateEstimateComponent implements OnInit {
   }
 
   mapFormFieldsToViewModel() {
-    this.estimateViewModel.name = this.estimateForm.get('estimateName').value;
-    this.estimateViewModel.estimateid = this.estimateForm.get('estimateId').value;
+    this.estimateViewModel.name = this.getControlValue('estimateName');
+    this.estimateViewModel.estimateid = this.getControlValue('estimateId');
     this.estimateViewModel.industry = this.industry;
     this.estimateViewModel.region = this.region;
     this.estimateViewModel.laborUnits = this.currentLaborUnit;
     this.estimateViewModel.mcaaLaborChosen = this.currentLaborUnit === LaborUnits.MCAALabor;
     this.estimateViewModel.currency = this.getCurrencyBasedOnLabor(this.currentLaborUnit);
     this.estimateViewModel.status = this.currentStatus.type as estimateStatus;
-    this.estimateViewModel.measurementSystem = this.estimateForm.get('measurementUnits').value as MeasurementSystem;
-    this.estimateViewModel.dueDate = this.estimateForm.get('submitDate').value;
+    this.estimateViewModel.measurementSystem = this.getControlValue('measurementUnits') as MeasurementSystem;
+    this.estimateViewModel.dueDate = this.getControlValue('submitDate');
     this.estimateViewModel.version = 2;
   }
 
@@ -169,6 +169,11 @@ export class CreateEstimateComponent implements OnInit {
       default:
         return Currency.USD;
     }
+  }
+
+  private getControlValue(controlName: string): any {
+    const value = this.estimateForm.get(controlName).value;
+    return value ? value.trim() : '';
   }
 
   onSubmit(): void {
