@@ -105,8 +105,6 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     it('should close the panel when slider panel close icon is clicked', () => {
       const component = fixture.componentInstance;
-      spyOn(component.isOpenChange, 'emit');
-
       sliderPanel.close.emit();
 
       expect(component.isOpen).toBeFalsy();
