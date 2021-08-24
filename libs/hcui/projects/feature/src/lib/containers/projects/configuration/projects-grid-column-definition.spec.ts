@@ -13,11 +13,12 @@ describe('ProjectsGridColumnDefinition', () => {
   describe('configure project columns', () => {
     const cases = [
       {propertyName: 'name',  expected: { dataField: 'name', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100, width: "20%" } },
-      {propertyName: 'startDate', expected: { dataField: 'startDate', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,sortOrder: 'desc' , width: "20%" }},
+      {propertyName: 'startDate', expected: { dataField: 'startDate', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100, width: "20%" }},
       {propertyName: 'endDate', expected: { dataField: 'endDate', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,width: "20%"  }},
       {propertyName: 'lastVisited', expected: { dataField: 'lastVisited', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,width: "20%"  }},
       {propertyName: 'modifiedOn', expected: { dataField: 'modifiedOn', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,width: "20%"  }},
       {propertyName: 'modifiedBy',  expected: { dataField: 'modifiedBy',  alignment: 'left', cssClass: 'read-only-cell', minWidth: 100, width: "20%" }},   
+      {propertyName: 'createdOn', expected: { dataField: 'createdOn', alignment: 'left', cssClass: 'read-only-cell', visible: false, sortOrder: 'desc' }},
     
     ];
     cases.forEach(testData => {

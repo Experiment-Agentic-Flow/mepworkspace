@@ -43,7 +43,8 @@ export class ProjectsComponent implements OnInit {
         startDate: new Date(2021,6,4),
         endDate: new Date(2021,7,4),
         lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,21),
+        modifiedOn: new Date(2021,6,20),
+        createdOn: new Date(2021,6,20),
         modifiedBy: "Ken Adams"
       },
       {
@@ -52,6 +53,7 @@ export class ProjectsComponent implements OnInit {
         endDate: new Date(2021,7,4),
         lastVisited: new Date(2021,6,25),
         modifiedOn: new Date(2021,6,21),
+        createdOn: new Date(2021,6,21),
         modifiedBy: "Ken Adams"
       },
       {
@@ -59,7 +61,8 @@ export class ProjectsComponent implements OnInit {
         startDate: new Date(2020,11,4),
         endDate: new Date(2021,3,31),
         lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,21),
+        modifiedOn: new Date(2021,6,22),
+        createdOn: new Date(2021,6,22),
         modifiedBy: "Ken Adams"
       },
       {
@@ -67,7 +70,8 @@ export class ProjectsComponent implements OnInit {
         startDate: new Date(2021,2,28),
         endDate: new Date(2021,7,4),
         lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,21),
+        modifiedOn: new Date(2021,6,23),
+        createdOn: new Date(2021,6,23),
         modifiedBy: "Ken Adams"
       },
       {
@@ -75,7 +79,8 @@ export class ProjectsComponent implements OnInit {
         startDate: new Date(2021,5,19),
         endDate: new Date(2021,7,4),
         lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,21),
+        modifiedOn: new Date(2021,6,24),
+        createdOn: new Date(2021,6,24),
         modifiedBy: "Ken Adams"
       }
     ]
