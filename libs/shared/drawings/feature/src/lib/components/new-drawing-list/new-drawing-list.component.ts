@@ -34,7 +34,6 @@ export class NewDrawingListComponent implements OnInit {
         return allDrawings.map(drawing => {
           return {
             ...drawing,
-            drawingThumbnail: '',
             status: '',
             hasAnnotation: '',
             scale: ''

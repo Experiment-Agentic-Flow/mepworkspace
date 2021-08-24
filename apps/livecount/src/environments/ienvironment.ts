@@ -18,6 +18,7 @@ export interface IEnvironment {
   readonly productSKUs: Product[];
   readonly trialproductSKUs: Product[];
   readonly licenseURIv2: string;
+  readonly estimateDataURI: string;
   readonly estimateURI: string;
   readonly drawingsURI: string;
   readonly drawingConvertURI: string;
@@ -43,6 +44,9 @@ interface IEnvironmentFeatures {
   dimensionTool: boolean;
   highlighterTool: boolean;
   rectangularWorkspaceTool: boolean;
+  showOnDrawing: boolean;
+  polarModeSettings: boolean;
+  symbolPoints: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -65,6 +69,7 @@ export class IEnvironmentTest implements IEnvironment {
   trialproductSKUs = null;
   licenseURIv2 = null;
 
+  estimateDataURI = null;
   estimateURI = null;
   drawingsURI = null;
   drawingConvertURI = null;
