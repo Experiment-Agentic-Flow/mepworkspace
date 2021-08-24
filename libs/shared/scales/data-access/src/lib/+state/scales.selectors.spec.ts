@@ -5,7 +5,7 @@ describe('Scales Selectors', () => {
   beforeEach(() => {
     storeState = {
       scales: {
-        scales: { test: "12345" },
+        scales: [{ id: "12345", name: "test", screenLength: 0, drawingLength:0 }],
         scalesLoaded: true,
         createSuccess: true,
         error: false,
@@ -37,7 +37,7 @@ describe('Scales Selectors', () => {
 
     it("getScales() should return the scales template", () => {
       const result = scalesQuery.getScales(storeState);
-      expect(result).toEqual({ test: "12345" });
+      expect(result).toEqual([{ id: "12345", name: "test", screenLength: 0, drawingLength:0 }]);
     });
 
     it("createdScale() should return the true when loading", () => {

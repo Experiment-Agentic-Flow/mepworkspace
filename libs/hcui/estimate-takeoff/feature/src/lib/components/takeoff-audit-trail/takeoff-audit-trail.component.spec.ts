@@ -8,6 +8,7 @@ import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 import { By } from '@angular/platform-browser';
 import { TakeoffDuplicateItemComponent } from '../takeoff-duplicate-item/takeoff-duplicate-item.component';
+import { TakeoffAuditTrailAttachmentsComponent } from '@hcworkspace/hcui/takeoff/ui';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
@@ -23,6 +24,7 @@ describe('TakeoffAuditTrailComponent', () => {
     get accessToken$() {
       return of('testToken');
     },
+    toggleAttachmentsSlider() {},
   };
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
@@ -33,9 +35,10 @@ describe('TakeoffAuditTrailComponent', () => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
-        TakeoffAuditTrailComponent, 
+        TakeoffAuditTrailComponent,
         MockComponent(TakeoffAuditTrailGridComponent),
-        MockComponent(TakeoffDuplicateItemComponent)
+        MockComponent(TakeoffDuplicateItemComponent),
+        MockComponent(TakeoffAuditTrailAttachmentsComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -106,7 +109,76 @@ describe('TakeoffAuditTrailComponent', () => {
     });
   });
 
-  describe('Duplicate Takeoff', () => {
+  describe('Attachments', () => {
+    it('should set the top position and height of takeoff audit trail attachments slider panel when the new application navigation is not enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureNewApplicationNavigation$ = of(false);
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      fixture.detectChanges();
+
+      const takeoffAuditTrailAttachmentsComponent = fixture.debugElement
+        .query(By.directive(TakeoffAuditTrailAttachmentsComponent))
+        .injector.get(TakeoffAuditTrailAttachmentsComponent);
+
+      expect(takeoffAuditTrailAttachmentsComponent.panelHeight).toEqual('calc(100% - 49px)');
+      expect(takeoffAuditTrailAttachmentsComponent.panelTopPosition).toEqual('49px');
+    });
+
+    it('should set the top position and height of takeoff audit trail attachments slider panel when the new application navigation is enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureNewApplicationNavigation$ = of(true);
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      fixture.detectChanges();
+
+      const takeoffAuditTrailAttachmentsComponent = fixture.debugElement
+        .query(By.directive(TakeoffAuditTrailAttachmentsComponent))
+        .injector.get(TakeoffAuditTrailAttachmentsComponent);
+
+      expect(takeoffAuditTrailAttachmentsComponent.panelHeight).toEqual('calc(100% - 39px)');
+      expect(takeoffAuditTrailAttachmentsComponent.panelTopPosition).toEqual('39px');
+    });
+
+    it('should open the takeoff audit trail attachments slider panel when onShowAttachments is called', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const toggleAttachmentsSliderSpy = spyOn(stateService, 'toggleAttachmentsSlider');
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onShowAttachments(null);
+
+      expect(toggleAttachmentsSliderSpy).toHaveBeenCalledWith(true);
+    });
+
+    it('should hide the takeoff audit trail attachments slider panel when onCancelForm is called', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const toggleAttachmentsSliderSpy = spyOn(stateService, 'toggleAttachmentsSlider');
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onCancelForm();
+
+      expect(toggleAttachmentsSliderSpy).toHaveBeenCalledWith(false);
+    });
+
+    it('should hide the takeoff audit trail attachments slider panel when ngOnDestroy is called', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const toggleAttachmentsSliderSpy = spyOn(stateService, 'toggleAttachmentsSlider');
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.ngOnDestroy();
+
+      expect(toggleAttachmentsSliderSpy).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('Duplicate takeoff', () => {
     it('should open the duplicate takeoff item panel when there is a selection for duplication', () => {
       const auditTrailGrid = fixture.debugElement
         .query(By.directive(TakeoffAuditTrailGridComponent))
