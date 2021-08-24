@@ -1,15 +1,14 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { EstimateLineItem, EstimateLineItemCreationConfig, WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, EMPTY, Observable } from 'rxjs';
-import { filter, pairwise, take, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 
 @Component({
-  selector: 'hcworkspace-takeoff-search',
+  selector: 'mep-takeoff-search',
   templateUrl: './takeoff-search.component.html',
   styleUrls: ['./takeoff-search.component.scss'],
 })
@@ -49,8 +48,6 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
       this.contentSearchOptions.api?.clearSelectedResults();
     }
     this.showAddTakeoffPanel$.next(isOpen);
-
-    console.log("slider opened/closed");
   }
 
   ngOnDestroy(): void {
