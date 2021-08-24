@@ -4,6 +4,7 @@ import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-man
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 import { NewGraphicalTakeoffPage } from '../../../page-models/estimates/takeoff/new-graphical-takeoff.page';
 import { FavoritesListPage } from '../../../page-models/item-manager/favorites-lists/favorite-list.page';
+import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 
 export class FavoritesListsHelper {
   constructor() {
@@ -17,7 +18,7 @@ export class FavoritesListsHelper {
   NewGraphicalTakeoffPage: NewGraphicalTakeoffPage;
 
   public async CreateFavoriteList(favoriteListName, region, source, itemToSearch, language?) {
-    await new ItemManagerHelper().NavigateToMyContent();
+    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
     await browser.sleep(500);
     await this.FavoritesListPage.ClickFavoritesListsLink();
     await browser.sleep(500);
@@ -100,7 +101,7 @@ export class FavoritesListsHelper {
   }
 
   public async DeleteFavoritesList() {
-    await this.NavigationHelper.NavigateToMyContent();
+    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
     await browser.sleep(500);
     await this.FavoritesListPage.ClickFavoritesListsLink();
     await browser.sleep(500);
@@ -111,21 +112,14 @@ export class FavoritesListsHelper {
     });
     await browser.sleep(500);
 
-    let startingCounter;
-
-    if (countOfFavorites >= 22) {
-      startingCounter = 22;
-    } else {
-      startingCounter = 0;
-    }
-
-    for (let i = startingCounter; i < (await countOfFavorites); i++) {
+    
+    for (let i = 0; i < (await countOfFavorites); i++) {
       await this.FavoritesListPage.ClickDataTestFieldName(i);
       await browser.sleep(500);
-      await this.FavoritesListPage.ClickTrashCanIcon();
-      await browser.sleep(500);
-
-      if (await this.FavoritesListPage.IsDeleteButtonPopupVisible()) {
+      
+      if (await this.FavoritesListPage.IsTrashCanIconVisible()) {
+        await this.FavoritesListPage.ClickTrashCanIcon();
+        await browser.sleep(500);
         await this.FavoritesListPage.ClickDeleteButtonPopup();
         await browser.sleep(500);
         if (i < (await countOfFavorites)) {
@@ -133,6 +127,8 @@ export class FavoritesListsHelper {
           // and also decrement the entire coutOfFavorites so you don't go past the end of the available records
           i--;
           countOfFavorites--;
+        } else {
+          continue;
         }
       } else {
         continue;

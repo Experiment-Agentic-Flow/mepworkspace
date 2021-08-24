@@ -15,6 +15,7 @@ export class CanvasSettingsComponent implements OnChanges {
 
   canvasSettingsForm: FormGroup;
   enableAddersElevationFeature$: Observable<boolean>;
+  enableShowOnDrawingFeature$: Observable<boolean>;
   @Input() canvasSettingsViewModel: CanvasSettings;
   @Output() canvasSettingsChanged: EventEmitter<any> = new EventEmitter<any>();
   
@@ -23,6 +24,7 @@ export class CanvasSettingsComponent implements OnChanges {
     private stateService: StateService
   ) {
     this.enableAddersElevationFeature$ = this.stateService.enableAddersElevationFeature$;
+    this.enableShowOnDrawingFeature$ = this.stateService.enableShowOnDrawingFeature$;
   }
 
   ngOnChanges(changes: SimpleChanges) {

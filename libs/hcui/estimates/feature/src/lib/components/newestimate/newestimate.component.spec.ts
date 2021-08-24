@@ -1271,7 +1271,7 @@ describe('NewestimateComponent', () => {
         const editstimateSpy = spyOn(estimateFacadeStub, 'editEstimate').and.callThrough();
         component.onFormSubmit({ preventDefault: function () { } });
 
-        expect(editstimateSpy).toHaveBeenCalledWith(component.estimateViewModel, false);
+        expect(editstimateSpy).toHaveBeenCalledWith(component.estimateViewModel, false, false);
       });
 
       it('should set GBP Currency and Metric Scale when UK Feature Flag is set on Form Submit', () => {
