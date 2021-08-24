@@ -18,15 +18,39 @@
     </ng-template>
 
     <ng-template #panelContent>
-      <mep-takeoff-item-basic-detail [itemDetails]="itemDetails"></mep-takeoff-item-basic-detail>
-
-      <mep-pricing-labor
-        [(priceLaborQuantity)]="priceLabor"
-        [currencySymbol]="currencySymbol$ | async"
-        [showPriceLaborUnitColumn]="false"
-        [isTotalsCalculationsEnabled]="false"
-        [editable]="false"
-      ></mep-pricing-labor>
+      <form autocomplete="off" [formGroup]="duplicateAuditTrailForm">
+        <mep-takeoff-item-basic-detail [itemDetails]="itemDetails"></mep-takeoff-item-basic-detail>
+        <div class="form-group" id="duplicateItemQuantity">
+          <label class="theme-input-label theme-input-required-asterisk">
+            {{ t('quantity') }}
+          </label>
+          <dx-number-box
+            id="quantityInput"
+            class="number-input"
+            formControlName="quantity"
+            (onValueChanged)="onQuantityChanged($event)"
+            valueChangeEvent="keyup"
+            format="#,##0.##"
+            clearButton
+            [placeholder]="t('quantityPlaceholder')"
+            [alwaysShowClearButton]="true"
+          >
+          </dx-number-box>
+          <div
+            class="theme-input-error-message"
+            *ngIf="quantity.invalid && quantity.errors && (quantity.dirty || quantity.touched)"
+          >
+            <div>{{ t('quantityValidationRangeMessage') }}</div>
+          </div>
+        </div>
+        <mep-pricing-labor
+          [(priceLaborQuantity)]="priceLabor"
+          [currencySymbol]="currencySymbol$ | async"
+          [showPriceLaborUnitColumn]="false"
+          [isTotalsCalculationsEnabled]="false"
+          [editable]="false"
+        ></mep-pricing-labor>
+      </form>
     </ng-template>
 
     <ng-template #panelFooter>
