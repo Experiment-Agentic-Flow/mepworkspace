@@ -20,7 +20,7 @@ import {
   MeasureUnit,
   SelectedItem,
 } from '@hcworkspace/teklamep/elementselector/util';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { TeklamepSharedButtonsModule } from '@hcworkspace/teklamep/shared/buttons';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
@@ -229,6 +229,7 @@ describe('ElementSelectorShellComponent', () => {
     store.setState({
       ...mockedState,
     });
+    spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFittings);
     component.ngOnInit();
 
     fixture.detectChanges();
@@ -278,12 +279,12 @@ describe('ElementSelectorShellComponent', () => {
     spyOn(component as any, 'setNumberOfPropertyColumns').and.callFake(() => {});
     spyOn(component as any, 'loadEditComponent').and.callFake(() => {});
     spyOn(component as any, 'setSelectedItem').and.callFake(() => {});
-    spyOnProperty(UserConfig, 'OpenMode').and.returnValue(UserConfig.OpenMode);
+    spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFlowpaths);
     spyOn((component as any).userInfoStore, 'dispatch');
 
     component.ngOnInit();
 
-    expect(component.isFlowpathSelector).toBe(false);
+    expect(component.isFlowpathSelector).toBe(true);
     expect(UserConfig.setBoundObject).toHaveBeenCalledTimes(1);
     expect((component as any).setPrimaryButtonText).toHaveBeenCalledTimes(1);
     expect((component as any).setNumberOfPropertyColumns).toHaveBeenCalledTimes(1);
