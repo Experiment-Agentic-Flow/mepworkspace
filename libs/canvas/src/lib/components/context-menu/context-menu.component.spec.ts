@@ -1,5 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  CanvasManager,
+  ContextInfo,
+  ContextProcessor,
+  CursorEventsProcessor,
+} from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
 
 import { ContextMenuComponent } from './context-menu.component';
 
@@ -7,21 +14,181 @@ describe('ContextMenuComponent', () => {
   let component: ContextMenuComponent;
   let fixture: ComponentFixture<ContextMenuComponent>;
 
+  let canvasManager: CanvasManager;
+  let contextProcessor: ContextProcessor;
+  let cursorProcessor: CursorEventsProcessor;
+
   beforeEach(() => {
+    canvasManager = MockService(CanvasManager);
+    spyOnAllFunctions(canvasManager);
+    contextProcessor = MockService(ContextProcessor);
+    spyOnAllFunctions(contextProcessor);
+    cursorProcessor = MockService(CursorEventsProcessor);
+    spyOnAllFunctions(cursorProcessor);
+
     TestBed.configureTestingModule({
       declarations: [ContextMenuComponent],
       imports: [TranslocoTestingModule],
-      providers: [],
+      providers: [
+        {
+          provide: CanvasManager,
+          useValue: canvasManager,
+        },
+        {
+          provide: ContextProcessor,
+          useValue: contextProcessor,
+        },
+        {
+          provide: CursorEventsProcessor,
+          useValue: cursorProcessor,
+        },
+      ],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(ContextMenuComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('onShowing()', () => {
+    it('should show nothing if e is falsy', () => {
+      component.onShowing(null);
+
+      expect(cursorProcessor.onContextMenu).not.toHaveBeenCalled();
+    });
+
+    let e;
+    beforeEach(() => {
+      e = {};
+    });
+
+    it('should show nothing if jQEvent is falsy', () => {
+      component.onShowing(e);
+
+      expect(cursorProcessor.onContextMenu).not.toHaveBeenCalled();
+      expect(e.cancel).not.toBe(true);
+    });
+
+    describe('if jQEvent is defined', () => {
+      beforeEach(() => {
+        e = { jQEvent: new MouseEvent('test') };
+      });
+
+      it('should show nothing if contextInfo is falsy', () => {
+        component.onShowing(e);
+
+        expect(cursorProcessor.onContextMenu).toHaveBeenCalledWith(e.jQEvent);
+        expect(e.cancel).toBe(true);
+        expect(component.items.length).toBe(0);
+      });
+
+      describe('if contextInfo is returned', () => {
+        let contextInfo: ContextInfo;
+        beforeEach(() => {
+          contextInfo = {} as ContextInfo;
+          (cursorProcessor.onContextMenu as any).and.returnValue(contextInfo);
+        });
+
+        it('should show commit item if run can be ended', () => {
+          (contextProcessor.canEndRun as any).and.returnValue(true);
+
+          component.onShowing(e);
+
+          const item = component.items.find((x) => x.id === 'commitRunMenuItem');
+          expect(item).toBeDefined();
+          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.commit');
+
+          item.callback();
+          expect(canvasManager.endRun).toHaveBeenCalledWith(false);
+        });
+
+        it('should show cancel item if run can be ended', () => {
+          (contextProcessor.canCancelRun as any).and.returnValue(true);
+
+          component.onShowing(e);
+
+          const item = component.items.find((x) => x.id === 'cancelRunMenuItem');
+          expect(item).toBeDefined();
+          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.cancel');
+
+          item.callback();
+          expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
+        });
+
+        describe('selectedObject', () => {
+          let selectedObject;
+          beforeEach(() => {
+            selectedObject = { id: 'test-selected-object-id' };
+            contextInfo.selectedObject = selectedObject;
+          });
+
+          it('should show bring to front item if z order can be changed', () => {
+            (contextProcessor.canChangeZOrder as any).and.returnValue(true);
+
+            component.onShowing(e);
+
+            const item = component.items.find((x) => x.id === 'annotationBringToFront');
+            expect(item).toBeDefined();
+            expect(item.text).toBe('en.graphicalTakeoff.contextMenu.bringToFront');
+
+            item.callback();
+            expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'front');
+          });
+
+          it('should show bring forward item if z order can be changed', () => {
+            (contextProcessor.canChangeZOrder as any).and.returnValue(true);
+
+            component.onShowing(e);
+
+            const item = component.items.find((x) => x.id === 'annotationBringForward');
+            expect(item).toBeDefined();
+            expect(item.text).toBe('en.graphicalTakeoff.contextMenu.bringForward');
+
+            item.callback();
+            expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'forward');
+          });
+
+          it('should show send backward item if z order can be changed', () => {
+            (contextProcessor.canChangeZOrder as any).and.returnValue(true);
+
+            component.onShowing(e);
+
+            const item = component.items.find((x) => x.id === 'annotationSendBackward');
+            expect(item).toBeDefined();
+            expect(item.text).toBe('en.graphicalTakeoff.contextMenu.sendBackward');
+
+            item.callback();
+            expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'backward');
+          });
+
+          it('should show send to back item if z order can be changed', () => {
+            (contextProcessor.canChangeZOrder as any).and.returnValue(true);
+
+            component.onShowing(e);
+
+            const item = component.items.find((x) => x.id === 'annotationSendToBack');
+            expect(item).toBeDefined();
+            expect(item.text).toBe('en.graphicalTakeoff.contextMenu.sendToBack');
+
+            item.callback();
+            expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'back');
+          });
+        });
+      });
+    });
+  });
+
+  describe('onItemClick()', () => {
+    it('should call the item callback', () => {
+      const callback = jasmine.createSpy('callback');
+      component.onItemClick({
+        itemData: {
+          id: '',
+          text: '',
+          callback,
+        },
+      });
+      expect(callback).toHaveBeenCalled();
+    });
   });
 });

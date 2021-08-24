@@ -1,6 +1,7 @@
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
@@ -20,6 +21,7 @@ describe('Circle Tool', () => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
     ActiveTool.tool.name = 'circle';
+    ActiveMode.mode.name = 'Select';
     CircleTool.bindToolCircle();
 
     spyResult = {
