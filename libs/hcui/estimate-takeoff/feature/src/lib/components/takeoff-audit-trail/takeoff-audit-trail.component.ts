@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { RequestOptions, EstimateLineItemService, FilterOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { combineLatest, Observable } from 'rxjs';
-import { filter, takeWhile } from 'rxjs/operators';
+import { filter, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { StateService } from '../../application-services/state.service';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
@@ -15,11 +15,13 @@ import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
   currencySymbol$: Observable<string>;
+  isAttachmentsSliderOpened$: Observable<boolean>;
   auditTrail: DataSource;
   filter: FilterOptions;
   isDuplicateTakeoffPanelOpen = false;
   duplicateItem: EstimateLineItem;
-  
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
+
   @Input() hasGraphicalTakeoff: boolean;
   @Input() duplicatePanelTopPosition: string = '85px'; // fullscreen default to open below application menu bar and tabs menu bar.
 
@@ -29,6 +31,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.currencySymbol$ = this.stateService.currencySymbol$;
+
+    this.isAttachmentsSliderOpened$ = this.stateService.isAttachmentsSliderOpened$;
+
+    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(
@@ -61,8 +67,18 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       this.duplicateItem = undefined;
     }
   }
+  
+  onShowAttachments(estimateLineItem) {
+    // add logic to provide estimate line item data to slider panel
+    this.stateService.toggleAttachmentsSlider(true);
+  }
+
+  onCancelForm() {
+    this.stateService.toggleAttachmentsSlider(false);
+  }
 
   ngOnDestroy() {
+    this.stateService.toggleAttachmentsSlider(false);
     this.alive = false;
   }
 }
