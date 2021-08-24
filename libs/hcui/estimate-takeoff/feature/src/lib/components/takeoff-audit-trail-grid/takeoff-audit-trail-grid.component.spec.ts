@@ -166,7 +166,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.isLineItemAttachmentsEnabled).toBeTruthy();
   });
 
-  it('should set isLineItemAttachmentsEnabled to false when LineItemAttachments feature enabled', () => {
+  it('should set isLineItemAttachmentsEnabled to false when LineItemAttachments feature is not enabled', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     const stateService = TestBed.inject(StateService);
