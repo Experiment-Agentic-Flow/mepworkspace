@@ -28,8 +28,6 @@ export class CreateEstimateComponent implements OnInit {
 
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;
-  name: string;
-  estimateId: string;
   statuses: { type: string; name: any }[];
   currentStatus: { type: string; name: any };
   allowedLaborUnits: any;
@@ -43,7 +41,6 @@ export class CreateEstimateComponent implements OnInit {
   isMechanicalNA: boolean;
   isOnSubmit: boolean;
   isNewEstimate: boolean;
-  dateValue: Date = null;
   featureScheduleItems = false;
 
   constructor(
@@ -155,8 +152,8 @@ export class CreateEstimateComponent implements OnInit {
     this.estimateViewModel.mcaaLaborChosen = this.currentLaborUnit === LaborUnits.MCAALabor;
     this.estimateViewModel.currency = this.getCurrencyBasedOnLabor(this.currentLaborUnit);
     this.estimateViewModel.status = this.currentStatus.type as estimateStatus;
-    this.estimateViewModel.measurementSystem = this.getControlValue('measurementUnits') as MeasurementSystem;
-    this.estimateViewModel.dueDate = this.getControlValue('submitDate');
+    this.estimateViewModel.measurementSystem = MeasurementSystem[this.getControlValue('measurementUnits')];
+    this.estimateViewModel.dueDate = this.estimateForm.get('submitDate').value;
     this.estimateViewModel.version = 2;
   }
 
@@ -171,7 +168,7 @@ export class CreateEstimateComponent implements OnInit {
     }
   }
 
-  private getControlValue(controlName: string): any {
+  getControlValue(controlName: string): any {
     const value = this.estimateForm.get(controlName).value;
     return value ? value.trim() : '';
   }

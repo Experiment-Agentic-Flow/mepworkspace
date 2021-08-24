@@ -491,14 +491,13 @@ describe('CreateEstimateComponent', () => {
         const fixture = TestBed.createComponent(CreateEstimateComponent);
         const component = fixture.componentInstance;
 
-        component.name = 'test_estimate_name';
-        component.estimateId = 'test_estimate_id';
-        const date: Date = new Date();
-        component.dateValue = date;
-        component.estimateViewModel = new EstimateViewModel('testUser');
-
         fixture.detectChanges();
 
+        component.estimateForm.get('estimateName').setValue('test_estimate_name');
+        component.estimateForm.get('estimateId').setValue('test_estimate_id');
+        const date: Date = new Date();
+        component.estimateForm.get('submitDate').setValue(date);
+        component.estimateViewModel = new EstimateViewModel('testUser');
         component.currentStatus = { type: 'draft', name: 'Draft' };
         component.currentLaborUnit = LaborUnits.MCAALabor;
 
@@ -526,10 +525,10 @@ describe('CreateEstimateComponent', () => {
           const fixture = TestBed.createComponent(CreateEstimateComponent);
           const component = fixture.componentInstance;
 
-          component.name = 'test_estimate_name';
-          component.estimateViewModel = new EstimateViewModel('testUser');
           fixture.detectChanges();
 
+          component.estimateForm.get('estimateName').setValue('test_estimate_name');
+          component.estimateViewModel = new EstimateViewModel('testUser');
           component.currentStatus = { type: 'draft', name: 'Draft' };
           component.currentLaborUnit = testData.laborUnits;
 
