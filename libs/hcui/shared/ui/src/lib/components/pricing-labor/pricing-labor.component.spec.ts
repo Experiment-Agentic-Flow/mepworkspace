@@ -372,6 +372,32 @@ describe('PricingLaborComponent', () => {
       );
     });
 
+    it('should calculate total price of 0 when the quantity is not set', async () => {
+      const fixture = TestBed.createComponent(PricingLaborComponent);
+      const component = fixture.componentInstance;
+      component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');
+
+      component.priceLaborQuantity = {
+        price: { price: 10, totalPrice: 20 },
+        labor: { labor: 40, totalLabor: 200 },
+        quantity: undefined,
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1',
+      };
+
+      const rowData = { price: 2, priceLaborUnit: 1 };
+      component.calculateTotalPrice(rowData);
+
+      expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          price: jasmine.objectContaining({
+            totalPrice: 0,
+          }),
+        })
+      );
+    });
+
+
     it('should format the total price to 2dp', () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
@@ -470,6 +496,32 @@ describe('PricingLaborComponent', () => {
         price: { },
         labor: { labor: 0, totalLabor: undefined },
         quantity: 10,
+      };
+
+      component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');
+
+      component.calculateTotalLabor(rowData);
+
+      expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          labor: jasmine.objectContaining({
+            totalLabor: 0,
+          }),
+        })
+      );
+    });
+
+    it('should calculate total labor of 0 when the quantity is not set', async () => {
+      const fixture = TestBed.createComponent(PricingLaborComponent);
+      const component = fixture.componentInstance;
+
+      const rowData = { labor: 40, priceLaborUnit: 1 };
+
+      component.priceLaborQuantity = <any>{
+        price: { },
+        labor: { labor: 40, totalLabor: 40 },
+        quantity: undefined,
+        priceLaborUnit: 1,
       };
 
       component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');

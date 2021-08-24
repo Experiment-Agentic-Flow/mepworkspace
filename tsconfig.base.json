@@ -150,6 +150,7 @@
       "@hcworkspace/shared/scales/feature": ["libs/shared/scales/feature/src/index.ts"],
       "@hcworkspace/hcui/attachments/feature": ["libs/hcui/attachments/feature/src/index.ts"],
       "@twebcomponents/tc-emb-api": ["tc-emb-api/src/index.ts"],
+      "@hcworkspace/shared/drawings/ui": ["libs/shared/drawings/ui/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
