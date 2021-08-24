@@ -17,7 +17,8 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import {
   defaultDeleteToolbarItem,
-  defaultDuplicateActionToolbarItem,
+  defaultDuplicateToolbarItem,
+  defaultAttachmentsToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
@@ -42,11 +43,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   wbsNodes: WbsNode[];
   deletedWbsNodes: WbsNode[];
   isDuplicateRowAuditTrail: boolean;
+  isLineItemAttachmentsEnabled: boolean;
 
   @Input() dataSource: DataSource;
   @Input() hasGraphicalTakeoff: boolean;
 
   @Output() removeRow = new EventEmitter<any>();
+  @Output() showAttachments = new EventEmitter<any>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -137,7 +140,24 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
       {
-        ...defaultDuplicateActionToolbarItem,
+        ...defaultAttachmentsToolbarItem,
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              rows?.length > 0
+                ? this.translocoService.translate('estimateTakeoff.attachmentsButtonTooltip')
+                : this.translocoService.translate('estimateTakeoff.disabledAttachmentsButtonTooltip')
+            )
+          ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.openAttachmentsPanel();
+        },
+        visible: this.isLineItemAttachmentsEnabled,
+      },
+      {
+        ...defaultDuplicateToolbarItem,
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
         tooltipText$: this.selectedRows
           .asObservable()
@@ -182,6 +202,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     });
     this.stateService.isDuplicateRowAuditTrailEnabled$.pipe(take(1)).subscribe((enabled) => {
       this.isDuplicateRowAuditTrail = enabled;
+    });
+    this.stateService.featureLineItemAttachments$.pipe(take(1)).subscribe((enabled) => {
+      this.isLineItemAttachmentsEnabled = enabled;
     });
     this.prepareGridToolBar();
   }
@@ -238,6 +261,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     } else {
       dxGridInstance.deleteRow(selectedRowIndex);
     }
+  }
+
+  openAttachmentsPanel() {
+    const dxGridInstance = this.mepGrid.dxGrid.instance;
+    const selectedRowsData = dxGridInstance.getSelectedRowsData();
+
+    this.showAttachments.emit(selectedRowsData[0]);
   }
 
   duplicateEstimate() {}
