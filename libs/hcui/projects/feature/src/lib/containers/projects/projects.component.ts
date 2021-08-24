@@ -7,6 +7,7 @@ import {
   defaultEditToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
+import { ProjectsFacade } from  '@hcworkspace/hcui/projects/data-access';
 
 @Component({
   selector: 'mep-projects',
@@ -24,7 +25,8 @@ export class ProjectsComponent implements OnInit {
 
   constructor(
     private translocoService: TranslocoService,
-    private projectsGridConfig: ProjectsGridConfig) {
+    private projectsGridConfig: ProjectsGridConfig,
+    private projectsFacade: ProjectsFacade) {
     this.configureGridOptions();
     this.loadTestData();
 
@@ -33,6 +35,8 @@ export class ProjectsComponent implements OnInit {
     // this.stateService.featureNewEstimates$.pipe(takeWhile(() => this.alive)).subscribe((flagSet) => {
     //   this.isNewEstimatesFeatureEnabled = flagSet;
     // });
+
+    this.loadProjects();
    }
 
    //Can be removed when real data is implemented
@@ -89,7 +93,9 @@ export class ProjectsComponent implements OnInit {
    }
 
   ngOnInit(): void {
-
+    this.projectsFacade.allUserProjects$.subscribe((projects) => {
+      this.gridOptions.dataSource = projects;
+    })
   }
 
   ngOnDestroy() {
@@ -157,6 +163,10 @@ export class ProjectsComponent implements OnInit {
 
   onCloseCreateProjectPopup() {
     this.isCreateProjectPopUpVisible = false;
+  }
+
+  loadProjects() {
+    this.projectsFacade.loadCustomerProjects();
   }
 
 }
