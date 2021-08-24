@@ -22,7 +22,6 @@ describe('Visual Create Estimate United States', () => {
   });
 
   afterAll(async () => {
-    await _itemManagerHelper.Cleanup();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 

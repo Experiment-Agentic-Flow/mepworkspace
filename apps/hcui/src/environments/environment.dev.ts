@@ -52,6 +52,9 @@ export const environment: IEnvironment = {
     dimensionTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
+    showOnDrawing: false,
+    polarModeSettings: false,
+    symbolPoints: false
   },
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
@@ -68,6 +71,7 @@ export const environment: IEnvironment = {
   drawingConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
+  estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate',
   estimateLineItemURI: 'https://dev-services.trimbleplatform.ninja/estimatelineitem',
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate',
   favoriteURI: 'https://dev-services.trimbleplatform.ninja/inventories/favorite',
