@@ -4,13 +4,13 @@
     [options]="contentSearchOptions"
     (searchReady)="onContentSearchReady($event)"
   ></mep-content-search>
+
   <mep-takeoff-item
     *ngIf="showAddTakeoffPanel$ | async"
     id="takeoffAddItem"
     [isOpen]="showAddTakeoffPanel$ | async"
     [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 133px)' : 'calc(100% - 143px)'"
     [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
-    [takeoffMode]="ContentSearch"
     (isOpenChange)="onTakeoffAddItemOpenChange($event)"
   ></mep-takeoff-item>
 

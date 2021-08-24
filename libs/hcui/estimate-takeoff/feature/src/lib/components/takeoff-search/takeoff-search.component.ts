@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, ReplaySubject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
@@ -12,8 +12,7 @@ import { TakeoffContentService } from '../../services/takeoff-content.service';
   templateUrl: './takeoff-search.component.html',
   styleUrls: ['./takeoff-search.component.scss'],
 })
-export class TakeoffSearchComponent implements OnInit, OnDestroy {
-  alive = true;
+export class TakeoffSearchComponent implements OnInit {
   isAddTakeoffBusy = false;
   estimateLineItem: EstimateLineItem;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
@@ -48,9 +47,5 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
       this.contentSearchOptions.api?.clearSelectedResults();
     }
     this.showAddTakeoffPanel$.next(isOpen);
-  }
-
-  ngOnDestroy(): void {
-    this.alive = false;
   }
 }

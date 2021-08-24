@@ -21,7 +21,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() showBusy = true;
-  @Input() takeoffMode: TakeoffMode; // Should be removed once panel fully implemented
 
   @Output() takeoffCommitted = new EventEmitter();
   @Output() takeoffCancelled = new EventEmitter();
@@ -29,7 +28,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   @Output() measureTypeChanged = new EventEmitter();
   @Output() isOpenChange = new EventEmitter<boolean>();
 
-  shouldDeselectRow = of(false); // Should be removed once panel fully implemented
   isWbsEnabled: boolean;
   estimateLineItem: EstimateLineItem;
   viewType: ContentViewType;

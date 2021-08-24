@@ -27,9 +27,9 @@ export class TakeoffContentService {
             map((contentItem) => {
               const drawingId = selectedDrawing === undefined ? selectedEstimateId : selectedDrawing.id;
               const drawingName = selectedDrawing?.name;
-              const estimateLineItem = this.mapToEstimateLine(selectedEstimateId, contentItem, drawingId, drawingName);
+              const estimateLineItem = this.mapToEstimateLine(contentItem, selectedEstimateId, drawingId, drawingName);
               estimateLineItem.children = contentItem.children?.map((component) =>
-                this.mapToEstimateLine(selectedEstimateId, component, drawingId, drawingName)
+                this.mapToEstimateLine(component, selectedEstimateId, drawingId, drawingName)
               );
               return { estimateLineItem, availableSizes: contentItem.availableSizes || [] };
             })
@@ -42,7 +42,7 @@ export class TakeoffContentService {
       });
   }
 
-  private mapToEstimateLine(estimateId, contentItem: ContentItem, drawingId = null, drawingName = null) {
+  private mapToEstimateLine(contentItem: ContentItem, estimateId, drawingId = null, drawingName = null) {
     const estimateLineItem: EstimateLineItem = {
       id: Guid.create().toString(),
       itemId: contentItem.itemId,
