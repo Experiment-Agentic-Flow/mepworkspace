@@ -50,7 +50,8 @@ describe('NewestimateComponent', () => {
       featureFlagData$: EMPTY,
       mcaaAuthDetails$: of({}),
       companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
-      regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' }
+      regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+      estimateWbsTrees$: EMPTY
     };
 
     const logsFacade: LogsFacade = <any>{
@@ -1232,6 +1233,11 @@ describe('NewestimateComponent', () => {
         component.estimateViewModel = new EstimateViewModel('smokey');
         component.estimateViewModel.name = 'testName';
         component.estimateViewModel.estimateid = 'testEstimateId';
+        component.estimateViewModel.workBreakdownTreeList = <any>[{
+          id: 'treeId',
+          name: 'WorkBreakdown',
+          color: 'red'
+        }];
         component.estimateForm = <any>{
           instance: {
             resetValues() { },
@@ -1892,5 +1898,31 @@ describe('NewestimateComponent', () => {
 
     expect(component.estimateForm.instance.resetValues).toHaveBeenCalled();
     expect(component.canceled.emit).toHaveBeenCalled();
+  });
+
+  it('should set estimateWbsTreeList when creating component', () => {
+    const referenceData = [
+      <any>{
+        color: 'red',
+        treeId: 'treeId',
+        treeName: 'WorkBreakdown'
+      }
+    ];
+
+    const expectedWbsTreeList = [
+      <any>{
+        color: 'red',
+        id: 'treeId',
+        name: 'WorkBreakdown'
+      }
+    ];
+    const stateServiceStub = TestBed.inject(StateService);
+    stateServiceStub.estimateWbsTrees$ = of(referenceData);
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    expect(component.estimateWbsTreeList).toEqual(expectedWbsTreeList);
   });
 });

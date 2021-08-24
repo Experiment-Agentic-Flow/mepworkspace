@@ -7,14 +7,13 @@ import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
-import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, ContentLanguage } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, ContentLanguage, WorkBreakdownTree } from '@hcworkspace/hcui/estimates/data-access';
 import { Region, DiscriminatorIndustry, ContentLanguage as ContentLanguageEnum } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { locale } from 'devextreme/localization';
 import { StateService } from '../../application-services/state.service';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { parse, toDate, isValid } from 'date-fns';
-import { WorkBreakdownTree } from 'libs/hcui/estimates/data-access/src/lib/models/workBreakdownTree';
 
 interface DateFnsType {
   isValid: Function;
@@ -119,9 +118,13 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     });
 
     this.estimateStateService.estimateWbsTrees$.pipe(take(1)).subscribe((estimateWbsTree) => {
-      estimateWbsTree.forEach((data) => {
-        this.estimateWbsTreeList.push({ id: data.treeId, name: data.treeName, color: data.color })
-      })
+      this.estimateWbsTreeList = estimateWbsTree.map((wbsTree) => {
+        return <WorkBreakdownTree>{
+          id: wbsTree.treeId,
+          name: wbsTree.treeName,
+          color: wbsTree.color
+        }
+      });
     });
 
     this.isExistingEstimate = this.estimateViewModel && this.estimateViewModel.id !== undefined;

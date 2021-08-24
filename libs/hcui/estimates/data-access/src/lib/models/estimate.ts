@@ -46,7 +46,7 @@ export interface Estimate {
   status: estimateStatus;
   contentLanguage: string;
   version?: number;
-  workBreakdownTreeList: WorkBreakdownTree[];
+  workBreakdownTreeList?: WorkBreakdownTree[];
 }
 
 // this model is used to bind the data to the edit and create estimate form
@@ -79,7 +79,7 @@ export class EstimateViewModel implements Estimate {
   status: estimateStatus;
   contentLanguage: string;
   version?: number;
-  workBreakdownTreeList: WorkBreakdownTree[];
+  workBreakdownTreeList?: WorkBreakdownTree[];
 }
 
 export class DuplicateEstimateViewModel {
