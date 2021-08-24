@@ -40,9 +40,9 @@ describe('UserConfig', () => {
         'testdiscipline',
         'inputObject',
       ],
-      [null, undefined, undefined, undefined, OpenMode.ForFittings, Discipline.Piping, 'inputObject'],
-      [{}, undefined, undefined, undefined, OpenMode.ForFittings, Discipline.Piping, 'inputObject'],
-      [{}, undefined, undefined, undefined, OpenMode.ForFittings, Discipline.Piping, 'wrongInputObjectName']
+      [null, undefined, undefined, undefined, OpenMode.ForFlowpaths, Discipline.Piping, 'inputObject'],
+      [{}, undefined, undefined, undefined, OpenMode.ForFlowpaths, Discipline.Piping, 'inputObject'],
+      [{}, undefined, undefined, undefined, OpenMode.ForFlowpaths, Discipline.Piping, 'wrongInputObjectName']
     )
     .it(
       'Set parameters',
@@ -68,7 +68,7 @@ describe('UserConfig', () => {
     );
   using
     .cases(
-      ['', OpenMode.ForFittings],
+      ['', OpenMode.ForFlowpaths],
       [OpenMode.ForPumps, OpenMode.ForPumps],
       [OpenMode.ForValves, OpenMode.ForValves],
       [OpenMode.ForFittings, OpenMode.ForFittings],
