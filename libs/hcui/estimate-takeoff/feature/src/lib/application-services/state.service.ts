@@ -28,6 +28,7 @@ export abstract class StateService {
   abstract userId$: Observable<string>;
   abstract lastUsedNode$: Observable<WbsNode>;
   abstract isManageWbsSliderOpened$: Observable<boolean>;
+  abstract isAttachmentsSliderOpened$: Observable<boolean>;
   abstract featureServerSideCalculations$: Observable<boolean>;
   abstract isEditCustomItemsEnabled$: Observable<boolean>;
   abstract allDrawings$: Observable<Drawing[]>;
@@ -36,4 +37,5 @@ export abstract class StateService {
   abstract isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract toggleManageWbsSlider(isOpened: boolean);
+  abstract toggleAttachmentsSlider(isOpened: boolean);
 }

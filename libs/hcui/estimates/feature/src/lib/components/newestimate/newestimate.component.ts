@@ -74,6 +74,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   featureScheduleItems = false;
   featureNewTakeoff = false;
   featureNewTakeoffNAMech = false;
+  isNewEstimatesFeatureEnabled = false;
   dateFns: DateFnsType = { isValid, parse, toDate };
 
   @Input() estimateViewModel: EstimateViewModel;
@@ -211,6 +212,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       this.featureScheduleItems = data.TruEst_Schedule_Items;
       this.featureNewTakeoff = data.TruEst_NewTakeoff;
       this.featureNewTakeoffNAMech = data.TruEst_Dev_NewTakeoffNAMech;
+      this.isNewEstimatesFeatureEnabled = data.TruEst_NewEstimates;
     });
 
     if (this.estimateViewModel && !this.isExistingEstimate) {
@@ -331,7 +333,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         this.estimateViewModel.name = this.estimateViewModel.name.trim();
       }
       if (this.estimateViewModel.id) {
-        this.estimateFacade.editEstimate(this.estimateViewModel, this.featureScheduleItems);
+        this.estimateFacade.editEstimate(this.estimateViewModel, this.featureScheduleItems, this.isNewEstimatesFeatureEnabled);
         this.logsFacade.saveLog(this.translocoService.translate('estimates.estimateUpdated'), 'success');
       }
       // INSERT
@@ -350,7 +352,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         }
         this.estimateViewModel.workBreakdownTreeList = this.estimateWbsTreeList;
 
-        this.estimateFacade.createEstimate(this.estimateViewModel, this.featureScheduleItems);
+        this.estimateFacade.createEstimate(this.estimateViewModel, this.featureScheduleItems, this.isNewEstimatesFeatureEnabled);
         this.logsFacade.saveLog(this.translocoService.translate('estimates.estimateCreated'), 'success');
       }
       this.saved.emit(true);

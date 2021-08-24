@@ -3,7 +3,8 @@ export * from './lib/hcui-estimates-data-access.module';
 export * from './lib/models/index';
 export * from './lib/models/workBreakdownTree';
 
-export * from './lib/services/rest-estimate.service';
+export * from './lib/services/estimate.service';
+export * from './lib/services/estimate-data.service';
 
 export * from './lib/config/estimatesConfig';
 
