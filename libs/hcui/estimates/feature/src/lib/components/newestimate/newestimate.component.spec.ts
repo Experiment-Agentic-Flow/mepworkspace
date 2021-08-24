@@ -19,11 +19,13 @@ import {
   EstimateViewModel,
   LaborUnits,
   MeasurementSystem,
+  WorkBreakdownTree,
 } from '@hcworkspace/hcui/estimates/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { By } from '@angular/platform-browser';
 import { StateService } from '../../application-services/state.service';
 import { using } from 'jasmine-test-cases';
+import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('NewestimateComponent', () => {
   let component: NewestimateComponent;
@@ -1900,9 +1902,9 @@ describe('NewestimateComponent', () => {
     expect(component.canceled.emit).toHaveBeenCalled();
   });
 
-  it('should set estimateWbsTreeList when creating component', () => {
+  it('should set estimateWbsTreeList when creating the component', () => {
     const referenceData = [
-      <any>{
+      <WbsReferenceData>{
         color: 'red',
         treeId: 'treeId',
         treeName: 'WorkBreakdown'
@@ -1910,7 +1912,7 @@ describe('NewestimateComponent', () => {
     ];
 
     const expectedWbsTreeList = [
-      <any>{
+      <WorkBreakdownTree>{
         color: 'red',
         id: 'treeId',
         name: 'WorkBreakdown'
