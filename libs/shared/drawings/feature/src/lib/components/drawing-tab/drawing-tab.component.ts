@@ -25,29 +25,30 @@ export class DrawingTabComponent implements OnInit{
   @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
- 
+
   drawingSearchText;
   isUploadDrawingModalVisible = false;
-  showLiveCountFeatures: boolean = false;
- 
+  showLiveCountFeatures = false;
+  enableNewScales$ = this.stateService.enableNewScales$;
+
   constructor( private translocoService: TranslocoService, private stateService: StateService){
   }
-   
+
   ngOnInit() {
     this.stateService.lcFeatures$.pipe(take(1)).subscribe((lcFeatures) => {
       this.showLiveCountFeatures = lcFeatures;
     });
   }
 
-  getScaleStringById(scaleId) {
-    let foundScale = this.allScales.find(x => x.id == scaleId);
-    if(foundScale) {
+  getScaleStringById(scaleId){
+    const foundScale = this.allScales.find(x => x.id === scaleId);
+    if (foundScale) {
       return foundScale.name;
     }
     return this.translocoService.translate('takeoff.drawingScale.noScale');
   }
 
-  onDeleteClicked(item, $event){
+    onDeleteClicked(item, $event){
     const drawing : DrawingListModel = item;
     this.deleteDrawing.emit(drawing);
     $event.stopPropagation();

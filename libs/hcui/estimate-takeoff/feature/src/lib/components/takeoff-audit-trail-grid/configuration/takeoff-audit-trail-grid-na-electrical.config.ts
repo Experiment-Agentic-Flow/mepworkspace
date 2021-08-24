@@ -9,7 +9,7 @@ import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-gri
  * Wrapper class to inject the underlying grid view configuration
  **/
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class TakeoffAuditTrailGridNaElectricalConfig {
   options: MEPGridOptions;
@@ -20,7 +20,7 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
     private translocoService: TranslocoService
   ) {
     this.options = createGridOptions({
-      columns: this.getGridColumns()
+      columns: this.getGridColumns(),
     });
     this.stateService.currencySymbol$.subscribe((symbol) => {
       this.options.currencySymbol = symbol;
@@ -61,6 +61,10 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
       {
         key: Catalog.TopazNaElectrical,
         translation: this.translocoService.translate(`source.${Catalog.TopazNaElectrical}`),
+      },
+      {
+        key: Catalog.CustomAssembly,
+        translation: this.translocoService.translate(`source.${Catalog.CustomAssembly}`),
       },
     ];
     return sourceFilterValues;
