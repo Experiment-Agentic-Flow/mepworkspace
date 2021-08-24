@@ -95,4 +95,37 @@ describe('SharedUserSettingsStateService', () => {
     );
   });
 
+  describe('enableShowOnDrawingFeature$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_ShowOnDrawing: value } });
+        const subject = TestBed.inject(SharedUserSettingsStateService);
+        expect(subject.enableShowOnDrawingFeature$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('enablePolarModeSettingsfeature$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_PolarMode: value } });
+        const subject = TestBed.inject(SharedUserSettingsStateService);
+        expect(subject.enablePolarModeSettingsfeature$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  
+  describe('enableSymbolPointsFeature$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_SymbolPoints: value } });
+        const subject = TestBed.inject(SharedUserSettingsStateService);
+        expect(subject.enableSymbolPointsFeature$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
 });

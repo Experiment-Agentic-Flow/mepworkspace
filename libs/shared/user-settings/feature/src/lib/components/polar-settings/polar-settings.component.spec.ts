@@ -7,6 +7,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { PolarSettingsComponent } from './polar-settings.component';
 import { SimpleChange } from '@angular/core';
+import { StateService } from '../../application-services/state.service';
+import { of } from 'rxjs';
 
 describe('PolarSettingsComponent', () => {
   let component: PolarSettingsComponent;
@@ -16,7 +18,12 @@ describe('PolarSettingsComponent', () => {
     polarCountEnabled: true,
     angleInterval: 45,
   }
-
+  const stateServiceStub = {
+    get enablePolarModeSetrtingsfeature$() {
+      return of(true);
+    }
+  }
+  
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -32,7 +39,8 @@ describe('PolarSettingsComponent', () => {
       providers: [
         FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: TranslocoService }
+        { provide: TranslocoService },
+        { provide: StateService, useFactory: () => stateServiceStub}
       ]
     })
       .compileComponents();

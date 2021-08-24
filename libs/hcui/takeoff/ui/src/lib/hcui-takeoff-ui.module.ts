@@ -13,6 +13,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AssemblyQuantityCellTemplateComponent } from './components/assembly-details/templates/assembly-quantity-cell-template.component';
 import { DxDataGridModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TakeoffAuditTrailAttachmentsComponent } from './components/takeoff-audit-trail-attachments/takeoff-audit-trail-attachments.component';
 
 @NgModule({
   imports: [
@@ -31,12 +32,14 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
     AssemblyDetailsComponent,
     TakeoffAddCustomItemComponent,
     TakeoffAddItemComponent,
+    TakeoffAuditTrailAttachmentsComponent,
     AssemblyQuantityCellTemplateComponent,
   ],
   exports: [
     AssemblyDetailsComponent,
     TakeoffAddCustomItemComponent,
     TakeoffAddItemComponent,
+    TakeoffAuditTrailAttachmentsComponent,
     AssemblyQuantityCellTemplateComponent,
   ],
 })
