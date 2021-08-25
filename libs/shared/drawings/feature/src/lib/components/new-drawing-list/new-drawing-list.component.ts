@@ -16,7 +16,7 @@ export class NewDrawingListComponent implements OnInit {
   drawings$: Observable<Drawing[]>;
   newDrawingName: string;
   oldDrawingName: string;
-  
+
   constructor(
     private drawingsFacade: DrawingsFacade,
     private newDrawingsListGridConfig: NewDrawingListGridConfig,
@@ -78,16 +78,21 @@ export class NewDrawingListComponent implements OnInit {
       });
   }
 
-   onRowUpdating = (event) => {
+  onRowUpdating = (event) => {
     const updatePropertyName = Object.keys(event.newData)[0];
-    this.newDrawingName = event.newData[updatePropertyName];
-    this.oldDrawingName = event.oldData[updatePropertyName];
-  };
-
-   onRowUpdated = (event) => {
-    if (this.newDrawingName) {
-      this.drawingsFacade.editDrawingName(event.data.id, this.newDrawingName, this.oldDrawingName);
+    if (updatePropertyName === 'name') {
+      this.newDrawingName = event.newData[updatePropertyName];
+      this.oldDrawingName = event.oldData[updatePropertyName];
+    } else if (updatePropertyName === 'status') {
+      this.drawingsFacade.editDrawingStatus(event.key['id'], event.newData[updatePropertyName], event.oldData[updatePropertyName]);
     }
   };
 
+  onRowUpdated = (event) => {
+    if (this.newDrawingName) {
+      this.drawingsFacade.editDrawingName(event.data.id, this.newDrawingName, this.oldDrawingName);
+      this.newDrawingName = undefined;
+      this.oldDrawingName = undefined;
+    }
+  };
 }
