@@ -22,15 +22,15 @@ describe('SystemManagerShellComponent', () => {
   const unselectIndex = -1;
   const disciplineListMock = [
     { name: 'testDiscipline1', key: 'testDisciplineKey1' },
-    { name: 'testDiscipline2', key: 'testDisciplineKey2' }
+    { name: 'testDiscipline2', key: 'testDisciplineKey2' },
   ];
   const systemTypeListMock = [
     { name: 'testSystemType1', key: 'testSystemTypeKey1' },
-    { name: 'testSystemType2', key: 'testSystemTypeKey2' }
+    { name: 'testSystemType2', key: 'testSystemTypeKey2' },
   ];
   const systemNameCodeMock = [
     { name: 'testSystemName1', code: 'testSystemCode1' },
-    { name: 'testSystemName2', code: 'testSystemCode2' }
+    { name: 'testSystemName2', code: 'testSystemCode2' },
   ];
 
   let component: SystemManagerShellComponent;
@@ -45,7 +45,7 @@ describe('SystemManagerShellComponent', () => {
         TeklamepSharedWarningMessageBoxModule,
         TeklamepSharedErrorModule,
         TranslocoTestingModule,
-        TeklamepSharedLoadingScreenModule
+        TeklamepSharedLoadingScreenModule,
       ],
       declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
       providers: [
@@ -53,10 +53,10 @@ describe('SystemManagerShellComponent', () => {
           provide: TRANSLOCO_CONFIG,
           useValue: {
             prodMode: true,
-            missingHandler: { logMissingKey: false }
-          }
-        }
-      ]
+            missingHandler: { logMissingKey: false },
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SystemManagerShellComponent);
@@ -111,13 +111,13 @@ describe('SystemManagerShellComponent', () => {
 
   using
     .cases([undefined, 0], ['OtherValue', 0])
-    .it('Preselect Discipline - no valid selection', preselectedDiscipline => {
+    .it('Preselect Discipline - no valid selection', (preselectedDiscipline) => {
       component.disciplineList = disciplineListMock;
       const onSelectDisciplineSpy = spyOn(component as any, 'onSelectDiscipline');
 
       (component as any).preselectDiscipline(preselectedDiscipline);
 
-      expect(onSelectDisciplineSpy).toHaveBeenCalledTimes(0);
+      expect(onSelectDisciplineSpy).toHaveBeenCalledWith(0);
     });
 
   using
@@ -333,7 +333,7 @@ describe('SystemManagerShellComponent', () => {
   it('saveUserChanges - in New mode', () => {
     const mockListProperty = {
       name: 'testListPropertyName',
-      code: 'testListPropertyCode'
+      code: 'testListPropertyCode',
     };
 
     spyOn(component as any, 'setUserInputs');
@@ -370,7 +370,7 @@ describe('SystemManagerShellComponent', () => {
     .it('saveUserChanges - in Edit mode', (expectedSystemNameCodeList, expectedDeleteButtonOnEditValue) => {
       const mockListProperty = {
         name: 'testListPropertyName',
-        code: 'testListPropertyCode'
+        code: 'testListPropertyCode',
       };
 
       spyOn(component as any, 'setDisabledStateOnDeleteButtons');
@@ -494,68 +494,68 @@ describe('SystemManagerShellComponent', () => {
         SystemManagerComponentMocks.testUniqueSystemNameCodeListAscending,
         'Cool water',
         'Cool water 3',
-        SortingCriteria.Ascending
+        SortingCriteria.Ascending,
       ],
       [
         SystemManagerComponentMocks.testUniqueSystemNameCodeListDescending,
         'Cool water',
         'Cool water 3',
-        SortingCriteria.Descending
+        SortingCriteria.Descending,
       ],
       [SystemManagerComponentMocks.testUniqueSystemNameCodeListShuffled, 'Cool water', 'Cool water 3', undefined],
       [
         SystemManagerComponentMocks.testUniqueSystemNameCodeListAscending,
         'Awesome system',
         'Awesome system 3',
-        SortingCriteria.Ascending
+        SortingCriteria.Ascending,
       ],
       [
         SystemManagerComponentMocks.testUniqueSystemNameCodeListDescending,
         'Awesome system',
         'Awesome system 3',
-        SortingCriteria.Descending
+        SortingCriteria.Descending,
       ],
       [
         SystemManagerComponentMocks.testUniqueSystemNameCodeListAscending,
         'Condensation pressure',
         'Condensation pressure',
-        SortingCriteria.Ascending
+        SortingCriteria.Ascending,
       ],
       [
         SystemManagerComponentMocks.testUniqueSystemNameCodeListDescending,
         'Condensation pressure',
         'Condensation pressure',
-        SortingCriteria.Descending
+        SortingCriteria.Descending,
       ],
       [
         SystemManagerComponentMocks.testUniqueSystemNameCodeListAscending,
         'Condensation pressure 2 2',
         'Condensation pressure 2 2',
-        SortingCriteria.Ascending
+        SortingCriteria.Ascending,
       ],
       [
         SystemManagerComponentMocks.testUniqueSystemNameCodeListAscending,
         'Condensation pressure 2',
         'Condensation pressure',
-        SortingCriteria.Ascending
+        SortingCriteria.Ascending,
       ],
       [
         SystemManagerComponentMocks.testUniqueSystemNameCodeListAscending,
         'hot water 120',
         'hot water 120',
-        SortingCriteria.Ascending
+        SortingCriteria.Ascending,
       ],
       [
         SystemManagerComponentMocks.testUniqueSystemNameCodeListAscending,
         'New name 3',
         'New name 3',
-        SortingCriteria.Ascending
+        SortingCriteria.Ascending,
       ],
       [
         SystemManagerComponentMocks.testUniqueSystemNameCodeListAscending,
         'New name',
         'New name',
-        SortingCriteria.Ascending
+        SortingCriteria.Ascending,
       ]
     )
     .it(
@@ -591,7 +591,7 @@ describe('SystemManagerShellComponent - IT', () => {
         TeklamepSharedWarningMessageBoxModule,
         TeklamepSharedErrorModule,
         TranslocoTestingModule,
-        TeklamepSharedLoadingScreenModule
+        TeklamepSharedLoadingScreenModule,
       ],
       declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
       providers: [
@@ -599,10 +599,10 @@ describe('SystemManagerShellComponent - IT', () => {
           provide: TRANSLOCO_CONFIG,
           useValue: {
             prodMode: true,
-            missingHandler: { logMissingKey: false }
-          }
-        }
-      ]
+            missingHandler: { logMissingKey: false },
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SystemManagerShellComponent);
@@ -618,13 +618,10 @@ describe('SystemManagerShellComponent - IT', () => {
     await fixture.whenRenderingDone();
 
     const getButton = (buttonText: string) =>
-      fixture.debugElement.queryAll(By.css('.btn')).find(element => element.nativeElement.innerText === buttonText);
-    const systemTypePlaceholder = fixture.debugElement
-      .queryAll(By.css('.empty-list-placeholder'))
-      .find(element => element.nativeElement.innerText === 'en.noDisciplineSelected');
+      fixture.debugElement.queryAll(By.css('.btn')).find((element) => element.nativeElement.innerText === buttonText);
     const systemNameCodePlaceholder = fixture.debugElement
       .queryAll(By.css('.empty-list-placeholder'))
-      .find(element => element.nativeElement.innerText === 'en.noSystemTypeSelected');
+      .find((element) => element.nativeElement.innerText === 'en.noSystemTypeSelected');
     const disciplineArea = fixture.debugElement.queryAll(By.css('.discipline-list-area'))
       ? fixture.debugElement.queryAll(By.css('.discipline-list-area'))[0]
       : undefined;
@@ -643,7 +640,6 @@ describe('SystemManagerShellComponent - IT', () => {
     expect(nameInput.nativeElement.disabled).toBe(true);
     expect(codeInput.nativeElement.disabled).toBe(true);
     expect(preselectedDicipline).not.toBe(undefined);
-    expect(systemTypePlaceholder).toBe(undefined);
     expect(systemNameCodePlaceholder).not.toBe(undefined);
     expect(saveButton).toBe(undefined);
     expect(cancelButton).toBe(undefined);

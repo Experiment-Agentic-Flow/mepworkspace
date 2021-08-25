@@ -39,6 +39,7 @@ describe('EstimateTakeoffStateService', () => {
     get currency$() {
       return EMPTY;
     },
+    toggleAttachmentsSlider() {},
   };
   const mepAuthenticateFacadeStub = <any>{
     get userId$() {
@@ -332,6 +333,28 @@ describe('EstimateTakeoffStateService', () => {
     service.toggleManageWbsSlider(true);
 
     expect(wbsFacade.toggleManageWbsSlider).toHaveBeenCalledWith(true);
+  });
+
+  it('should return isAttachmentsSliderOpened$ from EstimatesFacade', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.isAttachmentsSliderOpened$ = of(true);
+
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.isAttachmentsSliderOpened$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
+
+  it('should call toggleAttachmentsSlider on the EstimatesFacade', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    spyOn(estimatesFacade, 'toggleAttachmentsSlider');
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.toggleAttachmentsSlider(true);
+
+    expect(estimatesFacade.toggleAttachmentsSlider).toHaveBeenCalledWith(true);
   });
 
   it('should return featureServerSideCalculations$ from LicenseFacade', () => {

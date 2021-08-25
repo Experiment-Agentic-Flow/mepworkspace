@@ -253,10 +253,7 @@ describe('Create First Estimate', () => {
       const estimate = new Estimate(_estimate);
       estimate.BidDate = _dateHandler.GetDate(-1);
       await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.BidDateMinRange);
-    });
-
-    // completion of this test is pending clarification of expected result
-    xit('Today', async () => {});
+    });    
 
     it('Tomorrow', async () => {
       const estimate = new Estimate(_estimate);
