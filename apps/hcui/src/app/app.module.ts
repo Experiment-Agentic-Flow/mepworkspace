@@ -190,6 +190,12 @@ import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/scales/feature';
+import { AttachmentsStateService } from './module-services/attachments-state.service';
+import {
+  StateService as AttachmentsStateServiceInterface,
+  HcuiAttachmentsFeatureModule,
+} from '@hcworkspace/hcui/attachments/feature';
+import { attachmentsConfig } from './module-configs/attachments.config';
 import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
 
 @NgModule({
@@ -235,6 +241,7 @@ import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-ac
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
     { provide: SitesStateServiceInterface, useExisting: SitesStateService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
+    { provide: AttachmentsStateServiceInterface, useExisting: AttachmentsStateService },
     {
       provide: ScheduleItemsNavigationService,
       useExisting: NavigationService,
@@ -356,7 +363,8 @@ import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-ac
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     HcuiSharedFeatureModule.forRoot(sharedFeatureConfig),
-    SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig)
+    SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
+    HcuiAttachmentsFeatureModule.forRoot(attachmentsConfig)
   ],
   bootstrap: [WrapperAppComponent],
 })
