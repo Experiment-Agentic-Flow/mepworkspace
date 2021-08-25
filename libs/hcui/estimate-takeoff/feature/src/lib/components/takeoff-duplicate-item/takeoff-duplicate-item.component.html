@@ -47,7 +47,7 @@
           [(priceLaborQuantity)]="priceLabor"
           [currencySymbol]="currencySymbol$ | async"
           [showPriceLaborUnitColumn]="false"
-          [isTotalsCalculationsEnabled]="false"
+          [isTotalsCalculationsEnabled]="!duplicateItem?.isAssembly"
           [editable]="false"
         ></mep-pricing-labor>
       </form>
