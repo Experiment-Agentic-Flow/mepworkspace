@@ -292,7 +292,6 @@ export class CanvasManager implements IMEPCanvas {
     RectangleTool.bindToolRectangle();
     CircleTool.bindToolCircle();
     StickyNoteTool.bindToolStickyNote();
-    HighlighterTool.bindToolHighlighter();
     SearchResultsTool.bindToolSearchResult();
     LinkedViewTool.bindToolLinkedView();
     PaintBrushTool.bindToolBrush();
@@ -305,6 +304,7 @@ export class CanvasManager implements IMEPCanvas {
       new PointGroupTool(),
       new ConnectedLineTool(),
       new PolygonWorkspaceTool(),
+      new HighlighterTool(),
     ]);
 
     //modes
@@ -652,7 +652,7 @@ export class CanvasManager implements IMEPCanvas {
       this.cancelRun(true);
     }
 
-    ActiveTool.tool = {...tool};
+    ActiveTool.tool = { ...tool };
     if (tool.name === 'connectedLine' || tool.name === 'pointGroup' || tool.name === 'linkedView') {
       ActiveRun.inProgress = true;
     }
@@ -1539,7 +1539,7 @@ export class CanvasManager implements IMEPCanvas {
     DataSerializer.saveObjects(objectsToSave, options);
   }
 
-  getLastCanvasPointer(){
+  getLastCanvasPointer() {
     return CursorEvents.getLastCanvasPointer();
   }
 }
