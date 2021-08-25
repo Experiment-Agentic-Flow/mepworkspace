@@ -18,6 +18,7 @@ import { WorkBreakdownEditCellTemplateComponent } from './components/templates/w
 import { SourceCellTemplateComponent } from './components/templates/source-cell-template.component';
 import { SizeEditCellTemplateComponent } from './components/templates/size-edit-cell-template/size-edit-cell-template.component';
 import { SizeCellTemplateComponent } from './components/templates/size-cell-template/size-cell-template.component';
+import { TakeoffItemBasicDetailComponent } from './components/takeoff-item-basic-detail/takeoff-item-basic-detail.component';
 
 @NgModule({
   imports: [
@@ -43,7 +44,8 @@ import { SizeCellTemplateComponent } from './components/templates/size-cell-temp
     QuantityCellTemplateComponent,
     SourceCellTemplateComponent,
     SizeEditCellTemplateComponent,
-    SizeCellTemplateComponent
+    SizeCellTemplateComponent,
+    TakeoffItemBasicDetailComponent
   ],
   exports: [
     TakeoffToolbarComponent,
@@ -52,7 +54,8 @@ import { SizeCellTemplateComponent } from './components/templates/size-cell-temp
     WorkBreakdownCellTemplateComponent,
     WorkBreakdownEditCellTemplateComponent,
     QuantityCellTemplateComponent,
-    SourceCellTemplateComponent
+    SourceCellTemplateComponent,
+    TakeoffItemBasicDetailComponent
   ],
 })
 export class HcuiEstimateTakeoffUiModule {

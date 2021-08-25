@@ -100,7 +100,8 @@ export class PricingLaborComponent implements OnInit {
   };
 
   private calculateTotal(unit: number, quantity: number, priceLaborUnit: number, decimals: number): number {
-    return unit && priceLaborUnit ? this.roundToDecimals((unit * quantity) / priceLaborUnit, decimals) : 0;
+    const validInputValues = unit && priceLaborUnit && quantity;
+    return validInputValues ? this.roundToDecimals((unit * quantity) / priceLaborUnit, decimals) : 0;
   }
 
   private roundToDecimals(value: number, decimals: number): number {

@@ -6,6 +6,8 @@ export abstract class StateService {
     abstract lcFeatures$: Observable<boolean>;
     abstract allDrawings$: Observable<Drawing[]>;
     abstract allScales$: Observable<Scale[]>;
+    abstract allNewScales$: Observable<Scale[]>;
+    abstract allCalibratedScales$: Observable<Scale[]>;
     abstract selectedDrawing$: Observable<Drawing>;
     abstract convertingDrawings$: Observable<Drawing[]>;
     abstract drawingsConvertURI: string;
@@ -13,9 +15,10 @@ export abstract class StateService {
     abstract selectedEstimateId$: Observable<string>;
     abstract userId$: Observable<string>;
     abstract featureFlagData$: Observable<FeatureToggleData>;
-    abstract activeDrawingScale$: Observable<Scale>;
+    abstract activeDrawingScale$: Observable<Scale>; //CHANGE
     abstract currentDrawingScale$:Observable<any>;
     abstract featureNewApplicationNavigation$:Observable<boolean>;
+    abstract enableNewScales$: Observable<boolean>;
     abstract clearSession();
     abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
     abstract canDeleteDrawing(id: string): Observable<boolean>;

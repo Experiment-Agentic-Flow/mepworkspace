@@ -23,6 +23,7 @@ describe('System Manager Advanced', async () => {
     await page.navigateTo();
     await browser.waitForAngular();
     await browser.driver.sleep(defaultTime);
+    await page.getDiscipline(0).click();
 
     const selectFirstSystemType = page.getSystemType(0);
     await browserWaitHelper.verifyElementClickability(selectFirstSystemType);
