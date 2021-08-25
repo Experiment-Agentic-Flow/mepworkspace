@@ -66,4 +66,22 @@ describe('CallbackHandler', () => {
       });
     });
   });
+
+  describe('invokeToggleForegroundCanvasCallback', () => {
+    [true, false].forEach((value) =>
+      it(`should invoke invokeToggleForegroundCanvasCallback with ${value}`, () => {
+        spyOn(CallbackHandler, 'invoke');
+
+        CallbackHandler.invokeToggleForegroundCanvasCallback(value);
+
+        const expectedArguments = {
+          type: 'switchCanvas',
+          name: 'foregroundCanvasCallback',
+          data: { visibleForegroundCanvas: value },
+        };
+
+        expect(CallbackHandler.invoke).toHaveBeenCalledWith(expectedArguments);
+      })
+    );
+  });
 });

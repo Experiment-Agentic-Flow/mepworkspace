@@ -68,7 +68,7 @@ export default class CalibrateScaleTool {
     ActiveCanvas.canvas.on('mouse:move', function (o) {
       if (ActiveCanvas.calibratingScale) {
         if (runStarted) {
-          const pCoords = PolarUtils.getPointerOrPolarCoords(o.e, line.x1, line.y1);
+          const pCoords = PolarUtils.getPointerOrPolarCoords(o.e, line.x1, line.y1, ActiveCanvas.canvas);
 
           line.set({ x2: pCoords.x, y2: pCoords.y });
 
