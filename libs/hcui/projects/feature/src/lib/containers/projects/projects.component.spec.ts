@@ -8,6 +8,7 @@ import { CreateProjectComponent } from '../../components/create-project/create-p
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
+import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
@@ -64,6 +65,57 @@ describe('ProjectsComponent', () => {
   };
 
   beforeEach(async () => {
+    const projectsFacadeStub = <any>{
+     loadCustomerProjects() {},
+     allUserProjects$: of([
+      {
+        name: "Westminster Building",
+        startDate: new Date(2021,6,4),
+        endDate: new Date(2021,7,4),
+        lastVisited: new Date(2021,6,25),
+        modifiedOn: new Date(2021,6,20),
+        createdOn: new Date(2021,6,20),
+        modifiedBy: "Ken Adams"
+      },
+      {
+        name: "Project 1",
+        startDate: new Date(2021,4,3),
+        endDate: new Date(2021,7,4),
+        lastVisited: new Date(2021,6,25),
+        modifiedOn: new Date(2021,6,21),
+        createdOn: new Date(2021,6,21),
+        modifiedBy: "Ken Adams"
+      },
+      {
+        name: "Project 2",
+        startDate: new Date(2020,11,4),
+        endDate: new Date(2021,3,31),
+        lastVisited: new Date(2021,6,25),
+        modifiedOn: new Date(2021,6,22),
+        createdOn: new Date(2021,6,22),
+        modifiedBy: "Ken Adams"
+      },
+      {
+        name: "Project 3",
+        startDate: new Date(2021,2,28),
+        endDate: new Date(2021,7,4),
+        lastVisited: new Date(2021,6,25),
+        modifiedOn: new Date(2021,6,23),
+        createdOn: new Date(2021,6,23),
+        modifiedBy: "Ken Adams"
+      },
+      {
+        name: "Project 4",
+        startDate: new Date(2021,5,19),
+        endDate: new Date(2021,7,4),
+        lastVisited: new Date(2021,6,25),
+        modifiedOn: new Date(2021,6,24),
+        createdOn: new Date(2021,6,24),
+        modifiedBy: "Ken Adams"
+      }
+    ])
+    }
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -76,6 +128,8 @@ describe('ProjectsComponent', () => {
         { provide: ProjectsGridConfig, useFactory: () => projectsGridConfigStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+        
       ],
     }).compileComponents();
   });
@@ -148,7 +202,7 @@ describe('ProjectsComponent', () => {
       );
     });
 
-    it('should set the datasource to the test data', () => {
+    it('should set the datasource to the test data in projectsFacadeStub', () => {
       expect(component.gridOptions.dataSource[0].name).toEqual('Westminster Building');
       expect(component.gridOptions.dataSource[1].name).toEqual('Project 1');
       expect(component.gridOptions.dataSource[2].name).toEqual('Project 2');

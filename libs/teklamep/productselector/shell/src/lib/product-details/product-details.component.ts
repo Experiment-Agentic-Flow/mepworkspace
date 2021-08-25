@@ -6,8 +6,8 @@ import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 
 import * as fromPSState from '../+state/productselector-shell.reducer';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
-import { pumpBaseCategory, Product } from '@hcworkspace/teklamep/productselector/util';
+import { UserConfig, OpenMode } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { Product } from '@hcworkspace/teklamep/productselector/util';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
 
 import { HttpClient } from '@angular/common/http';
@@ -27,10 +27,13 @@ import { TrimbimPlugin } from '@technology/webgl-viewer-plugin-trimbim/dist/esne
 @Component({
   selector: 'hcworkspace-product-details',
   templateUrl: './product-details.component.html',
-  styleUrls: ['./product-details.component.scss']
+  styleUrls: ['./product-details.component.scss'],
 })
 export class ProductDetailsComponent implements OnInit {
-  tabs = [{ name: 'image', disabled: false }, { name: '3D', disabled: false }];
+  tabs = [
+    { name: 'image', disabled: false },
+    { name: '3D', disabled: false },
+  ];
   private readonly index3D = 1;
   private readonly indexImage = 0;
   private readonly timeOutTime = 50;
@@ -70,125 +73,125 @@ export class ProductDetailsComponent implements OnInit {
           propertyName: 'category',
           productProperty: nameof<Product>('category'),
           valveDisplayed: true,
-          pumpDisplayed: true
+          pumpDisplayed: true,
         },
         {
           propertyName: 'manufacturer',
           productProperty: nameof<Product>('manufacturerName'),
           valveDisplayed: true,
-          pumpDisplayed: true
+          pumpDisplayed: true,
         },
         {
           propertyName: 'specification',
           productProperty: nameof<Product>('specification'),
           valveDisplayed: true,
-          pumpDisplayed: true
+          pumpDisplayed: true,
         },
         {
           propertyName: 'type',
           productProperty: nameof<Product>('type'),
           valveDisplayed: true,
-          pumpDisplayed: true
-        }
+          pumpDisplayed: true,
+        },
       ],
       [
         {
           propertyName: 'diameter',
           productProperty: nameof<Product>('diameter1DisplayingValue'),
           valveDisplayed: true,
-          pumpDisplayed: false
+          pumpDisplayed: false,
         },
         {
           propertyName: 'incomingDiameterPS',
           productProperty: nameof<Product>('diameter1DisplayingValue'),
           valveDisplayed: false,
-          pumpDisplayed: true
+          pumpDisplayed: true,
         },
         {
           propertyName: 'outgoingDiameterPS',
           productProperty: nameof<Product>('diameter2DisplayingValue'),
           valveDisplayed: false,
-          pumpDisplayed: true
+          pumpDisplayed: true,
         },
         {
           propertyName: 'portToPort',
           productProperty: nameof<Product>('portToPortLengthDisplayingValue'),
           valveDisplayed: true,
-          pumpDisplayed: true
+          pumpDisplayed: true,
         },
         {
           propertyName: 'connectionType',
           productProperty: nameof<Product>('connectionType'),
           valveDisplayed: true,
-          pumpDisplayed: true
+          pumpDisplayed: true,
         },
         {
           propertyName: 'controlType',
           productProperty: nameof<Product>('controlType'),
           valveDisplayed: true,
-          pumpDisplayed: false
-        }
+          pumpDisplayed: false,
+        },
       ],
       [
         {
           propertyName: 'articleNumber',
           productProperty: nameof<Product>('articleNumber'),
           valveDisplayed: true,
-          pumpDisplayed: true
+          pumpDisplayed: true,
         },
         {
           propertyName: 'gtin',
           productProperty: nameof<Product>('gtin'),
           valveDisplayed: true,
-          pumpDisplayed: true
+          pumpDisplayed: true,
         },
         {
           propertyName: 'etim',
           productProperty: nameof<Product>('etim'),
           valveDisplayed: true,
-          pumpDisplayed: true
-        }
+          pumpDisplayed: true,
+        },
       ],
       [
         {
           propertyName: 'pressureStage',
           productProperty: nameof<Product>('pressureStage'),
           valveDisplayed: true,
-          pumpDisplayed: true
+          pumpDisplayed: true,
         },
         {
           propertyName: 'nominalVolumeFlowRate',
           productProperty: nameof<Product>('nominalVolumeFlowRate'),
           valveDisplayed: false,
-          pumpDisplayed: true
+          pumpDisplayed: true,
         },
         {
           propertyName: 'dischargeHeadAtNominalFlowRate',
           productProperty: nameof<Product>('dischargeHead'),
           valveDisplayed: false,
-          pumpDisplayed: true
+          pumpDisplayed: true,
         },
         {
           propertyName: 'temperatureRange',
           productProperty: nameof<Product>('temperatureRange'),
           valveDisplayed: true,
-          pumpDisplayed: true
+          pumpDisplayed: true,
         },
         {
           propertyName: 'mdpAt',
           productProperty: nameof<Product>('maximumPressureDifference'),
           valveDisplayed: true,
-          pumpDisplayed: true
+          pumpDisplayed: true,
         },
         {
           propertyName: 'motorPower',
           productProperty: nameof<Product>('motorPower'),
           valveDisplayed: false,
-          pumpDisplayed: true
-        }
-      ]
+          pumpDisplayed: true,
+        },
+      ],
     ];
-    this.isPumpSelector = UserConfig.Category === pumpBaseCategory;
+    this.isPumpSelector = UserConfig.OpenMode === OpenMode.ForPumps;
     this.setEntityAndSelectTab();
   }
 
@@ -232,7 +235,7 @@ export class ProductDetailsComponent implements OnInit {
    * Sets entity and selects tab
    */
   private setEntityAndSelectTab() {
-    this.productsStore.pipe(select(fromPSState.getSelectedProduct)).subscribe(selectedProduct => {
+    this.productsStore.pipe(select(fromPSState.getSelectedProduct)).subscribe((selectedProduct) => {
       this.entity = selectedProduct;
 
       if (this.entity && this.entity.trimbimUrl !== this.unknown) {
@@ -271,7 +274,7 @@ export class ProductDetailsComponent implements OnInit {
     }
     this.getGeometryAsFile(this.entity.trimbimUrl)
       .pipe(take(1))
-      .subscribe(async file => {
+      .subscribe(async (file) => {
         await this.viewer.load(file, { fitToView: true });
       });
   }
@@ -285,7 +288,7 @@ export class ProductDetailsComponent implements OnInit {
     console.log = () => {};
     const viewer = new WebglViewer({
       useWebgl2: false,
-      background: this.whiteColorHexaDecimal
+      background: this.whiteColorHexaDecimal,
     }).addPlugin(new TrimbimPlugin());
 
     // we enable consolelog once again
@@ -314,7 +317,7 @@ export class ProductDetailsComponent implements OnInit {
    * @returns geometry
    */
   private getGeometryAsFile(url: string): Observable<File> {
-    return this.geoViewerBlob(url).pipe(map(trimBimBlob => new File([trimBimBlob], this.trimBimName)));
+    return this.geoViewerBlob(url).pipe(map((trimBimBlob) => new File([trimBimBlob], this.trimBimName)));
   }
 
   /**
@@ -324,7 +327,7 @@ export class ProductDetailsComponent implements OnInit {
    */
   private geoViewerBlob(trimBimUrl: string): Observable<Blob> {
     return this.httpClient.get(trimBimUrl, {
-      responseType: this.blobType
+      responseType: this.blobType,
     });
   }
 }
