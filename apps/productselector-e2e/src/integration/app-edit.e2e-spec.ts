@@ -9,8 +9,8 @@ import { using } from 'jasmine-test-cases';
 
 let page: AppPage;
 const browserWaitHelper = new BrowserWaitHelper();
-const pumpCategory = 'pump';
-const valveCategory = 'valve';
+const pumpsOpenMode = 'forpumps';
+const valvesOpenMode = 'forvalves';
 const valveTrimbleId = '1b89c720-c989-414b-943e-512e911b14f7';
 const middleValveTrimbleId = 'a342c3d1-f212-421d-bd15-16626f793376';
 const pipeTrimbleId = 'fd89f27f-04e4-4190-a155-7d842c40d9ae';
@@ -30,9 +30,9 @@ describe('Product Selector Edit', () => {
   });
 
   using
-    .cases(['pump', pumpTrimbleId], [undefined, valveTrimbleId])
-    .it('Should check that the selected item is visible', async (category, editTrimbleId) => {
-      await page.navigateTo(accessToken, category, editTrimbleId);
+    .cases([pumpsOpenMode, pumpTrimbleId], [undefined, valveTrimbleId])
+    .it('Should check that the selected item is visible', async (openMode, editTrimbleId) => {
+      await page.navigateTo(accessToken, openMode, editTrimbleId);
       await browser.waitForAngular();
       await browser.driver.sleep(sleepTime);
 
@@ -41,9 +41,9 @@ describe('Product Selector Edit', () => {
     });
 
   using
-    .cases(['pump', pumpTrimbleId], [undefined, valveTrimbleId])
-    .it('Should check that the diameters value is preselected', async (category, editTrimbleId) => {
-      await page.navigateTo(accessToken, category, editTrimbleId);
+    .cases([pumpsOpenMode, pumpTrimbleId], [undefined, valveTrimbleId])
+    .it('Should check that the diameters value is preselected', async (openMode, editTrimbleId) => {
+      await page.navigateTo(accessToken, openMode, editTrimbleId);
       await browser.waitForAngular();
       await browser.driver.sleep(sleepTime);
 
@@ -56,11 +56,11 @@ describe('Product Selector Edit', () => {
       await browserWaitHelper.verifyElementPresence(selectedDiameter);
     });
 
-  using.cases(['pump', pumpTrimbleId], [undefined, valveTrimbleId]).it(
+  using.cases([pumpsOpenMode, pumpTrimbleId], [undefined, valveTrimbleId]).it(
     'Should check that the edit button is disabled untill selection has changed',
 
-    async (category, editTrimbleId) => {
-      await page.navigateTo(accessToken, category, editTrimbleId);
+    async (openMode, editTrimbleId) => {
+      await page.navigateTo(accessToken, openMode, editTrimbleId);
       await browser.waitForAngular();
       await browser.driver.sleep(sleepTime);
 
@@ -108,19 +108,19 @@ describe('Product Selector Edit - error handling', () => {
   });
   using
     .cases(
-      [pumpCategory, wrongTrimbleId],
-      [pumpCategory, valveTrimbleId],
-      [pumpCategory, fittingTrimbleId],
-      [pumpCategory, pipeTrimbleId],
-      [valveCategory, wrongTrimbleId],
-      [valveCategory, pumpTrimbleId],
-      [valveCategory, fittingTrimbleId],
-      [valveCategory, pipeTrimbleId]
+      [pumpsOpenMode, wrongTrimbleId],
+      [pumpsOpenMode, valveTrimbleId],
+      [pumpsOpenMode, fittingTrimbleId],
+      [pumpsOpenMode, pipeTrimbleId],
+      [valvesOpenMode, wrongTrimbleId],
+      [valvesOpenMode, pumpTrimbleId],
+      [valvesOpenMode, fittingTrimbleId],
+      [valvesOpenMode, pipeTrimbleId]
     )
     .it(
       'Should check that no element is selected and a warning is shown when given a wrong trimble id',
-      async (category, trimbleId) => {
-        await page.navigateTo(accessToken, category, trimbleId);
+      async (openMode, trimbleId) => {
+        await page.navigateTo(accessToken, openMode, trimbleId);
         await browser.waitForAngular();
         await browser.driver.sleep(sleepTime);
 

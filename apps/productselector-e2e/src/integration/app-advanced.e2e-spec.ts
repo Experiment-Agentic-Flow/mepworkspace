@@ -756,7 +756,7 @@ describe('Product Selector Advanced - valve category', async () => {
 });
 
 describe('Product Selector Advanced - pump category', async () => {
-  const categoryParams = 'category=pump';
+  const pumpsOpenMode = 'openmode=forpumps';
   const numberOfPumpLabels = 17;
   const noSelectTextForPump = 'Select a pump to preview';
   const detailAreaBorderCss = '1px solid rgb(226, 226, 231)';
@@ -788,13 +788,13 @@ describe('Product Selector Advanced - pump category', async () => {
     await browser.driver.manage().window().maximize();
   });
   beforeEach(async () => {
-    await page.navigateTo(accessToken, 'pump');
+    await page.navigateTo(accessToken, 'forpumps');
     await browser.waitForAngular();
     await browser.driver.sleep(sleepTime * 2);
   });
 
   it('Test if pump page is running', async () => {
-    expect(await browser.getCurrentUrl()).toContain(categoryParams);
+    expect(await browser.getCurrentUrl()).toContain(pumpsOpenMode);
   });
 
   it('Test if it turns dark blue after we click on the element', async () => {

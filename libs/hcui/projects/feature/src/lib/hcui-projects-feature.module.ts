@@ -8,6 +8,7 @@ import { DxDateBoxModule, DxPopupModule, DxScrollViewModule } from 'devextreme-a
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ModifiedByCellTemplateComponent } from './containers/projects/configuration/grid-templates/modified-by-cell-template.component';
 
 @NgModule({
   imports: [
@@ -22,6 +23,9 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
     FormsModule,
     ReactiveFormsModule
   ],
-  declarations: [ProjectsComponent, CreateProjectComponent],
+  declarations: [ProjectsComponent, CreateProjectComponent, ModifiedByCellTemplateComponent],
+  exports: [
+    ModifiedByCellTemplateComponent
+  ]
 })
 export class HcuiProjectsFeatureModule {}

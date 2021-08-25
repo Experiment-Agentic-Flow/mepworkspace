@@ -7,7 +7,7 @@ import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Drawing } from '../models/drawing-model';
 import { HttpHeaders } from '@angular/common/http';
-
+import { Scale } from '../models/scale-model';
 
 describe('DrawingService', () => {
   beforeEach(() => {
@@ -173,6 +173,34 @@ describe('DrawingService', () => {
         const req = httpTestingController.expectOne('http://service/drawings/drawing/drawing-1');
         expect(req.request.method).toEqual('PATCH');
         expect(req.request.body).toEqual([{ op: 'replace', path: '/scaleId', value: 5 }]);
+
+        req.flush([]);
+      });
+    });
+
+    describe('updateDrawingFullScale', () => {
+      it('should send a patch request to replace drawing full scale', () => {
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
+        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+
+        const scale = <Scale>{
+          id: "scale-id",
+          screenLength: 50,
+          drawingLength: 30,
+          name: "mock-scale"
+        };
+        
+        const subject: DrawingsService = TestBed.inject(DrawingsService);
+        subject.updateDrawingFullScale('drawing-1', scale).subscribe(drawings => { });
+
+        const req = httpTestingController.expectOne('http://service/drawings/drawing/scale/drawing-1');
+        expect(req.request.method).toEqual('PATCH');
+        expect(req.request.body).toEqual([
+          { op: 'replace', path: '/scale', value: scale },
+          { op: 'replace', path: '/scaleId', value: "scale-id" }
+        ]);
 
         req.flush([]);
       });
