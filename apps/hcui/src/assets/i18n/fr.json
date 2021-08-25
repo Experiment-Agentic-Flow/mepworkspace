@@ -827,7 +827,10 @@
     "duplicateItem": {
       "cancel": "Annuler",
       "duplicate": "Dupliquer",
-      "duplicateItem": "Dupliquer l'article"
+      "duplicateItem": "Dupliquer l'article",
+      "quantity": "Quantité",
+      "quantityPlaceholder": "Saisir la quantité",
+      "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
