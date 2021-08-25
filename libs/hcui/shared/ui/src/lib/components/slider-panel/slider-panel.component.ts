@@ -65,7 +65,8 @@ export class SliderPanelComponent implements OnInit {
   @Output() public close = new EventEmitter<boolean>();
 
   footerWidth: string;
-
+  hasViewInit = false;
+  
   ngOnInit() {
     this.footerWidth = this.panelWidth;
   }
@@ -85,6 +86,10 @@ export class SliderPanelComponent implements OnInit {
 
   closePanel() {
     this.close.emit(true);
+  }
+
+  ngAfterViewInit() {
+    this.hasViewInit = true;
   }
 
   constructor() {

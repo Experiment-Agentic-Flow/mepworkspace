@@ -1,11 +1,16 @@
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { EstimateLineItem, TakeoffMode, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { combineLatest, Observable, of, Subject } from 'rxjs';
-import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity, TakeoffIdentifier } from '@hcworkspace/hcui/shared/ui';
+import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
+import {
+  ContentViewType,
+  ItemQuantityComponent,
+  PriceLaborQuantity,
+  TakeoffIdentifier,
+} from '@hcworkspace/hcui/shared/ui';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '../../application-services/state.service';
-import { filter, take, takeUntil } from 'rxjs/operators';
+import { filter, map, take, takeUntil, tap } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-takeoff-item',
@@ -46,26 +51,17 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
   private unsubscribe = new Subject();
-  
   takeoffIdentifier = TakeoffIdentifier;
-  
+
+  private formInvalidSubject = new BehaviorSubject(false);
+  isFormInvalid$ = this.formInvalidSubject.asObservable();
+
   get assemblyDescriptionControl() {
-    return this.addTakeoffForm?.get('assemblyDescriptionFormControl') || undefined;
+    return this.addTakeoffForm?.get('assemblyDescriptionFormControl');
   }
 
   get quantityControl() {
-    return this.itemQuantity?.quantityForm?.get('quantity') || undefined;
-  }
-
-  get submitDisabled() {
-    return (
-      !this.addTakeoffForm ||
-      this.addTakeoffForm.invalid ||
-      !this.quantityControl ||
-      (!this.quantityControl.value && this.quantityControl.value !== 0) ||
-      this.quantityControl.invalid ||
-      this.quantityControl.errors
-    );
+    return this.itemQuantity?.quantityForm?.get('quantity');
   }
 
   get sizeString(): string {
@@ -93,7 +89,29 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     private formBuilder: FormBuilder,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private stateService: StateService
-  ) {}
+  ) { }
+
+  ngAfterViewInit() {
+    // Listening for changes across multiple forms due to current implementation of the item quantity component
+    // The refactor of that component (HON-10950) will simplify things here.
+    merge(this.addTakeoffForm.valueChanges, this.quantityControl.valueChanges)
+      .pipe(
+        takeUntil(this.unsubscribe),
+        map(() => {
+          return (
+            this.addTakeoffForm.invalid ||
+            this.quantityControl.invalid ||
+            this.quantityControl.value === undefined ||
+            this.quantityControl.value === null
+          );
+        })
+      )
+      .subscribe((isFormInvalid) => {
+        this.formInvalidSubject.next(isFormInvalid);
+      });
+      
+    this.itemQuantity.setFocus();
+  }
 
   ngOnInit() {
     this.addTakeoffForm = this.formBuilder.group({
@@ -120,10 +138,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       this.sizes = sizes;
     });
 
-    combineLatest([
-      this.stateService.featureWBS$,
-      this.stateService.isManageWbsSliderOpened$,
-    ])
+    combineLatest([this.stateService.featureWBS$, this.stateService.isManageWbsSliderOpened$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([featureWBS, isManageWbsSliderOpen]) => {
         this.isWbsEnabled = featureWBS;
@@ -175,7 +190,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         }
       });
 
-      this.updateLaborAndPriceModel();
+    this.updateLaborAndPriceModel();
   }
 
   ngOnDestroy() {
@@ -203,7 +218,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   onCommitButtonClicked() {
     this.isFormSubmitted = true;
     this.showBusy = true;
-  
+
     if (!this.addTakeoffForm?.valid || !this.itemQuantity.quantityForm.valid) {
       return;
     }
@@ -235,10 +250,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
   onPanelClosed() {
     this.cancelForm();
-  }
-
-  onPanelOpen() {
-    this.itemQuantity?.setFocus();
   }
 
   onQuantityCleared() {

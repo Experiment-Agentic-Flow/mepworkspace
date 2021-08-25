@@ -17,15 +17,29 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockModule, MockPipe, MockProvider, MockService } from 'ng-mocks';
 import { TakeoffAddItemComponent } from './takeoff-add-item.component';
 import { StateService } from '../../application-services/state.service';
-import { EMPTY, of, ReplaySubject } from 'rxjs';
+import { EMPTY, of, ReplaySubject, Subject } from 'rxjs';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
+import { Component, forwardRef } from '@angular/core';
+
+@Component({
+  selector: 'mep-item-quantity',
+  template: ``,
+  providers: [{ provide: ItemQuantityComponent, useExisting: forwardRef(() => MockItemQuantityComponent) }],
+})
+export class MockItemQuantityComponent extends MockComponent(ItemQuantityComponent) {
+  setFocus = jasmine.createSpy('setFocus');
+  get quantityForm() { return <any>{
+    get() { return { valueChanges: EMPTY } }
+  } }
+}
 
 describe('TakeoffAddItemComponent', () => {
   beforeEach(
     waitForAsync(() => {
+      
       const formBuilder: FormBuilder = new FormBuilder();
       const translocoPipeStub = <any>{ transform() {} };
 
@@ -59,7 +73,7 @@ describe('TakeoffAddItemComponent', () => {
           MockDirective(SpinnerDirective),
           MockDirective(BusyDirective),
           MockDirective(SpinnerDirective),
-          MockComponent(ItemQuantityComponent),
+          MockItemQuantityComponent,
           MockComponent(AssemblyDetailsComponent),
           MockComponent(TakeoffAssemblyItemSearchComponent),
           MockComponent(ManageWorkBreakdownsComponent),
@@ -543,54 +557,95 @@ describe('TakeoffAddItemComponent', () => {
     });
   });
 
-  describe('onSliderOpen()', () => {
-    it('should call setFocus on the itemQuantity component if isSliderOpen is true', () => {
+  describe('Focus Quantity', () => {
+    it('should call setFocus on the itemQuantity component on load', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
-      component.itemQuantity = <any>{
-        setFocus() {},
-      };
-      const setFocusSpy = spyOn(component.itemQuantity, 'setFocus');
-      component.onPanelOpen();
-      expect(setFocusSpy).toHaveBeenCalled();
+      fixture.detectChanges();
+      expect(component.itemQuantity.setFocus).toHaveBeenCalled();
     });
   });
 
   describe('Submit button', () => {
-    it('should be disabled when a quantity value has not been entered', () => {
+    it('should be disabled when the quantity value is empty by default', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
-      spyOnProperty(component, 'quantityControl').and.returnValue({ value: null });
-
+      const valueSubject = new Subject();
+      spyOnProperty(component, 'quantityControl').and.returnValue({
+        invalid: false,
+        valueChanges: valueSubject.asObservable(), // inital value on load.
+      });
       fixture.detectChanges();
 
-      expect(component.submitDisabled).toBeTruthy();
+      valueSubject.next(undefined);
+      fixture.detectChanges();
+
+      const submitButton = fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
+
+      expect(submitButton.disabled).toBeTruthy();
+    });
+
+    it('should be disabled when the quantity value is cleared', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      const valueSubject = new Subject();
+      const quantityForm = {
+        value: 2,
+        invalid: true,
+        valueChanges: valueSubject,
+      };
+      spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
+      fixture.detectChanges();
+
+      quantityForm.invalid = true;
+      quantityForm.value = null; // value when cleared
+      quantityForm.valueChanges.next(null);
+      fixture.detectChanges();
+
+      const submitButton = fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
+
+      expect(submitButton.disabled).toBeTruthy();
     });
 
     it('should be disabled when the form is invalid', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
-      component.sizes = ['size-1', 'size-2'];
+      component.sizes = ['1', '2'];
+      const valueSubject = new Subject();
+      const quantityForm = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+      spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
+      fixture.detectChanges();
+      quantityForm.valueChanges.next(2);
+
       fixture.detectChanges();
 
-      spyOnProperty(component, 'quantityControl').and.returnValue({ value: 1 });
-      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(true);
-      fixture.detectChanges();
+      const submitButton = fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
 
-      expect(component.submitDisabled).toBeTruthy();
+      expect(submitButton.disabled).toBeTruthy();
     });
 
-    it('should be enabled when a quantity has been entered and the form is valid', () => {
+    it('should be enabled when the addTakeoff form is valid and a quantity has been enetered', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
-      component.sizes = ['size-1', 'size-2'];
+      const valueSubject = new Subject();
+      const quantityForm = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+      spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
+      fixture.detectChanges();
+      quantityForm.valueChanges.next(2);
+
       fixture.detectChanges();
 
-      spyOnProperty(component, 'quantityControl').and.returnValue({ value: 1 });
-      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
-      fixture.detectChanges();
+      const submitButton = fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
 
-      expect(component.submitDisabled).toBeFalsy();
+      expect(submitButton.disabled).toBeFalsy();
     });
   });
 

@@ -18,7 +18,7 @@ export class TakeoffSearchComponent implements OnInit {
   isNewApplicationNavigationEnabled$: Observable<boolean>;
   contentSearchOptions = new ContentSearchOptions();
   showAddTakeoffPanel$ = new BehaviorSubject(false);
-
+  
   constructor(
     private stateService: StateService,
     private translocoService: TranslocoService,

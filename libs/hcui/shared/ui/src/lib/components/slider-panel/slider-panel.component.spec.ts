@@ -136,4 +136,25 @@ describe('SliderPanelComponent', () => {
     });
 
   });
+
+ it('should show the panel when the slider view has initialized when the panel is set to open', async() => {
+      const testFixture = TestBed.createComponent(SliderPanelComponent);
+      const component = testFixture.componentInstance;
+      component.isOpen = true;
+      component.ngAfterViewInit();
+      testFixture.detectChanges();
+
+      const panel = testFixture.debugElement.query(By.css('#sidePanel')).nativeElement as HTMLDivElement;
+      expect(panel.classList).toContain('open');
+  });
+
+  it('should NOT show the panel when the slider until the view has initialized when the panel is set to open', async() => {
+    const testFixture = TestBed.createComponent(SliderPanelComponent);
+    const component = testFixture.componentInstance;
+    component.isOpen = true;
+    testFixture.detectChanges();
+
+    const panel = testFixture.debugElement.query(By.css('#sidePanel')).nativeElement as HTMLDivElement;
+    expect(panel.classList).not.toContain('open');
+});
 });
