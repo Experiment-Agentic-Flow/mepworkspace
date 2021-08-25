@@ -42,7 +42,7 @@
       "tags": []
     },
     "utils-common": {
-      "tags": ["scope:shared"]
+      "tags": ["scope:shared", "type:util"]
     },
     "logger": {
       "tags": ["scope:shared"]
