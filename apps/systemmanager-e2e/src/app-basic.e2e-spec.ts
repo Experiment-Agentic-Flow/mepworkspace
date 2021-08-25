@@ -29,7 +29,7 @@ describe('System Manager Basic', async () => {
   it('Test if the components are shown correctly when a discipline is preselected and system type selected', async () => {
     // Select Discipline
     await page.getDiscipline(0).click();
-    
+
     const systemTypePlaceholder = page.getSystemTypeListPlaceholder();
     const systemNameCodePlaceholder = page.getSystemNameCodeListPlaceholder();
 
