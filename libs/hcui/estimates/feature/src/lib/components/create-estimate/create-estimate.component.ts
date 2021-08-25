@@ -41,7 +41,6 @@ export class CreateEstimateComponent implements OnInit {
   isMechanicalNA: boolean;
   isOnSubmit: boolean;
   isNewEstimate: boolean;
-  featureScheduleItems = false;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -54,9 +53,6 @@ export class CreateEstimateComponent implements OnInit {
     this.estimateStateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
       this.industry = companySettings.industry;
       this.region = companySettings.region;
-    });
-    this.estimateStateService.featureFlagData$.pipe(take(1)).subscribe((data) => {
-      this.featureScheduleItems = data.TruEst_Schedule_Items;
     });
   }
 
@@ -182,7 +178,7 @@ export class CreateEstimateComponent implements OnInit {
 
     this.mapFormFieldsToViewModel();
     if (this.isNewEstimate) {
-      this.estimateFacade.createEstimate(this.estimateViewModel, this.featureScheduleItems);
+      this.estimateFacade.createEstimate(this.estimateViewModel);
     }
   }
 

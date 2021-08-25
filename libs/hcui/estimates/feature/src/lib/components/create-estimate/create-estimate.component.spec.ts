@@ -436,7 +436,6 @@ describe('CreateEstimateComponent', () => {
 
       it('should call createEstimate from EstimatesFacade if the form is valid', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.featureScheduleItems$ = of(false);
         const fixture = TestBed.createComponent(CreateEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
