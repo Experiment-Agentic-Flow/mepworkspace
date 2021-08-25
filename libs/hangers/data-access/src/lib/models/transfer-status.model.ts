@@ -8,8 +8,8 @@ export class TransferStatus {
 }
 
 export class ReturnCodes {
-  public static readonly Succeeded = 'SUCCEEDED';
-  public static readonly Canceled = 'CANCELED';
-  public static readonly Failed = 'FAILED';
-  public static readonly InProgress = 'IN_PROGRESS';
+  public static readonly Succeeded = 'Succeeded';
+  public static readonly Canceled = 'Canceled';
+  public static readonly Failed = 'Failed';
+  public static readonly InProgress = 'InProgress';
 }
