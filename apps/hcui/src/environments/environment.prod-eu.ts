@@ -36,7 +36,10 @@ export const environment: IEnvironment = {
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
     polarModeSettings: false,
-    symbolPoints: false
+    symbolPoints: false,
+    polygonWorkspaceTool: false,
+    manualCountTool: false,
+    lengthTool: false,
   },
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
