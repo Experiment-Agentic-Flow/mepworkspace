@@ -67,7 +67,7 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   azureSignalRConnectionInfoURI: "", // no stg url yet
   closeoutURI: 'https://stg-services.trimbleplatform.ninja/closeouts',
-  connectURI: 'app.stage.connect.trimble.com',
+  connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://stg-services.trimbleplatform.ninja/estimates/consumer',
   contactsURI: 'https://stg-services.trimbleplatform.ninja/contacts/contact',

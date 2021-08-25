@@ -5,33 +5,25 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { ConnectProjectsClient } from '../services/connect-projects.client';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsConfig } from '../config/projectsConfig';
+import { ProjectsService } from '../services/projects.service';
 
 @Injectable()
 export class ProjectsEffects {
 
   constructor(
     private actions$: Actions<ProjectsActions.ProjectsActionsUnion>,
-    private projectsClient: ConnectProjectsClient,
-    @Inject(ProjectsConfig) private projectsConfig: ProjectsConfig
+    private projectsService: ProjectsService
   ) {}
 
   loadUserProjects$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.loadUserProjects),
       switchMap((action) => {
-        return this.projectsClient.listAllProjects().pipe(
+        return this.projectsService.getAllProjects().pipe(
           map((result) => {
-            if(result.response.ok){
-              return ProjectsActions.loadUserProjectsSuccess({
-                projects: result.data
-              });
-            }
-            else {
-              return ProjectsActions.loadUserProjectsFailure({
-                errorMessage: result.response.statusText
-              });
-            }
-
+            return ProjectsActions.loadUserProjectsSuccess({
+              projects: result
+            });
           }),
           catchError((error) => { 
             return of(
