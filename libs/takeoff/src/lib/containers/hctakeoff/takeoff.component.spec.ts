@@ -355,6 +355,9 @@ describe('TakeoffComponent', () => {
     enableDimensionTool$: of(true),
     enableHighlighterTool$: of(true),
     enableRectangularWorkspaceTool$: of(true),
+    enablePolygonWorkspaceTool$: of(true),
+    enableManualCountTool$: of(true),
+    enableLengthTool$: of(true),
     lcFeatures$: of(true),
     newCanvasFramework$: of(true),
   };
