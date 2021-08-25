@@ -8,13 +8,13 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import {
   createToolbarItem,
   defaultCreateToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-estimate-grid',
@@ -29,11 +29,13 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
+  featureWbs: boolean;
 
   constructor(
     private gridConfig: EstimateGridConfig,
     private estimatesFacade: EstimatesFacade,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private stateService: StateService
   ) {
     this.gridOptions = this.gridConfig.options;
     this.createGridOptions();
@@ -57,7 +59,19 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
           this.gridOptions.dataSource = this.estimates;
         }
       });
+
+    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
+      this.featureWbs = featureWBS;
+    });
   }
+
+  onRowDblClick = (e) => {
+    this.stateService.resetUnassignedScheduleItems();
+    this.estimatesFacade.selectEstimate(e.data.id);
+    if (this.featureWbs) {
+      this.stateService.resetLastUserWbsNode();
+    }
+  };
 
   private createGridOptions() {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
@@ -66,6 +80,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.paging.pageSize = 100;
+    this.gridOptions.onRowDblClick = this.onRowDblClick;
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
     };

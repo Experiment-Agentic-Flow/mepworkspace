@@ -348,7 +348,7 @@ describe('Product Selector', () => {
     const browserWaitHelper = new BrowserWaitHelper();
 
     beforeEach(async () => {
-      await page.navigateTo(accessToken, 'pump');
+      await page.navigateTo(accessToken, 'forpumps');
       await browser.waitForAngular();
       await browser.driver.sleep(sleepTime);
     });

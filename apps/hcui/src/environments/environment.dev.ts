@@ -53,7 +53,10 @@ export const environment: IEnvironment = {
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
     polarModeSettings: false,
-    symbolPoints: false
+    symbolPoints: false,
+    polygonWorkspaceTool: false,
+    manualCountTool: false,
+    lengthTool: false,
   },
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
@@ -63,6 +66,7 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   azureSignalRConnectionInfoURI: "https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection",
   closeoutURI: 'https://dev-services.trimbleplatform.ninja/closeouts',
+  connectURI: 'app.stage.connect.trimble.com',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://dev-services.trimbleplatform.ninja/estimates/consumer',
   contactsURI: 'https://dev-services.trimbleplatform.ninja/contacts/contact',
