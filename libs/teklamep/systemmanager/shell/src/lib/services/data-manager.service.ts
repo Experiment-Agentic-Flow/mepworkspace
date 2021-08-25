@@ -13,7 +13,7 @@ import { SystemManagerRequestController } from '../system-manager-controllers/sy
 import { SystemManagerReceiveController } from '../system-manager-controllers/system-manager-receive.controller';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class DataManagerService {
   private readonly emptyString = '';
@@ -24,7 +24,7 @@ export class DataManagerService {
     private readonly errorHandlerService: ErrorHandlerService,
     private readonly controller: SystemManagerRequestController,
     receiveMessageService: ReceiveMessageHandler
-    ) {
+  ) {
     const recieveController = new SystemManagerReceiveController(this);
     receiveMessageService.registerController(recieveController);
   }
@@ -37,16 +37,16 @@ export class DataManagerService {
     try {
       const dataString = this.controller.getSystemProperties() ?? JSON.stringify(List);
       this.systemProperties = JSON.parse(dataString).default ?? JSON.parse(dataString);
-       for(let prop of this.systemProperties){
-         prop.systemCode = prop.systemCode && prop.systemCode.trim()!== '' ? prop.systemCode : undefined;
-         prop.systemName = prop.systemName && prop.systemName.trim()!== '' ? prop.systemName : prop.systemType;
-       }
+      for (let prop of this.systemProperties) {
+        prop.systemCode = prop.systemCode && prop.systemCode.trim() !== '' ? prop.systemCode : undefined;
+        prop.systemName = prop.systemName && prop.systemName.trim() !== '' ? prop.systemName : prop.systemType;
+      }
       this.mapData();
       return [...this.disciplineList];
     } catch (ex) {
       this.errorHandlerService.handleError(ex);
     }
-    
+
     return [];
   }
 
@@ -56,10 +56,7 @@ export class DataManagerService {
    */
   public getSelectedDiscipline(): string {
     try {
-      // TODO: implement proper set up for this method
-      // Made the method to return randomly one of the discipline values found in list json
-      const disciplines = ['Heating', 'Electrical'];
-      return disciplines[Math.floor(Math.random())];
+      return this.controller.getSelectedDicipline();
     } catch (ex) {
       return undefined;
     }
@@ -78,10 +75,10 @@ export class DataManagerService {
       const systemPropertiesInstance = new SystemProperties();
       const systemPropertiesArray = Object.keys(systemPropertiesInstance);
       this.systemProperties.forEach((element: SystemProperties) => {
-        systemPropertiesArray.forEach(prop => {
+        systemPropertiesArray.forEach((prop) => {
           const nullableProps = systemPropertiesInstance.getNullableProperties();
-          if (!(nullableProps.includes(prop)) && ( !element[prop] || !element[prop].trim())) {
-              throw new Error(this.emptyString);
+          if (!nullableProps.includes(prop) && (!element[prop] || !element[prop].trim())) {
+            throw new Error(this.emptyString);
           }
         });
 
@@ -102,7 +99,7 @@ export class DataManagerService {
    */
   public filterSystemTypes(disciplineKey: string): Array<SystemManagerItem> {
     const filteredList = new Set<SystemManagerItem>();
-    this.systemProperties.forEach(systemProperty => {
+    this.systemProperties.forEach((systemProperty) => {
       if (systemProperty.disciplineKey === disciplineKey) {
         filteredList.addUnique({ key: systemProperty.systemKey, name: systemProperty.systemType });
       }
@@ -117,7 +114,7 @@ export class DataManagerService {
    */
   public filterSystemNameCodes(systemKey: string): Array<SystemManagerItem> {
     const filteredList = new Set<SystemManagerItem>();
-    this.systemProperties.forEach(systemProperty => {
+    this.systemProperties.forEach((systemProperty) => {
       if (systemProperty.systemKey === systemKey) {
         filteredList.addUnique({ name: systemProperty.systemName, code: systemProperty.systemCode });
       }
@@ -140,7 +137,7 @@ export class DataManagerService {
    */
   public createSystemProperty(listProperty: SystemManagerItem, systemKey: string, disciplineKey: string) {
     const systemProperty = this.systemProperties.find(
-      sysProp => sysProp.disciplineKey === disciplineKey && sysProp.systemKey === systemKey
+      (sysProp) => sysProp.disciplineKey === disciplineKey && sysProp.systemKey === systemKey
     );
     if (
       systemProperty !== undefined &&
@@ -150,7 +147,7 @@ export class DataManagerService {
       const newSystemProperty: SystemProperties = {
         ...systemProperty,
         systemName: listProperty.name,
-        systemCode: listProperty.code
+        systemCode: listProperty.code,
       };
       this.systemProperties.push(newSystemProperty);
     }
@@ -170,7 +167,7 @@ export class DataManagerService {
     disciplineKey: string
   ) {
     const systemProperty = this.systemProperties.find(
-      sysProp =>
+      (sysProp) =>
         sysProp.disciplineKey === disciplineKey &&
         sysProp.systemKey === systemKey &&
         sysProp.systemName === oldListProperty.name &&
@@ -193,13 +190,13 @@ export class DataManagerService {
    */
   public deleteSystemProperty(listProperty: SystemManagerItem, systemKey: string, disciplineKey: string) {
     const systemProperty = this.systemProperties.find(
-      sysProp =>
+      (sysProp) =>
         sysProp.disciplineKey === disciplineKey &&
         sysProp.systemKey === systemKey &&
         sysProp.systemName === listProperty.name &&
         sysProp.systemCode === listProperty.code
     );
 
-    this.systemProperties = this.systemProperties.filter(property => property !== systemProperty);
+    this.systemProperties = this.systemProperties.filter((property) => property !== systemProperty);
   }
 }
