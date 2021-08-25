@@ -17,13 +17,15 @@ export class NewDrawingListGridColumnDefinition {
     customCellTemplate: {
       templateName: 'drawingThumbnailTemplate',
       component: ThumbnailCellTemplateComponent
-    }
+    },
+    allowSorting: false
   });
 
   name = createColumnOptions({
     dataField: 'name',
     caption: this.translocoService.translate('drawingsFeature.newDrawingList.name'),
     cssClass: 'read-only-cell',
+    sortOrder: 'asc',
     allowSorting: true,
     allowEditing: true,
     allowSearch: true,
@@ -40,21 +42,24 @@ export class NewDrawingListGridColumnDefinition {
   hasAnnotation = createColumnOptions({
     dataField: 'hasAnnotation',
     cssClass: 'read-only-cell',
-    width: '10%'
+    width: '10%',
+    allowSorting: false
   });
 
   status = createColumnOptions({
     dataField: 'status',
     caption: this.translocoService.translate('drawingsFeature.newDrawingList.status'),
     cssClass: 'read-only-cell',
-    width: '15%'
+    width: '15%',
+    allowSorting: true
   });
 
   scale = createColumnOptions({
     dataField: 'scale',
     caption: this.translocoService.translate('drawingsFeature.newDrawingList.scale'),
     cssClass: 'read-only-cell',
-    width: '10%'
+    width: '10%',
+    allowSorting: true
   });
 
   uploaded = createColumnOptions({
@@ -63,6 +68,7 @@ export class NewDrawingListGridColumnDefinition {
     format: this.translocoService.translate('drawingsFeature.newDrawingList.dateFormat'),
     caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
     cssClass: 'read-only-cell',
-    width: '20%'
+    width: '20%',
+    allowSorting: true
   });
 }

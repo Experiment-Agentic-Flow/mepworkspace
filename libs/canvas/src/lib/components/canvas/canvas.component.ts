@@ -1,7 +1,6 @@
 import {
   Component,
   OnInit,
-  Inject,
   OnChanges,
   SimpleChange,
   Input,
@@ -10,13 +9,12 @@ import {
   AfterViewInit,
   OnDestroy
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { CanvasCallback, CanvasCommand, CANVAS_CALLBACK, TOOL_TYPE, COMMAND, CANVAS_CALLBACK_TYPE, MEPCanvas, IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCallback, CanvasCommand, CANVAS_CALLBACK, TOOL_TYPE, COMMAND, CANVAS_CALLBACK_TYPE } from '@hcworkspace/data-models/estimate-models';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
-
 
 @Component({
   selector: 'mep-canvas',
@@ -28,18 +26,13 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   private isAlive = true;
 
   // tslint:disable-next-line:no-shadowed-variable
+  foregroundCanvasVisible: boolean;
   constructor(
-    @Inject(MEPCanvas) public MEPCanvas: IMEPCanvas,
+    public MEPCanvas: CanvasManager,
     stateService: StateService,
     private translocoService: TranslocoService,
-    private activatedRoute: ActivatedRoute,
     private annotationClipboard: AnnotationClipboard
   ) {
-    const canvasFramework = this.activatedRoute.snapshot.data.canvasFramework;
-    if (canvasFramework) {
-      this.MEPCanvas = canvasFramework;
-    }
-
     stateService.enableCopyPasteAnnotations$.pipe(takeWhile(() => this.isAlive)).subscribe((enableCopyPasteAnnotations) => {
       this.useCopyPasteAnnotationsFeature = enableCopyPasteAnnotations;
     });
@@ -218,7 +211,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           break;
         case TOOL_TYPE.annotation:
         case TOOL_TYPE.annotationList:
-          this.MEPCanvas.changeTool(command.tool);
+          this.MEPCanvas.changeTool(command);
           break;
         case TOOL_TYPE.toggle:
           this.toggleTool(command);
@@ -320,6 +313,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
             if (callbackEvent.name === CANVAS_CALLBACK.pasteAnnotationsCallback) {
               this.annotationClipboard.paste(this.MEPCanvas);
             }
+          }
+          break;
+        case CANVAS_CALLBACK_TYPE.switchCanvas:
+          if (callbackEvent.name === CANVAS_CALLBACK.foregroundCanvasCallback) {
+            this.foregroundCanvasVisible = Boolean(callbackEvent.data.visibleForegroundCanvas);
           }
           break;
         default:
