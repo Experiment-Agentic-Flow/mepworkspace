@@ -6,13 +6,21 @@ import { Component } from '@angular/core';
 
 @Component({
   template: `<div [formGroup]="testGroup">
-    <input id="inputId" name="material" formControlName="testInput" type="text" clearButton 
-    (clearButtonClicked)="onClearButtonClicked()"/>
+    <input
+      id="inputId"
+      name="material"
+      formControlName="testInput"
+      type="text"
+      clearButton
+      (clearButtonClicked)="onClearButtonClicked()"
+      [alwaysShowClearButton]="alwaysShowClearButton"
+    />
   </div>`,
 })
 class TestClearButtonComponent {
+  alwaysShowClearButton = false;
   testGroup: FormGroup;
-  onClearButtonClicked () {};
+  onClearButtonClicked() {}
 }
 
 @Component({
@@ -49,6 +57,32 @@ describe('ClearButtonDirective', () => {
 
     fixture.detectChanges();
 
+    expect(clearButton.classList).toContain('hide-button');
+  });
+
+  it('should show by deafult,if alwaysShowClearButton is true and control has a value', () => {
+    fixture = TestBed.createComponent(TestClearButtonComponent);
+    component = fixture.componentInstance;
+    component.testGroup = new FormGroup({
+      testInput: new FormControl('test value'),
+    });
+    component.alwaysShowClearButton = true;
+    fixture.detectChanges();
+
+    const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
+    expect(clearButton.classList).not.toContain('hide-button');
+  });
+
+  it('should hide by deafult,if alwaysShowClearButton is true and control has no value', () => {
+    fixture = TestBed.createComponent(TestClearButtonComponent);
+    component = fixture.componentInstance;
+    component.testGroup = new FormGroup({
+      testInput: new FormControl(),
+    });
+    component.alwaysShowClearButton = true;
+    fixture.detectChanges();
+
+    const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
     expect(clearButton.classList).toContain('hide-button');
   });
 

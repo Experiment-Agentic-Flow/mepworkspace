@@ -6,7 +6,11 @@ import {
   Renderer2,
   Self,
   OnDestroy,
-  Optional, Input, AfterViewInit, EventEmitter, Output,
+  Optional,
+  Input,
+  AfterViewInit,
+  EventEmitter,
+  Output,
 } from '@angular/core';
 import { NgControl } from '@angular/forms';
 
@@ -35,7 +39,11 @@ export class ClearButtonDirective implements OnDestroy, AfterViewInit {
     this.clearHandler();
   }
 
-  constructor(private elementRef: ElementRef, private renderer: Renderer2, @Optional() @Self() private ngControl: NgControl) {}
+  constructor(
+    private elementRef: ElementRef,
+    private renderer: Renderer2,
+    @Optional() @Self() private ngControl: NgControl
+  ) {}
 
   ngAfterViewInit(): void {
     this.$hostField = this.elementRef.nativeElement;
@@ -56,16 +64,17 @@ export class ClearButtonDirective implements OnDestroy, AfterViewInit {
     this.setupButtonPosition();
 
     if (this.ngControl) {
+      if (this.ngControl.value && this.alwaysShowClearButton) {
+        this.showElement();
+      }
       //after form is submitted: hides the X button
       this.ngControl.control.valueChanges.pipe(takeWhile(() => this.isAlive)).subscribe(() => {
-        const inputType = typeof(this.ngControl.value);
+        const inputType = typeof this.ngControl.value;
         if (inputType !== 'number' && inputType !== 'string') {
           this.hideElement();
-        }
-        else if (inputType === 'string' && this.ngControl.value.length === 0) {
+        } else if (inputType === 'string' && this.ngControl.value.length === 0) {
           this.hideElement();
-        }
-        else if (this.alwaysShowClearButton) {
+        } else if (this.alwaysShowClearButton) {
           this.showElement();
         }
       });
@@ -79,7 +88,7 @@ export class ClearButtonDirective implements OnDestroy, AfterViewInit {
 
       // if host input is a dx control, dispatched event will be undefined if cleared programatically
       // https://js.devexpress.com/Documentation/ApiReference/UI_Components/dxTagBox/Configuration/#onValueChanged
-      // so in order to identify when input cleared specifically with this clear button we need to use an emitter 
+      // so in order to identify when input cleared specifically with this clear button we need to use an emitter
       this.clearButtonClicked.emit();
 
       //this is needed to detect the changes and show a confirmation dialog after clearing the control
