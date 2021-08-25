@@ -6,7 +6,7 @@ import * as util from '@hcworkspace/teklamep/productselector/util';
 import { DataAccessMsdsService, Manufacturer, EType } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils/helpers';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { UserConfig, OpenMode } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import * as msdsAttributes from '@hcworkspace/teklamep/shared/data-access-msds';
@@ -56,7 +56,7 @@ export class ProductHelper {
     const parsedEditProduct = this.parseEntity(elementQueryResult, manufacturersList, dataService);
 
     const elementHasCorrectCategory =
-      UserConfig.Category === util.pumpBaseCategory
+      UserConfig.OpenMode === OpenMode.ForPumps
         ? util.pumpsSubcategories.includes(parsedEditProduct.category.toUpperCase())
         : util.valvesSubcategories.includes(parsedEditProduct.category.toUpperCase());
     if (!parsedEditProduct || (parsedEditProduct && !elementHasCorrectCategory)) {
@@ -65,7 +65,7 @@ export class ProductHelper {
     if (parsedEditProduct.manufacturerId !== this.unknown) {
       return dataService
         .getManufacturerById(parsedEditProduct.manufacturerId)
-        .pipe(map(result => (result ? parsedEditProduct : null)));
+        .pipe(map((result) => (result ? parsedEditProduct : null)));
     }
     return of(null);
   }
@@ -105,7 +105,7 @@ export class ProductHelper {
         { diameterType: true }
       ),
       diameter1: this.getParsedProductProperty(dataService, elementQueryResult, msdsAttributes.d1, {
-        dataType: EType.Number
+        dataType: EType.Number,
       }),
       diameter2Description: this.getParsedProductProperty(
         dataService,
@@ -120,10 +120,10 @@ export class ProductHelper {
         { diameterType: true }
       ),
       diameter2: this.getParsedProductProperty(dataService, elementQueryResult, msdsAttributes.d2, {
-        dataType: EType.Number
+        dataType: EType.Number,
       }),
       valveAngle: this.getParsedProductProperty(dataService, elementQueryResult, msdsAttributes.valveAngle, {
-        dataType: EType.Number
+        dataType: EType.Number,
       }),
       pressureStage: this.getParsedProductProperty(
         dataService,
@@ -133,7 +133,7 @@ export class ProductHelper {
         { value: 'PN ', frontPosition: true }
       ),
       image: this.getParsedProductProperty(dataService, elementQueryResult, msdsAttributes.imageUrl, {
-        defaultValue: util.noImage
+        defaultValue: util.noImage,
       }),
       maximumPressureDifference: this.getParsedProductProperty(
         dataService,
@@ -164,7 +164,7 @@ export class ProductHelper {
       etim: this.getParsedProductProperty(dataService, elementQueryResult, msdsAttributes.etimArticleClass),
       controlType: this.getParsedProductProperty(dataService, elementQueryResult, msdsAttributes.controlType, {
         enumTypeOf: this.controlTypeEnum,
-        dataType: EType.Number
+        dataType: EType.Number,
       }),
       portToPortLength:
         Number(dataService.getJsonProperty(elementQueryResult, msdsAttributes.length1, EType.Number)) +
@@ -181,7 +181,7 @@ export class ProductHelper {
       ),
       connectionType: this.getParsedProductProperty(dataService, elementQueryResult, msdsAttributes.connectionType, {
         enumTypeOf: this.connectionTypeEnum,
-        dataType: EType.Number
+        dataType: EType.Number,
       }),
       motorPower: this.getParsedProductProperty(
         dataService,
@@ -196,7 +196,7 @@ export class ProductHelper {
         msdsAttributes.dischargeHead,
         { dataType: EType.Number },
         { value: ' m', frontPosition: false }
-      )
+      ),
     };
 
     // For the properties that were unparsed, we can't apply the generic method
@@ -222,7 +222,7 @@ export class ProductHelper {
 
     if (manufacturersList && manufacturersList.length > 0) {
       manufacturer = manufacturersList.find(
-        e => e.id === dataService.getJsonProperty(queryResult, msdsAttributes.itemManufacturerId)
+        (e) => e.id === dataService.getJsonProperty(queryResult, msdsAttributes.itemManufacturerId)
       );
     }
     return manufacturer;
