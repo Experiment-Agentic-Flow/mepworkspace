@@ -18,7 +18,8 @@ import {
   QueryUploadedDrawings,
   RequestUploadDrawingBatch,
   SelectDrawingIds,
-  ClearSelectedDrawingIds
+  ClearSelectedDrawingIds,
+  EditDrawingStatus
 } from './drawings.actions';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
@@ -117,6 +118,10 @@ export class DrawingsFacade {
 
   editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string) {
     this.store.dispatch(new EditDrawingScale(drawingId, newScale, oldScaleId));
+  }
+
+  editDrawingStatus(drawingId: string, newStatus: number, oldStatus: number) {
+    this.store.dispatch(new EditDrawingStatus(drawingId, newStatus, oldStatus));
   }
 
   selectDrawingScale(scaleId: string) {

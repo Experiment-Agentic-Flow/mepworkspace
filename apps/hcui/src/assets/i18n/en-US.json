@@ -377,6 +377,7 @@
     "convertDrawing": "Failed to process drawing",
     "deleteDrawingError": "Failed to delete drawing:",
     "editDrawingName": "Failed to update the drawing name to ",
+    "editDrawingStatusError": "Failed to update the drawing status to ",
     "editDrawingOrder": "Failed to update the drawing order",
     "editDrawingScale": "Failed to update the drawing scale to ",
     "editDrawingRotation": "Failed to update the drawing rotation to ",

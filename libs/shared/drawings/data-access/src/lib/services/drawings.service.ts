@@ -72,6 +72,12 @@ export class DrawingsService {
       [{ op: 'replace', path: '/scaleId', value: newScaleId }]);
   }
 
+  updateDrawingStatus(drawingId: string, status: number) {
+    return this.httpClient.patch(
+      `${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`,
+      [{ op: 'replace', path: '/status', value: status}]);
+  }
+
   updateDrawingFullScale(drawingId: string, newScale: Scale) {
     return this.httpClient.patch(
       `${this.drawingsConfig.drawingsURI}/drawing/scale/${drawingId}`,

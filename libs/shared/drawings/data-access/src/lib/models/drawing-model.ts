@@ -18,6 +18,7 @@ export interface Drawing {
   scale: Scale;
   isDigitalDrawing: boolean;
   isNoDrawing: boolean;
+  status: number;
 }
 
 export class DrawingViewModel implements Drawing  {
@@ -38,4 +39,5 @@ export class DrawingViewModel implements Drawing  {
   scale: Scale;
   isDigitalDrawing: boolean;
   isNoDrawing: boolean;
+  status: number;
 }
