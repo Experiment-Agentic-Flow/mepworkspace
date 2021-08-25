@@ -47,6 +47,7 @@ import { EstimatesFacade } from './estimates.facade';
 import { DiscriminatorIndustry, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 import { EstimateDataService } from '../services/estimate-data.service';
 import { Type } from '@angular/core';
+import { WorkBreakdownTree } from '../models/workbreakdowntree';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -276,6 +277,42 @@ describe('EstimatesEffects', () => {
           const response = res;
         });
 
+        expect(serviceSpy).toHaveBeenCalled();
+      });
+    });
+
+    [
+      { service: EstimateService, isNewEstimatesFeatureEnabled: false },
+      { service: EstimateDataService, isNewEstimatesFeatureEnabled: true },
+    ].forEach((testData) => {
+      it('should call the EstimateCreated action with wbsTreeList', () => {
+        const serviceStub = TestBed.inject(testData.service as Type<EstimateService | EstimateDataService>);
+        const subject = TestBed.inject(EstimatesEffects);
+
+        const createdEstimateResponse = of(<any>{ id: 'estimate-id', workBreakdownTreeList: [<WorkBreakdownTree> {
+          color: null,
+          id: 'treeId',
+          name: 'WorkBreakdown'
+        }]});
+
+        const serviceSpy = spyOn(serviceStub, 'createEstimate').and.returnValue(createdEstimateResponse);
+        const featureScheduleItems = false;
+        
+        const wbsReferenceTrees = [<WorkBreakdownTree> {
+          color: 'red',
+          id: 'treeId',
+          name: 'WorkBreakdown'
+        }]
+        actions$ = of(
+          new CreateEstimate(<any>{ id: 'estimate-id' }, featureScheduleItems, testData.isNewEstimatesFeatureEnabled, wbsReferenceTrees)
+        );
+
+        let result;
+        subject.createEstimate$.subscribe((res) => {
+          result = res;
+        });
+
+        expect(result.payload.workBreakdownTreeList[0].color).toEqual(wbsReferenceTrees[0].color)
         expect(serviceSpy).toHaveBeenCalled();
       });
     });

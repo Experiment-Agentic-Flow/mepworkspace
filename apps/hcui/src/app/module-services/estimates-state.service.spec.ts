@@ -85,7 +85,7 @@ describe('EstimatesStateService', () => {
   });
 
   describe('estimateWbsTrees$', () => {
-    it('should set estimateWbsTrees$ with the object returned from getRegionalWbsReferenceDataByTierAndIndustry selector when featureWBS$ is true', () => {
+    it('should set estimateWbsReferenceTrees$ with the object returned from getRegionalWbsReferenceDataByTierAndIndustry selector when featureWBS$ is true', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureWBS$').and.returnValue(of(true));
 
@@ -101,13 +101,13 @@ describe('EstimatesStateService', () => {
 
       const subject = TestBed.inject(EstimatesStateService);
       const result = [];
-      subject.estimateWbsTrees$.subscribe((res) => result.push(res));
+      subject.estimateWbsReferenceTrees$.subscribe((res) => result.push(res));
 
       expect(result[0]).toEqual(expectedWbsTrees);
       expect(spyOnGetRegionalWbsReferenceData).toHaveBeenCalledTimes(1);
     });
 
-    it('should not set estimateWbsTrees$ with the object returned from getRegionalWbsReferenceDataByTierAndIndustry selector when featureWBS$ is false', () => {
+    it('should not set estimateWbsReferenceTrees$ with the object returned from getRegionalWbsReferenceDataByTierAndIndustry selector when featureWBS$ is false', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureWBS$').and.returnValue(of(false));
 
@@ -120,7 +120,7 @@ describe('EstimatesStateService', () => {
 
       const subject = TestBed.inject(EstimatesStateService);
       const result = [];
-      subject.estimateWbsTrees$.subscribe((res) => result.push(res));
+      subject.estimateWbsReferenceTrees$.subscribe((res) => result.push(res));
 
       expect(result.length).toEqual(0);
       expect(spyOnGetRegionalWbsReferenceData).not.toHaveBeenCalled();
@@ -164,7 +164,7 @@ describe('EstimatesStateService', () => {
 
           const service: EstimatesStateService = TestBed.inject(EstimatesStateService);
           const result = [];
-          service.estimateWbsTrees$.subscribe((res) => result.push(res));
+          service.estimateWbsReferenceTrees$.subscribe((res) => result.push(res));
 
           const expectedWbsTreeFilter: WbsTreeFilter = {
             region: region,
@@ -209,7 +209,7 @@ describe('EstimatesStateService', () => {
 
       const service: EstimatesStateService = TestBed.inject(EstimatesStateService);
       const result = [];
-      service.estimateWbsTrees$.subscribe((res) => result.push(res));
+      service.estimateWbsReferenceTrees$.subscribe((res) => result.push(res));
 
       const expectedWbsTreeFilter: WbsTreeFilter = {
         region: region,

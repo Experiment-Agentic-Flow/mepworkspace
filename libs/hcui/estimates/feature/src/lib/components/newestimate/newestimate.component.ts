@@ -118,7 +118,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       this.industry = companySettings.industry;
     });
 
-    this.estimateStateService.estimateWbsTrees$.pipe(take(1)).subscribe((estimateWbsTrees) => {
+    this.estimateStateService.estimateWbsReferenceTrees$.pipe(take(1)).subscribe((estimateWbsTrees) => {
       this.estimateWbsTreeList = estimateWbsTrees.map((wbsTree) => {
         return <WorkBreakdownTree>{
           id: wbsTree.treeId,
@@ -352,7 +352,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         }
         this.estimateViewModel.workBreakdownTreeList = this.estimateWbsTreeList;
 
-        this.estimateFacade.createEstimate(this.estimateViewModel, this.featureScheduleItems, this.isNewEstimatesFeatureEnabled);
+        this.estimateFacade.createEstimate(this.estimateViewModel, this.featureScheduleItems, this.isNewEstimatesFeatureEnabled, this.estimateWbsTreeList);
         this.logsFacade.saveLog(this.translocoService.translate('estimates.estimateCreated'), 'success');
       }
       this.saved.emit(true);

@@ -1,10 +1,10 @@
 import { EstimateDataService } from './../services/estimate-data.service';
 import { EstimatesFacade } from './estimates.facade';
 import { Injectable } from '@angular/core';
-import { Effect } from '@ngrx/effects';
+import { Actions, createEffect, Effect, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
-import { combineLatest } from 'rxjs';
-import { map, mergeMap, mapTo } from 'rxjs/operators';
+import { combineLatest, of } from 'rxjs';
+import { map, mergeMap, mapTo, catchError, switchMap } from 'rxjs/operators';
 import { EstimatesState } from './estimates.reducer';
 import { EstimateService } from '../services/estimate.service';
 
@@ -34,6 +34,7 @@ import {
   ChangeLaborSavingStatus,
   LaborUnitsChanged,
   RevertEditedEstimateLaborUnits,
+  EstimatesAction,
 } from './estimates.actions';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -97,24 +98,31 @@ export class EstimatesEffects {
     },
   });
 
-  @Effect()
-  createEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.CreateEstimate, {
-    run: (action: CreateEstimate) => {
-      const service = action.isNewEstimatesFeatureEnabled
-        ? this.estimateDataService.createEstimate(action.payload)
-        : this.estimateService.createEstimate(action.payload, action.featureScheduleItems);
-      return service.pipe(
-        map((data) => {
-          return new EstimateCreated(data);
-        })
-      );
-    },
-    onError: (action: CreateEstimate, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'CreateEstimate');
-      return new EstimateCreateError(error);
-    },
-  });
+  createEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimatesActionTypes.CreateEstimate),
+      switchMap((action: CreateEstimate) => {
+        const serviceResult = action.isNewEstimatesFeatureEnabled
+          ? this.estimateDataService.createEstimate(action.estimate)
+          : this.estimateService.createEstimate(action.estimate, action.featureScheduleItems);
+        return serviceResult.pipe(
+          map((data) => {
+            if (action.wbsReferenceTrees) {
+              data.workBreakdownTreeList.forEach((wbsTree) => {
+                action.wbsReferenceTrees.filter((x) => x.id === wbsTree.id).map((item) => (wbsTree.color = item.color));
+              });
+            }
+            return new EstimateCreated(data);
+          }),
+          catchError((error) => {
+            console.error('Error', error);
+            this.apiErrorRaise(error, 'CreateEstimate');
+            return of(new EstimateCreateError(error));
+          })
+        );
+      })
+    )
+  );
 
   @Effect()
   editEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimate, {
@@ -224,7 +232,8 @@ export class EstimatesEffects {
     private estimateService: EstimateService,
     private estimatesFacade: EstimatesFacade,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private actions$: Actions<EstimatesAction>
   ) {}
 
   errorMessage = { customText: '', error: '' };
