@@ -5,6 +5,9 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { ConnectProjectsClient } from '../services/connect-projects.client';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsConfig } from '../config/projectsConfig';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+import { Project } from 'trimble-connect-sdk';
 
 @Injectable()
 export class ProjectsEffects {
@@ -12,7 +15,8 @@ export class ProjectsEffects {
   constructor(
     private actions$: Actions<ProjectsActions.ProjectsActionsUnion>,
     private projectsClient: ConnectProjectsClient,
-    @Inject(ProjectsConfig) private projectsConfig: ProjectsConfig
+    private toastService: ToastService,
+    private translocoService: TranslocoService
   ) {}
 
   loadUserProjects$ = createEffect(() =>
@@ -45,4 +49,18 @@ export class ProjectsEffects {
     )
   );
 
+  createProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.createProject),
+      switchMap(action => {
+        return this.projectsClient.createProject(action.payload).pipe(
+          map((project: Project) => ProjectsActions.createProjectSuccess(project)),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('projects.createProjectFailed'));
+            return of(ProjectsActions.createProjectError());
+          })
+        );
+      })
+    )
+  );
 }
