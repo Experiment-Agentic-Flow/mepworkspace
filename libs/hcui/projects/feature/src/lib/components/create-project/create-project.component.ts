@@ -1,5 +1,7 @@
 import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
+import { ProjectsFacade } from  '@hcworkspace/hcui/projects/data-access';
+import { Project } from 'trimble-connect-sdk';
 
 @Component({
   selector: 'mep-create-project',
@@ -15,7 +17,10 @@ export class CreateProjectComponent implements OnInit {
   projectForm: FormGroup;
   isFormSubmitted: boolean = false;
 
-  constructor(private formBuilder: FormBuilder) {}
+  constructor(
+    private formBuilder: FormBuilder,
+    private projectsFacade: ProjectsFacade
+    ) {}
 
   ngOnInit() {
     this.projectForm = this.formBuilder.group({
@@ -43,6 +48,17 @@ export class CreateProjectComponent implements OnInit {
     if (this.projectForm.invalid) {
       return;
     }
+
+    const project = {
+      id:"",
+      name: this.projectForm.value.name,
+      description: this.projectForm.value.projectDescription,
+
+
+      
+    }
+
+    //this.projectsFacade.createProject(project);
     this.isFormSubmitted = false;
     this.closePopUp();
   }
