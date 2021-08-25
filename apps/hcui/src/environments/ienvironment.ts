@@ -24,6 +24,7 @@ export interface IEnvironment {
     readonly authorizationURI: string;
     readonly azureSignalRConnectionInfoURI: string;
     readonly closeoutURI: string;
+    readonly connectURI: string;
     readonly connectEcomURI: string;
     readonly consumerURI: string;
     readonly contactsURI: string;
@@ -31,6 +32,7 @@ export interface IEnvironment {
     readonly drawingConvertURI: string;
     readonly drawingScalesURI: string;
     readonly drawingsURI: string;
+    readonly estimateDataURI: string;
     readonly estimateLineItemURI: string;
     readonly estimateURI: string;
     readonly favoriteURI: string;
@@ -73,6 +75,12 @@ interface IEnvironmentFeatures {
     dimensionTool: boolean;
     highlighterTool: boolean;
     rectangularWorkspaceTool: boolean;
+    showOnDrawing: boolean;
+    polarModeSettings: boolean;
+    symbolPoints: boolean;
+    polygonWorkspaceTool: boolean;
+    manualCountTool: boolean;
+    lengthTool: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -100,6 +108,7 @@ export class IEnvironmentTest implements IEnvironment {
     authorizationURI = null;
     azureSignalRConnectionInfoURI = null;
     closeoutURI = null;
+    connectURI = null;
     connectEcomURI = null;
     consumerURI = null;
     contactsURI = null;
@@ -107,6 +116,7 @@ export class IEnvironmentTest implements IEnvironment {
     drawingConvertURI = null;
     drawingScalesURI = null;
     drawingsURI = null;
+    estimateDataURI = null;
     estimateLineItemURI = null;
     estimateURI = null;
     favoriteURI = null;

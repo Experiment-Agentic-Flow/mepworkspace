@@ -45,6 +45,7 @@
     "uploaded": "Téléchargé",
     "uploadDrawing": "Télécharger un dessin",
     "dateFormat": "dd/MM/yyyy",
-    "search": "Rechercher"
+    "search": "Rechercher",
+    "drawingNameRequired": "Le nom du dessin est requis"
   }
 }
