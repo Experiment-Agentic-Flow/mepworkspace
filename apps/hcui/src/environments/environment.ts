@@ -85,6 +85,9 @@ export const environment: IEnvironment = {
   get connectEcomURI() {
     return "https://ecom.stage.connect.trimble.com/v1/";
   },
+  get connectURI() {
+    return "app.stage.connect.trimble.com";
+  },
   get consumerURI() {
     return "https://dev-services.trimbleplatform.ninja/estimates/consumer";
     //return 'http://localhost:50012/estimates/consumer';
