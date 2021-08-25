@@ -9,14 +9,12 @@ import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 describe('Element Selector Basic', async () => {
   let page: AppPage;
   let index = 0;
+  const fittingsOpenMode = 'forfittings';
   const localhost = 'http://localhost:4200/';
-  const valueAttribute = 'ng-reflect-value';
   const classAttribute = 'class';
   const selectedTreeItem = 'selected-tree-item';
   const dxStateFocused = 'dx-state-focused';
-  const dxStateDisabled = 'dx-state-disabled';
   const sleepTime = 1000;
-  const dataPlaceholder = 'data-dx_placeholder';
   const browserWaitHelper = new BrowserWaitHelper();
   let accessToken: string;
   beforeAll(async () => {
@@ -26,7 +24,7 @@ describe('Element Selector Basic', async () => {
     accessToken = requestResponse.body.accessToken;
   });
   beforeEach(async () => {
-    await page.navigateTo(accessToken);
+    await page.navigateTo(accessToken, fittingsOpenMode);
     await browser.waitForAngular();
     await browser.driver.sleep(sleepTime);
   });

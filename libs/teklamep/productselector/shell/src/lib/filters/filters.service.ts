@@ -7,28 +7,28 @@ import { of, Observable } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 
 import { FilterItem, Manufacturer, Value } from '@hcworkspace/teklamep/shared/data-access-msds';
-import { pumpsSubcategories, pumpBaseCategory, valvesSubcategories } from '@hcworkspace/teklamep/productselector/util';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { pumpsSubcategories, valvesSubcategories } from '@hcworkspace/teklamep/productselector/util';
+import { UserConfig, OpenMode } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { findArrayInAnotherArray, sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils/helpers';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
 import * as _ from 'lodash';
 import { take } from 'rxjs/operators';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class FiltersService {
   constructor(private readonly translateService: TranslocoService) {}
 
   loadCategories(): Observable<Array<string>> {
-    const categories = UserConfig.Category === pumpBaseCategory ? pumpsSubcategories : valvesSubcategories;
+    const categories = UserConfig.OpenMode === OpenMode.ForPumps ? pumpsSubcategories : valvesSubcategories;
 
     return of(categories);
   }
 
   setDisableManufacturers(manufacturers: Manufacturer[], selectedCategory: string) {
     const manufacturersUpdate = _.cloneDeep(manufacturers);
-    manufacturersUpdate.forEach(manufacturer => {
+    manufacturersUpdate.forEach((manufacturer) => {
       if (manufacturer && manufacturer.categories) {
         manufacturer.disabled = !!selectedCategory && !manufacturer.categories.has(selectedCategory);
       }
@@ -38,24 +38,24 @@ export class FiltersService {
 
   setDisableDiameters(diameters: Array<Value>, selectedCategory: string, selectedManufacturers: string[]) {
     const diametersUpdate = _.cloneDeep(diameters);
-    diametersUpdate.forEach(diameter => {
+    diametersUpdate.forEach((diameter) => {
       switch (true) {
         case !selectedCategory && !selectedManufacturers: {
           diameter.disabled = false;
           break;
         }
         case selectedCategory && selectedManufacturers && selectedManufacturers.length === 0: {
-          diameter.disabled = diameter.dictionary.filter(d => d.category === selectedCategory).length === 0;
+          diameter.disabled = diameter.dictionary.filter((d) => d.category === selectedCategory).length === 0;
           break;
         }
         case !selectedCategory && selectedManufacturers.length > 0: {
           diameter.disabled =
-            diameter.dictionary.filter(d => selectedManufacturers.includes(d.manufacturer)).length === 0;
+            diameter.dictionary.filter((d) => selectedManufacturers.includes(d.manufacturer)).length === 0;
           break;
         }
         case selectedCategory && selectedManufacturers.length > 0: {
           const propertiesArray = [];
-          selectedManufacturers.forEach(manufacturer => {
+          selectedManufacturers.forEach((manufacturer) => {
             propertiesArray.push({ category: selectedCategory, manufacturer });
           });
 
@@ -84,10 +84,10 @@ export class FiltersService {
           return result;
         }, {});
 
-        rawCategories.forEach(categoryKey => {
+        rawCategories.forEach((categoryKey) => {
           const category: FilterItem = {
             id: categoryKey,
-            name: mergedLists[categoryKey]
+            name: mergedLists[categoryKey],
           };
           categories.push(category);
         });
