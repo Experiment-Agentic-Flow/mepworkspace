@@ -826,6 +826,8 @@
       "failureDelete": "Fehler beim Löschen aus der Offerte"
     },
     "duplicateItem": {
+      "cancel": "Abbrechen",
+      "duplicate": "Duplizieren",
       "duplicateItem": "Artikel duplizieren"
     },
     "insertItem": {

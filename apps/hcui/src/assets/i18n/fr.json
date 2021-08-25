@@ -825,6 +825,8 @@
       "failureDelete": "Erreur lors de la suppression depuis l'offre"
     },
     "duplicateItem": {
+      "cancel": "Annuler",
+      "duplicate": "Dupliquer",
       "duplicateItem": "Dupliquer l'article"
     },
     "insertItem": {
