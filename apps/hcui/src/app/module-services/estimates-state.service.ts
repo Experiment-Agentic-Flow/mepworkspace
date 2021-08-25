@@ -41,7 +41,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   companySettings$: Observable<CompanySettings>;
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   featureWBS$: Observable<boolean>;
-  estimateWbsTrees$: Observable<WbsReferenceData[]>;
+  estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
@@ -73,7 +73,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.featureWBS$ = licenseFacade.featureWBS$;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
 
-    this.estimateWbsTrees$ = this.licenseFacade.featureWBS$.pipe(
+    this.estimateWbsReferenceTrees$ = this.licenseFacade.featureWBS$.pipe(
       filter((isWbsFeatureFlag) => isWbsFeatureFlag),
       withLatestFrom(
         this.region$,

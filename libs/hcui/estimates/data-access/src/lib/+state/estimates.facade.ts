@@ -19,6 +19,7 @@ import {
 } from './estimates.actions';
 import { Estimate, DuplicateEstimateViewModel } from '../models';
 import { BehaviorSubject } from 'rxjs';
+import { WorkBreakdownTree } from '../models/workbreakdowntree';
 
 @Injectable({
   providedIn: 'root',
@@ -85,8 +86,8 @@ export class EstimatesFacade {
     this.store.dispatch(new FetchThumbNails(estimateIds));
   }
 
-  createEstimate(estimate: Estimate, featureScheduleItems: boolean, isNewEstimatesFeatureEnabled: boolean) {
-    this.store.dispatch(new CreateEstimate(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled));
+  createEstimate(estimate: Estimate, featureScheduleItems: boolean, isNewEstimatesFeatureEnabled: boolean, wbsReferenceTrees?: WorkBreakdownTree[]) {
+    this.store.dispatch(new CreateEstimate(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled, wbsReferenceTrees));
   }
 
   editEstimate(estimate: Estimate, featureScheduleItems: boolean, isNewEstimatesFeatureEnabled: boolean) {

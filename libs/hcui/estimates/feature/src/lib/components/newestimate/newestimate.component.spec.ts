@@ -53,7 +53,7 @@ describe('NewestimateComponent', () => {
       mcaaAuthDetails$: of({}),
       companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
       regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
-      estimateWbsTrees$: EMPTY
+      estimateWbsReferenceTrees$: EMPTY
     };
 
     const logsFacade: LogsFacade = <any>{
@@ -1919,7 +1919,7 @@ describe('NewestimateComponent', () => {
       }
     ];
     const stateServiceStub = TestBed.inject(StateService);
-    stateServiceStub.estimateWbsTrees$ = of(referenceData);
+    stateServiceStub.estimateWbsReferenceTrees$ = of(referenceData);
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
 
