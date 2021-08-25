@@ -14,6 +14,7 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   @Input() isOpen = false;
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Input() duplicateItem: EstimateLineItem;
+  @Input() topPosition: string;
 
   itemDetails: TakeoffItemBasicDetail;
   priceLabor: PriceLaborQuantity
@@ -33,11 +34,23 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     this.currencySymbol$ = this.stateService.currencySymbol$
   }
 
-  onPanelClose() {
+  onCancelButtonClicked() {
+    this.closePanel();
+  }
+
+  onDuplicateButtonClicked() {
+
+  }
+
+  onSliderPanelClosed() {
+    this.closePanel();
+  }
+
+  private closePanel() {
     this.isOpen = false;
     this.isOpenChange.emit(this.isOpen);
   }
-
+  
   private mapItemDetails(item: EstimateLineItem) {
     this.itemDetails =  {
       description: item.itemDescription,
