@@ -18,7 +18,7 @@ export class FiltersService {
 
   loadCategories(discipline: string, currentShape: FilterItem): Observable<any> {
     let categoriesList = null;
-    if (UserConfig.OpenMode == OpenMode.ForFlowpaths) {
+    if (UserConfig.OpenMode === OpenMode.ForFlowpaths) {
       const categoriesMap =
         discipline === Discipline.Piping || currentShape.name === RoundShape ? pipeCategories : ductCategories;
       categoriesList = Array.from(categoriesMap.keys());
