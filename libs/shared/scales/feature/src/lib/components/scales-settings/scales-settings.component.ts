@@ -97,6 +97,7 @@ export class ScalesSettingsComponent implements OnInit {
 
   onScaleCreated(scale) {
     const createdScale: Scale = {
+      id: null,
       name: scale.name,
       screenLength: scale.screenLength,
       screenUnitType: scale.screenLengthUoM.name,

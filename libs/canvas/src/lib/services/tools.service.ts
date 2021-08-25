@@ -19,16 +19,15 @@ import { StateService } from '../application-services/state.service';
   providedIn: 'root',
 })
 export class ToolsService implements OnDestroy {
-  private showLiveCountFeatures = false;
   private enableDimensionTool = false;
   private enableHighlighterTool = false;
   private enableRectangularWorkspaceTool = false;
+  private enablePolygonWorkspaceTool = false;
+  private enableManualCountTool = false;
+  private enableLengthTool = false;
   alive = true;
 
   constructor(stateService: StateService, private translocoService: TranslocoService) {
-    stateService.lcFeatures$.pipe(takeWhile(() => this.alive)).subscribe((lcFeatures) => {
-      this.showLiveCountFeatures = lcFeatures;
-    });
     stateService.enableDimensionTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDimensionTool) => {
       this.enableDimensionTool = enableDimensionTool;
     });
@@ -40,6 +39,17 @@ export class ToolsService implements OnDestroy {
       .subscribe((enableRectangularWorkspaceTool) => {
         this.enableRectangularWorkspaceTool = enableRectangularWorkspaceTool;
       });
+    stateService.enablePolygonWorkspaceTool$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((enablePolygonWorkspaceTool) => {
+        this.enablePolygonWorkspaceTool = enablePolygonWorkspaceTool;
+      });
+    stateService.enableManualCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableManualCountTool) => {
+      this.enableManualCountTool = enableManualCountTool;
+    });
+    stateService.enableLengthTool$.pipe(takeWhile(() => this.alive)).subscribe((enableLengthTool) => {
+      this.enableLengthTool = enableLengthTool;
+    });
   }
 
   ngOnDestroy() {
@@ -803,7 +813,7 @@ export class ToolsService implements OnDestroy {
       });
     }
 
-    if (this.showLiveCountFeatures) {
+    if (this.enablePolygonWorkspaceTool) {
       tools.push({
         id: 'canvasPolygonWorkspace',
         type: TOOL_TYPE.annotation,
@@ -822,7 +832,9 @@ export class ToolsService implements OnDestroy {
         active: false,
         order: 90,
       });
+    }
 
+    if (this.enableManualCountTool) {
       tools.push({
         id: 'canvasToolManualCount',
         type: TOOL_TYPE.annotation,
@@ -842,7 +854,9 @@ export class ToolsService implements OnDestroy {
         order: 9,
         //takeoff: true,
       });
+    }
 
+    if (this.enableLengthTool) {
       tools.push({
         // Length Annotation Tool
         id: 'canvasToolLength',

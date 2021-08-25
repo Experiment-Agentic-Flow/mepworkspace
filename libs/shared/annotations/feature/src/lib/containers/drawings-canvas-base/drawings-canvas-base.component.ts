@@ -22,6 +22,7 @@ import * as _ from 'lodash';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
+import { ScalesService } from '../../services/scales.service';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -35,7 +36,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawings$: Observable<any>;
   activeDrawing$ = this.stateService.selectedDrawing$;
   drawingToDelete = null;
-  scales$ = this.stateService.allScales$;
+  scales$ = this.scalesService.scales$;
   drawingsAndConversions$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingSearchText$ = this.drawingSearchText.asObservable();
@@ -84,6 +85,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   );
 
+  public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
@@ -109,15 +111,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public takeoffIdToDelete = null;
   public annotationGroups: AnnotationGroup[];
   public canvasRefreshEnabled: boolean;
-
   /*****/
+
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
     public stateService: StateService,
     public annotationsFacade: AnnotationsFacade,
     private toolsService: ToolsService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private scalesService: ScalesService
   ) {
     this.tools = this.toolsService.getCanvasTools();
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
@@ -173,7 +176,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     );
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
-    }
+    this.selectedScale$ = this.scalesService.selectedScale$;
+  }
 
   startSubscriptions() {
     this.streamActiveCanvasCommand();

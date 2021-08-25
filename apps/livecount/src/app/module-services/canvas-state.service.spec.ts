@@ -14,6 +14,15 @@ describe('CanvasStateService', () => {
     });
   });
 
+  describe('enableCopyPasteAnnotations$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_CopyPasteAnnotations: value } });
+        const subject = TestBed.inject(CanvasStateService);
+        expect(subject.enableCopyPasteAnnotations$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
   describe('enableDimensionTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -38,6 +47,33 @@ describe('CanvasStateService', () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_RectangularWorkspace: value } });
         const subject = TestBed.inject(CanvasStateService);
         expect(subject.enableRectangularWorkspaceTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enablePolygonWorkspaceTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_PolygonWorkspace: value } });
+        const subject = TestBed.inject(CanvasStateService);
+        expect(subject.enablePolygonWorkspaceTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enableManualCountTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_ManualCountAnnotation: value } });
+        const subject = TestBed.inject(CanvasStateService);
+        expect(subject.enableManualCountTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enableLengthTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_LengthAnnotation: value } });
+        const subject = TestBed.inject(CanvasStateService);
+        expect(subject.enableLengthTool$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

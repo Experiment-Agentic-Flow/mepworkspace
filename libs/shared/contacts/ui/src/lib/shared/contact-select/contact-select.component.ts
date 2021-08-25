@@ -4,6 +4,7 @@ import { Validators } from '@angular/forms';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-contact-select',
@@ -31,7 +32,9 @@ export class ContactSelectComponent implements OnInit {
   constructor(private formBuilder: FormBuilder) {}
 
   ngOnInit() {
-    this.sortedContacts$ = this.contacts$.pipe(map((data) => data.sort((a, b) => this.compareContacts(a, b))));
+    this.sortedContacts$ = this.contacts$.pipe(
+      map((data) => _.cloneDeep(data).sort((a, b) => this.compareContacts(a, b)))
+    );
     this.contactSelectForm = this.formBuilder.group({
       selectedContactsFormControl: new FormControl(null, [
         this.chipsValidator.bind(this),
@@ -157,8 +160,7 @@ export class ContactSelectComponent implements OnInit {
   }
 
   onContactOnTheFlyCreated(contact) {
-    const contactsFromControl = (this.contactSelectForm.get('selectedContactsFormControl').value ||
-    []) as Contact[];
+    const contactsFromControl = (this.contactSelectForm.get('selectedContactsFormControl').value || []) as Contact[];
     const selectedContacts = [...contactsFromControl, contact];
     this.contactSelectForm.setValue({ selectedContactsFormControl: selectedContacts });
     this.selectedContactsChange.emit(selectedContacts);

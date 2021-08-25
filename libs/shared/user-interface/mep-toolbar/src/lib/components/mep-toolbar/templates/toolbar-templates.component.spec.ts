@@ -167,6 +167,27 @@ describe('ToolbarTemplatesComponent', () => {
 
       expect(component.actionResult).toBe('duplicate');
     }));
+
+    it('should emit the toolbarItemClicked event when attachments is clicked', fakeAsync(() => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      component.toolbarItems = [
+        {
+          location: 'after',
+          template: 'attachmentsAction',
+          disableItem$: of(false),
+          tooltipText$: of('dont eat yellow snow'),
+        },
+      ];
+
+      fixture.detectChanges();
+      tick(100);
+
+      const attachmentsButton = fixture.debugElement.nativeElement.querySelector('#attachmentsButton') as HTMLElement;
+      attachmentsButton.click();
+
+      expect(component.actionResult).toBe('attachments');
+    }));
   });
 
   describe('dropDownButtonAction', () => {
