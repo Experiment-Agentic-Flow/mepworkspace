@@ -56,7 +56,7 @@ export class EstimateGridColumnDefinition {
   });
   createdDate = createColumnOptions({
     dataField: 'createdDate',
-    caption: 'Created On',
+    caption: this.translocoService.translate('estimates.grid.createdDate'),
     cssClass: 'read-only-cell',
     dataType: 'date',
     format: this.dateFormatter,
