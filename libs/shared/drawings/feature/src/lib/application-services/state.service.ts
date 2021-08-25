@@ -5,5 +5,6 @@ export abstract class StateService {
     abstract enableMultiSelection$: Observable<boolean>;
     abstract enableNewScales$: Observable<boolean>;
     abstract enableReordering$: Observable<boolean>;
+    abstract userId$: Observable<string>;
     abstract canDeleteDrawing(id: string): Observable<boolean>;
 }
