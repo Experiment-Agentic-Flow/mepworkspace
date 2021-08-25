@@ -14,6 +14,8 @@ export class NewDrawingListComponent implements OnInit {
   alive = true;
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
+  newDrawingName: string;
+  oldDrawingName: string;
   
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -32,7 +34,6 @@ export class NewDrawingListComponent implements OnInit {
         return allDrawings.map(drawing => {
           return {
             ...drawing,
-            drawingThumbnail: '',
             status: '',
             hasAnnotation: '',
             scale: ''
@@ -61,6 +62,8 @@ export class NewDrawingListComponent implements OnInit {
       placeholder: this.translocoService.translate('drawingsFeature.newDrawingList.search'),
     };
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
+    this.gridOptions.onRowUpdating = this.onRowUpdating;
+    this.gridOptions.onRowUpdated = this.onRowUpdated;
   }
 
   onToolbarPreparing(e) {
@@ -74,5 +77,17 @@ export class NewDrawingListComponent implements OnInit {
         text: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing')
       });
   }
+
+   onRowUpdating = (event) => {
+    const updatePropertyName = Object.keys(event.newData)[0];
+    this.newDrawingName = event.newData[updatePropertyName];
+    this.oldDrawingName = event.oldData[updatePropertyName];
+  };
+
+   onRowUpdated = (event) => {
+    if (this.newDrawingName) {
+      this.drawingsFacade.editDrawingName(event.data.id, this.newDrawingName, this.oldDrawingName);
+    }
+  };
 
 }

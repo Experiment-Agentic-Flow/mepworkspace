@@ -738,6 +738,8 @@
     "changeNotSavedMessage": "Changes could not be saved",
     "duplicateButtonTooltip": "Duplicate Selection",
     "DisabledDuplicateButtonTooltip": "To duplicate selection, select a row",
+    "attachmentsButtonTooltip": "Attachments",
+    "disabledAttachmentsButtonTooltip": "To add attachments, select a row first",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Catalog Number",
@@ -806,6 +808,9 @@
       "assemblyAddItemFailure": "Failed to add item to the assembly",
       "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated"
     },
+    "auditTrailAttachments": {
+      "title": "Attachments"
+    },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
       "commit": "Create and Commit",
@@ -818,6 +823,9 @@
       "successDelete": "{{itemDescription}} was successfully deleted from your estimate",
       "successDeleteGeneric": "Successfully deleted",
       "failureDelete": "Failed to delete from Estimate"
+    },
+    "duplicateItem": {
+      "duplicateItem": "Duplicate Item"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
@@ -834,6 +842,11 @@
     "assemblyItemSearch": {
       "title": "Add Item to Assembly",
       "add": "Add"
+    },
+    "takeoffItemBasicDetail": {
+      "description": "Item Description",
+      "catalogNumber": "Catalog Number",
+      "size": "Size"
     }
   },
   "source": {

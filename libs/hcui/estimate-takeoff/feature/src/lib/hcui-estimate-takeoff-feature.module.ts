@@ -29,8 +29,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TakeoffAssemblyItemSearchComponent } from './components/takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 import { TakeoffAddItemComponent } from './components/takeoff-add-item/takeoff-add-item.component';
-import { TakeoffContentService } from './services/takeoff-content.service';
-
+import { TakeoffDuplicateItemComponent } from './components/takeoff-duplicate-item/takeoff-duplicate-item.component';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -131,6 +130,7 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffAuditTrailGridComponent,
     TakeoffAssemblyItemSearchComponent,
     TakeoffAddItemComponent,
+    TakeoffDuplicateItemComponent
   ],
   providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory],
   exports: [TakeoffAuditTrailComponent, CustomItemGridComponent, TakeoffAssemblyItemSearchComponent]
