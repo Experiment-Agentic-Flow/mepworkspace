@@ -9,8 +9,8 @@
     *ngIf="showAddTakeoffPanel$ | async"
     id="takeoffAddItem"
     [isOpen]="showAddTakeoffPanel$ | async"
-    [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 133px)' : 'calc(100% - 143px)'"
-    [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
+    [panelHeight]="'100%'"
+    [panelTopPosition]="'39px'"
     (isOpenChange)="onTakeoffAddItemOpenChange($event)"
   ></mep-takeoff-item>
 
