@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Observable, throwError, of, EMPTY, ReplaySubject } from 'rxjs';
+import { Observable, throwError, of, ReplaySubject } from 'rxjs';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -30,12 +30,9 @@ import {
   SaveCalibratedDrawingScale,
   RequestUploadDrawingBatch,
   UploadDrawing,
-  RequestUploadDrawingBatchError,
   UploadDrawingSuccess,
-  UploadDrawingError,
   QueryUploadedDrawings,
   QueryUploadedDrawingsSuccess,
-  QueryUploadedDrawingsError
 } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 import { ScalesService } from '../services/scales.service';
@@ -61,23 +58,25 @@ describe('DrawingsEffects', () => {
     actions$ = new ReplaySubject(1);
 
     const scalesServiceStub = <any>{
-      getScalesForTenant() {},
-      saveScale() {},
+      getScalesForTenant() { },
+      saveScale() { },
     };
 
     mockStateService = {
       selectedEstimateId$: of('estimate-id'),
       isometricScale$: of(false),
+      enableNewScales$: of(false)
     };
 
     const drawingsServiceStub = <any>{
-      getDrawingsForEstimate(id: string) {},
-      convertDrawing() {},
-      deleteDrawing(drawingId: string) {},
-      updateDrawingName() {},
-      updateDrawingOrder() {},
-      updateDrawingScale() {},
-      updateDrawingRotation() {},
+      getDrawingsForEstimate(id: string) { },
+      convertDrawing() { },
+      deleteDrawing(drawingId: string) { },
+      updateDrawingName() { },
+      updateDrawingOrder() { },
+      updateDrawingScale() { },
+      updateDrawingFullScale() { },
+      updateDrawingRotation() { },
       requestUploadDrawings(uploadRequest: UploadRequest) { },
       uploadDrawings(uploadRequestResponse: UploadRequestResponse[], files: File[]) { },
       queryUploadedDrawing(conversionId: string, estimateId: string) { }
@@ -306,8 +305,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.deleteDrawing$.subscribe(
-        () => {},
-        () => {}
+        () => { },
+        () => { }
       );
       getTestScheduler().flush();
 
@@ -374,8 +373,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.editDrawingName$.subscribe(
-        () => {},
-        () => {}
+        () => { },
+        () => { }
       );
 
       getTestScheduler().flush();
@@ -421,12 +420,38 @@ describe('DrawingsEffects', () => {
     it('it should call the drawings service to update the scale with the correct values', () => {
       actions$ = hot('a', { a: new EditDrawingScale('drawing-a', { id: '2' }, '1') });
 
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.enableNewScales$ = of(false);
+
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingScale').and.returnValue(cold('a|', {}));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(subject.editDrawingScale$).toBeObservable(hot('-'));
       expect(updateSpy).toHaveBeenCalledWith('drawing-a', '2');
+    });
+
+    it('it should call the drawings service to update the full scale with the correct values with new scales feature', () => {
+      const scaleInfo = {
+        id: '2',
+        screenLength: 50,
+        drawingLength: 30,
+        name: "mock-scale"
+      }
+
+      actions$ = hot('a', {
+        a: new EditDrawingScale('drawing-a', scaleInfo, '1')
+      });
+
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.enableNewScales$ = of(true);
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingFullScale').and.returnValue(cold('a|', {}));
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.editDrawingScale$).toBeObservable(hot('-'));
+      expect(updateSpy).toHaveBeenCalledWith('drawing-a', scaleInfo);
     });
 
     it('it should call the toast service when an error occurs and emit an error action with the drawing id and previous value', () => {
@@ -517,8 +542,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.loadDrawingScales$.subscribe(
-        () => {},
-        () => {}
+        () => { },
+        () => { }
       );
       getTestScheduler().flush();
 
@@ -546,8 +571,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.loadDrawingScales$.subscribe(
-        () => {},
-        () => {}
+        () => { },
+        () => { }
       );
       getTestScheduler().flush();
 
@@ -692,20 +717,35 @@ describe('DrawingsEffects', () => {
   });
 
   describe('saveCalibratedDrawingScales$', () => {
-    it('should call saveScale()', () => {
+    it('should call saveScale() when feature flag is false', () => {
       const scalesService: ScalesService = TestBed.inject(ScalesService);
       const scaleStub: Scale = { id: 'abc123' };
       const saveSpy = spyOn(scalesService, 'saveScale').and.returnValue(cold('a|', {}));
-
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.enableNewScales$ = of(false);
       actions$ = hot('a', { a: new SaveCalibratedDrawingScale(scaleStub) });
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.saveCalibratedDrawingScales$.subscribe();
+      subject.saveCalibratedDrawingScale$.subscribe();
       getTestScheduler().flush();
 
       expect(saveSpy).toHaveBeenCalledWith(scaleStub);
-      expect(subject.saveCalibratedDrawingScales$).toBeObservable(hot('-'));
+      expect(subject.saveCalibratedDrawingScale$).toBeObservable(hot('-'));
     });
 
+    it('should call updateDrawingFullScale() when feature flag is true', () => {
+      const drawingService: DrawingsService = TestBed.inject(DrawingsService);
+      const scaleStub: Scale = { id: 'abc123', drawingId: 'drawing-id' };
+      const saveSpy = spyOn(drawingService, 'updateDrawingFullScale').and.returnValue(cold('a|', {}));
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.enableNewScales$ = of(true);
+      actions$ = hot('a', { a: new SaveCalibratedDrawingScale(scaleStub) });
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.saveCalibratedDrawingScale$.subscribe();
+      getTestScheduler().flush();
+
+      expect(saveSpy).toHaveBeenCalledWith('drawing-id', scaleStub);
+      expect(subject.saveCalibratedDrawingScale$).toBeObservable(hot('-'));
+    });
     it('should handle errors by returning a SaveCalibratedDrawingScaleError action and notify the user', () => {
       const scalesService: ScalesService = TestBed.inject(ScalesService);
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
@@ -715,7 +755,7 @@ describe('DrawingsEffects', () => {
 
       actions$ = hot('a', { a: new SaveCalibratedDrawingScale(scaleStub) });
 
-      expect(subject.saveCalibratedDrawingScales$).toBeObservable(
+      expect(subject.saveCalibratedDrawingScale$).toBeObservable(
         hot('a', { a: new SaveCalibratedDrawingScaleError(expected) })
       );
     });

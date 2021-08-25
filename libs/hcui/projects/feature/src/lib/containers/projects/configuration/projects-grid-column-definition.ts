@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { ModifiedByCellTemplateComponent } from './grid-templates/modified-by-cell-template.component';
 
 @Injectable({
   providedIn: 'root'
@@ -24,7 +25,6 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('startDate'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    sortOrder:"desc",
     width: "20%"
   });
 
@@ -48,6 +48,14 @@ export class ProjectsGridColumnDefinition {
     width: "20%"
   });
 
+  createdOn = createColumnOptions({
+    dataField: 'createdOn',
+    dataType: 'date',
+    cssClass: 'read-only-cell',    
+    sortOrder:"desc",
+    visible: false
+  });
+
   //Havent decided if column should be in the grid yet
   modifiedOn = createColumnOptions({
     dataField: 'modifiedOn',
@@ -64,6 +72,10 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('modifiedBy'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: "20%"
+    width: "20%",
+    customCellTemplate: {
+      templateName: 'modifiedByTemplate',
+      component: ModifiedByCellTemplateComponent,
+    },
   });
 }

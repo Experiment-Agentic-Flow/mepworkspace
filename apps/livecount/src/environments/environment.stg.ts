@@ -23,6 +23,7 @@ export const environment: IEnvironment = {
   ],
   licenseURIv2: '', // TODO:
 
+  estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata/estimate',
   estimateURI: '', // TODO
   drawingsURI: '', //TODO
   drawingConvertURI: '',
@@ -45,6 +46,12 @@ export const environment: IEnvironment = {
     dimensionTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
+    showOnDrawing: false,
+    polarModeSettings: false,
+    symbolPoints: false,
+    polygonWorkspaceTool: false,
+    manualCountTool: false,
+    lengthTool: false,
   },
   scalesURI: 'https://dev-portal.mepdevelopment.com/drawings/scales',
 };

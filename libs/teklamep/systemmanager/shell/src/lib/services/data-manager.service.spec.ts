@@ -13,7 +13,7 @@ import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { SystemManagerRequestController } from '../system-manager-controllers/system-manager-request.controller';
 import {
   ReceiveMessageHandlerMock,
-  SystemManagerRequestControllerMock
+  SystemManagerRequestControllerMock,
 } from '../system-manager-controllers/system-manager.controllers.mocks';
 
 describe('DataManagerService', () => {
@@ -27,7 +27,7 @@ describe('DataManagerService', () => {
       systemKey: '11',
       systemType: 'Condensation pressure',
       systemName: 'Condensation pressure 1',
-      systemCode: '64244675632499'
+      systemCode: '64244675632499',
     },
     {
       localization: 'string',
@@ -36,8 +36,8 @@ describe('DataManagerService', () => {
       systemKey: '11',
       systemType: 'Condensation pressure',
       systemName: 'Condensation pressure 1',
-      systemCode: '642446756324'
-    }
+      systemCode: '642446756324',
+    },
   ];
 
   const mockListPropertiesWithoutAProp = [
@@ -47,8 +47,8 @@ describe('DataManagerService', () => {
       systemKey: '11',
       systemType: 'Condensation pressure',
       systemName: 'Condensation pressure 1',
-      systemCode: '64244675632499'
-    }
+      systemCode: '64244675632499',
+    },
   ];
 
   const mockListPropertiesWithEmptyProp = [
@@ -59,8 +59,8 @@ describe('DataManagerService', () => {
       systemKey: '11',
       systemType: 'Condensation pressure',
       systemName: '',
-      systemCode: '64244675632499'
-    }
+      systemCode: '64244675632499',
+    },
   ];
 
   const mockListPropertiesWithSpacesInProp = [
@@ -71,8 +71,8 @@ describe('DataManagerService', () => {
       systemKey: '11',
       systemType: 'Condensation pressure',
       systemName: '     ',
-      systemCode: '64244675632499'
-    }
+      systemCode: '64244675632499',
+    },
   ];
 
   const mockListPropertiesWithEmptySysCode = [
@@ -83,8 +83,8 @@ describe('DataManagerService', () => {
       systemKey: '11',
       systemType: 'Condensation pressure',
       systemName: 'Condensation pressure 1',
-      systemCode: ''
-    }
+      systemCode: '',
+    },
   ];
 
   const mockListPropertiesWithSpacesInSysCode = [
@@ -95,8 +95,8 @@ describe('DataManagerService', () => {
       systemKey: '11',
       systemType: 'Condensation pressure',
       systemName: 'Condensation pressure 1',
-      systemCode: '    '
-    }
+      systemCode: '    ',
+    },
   ];
 
   const mockListWithoutNamesAndCodes = [
@@ -105,7 +105,7 @@ describe('DataManagerService', () => {
       discipline: 'Empty',
       disciplineKey: '13',
       systemKey: '13',
-      systemType: 'Empty'
+      systemType: 'Empty',
     },
     {
       localization: 'string',
@@ -114,8 +114,8 @@ describe('DataManagerService', () => {
       systemKey: '13',
       systemType: 'Empty',
       systemName: ' ',
-      systemCode: ''
-    }
+      systemCode: '',
+    },
   ];
 
   const expectedDiscipline = new Set();
@@ -126,8 +126,8 @@ describe('DataManagerService', () => {
       providers: [
         ErrorHandlerService,
         { provide: ReceiveMessageHandler, useClass: ReceiveMessageHandlerMock },
-        { provide: SystemManagerRequestController, useClass: SystemManagerRequestControllerMock }
-      ]
+        { provide: SystemManagerRequestController, useClass: SystemManagerRequestControllerMock },
+      ],
     });
     service = TestBed.inject(DataManagerService);
   });
@@ -218,8 +218,8 @@ describe('DataManagerService', () => {
           systemKey: '11',
           systemType: 'Condensation pressure',
           systemName: 'Condensation pressure 1',
-          systemCode: '64244675632499'
-        }
+          systemCode: '64244675632499',
+        },
       ];
 
       service.createSystemProperty(listProperty, systemKey, disciplineKey);
@@ -248,15 +248,15 @@ describe('DataManagerService', () => {
         systemCode: '6424',
         systemKey: '11',
         systemName: 'Condensation 1',
-        systemType: 'Condensation pressure'
-      }
+        systemType: 'Condensation pressure',
+      },
     ])
     .it('updateSystemProperty with valid input', (oldlistProperty, listProperty, systemKey, disciplineKey, result) => {
       (service as any).systemProperties = mockListProperties;
 
       service.updateSystemProperty(oldlistProperty, listProperty, systemKey, disciplineKey);
 
-      expect((service as any).systemProperties.find(s => s.systemName === listProperty.name)).toEqual(result);
+      expect((service as any).systemProperties.find((s) => s.systemName === listProperty.name)).toEqual(result);
     });
 
   it('deleteSystemProperty with undefined input', () => {
@@ -276,7 +276,7 @@ describe('DataManagerService', () => {
         systemKey: '11',
         systemType: 'Condensation pressure',
         systemName: 'Condensation pressure 1',
-        systemCode: '64244675632499'
+        systemCode: '64244675632499',
       },
       {
         localization: 'string',
@@ -285,22 +285,30 @@ describe('DataManagerService', () => {
         systemKey: '11',
         systemType: 'Condensation pressure',
         systemName: 'Condensation pressure 1',
-        systemCode: '642446756324'
-      }
+        systemCode: '642446756324',
+      },
     ];
 
     service.deleteSystemProperty({ key: '11', name: 'Condensation pressure 1', code: '642446756324' }, '11', '1');
 
-    expect((service as any).systemProperties.find(s => s.systemCode === '642446756324')).toBeUndefined();
+    expect((service as any).systemProperties.find((s) => s.systemCode === '642446756324')).toBeUndefined();
   });
 
-  using
-    .cases([0, 'Heating'], [1, 'Electrical'])
-    .it('Get selected discipline test', (disciplineIndex: number, expectedSelectedDiscipline: string) => {
-      spyOn(Math, 'floor').and.returnValue(disciplineIndex);
+  it('Get selected discipline test', () => {
+    const expectedSelectedDiscipline = 'Heating';
+    spyOn((service as any).controller, 'getSelectedDicipline').and.returnValue(expectedSelectedDiscipline);
 
-      const resultSelectedDiscipline = service.getSelectedDiscipline();
+    const resultSelectedDiscipline = service.getSelectedDiscipline();
 
-      expect(resultSelectedDiscipline).toBe(expectedSelectedDiscipline);
-    });
+    expect(resultSelectedDiscipline).toBe(expectedSelectedDiscipline);
+  });
+
+  it('Get selected discipline test - controller throws exception', () => {
+    const expectedSelectedDiscipline = undefined;
+    spyOn((service as any).controller, 'getSelectedDicipline').and.throwError(undefined);
+
+    const resultSelectedDiscipline = service.getSelectedDiscipline();
+
+    expect(resultSelectedDiscipline).toBe(expectedSelectedDiscipline);
+  });
 });
