@@ -51,10 +51,11 @@
     </div>
 
     <div id="auditTrailContainer" *ngIf="activePanel === 'auditTrail'">
-      <hcworkspace-takeoff-audit-trail
+      <mep-takeoff-audit-trail
         (removeRow)="onRemoveRow($event)"
         [hasGraphicalTakeoff]="true"
-      ></hcworkspace-takeoff-audit-trail>
+        [duplicatePanelTopPosition]="'40px'"
+      ></mep-takeoff-audit-trail>
     </div>
   </ng-template>
 </mep-slider-panel>

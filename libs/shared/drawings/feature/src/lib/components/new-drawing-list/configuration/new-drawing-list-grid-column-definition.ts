@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
-import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { ThumbnailCellTemplateComponent } from '@hcworkspace/shared/drawings/ui';
 
 @Injectable({
   providedIn: 'root'
 })
+
 export class NewDrawingListGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {
   }
@@ -20,12 +21,19 @@ export class NewDrawingListGridColumnDefinition {
   });
 
   name = createColumnOptions({
-    dataField: 'originalFileName',
+    dataField: 'name',
     caption: this.translocoService.translate('drawingsFeature.newDrawingList.name'),
     cssClass: 'read-only-cell',
     allowSorting: true,
     allowEditing: true,
     allowSearch: true,
+    validationRules: [
+      createRequiredRule({
+        type: 'required',
+        trim: true,
+        message: this.translocoService.translate('drawingsFeature.newDrawingList.drawingNameRequired'),
+      })
+    ],
     width: '25%'
   });
 
@@ -57,5 +65,4 @@ export class NewDrawingListGridColumnDefinition {
     cssClass: 'read-only-cell',
     width: '20%'
   });
-
 }

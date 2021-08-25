@@ -18,9 +18,9 @@ describe('ScalesSettingsComponent', () => {
     isScalesLoaded$: of(),
     scales$: of(),
     scaleCreated$: of(),
-    createScale() {},
-    openCreateScaleDialog(){},
-    cancelScaleDialog(){},
+    createScale() { },
+    openCreateScaleDialog() { },
+    cancelScaleDialog() { },
     setSelectedScale(scaleId) { },
     deleteScale() { },
     clearSelectedScale() { }
@@ -120,10 +120,14 @@ describe('ScalesSettingsComponent', () => {
 
   it('should assign scales data to gridOptions dataSource when region is US', () => {
     const scalesFacade = TestBed.inject(ScalesFacade);
-    const stateService = TestBed.inject(StateService);
-    stateService.region$ = of('CA');
-    scalesFacade.scales$ = of([{ id: 132557, name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches", drawingLength: 5, drawingUoM: "Meters", category: "Imperial" }])
+    scalesFacade.scales$ = of([{
+      id: "132557", name: "1/39 = 1", screenLength: 1,
+      screenLengthUoM: "Inches", drawingLength: 5,
+      drawingUoM: null, category: "Metric"
+    }])
 
+    const stateService = TestBed.inject(StateService);
+    stateService.region$ = of('US');
     const fixture = TestBed.createComponent(ScalesSettingsComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -133,10 +137,14 @@ describe('ScalesSettingsComponent', () => {
   });
 
   it('should assign scales data to gridOptions dataSource when region is UK', waitForAsync(() => {
-    const scalesFacade = TestBed.inject(ScalesFacade);
+    const scalesFacade = TestBed.inject(ScalesFacade);    
+    scalesFacade.scales$ = of([{
+      id: "132557", name: "1/39 = 1", screenLength: 1,
+      screenLengthUoM: "Inches", drawingLength: 5,
+      drawingUoM: null, category: "Metric"
+    }])
+    
     const stateService = TestBed.inject(StateService);
-    scalesFacade.scales$ = of([{ id: 132557, name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches", drawingLength: 5, drawingUoM: "Meters", scaleType: "Metric" }])
-
     stateService.region$ = of('UK');
     const fixture = TestBed.createComponent(ScalesSettingsComponent);
     const component = fixture.componentInstance;
@@ -175,10 +183,10 @@ describe('ScalesSettingsComponent', () => {
 
     const scale = <any>{
       name: 'data',
-      screenLength:1,
-      screenLengthUoM: { name:'cm' },
+      screenLength: 1,
+      screenLengthUoM: { name: 'cm' },
       drawingLength: 1,
-      drawingLengthUoM: { name: 'feet'},
+      drawingLengthUoM: { name: 'feet' },
       scaleType: 'custom'
     };
     const scalesFacade = TestBed.inject(ScalesFacade);

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { ModifiedByCellTemplateComponent } from './grid-templates/modified-by-cell-template.component';
 
 @Injectable({
   providedIn: 'root'
@@ -71,6 +72,10 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('modifiedBy'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: "20%"
+    width: "20%",
+    customCellTemplate: {
+      templateName: 'modifiedByTemplate',
+      component: ModifiedByCellTemplateComponent,
+    },
   });
 }
