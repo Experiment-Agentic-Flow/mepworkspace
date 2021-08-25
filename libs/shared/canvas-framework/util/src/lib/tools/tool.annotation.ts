@@ -18,6 +18,7 @@ export abstract class AnnotationTool {
   cancelRun?(external?: boolean): void;
   onObjectModified?(): void;
   setElevation?(args: { elevation: number }): void;
+  onPathCreated?(args: { path: fabric.Path }): void;
 
   abstract isActive(): boolean;
 
@@ -27,7 +28,7 @@ export abstract class AnnotationTool {
 
   protected resetToolState() {
     this.options = this.resetOptions();
-    
+
     Utilities.resetActiveTool();
   }
 

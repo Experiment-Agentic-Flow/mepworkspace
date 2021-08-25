@@ -896,6 +896,7 @@
       "arrow": "Arrow",
       "note": "Note",
       "highlighter": "Highlighter",
+      "freeHandHighlighter": "Freehand Highlighter",
       "count": "Count",
       "length": "Length",
       "currentDrawing": "Current Drawing",
