@@ -63,9 +63,9 @@ module.exports = () => {
     failOnEmptyTestSuite: false,
     singleRun: false,
     captureTimeout: 50000,
-    // browserDisconnectTolerance: 1,
-    // browserDisconnectTimeout: 100000,
-    // browsers: ['ChromeHeadless'],
+    browserDisconnectTolerance: 1,
+    browserDisconnectTimeout: 100000,
+    browsers: ['ChromeHeadless'],
     customLaunchers: {
       ChromeHeadless: {
         base: 'Chrome',
