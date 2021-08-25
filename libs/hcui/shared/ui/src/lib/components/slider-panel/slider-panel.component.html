@@ -6,7 +6,7 @@
   [style.height]="panelHeight ? panelHeight : null"
   [style.margin-top]="panelTopPosition ? panelTopPosition : null"
   [class]="slideDirectionClassCss"
-  [class.open]="isOpen"
+  [class.open]="isOpen && hasViewInit"
   [cdkTrapFocus]="isOpen && canTrapFocus"
 >
   <!-- mepFocusTrap [canActivate]="isOpen && canTrapFocus" [initialFocus]="this.initialFocusOn"-->
