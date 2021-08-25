@@ -15,6 +15,7 @@ describe('NewDrawingListComponent', () => {
   const drawingsFacadeStub = {
     allDrawings$: of(),
     convertingDrawings$: of(),
+    editDrawingName: () => { },
   };
 
   const scalesGridConfigMock = {
@@ -177,6 +178,41 @@ describe('NewDrawingListComponent', () => {
       mepGrid.gridOptions.onToolbarPreparing(args);
       fixture.detectChanges();
       expect(args.toolbarOptions.items[1]).toEqual({ location: 'before', name: 'searchPanel' });
+    });
+  });
+
+  describe('onRowUpdating & onRowUpdated', () => {
+    it('should save the drawing name edit', () => {
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+      component.newDrawingName = "drawing name"
+      fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      const editDrawingSpy = spyOn(drawingsFacade, 'editDrawingName');
+
+      const rowUpdateArgs = {
+        newData: { name: "drawing name" },
+        oldData: { name: "old drawing name" },
+      };
+      mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
+      mepGrid.gridOptions.onRowUpdated({ data: rowUpdateArgs.newData });
+      expect(editDrawingSpy).toHaveBeenCalled();
+      expect(component.newDrawingName).toEqual(rowUpdateArgs.newData.name);
+    });
+
+    it('should NOT call editDrawingName on the facade', () => {
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const facadeStub = TestBed.inject(DrawingsFacade)
+      const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
+      const drawing = <any>{ id: 'drawing-id', name: 'drawing name' };
+
+      drawing.name = ' ';
+      component.onRowUpdated(drawing);
+
+      expect(editDrawingSpy).not.toHaveBeenCalled();
     });
   });
 
