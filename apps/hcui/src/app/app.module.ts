@@ -1,4 +1,5 @@
 import { WbsStateApiService } from './module-services/wbs-state.service';
+import { ProjectsStateApiService } from './module-services/project-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
@@ -80,6 +81,7 @@ import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-ac
 import { HcuiCloseoutFeatureModule } from '@hcworkspace/hcui/closeout/feature';
 import { SharedContactsFeatureModule } from '@hcworkspace/shared/contacts/feature';
 import { estimatesConfig } from './module-configs/estimates.config';
+import { projectsConfig } from './module-configs/projects.config';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateTakeoffDataAccessModule } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { HcuiEstimateTakeoffFeatureModule } from '@hcworkspace/hcui/estimate-takeoff/feature';
@@ -151,6 +153,7 @@ import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworksp
 import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
 import { wbsConfig } from './module-configs/wbs.config';
 import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
+import { ProjectsStateService as ProjectsStateServiceInterface } from '@hcworkspace/hcui/projects/data-access';
 import { EstimateExportStateService as EstimateExportStateServiceInterface } from './module-services/estimate-export-state.service';
 import { StateService as EstimateExportStateService } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access';
@@ -187,6 +190,7 @@ import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/scales/feature';
+import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
 
 @NgModule({
   declarations: [
@@ -266,6 +270,10 @@ import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/
       useExisting: WbsStateApiService,
     },
     {
+      provide: ProjectsStateServiceInterface,
+      useExisting: ProjectsStateApiService,
+    },
+    {
       provide: CanvasStateServiceInterface,
       useExisting: CanvasStateService,
     },
@@ -302,6 +310,7 @@ import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     HcuiPicklistFeatureModule,
+    HcuiProjectsDataAccessModule.forRoot(projectsConfig),
     UiCommonModule,
     LoggerModule.forRoot(loggerConfig),
     ContentDataModule.forRoot(contentDataConfig),

@@ -20,6 +20,7 @@ import { NewDrawingListComponent } from './components/new-drawing-list/new-drawi
 import { DxDataGridModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SharedDrawingsUiModule } from '@hcworkspace/shared/drawings/ui';
 
 @NgModule({
   imports: [
@@ -43,7 +44,8 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
     UtilsCommonModule,
     DxDataGridModule,
     SharedUserInterfaceMepGridModule,
-    SharedUserInterfaceMepToolbarModule
+    SharedUserInterfaceMepToolbarModule,
+    SharedDrawingsUiModule
   ],
   declarations: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingListItemComponent, DrawingTabComponent, FileUploadServerlessComponent, NewDrawingListComponent],
   exports: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingTabComponent, FileUploadServerlessComponent, NewDrawingListComponent],

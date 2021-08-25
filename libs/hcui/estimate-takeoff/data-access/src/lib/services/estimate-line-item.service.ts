@@ -202,10 +202,12 @@ export class EstimateLineItemService {
       .getContentDetails(estimateLineItemCreationConfig.itemId)
       .pipe(
         map((contentItem) => {
-          const estimateLineItem = this.mapToEstimateLine(estimateLineItemCreationConfig.estimateId, {
-            ...contentItem,
-            quantity: 1,
-          });
+          const estimateLineItem = this.mapToEstimateLine(
+            estimateLineItemCreationConfig.estimateId, 
+            { ...contentItem, quantity: 1 },
+            estimateLineItemCreationConfig.drawingId,
+            estimateLineItemCreationConfig.drawingName
+          );
           return estimateLineItem;
         }),
         tap((estimateLineItem) => {

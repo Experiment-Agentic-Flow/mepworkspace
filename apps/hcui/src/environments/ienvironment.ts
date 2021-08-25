@@ -24,6 +24,7 @@ export interface IEnvironment {
     readonly authorizationURI: string;
     readonly azureSignalRConnectionInfoURI: string;
     readonly closeoutURI: string;
+    readonly connectURI: string;
     readonly connectEcomURI: string;
     readonly consumerURI: string;
     readonly contactsURI: string;
@@ -74,6 +75,9 @@ interface IEnvironmentFeatures {
     dimensionTool: boolean;
     highlighterTool: boolean;
     rectangularWorkspaceTool: boolean;
+    showOnDrawing: boolean;
+    polarModeSettings: boolean;
+    symbolPoints: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -101,6 +105,7 @@ export class IEnvironmentTest implements IEnvironment {
     authorizationURI = null;
     azureSignalRConnectionInfoURI = null;
     closeoutURI = null;
+    connectURI = null;
     connectEcomURI = null;
     consumerURI = null;
     contactsURI = null;

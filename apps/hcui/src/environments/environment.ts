@@ -52,6 +52,9 @@ export const environment: IEnvironment = {
     dimensionTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
+    showOnDrawing: false,
+    polarModeSettings: false,
+    symbolPoints: false
   },
 
   get ampURI() {
@@ -81,6 +84,9 @@ export const environment: IEnvironment = {
   },
   get connectEcomURI() {
     return "https://ecom.stage.connect.trimble.com/v1/";
+  },
+  get connectURI() {
+    return "app.stage.connect.trimble.com";
   },
   get consumerURI() {
     return "https://dev-services.trimbleplatform.ninja/estimates/consumer";
