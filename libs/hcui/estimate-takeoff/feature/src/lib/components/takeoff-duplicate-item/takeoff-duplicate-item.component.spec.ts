@@ -10,14 +10,13 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { MockComponent, MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
-import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxNumberBoxComponent } from 'devextreme-angular';
-import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui'
+import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 
 describe('TakeoffDuplicateItemComponent', () => {
   let component: TakeoffDuplicateItemComponent;
   let fixture: ComponentFixture<TakeoffDuplicateItemComponent>;
-  const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(
     waitForAsync(() => {
@@ -212,7 +211,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(duplicateButton.textContent).toContain('translated-duplicate-button-text');
     });
 
-    it('duplicate button should be disabled when quantity is greater than 999999999999999', () => {
+    it('should disable duplicate button when entered quantity is not in range', () => {
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
@@ -221,7 +220,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(component.duplicateDisabled).toBeTruthy();
     });
 
-    it('duplicate button should be disabled when quantity is null', () => {
+    it('should disable duplicate button if quantity is cleared', () => {
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
@@ -230,7 +229,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(component.duplicateDisabled).toBeTruthy();
     });
 
-    it('duplicate button should be NOT be disabled when the qunatity is not null and in range', () => {
+    it('should enable duplicate button if entered quantity is valid', () => {
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
@@ -315,7 +314,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(quantityLabel.innerText).toContain('translated-quantity');
     });
 
-    it('should set duplicate item quantity to qunatity text box by default', () => {
+    it('should set duplicate item quantity to quantity text box by default', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       component = fixture.componentInstance;
       component.duplicateItem = { quantity: 1 } as any;
