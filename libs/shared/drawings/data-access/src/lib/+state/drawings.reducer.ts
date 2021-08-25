@@ -1,10 +1,10 @@
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 import { Scale } from '../models/scale-model';
 import { Drawing } from '../models/drawing-model';
-import { UnitOfMeasure } from '../models/uom-model';
 import { ConversionResult, Page } from '../models/conversion-result';
 import { UploadRequestResponse } from '../models/upload-request-response';
 import * as _ from 'lodash';
+import { UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
@@ -160,7 +160,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.EditDrawingScale: {
       state = {
         ...state,
-        drawingsList: setProperty(state.drawingsList, action.drawingId, 'scaleId', action.newScale.id)
+        drawingsList: setProperties(state.drawingsList, action.drawingId, 'scaleId', action.newScale.id, 'scale', action.newScale)
       }
       break;
     }
@@ -355,6 +355,16 @@ function setProperty<k extends keyof Drawing>(items: Drawing[], id: string, prop
   const i = items.findIndex(d => d.id === id);
   const newItem = { ...items[i] };
   newItem[property] = value;
+  items[i] = newItem;
+
+  return [...items];
+}
+
+function setProperties<k extends keyof Drawing>(items: Drawing[], id: string, property1: k, value1: Drawing[k], property2: k, value2: Drawing[k]) {
+  const i = items.findIndex(d => d.id === id);
+  const newItem = { ...items[i] };
+  newItem[property1] = value1;
+  newItem[property2] = value2;
   items[i] = newItem;
 
   return [...items];
