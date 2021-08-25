@@ -177,6 +177,7 @@ describe('CustomItemsOverviewComponent', () => {
         stateService.isManageWbsSliderOpened$ = of(true);
 
         const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+        fixture.componentInstance.isCreateCustomItemSliderOpened = true;
         fixture.detectChanges();
 
         const manageWbsSlider = fixture.debugElement
