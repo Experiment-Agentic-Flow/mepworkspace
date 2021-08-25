@@ -213,8 +213,8 @@ describe('CustomItemsOverviewComponent', () => {
           const customItemTakeoffSlider = fixture.debugElement
             .query(By.directive(TakeoffAddItemComponent))
             .injector.get(TakeoffAddItemComponent);
-          expect(customItemTakeoffSlider.panelHeight).toEqual('calc(100% - 133px)');
-          expect(customItemTakeoffSlider.panelTopPosition).toEqual('85px');
+          expect(customItemTakeoffSlider.panelHeight).toEqual('calc(100% - 87px)');
+          expect(customItemTakeoffSlider.panelTopPosition).toEqual('39px');
         });
 
         it('should set panel height and top position for manage wbs slider', () => {
