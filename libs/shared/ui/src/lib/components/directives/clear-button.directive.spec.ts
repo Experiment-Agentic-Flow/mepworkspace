@@ -18,9 +18,9 @@ import { Component } from '@angular/core';
   </div>`,
 })
 class TestClearButtonComponent {
+  alwaysShowClearButton = false;
   testGroup: FormGroup;
   onClearButtonClicked() {}
-  alwaysShowClearButton = false;
 }
 
 @Component({
@@ -66,7 +66,7 @@ describe('ClearButtonDirective', () => {
     component.testGroup = new FormGroup({
       testInput: new FormControl('test value'),
     });
-    component.alwaysShowClearButton=true;
+    component.alwaysShowClearButton = true;
     fixture.detectChanges();
 
     const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
@@ -79,7 +79,7 @@ describe('ClearButtonDirective', () => {
     component.testGroup = new FormGroup({
       testInput: new FormControl(),
     });
-    component.alwaysShowClearButton=true;
+    component.alwaysShowClearButton = true;
     fixture.detectChanges();
 
     const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
