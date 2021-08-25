@@ -37,8 +37,7 @@ export class UtilsService {
     fitting: string,
     productLine: string
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
-    const categories =
-      Discipline.Piping === discipline || shape === RoundShape ? pipeCategories : ductCategories;
+    const categories = Discipline.Piping === discipline || shape === RoundShape ? pipeCategories : ductCategories;
     const fittingCategories = shapeFittings.get(shape);
     const properties = categories.get(fitting)
       ? categories.get(fitting)
@@ -93,9 +92,9 @@ export class UtilsService {
           return null;
         }
 
-        // getting the right gategories map
-        let categoriessMap: Map<string, Property[]> =
-          UserConfig.OpenMode == OpenMode.ForFlowpaths ? pipeCategories : pipeFittingsCategories;
+        // getting the right categories map
+        const categoriessMap: Map<string, Property[]> =
+          UserConfig.OpenMode === OpenMode.ForFlowpaths ? pipeCategories : pipeFittingsCategories;
 
         const fittingsKey = Array.from(categoriessMap.keys());
         const editCategory = editComponent.attributeSets.item.data.category.toLowerCase();
