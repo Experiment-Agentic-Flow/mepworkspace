@@ -91,7 +91,7 @@ describe('TakeoffSearchComponent', () => {
   });
 
   describe('Add takeoff', () => {
-    it('should set the top position and height of add takeoff item slider panel when the new application navigation is not enabled', () => {
+    it('should set the top position of add takeoff item slider panel to adjust for the application top menu', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureNewApplicationNavigation$ = of(false);
 
@@ -103,23 +103,7 @@ describe('TakeoffSearchComponent', () => {
         .query(By.directive(TakeoffAddItemComponent))
         .injector.get(TakeoffAddItemComponent);
 
-      expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 143px)');
-      expect(takeoffAddItemComponent.panelTopPosition).toEqual('95px');
-    });
-
-    it('should set the top position and height of add takeoff item slider panel when the new application navigation is enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureNewApplicationNavigation$ = of(true);
-      const fixture = TestBed.createComponent(TakeoffSearchComponent);
-      fixture.componentInstance.showAddTakeoffPanel$.next(true);
-      fixture.detectChanges();
-
-      const takeoffAddItemComponent = fixture.debugElement
-        .query(By.directive(TakeoffAddItemComponent))
-        .injector.get(TakeoffAddItemComponent);
-
-      expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 133px)');
-      expect(takeoffAddItemComponent.panelTopPosition).toEqual('85px');
+      expect(takeoffAddItemComponent.panelTopPosition).toEqual('39px');
     });
 
     it('should open the panel when a search result is selected', () => {
