@@ -265,8 +265,11 @@ export default class Utilities {
 
   static resetActiveTool() {
     ActiveTool.setDefaultTool();
+    CallbackHandler.invokeToggleForegroundCanvasCallback(false);
     ActiveCanvas.canvas.defaultCursor = 'grab';
     ActiveCanvas.canvas.hoverCursor = 'move';
+    ActiveCanvas.foregroundCanvas.defaultCursor = 'grab';
+    ActiveCanvas.foregroundCanvas.hoverCursor = 'move';
     ActiveRun.inProgress = false;
 
     if (ActiveCanvas.canvas.isDrawingMode === true) {
@@ -319,7 +322,9 @@ export default class Utilities {
 
   static setCursors(defaultCursor: string, hoverCursor: string) {
     ActiveCanvas.canvas.defaultCursor = defaultCursor;
+    ActiveCanvas.foregroundCanvas.defaultCursor = defaultCursor;
     ActiveCanvas.canvas.hoverCursor = hoverCursor;
+    ActiveCanvas.foregroundCanvas.hoverCursor = hoverCursor;
   }
 
   static drawShadow(options: any) {

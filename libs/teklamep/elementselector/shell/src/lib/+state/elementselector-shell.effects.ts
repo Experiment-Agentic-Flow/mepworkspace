@@ -20,7 +20,7 @@ import { switchMap, map, withLatestFrom, catchError, flatMap } from 'rxjs/operat
 import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
 
 import { FiltersService } from '../filters/filters.service';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { Discipline } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 @Injectable()
 export class ElementSelectorEffects {
@@ -186,9 +186,9 @@ export class ElementSelectorEffects {
       ofType(actions.loadFittingsSuccess, actions.changeFitting),
       withLatestFrom(this.filtersStore.select(fromESShellReducer.getDiscipline)),
       map(([action, store]) => {
-        const categories = UserConfig.PipeDiscipline === store.discipline ? pipeCategories : ductCategories;
+        const categories = Discipline.Piping === store.discipline ? pipeCategories : ductCategories;
         const fittingCategories =
-          UserConfig.PipeDiscipline === store.discipline ? pipeFittingsCategories : ductFittingsCategories;
+          Discipline.Piping === store.discipline ? pipeFittingsCategories : ductFittingsCategories;
         return actions.loadSelectablePropertiesHeaderSuccess({
           selectablePropertiesHeader: categories.get(action.newFitting)
             ? categories.get(action.newFitting)

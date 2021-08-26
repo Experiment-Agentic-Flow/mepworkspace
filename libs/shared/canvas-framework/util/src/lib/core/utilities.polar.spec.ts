@@ -7,7 +7,7 @@ import { PolarUtils } from './utilities.polar';
 
 describe('PolarUtils', () => {
   beforeEach(() => {
-    ActiveCanvas.canvas = {
+    ActiveCanvas.foregroundCanvas = {
       getPointer: jasmine.createSpy('ActiveCanvas.canvas.getPointer') as any,
     } as AnnotationCanvas;
 
@@ -35,25 +35,25 @@ describe('PolarUtils', () => {
     it('if polar is active, should return calculated polar coords', () => {
       spyOn(PolarUtils, 'isPolarActive').and.returnValue(true);
       (Calculate.calculatePolarAngle as jasmine.Spy).and.returnValue({ x2: 12, y2: 34 });
-      (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue({ x: 56, y: 78 });
+      (ActiveCanvas.foregroundCanvas.getPointer as jasmine.Spy).and.returnValue({ x: 56, y: 78 });
       const mouseEvent = new MouseEvent('test:mouse:up');
 
       const result = PolarUtils.getPointerOrPolarCoords(mouseEvent, 321, 654);
 
       expect(result).toEqual({ x: 12, y: 34 });
-      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(mouseEvent);
+      expect(ActiveCanvas.foregroundCanvas.getPointer).toHaveBeenCalledWith(mouseEvent);
       expect(Calculate.calculatePolarAngle).toHaveBeenCalledWith(321, 654, 56, 78);
     });
 
     it('if polar is NOT active, should return pointer coords', () => {
       spyOn(PolarUtils, 'isPolarActive').and.returnValue(false);
-      (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue({ x: 56, y: 78 });
+      (ActiveCanvas.foregroundCanvas.getPointer as jasmine.Spy).and.returnValue({ x: 56, y: 78 });
       const mouseEvent = new MouseEvent('test:mouse:up');
 
       const result = PolarUtils.getPointerOrPolarCoords(mouseEvent, 321, 654);
 
       expect(result).toEqual({ x: 56, y: 78 });
-      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(mouseEvent);
+      expect(ActiveCanvas.foregroundCanvas.getPointer).toHaveBeenCalledWith(mouseEvent);
       expect(Calculate.calculatePolarAngle).not.toHaveBeenCalled();
     });
   });

@@ -9,7 +9,7 @@ import { using } from 'jasmine-test-cases';
 
 import { FiltersService } from './filters.service';
 import { valvesSubcategories, pumpsSubcategories } from '@hcworkspace/teklamep/productselector/util';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { FiltersComponentDataMocks } from './filters.component.mocks';
 
 describe('FiltersService', () => {
@@ -23,10 +23,10 @@ describe('FiltersService', () => {
           provide: TRANSLOCO_CONFIG,
           useValue: {
             prodMode: true,
-            missingHandler: { logMissingKey: false }
-          }
-        }
-      ]
+            missingHandler: { logMissingKey: false },
+          },
+        },
+      ],
     });
 
     service = TestBed.inject(FiltersService);
@@ -41,11 +41,11 @@ describe('FiltersService', () => {
   });
 
   using
-    .cases(['pump', pumpsSubcategories.length], [undefined, valvesSubcategories.length])
-    .it('load categories', (userCategory, expectedCategoriesLength) => {
-      spyOnProperty(UserConfig, 'Category').and.returnValue(userCategory);
+    .cases([OpenMode.ForPumps, pumpsSubcategories.length], [undefined, valvesSubcategories.length])
+    .it('load categories', (openMode, expectedCategoriesLength) => {
+      spyOnProperty(UserConfig, 'OpenMode').and.returnValue(openMode);
 
-      service.loadCategories().subscribe(categories => {
+      service.loadCategories().subscribe((categories) => {
         expect(categories.length).toBe(expectedCategoriesLength);
       });
     });
@@ -55,8 +55,11 @@ describe('FiltersService', () => {
       [
         ['Valve', 'Ball Valve'],
         ['VALVE', 'BALLVALVE'],
-        [{ id: 'BALLVALVE', name: 'Ball Valve' }, { id: 'VALVE', name: 'Valve' }],
-        1
+        [
+          { id: 'BALLVALVE', name: 'Ball Valve' },
+          { id: 'VALVE', name: 'Valve' },
+        ],
+        1,
       ],
       [undefined, undefined, [], 0],
       [[], [], [], 0]
@@ -79,11 +82,11 @@ describe('FiltersService', () => {
           {
             id: '18c3912b-e437-41d2-8566-5e6d654ee1df',
             name: 'Danfoss',
-            manufacturerId: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
-          }
+            manufacturerId: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+          },
         ],
         categories: new Set<string>(['VALVE', 'BALLVALVE']),
-        disabled: false
+        disabled: false,
       },
       {
         id: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
@@ -92,14 +95,14 @@ describe('FiltersService', () => {
           {
             id: 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac',
             name: 'IMI Hydronic Engineering',
-            manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56'
-          }
+            manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
+          },
         ],
         categories: new Set<string>(['BALANCINGVALVE']),
-        disabled: true
-      }
+        disabled: true,
+      },
     ];
-    service.setDisableManufacturers(FiltersComponentDataMocks.manufacturers, 'BALLVALVE').subscribe(manufacturers => {
+    service.setDisableManufacturers(FiltersComponentDataMocks.manufacturers, 'BALLVALVE').subscribe((manufacturers) => {
       expect(manufacturers).toEqual(expectedResult);
     });
   });
@@ -115,16 +118,16 @@ describe('FiltersService', () => {
               {
                 id: 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac',
                 name: 'IMI Hydronic Engineering',
-                manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56'
-              }
+                manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
+              },
             ],
             categories: undefined,
-            disabled: false
-          }
+            disabled: false,
+          },
         ],
         'VALVE'
       )
-      .subscribe(manufacturers => {
+      .subscribe((manufacturers) => {
         expect(manufacturers).toEqual([
           {
             id: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
@@ -133,12 +136,12 @@ describe('FiltersService', () => {
               {
                 id: 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac',
                 name: 'IMI Hydronic Engineering',
-                manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56'
-              }
+                manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
+              },
             ],
             categories: undefined,
-            disabled: false
-          }
+            disabled: false,
+          },
         ]);
       });
   });
@@ -152,7 +155,7 @@ describe('FiltersService', () => {
         FiltersComponentDataMocks.disabledDiameters,
         'VALVE',
         [],
-        FiltersComponentDataMocks.activeDiameterWithValveCategory
+        FiltersComponentDataMocks.activeDiameterWithValveCategory,
       ],
 
       // third case from switch
@@ -160,18 +163,18 @@ describe('FiltersService', () => {
         FiltersComponentDataMocks.disabledDiameters,
         null,
         ['Belimo'],
-        FiltersComponentDataMocks.activeDiameterWithValveCategory
+        FiltersComponentDataMocks.activeDiameterWithValveCategory,
       ],
       // fourth case from switch
       [
         FiltersComponentDataMocks.disabledDiameters,
         'VALVE',
         ['Belimo'],
-        FiltersComponentDataMocks.activeDiameterWithValveCategory
+        FiltersComponentDataMocks.activeDiameterWithValveCategory,
       ]
     )
     .it('setDisableDiameters', (diameters, selectedCategory, selectedManufacturers, expectedDiameters) => {
-      service.setDisableDiameters(diameters, selectedCategory, selectedManufacturers).subscribe(actualDiameters => {
+      service.setDisableDiameters(diameters, selectedCategory, selectedManufacturers).subscribe((actualDiameters) => {
         expect(actualDiameters).toEqual(expectedDiameters);
       });
     });

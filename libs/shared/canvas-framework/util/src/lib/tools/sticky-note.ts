@@ -29,26 +29,26 @@ export default class StickyNoteTool {
       return ActiveTool.tool && 'stickyNote' === ActiveTool.tool.name && ActiveMode.mode.name !== Constants.MODES.pan;
     };
 
-    ActiveCanvas.canvas.on('mouse:down', function (event) {
+    ActiveCanvas.foregroundCanvas.on('mouse:down', function (event) {
       if (isStickyNote()) {
-        mouseStartCoord = ActiveCanvas.canvas.getPointer(event.e);
+        mouseStartCoord = ActiveCanvas.foregroundCanvas.getPointer(event.e);
         mouseState = 'down';
-        ActiveCanvas.canvas.selection = false;
+        ActiveCanvas.foregroundCanvas.selection = false;
         options.groupId = ObjectUtils.generateGuid();
         sticky = ObjectFactory.buildStickyNote(options, mouseStartCoord.y, mouseStartCoord.x, 300, 500);
         sticky.setCoords();
-        ActiveCanvas.canvas.add(sticky);
+        ActiveCanvas.foregroundCanvas.add(sticky);
       }
     });
 
-    ActiveCanvas.canvas.on('mouse:up', function (event) {
+    ActiveCanvas.foregroundCanvas.on('mouse:up', function (event) {
       if (isStickyNote()) {
         mouseState = 'up';
         if (sticky) {
           sticky.setCoords();
-          ActiveCanvas.canvas.fire(Constants.EVENTS.newObjectAdded, sticky);
+          ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.newObjectAdded, sticky);
           Utilities.resetActiveTool();
-          ActiveCanvas.canvas.setActiveObject(sticky);
+          ActiveCanvas.foregroundCanvas.setActiveObject(sticky);
           sticky.enterEditing();
           sticky.selectAll();
         }
