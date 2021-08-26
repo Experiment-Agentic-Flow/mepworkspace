@@ -25,7 +25,7 @@ export class EstimatesStateService extends StateService {
   companySettings$: Observable<CompanySettings>;
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   featureWBS$: Observable<boolean>;
-  estimateWbsTrees$: Observable<WbsReferenceData[]>;
+  estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
 
   constructor(
     licenseFacade: LicenseFacade,
