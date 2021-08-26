@@ -12,7 +12,6 @@ import {
   EstimateLineItem,
   EstimateLineItemCreationConfig,
   KEY_BINDING_ACTION,
-  MEPCanvas,
   RunIncludes,
   TakeoffViewModel,
   TOOL_CATEGORY,
@@ -51,6 +50,7 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffAssemblyItemSearchComponent } from 'libs/hcui/estimate-takeoff/feature/src/lib/components/takeoff-assembly-item-search/takeoff-assembly-item-search.component';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
@@ -375,7 +375,6 @@ describe('GraphicalTakeoffComponent', () => {
           { provide: StateService, useFactory: () => stateServiceStub },
           { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
           { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
-          { provide: MEPCanvas, useFactory: () => MEPCanvasStub },
           { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
           { provide: EstimateTakeoffConfig, useFactory: () => mockEstimateTakeoffConfig },
           { provide: GraphicalTakeoffFacade, useFactory: () => mockGraphicalTakeoffFacade },

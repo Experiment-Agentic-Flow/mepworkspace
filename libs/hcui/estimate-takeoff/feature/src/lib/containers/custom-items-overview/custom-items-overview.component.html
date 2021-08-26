@@ -10,7 +10,7 @@
   id="takeoffAddCustomItem"
   (formSubmitEvent)="onCustomItemFormSubmit($event)"
   (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
-  (formCanceled)="onCancelForm()"
+  (formCanceled)="onCreateCustomItemCancelled()"
   [isFormSubmitted]="isCustomItemSubmitted"
   [isSpinnerVisible]="isCustomItemSpinnerVisible"
   [isSwissRegion$]="isSwissRegion$"
@@ -28,26 +28,16 @@
   [isSliderOpen]="isCreateCustomItemSliderOpened"
   [isLineItemDescriptionUniqueError]="isLineItemDescriptionUniqueError$ | async"
 ></mep-takeoff-add-custom-item>
-<mep-takeoff-add-item
-  id="takeoffItemSlider"
-  [estimateLineItem]="selectedCustomItem"
-  [viewType]="viewType$ | async"
-  [currencySymbol]="currencySymbol$ | async"
-  [isSliderOpened]="isTakeoffItemSliderOpened"
+
+<mep-takeoff-item
+  *ngIf="isTakeoffItemSliderOpened"
+  [(isOpen)]="isTakeoffItemSliderOpened"
   [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 133px)' : 'calc(100% - 143px)'"
   [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
-  [wbsNodes]="wbsNodes$ | async"
-  [selectedWbsNode]="selectedWbsNode$ | async"
-  [featureWbs]="featureWbs"
-  [showBusy]="isCustomItemSpinnerVisible"
-  (estimateLineItemSubmitted)="onAddTakeoffItemSubmitted($event)"
-  (formCanceled)="onCancelForm()"
-  (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
-  [isServerSideCalculationsEnabled]="isServerSideCalculationsFeatureFlagEnabled$ | async"
-  (measureTypeChanged)="onAddTakeoffMeasureTypeChanged($event)"
-  (estimateLineItemQuantityChanged)="onAddTakeoffQuantityChanged($event)"
-  (estimateLineItemQuantityCleared)="onAddTakeoffQuantityCleared()"
-></mep-takeoff-add-item>
+  (takeoffCancelled)="onTakeoffCustomItemCancelled()"
+>
+</mep-takeoff-item>
+
 <mep-manage-work-breakdowns
   class="manage-work-breakdowns"
   [isSliderOpened]="isManageWbsSliderOpened$ | async"

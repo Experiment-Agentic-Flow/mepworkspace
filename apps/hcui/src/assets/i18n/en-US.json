@@ -828,7 +828,10 @@
     "duplicateItem": {
       "cancel": "Cancel",
       "duplicate": "Duplicate",
-      "duplicateItem": "Duplicate Item"
+      "duplicateItem": "Duplicate Item",
+      "quantity": "Quantity",
+      "quantityPlaceholder": "Enter Quantity",
+      "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",

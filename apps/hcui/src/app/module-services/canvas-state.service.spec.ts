@@ -14,16 +14,6 @@ describe('CanvasStateService', () => {
     });
   });
 
-  describe('newCanvasFramework$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_NewCanvasFramework: value } });
-        const subject = TestBed.inject(CanvasStateService);
-        expect(subject.newCanvasFramework$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('lcFeatures$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
