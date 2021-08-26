@@ -395,7 +395,7 @@ describe('EstimateTakeoffStateService', () => {
 
   it('should set selectedDrawing$ with the selectedDrawing$ from DrawingsFacade', () => {
     const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-    const expected: Drawing = {
+    const expected: Drawing = <any>{
       id: 'id',
       createdDate: 'createdDate',
       drawingStatus: 'drawingStatus',
@@ -413,6 +413,7 @@ describe('EstimateTakeoffStateService', () => {
       scaleId: 'scaleId',
       thumbnailPath: 'thumbnailPath',
       userId: 'userId',
+      status: 1
     };
     spyOnProperty(drawingsFacade, 'selectedDrawing$').and.returnValue(of(expected));
 
