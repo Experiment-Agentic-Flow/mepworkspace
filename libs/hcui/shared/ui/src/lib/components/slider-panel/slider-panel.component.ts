@@ -4,18 +4,23 @@ import {
   ContentChild,
   EventEmitter,
   Input,
-  OnInit,
   Output,
   TemplateRef,
+  Renderer2,
+  ViewChild,
+  ElementRef,
+  AfterViewInit,
+  OnChanges,
 } from '@angular/core';
 
 @Component({
   selector: 'mep-slider-panel',
   templateUrl: './slider-panel.component.html',
   styleUrls: ['./slider-panel.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SliderPanelComponent implements OnInit {
+export class SliderPanelComponent implements AfterViewInit, OnChanges {
+  @ViewChild('panel') public panel: ElementRef<any>;
   @ContentChild('headerTitleTemplate') public headerTitleTemplate: TemplateRef<any>;
   @ContentChild('panelContent') public panelContent: TemplateRef<any>;
   @ContentChild('panelFooter') public panelFooter: TemplateRef<any>;
@@ -31,25 +36,25 @@ export class SliderPanelComponent implements OnInit {
     }
   }
   get isOpen(): boolean {
-    return this._isOpen
+    return this._isOpen;
   }
 
   @Input('isHeaderHidden') set isHeaderHidden(value: boolean) {
     this._isHeaderHidden = value;
   }
   get isHeaderHidden(): boolean {
-    return this._isHeaderHidden
+    return this._isHeaderHidden;
   }
 
   @Input('isFooterHidden') set isFooterHidden(value: boolean) {
     this._isFooterHidden = value;
   }
   get isFooterHidden(): boolean {
-    return this._isFooterHidden
+    return this._isFooterHidden;
   }
 
   @Input('grayBackground') public grayBackground: boolean = false;
-  @Input('canTrapFocus') public canTrapFocus: boolean= false;
+  @Input('canTrapFocus') public canTrapFocus: boolean = false;
   @Input('direction') public slideDirection: string = 'right';
   @Input('panelWidth') public panelWidth: string = '300';
   @Input('panelHeight') public panelHeight: string = null;
@@ -64,13 +69,6 @@ export class SliderPanelComponent implements OnInit {
   @Output() public open = new EventEmitter<boolean>();
   @Output() public close = new EventEmitter<boolean>();
 
-  footerWidth: string;
-  hasViewInit = false;
-  
-  ngOnInit() {
-    this.footerWidth = this.panelWidth;
-  }
-
   get slideDirectionClassCss() {
     switch (this.slideDirection) {
       case 'left':
@@ -84,14 +82,29 @@ export class SliderPanelComponent implements OnInit {
     }
   }
 
-  closePanel() {
-    this.close.emit(true);
+  constructor(private render: Renderer2) {}
+
+  ngOnChanges(changes) {
+    if(changes.isOpen && !changes.isOpen.firstChange) {
+      this.toggleOpenClass(changes.isOpen.currentValue);
+    }
   }
 
   ngAfterViewInit() {
-    this.hasViewInit = true;
+    this.toggleOpenClass(this.isOpen);
   }
 
-  constructor() {
+  closePanel() {
+    this.toggleOpenClass(false);
+    this.close.emit(true);
+  }
+
+  private toggleOpenClass(isOpen: boolean) {
+    if(isOpen) {
+      this.render.addClass(this.panel.nativeElement, "open");
+    }
+    else {
+      this.render.removeClass(this.panel.nativeElement, "open");
+    }
   }
 }
