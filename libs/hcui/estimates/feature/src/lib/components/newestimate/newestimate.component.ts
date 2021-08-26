@@ -352,7 +352,12 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         }
         this.estimateViewModel.workBreakdownTreeList = this.estimateWbsTreeList;
 
-        this.estimateFacade.createEstimate(this.estimateViewModel, this.featureScheduleItems, this.isNewEstimatesFeatureEnabled, this.estimateWbsTreeList);
+        this.estimateFacade.createEstimate(
+          this.estimateViewModel,
+          this.featureScheduleItems,
+          this.isNewEstimatesFeatureEnabled,
+          this.estimateWbsTreeList
+        );
         this.logsFacade.saveLog(this.translocoService.translate('estimates.estimateCreated'), 'success');
       }
       this.saved.emit(true);

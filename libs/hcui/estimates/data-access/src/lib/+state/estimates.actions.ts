@@ -1,7 +1,6 @@
 import { Action } from '@ngrx/store';
-import { Estimate, DuplicateEstimateViewModel } from '../models';
+import { Estimate, DuplicateEstimateViewModel, WorkBreakdownTree } from '../models';
 import { DrawingView, LaborUnits } from '@hcworkspace/data-models/estimate-models';
-import { WorkBreakdownTree } from '../models/workbreakdowntree';
 
 export enum EstimatesActionTypes {
   ApiErrorEstimates = 'API Error Estimates',
@@ -79,7 +78,12 @@ export class EstimatesLoadError implements Action {
 
 export class CreateEstimate implements Action {
   readonly type = EstimatesActionTypes.CreateEstimate;
-  constructor(public estimate: Estimate, public featureScheduleItems: boolean, public isNewEstimatesFeatureEnabled: boolean, public wbsReferenceTrees?: WorkBreakdownTree[]) {}
+  constructor(
+    public estimate: Estimate,
+    public featureScheduleItems: boolean,
+    public isNewEstimatesFeatureEnabled: boolean,
+    public wbsReferenceTrees?: WorkBreakdownTree[]
+  ) {}
 }
 
 export class EstimateCreateError implements Action {
