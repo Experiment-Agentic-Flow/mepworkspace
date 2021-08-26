@@ -31,15 +31,18 @@ import { Component, forwardRef } from '@angular/core';
 })
 export class MockItemQuantityComponent extends MockComponent(ItemQuantityComponent) {
   setFocus = jasmine.createSpy('setFocus');
-  get quantityForm() { return <any>{
-    get() { return { valueChanges: EMPTY } }
-  } }
+  get quantityForm() {
+    return <any>{
+      get() {
+        return { valueChanges: EMPTY };
+      },
+    };
+  }
 }
 
 describe('TakeoffAddItemComponent', () => {
   beforeEach(
     waitForAsync(() => {
-      
       const formBuilder: FormBuilder = new FormBuilder();
       const translocoPipeStub = <any>{ transform() {} };
 
@@ -628,7 +631,7 @@ describe('TakeoffAddItemComponent', () => {
       expect(submitButton.disabled).toBeTruthy();
     });
 
-    it('should be enabled when the addTakeoff form is valid and a quantity has been enetered', () => {
+    it('should be enabled when the addTakeoff form is valid and a quantity has been entered', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
       const valueSubject = new Subject();
@@ -801,6 +804,26 @@ describe('TakeoffAddItemComponent', () => {
 
         const errors = component.assemblyDescriptionControl.validator(<any>{ value: 'Assembly description' });
         expect(errors).toEqual(null);
+      });
+
+      it('should ONLY set the description value when the item is an assembly', async () => {
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        const lineItemSource = new Subject<any>();
+        estimateTakeoffFacade.selectedLineItem$ = lineItemSource.asObservable(); //of(<any>{ isAssembly: true, itemDescription: 'description' });
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        component.isOpen = true;
+        const descriptionControlStub = new FormControl(null, []);
+        descriptionControlStub.setValue = jasmine.createSpy('setValue');
+        spyOnProperty(component, 'assemblyDescriptionControl').and.returnValue(descriptionControlStub);
+
+        fixture.detectChanges();
+
+        lineItemSource.next({ isAssembly: true, itemDescription: 'assembly-description' });
+        lineItemSource.next({ isAssembly: false, itemDescription: 'item-description' });
+        
+        expect(descriptionControlStub.setValue).toHaveBeenCalledTimes(1);
+        expect(descriptionControlStub.setValue).toHaveBeenCalledWith('assembly-description');
       });
     });
 
