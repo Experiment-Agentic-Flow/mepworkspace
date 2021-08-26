@@ -49,6 +49,10 @@
   }
 }
 
+::ng-deep .canvas-calibrate {
+  cursor: crosshair !important;
+}
+
 .takeoff-master-container {
   height: 100%;
   width: 100%;

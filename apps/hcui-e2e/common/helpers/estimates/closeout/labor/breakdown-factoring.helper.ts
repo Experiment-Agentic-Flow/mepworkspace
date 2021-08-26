@@ -78,7 +78,7 @@ export class BreakdownFactoringHelper {
     );
 
     await browser.sleep(500);
-    await this.NavigationHelper.NavigateToEstimates();
+    await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
     await browser.sleep(500);
 
     await this.EstimatesHelper.CreateFirstEstimate(estimate);

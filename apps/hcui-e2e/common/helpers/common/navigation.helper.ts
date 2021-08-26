@@ -53,9 +53,13 @@ export class NavigationHelper {
 
   public async EditEstimate(estimateName: string) {
     await this.DirectlyTo(PagesResources.Estimates);
+    await browser.sleep(500);
     await this.EstimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
+    await browser.sleep(500);
     await this.EstimatesPage.ClickElipsisIcon();
+    await browser.sleep(500);
     await this.EstimatesPage.ClickEditButton();
+    await browser.sleep(500);
   }
 
   public async Estimates() {

@@ -45,6 +45,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   userId$: Observable<string>;
   lastUsedNode$: Observable<WbsNode>;
   isManageWbsSliderOpened$: Observable<boolean>;
+  isAttachmentsSliderOpened$: Observable<boolean>;
   featureServerSideCalculations$: Observable<boolean>;
   isEditCustomItemsEnabled$: Observable<boolean>;
   isCustomizeAssemblyEnabled$: Observable<boolean>;
@@ -124,6 +125,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.lastUsedNode$ = this.wbsFacade.lastUsedNode$;
     this.isManageWbsSliderOpened$ = this.wbsFacade.isManageWbsSliderOpened$;
+    this.isAttachmentsSliderOpened$ = this.estimatesFacade.isAttachmentsSliderOpened$;
     this.featureFavoriteListMgmt$ = this.licenseFacade.featureFavoriteListMgmt$;
     this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
     this.isEditCustomItemsEnabled$ = this.licenseFacade.featureEditCustomItems$;
@@ -141,6 +143,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   toggleManageWbsSlider(isOpened: boolean) {
     this.wbsFacade.toggleManageWbsSlider(isOpened);
+  }
+
+  toggleAttachmentsSlider(isOpened: boolean) {
+    this.estimatesFacade.toggleAttachmentsSlider(isOpened);
   }
 
   ngOnDestroy() {

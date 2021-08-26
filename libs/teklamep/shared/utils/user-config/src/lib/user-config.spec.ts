@@ -4,14 +4,14 @@
 
 import { using } from 'jasmine-test-cases';
 import { TestBed } from '@angular/core/testing';
-import { UserConfig } from './user-config';
+import { OpenMode, Discipline, UserConfig } from './user-config';
 
 let userConfig: any;
 
 describe('UserConfig', () => {
   beforeEach(() => {
     userConfig = TestBed.configureTestingModule({
-      providers: [UserConfig]
+      providers: [UserConfig],
     }).get(UserConfig);
   });
 
@@ -30,52 +30,87 @@ describe('UserConfig', () => {
           accessToken: 'testToken',
           resultBoundObjectName: 'testBoundObject',
           trimbleID: 'testTrimbleID',
-          category: 'category',
-          discipline: 'discipline'
+          openMode: 'testOpenMode',
+          discipline: 'testDiscipline',
         },
         'testToken',
         'testBoundObject',
         'testTrimbleID',
-        'category',
-        'discipline',
-        'inputObject'
+        'testopenmode',
+        'testdiscipline',
+        'inputObject',
       ],
-      [null, undefined, undefined, undefined, undefined, undefined, 'inputObject'],
-      [{}, undefined, undefined, undefined, undefined, undefined, 'inputObject'],
-      [{}, undefined, undefined, undefined, undefined, undefined, 'wrongInputObjectName']
+      [
+        null,
+        undefined,
+        undefined,
+        undefined,
+        OpenMode.ForFlowpaths,
+        Discipline.Piping.toLocaleLowerCase(),
+        'inputObject',
+      ],
+      [
+        {},
+        undefined,
+        undefined,
+        undefined,
+        OpenMode.ForFlowpaths,
+        Discipline.Piping.toLocaleLowerCase(),
+        'inputObject',
+      ],
+      [
+        {},
+        undefined,
+        undefined,
+        undefined,
+        OpenMode.ForFlowpaths,
+        Discipline.Piping.toLocaleLowerCase(),
+        'wrongInputObjectName',
+      ]
     )
-    .it('Set parameters', (inputObject, accessToken, resultObject, trimbleId, category, discipline, inputObjectName) => {
-      const params = new URL('http://test.com/');
-      window[inputObjectName] = inputObject;
-      params.searchParams.set('input_object_name', inputObjectName);
+    .it(
+      'Set parameters',
+      (inputObject, accessToken, resultObject, trimbleId, openMode, discipline, inputObjectName) => {
+        const params = new URL('http://test.com/');
+        window[inputObjectName] = inputObject;
+        params.searchParams.set('input_object_name', inputObjectName);
 
-      const resultObjectName = UserConfig.setBoundObject(params);
+        const resultObjectName = UserConfig.setBoundObject(params);
 
-      expect(UserConfig.InputObjectName).toEqual(inputObjectName);
+        expect(UserConfig.InputObjectName).toEqual(inputObjectName);
 
-      expect(UserConfig.AccessToken).toBe(accessToken);
-      expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
-      expect(UserConfig.TrimbleIdForEdit).toBe(trimbleId);
-      expect(UserConfig.Category).toBe(category);
-      expect(UserConfig.Discipline).toBe(discipline);
-      expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
-      expect(resultObjectName).toBe(resultObject);
+        expect(UserConfig.AccessToken).toBe(accessToken);
+        expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
+        expect(UserConfig.TrimbleIdForEdit).toBe(trimbleId);
+        expect(UserConfig.OpenMode).toBe(openMode);
+        expect(UserConfig.Discipline).toBe(discipline);
+        expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
+        expect(resultObjectName).toBe(resultObject);
 
-      expect(UserConfig.StringEmpty).toEqual('');
-      expect(UserConfig.OpenMode).toEqual('flowpath');
-      expect(UserConfig.PipeDiscipline).toEqual('Piping');
-
-    });
+        expect(UserConfig.StringEmpty).toEqual('');
+      }
+    );
   using
-    .cases(['', undefined], ['Pump', 'pump'], ['Valve', 'valve'], ['Fittings', 'fittings'], ['Flowpath', 'flowpath'])
-    .it('Set category from URL', (category, expectedCategory) => {
-      const params = new URL(`http://test.com/?category=${category}`);
+    .cases(
+      ['', OpenMode.ForFlowpaths],
+      [OpenMode.ForPumps, OpenMode.ForPumps],
+      [OpenMode.ForValves, OpenMode.ForValves],
+      [OpenMode.ForFittings, OpenMode.ForFittings],
+      [OpenMode.ForFlowpaths, OpenMode.ForFlowpaths],
+      [OpenMode.ForEquipment, OpenMode.ForEquipment]
+    )
+    .it('Set open mode from URL', (openMode, expectedOpenMode) => {
+      const params = new URL(`http://test.com/?openmode=${openMode}`);
       UserConfig.setBoundObject(params);
-      expect(UserConfig.Category).toEqual(expectedCategory);
+      expect(UserConfig.OpenMode).toEqual(expectedOpenMode);
     });
 
   using
-    .cases(['', undefined], ['Piping', 'piping'], ['Ventilation', 'ventilation'])
+    .cases(
+      ['', Discipline.Piping.toLocaleLowerCase()],
+      ['Piping', Discipline.Piping.toLowerCase()],
+      ['Ventilation', Discipline.Ventilation.toLowerCase()]
+    )
     .it('Set discipline from URL', (discipline, expectedDiscipline) => {
       const params = new URL(`http://test.com/?discipline=${discipline}`);
       UserConfig.setBoundObject(params);

@@ -120,6 +120,8 @@ export default class DataSerializer {
             let hasShadow = false;
             let annotation = groupedAnnotations[obj];
 
+            this.moveToBackgroundCanvas(annotation);
+
             if (options.unCount) {
               annotation.counted = false;
               groupCount.countedCount--;
@@ -172,6 +174,24 @@ export default class DataSerializer {
           });
         }
       }
+    }
+  }
+
+  private static moveToBackgroundCanvas(obj) {
+    this.moveToCanvas(obj, ActiveCanvas.canvas);
+  }
+
+  private static moveToCanvas(obj, targetCanvas) {
+    if (!obj.canvas || obj.canvas === targetCanvas) {
+      // no moving required
+      return;
+    }
+
+    obj.canvas.remove(obj);
+    targetCanvas.add(obj);
+
+    if (Array.isArray(obj.decorations)) {
+      obj.decorations.forEach((obj) => this.moveToCanvas(obj, targetCanvas));
     }
   }
 

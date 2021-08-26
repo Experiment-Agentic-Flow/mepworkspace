@@ -10,7 +10,7 @@ import { SelectableItem } from './selectable-item';
 import { MeasureUnit } from './measure-unit';
 import { RoundShape, pipeCategories, pipeFittingsCategories, ductCategories, shapeFittings } from './util-data';
 import { Property, DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { Discipline, OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { map } from 'rxjs/operators';
 
 @Injectable()
@@ -37,8 +37,7 @@ export class UtilsService {
     fitting: string,
     productLine: string
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
-    const categories =
-      UserConfig.PipeDiscipline === discipline || shape === RoundShape ? pipeCategories : ductCategories;
+    const categories = Discipline.Piping === discipline || shape === RoundShape ? pipeCategories : ductCategories;
     const fittingCategories = shapeFittings.get(shape);
     const properties = categories.get(fitting)
       ? categories.get(fitting)
@@ -92,14 +91,12 @@ export class UtilsService {
           // one or both requests failed, edit component is invalid
           return null;
         }
-        let fittingsMap: Map<string, Property[]>;
-        // getting the right fittings map
-        if (!UserConfig.Category || UserConfig.Category !== UserConfig.OpenMode) {
-          fittingsMap = pipeFittingsCategories;
-        } else {
-          fittingsMap = pipeCategories;
-        }
-        const fittingsKey = Array.from(fittingsMap.keys());
+
+        // getting the right categories map
+        const categoriessMap: Map<string, Property[]> =
+          UserConfig.OpenMode === OpenMode.ForFlowpaths ? pipeCategories : pipeFittingsCategories;
+
+        const fittingsKey = Array.from(categoriessMap.keys());
         const editCategory = editComponent.attributeSets.item.data.category.toLowerCase();
         const foundEditCategory = !!fittingsKey.find((fitting) => fitting === editCategory);
         // if category is wrong edit component will be invalid

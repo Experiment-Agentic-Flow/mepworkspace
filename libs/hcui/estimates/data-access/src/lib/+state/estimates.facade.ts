@@ -68,10 +68,13 @@ export class EstimatesFacade {
   private EstimateDuplicateSpinnerVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
   estimateDuplicateSpinnerVisibleStatus$ = this.EstimateDuplicateSpinnerVisible.asObservable();
 
+  private AttachmentsSliderOpened: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  isAttachmentsSliderOpened$ = this.AttachmentsSliderOpened.asObservable();
+
   constructor(private store: Store<{ estimates: EstimatesState }>) {}
 
-  loadAll() {
-    this.store.dispatch(new LoadEstimates());
+  loadAll(isNewEstimatesFeatureEnabled: boolean) {
+    this.store.dispatch(new LoadEstimates(isNewEstimatesFeatureEnabled));
   }
 
   loadEstimate(id: string) {
@@ -82,12 +85,12 @@ export class EstimatesFacade {
     this.store.dispatch(new FetchThumbNails(estimateIds));
   }
 
-  createEstimate(estimate: Estimate, featureScheduleItems: boolean) {
-    this.store.dispatch(new CreateEstimate(estimate, featureScheduleItems));
+  createEstimate(estimate: Estimate, featureScheduleItems: boolean, isNewEstimatesFeatureEnabled: boolean) {
+    this.store.dispatch(new CreateEstimate(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled));
   }
 
-  editEstimate(estimate: Estimate, featureScheduleItems: boolean) {
-    this.store.dispatch(new EditEstimate(estimate, featureScheduleItems));
+  editEstimate(estimate: Estimate, featureScheduleItems: boolean, isNewEstimatesFeatureEnabled: boolean) {
+    this.store.dispatch(new EditEstimate(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled));
   }
 
   selectEstimate(id: string) {
@@ -98,12 +101,12 @@ export class EstimatesFacade {
     this.store.dispatch(new SelectPhysicalDrawing(drawingId));
   }
 
-  deleteEstimate(id: string) {
-    this.store.dispatch(new EstimateDelete(id));
+  deleteEstimate(id: string, isNewEstimatesFeatureEnabled: boolean) {
+    this.store.dispatch(new EstimateDelete(id, isNewEstimatesFeatureEnabled));
   }
 
-  duplicateEstimate(model: DuplicateEstimateViewModel) {
-    this.store.dispatch(new DuplicateEstimate(model));
+  duplicateEstimate(model: DuplicateEstimateViewModel, isNewEstimatesFeatureEnabled: boolean) {
+    this.store.dispatch(new DuplicateEstimate(model, isNewEstimatesFeatureEnabled));
   }
 
   //used by all estimate effects when api call fails
@@ -127,8 +130,8 @@ export class EstimatesFacade {
     this.EstimateDuplicateSpinnerVisible.next(status);
   }
 
-  editEstimateStatus(estimate: Estimate, featureScheduleItems: boolean) {
-    this.store.dispatch(new EditEstimateStatus(estimate, featureScheduleItems));
+  editEstimateStatus(estimate: Estimate, featureScheduleItems: boolean, isNewEstimatesFeatureEnabled: boolean) {
+    this.store.dispatch(new EditEstimateStatus(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled));
   }
 
   clearSelectedEstimate() {
@@ -137,5 +140,9 @@ export class EstimatesFacade {
 
   changeLaborSavingStatus(status: boolean) {
     this.store.dispatch(new ChangeLaborSavingStatus(status));
+  }
+
+  toggleAttachmentsSlider(status: boolean) {
+    this.AttachmentsSliderOpened.next(status);
   }
 }

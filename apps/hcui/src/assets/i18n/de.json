@@ -383,6 +383,7 @@
     "nextTakeOff": "Weiter: Stückliste erstellen",
     "calibrate": {
       "title": "Zeichnung kalibrieren",
+      "titleWorkspace": "Arbeitsbereich kalibrieren",
       "message": "Klicken Sie auf die Zeichnung, um die Entfernung zwischen zwei bekannten Punkten einzuzeichnen.",
       "labelUS": "Entfernung in Fuss",
       "labelMetric": "Entfernung in Metern",
@@ -738,6 +739,8 @@
     "changeNotSavedMessage": "Änderungen konnten nicht gespeichert werden",
     "duplicateButtonTooltip": "Auswahl duplizieren",
     "DisabledDuplicateButtonTooltip": "Wählen Sie zum Duplizieren der Auswahl eine Zeile aus",
+    "attachmentsButtonTooltip": "Anhänge",
+    "disabledAttachmentsButtonTooltip": "Wählen Sie zum Hinzufügen von Anhängen zuerst eine Zeile aus",
     "grid": {
       "source": "Quelle",
       "catalogueNumber": "Katalognummer",
@@ -806,6 +809,9 @@
       "assemblyAddItemFailure": "Element konnte nicht zur Baugruppe hinzugefügt werden",
       "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden"
     },
+    "auditTrailAttachments": {
+      "title": "Anhänge"
+    },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
       "commit": "Erstellen und festlegen",
@@ -818,6 +824,14 @@
       "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht",
       "successDeleteGeneric": "Erfolgreich gelöscht",
       "failureDelete": "Fehler beim Löschen aus der Offerte"
+    },
+    "duplicateItem": {
+      "cancel": "Abbrechen",
+      "duplicate": "Duplizieren",
+      "duplicateItem": "Artikel duplizieren",
+      "quantity": "Menge",
+      "quantityPlaceholder": "Menge eingeben",
+      "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
@@ -833,6 +847,11 @@
     "assemblyItemSearch": {
       "title": "Element zur Baugruppe hinzufügen",
       "add": "Hinzufügen"
+    },
+    "takeoffItemBasicDetail": {
+      "description": "Artikel Bezeichnung",
+      "catalogNumber": "Katalognummer",
+      "size": "Abmessung"
     }
   },
   "source": {
@@ -1117,6 +1136,7 @@
     "area": "Bereich",
     "rectangleWorkspaceLabel": "[Workspace]",
     "polygonWorkspaceLabel": "[Polygon Workspace]",
+    "calibratedScaleName": "[Calibrated]",
     "stickyNoteText": "Ihr Hinweis eingeben",
     "copy-paste": {
       "rulesWarningMessages": {
@@ -1264,11 +1284,6 @@
     "postalCode": "PLZ / Postleitzahl",
     "country": "Land",
     "siteNamePlaceholder": "Name des Standorts eingeben",
-    "addressLine1Placeholder": "[Enter address line 1]",
-    "addressLine2Placeholder": "[Enter address line 2]",
-    "cityPlaceholder": "[Enter city]",
-    "stateProvincePlaceholder": "[Enter state / province / region]",
-    "postalCodePlaceholder": "[Enter ZIP / postal code]",
     "failedLoadSites": "Fehler beim Laden der Standorte",
     "failedSaveSite": "Fehler beim Speichern des Standorts",
     "failedDeleteSite": "Fehler beim Löschen des Standorts",

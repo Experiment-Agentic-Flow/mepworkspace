@@ -2,31 +2,40 @@ import { TestBed, inject } from '@angular/core/testing';
 import { ToolsService } from './tools.service';
 import { of } from 'rxjs';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { COMMAND, CanvasCommand, CANVAS_OBJECT_GROUP_TYPE, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
+import {
+  COMMAND,
+  CanvasCommand,
+  CANVAS_OBJECT_GROUP_TYPE,
+  TOOL_TYPE,
+  TOOL_CATEGORY,
+} from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 
 describe('ToolsService', () => {
   const translocoServiceStub: TranslocoService = <any>{
     translate: (key) => `[${key}]`,
-  }
+  };
 
   const stateService: StateService = {
-    newCanvasFramework$: of(true),
     lcFeatures$: of(true),
     enableCopyPasteAnnotations$: of(true),
     enableDimensionTool$: of(true),
     enableHighlighterTool$: of(true),
     enableRectangularWorkspaceTool$: of(true),
+    enablePolygonWorkspaceTool$: of(true),
+    enableManualCountTool$: of(true),
+    enableLengthTool$: of(true),
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports:[TranslocoTestingModule],
+      imports: [TranslocoTestingModule],
       providers: [
         ToolsService,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateService },
-      ]
+      ],
     });
   });
 
@@ -42,68 +51,58 @@ describe('ToolsService', () => {
     expect(subject.alive).toBe(false);
   });
 
-  describe('buildCommand', ()=>{
-    it('should build a start takeoff command', inject([ToolsService], (service: ToolsService) =>{
-      const commandRequest = {command: COMMAND.startRun,
-        commandArgs: { systemColor: 'color1', type: 'count', materialJointId: 'materialJointId', systemId: 'systemId'  },
-        message: 'add takeoff'}
+  describe('buildCommand', () => {
+    it('should build a start takeoff command', inject([ToolsService], (service: ToolsService) => {
+      const commandRequest = {
+        command: COMMAND.startRun,
+        commandArgs: { systemColor: 'color1', type: 'count', materialJointId: 'materialJointId', systemId: 'systemId' },
+        message: 'add takeoff',
+      };
       let result$ = service.buildCommand(commandRequest);
-        result$.subscribe((command: CanvasCommand)=>{
-          expect(command).toBeTruthy();
-          expect(command.name).toBe('command: add takeoff');
-
-        })
-
+      result$.subscribe((command: CanvasCommand) => {
+        expect(command).toBeTruthy();
+        expect(command.name).toBe('command: add takeoff');
+      });
     }));
 
-    it('should build an end takeoff command', inject([ToolsService], (service: ToolsService) =>{
-      const commandRequest = {command: COMMAND.endRun,
-        commandArgs: null,
-        message: 'end takeoff'}
+    it('should build an end takeoff command', inject([ToolsService], (service: ToolsService) => {
+      const commandRequest = { command: COMMAND.endRun, commandArgs: null, message: 'end takeoff' };
       let result$ = service.buildCommand(commandRequest);
-        result$.subscribe((command: CanvasCommand)=>{
-          expect(command).toBeTruthy();
-          expect(command.name).toBe('endRun');
-
-        })
-
+      result$.subscribe((command: CanvasCommand) => {
+        expect(command).toBeTruthy();
+        expect(command.name).toBe('endRun');
+      });
     }));
 
-    it('should build a cancel takeoff command', inject([ToolsService], (service: ToolsService) =>{
-      const commandRequest = {command: COMMAND.cancelRun,
-        commandArgs: null,
-        message: 'cancel takeoff'}
+    it('should build a cancel takeoff command', inject([ToolsService], (service: ToolsService) => {
+      const commandRequest = { command: COMMAND.cancelRun, commandArgs: null, message: 'cancel takeoff' };
       let result$ = service.buildCommand(commandRequest);
-        result$.subscribe((command: CanvasCommand)=>{
-          expect(command).toBeTruthy();
-          expect(command.name).toBe('Cancel Run');
-        })
+      result$.subscribe((command: CanvasCommand) => {
+        expect(command).toBeTruthy();
+        expect(command.name).toBe('Cancel Run');
+      });
     }));
 
-    it('should build a delete takeoff command', inject([ToolsService], (service: ToolsService) =>{
-      const commandRequest = {command: COMMAND.deleteByTakeoffId,
-        commandArgs: null,
-        message: 'delete takeoff'}
+    it('should build a delete takeoff command', inject([ToolsService], (service: ToolsService) => {
+      const commandRequest = { command: COMMAND.deleteByTakeoffId, commandArgs: null, message: 'delete takeoff' };
       let result$ = service.buildCommand(commandRequest);
-        result$.subscribe((command: CanvasCommand)=>{
-          expect(command).toBeTruthy();
-          expect(command.name).toBe('Delete Takeoff');
-        })
+      result$.subscribe((command: CanvasCommand) => {
+        expect(command).toBeTruthy();
+        expect(command.name).toBe('Delete Takeoff');
+      });
     }));
 
-    it('should console.log as a default', inject([ToolsService], (service: ToolsService) =>{
+    it('should console.log as a default', inject([ToolsService], (service: ToolsService) => {
       const consoleSpy = spyOn(window.console, 'log');
-      const commandRequest = {command: null, commandArgs: null, message: ""};
+      const commandRequest = { command: null, commandArgs: null, message: '' };
 
       service.buildCommand(commandRequest);
 
       expect(consoleSpy).toHaveBeenCalled();
     }));
-
   });
 
   it('should validate takeoff args', () => {
-
     const toolsService: ToolsService = TestBed.inject(ToolsService);
     const goodArgs = {
       id: 'myid',
@@ -111,8 +110,8 @@ describe('ToolsService', () => {
       systemId: 'mySystemId',
       sizeId: 'mySizeId',
       type: 'type',
-      systemColor: 'systemColor'
-    }
+      systemColor: 'systemColor',
+    };
 
     const badArgs = {
       id: '',
@@ -120,8 +119,8 @@ describe('ToolsService', () => {
       systemId: '',
       sizeId: '',
       type: '',
-      systemColor: ''
-    }
+      systemColor: '',
+    };
 
     const goodResult = toolsService.validateTakeoffArgs(goodArgs);
     const badResult = toolsService.validateTakeoffArgs(badArgs);
@@ -150,7 +149,7 @@ describe('ToolsService', () => {
     expect(translationSpy).toHaveBeenCalledTimes(10);
   });
 
-  it('createTakeoffArgs() should use attributes on data if present', ()=>{
+  it('createTakeoffArgs() should use attributes on data if present', () => {
     const toolsService: ToolsService = TestBed.inject(ToolsService);
     const fakeData = {
       id: 'aaa',
@@ -158,8 +157,8 @@ describe('ToolsService', () => {
       type: 'ccc',
       materialJointId: 'ddd',
       systemId: 'eee',
-      isAddition: true
-    }
+      isAddition: true,
+    };
     const fakeStyle = 'fff';
     const expected = {
       takeoffId: 'bbb',
@@ -167,32 +166,36 @@ describe('ToolsService', () => {
       name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
       isAddition: true,
       takeoffItem: { materialJointId: 'ddd', configuredSystemId: 'eee' },
-      style: 'fff'
-    }
+      style: 'fff',
+    };
 
     const result = toolsService.createTakeoffArgs(fakeData, fakeStyle);
 
-    expect(result).toEqual({...expected})
+    expect(result).toEqual({ ...expected });
   });
 
-  it('buildSingleUseCommand() should build and return a command using default options', ()=>{
+  it('buildSingleUseCommand() should build and return a command using default options', () => {
     const toolsService: ToolsService = TestBed.inject(ToolsService);
     const commandName: COMMAND = COMMAND.startRun;
-    const commandArgs = { systemColor: 'color1', type: 'count', materialJointId: 'materialJointId', systemId: 'systemId' };
+    const commandArgs = {
+      systemColor: 'color1',
+      type: 'count',
+      materialJointId: 'materialJointId',
+      systemId: 'systemId',
+    };
 
     const result = toolsService.buildSingleUseCommand(commandName, commandArgs);
 
     expect(result.type).toEqual(TOOL_TYPE.simple);
     expect(result.command).toEqual(commandName);
-    expect(result.commandArgs).toEqual({...commandArgs});
+    expect(result.commandArgs).toEqual({ ...commandArgs });
     expect(result.category).toEqual(TOOL_CATEGORY.singleUseCommand);
     expect(result.name).toEqual(COMMAND.startRun);
     expect(result.cssIcon).toEqual('far fa-meh');
     expect(result.enabled).toEqual(true);
-
   });
 
-  it('getVertexEditableObjectTypes() should return CANVAS_OBJECT_GROUP_TYPE[]', ()=>{
+  it('getVertexEditableObjectTypes() should return CANVAS_OBJECT_GROUP_TYPE[]', () => {
     const toolsService: ToolsService = TestBed.inject(ToolsService);
     const expected = [CANVAS_OBJECT_GROUP_TYPE.pointGroup, CANVAS_OBJECT_GROUP_TYPE.dimensionLine];
 
@@ -202,43 +205,34 @@ describe('ToolsService', () => {
   });
 
   describe('getCanvasTools()', () => {
-    it('should return a filtered list of tools if using old canvas framework', () => {
-      stateService.newCanvasFramework$ = of(false);
-      const toolsService: ToolsService = TestBed.inject(ToolsService);
 
-      const result = toolsService.getCanvasTools();
+    [
+      { featureTool: 'enableDimensionTool$', tool: AnnotationsConstants.GROUP_TYPE.dimensionLine },
+      { featureTool: 'enableHighlighterTool$' , tool: AnnotationsConstants.GROUP_TYPE.highlighterLine},
+      { featureTool: 'enableRectangularWorkspaceTool$' , tool: AnnotationsConstants.GROUP_TYPE.rectangleWorkspace},
+      { featureTool: 'enablePolygonWorkspaceTool$' , tool: AnnotationsConstants.GROUP_TYPE.polygonWorkspaceCircle},
+      { featureTool: 'enableManualCountTool$' , tool: AnnotationsConstants.GROUP_TYPE.pointGroup},
+      { featureTool: 'enableLengthTool$' , tool: AnnotationsConstants.GROUP_TYPE.connectedLine},
+    ].forEach((testCase) => {
+      it(`should not contains the tool = '${testCase.tool}' when ${testCase.featureTool} =  false`, () => {
+        stateService[testCase.featureTool] = of(false);
+        const toolsService: ToolsService = TestBed.inject(ToolsService);
 
-      expect(result.length).toEqual(9);
-    });
+        const result = toolsService.getCanvasTools();
+  
+        expect(result.length).toEqual(15);
 
-    it('should return a filtered list of tools if using new canvas framework but not lc features', () => {
-      stateService.newCanvasFramework$ = of(true);
-      stateService.lcFeatures$ = of(false);
-      const toolsService: ToolsService = TestBed.inject(ToolsService);
-
-      const result = toolsService.getCanvasTools();
-
-      expect(result.length).toEqual(13);
-    });
-
-    it('should return an unfiltered list of tools if using new canvas framework and lc features', () => {
-      stateService.newCanvasFramework$ = of(true);
-      stateService.lcFeatures$ = of(true);
-      const toolsService: ToolsService = TestBed.inject(ToolsService);
-
-      const result = toolsService.getCanvasTools();
-
-      expect(result.length).toEqual(16);
+        stateService[testCase.featureTool] = of(true);
+      });
     });
 
     describe('rectangular workspace', () => {
       it('should define a style label', () => {
-        stateService.newCanvasFramework$ = of(true);
-        stateService.lcFeatures$ = of(true);
+        stateService.enableRectangularWorkspaceTool$ = of(true);
         const toolsService: ToolsService = TestBed.inject(ToolsService);
 
         const tools = toolsService.getCanvasTools();
-        const tool = tools.find(x => x.tool?.name === 'rectangleWorkspace');
+        const tool = tools.find((x) => x.tool?.name === 'rectangleWorkspace');
 
         expect(tool.tool.style.label).toBeTruthy();
       });
@@ -246,16 +240,14 @@ describe('ToolsService', () => {
 
     describe('polygon workspace', () => {
       it('should define a style label', () => {
-        stateService.newCanvasFramework$ = of(true);
-        stateService.lcFeatures$ = of(true);
+        stateService.enablePolygonWorkspaceTool$ = of(true);
         const toolsService: ToolsService = TestBed.inject(ToolsService);
 
         const tools = toolsService.getCanvasTools();
-        const tool = tools.find(x => x.tool?.name === 'polygonWorkspace');
+        const tool = tools.find((x) => x.tool?.name === 'polygonWorkspace');
 
         expect(tool.tool.style.label).toBeTruthy();
       });
     });
   });
-
 });

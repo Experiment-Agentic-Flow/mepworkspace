@@ -9,6 +9,7 @@ import { HangersState } from '../../+state/hangers.reducer';
 import { getDistributionPreferences, getSpinnerLabel, getSpinnerVisible, getValidSelection } from '../../+state/hangers.selectors';
 import * as HangersInitializeActions from '../../+state/hangers-initialize.actions';
 import * as HangersPrepareActions from '../../+state/hangers-prepare.actions';
+import * as HangersStatusActions from '../../+state/hangers-status.actions';
 import { DistributionPreferences } from '../../models/distribution-preferences.model';
 
 @Component({
@@ -56,6 +57,8 @@ export class FooterComponent implements OnInit {
       return;
     }
 
+    this.store.dispatch(HangersInitializeActions.InitDistribution());
+
     this.store.dispatch(
       HangersInitializeActions.InitPlaceDistributionSuccess({
         accessToken: requestResponse.result.item1,
@@ -66,6 +69,8 @@ export class FooterComponent implements OnInit {
     );
 
     this.store.dispatch(HangersPrepareActions.PollUploadModelStatus());
+
+    this.store.dispatch(HangersStatusActions.PollDistributionStatus());
   }
 
   sendCancelRequest() {
