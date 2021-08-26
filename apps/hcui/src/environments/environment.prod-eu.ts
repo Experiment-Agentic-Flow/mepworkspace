@@ -24,6 +24,7 @@ export const environment: IEnvironment = {
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] },
   ],
+  trimbleConnectEnvironment: 'prod',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {
     copyPasteAnnotations: false,
@@ -34,6 +35,12 @@ export const environment: IEnvironment = {
     dimensionTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
+    showOnDrawing: false,
+    polarModeSettings: false,
+    symbolPoints: false,
+    polygonWorkspaceTool: false,
+    manualCountTool: false,
+    lengthTool: false,
   },
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
@@ -43,6 +50,7 @@ export const environment: IEnvironment = {
   authorizationURI: "https://services.trimbleplatform.com/authorizations",
   azureSignalRConnectionInfoURI: "", // no prod-eu url yet
   closeoutURI: 'https://euservices.trimbleplatform.com/closeouts',
+  connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
   contactsURI: 'https://euservices.trimbleplatform.com/contacts/contact',
