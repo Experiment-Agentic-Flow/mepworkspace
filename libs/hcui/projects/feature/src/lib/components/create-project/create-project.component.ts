@@ -1,6 +1,8 @@
 import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { ProjectsFacade } from  '@hcworkspace/hcui/projects/data-access';
+import { ProjectStatus } from 'libs/hcui/projects/data-access/src/lib/+state/projects.selectors';
+import { filter, map } from 'rxjs/operators';
 import { Project } from 'trimble-connect-sdk';
 
 @Component({
@@ -62,11 +64,12 @@ export class CreateProjectComponent implements OnInit {
 
     })
 
-    
-
-    //this.projectsFacade.createProject(project);
-    this.isFormSubmitted = false;
-    this.closePopUp();
+    this.projectsFacade.createProjectStatus$.pipe(
+      filter(status => status === ProjectStatus.CreateProjectSuccess))
+      .subscribe(_ => {
+        this.isFormSubmitted = false;
+        this.closePopUp();
+      });
   }
 
   closePopUp() {
