@@ -46,6 +46,7 @@
     "uploadDrawing": "Upload Drawing",
     "dateFormat": "dd/MM/yyyy",
     "search": "Search",
-    "drawingNameRequired": "Drawing name is required"
+    "drawingNameRequired": "Drawing name is required",
+    "noScaleSelected": "No Scale Selected"
   }
 }

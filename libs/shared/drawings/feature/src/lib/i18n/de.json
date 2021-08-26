@@ -46,6 +46,7 @@
     "uploadDrawing": "Zeichnung hochladen",
     "dateFormat": "dd.MM.yyyy",
     "search": "Suchen",
-    "drawingNameRequired": "Der Zeichnungsname ist erforderlich"
+    "drawingNameRequired": "Der Zeichnungsname ist erforderlich",
+    "noScaleSelected": "Kein Massstab ausgewählt"
   }
 }
