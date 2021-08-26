@@ -1,12 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { of } from 'rxjs';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 describe('SharedDrawingsStateService', () => {
+  const mepAuthenticateFacadeStub = <any>{
+    userId$: of()
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         SharedDrawingsStateService,
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub }
       ]
     });
   });
