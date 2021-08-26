@@ -415,4 +415,26 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(priceLabor.isTotalsCalculationsEnabled).toBeFalsy();
     });
   });
+
+  describe('Price/labor per unit column', () => {
+    it('should show price/labor per unit column if duplicate item is not assembly', () => {
+      component.duplicateItem.isAssembly = false;
+      fixture.detectChanges();
+
+      const priceLabor = fixture.debugElement
+        .query(By.directive(PricingLaborComponent))
+        .injector.get(PricingLaborComponent);
+      expect(priceLabor.showPriceLaborUnitColumn).toBeTruthy();
+    });
+
+    it('should not show price/labor per unit column if duplicate item is assembly', () => {
+      component.duplicateItem.isAssembly = true;
+      fixture.detectChanges();
+
+      const priceLabor = fixture.debugElement
+        .query(By.directive(PricingLaborComponent))
+        .injector.get(PricingLaborComponent);
+      expect(priceLabor.showPriceLaborUnitColumn).toBeFalsy();
+    });
+  });
 });
