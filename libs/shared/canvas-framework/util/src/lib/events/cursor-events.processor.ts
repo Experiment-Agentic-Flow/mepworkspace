@@ -39,7 +39,7 @@ export class CursorEventsProcessor {
       if (target?.fill === 'rgba(255,255,0,0.4)') {
         return;
       }
-      
+
       if (target.selected === true) {
         color = 'rgba(255,0,0,0.4)'; //red
         target.selected = false;
@@ -64,27 +64,22 @@ export class CursorEventsProcessor {
     this.registerMostRecentMouseEvent(e);
 
     if (!ActiveRun.inProgress) {
-      var tooltipInfo = {};
+      ActiveCanvas.mouseTarget = Boolean(target?.selectable);
 
-      if (target?.selectable) {
-        ActiveCanvas.mouseTarget = true;
-      } else {
-        ActiveCanvas.mouseTarget = false;
-      }
-
+      let tooltipInfo = {};
       if (target?.selectable && target.supportHover) {
-        var coords = new fabric.Point(e.offsetX, e.offsetY);
+        const coords = new fabric.Point(e.offsetX, e.offsetY);
         tooltipInfo = {
           object: target,
-          coords: coords,
           display: true,
+          coords,
         };
       }
 
       CallbackHandler.invoke({
         name: Constants.CALLBACK.displayTooltipCallBack,
         type: 'notify',
-        data: { tooltipInfo: tooltipInfo },
+        data: { tooltipInfo },
       });
     }
   }
