@@ -355,8 +355,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         this.estimateFacade.createEstimate(
           this.estimateViewModel,
           this.featureScheduleItems,
-          this.isNewEstimatesFeatureEnabled,
-          this.estimateWbsTreeList
+          this.isNewEstimatesFeatureEnabled
         );
         this.logsFacade.saveLog(this.translocoService.translate('estimates.estimateCreated'), 'success');
       }

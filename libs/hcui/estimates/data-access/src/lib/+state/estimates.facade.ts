@@ -17,7 +17,7 @@ import {
   ClearSelectedEstimate,
   ChangeLaborSavingStatus
 } from './estimates.actions';
-import { Estimate, DuplicateEstimateViewModel, WorkBreakdownTree } from '../models';
+import { Estimate, DuplicateEstimateViewModel } from '../models';
 import { BehaviorSubject } from 'rxjs';
 @Injectable({
   providedIn: 'root',
@@ -87,11 +87,10 @@ export class EstimatesFacade {
   createEstimate(
     estimate: Estimate,
     featureScheduleItems: boolean,
-    isNewEstimatesFeatureEnabled: boolean,
-    wbsReferenceTrees?: WorkBreakdownTree[]
+    isNewEstimatesFeatureEnabled: boolean
   ) {
     this.store.dispatch(
-      new CreateEstimate(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled, wbsReferenceTrees)
+      new CreateEstimate(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled)
     );
   }
 

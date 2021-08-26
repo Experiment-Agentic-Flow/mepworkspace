@@ -284,26 +284,37 @@ describe('EstimatesEffects', () => {
       { service: EstimateService, isNewEstimatesFeatureEnabled: false },
       { service: EstimateDataService, isNewEstimatesFeatureEnabled: true },
     ].forEach((testData) => {
-      it('should call the EstimateCreated action with wbsTreeList', () => {
+      it('should set the color on each wbsReferenceTree before EstimateCreated action is dispatched', () => {
         const serviceStub = TestBed.inject(testData.service as Type<EstimateService | EstimateDataService>);
         const subject = TestBed.inject(EstimatesEffects);
 
-        const createdEstimateResponse = of(<any>{ id: 'estimate-id', workBreakdownTreeList: [<WorkBreakdownTree> {
-          color: null,
-          id: 'treeId',
-          name: 'WorkBreakdown'
-        }]});
+        const createdEstimateResponse = of(<any>{
+          id: '12345',
+          workBreakdownTreeList: [
+            <WorkBreakdownTree>{
+              color: null,
+              id: 'treeId',
+              name: 'WorkBreakdown',
+            },
+          ],
+        });
 
         const serviceSpy = spyOn(serviceStub, 'createEstimate').and.returnValue(createdEstimateResponse);
-        const featureScheduleItems = false;
 
-        const wbsReferenceTrees = [<WorkBreakdownTree> {
-          color: 'red',
-          id: 'treeId',
-          name: 'WorkBreakdown'
-        }]
+        const wbsReferenceTrees = [
+          <WorkBreakdownTree>{
+            color: 'red',
+            id: 'treeId',
+            name: 'WorkBreakdown',
+          },
+        ];
+
         actions$ = of(
-          new CreateEstimate(<any>{ id: 'estimate-id' }, featureScheduleItems, testData.isNewEstimatesFeatureEnabled, wbsReferenceTrees)
+          new CreateEstimate(
+            <any>{ id: '12345', workBreakdownTreeList: wbsReferenceTrees },
+            false,
+            testData.isNewEstimatesFeatureEnabled
+          )
         );
 
         let result;
@@ -311,7 +322,7 @@ describe('EstimatesEffects', () => {
           result = res;
         });
 
-        expect(result.payload.workBreakdownTreeList[0].color).toEqual(wbsReferenceTrees[0].color)
+        expect(result.payload.workBreakdownTreeList[0].color).toEqual(wbsReferenceTrees[0].color);
         expect(serviceSpy).toHaveBeenCalled();
       });
     });
