@@ -35,6 +35,7 @@ export class HangersApplyModelEffects {
   pollApplyModel = createEffect(() =>
     this.action$.pipe(
       ofType(HangersApplyModelActions.PollApplyModel),
+      withLatestFrom(this.store$.select((store) => store.hangers)),
       map(() => {
         const applyStatus = this.clientController.getTransferStatus();
         switch (applyStatus.returnCode) {

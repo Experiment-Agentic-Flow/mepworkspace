@@ -16,44 +16,49 @@ import { HangersConfigService } from '../services/hangers-config.service';
 import { Injectable } from '@angular/core';
 import { ClientController } from '../services/client-controller';
 import { ReturnCodes, TransferStatus } from '../models/transfer-status.model';
+import { HangersState } from './hangers.reducer';
+import { Store } from '@ngrx/store';
 
-let actions: Observable<any>;
-
-const initialState = {
-  hangers: {
-    accessToken: '',
-    sessionId: '',
-    distributionKey: '',
-    progressStatus: '',
-    prepareStatus: '',
-    issues: [],
-    platformURL: '',
-    hangersOptions: {
-      EqualDistances: false,
-      DistanceFromFitting: 0.0,
-    },
-    hangersOptionsLoaded: false,
-  },
-};
-
-const status: TransferStatus = { returnCode: '', status: '' };
-
-@Injectable()
-class ControllerMock extends ClientController {
-  public getTransferStatus(): TransferStatus {
-    return status;
-  }
-
-  public getSessionId(): string {
-    return '';
-  }
-
-  public isAvailable(): boolean {
-    return true;
-  }
-}
 
 describe('Apply Model Effects Test', () => {
+
+  let actions: Observable<any>;
+
+  const initialState = {
+    hangers: {
+      accessToken: '',
+      sessionId: '',
+      distributionKey: '',
+      progressStatus: '',
+      prepareStatus: '',
+      issues: [],
+      platformURL: '',
+      hangersOptions: {
+        EqualDistances: false,
+        DistanceFromFitting: 0.0,
+      },
+      hangersOptionsLoaded: false,
+    },
+  };
+  
+  const status: TransferStatus = { returnCode: '', status: '' };
+  
+  @Injectable()
+  class ControllerMock extends ClientController {
+    public getTransferStatus(): TransferStatus {
+      return status;
+    }
+  
+    public getSessionId(): string {
+      return '';
+    }
+  
+    public isAvailable(): boolean {
+      return true;
+    }
+  }
+
+
   beforeEach(() => {
     jasmine.clock().uninstall();
     jasmine.clock().install();
@@ -108,7 +113,7 @@ describe('Apply Model Effects Test', () => {
 
     // Assert
     jasmine.clock().tick(500);
-    expect(effects.startApplyModel).toBeObservable(
+    expect(effects.pollApplyModel).toBeObservable(
       hot('-a', {
         a: applyModelActions.ApplyModelSuccess(),
       })
@@ -128,31 +133,36 @@ describe('Apply Model Effects Test', () => {
     actions = hot('-a', { a: action });
 
     // Assert
-    expect(effects.startApplyModel).toBeObservable(
+    expect(effects.pollApplyModel).toBeObservable(
       hot('-a', {
         a: applyModelActions.ApplyModelFailed(),
       })
     );
   });
 
-  it('PollApplyModel should dispatch PollApplyModel', () => {
+  it('PollApplyModel should dispatch PollApplyModel - Return Code: InProgress', () => {
     // Arrange
     const effects = TestBed.inject<HangersApplyModelEffects>(HangersApplyModelEffects);
     const action = applyModelActions.PollApplyModel();
     const controller = TestBed.inject<ClientController>(ClientController);
+    
+    const store = TestBed.inject<Store<HangersState>>(Store);
+    const spyDispatch = spyOn(store, 'dispatch');
 
     spyOn(controller, 'isAvailable').and.callFake(() => true);
     spyOn(controller, 'getTransferStatus').and.returnValue({ returnCode: ReturnCodes.InProgress, status: 'dummy' });
 
     // Act
     actions = hot('-a', { a: action });
-    jasmine.clock().tick(500);
     // Assert
-    expect(effects.startApplyModel).toBeObservable(
+    expect(effects.pollApplyModel).toBeObservable(
       hot('-a', {
-        a: applyModelActions.PollApplyModel(),
+        a: applyModelActions.ApplyModelFinished({spinnerLabel: '', spinnerVisible: false}),
       })
     );
+
+    jasmine.clock().tick(500);
+    effects.pollApplyModel.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(applyModelActions.PollApplyModel()));
   });
 
   it('PollApplyModel should dispatch ApplyModelFinished', () => {
@@ -168,7 +178,7 @@ describe('Apply Model Effects Test', () => {
     actions = hot('-a', { a: action });
     jasmine.clock().tick(500);
     // Assert
-    expect(effects.startApplyModel).toBeObservable(
+    expect(effects.pollApplyModel).toBeObservable(
       hot('-a', {
         a: applyModelActions.ApplyModelFinished({spinnerLabel: '', spinnerVisible: false}),
       })
@@ -183,7 +193,7 @@ describe('Apply Model Effects Test', () => {
     // Act
     actions = hot('-a', { a: action });
     // Assert
-    expect(effects.startApplyModel).toBeObservable(
+    expect(effects.applyModelSuccess).toBeObservable(
       hot('-a', {
         a: applyModelActions.ApplyModelFinished({spinnerLabel: '', spinnerVisible: false}),
       })
@@ -198,7 +208,7 @@ describe('Apply Model Effects Test', () => {
     // Act
     actions = hot('-a', { a: action });
     // Assert
-    expect(effects.startApplyModel).toBeObservable(
+    expect(effects.applyModelFailed).toBeObservable(
       hot('-a', {
         a: applyModelActions.ApplyModelFinished({spinnerLabel: '', spinnerVisible: false}),
       })
