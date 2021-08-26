@@ -12,8 +12,8 @@ export class PolarUtils {
   /**
    * Returns pointer coordinates adjusted if polar mode is active.
    */
-  static getPointerOrPolarCoords(mouseEvent: Event, startX: number, startY: number) {
-    const pointer = ActiveCanvas.canvas.getPointer(mouseEvent);
+  static getPointerOrPolarCoords(mouseEvent: Event, startX: number, startY: number, canvas = ActiveCanvas.foregroundCanvas) {
+    const pointer = canvas.getPointer(mouseEvent);
 
     let x: number;
     let y: number;

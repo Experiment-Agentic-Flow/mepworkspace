@@ -6,8 +6,8 @@ import { browser, by, element } from 'protractor';
 import { AppPage } from '../support/app.po';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 
-const pipeCategory = 'flowpath';
-const fittingCategory = 'fittings';
+const flowpathsOpenMode = 'forflowpaths';
+const fittingsOpenMode = 'forfittings';
 const pipeTrimbleId = 'fd89f27f-04e4-4190-a155-7d842c40d9ae';
 const fittingTrimbleId = 'c97a193c-ac0e-4905-bbff-9bd9fc118511';
 const classAttribute = 'class';
@@ -23,7 +23,7 @@ describe('Element Selector Without Authorization', async () => {
 
   describe('Fittings category', async () => {
     beforeAll(async () => {
-      await page.navigateTo('', fittingCategory, fittingTrimbleId);
+      await page.navigateTo('', fittingsOpenMode, fittingTrimbleId);
       await browser.waitForAngular();
       await browser.driver.sleep(sleepTime);
     });
@@ -38,12 +38,7 @@ describe('Element Selector Without Authorization', async () => {
         'There seems to be an authorization problem. Please reopen the window.'
       );
 
-      expect(
-        await element
-          .all(by.tagName('i'))
-          .get(0)
-          .getAttribute(classAttribute)
-      ).toContain('fa-exclamation-circle');
+      expect(await element.all(by.tagName('i')).get(0).getAttribute(classAttribute)).toContain('fa-exclamation-circle');
 
       expect(await page.getErrorBorder()).toBe(borderErrorProperties);
     });
@@ -51,7 +46,7 @@ describe('Element Selector Without Authorization', async () => {
 
   describe('Pipes category', async () => {
     beforeAll(async () => {
-      await page.navigateTo('', pipeCategory, pipeTrimbleId);
+      await page.navigateTo('', flowpathsOpenMode, pipeTrimbleId);
       await browser.waitForAngular();
       await browser.driver.sleep(sleepTime);
     });

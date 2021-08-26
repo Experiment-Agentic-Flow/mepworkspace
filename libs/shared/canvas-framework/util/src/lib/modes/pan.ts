@@ -26,7 +26,6 @@ export default class PanMode {
           ActiveKeys.keys.activeCode === Constants.KEY_CODES.spacebar ||
           button === 1 ||
           ActiveMode.mode.name === Constants.MODES.pan);
-
       return allowed;
     };
 
@@ -36,24 +35,32 @@ export default class PanMode {
       return allowed;
     };
 
-    ActiveCanvas.canvas.on('mouse:down:before', function (event) {
+    function onMouseDownBefore(event) {
       if (canPan(event.e) && !mouseDown) {
         Utilities.setCursors(Constants.CURSORS.panning, Constants.CURSORS.panning);
         mouseDown = true;
         ActiveCanvas.canvas.selection = false;
         ActiveCanvas.canvas.requestRenderAll();
       }
-    });
+    }
 
-    ActiveCanvas.canvas.on('mouse:move', function (event: any) {
+    ActiveCanvas.canvas.on('mouse:down:before', onMouseDownBefore);
+    ActiveCanvas.foregroundCanvas.on('mouse:down:before', onMouseDownBefore);
+
+    function onMouseMove(event: any) {
       if (mouseDown) {
         var delta = new fabric.Point(event.e.movementX, event.e.movementY);
         ActiveCanvas.canvas.relativePan(delta);
+        ActiveCanvas.foregroundCanvas.relativePan(delta);
         ActiveCanvas.canvas.requestRenderAll();
+        ActiveCanvas.foregroundCanvas.requestRenderAll();
       }
-    });
+    }
 
-    ActiveCanvas.canvas.on('key:down', function (event: any) {
+    ActiveCanvas.canvas.on('mouse:move', onMouseMove);
+    ActiveCanvas.foregroundCanvas.on('mouse:move', onMouseMove);
+
+    function onKeyDown(event: any) {
       if (panKey(event.keyCode)) {
         var delta: Point;
 
@@ -79,11 +86,16 @@ export default class PanMode {
         }
 
         ActiveCanvas.canvas.relativePan(delta);
+        ActiveCanvas.foregroundCanvas.relativePan(delta);
         ActiveCanvas.canvas.requestRenderAll();
+        ActiveCanvas.foregroundCanvas.requestRenderAll();
       }
-    });
+    }
 
-    ActiveCanvas.canvas.on('mouse:up', function (event: any) {
+    ActiveCanvas.canvas.on('key:down', onKeyDown);
+    ActiveCanvas.foregroundCanvas.on('key:down', onKeyDown);
+
+    function onMouseUp(event: any) {
       if (mouseDown) {
         if (ActiveMode.mode.name === Constants.MODES.pan) {
           Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.default);
@@ -100,14 +112,20 @@ export default class PanMode {
           mouseDown = false;
         }
       }
-    });
+    }
 
-    ActiveCanvas.canvas.on('pan:cancelled', function (event) {
+    ActiveCanvas.canvas.on('mouse:up', onMouseUp);
+    ActiveCanvas.foregroundCanvas.on('mouse:up', onMouseUp);
+
+    function onPanCancelled() {
       mouseDown = false;
       Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.default);
-    });
+    }
 
-    ActiveCanvas.canvas.on('mouse:wheel', function (event: any) {
+    ActiveCanvas.canvas.on('pan:cancelled', onPanCancelled);
+    ActiveCanvas.foregroundCanvas.on('pan:cancelled', onPanCancelled);
+
+    function onMouseWheel(event: any) {
       const delta = event.e.wheelDelta ? event.e.wheelDelta / 10 : event.e.detail ? -event.e.detail : 0;
 
       let zoom = ActiveCanvas.canvas.getZoom() + delta / 100;
@@ -116,9 +134,13 @@ export default class PanMode {
       if (zoom < 0.1) zoom = 0.1;
       let point = new fabric.Point(event.e.offsetX, event.e.offsetY);
       ActiveCanvas.canvas.zoomToPoint(point, zoom);
+      ActiveCanvas.foregroundCanvas.zoomToPoint(point, zoom);
       ActiveCanvas.canvas.requestRenderAll();
       event.e.preventDefault();
       event.e.stopPropagation();
-    });
+    }
+
+    ActiveCanvas.canvas.on('mouse:wheel', onMouseWheel);
+    ActiveCanvas.foregroundCanvas.on('mouse:wheel', onMouseWheel);
   }
 }
