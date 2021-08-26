@@ -3,7 +3,6 @@
  */
 
 export const noImage = 'assets/no-image.png';
-export const pumpBaseCategory = 'pump';
 
 // electrical valves, endpiece valves, radiator valve
 export const valvesSubcategories: string[] = [
@@ -14,7 +13,7 @@ export const valvesSubcategories: string[] = [
   'BUTTERFLYVALVE',
   // 'FOOTVALVE',
   'NONRETURNVALVE',
-  'THREEWAYVALVE'
+  'THREEWAYVALVE',
   // 'TESTANDDRAINVALVE',
   // 'SAFETYVALVE'
 ];
@@ -43,5 +42,5 @@ export const displayDnDiameters = (value: string) => value.replace(/[^0-9](?=[0-
 export const displayInchesDiameters = (value: string) => value.replace(inchesDataBaseExtension, ' in');
 
 export const keyCodes = {
-  Tab: 9
+  Tab: 9,
 };

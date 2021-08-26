@@ -9,7 +9,7 @@ import { Store, select } from '@ngrx/store';
 import * as fromPSState from '../+state/productselector-shell.reducer';
 import * as fromPSShellAction from '../+state/productselector-shell.actions';
 import CustomStore from 'devextreme/data/custom_store';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { UserConfig, OpenMode } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { ProductHelper } from './product-helper';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
@@ -19,7 +19,7 @@ import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 @Component({
   selector: 'hcworkspace-product-list',
   templateUrl: './product-list.component.html',
-  styleUrls: ['./product-list.component.scss']
+  styleUrls: ['./product-list.component.scss'],
 })
 export class ProductListComponent implements OnInit {
   public static readonly pageSize = 11;
@@ -28,8 +28,7 @@ export class ProductListComponent implements OnInit {
     private readonly productsStore: Store<fromPSState.ProductsState>,
     private readonly dataService: DataAccessMsdsService,
     private readonly handlerService: ErrorHandlerService
-  ) {
-  }
+  ) {}
   @ViewChild('gridContainer') dataGrid: DxDataGridComponent;
   readonly availableElementsDisplayedNumber = 7;
   categories = new Array<string>();
@@ -55,33 +54,33 @@ export class ProductListComponent implements OnInit {
     isNextPage: boolean;
   } = {
     firstTimeEdit: true,
-    isNextPage: false
+    isNextPage: false,
   };
   private editProduct: util.Product;
   private middleAditionalIndex: number;
 
   ngOnInit() {
-    this.isPumpSelector = UserConfig.Category === util.pumpBaseCategory;
+    this.isPumpSelector = UserConfig.OpenMode === OpenMode.ForPumps;
     const halfDivider = 2;
     this.middleAditionalIndex = Math.floor(this.availableElementsDisplayedNumber / halfDivider);
     // Variable to determine which product properties are displayed for which product. Order in array determines appearance order.
     this.properties = [
       {
         propertyName: 'type',
-        productProperty: nameof<util.Product>('type')
+        productProperty: nameof<util.Product>('type'),
       },
       {
         propertyName: 'manufacturer',
-        productProperty: nameof<util.Product>('manufacturerName')
+        productProperty: nameof<util.Product>('manufacturerName'),
       },
       {
         propertyName: 'specification',
-        productProperty: nameof<util.Product>('specification')
+        productProperty: nameof<util.Product>('specification'),
       },
       {
         propertyName: 'articleNumber',
-        productProperty: nameof<util.Product>('articleNumber')
-      }
+        productProperty: nameof<util.Product>('articleNumber'),
+      },
     ];
     this.setEditProduct();
     this.setShowLoadingScreen();
@@ -91,7 +90,7 @@ export class ProductListComponent implements OnInit {
    * Sets edit product
    */
   setEditProduct() {
-    this.productsStore.pipe(select(fromPSState.getEditProduct)).subscribe(product => {
+    this.productsStore.pipe(select(fromPSState.getEditProduct)).subscribe((product) => {
       // This will be romved when the selected product will be at correct position
       this.editProduct = product;
       this.setManufacturersList();
@@ -102,7 +101,7 @@ export class ProductListComponent implements OnInit {
    * Sets manufacturers list
    */
   setManufacturersList() {
-    this.filtersStore.pipe(select(fromPSState.getManufacturers)).subscribe(data => {
+    this.filtersStore.pipe(select(fromPSState.getManufacturers)).subscribe((data) => {
       this.manufacturersList = data;
       if (this.manufacturersList && this.manufacturersList.length > 0) {
         this.getEntities();
@@ -114,7 +113,7 @@ export class ProductListComponent implements OnInit {
    * Sets show loading screen
    */
   setShowLoadingScreen() {
-    this.filtersStore.pipe(select(fromPSState.getProductListLoadingScreen)).subscribe(showState => {
+    this.filtersStore.pipe(select(fromPSState.getProductListLoadingScreen)).subscribe((showState) => {
       this.showLoadingScreen = showState;
     });
   }
@@ -178,7 +177,7 @@ export class ProductListComponent implements OnInit {
     // dispacth the selected element
     this.dispatchSelectedElement({
       ...preselectRowData,
-      index: editProductIndex
+      index: editProductIndex,
     });
 
     if (editProductIndex <= this.middleAditionalIndex) {
@@ -209,7 +208,7 @@ export class ProductListComponent implements OnInit {
   private dispatchSelectedElement(selectElement: util.Product) {
     this.productsStore.dispatch(
       fromPSShellAction.selectProduct({
-        selectedProduct: selectElement
+        selectedProduct: selectElement,
       })
     );
   }
@@ -218,7 +217,7 @@ export class ProductListComponent implements OnInit {
    * Gets entities
    */
   private getEntities() {
-    this.filtersStore.pipe(select(fromPSState.getFilters)).subscribe(store => {
+    this.filtersStore.pipe(select(fromPSState.getFilters)).subscribe((store) => {
       const enableToLoadProducts =
         !this.validationLoadData.firstTimeEdit ||
         !this.editProduct ||
@@ -318,11 +317,11 @@ export class ProductListComponent implements OnInit {
         }
         store.dispatch(
           fromPSShellAction.loadProductsSuccess({
-            lastLoadedProducts: entities
+            lastLoadedProducts: entities,
           })
         );
         return entities;
-      }
+      },
     });
   }
 

@@ -26,6 +26,14 @@ export default class CallbackHandler {
     this.invokeInput(Constants.CALLBACK.createWorkspaceCallback, data);
   }
 
+  static invokeToggleForegroundCanvasCallback(visible: boolean) {
+    CallbackHandler.invoke({
+      type: 'switchCanvas',
+      name: 'foregroundCanvasCallback',
+      data: { visibleForegroundCanvas: visible },
+    });
+  }
+
   static invokeCalibrateWorkspaceCallback(data: SaveWorkspaceCallbackData) {
     this.invokeInput(Constants.CALLBACK.calibrateWorkspaceCallback, data);
   }

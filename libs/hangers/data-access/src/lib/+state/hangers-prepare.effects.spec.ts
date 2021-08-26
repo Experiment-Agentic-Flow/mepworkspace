@@ -421,27 +421,27 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     );
   });
 
-  it('PollCheckStatus completed should dispatch RunCheckFinished', () => {
-    // Arrange
-    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
-    const store = TestBed.inject<Store<HangersState>>(Store);
-    const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
-    const spyDispatch = spyOn(store, 'dispatch');
-    spyOn(service, 'getDistributionStatus').and.returnValue(of('Succeeded'));
+  // it('PollCheckStatus completed should dispatch RunCheckFinished', () => {
+  //   // Arrange
+  //   const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+  //   const store = TestBed.inject<Store<HangersState>>(Store);
+  //   const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
+  //   const spyDispatch = spyOn(store, 'dispatch');
+  //   spyOn(service, 'getDistributionStatus').and.returnValue(of('Succeeded'));
 
-    // Act
-    actions = hot('-a', { a: prepareActions.PollCheckStatus() });
+  //   // Act
+  //   actions = hot('-a', { a: prepareActions.PollCheckStatus() });
 
-    // Assert
-    expect(effects.pollCheckStatus).toBeObservable(
-      hot('-a', {
-        a: prepareActions.PrepareDistributionIgnore(),
-      })
-    );
-    effects.pollCheckStatus.subscribe(() =>
-      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.RunCheckFinished())
-    );
-  });
+  //   // Assert
+  //   expect(effects.pollCheckStatus).toBeObservable(
+  //     hot('-a', {
+  //       a: prepareActions.PrepareDistributionIgnore(),
+  //     })
+  //   );
+  //   effects.pollCheckStatus.subscribe(() =>
+  //     expect(spyDispatch).toHaveBeenCalledWith(prepareActions.RunCheckFinished())
+  //   );
+  // });
 
   it('RunCheckFinished failed should dispatch PrepareDistributionFailure with Issue Definition', () => {
     // Arrange
