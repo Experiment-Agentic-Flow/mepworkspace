@@ -37,7 +37,6 @@ import {
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
 import { TicksheetTotalsComponent } from '../../components/ticksheet-totals/ticksheet-totals.component';
 import {
-  IMEPCanvas,
   CanvasCommand,
   TOOL_TYPE,
   COMMAND,
@@ -45,7 +44,6 @@ import {
   CanvasCommandRequest,
   KEY_BINDING_ACTION,
   initialTakeoffState,
-  MEPCanvas,
   CANVAS_CALLBACK
 } from '@hcworkspace/data-models/estimate-models';
 import { By } from '@angular/platform-browser';
@@ -58,6 +56,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { InstructionsService } from '../../services/instructions.service';
 import { Canvas } from 'fabric/fabric-impl';
 import { StateService as CanvasStateService } from '@hcworkspace/canvas'
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -90,7 +89,7 @@ describe('TakeoffComponent', () => {
   let component: TakeoffComponent;
   let fixture: ComponentFixture<TakeoffComponent>;
 
-  let MEPCanvasStub: IMEPCanvas;
+  let MEPCanvasStub: CanvasManager;
   let mockDrawings;
   let toolsServiceStub: ToolsService;
   let takeoffFacadeStub: TakeoffFacade;
@@ -244,7 +243,7 @@ describe('TakeoffComponent', () => {
     showScaleInstructions$() {}
   };
 
-  MEPCanvasStub = {
+  MEPCanvasStub = <any>{
     clearSelection: () => null,
     init: () => true,
     setViewport: () => null,
@@ -355,8 +354,10 @@ describe('TakeoffComponent', () => {
     enableDimensionTool$: of(true),
     enableHighlighterTool$: of(true),
     enableRectangularWorkspaceTool$: of(true),
+    enablePolygonWorkspaceTool$: of(true),
+    enableManualCountTool$: of(true),
+    enableLengthTool$: of(true),
     lcFeatures$: of(true),
-    newCanvasFramework$: of(true),
   };
 
   beforeEach(async(() => {
@@ -408,7 +409,7 @@ describe('TakeoffComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-        { provide: MEPCanvas, useValue: MEPCanvasStub },
+        { provide: CanvasManager, useValue: MEPCanvasStub },
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },

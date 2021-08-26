@@ -14,6 +14,7 @@ export interface IEnvironment {
     readonly aptrinsicKey: string;
     readonly productSKUs: Array<Product>;
     readonly trialproductSKUs: Array<Product>;
+    readonly trimbleConnectEnvironment: string;
     readonly regionLocales: LocalesRecord;
     readonly features: IEnvironmentFeatures;
 
@@ -24,6 +25,7 @@ export interface IEnvironment {
     readonly authorizationURI: string;
     readonly azureSignalRConnectionInfoURI: string;
     readonly closeoutURI: string;
+    readonly connectURI: string;
     readonly connectEcomURI: string;
     readonly consumerURI: string;
     readonly contactsURI: string;
@@ -77,6 +79,9 @@ interface IEnvironmentFeatures {
     showOnDrawing: boolean;
     polarModeSettings: boolean;
     symbolPoints: boolean;
+    polygonWorkspaceTool: boolean;
+    manualCountTool: boolean;
+    lengthTool: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -94,6 +99,7 @@ export class IEnvironmentTest implements IEnvironment {
     aptrinsicKey = null;
     productSKUs = null;
     trialproductSKUs = null;
+    trimbleConnectEnvironment = null;
     regionLocales = null;
     features = null;
 
@@ -104,6 +110,7 @@ export class IEnvironmentTest implements IEnvironment {
     authorizationURI = null;
     azureSignalRConnectionInfoURI = null;
     closeoutURI = null;
+    connectURI = null;
     connectEcomURI = null;
     consumerURI = null;
     contactsURI = null;

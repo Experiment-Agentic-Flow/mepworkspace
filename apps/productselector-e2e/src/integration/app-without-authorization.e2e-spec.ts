@@ -6,8 +6,8 @@ import { AppPage } from '../support/app.po';
 import { browser, by, element } from 'protractor';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 
-const valveCategory = 'valve';
-const pumpCategory = 'pump';
+const valvesOpenMode = 'forvalves';
+const pumpsOpenMode = 'forpumps';
 const classAttribute = 'class';
 const browserWaitHelper = new BrowserWaitHelper();
 
@@ -21,7 +21,7 @@ describe('Product Selector Without Authorization', async () => {
 
   describe('Valve category', async () => {
     beforeAll(async () => {
-      await page.navigateTo('', valveCategory);
+      await page.navigateTo('', valvesOpenMode);
       await browser.waitForAngular();
       await browser.driver.sleep(sleepTime);
     });
@@ -52,7 +52,7 @@ describe('Product Selector Without Authorization', async () => {
 
   describe('Pump category', async () => {
     beforeAll(async () => {
-      await page.navigateTo('', pumpCategory);
+      await page.navigateTo('', pumpsOpenMode);
       await browser.waitForAngular();
       await browser.driver.sleep(sleepTime);
     });

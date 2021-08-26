@@ -1,5 +1,4 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-
 import { EstimateGridComponent } from './estimate-grid.component';
 import { of } from 'rxjs';
 import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -8,9 +7,10 @@ import { Currency } from '@hcworkspace/utils-common';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { By } from '@angular/platform-browser';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CreateEstimateComponent } from '../create-estimate/create-estimate.component';
+import { StateService } from '../../application-services/state.service';
 
 describe('EstimateGridComponent', () => {
   const gridConfigFactoryStub = {
@@ -88,14 +88,20 @@ describe('EstimateGridComponent', () => {
     get loaded$() {
       return of();
     },
+    selectEstimate() {},
   };
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [EstimateGridComponent, MockComponent(MEPGridComponent), MockComponent(CreateEstimateComponent)],
       providers: [
         { provide: EstimateGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        {
+          provide: StateService,
+          useFactory: () => MockService(StateService, { resetUnassignedScheduleItems() {}, resetLastUserWbsNode() {} }),
+        },
       ],
     }).compileComponents();
   });
@@ -104,6 +110,17 @@ describe('EstimateGridComponent', () => {
     const fixture = TestBed.createComponent(EstimateGridComponent);
     const component = fixture.componentInstance;
     expect(component).toBeTruthy();
+  });
+
+  it('should set featureWBS with value retrieved from the state service', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(true);
+
+    const fixture = TestBed.createComponent(EstimateGridComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.featureWbs).toBeTruthy();
   });
 
   describe('OnContentReady', () => {
@@ -129,6 +146,9 @@ describe('EstimateGridComponent', () => {
       const service: EstimatesFacade = TestBed.inject(EstimatesFacade);
       spyOnProperty(service, 'allEstimates$').and.returnValue(of([]));
       spyOnProperty(service, 'loaded$').and.returnValue(of(true));
+
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.featureWBS$ = of(false);
 
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
@@ -159,6 +179,10 @@ describe('EstimateGridComponent', () => {
       const service: EstimatesFacade = TestBed.inject(EstimatesFacade);
       spyOnProperty(service, 'allEstimates$').and.returnValue(of(estimates));
       spyOnProperty(service, 'loaded$').and.returnValue(of(true));
+
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.featureWBS$ = of(false);
+
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -199,6 +223,61 @@ describe('EstimateGridComponent', () => {
       component.onActionItemClicked('create');
 
       expect(addSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onRowDblClick()', () => {
+    it('should select an estimate when user double clicks and call resetLastUserWbsNode() if featureWbs is true', () => {
+      const expectedEstimateid = 'testId';
+      const fakeEvent = { data: { id: expectedEstimateid } };
+
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+      const selectEstimateSpy = spyOn(estimatesFacade, 'selectEstimate').and.callFake(() => {});
+
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.featureWBS$ = of(true);
+      spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
+      spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => {});
+
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onRowDblClick(fakeEvent);
+
+      expect(stateService.resetUnassignedScheduleItems).toHaveBeenCalled();
+      expect(selectEstimateSpy).toHaveBeenCalledWith(expectedEstimateid);
+      expect(stateService.resetLastUserWbsNode).toHaveBeenCalled();
+    });
+
+    it('should select an estimate when user double clicks and not call resetLastUserWbsNode() if featureWbs is false', () => {
+      const expectedEstimateid = 'testId';
+      const fakeEvent = { data: { id: expectedEstimateid } };
+
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+      const selectEstimateSpy = spyOn(estimatesFacade, 'selectEstimate').and.callFake(() => {});
+
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.featureWBS$ = of(false);
+      const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
+      const resetUnassignedScheduleItemsSpy = spyOn(
+        stateService,
+        'resetUnassignedScheduleItems'
+      ).and.callFake(() => {});
+
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onRowDblClick(fakeEvent);
+
+      expect(resetUnassignedScheduleItemsSpy).toHaveBeenCalled();
+      expect(selectEstimateSpy).toHaveBeenCalledWith(expectedEstimateid);
+      expect(resetLastUserWbsNodeSpy).not.toHaveBeenCalledWith();
     });
   });
 });

@@ -6,11 +6,10 @@ import { Component, OnInit } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import * as fromESShellAction from './../+state/elementselector-shell.actions';
-import * as util from '@hcworkspace/teklamep/elementselector/util';
 import * as fromESState from '../+state/elementselector-shell.reducer';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
 import { SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
@@ -19,7 +18,7 @@ import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsigh
 @Component({
   selector: 'hcworkspace-element-selector-shell',
   templateUrl: './element-selector-shell.component.html',
-  styleUrls: ['./element-selector-shell.component.scss']
+  styleUrls: ['./element-selector-shell.component.scss'],
 })
 export class ElementSelectorShellComponent implements OnInit {
   primaryButtonTextName: string;
@@ -32,7 +31,7 @@ export class ElementSelectorShellComponent implements OnInit {
   numberOfColumns: number;
   currentError: string;
   parsedValue: string;
-  isPipeSelector: boolean;
+  isFlowpathSelector: boolean;
   selectedManufacturerName: string;
   selectedProductLineName: string;
   selectedProperties: SelectedItem[];
@@ -62,8 +61,8 @@ export class ElementSelectorShellComponent implements OnInit {
   ngOnInit() {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
-    this.isPipeSelector = UserConfig.Category === UserConfig.OpenMode;
-    
+    this.isFlowpathSelector = OpenMode.ForFlowpaths === UserConfig.OpenMode;
+
     this.setupGainsight();
     this.setPrimaryButtonText();
     this.setTrimbleId();
@@ -82,7 +81,7 @@ export class ElementSelectorShellComponent implements OnInit {
     if (UserConfig.TrimbleIdForEdit) {
       this.storeEditComponent.dispatch(
         fromESShellAction.loadToBeEditedComponent({
-          id: UserConfig.TrimbleIdForEdit
+          id: UserConfig.TrimbleIdForEdit,
         })
       );
     } else {
@@ -94,7 +93,7 @@ export class ElementSelectorShellComponent implements OnInit {
    * Sets the user details and
    */
   private setupGainsight() {
-    this.userInfoStore.pipe(select(fromSharedState.getUserDetails)).subscribe(user => {
+    this.userInfoStore.pipe(select(fromSharedState.getUserDetails)).subscribe((user) => {
       this.identifyService.setupAptrinsic(user, IdentifyService.defaultESAccount);
     });
   }
@@ -103,26 +102,26 @@ export class ElementSelectorShellComponent implements OnInit {
    * Sets selected item
    */
   setSelectedItem() {
-    this.storeSelectedItem.pipe(select(fromESState.getSelectedManufacturer)).subscribe(data => {
+    this.storeSelectedItem.pipe(select(fromESState.getSelectedManufacturer)).subscribe((data) => {
       this.selectedManufacturerName = data;
     });
     this.storeSelectedItem
       .pipe(select(fromESState.getSelectedProductline))
-      .subscribe(data => (this.selectedProductLineName = data));
+      .subscribe((data) => (this.selectedProductLineName = data));
     this.storeSelectedItem
       .pipe(select(fromESState.getSelectedProperties))
-      .subscribe(data => (this.selectedProperties = data));
+      .subscribe((data) => (this.selectedProperties = data));
   }
 
   /**
    * Sets trimble id
    */
   private setTrimbleId() {
-    this.storeTrimbleId.pipe(select(fromESState.getTrimbleId)).subscribe(data => {
+    this.storeTrimbleId.pipe(select(fromESState.getTrimbleId)).subscribe((data) => {
       this.foundTrimbleId = data;
       this.enablePrimaryButton = !!this.foundTrimbleId;
       this.parsedValue = JSON.stringify({
-        trimble_id: this.foundTrimbleId
+        trimble_id: this.foundTrimbleId,
       });
     });
   }
@@ -131,7 +130,7 @@ export class ElementSelectorShellComponent implements OnInit {
    * Sets number of property columns
    */
   private setNumberOfPropertyColumns() {
-    this.storeSelProps.pipe(select(fromESState.getSelectablePropertiesList)).subscribe(data => {
+    this.storeSelProps.pipe(select(fromESState.getSelectablePropertiesList)).subscribe((data) => {
       this.numberOfColumns = data && data.selectablePropertiesHeader ? data.selectablePropertiesHeader.length + 1 : 0;
     });
   }
@@ -140,7 +139,7 @@ export class ElementSelectorShellComponent implements OnInit {
    * Sets error
    */
   private setError() {
-    this.storeError.pipe(select(fromESState.getError)).subscribe(error => {
+    this.storeError.pipe(select(fromESState.getError)).subscribe((error) => {
       if (!error) {
         return;
       }
@@ -170,7 +169,7 @@ export class ElementSelectorShellComponent implements OnInit {
       }
     });
 
-    this.storeError.pipe(select(fromESState.getWarning)).subscribe(warning => {
+    this.storeError.pipe(select(fromESState.getWarning)).subscribe((warning) => {
       // if a warning occurs, the selector will emit the warning, which will be handled by error handling service
       if (!!warning) {
         this.handlerService.toggleWarning(warning);
@@ -197,7 +196,7 @@ export class ElementSelectorShellComponent implements OnInit {
     if (UserConfig.TrimbleIdForEdit) {
       this.primaryButtonTextName = 'edit';
     } else {
-      if (this.isPipeSelector) {
+      if (this.isFlowpathSelector) {
         this.primaryButtonTextName = 'draw';
       } else {
         this.primaryButtonTextName = 'place';
@@ -232,18 +231,18 @@ export class ElementSelectorShellComponent implements OnInit {
   private sendSelectedItemDataToGainsight() {
     let gainsightParameters;
     gainsightParameters = {
-      [AptrinsicService.selectedManufacturer]: this.selectedManufacturerName
+      [AptrinsicService.selectedManufacturer]: this.selectedManufacturerName,
     };
     gainsightParameters = {
       ...gainsightParameters,
-      [AptrinsicService.selectedProductLine]: this.selectedProductLineName
+      [AptrinsicService.selectedProductLine]: this.selectedProductLineName,
     };
-    this.selectedProperties.forEach(prop => {
+    this.selectedProperties.forEach((prop) => {
       let propertyName = prop.property;
       propertyName = propertyName.charAt(0).toUpperCase() + propertyName.slice(1);
       gainsightParameters = {
         ...gainsightParameters,
-        [propertyName]: prop.selectedValue.displayValue
+        [propertyName]: prop.selectedValue.displayValue,
       };
     });
     this.aptrinsicService.aptrinsicTrack(AptrinsicService.selectedElement, gainsightParameters);
@@ -257,7 +256,7 @@ export class ElementSelectorShellComponent implements OnInit {
   private sendErrorHandlingInfo(info: string, type: string) {
     this.aptrinsicService.aptrinsicTrack(AptrinsicService.tagErrorEvent, {
       [AptrinsicService.tagType]: type,
-      [AptrinsicService.tagInfo]: info
+      [AptrinsicService.tagInfo]: info,
     });
   }
 }

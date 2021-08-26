@@ -853,34 +853,24 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('duplicate audit trail item button', () => {
-    it('should be disabled if no rows are selected', () => {
+    it('should ONLY be enabled when a single rows is selected', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
       fixture.detectChanges();
 
-      let buttonIsDisabled = false;
-      const item = component.gridOptions.toolbarOptions.items.find(x => x.template === 'duplicateAction');
-      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
-      fixture.detectChanges();
+      const disabledStates = [];
+      const duplicateButton = component.gridOptions.toolbarOptions.items.find(x => x.template === 'duplicateAction');
+      duplicateButton.disableItem$.subscribe((disabled) => (disabledStates.push(disabled)));
 
-      expect(buttonIsDisabled).toBeTruthy();
-    });
-
-    it('should enable if grid row selected while list has more than one item', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
-      fixture.detectChanges();
-
-      let buttonIsDisabled = false;
-      const item = component.gridOptions.toolbarOptions.items.find(x => x.template === 'duplicateAction');
-      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{}] });
-      fixture.detectChanges();
-
-      expect(buttonIsDisabled).toBeFalsy();
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1'}, { id: '2'}] });
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1'}] });
+      
+      expect(disabledStates).toEqual([
+        true, // empty selection (default)
+        true,  // multiple rows
+        false, // single row
+      ]);
     });
 
     it('should provide a translated tooltip of duplicate button while items selected', () => {
@@ -947,29 +937,28 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(isVisible).toBeFalsy();
     });
 
-    it('should call duplicateEstimate() on the duplicate audit trail item button click', () => {
+    it('should emit the selected rows when clicked', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
+      const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }]
       component.dataSource = new DataSource({
         store: {
           type: 'array',
           key: 'id',
-          data: [<any>{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }],
+          data: mockData,
         },
       });
-      component.isAlive = false;
-      component.hasGraphicalTakeoff = false;
       const stateService = TestBed.inject(StateService);
       stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
       fixture.detectChanges();
 
-      const duplicateSpy = spyOn(component, 'duplicateEstimate');
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '123456' }] });
+      component.duplicateSelectedRowClicked.emit = jasmine.createSpy('emit');
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1', quantity: 10 }] });
       const item = component.gridOptions.toolbarOptions.items.find(x => x.template === 'duplicateAction');
       item.itemClicked(undefined);
       fixture.detectChanges();
 
-      expect(duplicateSpy).toHaveBeenCalled();
+      expect(component.duplicateSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 });
     });
   });
 

@@ -55,6 +55,7 @@
     "searchByDrawingName": "Search by drawing name",
     "nextTakeOff": "Next: Begin Takeoff",
     "uploaded": "Uploaded",
+    "editDrawingName": "Failed to update the drawing name to ",
     "deleteDrawing": "Delete drawing",
     "cannotDeleteHeader": "Unable to delete drawing",
     "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",

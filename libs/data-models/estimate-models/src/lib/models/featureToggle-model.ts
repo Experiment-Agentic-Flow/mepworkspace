@@ -40,6 +40,9 @@ export interface IFeatureToggle {
   TruEst_LC_ShowOnDrawing: boolean;
   TruEst_LC_PolarMode: boolean;
   TruEst_LC_SymbolPoints: boolean;
+  TruEst_LC_PolygonWorkspace: boolean;
+  TruEst_LC_ManualCountAnnotation: boolean;
+  TruEst_LC_LengthAnnotation: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -53,7 +56,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Schedule_Items: boolean;
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_TakeoffListMgmt: boolean;
-  TruEst_NewCanvasFramework: boolean;
   TruEst_NewTakeoff: boolean;
   TruEst_ProjectAttachments: boolean;
   TruEst_Dev_SetCountLength: boolean;
@@ -88,6 +90,9 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_ShowOnDrawing: boolean;
   TruEst_LC_PolarMode: boolean;
   TruEst_LC_SymbolPoints: boolean;
+  TruEst_LC_PolygonWorkspace: boolean;
+  TruEst_LC_ManualCountAnnotation: boolean;
+  TruEst_LC_LengthAnnotation: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -101,7 +106,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Schedule_Items: false,
   TruEst_Takeoff_FullPricing: false,
   TruEst_TakeoffListMgmt: false,
-  TruEst_NewCanvasFramework: false,
   TruEst_NewTakeoff: false,
   TruEst_ProjectAttachments: false,
   TruEst_Dev_SetCountLength: false,
@@ -135,5 +139,8 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_RectangularWorkspace: false,
   TruEst_LC_ShowOnDrawing: false,
   TruEst_LC_PolarMode: false,
-  TruEst_LC_SymbolPoints: false
+  TruEst_LC_SymbolPoints: false,
+  TruEst_LC_PolygonWorkspace: false,
+  TruEst_LC_ManualCountAnnotation: false,
+  TruEst_LC_LengthAnnotation: false,
 };

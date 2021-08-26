@@ -9,19 +9,20 @@ import { environment } from '../../environments/environment';
   providedIn: 'root',
 })
 export class CanvasStateService extends StateService {
-  newCanvasFramework$: Observable<boolean>;
   lcFeatures$: Observable<boolean>;
   enableCopyPasteAnnotations$: Observable<boolean>;
   enableDimensionTool$: Observable<boolean>;
   enableHighlighterTool$: Observable<boolean>;
   enableRectangularWorkspaceTool$: Observable<boolean>;
+  enablePolygonWorkspaceTool$: Observable<boolean>;
+  enableManualCountTool$: Observable<boolean>;
+  enableLengthTool$: Observable<boolean>;
 
   constructor(private licenseFacade: LicenseFacade) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
 
-    this.newCanvasFramework$ = featureFlagData$.pipe(map((data) => data.TruEst_NewCanvasFramework));
     this.lcFeatures$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.enableCopyPasteAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_CopyPasteAnnotations || environmentFeatures.copyPasteAnnotations)
@@ -34,6 +35,15 @@ export class CanvasStateService extends StateService {
     );
     this.enableRectangularWorkspaceTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_RectangularWorkspace || environmentFeatures.rectangularWorkspaceTool)
+    );
+    this.enablePolygonWorkspaceTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_PolygonWorkspace || environmentFeatures.polygonWorkspaceTool)
+    );
+    this.enableManualCountTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_ManualCountAnnotation || environmentFeatures.manualCountTool)
+    );
+    this.enableLengthTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_LengthAnnotation || environmentFeatures.lengthTool)
     );
   }
 }

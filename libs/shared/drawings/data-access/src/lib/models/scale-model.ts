@@ -1,4 +1,4 @@
-import { UnitOfMeasure } from "./uom-model";
+import { UnitOfMeasure } from "@hcworkspace/data-models/estimate-models";
 
 export interface Scale {
   id:string,
@@ -7,8 +7,10 @@ export interface Scale {
   name?:string,
   screenLength?:number,
   screenUoM?: UnitOfMeasure,
+  screenUnitType?:string;
   drawingLength?:number,
   drawingUoM?:UnitOfMeasure,
+  drawingUnitType?:string;
   order?: number,
   scaleType?:any
 }

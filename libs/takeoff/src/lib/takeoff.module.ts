@@ -35,7 +35,6 @@ import { ContentSearchDialogComponent } from './components/content-search-dialog
 
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { ContentDataModule } from '@hcworkspace/content-data';
-import { MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -90,7 +89,7 @@ export const ticksheetRoutes: Route[] = [
     TakeoffInstructComponent,
     AddTakeoffComponent,
   ],
-  providers: [SettingsService, MEPCanvasProvider],
+  providers: [SettingsService],
   exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent],
 })
 export class TakeoffModule {}

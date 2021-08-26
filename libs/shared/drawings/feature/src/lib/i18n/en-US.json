@@ -45,6 +45,7 @@
     "uploaded": "Uploaded",
     "uploadDrawing": "Upload Drawing",
     "dateFormat": "MM/dd/yyyy",
-    "search": "Search"
+    "search": "Search",
+    "drawingNameRequired": "Drawing name is required"
   }
 }

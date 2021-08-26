@@ -60,8 +60,6 @@
               "node_modules/jquery/dist/jquery.min.js",
               "node_modules/lodash/lodash.min.js",
               "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js",
-              "node_modules/fabric/dist/fabric.min.js",
-              "canvaslib/dist/mep.canvas.js",
               "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
             ],
             "stylePreprocessorOptions": {
@@ -796,7 +794,7 @@
             "aot": false,
             "assets": ["apps/livecountcustomelements/src/assets"],
             "styles": ["apps/livecountcustomelements/src/styles.scss"],
-            "scripts": ["canvaslib/dist/mep.canvas.js"],
+            "scripts": [],
             "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
           },
           "configurations": {
@@ -4887,9 +4885,7 @@
               "node_modules/ngx-extended-pdf-viewer/assets/pdf.js",
               "node_modules/ngx-extended-pdf-viewer/assets/viewer.js",
               "node_modules/lodash/lodash.min.js",
-              "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js",
-              "node_modules/fabric/dist/fabric.min.js",
-              "canvaslib/dist/mep.canvas.js"
+              "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js"
             ],
             "stylePreprocessorOptions": {
               "includePaths": ["apps/contentbrowser/src/styles"]
@@ -6162,6 +6158,66 @@
             "karmaConfig": "libs/shared/drawings/ui/karma.conf.js"
           },
           "outputs": ["testreports/shared-drawings-ui"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-projects-data-access": {
+      "projectType": "library",
+      "root": "libs/hcui/projects/data-access",
+      "sourceRoot": "libs/hcui/projects/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/projects/data-access/tsconfig.lib.json",
+              "libs/hcui/projects/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/projects/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/projects/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/projects/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/projects/data-access/karma.conf.js"
+          },
+          "outputs": ["testreports/hcui-projects-data-access"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-projects-model": {
+      "projectType": "library",
+      "root": "libs/hcui/projects/model",
+      "sourceRoot": "libs/hcui/projects/model/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/hcui/projects/model/tsconfig.lib.json", "libs/hcui/projects/model/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/hcui/projects/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/projects/model/src/test.ts",
+            "tsConfig": "libs/hcui/projects/model/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/projects/model/karma.conf.js"
+          }
         }
       },
       "schematics": {
