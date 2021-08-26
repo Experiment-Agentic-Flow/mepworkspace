@@ -103,6 +103,11 @@ const getIndustry = createSelector(getSelectedEstimate, getLoaded, (estimate: Es
   return selectedEstimateIndustry;
 });
 
+const getWbsTreeList = createSelector(getSelectedEstimate, getLoaded, (estimate: Estimate, isLoaded) => {
+  const selectedEstimateWbsTreeList = isLoaded && estimate ? estimate.workBreakdownTreeList : null;
+  return selectedEstimateWbsTreeList;
+});
+
 export const estimatesQuery = {
   getLoaded,
   getError,
@@ -122,5 +127,6 @@ export const estimatesQuery = {
   getCurrentStatus,
   getCurrentLaborUnits,
   getRegion,
-  getIndustry
+  getIndustry,
+  getWbsTreeList
 };

@@ -4,12 +4,11 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, Effect, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { combineLatest, of } from 'rxjs';
-import { map, mergeMap, mapTo, catchError, switchMap } from 'rxjs/operators';
+import { map, mergeMap, mapTo, catchError, switchMap, withLatestFrom, take } from 'rxjs/operators';
 import { EstimatesState } from './estimates.reducer';
 import { EstimateService } from '../services/estimate.service';
 
 import {
-  LoadEstimates,
   EstimatesLoaded,
   EstimatesLoadError,
   EstimatesActionTypes,
@@ -39,28 +38,59 @@ import {
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Tier, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
 import { Action } from '@ngrx/store';
-import { WorkBreakdownTree } from '../models';
+import { StateService } from '../application-services/state.service';
+import { WorkBreakdownTree } from '../models/workbreakdown-tree';
 
 @Injectable()
 export class EstimatesEffects {
-  @Effect()
-  loadEstimates$ = this.dataPersistence.fetch(EstimatesActionTypes.LoadEstimates, {
-    run: (a: LoadEstimates, state: EstimatesState) => {
-      const service = a.isNewEstimatesFeatureEnabled ? this.estimateDataService : this.estimateService;
-      return service.getEstimates().pipe(
-        map((data) => {
-          return new EstimatesLoaded(data);
-        })
-      );
-    },
-    onError: (action: LoadEstimates, error) => {
-      console.error('Estimates Loaded Error', error);
-      this.apiErrorRaise(error, 'LoadEstimates');
-      return new EstimatesLoadError(error);
-    },
-  });
+  loadEstimates$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimatesActionTypes.LoadEstimates),
+      withLatestFrom(this.stateService.featureProWBS$, this.stateService.featureProFixedWBS$),
+      switchMap(([payload, isProWbsFeatureEnabled, isProFixedWbsEnabled]) => {
+        const service = payload.isNewEstimatesFeatureEnabled ? this.estimateDataService : this.estimateService;
+
+        return service.getEstimates().pipe(
+          map((estimatesList) => {
+            if (isProWbsFeatureEnabled) {
+              estimatesList.forEach((estimate) => {
+                const wbsFilter: WbsTreeFilter = {
+                  industry: estimate.industry,
+                  region: estimate.region,
+                  tier: Tier.Base, // existing estimates are only Base
+                };
+
+                this.stateService
+                  .getReferenceDataByFilter(wbsFilter)
+                  .pipe(take(1))
+                  .subscribe((wbsReferenceTrees) => {
+                    if (estimate.workBreakdownTreeList.length === 0) {
+                      const correspondingRefTrees = wbsReferenceTrees.map((wbsTree) => {
+                        return <WorkBreakdownTree>{
+                          id: wbsTree.treeId,
+                          name: wbsTree.treeName,
+                          color: wbsTree.color,
+                        };
+                      });
+                      estimate.workBreakdownTreeList = [...estimate.workBreakdownTreeList, ...correspondingRefTrees];
+                    }
+                  });
+              });
+            }
+
+            return new EstimatesLoaded(estimatesList);
+          }),
+          catchError((error) => {
+            console.error('Estimates Loaded Error', error);
+            this.apiErrorRaise(error, 'LoadEstimates');
+            return of(new EstimatesLoadError(error));
+          })
+        );
+      })
+    )
+  );
 
   @Effect()
   loadThumbNails$ = this.dataPersistence.fetch(EstimatesActionTypes.FetchThumbNails, {
@@ -237,7 +267,8 @@ export class EstimatesEffects {
     private estimatesFacade: EstimatesFacade,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private actions$: Actions<EstimatesAction>
+    private actions$: Actions<EstimatesAction>,
+    private stateService: StateService
   ) {}
 
   errorMessage = { customText: '', error: '' };
