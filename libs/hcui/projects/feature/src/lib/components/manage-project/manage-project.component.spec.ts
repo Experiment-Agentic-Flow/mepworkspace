@@ -4,17 +4,17 @@ import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { CreateProjectComponent } from './create-project.component';
+import { ManageProjectComponent } from './manage-project.component';
 import { By } from '@angular/platform-browser';
 
-describe('CreateProjectComponent', () => {
-  let component: CreateProjectComponent;
-  let fixture: ComponentFixture<CreateProjectComponent>;
+describe('ManageProjectComponent', () => {
+  let component: ManageProjectComponent;
+  let fixture: ComponentFixture<ManageProjectComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
-      declarations: [ CreateProjectComponent ],
+      declarations: [ ManageProjectComponent ],
       providers: [
         {
           provide: TRANSLOCO_CONFIG,
@@ -26,7 +26,7 @@ describe('CreateProjectComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(CreateProjectComponent);
+    fixture = TestBed.createComponent(ManageProjectComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

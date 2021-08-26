@@ -8,6 +8,8 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { ProjectsFacade } from  '@hcworkspace/hcui/projects/data-access';
+import { BehaviorSubject } from 'rxjs';
+import { Project } from '../../../../../model/src/lib/models/project';
 
 @Component({
   selector: 'mep-projects',
@@ -19,9 +21,12 @@ export class ProjectsComponent implements OnInit {
   alive = true;
   hasProjects = true;
   gridOptions: MEPGridOptions;
-  isCreateProjectPopUpVisible: boolean;
+  isManageProjectPopUpVisible: boolean;
   isDataLoaded = false;
   isNewEstimatesFeatureEnabled = false;
+  isNewProject: boolean;
+  selectedProject: Project;
+  toolbarItemDisabled$ = new BehaviorSubject(true);
 
   constructor(
     private translocoService: TranslocoService,
@@ -62,6 +67,10 @@ export class ProjectsComponent implements OnInit {
       },
       {
         ...defaultEditToolbarItem,
+        disableItem$: this.toolbarItemDisabled$,
+        itemClicked: (e) => {
+          this.editProject();
+        },
       },
      {
         ...defaultDropDownButtonItem,
@@ -72,7 +81,9 @@ export class ProjectsComponent implements OnInit {
             id: "projectMenuItem",
             text: this.getProjectText(),
             itemClicked: (e) => {
-              this.isCreateProjectPopUpVisible = true;
+              this.clearSelectedItem();
+              this.isNewProject = true;
+              this.isManageProjectPopUpVisible = true;
             }
           },
           {
@@ -103,7 +114,27 @@ export class ProjectsComponent implements OnInit {
     return this.translocoService.translate('projects.estimate');
   }
 
-  onCloseCreateProjectPopup() {
-    this.isCreateProjectPopUpVisible = false;
+  onCloseManageProjectPopup() {
+    this.isManageProjectPopUpVisible = false;
+  }
+
+  editProject() {
+    this.isNewProject = false;
+    this.isManageProjectPopUpVisible = true;
+    console.log("projects.component.ts:",this.selectedProject);
+  }
+
+  onProjectSelected(project: Project[]) {
+    if (project?.length > 0) {
+      this.selectedProject = project[0];
+      this.toolbarItemDisabled$.next(false);
+    } else {
+      this.clearSelectedItem();
+    }
+  }
+
+  clearSelectedItem() {
+    this.selectedProject = undefined;
+    this.toolbarItemDisabled$.next(true);
   }
 }

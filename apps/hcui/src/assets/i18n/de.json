@@ -112,9 +112,11 @@
   },
   "projects": {
     "create": "Erstellen",
+    "save": "Speichern",
     "project": "Projekt",
     "estimate": "Offerte",
     "createProject": "Projekt erstellen",
+    "editProject": "Projekt bearbeiten",
     "projectNameLabel": "Name",
     "projectNamePlaceholder": "Name eingeben",
     "projectNameRequired": "Name ist erforderlich",
@@ -123,7 +125,8 @@
     "startDate": "Startdatum",
     "endDate": "Enddatum",
     "dateDisplayFormat": "dd.MM.yyyy",
-    "datePlaceholder": "TT.MM.JJJJ"
+    "datePlaceholder": "TT.MM.JJJJ",
+    "saveProjectFailed": "Projekt konnte nicht gespeichert werden"
   },
   "menu": {
     "drawings": "Zeichnungen",
