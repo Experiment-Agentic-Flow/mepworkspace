@@ -15,11 +15,13 @@ describe('SliderPanelComponent', () => {
   let component: SliderPanelComponent;
   let fixture: ComponentFixture<SliderPanelComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [SliderPanelComponent, CdkTrapFocusStubDirective, MockDirective(SpinnerDirective)],
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        declarations: [SliderPanelComponent, CdkTrapFocusStubDirective, MockDirective(SpinnerDirective)],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SliderPanelComponent);
@@ -107,9 +109,9 @@ describe('SliderPanelComponent', () => {
       const component = testFixture.componentInstance;
       component.showMepBusy = true;
       testFixture.detectChanges();
-      
+
       const spinner = testFixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-  
+
       expect(spinner.mepSpinner).toBeTruthy();
     }));
 
@@ -118,9 +120,9 @@ describe('SliderPanelComponent', () => {
       const component = testFixture.componentInstance;
       component.mepBusySize = 'large';
       testFixture.detectChanges();
-      
+
       const spinner = testFixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-  
+
       expect(spinner.mepSpinnerSize).toEqual('large');
     });
 
@@ -129,32 +131,59 @@ describe('SliderPanelComponent', () => {
       const component = testFixture.componentInstance;
       component.mepBusyPosition = 'top';
       testFixture.detectChanges();
-      
+
       const spinner = testFixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-  
+
       expect(spinner.mepSpinnerPosition).toEqual('top');
     });
-
   });
 
- it('should show the panel when the slider view has initialized when the panel is set to open', async() => {
-      const testFixture = TestBed.createComponent(SliderPanelComponent);
-      const component = testFixture.componentInstance;
-      component.isOpen = true;
-      component.ngAfterViewInit();
-      testFixture.detectChanges();
+  it('should ONLY show the panel after the slider has been initialized for the first time when configured as open', async () => {
+    const testFixture = TestBed.createComponent(SliderPanelComponent);
+    const component = testFixture.componentInstance;
+    component.isOpen = true;
 
-      const panel = testFixture.debugElement.query(By.css('#sidePanel')).nativeElement as HTMLDivElement;
-      expect(panel.classList).toContain('open');
+    let panel = testFixture.debugElement.query(By.css('#sidePanel')).nativeElement as HTMLElement;
+    expect(panel.classList).not.toContain('open');
+
+    testFixture.detectChanges();
+
+    panel = testFixture.debugElement.query(By.css('#sidePanel')).nativeElement as HTMLElement;
+    expect(panel.classList).toContain('open');
   });
 
-  it('should NOT show the panel when the slider until the view has initialized when the panel is set to open', async() => {
+  it('should close the panel when input changes from open to closed', () => {
     const testFixture = TestBed.createComponent(SliderPanelComponent);
     const component = testFixture.componentInstance;
     component.isOpen = true;
     testFixture.detectChanges();
 
-    const panel = testFixture.debugElement.query(By.css('#sidePanel')).nativeElement as HTMLDivElement;
+    component.ngOnChanges({ isOpen: { currentValue: false } });
+    testFixture.detectChanges();
+
+    const panel = testFixture.debugElement.query(By.css('#sidePanel')).nativeElement as HTMLElement;
     expect(panel.classList).not.toContain('open');
-});
+  });
+
+  it('should open the panel when input changes from closed to open', () => {
+    const testFixture = TestBed.createComponent(SliderPanelComponent);
+    const component = testFixture.componentInstance;
+    component.isOpen = false;
+    testFixture.detectChanges();
+
+    component.ngOnChanges({ isOpen: { currentValue: true } });
+    testFixture.detectChanges();
+
+    const panel = testFixture.debugElement.query(By.css('#sidePanel')).nativeElement as HTMLElement;
+    expect(panel.classList).toContain('open');
+  });
+
+  it('should ignore changes to open the panel when the panel has not yet been initialized', () => {
+    const testFixture = TestBed.createComponent(SliderPanelComponent);
+    const component = testFixture.componentInstance;
+    component.ngOnChanges({ isOpen: { currentValue: true, firstChange: true } });
+
+    const panel = testFixture.debugElement.query(By.css('#sidePanel')).nativeElement as HTMLElement;
+    expect(panel.classList).not.toContain('open');
+  });
 });

@@ -55,7 +55,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
   private formInvalidSubject = new BehaviorSubject(false);
   isFormInvalid$ = this.formInvalidSubject.asObservable();
-
   get assemblyDescriptionControl() {
     return this.addTakeoffForm?.get('assemblyDescriptionFormControl');
   }
@@ -139,7 +138,9 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     });
 
     combineLatest([this.stateService.featureWBS$, this.stateService.isManageWbsSliderOpened$])
-      .pipe(takeUntil(this.unsubscribe))
+      .pipe(
+        takeUntil(this.unsubscribe)
+      )
       .subscribe(([featureWBS, isManageWbsSliderOpen]) => {
         this.isWbsEnabled = featureWBS;
         this.addTakeoffForm.addControl('workBreakdown', new FormControl(null));
@@ -241,6 +242,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   }
 
   onManageWbsClicked() {
+    // Remove wbs specific state change as part of https://jira.trimble.tools/browse/HON-10808
     this.stateService.toggleManageWbsSlider(true);
   }
 
