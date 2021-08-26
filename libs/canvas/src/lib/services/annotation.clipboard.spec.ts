@@ -129,12 +129,14 @@ describe('AnnotationClipboard', () => {
     );
     spyOn(annotationObjectStylerStub, 'setSpecialStyle');
 
-    spyOn(cursorEventsProcessor, 'getLastCanvasPointer').and.callFake(() => spyResult.CanvasManager.getLastCanvasPointer);
-
     spyOn(canvasManagerStub, 'bindObjectDecorations');
     spyOn(canvasManagerStub, 'getActiveCanvas').and.callFake(() => fabricCanvasMock);
     spyOn(canvasManagerStub, 'getActiveDrawingScale').and.callFake(() => spyResult.CanvasManager.getActiveDrawingScale);
     spyOn(canvasManagerStub, 'saveObjects');
+
+    spyOn(cursorEventsProcessor, 'getLastCanvasPointer').and.callFake(
+      () => spyResult.CanvasManager.getLastCanvasPointer
+    );
 
     spyOn(ObjectUtils, 'getObjectsOfObject').and.callFake(() => spyResult.ObjectUtils.getObjectsOfObject);
     spyOn(ObjectFactory, 'getActiveProperties').and.callFake(() => spyResult.ObjectFactory.getActiveProperties);
