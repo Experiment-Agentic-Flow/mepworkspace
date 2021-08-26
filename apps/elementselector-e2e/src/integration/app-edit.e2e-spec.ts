@@ -9,8 +9,8 @@ import { using } from 'jasmine-test-cases';
 
 let page: AppPage;
 const browserWaitHelper = new BrowserWaitHelper();
-const pipeCategory = 'flowpath';
-const fittingCategory = 'fittings';
+const flowpathsOpenMode = 'forflowpaths';
+const fittingsOpenMode = 'forfittings';
 const pipeTrimbleId = 'fd89f27f-04e4-4190-a155-7d842c40d9ae';
 const fittingTrimbleId = 'c97a193c-ac0e-4905-bbff-9bd9fc118511';
 const valveTrimbleId = '67cf5854-fbb8-408d-9409-9f7ed9f4a917';
@@ -34,7 +34,7 @@ describe('Element Selector Edit', () => {
 
   describe('Element Selector Edit - fittings category', () => {
     beforeEach(async () => {
-      await page.navigateTo(accessToken, undefined, fittingTrimbleId);
+      await page.navigateTo(accessToken, fittingsOpenMode, fittingTrimbleId);
       await browser.waitForAngular();
       await browser.driver.sleep(defaultTime);
     });
@@ -129,7 +129,7 @@ describe('Element Selector Edit', () => {
 
   describe('Element Selector Edit - pipes category', () => {
     beforeEach(async () => {
-      await page.navigateTo(accessToken, pipeCategory, pipeTrimbleId);
+      await page.navigateTo(accessToken, flowpathsOpenMode, pipeTrimbleId);
       await browser.waitForAngular();
       await browser.driver.sleep(defaultTime);
     });
@@ -189,19 +189,19 @@ describe('Element Selector Edit', () => {
   describe('Element Selector Edit - error handler', () => {
     using
       .cases(
-        [fittingCategory, wrongTrimbleId],
-        [fittingCategory, pipeTrimbleId],
-        [fittingCategory, valveTrimbleId],
-        [fittingCategory, pumpTrimbleId],
-        [pipeCategory, wrongTrimbleId],
-        [pipeCategory, fittingTrimbleId],
-        [pipeCategory, valveTrimbleId],
-        [pipeCategory, pumpTrimbleId]
+        [fittingsOpenMode, wrongTrimbleId],
+        [fittingsOpenMode, pipeTrimbleId],
+        [fittingsOpenMode, valveTrimbleId],
+        [fittingsOpenMode, pumpTrimbleId],
+        [flowpathsOpenMode, wrongTrimbleId],
+        [flowpathsOpenMode, fittingTrimbleId],
+        [flowpathsOpenMode, valveTrimbleId],
+        [flowpathsOpenMode, pumpTrimbleId]
       )
       .it(
         'Test that no property is selected and a warning is shown when given a wrong id',
-        async (category, trimbleId) => {
-          await page.navigateTo(accessToken, category, trimbleId);
+        async (openMode, trimbleId) => {
+          await page.navigateTo(accessToken, openMode, trimbleId);
           await browser.waitForAngular();
           await browser.driver.sleep(defaultTime);
 

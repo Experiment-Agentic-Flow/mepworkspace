@@ -9,6 +9,7 @@ import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 describe('Element Selector Advanced', async () => {
   let page: AppPage;
   let index = 0;
+  const fittingsOpenMode = 'forfittings';
   const defaultTime = 1000;
   const numberOfRepeats = 5;
   const noDataDropdownHeight = 36;
@@ -25,7 +26,6 @@ describe('Element Selector Advanced', async () => {
   const dxItem = 'dx-item dx-list-item';
   const wrongString = 'qyzkw';
   const fontWeightClass = 'font-weight';
-  const dxIcon = 'dx-icon';
   const borderRedClass = 'border-red';
   const treeviewNodeContainer = 'dx-treeview-node-container';
   const dxDropdownEditorActive = 'dx-dropdowneditor-active';
@@ -41,7 +41,7 @@ describe('Element Selector Advanced', async () => {
   });
 
   beforeEach(async () => {
-    await page.navigateTo(accessToken);
+    await page.navigateTo(accessToken, fittingsOpenMode);
     await browser.waitForAngular();
     await browser.driver.sleep(defaultTime);
   });

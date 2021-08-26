@@ -5,7 +5,6 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToolsService, ToolbarComponent } from '@hcworkspace/canvas';
 import {
   CanvasCommand,
-  MEPCanvas,
   TOOL_TYPE,
   COMMAND,
   TOOL_CATEGORY,
@@ -16,6 +15,7 @@ import {
 
 import { SymbolPointsComponent } from './symbol-points.component';
 import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 
 @Component({ selector: 'mep-canvas', template: '' })
 class MepCanvasTestDoubleComponent {
@@ -77,7 +77,7 @@ describe('SymbolPointsComponent', () => {
         MepCanvasTestDoubleComponent
       ],
       providers: [
-        { provide: MEPCanvas, useValue: MEPCanvasStub },
+        { provide: CanvasManager, useValue: MEPCanvasStub },
         { provide: ToolsService, useFactory: () => toolsServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
       ]

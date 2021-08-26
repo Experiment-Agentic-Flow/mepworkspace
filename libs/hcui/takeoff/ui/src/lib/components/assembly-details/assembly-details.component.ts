@@ -117,7 +117,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
 
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     if (this.isCustomizeAssemblyEnabled) {
-      this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar' });
+      this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' });
       this.gridOptions.toolbarOptions.visible = true;
       this.gridOptions.toolbarOptions.items = [
         {
