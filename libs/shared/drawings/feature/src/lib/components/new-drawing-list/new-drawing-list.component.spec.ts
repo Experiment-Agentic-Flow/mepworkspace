@@ -8,6 +8,7 @@ import DataSource from 'devextreme/data/data_source';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
+import { StateService } from '../../application-services/state.service';
 
 describe('NewDrawingListComponent', () => {
   let component: NewDrawingListComponent;
@@ -43,9 +44,14 @@ describe('NewDrawingListComponent', () => {
           data: [{ id: "test" }]
         },
         hoverStateEnabled: false,
+        stateStoring: { storageKey: '' }
       }
     }
   }
+
+  const stateServiceStub = {
+    userId$: of()
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -55,6 +61,7 @@ describe('NewDrawingListComponent', () => {
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: NewDrawingListGridConfig, useFactory: () => scalesGridConfigMock },
         { provide: TranslocoService },
+        { provide: StateService, useFactory: () => stateServiceStub }
       ]
     })
       .compileComponents();
@@ -232,6 +239,21 @@ describe('NewDrawingListComponent', () => {
 
       expect(editDrawingSpy).toHaveBeenCalled();
     });
+  });
+
+  it('should provide a storage key for saving grid state that is unique for the user and the new drawing list grid', () => {
+    const stateservice = TestBed.inject(StateService);
+    stateservice.userId$ = of('user-id-1');
+
+    const fixture = TestBed.createComponent(NewDrawingListComponent);
+    const component = fixture.componentInstance;
+    component.gridOptions.dataSource = <any>{};
+
+    fixture.detectChanges();
+
+    const expectedStorageKey = 'new-drawing-grid-user-state-user-id-1';
+
+    expect(component.gridOptions.stateStoring.storageKey).toEqual(expectedStorageKey);
   });
 
 });

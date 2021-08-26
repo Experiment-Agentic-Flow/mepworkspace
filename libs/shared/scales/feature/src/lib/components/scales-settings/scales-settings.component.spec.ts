@@ -126,6 +126,8 @@ describe('ScalesSettingsComponent', () => {
       drawingUoM: null, category: "Metric"
     }])
 
+    const stateService = TestBed.inject(StateService);
+    stateService.region$ = of('US');
     const fixture = TestBed.createComponent(ScalesSettingsComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();

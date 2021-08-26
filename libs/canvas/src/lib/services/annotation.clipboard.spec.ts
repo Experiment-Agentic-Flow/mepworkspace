@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
 import {
   AnnotationObjectStyler,
   AnnotationsConstants,
@@ -9,12 +8,12 @@ import {
 import { AnnotationClipboard } from './annotation.clipboard';
 import { ClipboardRulesService } from '@hcworkspace/shared/annotations/util';
 import { ToastService } from '@hcworkspace/utils-common';
-import { ObjectFactory } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasManager, ObjectFactory } from '@hcworkspace/shared/canvas-framework/util';
 
 describe('AnnotationClipboard', () => {
   let annotationClipboard: AnnotationClipboard, fabricCanvasMock: fabric.Canvas, ruleResultFactory: RuleResultFactory;
 
-  const canvasManagerStub: IMEPCanvas = <any>{
+  const canvasManagerStub: CanvasManager = <any>{
     getActiveCanvas: () => {},
     getActiveDrawingScale: () => {},
     bindObjectDecorations: () => {},

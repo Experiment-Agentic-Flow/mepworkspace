@@ -5,7 +5,7 @@ import { browserIsElementVisible } from '../../../src/libs/common/utils/browser-
 export class AnnotationHelper {
   endRunButton = element(by.id('btnEndRun'));
   commitRunMenuItem = element(by.id('commitRunMenuItem'));
-  annotationCanvas = element(by.css('[class="canvas-container"]'));
+  annotationCanvas = element(by.id('canvasContainer'));
 
   public async MoveMouseToXYCoordLeftClick(xStart, xEnd, yStart, yEnd) {
     await browser
