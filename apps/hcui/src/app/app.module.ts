@@ -1,5 +1,6 @@
 import { WbsStateApiService } from './module-services/wbs-state.service';
-import { ProjectsStateApiService } from './module-services/project-state.service';
+import { ProjectsDataAccessStateService } from './module-services/project-Data-access-state.service';
+import { ProjectsFeatureStateService } from './module-services/project-feature-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
@@ -153,7 +154,8 @@ import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworksp
 import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
 import { wbsConfig } from './module-configs/wbs.config';
 import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
-import { ProjectsStateService as ProjectsStateServiceInterface } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsStateService as ProjectsDataAccessStateServiceInterface } from '@hcworkspace/hcui/projects/data-access';
+import { StateService as ProjectsFeatureStateServiceInterface } from '@hcworkspace/hcui/projects/feature';
 import { EstimateExportStateService as EstimateExportStateServiceInterface } from './module-services/estimate-export-state.service';
 import { StateService as EstimateExportStateService } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access';
@@ -277,8 +279,12 @@ import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-ac
       useExisting: WbsStateApiService,
     },
     {
-      provide: ProjectsStateServiceInterface,
-      useExisting: ProjectsStateApiService,
+      provide: ProjectsDataAccessStateServiceInterface,
+      useExisting: ProjectsDataAccessStateService,
+    },
+    {
+      provide: ProjectsFeatureStateServiceInterface,
+      useExisting: ProjectsFeatureStateService,
     },
     {
       provide: CanvasStateServiceInterface,
