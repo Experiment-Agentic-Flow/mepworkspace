@@ -6,18 +6,18 @@ import Utilities from '../core/utilities';
 import KeyboardEvents from './keyboard';
 
 describe('KeyboardEvents', () => {
-  let element: HTMLElement = <any>{};
+  let htmlElement: HTMLElement = <any>{};
 
   beforeAll(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
     // we should add a method to unbind at events (becose subscribe more times when open the canvas page)
+    spyOn(document, 'getElementById').and.callFake(() => ({ getElementsByClassName: () => <any>[htmlElement] } as any));
     KeyboardEvents.bindKeyboardEvents();
   });
 
   beforeEach(() => {
-    spyOn(document, 'getElementsByClassName').and.callFake(() => <any>[element]);
-
     spyOn(CallbackHandler, 'invoke');
     spyOn(Utilities, 'setCursors');
 
@@ -49,7 +49,7 @@ describe('KeyboardEvents', () => {
         const keydownEvent = new KeyboardEvent('keydown', <any>{ ctrlKey: true, keyCode: Constants.KEY_CODES.C });
 
         document.dispatchEvent(keydownEvent);
-        
+
         expect(CallbackHandler.invoke).toHaveBeenCalledWith({
           name: Constants.CALLBACK.copyAnnotationsCallback,
           type: 'keyboard',
@@ -92,6 +92,50 @@ describe('KeyboardEvents', () => {
         });
 
         expect(window.setTimeout).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('dispatch fire events to foreground canvas', () => {
+      it('should dispatch fire event on key:down', () => {
+        const keydownEventArgs = {
+          keyCode: Constants.KEY_CODES.Enter,
+          target: htmlElement,
+        };
+
+        const mouseDownEvent = jQuery.Event('mousedown');
+        const keydownEvent = new KeyboardEvent('keydown', <any>keydownEventArgs);
+
+        Object.defineProperty(mouseDownEvent, 'target', { value: htmlElement, enumerable: true });
+        Object.defineProperty(keydownEvent, 'target', { value: htmlElement, enumerable: true });
+
+        $(document).trigger(mouseDownEvent);
+        document.dispatchEvent(keydownEvent);
+
+        expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(
+          'key:down',
+          jasmine.objectContaining(keydownEventArgs)
+        );
+      });
+
+      it('should dispatch fire event on key:up', () => {
+        const keydownEventArgs = {
+          keyCode: Constants.KEY_CODES.Enter,
+          target: htmlElement,
+        };
+
+        const mouseDownEvent = jQuery.Event('mousedown');
+        const keydownEvent = new KeyboardEvent('keyup', <any>keydownEventArgs);
+
+        Object.defineProperty(mouseDownEvent, 'target', { value: htmlElement, enumerable: true });
+        Object.defineProperty(keydownEvent, 'target', { value: htmlElement, enumerable: true });
+
+        $(document).trigger(mouseDownEvent);
+        document.dispatchEvent(keydownEvent);
+
+        expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(
+          'key:up',
+          jasmine.objectContaining(keydownEventArgs)
+        );
       });
     });
   });

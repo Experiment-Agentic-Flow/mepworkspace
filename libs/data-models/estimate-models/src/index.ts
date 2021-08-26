@@ -3,6 +3,7 @@ export * from './lib/models/settings-models/company-settings.model';
 export * from './lib/models/settings-models/user-app-data';
 export * from './lib/models/settings-models/canvas-settings';
 export * from './lib/models/scales/scales.model';
+export * from './lib/models/scales/uom-model';
 export * from './lib/models/physical-drawing.model';
 export * from './lib/models/featureToggle-model';
 
@@ -18,7 +19,6 @@ export * from './lib/models/takeoff/takeoff-state.model';
 export * from './lib/models/discriminator.model';
 
 export * from './lib/models/canvas/canvasCommand';
-export * from './lib/models/canvas/IMEPCanvas';
 export * from './lib/models/canvas/canvasObjects';
 
 export * from './lib/models/product.model';

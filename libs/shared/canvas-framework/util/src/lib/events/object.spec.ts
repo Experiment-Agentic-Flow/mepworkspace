@@ -17,6 +17,7 @@ import ObjectEvents from './object';
 describe('ObjectEvents', () => {
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
     ObjectEvents.bindObjectEvents();
   });
 

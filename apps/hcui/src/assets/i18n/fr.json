@@ -738,6 +738,8 @@
     "changeNotSavedMessage": "Les modifications n'ont pas pu être enregistrées",
     "duplicateButtonTooltip": "Dupliquer la sélection",
     "DisabledDuplicateButtonTooltip": "Pour dupliquer la sélection, sélectionnez une ligne",
+    "attachmentsButtonTooltip": "Pièces jointes",
+    "disabledAttachmentsButtonTooltip": "Pour ajouter des pièces jointes, sélectionnez d'abord une ligne",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Référence catalogue",
@@ -806,6 +808,9 @@
       "assemblyAddItemFailure": "Erreur lors de l'ajout de l'article dans l'assemblage",
       "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées."
     },
+    "auditTrailAttachments": {
+      "title": "Pièces jointes"
+    },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
       "commit": "Créer et valider",
@@ -818,6 +823,14 @@
       "successDelete": "{{itemDescription}} a bien été supprimé de votre offre",
       "successDeleteGeneric": "Supprimé avec succès",
       "failureDelete": "Erreur lors de la suppression depuis l'offre"
+    },
+    "duplicateItem": {
+      "cancel": "Annuler",
+      "duplicate": "Dupliquer",
+      "duplicateItem": "Dupliquer l'article",
+      "quantity": "Quantité",
+      "quantityPlaceholder": "Saisir la quantité",
+      "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
@@ -834,6 +847,11 @@
     "assemblyItemSearch": {
       "title": "Ajouter l'article dans l'assemblage",
       "add": "Ajouter"
+    },
+    "takeoffItemBasicDetail": {
+      "description": "Description de l'article",
+      "catalogNumber": "Référence catalogue",
+      "size": "Dimensions"
     }
   },
   "source": {

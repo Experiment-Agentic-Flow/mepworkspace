@@ -2,22 +2,24 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { NewDrawingListGridColumnDefinition } from './new-drawing-list-grid-column-definition';
 
-describe('NewDrawingListGridColumnDefinition', () => {
+describe('NewDrawingListGridColumnDefinition', () => 
+{
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      providers: [NewDrawingListGridColumnDefinition]
+      providers: [NewDrawingListGridColumnDefinition],
+      
     });
   });
 
   describe('configure custom item columns', () => {
     const cases = [
-      { propertyName: 'drawingThumbnail', expected: { dataField: 'drawingThumbnail', alignment: 'left', cssClass: 'read-only-cell', width: '10%' } },
-      { propertyName: 'name', expected: { dataField: 'originalFileName', alignment: 'left', allowSorting: true, cssClass: 'read-only-cell', width: '25%' } },
+      { propertyName: 'thumbnailPath', expected: { dataField: 'thumbnailPath', alignment: 'left', cssClass: 'read-only-cell', width: '20%' } },
+      { propertyName: 'name', expected: { dataField: 'name', alignment: 'left', allowSorting: true, cssClass: 'read-only-cell', width: '25%' } },
       { propertyName: 'hasAnnotation', expected: { dataField: 'hasAnnotation', alignment: 'left', cssClass: 'read-only-cell', width: '10%' } },
       { propertyName: 'status', expected: { dataField: 'status', alignment: 'left', cssClass: 'read-only-cell', width: '15%' } },
       { propertyName: 'scale', expected: { dataField: 'scale', alignment: 'left', cssClass: 'read-only-cell', width: '10%' } },
-      { propertyName: 'uploaded', expected: { dataField: 'createdDate', alignment: 'left', cssClass: 'read-only-cell', dataType: 'date', width: '30%' } },
+      { propertyName: 'uploaded', expected: { dataField: 'createdDate', alignment: 'left', cssClass: 'read-only-cell', dataType: 'date', width: '20%' } },
     ];
     cases.forEach(testData => {
       it(`should provide the ${testData.propertyName} column`, () => {
@@ -33,4 +35,5 @@ describe('NewDrawingListGridColumnDefinition', () => {
       });
     });
   });
+
 });

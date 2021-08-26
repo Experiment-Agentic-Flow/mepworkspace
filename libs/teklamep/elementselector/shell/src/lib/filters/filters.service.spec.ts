@@ -10,7 +10,6 @@ import { using } from 'jasmine-test-cases';
 import { ductCategories, pipeCategories, shapes } from '@hcworkspace/teklamep/elementselector/util';
 
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
-import { of } from 'rxjs';
 
 describe('FiltersService', () => {
   let service: FiltersService;
@@ -42,10 +41,10 @@ describe('FiltersService', () => {
 
   using
     .cases(
-      ['flowpath', 'Piping', { id: 'Round', name: 'Round' }, 'flowpath', Array.from(pipeCategories.keys())],
-      ['flowpath', 'Ventilation', { id: 'Round', name: 'Round' }, 'flowpath', Array.from(pipeCategories.keys())],
+      ['forflowpaths', 'Piping', { id: 'Round', name: 'Round' }, 'flowpath', Array.from(pipeCategories.keys())],
+      ['forflowpaths', 'Ventilation', { id: 'Round', name: 'Round' }, 'flowpath', Array.from(pipeCategories.keys())],
       [
-        'flowpath',
+        'forflowpaths',
         'Ventilation',
         { id: 'Rectangular', name: 'Rectangular' },
         'flowpathrect',
@@ -60,7 +59,7 @@ describe('FiltersService', () => {
       ]
     )
     .it('load categories', (openMode, discipline, shape, fitting, expectedCategories) => {
-      (UserConfig as any).category = openMode;
+      (UserConfig as any).openMode = openMode;
       service.loadCategories(discipline, shape).subscribe((loadedCategories) => {
         expect(loadedCategories.categoriesList.length).toBe(expectedCategories.length);
         expect(loadedCategories.categoriesList).toEqual(expectedCategories);

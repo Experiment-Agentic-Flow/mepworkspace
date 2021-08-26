@@ -8,10 +8,10 @@ export class AppPage {
   stringEmpty = '';
   request = require('superagent');
 
-  navigateTo(accessToken: string, category?: string, trimbleId?: string) {
+  navigateTo(accessToken: string, openMode?: string, trimbleId?: string) {
     let url = browser.baseUrl + '?';
     url += accessToken ? 'e2etoken=' + accessToken + '&' : this.stringEmpty;
-    url += category ? 'category=' + category + '&' : this.stringEmpty;
+    url += openMode ? 'openmode=' + openMode + '&' : this.stringEmpty;
     url += trimbleId ? 'e2etrimbleid=' + trimbleId : this.stringEmpty;
     return browser.get(url) as Promise<any>;
   }
