@@ -4,7 +4,7 @@ import { ProjectsGridConfig } from './configuration/projects-grid.config';
 import { BusyDirective } from '@hcworkspace/utils-common';
 import { ProjectsComponent } from './projects.component';
 import { MockComponent } from 'ng-mocks';
-import { CreateProjectComponent } from '../../components/create-project/create-project.component';
+import { ManageProjectComponent } from '../../components/manage-project/manage-project.component';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
@@ -120,7 +120,7 @@ describe('ProjectsComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [
         ProjectsComponent,
-        MockComponent(CreateProjectComponent),
+        MockComponent(ManageProjectComponent),
         MockComponent(BusyDirective),
         MockComponent(MEPGridComponent),
       ],
@@ -129,7 +129,7 @@ describe('ProjectsComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
-        
+
       ],
     }).compileComponents();
   });
@@ -212,10 +212,10 @@ describe('ProjectsComponent', () => {
   });
 
   describe('DropDownButton Toolbar Item', () => {
-    it('Project item should set isCreateProjectPopupVisible to true', () => {
-      component.isCreateProjectPopUpVisible = false;
+    it('Project item should set isManageProjectPopupVisible to true', () => {
+      component.isManageProjectPopUpVisible = false;
       component.gridOptions.toolbarOptions.items[2].items[0].itemClicked('test');
-      expect(component.isCreateProjectPopUpVisible).toEqual(true);
+      expect(component.isManageProjectPopUpVisible).toEqual(true);
     });
 
     it('Estimate item should throw not implemented error', () => {
@@ -225,9 +225,9 @@ describe('ProjectsComponent', () => {
     });
   });
 
-  it('onCloseCreateProjectPopup sets isCreateProjectPopupVisible to false', () => {
-    component.isCreateProjectPopUpVisible = true;
-    component.onCloseCreateProjectPopup();
-    expect(component.isCreateProjectPopUpVisible).toEqual(false);
+  it('onCloseManageProjectPopup sets isManageProjectPopupVisible to false', () => {
+    component.isManageProjectPopUpVisible = true;
+    component.onCloseManageProjectPopup();
+    expect(component.isManageProjectPopUpVisible).toEqual(false);
   });
 });
