@@ -10,7 +10,7 @@ import { ProductListMocks } from './product-list.mocks';
 import { using } from 'jasmine-test-cases';
 import { stringEmpty, noPropValue, ConnectionType, ControlType } from '@hcworkspace/teklamep/productselector/util';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { of } from 'rxjs/internal/observable/of';
 import { cold } from 'jasmine-marbles';
 
@@ -23,9 +23,9 @@ describe('ProductListHelper', () => {
       providers: [
         {
           provide: 'msdsApiUrl',
-          useValue: ''
-        }
-      ]
+          useValue: '',
+        },
+      ],
     }).compileComponents();
     dataService = TestBed.inject(DataAccessMsdsService);
   });
@@ -45,24 +45,36 @@ describe('ProductListHelper', () => {
       [
         ProductListMocks.componentResultsWithValidCategory,
         ProductListMocks.manufacturersList,
-        'pump',
+        OpenMode.ForPumps,
         'manufacturer',
-        ProductListMocks.parsedProduct
+        ProductListMocks.parsedProduct,
       ],
       [
         ProductListMocks.componentResultsWithValidCategory,
         ProductListMocks.manufacturersList,
-        'valve',
+        OpenMode.ForValves,
         'manufacturer',
-        null
+        null,
       ],
-      [ProductListMocks.componentResultsWithValidCategory, ProductListMocks.manufacturersList, 'pump', null, null],
-      [ProductListMocks.componentResultWithNullManufacturerId, ProductListMocks.manufacturersList, 'pump', null, null],
-      [undefined, ProductListMocks.manufacturersList, 'pump', null, null],
-      [null, ProductListMocks.manufacturersList, 'valve', null, null]
+      [
+        ProductListMocks.componentResultsWithValidCategory,
+        ProductListMocks.manufacturersList,
+        OpenMode.ForPumps,
+        null,
+        null,
+      ],
+      [
+        ProductListMocks.componentResultWithNullManufacturerId,
+        ProductListMocks.manufacturersList,
+        OpenMode.ForPumps,
+        null,
+        null,
+      ],
+      [undefined, ProductListMocks.manufacturersList, OpenMode.ForPumps, null, null],
+      [null, ProductListMocks.manufacturersList, OpenMode.ForValves, null, null]
     )
-    .it('parseEditProduct ', (queryResult, manufacturerList, category, returnedManufacturer, expectedResult) => {
-      spyOnProperty(UserConfig, 'Category').and.returnValue(category);
+    .it('parseEditProduct ', (queryResult, manufacturerList, openMode, returnedManufacturer, expectedResult) => {
+      spyOnProperty(UserConfig, 'OpenMode').and.returnValue(openMode);
       spyOn(dataService, 'getManufacturerById').and.returnValue(of(returnedManufacturer));
 
       const result = ProductHelper.parseEditProduct(queryResult, manufacturerList, dataService);
@@ -79,15 +91,15 @@ describe('ProductListHelper', () => {
           id: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
           productLineList: [],
           categories: new Set<string>(),
-          disabled: false
+          disabled: false,
         },
         {
           name: 'IMI Hydronic Engineering',
           id: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
           productLineList: [],
           categories: new Set<string>(),
-          disabled: false
-        }
+          disabled: false,
+        },
       ],
       dataService
     );

@@ -14,14 +14,14 @@ import * as fromPSShellAction from '../+state/productselector-shell.actions';
 import * as util from '@hcworkspace/teklamep/productselector/util';
 import '@hcworkspace/teklamep/shared/set-extend';
 import { FiltersService } from './filters.service';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
 import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils/helpers';
 
 @Component({
   selector: 'hcworkspace-product-selector-filters',
   templateUrl: './filters.component.html',
-  styleUrls: ['./filters.component.scss']
+  styleUrls: ['./filters.component.scss'],
 })
 export class FiltersComponent implements OnInit {
   isPumpSelector = false;
@@ -60,12 +60,12 @@ export class FiltersComponent implements OnInit {
     this.searchButton = {
       icon: 'assets/search-icon.svg',
       disabled: true,
-      stylingMode: 'text'
+      stylingMode: 'text',
     };
   }
 
   ngOnInit() {
-    this.isPumpSelector = UserConfig.Category === util.pumpBaseCategory;
+    this.isPumpSelector = UserConfig.OpenMode === OpenMode.ForPumps;
     this.subscribeCategories();
     this.subscribeManufacturers();
     this.subscribeDiameters();
@@ -86,7 +86,7 @@ export class FiltersComponent implements OnInit {
       this.currentDiameter = undefined;
       this.filtersStore.dispatch(
         fromPSShellAction.changeCategory({
-          newCategory: event.value
+          newCategory: event.value,
         })
       );
     }
@@ -104,7 +104,7 @@ export class FiltersComponent implements OnInit {
       this.currentDiameter = undefined;
       this.filtersStore.dispatch(
         fromPSShellAction.changeManufacturers({
-          newManufacturers: event.value
+          newManufacturers: event.value,
         })
       );
     }
@@ -134,10 +134,10 @@ export class FiltersComponent implements OnInit {
       this.currentDiameter = undefined;
       this.filtersStore.dispatch(
         fromPSShellAction.changeTextSearch({
-          newSearchedWord: event.value
+          newSearchedWord: event.value,
         })
       );
-      this.filtersStore.select(fromPSState.getSuggestions).subscribe(data => {
+      this.filtersStore.select(fromPSState.getSuggestions).subscribe((data) => {
         this.suggestionsList = data;
       });
     }
@@ -150,7 +150,7 @@ export class FiltersComponent implements OnInit {
     event.component.open();
     this.currentElement = event.element;
     this.dropdownContent = document.querySelector(util.dropdownContent);
-    this.inputContains = items.some(a => a.name.toUpperCase().includes(event.event.target.value.toUpperCase()));
+    this.inputContains = items.some((a) => a.name.toUpperCase().includes(event.event.target.value.toUpperCase()));
     if (this.inputContains) {
       this.removeMarginDropdown();
     } else {
@@ -165,7 +165,7 @@ export class FiltersComponent implements OnInit {
     event.component.open();
     this.currentElement = event.element;
     this.dropdownContent = document.querySelector(util.dropdownContent);
-    this.inputContains = this.diametersList.some(a =>
+    this.inputContains = this.diametersList.some((a) =>
       a.value.toUpperCase().includes(event.event.target.value.toUpperCase())
     );
     if (this.inputContains) {
@@ -219,7 +219,7 @@ export class FiltersComponent implements OnInit {
     this.currentDiameter = diameter;
     this.filtersStore.dispatch(
       fromPSShellAction.changeDiameter({
-        newDiameter
+        newDiameter,
       })
     );
   }
@@ -229,10 +229,10 @@ export class FiltersComponent implements OnInit {
    */
   private preselectDiameter() {
     if (this.diametersList && this.diametersList.length > 0 && this.firstTimeToEdit) {
-      this.productStore.pipe(select(fromPSState.getEditProduct)).subscribe(product => {
+      this.productStore.pipe(select(fromPSState.getEditProduct)).subscribe((product) => {
         if (product) {
           const diameter = this.diametersList.find(
-            diameterElement => diameterElement.value === product.diameter1Description
+            (diameterElement) => diameterElement.value === product.diameter1Description
           );
           this.selectCurrentDiameter(diameter);
         }
@@ -246,7 +246,7 @@ export class FiltersComponent implements OnInit {
    * Subscribe to categories selector
    */
   private subscribeCategories() {
-    this.filtersStore.pipe(select(fromPSState.getCategories)).subscribe(data => {
+    this.filtersStore.pipe(select(fromPSState.getCategories)).subscribe((data) => {
       this.categories = this.filterService.translateCategories(data);
     });
   }
@@ -255,7 +255,7 @@ export class FiltersComponent implements OnInit {
    * Subscribe to manufacturers selector
    */
   private subscribeManufacturers() {
-    this.filtersStore.pipe(select(fromPSState.getManufacturers)).subscribe(result => {
+    this.filtersStore.pipe(select(fromPSState.getManufacturers)).subscribe((result) => {
       if (!result || result.length < 1) {
         return;
       }
@@ -270,7 +270,7 @@ export class FiltersComponent implements OnInit {
    * Subscribe to diameters selector
    */
   private subscribeDiameters() {
-    this.filtersStore.pipe(select(fromPSState.getDiameters)).subscribe(result => {
+    this.filtersStore.pipe(select(fromPSState.getDiameters)).subscribe((result) => {
       if (!result || result.length < 1) {
         return;
       }
@@ -287,15 +287,15 @@ export class FiltersComponent implements OnInit {
    * Set booleans for loading screen based onsState
    */
   private subscribeLoadingScreen() {
-    this.filtersStore.pipe(select(fromPSState.getCategoriesLoadingScreen)).subscribe(showState => {
+    this.filtersStore.pipe(select(fromPSState.getCategoriesLoadingScreen)).subscribe((showState) => {
       this.showCategoriesLoadingScreen = showState;
     });
 
-    this.filtersStore.pipe(select(fromPSState.getManufacturersLoadingScreen)).subscribe(showState => {
+    this.filtersStore.pipe(select(fromPSState.getManufacturersLoadingScreen)).subscribe((showState) => {
       this.showManufacturersLoadingScreen = showState;
     });
 
-    this.filtersStore.pipe(select(fromPSState.getDiametersLoadingScreen)).subscribe(showState => {
+    this.filtersStore.pipe(select(fromPSState.getDiametersLoadingScreen)).subscribe((showState) => {
       this.showDiametersLoadingScreen = showState;
     });
   }
@@ -304,7 +304,7 @@ export class FiltersComponent implements OnInit {
    * Set boolean for disabled filters based onsState
    */
   private subscribeFiltersDisabledStatus() {
-    this.filtersStore.pipe(select(fromPSState.getFiltersDisabledStatus)).subscribe(showState => {
+    this.filtersStore.pipe(select(fromPSState.getFiltersDisabledStatus)).subscribe((showState) => {
       this.disabledFilters = showState.areFiltersDisabled;
     });
   }
@@ -315,7 +315,7 @@ export class FiltersComponent implements OnInit {
    */
   private groupDiameters(diameters: Array<Value>): DataSource {
     if (diameters && diameters.length > 0) {
-      diameters.forEach(element => {
+      diameters.forEach((element) => {
         if (element.displayValue && element.displayValue.toUpperCase().includes(util.dnUnit)) {
           element.unit = util.dnUnit;
           element.displayValue = util.displayDnDiameters(element.displayValue);
@@ -332,9 +332,9 @@ export class FiltersComponent implements OnInit {
     return new DataSource({
       store: new ArrayStore({
         data: diameters,
-        key: 'value'
+        key: 'value',
       }),
-      group: [{ getter: 'unit', desc: true }]
+      group: [{ getter: 'unit', desc: true }],
     });
   }
 
