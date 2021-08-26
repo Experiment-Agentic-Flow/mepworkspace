@@ -569,7 +569,7 @@ describe('TakeoffAddItemComponent', () => {
     });
   });
 
-  fdescribe('Submit button', () => {
+  describe('Submit button', () => {
     it('should be disabled when the quantity value is empty by default', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
