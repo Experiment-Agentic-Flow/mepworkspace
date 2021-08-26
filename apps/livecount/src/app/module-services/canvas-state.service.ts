@@ -9,12 +9,14 @@ import { map } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class CanvasStateService extends StateService {
-  newCanvasFramework$ = of(true);
   lcFeatures$ = of(true);
   enableCopyPasteAnnotations$: Observable<boolean>;
   enableDimensionTool$: Observable<boolean>;
   enableHighlighterTool$: Observable<boolean>;
   enableRectangularWorkspaceTool$: Observable<boolean>;
+  enablePolygonWorkspaceTool$: Observable<boolean>;
+  enableManualCountTool$: Observable<boolean>;
+  enableLengthTool$: Observable<boolean>;
 
   constructor(private licenseFacade: LicenseFacade) {
     super();
@@ -32,6 +34,15 @@ export class CanvasStateService extends StateService {
     );
     this.enableRectangularWorkspaceTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_RectangularWorkspace || environmentFeatures.rectangularWorkspaceTool)
+    );
+    this.enablePolygonWorkspaceTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_PolygonWorkspace || environmentFeatures.polygonWorkspaceTool)
+    );
+    this.enableManualCountTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_ManualCountAnnotation || environmentFeatures.manualCountTool)
+    );
+    this.enableLengthTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_LengthAnnotation || environmentFeatures.lengthTool)
     );
   }
 }

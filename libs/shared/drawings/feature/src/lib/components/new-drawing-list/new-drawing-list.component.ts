@@ -1,10 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { Observable, combineLatest } from 'rxjs';
-import { map, takeWhile } from 'rxjs/operators';
+import { map, take, takeWhile } from 'rxjs/operators';
 import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsFacade, Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import { StateService } from '../../application-services/state.service';
+
 @Component({
   selector: 'mep-new-drawing-list',
   templateUrl: './new-drawing-list.component.html',
@@ -14,12 +16,21 @@ export class NewDrawingListComponent implements OnInit {
   alive = true;
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
+  newDrawingName: string;
+  oldDrawingName: string;
   
   constructor(
     private drawingsFacade: DrawingsFacade,
     private newDrawingsListGridConfig: NewDrawingListGridConfig,
-    private translocoService: TranslocoService) {
+    private translocoService: TranslocoService,
+    private stateService: StateService) {
     this.configureGridOptions();
+    this.stateService.userId$
+    .pipe(
+      take(1),
+      map((userId) => `new-drawing-grid-user-state-${userId}`)
+    )
+    .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
   }
 
   ngOnInit(): void {
@@ -60,6 +71,8 @@ export class NewDrawingListComponent implements OnInit {
       placeholder: this.translocoService.translate('drawingsFeature.newDrawingList.search'),
     };
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
+    this.gridOptions.onRowUpdating = this.onRowUpdating;
+    this.gridOptions.onRowUpdated = this.onRowUpdated;
   }
 
   onToolbarPreparing(e) {
@@ -73,5 +86,17 @@ export class NewDrawingListComponent implements OnInit {
         text: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing')
       });
   }
+
+   onRowUpdating = (event) => {
+    const updatePropertyName = Object.keys(event.newData)[0];
+    this.newDrawingName = event.newData[updatePropertyName];
+    this.oldDrawingName = event.oldData[updatePropertyName];
+  };
+
+   onRowUpdated = (event) => {
+    if (this.newDrawingName) {
+      this.drawingsFacade.editDrawingName(event.data.id, this.newDrawingName, this.oldDrawingName);
+    }
+  };
 
 }

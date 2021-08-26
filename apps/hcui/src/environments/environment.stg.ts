@@ -41,6 +41,7 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
     <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] },
   ],
+  trimbleConnectEnvironment: 'stage',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {
     copyPasteAnnotations: false,
@@ -53,7 +54,10 @@ export const environment: IEnvironment = {
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
     polarModeSettings: false,
-    symbolPoints: false
+    symbolPoints: false,
+    polygonWorkspaceTool: false,
+    manualCountTool: false,
+    lengthTool: false,
   },
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
@@ -63,6 +67,7 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   azureSignalRConnectionInfoURI: "", // no stg url yet
   closeoutURI: 'https://stg-services.trimbleplatform.ninja/closeouts',
+  connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://stg-services.trimbleplatform.ninja/estimates/consumer',
   contactsURI: 'https://stg-services.trimbleplatform.ninja/contacts/contact',

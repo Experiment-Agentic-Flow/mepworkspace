@@ -56,7 +56,10 @@ export const environment: IEnvironment = {
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
     polarModeSettings: false,
-    symbolPoints: false
+    symbolPoints: false,
+    polygonWorkspaceTool: false,
+    manualCountTool: false,
+    lengthTool: false,
   },
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
 };

@@ -825,6 +825,14 @@
       "successDeleteGeneric": "Erfolgreich gelöscht",
       "failureDelete": "Fehler beim Löschen aus der Offerte"
     },
+    "duplicateItem": {
+      "cancel": "Abbrechen",
+      "duplicate": "Duplizieren",
+      "duplicateItem": "Artikel duplizieren",
+      "quantity": "Menge",
+      "quantityPlaceholder": "Menge eingeben",
+      "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein"
+    },
     "insertItem": {
       "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
       "failedInsert": "Fehler beim Hinzufügen zur Stückliste"
@@ -839,6 +847,11 @@
     "assemblyItemSearch": {
       "title": "Element zur Baugruppe hinzufügen",
       "add": "Hinzufügen"
+    },
+    "takeoffItemBasicDetail": {
+      "description": "Artikel Bezeichnung",
+      "catalogNumber": "Katalognummer",
+      "size": "Abmessung"
     }
   },
   "source": {

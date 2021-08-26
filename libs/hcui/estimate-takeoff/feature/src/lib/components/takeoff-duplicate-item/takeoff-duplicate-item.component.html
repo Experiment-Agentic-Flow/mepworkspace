@@ -1,0 +1,77 @@
+<ng-container *transloco="let t; read: 'estimateTakeoff.duplicateItem'">
+  <mep-slider-panel
+    id="duplicateTakeoffItemPanel"
+    class="duplicate-panel"
+    [canTrapFocus]="true"
+    [panelWidth]="382"
+    [panelHeight]="'100%'"
+    [panelTopPosition]="topPosition"
+    direction="right"
+    [isOpen]="isOpen"
+    [showCloseBtn]="true"
+    [isFooterHidden]="false"
+    [isHeaderHidden]="false"
+    (close)="onSliderPanelClosed()"
+  >
+    <ng-template #headerTitleTemplate>
+      <h2 id="duplicateTakeoffTitle" class="panel-title">{{ t('duplicateItem') }}</h2>
+    </ng-template>
+
+    <ng-template #panelContent>
+      <form autocomplete="off" [formGroup]="duplicateAuditTrailForm">
+        <mep-takeoff-item-basic-detail [itemDetails]="itemDetails"></mep-takeoff-item-basic-detail>
+        <div class="form-group" id="duplicateItemQuantity">
+          <label id="duplicateItemQuantityLabel" class="theme-input-label theme-input-required-asterisk">
+            {{ t('quantity') }}
+          </label>
+          <dx-number-box
+            id="quantityInput"
+            class="dx-number-input"
+            formControlName="quantity"
+            (onValueChanged)="onQuantityChanged($event)"
+            valueChangeEvent="keyup"
+            format="#,##0.##"
+            clearButton
+            [placeholder]="t('quantityPlaceholder')"
+            [alwaysShowClearButton]="true"
+            [ngClass]="{
+              invalid: quantity.invalid && (quantity.dirty || quantity.touched)
+            }"
+          >
+          </dx-number-box>
+          <div class="theme-input-error-message" *ngIf="quantity.invalid && (quantity.dirty || quantity.touched)">
+            <div id="duplicateQuantityValidationRangeError">{{ t('quantityValidationRangeMessage') }}</div>
+          </div>
+        </div>
+        <mep-pricing-labor
+          [(priceLaborQuantity)]="priceLabor"
+          [currencySymbol]="currencySymbol$ | async"
+          [showPriceLaborUnitColumn]="false"
+          [isTotalsCalculationsEnabled]="false"
+          [editable]="false"
+        ></mep-pricing-labor>
+      </form>
+    </ng-template>
+
+    <ng-template #panelFooter>
+      <button
+        id="cancelDuplicateTakeoffButton"
+        type="button"
+        class="theme-button-secondary cancel-button"
+        (click)="onCancelButtonClicked()"
+      >
+        {{ t('cancel') }}
+      </button>
+
+      <button
+        id="duplicateTakeoffButton"
+        type="button"
+        class="theme-button-primary submit-button"
+        (click)="onDuplicateButtonClicked()"
+        [disabled]="duplicateDisabled"
+      >
+        {{ t('duplicate') }}
+      </button>
+    </ng-template>
+  </mep-slider-panel>
+</ng-container>

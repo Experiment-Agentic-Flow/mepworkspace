@@ -823,6 +823,14 @@
       "successDeleteGeneric": "Successfully deleted",
       "failureDelete": "Failed to delete from Estimate"
     },
+    "duplicateItem": {
+      "cancel": "Cancel",
+      "duplicate": "Duplicate",
+      "duplicateItem": "Duplicate Item",
+      "quantity": "Quantity",
+      "quantityPlaceholder": "Enter Quantity",
+      "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999"
+    },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
       "failedInsert": "Failed to add to Audit Trail"
@@ -838,6 +846,11 @@
     "assemblyItemSearch": {
       "title": "Add Item to Assembly",
       "add": "Add"
+    },
+    "takeoffItemBasicDetail": {
+      "description": "Item Description",
+      "catalogNumber": "Catalogue Number",
+      "size": "Size"
     }
   },
   "source": {

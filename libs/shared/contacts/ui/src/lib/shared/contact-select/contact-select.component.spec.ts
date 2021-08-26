@@ -100,7 +100,7 @@ describe('ContactSelectComponent', () => {
 
     it('should sort the input contacts', fakeAsync(() => {
       let contacts: Contact[] = [];
-      component.contacts$.subscribe((data) => (contacts = data));
+      component.sortedContacts$.subscribe((data) => (contacts = data));
       tick();
       expect([contacts[0].id, contacts[1].id, contacts[2].id]).toEqual(['1', '3', '2']);
     }));
@@ -574,7 +574,7 @@ describe('ContactSelectComponent', () => {
       postalCode: '',
       country: '',
     };
-    
+
     component.onContactOnTheFlyCreated(contactCreatedOnTheFly);
 
     expect(component.contactSelectForm.get('selectedContactsFormControl').value).toEqual([contactCreatedOnTheFly]);
