@@ -43,6 +43,42 @@ export class ProjectsEffects {
     )
   );
 
+  setCustomersConnectLicenseId$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.setCustomersConnectLicenseId),
+      switchMap((action) => {
+        return this.projectsService.getUsersConnectLicenses().pipe(
+          map((result) => {
+            let licenseId = "";
+            result.forEach(license => {
+              license.accounts.forEach(account => {
+                if (account.accountId === action.accountId){
+                  licenseId = license.id; 
+                }
+              });
+            });
+
+            if (licenseId){
+              return ProjectsActions.setCustomersConnectLicenseIdSuccess({licenseId});
+            }
+            else{
+              return ProjectsActions.setCustomersConnectLicenseIdFailure({
+                errorMessage: "Unable to find license Id"     
+              })        
+            }
+          }),
+          catchError((error) => { 
+            return of(
+              ProjectsActions.loadUserProjectsFailure({
+                errorMessage: error
+              })
+            );       
+          })
+        )
+      })
+    )
+  );
+
   createProject$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.createProject),

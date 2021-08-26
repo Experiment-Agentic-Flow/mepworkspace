@@ -49,14 +49,20 @@ export class CreateProjectComponent implements OnInit {
       return;
     }
 
-    const project = {
-      id:"",
-      name: this.projectForm.value.name,
-      description: this.projectForm.value.projectDescription,
+    this.projectsFacade.connectLicenseId$.subscribe(licenseId => {
+      const project = {        
+        name: this.projectForm.value.projectName,
+        description: this.projectForm.value.projectDescription,
+        startDate: this.projectForm.value.startDate,
+        endDate: this.projectForm.value.endDate,
+        licenseId: licenseId
+      }
 
+      this.projectsFacade.createProject(project);
 
-      
-    }
+    })
+
+    
 
     //this.projectsFacade.createProject(project);
     this.isFormSubmitted = false;
