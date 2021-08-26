@@ -60,8 +60,11 @@
     }
   }
   ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row td{
-    padding: 0 16px;
+    padding: 0;
     height: 90px;
+    .text-truncate{
+      padding: 0 16px;
+    }
   }
   
 }

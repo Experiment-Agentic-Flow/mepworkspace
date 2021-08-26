@@ -9,7 +9,7 @@ import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-se
 import { FavoritesTakeoffComponent } from './components/favorites-takeoff/favorites-takeoff.component';
 import { TakeoffSearchComponent } from './components/takeoff-search/takeoff-search.component';
 import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/takeoff-audit-trail.component';
-import { DxButtonModule, DxDataGridModule } from 'devextreme-angular';
+import { DxButtonModule, DxDataGridModule, DxNumberBoxModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -30,6 +30,7 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
 import { TakeoffAssemblyItemSearchComponent } from './components/takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 import { TakeoffAddItemComponent } from './components/takeoff-add-item/takeoff-add-item.component';
 import { TakeoffDuplicateItemComponent } from './components/takeoff-duplicate-item/takeoff-duplicate-item.component';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -47,7 +48,7 @@ export const estimateTakeoffRoutes: Route[] = [
         data: {
           featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType:MenuType.Estimates
+          menuType: MenuType.Estimates,
         },
       },
       {
@@ -61,7 +62,7 @@ export const estimateTakeoffRoutes: Route[] = [
         data: {
           featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType:MenuType.Estimates
+          menuType: MenuType.Estimates,
         },
       },
       {
@@ -75,7 +76,7 @@ export const estimateTakeoffRoutes: Route[] = [
         data: {
           featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType:MenuType.Estimates
+          menuType: MenuType.Estimates,
         },
       },
       {
@@ -89,7 +90,7 @@ export const estimateTakeoffRoutes: Route[] = [
         data: {
           featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType:MenuType.Estimates
+          menuType: MenuType.Estimates,
         },
       },
     ],
@@ -119,6 +120,8 @@ export const estimateTakeoffRoutes: Route[] = [
     HcuiTakeoffUiModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
+    DxNumberBoxModule,
+    SharedUiModule,
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -130,10 +133,10 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffAuditTrailGridComponent,
     TakeoffAssemblyItemSearchComponent,
     TakeoffAddItemComponent,
-    TakeoffDuplicateItemComponent
+    TakeoffDuplicateItemComponent,
   ],
   providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory],
-  exports: [TakeoffAuditTrailComponent, CustomItemGridComponent, TakeoffAssemblyItemSearchComponent]
+  exports: [TakeoffAuditTrailComponent, CustomItemGridComponent, TakeoffAssemblyItemSearchComponent],
 })
 export class HcuiEstimateTakeoffFeatureModule {
   static forRoot(config: EstimateTakeoffConfig): ModuleWithProviders<HcuiEstimateTakeoffFeatureModule> {
