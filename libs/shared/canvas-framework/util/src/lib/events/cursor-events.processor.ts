@@ -32,9 +32,9 @@ export class CursorEventsProcessor {
   onMouseDown(e: MouseEvent, target) {
     this.registerMostRecentMouseEvent(e);
 
-    if (ActiveMode.mode.name?.toLowerCase() === 'select' && e.which === 2) {
+    if (ActiveMode.mode.name?.toLowerCase() === 'select' && e.button === 1 /** middle */) {
       ActiveCanvas.canvas.selection = false;
-    } else if (ActiveMode.mode.name?.toLowerCase() === 'reviewondrawing' && e.which === 1) {
+    } else if (ActiveMode.mode.name?.toLowerCase() === 'reviewondrawing' && e.button === 0 /** left */) {
       let color: string;
       if (target?.fill === 'rgba(255,255,0,0.4)') {
         return;
