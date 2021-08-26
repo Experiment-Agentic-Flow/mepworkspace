@@ -4,6 +4,7 @@ import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
 import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
+import CallbackHandler from './callback-handler';
 import Calculate from './calculate';
 import Decoration from './decoration';
 import Selector from './selector';
@@ -14,6 +15,7 @@ describe('Utilities', () => {
   beforeEach(() => {
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
     spyOn(ActiveCanvas.circleAreaText, 'set');
     spyOn(ActiveCanvas.circleLengthText, 'set');
@@ -21,6 +23,8 @@ describe('Utilities', () => {
     spyOn(ActiveCanvas.rectangleLengthText, 'set');
     spyOn(ActiveCanvas.polygonAreaText, 'set');
     spyOn(ActiveCanvas.polygonLengthText, 'set');
+
+    spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
 
     spyOn(Decoration, 'attach').and.callFake((obj, decoration) => {
       obj.decorations = [decoration];
@@ -281,6 +285,14 @@ describe('Utilities', () => {
       expect(ActiveCanvas.circleLengthText.set).not.toHaveBeenCalled();
 
       expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('reset active tool', () => {
+    it('should disable foreground canvas when tool is reset', () => {
+      Utilities.resetActiveTool();
+
+      expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
     });
   });
 });

@@ -4,6 +4,7 @@ import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
 
 export default class ActiveCanvas {
   static canvas: AnnotationCanvas;
+  static foregroundCanvas: AnnotationCanvas;
 
   static viewport: any;
   static canvasSettings: any;

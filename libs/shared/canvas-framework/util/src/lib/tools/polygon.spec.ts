@@ -23,6 +23,7 @@ describe('PolygonTool', () => {
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
     ActiveTool.tool.name = 'connectedPolygon';
     PolygonTool.bindTool();
 
@@ -48,7 +49,7 @@ describe('PolygonTool', () => {
     spyOn(Calculate, 'setAndRenderPolygonPerimeter');
     spyOn(Calculate, 'setAndRenderPolygonArea');
 
-    (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.ActiveCanvas.canvas.getPointer);
+    (ActiveCanvas.foregroundCanvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.ActiveCanvas.foregroundCanvas.getPointer);
 
     FabricExtensionsPolyVertex.initialize();
     spyOn(ObjectFactory, 'buildLine').and.callThrough();
@@ -70,32 +71,32 @@ describe('PolygonTool', () => {
       describe(`valid ${eventName}`, () => {
         beforeEach(() => {
           //draw points and lines of polygon
-          CanvasMocks.drawCanvasLines(ActiveCanvas.canvas, points);
+          CanvasMocks.drawCanvasLines(ActiveCanvas.foregroundCanvas, points);
         });
 
         it(`should build connectedPolygon`, function (done) {
           spies.DataSerializer.saveObjects.and.callFake((polygons) => {
-            addedPolygonOnCanvas = (ActiveCanvas.canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+            addedPolygonOnCanvas = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.mostRecent().args[0];
             expect(addedPolygonOnCanvas).toEqual(polygons[0]);
             done();
           });
 
           // create polygon
           isKeyDownEnter
-            ? CanvasMocks.fireKeyDownEnter(ActiveCanvas.canvas)
-            : CanvasMocks.fireEndRun(ActiveCanvas.canvas);
+            ? CanvasMocks.fireKeyDownEnter(ActiveCanvas.foregroundCanvas)
+            : CanvasMocks.fireEndRun(ActiveCanvas.foregroundCanvas);
 
           expect(Calculate.setAndRenderPolygonPerimeter).toHaveBeenCalledWith(addedPolygonOnCanvas);
           expect(Calculate.setAndRenderPolygonArea).toHaveBeenCalledWith(addedPolygonOnCanvas);
 
-          expect(ActiveCanvas.canvas.remove).toHaveBeenCalled();
+          expect(ActiveCanvas.foregroundCanvas.remove).toHaveBeenCalled();
           expect(Utilities.resetActiveTool).toHaveBeenCalled();
         });
 
         it('should build connectedPolygon without transparency override', () => {
           isKeyDownEnter
-            ? CanvasMocks.fireKeyDownEnter(ActiveCanvas.canvas)
-            : CanvasMocks.fireEndRun(ActiveCanvas.canvas);
+            ? CanvasMocks.fireKeyDownEnter(ActiveCanvas.foregroundCanvas)
+            : CanvasMocks.fireEndRun(ActiveCanvas.foregroundCanvas);
 
           expect(ObjectFactory.buildPolygon).toHaveBeenCalled();
           const options = (ObjectFactory.buildPolygon as jasmine.Spy).calls.mostRecent().args[0];
@@ -107,12 +108,12 @@ describe('PolygonTool', () => {
         [0, 1, 2].forEach((numberOfVertices) =>
           it(`should not end run if only ${numberOfVertices} vertices were drawn`, () => {
             const pointsToDraw = points.slice(0, numberOfVertices);
-            CanvasMocks.drawCanvasLines(ActiveCanvas.canvas, pointsToDraw, true);
+            CanvasMocks.drawCanvasLines(ActiveCanvas.foregroundCanvas, pointsToDraw, true);
 
             // create polygon
             isKeyDownEnter
-              ? CanvasMocks.fireKeyDownEnter(ActiveCanvas.canvas)
-              : CanvasMocks.fireEndRun(ActiveCanvas.canvas);
+              ? CanvasMocks.fireKeyDownEnter(ActiveCanvas.foregroundCanvas)
+              : CanvasMocks.fireEndRun(ActiveCanvas.foregroundCanvas);
 
             expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
             expect(Calculate.setAndRenderPolygonPerimeter).not.toHaveBeenCalled();
@@ -129,16 +130,16 @@ describe('PolygonTool', () => {
       describe(eventName, () => {
         [true, false].forEach(function (isExternal) {
           it(`should cancel run with isExternal = ${isExternal}`, () => {
-            CanvasMocks.fireMouseUp(ActiveCanvas.canvas, points[0]);
+            CanvasMocks.fireMouseUp(ActiveCanvas.foregroundCanvas, points[0]);
 
-            const vertex = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[0].args[0];
-            const line = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[1].args[0];
+            const vertex = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all()[0].args[0];
+            const line = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all()[1].args[0];
 
             isKeyDownEscape
-              ? CanvasMocks.fireKeyDownEscape(ActiveCanvas.canvas)
-              : CanvasMocks.fireCancelRun(ActiveCanvas.canvas, isExternal);
+              ? CanvasMocks.fireKeyDownEscape(ActiveCanvas.foregroundCanvas)
+              : CanvasMocks.fireCancelRun(ActiveCanvas.foregroundCanvas, isExternal);
 
-            const removed = ((ActiveCanvas.canvas.remove as jasmine.Spy).calls.all().map((x) => x.args) as any).flat();
+            const removed = ((ActiveCanvas.foregroundCanvas.remove as jasmine.Spy).calls.all().map((x) => x.args) as any).flat();
             expect(removed[0]).toEqual(vertex);
             expect(removed[1]).toEqual(line);
             expect(removed[2]).toEqual(ActiveCanvas.line1Text);
@@ -159,10 +160,10 @@ describe('PolygonTool', () => {
 
     describe('mouse:up', () => {
       it('should create the polyVertex and line controls', () => {
-        CanvasMocks.fireMouseUp(ActiveCanvas.canvas, points[0]);
+        CanvasMocks.fireMouseUp(ActiveCanvas.foregroundCanvas, points[0]);
 
-        const vertex = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[0].args[0];
-        const line = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[1].args[0];
+        const vertex = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all()[0].args[0];
+        const line = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all()[1].args[0];
 
         expect(vertex).not.toBeNull();
         expect(line).not.toBeNull();
@@ -176,22 +177,22 @@ describe('PolygonTool', () => {
 
         // draw the first point and line
         const firstPoint = { x: 12, y: 45 };
-        CanvasMocks.fireMouseUp(ActiveCanvas.canvas, firstPoint);
+        CanvasMocks.fireMouseUp(ActiveCanvas.foregroundCanvas, firstPoint);
 
         // move to new point and set polar point
         const polarPoint = { x2: 112, y2: 245 };
         const movedPoint = { x: 212, y: 345 };
         spyResults.Calculate.calculatePolarAngle = polarPoint;
-        CanvasMocks.fireMouseMove(ActiveCanvas.canvas, movedPoint);
+        CanvasMocks.fireMouseMove(ActiveCanvas.foregroundCanvas, movedPoint);
 
         // fire mouseUp event in other point
         const mouseUpPoint = { x: 123, y: 456 };
-        CanvasMocks.fireMouseUp(ActiveCanvas.canvas, mouseUpPoint);
+        CanvasMocks.fireMouseUp(ActiveCanvas.foregroundCanvas, mouseUpPoint);
 
-        const addCanvasCallCount = (ActiveCanvas.canvas.add as jasmine.Spy).calls.count();
+        const addCanvasCallCount = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.count();
 
-        const latestVertex = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[addCanvasCallCount - 2].args[0];
-        const latestLine = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[addCanvasCallCount - 1].args[0];
+        const latestVertex = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all()[addCanvasCallCount - 2].args[0];
+        const latestLine = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all()[addCanvasCallCount - 1].args[0];
 
         expect(latestVertex).not.toBeNull();
         expect(latestLine).not.toBeNull();
@@ -207,7 +208,7 @@ describe('PolygonTool', () => {
       });
 
       it('should build line without opacity override', () => {
-        CanvasMocks.fireMouseUp(ActiveCanvas.canvas, points[0]);
+        CanvasMocks.fireMouseUp(ActiveCanvas.foregroundCanvas, points[0]);
 
         expect(ObjectFactory.buildLine).toHaveBeenCalled();
         const options = (ObjectFactory.buildLine as jasmine.Spy).calls.mostRecent().args[0];
@@ -215,7 +216,7 @@ describe('PolygonTool', () => {
       });
 
       it('should build polyVertex without opacity override', () => {
-        CanvasMocks.fireMouseUp(ActiveCanvas.canvas, points[0]);
+        CanvasMocks.fireMouseUp(ActiveCanvas.foregroundCanvas, points[0]);
 
         expect(ObjectFactory.buildPolyVertex).toHaveBeenCalled();
         const options = (ObjectFactory.buildPolyVertex as jasmine.Spy).calls.mostRecent().args[0];
@@ -226,8 +227,8 @@ describe('PolygonTool', () => {
     describe('mouse:move', () => {
       it('should set coords x2, y2 for line', () => {
         const firstPoint = points[0];
-        CanvasMocks.fireMouseUp(ActiveCanvas.canvas, firstPoint);
-        const line = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[1].args[0];
+        CanvasMocks.fireMouseUp(ActiveCanvas.foregroundCanvas, firstPoint);
+        const line = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all()[1].args[0];
 
         expect(line.x1).toBe(firstPoint.x);
         expect(line.x2).toBe(firstPoint.x);
@@ -236,12 +237,12 @@ describe('PolygonTool', () => {
 
         // move mouse to second point
         const secondPoint = points[1];
-        CanvasMocks.fireMouseMove(ActiveCanvas.canvas, secondPoint);
+        CanvasMocks.fireMouseMove(ActiveCanvas.foregroundCanvas, secondPoint);
 
         expect(line.x2).toBe(secondPoint.x);
         expect(line.y2).toBe(secondPoint.y);
 
-        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+        expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
       });
 
       it('should set coords x2, y2 for line on polar mode', () => {
@@ -250,8 +251,8 @@ describe('PolygonTool', () => {
         spyResults.Calculate.calculatePolarAngle = polarPoint;
 
         const firstPoint = points[0];
-        CanvasMocks.fireMouseUp(ActiveCanvas.canvas, firstPoint);
-        const line = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[1].args[0];
+        CanvasMocks.fireMouseUp(ActiveCanvas.foregroundCanvas, firstPoint);
+        const line = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all()[1].args[0];
 
         expect(line.x1).toBe(firstPoint.x);
         expect(line.x2).toBe(firstPoint.x);
@@ -260,12 +261,12 @@ describe('PolygonTool', () => {
 
         // move mouse to second point
         const secondPoint = points[1];
-        CanvasMocks.fireMouseMove(ActiveCanvas.canvas, secondPoint);
+        CanvasMocks.fireMouseMove(ActiveCanvas.foregroundCanvas, secondPoint);
 
         expect(line.x2).toBe(polarPoint.x2);
         expect(line.y2).toBe(polarPoint.y2);
 
-        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+        expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
         expect(Calculate.calculatePolarAngle).toHaveBeenCalledWith(
           firstPoint.x,
           firstPoint.y,
