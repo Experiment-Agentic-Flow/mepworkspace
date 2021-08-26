@@ -1,4 +1,4 @@
-import { CreateEstimateComponent } from './create-estimate.component';
+import { ManageEstimateComponent } from './manage-estimate.component';
 import { Currency } from '@hcworkspace/utils-common';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { EMPTY, of } from 'rxjs';
@@ -16,7 +16,7 @@ import {
   MeasurementSystem,
 } from '@hcworkspace/hcui/estimates/data-access';
 
-describe('CreateEstimateComponent', () => {
+describe('ManageEstimateComponent', () => {
   const stateServiceStub = {
     isUkLicense$: EMPTY,
     isCHLicense$: EMPTY,
@@ -31,7 +31,7 @@ describe('CreateEstimateComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        declarations: [CreateEstimateComponent],
+        declarations: [ManageEstimateComponent],
         imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, NgSelectModule],
         providers: [
           {
@@ -46,7 +46,7 @@ describe('CreateEstimateComponent', () => {
   );
 
   it('should create', () => {
-    const fixture = TestBed.createComponent(CreateEstimateComponent);
+    const fixture = TestBed.createComponent(ManageEstimateComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
     expect(component).toBeTruthy();
@@ -59,7 +59,7 @@ describe('CreateEstimateComponent', () => {
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
       stateServiceStub.isCHLicense$ = of(false);
       stateServiceStub.isUkLicense$ = of(false);
-      const fixture = TestBed.createComponent(CreateEstimateComponent);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
@@ -74,7 +74,7 @@ describe('CreateEstimateComponent', () => {
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
       stateServiceStub.isCHLicense$ = of(false);
       stateServiceStub.isUkLicense$ = of(false);
-      const fixture = TestBed.createComponent(CreateEstimateComponent);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -88,7 +88,7 @@ describe('CreateEstimateComponent', () => {
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
       stateServiceStub.isCHLicense$ = of(false);
       stateServiceStub.isUkLicense$ = of(false);
-      const fixture = TestBed.createComponent(CreateEstimateComponent);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -100,7 +100,7 @@ describe('CreateEstimateComponent', () => {
     it('should show Trimble Labor as an option in Labor Units if NA Electrical settings', () => {
       const expected = 'Electrical';
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
-      const fixture = TestBed.createComponent(CreateEstimateComponent);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
@@ -113,7 +113,7 @@ describe('CreateEstimateComponent', () => {
     it('should not show MCAA Labor as an option in Labor Units if NA Electrical settings', fakeAsync(async () => {
       const expected = 'Electrical';
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
-      const fixture = TestBed.createComponent(CreateEstimateComponent);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
@@ -127,7 +127,7 @@ describe('CreateEstimateComponent', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isUkLicense$ = of(true);
       stateServiceStub.isCHLicense$ = of(false);
-      const fixture = TestBed.createComponent(CreateEstimateComponent);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.isPopUpVisible = true;
 
@@ -144,7 +144,7 @@ describe('CreateEstimateComponent', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isUkLicense$ = of(false);
       stateServiceStub.isCHLicense$ = of(false);
-      const fixture = TestBed.createComponent(CreateEstimateComponent);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.isPopUpVisible = true;
 
@@ -163,7 +163,7 @@ describe('CreateEstimateComponent', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isUkLicense$ = of(true);
       stateServiceStub.isCHLicense$ = of(false);
-      const fixture = TestBed.createComponent(CreateEstimateComponent);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.isPopUpVisible = true;
 
@@ -180,7 +180,7 @@ describe('CreateEstimateComponent', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isUkLicense$ = of(false);
       stateServiceStub.isCHLicense$ = of(false);
-      const fixture = TestBed.createComponent(CreateEstimateComponent);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.isPopUpVisible = true;
 
@@ -197,7 +197,7 @@ describe('CreateEstimateComponent', () => {
   describe('Methods', () => {
     describe('closePopUp', () => {
       it('closePopUp should call closeEstimatePopUp', () => {
-        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
         spyOn(component.close, 'emit');
@@ -208,7 +208,7 @@ describe('CreateEstimateComponent', () => {
       });
 
       it('closePopUp should reset the values in the form', () => {
-        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
@@ -224,7 +224,7 @@ describe('CreateEstimateComponent', () => {
       });
 
       it('closePopUp should set currentStatus to null', () => {
-        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
@@ -234,7 +234,7 @@ describe('CreateEstimateComponent', () => {
       });
 
       it('closePopUp should set currentLaborUnit to null', () => {
-        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
@@ -244,7 +244,7 @@ describe('CreateEstimateComponent', () => {
       });
 
       it('closePopUp should set isOnSubmit to false', () => {
-        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
@@ -260,7 +260,7 @@ describe('CreateEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(true);
-        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
@@ -275,7 +275,7 @@ describe('CreateEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(true);
         stateServiceStub.isUkLicense$ = of(false);
-        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
@@ -290,7 +290,7 @@ describe('CreateEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
-        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
@@ -302,7 +302,7 @@ describe('CreateEstimateComponent', () => {
       });
 
       it('setDefaultValues should set currentStatus to default values', () => {
-        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
@@ -323,7 +323,7 @@ describe('CreateEstimateComponent', () => {
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(true);
         stateServiceStub.companySettings$ = of(<any>{ region: 'UK', industry: 'Mechanical' });
-        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         const expectedResult = LaborUnits.UKLabour;
         fixture.detectChanges();
@@ -338,7 +338,7 @@ describe('CreateEstimateComponent', () => {
         stateServiceStub.isCHLicense$ = of(true);
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'CH', industry: 'Mechanical' });
-        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         const expectedResult = LaborUnits.CHLabour;
         fixture.detectChanges();
@@ -353,7 +353,7 @@ describe('CreateEstimateComponent', () => {
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
-        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         const expectedResult = LaborUnits.MCAALabor;
         fixture.detectChanges();
@@ -368,7 +368,7 @@ describe('CreateEstimateComponent', () => {
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Electical' });
-        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         const expectedResult = LaborUnits.TrimbleLabor;
         fixture.detectChanges();
@@ -381,7 +381,7 @@ describe('CreateEstimateComponent', () => {
 
     describe('onShown', () => {
       it('onShown should call setDefaultValues', () => {
-        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
         const setDefaulValuesSpy = spyOn(component, 'setDefaultValues');
@@ -394,7 +394,7 @@ describe('CreateEstimateComponent', () => {
       });
 
       it('onShown should set focus on name field', () => {
-        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         component.isPopUpVisible = true;
         fixture.detectChanges();
@@ -412,7 +412,7 @@ describe('CreateEstimateComponent', () => {
 
     describe('onSubmit', () => {
       it('should set isOnSubmit to true', () => {
-        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
@@ -423,7 +423,7 @@ describe('CreateEstimateComponent', () => {
       });
 
       it('should not close the dialog if the form is invalid', () => {
-        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(true);
@@ -436,7 +436,7 @@ describe('CreateEstimateComponent', () => {
 
       it('should call createEstimate from EstimatesFacade if the form is valid', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
         component.estimateViewModel = new EstimateViewModel('estimator');
@@ -452,7 +452,7 @@ describe('CreateEstimateComponent', () => {
       });
 
       it('should not call createEstimate from EstimatesFacade if the form is valid and is not a new estimate', () => {
-        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
         component.estimateViewModel = new EstimateViewModel('estimator');
@@ -469,7 +469,7 @@ describe('CreateEstimateComponent', () => {
       });
 
       it('onSubmit should call mapFormFieldsToViewModel()', () => {
-        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
@@ -487,7 +487,7 @@ describe('CreateEstimateComponent', () => {
         stateServiceStub.isUkLicense$ = of(true);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
-        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
 
         fixture.detectChanges();
@@ -521,7 +521,7 @@ describe('CreateEstimateComponent', () => {
         { laborUnits: LaborUnits.UKLabour, currency: Currency.GBP },
       ].forEach((testData) => {
         it(`mapFormFieldsToViewModel should set currency based on ${testData.laborUnits}`, () => {
-          const fixture = TestBed.createComponent(CreateEstimateComponent);
+          const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
 
           fixture.detectChanges();
@@ -544,7 +544,7 @@ describe('CreateEstimateComponent', () => {
       .it(
         'get() estimateName should show warning when estimate name is empty, empty with space, null or undefined and create button/enter is pressed',
         (estimateName) => {
-          const fixture = TestBed.createComponent(CreateEstimateComponent);
+          const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
           fixture.detectChanges();
 
@@ -560,7 +560,7 @@ describe('CreateEstimateComponent', () => {
       .it(
         'get() estimateName should not show warning when estimate name is empty, empty with space, null or undefined and create button/enter is not pressed',
         (estimateName) => {
-          const fixture = TestBed.createComponent(CreateEstimateComponent);
+          const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
           fixture.detectChanges();
 
@@ -572,7 +572,7 @@ describe('CreateEstimateComponent', () => {
       );
 
     it('should have whitespace validator on empty name in form control', fakeAsync(() => {
-      const fixture = TestBed.createComponent(CreateEstimateComponent);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
       component.estimateForm.setValue({
@@ -594,7 +594,7 @@ describe('CreateEstimateComponent', () => {
     }));
 
     it('should have whitespace validator on name in form control', fakeAsync(() => {
-      const fixture = TestBed.createComponent(CreateEstimateComponent);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
       component.estimateForm.setValue({

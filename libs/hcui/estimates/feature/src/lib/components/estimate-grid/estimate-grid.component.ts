@@ -8,11 +8,11 @@ import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { EstimatesFacade, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { of } from 'rxjs';
-import { take, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { BehaviorSubject, of } from 'rxjs';
+import { map, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import {
-  createToolbarItem,
   defaultCreateToolbarItem,
+  defaultEditToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { StateService } from '../../application-services/state.service';
@@ -29,6 +29,8 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   toolbarItems = [];
   user: string;
   estimateViewModel: EstimateViewModel;
+  isNewEstimate: boolean;
+  private selectedRows = new BehaviorSubject<EstimateViewModel[]>([]);
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
@@ -43,7 +45,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   ) {
     this.gridOptions = this.gridConfig.options;
     this.createGridOptions();
-    this.setToolbarItems();
   }
 
   ngOnInit(): void {
@@ -68,6 +69,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
     });
+    this.prepareGridToolBar();
   }
 
   onRowDblClick = (e) => {
@@ -89,6 +91,9 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
     };
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'estimateGridToolbar' });
+    this.gridOptions.toolbarOptions.visible = true;
   }
 
   private addNoDataText(event: any) {
@@ -105,28 +110,36 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   createEstimate() {
     this.estimateViewModel = new EstimateViewModel(this.user);
     this.isCreateEstimatePopUpVisible = true;
+    this.isNewEstimate = true;
   }
 
-  setToolbarItems() {
-    this.toolbarItems = [
-      createToolbarItem({
+  editEstimate() {
+    this.isCreateEstimatePopUpVisible = true;
+    this.isNewEstimate = false;
+  }
+
+  onSelectionChanged(e) {
+    this.selectedRows.next(e.selectedRowsData || []);
+  }
+
+  prepareGridToolBar() {
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultEditToolbarItem,
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.editEstimate();
+        },
+      },
+      {
         ...defaultCreateToolbarItem,
         disableItem$: of(false),
         text: this.translocoService.translate('estimates.createEstimate'),
-      }),
-    ] as MEPToolbarItem[];
-  }
-
-  onActionItemClicked(action: string) {
-    switch (action) {
-      case 'create': {
-        this.createEstimate();
-        break;
-      }
-      default: {
-        break;
-      }
-    }
+        itemClicked: (action: MEPToolbarItem) => {
+          this.createEstimate();
+        },
+      },
+    ];
   }
 
   onClosePopup() {

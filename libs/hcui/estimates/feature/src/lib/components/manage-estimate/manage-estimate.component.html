@@ -5,7 +5,7 @@
     [dragEnabled]="false"
     [closeOnOutsideClick]="false"
     [(visible)]="isPopUpVisible"
-    title="{{ t('estimates.createEstimate') }}"
+    [title]="isNewEstimate ? t('estimates.createEstimate') : t('estimates.editEstimate')"
     [tabIndex]="-1"
     id="estimatePopup"
     [showCloseButton]="false"
@@ -129,7 +129,7 @@
 
     <dxi-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-primary" id="btnCreateNewEstimate" form="formEstimate" type="submit">
-        {{ t('create') }}
+        {{ isNewEstimate ? t('create') : t('save') }}
       </button>
     </dxi-toolbar-item>
   </dx-popup>

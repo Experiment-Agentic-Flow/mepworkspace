@@ -38,7 +38,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 import { EstimateGridComponent } from './components/estimate-grid/estimate-grid.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { CreateEstimateComponent } from './components/create-estimate/create-estimate.component';
+import { ManageEstimateComponent } from './components/manage-estimate/manage-estimate.component';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 export const estimatesRoutes: Route[] = [
@@ -90,7 +90,7 @@ export const estimatesRoutes: Route[] = [
     ContainsPipe,
     EstimateNameComponent,
     DupestimateComponent,
-    CreateEstimateComponent,
+    ManageEstimateComponent,
     EstimateGridComponent,
   ],
   providers: [EstimatesResolverService, UserResolverService],

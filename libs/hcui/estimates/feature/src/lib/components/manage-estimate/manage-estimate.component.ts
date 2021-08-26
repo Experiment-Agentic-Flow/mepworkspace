@@ -16,12 +16,13 @@ import {
 } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({
-  selector: 'mep-create-estimate',
-  templateUrl: './create-estimate.component.html',
-  styleUrls: ['./create-estimate.component.scss'],
+  selector: 'mep-manage-estimate',
+  templateUrl: './manage-estimate.component.html',
+  styleUrls: ['./manage-estimate.component.scss'],
 })
-export class CreateEstimateComponent implements OnInit {
+export class ManageEstimateComponent implements OnInit {
   @Input() isPopUpVisible: boolean;
+  @Input() isNewEstimate: boolean;
   @Input() estimateViewModel: EstimateViewModel;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @ViewChild('estimateName') estimateNameInput: ElementRef;
@@ -40,7 +41,6 @@ export class CreateEstimateComponent implements OnInit {
   selectedMeasuringUnit: string;
   isMechanicalNA: boolean;
   isOnSubmit: boolean;
-  isNewEstimate: boolean;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -174,12 +174,12 @@ export class CreateEstimateComponent implements OnInit {
     if (this.estimateForm.invalid) {
       return;
     }
-    this.isNewEstimate = this.estimateViewModel && this.estimateViewModel.name === '';
 
     this.mapFormFieldsToViewModel();
     if (this.isNewEstimate) {
       this.estimateFacade.createEstimate(this.estimateViewModel);
     }
+    this.isPopUpVisible = false;
   }
 
   getTranslationString(choice) {
