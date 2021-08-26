@@ -12,6 +12,7 @@ export class ProjectsFacade {
 
   constructor(private store: Store<ProjectsPartialState>) {}
 
+  connectLicenseId$ = this.store.select(projectsQuery.getConnectLicenseId)
   allUserProjects$ = this.store.select(projectsQuery.getAllProjects);
   createProjectStatus$ = this.store.select(projectsQuery.getCreateProjectStatus);
 
@@ -19,7 +20,11 @@ export class ProjectsFacade {
     this.store.dispatch(ProjectsActions.loadUserProjects());
   }
 
-  createProject(project: Project){
+  setCustomersConnectLicenseId(accountId: string) {
+    this.store.dispatch(ProjectsActions.setCustomersConnectLicenseId({accountId}));
+  }
+
+  createProject(project){
     this.store.dispatch(ProjectsActions.createProject(project));
   }
 }

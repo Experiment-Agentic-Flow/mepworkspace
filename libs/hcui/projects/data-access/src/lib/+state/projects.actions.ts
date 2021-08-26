@@ -15,6 +15,21 @@ export const loadUserProjectsFailure = createAction(
   props<{ errorMessage: any }>()
 );
 
+export const setCustomersConnectLicenseId = createAction(
+  '[Projects] Set Customers Connect License Id',
+  props<{ accountId: string }>()
+);
+
+export const setCustomersConnectLicenseIdSuccess = createAction(
+  '[Projects] Set Customers Connect License Id Success',
+  props<{ licenseId: string }>()
+);
+
+export const setCustomersConnectLicenseIdFailure = createAction(
+  '[Projects] Set Customers Connect License Id Failure',
+  props<{ errorMessage: any }>()
+);
+
 export const createProject = createAction (
   '[Projects] Create Project',
   (payload: Project) => ({payload})
@@ -33,7 +48,10 @@ const projectsActions = union({
   loadUserProjects,
   loadUserProjectsSuccess,
   loadUserProjectsFailure,
-  createProject
+  createProject,
+  setCustomersConnectLicenseId,
+  setCustomersConnectLicenseIdSuccess,
+  setCustomersConnectLicenseIdFailure
 });
 
 export type ProjectsActionsUnion = typeof projectsActions;

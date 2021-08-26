@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { PROJECTS_FEATURE_KEY, ProjectsState } from './projects.reducer';
+import { ProjectsState } from './projects.reducer';
 
 export enum ProjectStatus {
   CreateProjectPending,
@@ -8,6 +8,8 @@ export enum ProjectStatus {
   Undefined
 }
 
+const PROJECTS_FEATURE_KEY = 'projects';
+
 const getProjectsState = createFeatureSelector<ProjectsState>(PROJECTS_FEATURE_KEY);
 
 // All projects for the user
@@ -15,10 +17,16 @@ const getAllProjects = createSelector(getProjectsState, (state) => state.project
 
 const getCreateProjectStatus = createSelector(
   getProjectsState,
-  (state: ProjectsState) => state.createProjectStatus
+  (state: ProjectsState) => state.projectStatus
+);
+
+const getConnectLicenseId = createSelector(
+  getProjectsState,
+  (state: ProjectsState) => state.connectLicenseId
 );
 
 export const projectsQuery = {
   getAllProjects,
-  getCreateProjectStatus
+  getCreateProjectStatus,
+  getConnectLicenseId
 };
