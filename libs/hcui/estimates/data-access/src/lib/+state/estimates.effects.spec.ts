@@ -39,7 +39,7 @@ import {
   RevertEditedEstimateLaborUnits,
 } from './estimates.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { DuplicateEstimateViewModel, Estimate } from '../models';
+import { DuplicateEstimateViewModel, Estimate, WorkBreakdownTree } from '../models';
 import { ToastService } from '@hcworkspace/utils-common';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { TranslocoService } from '@ngneat/transloco';
@@ -47,7 +47,6 @@ import { EstimatesFacade } from './estimates.facade';
 import { DiscriminatorIndustry, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 import { EstimateDataService } from '../services/estimate-data.service';
 import { Type } from '@angular/core';
-import { WorkBreakdownTree } from '../models/workbreakdowntree';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -297,7 +296,7 @@ describe('EstimatesEffects', () => {
 
         const serviceSpy = spyOn(serviceStub, 'createEstimate').and.returnValue(createdEstimateResponse);
         const featureScheduleItems = false;
-        
+
         const wbsReferenceTrees = [<WorkBreakdownTree> {
           color: 'red',
           id: 'treeId',
