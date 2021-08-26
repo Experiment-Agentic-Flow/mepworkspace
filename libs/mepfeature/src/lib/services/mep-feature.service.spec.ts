@@ -14,7 +14,7 @@ describe('MepFeatureService', () => {
     const logsFacadeStub = <any>{
       saveLog() {
         return of();
-      }
+      },
     };
 
     TestBed.configureTestingModule({
@@ -22,8 +22,8 @@ describe('MepFeatureService', () => {
       providers: [
         MepFeatureService,
         { provide: MepFeatureConfigService, useFactory: () => config },
-        { provide: LogsFacade, useFactory: () => logsFacadeStub }
-      ]
+        { provide: LogsFacade, useFactory: () => logsFacadeStub },
+      ],
     });
   });
 
@@ -58,7 +58,7 @@ describe('MepFeatureService', () => {
       let featureFlags: string[];
       const group = 'UK';
 
-      service.getFeatureFlagsByGroup(group).subscribe(result => (featureFlags = result));
+      service.getFeatureFlagsByGroup(group).subscribe((result) => (featureFlags = result));
 
       const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/flags/listavailable/' + group);
 
@@ -79,7 +79,7 @@ describe('MepFeatureService', () => {
       const dataUri = config.featureFlagURI + '/flags/listavailable/' + group;
 
       const errors = [];
-      service.getFeatureFlagsByGroup(group).subscribe({ error: result => errors.push(result) });
+      service.getFeatureFlagsByGroup(group).subscribe({ error: (result) => errors.push(result) });
 
       const testRequest = httpTestingController.expectOne(dataUri);
 
@@ -102,7 +102,7 @@ describe('MepFeatureService', () => {
       .cases(<any>{ featureFlagsList: null }, <any>{ featureFlagsList: [] }, <any>{ featureFlagsList: ['Dummy_Flag'] })
       .it(
         'should throw an error when the service returns a null, empty result or does not have the default TruEst_App flag.',
-        serviceResponse => {
+        (serviceResponse) => {
           const service: MepFeatureService = TestBed.inject(MepFeatureService);
           const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
           const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
@@ -112,7 +112,7 @@ describe('MepFeatureService', () => {
           const errors = [];
           const group = 'UK';
 
-          service.getFeatureFlagsByGroup(group).subscribe({ error: result => errors.push(result) });
+          service.getFeatureFlagsByGroup(group).subscribe({ error: (result) => errors.push(result) });
           const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/flags/listavailable/' + group);
           testRequest.flush(serviceResponse.featureFlagsList);
 
@@ -148,7 +148,7 @@ describe('MepFeatureService', () => {
 
       let featureFlags: string[];
 
-      service.requestFeatureFlags().subscribe(result => (featureFlags = result));
+      service.requestFeatureFlags().subscribe((result) => (featureFlags = result));
 
       const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/flags/listavailable');
 
@@ -168,7 +168,7 @@ describe('MepFeatureService', () => {
       const dataUri = config.featureFlagURI + '/flags/listavailable';
 
       const errors = [];
-      service.requestFeatureFlags().subscribe({ error: result => errors.push(result) });
+      service.requestFeatureFlags().subscribe({ error: (result) => errors.push(result) });
 
       const testRequest = httpTestingController.expectOne(dataUri);
 
@@ -188,7 +188,7 @@ describe('MepFeatureService', () => {
       .cases(<any>{ featureFlagsList: null }, <any>{ featureFlagsList: [] }, <any>{ featureFlagsList: ['Dummy_Flag'] })
       .it(
         'should throw an error when the service returns a null, empty result or does not have the default TruEst_App flag.',
-        serviceResponse => {
+        (serviceResponse) => {
           const service: MepFeatureService = TestBed.inject(MepFeatureService);
           const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
           const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
@@ -196,7 +196,7 @@ describe('MepFeatureService', () => {
 
           config.featureFlagURI = 'https://dev-featureFlagServiceTest';
           const errors = [];
-          service.requestFeatureFlags().subscribe({ error: result => errors.push(result) });
+          service.requestFeatureFlags().subscribe({ error: (result) => errors.push(result) });
           const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/flags/listavailable');
           testRequest.flush(serviceResponse.featureFlagsList);
 

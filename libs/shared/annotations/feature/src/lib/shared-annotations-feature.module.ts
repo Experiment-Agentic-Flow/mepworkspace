@@ -12,7 +12,7 @@ import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolb
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
+
 @NgModule({
   imports: [
     CommonModule,
@@ -40,6 +40,6 @@ import { MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent
   ],
-  providers:[MEPCanvasProvider]
+  providers:[]
 })
 export class SharedAnnotationsFeatureModule { }

@@ -23,6 +23,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   @Input() hasGraphicalTakeoff: boolean;
+  @Input() duplicatePanelTopPosition: string = '39px'; // Position below application menu bar.
 
   @Output() removeRow = new EventEmitter<any>();
 
