@@ -8,7 +8,7 @@ import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule } from '@ngneat/transloco';
-import { DxPopupModule, DxScrollViewModule, DxContextMenuModule } from 'devextreme-angular';
+import { DxPopupModule, DxScrollViewModule } from 'devextreme-angular';
 import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphical-takeoff.component';
 import { TakeoffBottomPanelComponent } from './components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
@@ -53,7 +53,6 @@ export const graphicalTakeoffRoutes: Route[] = [
     DxPopupModule,
     DxScrollViewModule,
     UtilsCommonModule,
-    DxContextMenuModule,
     HcuiWbsFeatureModule,
     HcuiTakeoffUiModule,
     SharedDrawingsFeatureModule,
