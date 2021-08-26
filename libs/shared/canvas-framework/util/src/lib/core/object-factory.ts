@@ -243,7 +243,7 @@ export class ObjectFactory {
   /**
    * Applies style and options (with highlighter specific constraints) to the given path object.
    */
-  static buildHighlighterPath(pathObj: any, options: any) {
+  static buildHighlighterPath(pathObj: fabric.Path, options: any) {
     const bundleOptions = this.buildProperties(options);
 
     bundleOptions.left = pathObj.left;
