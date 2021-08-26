@@ -11,7 +11,6 @@ import { AnnotationTool } from './tool.annotation';
 /** Highlighter Tool
  *  Freehand highlighting tool, remains active until enter is hit or right click end run
  *
- *  canvas.manager.js init calls bindToolHighlighter
  *  set ActiveTool.tool.name = 'highlighter' to activate
  *  it will use canvas scale for the measurement unless first point is placed inside a workspace with a different scale
  *
@@ -56,7 +55,7 @@ export default class HighlighterTool extends AnnotationTool {
     }
   }
 
-  onPathCreated(args: { path: any; }) {
+  onPathCreated(args: { path: fabric.Path; }) {
     if (!this.options.groupId) {
       this.options.groupId = ObjectUtils.generateGuid();
     }
@@ -76,7 +75,7 @@ export default class HighlighterTool extends AnnotationTool {
   }
 
   endRun() {
-    DataSerializer.saveObjects(this.objectsToSave, { isNew: true, unCount: false, notify: false, context: null });
+    DataSerializer.saveObjects([...this.objectsToSave], { isNew: true, unCount: false, notify: false, context: null });
 
     this.resetToolState();
   }
