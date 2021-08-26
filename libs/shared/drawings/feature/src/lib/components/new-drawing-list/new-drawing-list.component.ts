@@ -3,9 +3,10 @@ import { Observable, combineLatest } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { DrawingsFacade, Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade, Drawing, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
+import { ScalesService } from '../../services/scales.service';
 
 @Component({
   selector: 'mep-new-drawing-list',
@@ -18,10 +19,12 @@ export class NewDrawingListComponent implements OnInit {
   drawings$: Observable<Drawing[]>;
   newDrawingName: string;
   oldDrawingName: string;
-  
+  scalesData = [];
+  scaleMultiplier = null;
   constructor(
     private drawingsFacade: DrawingsFacade,
     private newDrawingsListGridConfig: NewDrawingListGridConfig,
+    private scalesService:ScalesService,
     private translocoService: TranslocoService,
     private stateService: StateService) {
     this.configureGridOptions();
@@ -44,14 +47,17 @@ export class NewDrawingListComponent implements OnInit {
           return {
             ...drawing,
             status: '',
-            hasAnnotation: '',
-            scale: ''
+            hasAnnotation: ''
           }
         })
       }),
     ).subscribe(allDrawings => {
       this.gridOptions.dataSource = allDrawings;
     });
+    this.scalesService.scales$.subscribe(scaleData => {
+      this.scalesData = scaleData;
+    }
+    );
   }
 
   private configureGridOptions() {
@@ -89,14 +95,55 @@ export class NewDrawingListComponent implements OnInit {
 
    onRowUpdating = (event) => {
     const updatePropertyName = Object.keys(event.newData)[0];
-    this.newDrawingName = event.newData[updatePropertyName];
-    this.oldDrawingName = event.oldData[updatePropertyName];
+    if (updatePropertyName === 'name') {
+      this.newDrawingName = event.newData[updatePropertyName];
+      this.oldDrawingName = event.oldData[updatePropertyName];
+    } else if (updatePropertyName === 'scaleId') {
+      const selectedScale = this.scalesData.find((item) => item.id === event.newData.scaleId);
+      this.drawingsFacade.editDrawingScale(event.key['id'], selectedScale, event.oldData[updatePropertyName]);   
+      const previousScale = event.key['scale'] === null ? selectedScale :event.key['scale'];
+      this.updateAnnotations(selectedScale, previousScale, event.key)
+    }
   };
 
    onRowUpdated = (event) => {
     if (this.newDrawingName) {
       this.drawingsFacade.editDrawingName(event.data.id, this.newDrawingName, this.oldDrawingName);
+      this.newDrawingName = undefined;
+      this.oldDrawingName = undefined;
     }
   };
+ 
+  updateAnnotations(newScale, oldScale, activeDrawing) {
+    const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
+    console.log(scaleMultiplier,activeDrawing?.id)
+    this.updateAnnotationsForScaleChange(activeDrawing?.id, scaleMultiplier);
+    this.updateEstimateItemsForScaleChange(activeDrawing?.id,scaleMultiplier);
+  }
 
+  updateAnnotationsForScaleChange(drawingId, scaleMultiplier) {
+    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
+      this.scaleMultiplier = scaleMultiplier;
+      this.stateService.updateAnnotationsScale(drawingId, scaleMultiplier);
+    }
+  }
+
+  calculateScaleMultiplierRatio = (newScale: Scale, oldScale: Scale) =>
+    this.getScaleMultiplier(newScale) / this.getScaleMultiplier(oldScale);
+
+
+  getScaleMultiplier(scale: Scale) {
+    if (!scale) {
+      return null;
+    }
+    const imageDpiValue = 96;
+    const inchToCmFactorValue = 2.54;
+    const scaleMultiplier = scale.drawingLength / scale.screenLength / imageDpiValue;
+    return scale.drawingUoM?.isMetric ? scaleMultiplier * inchToCmFactorValue : scaleMultiplier;
+  }
+  updateEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
+    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
+      this.stateService.updateEstimateItemsScale(drawingId, scaleMultiplier);
+    }
+  }
 }

@@ -46,6 +46,7 @@
     "uploadDrawing": "Télécharger un dessin",
     "dateFormat": "dd/MM/yyyy",
     "search": "Rechercher",
-    "drawingNameRequired": "Le nom du dessin est requis"
+    "drawingNameRequired": "Le nom du dessin est requis",
+    "noScaleSelected": "Aucune échelle sélectionnée"
   }
 }
