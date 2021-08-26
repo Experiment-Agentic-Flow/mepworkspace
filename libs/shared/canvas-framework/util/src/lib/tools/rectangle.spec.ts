@@ -17,6 +17,7 @@ describe('RectangleTool', () => {
   beforeEach(() => {
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.rectangle;
     RectangleTool.bindToolRectangle();
@@ -63,8 +64,8 @@ describe('RectangleTool', () => {
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
       Config.area = 'Area';
 
-      CanvasMocks.fireMouseDown(ActiveCanvas.canvas, { x: 50, y: 27 });
-      CanvasMocks.fireMouseMove(ActiveCanvas.canvas, { x: 55, y: 37 });
+      CanvasMocks.fireMouseDown(ActiveCanvas.foregroundCanvas, { x: 50, y: 27 });
+      CanvasMocks.fireMouseMove(ActiveCanvas.foregroundCanvas, { x: 55, y: 37 });
 
       expect(ActiveCanvas.rectangleAreaText.set).toHaveBeenCalled();
       const areaTextOptions = (ActiveCanvas.rectangleAreaText.set as jasmine.Spy).calls.mostRecent().args[0];
@@ -84,8 +85,8 @@ describe('RectangleTool', () => {
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
       Config.perimeter = 'Perimeter';
 
-      CanvasMocks.fireMouseDown(ActiveCanvas.canvas, { x: 50, y: 27 });
-      CanvasMocks.fireMouseMove(ActiveCanvas.canvas, { x: 55, y: 37 });
+      CanvasMocks.fireMouseDown(ActiveCanvas.foregroundCanvas, { x: 50, y: 27 });
+      CanvasMocks.fireMouseMove(ActiveCanvas.foregroundCanvas, { x: 55, y: 37 });
 
       expect(ActiveCanvas.rectangleLengthText.set).toHaveBeenCalled();
       const perimeterTextOptions = (ActiveCanvas.rectangleLengthText.set as jasmine.Spy).calls.mostRecent().args[0];

@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffItemBasicDetail } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
@@ -17,30 +18,40 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   @Input() topPosition: string;
 
   itemDetails: TakeoffItemBasicDetail;
-  priceLabor: PriceLaborQuantity
-  currencySymbol$: Observable<string>
+  priceLabor: PriceLaborQuantity;
+  currencySymbol$: Observable<string>;
+  duplicateAuditTrailForm: FormGroup;
 
-  constructor(private stateService: StateService) {
+  get quantity() {
+    return this.duplicateAuditTrailForm.get('quantity');
+  }
+  get duplicateDisabled() {
+    return this.duplicateAuditTrailForm.invalid || this.quantity.value === null;
+  }
+  constructor(private stateService: StateService, private formBuilder: FormBuilder) {
+    this.duplicateAuditTrailForm = this.formBuilder.group({});
   }
 
   ngOnChanges(changes) {
-    if(changes.duplicateItem && changes.duplicateItem.currentValue) {
+    if (changes.duplicateItem && changes.duplicateItem.currentValue) {
       this.mapItemDetails(changes.duplicateItem.currentValue);
       this.mapItemPriceLabor(changes.duplicateItem.currentValue);
     }
   }
 
   ngOnInit(): void {
-    this.currencySymbol$ = this.stateService.currencySymbol$
+    this.currencySymbol$ = this.stateService.currencySymbol$;
+    this.duplicateAuditTrailForm.addControl(
+      'quantity',
+      new FormControl(this.duplicateItem.quantity, [Validators.min(-9999999999.999), Validators.max(9999999999.999)])
+    );
   }
 
   onCancelButtonClicked() {
     this.closePanel();
   }
 
-  onDuplicateButtonClicked() {
-
-  }
+  onDuplicateButtonClicked() {}
 
   onSliderPanelClosed() {
     this.closePanel();
@@ -50,9 +61,9 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     this.isOpen = false;
     this.isOpenChange.emit(this.isOpen);
   }
-  
+
   private mapItemDetails(item: EstimateLineItem) {
-    this.itemDetails =  {
+    this.itemDetails = {
       description: item.itemDescription,
       catalogNumber: item.catalogNumber,
       size: item.sizeString,
@@ -72,6 +83,10 @@ export class TakeoffDuplicateItemComponent implements OnInit {
       quantity: item.quantity,
       priceLaborUnit: item.priceLaborUnit,
       priceLaborUnitDisplayValue: item.priceLaborUnitDisplayValue,
-    }
+    };
+  }
+
+  onQuantityChanged(e) {
+    this.quantity.setValue(e.value);
   }
 }

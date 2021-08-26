@@ -23,7 +23,7 @@ export default class PolygonTool {
     const objectsToRemove = [];
     let checkedDetailScale = false;
 
-    const canvas = ActiveCanvas.canvas;
+    const canvas = ActiveCanvas.foregroundCanvas;
 
     canvas.on('mouse:up', createHandler(onMouseUp));
     canvas.on('mouse:move', createHandler(onMouseMove));

@@ -1,8 +1,6 @@
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { CanvasComponent } from './canvas.component';
 import {
-  IMEPCanvas,
-  MEPCanvas,
   CanvasCallback,
   CANVAS_CALLBACK_TYPE,
   CANVAS_CALLBACK,
@@ -11,26 +9,26 @@ import {
   COMMAND,
   TOOL_CATEGORY,
 } from '@hcworkspace/data-models/estimate-models';
-import { InjectionToken, SimpleChange } from '@angular/core';
+import { SimpleChange } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { ActivatedRoute } from '@angular/router';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { StateService } from '../../application-services/state.service';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
   let fixture: ComponentFixture<CanvasComponent>;
 
-  let MEPCanvasStub: IMEPCanvas;
-  let canvas: IMEPCanvas;
+  let MEPCanvasStub: CanvasManager;
+  let canvas: CanvasManager;
   let initSpy: any;
   let resizeSpy: any;
   let calcCanvasSizeSpy: any;
   let canvasResizedSpy: any;
   let clearAnnotationsSpy: any;
 
-  MEPCanvasStub = {
+  MEPCanvasStub = <any>{
     clearSelection: () => null,
     init: (options: any) => true,
     setViewport: (viewport: any) => null,
@@ -41,7 +39,7 @@ describe('CanvasComponent', () => {
     setPosition: (position: any) => null,
     changeMode: (mode: any) => null,
     changeTool: (mode: any) => null,
-    drawTestShape: (testShapes: any, backgroundUrl: string) => null,
+    drawTestShape: (testShapes: any) => undefined,
     setBackgroundImage: (imageUrl: string) => null,
     loadAnnotations: (annotations: any, notify: boolean, defaultSelectedId: string) => null,
     loadAnnotationsWithoutRefresh: (annotations: any, defaultSelectedId: string) => null,
@@ -74,14 +72,6 @@ describe('CanvasComponent', () => {
     langChanges$: of()
   };
 
-  const activatedRouteStub: ActivatedRoute = <any>{
-    snapshot: {
-      data: {
-        canvasFramework: null,
-      },
-    },
-  };
-
   const annotationClipboardStub: AnnotationClipboard = <any>{
     copy: () => {},
     paste: () => {},
@@ -110,9 +100,8 @@ describe('CanvasComponent', () => {
       declarations: [CanvasComponent],
       imports: [TranslocoTestingModule],
       providers: [
-        { provide: MEPCanvas, useValue: MEPCanvasStub },
+        { provide: CanvasManager, useValue: MEPCanvasStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         { provide: AnnotationClipboard, useFactory: () => annotationClipboardStub },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
@@ -127,6 +116,8 @@ describe('CanvasComponent', () => {
       name: 'MockSVGDrawing',
       src: '../assets/testDrawings/testPlan.svg'
     };
+
+    component.foregroundCanvasVisible = false;
 
     component.appSettings = {
       drawingId: 'drawingId',
@@ -173,7 +164,7 @@ describe('CanvasComponent', () => {
     component.currentViewport = {};
     component.masterContainerElement = {};
 
-    canvas = TestBed.inject(MEPCanvas);
+    canvas = TestBed.inject(CanvasManager);
     initSpy = spyOn(canvas, 'init').and.returnValue(true);
     resizeSpy = spyOn(canvas,'setViewport');
     canvasResizedSpy = spyOn(component, 'canvasResized');
@@ -797,5 +788,33 @@ describe('CanvasComponent', () => {
 
     expect(annotationClipboardStub.paste).toHaveBeenCalledWith(MEPCanvasStub);
     expect(annotationClipboardStub.copy).not.toHaveBeenCalled();
+  });
+
+  it('should enable the foreground canvas', () => {
+    const callback: CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.switchCanvas,
+      name: CANVAS_CALLBACK.foregroundCanvasCallback,
+      data: { visibleForegroundCanvas: true },
+    };
+
+    expect(component.foregroundCanvasVisible).toBeFalsy();
+
+    component.callbackDelegate(callback);
+
+    expect(component.foregroundCanvasVisible).toEqual(true);
+  });
+
+  it('should disable the foreground canvas', () => {
+    const callback: CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.switchCanvas,
+      name: CANVAS_CALLBACK.foregroundCanvasCallback,
+      data: { visibleForegroundCanvas: false },
+    };
+
+    expect(component.foregroundCanvasVisible).toBeFalsy();
+
+    component.callbackDelegate(callback);
+
+    expect(component.foregroundCanvasVisible).toEqual(false);
   });
 });

@@ -18,7 +18,6 @@ describe('ToolsService', () => {
   };
 
   const stateService: StateService = {
-    newCanvasFramework$: of(true),
     lcFeatures$: of(true),
     enableCopyPasteAnnotations$: of(true),
     enableDimensionTool$: of(true),
@@ -206,23 +205,6 @@ describe('ToolsService', () => {
   });
 
   describe('getCanvasTools()', () => {
-    it('should return a filtered list of tools if using old canvas framework', () => {
-      stateService.newCanvasFramework$ = of(false);
-      const toolsService: ToolsService = TestBed.inject(ToolsService);
-
-      const result = toolsService.getCanvasTools();
-
-      expect(result.length).toEqual(9);
-    });
-
-    it('should return a list of tools if using new canvas framework', () => {
-      stateService.newCanvasFramework$ = of(true);
-      const toolsService: ToolsService = TestBed.inject(ToolsService);
-
-      const result = toolsService.getCanvasTools();
-
-      expect(result.length).toEqual(16);
-    });
 
     [
       { featureTool: 'enableDimensionTool$', tool: AnnotationsConstants.GROUP_TYPE.dimensionLine },
@@ -233,7 +215,6 @@ describe('ToolsService', () => {
       { featureTool: 'enableLengthTool$' , tool: AnnotationsConstants.GROUP_TYPE.connectedLine},
     ].forEach((testCase) => {
       it(`should not contains the tool = '${testCase.tool}' when ${testCase.featureTool} =  false`, () => {
-        stateService.newCanvasFramework$ = of(true);
         stateService[testCase.featureTool] = of(false);
         const toolsService: ToolsService = TestBed.inject(ToolsService);
 
@@ -247,7 +228,6 @@ describe('ToolsService', () => {
 
     describe('rectangular workspace', () => {
       it('should define a style label', () => {
-        stateService.newCanvasFramework$ = of(true);
         stateService.enableRectangularWorkspaceTool$ = of(true);
         const toolsService: ToolsService = TestBed.inject(ToolsService);
 
@@ -260,7 +240,6 @@ describe('ToolsService', () => {
 
     describe('polygon workspace', () => {
       it('should define a style label', () => {
-        stateService.newCanvasFramework$ = of(true);
         stateService.enablePolygonWorkspaceTool$ = of(true);
         const toolsService: ToolsService = TestBed.inject(ToolsService);
 

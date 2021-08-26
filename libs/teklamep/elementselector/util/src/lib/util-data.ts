@@ -27,7 +27,7 @@ import {
   width3,
   width3Description,
 } from '@hcworkspace/teklamep/shared/data-access-msds';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { Discipline } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 /**
  *  translation key for placeholder labels
@@ -232,7 +232,7 @@ export const getShapes = (discipline: string, fitting: string): FilterItem[] => 
     pipeCategories.has(fitting) || ductCategories.has(fitting) ? [RoundShape, RectangularShape] : [...shapes.keys()];
   const pipingShapes = [RoundShape];
 
-  const shapesList = discipline === UserConfig.PipeDiscipline ? pipingShapes : ventilationShapes;
+  const shapesList = discipline === Discipline.Piping ? pipingShapes : ventilationShapes;
   return shapesList.map((value) => {
     return {
       id: value,
