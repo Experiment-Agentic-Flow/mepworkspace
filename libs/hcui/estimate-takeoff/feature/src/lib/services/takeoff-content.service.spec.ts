@@ -278,6 +278,7 @@ describe('TakeoffContentService', () => {
             getContentDetails() {
               return of({
                 ...getMockContentItem(),
+                quantity: 0,
                 catalog: Catalog.Assemblies,
                 children: [{ ...getMockContentItem() }],
               });
@@ -290,6 +291,7 @@ describe('TakeoffContentService', () => {
 
         expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
           jasmine.objectContaining({
+            quantity: undefined, // 0 quantity for asemblies is not allowed.
             isAssembly: true,
             children: jasmine.arrayContaining([
               jasmine.objectContaining({

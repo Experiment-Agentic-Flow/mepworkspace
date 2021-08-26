@@ -74,6 +74,10 @@ export class TakeoffContentService {
       priceTotal: 0,
     };
 
+    if (estimateLineItem.isAssembly && estimateLineItem.quantity === 0) {
+      estimateLineItem.quantity = undefined;
+    }
+
     return estimateLineItem;
   }
 }

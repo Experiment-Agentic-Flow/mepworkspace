@@ -26,8 +26,8 @@ export class SliderPanelComponent implements AfterViewInit, OnChanges {
   @ContentChild('panelFooter') public panelFooter: TemplateRef<any>;
 
   private _isOpen: boolean;
-  private _isFooterHidden: boolean = true;
-  private _isHeaderHidden: boolean = true;
+  private _isFooterHidden = true;
+  private _isHeaderHidden = true;
 
   @Input('isOpen') set isOpen(value: boolean) {
     this._isOpen = value;
@@ -53,8 +53,8 @@ export class SliderPanelComponent implements AfterViewInit, OnChanges {
     return this._isFooterHidden;
   }
 
-  @Input('grayBackground') public grayBackground: boolean = false;
-  @Input('canTrapFocus') public canTrapFocus: boolean = false;
+  @Input('grayBackground') public grayBackground = false;
+  @Input('canTrapFocus') public canTrapFocus = false;
   @Input('direction') public slideDirection: string = 'right';
   @Input('panelWidth') public panelWidth: string = '300';
   @Input('panelHeight') public panelHeight: string = null;
