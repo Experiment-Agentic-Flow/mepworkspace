@@ -3,7 +3,7 @@
  */
 
 import { Injectable, Inject } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 
 import { of, Observable, forkJoin, EMPTY } from 'rxjs';
 import { map, reduce, concatMap, startWith } from 'rxjs/operators';
@@ -14,7 +14,7 @@ import { EType } from '../enums/eType';
 import { Value } from '../set-extend/value.entity';
 import '@hcworkspace/teklamep/shared/set-extend'; // Global declared extension cannot be used without this import
 import * as msdsAttributes from './msds.attributes';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { Discipline } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 @Injectable({
   providedIn: 'root',
@@ -251,8 +251,7 @@ export class DataAccessMsdsService {
   getCollectionList(fitting: string, discipline: string, shape: string, productLine: string): Observable<any> {
     if (fitting && productLine) {
       const pageFilters = `CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`;
-      const shapeFilter =
-        shape === this.roundShape && discipline === UserConfig.PipeDiscipline ? null : `SearchTerm=${shape}`;
+      const shapeFilter = shape === this.roundShape && discipline === Discipline.Piping ? null : `SearchTerm=${shape}`;
       const categoryFilter = `Filters=${encodeURIComponent(`item.data.category="${fitting.toUpperCase()}"`)}`;
       const productLineFilter = `${encodeURIComponent(`&&item.data.productLine="${productLine}"`)}`;
       const url = `${this.baseUrl}ComponentCollections/list?${pageFilters}&${shapeFilter}&${categoryFilter}${productLineFilter}`;

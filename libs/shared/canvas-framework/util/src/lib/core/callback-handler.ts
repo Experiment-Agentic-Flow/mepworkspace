@@ -1,11 +1,12 @@
 import Constants from '../config/constants';
+import { UnitOfMeasure } from '@hcworkspace/shared/drawings/data-access';
 
 export default class CallbackHandler {
   static invoke = function (funcargs: any) {
     console.log('callback handler not set.');
   };
 
-  static invokeInput(name, data) {
+  static invokeInput(name, data = {}) {
     CallbackHandler.invoke({
       type: 'input',
       name,
@@ -13,8 +14,37 @@ export default class CallbackHandler {
     });
   }
 
-  static invokeCreateWorkspaceCallback(data: CreateWorkspaceCallbackData) {
+  static invokeNotify(name, data = {}) {
+    CallbackHandler.invoke({
+      type: 'notify',
+      name,
+      data,
+    });
+  }
+
+  static invokeCreateWorkspaceCallback(data: SaveWorkspaceCallbackData) {
     this.invokeInput(Constants.CALLBACK.createWorkspaceCallback, data);
+  }
+
+  static invokeToggleForegroundCanvasCallback(visible: boolean) {
+    CallbackHandler.invoke({
+      type: 'switchCanvas',
+      name: 'foregroundCanvasCallback',
+      data: { visibleForegroundCanvas: visible },
+    });
+  }
+
+  static invokeCalibrateWorkspaceCallback(data: SaveWorkspaceCallbackData) {
+    this.invokeInput(Constants.CALLBACK.calibrateWorkspaceCallback, data);
+  }
+
+  static invokePresentCalibratedScaleCallBack(calculatedScale: {
+    screenLength: number;
+    screenUoM: UnitOfMeasure;
+    drawingLength: number;
+    drawingUoM: UnitOfMeasure;
+  }) {
+    this.invokeNotify(Constants.CALLBACK.presentCalibratedScaleCallBack, { calculatedScale });
   }
 
   static setCallbackHandler(handler: any) {
@@ -28,7 +58,7 @@ export default class CallbackHandler {
   static deleteRemoteAnnotationById: any;
 }
 
-export interface CreateWorkspaceCallbackData {
+export interface SaveWorkspaceCallbackData {
   workspace: any;
   saveCallback: () => void;
   cancelCallback: () => void;

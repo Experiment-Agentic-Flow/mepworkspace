@@ -11,7 +11,7 @@ import { MeasureUnit } from './measure-unit';
 import { UtilsService } from './utils-service';
 import { UtilServiceMocks } from './util.service.mocks';
 import { SelectableItem } from './selectable-item';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { getShapes, RectangularRoundShape, RectangularShape, RoundRectangularShape, RoundShape } from '..';
 
 describe('UtilsService', () => {
@@ -162,7 +162,7 @@ describe('UtilsService', () => {
   using
     .cases([UtilServiceMocks.pipeComponent, UtilServiceMocks.pipeComponent], [UtilServiceMocks.bendComponent, null])
     .it('getValidComponent pipe', (editComponent, expectedResult) => {
-      spyOnProperty(UserConfig, 'Category').and.returnValue('flowpath');
+      spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFlowpaths);
       spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(
         cold('(a|)', { a: { name: 'Unspecified' } })
       );
@@ -180,7 +180,7 @@ describe('UtilsService', () => {
       [UtilServiceMocks.pipeComponent, null]
     )
     .it('getValidComponent fitting', (editComponent, expectedResult) => {
-      spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
+      spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFittings);
       spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(
         cold('(a|)', { a: { name: 'Unspecified' } })
       );
@@ -191,7 +191,7 @@ describe('UtilsService', () => {
   using
     .cases([UtilServiceMocks.couplingComponent], [UtilServiceMocks.pipeComponent])
     .it('getValidComponent null ProductLine', (editComponent) => {
-      spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
+      spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFittings);
       spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(
         cold('(a|)', { a: { name: 'Unspecified' } })
       );
@@ -202,7 +202,7 @@ describe('UtilsService', () => {
   using
     .cases([UtilServiceMocks.couplingComponent], [UtilServiceMocks.pipeComponent])
     .it('getValidComponent error ProductLine', (editComponent) => {
-      spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
+      spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFittings);
       spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(
         cold('(a|)', { a: { name: 'Unspecified' } })
       );
@@ -213,7 +213,7 @@ describe('UtilsService', () => {
   using
     .cases([UtilServiceMocks.couplingComponent], [UtilServiceMocks.pipeComponent])
     .it('getValidComponent null Manufacturer', (editComponent) => {
-      spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
+      spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFittings);
       spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(cold('(a|)', { a: null }));
       spyOn((utilService as any).service, 'getProductLineById').and.returnValue(cold('(a|)', { a: { name: 'Steel' } }));
       expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('(a|)', { a: null }));
@@ -222,7 +222,7 @@ describe('UtilsService', () => {
   using
     .cases([UtilServiceMocks.couplingComponent], [UtilServiceMocks.pipeComponent])
     .it('getValidComponent error ProductLine', (editComponent) => {
-      spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
+      spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFittings);
       spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(cold('#'));
       spyOn((utilService as any).service, 'getProductLineById').and.returnValue(cold('(a|)', { a: { name: 'Steel' } }));
       expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('#'));

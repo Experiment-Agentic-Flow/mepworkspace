@@ -42,6 +42,7 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
     <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
   ],
+  trimbleConnectEnvironment: 'stage',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {
     copyPasteAnnotations: false,
@@ -52,6 +53,12 @@ export const environment: IEnvironment = {
     dimensionTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
+    showOnDrawing: false,
+    polarModeSettings: false,
+    symbolPoints: false,
+    polygonWorkspaceTool: false,
+    manualCountTool: false,
+    lengthTool: false,
   },
 
   get ampURI() {
@@ -82,6 +89,9 @@ export const environment: IEnvironment = {
   get connectEcomURI() {
     return "https://ecom.stage.connect.trimble.com/v1/";
   },
+  get connectURI() {
+    return "https://app.stage.connect.trimble.com/tc/api/2.0";
+  },
   get consumerURI() {
     return "https://dev-services.trimbleplatform.ninja/estimates/consumer";
     //return 'http://localhost:50012/estimates/consumer';
@@ -103,6 +113,10 @@ export const environment: IEnvironment = {
   get drawingsURI() {
     return "https://dev-services.trimbleplatform.ninja/drawings";
     //return "http://localhost:49791/drawings";
+  },
+  get estimateDataURI() {
+    return "https://dev-services.trimbleplatform.ninja/estimatedata/estimate";
+    //return 'http://localhost:50013/estimatedata/estimate';
   },
   get estimateLineItemURI() {
     return "https://dev-services.trimbleplatform.ninja/estimatelineitem";

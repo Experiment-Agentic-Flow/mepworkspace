@@ -1,5 +1,5 @@
 import Constants from '../config/constants';
-import CallbackHandler, { CreateWorkspaceCallbackData } from './callback-handler';
+import CallbackHandler, { SaveWorkspaceCallbackData } from './callback-handler';
 
 describe('CallbackHandler', () => {
   describe('invokeInput', () => {
@@ -13,10 +13,21 @@ describe('CallbackHandler', () => {
     });
   });
 
+  describe('invokeNotify', () => {
+    it('should invoke with type="notify"', () => {
+      spyOn(CallbackHandler, 'invoke');
+      const data = { da: 'ta' };
+
+      CallbackHandler.invokeNotify('testName', data);
+
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith({ type: 'notify', name: 'testName', data });
+    });
+  });
+
   describe('invokeCreateWorkspaceCallback', () => {
     it('should invoke createWorkspaceCallback', () => {
       spyOn(CallbackHandler, 'invokeInput');
-      const data: CreateWorkspaceCallbackData = {
+      const data: SaveWorkspaceCallbackData = {
         workspace: { id: 'testWorkspaceId' },
         saveCallback: () => {},
         cancelCallback: () => {},
@@ -26,5 +37,51 @@ describe('CallbackHandler', () => {
 
       expect(CallbackHandler.invokeInput).toHaveBeenCalledWith(Constants.CALLBACK.createWorkspaceCallback, data);
     });
+  });
+
+  describe('invokeCalibrateWorkspaceCallback', () => {
+    it('should invoke calibrateWorkspaceCallback', () => {
+      spyOn(CallbackHandler, 'invokeInput');
+      const data: SaveWorkspaceCallbackData = {
+        workspace: { id: 'testWorkspaceId' },
+        saveCallback: () => {},
+        cancelCallback: () => {},
+      };
+
+      CallbackHandler.invokeCalibrateWorkspaceCallback(data);
+
+      expect(CallbackHandler.invokeInput).toHaveBeenCalledWith(Constants.CALLBACK.calibrateWorkspaceCallback, data);
+    });
+  });
+
+  describe('invokePresentCalibratedScaleCallBack', () => {
+    it('should invoke presentCalibratedScaleCallBack', () => {
+      spyOn(CallbackHandler, 'invokeNotify');
+      const calculatedScale = { foo: 'bar' } as any;
+
+      CallbackHandler.invokePresentCalibratedScaleCallBack(calculatedScale);
+
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.presentCalibratedScaleCallBack, {
+        calculatedScale,
+      });
+    });
+  });
+
+  describe('invokeToggleForegroundCanvasCallback', () => {
+    [true, false].forEach((value) =>
+      it(`should invoke invokeToggleForegroundCanvasCallback with ${value}`, () => {
+        spyOn(CallbackHandler, 'invoke');
+
+        CallbackHandler.invokeToggleForegroundCanvasCallback(value);
+
+        const expectedArguments = {
+          type: 'switchCanvas',
+          name: 'foregroundCanvasCallback',
+          data: { visibleForegroundCanvas: value },
+        };
+
+        expect(CallbackHandler.invoke).toHaveBeenCalledWith(expectedArguments);
+      })
+    );
   });
 });
