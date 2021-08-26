@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { EstimateLineItem, TakeoffMode, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
 import {
@@ -10,7 +10,7 @@ import {
 } from '@hcworkspace/hcui/shared/ui';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '../../application-services/state.service';
-import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-takeoff-item',
@@ -53,8 +53,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject();
   takeoffIdentifier = TakeoffIdentifier;
 
-  private formInvalidSubject = new BehaviorSubject(false);
-  isFormInvalid$ = this.formInvalidSubject.asObservable();
+  private formReady$ = new BehaviorSubject(false);
+  isFormInvalid$; //= this.formInvalidSubject.asObservable();
   get assemblyDescriptionControl() {
     return this.addTakeoffForm?.get('assemblyDescriptionFormControl');
   }
@@ -89,28 +89,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private stateService: StateService
   ) {}
-
-  ngAfterViewInit() {
-    // Listening for changes across multiple forms due to current implementation of the item quantity component
-    // The refactor of that component (HON-10950) will simplify things here.
-    merge(this.addTakeoffForm.valueChanges, this.quantityControl.valueChanges)
-      .pipe(
-        takeUntil(this.unsubscribe),
-        map(() => {
-          return (
-            this.addTakeoffForm.invalid ||
-            this.quantityControl.invalid ||
-            this.quantityControl.value === undefined ||
-            this.quantityControl.value === null
-          );
-        })
-      )
-      .subscribe((isFormInvalid) => {
-        this.formInvalidSubject.next(isFormInvalid);
-      });
-
-    this.itemQuantity.setFocus();
-  }
 
   ngOnInit() {
     this.initalizeLaborAndPriceModel();
@@ -192,6 +170,30 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
           this.showBusy = false;
         }
       });
+
+    // Listening for changes across multiple forms due to current implementation of the item quantity component
+    // The refactor of that component (HON-10950) will allow for this to be removed / simplified.
+    this.isFormInvalid$ = this.formReady$.asObservable().pipe(
+      switchMap(() => {
+        const quantityStatusChanges$ = this.quantityControl?.statusChanges ?? of(undefined);
+        return merge(this.addTakeoffForm.statusChanges, quantityStatusChanges$).pipe(
+          map(() => {
+            return (
+              this.addTakeoffForm.invalid ||
+              !this.quantityControl ||
+              this.quantityControl.invalid ||
+              this.quantityControl.value === undefined ||
+              this.quantityControl.value === null
+            );
+          })
+        );
+      })
+    );
+  }
+
+  ngAfterViewInit() {
+    this.formReady$.next(true);
+    this.itemQuantity.setFocus();
   }
 
   ngOnDestroy() {
