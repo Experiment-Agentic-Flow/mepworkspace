@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { Estimate, DuplicateEstimateViewModel, WorkBreakdownTree } from '../models';
+import { Estimate, DuplicateEstimateViewModel } from '../models';
 import { DrawingView, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 
 export enum EstimatesActionTypes {
@@ -81,8 +81,7 @@ export class CreateEstimate implements Action {
   constructor(
     public estimate: Estimate,
     public featureScheduleItems: boolean,
-    public isNewEstimatesFeatureEnabled: boolean,
-    public wbsReferenceTrees?: WorkBreakdownTree[]
+    public isNewEstimatesFeatureEnabled: boolean
   ) {}
 }
 

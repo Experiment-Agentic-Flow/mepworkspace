@@ -41,6 +41,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Action } from '@ngrx/store';
+import { WorkBreakdownTree } from '../models';
 
 @Injectable()
 export class EstimatesEffects {
@@ -105,11 +106,14 @@ export class EstimatesEffects {
         const serviceResult = action.isNewEstimatesFeatureEnabled
           ? this.estimateDataService.createEstimate(action.estimate)
           : this.estimateService.createEstimate(action.estimate, action.featureScheduleItems);
+        const estimateWbsTrees: WorkBreakdownTree[] = action.estimate.workBreakdownTreeList;
+
         return serviceResult.pipe(
           map((data) => {
-            if (action.wbsReferenceTrees) {
+            if (estimateWbsTrees) {
+              //retain the reference color for each estimateWbsTree only in estimate state (not on server)
               data.workBreakdownTreeList.forEach((wbsTree) => {
-                action.wbsReferenceTrees.filter((x) => x.id === wbsTree.id).map((item) => (wbsTree.color = item.color));
+                estimateWbsTrees.filter((x) => x.id === wbsTree.id).map((item) => (wbsTree.color = item.color));
               });
             }
             return new EstimateCreated(data);
