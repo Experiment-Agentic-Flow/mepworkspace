@@ -53,7 +53,7 @@ export class CreateProjectComponent implements OnInit {
       const project = {        
         name: this.projectForm.value.projectName,
         description: this.projectForm.value.projectDescription,
-        startDate: this.projectForm.value.startDate,
+        startDate: this.projectForm.value.startDate <= this.projectForm.value.endDate ? this.projectForm.value.startDate : undefined,
         endDate: this.projectForm.value.endDate,
         licenseId: licenseId
       }
