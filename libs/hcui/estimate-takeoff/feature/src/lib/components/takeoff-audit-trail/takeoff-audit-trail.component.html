@@ -12,6 +12,7 @@
     *ngIf="isDuplicateTakeoffPanelOpen"
     [duplicateItem]="duplicateItem"
     [(isOpen)]="isDuplicateTakeoffPanelOpen"
+    [topPosition]="duplicatePanelTopPosition"
     (isOpenChange)="onDuplicateItemPanelOpenChange($event)"
   >
   </mep-takeoff-duplicate-item>

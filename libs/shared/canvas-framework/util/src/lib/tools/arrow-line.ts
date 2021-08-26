@@ -26,7 +26,7 @@ export default class ArrowLineTool {
     var circle: any;
     var objectsToSave: any[] = [];
 
-    ActiveCanvas.canvas.on('mouse:up', function (event: any) {
+    ActiveCanvas.foregroundCanvas.on('mouse:up', function (event: any) {
       if (isArrowline() && event.e.button === 0) {
         if (runStarted) {
           runStarted = false;
@@ -37,7 +37,7 @@ export default class ArrowLineTool {
           return;
         } else {
           runStarted = true;
-          var pointer = ActiveCanvas.canvas.getPointer(event.e);
+          var pointer = ActiveCanvas.foregroundCanvas.getPointer(event.e);
           options.groupId = ObjectUtils.generateGuid();
 
           line = ObjectFactory.buildLine(options, [pointer.x, pointer.y, pointer.x, pointer.y]);
@@ -51,9 +51,9 @@ export default class ArrowLineTool {
 
           Connection.connect(arrow, connectionEnd);
 
-          ActiveCanvas.canvas.add(line);
-          ActiveCanvas.canvas.add(circle);
-          ActiveCanvas.canvas.add(arrow);
+          ActiveCanvas.foregroundCanvas.add(line);
+          ActiveCanvas.foregroundCanvas.add(circle);
+          ActiveCanvas.foregroundCanvas.add(arrow);
 
           objectsToSave.push(arrow);
           objectsToSave.push(circle);
@@ -62,13 +62,13 @@ export default class ArrowLineTool {
       }
     });
 
-    ActiveCanvas.canvas.on('mouse:move', function (event) {
+    ActiveCanvas.foregroundCanvas.on('mouse:move', function (event) {
       if (isArrowline()) {
         if (!runStarted) {
           return;
         }
 
-        var pointer = ActiveCanvas.canvas.getPointer(event.e);
+        var pointer = ActiveCanvas.foregroundCanvas.getPointer(event.e);
 
         line.set({
           x2: pointer.x,
@@ -88,7 +88,7 @@ export default class ArrowLineTool {
         arrow.angle = angle + 90;
         arrow.setCoords();
         line.setCoords();
-        ActiveCanvas.canvas.requestRenderAll();
+        ActiveCanvas.foregroundCanvas.requestRenderAll();
       }
     });
   }

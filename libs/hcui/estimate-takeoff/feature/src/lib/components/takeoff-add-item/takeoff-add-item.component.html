@@ -121,7 +121,7 @@
           #workBreakdownSelection
           [form]="addTakeoffForm"
           [items]="wbsNodes$ | async"
-          [selectedItem]="selectedWbsNodes$ | async"
+          [selectedItem]="selectedWbsNode$ | async"
           (onManageWbsOptionClicked)="onManageWbsClicked()"
         >
         </mep-work-breakdown-selection>

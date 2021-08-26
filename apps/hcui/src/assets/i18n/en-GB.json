@@ -824,7 +824,12 @@
       "failureDelete": "Failed to delete from Estimate"
     },
     "duplicateItem": {
-      "duplicateItem": "Duplicate Item"
+      "cancel": "Cancel",
+      "duplicate": "Duplicate",
+      "duplicateItem": "Duplicate Item",
+      "quantity": "Quantity",
+      "quantityPlaceholder": "Enter Quantity",
+      "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
@@ -1280,11 +1285,6 @@
     "postalCode": "ZIP / Postal Code",
     "country": "Country",
     "siteNamePlaceholder": "Enter site name",
-    "addressLine1Placeholder": "Enter address line 1",
-    "addressLine2Placeholder": "Enter address line 2",
-    "cityPlaceholder": "Enter city",
-    "stateProvincePlaceholder": "Enter state / province / region",
-    "postalCodePlaceholder": "Enter ZIP / postal code",
     "failedLoadSites": "Failed to load sites",
     "failedSaveSite": "Failed to save the site",
     "failedDeleteSite": "Failed to delete the site",
