@@ -1,23 +1,20 @@
 <ng-container *transloco="let t; read: 'estimateTakeoff.duplicateItem'">
   <mep-slider-panel
-    *ngIf="isOpen"
     id="duplicateTakeoffItemPanel"
     class="duplicate-panel"
     [canTrapFocus]="true"
     [panelWidth]="382"
     [panelHeight]="'100%'"
-    [panelTopPosition]="'40px'"
+    [panelTopPosition]="topPosition"
     direction="right"
     [isOpen]="isOpen"
     [showCloseBtn]="true"
     [isFooterHidden]="false"
     [isHeaderHidden]="false"
-    (close)="onPanelClose()"
+    (close)="onSliderPanelClosed()"
   >
     <ng-template #headerTitleTemplate>
-      <div class="panel-header">
-        <h2 id="duplicateTakeoffTitle" class="panel-title">{{ t('duplicateItem') }}</h2>
-      </div>
+      <h2 id="duplicateTakeoffTitle" class="panel-title">{{ t('duplicateItem') }}</h2>
     </ng-template>
 
     <ng-template #panelContent>
@@ -33,8 +30,24 @@
     </ng-template>
 
     <ng-template #panelFooter>
-      <!--Footer Content-->
-    </ng-template>
+      <button
+        id="cancelDuplicateTakeoffButton"
+        type="button"
+        class="theme-button-secondary cancel-button"
+        (click)="onCancelButtonClicked()"
+      >
+        {{ t('cancel') }}
+      </button>
 
+      <button
+        id="duplicateTakeoffButton"
+        type="button"
+        class="theme-button-primary submit-button"
+        (click)="onDuplicateButtonClicked()"
+        [disabled]="duplicateDisabled"
+      >
+        {{ t('duplicate') }}
+      </button>
+    </ng-template>
   </mep-slider-panel>
 </ng-container>

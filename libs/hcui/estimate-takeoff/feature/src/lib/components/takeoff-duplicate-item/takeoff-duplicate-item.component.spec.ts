@@ -1,6 +1,10 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TakeoffDuplicateItemComponent } from './takeoff-duplicate-item.component';
-import { PricingLaborComponent, SliderPanelComponent, SliderPanelTestDoubleComponent } from '@hcworkspace/hcui/shared/ui';
+import {
+  PricingLaborComponent,
+  SliderPanelComponent,
+  SliderPanelTestDoubleComponent,
+} from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -15,20 +19,20 @@ describe('TakeoffDuplicateItemComponent', () => {
   beforeEach(
     waitForAsync(() => {
       const stateServiceStub = MockService(StateService, {
-        currencySymbol$: of(undefined)
+        currencySymbol$: of(undefined),
       });
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule],
         declarations: [
-          TakeoffDuplicateItemComponent, 
+          TakeoffDuplicateItemComponent,
           SliderPanelTestDoubleComponent,
           MockComponent(TakeoffItemBasicDetailComponent),
-          MockComponent(PricingLaborComponent)
+          MockComponent(PricingLaborComponent),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: StateService, useFactory: () => stateServiceStub }
+          { provide: StateService, useFactory: () => stateServiceStub },
         ],
       }).compileComponents();
     })
@@ -48,6 +52,7 @@ describe('TakeoffDuplicateItemComponent', () => {
     const translocoService = TestBed.inject(TranslocoService);
     translocoService.translate = jasmine
       .createSpy('translate')
+      .and.returnValue('')
       .withArgs('estimateTakeoff.duplicateItem.duplicateItem', undefined, 'en')
       .and.returnValue('translated-title');
 
@@ -68,9 +73,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       fixture.componentInstance.isOpen = true;
       fixture.detectChanges();
-      sliderPanel = fixture.debugElement
-        .query(By.directive(SliderPanelComponent))
-        .injector.get(SliderPanelComponent);
+      sliderPanel = fixture.debugElement.query(By.directive(SliderPanelComponent)).injector.get(SliderPanelComponent);
     });
 
     it('should show the panel when input configured as open', () => {
@@ -93,21 +96,21 @@ describe('TakeoffDuplicateItemComponent', () => {
       fixture.componentInstance.isOpen = false;
       fixture.detectChanges();
 
-      const sliderPanel = fixture.debugElement.query(By.directive(SliderPanelComponent));
+      const sliderPanel = fixture.debugElement
+        .query(By.directive(SliderPanelComponent))
+        .injector.get(SliderPanelComponent);
 
-      expect(sliderPanel).toBeNull();
+      expect(sliderPanel.isOpen).toBeFalsy();
     });
 
-    it("should close the panel when slider panel close icon is clicked", () => {
+    it('should close the panel when slider panel close icon is clicked', () => {
       const component = fixture.componentInstance;
-      spyOn(component.isOpenChange, 'emit');
-
       sliderPanel.close.emit();
 
       expect(component.isOpen).toBeFalsy();
     });
 
-    it("should emit that the panel open state has changed", () => {
+    it('should emit that the panel open state has changed', () => {
       const component = fixture.componentInstance;
       spyOn(component.isOpenChange, 'emit');
 
@@ -117,15 +120,17 @@ describe('TakeoffDuplicateItemComponent', () => {
     });
   });
 
-  describe('Basic details' ,() => {
+  describe('Basic details', () => {
     it('should display the basic details of the item being duplicated', () => {
       fixture.componentInstance.isOpen = true;
-      fixture.componentInstance.duplicateItem = <any> {
+      fixture.componentInstance.duplicateItem = <any>{
         itemDescription: 'description',
         catalogNumber: 'catalog-number',
-        sizeString: 'size'
+        sizeString: 'size',
       };
-      fixture.componentInstance.ngOnChanges({ duplicateItem: { currentValue: fixture.componentInstance.duplicateItem } });
+      fixture.componentInstance.ngOnChanges({
+        duplicateItem: { currentValue: fixture.componentInstance.duplicateItem },
+      });
       fixture.detectChanges();
 
       const basicDetailsComponent = fixture.debugElement.query(By.directive(TakeoffItemBasicDetailComponent))
@@ -135,18 +140,20 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(basicDetailsComponent.itemDetails.catalogNumber).toEqual('catalog-number');
       expect(basicDetailsComponent.itemDetails.size).toEqual('size');
     });
-  })
+  });
 
-  describe('Price / labor details' ,() => {
+  describe('Price / labor details', () => {
     it('should display the price labor details of the item being duplicated', () => {
       fixture.componentInstance.isOpen = true;
-      fixture.componentInstance.duplicateItem = <any> {
+      fixture.componentInstance.duplicateItem = <any>{
         unitPrice: 1,
         priceTotal: 2,
         labor: 3,
-        laborTotal: 4
+        laborTotal: 4,
       };
-      fixture.componentInstance.ngOnChanges({ duplicateItem: { currentValue: fixture.componentInstance.duplicateItem } });
+      fixture.componentInstance.ngOnChanges({
+        duplicateItem: { currentValue: fixture.componentInstance.duplicateItem },
+      });
       fixture.detectChanges();
 
       const priceLaborComponent = fixture.debugElement.query(By.directive(PricingLaborComponent))
@@ -160,7 +167,7 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     it('should display correct currency for the price labor details', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.currencySymbol$ = of("$");
+      stateService.currencySymbol$ = of('$');
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       fixture.componentInstance.isOpen = true;
@@ -171,5 +178,76 @@ describe('TakeoffDuplicateItemComponent', () => {
 
       expect(priceLaborComponent.currencySymbol).toEqual('$');
     });
-  })
+  });
+
+  describe('Duplicate button', () => {
+    it('should display a duplicate button with translated text', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('estimateTakeoff.duplicateItem.duplicate', undefined, 'en')
+        .and.returnValue('translated-duplicate-button-text');
+
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      fixture.componentInstance.isOpen = true;
+      fixture.detectChanges();
+
+      const duplicateButton = fixture.debugElement.query(By.css('#duplicateTakeoffButton'))
+      .nativeElement as HTMLButtonElement;
+
+      expect(duplicateButton.textContent).toContain('translated-duplicate-button-text');
+    });
+  });
+
+  describe('Cancel button', () => {
+    it('should be displayed with translated text', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('estimateTakeoff.duplicateItem.cancel', undefined, 'en')
+        .and.returnValue('translated-cancel-button-text');
+
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      fixture.componentInstance.isOpen = true;
+      fixture.detectChanges();
+
+      const cancelButton = fixture.debugElement.query(By.css('#cancelDuplicateTakeoffButton'))
+        .nativeElement as HTMLButtonElement;
+
+      expect(cancelButton.textContent).toContain('translated-cancel-button-text');
+    });
+
+    it('should close the panel when clicked', () => {
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      const cancelButton = fixture.debugElement.query(By.css('#cancelDuplicateTakeoffButton'))
+        .nativeElement as HTMLButtonElement;
+      
+      cancelButton.click();
+      fixture.detectChanges();
+
+      const sliderPanel = fixture.debugElement
+        .query(By.directive(SliderPanelComponent))
+        .injector.get(SliderPanelComponent);
+
+      expect(sliderPanel.isOpen).toBeFalsy();
+    });
+
+    it('should emit the panel was closed when clicked', () => {
+      component.isOpen = true;
+      component.isOpenChange.emit = jasmine.createSpy('emit');
+      fixture.detectChanges();
+
+      const cancelButton = fixture.debugElement.query(By.css('#cancelDuplicateTakeoffButton'))
+        .nativeElement as HTMLButtonElement;
+      
+      cancelButton.click();
+      fixture.detectChanges();
+
+      expect(component.isOpenChange.emit).toHaveBeenCalledWith(false);
+    });
+  });
 });
