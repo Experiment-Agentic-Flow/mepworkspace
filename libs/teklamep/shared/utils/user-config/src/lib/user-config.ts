@@ -37,6 +37,7 @@ export class UserConfig {
   private static accessToken = UserConfig.stringEmpty;
   private static inputObjectName = UserConfig.stringEmpty;
   private static resultBoundObjectName: string;
+  private static isDisciplineGiven: boolean = false;
 
   static get StringEmpty(): string {
     return UserConfig.stringEmpty;
@@ -64,6 +65,10 @@ export class UserConfig {
 
   static get ResultBoundObjectName(): string {
     return UserConfig.resultBoundObjectName;
+  }
+
+  static get IsDisciplineGiven(): boolean {
+    return UserConfig.isDisciplineGiven;
   }
 
   static setBoundObject(params: URL): string {
@@ -105,6 +110,8 @@ export class UserConfig {
     this.discipline = params.searchParams.get(this.wpfDisciplineUrlParam)
       ? params.searchParams.get(this.wpfDisciplineUrlParam).toString().toLowerCase()
       : Discipline.Piping.toLowerCase();
+
+    this.isDisciplineGiven = params.searchParams.get(this.wpfDisciplineUrlParam) ? true : false;
   }
 
   /**
@@ -138,6 +145,12 @@ export class UserConfig {
     this.resultBoundObjectName = window[this.inputObjectName][wpfResultBoundObjectName]
       ? window[this.inputObjectName][wpfResultBoundObjectName]
       : undefined;
+
+    this.isDisciplineGiven =
+      window[this.inputObjectName][this.wpfDisciplineUrlParam] &&
+      window[this.inputObjectName][this.wpfDisciplineUrlParam].toString()
+        ? true
+        : false;
   }
 
   /**
