@@ -108,7 +108,8 @@
       "estimateId": "Estimate ID",
       "status": "Status",
       "submitByDate": "Submit By Date"
-    }
+    },
+    "createEstimateError":"Failed to save estimate"
   },
   "projects": {
     "create": "Create",
@@ -680,7 +681,11 @@
     "addTakeoffButton": "Takeoff",
     "contextMenu": {
       "commit": "Commit",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "bringToFront": "Bring to Front",
+      "bringForward": "Bring Forward",
+      "sendBackward": "Send Backward",
+      "sendToBack": "Send to Back"
     },
     "drawingScale": {
       "noScaleSet": "No Scale Set",
