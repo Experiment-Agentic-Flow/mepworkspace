@@ -112,6 +112,6 @@ export class ItemQuantityComponent implements OnInit {
   }
 
   notEqualsZeroValidation(control: AbstractControl) {
-    return control.value == 0 && !this.allowZeroQuantity ? { notEqualsZero: { currentValue: control.value } } : null;
+    return control.value == 0 && !this.allowZeroQuantity ? { equalsZero: true } : null;
   }
 }
