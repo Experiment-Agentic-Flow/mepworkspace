@@ -4,7 +4,7 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, Effect, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { combineLatest, of } from 'rxjs';
-import { map, mergeMap, mapTo, catchError, switchMap, withLatestFrom, take } from 'rxjs/operators';
+import { map, mergeMap, mapTo, catchError, switchMap, take } from 'rxjs/operators';
 import { EstimatesState } from './estimates.reducer';
 import { EstimateService } from '../services/estimate.service';
 
@@ -53,6 +53,7 @@ export class EstimatesEffects {
 
         return service.getEstimates().pipe(
           map((estimatesList) => {
+            //for each estimate that not has a workBreakdownTreeList set, it will be set based on region, industry and tier
               estimatesList.forEach((estimate) => {
                 if (estimate.workBreakdownTreeList.length === 0) {
                 const wbsFilter: WbsTreeFilter = {
