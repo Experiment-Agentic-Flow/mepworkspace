@@ -97,7 +97,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
       this.customerForestId = customerForestId;
     });
 
-    //tree id is get from the first tree because we do not have support for Pro Wbs in manage work breakdown yet
+    //the tree id is taken from the firt tree in the `estimateWbsTreeList`, because we do not have support for managing multiple WBS categories
     //for Base Wbs, it will work as before - will have only a tree as referenceTree
     this.wbsStateService.estimateWbsTreeList$.pipe(takeWhile(() => this.isAlive)).subscribe((referenceTrees) => {
       this.regionIndustryReferenceTreeId = referenceTrees[0]?.id;

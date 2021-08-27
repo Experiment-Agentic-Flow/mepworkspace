@@ -264,7 +264,7 @@ export class WbsEffects {
     )
   );
 
-  //tree id is get from the first tree because we do not have support for Pro Wbs yet
+  //the treeId is taken from the first tree in the `estimateWbsTreeList`, because we don't have support yet for creating nodes for WBS Pro categories
   //for Base Wbs, it will work as before - will have only a tree as referenceTree
   prepareNodeCreation$ = createEffect(() =>
     this.actions$.pipe(
@@ -284,6 +284,13 @@ export class WbsEffects {
             deleted: false,
           };
           return WbsActions.createNode({ node: newNode });
+        } else {
+          throw new Error(
+            this.translocoService.translate('workBreakdownStructure.workBreakdownData.referenceData', {
+              region: companySettings.region,
+              industry: companySettings.industry,
+            })
+          );
         }
       }),
       catchError((error) => {

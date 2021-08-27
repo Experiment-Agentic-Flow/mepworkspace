@@ -88,7 +88,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
 
     //observable used only in wbs-nodes-resolver
-    //tree id, treeName is get from the first tree because we do not have support for Pro Wbs yet
+    //the treeId is taken from the first tree in the `estimateWbsTreeList` ,because we do not have support for showing multiple WBS categories yet
     //for Base Wbs, it will work as before - will have only a tree as referenceTree
     this.regionIndustryReferenceTree$ = this.licenseFacade.featureWBS$.pipe(
       filter((isWbsFeatureFlag) => isWbsFeatureFlag),

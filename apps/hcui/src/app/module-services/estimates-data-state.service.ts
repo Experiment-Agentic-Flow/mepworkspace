@@ -5,7 +5,7 @@ import { WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
 import { WbsReferenceData, WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable({ providedIn: 'root' })
-export class EstimatesDataStateService extends StateService {
+export class EstimatesDataAccessStateService extends StateService {
   constructor(private wbsFacade: WbsFacade) {
     super();
   }
