@@ -56,10 +56,8 @@ export class ScalesSettingsComponent implements OnInit {
     this.gridOptions = this.scalesGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.scrolling.mode = 'virtual';
-    this.gridOptions.scrolling.rowRenderingMode = 'virtual',
-      this.gridOptions.paging.enabled = true;
-    this.gridOptions.paging.pageSize = 25;
+    this.gridOptions.paging.enabled = true;
+    this.gridOptions.paging.pageSize = 100;
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.searchPanel = {
