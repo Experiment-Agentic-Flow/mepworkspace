@@ -39,6 +39,7 @@ describe('UserConfig', () => {
         'testopenmode',
         'testdiscipline',
         'inputObject',
+        true,
       ],
       [
         null,
@@ -48,6 +49,7 @@ describe('UserConfig', () => {
         OpenMode.ForFlowpaths,
         Discipline.Piping.toLocaleLowerCase(),
         'inputObject',
+        false,
       ],
       [
         {},
@@ -57,6 +59,7 @@ describe('UserConfig', () => {
         OpenMode.ForFlowpaths,
         Discipline.Piping.toLocaleLowerCase(),
         'inputObject',
+        false,
       ],
       [
         {},
@@ -66,11 +69,12 @@ describe('UserConfig', () => {
         OpenMode.ForFlowpaths,
         Discipline.Piping.toLocaleLowerCase(),
         'wrongInputObjectName',
+        false,
       ]
     )
     .it(
       'Set parameters',
-      (inputObject, accessToken, resultObject, trimbleId, openMode, discipline, inputObjectName) => {
+      (inputObject, accessToken, resultObject, trimbleId, openMode, discipline, inputObjectName, isDisciplineGiven) => {
         const params = new URL('http://test.com/');
         window[inputObjectName] = inputObject;
         params.searchParams.set('input_object_name', inputObjectName);
@@ -85,6 +89,7 @@ describe('UserConfig', () => {
         expect(UserConfig.OpenMode).toBe(openMode);
         expect(UserConfig.Discipline).toBe(discipline);
         expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
+        expect(UserConfig.IsDisciplineGiven).toBe(isDisciplineGiven);
         expect(resultObjectName).toBe(resultObject);
 
         expect(UserConfig.StringEmpty).toEqual('');
