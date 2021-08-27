@@ -107,11 +107,11 @@ export class UserConfig {
       ? params.searchParams.get(e2eAccessToken)
       : undefined;
 
-    this.discipline = params.searchParams.get(this.wpfDisciplineUrlParam)
+    this.isDisciplineGiven = !!params.searchParams.get(this.wpfDisciplineUrlParam);
+
+    this.discipline = this.isDisciplineGiven
       ? params.searchParams.get(this.wpfDisciplineUrlParam).toString().toLowerCase()
       : Discipline.Piping.toLowerCase();
-
-    this.isDisciplineGiven = params.searchParams.get(this.wpfDisciplineUrlParam) ? true : false;
   }
 
   /**
@@ -128,11 +128,13 @@ export class UserConfig {
         ? window[this.inputObjectName][wpfOpenModeUrlParam].toString().toLowerCase()
         : OpenMode.ForFlowpaths;
 
-    this.discipline =
-      window[this.inputObjectName][this.wpfDisciplineUrlParam] &&
-      window[this.inputObjectName][this.wpfDisciplineUrlParam].toString()
-        ? window[this.inputObjectName][this.wpfDisciplineUrlParam].toString().toLowerCase()
-        : Discipline.Piping.toLowerCase();
+    this.isDisciplineGiven =
+      !!window[this.inputObjectName][this.wpfDisciplineUrlParam] &&
+      !!window[this.inputObjectName][this.wpfDisciplineUrlParam].toString();
+
+    this.discipline = this.isDisciplineGiven
+      ? window[this.inputObjectName][this.wpfDisciplineUrlParam].toString().toLowerCase()
+      : Discipline.Piping.toLowerCase();
 
     this.accessToken = window[this.inputObjectName][wpfAccessToken]
       ? window[this.inputObjectName][wpfAccessToken]
@@ -145,12 +147,6 @@ export class UserConfig {
     this.resultBoundObjectName = window[this.inputObjectName][wpfResultBoundObjectName]
       ? window[this.inputObjectName][wpfResultBoundObjectName]
       : undefined;
-
-    this.isDisciplineGiven =
-      window[this.inputObjectName][this.wpfDisciplineUrlParam] &&
-      window[this.inputObjectName][this.wpfDisciplineUrlParam].toString()
-        ? true
-        : false;
   }
 
   /**
