@@ -324,7 +324,7 @@ describe('ItemQuantityComponent', () => {
   });
 
   describe('notEqualsZeroValidation', () => {
-    it('should show a translated quantity zero validation error message when quantity entered is zero and selected item is an assembly', () => {
+    it('should show a translated validation message when the quantity entered is zero and configured not to allow zero', () => {
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.translate = jasmine
         .createSpy('translate')
@@ -342,14 +342,6 @@ describe('ItemQuantityComponent', () => {
       expect(quantityErrorDiv.innerText).toContain('translated-quantityZeroValidationMessage');
     });
 
-    it('should set a equalsZero error for quantity control when quantity entered is zero and selected item is an assembly', () => {
-      component.allowZeroQuantity = false;
-      component.quantity.setValue(0);
-      fixture.detectChanges();
-
-      expect(component.quantity.errors.equalsZero).toBeTruthy();
-    });
-
     it('should add invalid class to quantity control when zero validation error occurs', () => {
       component.quantityForm.get('quantity').markAsTouched();
       component.allowZeroQuantity = false;
@@ -363,7 +355,7 @@ describe('ItemQuantityComponent', () => {
       expect(quantityErrorDiv.classList).toContain('invalid');
     });
 
-    it('should return equalsZero error when control value is zero and selected item is an assembly', () => {
+    it('should return equalsZero error when control value is zero and configured not to allow zero', () => {
       component.allowZeroQuantity = false;
       const control = new FormControl(0);
       const result = component.notEqualsZeroValidation(control);
@@ -371,20 +363,26 @@ describe('ItemQuantityComponent', () => {
       expect(result).toEqual({ equalsZero: true });
     });
 
-    it('should return null when control value is not zero and selected item is an assembly', () => {
+    it('should NOT show validation message when quantity is not zero and configured not to allow zero', () => {
+      component.quantityForm.get('quantity').markAsTouched();
       component.allowZeroQuantity = false;
-      const control = new FormControl(12345);
-      const result = component.notEqualsZeroValidation(control);
+      component.quantity.setValue(12345);
+      fixture.detectChanges();
 
-      expect(result).toBeNull();
+      const quantityErrorDiv = fixture.debugElement.query(By.css('#quantityValidationError'));
+
+      expect(quantityErrorDiv).toBeNull();
     });
 
-    it('should return null even if control value is zero when selected item is an not assembly', () => {
+    it('should NOT show validation message for zero quantity when zero is allowed', () => {
+      component.quantityForm.get('quantity').markAsTouched();
       component.allowZeroQuantity = true;
-      const control = new FormControl(0);
-      const result = component.notEqualsZeroValidation(control);
+      component.quantity.setValue(0);
+      fixture.detectChanges();
 
-      expect(result).toBeNull();
+      const quantityErrorDiv = fixture.debugElement.query(By.css('#quantityValidationError'));
+
+      expect(quantityErrorDiv).toBeNull();
     });
   });
 });
