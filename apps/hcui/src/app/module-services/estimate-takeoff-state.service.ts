@@ -1,15 +1,13 @@
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { map, switchMap, takeWhile, withLatestFrom, filter } from 'rxjs/operators';
 import {
   ContentProvider,
   DiscriminatorIndustry,
-  Tier,
   WbsNode,
-  WbsTreeFilter,
 } from '@hcworkspace/data-models/estimate-models';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
@@ -90,34 +88,27 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
 
     //observable used only in wbs-nodes-resolver
-    //until tree ids are set on the estimate, the tree id will be selected from wbs reference data trees using the region, industry, tier and tree name (Pro is set to WorkBreakdown4 tree name as default)
-    //TODO: HON-11026 - once the tree ids are set on the estimate, we should get the tree id/ids from the estimate => in this way we don't have to use the getWbsReferenceData selector as we already have the trees on the estimate
+    //tree id, treeName is get from the first tree because we do not have support for Pro Wbs yet
+    //for Base Wbs, it will work as before - will have only a tree as referenceTree
     this.regionIndustryReferenceTree$ = this.licenseFacade.featureWBS$.pipe(
       filter((isWbsFeatureFlag) => isWbsFeatureFlag),
       withLatestFrom(
         this.estimatesFacade.selectedEstimateRegion$,
         this.estimatesFacade.selectedEstimateIndustry$,
-        this.licenseFacade.featureProWBS$,
-        this.licenseFacade.featureProFixedWBS$
+        this.estimatesFacade.selectedEstimateWbsTreeList$,
+        this.wbsFacade.customerForestId$
       ),
       takeWhile(() => this.alive),
-      switchMap(([_, region, industry, featureProWBS, featureProFixedWBS]) => {
-        let tier = Tier.Base;
-        let treeName = 'Work Breakdown';
-
-        if (featureProWBS && featureProFixedWBS) {
-          tier = Tier.Pro;
-          treeName = 'WorkBreakdown4';
-        }
-
-        const wbsTreeFilter: WbsTreeFilter = {
+      switchMap(([_, region, industry, selectedEstimateWbsTreeList, forestId]) => {
+        const wbsReferenceData = <WbsReferenceData> {
+          treeId: selectedEstimateWbsTreeList[0].id,
+          treeName: selectedEstimateWbsTreeList[0].name,
           region: region,
           industry: industry,
-          tier: tier,
-          treeName: treeName,
-        };
+          forestId: forestId
+        }
 
-        return this.wbsFacade.getWbsReferenceData(wbsTreeFilter);
+        return of(wbsReferenceData);
       })
     );
     this.customerForest$ = this.wbsFacade.customerForestId$;

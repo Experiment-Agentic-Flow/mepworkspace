@@ -48,25 +48,23 @@ export class EstimatesEffects {
   loadEstimates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimatesActionTypes.LoadEstimates),
-      withLatestFrom(this.stateService.featureProWBS$, this.stateService.featureProFixedWBS$),
-      switchMap(([payload, isProWbsFeatureEnabled, isProFixedWbsEnabled]) => {
+      switchMap(((payload) => {
         const service = payload.isNewEstimatesFeatureEnabled ? this.estimateDataService : this.estimateService;
 
         return service.getEstimates().pipe(
           map((estimatesList) => {
-            if (isProWbsFeatureEnabled) {
               estimatesList.forEach((estimate) => {
+                if (estimate.workBreakdownTreeList.length === 0) {
                 const wbsFilter: WbsTreeFilter = {
                   industry: estimate.industry,
                   region: estimate.region,
-                  tier: Tier.Base, // existing estimates are only Base
+                  tier: Tier.Base,
                 };
 
                 this.stateService
                   .getReferenceDataByFilter(wbsFilter)
                   .pipe(take(1))
                   .subscribe((wbsReferenceTrees) => {
-                    if (estimate.workBreakdownTreeList.length === 0) {
                       const correspondingRefTrees = wbsReferenceTrees.map((wbsTree) => {
                         return <WorkBreakdownTree>{
                           id: wbsTree.treeId,
@@ -74,11 +72,9 @@ export class EstimatesEffects {
                           color: wbsTree.color,
                         };
                       });
-                      estimate.workBreakdownTreeList = [...estimate.workBreakdownTreeList, ...correspondingRefTrees];
-                    }
+                      estimate.workBreakdownTreeList = correspondingRefTrees;
                   });
-              });
-            }
+              }});
 
             return new EstimatesLoaded(estimatesList);
           }),
@@ -90,7 +86,7 @@ export class EstimatesEffects {
         );
       })
     )
-  );
+  ));
 
   @Effect()
   loadThumbNails$ = this.dataPersistence.fetch(EstimatesActionTypes.FetchThumbNails, {
