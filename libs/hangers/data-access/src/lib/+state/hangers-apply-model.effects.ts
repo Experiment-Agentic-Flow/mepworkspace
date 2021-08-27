@@ -27,7 +27,7 @@ export class HangersApplyModelEffects {
       withLatestFrom(this.store$.select((store) => store.hangers)),
       map(() => {
         this.clientController.applyModel();
-        return HangersApplyModelActions.PollApplyModel();
+        return HangersApplyModelActions.PollApplyModel({spinnerLabel: "Updating model", spinnerVisible: true});
       })
     )
   );
@@ -45,11 +45,11 @@ export class HangersApplyModelEffects {
             return HangersApplyModelActions.ApplyModelFailed();
           case ReturnCodes.InProgress:
           default:
-            setTimeout(() => this.store$.dispatch(HangersApplyModelActions.PollApplyModel()), this.interval);
+            setTimeout(() => this.store$.dispatch(HangersApplyModelActions.PollApplyModel({spinnerLabel: "Updating model", spinnerVisible: true})), this.interval);
             break;
         }
 
-        return HangersApplyModelActions.ApplyModelFinished({spinnerLabel: '', spinnerVisible: false});
+        return HangersApplyModelActions.ApplyModelIgnore();
       })
     )
   );

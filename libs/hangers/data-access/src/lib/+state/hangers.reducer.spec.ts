@@ -169,11 +169,11 @@ describe('ReducerTests', () => {
     expect(newState.progressStatus).toBe(progressStatus);
   });
 
-  it('StartApplyModel reducer test', () => {
+  it('PollApplyModel reducer test', () => {
     // Arrange
     const spinnerLabel = 'Dummy-spinnerLabel';
     const spinnerVisible = true;
-    const action = applyModelActions.StartApplyModel({spinnerLabel:spinnerLabel, spinnerVisible: spinnerVisible});
+    const action = applyModelActions.PollApplyModel({spinnerLabel:spinnerLabel, spinnerVisible: spinnerVisible});
 
     // Act
     const newState = hangersReducer(initialHangersState, action);
