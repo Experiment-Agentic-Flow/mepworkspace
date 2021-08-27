@@ -32,15 +32,15 @@
 <mep-takeoff-item
   *ngIf="isTakeoffItemSliderOpened"
   [(isOpen)]="isTakeoffItemSliderOpened"
-  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 133px)' : 'calc(100% - 143px)'"
-  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
+  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 87px)' : 'calc(100% - 143px)'"
+  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '39px' : '95px'"
   (takeoffCancelled)="onTakeoffCustomItemCancelled()"
 >
 </mep-takeoff-item>
-
+<!-- Wbs slider open condition will be removed in future by making create custom slider as smart component -->
 <mep-manage-work-breakdowns
   class="manage-work-breakdowns"
-  [isSliderOpened]="isManageWbsSliderOpened$ | async"
+  [isSliderOpened]="(isManageWbsSliderOpened$ | async) && isCreateCustomItemSliderOpened" 
   [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
   [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 133px)' : 'calc(100% - 95px)'"
 ></mep-manage-work-breakdowns>

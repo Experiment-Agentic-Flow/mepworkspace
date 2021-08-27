@@ -13,6 +13,7 @@ import { of } from 'rxjs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
 describe('TakeoffDuplicateItemComponent', () => {
   let component: TakeoffDuplicateItemComponent;
@@ -366,6 +367,74 @@ describe('TakeoffDuplicateItemComponent', () => {
       const quantityNumberBoxDiv = fixture.debugElement.query(By.css('#quantityInput')).nativeElement as HTMLElement;
 
       expect(quantityNumberBoxDiv.classList.contains('invalid')).toBeTruthy();
+    });
+
+    it('should set quantity to recalculate price and labor totals', () => {
+      component.duplicateItem = <EstimateLineItem>{
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1',
+        priceTotal: 4,
+        unitPrice: 4,
+        labor: 2,
+        laborTotal: 2,
+        quantity: 5,
+      };
+      fixture.detectChanges();
+
+      const quantity = fixture.debugElement
+        .query(By.directive(DxNumberBoxComponent))
+        .injector.get(DxNumberBoxComponent);
+      quantity.onValueChanged.emit({ value: 2 });
+      fixture.detectChanges();
+
+      const priceLabor = fixture.debugElement
+        .query(By.directive(PricingLaborComponent))
+        .injector.get(PricingLaborComponent);
+      expect(priceLabor.priceLaborQuantity.quantity).toEqual(2);
+    });
+  });
+
+  describe('Price & Labor Recalculation', () => {
+    it('should enable the price and labor recalculation if item is not assembly', () => {
+      component.duplicateItem.isAssembly = false;
+      fixture.detectChanges();
+
+      const priceLabor = fixture.debugElement
+        .query(By.directive(PricingLaborComponent))
+        .injector.get(PricingLaborComponent);
+      expect(priceLabor.isTotalsCalculationsEnabled).toBeTruthy();
+    });
+
+    it('should not enable the price and labor recalculation if item is assembly', () => {
+      component.duplicateItem.isAssembly = true;
+      fixture.detectChanges();
+
+      const priceLabor = fixture.debugElement
+        .query(By.directive(PricingLaborComponent))
+        .injector.get(PricingLaborComponent);
+      expect(priceLabor.isTotalsCalculationsEnabled).toBeFalsy();
+    });
+  });
+
+  describe('Price/labor per unit column', () => {
+    it('should show price/labor per unit column if duplicate item is not assembly', () => {
+      component.duplicateItem.isAssembly = false;
+      fixture.detectChanges();
+
+      const priceLabor = fixture.debugElement
+        .query(By.directive(PricingLaborComponent))
+        .injector.get(PricingLaborComponent);
+      expect(priceLabor.showPriceLaborUnitColumn).toBeTruthy();
+    });
+
+    it('should not show price/labor per unit column if duplicate item is assembly', () => {
+      component.duplicateItem.isAssembly = true;
+      fixture.detectChanges();
+
+      const priceLabor = fixture.debugElement
+        .query(By.directive(PricingLaborComponent))
+        .injector.get(PricingLaborComponent);
+      expect(priceLabor.showPriceLaborUnitColumn).toBeFalsy();
     });
   });
 });
