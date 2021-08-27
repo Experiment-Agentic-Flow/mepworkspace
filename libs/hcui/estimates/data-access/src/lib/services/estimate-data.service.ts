@@ -1,13 +1,15 @@
-import { Injectable, Inject } from '@angular/core';
-import { Observable } from 'rxjs/internal/Observable';
-import { HttpClient } from '@angular/common/http';
 import { Estimate, DuplicateEstimateViewModel } from '../models/index';
 import { EstimatesConfig } from '../config/estimatesConfig';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, Inject } from '@angular/core';
+import { Observable } from 'rxjs/internal/Observable';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EstimateDataService {
+  headers = { headers: { 'No-Toast-On-Error': 'true' } };
+
   constructor(@Inject(EstimatesConfig) private env: EstimatesConfig, private httpClient: HttpClient) {}
 
   getEstimates(): Observable<Estimate[]> {
@@ -15,7 +17,7 @@ export class EstimateDataService {
   }
 
   createEstimate(estimate: Estimate): Observable<Estimate> {
-    return this.httpClient.post<Estimate>(this.env.estimateDataURI, estimate);
+    return this.httpClient.post<Estimate>(this.env.estimateDataURI, estimate, this.headers);
   }
 
   deleteEstimate(estimateId: string): Observable<boolean> {
