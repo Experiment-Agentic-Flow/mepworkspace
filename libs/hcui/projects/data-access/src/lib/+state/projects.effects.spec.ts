@@ -5,7 +5,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import {  hot } from 'jasmine-marbles';
 import * as ProjectsActions from './projects.actions';
 import * as TC from 'trimble-connect-sdk';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ProjectsConfig } from '@hcworkspace/hcui/projects/data-access';
 import { ProjectsEffects } from './projects.effects';
 import { ProjectsService } from '../services/projects.service';
@@ -29,6 +29,10 @@ describe('ProjectsEffects', () => {
         { provide: ProjectsService, useFactory: () => projectsServiceStub },
         { provide: ProjectsConfig, useFactory: () => projectsConfig },
         provideMockActions(() => actions$),
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: { missingHandler: { logMissingKey: false } },
+        },
       ],
     });
 
