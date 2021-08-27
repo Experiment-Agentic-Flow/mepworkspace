@@ -58,7 +58,7 @@ export class HangersStatusEffects {
     ofType(statusActions.PollDistributionSuccess),
     withLatestFrom(this.store$.select(store => store.hangers)),
     map(() => {
-      this.store$.dispatch(applyModelActions.StartApplyModel({spinnerLabel: "Updating model", spinnerVisible: true}));
+      this.store$.dispatch(applyModelActions.StartApplyModel());
       
       return statusActions.PollDistributionFinished();
     })

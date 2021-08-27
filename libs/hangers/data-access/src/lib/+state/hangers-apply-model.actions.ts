@@ -5,12 +5,12 @@
 import { createAction, props } from '@ngrx/store';
 
 export const StartApplyModel = createAction(
-    'StartApplyModel',
-    props<{spinnerLabel: string, spinnerVisible: boolean }>()
+    'StartApplyModel'
 );
 
 export const PollApplyModel = createAction(
     'PollApplyModel',
+    props<{spinnerLabel: string, spinnerVisible: boolean }>()
 );
 
 export const PollApplyModelProgress = createAction(
