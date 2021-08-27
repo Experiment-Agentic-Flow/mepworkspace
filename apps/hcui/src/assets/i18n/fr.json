@@ -108,7 +108,8 @@
       "estimateId": "Numéro de l'offre",
       "status": "Statut",
       "submitByDate": "Date d'échéance de l'offre"
-    }
+    },
+    "createEstimateError":"Erreur lors de l'enregistrement de l'offre"
   },
   "projects": {
     "create": "Créer",
@@ -681,7 +682,11 @@
     "addTakeoffButton": "Ajouter",
     "contextMenu": {
       "commit": "Valider",
-      "cancel": "Annuler"
+      "cancel": "Annuler",
+      "bringToFront": "Mettre au premier plan",
+      "bringForward": "Avancer",
+      "sendBackward": "Reculer",
+      "sendToBack": "Mettre en arrière-plan"
     },
     "drawingScale": {
       "noScaleSet": "Aucune échelle définie",

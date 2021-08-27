@@ -1,12 +1,10 @@
 <mep-drawings-canvas-base
   [selectedItemId]="this.getItemId()"
-  [canvasContextMenuCommands]="takeoffCanvasContextMenuCommands"
   (scaleChanged)="onScaleChanged($event)"
   (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
-  (runEnded)="endRun()"
+  (canvasCallback)="onCanvasCallback($event)"
   (canvasAnnotationsUpdated)="updateAnnotationGroup($event)"
   (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
-  (canvasContextMenuItemClicked)="processCanvasContextMenuCommandRequest($event)"
 >
 </mep-drawings-canvas-base>
 

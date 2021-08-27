@@ -18,15 +18,6 @@ export class SymbolPointsComponent implements OnInit {
   activeAnnotations = null;
   activeDrawing = null;
   currentRotation = 0;
-  contextInfo = null;
-  displayContext = false;
-  contextPosition = {
-    position: 'absolute',
-    top: '100px',
-    left: '100px',
-    height: 'inherit',
-    overflow: 'visible'
-  };
   loading = false;
   activeRun: any;
 
