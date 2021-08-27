@@ -681,7 +681,11 @@
     "addTakeoffButton": "Takeoff",
     "contextMenu": {
       "commit": "Commit",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "bringToFront": "Bring to Front",
+      "bringForward": "Bring Forward",
+      "sendBackward": "Send Backward",
+      "sendToBack": "Send to Back"
     },
     "drawingScale": {
       "noScaleSet": "No Scale Set",
