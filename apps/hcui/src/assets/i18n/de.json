@@ -377,7 +377,6 @@
     "convertDrawing": "Fehler beim Verarbeiten der Zeichnung",
     "deleteDrawingError": "Fehler beim Löschen der Zeichnung:",
     "editDrawingName": "Fehler beim Aktualisieren des Zeichnungsnamens auf ",
-    "editDrawingStatusError": "Fehler beim Aktualisieren des status auf ",
     "editDrawingOrder": "Fehler beim Aktualisieren der Zeichnungsreihenfolge",
     "editDrawingScale": "Fehler beim Aktualisieren des Zeichnungsmasstabs auf ",
     "editDrawingRotation": "Fehler beim Aktualisieren der Zeichnungsdrehung auf ",
