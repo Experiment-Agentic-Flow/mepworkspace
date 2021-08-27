@@ -66,7 +66,7 @@ export class ProjectsEffects {
           }),
           catchError((error) => { 
             return of(
-              ProjectsActions.loadUserProjectsFailure({
+              ProjectsActions.setCustomersConnectLicenseIdFailure({
                 errorMessage: error
               })
             );       

@@ -1,6 +1,6 @@
 import { WbsStateApiService } from './module-services/wbs-state.service';
-import { ProjectsDataAccessStateService } from './module-services/project-Data-access-state.service';
-import { ProjectsFeatureStateService } from './module-services/project-feature-state.service';
+import { ProjectsDataAccessStateService } from './module-services/projects-Data-access-state.service';
+import { ProjectsFeatureStateService } from './module-services/projects-feature-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
