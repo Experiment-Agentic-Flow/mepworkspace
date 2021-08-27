@@ -44,7 +44,7 @@
         *ngIf="quantity.invalid && quantity.errors && (quantity.dirty || quantity.touched)"
       >
         {{
-          quantity.errors.notEqualsZero
+          quantity.errors.equalsZero
             ? t('itemQuantity.quantityZeroValidationMessage')
             : t('itemQuantity.quantityValidationRangeMessage')
         }}

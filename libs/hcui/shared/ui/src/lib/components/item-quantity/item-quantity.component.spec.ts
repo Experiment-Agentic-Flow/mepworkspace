@@ -324,7 +324,7 @@ describe('ItemQuantityComponent', () => {
   });
 
   describe('notEqualsZeroValidation', () => {
-    it('should show a translated quantity zero validation error message when quantity entered is zero and allowZeroQuantity is false', () => {
+    it('should show a translated quantity zero validation error message when quantity entered is zero and selected item is an assembly', () => {
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.translate = jasmine
         .createSpy('translate')
@@ -342,12 +342,12 @@ describe('ItemQuantityComponent', () => {
       expect(quantityErrorDiv.innerText).toContain('translated-quantityZeroValidationMessage');
     });
 
-    it('should set a notEqualsZero error for quantity control when quantity entered is zero and allowZeroQuantity is false', () => {
+    it('should set a equalsZero error for quantity control when quantity entered is zero and selected item is an assembly', () => {
       component.allowZeroQuantity = false;
       component.quantity.setValue(0);
       fixture.detectChanges();
 
-      expect(component.quantity.errors.notEqualsZero).toBeTruthy();
+      expect(component.quantity.errors.equalsZero).toBeTruthy();
     });
 
     it('should add invalid class to quantity control when zero validation error occurs', () => {
@@ -363,15 +363,15 @@ describe('ItemQuantityComponent', () => {
       expect(quantityErrorDiv.classList).toContain('invalid');
     });
 
-    it('should return notEqualsZero error when control value is zero and allowZeroQuantity is false', () => {
+    it('should return equalsZero error when control value is zero and selected item is an assembly', () => {
       component.allowZeroQuantity = false;
       const control = new FormControl(0);
       const result = component.notEqualsZeroValidation(control);
 
-      expect(result).toEqual({ notEqualsZero: { currentValue: 0 } });
+      expect(result).toEqual({ equalsZero: true });
     });
 
-    it('should return null when control value is not zero and allowZeroQuantity is false', () => {
+    it('should return null when control value is not zero and selected item is an assembly', () => {
       component.allowZeroQuantity = false;
       const control = new FormControl(12345);
       const result = component.notEqualsZeroValidation(control);
@@ -379,7 +379,7 @@ describe('ItemQuantityComponent', () => {
       expect(result).toBeNull();
     });
 
-    it('should return null even control value is zero and allowZeroQuantity is true', () => {
+    it('should return null even if control value is zero when selected item is an not assembly', () => {
       component.allowZeroQuantity = true;
       const control = new FormControl(0);
       const result = component.notEqualsZeroValidation(control);
