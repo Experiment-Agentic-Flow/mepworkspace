@@ -219,7 +219,7 @@ describe('ItemQuantityComponent', () => {
     expect(component.quantity.errors).not.toBeNull();
   });
 
-  it('should show a translated range validation erro message when quantity entered is not in range', () => {
+  it('should show a translated range validation error message when quantity entered is not in range', () => {
     const translocoService = TestBed.inject(TranslocoService);
     translocoService.translate = jasmine
       .createSpy('translate')
