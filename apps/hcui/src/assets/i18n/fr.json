@@ -682,7 +682,11 @@
     "addTakeoffButton": "Ajouter",
     "contextMenu": {
       "commit": "Valider",
-      "cancel": "Annuler"
+      "cancel": "Annuler",
+      "bringToFront": "Mettre au premier plan",
+      "bringForward": "Avancer",
+      "sendBackward": "Reculer",
+      "sendToBack": "Mettre en arrière-plan"
     },
     "drawingScale": {
       "noScaleSet": "Aucune échelle définie",

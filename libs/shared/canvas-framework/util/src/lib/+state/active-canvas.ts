@@ -21,7 +21,6 @@ export default class ActiveCanvas {
   static selection = true;
   static isIsoMode = false;
   static polarMode = false;
-  static contextOpen = false;
   static detached = false;
 
   static knownLength? = { value: 0, uom: { isMetric: false } } as CalibrationKnownLength;
@@ -49,8 +48,6 @@ export default class ActiveCanvas {
   static calibratingScale = false;
   static adderValue = 0;
   static adderMode = false;
-
-  static tempObjects = [];
 
   static groupMode = true;
   static mouseTarget = false; // formally hasTarget active mouse over target
