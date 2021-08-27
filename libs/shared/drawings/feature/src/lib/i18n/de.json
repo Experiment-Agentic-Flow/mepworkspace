@@ -51,6 +51,8 @@
       "none": "Keiner",
       "inProgress": "In Bearbeitung",
       "complete": "Abgeschlossen"
-    }
+    },
+    "editDrawingStatusError": "Fehler beim Aktualisieren des status auf "
+
   }
 }

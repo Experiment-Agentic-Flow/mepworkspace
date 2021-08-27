@@ -152,7 +152,7 @@ export class DrawingsEffects {
       return this.drawingService.updateDrawingStatus(action.drawingId, action.newStatus).pipe(
         skip(1),
         catchError((err) => {
-          this.toastService.error(this.translocoService.translate('drawings.editDrawingStatusError') + action.newStatus);
+          this.toastService.error(this.translocoService.translate('drawingsFeature.newDrawingList.editDrawingStatusError') + action.newStatus);
           return of(new EditDrawingStatusError(action.drawingId, action.oldStatus));
         })
       );

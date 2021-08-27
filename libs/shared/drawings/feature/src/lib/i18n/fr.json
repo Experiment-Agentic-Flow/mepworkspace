@@ -51,6 +51,7 @@
       "none": "Aucun",
       "inProgress": "En cours",
       "complete": "Terminé"
-    }
+    },
+    "editDrawingStatusError": "Failed to update the drawing status to "
   }
 }
