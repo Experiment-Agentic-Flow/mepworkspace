@@ -6,7 +6,6 @@ import {
   ContentViewType,
   ItemQuantityComponent,
   PriceLaborQuantity,
-  TakeoffIdentifier,
 } from '@hcworkspace/hcui/shared/ui';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '../../application-services/state.service';
@@ -44,17 +43,14 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isCustomizeAssemblyEnabled: boolean;
   priceLaborQuantity: PriceLaborQuantity;
   addTakeoffForm: FormGroup;
-
   isAssemblyItemSearchVisible = false;
   isManageWbsVisible = false;
-
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
+  isFormInvalid$;
   private unsubscribe = new Subject();
-  takeoffIdentifier = TakeoffIdentifier;
-
   private formReady$ = new BehaviorSubject(false);
-  isFormInvalid$; //= this.formInvalidSubject.asObservable();
+  
   get assemblyDescriptionControl() {
     return this.addTakeoffForm?.get('assemblyDescriptionFormControl');
   }
@@ -132,7 +128,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     if (this.isCustomizeAssemblyEnabled) {
       this.addTakeoffForm.addControl(
         'assemblyDescriptionFormControl',
-        new FormControl(null, [Validators.required, Validators.maxLength(100)])
+        new FormControl({ value: undefined, disabled: true }, [Validators.required, Validators.maxLength(100)])
       );
     }
 
@@ -155,8 +151,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       .subscribe((lineItem) => {
         this.showBusy = false;
         this.estimateLineItem = lineItem;
-
-        if (lineItem.isAssembly && this.isCustomizeAssemblyEnabled) {
+        if (this.isCustomizeAssemblyEnabled && lineItem.isAssembly) {
+          this.assemblyDescriptionControl.enable();
           this.assemblyDescriptionControl.setValue(lineItem.itemDescription);
         }
         this.updateLaborAndPriceModel(lineItem);

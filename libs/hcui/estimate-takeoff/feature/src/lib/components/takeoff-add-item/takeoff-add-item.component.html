@@ -105,7 +105,6 @@
             [measureType]="estimateLineItem?.measureType"
             [measureTypeTitle]="t(estimateLineItem?.isAssembly ? 'assemblyIs' : 'itemIs')"
             [measureTypeDisabled]="estimateLineItem?.isAssembly"
-            [parentId]="takeoffIdentifier.AddItem"
             [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
             (quantityEdited)="onQuantityEdited($event)"
             (quantityCleared)="onQuantityCleared()"
