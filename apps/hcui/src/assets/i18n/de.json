@@ -688,6 +688,7 @@
       "sendToBack": "Nach hinten senden"
     },
     "drawingScale": {
+      "noScale": "Kein Masstab",
       "noScaleSet": "Kein Massstab gesetzt",
       "isometricScaleName": "[Not To Scale / Isometric]",
       "meters": "Meter",
