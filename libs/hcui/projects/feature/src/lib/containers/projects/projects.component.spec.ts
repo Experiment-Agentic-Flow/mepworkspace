@@ -7,19 +7,24 @@ import { MockComponent } from 'ng-mocks';
 import { ManageProjectComponent } from '../../components/manage-project/manage-project.component';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { StateService } from '../../application-services/state.service';
+import { getTestScheduler, cold } from 'jasmine-marbles';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
   let fixture: ComponentFixture<ProjectsComponent>;
+  
+  const stateServiceStub = <any>{
+   accountId$: of("ACC_123456")
+  }
 
   @Directive({ selector: '[mepBusy]' })
   class BusyStubDirective {
     @Input() mepBusy;
     @Input() mepBusySize;
   }
-
   const projectsGridConfigStub = {
     getGridOptions() {
       return {
@@ -67,6 +72,7 @@ describe('ProjectsComponent', () => {
   beforeEach(async () => {
     const projectsFacadeStub = <any>{
      loadCustomerProjects() {},
+     setCustomersConnectLicenseId() {},
      allUserProjects$: of([
       {
         name: "Westminster Building",
@@ -129,7 +135,7 @@ describe('ProjectsComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
-
+        { provide: StateService, useFactory: () => stateServiceStub }
       ],
     }).compileComponents();
   });
@@ -229,5 +235,17 @@ describe('ProjectsComponent', () => {
     component.isManageProjectPopUpVisible = true;
     component.onCloseManageProjectPopup();
     expect(component.isManageProjectPopUpVisible).toEqual(false);
+  });
+
+  describe('NgOninit', () => {
+    it('should get the AccountId from the users license and the call setCustomersConnectLicenseId on the projects facade', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      const projectsFacadeSpy = spyOn(projectsFacade, "setCustomersConnectLicenseId");
+      const fixture = TestBed.createComponent(ProjectsComponent);
+
+      fixture.detectChanges();
+
+      expect(projectsFacadeSpy).toHaveBeenCalledWith("ACC_123456");
+    });
   });
 });

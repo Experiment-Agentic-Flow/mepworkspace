@@ -108,7 +108,8 @@
       "estimateId": "Estimate ID",
       "status": "Status",
       "submitByDate": "Submit By Date"
-    }
+    },
+    "createEstimateError":"Failed to save estimate"
   },
   "projects": {
     "create": "Create",

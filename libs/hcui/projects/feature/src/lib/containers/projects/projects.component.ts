@@ -9,7 +9,8 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { ProjectsFacade } from  '@hcworkspace/hcui/projects/data-access';
 import { BehaviorSubject } from 'rxjs';
-import { Project } from '../../../../../model/src/lib/models/project';
+import { ProjectModel } from '../../../../../model/src/lib/models/project';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-projects',
@@ -25,16 +26,21 @@ export class ProjectsComponent implements OnInit {
   isDataLoaded = false;
   isNewEstimatesFeatureEnabled = false;
   isNewProject: boolean;
-  selectedProject: Project;
+  selectedProject: ProjectModel;
   toolbarItemDisabled$ = new BehaviorSubject(true);
 
   constructor(
     private translocoService: TranslocoService,
     private projectsGridConfig: ProjectsGridConfig,
-    private projectsFacade: ProjectsFacade) {
+    private projectsFacade: ProjectsFacade,
+    private stateService: StateService
+    ) {
     this.configureGridOptions();
 
     this.isDataLoaded = true;
+    this.stateService.accountId$.subscribe((accountId) => {
+      this.projectsFacade.setCustomersConnectLicenseId(accountId);
+    });
 
     this.projectsFacade.loadCustomerProjects();
    }
@@ -124,7 +130,7 @@ export class ProjectsComponent implements OnInit {
     console.log("projects.component.ts:",this.selectedProject);
   }
 
-  onProjectSelected(project: Project[]) {
+  onProjectSelected(project: ProjectModel[]) {
     if (project?.length > 0) {
       this.selectedProject = project[0];
       this.toolbarItemDisabled$.next(false);
