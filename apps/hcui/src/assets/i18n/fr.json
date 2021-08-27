@@ -124,7 +124,8 @@
     "startDate": "Date de début",
     "endDate": "Date de fin",
     "dateDisplayFormat": "dd/MM/yyyy",
-    "datePlaceholder": "jj/mm/aaaa"
+    "datePlaceholder": "jj/mm/aaaa",
+    "createProjectFailed": "Erreur lors de l'enregistrement du projet"
   },
   "menu": {
     "drawings": "Dessins",
