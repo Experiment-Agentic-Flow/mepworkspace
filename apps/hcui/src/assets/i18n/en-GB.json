@@ -687,6 +687,7 @@
       "sendToBack": "Send to Back"
     },
     "drawingScale": {
+      "noScale": "No Scale",
       "noScaleSet": "No Scale Set",
       "isometricScaleName": "Not To Scale / Isometric",
       "meters": "Metre",

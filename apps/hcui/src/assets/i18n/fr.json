@@ -688,6 +688,7 @@
       "sendToBack": "Mettre en arrière-plan"
     },
     "drawingScale": {
+      "noScale": "Aucune échelle",
       "noScaleSet": "Aucune échelle définie",
       "isometricScaleName": "[Not To Scale / Isometric]",
       "meters": "Mètres",
