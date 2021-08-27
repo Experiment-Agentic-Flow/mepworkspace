@@ -6,7 +6,12 @@ import { Component, OnInit } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { DotNetRequestMessageService } from 'web-browser-bridge';
 import { HangersState } from '../../+state/hangers.reducer';
-import { getDistributionPreferences, getSpinnerLabel, getSpinnerVisible, getValidSelection } from '../../+state/hangers.selectors';
+import {
+  getDistributionPreferences,
+  getSpinnerLabel,
+  getSpinnerVisible,
+  getValidSelection,
+} from '../../+state/hangers.selectors';
 import * as HangersInitializeActions from '../../+state/hangers-initialize.actions';
 import * as HangersPrepareActions from '../../+state/hangers-prepare.actions';
 import * as HangersStatusActions from '../../+state/hangers-status.actions';
@@ -23,7 +28,7 @@ export class FooterComponent implements OnInit {
   cancelButtonEnableState: boolean;
   cancelButtonTextName: string;
   userPreferences: DistributionPreferences;
-  spinnerLabel: string; 
+  spinnerLabel: string;
   spinnerVisible: boolean;
 
   constructor(protected store: Store<HangersState>, private messageHandler: DotNetRequestMessageService) {}
@@ -36,11 +41,11 @@ export class FooterComponent implements OnInit {
     this.store.select(getValidSelection).subscribe((value: boolean) => {
       this.placeButtonEnableState = value;
     });
-    
-    this.store.select(getSpinnerLabel).subscribe((value : string) => {
+
+    this.store.select(getSpinnerLabel).subscribe((value: string) => {
       this.spinnerLabel = value;
     });
-    this.store.select(getSpinnerVisible).subscribe((value : boolean) => {
+    this.store.select(getSpinnerVisible).subscribe((value: boolean) => {
       this.spinnerVisible = value === undefined ? false : value;
     });
   }
@@ -50,7 +55,11 @@ export class FooterComponent implements OnInit {
       this.userPreferences = value;
     });
 
-    const requestResponse = this.messageHandler.sendRequest('OnPlaceCommand', [this.userPreferences.equalDistances, this.userPreferences.distanceFromFitting, this.userPreferences.tableId]);
+    const requestResponse = this.messageHandler.sendRequest('OnPlaceCommand', [
+      this.userPreferences.equalDistances,
+      this.userPreferences.distanceFromFitting,
+      this.userPreferences.tableId,
+    ]);
 
     if (requestResponse === null) {
       console.log('Distribute hangers has failed');
