@@ -121,9 +121,9 @@ describe('ReducerTests', () => {
 
   it('UpdateTableId reducer test', () => {
     // Arrange
-    const expectedTableId = "3";
+    const expectedTableId = '3';
     const action = initActions.UpdateTableId({
-      tableId: "3",
+      tableId: '3',
     });
 
     // Act
@@ -173,7 +173,7 @@ describe('ReducerTests', () => {
     // Arrange
     const spinnerLabel = 'Dummy-spinnerLabel';
     const spinnerVisible = true;
-    const action = applyModelActions.PollApplyModel({spinnerLabel:spinnerLabel, spinnerVisible: spinnerVisible});
+    const action = applyModelActions.PollApplyModel({ spinnerLabel: spinnerLabel, spinnerVisible: spinnerVisible });
 
     // Act
     const newState = hangersReducer(initialHangersState, action);
@@ -187,7 +187,7 @@ describe('ReducerTests', () => {
     // Arrange
     const spinnerLabel = 'Dummy-spinnerLabel';
     const spinnerVisible = true;
-    const action = applyModelActions.ApplyModelFinished({spinnerLabel:spinnerLabel, spinnerVisible: spinnerVisible});
+    const action = applyModelActions.ApplyModelFinished({ spinnerLabel: spinnerLabel, spinnerVisible: spinnerVisible });
 
     // Act
     const newState = hangersReducer(initialHangersState, action);

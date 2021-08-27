@@ -32,7 +32,6 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { HangersStatusEffects } from './+state/hangers-status.effects';
 import { HangersStartEffects } from './+state/hangers-start.effects';
-import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { HangersApplyModelEffects } from './+state/hangers-apply-model.effects';
 
 @NgModule({
@@ -55,8 +54,7 @@ import { HangersApplyModelEffects } from './+state/hangers-apply-model.effects';
     ReactiveFormsModule,
     DxDataGridModule,
     DxTreeListModule,
-    MatProgressSpinnerModule,
-    StoreDevtoolsModule.instrument({ name: 'Hangers', maxAge: 50 }),
+    MatProgressSpinnerModule
   ],
   declarations: [
     FooterComponent,

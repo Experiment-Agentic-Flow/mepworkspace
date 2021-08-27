@@ -56,7 +56,7 @@ export const initialHangersState: HangersState = {
   distributionPreferences: { equalDistances: false, distanceFromFitting: 250, tableId: HarcodedUserTables.Table.id },
   validSelection: false,
   spinnerLabel: '',
-  spinnerVisible: false
+  spinnerVisible: false,
 };
 
 export class HangersOptions {
@@ -92,27 +92,30 @@ const reducerHangers = createReducer(
       progressStatus: 'Canceled',
     };
   }),
-  on(HangersInitializeActions.InitPlaceDistributionSuccess, (state, { accessToken, sessionId, spinnerLabel, spinnerVisible}) => {
+  on(
+    HangersInitializeActions.InitPlaceDistributionSuccess,
+    (state, { accessToken, sessionId, spinnerLabel, spinnerVisible }) => {
+      return {
+        ...state,
+        accessToken,
+        sessionId,
+        spinnerLabel: spinnerLabel,
+        spinnerVisible: spinnerVisible,
+      };
+    }
+  ),
+  on(HangersApplyModelActions.PollApplyModel, (state, { spinnerLabel, spinnerVisible }) => {
     return {
       ...state,
-      accessToken,
-      sessionId,
       spinnerLabel: spinnerLabel,
-      spinnerVisible: spinnerVisible
+      spinnerVisible: spinnerVisible,
     };
   }),
-  on(HangersApplyModelActions.PollApplyModel, (state, { spinnerLabel, spinnerVisible}) => {
+  on(HangersApplyModelActions.ApplyModelFinished, (state, { spinnerLabel, spinnerVisible }) => {
     return {
       ...state,
       spinnerLabel: spinnerLabel,
-      spinnerVisible: spinnerVisible
-    };
-  }),
-  on(HangersApplyModelActions.ApplyModelFinished, (state, { spinnerLabel, spinnerVisible}) => {
-    return {
-      ...state,
-      spinnerLabel: spinnerLabel,
-      spinnerVisible: spinnerVisible
+      spinnerVisible: spinnerVisible,
     };
   }),
   on(HangersInitializeActions.InitPreferencesSuccess, (state, { distributionPreferences }) => {
@@ -141,20 +144,20 @@ const reducerHangers = createReducer(
   }),
   on(HangersInitializeActions.UpdateEqualDistance, (state, { useEqualDistance }) => {
     return {
-      ...state,     
-      distributionPreferences: {...state.distributionPreferences, equalDistances: useEqualDistance}
+      ...state,
+      distributionPreferences: { ...state.distributionPreferences, equalDistances: useEqualDistance },
     };
   }),
   on(HangersInitializeActions.UpdateDistanceFromFitting, (state, { distance }) => {
     return {
-      ...state,     
-      distributionPreferences: {...state.distributionPreferences, distanceFromFitting: distance}
+      ...state,
+      distributionPreferences: { ...state.distributionPreferences, distanceFromFitting: distance },
     };
   }),
   on(HangersInitializeActions.UpdateTableId, (state, { tableId }) => {
     return {
-      ...state,     
-      distributionPreferences: {...state.distributionPreferences, tableId: tableId}
+      ...state,
+      distributionPreferences: { ...state.distributionPreferences, tableId: tableId },
     };
   })
 );
