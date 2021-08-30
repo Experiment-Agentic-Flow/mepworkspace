@@ -126,7 +126,8 @@
     "endDate": "Enddatum",
     "dateDisplayFormat": "dd.MM.yyyy",
     "datePlaceholder": "TT.MM.JJJJ",
-    "createProjectFailed": "Projekt konnte nicht gespeichert werden"
+    "createProjectFailed": "Projekt konnte nicht gespeichert werden",
+    "noProjects": "Es sind noch keine Projekte vorhanden! Klicken Sie auf „Erstellen“, um Ihr erstes Projekt zu erstellen"
   },
   "menu": {
     "drawings": "Zeichnungen",

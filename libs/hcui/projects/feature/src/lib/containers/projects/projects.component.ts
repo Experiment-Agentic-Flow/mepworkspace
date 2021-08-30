@@ -1,3 +1,4 @@
+import * as $ from 'jquery';
 import { Component, OnInit } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
@@ -18,7 +19,6 @@ import { StateService } from '../../application-services/state.service';
 export class ProjectsComponent implements OnInit {
 
   alive = true;
-  hasProjects = true;
   gridOptions: MEPGridOptions;
   isCreateProjectPopUpVisible: boolean;
   isDataLoaded = false;
@@ -62,6 +62,9 @@ export class ProjectsComponent implements OnInit {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.width = '100%',
     this.gridOptions.columnResizingMode = 'nextColumn',
+    this.gridOptions.onContentReady = (event) => {
+      this.addNoDataText(event);
+    };
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
@@ -95,6 +98,18 @@ export class ProjectsComponent implements OnInit {
 
 
     ];
+  }
+
+  private addNoDataText(event: any) {
+    const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
+
+    if (noDataSpan.length > 0) {
+      const noDataContainer = $('#noDataContainer');
+
+      setTimeout(() => {
+        noDataSpan.html(noDataContainer.html());
+      }, 100);
+    }
   }
 
   getCreateText(): string {
