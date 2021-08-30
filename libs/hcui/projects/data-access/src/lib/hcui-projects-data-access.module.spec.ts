@@ -1,8 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { HcuiProjectsDataAccessModule } from './hcui-projects-data-access.module';
 
 describe('HcuiProjectsDataAccessModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [HcuiProjectsDataAccessModule.forRoot(<any>{})]
     }).compileComponents();

@@ -9,7 +9,7 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { ProjectsFacade } from  '@hcworkspace/hcui/projects/data-access';
 import { BehaviorSubject } from 'rxjs';
-import { ProjectModel } from '../../../../../model/src/lib/models/project';
+import { ProjectModel } from '@hcworkspace/hcui/projects/model';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
