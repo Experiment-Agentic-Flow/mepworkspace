@@ -6,10 +6,18 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CreateProjectComponent } from './create-project.component';
 import { By } from '@angular/platform-browser';
+import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { of } from 'rxjs';
+import { ProjectStatus } from 'libs/hcui/projects/data-access/src/lib/+state/projects.selectors';
 
 describe('CreateProjectComponent', () => {
   let component: CreateProjectComponent;
   let fixture: ComponentFixture<CreateProjectComponent>;
+  const projectsFacadeStub = <any>{
+    connectLicenseId$: of("LIC_123456"),
+    createProjectStatus$: of(),
+    createProject(){}
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -19,7 +27,8 @@ describe('CreateProjectComponent', () => {
         {
           provide: TRANSLOCO_CONFIG,
           useValue: { missingHandler: { logMissingKey: false } },
-        }
+        },
+        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
       ],
     })
     .compileComponents();
@@ -28,6 +37,7 @@ describe('CreateProjectComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(CreateProjectComponent);
     component = fixture.componentInstance;
+    component.projectForm = <any>{};
     fixture.detectChanges();
   });
 
@@ -158,32 +168,106 @@ describe('CreateProjectComponent', () => {
       expect(component.isFormSubmitted).toEqual(true);
     });
 
-    it('should set form submitted status to false if the form is valid', () => {
+    it('should set the license id on the project to create, to the connectLicenseId and the other values from the project form and then call createProject', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      const createProjectSpy = spyOn(projectsFacade, "createProject");
+
+      component.projectForm = <any>{ 
+        invalid: false,
+        value: {
+          projectName: "new project",
+          projectDescription: "test description",
+          endDate: "12/02/2021",
+          startDate: "1/02/2021"
+        }
+      };
+      component.isFormSubmitted = true;  
+
+      component.onSubmit({});
+
+      expect(createProjectSpy).toHaveBeenCalledWith({
+        name: "new project",
+        licenseId: "LIC_123456",
+        description: "test description",
+        endDate: "12/02/2021",
+        startDate: "1/02/2021"
+      });
+    });
+
+    it('should set the startDate to undefined if the endDate is before the start date on the project to create, to the connectLicenseId and the other values from the project form and then call createProject', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      const createProjectSpy = spyOn(projectsFacade, "createProject");
+
+      const startDate = new Date(2021,8,12);
+      const endDate = new Date(2021,6,12);
+
+      component.projectForm = <any>{ 
+        invalid: false,
+        value: {
+          projectName: "new project",
+          projectDescription: "test description",
+          endDate: endDate,
+          startDate: startDate
+        }
+      };
+      component.isFormSubmitted = true;  
+
+      component.onSubmit({});
+
+      expect(createProjectSpy).toHaveBeenCalledWith({
+        name: "new project",
+        licenseId: "LIC_123456",
+        description: "test description",
+        endDate: endDate,
+        startDate: undefined
+      });
+    });
+
+
+    it('should set form submitted status to false and call closePopup if the form is valid and createProjectStatus is returned as CreateProjectSuccess', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.createProjectStatus$ = of(ProjectStatus.CreateProjectSuccess);
+      
       component.projectForm = <any>{ invalid: false };
       component.isFormSubmitted = true;
-      spyOn(component, "closePopUp");
+      
+      spyOn(component, "closePopUp").and.returnValue();
+
 
       component.onSubmit({});
 
       expect(component.isFormSubmitted).toEqual(false);
+      expect(component.closePopUp).toHaveBeenCalled();
     });
 
-    it('should NOT proceed with form submission if form is invalid', () => {
-      component.projectForm = <any>{ invalid: true };
-      const popSpy = spyOn(component, "closePopUp");
-
-      component.onSubmit({});
-
-      expect(popSpy).not.toHaveBeenCalled();
-    });
-
-    it('should proceed with form submission if form is valid', () => {
+    it('should not set form submitted status to false and call closePopup if the form is valid and createProjectStatus is returned as not CreateProjectSuccess', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.createProjectStatus$ = of(ProjectStatus.CreateProjectFailed);
+      
       component.projectForm = <any>{ invalid: false };
-      const popSpy = spyOn(component, "closePopUp");
+      component.isFormSubmitted = true;
+      
+      spyOn(component, "closePopUp").and.returnValue();
 
       component.onSubmit({});
 
-      expect(popSpy).toHaveBeenCalled();
+      expect(component.isFormSubmitted).toEqual(true);
+      expect(component.closePopUp).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('closePopUp()', () => {
+    it('should emit close and reset the form', () => {
+      component.projectForm = <any>{
+        reset(){}
+      }
+      spyOn(component.close, 'emit');
+      const projectFromResetSpy = spyOn(component.projectForm, 'reset');
+
+      component.closePopUp();
+    
+      expect(component.close.emit).toHaveBeenCalledWith(false);
+      expect(projectFromResetSpy).toHaveBeenCalled();
     });
   });
 });
