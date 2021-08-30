@@ -19,7 +19,6 @@
     </dxi-toolbar-item>
 
     <div id="estimatePopupContent" *dxTemplate="let data of 'content'">
-      <dx-scroll-view [height]="'auto'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
         <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
           <input type="hidden" name="id" formControlName="id" />
           <div class="form-group">
@@ -60,7 +59,7 @@
                 id="estimateStatus"
                 class="estimate-status-select"
                 [items]="statuses"
-                [ngModel]="currentStatus"
+                [(ngModel)]="currentStatus"
                 [ngModelOptions]="{ standalone: true }"
                 bindLabel="name"
                 [multiple]="false"
@@ -95,8 +94,8 @@
               class="estimate-laborUnits-select"
               [items]="allowedLaborUnits"
               name="laborUnits"
-              formControlName="laborUnits"
-              [ngModel]="currentLaborUnit"
+              [(ngModel)]="currentLaborUnit"
+              [ngModelOptions]="{ standalone: true }"
               [multiple]="false"
               [clearable]="false"
               [searchable]="false"
@@ -106,34 +105,18 @@
 
           <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
             <label class="theme-input-label">{{ t('estimates.measurementUnits') }}</label>
-            <div class="theme-radio-input">
+            <div class="theme-radio-input" *ngFor="let choice of MeasurementSystemKeys">
               <input
-                id="imperialUnit"
+                [id]="choice"
                 type="radio"
-                value="imperial"
+                [value]="choice"
                 formControlName="measurementUnits"
-                [(ngModel)]="selectedMeasuringUnit"
+                [checked]="selectedMeasuringUnit == choice"
               />
-              <label id="imperialUnitLabel" class="theme-radio-label" for="imperialUnit">{{
-                t('estimates.imperialMeasurementUnits')
-              }}</label>
-            </div>
-
-            <div class="theme-radio-input">
-              <input
-                id="metricUnit"
-                type="radio"
-                value="metric"
-                formControlName="measurementUnits"
-                [(ngModel)]="selectedMeasuringUnit"
-              />
-              <label id="metricUnitLabel" class="theme-radio-label" for="metricUnit">{{
-                t('estimates.metricMeasurementUnits')
-              }}</label>
+              <label class="theme-radio-label" [for]="choice">{{ t(getTranslationString(choice)) }}</label>
             </div>
           </div>
         </form>
-      </dx-scroll-view>
     </div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
@@ -143,12 +126,7 @@
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button
-        class="theme-button-primary"
-        id="btnCreateNewEstimate"
-        form="formEstimate"
-        type="submit"
-      >
+      <button class="theme-button-primary" id="btnCreateNewEstimate" form="formEstimate" type="submit">
         {{ t('create') }}
       </button>
     </dxi-toolbar-item>
