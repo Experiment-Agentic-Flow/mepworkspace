@@ -37,6 +37,7 @@ export class UserConfig {
   private static accessToken = UserConfig.stringEmpty;
   private static inputObjectName = UserConfig.stringEmpty;
   private static resultBoundObjectName: string;
+  private static isDisciplineGiven: boolean = false;
 
   static get StringEmpty(): string {
     return UserConfig.stringEmpty;
@@ -64,6 +65,10 @@ export class UserConfig {
 
   static get ResultBoundObjectName(): string {
     return UserConfig.resultBoundObjectName;
+  }
+
+  static get IsDisciplineGiven(): boolean {
+    return UserConfig.isDisciplineGiven;
   }
 
   static setBoundObject(params: URL): string {
@@ -102,7 +107,9 @@ export class UserConfig {
       ? params.searchParams.get(e2eAccessToken)
       : undefined;
 
-    this.discipline = params.searchParams.get(this.wpfDisciplineUrlParam)
+    this.isDisciplineGiven = !!params.searchParams.get(this.wpfDisciplineUrlParam);
+
+    this.discipline = this.isDisciplineGiven
       ? params.searchParams.get(this.wpfDisciplineUrlParam).toString().toLowerCase()
       : Discipline.Piping.toLowerCase();
   }
@@ -121,11 +128,13 @@ export class UserConfig {
         ? window[this.inputObjectName][wpfOpenModeUrlParam].toString().toLowerCase()
         : OpenMode.ForFlowpaths;
 
-    this.discipline =
-      window[this.inputObjectName][this.wpfDisciplineUrlParam] &&
-      window[this.inputObjectName][this.wpfDisciplineUrlParam].toString()
-        ? window[this.inputObjectName][this.wpfDisciplineUrlParam].toString().toLowerCase()
-        : Discipline.Piping.toLowerCase();
+    this.isDisciplineGiven =
+      !!window[this.inputObjectName][this.wpfDisciplineUrlParam] &&
+      !!window[this.inputObjectName][this.wpfDisciplineUrlParam].toString();
+
+    this.discipline = this.isDisciplineGiven
+      ? window[this.inputObjectName][this.wpfDisciplineUrlParam].toString().toLowerCase()
+      : Discipline.Piping.toLowerCase();
 
     this.accessToken = window[this.inputObjectName][wpfAccessToken]
       ? window[this.inputObjectName][wpfAccessToken]
