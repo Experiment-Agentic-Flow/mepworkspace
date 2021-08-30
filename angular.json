@@ -6217,7 +6217,8 @@
             "main": "libs/hcui/projects/model/src/test.ts",
             "tsConfig": "libs/hcui/projects/model/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/projects/model/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-projects-model"]
         }
       },
       "schematics": {
