@@ -5,7 +5,7 @@ import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles
 import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 
 import { CreateWorkspacePopupComponent } from './create-workspace-popup.component';
@@ -36,6 +36,7 @@ describe('CreateWorkspacePopupComponent', () => {
         FormBuilder,
         { provide: StateService, useFactory: () => stateService },
         { provide: SessionStorageService, useFactory: () => sessionStorageService },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });
