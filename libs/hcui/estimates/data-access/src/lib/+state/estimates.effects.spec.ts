@@ -1,6 +1,6 @@
 import { DataPersistence } from '@nrwl/angular';
 import { DiscriminatorIndustry, LaborUnits } from '@hcworkspace/data-models/estimate-models';
-import { DuplicateEstimateViewModel, Estimate } from '../models';
+import { DuplicateEstimateViewModel, Estimate, WorkBreakdownTree } from '../models';
 import { EffectsModule } from '@ngrx/effects';
 import { EstimateDataService } from '../services/estimate-data.service';
 import { EstimateService } from '../services/estimate.service';
@@ -275,6 +275,52 @@ describe('EstimatesEffects', () => {
         expect(serviceSpy).toHaveBeenCalled();
       });
     });
+
+    [
+      { service: EstimateService, isNewEstimatesFeatureEnabled: false },
+      { service: EstimateDataService, isNewEstimatesFeatureEnabled: true },
+    ].forEach((testData) => {
+      it('should set the color on each wbsReferenceTree before EstimateCreated action is dispatched', () => {
+        const serviceStub = TestBed.inject(testData.service as Type<EstimateService | EstimateDataService>);
+        const subject = TestBed.inject(EstimatesEffects);
+
+        const createdEstimateResponse = of(<any>{
+          id: '12345',
+          workBreakdownTreeList: [
+            <WorkBreakdownTree>{
+              color: null,
+              id: 'treeId',
+              name: 'WorkBreakdown',
+            },
+          ],
+        });
+
+        const serviceSpy = spyOn(serviceStub, 'createEstimate').and.returnValue(createdEstimateResponse);
+
+        const wbsReferenceTrees = [
+          <WorkBreakdownTree>{
+            color: 'red',
+            id: 'treeId',
+            name: 'WorkBreakdown',
+          },
+        ];
+
+        actions$ = of(
+          new CreateEstimate(
+            <any>{ id: '12345', workBreakdownTreeList: wbsReferenceTrees },
+            false,
+            testData.isNewEstimatesFeatureEnabled
+          )
+        );
+
+        let result;
+        subject.createEstimate$.subscribe((res) => {
+          result = res;
+        });
+
+        expect(result.payload.workBreakdownTreeList[0].color).toEqual(wbsReferenceTrees[0].color);
+        expect(serviceSpy).toHaveBeenCalled();
+      });
 
     it('should display red toaster when there has been error creating an estimate and NewEstimates feature flag is enabled', () => {
       const serviceStub = TestBed.inject(EstimateDataService);
@@ -859,4 +905,5 @@ describe('EstimatesEffects', () => {
       });
     });
   });
+})
 });
