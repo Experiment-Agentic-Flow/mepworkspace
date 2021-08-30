@@ -1,6 +1,10 @@
 import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { Project } from '../../../../../model/src/lib/models/project';
+import { ProjectModel } from '../../../../../model/src/lib/models/project';
+import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectStatus } from 'libs/hcui/projects/data-access/src/lib/+state/projects.selectors';
+import { filter, map } from 'rxjs/operators';
+import { Project } from 'trimble-connect-sdk';
 
 @Component({
   selector: 'mep-manage-project',
@@ -10,7 +14,7 @@ import { Project } from '../../../../../model/src/lib/models/project';
 export class ManageProjectComponent implements OnInit {
   @Input() isPopUpVisible: boolean;
   @Input() isNewProject: boolean;
-  @Input() projectData: Project;
+  @Input() projectData: ProjectModel;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
 
   @ViewChild('projectName') projectNameInput: ElementRef;
@@ -18,7 +22,7 @@ export class ManageProjectComponent implements OnInit {
   projectForm: FormGroup;
   isFormSubmitted: boolean = false;
 
-  constructor(private formBuilder: FormBuilder) {}
+  constructor(private formBuilder: FormBuilder, private projectsFacade: ProjectsFacade) {}
 
   ngOnInit() {
     this.projectForm = this.formBuilder.group({
@@ -46,8 +50,48 @@ export class ManageProjectComponent implements OnInit {
     if (this.projectForm.invalid) {
       return;
     }
-    this.isFormSubmitted = false;
-    this.closePopUp();
+
+    if (this.isNewProject) {
+
+      this.projectsFacade.connectLicenseId$.subscribe((licenseId) => {
+        const project = this.getProject(licenseId);
+
+        this.projectsFacade.createProject(project);
+      });
+
+      this.projectsFacade.createProjectStatus$
+        .pipe(filter((status) => status === ProjectStatus.CreateProjectSuccess))
+        .subscribe((_) => {
+          this.isFormSubmitted = false;
+          this.closePopUp();
+        });
+
+    } else {
+      const project = this.getProject(null);
+
+      this.projectsFacade.editProject(project);
+
+      this.projectsFacade.editProjectStatus$
+        .pipe(filter((status) => status === ProjectStatus.EditProjectSuccess))
+        .subscribe((_) => {
+          this.isFormSubmitted = false;
+          this.closePopUp();
+        });
+    }
+  }
+
+  getProject(licenseId) {
+    return {
+      id: this.projectForm.value.id,
+      name: this.projectForm.value.projectName,
+      description: this.projectForm.value.projectDescription,
+      startDate:
+        this.projectForm.value.startDate <= this.projectForm.value.endDate
+          ? this.projectForm.value.startDate
+          : undefined,
+      endDate: this.projectForm.value.endDate,
+      licenseId: licenseId,
+    };
   }
 
   closePopUp() {
@@ -65,11 +109,13 @@ export class ManageProjectComponent implements OnInit {
     });
   }
 
-  onShown() {
-    if(!this.isNewProject) {
+  onShowing() {
+    if (!this.isNewProject) {
       this.setEditValues();
     }
+  }
 
+  onShown() {
     this.isFormSubmitted = false;
     this.projectNameInput.nativeElement.focus();
   }

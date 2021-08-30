@@ -48,6 +48,8 @@ export class ProjectsComponent implements OnInit {
   ngOnInit(): void {
     this.projectsFacade.allUserProjects$.subscribe((projects) => {
       this.gridOptions.dataSource = projects;
+      // update the toolbars when the grid refreshes
+      this.clearSelectedItem();
     })
   }
 
@@ -87,7 +89,6 @@ export class ProjectsComponent implements OnInit {
             id: "projectMenuItem",
             text: this.getProjectText(),
             itemClicked: (e) => {
-              this.clearSelectedItem();
               this.isNewProject = true;
               this.isManageProjectPopUpVisible = true;
             }
@@ -127,15 +128,12 @@ export class ProjectsComponent implements OnInit {
   editProject() {
     this.isNewProject = false;
     this.isManageProjectPopUpVisible = true;
-    console.log("projects.component.ts:",this.selectedProject);
   }
 
   onProjectSelected(project: ProjectModel[]) {
     if (project?.length > 0) {
       this.selectedProject = project[0];
       this.toolbarItemDisabled$.next(false);
-    } else {
-      this.clearSelectedItem();
     }
   }
 
