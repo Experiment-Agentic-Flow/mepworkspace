@@ -39,7 +39,7 @@ describe('ManageProjectComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(ManageProjectComponent);
     component = fixture.componentInstance;
-    component.projectForm = <any>{};
+    component.projectForm = <any>{reset: function(){}};
     fixture.detectChanges();
   });
 
