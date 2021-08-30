@@ -107,8 +107,10 @@
       "name": "Name",
       "estimateId": "Offerten-ID",
       "status": "Status",
-      "submitByDate": "Termin für die Angebotseingabe"
-    }
+      "submitByDate": "Termin für die Angebotseingabe",
+      "createdDate": "Erstellt am"
+    },
+    "createEstimateError": "Voranschlag konnte nicht gespeichert werden"
   },
   "projects": {
     "create": "Erstellen",
@@ -123,7 +125,8 @@
     "startDate": "Startdatum",
     "endDate": "Enddatum",
     "dateDisplayFormat": "dd.MM.yyyy",
-    "datePlaceholder": "TT.MM.JJJJ"
+    "datePlaceholder": "TT.MM.JJJJ",
+    "createProjectFailed": "Projekt konnte nicht gespeichert werden"
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -681,7 +684,11 @@
     "addTakeoffButton": "Hinzufügen",
     "contextMenu": {
       "commit": "Übernehmen",
-      "cancel": "Abbrechen"
+      "cancel": "Abbrechen",
+      "bringToFront": "Nach vorne bringen",
+      "bringForward": "Vorwärts bringen",
+      "sendBackward": "Rückwärts senden",
+      "sendToBack": "Nach hinten senden"
     },
     "drawingScale": {
       "noScaleSet": "Kein Massstab gesetzt",
@@ -1704,6 +1711,7 @@
     "myContent": "Meine Kataloge",
     "contacts": "Kontakte",
     "sites": "Standorte",
-    "attachments": "Anhänge"
+    "attachments": "Anhänge",
+    "projects": "Projekte"
   }
 }

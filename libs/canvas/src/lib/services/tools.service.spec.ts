@@ -205,7 +205,6 @@ describe('ToolsService', () => {
   });
 
   describe('getCanvasTools()', () => {
-
     [
       { featureTool: 'enableDimensionTool$', tool: AnnotationsConstants.GROUP_TYPE.dimensionLine },
       { featureTool: 'enableHighlighterTool$', tool: AnnotationsConstants.GROUP_TYPE.highlighterLine },
