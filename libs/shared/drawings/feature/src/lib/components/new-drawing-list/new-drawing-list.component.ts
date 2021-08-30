@@ -19,7 +19,7 @@ export class NewDrawingListComponent implements OnInit {
   drawings$: Observable<Drawing[]>;
   newDrawingName: string;
   oldDrawingName: string;
-  scalesData = [];
+  scalesData: Array<Scale> = [];
   scaleMultiplier = null;
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -102,7 +102,7 @@ export class NewDrawingListComponent implements OnInit {
       const selectedScale = this.scalesData.find((item) => item.id === event.newData.scaleId);
       this.drawingsFacade.editDrawingScale(event.key['id'], selectedScale, event.oldData[updatePropertyName]);   
       const previousScale = event.key['scale'] === null ? selectedScale :event.key['scale'];
-      this.updateAnnotations(selectedScale, previousScale, event.key)
+      this.updateAnnotations(selectedScale, previousScale, event.key);
     }
   };
 
@@ -116,8 +116,8 @@ export class NewDrawingListComponent implements OnInit {
  
   updateAnnotations(newScale, oldScale, activeDrawing) {
     const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
-    console.log(scaleMultiplier,activeDrawing?.id)
     this.updateAnnotationsForScaleChange(activeDrawing?.id, scaleMultiplier);
+    console.log(activeDrawing)
     this.updateEstimateItemsForScaleChange(activeDrawing?.id,scaleMultiplier);
   }
 

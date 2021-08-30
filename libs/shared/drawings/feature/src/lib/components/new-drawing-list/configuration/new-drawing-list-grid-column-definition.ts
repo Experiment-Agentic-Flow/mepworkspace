@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { createColumnOptions, createRequiredRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { ThumbnailCellTemplateComponent } from '@hcworkspace/shared/drawings/ui';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { ScalesService } from '../../../services/scales.service';
 import { take } from 'rxjs/operators';
 
@@ -11,7 +11,7 @@ import { take } from 'rxjs/operators';
 })
 
 export class NewDrawingListGridColumnDefinition {
-  scalesData = [];
+  scalesData: Array<Scale> = [];
   constructor(private translocoService: TranslocoService,
     private scalesService: ScalesService,
   ) {
@@ -77,7 +77,7 @@ export class NewDrawingListGridColumnDefinition {
       allowEditing: true,
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.scale'),
       cssClass: 'read-only-cell',
-      width: '20%',
+      width: '15%',
       allowSorting: true,
       customizeText: (cellInfo: { value: number }) => this.setScaleValue(cellInfo.value),
       lookup: { dataSource: this.scalesData, displayExpr: 'name', valueExpr: 'id' }
@@ -91,7 +91,7 @@ export class NewDrawingListGridColumnDefinition {
       format: this.translocoService.translate('drawingsFeature.newDrawingList.dateFormat'),
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
       cssClass: 'read-only-cell',
-      width: '10%',
+      width: '15%',
       allowSorting: true
     });
   }
