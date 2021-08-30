@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
 import {
+  defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
   defaultDropDownButtonItem,
   defaultEditToolbarItem,
@@ -69,45 +70,53 @@ export class ProjectsComponent implements OnInit {
       {
         ...defaultEditToolbarItem,
       },
-     {
-        ...defaultDropDownButtonItem,
+      {
+        ...defaultCreateToolbarItem,
         text: this.getCreateText(),
-        id: "createDropDownButton",
-        items: [
-          {
-            id: "projectMenuItem",
-            text: this.getProjectText(),
-            itemClicked: (e) => {
-              this.isCreateProjectPopUpVisible = true;
-            }
-          },
-          {
-            id: "estimateMenuItem",
-            text: this.getEstimateText(),
-            itemClicked: (e) => {
-             //e = {id: "estimate", text: "estimate"}
-             throw new Error('Method not implemented.');
-            }
-          }
-
-        ]
+        id: "createButton",
+        itemClicked: (e) => {
+          this.isCreateProjectPopUpVisible = true;
+        }
       }
+      // {
+      //   ...defaultDropDownButtonItem,
+      //   text: this.getCreateText(),
+      //   id: "createDropDownButton",
+      //   items: [
+      //     {
+      //       id: "projectMenuItem",
+      //       text: this.getProjectText(),
+      //       itemClicked: (e) => {
+      //         this.isCreateProjectPopUpVisible = true;
+      //       }
+      //     },
+      //     {
+      //       id: "estimateMenuItem",
+      //       text: this.getEstimateText(),
+      //       itemClicked: (e) => {
+      //        //e = {id: "estimate", text: "estimate"}
+      //        throw new Error('Method not implemented.');
+      //       }
+      //     }
+
+      //   ]
+      // }
 
 
     ];
   }
 
   getCreateText(): string {
-    return this.translocoService.translate('projects.create');
+    return this.translocoService.translate('projects.createProject');
   }
 
-  getProjectText(): string {
-    return this.translocoService.translate('projects.project');
-  }
+  // getProjectText(): string {
+  //   return this.translocoService.translate('projects.project');
+  // }
 
-  getEstimateText(): string {
-    return this.translocoService.translate('projects.estimate');
-  }
+  // getEstimateText(): string {
+  //   return this.translocoService.translate('projects.estimate');
+  // }
 
   onCloseCreateProjectPopup() {
     this.isCreateProjectPopUpVisible = false;
