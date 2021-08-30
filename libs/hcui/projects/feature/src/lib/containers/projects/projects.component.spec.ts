@@ -15,7 +15,7 @@ import { getTestScheduler, cold } from 'jasmine-marbles';
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
   let fixture: ComponentFixture<ProjectsComponent>;
-  
+
   const stateServiceStub = <any>{
    accountId$: of("ACC_123456")
   }
@@ -189,23 +189,29 @@ describe('ProjectsComponent', () => {
       );
       expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
         jasmine.objectContaining({
-          template: 'dropDownButtonAction',
+          template: 'createAction',
           location: 'after',
-          text: 'projects.create',
         })
       );
-      expect(component.gridOptions.toolbarOptions.items[2].items[0]).toEqual(
-        jasmine.objectContaining({
-          id: 'projectMenuItem',
-          text: 'projects.project',
-        })
-      );
-      expect(component.gridOptions.toolbarOptions.items[2].items[1]).toEqual(
-        jasmine.objectContaining({
-          id: 'estimateMenuItem',
-          text: 'projects.estimate',
-        })
-      );
+      // expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
+      //   jasmine.objectContaining({
+      //     template: 'dropDownButtonAction',
+      //     location: 'after',
+      //     text: 'projects.create',
+      //   })
+      // );
+      // expect(component.gridOptions.toolbarOptions.items[2].items[0]).toEqual(
+      //   jasmine.objectContaining({
+      //     id: 'projectMenuItem',
+      //     text: 'projects.project',
+      //   })
+      // );
+      // expect(component.gridOptions.toolbarOptions.items[2].items[1]).toEqual(
+      //   jasmine.objectContaining({
+      //     id: 'estimateMenuItem',
+      //     text: 'projects.estimate',
+      //   })
+      // );
     });
 
     it('should set the datasource to the test data in projectsFacadeStub', () => {
@@ -217,18 +223,24 @@ describe('ProjectsComponent', () => {
     });
   });
 
-  describe('DropDownButton Toolbar Item', () => {
-    it('Project item should set isCreateProjectPopupVisible to true', () => {
-      component.isCreateProjectPopUpVisible = false;
-      component.gridOptions.toolbarOptions.items[2].items[0].itemClicked('test');
-      expect(component.isCreateProjectPopUpVisible).toEqual(true);
-    });
+  // describe('DropDownButton Toolbar Item', () => {
+  //   it('Project item should set isCreateProjectPopupVisible to true', () => {
+  //     component.isCreateProjectPopUpVisible = false;
+  //     component.gridOptions.toolbarOptions.items[2].items[0].itemClicked('test');
+  //     expect(component.isCreateProjectPopUpVisible).toEqual(true);
+  //   });
 
-    it('Estimate item should throw not implemented error', () => {
-      expect(component.gridOptions.toolbarOptions.items[2].items[1].itemClicked).toThrowError(
-        'Method not implemented.'
-      );
-    });
+  //   it('Estimate item should throw not implemented error', () => {
+  //     expect(component.gridOptions.toolbarOptions.items[2].items[1].itemClicked).toThrowError(
+  //       'Method not implemented.'
+  //     );
+  //   });
+  // });
+
+  it('Create Project toolbar item should set isCreateProjectPopupVisible to true', () => {
+    component.isCreateProjectPopUpVisible = false;
+    component.gridOptions.toolbarOptions.items[2].itemClicked('test');
+    expect(component.isCreateProjectPopUpVisible).toEqual(true);
   });
 
   it('onCloseCreateProjectPopup sets isCreateProjectPopupVisible to false', () => {
