@@ -7,7 +7,7 @@ import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
-import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, ContentLanguage } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, ContentLanguage, WorkBreakdownTree } from '@hcworkspace/hcui/estimates/data-access';
 import { Region, DiscriminatorIndustry, ContentLanguage as ContentLanguageEnum } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { locale } from 'devextreme/localization';
@@ -62,6 +62,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   region: Region;
   industry: DiscriminatorIndustry;
+  estimateWbsTreeList: WorkBreakdownTree[] = [];
 
   measurementLookup = {
     US: MeasurementSystem.UsScale,
@@ -115,6 +116,16 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
       this.region = companySettings.region;
       this.industry = companySettings.industry;
+    });
+
+    this.estimateStateService.estimateWbsReferenceTrees$.pipe(take(1)).subscribe((estimateWbsTrees) => {
+      this.estimateWbsTreeList = estimateWbsTrees.map((wbsTree) => {
+        return <WorkBreakdownTree>{
+          id: wbsTree.treeId,
+          name: wbsTree.treeName,
+          color: wbsTree.color
+        }
+      });
     });
 
     this.isExistingEstimate = this.estimateViewModel && this.estimateViewModel.id !== undefined;
@@ -339,8 +350,13 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         if ((isMechanicalNA && this.featureNewTakeoffNAMech) || (!isMechanicalNA && this.featureNewTakeoff)) {
           this.estimateViewModel.version = 2;
         }
+        this.estimateViewModel.workBreakdownTreeList = this.estimateWbsTreeList;
 
-        this.estimateFacade.createEstimate(this.estimateViewModel, this.featureScheduleItems, this.isNewEstimatesFeatureEnabled);
+        this.estimateFacade.createEstimate(
+          this.estimateViewModel,
+          this.featureScheduleItems,
+          this.isNewEstimatesFeatureEnabled
+        );
         this.logsFacade.saveLog(this.translocoService.translate('estimates.estimateCreated'), 'success');
       }
       this.saved.emit(true);
