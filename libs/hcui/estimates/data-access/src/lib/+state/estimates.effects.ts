@@ -47,14 +47,15 @@ export class EstimatesEffects {
   loadEstimates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimatesActionTypes.LoadEstimates),
-      switchMap(((payload) => {
+      switchMap((payload) => {
         const service = payload.isNewEstimatesFeatureEnabled ? this.estimateDataService : this.estimateService;
 
         return service.getEstimates().pipe(
           map((estimatesList) => {
-            //for each estimate that not has a workBreakdownTreeList set, it will be set based on region, industry and tier
-              estimatesList.forEach((estimate) => {
-                if (estimate.workBreakdownTreeList.length === 0) {
+            //for each estimate that doesn't have a workBreakdownTreeList defined, it will be set based on region, industry and Base Tier.
+            //ProTier Wbs Trees will be already set on Estimate creation as part of HON-11026
+            Array.from(estimatesList).forEach((estimate) => {
+              if (estimate.workBreakdownTreeList.length === 0) {
                 const wbsFilter: WbsTreeFilter = {
                   industry: estimate.industry,
                   region: estimate.region,
@@ -65,16 +66,17 @@ export class EstimatesEffects {
                   .getReferenceDataByFilter(wbsFilter)
                   .pipe(take(1))
                   .subscribe((wbsReferenceTrees) => {
-                      const correspondingRefTrees = wbsReferenceTrees.map((wbsTree) => {
-                        return <WorkBreakdownTree>{
-                          id: wbsTree.treeId,
-                          name: wbsTree.treeName,
-                          color: wbsTree.color,
-                        };
-                      });
-                      estimate.workBreakdownTreeList = correspondingRefTrees;
+                    const correspondingRefTrees = wbsReferenceTrees.map((wbsTree) => {
+                      return <WorkBreakdownTree>{
+                        id: wbsTree.treeId,
+                        name: wbsTree.treeName,
+                        color: wbsTree.color,
+                      };
+                    });
+                    estimate.workBreakdownTreeList = correspondingRefTrees;
                   });
-              }});
+              }
+            });
 
             return new EstimatesLoaded(estimatesList);
           }),
@@ -86,7 +88,7 @@ export class EstimatesEffects {
         );
       })
     )
-  ));
+  );
 
   @Effect()
   loadThumbNails$ = this.dataPersistence.fetch(EstimatesActionTypes.FetchThumbNails, {

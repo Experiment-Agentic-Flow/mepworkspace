@@ -1,6 +1,6 @@
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WbsFacade } from './wbs.facade';
-import { map, switchMap, tap, catchError, take, exhaustMap, withLatestFrom, mergeMap } from 'rxjs/operators';
+import { map, switchMap, tap, catchError, take, exhaustMap, withLatestFrom, mergeMap} from 'rxjs/operators';
 import { Observable, of, zip } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -274,7 +274,6 @@ export class WbsEffects {
         this.wbsStateService.estimateWbsTreeList$
       ),
       map(([action, companySettings, estimateWbsTreeList]) => {
-
         if(estimateWbsTreeList.length > 0) {
           const newNode: WbsNode = {
             nodeName: action.nodeName,

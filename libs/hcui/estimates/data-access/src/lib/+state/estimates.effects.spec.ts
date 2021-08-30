@@ -20,16 +20,12 @@ import { hot, cold } from '@nrwl/angular/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import {
   LoadEstimates,
-  EstimatesLoaded,
   EstimateCreated,
   CreateEstimate,
   EditEstimate,
   EstimateEdited,
   EstimatesLoadError,
   EstimateCreateError,
-  LoadEstimate,
-  LoadEstimateError,
-  LoadEstimateSuccess,
   FetchThumbNails,
   ThumbNailsLoaded,
   EditEstimateStatus,
@@ -42,7 +38,10 @@ import {
   LaborUnitsChanged,
   ChangeLaborSavingStatus,
   RevertEditedEstimateLaborUnits,
+  EstimatesLoaded,
 } from './estimates.actions';
+import { StateService } from '../application-services/state.service';
+import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -88,6 +87,10 @@ describe('EstimatesEffects', () => {
       langChanges$: of(),
     };
 
+    const stateServiceStub: StateService = <any>{
+      getReferenceDataByFilter(){}
+    };
+
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
       providers: [
@@ -96,6 +99,7 @@ describe('EstimatesEffects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
+        { provide: StateService, useFactory: () => stateServiceStub },
         EstimatesEffects,
         DataPersistence,
         provideMockActions(() => actions$),
@@ -128,35 +132,73 @@ describe('EstimatesEffects', () => {
       { service: EstimateService, isNewEstimatesFeatureEnabled: false },
       { service: EstimateDataService, isNewEstimatesFeatureEnabled: true },
     ].forEach((testData) => {
-      it('should emit a EstimatesLoaded action after success retrieving estimates', () => {
+      it('should emit an EstimatesLoaded action after success retrieving estimates that not includes the workBreakdownTreeList', () => {
+        const createdEstimateResponse = of([
+          <any>{
+            id: 'estimate-1',
+            industry: DiscriminatorIndustry.Mechanical,
+            region: 'UK',
+            workBreakdownTreeList: [],
+          },
+        ]);
+        const wbsReferenceData = <WbsReferenceData>{
+          treeId: 'treeId',
+          treeName: 'WorkBreakdown',
+          color: 'red',
+        };
+
         const serviceStub = TestBed.inject(testData.service as Type<EstimateService | EstimateDataService>);
-        const data = [{ id: 'estimate-1' }, { id: 'estimate-2' }];
+        const serviceSpy = spyOn(serviceStub, 'getEstimates').and.returnValue(createdEstimateResponse);
+
+        const stateService: StateService = TestBed.inject(StateService);
+        const stateServiceSpy = spyOn(stateService, 'getReferenceDataByFilter').and.returnValue(of([wbsReferenceData]));
+
+        actions$ = of(new LoadEstimates(testData.isNewEstimatesFeatureEnabled));
+
+        let result;
+        subject.loadEstimates$.subscribe((res) => {
+          result = res;
+        });
+
+        expect(serviceSpy).toHaveBeenCalled();
+        expect(stateServiceSpy).toHaveBeenCalled();
+        expect(result.payload[0].workBreakdownTreeList).toEqual([
+          <WorkBreakdownTree>{ id: 'treeId', name: 'WorkBreakdown', color: 'red' },
+        ]);
+      });
+    });
+
+    [
+      { service: EstimateService, isNewEstimatesFeatureEnabled: false },
+      { service: EstimateDataService, isNewEstimatesFeatureEnabled: true },
+    ].forEach((testData) => {
+      it('should emit an EstimatesLoaded action after success retrieving estimates that includes the workBreakdownTreeList', () => {
+        const data = [
+          <any>{
+            id: 'estimate-1',
+            workBreakdownTreeList: [
+              <WorkBreakdownTree>{
+                id: 'treeId',
+                name: 'workBreakdown',
+                color: 'red',
+              },
+            ],
+          },
+        ];
         const createdEstimateResponse = cold('a', { a: data });
 
-        spyOn(serviceStub, 'getEstimates').and.returnValue(createdEstimateResponse);
+        const stateService: StateService = TestBed.inject(StateService);
+        const stateServiceSpy = spyOn(stateService, 'getReferenceDataByFilter');
+
+        const serviceStub = TestBed.inject(testData.service as Type<EstimateService | EstimateDataService>);
+        const serviceSpy = spyOn(serviceStub, 'getEstimates').and.returnValue(createdEstimateResponse);
 
         actions$ = hot('-a', { a: new LoadEstimates(testData.isNewEstimatesFeatureEnabled) });
 
         expect(subject.loadEstimates$).toBeObservable(hot('-a', { a: new EstimatesLoaded(<any>data) }));
+        expect(stateServiceSpy).not.toHaveBeenCalled();
+        expect(serviceSpy).toHaveBeenCalled();
       });
-    });
-
-    it('should emit a LoadEstimateSuccess action with the payload of the retrieved estimate that includes the drawing thumbnail Uri', () => {
-      const estimateServiceStub = TestBed.inject(EstimateService);
-      estimateServiceStub.getEstimate = () => cold('-a|', { a: { id: 'estimate-1' } });
-
-      estimateServiceStub.getFirstDrawingForEstimate = () => cold('-a|', { a: { thumbnailPath: 'thumb-url' } });
-
-      actions$ = hot('-a', { a: new LoadEstimate('estimate-id-1') });
-      expect(subject.loadEstimate$).toBeObservable(
-        hot('--a', {
-          a: new LoadEstimateSuccess(<any>{
-            id: 'estimate-1',
-            firstDrawingThumbUri: 'thumb-url',
-            firstDrawingRotation: undefined,
-          }),
-        })
-      );
     });
 
     [
