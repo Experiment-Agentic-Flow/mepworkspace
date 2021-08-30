@@ -10,7 +10,10 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { MockComponent, MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
-import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui'
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { DxNumberBoxComponent } from 'devextreme-angular';
+import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
 describe('TakeoffDuplicateItemComponent', () => {
   let component: TakeoffDuplicateItemComponent;
@@ -23,12 +26,13 @@ describe('TakeoffDuplicateItemComponent', () => {
       });
 
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule],
+        imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
         declarations: [
           TakeoffDuplicateItemComponent,
           SliderPanelTestDoubleComponent,
           MockComponent(TakeoffItemBasicDetailComponent),
           MockComponent(PricingLaborComponent),
+          MockComponent(DxNumberBoxComponent),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -41,6 +45,7 @@ describe('TakeoffDuplicateItemComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
     component = fixture.componentInstance;
+    component.duplicateItem = {} as any;
     fixture.detectChanges();
   });
 
@@ -57,7 +62,9 @@ describe('TakeoffDuplicateItemComponent', () => {
       .and.returnValue('translated-title');
 
     const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
-    fixture.componentInstance.isOpen = true;
+    component = fixture.componentInstance;
+    component.duplicateItem = {} as any;
+    component.isOpen = true;
     fixture.detectChanges();
 
     const panelTitle = fixture.debugElement.query(By.css('#duplicateTakeoffTitle')).nativeElement as HTMLHeadingElement;
@@ -71,7 +78,9 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     beforeEach(() => {
       fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
-      fixture.componentInstance.isOpen = true;
+      component = fixture.componentInstance;
+      component.duplicateItem = {} as any;
+      component.isOpen = true;
       fixture.detectChanges();
       sliderPanel = fixture.debugElement.query(By.directive(SliderPanelComponent)).injector.get(SliderPanelComponent);
     });
@@ -170,7 +179,9 @@ describe('TakeoffDuplicateItemComponent', () => {
       stateService.currencySymbol$ = of('$');
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
-      fixture.componentInstance.isOpen = true;
+      component = fixture.componentInstance;
+      component.duplicateItem = {} as any;
+      component.isOpen = true;
       fixture.detectChanges();
 
       const priceLaborComponent = fixture.debugElement.query(By.directive(PricingLaborComponent))
@@ -190,13 +201,42 @@ describe('TakeoffDuplicateItemComponent', () => {
         .and.returnValue('translated-duplicate-button-text');
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
-      fixture.componentInstance.isOpen = true;
+      component = fixture.componentInstance;
+      component.duplicateItem = {} as any;
+      component.isOpen = true;
       fixture.detectChanges();
 
       const duplicateButton = fixture.debugElement.query(By.css('#duplicateTakeoffButton'))
-      .nativeElement as HTMLButtonElement;
+        .nativeElement as HTMLButtonElement;
 
       expect(duplicateButton.textContent).toContain('translated-duplicate-button-text');
+    });
+
+    it('should disable duplicate button when entered quantity is not in range', () => {
+      const quantityNumberBox = fixture.debugElement
+        .query(By.directive(DxNumberBoxComponent))
+        .injector.get(DxNumberBoxComponent);
+      quantityNumberBox.onValueChanged.emit({ value: 99999999999999999999999 });
+
+      expect(component.duplicateDisabled).toBeTruthy();
+    });
+
+    it('should disable duplicate button if quantity is cleared', () => {
+      const quantityNumberBox = fixture.debugElement
+        .query(By.directive(DxNumberBoxComponent))
+        .injector.get(DxNumberBoxComponent);
+      quantityNumberBox.onValueChanged.emit({ value: null });
+
+      expect(component.duplicateDisabled).toBeTruthy();
+    });
+
+    it('should enable duplicate button if entered quantity is valid', () => {
+      const quantityNumberBox = fixture.debugElement
+        .query(By.directive(DxNumberBoxComponent))
+        .injector.get(DxNumberBoxComponent);
+      quantityNumberBox.onValueChanged.emit({ value: 123 });
+
+      expect(component.duplicateDisabled).toBeFalsy();
     });
   });
 
@@ -210,7 +250,9 @@ describe('TakeoffDuplicateItemComponent', () => {
         .and.returnValue('translated-cancel-button-text');
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
-      fixture.componentInstance.isOpen = true;
+      component = fixture.componentInstance;
+      component.duplicateItem = {} as any;
+      component.isOpen = true;
       fixture.detectChanges();
 
       const cancelButton = fixture.debugElement.query(By.css('#cancelDuplicateTakeoffButton'))
@@ -225,7 +267,7 @@ describe('TakeoffDuplicateItemComponent', () => {
 
       const cancelButton = fixture.debugElement.query(By.css('#cancelDuplicateTakeoffButton'))
         .nativeElement as HTMLButtonElement;
-      
+
       cancelButton.click();
       fixture.detectChanges();
 
@@ -243,11 +285,156 @@ describe('TakeoffDuplicateItemComponent', () => {
 
       const cancelButton = fixture.debugElement.query(By.css('#cancelDuplicateTakeoffButton'))
         .nativeElement as HTMLButtonElement;
-      
+
       cancelButton.click();
       fixture.detectChanges();
 
       expect(component.isOpenChange.emit).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('Quantity', () => {
+    it('should have a translated label', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('estimateTakeoff.duplicateItem.quantity', undefined, 'en')
+        .and.returnValue('translated-quantity');
+
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      component = fixture.componentInstance;
+
+      component.duplicateItem = {} as any;
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      const quantityLabel = fixture.debugElement.query(By.css('#duplicateItemQuantityLabel'))
+        .nativeElement as HTMLLabelElement;
+
+      expect(quantityLabel.innerText).toContain('translated-quantity');
+    });
+
+    it('should set duplicate item quantity to quantity text box by default', () => {
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      component = fixture.componentInstance;
+      component.duplicateItem = { quantity: 1 } as any;
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      expect(component.quantity.value).toEqual(1);
+    });
+
+    it('should set the quantity on value change', () => {
+      component.quantity.setValue = jasmine.createSpy('setValue');
+      const quantityNumberBox = fixture.debugElement
+        .query(By.directive(DxNumberBoxComponent))
+        .injector.get(DxNumberBoxComponent);
+      quantityNumberBox.onValueChanged.emit({ value: 1234 });
+
+      expect(component.quantity.setValue).toHaveBeenCalledWith(1234);
+    });
+
+    it('should show a translated range validation error message when the value is greater than 999999999999999', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('estimateTakeoff.duplicateItem.quantityValidationRangeMessage', undefined, 'en')
+        .and.returnValue('translated-quantityValidationRangeMessage');
+      component.duplicateAuditTrailForm.get('quantity').markAsTouched();
+      const quantityNumberBox = fixture.debugElement
+        .query(By.directive(DxNumberBoxComponent))
+        .injector.get(DxNumberBoxComponent);
+      quantityNumberBox.onValueChanged.emit({ value: 99999999999999999999999 });
+      fixture.detectChanges();
+
+      const quantityErrorDiv = fixture.debugElement.query(By.css('#duplicateQuantityValidationRangeError'))
+        .nativeElement as HTMLElement;
+
+      expect(component.quantity.invalid).toBeTruthy();
+      expect(quantityErrorDiv.innerText).toContain('translated-quantityValidationRangeMessage');
+    });
+
+    it('should add invlaid class to quantityNumberbox when there is a Range Validation Error', () => {
+      component.duplicateAuditTrailForm.get('quantity').markAsTouched();
+      const quantityNumberBox = fixture.debugElement
+        .query(By.directive(DxNumberBoxComponent))
+        .injector.get(DxNumberBoxComponent);
+      quantityNumberBox.onValueChanged.emit({ value: 99999999999999999999999 });
+      fixture.detectChanges();
+
+      const quantityNumberBoxDiv = fixture.debugElement.query(By.css('#quantityInput')).nativeElement as HTMLElement;
+
+      expect(quantityNumberBoxDiv.classList.contains('invalid')).toBeTruthy();
+    });
+
+    it('should set quantity to recalculate price and labor totals', () => {
+      component.duplicateItem = <EstimateLineItem>{
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1',
+        priceTotal: 4,
+        unitPrice: 4,
+        labor: 2,
+        laborTotal: 2,
+        quantity: 5,
+      };
+      fixture.detectChanges();
+
+      const quantity = fixture.debugElement
+        .query(By.directive(DxNumberBoxComponent))
+        .injector.get(DxNumberBoxComponent);
+      quantity.onValueChanged.emit({ value: 2 });
+      fixture.detectChanges();
+
+      const priceLabor = fixture.debugElement
+        .query(By.directive(PricingLaborComponent))
+        .injector.get(PricingLaborComponent);
+      expect(priceLabor.priceLaborQuantity.quantity).toEqual(2);
+    });
+  });
+
+  describe('Price & Labor Recalculation', () => {
+    it('should enable the price and labor recalculation if item is not assembly', () => {
+      component.duplicateItem.isAssembly = false;
+      fixture.detectChanges();
+
+      const priceLabor = fixture.debugElement
+        .query(By.directive(PricingLaborComponent))
+        .injector.get(PricingLaborComponent);
+      expect(priceLabor.isTotalsCalculationsEnabled).toBeTruthy();
+    });
+
+    it('should not enable the price and labor recalculation if item is assembly', () => {
+      component.duplicateItem.isAssembly = true;
+      fixture.detectChanges();
+
+      const priceLabor = fixture.debugElement
+        .query(By.directive(PricingLaborComponent))
+        .injector.get(PricingLaborComponent);
+      expect(priceLabor.isTotalsCalculationsEnabled).toBeFalsy();
+    });
+  });
+
+  describe('Price/labor per unit column', () => {
+    it('should show price/labor per unit column if duplicate item is not assembly', () => {
+      component.duplicateItem.isAssembly = false;
+      fixture.detectChanges();
+
+      const priceLabor = fixture.debugElement
+        .query(By.directive(PricingLaborComponent))
+        .injector.get(PricingLaborComponent);
+      expect(priceLabor.showPriceLaborUnitColumn).toBeTruthy();
+    });
+
+    it('should not show price/labor per unit column if duplicate item is assembly', () => {
+      component.duplicateItem.isAssembly = true;
+      fixture.detectChanges();
+
+      const priceLabor = fixture.debugElement
+        .query(By.directive(PricingLaborComponent))
+        .injector.get(PricingLaborComponent);
+      expect(priceLabor.showPriceLaborUnitColumn).toBeFalsy();
     });
   });
 });

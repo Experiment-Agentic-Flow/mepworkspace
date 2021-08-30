@@ -1,5 +1,5 @@
 import { Observable } from "rxjs";
 
-export abstract class StateService {
-    abstract featureNewEstimates$: Observable<boolean>;
+export abstract class StateService {    
+    abstract accountId$: Observable<string>;
 }

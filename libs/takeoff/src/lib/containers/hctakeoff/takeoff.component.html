@@ -70,12 +70,6 @@
           [isListExpanded]="collapseVisible">
         </mep-canvas>
       </div>
-      <!-- <mep-canvas-rendering [canvasCommand]="activeCommand" [runValid]="runValid$ | async" [userSettings]="activeUserSettings" [appSettings]="appSettings"
-        [activeAnnotations]="activeAnnotations" [activeDrawing]="activeDrawing" [rotationChange]="currentRotation"
-        (dataChangedEvent)="onDataChanged($event)" (inputRequiredEvent)="onInputRequired($event)"
-        (notificationEvent)="onNotifyUser($event)" [tempAnnotations]="(allTakeoffs$ | async)"
-        [isListExpanded]="collapseVisible">
-      </mep-canvas-rendering> -->
     </div>
   </div>
 </div>
@@ -85,10 +79,6 @@
   [activeDrawing]="activeDrawing" [selection]="selectedObject" [styles]="styles" [systems]="systems"
   [takeoffItems]="takeoffItems" (selectedObjectEvent)="onSelectedObjectEvent($event)">
 </mep-selected-object-bar>
-
-<mep-context-menu [tools]="tools" [runValid]="runValid$ | async" [display]="displayContext" [position]="contextPosition" [selection]="contextInfo"
-  (contextMenuEvent)="onContextMenuEvent($event)">
-</mep-context-menu>
 
 <mep-hover-panel [display]="displayHoverPanel" [position]="hoverPanelPosition" [selection]="hoverInfo"
   (hoverPanelEvent)="onHoverPanelEvent($event)">

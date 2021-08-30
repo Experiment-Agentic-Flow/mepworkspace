@@ -36,4 +36,11 @@
   button {
     margin: 4px;
   }
+  .form-group {
+    position: relative;
+    margin: 8px 16px 0px 16px;
+    &.theme-input-label {
+      margin-bottom: 4px;
+    }
+  }
 }

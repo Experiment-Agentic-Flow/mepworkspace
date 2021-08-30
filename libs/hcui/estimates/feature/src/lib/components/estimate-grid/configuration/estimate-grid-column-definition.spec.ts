@@ -2,15 +2,16 @@
 
 import { TestBed, async, inject } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { EstimateGridColumnDefinition} from './estimate-grid-column-definition';
+import { EstimateGridColumnDefinition } from './estimate-grid-column-definition';
 
 describe('EstimateGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      providers: [EstimateGridColumnDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ]
+      providers: [
+        EstimateGridColumnDefinition,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
     });
   });
 
@@ -83,13 +84,21 @@ describe('EstimateGridColumnDefinition', () => {
     {
       propertyName: 'submitByDate',
       expected: {
+        dataField: 'dueDate',
+        cssClass: 'read-only-cell',
+        allowSorting: false,
+        allowFiltering: false,
+      },
+    },
+    {
+      propertyName: 'createdDate',
+      expected: {
         dataField: 'createdDate',
         cssClass: 'read-only-cell',
         allowSorting: false,
         allowFiltering: false,
       },
     },
-
   ];
   cases.forEach((testData) => {
     it(`should provide the ${testData.propertyName} column`, () => {

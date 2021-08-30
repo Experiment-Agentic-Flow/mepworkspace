@@ -10,7 +10,7 @@
   id="takeoffAddCustomItem"
   (formSubmitEvent)="onCustomItemFormSubmit($event)"
   (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
-  (formCanceled)="onCancelForm()"
+  (formCanceled)="onCreateCustomItemCancelled()"
   [isFormSubmitted]="isCustomItemSubmitted"
   [isSpinnerVisible]="isCustomItemSpinnerVisible"
   [isSwissRegion$]="isSwissRegion$"
@@ -28,29 +28,19 @@
   [isSliderOpen]="isCreateCustomItemSliderOpened"
   [isLineItemDescriptionUniqueError]="isLineItemDescriptionUniqueError$ | async"
 ></mep-takeoff-add-custom-item>
-<mep-takeoff-add-item
-  id="takeoffItemSlider"
-  [estimateLineItem]="selectedCustomItem"
-  [viewType]="viewType$ | async"
-  [currencySymbol]="currencySymbol$ | async"
-  [isSliderOpened]="isTakeoffItemSliderOpened"
-  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 133px)' : 'calc(100% - 143px)'"
-  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
-  [wbsNodes]="wbsNodes$ | async"
-  [selectedWbsNode]="selectedWbsNode$ | async"
-  [featureWbs]="featureWbs"
-  [showBusy]="isCustomItemSpinnerVisible"
-  (estimateLineItemSubmitted)="onAddTakeoffItemSubmitted($event)"
-  (formCanceled)="onCancelForm()"
-  (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
-  [isServerSideCalculationsEnabled]="isServerSideCalculationsFeatureFlagEnabled$ | async"
-  (measureTypeChanged)="onAddTakeoffMeasureTypeChanged($event)"
-  (estimateLineItemQuantityChanged)="onAddTakeoffQuantityChanged($event)"
-  (estimateLineItemQuantityCleared)="onAddTakeoffQuantityCleared()"
-></mep-takeoff-add-item>
+
+<mep-takeoff-item
+  *ngIf="isTakeoffItemSliderOpened"
+  [(isOpen)]="isTakeoffItemSliderOpened"
+  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 87px)' : 'calc(100% - 143px)'"
+  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '39px' : '95px'"
+  (takeoffCancelled)="onTakeoffCustomItemCancelled()"
+>
+</mep-takeoff-item>
+<!-- Wbs slider open condition will be removed in future by making create custom slider as smart component -->
 <mep-manage-work-breakdowns
   class="manage-work-breakdowns"
-  [isSliderOpened]="isManageWbsSliderOpened$ | async"
+  [isSliderOpened]="(isManageWbsSliderOpened$ | async) && isCreateCustomItemSliderOpened" 
   [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
   [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 133px)' : 'calc(100% - 95px)'"
 ></mep-manage-work-breakdowns>
