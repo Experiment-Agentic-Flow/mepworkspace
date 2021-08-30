@@ -95,7 +95,7 @@
     font-size:14px !important;
     background-color: $col_white !important;
     color: $col_blue !important;
-    font-weight: bold;
+    font-weight: $font-weight-semi-bold;
     &:hover, &:active{
       background-color: $col_white !important;
     }
