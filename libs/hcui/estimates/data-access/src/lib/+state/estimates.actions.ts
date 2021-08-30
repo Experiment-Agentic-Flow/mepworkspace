@@ -78,7 +78,11 @@ export class EstimatesLoadError implements Action {
 
 export class CreateEstimate implements Action {
   readonly type = EstimatesActionTypes.CreateEstimate;
-  constructor(public payload: Estimate, public featureScheduleItems: boolean, public isNewEstimatesFeatureEnabled: boolean) {}
+  constructor(
+    public estimate: Estimate,
+    public featureScheduleItems: boolean,
+    public isNewEstimatesFeatureEnabled: boolean
+  ) {}
 }
 
 export class EstimateCreateError implements Action {

@@ -37,16 +37,16 @@ export default class CircleTool {
       return 'circle' === ActiveTool.tool.name && ActiveMode.mode.name !== Constants.MODES.pan;
     };
 
-    ActiveCanvas.canvas.on('mouse:down', function (event) {
+    ActiveCanvas.foregroundCanvas.on('mouse:down', function (event) {
       if (isCircle()) {
-        mouseStartCoord = ActiveCanvas.canvas.getPointer(event.e);
+        mouseStartCoord = ActiveCanvas.foregroundCanvas.getPointer(event.e);
         mouseState = 'down';
         options.groupId = ObjectUtils.generateGuid();
-        ActiveCanvas.canvas.selection = false;
+        ActiveCanvas.foregroundCanvas.selection = false;
         circle = ObjectFactory.buildCircle(options, mouseStartCoord.x, mouseStartCoord.y);
         Utilities.setObjectSpecialStyle(circle);
         circle.setCoords();
-        ActiveCanvas.canvas.add(circle);
+        ActiveCanvas.foregroundCanvas.add(circle);
 
         if (!checkedDetailScale) {
           var detailScale = Utilities.getDetailScale(circle);
@@ -59,43 +59,43 @@ export default class CircleTool {
       }
     });
 
-    ActiveCanvas.canvas.on('mouse:move', function (event) {
+    ActiveCanvas.foregroundCanvas.on('mouse:move', function (event) {
       if (isCircle() && mouseState === 'down') {
-        var coords = ActiveCanvas.canvas.getPointer(event.e);
+        var coords = ActiveCanvas.foregroundCanvas.getPointer(event.e);
         var radius = Math.abs(mouseStartCoord.x - coords.x);
         Calculate.setCircleDimensions(circle, radius);
 
         Utilities.displayAreaAndPerimeter(circle);
         Utilities.setObjectSpecialStyle(circle);
         circle.setCoords();
-        ActiveCanvas.canvas.requestRenderAll();
+        ActiveCanvas.foregroundCanvas.requestRenderAll();
       }
     });
 
-    ActiveCanvas.canvas.on('mouse:up', function (event) {
+    ActiveCanvas.foregroundCanvas.on('mouse:up', function (event) {
       if (isCircle()) {
         mouseState = 'up';
         if (circle) {
           // Remove object if mouse didn't move anywhere
-          var coords = ActiveCanvas.canvas.getPointer(event.e);
+          var coords = ActiveCanvas.foregroundCanvas.getPointer(event.e);
           if (coords.x === mouseStartCoord.x && coords.y === mouseStartCoord.y) {
-            ActiveCanvas.canvas.remove(circle);
+            ActiveCanvas.foregroundCanvas.remove(circle);
           } else {
             circle.setCoords();
-            ActiveCanvas.canvas.fire(Constants.EVENTS.newObjectAdded, circle);
+            ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.newObjectAdded, circle);
             circle = null;
             options.groupId = '';
             options.detailScaleMultiplier = 0;
             options.workspaceId = '';
             checkedDetailScale = false;
-            ActiveCanvas.canvas.remove(ActiveCanvas.circleAreaText);
-            ActiveCanvas.canvas.remove(ActiveCanvas.circleLengthText);
+            ActiveCanvas.foregroundCanvas.remove(ActiveCanvas.circleAreaText);
+            ActiveCanvas.foregroundCanvas.remove(ActiveCanvas.circleLengthText);
             Utilities.resetActiveTool();
           }
         }
         //ActiveCanvas.canvas.selection = true;
 
-        ActiveCanvas.canvas.requestRenderAll();
+        ActiveCanvas.foregroundCanvas.requestRenderAll();
       }
     });
   }

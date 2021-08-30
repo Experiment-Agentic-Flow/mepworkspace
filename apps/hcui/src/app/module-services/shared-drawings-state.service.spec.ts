@@ -5,12 +5,16 @@ import { TakeoffView, TakeoffDataModel } from '@hcworkspace/data-models/estimate
 import { TakeoffService } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { hot } from 'jasmine-marbles/es6';
-
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 describe('SharedDrawingsStateService', () => {
   const licenseFacadeStub = <any>{
     featureFlagData$: of()
   }
+
+  const mepAuthenticateFacadeStub = <any>{
+    userId$: of()
+  };
   
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -18,6 +22,7 @@ describe('SharedDrawingsStateService', () => {
         SharedDrawingsStateService,
         { provide: TakeoffService, useValue: {} },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub }
       ]
     });
   });

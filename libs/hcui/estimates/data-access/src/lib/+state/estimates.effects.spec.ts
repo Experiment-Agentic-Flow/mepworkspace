@@ -1,18 +1,23 @@
-import { MockService } from 'ng-mocks';
-import { EstimateService } from '../services/estimate.service';
-import { TestBed } from '@angular/core/testing';
-
-import { Observable, of } from 'rxjs';
-
-import { EffectsModule } from '@ngrx/effects';
-import { Store, StoreModule } from '@ngrx/store';
-import { provideMockActions } from '@ngrx/effects/testing';
-
-import { NxModule } from '@nrwl/angular';
 import { DataPersistence } from '@nrwl/angular';
-import { hot, cold } from '@nrwl/angular/testing';
-
+import { DiscriminatorIndustry, LaborUnits } from '@hcworkspace/data-models/estimate-models';
+import { DuplicateEstimateViewModel, Estimate, WorkBreakdownTree } from '../models';
+import { EffectsModule } from '@ngrx/effects';
+import { EstimateDataService } from '../services/estimate-data.service';
+import { EstimateService } from '../services/estimate.service';
 import { EstimatesEffects } from './estimates.effects';
+import { EstimatesFacade } from './estimates.facade';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { MockService } from 'ng-mocks';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { NxModule } from '@nrwl/angular';
+import { Observable, of } from 'rxjs';
+import { Store, StoreModule } from '@ngrx/store';
+import { TestBed } from '@angular/core/testing';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+import { Type } from '@angular/core';
+import { hot, cold } from '@nrwl/angular/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
 import {
   LoadEstimates,
   EstimatesLoaded,
@@ -38,15 +43,6 @@ import {
   ChangeLaborSavingStatus,
   RevertEditedEstimateLaborUnits,
 } from './estimates.actions';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { DuplicateEstimateViewModel, Estimate } from '../models';
-import { ToastService } from '@hcworkspace/utils-common';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { TranslocoService } from '@ngneat/transloco';
-import { EstimatesFacade } from './estimates.facade';
-import { DiscriminatorIndustry, LaborUnits } from '@hcworkspace/data-models/estimate-models';
-import { EstimateDataService } from '../services/estimate-data.service';
-import { Type } from '@angular/core';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -235,8 +231,8 @@ describe('EstimatesEffects', () => {
     });
 
     [
-      { service: EstimateService, isNewEstimatesFeatureEnabled: false },
-      { service: EstimateDataService, isNewEstimatesFeatureEnabled: true },
+      { service: EstimateService, isNewEstimatesFeatureEnabled: false, consoleErrorCalls: 2 },
+      { service: EstimateDataService, isNewEstimatesFeatureEnabled: true, consoleErrorCalls: 1 },
     ].forEach((testData) => {
       it('should emit an error action when there has been error creating an estimate', () => {
         const serviceStub = TestBed.inject(testData.service as Type<EstimateService | EstimateDataService>);
@@ -254,7 +250,7 @@ describe('EstimatesEffects', () => {
         });
 
         expect(subject.createEstimate$).toBeObservable(hot('-a', { a: new EstimateCreateError('error') }));
-        expect(console.error).toHaveBeenCalledTimes(2);
+        expect(console.error).toHaveBeenCalledTimes(testData.consoleErrorCalls);
       });
     });
 
@@ -278,6 +274,74 @@ describe('EstimatesEffects', () => {
 
         expect(serviceSpy).toHaveBeenCalled();
       });
+    });
+
+    [
+      { service: EstimateService, isNewEstimatesFeatureEnabled: false },
+      { service: EstimateDataService, isNewEstimatesFeatureEnabled: true },
+    ].forEach((testData) => {
+      it('should set the color on each wbsReferenceTree before EstimateCreated action is dispatched', () => {
+        const serviceStub = TestBed.inject(testData.service as Type<EstimateService | EstimateDataService>);
+        const subject = TestBed.inject(EstimatesEffects);
+
+        const createdEstimateResponse = of(<any>{
+          id: '12345',
+          workBreakdownTreeList: [
+            <WorkBreakdownTree>{
+              color: null,
+              id: 'treeId',
+              name: 'WorkBreakdown',
+            },
+          ],
+        });
+
+        const serviceSpy = spyOn(serviceStub, 'createEstimate').and.returnValue(createdEstimateResponse);
+
+        const wbsReferenceTrees = [
+          <WorkBreakdownTree>{
+            color: 'red',
+            id: 'treeId',
+            name: 'WorkBreakdown',
+          },
+        ];
+
+        actions$ = of(
+          new CreateEstimate(
+            <any>{ id: '12345', workBreakdownTreeList: wbsReferenceTrees },
+            false,
+            testData.isNewEstimatesFeatureEnabled
+          )
+        );
+
+        let result;
+        subject.createEstimate$.subscribe((res) => {
+          result = res;
+        });
+
+        expect(result.payload.workBreakdownTreeList[0].color).toEqual(wbsReferenceTrees[0].color);
+        expect(serviceSpy).toHaveBeenCalled();
+      });
+
+    it('should display red toaster when there has been error creating an estimate and NewEstimates feature flag is enabled', () => {
+      const serviceStub = TestBed.inject(EstimateDataService);
+
+      const createEstimateResponse = cold('#', null, 'error');
+      spyOn(serviceStub, 'createEstimate').and.returnValue(createEstimateResponse);
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimates.createEstimateError')
+        .and.returnValue('Failed to save estimate');
+
+      const featureScheduleItems = false;
+      const featureNewEstimates = true;
+      actions$ = hot('-a', {
+        a: new CreateEstimate(<any>{ id: 'estimate-id' }, featureScheduleItems, featureNewEstimates),
+      });
+
+      expect(subject.createEstimate$).toBeObservable(hot('-a', { a: new EstimateCreateError('error') }));
+      expect(toastService.error).toHaveBeenCalledWith('Failed to save estimate');
     });
   });
 
@@ -841,4 +905,5 @@ describe('EstimatesEffects', () => {
       });
     });
   });
+})
 });

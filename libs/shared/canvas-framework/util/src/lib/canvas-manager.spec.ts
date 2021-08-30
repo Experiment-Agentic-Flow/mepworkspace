@@ -1,13 +1,16 @@
+import { COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { fabric } from 'fabric';
 import ActiveCanvas from './+state/active-canvas';
+import ActiveRun from './+state/active-run';
 import ActiveTool from './+state/active-tool';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
+import Constants from './config/constants';
 import CallbackHandler from './core/callback-handler';
 import Connection from './core/connection';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
-import CursorEvents from './events/cursor';
+import CursorEventsHandler from './events/cursor-events.handler';
 import KeyboardEvents from './events/keyboard';
 import ObjectEvents from './events/object';
 import { FabricExtensionsAnnotationCanvas } from './extensions/fabric.extensions.annotation-canvas';
@@ -35,15 +38,35 @@ import { AnnotationToolsHandler } from './tools/tools.handler';
 
 describe('Canvas Manager', () => {
   let canvasManager: CanvasManager;
+  let cursorEventsHandler: CursorEventsHandler;
   beforeEach(() => {
-    canvasManager = new CanvasManager();
+    cursorEventsHandler = {
+      bindCursorEvents: jasmine.createSpy() as any,
+    } as CursorEventsHandler;
+    canvasManager = new CanvasManager(cursorEventsHandler);
 
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = new fabric.AnnotationCanvas('');
+    ActiveCanvas.foregroundCanvas = new fabric.AnnotationCanvas('');
+    ActiveCanvas.canvasSettings = {
+      scale: 0,
+    };
     spyOn(ActiveCanvas.canvas, 'bringForward');
     spyOn(ActiveCanvas.canvas, 'bringToFront');
     spyOn(ActiveCanvas.canvas, 'sendBackwards');
     spyOn(ActiveCanvas.canvas, 'sendToBack');
+
+    [ActiveCanvas.canvas, ActiveCanvas.foregroundCanvas].forEach((canvas) => {
+      spyOn(canvas, 'setZoom');
+      spyOn(canvas, 'setDimensions');
+      spyOn(canvas, 'absolutePan');
+      spyOn(canvas, 'clear');
+      spyOn(canvas, 'zoomToPoint');
+      spyOn(canvas, 'setPosition');
+      spyOn(canvas, 'fire');
+      spyOn(canvas, 'calcOffset');
+      spyOn(canvas, 'requestRenderAll');
+    });
 
     spyOn(ActiveTool, 'changeProperties');
 
@@ -52,10 +75,10 @@ describe('Canvas Manager', () => {
     spyOn(CalibrateScaleTool, 'bindToolCalibrateScale');
 
     spyOn(CallbackHandler, 'setCallbackHandler');
+    spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
 
     spyOn(CircleTool, 'bindToolCircle');
     spyOn(CrosshairMode, 'bindCrosshairMode');
-    spyOn(CursorEvents, 'bindCursorEvents');
 
     spyOn(FabricExtensionsService, 'initialize');
 
@@ -128,7 +151,7 @@ describe('Canvas Manager', () => {
   describe('constructor', () => {
     it('should initialize fabric extensions', () => {
       (FabricExtensionsService.initialize as jasmine.Spy).calls.reset();
-      canvasManager = new CanvasManager();
+      canvasManager = new CanvasManager(cursorEventsHandler);
       expect(FabricExtensionsService.initialize).toHaveBeenCalledWith();
     });
   });
@@ -141,7 +164,7 @@ describe('Canvas Manager', () => {
         callback: CallbackHandler.invoke,
       });
 
-      expect(AnnotationToolsHandler.prototype.bindTools).toHaveBeenCalledWith(ActiveCanvas.canvas, [
+      expect(AnnotationToolsHandler.prototype.bindTools).toHaveBeenCalledWith(ActiveCanvas.foregroundCanvas, [
         jasmine.any(DimensionLineTool),
         jasmine.any(HighlighterLineTool),
         jasmine.any(RectangleWorkspaceTool),
@@ -166,17 +189,38 @@ describe('Canvas Manager', () => {
   describe('changeTool', () => {
     beforeEach(() => {
       spyOn(canvasManager, 'changeToolProperties');
+      spyOn(canvasManager, 'cancelRun');
     });
 
     it('should change tool properties if given a style', () => {
       const style = { prop: 'value' };
-      canvasManager.changeTool({ style });
+      canvasManager.changeTool({ tool: { style } });
       expect(canvasManager.changeToolProperties).toHaveBeenCalledWith(style);
     });
 
     it('should NOT change tool properties if NOT given a style', () => {
-      canvasManager.changeTool({});
+      canvasManager.changeTool({ tool: {} });
       expect(canvasManager.changeToolProperties).not.toHaveBeenCalled();
+    });
+
+    it('should enable foreground canvas if tool is draw tool', () => {
+      canvasManager.changeTool({ tool: {}, command: COMMAND.drawAnnotation });
+      expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(true);
+    });
+
+    it('should call invokeToggleForegroundCanvasCallback afer cancelRun', () => {
+      ActiveRun.inProgress = true;
+      ActiveTool.tool.name = 'pointGroup';
+      canvasManager.changeTool({ tool: { name: 'connectedLine' }, command: COMMAND.drawAnnotation });
+
+      expect(canvasManager.cancelRun).toHaveBeenCalledBefore(
+        CallbackHandler.invokeToggleForegroundCanvasCallback as jasmine.Spy
+      );
+    });
+
+    it('should not enable/disable foreground canvas if tool is not draw tool ', () => {
+      canvasManager.changeTool({ tool: {}, command: COMMAND.toggleCrosshair });
+      expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
     });
   });
 
@@ -280,5 +324,154 @@ describe('Canvas Manager', () => {
       });
       expect(result).toEqual(expected);
     });
+  });
+
+  describe('resetZoom', () => {
+    it('it should reset zoom for each canvas', () => {
+      canvasManager.resetZoom();
+
+      expect(ActiveCanvas.canvas.setZoom).toHaveBeenCalledWith(1);
+      expect(ActiveCanvas.foregroundCanvas.setZoom).toHaveBeenCalledWith(1);
+    });
+  });
+
+  describe('setViewport', () => {
+    it('it should setViewport for each canvas', () => {
+      const viewport = {
+        width: 1000,
+        height: 500,
+      };
+
+      const backgroundImage = <any>{
+        angle: 20,
+        height: 10,
+        width: 10,
+        calcCoords: jasmine.createSpy('fabric.Image.calcCoords').and.returnValue({
+          br: { x: 100, y: 150 },
+          tl: { x: 200, y: 250 },
+          bl: { x: 300, y: 350 },
+          tr: { x: 400, y: 450 },
+        }),
+      };
+
+      ActiveCanvas.canvas.backgroundImage = backgroundImage;
+
+      canvasManager.setViewport(viewport, false, false);
+
+      [ActiveCanvas.canvas, ActiveCanvas.foregroundCanvas].forEach((canvas) => {
+        expect(canvas.setZoom).toHaveBeenCalledWith(1);
+
+        expect(canvas.setDimensions).toHaveBeenCalledWith({
+          width: viewport.width,
+          height: viewport.height,
+        });
+
+        expect(canvas.calcOffset).toHaveBeenCalled();
+      });
+
+      canvasManager.setViewport(viewport, false, true);
+      const point = new fabric.Point(195, 250);
+
+      expect(ActiveCanvas.canvas.absolutePan).toHaveBeenCalledWith(point);
+      expect(ActiveCanvas.foregroundCanvas.absolutePan).toHaveBeenCalledWith(point);
+    });
+
+    it('it should not call calcOffset, setDimensions and absolutePan if there is no backgroundImage loaded', () => {
+      const viewport = {
+        width: 1000,
+        height: 500,
+      };
+
+      ActiveCanvas.canvas.backgroundImage = null;
+
+      canvasManager.setViewport(viewport, false, true);
+
+      [ActiveCanvas.canvas, ActiveCanvas.foregroundCanvas].forEach((canvas) => {
+        expect(canvas.calcOffset).not.toHaveBeenCalled();
+        expect(canvas.setDimensions).not.toHaveBeenCalled();
+        expect(canvas.absolutePan).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('setPosition', () => {
+    it('it should setPosition for each canvas', () => {
+      const settings = {
+        x: 100,
+        y: 150,
+        scale: 1 / 16,
+        width: 150,
+        height: 200,
+        xr: 456,
+        yr: 123,
+      };
+
+      const canvasSettings = {
+        x: 150,
+        y: 200,
+        scale: 1 / 8,
+        width: 300,
+        height: 350,
+        xr: 789,
+        yr: 678,
+      };
+
+      spyOn(ActiveCanvas, 'canvasSettings').and.returnValue(canvasSettings);
+
+      canvasManager.setPosition(settings);
+
+      const delta = new fabric.Point(-settings.x, -settings.y);
+
+      expect(ActiveCanvas.canvas.setZoom).toHaveBeenCalledWith(settings.scale);
+      expect(ActiveCanvas.foregroundCanvas.setZoom).toHaveBeenCalledWith(settings.scale);
+      expect(ActiveCanvas.canvas.absolutePan).toHaveBeenCalledWith(delta);
+      expect(ActiveCanvas.foregroundCanvas.absolutePan).toHaveBeenCalledWith(delta);
+      expect(ActiveCanvas.canvasSettings).toEqual(settings);
+    });
+  });
+
+  describe('clearAnnoations', () => {
+    it('it should clear annotations for each canvas', () => {
+      canvasManager.clearAnnotations();
+
+      expect(ActiveCanvas.canvas.clear).toHaveBeenCalled();
+      expect(ActiveCanvas.foregroundCanvas.clear).toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.setZoom).toHaveBeenCalledWith(1);
+      expect(ActiveCanvas.foregroundCanvas.setZoom).toHaveBeenCalledWith(1);
+      expect(ActiveCanvas.canvas.setDimensions).toHaveBeenCalledWith({
+        width: 300,
+        height: 150,
+      });
+      expect(ActiveCanvas.foregroundCanvas.setDimensions).toHaveBeenCalledWith({
+        width: 300,
+        height: 150,
+      });
+    });
+  });
+
+  describe('cancel run', () => {
+    [true, false].forEach((value) =>
+      it(`it should fire cancel run for each canvas with isExternal ${value}`, () => {
+        canvasManager.cancelRun(value);
+
+        expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, value);
+        expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, value);
+      })
+    );
+  });
+
+  describe('end run', () => {
+    [true, false].forEach((value) =>
+      it(`it should fire end run for each canvas with continueRun ${value}`, () => {
+        canvasManager.endRun(value);
+
+        const lastEventAnnotationCanvas = (ActiveCanvas.canvas.fire as jasmine.Spy).calls.mostRecent().args[0];
+        const lastEventForegroundCanvas = (ActiveCanvas.foregroundCanvas.fire as jasmine.Spy).calls.mostRecent()
+          .args[0];
+
+        expect(lastEventAnnotationCanvas).toBe(Constants.EVENTS.endRun, value);
+        expect(lastEventForegroundCanvas).toBe(Constants.EVENTS.endRun, value);
+      })
+    );
   });
 });

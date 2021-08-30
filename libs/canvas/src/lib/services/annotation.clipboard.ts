@@ -1,13 +1,12 @@
 import _ from 'lodash';
 import { Injectable } from '@angular/core';
-import { IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
 import {
   ClipboardRulesService,
   AnnotationsConstants,
   AnnotationObjectStyler,
 } from '@hcworkspace/shared/annotations/util';
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { ObjectFactory } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasManager, ObjectFactory, CursorEventsProcessor } from '@hcworkspace/shared/canvas-framework/util';
 import { fabric } from 'fabric';
 
 @Injectable({
@@ -18,10 +17,11 @@ export class AnnotationClipboard {
 
   constructor(
     private clipboardRulesService: ClipboardRulesService,
-    private annotationObjectStyler: AnnotationObjectStyler
+    private annotationObjectStyler: AnnotationObjectStyler,
+    private cursorEventsProcessor: CursorEventsProcessor
   ) {}
 
-  copy(canvasManager: IMEPCanvas) {
+  copy(canvasManager: CanvasManager) {
     let activeObject = canvasManager.getActiveCanvas().getActiveObject();
 
     if (!activeObject) {
@@ -43,7 +43,7 @@ export class AnnotationClipboard {
     });
   }
 
-  paste(canvasManager: IMEPCanvas) {
+  paste(canvasManager: CanvasManager) {
     if (!this._clipboard) {
       return;
     }
@@ -71,7 +71,7 @@ export class AnnotationClipboard {
 
       canvas.discardActiveObject();
 
-      const coords = canvasManager.getLastCanvasPointer();
+      const coords = this.cursorEventsProcessor.getLastCanvasPointer();
 
       if (clonedObj.originX === 'left') {
         coords.x -= clonedObj.width / 2;

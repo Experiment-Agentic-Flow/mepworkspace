@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { TranslocoModule } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { DxPopupModule, DxScrollViewModule, DxContextMenuModule  } from 'devextreme-angular';
+import { DxPopupModule, DxScrollViewModule  } from 'devextreme-angular';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { CommonModule } from '@angular/common';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -12,7 +12,7 @@ import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolb
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
+
 @NgModule({
   imports: [
     CommonModule,
@@ -25,7 +25,6 @@ import { MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
     DxPopupModule,
     FeatureToggleModule,
     DxScrollViewModule,
-    DxContextMenuModule,
     NgbTooltipModule
   ],
   declarations: [
@@ -40,6 +39,6 @@ import { MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent
   ],
-  providers:[MEPCanvasProvider]
+  providers:[]
 })
 export class SharedAnnotationsFeatureModule { }
