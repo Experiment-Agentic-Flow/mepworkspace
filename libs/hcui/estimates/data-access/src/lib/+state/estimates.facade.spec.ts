@@ -177,6 +177,27 @@ describe('EstimatesFacade', () => {
     });
   });
 
+  describe('selectedEstimateWbsTreeList$', () => {
+    it('should provide the selected estimate wbs tree list from state', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === estimatesQuery.getWbsTreeList) {
+          return of([<any>{ color: 'red', id: 'treeId', name: 'WorkBreakdown' }]);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = new EstimatesFacade(store);
+
+      const emits = [];
+      subject.selectedEstimateWbsTreeList$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits[0]).toEqual([{ color: 'red', id: 'treeId', name: 'WorkBreakdown' }]);
+    });
+  });
+
   it('loadAll() should dispatch a LoadEstimates', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const isNewEstimatesFeatureEnabled = false;

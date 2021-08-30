@@ -61,6 +61,9 @@ describe('ManageWorkBreakdownsComponent', () => {
     get featureProFixedWBS$() {
       return of(false);
     },
+    get estimateWbsTreeList$() {
+      return EMPTY;
+    },
   };
 
   let wbsNodeEmpty: WbsNode;
@@ -450,13 +453,16 @@ describe('ManageWorkBreakdownsComponent', () => {
       const resetLastUserWbsNodeSpy = spyOn(wbsFacade, 'resetLastUserWbsNode');
       spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerId'));
 
+      const wbsTreeList = <any>[
+        {
+          id: 'treeId',
+          name: 'workBreakdown',
+          color: 'red',
+        },
+      ];
+
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of('UK'));
-      spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));
-      const wbsReferenceData: WbsReferenceData = <any>{
-        treeId: 'regionIndustryReferenceTreeId',
-      };
-      spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
+      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTreeList));
 
       const nodes: WbsNode[] = [
         wbsNode,
@@ -485,7 +491,7 @@ describe('ManageWorkBreakdownsComponent', () => {
 
       component.onSave();
 
-      expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(nodes, 'customerId', 'regionIndustryReferenceTreeId');
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(nodes, 'customerId', 'treeId');
       expect(resetLastUserWbsNodeSpy).not.toHaveBeenCalled();
     });
 
@@ -564,104 +570,32 @@ describe('ManageWorkBreakdownsComponent', () => {
   });
 
   describe('ngOnInit() ', () => {
-    using
-      .cases([{ treeId: 'treeId' }, 'treeId'], [undefined, undefined])
-      .it('should set regionIndustryReferenceTreeId', (wbsReferenceData, expectedResult) => {
-        const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+    it('should set regionIndustryReferenceTreeId', () => {
+      const wbsTreeList = <any>[
+        {
+          id: 'treeId',
+          name: 'workBreakdown',
+          color: 'red',
+        },
+      ];
 
-        spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of('UK'));
-        spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));
-
-        const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-        spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
-
-        component.ngOnInit();
-        fixture.detectChanges();
-
-        expect(component.regionIndustryReferenceTreeId).toEqual(expectedResult);
-      });
-
-    using
-      .cases([false, false], [true, false], [false, true])
-      .it(
-        'should call getWbsReferenceData with Tier.Base and Work Breakdown tree name when one or both featureProWBS and featureProFixedWBS are false',
-        (featureProWBS, featureProFixedWBS) => {
-          const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-          const industry = DiscriminatorIndustry.Mechanical;
-          const region = 'US';
-          spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of(region));
-          spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(industry));
-          spyOnProperty(wbsStateService, 'featureProWBS$').and.returnValue(of(featureProWBS));
-          spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(featureProFixedWBS));
-
-          const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-          const tier = Tier.Base;
-          const treeName = 'Work Breakdown';
-          const wbsReferenceData: WbsReferenceData = {
-            forestId: 'forestId123',
-            id: 'testId',
-            industry: industry,
-            region: region,
-            treeId: 'treeId123',
-            treeName: treeName,
-            tier: tier,
-            color: 'red',
-          };
-          const selectorSpy = spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
-
-          component.ngOnInit();
-          fixture.detectChanges();
-
-          const expectedResult = wbsReferenceData.treeId;
-          expect(component.regionIndustryReferenceTreeId).toEqual(expectedResult);
-
-          const expectedWbsTreeFilter: WbsTreeFilter = {
-            region: region,
-            industry: industry,
-            tier: tier,
-            treeName: treeName,
-          };
-          expect(selectorSpy).toHaveBeenCalledWith(expectedWbsTreeFilter);
-        }
-      );
-
-    it('should call getWbsReferenceData with Tier.Pro and WorkBreakdown4 tree name when both featureProWBS and featureProFixedWBS are true', () => {
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      const industry = DiscriminatorIndustry.Mechanical;
-      const region = 'US';
-      spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of(region));
-      spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(industry));
-      spyOnProperty(wbsStateService, 'featureProWBS$').and.returnValue(of(true));
-      spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(true));
-
-      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      const tier = Tier.Pro;
-      const treeName = 'WorkBreakdown4';
-      const wbsReferenceData: WbsReferenceData = {
-        forestId: 'forestId123',
-        id: 'testId',
-        industry: industry,
-        region: region,
-        treeId: 'treeId123',
-        treeName: treeName,
-        tier: tier,
-        color: 'red',
-      };
-      const selectorSpy = spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
+      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTreeList));
 
       component.ngOnInit();
       fixture.detectChanges();
 
-      const expectedResult = wbsReferenceData.treeId;
-      expect(component.regionIndustryReferenceTreeId).toEqual(expectedResult);
+      expect(component.regionIndustryReferenceTreeId).toEqual(wbsTreeList[0].id);
+    });
 
-      const expectedWbsTreeFilter: WbsTreeFilter = {
-        region: region,
-        industry: industry,
-        tier: tier,
-        treeName: treeName,
-      };
-      expect(selectorSpy).toHaveBeenCalledWith(expectedWbsTreeFilter);
+    it('should set regionIndustryReferenceTreeId with undefined if wbsTreeList is empty', () => {
+      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of([]));
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.regionIndustryReferenceTreeId).not.toBeDefined();
     });
 
     it('should set the grid options', () => {

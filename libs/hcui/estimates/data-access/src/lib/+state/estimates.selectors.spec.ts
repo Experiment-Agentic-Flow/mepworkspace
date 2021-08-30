@@ -1,7 +1,7 @@
 import { estimatesQuery } from './estimates.selectors';
 import { Currency } from '@hcworkspace/utils-common';
 import { DiscriminatorIndustry, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
-import { MeasurementSystem, Estimate, draft, LaborUnits } from '../models';
+import { MeasurementSystem, Estimate, draft, LaborUnits, WorkBreakdownTree } from '../models';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -19,6 +19,7 @@ describe('Estimates Selectors', () => {
       estimatorName: string,
       dueDate: Date,
       isPricingLoaded: boolean = undefined,
+      workBreakdownTreeList: WorkBreakdownTree[] = [],
       physicalDrawings: PhysicalDrawing[] = []): Estimate => (
         {
           id,
@@ -34,7 +35,8 @@ describe('Estimates Selectors', () => {
           region: 'US',
           industry: DiscriminatorIndustry.Mechanical,
           status: draft,
-          contentLanguage: 'en'
+          contentLanguage: 'en',
+          workBreakdownTreeList: workBreakdownTreeList
         });
 
     storeState = {
@@ -42,6 +44,9 @@ describe('Estimates Selectors', () => {
         estimateList: [
           createEstimates('PRODUCT-AAA', 'name', false, MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date(), true),
           createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(), false,
+          [
+            <WorkBreakdownTree>{ id: 'treeId', name: 'WorkBreakdown', color: 'red'}
+          ],
             <any>[
               { id: 'drawing1', name: 'name-drawing1' },
               { id: 'drawing2', name: 'name-drawing2' }
@@ -330,6 +335,32 @@ describe('Estimates Selectors', () => {
       storeState.estimates.selectedId = "PRODUCT-DDD";
       const result = estimatesQuery.getSelectedEstimateMeasurementSystem(storeState);
       expect(result).toBeUndefined();
+    });
+  });
+
+  describe('getWbsTreeList()', () => {
+    it('should return the list of wbs tree, for each estimate', () => {
+      storeState.estimates.selectedId = 'PRODUCT-BBB';
+      const result = estimatesQuery.getWbsTreeList(storeState);
+
+      expect(result).toEqual([
+        <WorkBreakdownTree>{
+          color: 'red',
+          id: 'treeId',
+          name: 'WorkBreakdown',
+        },
+      ]);
+    });
+
+    it('should return an empty list if the estimate is not loaded', () => {
+      const updatedState = {
+        estimates: {
+          loaded: false,
+        },
+      };
+
+      const result = estimatesQuery.getWbsTreeList(updatedState);
+      expect(result).toEqual([]);
     });
   });
 });
