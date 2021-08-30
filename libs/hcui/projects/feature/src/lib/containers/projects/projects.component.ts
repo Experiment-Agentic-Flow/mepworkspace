@@ -8,6 +8,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { ProjectsFacade } from  '@hcworkspace/hcui/projects/data-access';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-projects',
@@ -26,10 +27,15 @@ export class ProjectsComponent implements OnInit {
   constructor(
     private translocoService: TranslocoService,
     private projectsGridConfig: ProjectsGridConfig,
-    private projectsFacade: ProjectsFacade) {
+    private projectsFacade: ProjectsFacade,
+    private stateService: StateService
+    ) {
     this.configureGridOptions();
 
     this.isDataLoaded = true;
+    this.stateService.accountId$.subscribe((accountId) => {
+      this.projectsFacade.setCustomersConnectLicenseId(accountId);
+    });
 
     this.projectsFacade.loadCustomerProjects();
    }
