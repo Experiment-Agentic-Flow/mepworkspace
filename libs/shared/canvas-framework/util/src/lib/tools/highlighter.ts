@@ -55,7 +55,7 @@ export default class HighlighterTool extends AnnotationTool {
     }
   }
 
-  onPathCreated(args: { path: fabric.Path; }) {
+  onPathCreated(args: { path: fabric.Path }) {
     if (!this.options.groupId) {
       this.options.groupId = ObjectUtils.generateGuid();
     }
@@ -78,12 +78,16 @@ export default class HighlighterTool extends AnnotationTool {
     DataSerializer.saveObjects([...this.objectsToSave], { isNew: true, unCount: false, notify: false, context: null });
 
     this.resetToolState();
+
+    this.canvas.requestRenderAll();
   }
 
   cancelRun(external?: boolean) {
     this.canvas.remove(...this.objectsToSave);
 
     this.resetToolState();
+
+    this.canvas.requestRenderAll();
 
     CallbackHandler.invoke({
       name: Constants.CALLBACK.cancelRunCallBack,
