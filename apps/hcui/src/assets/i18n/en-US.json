@@ -126,7 +126,8 @@
     "endDate": "End Date",
     "dateDisplayFormat": "MM/dd/yyyy",
     "datePlaceholder": "mm/dd/yyyy",
-    "createProjectFailed": "Failed to save project"
+    "createProjectFailed": "Failed to save project",
+    "noProjects": "There are no Projects yet! Click \"Create\" to create your first Project"
   },
   "menu": {
     "drawings": "Drawings",
