@@ -1,10 +1,8 @@
 import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { ProjectModel } from '../../../../../model/src/lib/models/project';
-import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
-import { ProjectStatus } from 'libs/hcui/projects/data-access/src/lib/+state/projects.selectors';
-import { filter, map } from 'rxjs/operators';
-import { Project } from 'trimble-connect-sdk';
+import { ProjectModel } from '@hcworkspace/hcui/projects/model';
+import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-manage-project',

@@ -6,9 +6,8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ManageProjectComponent } from './manage-project.component';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
-import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
-import { ProjectStatus } from 'libs/hcui/projects/data-access/src/lib/+state/projects.selectors';
-import { ProjectModel } from 'libs/hcui/projects/model/src/lib/models/project';
+import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectModel } from '@hcworkspace/hcui/projects/model';
 
 describe('ManageProjectComponent', () => {
   let component: ManageProjectComponent;

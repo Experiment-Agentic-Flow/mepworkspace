@@ -7,11 +7,10 @@ import { MockComponent } from 'ng-mocks';
 import { ManageProjectComponent } from '../../components/manage-project/manage-project.component';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { BehaviorSubject, of } from 'rxjs';
+import { of } from 'rxjs';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { StateService } from '../../application-services/state.service';
-import { getTestScheduler, cold } from 'jasmine-marbles';
-import { ProjectModel } from 'libs/hcui/projects/model/src/lib/models/project';
+import { ProjectModel } from '@hcworkspace/hcui/projects/model';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
