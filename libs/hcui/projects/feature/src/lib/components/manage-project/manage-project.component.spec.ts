@@ -48,6 +48,8 @@ describe('ManageProjectComponent', () => {
   });
 
   it('closePopup should emit and reset form', () => {
+    component.projectForm = <any>{reset: function(){}};
+
     spyOn(component.close, 'emit');
     spyOn(component.projectForm, 'reset');
 
