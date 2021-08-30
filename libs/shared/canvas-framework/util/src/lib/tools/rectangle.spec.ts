@@ -1,5 +1,6 @@
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
@@ -17,8 +18,10 @@ describe('RectangleTool', () => {
   beforeEach(() => {
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.rectangle;
+    ActiveMode.mode.name = 'Select';
     RectangleTool.bindToolRectangle();
 
     spyResult = {
@@ -63,8 +66,8 @@ describe('RectangleTool', () => {
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
       Config.area = 'Area';
 
-      CanvasMocks.fireMouseDown(ActiveCanvas.canvas, { x: 50, y: 27 });
-      CanvasMocks.fireMouseMove(ActiveCanvas.canvas, { x: 55, y: 37 });
+      CanvasMocks.fireMouseDown(ActiveCanvas.foregroundCanvas, { x: 50, y: 27 });
+      CanvasMocks.fireMouseMove(ActiveCanvas.foregroundCanvas, { x: 55, y: 37 });
 
       expect(ActiveCanvas.rectangleAreaText.set).toHaveBeenCalled();
       const areaTextOptions = (ActiveCanvas.rectangleAreaText.set as jasmine.Spy).calls.mostRecent().args[0];
@@ -84,8 +87,8 @@ describe('RectangleTool', () => {
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
       Config.perimeter = 'Perimeter';
 
-      CanvasMocks.fireMouseDown(ActiveCanvas.canvas, { x: 50, y: 27 });
-      CanvasMocks.fireMouseMove(ActiveCanvas.canvas, { x: 55, y: 37 });
+      CanvasMocks.fireMouseDown(ActiveCanvas.foregroundCanvas, { x: 50, y: 27 });
+      CanvasMocks.fireMouseMove(ActiveCanvas.foregroundCanvas, { x: 55, y: 37 });
 
       expect(ActiveCanvas.rectangleLengthText.set).toHaveBeenCalled();
       const perimeterTextOptions = (ActiveCanvas.rectangleLengthText.set as jasmine.Spy).calls.mostRecent().args[0];

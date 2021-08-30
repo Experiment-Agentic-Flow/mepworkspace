@@ -506,13 +506,13 @@ describe('ManageEstimateComponent', () => {
         expect(component.estimateViewModel.estimateid).toEqual('test_estimate_id');
         expect(component.estimateViewModel.laborUnits).toEqual(LaborUnits.MCAALabor);
         expect(component.estimateViewModel.mcaaLaborChosen).toEqual(true);
+        expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale);
         expect(component.estimateViewModel.currency).toEqual(Currency.USD);
         expect(component.estimateViewModel.status).toEqual('draft');
         expect(component.estimateViewModel.dueDate).toEqual(date);
         expect(component.estimateViewModel.version).toEqual(2);
         expect(component.estimateViewModel.industry).toEqual('Mechanical');
         expect(component.estimateViewModel.region).toEqual('US');
-        expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale);
       });
 
       [

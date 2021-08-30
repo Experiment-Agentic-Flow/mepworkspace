@@ -107,9 +107,10 @@
       "name": "Name",
       "estimateId": "Offerten-ID",
       "status": "Status",
-      "submitByDate": "Termin für die Angebotseingabe"
+      "submitByDate": "Termin für die Angebotseingabe",
+      "createdDate": "Erstellt am"
     },
-    "createEstimateError":"Voranschlag konnte nicht gespeichert werden"
+    "createEstimateError": "Voranschlag konnte nicht gespeichert werden"
   },
   "projects": {
     "create": "Erstellen",
@@ -124,7 +125,8 @@
     "startDate": "Startdatum",
     "endDate": "Enddatum",
     "dateDisplayFormat": "dd.MM.yyyy",
-    "datePlaceholder": "TT.MM.JJJJ"
+    "datePlaceholder": "TT.MM.JJJJ",
+    "createProjectFailed": "Projekt konnte nicht gespeichert werden"
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -682,7 +684,11 @@
     "addTakeoffButton": "Hinzufügen",
     "contextMenu": {
       "commit": "Übernehmen",
-      "cancel": "Abbrechen"
+      "cancel": "Abbrechen",
+      "bringToFront": "Nach vorne bringen",
+      "bringForward": "Vorwärts bringen",
+      "sendBackward": "Rückwärts senden",
+      "sendToBack": "Nach hinten senden"
     },
     "drawingScale": {
       "noScaleSet": "Kein Massstab gesetzt",
@@ -829,7 +835,10 @@
     "duplicateItem": {
       "cancel": "Abbrechen",
       "duplicate": "Duplizieren",
-      "duplicateItem": "Artikel duplizieren"
+      "duplicateItem": "Artikel duplizieren",
+      "quantity": "Menge",
+      "quantityPlaceholder": "Menge eingeben",
+      "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
@@ -1282,11 +1291,6 @@
     "postalCode": "PLZ / Postleitzahl",
     "country": "Land",
     "siteNamePlaceholder": "Name des Standorts eingeben",
-    "addressLine1Placeholder": "[Enter address line 1]",
-    "addressLine2Placeholder": "[Enter address line 2]",
-    "cityPlaceholder": "[Enter city]",
-    "stateProvincePlaceholder": "[Enter state / province / region]",
-    "postalCodePlaceholder": "[Enter ZIP / postal code]",
     "failedLoadSites": "Fehler beim Laden der Standorte",
     "failedSaveSite": "Fehler beim Speichern des Standorts",
     "failedDeleteSite": "Fehler beim Löschen des Standorts",

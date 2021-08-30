@@ -18,10 +18,12 @@ import WorkspaceUtil from '../core/utilities.workspace';
 export default class ObjectEvents {
   static bindObjectEvents = function () {
     ActiveCanvas.canvas.on(Constants.EVENTS.newObjectAdded, onNewObjectAdded);
+    ActiveCanvas.foregroundCanvas.on(Constants.EVENTS.newObjectAdded, onNewObjectAdded);
     ActiveCanvas.canvas.on('object:moving', onObjectMoving);
     ActiveCanvas.canvas.on('object:modified', onObjectsModified);
     ActiveCanvas.canvas.on('key:up', onKeyUp);
     ActiveCanvas.canvas.on('object:added', onObjectAdded);
+    ActiveCanvas.foregroundCanvas.on('object:added', onObjectAdded);
     ActiveCanvas.canvas.on('selection:updated', onObjectSelected);
     ActiveCanvas.canvas.on('selection:cleared', selectionCleared);
     ActiveCanvas.canvas.on('selection:created', onObjectSelected);

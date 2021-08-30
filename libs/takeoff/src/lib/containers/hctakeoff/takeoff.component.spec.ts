@@ -37,7 +37,6 @@ import {
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
 import { TicksheetTotalsComponent } from '../../components/ticksheet-totals/ticksheet-totals.component';
 import {
-  IMEPCanvas,
   CanvasCommand,
   TOOL_TYPE,
   COMMAND,
@@ -45,7 +44,6 @@ import {
   CanvasCommandRequest,
   KEY_BINDING_ACTION,
   initialTakeoffState,
-  MEPCanvas,
   CANVAS_CALLBACK
 } from '@hcworkspace/data-models/estimate-models';
 import { By } from '@angular/platform-browser';
@@ -58,6 +56,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { InstructionsService } from '../../services/instructions.service';
 import { Canvas } from 'fabric/fabric-impl';
 import { StateService as CanvasStateService } from '@hcworkspace/canvas'
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -90,7 +89,7 @@ describe('TakeoffComponent', () => {
   let component: TakeoffComponent;
   let fixture: ComponentFixture<TakeoffComponent>;
 
-  let MEPCanvasStub: IMEPCanvas;
+  let MEPCanvasStub: CanvasManager;
   let mockDrawings;
   let toolsServiceStub: ToolsService;
   let takeoffFacadeStub: TakeoffFacade;
@@ -244,7 +243,7 @@ describe('TakeoffComponent', () => {
     showScaleInstructions$() {}
   };
 
-  MEPCanvasStub = {
+  MEPCanvasStub = <any>{
     clearSelection: () => null,
     init: () => true,
     setViewport: () => null,
@@ -359,7 +358,6 @@ describe('TakeoffComponent', () => {
     enableManualCountTool$: of(true),
     enableLengthTool$: of(true),
     lcFeatures$: of(true),
-    newCanvasFramework$: of(true),
   };
 
   beforeEach(async(() => {
@@ -411,7 +409,7 @@ describe('TakeoffComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-        { provide: MEPCanvas, useValue: MEPCanvasStub },
+        { provide: CanvasManager, useValue: MEPCanvasStub },
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
@@ -455,13 +453,6 @@ describe('TakeoffComponent', () => {
     expect(takeoffFacadeStub.addCanvasCommand).toHaveBeenCalled();
   });
 
-  it('should set process command request onContextMenuEvent', () => {
-    spyOn(component, 'processCommandRequest');
-
-    component.onContextMenuEvent(mockCommandRequest);
-    expect(component.processCommandRequest).toHaveBeenCalled();
-  });
-
   it('should set active command onSelectedObjectEvent', () => {
     spyOn(takeoffFacadeStub, 'addCanvasCommand');
     component.onSelectedObjectEvent({
@@ -490,18 +481,6 @@ describe('TakeoffComponent', () => {
     expect(takeoffFacadeStub.saveTakeoff).toHaveBeenCalled();
   });
 
-  // removed because data change / delete no longer fires deleteTakeoff on facade. takeoff-ticksheet is handling it
-  // it('should react to a data change delete event', () => {
-  //   spyOn(takeoffFacadeStub, 'deleteTakeoff');
-  //   component.onDataChanged({
-  //     action: 'delete',
-  //     data: {
-  //       objects: [{ id: 1, name: 'object1' }, { id: 2, name: 'object2' }, { id: 3, name: 'object3' }]
-  //     }
-  //   });
-  //   expect(takeoffFacadeStub.deleteTakeoff).toHaveBeenCalled();
-  // });
-
   it('should include the current drawing name as part of the secondary payload when saving the takeoff', () => {
     const facade: TakeoffFacade = TestBed.inject(TakeoffFacade);
     const saveSpy = spyOn(facade, 'saveTakeoff');
@@ -512,21 +491,6 @@ describe('TakeoffComponent', () => {
   });
 
   describe('onNotifyUser event handler', () => {
-    it('should display context menu when openContextMenuCallBack event is received', () => {
-      const event = {
-        name: CANVAS_CALLBACK.openContextMenuCallBack,
-        data: { contextInfo: { clickPoint: { x: 1, y: 1 } } }
-      };
-      component.onNotifyUser(event);
-      expect(component.displayContext).toBeTruthy();
-    });
-
-    it('should hide context menu when closeContextMenuCallBack event is received', () => {
-      const event = { name: CANVAS_CALLBACK.closeContextMenuCallBack, data: {} };
-      component.onNotifyUser(event);
-      expect(component.displayContext).toBeFalsy();
-    });
-
     it('should set selected object when objectsSelectedCallBack event is received', () => {
       const data = { clickPoint: { x: 1, y: 1 }, object: 'myobject' };
       const event = { name: CANVAS_CALLBACK.objectsSelectedCallBack, data: data };
@@ -1002,21 +966,6 @@ describe('TakeoffComponent', () => {
       expect(serviceSpy).toHaveBeenCalledWith(cmdRequestStub.commandArgs);
       expect(activeSpy).toHaveBeenCalled();
     });
-  });
-
-  it('onContextMenuEvent() should call processCommandRequest()', () => {
-    // Arrange
-    const fixture = TestBed.createComponent(TakeoffComponent);
-    const component = fixture.componentInstance;
-    const cmdRequestStub: CanvasCommandRequest = { command: '', commandArgs: null, message: '' };
-    const processSpy = spyOn(component, 'processCommandRequest');
-
-    // Act
-    component.onContextMenuEvent(cmdRequestStub);
-    fixture.detectChanges();
-
-    // Assert
-    expect(processSpy).toHaveBeenCalled();
   });
 
   it('onTicksheetCanvasEvent() should call processCommandRequest()', () => {
