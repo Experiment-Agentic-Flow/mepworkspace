@@ -113,32 +113,4 @@ describe('ScalesService', () => {
     });
   });
 
-  describe('selectedScale$', () => {
-    it('should return activeDrawingScale when the new scales feature flag is disabled', () => {
-      stateServiceStub.enableNewScales$ = of(false);
-      const mockActiveDrawingScale = <any>{ id: 'old-scale' };
-      stateServiceStub.activeDrawingScale$ = of(mockActiveDrawingScale);
-      stateServiceStub.selectedDrawing$ = of(<any>{});
-
-      const subject = TestBed.inject(ScalesService);
-      const emits = [];
-      subject.selectedScale$.subscribe(e => emits.push(e));
-
-      expect(emits[0]).toEqual(mockActiveDrawingScale);
-    });
-
-    it('should return scale on the drawing when the new scales feature flag is enabled', () => {
-      stateServiceStub.enableNewScales$ = of(true);
-      const mockActiveDrawingScale = <any>{ id: 'old-scale' };
-      stateServiceStub.activeDrawingScale$ = of(mockActiveDrawingScale);
-      stateServiceStub.selectedDrawing$ = of(<any>{ scale: <any>{ id: 'new-scale' } });
-
-      const subject = TestBed.inject(ScalesService);
-      const emits = [];
-      subject.selectedScale$.subscribe(e => emits.push(e));
-
-      expect(emits[0]).toEqual(<any>{ id: 'new-scale' });
-    });
-  });
-
 });

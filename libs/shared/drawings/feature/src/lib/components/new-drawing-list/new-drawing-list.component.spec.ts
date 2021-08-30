@@ -9,6 +9,8 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { StateService } from '../../application-services/state.service';
+import { ScalesService } from '../../services/scales.service';
+import { AnyARecord } from 'dns';
 
 describe('NewDrawingListComponent', () => {
   let component: NewDrawingListComponent;
@@ -17,6 +19,7 @@ describe('NewDrawingListComponent', () => {
     allDrawings$: of(),
     convertingDrawings$: of(),
     editDrawingName: () => { },
+    editDrawingScale: () => { }
   };
 
   const scalesGridConfigMock = {
@@ -49,7 +52,13 @@ describe('NewDrawingListComponent', () => {
   }
 
   const stateServiceStub = {
-    userId$: of()
+    userId$: of(),
+    updateAnnotationsScale() { },
+    updateEstimateItemsScale() { }
+  };
+
+  const scalesServiceStub = {
+    scales$: of([]),
   };
 
   beforeEach(async () => {
@@ -60,7 +69,8 @@ describe('NewDrawingListComponent', () => {
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: NewDrawingListGridConfig, useFactory: () => scalesGridConfigMock },
         { provide: TranslocoService },
-        { provide: StateService, useFactory: () => stateServiceStub }
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: ScalesService, useFactory: () => scalesServiceStub }
       ]
     })
       .compileComponents();
@@ -199,14 +209,17 @@ describe('NewDrawingListComponent', () => {
       const editDrawingSpy = spyOn(drawingsFacade, 'editDrawingName');
 
       const rowUpdateArgs = {
-        newData: { name: "drawing name" },
-        oldData: { name: "old drawing name" },
+        newData: { name: "drawing name", id:1 },
+        oldData: { name: "old drawing name", id:2 },
       };
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
-      mepGrid.gridOptions.onRowUpdated({ data: rowUpdateArgs.newData });
-      expect(editDrawingSpy).toHaveBeenCalled();
       expect(component.newDrawingName).toEqual(rowUpdateArgs.newData.name);
+      mepGrid.gridOptions.onRowUpdated({ data: rowUpdateArgs.newData });
+      fixture.detectChanges();  
+      expect(editDrawingSpy).toHaveBeenCalled();    
     });
+
+  
 
     it('should NOT call editDrawingName on the facade', () => {
       const fixture = TestBed.createComponent(NewDrawingListComponent);
@@ -221,8 +234,89 @@ describe('NewDrawingListComponent', () => {
 
       expect(editDrawingSpy).not.toHaveBeenCalled();
     });
-  });
 
+    it('should call the drawing facade on scale change', () => {
+      const scalesService = TestBed.inject(ScalesService);
+      scalesService.scales$ = of([{ id: "drawing name", scaleId: "test123" }]);
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+      component.scalesData = <any>[{ scaleId: "test123", id: "drawing name" }]
+  
+      const rowUpdateArgs = <any>{
+        newData: { scaleId: "testId" },
+        oldData: { scaleId: "new testId", id: 2 },
+        key: { scale: null }
+      };
+  
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      const editDrawingSpy = spyOn(drawingsFacade, 'editDrawingScale');
+  
+      fixture.detectChanges();
+      mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
+      const scale = <any>{ id: "test", drawingUoM: { isMetric: true } }
+      component.getScaleMultiplier(scale)
+      const updatePropertyName = "scaleId";
+      const drawingId = null;
+      const scaleMultiplier = 1.233;
+      component.updateAnnotationsForScaleChange(null, scaleMultiplier);
+      fixture.detectChanges();
+      expect(editDrawingSpy).toHaveBeenCalled();
+  
+    });
+
+    it('should NOT call editDrawingScale on the facade', () => {
+      const stateservice = TestBed.inject(StateService);
+      const updateannotationService = spyOn(stateservice, 'updateAnnotationsScale');
+      const updateEstimateItemService = spyOn(stateservice, 'updateEstimateItemsScale');
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const scaleMultiplier = 1;
+      const scalesService = TestBed.inject(ScalesService);
+      const facadeStub = TestBed.inject(DrawingsFacade)
+      const editDrawingSpy = spyOn(facadeStub, 'editDrawingScale');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const rowUpdateArgs = <any>{
+        newData: { test: "testId", id: 1 },
+        oldData: { test: "new testId", id: 2 },
+        key: { id: 1 }
+      };
+      const drawingId = { id: null };
+      const updatePropertyName = "test";
+      component.updateAnnotationsForScaleChange(drawingId, scaleMultiplier);
+      component.updateEstimateItemsForScaleChange(drawingId, scaleMultiplier);
+      const scale = null;
+      component.getScaleMultiplier(scale);
+      mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
+      expect(updateannotationService).not.toHaveBeenCalled();
+      expect(updateEstimateItemService).not.toHaveBeenCalled();
+      expect(editDrawingSpy).not.toHaveBeenCalled();
+    });
+  
+    it('should assign previous scale value if current scale is null', () => {
+      const scalesService = TestBed.inject(ScalesService);
+      scalesService.scales$ = of([{ id: "testId", scaleId: "test123" }]);
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+      component.scalesData = <any>[{ scaleId: "test123", id: "testId" }]
+  
+      const rowUpdateArgs = <any>{
+        newData: { scaleId: "testId" },
+        oldData: { scaleId: "new testId", id: 2 },
+        key: { scale: { scaleId: "testId" } }
+      };
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      fixture.detectChanges();
+  
+      mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
+      const previousScale = { scaleId: "testId" }
+      fixture.detectChanges();
+      expect(previousScale).toEqual(rowUpdateArgs.key.scale)
+    });
+    
+  });
+ 
   it('should provide a storage key for saving grid state that is unique for the user and the new drawing list grid', () => {
     const stateservice = TestBed.inject(StateService);
     stateservice.userId$ = of('user-id-1');
@@ -239,3 +333,4 @@ describe('NewDrawingListComponent', () => {
   });
 
 });
+ 
