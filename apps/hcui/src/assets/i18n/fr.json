@@ -107,7 +107,8 @@
       "name": "Nom",
       "estimateId": "Numéro de l'offre",
       "status": "Statut",
-      "submitByDate": "Date d'échéance de l'offre"
+      "submitByDate": "Date d'échéance de l'offre",
+      "createdDate": "Créé sur"
     },
     "createEstimateError":"Erreur lors de l'enregistrement de l'offre"
   },
@@ -1711,6 +1712,7 @@
     "myContent": "Mes catalogues",
     "contacts": "Contacts",
     "sites": "Sites",
-    "attachments": "Pièces jointes"
+    "attachments": "Pièces jointes",
+    "projects": "Projets"
   }
 }

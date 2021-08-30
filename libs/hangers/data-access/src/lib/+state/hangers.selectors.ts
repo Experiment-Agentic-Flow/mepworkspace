@@ -34,3 +34,7 @@ export const getTablePreferences = createSelector(getHangersState, (state: Hange
 export const getTables = createSelector(getHangersState, (state: HangersState) => state.tables);
 
 export const getValidSelection = createSelector(getHangersState, (state: HangersState) => state.validSelection);
+
+export const getSpinnerLabel = createSelector(getHangersState, (state: HangersState) => state.spinnerLabel);
+
+export const getSpinnerVisible = createSelector(getHangersState, (state: HangersState) => state.spinnerVisible);
