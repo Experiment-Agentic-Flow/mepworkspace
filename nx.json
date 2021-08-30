@@ -42,7 +42,7 @@
       "tags": []
     },
     "utils-common": {
-      "tags": ["scope:shared"]
+      "tags": ["scope:shared", "type:util"]
     },
     "logger": {
       "tags": ["scope:shared"]
@@ -426,6 +426,9 @@
     },
     "hcui-projects-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-projects-model": {
+      "tags": ["scope:hcui", "type:model"]
     }
   }
 }

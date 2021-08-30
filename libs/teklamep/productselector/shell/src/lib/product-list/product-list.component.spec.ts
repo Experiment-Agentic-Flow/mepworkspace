@@ -18,14 +18,14 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { TrimbleIdState, ErrorState, ProductsState, FiltersState } from '../+state/productselector-shell.reducer';
 import { Store } from '@ngrx/store';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { ProductHelper } from './product-helper';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 
 const mockedState = {
   Error: {
     error: null,
-    warning: null
+    warning: null,
   },
   Filters: {
     categories: [],
@@ -42,7 +42,7 @@ const mockedState = {
     showManufacturersLoadingScreen: false,
     showDiametersLoadingScreen: false,
     error: undefined,
-    areFiltersDisabled: false
+    areFiltersDisabled: false,
   },
   Products: {
     lastLoadedProducts: [],
@@ -50,11 +50,11 @@ const mockedState = {
     selectedProduct: null,
     editProduct: null,
     error: undefined,
-    editTrimbleId: stringEmpty
+    editTrimbleId: stringEmpty,
   },
   TrimbleId: {
-    trimbleId: stringEmpty
-  }
+    trimbleId: stringEmpty,
+  },
 };
 
 describe('ProductListComponent', () => {
@@ -75,23 +75,23 @@ describe('ProductListComponent', () => {
         DevextremeTestDoublesModule,
         HttpClientTestingModule,
         TranslocoTestingModule,
-        TeklamepSharedLoadingScreenModule
+        TeklamepSharedLoadingScreenModule,
       ],
       providers: [
         {
           provide: 'msdsApiUrl',
-          useValue: ''
+          useValue: '',
         },
         provideMockStore({ initialState: mockedState }),
         {
           provide: TRANSLOCO_CONFIG,
           useValue: {
             prodMode: true,
-            missingHandler: { logMissingKey: false }
-          }
+            missingHandler: { logMissingKey: false },
+          },
         },
-        ErrorHandlerService
-      ]
+        ErrorHandlerService,
+      ],
     }).compileComponents();
     store = TestBed.inject<
       Store<{
@@ -118,16 +118,18 @@ describe('ProductListComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-  using.cases(['pump', true], ['valve', false]).it('ngOnInit method', (category: string, isPump: boolean) => {
-    spyOnProperty(UserConfig, 'Category').and.returnValue(category);
-    spyOn(component as any, 'setManufacturersList');
-    spyOn(component as any, 'setShowLoadingScreen');
+  using
+    .cases([OpenMode.ForPumps, true], [OpenMode.ForValves, false])
+    .it('ngOnInit method', (openMode: string, isPump: boolean) => {
+      spyOnProperty(UserConfig, 'OpenMode').and.returnValue(openMode);
+      spyOn(component as any, 'setManufacturersList');
+      spyOn(component as any, 'setShowLoadingScreen');
 
-    component.ngOnInit();
-    expect(component.isPumpSelector).toBe(isPump);
-    expect((component as any).setManufacturersList).toHaveBeenCalledTimes(1);
-    expect((component as any).setShowLoadingScreen).toHaveBeenCalledTimes(1);
-  });
+      component.ngOnInit();
+      expect(component.isPumpSelector).toBe(isPump);
+      expect((component as any).setManufacturersList).toHaveBeenCalledTimes(1);
+      expect((component as any).setShowLoadingScreen).toHaveBeenCalledTimes(1);
+    });
 
   using
     .cases([ProductListMocks.manufacturersList, 1], [[], 0], [undefined, 0], [null, 0])
@@ -136,34 +138,34 @@ describe('ProductListComponent', () => {
 
       store.setState({
         ...mockedState,
-        Filters: { ...mockedState.Filters, manufacturers: manufacturersList }
+        Filters: { ...mockedState.Filters, manufacturers: manufacturersList },
       });
 
       expect(component.manufacturersList).toBe(manufacturersList);
       expect((component as any).getEntities).toHaveBeenCalledTimes(getEntitiesCalls);
     });
 
-  using.cases([true], [false]).it('setShowLoadingScreen', showLoadingScreen => {
+  using.cases([true], [false]).it('setShowLoadingScreen', (showLoadingScreen) => {
     store.setState({
       ...mockedState,
       Products: {
         ...mockedState.Products,
-        showProductListLoadingScreen: showLoadingScreen
-      }
+        showProductListLoadingScreen: showLoadingScreen,
+      },
     });
     // when show loading screen boolean is changed in state, the subscribe from setShowLoadingScreen will be triggerd
     expect(component.showLoadingScreen).toBe(showLoadingScreen);
   });
 
-  using.cases([ProductListMocks.parsedValve], [undefined]).it('setEditProduct', editProduct => {
+  using.cases([ProductListMocks.parsedValve], [undefined]).it('setEditProduct', (editProduct) => {
     spyOn(component as any, 'setManufacturersList');
 
     store.setState({
       ...mockedState,
       Products: {
         ...mockedState.Products,
-        editProduct
-      }
+        editProduct,
+      },
     });
 
     expect((component as any).editProduct).toEqual(editProduct);
@@ -202,20 +204,20 @@ describe('ProductListComponent', () => {
       [
         {
           entitiesResulted: [ProductListMocks.componentResults],
-          isNextPage: false
+          isNextPage: false,
         },
         ProductListMocks.parsedProduct,
         true,
-        1
+        1,
       ],
       [
         {
           entitiesResulted: [ProductListMocks.componentResults],
-          isNextPage: false
+          isNextPage: false,
         },
         ProductListMocks.parsedProduct,
         false,
-        1
+        1,
       ]
     )
     .it(
@@ -246,7 +248,7 @@ describe('ProductListComponent', () => {
         expect((component as any).getParsedProducts).toHaveBeenCalledTimes(callsGetParsedProducts);
         expect((component as any).productsStore.dispatch).toHaveBeenCalledWith(
           fromPSShellAction.loadProductsSuccess({
-            lastLoadedProducts: result
+            lastLoadedProducts: result,
           })
         );
       }
@@ -256,7 +258,7 @@ describe('ProductListComponent', () => {
     const list = document.getElementById('gridContainer').classList;
     component.selectedRowItem = { classList: list };
     const event = {
-      rowElement: component.selectedRowItem
+      rowElement: component.selectedRowItem,
     };
     spyOn((component as any).productsStore, 'dispatch');
 
@@ -274,8 +276,8 @@ describe('ProductListComponent', () => {
     list.add('dx-row');
     const event = {
       rowElement: { classList: list },
-      component: { getRowIndexByKey: parameter => 1 },
-      data: { id }
+      component: { getRowIndexByKey: () => 1 },
+      data: { id },
     };
     spyOn(event.component, 'getRowIndexByKey').and.callThrough();
     spyOn(component as any, 'dispatchSelectedElement');
@@ -288,7 +290,7 @@ describe('ProductListComponent', () => {
     expect((component as any).dispatchSelectedElement).toHaveBeenCalledTimes(1);
     expect((component as any).dispatchSelectedElement).toHaveBeenCalledWith({
       ...event.data,
-      index: 2
+      index: 2,
     });
     expect(component.selectedRowItem.classList.remove).toHaveBeenCalledTimes(1);
     expect(component.selectedRowItem.classList.add).toHaveBeenCalledTimes(1);
@@ -299,8 +301,8 @@ describe('ProductListComponent', () => {
     const list = document.getElementById('gridContainer').classList;
     const event = {
       rowElement: {
-        classList: list
-      }
+        classList: list,
+      },
     };
     spyOn((component as any).productsStore, 'dispatch');
 
@@ -352,7 +354,7 @@ describe('ProductListComponent', () => {
           let editProductIndex = event.component.getRowIndexByKey(rowIndex);
           expect((component as any).dispatchSelectedElement).toHaveBeenCalledWith({
             ...item,
-            index: ++editProductIndex
+            index: ++editProductIndex,
           });
         }
       }

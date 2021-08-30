@@ -10,7 +10,7 @@ import * as util from '@hcworkspace/teklamep/elementselector/util';
 import * as fromESShellAction from '../+state/elementselector-shell.actions';
 import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
 import { FilterItem } from '@hcworkspace/teklamep/shared/data-access-msds';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { Discipline, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { TranslocoService } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsight';
 import { take } from 'rxjs/operators';
@@ -50,9 +50,11 @@ export class FiltersComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.disciplines = util.disciplines;
+    const receivedDiscipline =
+      util.disciplines.find((e) => e.id.toLocaleLowerCase() === UserConfig.Discipline) ?? util.disciplines[0];
 
-    const receivedDiscipline = util.disciplines.find((e) => e.id.toLocaleLowerCase() === UserConfig.Discipline) ?? util.disciplines[0];;
+    this.disciplines = UserConfig.IsDisciplineGiven ? [receivedDiscipline] : util.disciplines;
+
     this.filtersStore.dispatch(fromESShellAction.changeDiscipline({ newDiscipline: receivedDiscipline.id }));
 
     this.filtersStore.pipe(select(fromESShellReducer.getFittings)).subscribe((data) => {
@@ -117,7 +119,7 @@ export class FiltersComponent implements OnInit {
     if (!this.currentDiscipline || (this.currentDiscipline && this.currentDiscipline.name !== event.itemData.name)) {
       this.currentDiscipline = event.itemData;
       this.shapes = getShapes(this.currentDiscipline.name, this.currentFitting.name);
-      if (this.currentDiscipline.name === UserConfig.PipeDiscipline) {
+      if (this.currentDiscipline.name === Discipline.Piping) {
         this.currentShape = this.shapes[0];
         this.filtersStore.dispatch(
           fromESShellAction.changeShape({

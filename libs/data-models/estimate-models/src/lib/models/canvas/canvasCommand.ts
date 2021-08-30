@@ -117,7 +117,6 @@ export enum KEY_BINDING_ACTION {
 }
 
 export enum CANVAS_CALLBACK {
-  openContextMenuCallBack = 'openContextMenuCallBack',
   closeContextMenuCallBack = 'closeContextMenuCallBack',
   toolChangedCallBack = 'toolChangedCallBack',
   objectsSelectedCallBack = 'objectsSelectedCallBack',
@@ -146,6 +145,7 @@ export enum CANVAS_CALLBACK {
   calibrateWorkspaceCallback = 'calibrateWorkspaceCallback',
   copyAnnotationsCallback = 'copyAnnotationsCallback',
   pasteAnnotationsCallback = 'pasteAnnotationsCallback',
+  foregroundCanvasCallback = 'foregroundCanvasCallback'
 }
 
 export enum CANVAS_CALLBACK_TYPE {
@@ -153,5 +153,6 @@ export enum CANVAS_CALLBACK_TYPE {
   input = 'input',
   notify = 'notify',
   keyboard = 'keyboard',
+  switchCanvas = 'switchCanvas',
   other = 'other'
 }

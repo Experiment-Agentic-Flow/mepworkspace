@@ -109,7 +109,8 @@
       "status": "Status",
       "submitByDate": "Submit By Date",
       "createdDate": "Created On"
-    }
+    },
+    "createEstimateError":"Failed to save estimate"
   },
   "projects": {
     "create": "Create",
@@ -124,7 +125,8 @@
     "startDate": "Start Date",
     "endDate": "End Date",
     "dateDisplayFormat": "MM/dd/yyyy",
-    "datePlaceholder": "mm/dd/yyyy"
+    "datePlaceholder": "mm/dd/yyyy",
+    "createProjectFailed": "Failed to save project"
   },
   "menu": {
     "drawings": "Drawings",
@@ -682,7 +684,11 @@
     "addTakeoffButton": "Takeoff",
     "contextMenu": {
       "commit": "Commit",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "bringToFront": "Bring to Front",
+      "bringForward": "Bring Forward",
+      "sendBackward": "Send Backward",
+      "sendToBack": "Send to Back"
     },
     "drawingScale": {
       "noScaleSet": "No Scale Set",
@@ -828,7 +834,10 @@
     "duplicateItem": {
       "cancel": "Cancel",
       "duplicate": "Duplicate",
-      "duplicateItem": "Duplicate Item"
+      "duplicateItem": "Duplicate Item",
+      "quantity": "Quantity",
+      "quantityPlaceholder": "Enter Quantity",
+      "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
@@ -1282,11 +1291,6 @@
     "postalCode": "ZIP / Postal Code",
     "country": "Country",
     "siteNamePlaceholder": "Enter site name",
-    "addressLine1Placeholder": "Enter address line 1",
-    "addressLine2Placeholder": "Enter address line 2",
-    "cityPlaceholder": "Enter city",
-    "stateProvincePlaceholder": "Enter state / province / region",
-    "postalCodePlaceholder": "Enter ZIP / postal code",
     "failedLoadSites": "Failed to load sites",
     "failedSaveSite": "Failed to save the site",
     "failedDeleteSite": "Failed to delete the site",

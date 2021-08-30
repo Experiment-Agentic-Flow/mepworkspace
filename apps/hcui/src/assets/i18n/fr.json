@@ -109,7 +109,8 @@
       "status": "Statut",
       "submitByDate": "Date d'échéance de l'offre",
       "createdDate": "Créé sur"
-    }
+    },
+    "createEstimateError":"Erreur lors de l'enregistrement de l'offre"
   },
   "projects": {
     "create": "Créer",
@@ -124,7 +125,8 @@
     "startDate": "Date de début",
     "endDate": "Date de fin",
     "dateDisplayFormat": "dd/MM/yyyy",
-    "datePlaceholder": "jj/mm/aaaa"
+    "datePlaceholder": "jj/mm/aaaa",
+    "createProjectFailed": "Erreur lors de l'enregistrement du projet"
   },
   "menu": {
     "drawings": "Dessins",
@@ -682,7 +684,11 @@
     "addTakeoffButton": "Ajouter",
     "contextMenu": {
       "commit": "Valider",
-      "cancel": "Annuler"
+      "cancel": "Annuler",
+      "bringToFront": "Mettre au premier plan",
+      "bringForward": "Avancer",
+      "sendBackward": "Reculer",
+      "sendToBack": "Mettre en arrière-plan"
     },
     "drawingScale": {
       "noScaleSet": "Aucune échelle définie",
@@ -828,7 +834,10 @@
     "duplicateItem": {
       "cancel": "Annuler",
       "duplicate": "Dupliquer",
-      "duplicateItem": "Dupliquer l'article"
+      "duplicateItem": "Dupliquer l'article",
+      "quantity": "Quantité",
+      "quantityPlaceholder": "Saisir la quantité",
+      "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
@@ -1282,11 +1291,6 @@
     "postalCode": "CP / Code postal",
     "country": "Pays",
     "siteNamePlaceholder": "Entrer le nom du site",
-    "addressLine1Placeholder": "[Enter address line 1]",
-    "addressLine2Placeholder": "[Enter address line 2]",
-    "cityPlaceholder": "[Enter city]",
-    "stateProvincePlaceholder": "[Enter state / province / region]",
-    "postalCodePlaceholder": "[Enter ZIP / postal code]",
     "failedLoadSites": "Erreur lors du chargement des sites",
     "failedSaveSite": "Erreur lors de l'enregistrement du site",
     "failedDeleteSite": "Erreur lors de la suppression du site",
