@@ -7,6 +7,8 @@ import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService {
   allDrawings$: Observable<Drawing[]>;
@@ -24,6 +26,7 @@ export class EstimatesStateService extends StateService {
   companySettings$: Observable<CompanySettings>;
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   featureWBS$: Observable<boolean>;
+  estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
 
   constructor(
     licenseFacade: LicenseFacade,

@@ -6,7 +6,7 @@ import {
   AnnotationObjectStyler,
 } from '@hcworkspace/shared/annotations/util';
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { CanvasManager, ObjectFactory } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasManager, ObjectFactory, CursorEventsProcessor } from '@hcworkspace/shared/canvas-framework/util';
 import { fabric } from 'fabric';
 
 @Injectable({
@@ -17,7 +17,8 @@ export class AnnotationClipboard {
 
   constructor(
     private clipboardRulesService: ClipboardRulesService,
-    private annotationObjectStyler: AnnotationObjectStyler
+    private annotationObjectStyler: AnnotationObjectStyler,
+    private cursorEventsProcessor: CursorEventsProcessor
   ) {}
 
   copy(canvasManager: CanvasManager) {
@@ -70,7 +71,7 @@ export class AnnotationClipboard {
 
       canvas.discardActiveObject();
 
-      const coords = canvasManager.getLastCanvasPointer();
+      const coords = this.cursorEventsProcessor.getLastCanvasPointer();
 
       if (clonedObj.originX === 'left') {
         coords.x -= clonedObj.width / 2;
