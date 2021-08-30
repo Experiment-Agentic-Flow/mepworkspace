@@ -84,6 +84,27 @@ describe('WbsFacade', () => {
     expect(emits[0]).toEqual([<any>{ treeName: treeName, region: region, tier: tier }]);
   });
 
+  it('getRegionalWbsReferenceDataByTierAndIndustry should return WbsReferenceData list by region, industry and tier', () => {
+    const subject = TestBed.inject(WbsFacade);
+    const wbsTreeFilter = <WbsTreeFilter>{
+      treeName: 'Wbs test tree',
+      region: 'UK',
+      industry: 'Mechanical',
+      tier: Tier.Base
+    }
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getWbsByIndustryRegionTier) {
+        return of([wbsTreeFilter]);
+      }
+      return EMPTY;
+    });
+
+    const emits = [];
+    subject.getRegionalWbsReferenceDataByTierAndIndustry(wbsTreeFilter).subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual([<any>{ treeName: wbsTreeFilter.treeName, region: wbsTreeFilter.region, tier: wbsTreeFilter.tier, industry: wbsTreeFilter.industry }]);
+  });
+
   it('loadNodes() should dispatch an loadNodes() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');

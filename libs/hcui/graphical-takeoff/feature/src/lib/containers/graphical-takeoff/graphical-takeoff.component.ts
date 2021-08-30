@@ -7,6 +7,7 @@ import {
   TakeoffMode,
   ContentProvider,
   Catalog,
+  CANVAS_CALLBACK,
 } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
@@ -51,10 +52,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   activeDrawing: any = {}; //Needed here
   alive = true;
   calculatedScale = null;
-  contextInfo = null;
   customItemQuantity = 0;
   activeToolbarItem = undefined;
-  displayContext = false;
   displaySelectedObjectBar = false;
   takeoffIdToDelete = null;
   estimateLineItem: EstimateLineItem = <any>{};
@@ -84,18 +83,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   systems;
   takeoffItems;
   userId = null;
-  takeoffCanvasContextMenuCommands = [
-    {
-      id: 'commitRunMenuItem',
-      text: this.translocoService.translate('graphicalTakeoff.contextMenu.commit'),
-      command: COMMAND.endRun,
-    },
-    {
-      id: 'cancelRunMenuItem',
-      text: this.translocoService.translate('graphicalTakeoff.contextMenu.cancel'),
-      command: COMMAND.cancelRun,
-    },
-  ];
   newCustomItem: { id: string; itemDescription: string; measureType: string; quantity: number };
   takeoffMode: TakeoffMode = TakeoffMode.ContentSearch;
   viewType$ = this.stateService.contentViewType$;
@@ -277,24 +264,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   updateAnnotationGroup({ annotationGroup, quantity }) {
     this.graphicalTakeoffFacade.updateAnnotationGroup(annotationGroup, quantity);
-  }
-
-  // Handles commands from the canvas right-click menu
-  // Not ideal but we need a way to trigger methods in the form components in order to save the estimate item, etc
-  processCanvasContextMenuCommandRequest(command: string) {
-    switch (command) {
-      case COMMAND.endRun:
-        this.endRun();
-        break;
-      case COMMAND.cancelRun:
-        if (this.takeoffMode === TakeoffMode.NewCustomItem) {
-          this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.onCancelForm();
-        } else {
-          // Resets values in add takeoff form which then emits + calls onCancelForm()
-          this.takeoffAddItemComponent.onCancelForm();
-        }
-        break;
-    }
   }
 
   deleteTakeoff(estimateLineItemId, estimateLineItemDescription) {
@@ -485,11 +454,31 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
+  onCanvasCallback(e: { name: CANVAS_CALLBACK }) {
+    switch (e.name) {
+      case CANVAS_CALLBACK.endRunCallBack:
+        this.endRun();
+        break;
+      case CANVAS_CALLBACK.cancelRunCallBack:
+        this.cancelRun();
+        break;
+    }
+  }
+
   endRun() {
     if (this.takeoffMode === TakeoffMode.NewCustomItem) {
       this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.onFormSubmit();
     } else {
       this.takeoffAddItemComponent.onFormSubmit();
+    }
+  }
+
+  cancelRun() {
+    if (this.takeoffMode === TakeoffMode.NewCustomItem) {
+      this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.onCancelForm();
+    } else {
+      // Resets values in add takeoff form which then emits + calls onCancelForm()
+      this.takeoffAddItemComponent.onCancelForm();
     }
   }
 

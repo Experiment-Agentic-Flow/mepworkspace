@@ -94,7 +94,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     // Assert
     expect(effects.pollDistribution).toBeObservable(
       hot('b', {
-        b: statusActions.PollDistributionProgress(),
+        b: statusActions.PollDistributionFinished(),
       })
     );
 
@@ -128,7 +128,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     // Assert
     expect(effects.pollDistribution).toBeObservable(
       hot('b', {
-        b: statusActions.PollDistributionProgress(),
+        b: statusActions.PollDistributionFinished(),
       })
     );
 
@@ -162,7 +162,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     // Assert
     expect(effects.pollDistribution).toBeObservable(
       hot('b', {
-        b: statusActions.PollDistributionProgress(),
+        b: statusActions.PollDistributionFinished(),
       })
     );
 
@@ -197,7 +197,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     // Assert
     expect(effects.pollDistribution).toBeObservable(
       hot('b', {
-        b: statusActions.PollDistributionProgress(),
+        b: statusActions.PollDistributionFinished(),
       })
     );
 
@@ -228,7 +228,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     // Assert
     expect(effects.pollDistribution).toBeObservable(
       hot('b', {
-        b: statusActions.PollDistributionProgress(),
+        b: statusActions.PollDistributionFinished(),
       })
     );
 
@@ -238,11 +238,10 @@ describe('Hangers Distribution Status Effects Tests', () => {
     );
   });
 
-  it('PollDistributionStatusSuccess should dispatch PollDistributionProgress', () => {
+  it('PollDistributionStatusSuccess should dispatch PollDistributionFinished', () => {
     // Arrange
     const effects = TestBed.inject<HangersStatusEffects>(HangersStatusEffects);
     const controller = TestBed.inject<ClientController>(ClientController);
-    const spyUiControllerApplyModel = spyOn(controller, 'applyModel');
 
     const store = TestBed.inject<MockStore>(MockStore);
     const spyDispatch = spyOn(store, 'dispatch');
@@ -259,12 +258,11 @@ describe('Hangers Distribution Status Effects Tests', () => {
     // Assert
     expect(effects.pollDistributionSuccess).toBeObservable(
       hot('b', {
-        b: statusActions.PollDistributionProgress(),
+        b: statusActions.PollDistributionFinished(),
       })
     );
     effects.pollDistribution.subscribe(() =>
-      expect(spyDispatch).toHaveBeenCalledWith(statusActions.PollDistributionProgress())
+      expect(spyDispatch).toHaveBeenCalledWith(statusActions.PollDistributionFinished())
     );
-    expect(spyUiControllerApplyModel).toHaveBeenCalledTimes(1);
   });
 });

@@ -8,7 +8,8 @@ import {
 import { AnnotationClipboard } from './annotation.clipboard';
 import { ClipboardRulesService } from '@hcworkspace/shared/annotations/util';
 import { ToastService } from '@hcworkspace/utils-common';
-import { CanvasManager, ObjectFactory } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasManager, CursorEventsProcessor, ObjectFactory } from '@hcworkspace/shared/canvas-framework/util';
+import { MockService } from 'ng-mocks';
 
 describe('AnnotationClipboard', () => {
   let annotationClipboard: AnnotationClipboard, fabricCanvasMock: fabric.Canvas, ruleResultFactory: RuleResultFactory;
@@ -39,12 +40,17 @@ describe('AnnotationClipboard', () => {
     warning: () => {},
   };
 
+  let cursorEventsProcessor: CursorEventsProcessor;
+
   beforeEach(() => {
+    cursorEventsProcessor = MockService(CursorEventsProcessor);
+
     TestBed.configureTestingModule({
       providers: [
         { provide: ClipboardRulesService, useFactory: () => clipboardRulesServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: annotationObjectStylerStub, useFactory: () => annotationObjectStylerStub },
+        { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
       ],
     });
 
@@ -126,8 +132,11 @@ describe('AnnotationClipboard', () => {
     spyOn(canvasManagerStub, 'bindObjectDecorations');
     spyOn(canvasManagerStub, 'getActiveCanvas').and.callFake(() => fabricCanvasMock);
     spyOn(canvasManagerStub, 'getActiveDrawingScale').and.callFake(() => spyResult.CanvasManager.getActiveDrawingScale);
-    spyOn(canvasManagerStub, 'getLastCanvasPointer').and.callFake(() => spyResult.CanvasManager.getLastCanvasPointer);
     spyOn(canvasManagerStub, 'saveObjects');
+
+    spyOn(cursorEventsProcessor, 'getLastCanvasPointer').and.callFake(
+      () => spyResult.CanvasManager.getLastCanvasPointer
+    );
 
     spyOn(ObjectUtils, 'getObjectsOfObject').and.callFake(() => spyResult.ObjectUtils.getObjectsOfObject);
     spyOn(ObjectFactory, 'getActiveProperties').and.callFake(() => spyResult.ObjectFactory.getActiveProperties);
