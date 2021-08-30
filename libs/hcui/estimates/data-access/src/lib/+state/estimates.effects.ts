@@ -1,13 +1,17 @@
-import { EstimateDataService } from './../services/estimate-data.service';
-import { EstimatesFacade } from './estimates.facade';
-import { Injectable } from '@angular/core';
-import { Actions, createEffect, Effect, ofType } from '@ngrx/effects';
+import { Action } from '@ngrx/store';
 import { DataPersistence } from '@nrwl/angular';
-import { combineLatest, of } from 'rxjs';
-import { map, mergeMap, mapTo, catchError, switchMap, take } from 'rxjs/operators';
-import { EstimatesState } from './estimates.reducer';
+import { DiscriminatorIndustry, Tier, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
+import { Actions, createEffect, Effect, ofType } from '@ngrx/effects';
+import { EstimateDataService } from './../services/estimate-data.service';
 import { EstimateService } from '../services/estimate.service';
-
+import { EstimatesFacade } from './estimates.facade';
+import { EstimatesState } from './estimates.reducer';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+import { combineLatest, of } from 'rxjs';
+import { map, mergeMap, mapTo, switchMap, catchError, take } from 'rxjs/operators';
 import {
   EstimatesLoaded,
   EstimatesLoadError,
@@ -35,13 +39,8 @@ import {
   RevertEditedEstimateLaborUnits,
   EstimatesAction,
 } from './estimates.actions';
-import { HttpErrorResponse } from '@angular/common/http';
-import { ToastService } from '@hcworkspace/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
-import { DiscriminatorIndustry, Tier, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
-import { Action } from '@ngrx/store';
+import { WorkBreakdownTree } from '../models';
 import { StateService } from '../application-services/state.service';
-import { WorkBreakdownTree } from '../models/workbreakdown-tree';
 
 @Injectable()
 export class EstimatesEffects {
@@ -147,7 +146,11 @@ export class EstimatesEffects {
           }),
           catchError((error) => {
             console.error('Error', error);
-            this.apiErrorRaise(error, 'CreateEstimate');
+            if (action.isNewEstimatesFeatureEnabled) {
+              this.toastService.error(this.translocoService.translate('estimates.createEstimateError'));
+            } else {
+              this.apiErrorRaise(error, 'CreateEstimate');
+            }
             return of(new EstimateCreateError(error));
           })
         );

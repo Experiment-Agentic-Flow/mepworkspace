@@ -52,7 +52,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   activeScale = null;
   saved = '';
   selectedObject = null;
-  contextInfo = null;
   hoverInfo = null;
   notificationMessage = null;
   svgObjects = null;
@@ -65,7 +64,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   takeoffItems = null;
   keybindings = null;
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
-  displayContext = false;
   displaySelectedObjectBar = false;
   displayHoverPanel = false;
   displayNotificationPanel = false;
@@ -74,14 +72,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   editActiveScale = false;
   editRotation = false;
   isEditingTicksheet = false;
-
-  contextPosition = {
-    position: 'absolute',
-    top: '100px',
-    left: '100px',
-    height: 'inherit',
-    overflow: 'visible'
-  };
 
   selectedObjectPosition = {
     position: 'absolute',
@@ -388,12 +378,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     if (!event) return;
 
     switch (event.name) {
-      case CANVAS_CALLBACK.openContextMenuCallBack:
-        this.openContextMenu(event.data);
-        break;
-      case CANVAS_CALLBACK.closeContextMenuCallBack:
-        this.closeContextMenu();
-        break;
       case CANVAS_CALLBACK.toolChangedCallBack:
         this.handleToolChanged(event);
         break;
@@ -547,10 +531,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     if (event.command !== null) {
       this.setActiveCommand(event, 'selected object event');
     }
-  }
-
-  onContextMenuEvent(request: CanvasCommandRequest) {
-    this.processCommandRequest(request);
   }
 
   onTicksheetCanvasEvent(request: CanvasCommandRequest) {
@@ -711,17 +691,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   closeSelectedObjectBar() {
     this.selectedObject = null;
     this.displaySelectedObjectBar = false;
-  }
-
-  openContextMenu(event) {
-    this.contextInfo = event.contextInfo;
-    this.contextPosition.left = event.contextInfo.clickPoint.x + 'px';
-    this.contextPosition.top = event.contextInfo.clickPoint.y + 'px';
-    this.displayContext = true;
-  }
-
-  closeContextMenu() {
-    this.displayContext = false;
   }
 
   toggleHoverPanel(event) {

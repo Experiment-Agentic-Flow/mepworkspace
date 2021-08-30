@@ -1,5 +1,9 @@
 import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
+import { ProjectsFacade } from  '@hcworkspace/hcui/projects/data-access';
+import { ProjectStatus } from 'libs/hcui/projects/data-access/src/lib/+state/projects.selectors';
+import { filter, map } from 'rxjs/operators';
+import { Project } from 'trimble-connect-sdk';
 
 @Component({
   selector: 'mep-create-project',
@@ -15,7 +19,10 @@ export class CreateProjectComponent implements OnInit {
   projectForm: FormGroup;
   isFormSubmitted: boolean = false;
 
-  constructor(private formBuilder: FormBuilder) {}
+  constructor(
+    private formBuilder: FormBuilder,
+    private projectsFacade: ProjectsFacade
+    ) {}
 
   ngOnInit() {
     this.projectForm = this.formBuilder.group({
@@ -43,8 +50,26 @@ export class CreateProjectComponent implements OnInit {
     if (this.projectForm.invalid) {
       return;
     }
-    this.isFormSubmitted = false;
-    this.closePopUp();
+
+    this.projectsFacade.connectLicenseId$.subscribe(licenseId => {
+      const project = {        
+        name: this.projectForm.value.projectName,
+        description: this.projectForm.value.projectDescription,
+        startDate: this.projectForm.value.startDate <= this.projectForm.value.endDate ? this.projectForm.value.startDate : undefined,
+        endDate: this.projectForm.value.endDate,
+        licenseId: licenseId
+      }
+
+      this.projectsFacade.createProject(project);
+
+    })
+
+    this.projectsFacade.createProjectStatus$.pipe(
+      filter(status => status === ProjectStatus.CreateProjectSuccess))
+      .subscribe(_ => {
+        this.isFormSubmitted = false;
+        this.closePopUp();
+      });
   }
 
   closePopUp() {

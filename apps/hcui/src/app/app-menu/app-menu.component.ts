@@ -135,6 +135,9 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
       case 'attachments':
         this.setActiveElement(document.getElementById('menuAttachments'));
         break;
+      case 'projects':
+        this.setActiveElement(document.getElementById('menuProjects'));
+        break;
     }
   }
 
