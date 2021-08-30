@@ -1,5 +1,5 @@
 import { WbsStateApiService } from './module-services/wbs-state.service';
-import { ProjectsDataAccessStateService } from './module-services/projects-Data-access-state.service';
+import { ProjectsDataAccessStateService } from './module-services/projects-data-access-state.service';
 import { ProjectsFeatureStateService } from './module-services/projects-feature-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
