@@ -107,7 +107,8 @@
       "name": "Name",
       "estimateId": "Estimate ID",
       "status": "Status",
-      "submitByDate": "Submit By Date"
+      "submitByDate": "Submit By Date",
+      "createdDate": "Created On"
     },
     "createEstimateError":"Failed to save estimate"
   },
@@ -124,7 +125,7 @@
     "startDate": "Start Date",
     "endDate": "End Date",
     "dateDisplayFormat": "dd/MM/yyyy",
-    "datePlaceholder": "dd/mm/yyyy",    
+    "datePlaceholder": "dd/mm/yyyy",
     "createProjectFailed": "Failed to save project"
   },
   "menu": {
