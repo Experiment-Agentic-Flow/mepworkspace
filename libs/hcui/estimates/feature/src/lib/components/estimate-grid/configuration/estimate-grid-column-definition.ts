@@ -32,7 +32,7 @@ export class EstimateGridColumnDefinition {
     width: 400,
   });
   estimateId = createColumnOptions({
-    dataField: 'estimateid',
+    dataField: 'estimateId',
     caption: this.translocoService.translate('estimates.grid.estimateId'),
     cssClass: 'read-only-cell',
     allowSorting: false,
@@ -54,6 +54,13 @@ export class EstimateGridColumnDefinition {
     allowSorting: false,
     allowFiltering: false,
   });
+  industry = createColumnOptions({
+    dataField: 'industry',
+    caption: this.translocoService.translate('estimates.grid.industry'),
+    cssClass: 'read-only-cell',
+    allowSorting: false,
+    allowFiltering: false,
+  });
   createdDate = createColumnOptions({
     dataField: 'createdDate',
     caption: this.translocoService.translate('estimates.grid.createdDate'),
@@ -63,5 +70,12 @@ export class EstimateGridColumnDefinition {
     allowSorting: false,
     allowFiltering: false,
     sortOrder: 'desc',
+  });
+  createdBy = createColumnOptions({
+    dataField: 'estimatorName',
+    caption: this.translocoService.translate('estimates.grid.createdBy'),
+    cssClass: 'read-only-cell',
+    allowSorting: false,
+    allowFiltering: false,
   });
 }
