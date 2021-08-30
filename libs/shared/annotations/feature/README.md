@@ -57,11 +57,6 @@ Returns Object **{annotationGroup: AnnotationGroup, quantity: number}**
 Emits when the user selects an annotation, hits the DEL key on the keyboard and clicks confirm on the delete annotation dialog. 
 Returns **Object{itemId: string, itemDescription: string }**
 
-###canvasContextMenuItemClicked
-
-Emits when an menu-item on the canvas context menu is clicked.
-Returns **command: string**
-
 
 # shared-annotations-feature
 This library was generated with [Nx](https://nx.dev).
