@@ -19,7 +19,8 @@ describe('HighlighterTool', () => {
     highlighterTool = new HighlighterTool();
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
-    highlighterTool.initialize(ActiveCanvas.canvas);
+    ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
+    highlighterTool.initialize(ActiveCanvas.foregroundCanvas);
 
     ActiveTool.setDefaultTool();
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.highlighter;
@@ -92,7 +93,10 @@ describe('HighlighterTool', () => {
 
       highlighterTool.cancelRun();
 
-      expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(...objectsToRemove);
+      expect(ActiveCanvas.foregroundCanvas.remove).toHaveBeenCalledWith(...objectsToRemove);
+      expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
+      expect(ActiveCanvas.foregroundCanvas.remove).toHaveBeenCalledBefore(ActiveCanvas.foregroundCanvas.requestRenderAll as jasmine.Spy);
+
       expect(CallbackHandler.invoke).toHaveBeenCalledWith({
         name: Constants.CALLBACK.cancelRunCallBack,
         type: 'notify',
@@ -113,30 +117,33 @@ describe('HighlighterTool', () => {
 
       highlighterTool.endRun();
 
+      expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
+
       expect(DataSerializer.saveObjects).toHaveBeenCalledWith(objectsToSave, {
         isNew: true,
         unCount: false,
         notify: false,
         context: null,
       });
+      expect(DataSerializer.saveObjects).toHaveBeenCalledBefore(ActiveCanvas.foregroundCanvas.requestRenderAll as jasmine.Spy);
     });
   });
 
   describe('onMouseUp()', () => {
     it('should set drawing mode = false on canvas', () => {
-      ActiveCanvas.canvas.isDrawingMode = true;
+      ActiveCanvas.foregroundCanvas.isDrawingMode = true;
 
       highlighterTool.onMouseUp();
 
-      expect(ActiveCanvas.canvas.isDrawingMode).toBe(false);
+      expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBe(false);
     });
 
     it('should do nothing on drawing mode = false', () => {
-      ActiveCanvas.canvas.isDrawingMode = false;
+      ActiveCanvas.foregroundCanvas.isDrawingMode = false;
 
       highlighterTool.onMouseUp();
 
-      expect(ActiveCanvas.canvas.isDrawingMode).toBe(false);
+      expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBe(false);
     });
   });
 
@@ -145,15 +152,15 @@ describe('HighlighterTool', () => {
       let initialActiveToolProperties;
 
       beforeEach(() => {
-        ActiveCanvas.canvas.isDrawingMode = false;
-        ActiveCanvas.canvas.freeDrawingBrush = {} as fabric.FreeDrawingBrush;
+        ActiveCanvas.foregroundCanvas.isDrawingMode = false;
+        ActiveCanvas.foregroundCanvas.freeDrawingBrush = {} as fabric.FreeDrawingBrush;
         initialActiveToolProperties = { ...ActiveTool.properties };
 
         spyOn(Utilities, 'convertHexToRGBA').and.callFake((hex: string, opacity: number) => `rgba(${hex},${opacity})`);
       });
 
       afterEach(() => {
-        expect(ActiveCanvas.canvas.isDrawingMode).toBe(true);
+        expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBe(true);
         ActiveTool.properties = initialActiveToolProperties;
       });
 
@@ -162,7 +169,7 @@ describe('HighlighterTool', () => {
 
         highlighterTool.onMouseMove();
 
-        expect(ActiveCanvas.canvas.freeDrawingBrush.color).toEqual(
+        expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.color).toEqual(
           `rgba(abc,${StyleConstants.STYLE_OPTIONS.highlighterOpacity})`
         );
       });
@@ -173,7 +180,7 @@ describe('HighlighterTool', () => {
 
         highlighterTool.onMouseMove();
 
-        expect(ActiveCanvas.canvas.freeDrawingBrush.color).toEqual(
+        expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.color).toEqual(
           `rgba(abc,${StyleConstants.STYLE_OPTIONS.highlighterOpacity})`
         );
       });
@@ -183,7 +190,7 @@ describe('HighlighterTool', () => {
 
         highlighterTool.onMouseMove();
 
-        expect(ActiveCanvas.canvas.freeDrawingBrush.width).toEqual(15);
+        expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.width).toEqual(15);
       });
 
       it('should set the width = 10 on canvas.freeDrawingBrush when ActiveTool.properties.strokeWidth < 10', () => {
@@ -191,17 +198,17 @@ describe('HighlighterTool', () => {
 
         highlighterTool.onMouseMove();
 
-        expect(ActiveCanvas.canvas.freeDrawingBrush.width).toEqual(10);
+        expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.width).toEqual(10);
       });
     });
 
     describe('on canvas.isDrawingMode = true', () => {
       it('should no nothing', () => {
-        ActiveCanvas.canvas.isDrawingMode = true;
+        ActiveCanvas.foregroundCanvas.isDrawingMode = true;
 
         highlighterTool.onMouseMove();
 
-        expect(ActiveCanvas.canvas.isDrawingMode).toBe(true);
+        expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBe(true);
       });
     });
   });
