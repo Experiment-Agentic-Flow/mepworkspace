@@ -130,16 +130,16 @@ export class ManageEstimateComponent implements OnInit {
     this.estimateForm.get('measurementUnits').setValue(this.selectedMeasuringUnit);
   }
 
-  onShown() {
-    this.popUpTitle = this.newEstimate
-      ? this.translocoService.translate('estimates.createEstimate')
-      : this.translocoService.translate('estimates.editEstimate');
-    this.estimateNameInput.nativeElement.focus();
+  onShowing() {
     if (!this.newEstimate) {
       this.mapViewModelToFormFields();
     } else {
       this.setDefaultValues();
     }
+  }
+
+  onShown() {
+    this.estimateNameInput.nativeElement.focus();
   }
 
   public get estimateNameControl() {
