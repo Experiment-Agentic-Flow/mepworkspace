@@ -118,9 +118,11 @@
   },
   "projects": {
     "create": "Erstellen",
+    "save": "Speichern",
     "project": "Projekt",
     "estimate": "Offerte",
     "createProject": "Projekt erstellen",
+    "editProject": "Projekt bearbeiten",
     "projectNameLabel": "Name",
     "projectNamePlaceholder": "Name eingeben",
     "projectNameRequired": "Name ist erforderlich",
@@ -130,7 +132,7 @@
     "endDate": "Enddatum",
     "dateDisplayFormat": "dd.MM.yyyy",
     "datePlaceholder": "TT.MM.JJJJ",
-    "createProjectFailed": "Projekt konnte nicht gespeichert werden"
+    "saveProjectFailed": "Projekt konnte nicht gespeichert werden"
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -1714,6 +1716,7 @@
     "myContent": "Meine Kataloge",
     "contacts": "Kontakte",
     "sites": "Standorte",
-    "attachments": "Anhänge"
+    "attachments": "Anhänge",
+    "projects": "Projekte"
   }
 }
