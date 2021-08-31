@@ -89,6 +89,8 @@ export class ProjectsComponent implements OnInit {
           this.isManageProjectPopUpVisible = true;
         }
       }
+
+      //This will be reimplemented when creating an estimate from the project page is reintroduced
       // {
       //   ...defaultDropDownButtonItem,
       //   text: this.getCreateText(),
