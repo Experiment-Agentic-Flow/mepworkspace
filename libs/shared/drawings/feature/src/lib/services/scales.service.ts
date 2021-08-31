@@ -10,18 +10,16 @@ import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/
 })
 export class ScalesService {
   scales$: Observable<Scale[]>;
-  allNewScales$ :Observable<any[]>;
+  allNewScales$: Observable<any[]>;
   enableNewScales$: Observable<boolean>;
   constructor(private drawingsFacade: DrawingsFacade,
-   private  scalesFacade: ScalesFacade,
-   private estimatesFacade: EstimatesFacade,
-   private stateService: StateService
-
-
-    ) {
+    private scalesFacade: ScalesFacade,
+    private estimatesFacade: EstimatesFacade,
+    private stateService: StateService
+  ) {
     this.enableNewScales$ = this.stateService.enableNewScales$;
     this.allNewScales$ = combineLatest([this.scalesFacade.scales$, this.estimatesFacade.selectedEstimateMeasurementSystem$]).pipe(
-      map(([scales, measurementSystem]) =>{
+      map(([scales, measurementSystem]) => {
         return measurementSystem === MeasurementSystem.UsScale
           ? scales.filter(scale => scale.scaleType !== 'Metric')
           : scales.filter(scale => scale.scaleType !== 'Imperial')
@@ -63,6 +61,6 @@ export class ScalesService {
       }
       )
     );
-    
+
   }
 }

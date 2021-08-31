@@ -6,9 +6,6 @@ import { TakeoffService } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { hot } from 'jasmine-marbles/es6';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
@@ -20,18 +17,6 @@ describe('SharedDrawingsStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
     userId$: of()
   };
-  const drawingFacadeStub = <any>{
-    allScales$: of(),
-    allCalibratedDrawingScales$: of(),
-    selectedDrawing$: of()
-  }
-
-  const scalesFacadeStub = {
-    scales$: of()
-  }
-  const estimatesFacadeStub = {
-    selectedEstimateMeasurementSystem$: of()
-  }
   
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -40,9 +25,6 @@ describe('SharedDrawingsStateService', () => {
         { provide: TakeoffService, useValue: {} },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
-        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-        { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: GraphicalTakeoffFacade, useValue: {} },
         { provide: AnnotationsFacade, useValue: {} }
       ]
@@ -174,57 +156,7 @@ describe('SharedDrawingsStateService', () => {
     );
   });
 
-  describe('allNewScales$', () => {
-    const mockScales = of([
-      {
-        id: "132557", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
-        drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: "Imperial"
-      },
-      {
-        id: "132558", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
-        drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: "Metric"
-      }
-    ]);
-
-    it('should return only Imperial Scales when US Scale system is selected', () => {
-      const scalesFacadeStub = TestBed.inject(ScalesFacade);
-      scalesFacadeStub.scales$ = mockScales;
-      const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
-      estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
-
-      const subject = TestBed.inject(SharedDrawingsStateService);
-
-      const emits = [];
-      subject.allNewScales$.subscribe(e => emits.push(e));
-
-      expect(emits[0]).toEqual([
-        {
-          id: "132557", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
-          drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: "Imperial"
-        }
-      ]);
-    });
-
-    it('should return only Metric Scales when UK Scale system is selected', () => {
-      const scalesFacadeStub = TestBed.inject(ScalesFacade);
-      scalesFacadeStub.scales$ = mockScales;
-
-      const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
-      estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.MetricScale);
-
-      const subject = TestBed.inject(SharedDrawingsStateService);
-
-      const emits = [];
-      subject.allNewScales$.subscribe(e => emits.push(e));
-
-      expect(emits[0]).toEqual([
-        {
-          id: "132558", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
-          drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: 'Metric'
-        }
-      ]);
-    });
-  });
+  
   it('Should call annotationsFacade.updateAnnotationsScale ', () => {
     const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
     annotationsFacadeStub.updateAnnotationsScale = () => { };

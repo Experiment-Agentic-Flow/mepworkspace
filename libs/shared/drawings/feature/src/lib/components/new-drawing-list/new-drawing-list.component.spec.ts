@@ -10,7 +10,6 @@ import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
-import { AnyARecord } from 'dns';
 
 describe('NewDrawingListComponent', () => {
   let component: NewDrawingListComponent;
