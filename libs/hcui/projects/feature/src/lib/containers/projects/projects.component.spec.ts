@@ -224,11 +224,13 @@ describe('ProjectsComponent', () => {
   });
 
   // describe('DropDownButton Toolbar Item', () => {
-  //   it('Project item should set isManageProjectPopUpVisible to true', () => {
+  //   it('Project item should set isManageProjectPopUpVisible and isNewProject to true', () => {
   //     component.isManageProjectPopUpVisible = false;
+  //     component.isNewProject = false;
   //     component.gridOptions.toolbarOptions.items[2].items[0].itemClicked('test');
   //     expect(component.isManageProjectPopUpVisible).toEqual(true);
-  //   });
+  //     expect(component.isNewProject).toEqual(true);
+    //   });
 
   //   it('Estimate item should throw not implemented error', () => {
   //     expect(component.gridOptions.toolbarOptions.items[2].items[1].itemClicked).toThrowError(
@@ -237,10 +239,12 @@ describe('ProjectsComponent', () => {
   //   });
   // });
 
-  it('Create Project toolbar item should set isManageProjectPopUpVisible to true', () => {
+  it('Create Project toolbar item should set isManageProjectPopUpVisible and isNewProject to true', () => {
     component.isManageProjectPopUpVisible = false;
+    component.isNewProject = false;
     component.gridOptions.toolbarOptions.items[2].itemClicked('test');
     expect(component.isManageProjectPopUpVisible).toEqual(true);
+    expect(component.isNewProject).toEqual(true);
   });
 
   describe('Edit Toolbar Item', () => {
