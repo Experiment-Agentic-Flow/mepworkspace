@@ -72,6 +72,8 @@ export class NewDrawingListComponent implements OnInit {
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
+
+    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
   }
 
   onToolbarPreparing(e) {
@@ -103,4 +105,10 @@ export class NewDrawingListComponent implements OnInit {
       this.oldDrawingName = undefined;
     }
   };
+
+  private onEditorPreparing(e: any) {
+    if (e.parentType === "dataRow" && e.dataField === "status") {
+      e.editorOptions.searchEnabled = false;
+    }
+  }
 }

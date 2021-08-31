@@ -56,6 +56,7 @@ export class NewDrawingListGridColumnDefinition {
     dataField: 'status',
     caption: this.translocoService.translate('drawingsFeature.newDrawingList.status'),
     allowEditing: true,
+    showEditorAlways: true,
     cssClass: 'read-only-cell',
     width: '15%',
     lookup: { dataSource: this.statusItems, displayExpr: 'value', valueExpr: 'id' },
