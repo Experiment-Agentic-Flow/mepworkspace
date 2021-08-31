@@ -109,7 +109,8 @@
       "status": "Status",
       "submitByDate": "Termin für die Angebotseingabe"
     },
-    "createEstimateError":"Voranschlag konnte nicht gespeichert werden"
+    "createEstimateError":"Voranschlag konnte nicht gespeichert werden",
+    "deleteEstimateError":"Offerte konnte konnte nicht gelöscht werden"
   },
   "projects": {
     "create": "Erstellen",

@@ -109,7 +109,8 @@
       "status": "Statut",
       "submitByDate": "Date d'échéance de l'offre"
     },
-    "createEstimateError":"Erreur lors de l'enregistrement de l'offre"
+    "createEstimateError":"Erreur lors de l'enregistrement de l'offre",
+    "deleteEstimateError":"Erreur lors de la suppression de l'offre"
   },
   "projects": {
     "create": "Créer",
