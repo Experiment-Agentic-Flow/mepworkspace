@@ -29,6 +29,8 @@ describe('ObjectEvents', () => {
       },
     };
 
+    ActiveMode.mode.name = '';
+
     spyOn(ActiveCanvas.circleAreaText, 'set');
     spyOn(ActiveCanvas.circleLengthText, 'set');
     spyOn(ActiveCanvas.rectangleAreaText, 'set');

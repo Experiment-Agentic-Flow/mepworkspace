@@ -163,5 +163,7 @@ describe('UiVersionBannerComponent', () => {
     mockRequest.error(error, {status: 403, statusText: 'Invalid'});
 
     httpMock.verify();
+
+    expect().nothing();
   })
 });

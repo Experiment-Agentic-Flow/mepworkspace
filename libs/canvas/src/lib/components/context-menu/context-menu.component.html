@@ -1,42 +1,13 @@
-<div id="contextDiv" class="card shadow" [ngStyle]="position" *ngIf="display">
-  <div class="card-body" style="padding: .25rem;">
-    <ng-container *ngTemplateOutlet="getActiveTemplate();context:innerCtx">
-    </ng-container>
+<dx-context-menu
+  [elementAttr]="{ id: 'context-menu' }"
+  [dataSource]="items"
+  target="{{ target }}"
+  (onItemClick)="onItemClick($event)"
+  (onShowing)="onShowing($event)"
+>
+  <div *dxTemplate="let item of 'item'">
+    <div class="menu-item">
+      <span id="{{ item.id }}">{{ item.text }}</span>
+    </div>
   </div>
-</div>
-
-
-<!--TODO MOVE THESE TEMPLATES INTO THEIR OWN FILES-->
-<ng-template #runActiveTemplate let-contextInfo="selection">
-  <button class="btn btn-primary" *ngIf="runValid" id="btnEndRun" (click)="endRun()">{{'canvas.endRun' | transloco}}</button>
-  <button class="btn btn-primary" id="btnCancelRun" (click)="cancelRun()">{{'canvas.cancelRun' | transloco}}</button>
-  <!-- <button class="btn btn-primary" [hidden]="!supportsMulti" (click)="multiPageRun()">
-    <i class="fa fa-link"></i>Multipage</button> -->
-  <!-- Disabled per HON-1793
-    <div>{{selection.runType}}</div>
-  <input type="number" id="inputElevationChange" [(ngModel)]="elevation" />
-  <button class="btn btn-default" id="btnSetElevation" (click)="setElevation(elevation)">Change Elevation</button> -->
-</ng-template>
-
-<ng-template #canvasToolsTemplate let-tools="tools">
-  <div style="width: 225px;">
-    <span *ngFor="let tool of tools">
-
-      <button id="toolbar-activate-{{tool.type}}-{{tool.name}}" *ngIf="tool.type === 'mode' || tool.type === 'annotation' || tool.type === 'annotationList' || tool.type === 'view'"
-        type="button" [ngClass]="{'active': tool.active, 'disabled': tool.enabled == false }" class="btn btn-link" [disabled]="!tool.enabled"
-        (keyup)="$event.preventDefault();$event.stopPropagation();" (click)="activateTool(tool, $event);">
-
-        <i *ngIf="tool.cssIcon !== null" class="lcc-sm" [ngClass]="tool.cssIcon"></i>
-        <!-- <svg-image *ngIf="tool.svgIcon !== null" class="icon-svg" src="tool.svgIcon" active-class="tool.isToolActive"></svg-image> -->
-      </button>
-    </span>
-  </div>
-</ng-template>
-
-<ng-template #takeoffSelectedTemplate let-contextInfo="selection">
-  <div>Takeoff SELECTED: {{selection.objects[0]}}</div>
-  <!-- <button class="btn btn-link" (click)="addToRun(selection)" [hidden]="!supportsAddToRun || linkPending">
-    Add to run
-    <img id="addToRunClick" src="/img/icon-add-to-run.svg" />
-  </button> -->
-</ng-template>
+</dx-context-menu>
