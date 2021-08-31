@@ -8,9 +8,9 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { CreateWorkspacePopupComponent } from './create-workspace-popup.component';
-import { StateService } from '../../application-services/state.service';
 import { SessionStorageService } from '@hcworkspace/shared/storage/util';
 import { ScalesService } from '../../services/scales.service';
+import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 
 describe('CreateWorkspacePopupComponent', () => {
   let component: CreateWorkspacePopupComponent;
@@ -49,6 +49,7 @@ describe('CreateWorkspacePopupComponent', () => {
     component.scales$.subscribe((scales) => {
       expect(scales).toEqual([
         { id: 'test' },
+        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'en.canvas.calibratedScaleName' },
       ]);
       done();
     });
