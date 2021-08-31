@@ -1,10 +1,11 @@
 import * as $ from 'jquery';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
+import { ActivatedRoute } from '@angular/router';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DxPopupComponent } from 'devextreme-angular';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
@@ -26,6 +27,8 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   estimates: DataSource;
   toolbarItems = [];
+  user: string;
+  estimateViewModel: EstimateViewModel;
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
@@ -35,6 +38,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     private gridConfig: EstimateGridConfig,
     private estimatesFacade: EstimatesFacade,
     private translocoService: TranslocoService,
+    private route: ActivatedRoute,
     private stateService: StateService
   ) {
     this.gridOptions = this.gridConfig.options;
@@ -60,6 +64,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         }
       });
 
+    this.user = this.route.snapshot.data['user'];
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
     });
@@ -98,6 +103,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   }
 
   createEstimate() {
+    this.estimateViewModel = new EstimateViewModel(this.user);
     this.isCreateEstimatePopUpVisible = true;
   }
 

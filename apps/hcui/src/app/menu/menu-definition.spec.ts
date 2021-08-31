@@ -294,6 +294,20 @@ describe('Service: MenuDefinition', () => {
     expect(data.id).toEqual('menuCloseout');
   });
 
+  it(`should provide the projects menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.projects();
+    expect(data.link).toEqual('/projects');
+    expect(data.icon).toEqual('icon-project.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuProjects');
+  });
+
   it(`should provide the menu separator`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
