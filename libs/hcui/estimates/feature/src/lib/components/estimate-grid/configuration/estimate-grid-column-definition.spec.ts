@@ -91,9 +91,27 @@ describe('EstimateGridColumnDefinition', () => {
       },
     },
     {
+      propertyName: 'industry',
+      expected: {
+        dataField: 'industry',
+        cssClass: 'read-only-cell',
+        allowSorting: false,
+        allowFiltering: false,
+      },
+    },
+    {
       propertyName: 'createdDate',
       expected: {
         dataField: 'createdDate',
+        cssClass: 'read-only-cell',
+        allowSorting: false,
+        allowFiltering: false,
+      },
+    },
+    {
+      propertyName: 'createdBy',
+      expected: {
+        dataField: 'estimatorName',
         cssClass: 'read-only-cell',
         allowSorting: false,
         allowFiltering: false,
