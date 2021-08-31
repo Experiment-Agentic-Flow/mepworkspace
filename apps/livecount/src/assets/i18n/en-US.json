@@ -389,6 +389,7 @@
       "rectangleWorkspace": "Rectangular Workspace",
       "polygonWorkspace": "Polygon Workspace",
       "highlighter": "Highlighter",
+      "freeHandHighlighter": "Freehand Highlighter",
       "count": "Count",
       "length": "Length"
     },
