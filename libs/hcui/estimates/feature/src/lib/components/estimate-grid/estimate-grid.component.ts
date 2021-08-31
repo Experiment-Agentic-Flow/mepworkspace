@@ -114,6 +114,10 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   }
 
   editEstimate() {
+    this.selectedRows.asObservable().subscribe((row) => {
+      this.estimateViewModel = row[0];
+    });
+
     this.isCreateEstimatePopUpVisible = true;
     this.isNewEstimate = false;
   }

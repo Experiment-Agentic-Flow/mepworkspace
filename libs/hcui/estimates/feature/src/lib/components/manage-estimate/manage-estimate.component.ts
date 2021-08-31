@@ -1,5 +1,5 @@
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef, OnDestroy, Type } from '@angular/core';
+import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
 import { Currency } from '@hcworkspace/utils-common';
 import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
@@ -22,8 +22,15 @@ import {
 })
 export class ManageEstimateComponent implements OnInit {
   @Input() isPopUpVisible: boolean;
-  @Input() isNewEstimate: boolean;
-  @Input() estimateViewModel: EstimateViewModel;
+  @Input('isNewEstimate') set editableEstimate(value: boolean) {
+    this.newEstimate = value;
+  }
+  @Input('estimateViewModel') set selectedEstimateViewModel(value: EstimateViewModel) {
+    this.estimateViewModel = value;
+    if (this.estimateViewModel && this.newEstimate === false) {
+      this.mapViewModelToFormFields();
+    }
+  }
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @ViewChild('estimateName') estimateNameInput: ElementRef;
 
@@ -41,6 +48,8 @@ export class ManageEstimateComponent implements OnInit {
   selectedMeasuringUnit: string;
   isMechanicalNA: boolean;
   isOnSubmit: boolean;
+  estimateViewModel: EstimateViewModel;
+  newEstimate: boolean;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -122,7 +131,11 @@ export class ManageEstimateComponent implements OnInit {
 
   onShown() {
     this.estimateNameInput.nativeElement.focus();
-    this.setDefaultValues();
+    if (!this.newEstimate) {
+      this.mapViewModelToFormFields();
+    } else {
+      this.setDefaultValues();
+    }
   }
 
   public get estimateNameControl() {
@@ -153,6 +166,20 @@ export class ManageEstimateComponent implements OnInit {
     this.estimateViewModel.version = 2;
   }
 
+  mapViewModelToFormFields() {
+    this.estimateForm.get('estimateName').setValue(this.estimateViewModel.name);
+    this.estimateForm.get('estimateId').setValue(this.estimateViewModel.estimateid);
+    this.currentStatus = this.statuses.filter(
+      (status) => status.type.localeCompare(this.estimateViewModel.status, undefined, { sensitivity: 'accent' }) === 0
+    )[0];
+    this.estimateForm.get('submitDate').setValue(this.estimateViewModel.dueDate);
+    this.currentLaborUnit = this.estimateViewModel.laborUnits as LaborUnits;
+    this.selectedMeasuringUnit = Object.keys(MeasurementSystem).filter(
+      (key) => MeasurementSystem[key] === this.estimateViewModel.measurementSystem
+    )[0];
+    this.estimateForm.get('measurementUnits').setValue(this.selectedMeasuringUnit);
+  }
+
   getCurrencyBasedOnLabor(labor: LaborUnits) {
     switch (labor) {
       case LaborUnits.UKLabour:
@@ -176,7 +203,7 @@ export class ManageEstimateComponent implements OnInit {
     }
 
     this.mapFormFieldsToViewModel();
-    if (this.isNewEstimate) {
+    if (this.newEstimate) {
       this.estimateFacade.createEstimate(this.estimateViewModel);
     }
     this.isPopUpVisible = false;
