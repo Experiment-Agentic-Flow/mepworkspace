@@ -6,20 +6,9 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { of } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { By } from '@angular/platform-browser';
 
 describe('BreakpanelComponent', () => {
-  const translocoServiceStub: TranslocoService = <any>{
-    translateObject(section: string) {
-      return { drawing: 'Drawing', select: 'Select', system: 'System' };
-    },
-    config: {
-      availableLangs: ['en-GB', 'en-US', 'de', 'fr'],
-      defaultLang: 'en-US',
-      reRenderOnLangChange: true,
-    },
-    getActiveLang() {},
-    langChanges$: of(),
-  };
 
   const closeoutFacade = <any>{
     breakdown$: of({ selectedBreakdown: 0 }), // Defaults to System
@@ -46,7 +35,6 @@ describe('BreakpanelComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: CloseoutStateService, useFactory: () => closeoutStateService },
       ],
     }).compileComponents();
@@ -66,6 +54,9 @@ describe('BreakpanelComponent', () => {
         spyOnProperty(closeoutStateService, 'hideSystems$').and.returnValue(of(false));
         spyOnProperty(closeoutStateService, 'selectedEstimate$').and.returnValue(of(selectedEstimate));
         spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(false));
+
+        const translocoServiceStub = TestBed.inject(TranslocoService);
+        translocoServiceStub.translateObject = () => <any>({ system: "System", drawing: "Drawing" })
 
         const fixture = TestBed.createComponent(BreakpanelComponent);
         const component = fixture.componentInstance;
@@ -318,5 +309,16 @@ describe('BreakpanelComponent', () => {
     spyOn(closeoutFacade, 'BreakdownDefineDDLShow');
     component.addBreakdownClicked();
     expect(closeoutFacade.BreakdownDefineDDLShow).toHaveBeenCalled();
+  });
+
+  it('should display the trash icon', () => {
+    const fixture = TestBed.createComponent(BreakpanelComponent);
+    const component = fixture.componentInstance;
+    component.showDefine = true;
+
+    fixture.detectChanges();
+
+    const trash = fixture.debugElement.query(By.css('.trash-holder')).nativeElement;
+    expect(trash).toBeDefined();
   });
 });

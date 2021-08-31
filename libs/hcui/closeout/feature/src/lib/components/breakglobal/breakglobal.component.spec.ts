@@ -1,10 +1,11 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
+import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from "@hcworkspace/devextreme-test-doubles";
 import { of } from 'rxjs';
 import { CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { BreakglobalComponent } from './breakglobal.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { By } from '@angular/platform-browser';
 
 describe('BreakglobalComponent', () => {
   let component: BreakglobalComponent;
@@ -115,4 +116,18 @@ describe('BreakglobalComponent', () => {
       expect(component.currentColumnWidths.initialHours).toEqual(2);
     })
   })
+
+  it(`should check that the GlobalFactor column is editable`, () => {
+    const fixture = TestBed.createComponent(BreakglobalComponent);
+
+    fixture.detectChanges();
+
+    const globalFactorColumn = fixture.debugElement
+      .query(By.css('#gridContainerGlobalFactor'))
+      .queryAll(By.directive(DxiColumnTestDoubleComponent))
+      .map((e) => e.injector.get(DxiColumnTestDoubleComponent))
+      .find((c) => c.dataField === 'globalFactor');
+
+    expect(globalFactorColumn.cssClass).toBe('editable-cell');
+  });
 });
