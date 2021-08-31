@@ -89,6 +89,7 @@ export class ProjectsComponent implements OnInit {
         text: this.getCreateText(),
         id: "createButton",
         itemClicked: (e) => {
+          this.isNewProject = true;
           this.isManageProjectPopUpVisible = true;
         }
       }
@@ -103,6 +104,7 @@ export class ProjectsComponent implements OnInit {
       //       id: "projectMenuItem",
       //       text: this.getProjectText(),
       //       itemClicked: (e) => {
+      //         this.isNewProject = true;
       //         this.isManageProjectPopUpVisible = true;
       //       }
       //     },
