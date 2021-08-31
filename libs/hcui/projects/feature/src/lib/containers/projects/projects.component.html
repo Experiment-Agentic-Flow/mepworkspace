@@ -1,19 +1,29 @@
 <div class="projects-view-container" [mepBusy]="!isDataLoaded" mepBusySize="large" mepBusyPosition="centre">
-    <mep-grid
-      id="projectsListsGrid"
-      [gridOptions]="gridOptions"
-      (selectedRowEvent)="onProjectSelected($event)"
-    ></mep-grid>
+  <mep-grid
+    *ngIf="hasProjects; else showNoItems"
+    id="projectsListsGrid"
+    [gridOptions]="gridOptions"
+    (selectedRowEvent)="onProjectSelected($event)"
+  ></mep-grid>
 
-    <div id="noDataContainer" class="hidden">
-      <div class="no-data-container">
-        <div class="no-data">
-          <img id="noDataImg" src="assets/images/sad.svg" />
-          <div id="noDataTextMessage">{{ 'projects.noProjects' | transloco }}</div>
+  <ng-template #showNoItems>
+    <mep-toolbar
+      id="actionToolBar"
+      [toolbarItems]="toolbarItems"
+      [toolbarHeight]="50"
+      (actionItemClicked)="onActionItemClicked($event)"
+    ></mep-toolbar>
+
+    <div *ngIf="!hasProjects" id="noItemsCardContainer">
+      <div id="noItemsCard">
+        <div id="noItemsMessage" *transloco="let t; read: 'projects'">
+          {{ t('noProjects') }}
         </div>
       </div>
     </div>
-  </div>
+
+  </ng-template>
+</div>
 
 <div id="manageProjectContainer">
   <mep-manage-project
