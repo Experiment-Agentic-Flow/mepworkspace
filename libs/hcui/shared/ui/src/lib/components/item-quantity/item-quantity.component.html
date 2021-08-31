@@ -39,10 +39,15 @@
       >
       </dx-number-box>
       <div
+        id="quantityValidationError"
         class="theme-input-error-message"
         *ngIf="quantity.invalid && quantity.errors && (quantity.dirty || quantity.touched)"
       >
-        <div>{{ t('itemQuantity.quantityValidationRangeMessage') }}</div>
+        {{
+          quantity.errors.equalsZero
+            ? t('itemQuantity.quantityZeroValidationMessage')
+            : t('itemQuantity.quantityValidationRangeMessage')
+        }}
       </div>
     </div>
   </div>
