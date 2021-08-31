@@ -7,7 +7,7 @@ export abstract class StateService {
     abstract allScales$: Observable<Scale[]>;
     abstract activeDrawingScale$: Observable<Scale>; //CHANGE
     abstract allNewScales$: Observable<Scale[]>;
-    abstract allCalibratedScales$: Observable<Scale[]>;
+  //  abstract allCalibratedScales$: Observable<Scale[]>;
     abstract selectedDrawing$: Observable<Drawing>;
     abstract enableNewScales$: Observable<boolean>;
     abstract enableReordering$: Observable<boolean>;

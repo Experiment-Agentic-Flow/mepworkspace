@@ -1,24 +1,42 @@
 import { Injectable } from '@angular/core';
-import { combineLatest, Observable } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { distinctUntilChanged, map } from 'rxjs/operators';
+import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
+import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 @Injectable({
   providedIn: 'root'
 })
 export class ScalesService {
   scales$: Observable<Scale[]>;
+  allNewScales$ :Observable<any[]>;
+  enableNewScales$: Observable<boolean>;
+  constructor(private drawingsFacade: DrawingsFacade,
+   private  scalesFacade: ScalesFacade,
+   private estimatesFacade: EstimatesFacade,
+   private stateService: StateService
 
-  constructor(private stateService: StateService) {
+
+    ) {
+    this.enableNewScales$ = this.stateService.enableNewScales$;
+    this.allNewScales$ = combineLatest([this.scalesFacade.scales$, this.estimatesFacade.selectedEstimateMeasurementSystem$]).pipe(
+      map(([scales, measurementSystem]) =>{
+        return measurementSystem === MeasurementSystem.UsScale
+          ? scales.filter(scale => scale.scaleType !== 'Metric')
+          : scales.filter(scale => scale.scaleType !== 'Imperial')
+      })
+    );
     this.scales$ = combineLatest([
-      this.stateService.allScales$,
-      this.stateService.allNewScales$,
-      this.stateService.allCalibratedScales$,
-      this.stateService.selectedDrawing$,
-      this.stateService.enableNewScales$,
+      this.drawingsFacade.allScales$,
+      this.allNewScales$,
+      this.drawingsFacade.allCalibratedDrawingScales$,
+      this.drawingsFacade.selectedDrawing$,
+      this.enableNewScales$,
     ]).pipe(
       distinctUntilChanged(),
       map(([oldScales, newScales, calibratedScales, drawing, isNewScalesFeatureEnabled]) => {
+        console.log(oldScales)
         if (!isNewScalesFeatureEnabled) {
           return [...oldScales];  //Remember: oldScales have calibrated scales in them!
         }

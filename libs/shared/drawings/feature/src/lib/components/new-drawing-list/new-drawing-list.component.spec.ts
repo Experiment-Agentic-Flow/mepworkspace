@@ -259,7 +259,7 @@ describe('NewDrawingListComponent', () => {
       const updatePropertyName = "scaleId";
       const drawingId = null;
       const scaleMultiplier = 1.233;
-      component.updateAnnotationsForScaleChange(null, scaleMultiplier);
+      component.updateAnnotationsForScaleChange(drawingId, scaleMultiplier);
       fixture.detectChanges();
       expect(editDrawingSpy).toHaveBeenCalled();
   
@@ -282,7 +282,7 @@ describe('NewDrawingListComponent', () => {
         oldData: { test: "new testId", id: 2 },
         key: { id: 1 }
       };
-      const drawingId = { id: null };
+      const drawingId = null;
       const updatePropertyName = "test";
       component.updateAnnotationsForScaleChange(drawingId, scaleMultiplier);
       component.updateEstimateItemsForScaleChange(drawingId, scaleMultiplier);
