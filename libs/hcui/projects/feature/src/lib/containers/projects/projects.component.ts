@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
 import {
+  defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
   defaultDropDownButtonItem,
   defaultEditToolbarItem,
@@ -80,46 +81,55 @@ export class ProjectsComponent implements OnInit {
           this.editProject();
         },
       },
-     {
-        ...defaultDropDownButtonItem,
+      {
+        ...defaultCreateToolbarItem,
         text: this.getCreateText(),
-        id: "createDropDownButton",
-        items: [
-          {
-            id: "projectMenuItem",
-            text: this.getProjectText(),
-            itemClicked: (e) => {
-              this.isNewProject = true;
-              this.isManageProjectPopUpVisible = true;
-            }
-          },
-          {
-            id: "estimateMenuItem",
-            text: this.getEstimateText(),
-            itemClicked: (e) => {
-             //e = {id: "estimate", text: "estimate"}
-             throw new Error('Method not implemented.');
-            }
-          }
-
-        ]
+        id: "createButton",
+        itemClicked: (e) => {
+          this.isManageProjectPopUpVisible = true;
+        }
       }
+
+      //This will be reimplemented when creating an estimate from the project page is reintroduced
+      // {
+      //   ...defaultDropDownButtonItem,
+      //   text: this.getCreateText(),
+      //   id: "createDropDownButton",
+      //   items: [
+      //     {
+      //       id: "projectMenuItem",
+      //       text: this.getProjectText(),
+      //       itemClicked: (e) => {
+      //         this.isManageProjectPopUpVisible = true;
+      //       }
+      //     },
+      //     {
+      //       id: "estimateMenuItem",
+      //       text: this.getEstimateText(),
+      //       itemClicked: (e) => {
+      //        //e = {id: "estimate", text: "estimate"}
+      //        throw new Error('Method not implemented.');
+      //       }
+      //     }
+
+      //   ]
+      // }
 
 
     ];
   }
 
   getCreateText(): string {
-    return this.translocoService.translate('projects.create');
+    return this.translocoService.translate('projects.createProject');
   }
 
-  getProjectText(): string {
-    return this.translocoService.translate('projects.project');
-  }
+  // getProjectText(): string {
+  //   return this.translocoService.translate('projects.project');
+  // }
 
-  getEstimateText(): string {
-    return this.translocoService.translate('projects.estimate');
-  }
+  // getEstimateText(): string {
+  //   return this.translocoService.translate('projects.estimate');
+  // }
 
   onCloseManageProjectPopup() {
     this.isManageProjectPopUpVisible = false;
