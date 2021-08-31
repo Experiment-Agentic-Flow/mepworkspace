@@ -99,9 +99,10 @@ export class NewDrawingListComponent implements OnInit {
       this.newDrawingName = event.newData[updatePropertyName];
       this.oldDrawingName = event.oldData[updatePropertyName];
     } else if (updatePropertyName === 'scaleId') {
-      const selectedScale = this.scalesData.find((item) => item.id === event.newData.scaleId);
-      this.drawingsFacade.editDrawingScale(event.key['id'], selectedScale, event.oldData[updatePropertyName]);   
-      const previousScale = event.key['scale'] === null ? selectedScale :event.key['scale'];
+      const selectedScale = this.scalesData.find((item) => item.id === event.newData[updatePropertyName]);
+      this.drawingsFacade.editDrawingScale(event.key['id'], selectedScale, event.oldData[updatePropertyName]);
+      const previousValue = this.scalesData.find((item) => item.id === event.oldData[updatePropertyName]);
+      const previousScale = event.key['scale'] == null ? selectedScale : previousValue;
       this.updateAnnotations(selectedScale, previousScale, event.key);
     }
   };
@@ -117,7 +118,6 @@ export class NewDrawingListComponent implements OnInit {
   updateAnnotations(newScale, oldScale, activeDrawing) {
     const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
     this.updateAnnotationsForScaleChange(activeDrawing?.id, scaleMultiplier);
-    console.log(activeDrawing)
     this.updateEstimateItemsForScaleChange(activeDrawing?.id,scaleMultiplier);
   }
 
@@ -131,7 +131,6 @@ export class NewDrawingListComponent implements OnInit {
   calculateScaleMultiplierRatio = (newScale: Scale, oldScale: Scale) =>
     this.getScaleMultiplier(newScale) / this.getScaleMultiplier(oldScale);
 
-
   getScaleMultiplier(scale: Scale) {
     if (!scale) {
       return null;
@@ -141,6 +140,7 @@ export class NewDrawingListComponent implements OnInit {
     const scaleMultiplier = scale.drawingLength / scale.screenLength / imageDpiValue;
     return scale.drawingUoM?.isMetric ? scaleMultiplier * inchToCmFactorValue : scaleMultiplier;
   }
+
   updateEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
       this.stateService.updateEstimateItemsScale(drawingId, scaleMultiplier);
