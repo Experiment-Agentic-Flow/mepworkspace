@@ -862,4 +862,32 @@ describe('TakeoffAddItemComponent', () => {
       });
     });
   });
+
+  describe('Quantity', () => {
+    it('should set allow-zero-quantity property to true of item quantity component, when selected item is not an assembly', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{ itemDescription: 'Item description', isAssembly: false };
+      component.isOpen = true;
+      fixture.detectChanges();
+      
+      const customItemComponent = fixture.debugElement.query(By.directive(ItemQuantityComponent));
+      expect((customItemComponent.nativeElement as HTMLElement).getAttribute('ng-reflect-allow-zero-quantity')).toEqual(
+        'true'
+      );
+    });
+
+    it('should set allow-zero-quantity property to false of item quantity component, when selected item is an assembly', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{ itemDescription: 'Item description', isAssembly: true };
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      const customItemComponent = fixture.debugElement.query(By.directive(ItemQuantityComponent));
+      expect((customItemComponent.nativeElement as HTMLElement).getAttribute('ng-reflect-allow-zero-quantity')).toEqual(
+        'false'
+      );
+    });
+  });
 });
