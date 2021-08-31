@@ -18,5 +18,10 @@
   >
   </hcworkspace-button>
   
-  <mep-hangers-spinner></mep-hangers-spinner>
+  <div *ngIf="spinnerVisible" class="spinner-container" >
+    <div>
+      <mat-spinner [diameter]="16"></mat-spinner>
+    </div>
+    <p class="text">{{spinnerLabel}}</p>
+  </div>
 </div>
