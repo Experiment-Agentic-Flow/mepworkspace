@@ -174,7 +174,7 @@ describe('MEPGridOptionsDirective', () => {
         expect(gridState).toBeUndefined();
       });
 
-      it('should load the existing grid state without pageIndex', () => {
+      it('should load the existing grid state without page index', () => {
         const fixture = TestBed.createComponent(WrapperComponent);
         const gridOptions = {
           columns: [],
@@ -247,7 +247,7 @@ describe('MEPGridOptionsDirective', () => {
         expect(window.localStorage.setItem).toHaveBeenCalledWith('storage-key', JSON.stringify({ showBorders: true }));
       });
 
-      it('should NOT save the pageindex in grid state', () => {
+      it('should NOT save the page index in grid state', () => {
         const fixture = TestBed.createComponent(WrapperComponent);
         const gridOptions = {
           stateStoring: {
