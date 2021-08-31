@@ -19,11 +19,13 @@ import {
   EstimateViewModel,
   LaborUnits,
   MeasurementSystem,
+  WorkBreakdownTree,
 } from '@hcworkspace/hcui/estimates/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { By } from '@angular/platform-browser';
 import { StateService } from '../../application-services/state.service';
 import { using } from 'jasmine-test-cases';
+import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('NewestimateComponent', () => {
   let component: NewestimateComponent;
@@ -50,7 +52,8 @@ describe('NewestimateComponent', () => {
       featureFlagData$: EMPTY,
       mcaaAuthDetails$: of({}),
       companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
-      regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' }
+      regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+      estimateWbsReferenceTrees$: EMPTY
     };
 
     const logsFacade: LogsFacade = <any>{
@@ -1232,6 +1235,11 @@ describe('NewestimateComponent', () => {
         component.estimateViewModel = new EstimateViewModel('smokey');
         component.estimateViewModel.name = 'testName';
         component.estimateViewModel.estimateid = 'testEstimateId';
+        component.estimateViewModel.workBreakdownTreeList = <any>[{
+          id: 'treeId',
+          name: 'WorkBreakdown',
+          color: 'red'
+        }];
         component.estimateForm = <any>{
           instance: {
             resetValues() { },
@@ -1892,5 +1900,31 @@ describe('NewestimateComponent', () => {
 
     expect(component.estimateForm.instance.resetValues).toHaveBeenCalled();
     expect(component.canceled.emit).toHaveBeenCalled();
+  });
+
+  it('should set estimateWbsTreeList when creating the component', () => {
+    const referenceData = [
+      <WbsReferenceData>{
+        color: 'red',
+        treeId: 'treeId',
+        treeName: 'WorkBreakdown'
+      }
+    ];
+
+    const expectedWbsTreeList = [
+      <WorkBreakdownTree>{
+        color: 'red',
+        id: 'treeId',
+        name: 'WorkBreakdown'
+      }
+    ];
+    const stateServiceStub = TestBed.inject(StateService);
+    stateServiceStub.estimateWbsReferenceTrees$ = of(referenceData);
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    expect(component.estimateWbsTreeList).toEqual(expectedWbsTreeList);
   });
 });
