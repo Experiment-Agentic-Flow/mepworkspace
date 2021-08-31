@@ -50,6 +50,7 @@ export class ManageEstimateComponent implements OnInit {
   isOnSubmit: boolean;
   estimateViewModel: EstimateViewModel;
   newEstimate: boolean;
+  popUpTitle: string;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -130,6 +131,9 @@ export class ManageEstimateComponent implements OnInit {
   }
 
   onShown() {
+    this.popUpTitle = this.newEstimate
+      ? this.translocoService.translate('estimates.createEstimate')
+      : this.translocoService.translate('estimates.editEstimate');
     this.estimateNameInput.nativeElement.focus();
     if (!this.newEstimate) {
       this.mapViewModelToFormFields();
@@ -205,6 +209,8 @@ export class ManageEstimateComponent implements OnInit {
     this.mapFormFieldsToViewModel();
     if (this.newEstimate) {
       this.estimateFacade.createEstimate(this.estimateViewModel);
+    } else {
+      this.estimateFacade.editEstimate(this.estimateViewModel);
     }
     this.isPopUpVisible = false;
   }
