@@ -16,7 +16,7 @@ import { FabricExtensionsPolyVertex } from '../extensions/fabric.extensions.poly
 import { PolygonWorkspaceTool } from './polygon-workspace';
 import WorkspaceTool from './workspace';
 
-describe('PolygonWorkspace', () => {
+describe('PolygonWorkspaceTool', () => {
   let polygonWorkspaceTool: PolygonWorkspaceTool;
   let spyResults: any;
   let event: any;

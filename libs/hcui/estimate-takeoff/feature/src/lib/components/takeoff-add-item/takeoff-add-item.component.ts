@@ -1,11 +1,15 @@
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { EstimateLineItem, TakeoffMode, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { combineLatest, Observable, of, Subject } from 'rxjs';
-import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity, TakeoffIdentifier } from '@hcworkspace/hcui/shared/ui';
+import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
+import {
+  ContentViewType,
+  ItemQuantityComponent,
+  PriceLaborQuantity,
+} from '@hcworkspace/hcui/shared/ui';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '../../application-services/state.service';
-import { filter, take, takeUntil } from 'rxjs/operators';
+import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-takeoff-item',
@@ -21,7 +25,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() showBusy = true;
-  @Input() takeoffMode: TakeoffMode; // Should be removed once panel fully implemented
 
   @Output() takeoffCommitted = new EventEmitter();
   @Output() takeoffCancelled = new EventEmitter();
@@ -29,7 +32,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   @Output() measureTypeChanged = new EventEmitter();
   @Output() isOpenChange = new EventEmitter<boolean>();
 
-  shouldDeselectRow = of(false); // Should be removed once panel fully implemented
   isWbsEnabled: boolean;
   estimateLineItem: EstimateLineItem;
   viewType: ContentViewType;
@@ -41,33 +43,20 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isCustomizeAssemblyEnabled: boolean;
   priceLaborQuantity: PriceLaborQuantity;
   addTakeoffForm: FormGroup;
-
   isAssemblyItemSearchVisible = false;
   isManageWbsVisible = false;
-
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
+  isFormInvalid$;
   private unsubscribe = new Subject();
-  
-  takeoffIdentifier = TakeoffIdentifier;
+  private formReady$ = new BehaviorSubject(false);
   
   get assemblyDescriptionControl() {
-    return this.addTakeoffForm?.get('assemblyDescriptionFormControl') || undefined;
+    return this.addTakeoffForm?.get('assemblyDescriptionFormControl');
   }
 
   get quantityControl() {
-    return this.itemQuantity?.quantityForm?.get('quantity') || undefined;
-  }
-
-  get submitDisabled() {
-    return (
-      !this.addTakeoffForm ||
-      this.addTakeoffForm.invalid ||
-      !this.quantityControl ||
-      (!this.quantityControl.value && this.quantityControl.value !== 0) ||
-      this.quantityControl.invalid ||
-      this.quantityControl.errors
-    );
+    return this.itemQuantity?.quantityForm?.get('quantity');
   }
 
   get sizeString(): string {
@@ -98,6 +87,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
+    this.initalizeLaborAndPriceModel();
+
     this.addTakeoffForm = this.formBuilder.group({
       selectedSizeFormControl: new FormControl(null, [this.sizeRequiredValidator.bind(this)]),
     });
@@ -122,10 +113,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       this.sizes = sizes;
     });
 
-    combineLatest([
-      this.stateService.featureWBS$,
-      this.stateService.isManageWbsSliderOpened$,
-    ])
+    combineLatest([this.stateService.featureWBS$, this.stateService.isManageWbsSliderOpened$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([featureWBS, isManageWbsSliderOpen]) => {
         this.isWbsEnabled = featureWBS;
@@ -136,6 +124,13 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         this.wbsNodes$ = this.stateService.customerWbsNodes$;
         this.selectedWbsNode$ = this.stateService.lastUsedNode$;
       });
+
+    if (this.isCustomizeAssemblyEnabled) {
+      this.addTakeoffForm.addControl(
+        'assemblyDescriptionFormControl',
+        new FormControl({ value: undefined, disabled: true }, [Validators.required, Validators.maxLength(100)])
+      );
+    }
 
     this.estimateTakeoffFacade.selectedLineItem$
       .pipe(
@@ -154,18 +149,13 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe)
       )
       .subscribe((lineItem) => {
-        this.estimateLineItem = lineItem;
         this.showBusy = false;
-
-        if (this.isCustomizeAssemblyEnabled && this.estimateLineItem.isAssembly) {
-          this.addTakeoffForm.addControl(
-            'assemblyDescriptionFormControl',
-            new FormControl(null, [Validators.required, Validators.maxLength(100)])
-          );
-          this.assemblyDescriptionControl?.setValue(this.estimateLineItem.itemDescription);
+        this.estimateLineItem = lineItem;
+        if (this.isCustomizeAssemblyEnabled && lineItem.isAssembly) {
+          this.assemblyDescriptionControl.enable();
+          this.assemblyDescriptionControl.setValue(lineItem.itemDescription);
         }
-
-        this.updateLaborAndPriceModel();
+        this.updateLaborAndPriceModel(lineItem);
       });
 
     // Replace with async-validator: https://jira.trimble.tools/browse/HON-11304
@@ -177,7 +167,29 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         }
       });
 
-      this.updateLaborAndPriceModel();
+    // Listening for changes across multiple forms due to current implementation of the item quantity component
+    // The refactor of that component (HON-10950) will allow for this to be removed / simplified.
+    this.isFormInvalid$ = this.formReady$.asObservable().pipe(
+      switchMap(() => {
+        const quantityStatusChanges$ = this.quantityControl?.statusChanges ?? of(undefined);
+        return merge(this.addTakeoffForm.statusChanges, quantityStatusChanges$).pipe(
+          map(() => {
+            return (
+              this.addTakeoffForm.invalid ||
+              !this.quantityControl ||
+              this.quantityControl.invalid ||
+              this.quantityControl.value === undefined ||
+              this.quantityControl.value === null
+            );
+          })
+        );
+      })
+    );
+  }
+
+  ngAfterViewInit() {
+    this.formReady$.next(true);
+    this.itemQuantity.setFocus();
   }
 
   ngOnDestroy() {
@@ -205,7 +217,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   onCommitButtonClicked() {
     this.isFormSubmitted = true;
     this.showBusy = true;
-  
+
     if (!this.addTakeoffForm?.valid || !this.itemQuantity.quantityForm.valid) {
       return;
     }
@@ -228,6 +240,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   }
 
   onManageWbsClicked() {
+    // Remove wbs specific state change as part of https://jira.trimble.tools/browse/HON-10808
     this.stateService.toggleManageWbsSlider(true);
   }
 
@@ -237,10 +250,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
   onPanelClosed() {
     this.cancelForm();
-  }
-
-  onPanelOpen() {
-    this.itemQuantity?.setFocus();
   }
 
   onQuantityCleared() {
@@ -281,27 +290,31 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.isFormSubmitted = false;
   }
 
-  private updateLaborAndPriceModel() {
-    this.priceLaborQuantity = this.estimateLineItem
-      ? {
-          price: {
-            price: this.estimateLineItem.unitPrice,
-            totalPrice: this.estimateLineItem.priceTotal,
-          },
-          labor: {
-            labor: this.estimateLineItem.labor,
-            totalLabor: this.estimateLineItem.laborTotal,
-          },
-          quantity: this.estimateLineItem.quantity,
-          priceLaborUnit: this.estimateLineItem.priceLaborUnit,
-          priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue,
-        }
-      : {
-          price: { price: 0, totalPrice: 0 },
-          labor: { labor: 0, totalLabor: 0 },
-          quantity: 0,
-          priceLaborUnit: 1,
-          priceLaborUnitDisplayValue: '1',
-        };
+  private updateLaborAndPriceModel(estimateLineItem: EstimateLineItem) {
+    this.priceLaborQuantity = {
+      price: {
+        price: this.estimateLineItem.unitPrice,
+        totalPrice: this.estimateLineItem.priceTotal,
+      },
+      labor: {
+        labor: this.estimateLineItem.labor,
+        totalLabor: this.estimateLineItem.laborTotal,
+      },
+      quantity: this.estimateLineItem.quantity,
+      priceLaborUnit: this.estimateLineItem.priceLaborUnit,
+      priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue,
+    };
+  }
+
+  // The responsibility for having a default model should reside with with priceLabor component not the consumer.
+  // This should be removed once HON-10950 is completed.
+  private initalizeLaborAndPriceModel() {
+    this.priceLaborQuantity = {
+      price: { price: 0, totalPrice: 0 },
+      labor: { labor: 0, totalLabor: 0 },
+      quantity: undefined,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
+    };
   }
 }

@@ -5,37 +5,37 @@ import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles
 import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
-
 import { CreateWorkspacePopupComponent } from './create-workspace-popup.component';
-import { StateService } from '../../application-services/state.service';
 import { SessionStorageService } from '@hcworkspace/shared/storage/util';
+import { ScalesService } from '../../services/scales.service';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 
 describe('CreateWorkspacePopupComponent', () => {
   let component: CreateWorkspacePopupComponent;
   let fixture: ComponentFixture<CreateWorkspacePopupComponent>;
 
-  let stateService: Partial<StateService>;
   let sessionStorageService: Partial<SessionStorageService>;
+  let scalesServiceStub: Partial<ScalesService>;
 
   beforeEach(async () => {
-    stateService = {
-      allScales$: of([{ id: 'test' }]),
-    } as Partial<StateService>;
+
     sessionStorageService = {
       get: jasmine.createSpy('get'),
       set: jasmine.createSpy('set'),
     };
-
+    scalesServiceStub = {
+      scales$: of([{ id: 'test' }])
+    };
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, NgSelectModule, FormsModule, ReactiveFormsModule],
       declarations: [DxPopupTestDoubleComponent, CreateWorkspacePopupComponent],
       providers: [
         FormBuilder,
-        { provide: StateService, useFactory: () => stateService },
+        { provide: ScalesService, useFactory:() => scalesServiceStub},
         { provide: SessionStorageService, useFactory: () => sessionStorageService },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });

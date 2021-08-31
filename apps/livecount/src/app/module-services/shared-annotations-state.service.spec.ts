@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';;
+import { TestBed } from '@angular/core/testing';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -9,6 +9,7 @@ import { DrawingsStateService } from './drawings-state.service';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { hot } from 'jasmine-marbles';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 describe('SharedAnnotationStateService', () => {
   const mockDrawingConfig = <any>{
@@ -211,11 +212,11 @@ describe('SharedAnnotationStateService', () => {
     const mockScales = of([
       {
         id: "132557", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
-        drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: "Imperial"
+        drawingLength: 5, drawingUoM: null, category: "Imperial", scaleType: ScaleType.Imperial
       },
       {
         id: "132558", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
-        drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: "Metric"
+        drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: ScaleType.Metric
       }
     ]);
 
@@ -233,7 +234,7 @@ describe('SharedAnnotationStateService', () => {
       expect(emits[0]).toEqual([
         {
           id: "132557", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
-          drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: "Imperial"
+          drawingLength: 5, drawingUoM: null, category: "Imperial", scaleType: ScaleType.Imperial
         }
       ]);
     });
@@ -253,7 +254,7 @@ describe('SharedAnnotationStateService', () => {
       expect(emits[0]).toEqual([
         {
           id: "132558", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
-          drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: 'Metric'
+          drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: ScaleType.Metric
         }
       ]);
     });

@@ -114,9 +114,11 @@
   },
   "projects": {
     "create": "Erstellen",
+    "save": "Speichern",
     "project": "Projekt",
     "estimate": "Offerte",
     "createProject": "Projekt erstellen",
+    "editProject": "Projekt bearbeiten",
     "projectNameLabel": "Name",
     "projectNamePlaceholder": "Name eingeben",
     "projectNameRequired": "Name ist erforderlich",
@@ -126,8 +128,8 @@
     "endDate": "Enddatum",
     "dateDisplayFormat": "dd.MM.yyyy",
     "datePlaceholder": "TT.MM.JJJJ",
-    "createProjectFailed": "Projekt konnte nicht gespeichert werden",
-    "noProjects": "Es sind noch keine Projekte vorhanden! Klicken Sie auf „Erstellen“, um Ihr erstes Projekt zu erstellen"
+    "saveProjectFailed": "Projekt konnte nicht gespeichert werden",
+    "noProjects": "Es sind noch keine Projekte vorhanden! Klicken Sie auf „Projekt erstellen“, um Ihr erstes Projekt zu erstellen"
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -908,6 +910,7 @@
       "arrow": "Pfeil",
       "note": "Hinweis",
       "highlighter": "Textmarker",
+      "freeHandHighlighter": "Freihand-Highlighter",
       "count": "Anzahl",
       "length": "Länge",
       "currentDrawing": "Aktuelle Zeichnung",

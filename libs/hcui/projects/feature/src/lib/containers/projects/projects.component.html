@@ -2,6 +2,7 @@
     <mep-grid
       id="projectsListsGrid"
       [gridOptions]="gridOptions"
+      (selectedRowEvent)="onProjectSelected($event)"
     ></mep-grid>
 
     <div id="noDataContainer" class="hidden">
@@ -14,6 +15,11 @@
     </div>
   </div>
 
-<div id="createProjectContainer">
-  <mep-create-project (close)="onCloseCreateProjectPopup()" [isPopUpVisible]="isCreateProjectPopUpVisible"></mep-create-project>
+<div id="manageProjectContainer">
+  <mep-manage-project
+    (close)="onCloseManageProjectPopup()"
+    [isPopUpVisible]="isManageProjectPopUpVisible"
+    [isNewProject]="isNewProject"
+    [projectData]="selectedProject"
+  ></mep-manage-project>
 </div>

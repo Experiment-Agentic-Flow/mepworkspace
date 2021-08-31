@@ -1,10 +1,8 @@
-import { flush, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import {  Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
+import {  of, ReplaySubject, throwError } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
-import {  hot } from 'jasmine-marbles';
 import * as ProjectsActions from './projects.actions';
-import * as TC from 'trimble-connect-sdk';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ProjectsConfig } from '@hcworkspace/hcui/projects/data-access';
 import { ProjectsEffects } from './projects.effects';
@@ -55,7 +53,7 @@ describe('ProjectsEffects', () => {
       //Act
       actions$.next(ProjectsActions.loadUserProjects());
 
-      //Assert     
+      //Assert
       expect(service.getAllProjects).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.loadUserProjectsSuccess({projects: projectsData}));
     });
@@ -70,14 +68,14 @@ describe('ProjectsEffects', () => {
       //Act
       actions$.next(ProjectsActions.loadUserProjects());
 
-      //Assert     
+      //Assert
       expect(service.getAllProjects).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.loadUserProjectsFailure({ errorMessage: 'error' }));
     });
   });
 
   describe('setCustomersConnectLicenseId$', () => {
-    it(`should call getUsersConnectLicenses() method and dispatch setCustomersConnectLicenseIdSuccess action with the license Id that has an accountId 
+    it(`should call getUsersConnectLicenses() method and dispatch setCustomersConnectLicenseIdSuccess action with the license Id that has an accountId
         equal to the customers current account id`, () => {
       const service = TestBed.inject(ProjectsService);
       const licenses = [
@@ -113,7 +111,7 @@ describe('ProjectsEffects', () => {
       //Act
       actions$.next(ProjectsActions.setCustomersConnectLicenseId({accountId: "ACC_123"}));
 
-      //Assert     
+      //Assert
       expect(service.getUsersConnectLicenses).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.setCustomersConnectLicenseIdSuccess({licenseId: "123456"}));
     });
@@ -153,7 +151,7 @@ describe('ProjectsEffects', () => {
       //Act
       actions$.next(ProjectsActions.setCustomersConnectLicenseId({accountId: "ACC_123"}));
 
-      //Assert     
+      //Assert
       expect(service.getUsersConnectLicenses).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.setCustomersConnectLicenseIdFailure({errorMessage: "Unable to find license Id" }));
     });
@@ -169,7 +167,7 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.setCustomersConnectLicenseId({accountId: "ACC_123"}));
 
 
-      //Assert     
+      //Assert
       expect(service.getUsersConnectLicenses).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.setCustomersConnectLicenseIdFailure({errorMessage: "failed"}));
     });
@@ -186,7 +184,7 @@ describe('ProjectsEffects', () => {
       //Act
       actions$.next(ProjectsActions.createProject(<any>{name: "Project 1" }));
 
-      //Assert     
+      //Assert
       expect(service.createProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.createProjectSuccess(<any>projectCreated));
     });
@@ -201,9 +199,41 @@ describe('ProjectsEffects', () => {
       //Act
       actions$.next(ProjectsActions.createProject(<any>{name: "Project 1" }));
 
-      //Assert     
+      //Assert
       expect(service.createProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.createProjectError());
+    });
+  });
+
+  describe('editProject$', () => {
+    it('should call editProject() method and dispatch editProjectSuccess action with the edited project when service responds', () => {
+      const service = TestBed.inject(ProjectsService);
+      const projectEdited = {id: "123456", name: "Project 1" };
+      service.editProject = jasmine.createSpy('editProject').and.returnValue(of(projectEdited));
+      let result;
+      effects.editProject$.subscribe(action => result = action);
+
+      //Act
+      actions$.next(ProjectsActions.editProject(<any>{name: "Project 1" }));
+
+      //Assert
+      expect(service.editProject).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.editProjectSuccess(<any>projectEdited));
+    });
+
+    it('should dispatch editProjectError action when error is thrown from service ', () => {
+      const service = TestBed.inject(ProjectsService);
+      const projectsData = [{name: "Project 1" }];
+      service.editProject = jasmine.createSpy('editProject').and.returnValue(throwError("error"));
+      let result;
+      effects.editProject$.subscribe(action => result = action);
+
+      //Act
+      actions$.next(ProjectsActions.editProject(<any>{name: "Project 1" }));
+
+      //Assert
+      expect(service.editProject).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.editProjectError());
     });
   });
 });

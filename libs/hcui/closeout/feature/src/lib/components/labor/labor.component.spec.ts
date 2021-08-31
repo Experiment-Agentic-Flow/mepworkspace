@@ -10,6 +10,7 @@ import { Component, Input } from '@angular/core';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { By } from '@angular/platform-browser';
 
 describe('LaborComponent', () => {
   let component: LaborComponent;
@@ -250,6 +251,83 @@ describe('LaborComponent', () => {
       component.isCHLicense = false;
       const result = component.indirectLabourGridMainContent_Css;
       expect(result).toEqual('col-12');
+    });
+  });
+
+  describe('Labor section buttons', () => {
+    [
+      { buttonId: '#crewRateBtn', component: 'mep-crewrate' },
+      { buttonId: '#breakBtn', component: 'mep-breakmaster' },
+      { buttonId: '#btnIndirectLaborStart', component: 'mep-indirectlabor' },
+    ].forEach((testCase: any) => {
+      it(`should render ${testCase.component} component when Start/Review button is pressed`, () => {
+        const fixture = TestBed.createComponent(LaborComponent);
+        const component = fixture.componentInstance;
+        const setSpy = spyOn(component, 'setVisibility').and.callFake(() => {});
+
+        fixture.detectChanges();
+
+        const button = fixture.debugElement.query(By.css(testCase.buttonId)).nativeElement;
+        expect(button).toBeDefined();
+
+        button.click();
+
+        expect(setSpy).toHaveBeenCalledWith(testCase.component);
+      });
+    });
+
+    [
+      { directStarted: true, expected: 'en.closeout.laborTab.review' },
+      { directStarted: false, expected: 'en.start' },
+    ].forEach((testCase: any) => {
+      it('should have Start/Review key on Direct Labor section ', () => {
+        const fixture = TestBed.createComponent(LaborComponent);
+        const component = fixture.componentInstance;
+        component.laborAsync = of(<any>{ directStarted: testCase.directStarted });
+
+        fixture.detectChanges();
+
+        const crewRateButton = fixture.debugElement.query(By.css('#crewRateBtn')).nativeElement;
+
+        expect(crewRateButton).toBeDefined();
+        expect(crewRateButton.innerText).toEqual(testCase.expected);
+      });
+    });
+
+    [
+      { breakdownStarted: true, expected: 'en.closeout.laborTab.review' },
+      { breakdownStarted: false, expected: 'en.start' },
+    ].forEach((testCase: any) => {
+      it('should have Start/Review key on Breakdown Factoring section ', () => {
+        const fixture = TestBed.createComponent(LaborComponent);
+        const component = fixture.componentInstance;
+        component.laborAsync = of(<any>{ breakdownStarted: testCase.breakdownStarted });
+
+        fixture.detectChanges();
+
+        const breakButton = fixture.debugElement.query(By.css('#breakBtn')).nativeElement;
+
+        expect(breakButton).toBeDefined();
+        expect(breakButton.innerText).toEqual(testCase.expected);
+      });
+    });
+
+    [
+      { indirectStarted: true, expected: 'en.closeout.laborTab.review' },
+      { indirectStarted: false, expected: 'en.start' },
+    ].forEach((testCase: any) => {
+      it('should have Start/Review key on Indirect Labor section ', () => {
+        const fixture = TestBed.createComponent(LaborComponent);
+        const component = fixture.componentInstance;
+        component.laborAsync = of(<any>{ indirectStarted: testCase.indirectStarted });
+
+        fixture.detectChanges();
+
+        const indirectLaborButton = fixture.debugElement.query(By.css('#btnIndirectLaborStart')).nativeElement;
+
+        expect(indirectLaborButton).toBeDefined();
+        expect(indirectLaborButton.innerText).toEqual(testCase.expected);
+      });
     });
   });
 });
