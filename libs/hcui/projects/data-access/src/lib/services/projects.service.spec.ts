@@ -43,4 +43,60 @@ describe('ProjectsService', () => {
 
         expect(projectsService.isAlive).toEqual(false);
     });
+
+    describe('createProject', () => {
+      it('should return the created project', () => {
+        const createdProject = <any>{
+          name: "new project",
+          id: "123456"
+        };
+
+        const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
+        config.connectURI = 'http://projects.service';
+    
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const subject: ProjectsService = TestBed.inject(ProjectsService);
+
+        const results = [];
+        subject.createProject({name: "new project"}).subscribe(result => results.push(result));
+
+        const request = httpTestingController.expectOne('http://projects.service/projects');
+        request.flush(createdProject);
+    
+        expect(results.length).toEqual(1);
+        expect(results[0]).toEqual(createdProject);
+  
+        expect(request.request.method).toEqual('POST');
+        expect(request.request.url).toEqual('http://projects.service/projects');
+        expect(request.request.body).toEqual({name: "new project"});
+    });
+  });
+
+  describe('getUsersConnectLicenses', () => {
+    it('should return the licenses associated with the currrent user', () => {
+      const licenses = [
+        {id: "564798", accounts: [{accountId: "ACC_248"}]},
+        {id: "123456", accounts: [{accountId: "ACC_WRONG" }]},
+        {id: "65121",accounts: [{accountId: "ACC_789"}]}
+      ];
+
+      const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
+      config.connectURI = 'http://projects.service';
+  
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ProjectsService = TestBed.inject(ProjectsService);
+
+      const results = [];
+      subject.getUsersConnectLicenses().subscribe(result => results.push(result));
+
+      const request = httpTestingController.expectOne('http://projects.service/users/licenses');
+      request.flush(licenses);
+  
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(licenses);
+
+      expect(request.request.method).toEqual('GET');
+      expect(request.request.url).toEqual('http://projects.service/users/licenses');     
+    });
+  });
 });
