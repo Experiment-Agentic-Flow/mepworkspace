@@ -177,6 +177,7 @@ describe('CustomItemsOverviewComponent', () => {
         stateService.isManageWbsSliderOpened$ = of(true);
 
         const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+        fixture.componentInstance.isCreateCustomItemSliderOpened = true;
         fixture.detectChanges();
 
         const manageWbsSlider = fixture.debugElement
@@ -213,8 +214,8 @@ describe('CustomItemsOverviewComponent', () => {
           const customItemTakeoffSlider = fixture.debugElement
             .query(By.directive(TakeoffAddItemComponent))
             .injector.get(TakeoffAddItemComponent);
-          expect(customItemTakeoffSlider.panelHeight).toEqual('calc(100% - 133px)');
-          expect(customItemTakeoffSlider.panelTopPosition).toEqual('85px');
+          expect(customItemTakeoffSlider.panelHeight).toEqual('calc(100% - 87px)');
+          expect(customItemTakeoffSlider.panelTopPosition).toEqual('39px');
         });
 
         it('should set panel height and top position for manage wbs slider', () => {
