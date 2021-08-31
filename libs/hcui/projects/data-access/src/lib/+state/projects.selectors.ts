@@ -5,6 +5,9 @@ export enum ProjectStatus {
   CreateProjectPending,
   CreateProjectSuccess,
   CreateProjectFailed,
+  EditProjectPending,
+  EditProjectSuccess,
+  EditProjectFailed,
   Undefined
 }
 
@@ -20,6 +23,11 @@ const getCreateProjectStatus = createSelector(
   (state: ProjectsState) => state.projectStatus
 );
 
+const getEditProjectStatus = createSelector(
+  getProjectsState,
+  (state: ProjectsState) => state.projectStatus
+);
+
 const getConnectLicenseId = createSelector(
   getProjectsState,
   (state: ProjectsState) => state.connectLicenseId
@@ -28,5 +36,6 @@ const getConnectLicenseId = createSelector(
 export const projectsQuery = {
   getAllProjects,
   getCreateProjectStatus,
+  getEditProjectStatus,
   getConnectLicenseId
 };

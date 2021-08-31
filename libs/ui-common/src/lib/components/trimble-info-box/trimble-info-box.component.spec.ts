@@ -1,18 +1,20 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of, BehaviorSubject } from 'rxjs';
 import { TrimbleInfoBoxComponent } from './trimble-info-box.component';
 import { By } from '@angular/platform-browser';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('TrimbleInfoBoxComponent', () => {
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoModule, TranslocoLocaleModule.init()],
+      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [ TrimbleInfoBoxComponent, TrimbleInfoBoxComponent],
-      providers: []
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ]
     })
     .compileComponents();
   }));

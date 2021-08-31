@@ -64,6 +64,8 @@ export const InitPlaceDistributionSuccess = createAction(
   props<{
     accessToken: string;
     sessionId: string;
+    spinnerLabel: string;
+    spinnerVisible: boolean
   }>()
 );
 

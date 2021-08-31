@@ -29,17 +29,17 @@ import { FormsModule ,ReactiveFormsModule} from '@angular/forms';
 import { DxSelectBoxModule, DxFormModule, DxCheckBoxModule, DxTemplateModule, DxTextBoxModule, DxDropDownButtonModule } from 'devextreme-angular';
 import { DxDataGridModule, DxTreeListModule} from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
-import { LoadingSpinnerComponent } from './components/loading-spinner/loading-spinner.component';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { HangersStatusEffects } from './+state/hangers-status.effects';
 import { HangersStartEffects } from './+state/hangers-start.effects';
+import { HangersApplyModelEffects } from './+state/hangers-apply-model.effects';
 
 @NgModule({
   imports: [
     CommonModule,
     HttpClientModule,
     TeklamepSharedButtonModule,
-    EffectsModule.forFeature([HangersInitializeEffects, HangersPrepareEffects, HangersStatusEffects, HangersStartEffects]),
+    EffectsModule.forFeature([HangersInitializeEffects, HangersPrepareEffects, HangersStatusEffects, HangersStartEffects, HangersApplyModelEffects]),
     StoreModule.forFeature(fromHangers.HANGERS_FEATURE_KEY, fromHangers.hangersReducer),
     DistributionServiceClientModule.forRoot(HangersTokenProvider, HangerURLProvider),
     BrowserModule,
@@ -62,8 +62,7 @@ import { HangersStartEffects } from './+state/hangers-start.effects';
     SelectionComponent,
     OptionsComponent,
     UserpreferencesComponent,
-    HangersShellComponent,
-    LoadingSpinnerComponent
+    HangersShellComponent
   ],
   exports: [HangersShellComponent],
   providers: [HangersPrepareConfigurator, HangersPrepareResolver, HangersProgressConfigurator, HangersProgressResolver],
