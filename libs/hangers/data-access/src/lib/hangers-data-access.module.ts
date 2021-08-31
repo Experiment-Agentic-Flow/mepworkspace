@@ -13,7 +13,6 @@ import { FooterComponent } from './components/footer/footer.component';
 import { DistributionComponent } from './components/distribution/distribution.component';
 import { SelectionComponent } from './components/selection/selection.component';
 import { OptionsComponent } from './components/options/options.component';
-import { UserpreferencesComponent } from './components/userpreferences/userpreferences.component';
 import { HangersShellComponent } from './components/hangers-shell/hangers-shell.component';
 import { HangersPrepareConfigurator } from './prepare/hangers-prepare-config';
 import { HangersPrepareResolver } from './prepare/hangers-prepare.resolver';
@@ -61,7 +60,6 @@ import { HangersApplyModelEffects } from './+state/hangers-apply-model.effects';
     DistributionComponent,
     SelectionComponent,
     OptionsComponent,
-    UserpreferencesComponent,
     HangersShellComponent
   ],
   exports: [HangersShellComponent],
