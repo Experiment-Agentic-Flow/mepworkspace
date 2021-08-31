@@ -44,10 +44,16 @@
               (focusout)="onAssemblyDescriptionEndEdit()"
             >
             </textarea>
-            <div class="theme-input-error-message" *ngIf="assemblyDescriptionControl.errors && assemblyDescriptionControl.errors.required">
+            <div
+              class="theme-input-error-message"
+              *ngIf="assemblyDescriptionControl.errors && assemblyDescriptionControl.errors.required"
+            >
               {{ t('descriptionRequired') }}
             </div>
-            <div class="theme-input-error-message" *ngIf="isAssemblyDescriptionUniqueError && !assemblyDescriptionControl.errors">
+            <div
+              class="theme-input-error-message"
+              *ngIf="isAssemblyDescriptionUniqueError && !assemblyDescriptionControl.errors"
+            >
               {{ t('assemblyDescriptionNotUnique') }}
             </div>
           </div>
@@ -106,6 +112,7 @@
             [measureTypeTitle]="t(estimateLineItem?.isAssembly ? 'assemblyIs' : 'itemIs')"
             [measureTypeDisabled]="estimateLineItem?.isAssembly"
             [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
+            [allowZeroQuantity]="!estimateLineItem?.isAssembly"
             (quantityEdited)="onQuantityEdited($event)"
             (quantityCleared)="onQuantityCleared()"
             (measureTypeChanged)="onMeasureTypeChanged($event)"
