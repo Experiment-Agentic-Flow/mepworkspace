@@ -4,18 +4,18 @@ import { ProjectsGridConfig } from './configuration/projects-grid.config';
 import { BusyDirective } from '@hcworkspace/utils-common';
 import { ProjectsComponent } from './projects.component';
 import { MockComponent } from 'ng-mocks';
-import { CreateProjectComponent } from '../../components/create-project/create-project.component';
+import { ManageProjectComponent } from '../../components/manage-project/manage-project.component';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { BehaviorSubject, of } from 'rxjs';
+import { of } from 'rxjs';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { StateService } from '../../application-services/state.service';
-import { getTestScheduler, cold } from 'jasmine-marbles';
+import { ProjectModel } from '@hcworkspace/hcui/projects/model';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
   let fixture: ComponentFixture<ProjectsComponent>;
-  
+
   const stateServiceStub = <any>{
    accountId$: of("ACC_123456")
   }
@@ -126,7 +126,7 @@ describe('ProjectsComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [
         ProjectsComponent,
-        MockComponent(CreateProjectComponent),
+        MockComponent(ManageProjectComponent),
         MockComponent(BusyDirective),
         MockComponent(MEPGridComponent),
       ],
@@ -218,10 +218,12 @@ describe('ProjectsComponent', () => {
   });
 
   describe('DropDownButton Toolbar Item', () => {
-    it('Project item should set isCreateProjectPopupVisible to true', () => {
-      component.isCreateProjectPopUpVisible = false;
+    it('Project item should set isManageProjectPopupVisible to true', () => {
+      component.isManageProjectPopUpVisible = false;
+      component.isNewProject = false;
       component.gridOptions.toolbarOptions.items[2].items[0].itemClicked('test');
-      expect(component.isCreateProjectPopUpVisible).toEqual(true);
+      expect(component.isManageProjectPopUpVisible).toEqual(true);
+      expect(component.isNewProject).toEqual(true);
     });
 
     it('Estimate item should throw not implemented error', () => {
@@ -231,10 +233,59 @@ describe('ProjectsComponent', () => {
     });
   });
 
-  it('onCloseCreateProjectPopup sets isCreateProjectPopupVisible to false', () => {
-    component.isCreateProjectPopUpVisible = true;
-    component.onCloseCreateProjectPopup();
-    expect(component.isCreateProjectPopUpVisible).toEqual(false);
+  describe('Edit Toolbar Item', () => {
+    it('Edit item should call editProject to true', () => {
+      component.isManageProjectPopUpVisible = false;
+      const editSpy = spyOn(component, 'editProject');
+      const item = component.gridOptions.toolbarOptions.items.find(x => x.template === 'editAction');
+      item.itemClicked('test');
+      expect(editSpy).toHaveBeenCalled();
+    });
+  });
+
+  it('onCloseManageProjectPopup sets isManageProjectPopupVisible to false', () => {
+    component.isManageProjectPopUpVisible = true;
+    component.onCloseManageProjectPopup();
+    expect(component.isManageProjectPopUpVisible).toEqual(false);
+  });
+
+  describe('editProject', () => {
+    it('should set isNewProject to false and isManageProjectPopUpVisible to true', () => {
+      component.isManageProjectPopUpVisible = false;
+      component.isNewProject = true;
+
+      component.editProject();
+
+      expect(component.isManageProjectPopUpVisible).toBe(true);
+      expect(component.isNewProject).toBe(false);
+    });
+  });
+
+  describe('onProjectSelected', () => {
+    it('should do nothing if project is null', () => {
+      component.selectedProject = null;
+      component.onProjectSelected(null);
+
+      expect(component.selectedProject).toBe(null);
+    });
+
+    it('should do nothing if project length is 0', () => {
+      component.selectedProject = null;
+      const testProjectArray = [] as ProjectModel[];
+      component.onProjectSelected(testProjectArray);
+
+      expect(component.selectedProject).toBe(null);
+    });
+
+    it('should set selected project if project is not 0', () => {
+      component.selectedProject = null;
+      const testProjectArray = [{
+        id: 'testId'
+      }] as ProjectModel[];
+      component.onProjectSelected(testProjectArray);
+
+      expect(component.selectedProject.id).toEqual('testId');
+    });
   });
 
   describe('NgOninit', () => {

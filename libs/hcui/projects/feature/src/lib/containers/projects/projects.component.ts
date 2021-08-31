@@ -8,6 +8,8 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { ProjectsFacade } from  '@hcworkspace/hcui/projects/data-access';
+import { BehaviorSubject } from 'rxjs';
+import { ProjectModel } from '@hcworkspace/hcui/projects/model';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -20,9 +22,12 @@ export class ProjectsComponent implements OnInit {
   alive = true;
   hasProjects = true;
   gridOptions: MEPGridOptions;
-  isCreateProjectPopUpVisible: boolean;
+  isManageProjectPopUpVisible: boolean;
   isDataLoaded = false;
   isNewEstimatesFeatureEnabled = false;
+  isNewProject: boolean;
+  selectedProject: ProjectModel;
+  toolbarItemDisabled$ = new BehaviorSubject(true);
 
   constructor(
     private translocoService: TranslocoService,
@@ -43,6 +48,8 @@ export class ProjectsComponent implements OnInit {
   ngOnInit(): void {
     this.projectsFacade.allUserProjects$.subscribe((projects) => {
       this.gridOptions.dataSource = projects;
+      // update the toolbars when the grid refreshes
+      this.clearSelectedItem();
     })
   }
 
@@ -68,6 +75,10 @@ export class ProjectsComponent implements OnInit {
       },
       {
         ...defaultEditToolbarItem,
+        disableItem$: this.toolbarItemDisabled$,
+        itemClicked: (e) => {
+          this.editProject();
+        },
       },
      {
         ...defaultDropDownButtonItem,
@@ -78,7 +89,8 @@ export class ProjectsComponent implements OnInit {
             id: "projectMenuItem",
             text: this.getProjectText(),
             itemClicked: (e) => {
-              this.isCreateProjectPopUpVisible = true;
+              this.isNewProject = true;
+              this.isManageProjectPopUpVisible = true;
             }
           },
           {
@@ -109,7 +121,24 @@ export class ProjectsComponent implements OnInit {
     return this.translocoService.translate('projects.estimate');
   }
 
-  onCloseCreateProjectPopup() {
-    this.isCreateProjectPopUpVisible = false;
+  onCloseManageProjectPopup() {
+    this.isManageProjectPopUpVisible = false;
+  }
+
+  editProject() {
+    this.isNewProject = false;
+    this.isManageProjectPopUpVisible = true;
+  }
+
+  onProjectSelected(project: ProjectModel[]) {
+    if (project?.length > 0) {
+      this.selectedProject = project[0];
+      this.toolbarItemDisabled$.next(false);
+    }
+  }
+
+  clearSelectedItem() {
+    this.selectedProject = undefined;
+    this.toolbarItemDisabled$.next(true);
   }
 }
