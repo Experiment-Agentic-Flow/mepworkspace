@@ -16,15 +16,15 @@ export class MenuHomeConfig {
   }
 
   private getMenuItems() {
-    const attachmentsLink$ = this.licenseFacade.featureProjectAttachments$.pipe(
-      map((featureProjectAttachments) => {
-        return featureProjectAttachments ? [this.menuDefinition.attachments()] : [];
+    const projectsOrEstimatesLink$ = this.licenseFacade.featureProjects$.pipe(
+      map((featureProjects) => {
+        return featureProjects ? [this.menuDefinition.projects()] : [this.menuDefinition.estimates()];
       })
     );
 
-    this.menuOptions$ = attachmentsLink$.pipe(
-      map((attachments) => {
-        const menuTopItems: Menu[] = [].concat(this.menuDefinition.estimates(), attachments);
+    this.menuOptions$ = projectsOrEstimatesLink$.pipe(
+      map(([projectOrEstimates]) => {
+        const menuTopItems: Menu[] = [].concat(projectOrEstimates);
 
         const menuButtomItems: Menu[] = [];
         menuButtomItems.push(this.menuDefinition.myContent());
