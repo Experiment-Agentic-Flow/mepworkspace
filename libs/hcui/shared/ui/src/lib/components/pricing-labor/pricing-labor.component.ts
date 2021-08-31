@@ -25,7 +25,8 @@ export class PricingLaborComponent implements OnInit {
   priceDataSource: PriceDataSource[];
   laborDataSource: LaborDataSource[];
 
-  constructor() { }
+  constructor() { 
+  }
 
   ngOnInit() {
     this.updateDatasources();

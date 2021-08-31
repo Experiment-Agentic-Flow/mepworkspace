@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { TranslocoModule } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { DxPopupModule, DxScrollViewModule, DxContextMenuModule  } from 'devextreme-angular';
+import { DxPopupModule, DxScrollViewModule  } from 'devextreme-angular';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { CommonModule } from '@angular/common';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -25,7 +25,6 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
     DxPopupModule,
     FeatureToggleModule,
     DxScrollViewModule,
-    DxContextMenuModule,
     NgbTooltipModule
   ],
   declarations: [
