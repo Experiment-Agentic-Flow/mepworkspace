@@ -14,6 +14,7 @@ import {
   LaborUnits,
   MeasurementSystem,
 } from '@hcworkspace/hcui/estimates/data-access';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -51,6 +52,7 @@ export class ManageEstimateComponent implements OnInit {
   estimateViewModel: EstimateViewModel;
   newEstimate: boolean;
   popUpTitle: string;
+  isSpinnerVisible$: Observable<boolean>;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -64,6 +66,7 @@ export class ManageEstimateComponent implements OnInit {
       this.industry = companySettings.industry;
       this.region = companySettings.region;
     });
+    this.isSpinnerVisible$ = this.estimateFacade.isSpinnerVisible$;
   }
 
   ngOnInit(): void {
