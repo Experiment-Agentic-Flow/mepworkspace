@@ -20,7 +20,6 @@ import { SummaryRequestOptions } from '../models/summary-request-options';
 })
 export class EstimateLineItemSummaryService {
   private rollUpKeys = ['itemId', 'sizeString'];
-  private gridDataSourceConfig: { store: CustomStore; dataSource: DataSource };
 
   constructor(
     private httpClient: HttpClient,
@@ -48,10 +47,7 @@ export class EstimateLineItemSummaryService {
       onChanged: () => this.store.dispatch(new SummaryGridLoadSuccess()),
       filter: ['estimateId', '=', requestOptions.estimateId],
     });
-
-    this.gridDataSourceConfig = { store, dataSource };
-
-    return this.gridDataSourceConfig;
+    return { store, dataSource };
   }
 
   getNotifications(estimateId: string): Observable<SummaryNotification> {
