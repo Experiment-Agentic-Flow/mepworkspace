@@ -5,11 +5,12 @@
     [dragEnabled]="false"
     [closeOnOutsideClick]="false"
     [(visible)]="isPopUpVisible"
-    [title]="popUpTitle"
+    title="{{newEstimate ? t('estimates.createEstimate') : t('estimates.editEstimate')}}"
     [tabIndex]="-1"
     id="estimatePopup"
     [showCloseButton]="false"
     (onHidden)="closePopUp()"
+    (onShowing)="onShowing()"
     (onShown)="onShown()"
   >
     <dxi-toolbar-item toolbar="top" location="after">
