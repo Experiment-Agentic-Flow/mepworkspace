@@ -15,7 +15,7 @@ export class ProjectsFacade {
   connectLicenseId$ = this.store.select(projectsQuery.getConnectLicenseId)
   allUserProjects$ = this.store.select(projectsQuery.getAllProjects);
   createProjectStatus$ = this.store.select(projectsQuery.getCreateProjectStatus);
-  editProjectStatus$ = this.store.select(projectsQuery.getCreateProjectStatus);
+  editProjectStatus$ = this.store.select(projectsQuery.getEditProjectStatus);
 
   loadCustomerProjects() {
     this.store.dispatch(ProjectsActions.loadUserProjects());
