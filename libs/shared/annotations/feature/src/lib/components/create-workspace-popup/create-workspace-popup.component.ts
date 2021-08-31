@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { SessionStorageService } from '@hcworkspace/shared/storage/util';
@@ -44,7 +45,13 @@ export class CreateWorkspacePopupComponent implements OnInit {
       skip: false,
     });
 
-    this.scales$ = scalesService.scales$;
+
+    const calibratedScale = {
+      id: SCALE_TO_BE_CALIBRATED_ID,
+      name: translocoService.translate('canvas.calibratedScaleName'),
+    } as Scale;
+
+    this.scales$ = scalesService.scales$.pipe(map((scales) => [...scales, calibratedScale]));
   }
 
   ngOnInit(): void {
