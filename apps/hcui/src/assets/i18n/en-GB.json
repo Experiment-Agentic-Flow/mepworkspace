@@ -114,9 +114,11 @@
   },
   "projects": {
     "create": "Create",
+    "save": "Save",
     "project": "Project",
     "estimate": "Estimate",
     "createProject": "Create Project",
+    "editProject": "Edit Project",
     "projectNameLabel": "Name",
     "projectNamePlaceholder": "Enter name",
     "projectNameRequired": "Name is required",
@@ -126,8 +128,8 @@
     "endDate": "End Date",
     "dateDisplayFormat": "dd/MM/yyyy",
     "datePlaceholder": "dd/mm/yyyy",
-    "createProjectFailed": "Failed to save project",
-    "noProjects": "There are no Projects yet! Click \"Create\" to create your first Project"
+    "saveProjectFailed": "Failed to save project",
+    "noProjects": "There are no Projects yet! Click \"Create Project\" to create your first Project."
   },
   "menu": {
     "drawings": "Drawings",
@@ -909,6 +911,7 @@
       "arrow": "Arrow",
       "note": "Note",
       "highlighter": "Highlighter",
+      "freeHandHighlighter": "Freehand Highlighter",
       "count": "Count",
       "length": "Length",
       "currentDrawing": "Current Drawing",
