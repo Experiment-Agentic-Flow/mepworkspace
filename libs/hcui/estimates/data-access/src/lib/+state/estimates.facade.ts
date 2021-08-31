@@ -100,7 +100,7 @@ export class EstimatesFacade {
     this.store.dispatch(new SelectPhysicalDrawing(drawingId));
   }
 
-  deleteEstimate(id: string, isNewEstimatesFeatureEnabled: boolean) {
+  deleteEstimate(id: string, isNewEstimatesFeatureEnabled: boolean = false) {
     this.store.dispatch(new EstimateDelete(id, isNewEstimatesFeatureEnabled));
   }
 
