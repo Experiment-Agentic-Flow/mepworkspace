@@ -32,7 +32,7 @@ export class EstimateGridColumnDefinition {
     width: 400,
   });
   estimateId = createColumnOptions({
-    dataField: 'estimateId',
+    dataField: 'estimateid',
     caption: this.translocoService.translate('estimates.grid.estimateId'),
     cssClass: 'read-only-cell',
     allowSorting: false,
