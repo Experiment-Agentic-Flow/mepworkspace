@@ -114,9 +114,11 @@
   },
   "projects": {
     "create": "Create",
+    "save": "Save",
     "project": "Project",
     "estimate": "Estimate",
     "createProject": "Create Project",
+    "editProject": "Edit Project",
     "projectNameLabel": "Name",
     "projectNamePlaceholder": "Enter name",
     "projectNameRequired": "Name is required",
@@ -126,7 +128,7 @@
     "endDate": "End Date",
     "dateDisplayFormat": "MM/dd/yyyy",
     "datePlaceholder": "mm/dd/yyyy",
-    "createProjectFailed": "Failed to save project"
+    "saveProjectFailed": "Failed to save project"
   },
   "menu": {
     "drawings": "Drawings",
