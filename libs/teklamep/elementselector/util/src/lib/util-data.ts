@@ -230,7 +230,9 @@ export const shapesFittingsKeys: Map<string, string[]> = new Map([
 
 export const getShapes = (discipline: string, fitting: string): FilterItem[] => {
   const ventilationShapes =
-    pipeCategories.has(fitting) || ductCategories.has(fitting) ? [RoundShape, RectangularShape] : [...shapesFittings.keys()];
+    pipeCategories.has(fitting) || ductCategories.has(fitting)
+      ? [RoundShape, RectangularShape]
+      : [...shapesFittings.keys()];
   const pipingShapes = [RoundShape];
 
   const shapesList = discipline === Discipline.Piping ? pipingShapes : ventilationShapes;
@@ -247,7 +249,7 @@ export const getShape = (discipline: string, fitting: string): FilterItem => {
   if (discipline === Discipline.Ventilation) {
     shape = RectangularShape; // default case, example ventilation flowpathrect
     for (let [key, value] of shapesFittings) {
-      if (value.has(fitting.toLowerCase())) {
+      if (value.has(fitting)) {
         shape = key;
       }
     }
