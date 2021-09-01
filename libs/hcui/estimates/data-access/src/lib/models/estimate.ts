@@ -1,5 +1,6 @@
 import { Currency } from "@hcworkspace/utils-common";
 import { Region, PhysicalDrawing, DiscriminatorIndustry } from "@hcworkspace/data-models/estimate-models";
+import { WorkBreakdownTree } from "./workbreakdown-tree";
 
 export enum MeasurementSystem {
   UsScale = "US customary units (feet, inches)",
@@ -45,6 +46,7 @@ export interface Estimate {
   status: estimateStatus;
   contentLanguage: string;
   version?: number;
+  workBreakdownTreeList?: WorkBreakdownTree[];
 }
 
 // this model is used to bind the data to the edit and create estimate form
@@ -77,6 +79,7 @@ export class EstimateViewModel implements Estimate {
   status: estimateStatus;
   contentLanguage: string;
   version?: number;
+  workBreakdownTreeList?: WorkBreakdownTree[];
 }
 
 export class DuplicateEstimateViewModel {

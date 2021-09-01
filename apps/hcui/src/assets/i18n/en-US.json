@@ -107,14 +107,23 @@
       "name": "Name",
       "estimateId": "Estimate ID",
       "status": "Status",
-      "submitByDate": "Submit By Date"
-    }
+      "submitByDate": "Submit By Date",
+      "industry": "Industry",
+      "createdDate": "Created On",
+      "createdBy":"Created By",
+      "mechanical": "Mechanical",
+      "electrical": "Electrical"
+    },
+    "createEstimateError":"Failed to save estimate",
+    "deleteEstimateError":"Failed to delete estimate"
   },
   "projects": {
     "create": "Create",
+    "save": "Save",
     "project": "Project",
     "estimate": "Estimate",
     "createProject": "Create Project",
+    "editProject": "Edit Project",
     "projectNameLabel": "Name",
     "projectNamePlaceholder": "Enter name",
     "projectNameRequired": "Name is required",
@@ -123,7 +132,9 @@
     "startDate": "Start Date",
     "endDate": "End Date",
     "dateDisplayFormat": "MM/dd/yyyy",
-    "datePlaceholder": "mm/dd/yyyy"
+    "datePlaceholder": "mm/dd/yyyy",
+    "saveProjectFailed": "Failed to save project",
+    "noProjects": "There are no Projects yet! Click \"Create Project\" to create your first Project."
   },
   "menu": {
     "drawings": "Drawings",
@@ -681,9 +692,14 @@
     "addTakeoffButton": "Takeoff",
     "contextMenu": {
       "commit": "Commit",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "bringToFront": "Bring to Front",
+      "bringForward": "Bring Forward",
+      "sendBackward": "Send Backward",
+      "sendToBack": "Send to Back"
     },
     "drawingScale": {
+      "noScale": "No Scale",
       "noScaleSet": "No Scale Set",
       "isometricScaleName": "Not To Scale / Isometric",
       "meters": "Meter",
@@ -901,6 +917,7 @@
       "arrow": "Arrow",
       "note": "Note",
       "highlighter": "Highlighter",
+      "freeHandHighlighter": "Freehand Highlighter",
       "count": "Count",
       "length": "Length",
       "currentDrawing": "Current Drawing",
@@ -1284,11 +1301,6 @@
     "postalCode": "ZIP / Postal Code",
     "country": "Country",
     "siteNamePlaceholder": "Enter site name",
-    "addressLine1Placeholder": "Enter address line 1",
-    "addressLine2Placeholder": "Enter address line 2",
-    "cityPlaceholder": "Enter city",
-    "stateProvincePlaceholder": "Enter state / province / region",
-    "postalCodePlaceholder": "Enter ZIP / postal code",
     "failedLoadSites": "Failed to load sites",
     "failedSaveSite": "Failed to save the site",
     "failedDeleteSite": "Failed to delete the site",
@@ -1617,7 +1629,8 @@
   "itemQuantity": {
     "quantity": "Quantity",
     "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
-    "quantityPlaceholder": "Enter Quantity"
+    "quantityPlaceholder": "Enter Quantity",
+    "quantityZeroValidationMessage": "Quantity cannot be 0"
   },
   "pricingLabor": {
     "pricingAndLabor": "Pricing and Labor",
@@ -1708,6 +1721,7 @@
     "myContent": "My Content",
     "contacts": "Contacts",
     "sites": "Sites",
-    "attachments": "Attachments"
+    "attachments": "Attachments",
+    "projects": "Projects"
   }
 }

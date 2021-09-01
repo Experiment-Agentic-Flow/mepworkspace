@@ -3,6 +3,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DateFnsType } from '../../../models/date-fns-type';
 import { parse, toDate, isValid } from 'date-fns';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { IndustryCellTemplateComponent } from '../templates/industry-cell-template.component';
+import { StatusCellTemplateComponent } from '../templates/status-cell-template.component';
 
 @Injectable({
   providedIn: 'root',
@@ -41,18 +43,49 @@ export class EstimateGridColumnDefinition {
   status = createColumnOptions({
     dataField: 'status',
     caption: this.translocoService.translate('estimates.grid.status'),
+    customCellTemplate: {
+      templateName: 'statusTemplate',
+      component: StatusCellTemplateComponent,
+    },
     cssClass: 'read-only-cell',
     allowSorting: false,
     allowFiltering: false,
   });
   submitByDate = createColumnOptions({
-    dataField: 'createdDate',
+    dataField: 'dueDate',
     caption: this.translocoService.translate('estimates.grid.submitByDate'),
     cssClass: 'read-only-cell',
     dataType: 'date',
     format: this.dateFormatter,
     allowSorting: false,
     allowFiltering: false,
+  });
+  industry = createColumnOptions({
+    dataField: 'industry',
+    caption: this.translocoService.translate('estimates.grid.industry'),
+    customCellTemplate: {
+      templateName: 'industryTemplate',
+      component: IndustryCellTemplateComponent,
+    },
+    cssClass: 'read-only-cell',
+    allowSorting: false,
+    allowFiltering: false,
+  });
+  createdDate = createColumnOptions({
+    dataField: 'createdDate',
+    caption: this.translocoService.translate('estimates.grid.createdDate'),
+    cssClass: 'read-only-cell',
+    dataType: 'date',
+    format: this.dateFormatter,
+    allowSorting: false,
+    allowFiltering: false,
     sortOrder: 'desc',
+  });
+  createdBy = createColumnOptions({
+    dataField: 'estimatorName',
+    caption: this.translocoService.translate('estimates.grid.createdBy'),
+    cssClass: 'read-only-cell',
+    allowSorting: false,
+    allowFiltering: false,
   });
 }

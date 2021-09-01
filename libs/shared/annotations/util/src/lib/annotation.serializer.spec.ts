@@ -160,6 +160,20 @@ describe('AnnotationSerializer', () => {
         } as Annotation);
       });
     });
+
+    it('should set the highlighterPath property for free hand highlighter annotation', () => {
+      const result = annotationSerializer.groupRawShapes([
+        JSON.stringify({
+          id: 1,
+          path: [
+            ['M', 15.267, 45.785],
+            ['L', 742.359, 754.324, 985.759],
+          ],
+        }),
+      ]);
+
+      expect(result.annotations[0].highlighterPath).toEqual('[["M",15.267,45.785],["L",742.359,754.324,985.759]]');
+    });
   });
 
   describe('ungroup()', () => {
@@ -181,6 +195,17 @@ describe('AnnotationSerializer', () => {
         detailScaleMultiplier: 3,
         workspaceId: 'test-workspace-id',
       } as Annotation);
+    });
+
+    it('should set the path property for free hand highlighter annotation', () => {
+      const result = annotationSerializer.ungroup({
+        annotations: [{ id: '1', highlighterPath: '[["M",15.267,45.785],["L",742.359,754.324,985.759]]' }],
+      } as AnnotationGroup);
+
+      expect(result[0]['path']).toEqual([
+        ['M', 15.267, 45.785],
+        ['L', 742.359, 754.324, 985.759],
+      ]);
     });
   });
 });

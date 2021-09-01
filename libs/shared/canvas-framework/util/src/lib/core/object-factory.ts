@@ -31,12 +31,14 @@ export class ObjectFactory {
       fill: ActiveTool.properties.fill,
       baseFill: ActiveTool.properties.fill,
       stroke: ActiveTool.properties.stroke,
+      highlighterStroke: ActiveTool.properties.highlighterStroke,
       baseStroke: ActiveTool.properties.stroke,
       vertexStroke: ActiveTool.properties.vertexStroke,
       baseVertexStroke: ActiveTool.properties.vertexStroke,
       strokeWidth: ActiveTool.properties.strokeWidth,
+      highlighterWidth:  ActiveTool.properties.highlighterWidth,
       radius: ActiveTool.properties.radius ? ActiveTool.properties.radius : 2,
-      opacity: 1,
+      opacity:  ActiveTool.properties.opacity || 1,
       selectable: false,
       locked: false,
       apprentice: false,
@@ -241,15 +243,16 @@ export class ObjectFactory {
   /**
    * Applies style and options (with highlighter specific constraints) to the given path object.
    */
-  static buildHighlighterPath(pathObj: any, options: any) {
-    pathObj = this.buildPath(pathObj, options);
+  static buildHighlighterPath(pathObj: fabric.Path, options: any) {
+    const bundleOptions = this.buildProperties(options);
 
-    const color = Utilities.convertHexToRGBA(pathObj.stroke, StyleConstants.STYLE_OPTIONS.highlighterOpacity);
-    pathObj.stroke = color;
-    pathObj.baseStroke = color;
+    bundleOptions.left = pathObj.left;
+    bundleOptions.top = pathObj.top;
+    bundleOptions.fill = null;
+    bundleOptions.strokeWidth = bundleOptions.strokeWidth < 10 ? 10 : bundleOptions.strokeWidth;
+    bundleOptions.baseStroke = bundleOptions.highlighterStroke ? bundleOptions.highlighterStroke : bundleOptions.baseStroke;
 
-    const width = pathObj.strokeWidth < 10 ? 10 : pathObj.strokeWidth;
-    pathObj.strokeWidth = width;
+    Object.assign(pathObj, bundleOptions);
 
     return pathObj;
   }

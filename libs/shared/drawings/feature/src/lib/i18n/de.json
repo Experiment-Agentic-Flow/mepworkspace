@@ -46,6 +46,13 @@
     "uploadDrawing": "Zeichnung hochladen",
     "dateFormat": "dd.MM.yyyy",
     "search": "Suchen",
-    "drawingNameRequired": "Der Zeichnungsname ist erforderlich"
+    "drawingNameRequired": "Der Zeichnungsname ist erforderlich",
+    "drawingStatus": {
+      "none": "Keiner",
+      "inProgress": "In Bearbeitung",
+      "complete": "Abgeschlossen"
+    },
+    "editDrawingStatusError": "Fehler beim Aktualisieren des status auf "
+
   }
 }

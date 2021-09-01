@@ -42,7 +42,9 @@ const mockedState = {
   ],
   hangersOptionsLoaded: false,
   validSelection: false,
-  distributionPreferences: { equalDistances: false, distanceFromFitting: 0, tableId: '1' }
+  distributionPreferences: { equalDistances: false, distanceFromFitting: 0, tableId: '1' },
+  spinnerLabel: '',
+  spinnerVisible: false
 };
 
 describe('OptionsComponent', () => {

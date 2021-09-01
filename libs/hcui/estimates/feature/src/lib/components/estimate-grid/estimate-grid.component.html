@@ -1,12 +1,11 @@
 <div id="estimateGridContainer">
-  <mep-toolbar
-    id="actionToolBar"
-    [toolbarItems]="toolbarItems"
-    [toolbarHeight]="50"
-    (actionItemClicked)="onActionItemClicked($event)"
-  >
-  </mep-toolbar>
-  <mep-create-estimate (close)="onClosePopup()" [isPopUpVisible]="isCreateEstimatePopUpVisible"></mep-create-estimate>
+  <div id="createEstimateControl">
+    <mep-create-estimate
+      (close)="onClosePopup()"
+      [isPopUpVisible]="isCreateEstimatePopUpVisible"
+      [estimateViewModel]="estimateViewModel"
+    ></mep-create-estimate>
+  </div>
 
   <div class="estimate-grid-container mep-grid mep-grid-list" *transloco="let t; read: 'estimates'">
     <mep-grid id="estimateGrid" [gridOptions]="gridOptions"> </mep-grid>

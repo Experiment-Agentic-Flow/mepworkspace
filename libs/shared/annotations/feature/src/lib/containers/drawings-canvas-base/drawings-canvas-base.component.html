@@ -141,7 +141,7 @@
           <button id="button-cancel" class="t-button secondary-color" (click)="onDeleteTakeoffDialogHidden($event)">
             {{ 'cancel' | transloco }}
           </button>
-          <button id="button-delete" class="t-button danger-button" (click)="deleteAnnotations()">
+          <button id="buttonDeleteAnnotations" class="t-button danger-button" (click)="deleteAnnotations()">
             {{ d('deleteButton') }}
           </button>
         </div>
@@ -167,20 +167,4 @@
     (toggleCanvasRefresh)="toggleCanvasRefresh()"
   >
   </mep-canvas>
-
-  <!-- Canvas Context Menu [Commit/Cancel]-->
-  <dx-context-menu
-    [elementAttr]="{ id: 'context-menu' }"
-    [dataSource]="canvasContextMenuCommands"
-    [width]="128"
-    target="#canvas"
-    (onItemClick)="onItemClick($event)"
-    (onShowing)="onShowing($event)"
-  >
-    <div *dxTemplate="let e of 'item'">
-      <div class="menu-item">
-        <span id="{{ e.id }}">{{ e.text }}</span>
-      </div>
-    </div>
-  </dx-context-menu>
 </div>

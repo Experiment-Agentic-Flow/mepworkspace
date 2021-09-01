@@ -1,5 +1,3 @@
-import { TestBed } from '@angular/core/testing';
-import { EstimatesFacade } from './estimates.facade';
 import {
   LoadEstimate,
   SelectPhysicalDrawing,
@@ -13,17 +11,18 @@ import {
   LoadEstimates,
   ApiErrorEstimates,
   ClearSelectedEstimate,
-  ChangeLaborSavingStatus
+  ChangeLaborSavingStatus,
 } from './estimates.actions';
-
+import { Currency } from '@hcworkspace/utils-common';
+import { Estimate, draft, LaborUnits, DuplicateEstimateViewModel } from '../models';
+import { EstimatesFacade } from './estimates.facade';
 import { EstimatesState, EstimatePartialState } from './estimates.reducer';
+import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Store } from '@ngrx/store';
+import { TestBed } from '@angular/core/testing';
 import { estimatesQuery } from './estimates.selectors';
 import { of, EMPTY } from 'rxjs';
-import { Estimate, draft, LaborUnits, DuplicateEstimateViewModel } from '../models';
-import { Currency } from '@hcworkspace/utils-common';
-import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
-import { Store } from '@ngrx/store';
 
 describe('EstimatesFacade', () => {
   let facade: EstimatesFacade;
@@ -58,7 +57,7 @@ describe('EstimatesFacade', () => {
     selectedEstimateLoaded: false,
     estimateLaborChangeSaving: false,
     selectedPhysicalDrawingId: null,
-    estimatesNavigationList: {}
+    estimatesNavigationList: {},
   };
 
   beforeEach(() => {
@@ -325,17 +324,34 @@ describe('EstimatesFacade', () => {
     expect(action).toEqual(new FetchThumbNails(['estimateId']));
   });
 
-  it('createEstimate should dispatch a CreateEstimate action', () => {
+  it('createEstimate should dispatch a CreateEstimate action with isNewEstimatesFeatureEnabled default value(true)', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     const featureScheduleItems = false;
-    const isNewEstimatesFeatureEnabled = false;
-    facade.createEstimate(<Estimate>{ id: '1' }, featureScheduleItems, isNewEstimatesFeatureEnabled);
+    const isNewEstimatesFeatureEnabled = true;
+    facade.createEstimate(<Estimate>{ id: '1' }, featureScheduleItems);
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new CreateEstimate(<Estimate>{ id: '1' }, featureScheduleItems, isNewEstimatesFeatureEnabled));
+    expect(action).toEqual(
+      new CreateEstimate(<Estimate>{ id: '1' }, featureScheduleItems, isNewEstimatesFeatureEnabled)
+    );
   });
+
+  it('createEstimate should dispatch a CreateEstimate action with featureScheduleItems default value(true)', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    const featureScheduleItems = true;
+    const isNewEstimatesFeatureEnabled = true;
+    facade.createEstimate(<Estimate>{ id: '1' });
+
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(
+      new CreateEstimate(<Estimate>{ id: '1' }, featureScheduleItems, isNewEstimatesFeatureEnabled)
+    );
+  });
+
 
   it('editEstimate should dispatch a EditEstimate action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
@@ -370,6 +386,17 @@ describe('EstimatesFacade', () => {
     expect(action).toEqual(new EstimateDelete('1', isNewEstimatesFeatureEnabled));
   });
 
+  it('default deleteEstimate should dispatch a EstimateDelete action with newEstimates ff on false', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const isNewEstimatesFeatureEnabled = false;
+
+    facade.deleteEstimate('1');
+
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(new EstimateDelete('1', isNewEstimatesFeatureEnabled));
+  });
+
   it('duplicateEstimate should dispatch a DuplicateEstimate action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const isNewEstimatesFeatureEnabled = false;
@@ -378,7 +405,9 @@ describe('EstimatesFacade', () => {
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new DuplicateEstimate(<DuplicateEstimateViewModel>{ originalId: '1' }, isNewEstimatesFeatureEnabled));
+    expect(action).toEqual(
+      new DuplicateEstimate(<DuplicateEstimateViewModel>{ originalId: '1' }, isNewEstimatesFeatureEnabled)
+    );
   });
 
   it('should set visible status of create estimate popup', () => {

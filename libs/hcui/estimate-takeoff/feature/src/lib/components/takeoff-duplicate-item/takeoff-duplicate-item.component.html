@@ -44,11 +44,11 @@
           </div>
         </div>
         <mep-pricing-labor
-          [(priceLaborQuantity)]="priceLabor"
           [currencySymbol]="currencySymbol$ | async"
-          [showPriceLaborUnitColumn]="false"
-          [isTotalsCalculationsEnabled]="false"
           [editable]="false"
+          [isTotalsCalculationsEnabled]="!duplicateItem?.isAssembly"
+          [(priceLaborQuantity)]="priceLabor"
+          [showPriceLaborUnitColumn]="!duplicateItem?.isAssembly"
         ></mep-pricing-labor>
       </form>
     </ng-template>

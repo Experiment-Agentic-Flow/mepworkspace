@@ -10,7 +10,7 @@ import CallbackHandler from './core/callback-handler';
 import Connection from './core/connection';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
-import CursorEvents from './events/cursor';
+import CursorEventsHandler from './events/cursor-events.handler';
 import KeyboardEvents from './events/keyboard';
 import ObjectEvents from './events/object';
 import { FabricExtensionsAnnotationCanvas } from './extensions/fabric.extensions.annotation-canvas';
@@ -38,8 +38,12 @@ import { AnnotationToolsHandler } from './tools/tools.handler';
 
 describe('Canvas Manager', () => {
   let canvasManager: CanvasManager;
+  let cursorEventsHandler: CursorEventsHandler;
   beforeEach(() => {
-    canvasManager = new CanvasManager();
+    cursorEventsHandler = {
+      bindCursorEvents: jasmine.createSpy() as any,
+    } as CursorEventsHandler;
+    canvasManager = new CanvasManager(cursorEventsHandler);
 
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = new fabric.AnnotationCanvas('');
@@ -75,11 +79,9 @@ describe('Canvas Manager', () => {
 
     spyOn(CircleTool, 'bindToolCircle');
     spyOn(CrosshairMode, 'bindCrosshairMode');
-    spyOn(CursorEvents, 'bindCursorEvents');
 
     spyOn(FabricExtensionsService, 'initialize');
 
-    spyOn(HighlighterTool, 'bindToolHighlighter');
     spyOn(KeyboardEvents, 'bindKeyboardEvents');
     spyOn(LinkedViewTool, 'bindToolLinkedView');
     spyOn(ObjectEvents, 'bindObjectEvents');
@@ -148,7 +150,7 @@ describe('Canvas Manager', () => {
   describe('constructor', () => {
     it('should initialize fabric extensions', () => {
       (FabricExtensionsService.initialize as jasmine.Spy).calls.reset();
-      canvasManager = new CanvasManager();
+      canvasManager = new CanvasManager(cursorEventsHandler);
       expect(FabricExtensionsService.initialize).toHaveBeenCalledWith();
     });
   });
@@ -168,6 +170,7 @@ describe('Canvas Manager', () => {
         jasmine.any(PointGroupTool),
         jasmine.any(ConnectedLineTool),
         jasmine.any(PolygonWorkspaceTool),
+        jasmine.any(HighlighterTool),
       ]);
     });
   });

@@ -3,12 +3,13 @@ import { CommonModule } from '@angular/common';
 import { ProjectsComponent } from './containers/projects/projects.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { CreateProjectComponent } from './components/create-project/create-project.component';
+import { ManageProjectComponent } from './components/manage-project/manage-project.component';
 import { DxDateBoxModule, DxPopupModule, DxScrollViewModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ModifiedByCellTemplateComponent } from './containers/projects/configuration/grid-templates/modified-by-cell-template.component';
+import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @NgModule({
   imports: [
@@ -21,9 +22,10 @@ import { ModifiedByCellTemplateComponent } from './containers/projects/configura
     TranslocoModule,
     TranslocoLocaleModule.init(),
     FormsModule,
+    SharedUserInterfaceMepToolbarModule,
     ReactiveFormsModule
   ],
-  declarations: [ProjectsComponent, CreateProjectComponent, ModifiedByCellTemplateComponent],
+  declarations: [ProjectsComponent, ManageProjectComponent, ModifiedByCellTemplateComponent],
   exports: [
     ModifiedByCellTemplateComponent
   ]

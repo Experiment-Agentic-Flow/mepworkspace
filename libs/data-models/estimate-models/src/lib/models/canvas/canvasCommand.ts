@@ -117,7 +117,6 @@ export enum KEY_BINDING_ACTION {
 }
 
 export enum CANVAS_CALLBACK {
-  openContextMenuCallBack = 'openContextMenuCallBack',
   closeContextMenuCallBack = 'closeContextMenuCallBack',
   toolChangedCallBack = 'toolChangedCallBack',
   objectsSelectedCallBack = 'objectsSelectedCallBack',

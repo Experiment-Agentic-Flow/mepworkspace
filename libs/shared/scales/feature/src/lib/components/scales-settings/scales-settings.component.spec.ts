@@ -33,9 +33,7 @@ describe('ScalesSettingsComponent', () => {
           mode: ""
         },
         scrolling: {
-          showScrollbar: "",
-          mode: "",
-          rowRenderingMode: ""
+          showScrollbar: ""
         },
         remoteOperations: false,
         paging: {
@@ -95,12 +93,10 @@ describe('ScalesSettingsComponent', () => {
           mode: "cell"
         },
         scrolling: {
-          showScrollbar: "onHover",
-          mode: "virtual",
-          rowRenderingMode: "virtual"
+          showScrollbar: "onHover"
         },
         paging: {
-          pageSize: 25,
+          pageSize: 100,
           enabled: true
         },
         wordWrapEnabled: false,
@@ -137,13 +133,13 @@ describe('ScalesSettingsComponent', () => {
   });
 
   it('should assign scales data to gridOptions dataSource when region is UK', waitForAsync(() => {
-    const scalesFacade = TestBed.inject(ScalesFacade);    
+    const scalesFacade = TestBed.inject(ScalesFacade);
     scalesFacade.scales$ = of([{
       id: "132557", name: "1/39 = 1", screenLength: 1,
       screenLengthUoM: "Inches", drawingLength: 5,
       drawingUoM: null, category: "Metric"
     }])
-    
+
     const stateService = TestBed.inject(StateService);
     stateService.region$ = of('UK');
     const fixture = TestBed.createComponent(ScalesSettingsComponent);
@@ -330,4 +326,15 @@ describe('ScalesSettingsComponent', () => {
     });
   });
 
+  it('isMetric should return false if the length type is Feet or Inches', () => {
+    const lengthType = 'Feet';
+    const result = component.isMetric(lengthType);
+    expect(result).toBe(false);
+  });
+
+  it('isMetric should return true if the length type is Centimeters or Meters', () => {
+    const lengthType = 'Centimeters';
+    const result = component.isMetric(lengthType);
+    expect(result).toBe(true);
+  });
 });

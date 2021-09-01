@@ -1,5 +1,6 @@
 import { WbsStateApiService } from './module-services/wbs-state.service';
-import { ProjectsStateApiService } from './module-services/project-state.service';
+import { ProjectsDataAccessStateService } from './module-services/projects-data-access-state.service';
+import { ProjectsFeatureStateService } from './module-services/projects-feature-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
@@ -153,7 +154,8 @@ import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworksp
 import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
 import { wbsConfig } from './module-configs/wbs.config';
 import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
-import { ProjectsStateService as ProjectsStateServiceInterface } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsStateService as ProjectsDataAccessStateServiceInterface } from '@hcworkspace/hcui/projects/data-access';
+import { StateService as ProjectsFeatureStateServiceInterface } from '@hcworkspace/hcui/projects/feature';
 import { EstimateExportStateService as EstimateExportStateServiceInterface } from './module-services/estimate-export-state.service';
 import { StateService as EstimateExportStateService } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access';
@@ -190,6 +192,12 @@ import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/scales/feature';
+import { AttachmentsStateService } from './module-services/attachments-state.service';
+import {
+  StateService as AttachmentsStateServiceInterface,
+  HcuiAttachmentsFeatureModule,
+} from '@hcworkspace/hcui/attachments/feature';
+import { attachmentsConfig } from './module-configs/attachments.config';
 import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
 
 @NgModule({
@@ -235,6 +243,7 @@ import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-ac
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
     { provide: SitesStateServiceInterface, useExisting: SitesStateService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
+    { provide: AttachmentsStateServiceInterface, useExisting: AttachmentsStateService },
     {
       provide: ScheduleItemsNavigationService,
       useExisting: NavigationService,
@@ -270,8 +279,12 @@ import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-ac
       useExisting: WbsStateApiService,
     },
     {
-      provide: ProjectsStateServiceInterface,
-      useExisting: ProjectsStateApiService,
+      provide: ProjectsDataAccessStateServiceInterface,
+      useExisting: ProjectsDataAccessStateService,
+    },
+    {
+      provide: ProjectsFeatureStateServiceInterface,
+      useExisting: ProjectsFeatureStateService,
     },
     {
       provide: CanvasStateServiceInterface,
@@ -356,7 +369,8 @@ import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-ac
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     HcuiSharedFeatureModule.forRoot(sharedFeatureConfig),
-    SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig)
+    SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
+    HcuiAttachmentsFeatureModule.forRoot(attachmentsConfig)
   ],
   bootstrap: [WrapperAppComponent],
 })

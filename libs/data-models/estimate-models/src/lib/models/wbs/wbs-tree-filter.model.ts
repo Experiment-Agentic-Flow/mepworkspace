@@ -6,5 +6,5 @@ export interface WbsTreeFilter {
   region: Region;
   industry: DiscriminatorIndustry;
   tier: Tier;
-  treeName: string;
+  treeName?: string;
 }

@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SharedSitesUiModule, SiteDetailsComponent } from '@hcworkspace/shared/sites/ui';
+import { SharedSitesUiModule } from '@hcworkspace/shared/sites/ui';
 import { Route } from '@angular/router';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { SitesComponent } from './sites/sites.component';
@@ -18,15 +18,6 @@ export const sharedSitesFeatureRoutes: Route[] = [
   {
     path: '',
     component: SitesComponent,
-    pathMatch: 'full',
-    resolve: [SitesResolverService],
-    canActivate: [FeatureFlagGuard],
-    canDeactivate: [SharedCanDeactivateGuard],
-    data: { featureFlagGuard: { name: 'TruEst_ContractManagement', redirectTo: 'estimates' } }
-  },
-  {
-    path: 'details',
-    component: SiteDetailsComponent,
     pathMatch: 'full',
     resolve: [SitesResolverService],
     canActivate: [FeatureFlagGuard],

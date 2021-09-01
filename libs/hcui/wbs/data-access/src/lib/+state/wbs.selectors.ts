@@ -30,6 +30,14 @@ const getWbsByRegionTier = createSelector(
       : null
 );
 
+const getWbsByIndustryRegionTier = createSelector(
+  getWbsByRegionTier,
+  (wbsReferenceData: WbsReferenceData[], props: { region: string; industry: string; tier: Tier }) =>
+    wbsReferenceData
+      ? wbsReferenceData.filter((data) => data.industry === props.industry)
+      : null
+);
+
 //WBS forest
 const getForestId = createSelector(getWbsState, (state) => state.customerForest);
 
@@ -66,6 +74,7 @@ export const wbsQuery = {
   getAllWbsReferenceData,
   getWbsReferenceDataTree,
   getWbsByRegionTier,
+  getWbsByIndustryRegionTier,
   getForestId,
   getAdditionalTreesToCreate,
   getNodesLoaded,

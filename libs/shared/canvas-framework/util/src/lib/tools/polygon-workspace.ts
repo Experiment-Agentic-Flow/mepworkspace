@@ -23,6 +23,10 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
   }
 
   onMouseUp(event) {
+    if (event.e.button !== 0) {
+      return;
+    }
+
     if (!this.options.groupId) {
       this.options.groupId = ObjectUtils.generateGuid();
     }

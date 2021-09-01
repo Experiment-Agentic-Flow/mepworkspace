@@ -1,13 +1,17 @@
-import { EstimateDataService } from './../services/estimate-data.service';
-import { EstimatesFacade } from './estimates.facade';
-import { Injectable } from '@angular/core';
-import { Effect } from '@ngrx/effects';
+import { Action } from '@ngrx/store';
 import { DataPersistence } from '@nrwl/angular';
-import { combineLatest } from 'rxjs';
-import { map, mergeMap, mapTo } from 'rxjs/operators';
-import { EstimatesState } from './estimates.reducer';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Actions, createEffect, Effect, ofType } from '@ngrx/effects';
+import { EstimateDataService } from './../services/estimate-data.service';
 import { EstimateService } from '../services/estimate.service';
-
+import { EstimatesFacade } from './estimates.facade';
+import { EstimatesState } from './estimates.reducer';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+import { combineLatest, of } from 'rxjs';
+import { map, mergeMap, mapTo, switchMap, catchError } from 'rxjs/operators';
 import {
   LoadEstimates,
   EstimatesLoaded,
@@ -34,12 +38,9 @@ import {
   ChangeLaborSavingStatus,
   LaborUnitsChanged,
   RevertEditedEstimateLaborUnits,
+  EstimatesAction,
 } from './estimates.actions';
-import { HttpErrorResponse } from '@angular/common/http';
-import { ToastService } from '@hcworkspace/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Action } from '@ngrx/store';
+import { WorkBreakdownTree } from '../models';
 
 @Injectable()
 export class EstimatesEffects {
@@ -97,24 +98,38 @@ export class EstimatesEffects {
     },
   });
 
-  @Effect()
-  createEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.CreateEstimate, {
-    run: (action: CreateEstimate) => {
-      const service = action.isNewEstimatesFeatureEnabled
-        ? this.estimateDataService.createEstimate(action.payload)
-        : this.estimateService.createEstimate(action.payload, action.featureScheduleItems);
-      return service.pipe(
-        map((data) => {
-          return new EstimateCreated(data);
-        })
-      );
-    },
-    onError: (action: CreateEstimate, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'CreateEstimate');
-      return new EstimateCreateError(error);
-    },
-  });
+  createEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimatesActionTypes.CreateEstimate),
+      switchMap((action: CreateEstimate) => {
+        const serviceResult = action.isNewEstimatesFeatureEnabled
+          ? this.estimateDataService.createEstimate(action.estimate)
+          : this.estimateService.createEstimate(action.estimate, action.featureScheduleItems);
+        const estimateWbsTrees: WorkBreakdownTree[] = action.estimate.workBreakdownTreeList;
+
+        return serviceResult.pipe(
+          map((data) => {
+            if (estimateWbsTrees) {
+              //retain the reference color for each estimateWbsTree only in estimate state (not on server)
+              data.workBreakdownTreeList.forEach((wbsTree) => {
+                estimateWbsTrees.filter((x) => x.id === wbsTree.id).map((item) => (wbsTree.color = item.color));
+              });
+            }
+            return new EstimateCreated(data);
+          }),
+          catchError((error) => {
+            console.error('Error', error);
+            if (action.isNewEstimatesFeatureEnabled) {
+              this.toastService.error(this.translocoService.translate('estimates.createEstimateError'));
+            } else {
+              this.apiErrorRaise(error, 'CreateEstimate');
+            }
+            return of(new EstimateCreateError(error));
+          })
+        );
+      })
+    )
+  );
 
   @Effect()
   editEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimate, {
@@ -178,7 +193,11 @@ export class EstimatesEffects {
     },
     onError: (action: EstimateDelete, error) => {
       console.error('Error', error);
-      this.apiErrorRaise(error, 'EstimateDelete');
+      if (action.isNewEstimatesFeatureEnabled) {
+        this.toastService.error(this.translocoService.translate('estimates.deleteEstimateError'));
+      } else {
+        this.apiErrorRaise(error, 'CreateEstimate');
+      }
       return new EstimateDeleteError(error);
     },
   });
@@ -224,7 +243,8 @@ export class EstimatesEffects {
     private estimateService: EstimateService,
     private estimatesFacade: EstimatesFacade,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private actions$: Actions<EstimatesAction>
   ) {}
 
   errorMessage = { customText: '', error: '' };

@@ -107,14 +107,23 @@
       "name": "Name",
       "estimateId": "Offerten-ID",
       "status": "Status",
-      "submitByDate": "Termin für die Angebotseingabe"
-    }
+      "submitByDate": "Termin für die Angebotseingabe",
+      "industry": "Branche",
+      "createdDate": "Erstellt am",
+      "createdBy":"Erstellt von",
+      "mechanical": "Gebäudetechnik",
+      "electrical": "Elektro"
+    },
+    "createEstimateError":"Voranschlag konnte nicht gespeichert werden",
+    "deleteEstimateError":"Offerte konnte konnte nicht gelöscht werden"
   },
   "projects": {
     "create": "Erstellen",
+    "save": "Speichern",
     "project": "Projekt",
     "estimate": "Offerte",
     "createProject": "Projekt erstellen",
+    "editProject": "Projekt bearbeiten",
     "projectNameLabel": "Name",
     "projectNamePlaceholder": "Name eingeben",
     "projectNameRequired": "Name ist erforderlich",
@@ -123,7 +132,9 @@
     "startDate": "Startdatum",
     "endDate": "Enddatum",
     "dateDisplayFormat": "dd.MM.yyyy",
-    "datePlaceholder": "TT.MM.JJJJ"
+    "datePlaceholder": "TT.MM.JJJJ",
+    "saveProjectFailed": "Projekt konnte nicht gespeichert werden",
+    "noProjects": "Es sind noch keine Projekte vorhanden! Klicken Sie auf „Projekt erstellen“, um Ihr erstes Projekt zu erstellen"
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -681,9 +692,14 @@
     "addTakeoffButton": "Hinzufügen",
     "contextMenu": {
       "commit": "Übernehmen",
-      "cancel": "Abbrechen"
+      "cancel": "Abbrechen",
+      "bringToFront": "Nach vorne bringen",
+      "bringForward": "Vorwärts bringen",
+      "sendBackward": "Rückwärts senden",
+      "sendToBack": "Nach hinten senden"
     },
     "drawingScale": {
+      "noScale": "Kein Masstab",
       "noScaleSet": "Kein Massstab gesetzt",
       "isometricScaleName": "[Not To Scale / Isometric]",
       "meters": "Meter",
@@ -900,6 +916,7 @@
       "arrow": "Pfeil",
       "note": "Hinweis",
       "highlighter": "Textmarker",
+      "freeHandHighlighter": "Freihand-Highlighter",
       "count": "Anzahl",
       "length": "Länge",
       "currentDrawing": "Aktuelle Zeichnung",
@@ -1284,11 +1301,6 @@
     "postalCode": "PLZ / Postleitzahl",
     "country": "Land",
     "siteNamePlaceholder": "Name des Standorts eingeben",
-    "addressLine1Placeholder": "[Enter address line 1]",
-    "addressLine2Placeholder": "[Enter address line 2]",
-    "cityPlaceholder": "[Enter city]",
-    "stateProvincePlaceholder": "[Enter state / province / region]",
-    "postalCodePlaceholder": "[Enter ZIP / postal code]",
     "failedLoadSites": "Fehler beim Laden der Standorte",
     "failedSaveSite": "Fehler beim Speichern des Standorts",
     "failedDeleteSite": "Fehler beim Löschen des Standorts",
@@ -1617,7 +1629,8 @@
   "itemQuantity": {
     "quantity": "Menge",
     "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
-    "quantityPlaceholder": "Menge eingeben"
+    "quantityPlaceholder": "Menge eingeben",
+    "quantityZeroValidationMessage": "Die Menge kan niet 0 zijn"
   },
   "pricingLabor": {
     "pricingAndLabor": "Preisgestaltung und Arbeit",
@@ -1708,6 +1721,7 @@
     "myContent": "Meine Kataloge",
     "contacts": "Kontakte",
     "sites": "Standorte",
-    "attachments": "Anhänge"
+    "attachments": "Anhänge",
+    "projects": "Projekte"
   }
 }

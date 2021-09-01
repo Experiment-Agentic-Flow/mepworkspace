@@ -1,7 +1,3 @@
-import { Injectable } from '@angular/core';
-import { select, Store } from '@ngrx/store';
-import { EstimatesState } from './estimates.reducer';
-import { estimatesQuery } from './estimates.selectors';
 import {
   LoadEstimates,
   CreateEstimate,
@@ -15,11 +11,14 @@ import {
   FetchThumbNails,
   EditEstimateStatus,
   ClearSelectedEstimate,
-  ChangeLaborSavingStatus
+  ChangeLaborSavingStatus,
 } from './estimates.actions';
-import { Estimate, DuplicateEstimateViewModel } from '../models';
 import { BehaviorSubject } from 'rxjs';
-
+import { Estimate, DuplicateEstimateViewModel } from '../models';
+import { EstimatesState } from './estimates.reducer';
+import { Injectable } from '@angular/core';
+import { estimatesQuery } from './estimates.selectors';
+import { select, Store } from '@ngrx/store';
 @Injectable({
   providedIn: 'root',
 })
@@ -85,7 +84,7 @@ export class EstimatesFacade {
     this.store.dispatch(new FetchThumbNails(estimateIds));
   }
 
-  createEstimate(estimate: Estimate, featureScheduleItems: boolean, isNewEstimatesFeatureEnabled: boolean) {
+  createEstimate(estimate: Estimate, featureScheduleItems: boolean = true, isNewEstimatesFeatureEnabled: boolean = true) {
     this.store.dispatch(new CreateEstimate(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled));
   }
 
@@ -101,7 +100,7 @@ export class EstimatesFacade {
     this.store.dispatch(new SelectPhysicalDrawing(drawingId));
   }
 
-  deleteEstimate(id: string, isNewEstimatesFeatureEnabled: boolean) {
+  deleteEstimate(id: string, isNewEstimatesFeatureEnabled: boolean = false) {
     this.store.dispatch(new EstimateDelete(id, isNewEstimatesFeatureEnabled));
   }
 

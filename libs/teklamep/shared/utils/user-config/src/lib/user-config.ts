@@ -37,6 +37,8 @@ export class UserConfig {
   private static accessToken = UserConfig.stringEmpty;
   private static inputObjectName = UserConfig.stringEmpty;
   private static resultBoundObjectName: string;
+  private static useTopazV3: boolean;
+  private static isDisciplineGiven: boolean = false;
 
   static get StringEmpty(): string {
     return UserConfig.stringEmpty;
@@ -66,6 +68,14 @@ export class UserConfig {
     return UserConfig.resultBoundObjectName;
   }
 
+  static get IsDisciplineGiven(): boolean {
+    return UserConfig.isDisciplineGiven;
+  }
+
+  static get UseTopazV3(): boolean {
+    return UserConfig.useTopazV3;
+  }
+
   static setBoundObject(params: URL): string {
     this.getParametersFromURL(params);
     if (window[this.inputObjectName]) {
@@ -85,6 +95,7 @@ export class UserConfig {
     const e2eTrimbleId = 'e2etrimbleid';
     const e2eAccessToken = 'e2etoken';
     const openMode = 'openmode';
+    const topazV3 = 'usetopazv3';
 
     this.inputObjectName = params.searchParams.get(inputObjectParameter)
       ? params.searchParams.get(inputObjectParameter)
@@ -102,9 +113,13 @@ export class UserConfig {
       ? params.searchParams.get(e2eAccessToken)
       : undefined;
 
-    this.discipline = params.searchParams.get(this.wpfDisciplineUrlParam)
+    this.isDisciplineGiven = !!params.searchParams.get(this.wpfDisciplineUrlParam);
+
+    this.discipline = this.isDisciplineGiven
       ? params.searchParams.get(this.wpfDisciplineUrlParam).toString().toLowerCase()
       : Discipline.Piping.toLowerCase();
+
+    this.useTopazV3 = params.searchParams.get(topazV3) ? !!params.searchParams.get(topazV3) : false;
   }
 
   /**
@@ -115,17 +130,20 @@ export class UserConfig {
     const wpfAccessToken = 'accessToken';
     const wpfOpenModeUrlParam = 'openMode';
     const wpfResultBoundObjectName = 'resultBoundObjectName';
+    const wpfUseTopazV3 = 'useTopazV3';
 
     this.openMode =
       window[this.inputObjectName][wpfOpenModeUrlParam] && window[this.inputObjectName][wpfOpenModeUrlParam].toString()
         ? window[this.inputObjectName][wpfOpenModeUrlParam].toString().toLowerCase()
         : OpenMode.ForFlowpaths;
 
-    this.discipline =
-      window[this.inputObjectName][this.wpfDisciplineUrlParam] &&
-      window[this.inputObjectName][this.wpfDisciplineUrlParam].toString()
-        ? window[this.inputObjectName][this.wpfDisciplineUrlParam].toString().toLowerCase()
-        : Discipline.Piping.toLowerCase();
+    this.isDisciplineGiven =
+      !!window[this.inputObjectName][this.wpfDisciplineUrlParam] &&
+      !!window[this.inputObjectName][this.wpfDisciplineUrlParam].toString();
+
+    this.discipline = this.isDisciplineGiven
+      ? window[this.inputObjectName][this.wpfDisciplineUrlParam].toString().toLowerCase()
+      : Discipline.Piping.toLowerCase();
 
     this.accessToken = window[this.inputObjectName][wpfAccessToken]
       ? window[this.inputObjectName][wpfAccessToken]
@@ -138,6 +156,10 @@ export class UserConfig {
     this.resultBoundObjectName = window[this.inputObjectName][wpfResultBoundObjectName]
       ? window[this.inputObjectName][wpfResultBoundObjectName]
       : undefined;
+
+    this.useTopazV3 = window[this.inputObjectName][wpfUseTopazV3]
+      ? !!window[this.inputObjectName][wpfUseTopazV3]
+      : false;
   }
 
   /**

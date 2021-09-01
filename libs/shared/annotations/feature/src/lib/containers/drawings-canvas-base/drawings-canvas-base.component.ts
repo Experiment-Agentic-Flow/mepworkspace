@@ -102,12 +102,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   tools: Array<CanvasCommand>;
 
   /*Canvas*/
-  @Output() runEnded: EventEmitter<any> = new EventEmitter<any>();
+  @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK }>();
   @Output() canvasAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
-  @Output() canvasContextMenuItemClicked: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
-  @Input() canvasContextMenuCommands: { id: string; text: string; command: COMMAND }[];
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete = null;
@@ -509,8 +507,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(command);
   }
 
-  endRun = () => this.runEnded.emit();
-
   onNotifyUser(event: any) {
     if (!event) return;
     switch (event.name) {
@@ -519,7 +515,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.focusCalibratePaneInput();
         break;
       case CANVAS_CALLBACK.endRunCallBack:
-        this.endRun();
+        this.canvasCallback.emit(event);
+        break;
+      case CANVAS_CALLBACK.cancelRunCallBack:
+        this.canvasCallback.emit(event);
         break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         if (this.activeCommand) {
@@ -568,7 +567,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (isLinked) {
       if (options?.runEnded || options?.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
-        this.runEnded.emit();
+        this.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
         return;
       }
       this.updateLinkedAnnotationObjects(objects, groupCount);
@@ -623,15 +622,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.startCalibration();
         break;
     }
-  }
-
-  //context menu commands
-  onShowing(event) {
-    event.cancel = !this.isActiveTakeoff;
-  }
-
-  onItemClick(event) {
-    this.canvasContextMenuItemClicked.emit(event.itemData.command);
   }
 
   getDefaultKeybindings() {

@@ -39,15 +39,11 @@ describe('ObjectFactory', () => {
   describe('buildPolygonWorkspace()', () => {
     it('should set points on polygon workspace', () => {
       fabric.PolygonWorkspace = function (points, options) {
-        return Object.assign(
-          this,
-          options,
-          {
-            type: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
-            groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
-            points,
-          }
-        );
+        return Object.assign(this, options, {
+          type: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+          groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+          points,
+        });
       } as any;
 
       spyOn(ObjectFactory, 'getWorkspaceIndexedLabel').and.returnValue('Indexed Label 1');
@@ -61,6 +57,53 @@ describe('ObjectFactory', () => {
           label: 'Indexed Label 1',
         })
       );
+    });
+  });
+
+  describe('buildHighlighterPath()', () => {
+    let pathObject;
+
+    beforeEach(() => {
+      pathObject = {
+        type: 'path',
+        groupType: AnnotationsConstants.GROUP_TYPE.highlighter,
+      };
+    });
+
+    it('should set strokeWidth = 10 when it is < 10 in options', () => {
+      const options = {
+        strokeWidth: 5,
+      };
+      const result = ObjectFactory.buildHighlighterPath(pathObject, options);
+
+      expect(result.strokeWidth).toEqual(10);
+    });
+
+    it('should set strokeWidth from options', () => {
+      const options = {
+        strokeWidth: 15,
+      };
+      const result = ObjectFactory.buildHighlighterPath(pathObject, options);
+
+      expect(result.strokeWidth).toEqual(15);
+    });
+
+    it('should set baseStroke as options.highlighterStroke', () => {
+      const options = {
+        highlighterStroke: '#abc',
+      };
+      const result = ObjectFactory.buildHighlighterPath(pathObject, options);
+
+      expect((result as any).baseStroke).toEqual(options.highlighterStroke);
+    });
+
+    it('should set baseStroke as default options.baseStroke', () => {
+      const options = {
+        highlighterStroke: null,
+      };
+      const result = ObjectFactory.buildHighlighterPath(pathObject, options);
+
+      expect((result as any).baseStroke).toEqual(ObjectFactory.getDefaults().baseStroke);
     });
   });
 

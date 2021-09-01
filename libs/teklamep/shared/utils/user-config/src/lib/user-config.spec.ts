@@ -32,6 +32,7 @@ describe('UserConfig', () => {
           trimbleID: 'testTrimbleID',
           openMode: 'testOpenMode',
           discipline: 'testDiscipline',
+          useTopazV3: true,
         },
         'testToken',
         'testBoundObject',
@@ -39,6 +40,8 @@ describe('UserConfig', () => {
         'testopenmode',
         'testdiscipline',
         'inputObject',
+        true,
+        true,
       ],
       [
         null,
@@ -48,6 +51,8 @@ describe('UserConfig', () => {
         OpenMode.ForFlowpaths,
         Discipline.Piping.toLocaleLowerCase(),
         'inputObject',
+        false,
+        false,
       ],
       [
         {},
@@ -57,6 +62,8 @@ describe('UserConfig', () => {
         OpenMode.ForFlowpaths,
         Discipline.Piping.toLocaleLowerCase(),
         'inputObject',
+        false,
+        false,
       ],
       [
         {},
@@ -66,11 +73,23 @@ describe('UserConfig', () => {
         OpenMode.ForFlowpaths,
         Discipline.Piping.toLocaleLowerCase(),
         'wrongInputObjectName',
+        false,
+        false,
       ]
     )
     .it(
       'Set parameters',
-      (inputObject, accessToken, resultObject, trimbleId, openMode, discipline, inputObjectName) => {
+      (
+        inputObject,
+        accessToken,
+        resultObject,
+        trimbleId,
+        openMode,
+        discipline,
+        inputObjectName,
+        isDisciplineGiven,
+        useTopazV3
+      ) => {
         const params = new URL('http://test.com/');
         window[inputObjectName] = inputObject;
         params.searchParams.set('input_object_name', inputObjectName);
@@ -85,6 +104,8 @@ describe('UserConfig', () => {
         expect(UserConfig.OpenMode).toBe(openMode);
         expect(UserConfig.Discipline).toBe(discipline);
         expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
+        expect(UserConfig.IsDisciplineGiven).toBe(isDisciplineGiven);
+        expect(UserConfig.UseTopazV3).toBe(useTopazV3);
         expect(resultObjectName).toBe(resultObject);
 
         expect(UserConfig.StringEmpty).toEqual('');
@@ -132,4 +153,10 @@ describe('UserConfig', () => {
       UserConfig.setBoundObject(params);
       expect(UserConfig.AccessToken).toEqual(expectedAccessToken);
     });
+
+  using.cases([true, true], ['', false]).it('Set e2etoken from URL', (UseTopaV3, expectedTopaV3) => {
+    const params = new URL(`http://test.com/?usetopazv3=${UseTopaV3}`);
+    UserConfig.setBoundObject(params);
+    expect(UserConfig.UseTopazV3).toEqual(expectedTopaV3);
+  });
 });
