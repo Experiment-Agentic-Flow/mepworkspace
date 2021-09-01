@@ -30,16 +30,16 @@
       "tags": []
     },
     "takeoff": {
-      "tags": []
+      "tags": ["scope:legacy"]
     },
     "devextreme-test-doubles": {
       "tags": ["scope:shared", "type:util"]
     },
     "adminpicklist": {
-      "tags": []
+      "tags": ["scope:legacy"]
     },
     "ui-common": {
-      "tags": []
+      "tags": ["scope:legacy"]
     },
     "utils-common": {
       "tags": ["scope:shared", "type:util"]
@@ -48,31 +48,31 @@
       "tags": ["scope:shared"]
     },
     "luckinsmodule": {
-      "tags": []
+      "tags": ["scope:legacy"]
     },
     "content-data": {
-      "tags": []
+      "tags": ["scope:legacy"]
     },
     "canvas": {
-      "tags": []
+      "tags": ["scope:legacy"]
     },
     "mepfeature": {
-      "tags": []
+      "tags": ["scope:legacy"]
     },
     "ipaddress": {
       "tags": ["scope:shared", "type:util"]
     },
     "gainsight": {
-      "tags": []
+      "tags": ["scope:legacy"]
     },
     "schedule-items": {
-      "tags": []
+      "tags": ["scope:legacy"]
     },
     "estimate-models": {
       "tags": ["scope:shared", "type:model"]
     },
     "symbol-points": {
-      "tags": []
+      "tags": ["scope:legacy"]
     },
     "livecountcustomelements": {
       "tags": ["custom-elements"]

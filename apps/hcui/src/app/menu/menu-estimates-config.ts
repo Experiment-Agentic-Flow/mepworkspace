@@ -78,9 +78,16 @@ export class MenuEstimatesConfig {
       })
     );
 
-    this.menuOptions$ = combineLatest([drawingsLink$, systemsLink$, takeOffLink$, closeoutLink$, attachmentsLink$]).pipe(
-      map(([drawings, systems, takeoff, closeout, attachments]) => {
+    const projectsLink$ = this.licenseFacade.featureProjects$.pipe(
+      map((featureProjects) => {
+        return featureProjects ? [this.menuDefinition.projects(), this.menuDefinition.separator()] : [];
+      })
+    );
+
+    this.menuOptions$ = combineLatest([projectsLink$, drawingsLink$, systemsLink$, takeOffLink$, closeoutLink$, attachmentsLink$]).pipe(
+      map(([projects, drawings, systems, takeoff, closeout, attachments]) => {
         const menuTopItems: Menu[] = [].concat(
+          projects,
           this.menuDefinition.estimates(),
           attachments,
           this.menuDefinition.separator(),

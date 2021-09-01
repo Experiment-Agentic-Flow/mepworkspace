@@ -26,6 +26,7 @@ import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { Guid } from 'guid-typescript';
 import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
+import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -86,6 +87,21 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Output() notificationEvent: EventEmitter<any> = new EventEmitter<any>();
     @Output() dataChangedEvent: EventEmitter<any> = new EventEmitter<any>();
     @Output() toggleCanvasRefresh: EventEmitter<any> = new EventEmitter<any>();
+  }
+
+  @Component({ selector: 'mep-calbrate-drawing-pane', template: '' })
+  class MockMepCalibrateDrawingPaneComponent {
+    @Input() titleText: string;
+    @Input() messageText: string;
+    @Input() inputLabelText: string;
+    @Input() inputPlaceholderText: string;
+    @Input() cancelText: string;
+    @Input() submitText: string;
+    @Input() isInputRequired: boolean;
+    @Input() disableSubmit: boolean;
+    @Output() onCancel: EventEmitter<any> = new EventEmitter<any>();
+    @Output() onSubmit: EventEmitter<any> = new EventEmitter<any>();
+    @Output() inputChanged: EventEmitter<any> = new EventEmitter<any>();
   }
 
   beforeEach(async () => {
@@ -271,7 +287,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockCanvasToolbarComponent,
         DxPopupTestDoubleComponent,
         DxTemplateStubDirective,
-        MockComponent(CreateWorkspacePopupComponent)
+        MockComponent(CreateWorkspacePopupComponent),
+        MockComponent(CalibrateDrawingPaneComponent)
       ],
       imports: [TranslocoTestingModule],
       providers: [
@@ -793,8 +810,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.startCalibration();
         fixture.detectChanges();
 
-        const paneElement = fixture.debugElement.query(By.css('mep-calibrate-drawing-pane'));
-        expect(paneElement.properties['titleText']).toEqual('en.drawings.calibrate.title');
+        const paneElement = fixture.debugElement.query(By.directive(CalibrateDrawingPaneComponent));
+        expect(paneElement.componentInstance.titleText).toEqual('en.drawings.calibrate.title');
       });
 
       it('should set pane title for workspace calibration if pending', () => {
@@ -803,8 +820,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.startCalibration();
         fixture.detectChanges();
 
-        const paneElement = fixture.debugElement.query(By.css('mep-calibrate-drawing-pane'));
-        expect(paneElement.properties['titleText']).toEqual('en.drawings.calibrate.titleWorkspace');
+        const paneElement = fixture.debugElement.query(By.directive(CalibrateDrawingPaneComponent));
+        expect(paneElement.componentInstance.titleText).toEqual('en.drawings.calibrate.titleWorkspace');
       });
     });
 
@@ -1441,19 +1458,19 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('delete button clicked', () => {
-    it('should call deleteTakeoff with the estimateLIneItemId when delete is clicked', () => {
+    it('should call deleteTakeoff with the estimateLineItemId when delete is clicked', fakeAsync(() => {
       component.takeoffIdToDelete = '123456';
-      const buttonElement = fixture.debugElement.query(By.css('#deleteTakeoffItemDialog'));
+      component.isDeleteTakeoffDialogVisible = true;
+      fixture.detectChanges();
+      const buttonElement = fixture.debugElement.query(By.css('#buttonDeleteAnnotations'));
 
       spyOn(component.canvasAnnotationsDeleted, 'emit');
 
       buttonElement.triggerEventHandler('click', null);
-      fixture.detectChanges();
+      flush();
 
-      fixture.whenStable().then(() => {
-        expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalled();
-      });
-    });
+      expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalled();
+    }));
   });
 
   describe('onDeleteTakeoffDialogHidden', () => {

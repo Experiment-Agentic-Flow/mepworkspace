@@ -40,7 +40,6 @@ const validAuthentication = createSelector(getAuthenticated, expiration, (auth: 
   }
   const now = new Date();
   if (expires < now) {
-    console.log('Token has expired. Expires date ' + expires + '< now date ' + now);
     return false;
   } else {
     return true;
