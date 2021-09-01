@@ -1,5 +1,5 @@
 import { fabric } from 'fabric';
-import { Object } from 'fabric/fabric-impl';
+import { Object as FabricObject } from 'fabric/fabric-impl';
 import _ from 'lodash';
 import Config from '../config/config';
 import ActiveTool from '../+state/active-tool';
@@ -19,7 +19,7 @@ export default class Utilities {
    * Helper function to set a group of objects selection behavior
    * @param {objects} the objects to define selection behavior of.
    */
-  static setObjectsSelectionBehavior(objects: Object[]) {
+  static setObjectsSelectionBehavior(objects: FabricObject[]) {
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
         this.setObjectSelectionBehavior(objects[obj]);
@@ -368,7 +368,7 @@ export default class Utilities {
     );
   }
 
-  static setObjectSpecialStyle(object: any) {
+  static setObjectSpecialStyle(object: any, options?: any) {
     //TODO rethink this for supporting apps with different style reqs
     //inject style rules with canvas config?
     //Rules
@@ -380,34 +380,47 @@ export default class Utilities {
     //disconnected style is 1% visibility on the line and 5% on the circle
     //shadows are still displayed via self.renderShadow
 
-    if (object.type === 'text') return;
-
-    var objectStyles = readObjectStyles(object);
-
-    if (Config.renderShadows && objectStyles.isTakeoff && objectStyles.counted && !objectStyles.linked)
-      object.set('shadow', new fabric.Shadow(this.drawShadow(Config.UNLINKED_SHADOW)));
-    else object.set('shadow', null);
-
-    //takeoff
-    if (objectStyles.isTakeoff && !objectStyles.counted) {
-      //disconnected (uncounted) takeoff object
-      objectStyles.stroke = this.convertHexToRGBA(objectStyles.stroke, 0.01);
-      objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.fillOpacity);
-    } else if (objectStyles.isTakeoff && !objectStyles.linked) {
-      //unlinked takeoff object
-      objectStyles.stroke = this.convertHexToRGBA(objectStyles.stroke, StyleConstants.STYLE_OPTIONS.unlinkedOpacity);
-      objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.unlinkedOpacity);
+    if (!object || object.type === 'text' || !object.groupType) {
+      return;
     }
 
-    // non take off objects
-    if (
-      !objectStyles.isTakeoff &&
-      ((object.groupType !== 'arrow' && object.type === 'circle') ||
-        object.type === 'rectangleWorkspace' ||
-        object.type === 'polygonWorkspace' ||
-        object.type === 'rect' ||
-        object.type === 'polygon' ||
-        object.groupType === 'searchBox')
+    options = Object.assign(
+      {
+        renderShadows: Config.renderShadows,
+      },
+      options || {}
+    );
+
+    const objectStyles = readObjectStyles(object);
+
+    if (options.renderShadows && objectStyles.isTakeoff && objectStyles.counted && !objectStyles.linked) {
+      object.set('shadow', new fabric.Shadow(this.drawShadow(Config.UNLINKED_SHADOW)));
+    } else {
+      object.set('shadow', null);
+    }
+
+    if (objectStyles.isTakeoff) {
+      if (!objectStyles.counted) {
+        objectStyles.stroke = this.convertHexToRGBA(objectStyles.stroke, 0.01);
+        objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.circleOpacity);
+      } else if (!objectStyles.linked) {
+        objectStyles.stroke = this.convertHexToRGBA(objectStyles.stroke, StyleConstants.STYLE_OPTIONS.unlinkedOpacity);
+        objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.unlinkedOpacity);
+      }
+    } else if (object.groupType.toLowerCase().includes(AnnotationsConstants.GROUP_TYPE.highlighter)) {
+      objectStyles.strokeDashArray = null;
+      if (object.type === 'circle') {
+        objectStyles.fill = objectStyles.stroke;
+      } else {
+        objectStyles.fill = null;
+      }
+    } else if (
+      (object.type === 'circle' && object.groupType !== 'arrow') ||
+      object.type === 'rectangleWorkspace' ||
+      object.type === 'polygonWorkspace' ||
+      object.type === 'rect' ||
+      object.type === 'polygon' ||
+      object.groupType === 'searchBox'
     ) {
       objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.fillOpacity);
     }

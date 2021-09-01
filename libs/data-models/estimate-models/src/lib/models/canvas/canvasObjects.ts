@@ -92,6 +92,7 @@ export enum CANVAS_OBJECT_GROUP_TYPE {
   circle = 'circle',
   polygon = 'polygon',
   highlighterLine = 'highlighterLine',
+  highlighter = 'highlighter',
   arrowLine = 'arrowLine',
   calibrationLine = 'calibrationLine',
   connectedPolygon = 'connectedPolygon',
