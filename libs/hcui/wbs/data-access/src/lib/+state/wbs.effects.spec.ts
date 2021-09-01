@@ -1,5 +1,5 @@
 import { WbsConfig } from './../config/wbsConfig';
-import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of } from 'rxjs';
 import { WbsOrganizerService } from '../services/wbs.organizer.service';
@@ -18,7 +18,7 @@ import {
   Region,
   Tier,
   WbsNode,
-  WbsTreeFilter,
+  WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
 import { WbsFacade } from './wbs.facade';
 import { WbsStateService } from '../application-services/wbs-state.service';
@@ -604,7 +604,7 @@ describe('WbsEffects', () => {
       const estimationSettings: EstimationSettings = {
         wbsForestId: 'forestId99',
       };
-      const estimatesWbsTreeList = <any> [{
+      const estimatesWbsTreeList = <WorkBreakdownTree[]> [{
         id: 'treeId',
         name: 'WorkBreakdown',
         color: 'red'
@@ -615,7 +615,7 @@ describe('WbsEffects', () => {
       );
 
       spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(
-        of(<any>{ estimateWbsTreeList: estimatesWbsTreeList })
+        of(estimatesWbsTreeList)
       );
 
       const expectedNode: WbsNode = {
@@ -641,26 +641,32 @@ describe('WbsEffects', () => {
       const estimationSettings: EstimationSettings = {
         wbsForestId: 'forestId99',
       };
+      const estimateWbsTreeList = <WorkBreakdownTree[]>[];
       const wbsStateService = TestBed.inject(WbsStateService);
       spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
         of(<any>{ estimationSettings: estimationSettings,  region: 'UK', industry: DiscriminatorIndustry.Mechanical })
       );
       spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(
-        of(<any>{ estimateWbsTreeList: [] })
+        of(estimateWbsTreeList)
       );
       const industry = DiscriminatorIndustry.Mechanical;
       const region: Region = 'UK';
 
-      actions$ = hot('a', { a: WbsActions.prepareNodeCreation({ nodeName: 'nodeName' }) });
+      actions$ = of(WbsActions.prepareNodeCreation({ nodeName: 'nodeName' }));
 
       const translocoService = TestBed.inject(TranslocoService);
       const fakeError = `Reference data not found for region=${region} and industry=${industry}`;
       const translocoServiceSpy = spyOn(translocoService, 'translate').and.returnValue(fakeError);
 
       effects = TestBed.inject(WbsEffects);
-      expect(effects.prepareNodeCreation$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
+      let result = [];
+      effects.prepareNodeCreation$.subscribe((res) => {
+        result.push(res);
+      });
+
       expect(translocoServiceSpy).toHaveBeenCalledTimes(1);
       expect(logsFacadeSpy).toHaveBeenCalledWith(fakeError, 'error');
+      expect(result.length).toEqual(1);
     });
   });
 

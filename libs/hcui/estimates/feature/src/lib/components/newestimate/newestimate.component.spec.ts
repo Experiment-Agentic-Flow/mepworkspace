@@ -12,14 +12,13 @@ import { hot, cold } from 'jasmine-marbles';
 import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
-import { DiscriminatorIndustry, LocalesRecord, Region, ContentLanguage } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, LocalesRecord, Region, ContentLanguage, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import {
   Estimate,
   draft,
   EstimateViewModel,
   LaborUnits,
-  MeasurementSystem,
-  WorkBreakdownTree,
+  MeasurementSystem
 } from '@hcworkspace/hcui/estimates/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { By } from '@angular/platform-browser';

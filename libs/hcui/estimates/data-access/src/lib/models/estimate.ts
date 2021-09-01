@@ -1,6 +1,5 @@
 import { Currency } from "@hcworkspace/utils-common";
-import { Region, PhysicalDrawing, DiscriminatorIndustry } from "@hcworkspace/data-models/estimate-models";
-import { WorkBreakdownTree } from "./workbreakdown-tree";
+import { Region, PhysicalDrawing, DiscriminatorIndustry, WorkBreakdownTree } from "@hcworkspace/data-models/estimate-models";
 
 export enum MeasurementSystem {
   UsScale = "US customary units (feet, inches)",

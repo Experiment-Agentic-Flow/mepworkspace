@@ -1,7 +1,7 @@
 import { estimatesQuery } from './estimates.selectors';
 import { Currency } from '@hcworkspace/utils-common';
-import { DiscriminatorIndustry, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
-import { MeasurementSystem, Estimate, draft, LaborUnits, WorkBreakdownTree } from '../models';
+import { DiscriminatorIndustry, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, Estimate, draft, LaborUnits } from '../models';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';

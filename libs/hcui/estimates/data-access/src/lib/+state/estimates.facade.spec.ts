@@ -17,7 +17,7 @@ import { Currency } from '@hcworkspace/utils-common';
 import { Estimate, draft, LaborUnits, DuplicateEstimateViewModel } from '../models';
 import { EstimatesFacade } from './estimates.facade';
 import { EstimatesState, EstimatePartialState } from './estimates.reducer';
-import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Region, DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Store } from '@ngrx/store';
 import { TestBed } from '@angular/core/testing';
 import { estimatesQuery } from './estimates.selectors';
@@ -179,9 +179,15 @@ describe('EstimatesFacade', () => {
 
   describe('selectedEstimateWbsTreeList$', () => {
     it('should provide the selected estimate wbs tree list from state', () => {
+      const wbsTreeList = <WorkBreakdownTree[]>[{
+        color: 'red',
+        id: 'treeId',
+        name: 'WorkBreakdown'
+      }];
+      
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === estimatesQuery.getWbsTreeList) {
-          return of([<any>{ color: 'red', id: 'treeId', name: 'WorkBreakdown' }]);
+          return of(wbsTreeList);
         }
 
         return EMPTY;
@@ -194,7 +200,7 @@ describe('EstimatesFacade', () => {
         emits.push(val);
       });
 
-      expect(emits[0]).toEqual([{ color: 'red', id: 'treeId', name: 'WorkBreakdown' }]);
+      expect(emits[0]).toEqual(wbsTreeList);
     });
   });
 

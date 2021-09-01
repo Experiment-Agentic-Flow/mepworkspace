@@ -95,20 +95,23 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       withLatestFrom(
         this.estimatesFacade.selectedEstimateRegion$,
         this.estimatesFacade.selectedEstimateIndustry$,
-        this.estimatesFacade.selectedEstimateWbsTreeList$,
-        this.wbsFacade.customerForestId$
+        this.estimatesFacade.selectedEstimateWbsTreeList$
       ),
       takeWhile(() => this.alive),
-      switchMap(([_, region, industry, selectedEstimateWbsTreeList, forestId]) => {
-        const wbsReferenceData = <WbsReferenceData> {
-          treeId: selectedEstimateWbsTreeList[0].id,
-          treeName: selectedEstimateWbsTreeList[0].name,
-          region: region,
-          industry: industry,
-          forestId: forestId
-        }
+      switchMap(([_, region, industry, selectedEstimateWbsTreeList]) => {
+        return this.wbsFacade.getWbsReferenceDataByTreeId(selectedEstimateWbsTreeList[0].id).pipe(
+          map((wbsData) => {
+            const wbsReferenceData = <WbsReferenceData>{
+              treeId: selectedEstimateWbsTreeList[0].id,
+              treeName: selectedEstimateWbsTreeList[0].name,
+              region: region,
+              industry: industry,
+              forestId: wbsData.forestId,
+            };
 
-        return of(wbsReferenceData);
+            return wbsReferenceData;
+          })
+        );
       })
     );
     this.customerForest$ = this.wbsFacade.customerForestId$;
