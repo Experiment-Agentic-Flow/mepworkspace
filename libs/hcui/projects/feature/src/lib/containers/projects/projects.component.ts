@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
 import {
   defaultCreateToolbarItem,
@@ -9,10 +9,12 @@ import {
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
 import { BehaviorSubject } from 'rxjs';
 import { ProjectModel } from '@hcworkspace/hcui/projects/model';
 import { StateService } from '../../application-services/state.service';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-projects',
@@ -20,6 +22,8 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./projects.component.scss'],
 })
 export class ProjectsComponent implements OnInit {
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  
   alive = true;
   gridOptions: MEPGridOptions;
   hasProjects = false;
@@ -35,7 +39,8 @@ export class ProjectsComponent implements OnInit {
     private translocoService: TranslocoService,
     private projectsGridConfig: ProjectsGridConfig,
     private projectsFacade: ProjectsFacade,
-    private stateService: StateService
+    private stateService: StateService,
+    private confirmationDialog: ConfirmationDialog
   ) {
     this.configureGridOptions();
 
@@ -52,12 +57,15 @@ export class ProjectsComponent implements OnInit {
   ngOnInit(): void {
     this.projectsFacade.allUserProjects$.subscribe((projects) => {
       this.gridOptions.dataSource = projects;
-      if (projects?.length > 0) {
-        this.hasProjects = true;
-      }
-      // update the toolbars when the grid refreshes
-      this.clearSelectedItem();
+      this.hasProjects = projects?.length > 0;
     });
+
+    // this.projectsFacade.projectStatus$
+    // .pipe(filter((status) => status === ProjectStatus.DeleteProjectSuccess))
+    // .subscribe((_) => {
+    //   this.clearSelectedItem();
+    // });
+
   }
 
   ngOnDestroy() {
@@ -79,6 +87,10 @@ export class ProjectsComponent implements OnInit {
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
+        disableItem$: this.toolbarItemDisabled$,
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteProject(this.selectedProject);
+        },
       },
       {
         ...defaultEditToolbarItem,
@@ -96,6 +108,7 @@ export class ProjectsComponent implements OnInit {
         },
       },
 
+      ///////////////////////DO NOT DELETE /////////////////////////////////////////////////////////////
       //This will be reimplemented when creating an estimate from the project page is reintroduced
       // {
       //   ...defaultDropDownButtonItem,
@@ -124,6 +137,16 @@ export class ProjectsComponent implements OnInit {
     ];
   }
 
+  ///////////////////////DO NOT DELETE /////////////////////////////////////////////////////////////
+  //This will be reimplemented when creating an estimate from the project page is reintroduced
+  // getProjectText(): string {
+  //   return this.translocoService.translate('projects.project');
+  // }
+
+  // getEstimateText(): string {
+  //   return this.translocoService.translate('projects.estimate');
+  // }
+
   setToolbarItems() {
     this.toolbarItems = [
       createToolbarItem({
@@ -141,13 +164,7 @@ export class ProjectsComponent implements OnInit {
     return this.translocoService.translate('projects.createProject');
   }
 
-  // getProjectText(): string {
-  //   return this.translocoService.translate('projects.project');
-  // }
-
-  // getEstimateText(): string {
-  //   return this.translocoService.translate('projects.estimate');
-  // }
+  
 
   onCloseManageProjectPopup() {
     this.isManageProjectPopUpVisible = false;
@@ -163,6 +180,20 @@ export class ProjectsComponent implements OnInit {
     this.isManageProjectPopUpVisible = true;
   }
 
+  deleteProject(project: ProjectModel) {
+    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+      
+      deleteDialog.afterClosed$.subscribe(dialogResult => {
+        if (dialogResult) {
+          this.projectsFacade.deleteProject(project.id);
+          this.clearSelectedItem();
+          
+          
+          
+        }
+      });
+  }
+
   onProjectSelected(project: ProjectModel[]) {
     if (project?.length > 0) {
       this.selectedProject = project[0];
@@ -171,6 +202,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   clearSelectedItem() {
+    this.mepGrid?.dxGrid?.instance?.deselectAll();
     this.selectedProject = undefined;
     this.toolbarItemDisabled$.next(true);
   }

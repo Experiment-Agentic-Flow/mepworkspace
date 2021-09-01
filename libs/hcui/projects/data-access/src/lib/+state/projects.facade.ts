@@ -14,8 +14,7 @@ export class ProjectsFacade {
 
   connectLicenseId$ = this.store.select(projectsQuery.getConnectLicenseId)
   allUserProjects$ = this.store.select(projectsQuery.getAllProjects);
-  createProjectStatus$ = this.store.select(projectsQuery.getCreateProjectStatus);
-  editProjectStatus$ = this.store.select(projectsQuery.getEditProjectStatus);
+  projectStatus$ = this.store.select(projectsQuery.getProjectStatus);
 
   loadCustomerProjects() {
     this.store.dispatch(ProjectsActions.loadUserProjects());
@@ -31,5 +30,9 @@ export class ProjectsFacade {
 
   editProject(project){
     this.store.dispatch(ProjectsActions.editProject(project));
+  }
+
+  deleteProject(projectId){
+    this.store.dispatch(ProjectsActions.deleteProject(projectId));
   }
 }

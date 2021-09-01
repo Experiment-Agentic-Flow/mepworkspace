@@ -58,6 +58,21 @@ export const editProjectError = createAction (
   '[Projects] Edit Project Error'
 );
 
+export const deleteProject = createAction (
+  '[Projects] Delete Project',
+  (payload: string) => ({payload})
+);
+
+export const deleteProjectSuccess = createAction (
+  '[Projects] Delete Project Success',
+  (payload: string) => ({payload})
+);
+
+export const deleteProjectError = createAction (
+  '[Projects] Delete Project Error'
+);
+
+
 const projectsActions = union({
   loadUserProjects,
   loadUserProjectsSuccess,

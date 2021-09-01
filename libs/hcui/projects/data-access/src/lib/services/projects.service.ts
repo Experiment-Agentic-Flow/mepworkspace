@@ -27,6 +27,11 @@ export class ProjectsService implements OnDestroy {
     return this.httpClient.patch<any>(`${this.projectConfig.connectURI}/projects/${project.id}`, project);
   }
 
+  deleteProject(projectId: string) {
+    return this.httpClient.delete<any>(`${this.projectConfig.connectURI}/projects/${projectId}`);
+  }
+
+
   getUsersConnectLicenses(){
     return this.httpClient.get<any>(`${this.projectConfig.connectURI}/users/licenses`);
   }
