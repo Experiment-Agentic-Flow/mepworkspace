@@ -149,7 +149,9 @@ export class EstimatesEffects {
           ) {
             emits.push(new LaborUnitsChanged(action.payload, estimate.laborUnits));
           } else {
-            this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
+            if (!action.isNewEstimatesFeatureEnabled) {
+              this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
+            }
             emits.push(new ChangeLaborSavingStatus(false));
           }
           return emits;
