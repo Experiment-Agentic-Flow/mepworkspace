@@ -23,7 +23,7 @@ export class FiltersService {
         discipline === Discipline.Piping || currentShape.name === RoundShape ? pipeCategories : ductCategories;
       categoriesList = Array.from(categoriesMap.keys());
     } else {
-      categoriesList = util.shapes.get(currentShape.id);
+      categoriesList = util.shapesFittingsKeys.get(currentShape.id);
     }
 
     const defaultFitting = categoriesList[0];
