@@ -108,7 +108,11 @@
       "estimateId": "Numéro de l'offre",
       "status": "Statut",
       "submitByDate": "Date d'échéance de l'offre",
-      "createdDate": "Créé sur"
+      "industry": "Secteur industriel",
+      "createdDate": "Créé le",
+      "createdBy":"Créé par",
+      "mechanical": "CVS",
+      "electrical": "Électricité"
     },
     "createEstimateError":"Erreur lors de l'enregistrement de l'offre",
     "deleteEstimateError":"Erreur lors de la suppression de l'offre"

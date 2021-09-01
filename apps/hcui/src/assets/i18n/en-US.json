@@ -108,7 +108,11 @@
       "estimateId": "Estimate ID",
       "status": "Status",
       "submitByDate": "Submit By Date",
-      "createdDate": "Created On"
+      "industry": "Industry",
+      "createdDate": "Created On",
+      "createdBy":"Created By",
+      "mechanical": "Mechanical",
+      "electrical": "Electrical"
     },
     "createEstimateError":"Failed to save estimate",
     "deleteEstimateError":"Failed to delete estimate"
