@@ -27,7 +27,7 @@ export class AppPage {
   }
 
   getSelectionLabel() {
-    return element(by.className('selection-label'));
+    return element(by.className('dx-field'));
   }
 
   getPresetPresent() {

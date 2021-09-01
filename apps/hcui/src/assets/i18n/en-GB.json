@@ -696,6 +696,7 @@
       "sendToBack": "Send to Back"
     },
     "drawingScale": {
+      "noScale": "No Scale",
       "noScaleSet": "No Scale Set",
       "isometricScaleName": "Not To Scale / Isometric",
       "meters": "Metre",
@@ -914,6 +915,7 @@
       "arrow": "Arrow",
       "note": "Note",
       "highlighter": "Highlighter",
+      "freeHandHighlighter": "Freehand Highlighter",
       "count": "Count",
       "length": "Length",
       "currentDrawing": "Current Drawing",
@@ -1625,7 +1627,8 @@
   "itemQuantity": {
     "quantity": "Quantity",
     "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
-    "quantityPlaceholder": "Enter Quantity"
+    "quantityPlaceholder": "Enter Quantity",
+    "quantityZeroValidationMessage": "Quantity cannot be 0"
   },
   "pricingLabor": {
     "pricingAndLabor": "Pricing and Labour",
