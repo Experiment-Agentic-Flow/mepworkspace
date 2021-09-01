@@ -7,19 +7,19 @@ import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('ScalesService', () => {
-  let drawingsFacadeStub: DrawingsFacade = <any>{
+  const drawingsFacadeStub: DrawingsFacade = <any>{
     allCalibratedDrawingScales$: of([]),
     allScales$: of([]),
     selectedDrawing$: of(<any>{}),
   };
 
-  let scalesFacadeStub: ScalesFacade = <any>{
+  const scalesFacadeStub: ScalesFacade = <any>{
     scales$: of([]),
   };
-  let estimatesFacadeStub: EstimatesFacade = <any>{
+  const estimatesFacadeStub: EstimatesFacade = <any>{
     selectedEstimateMeasurementSystem$: of([]),
   };
-  let stateServiceStub: StateService = <any>{
+  const stateServiceStub: StateService = <any>{
     enableNewScales$: of(false),
 
   };
@@ -103,15 +103,16 @@ describe('ScalesService', () => {
     ];
 
     const newScalesMock$ = of(newScalesMock);
-
+    const drawingFacade = TestBed.inject(DrawingsFacade);
     beforeEach(() => {
-      drawingsFacadeStub.allScales$ = oldScalesMock$;
-      drawingsFacadeStub.allCalibratedDrawingScales$ = of(<any>[]);
+
+      drawingFacade.allScales$ = oldScalesMock$;
+      drawingFacade.allCalibratedDrawingScales$ = of(<any>[]);
     });
 
     it('should return old scales when the new scales feature flag is disabled', () => {
       stateServiceStub.enableNewScales$ = of(false);
-      drawingsFacadeStub.selectedDrawing$ = of(<any>{});
+      drawingFacade.selectedDrawing$ = of(<any>{});
       const subject = TestBed.inject(ScalesService);
       const emits = [];
       subject.scales$.subscribe(e => emits.push(e));
@@ -119,8 +120,9 @@ describe('ScalesService', () => {
     });
 
     it('should return the new scales when the new scales feature flag is enabled', () => {
-      stateServiceStub.enableNewScales$ = of(true);
-      drawingsFacadeStub.selectedDrawing$ = of(<any>{ scaleId: '132558', scale: <any>{ id: '132558' } });
+      const stateService = TestBed.inject(StateService);
+      stateService.enableNewScales$ = of(true);
+      drawingFacade.selectedDrawing$ = of(<any>{ scaleId: '132558', scale: <any>{ id: '132558' } });
       const subject = TestBed.inject(ScalesService);
       subject.allNewScales$ = newScalesMock$;
       const emits = [];

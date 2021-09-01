@@ -34,7 +34,6 @@ export class ScalesService {
     ]).pipe(
       distinctUntilChanged(),
       map(([oldScales, newScales, calibratedScales, drawing, isNewScalesFeatureEnabled]) => {
-        console.log(oldScales)
         if (!isNewScalesFeatureEnabled) {
           return [...oldScales];  //Remember: oldScales have calibrated scales in them!
         }
