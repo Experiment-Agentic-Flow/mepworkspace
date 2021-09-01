@@ -7,7 +7,7 @@ import { HangersState } from '../+state/hangers.reducer';
 import { Store } from '@ngrx/store';
 import { take } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
-import { getHangersState } from '../+state/hangers.selectors';
+import { getAccessToken, getHangersState } from '../+state/hangers.selectors';
 
 @Injectable()
 export class HangersTokenProvider extends TokenProvider {
@@ -18,10 +18,7 @@ export class HangersTokenProvider extends TokenProvider {
   public getToken(): string {
     let token: string = null;
 
-    this.store
-      .select(getHangersState)
-      .pipe(take(1))
-      .subscribe((s) => (token = s.accessToken));
+    this.store.select(getAccessToken).subscribe((accessToken) => (token = accessToken));
     return token;
   }
 }

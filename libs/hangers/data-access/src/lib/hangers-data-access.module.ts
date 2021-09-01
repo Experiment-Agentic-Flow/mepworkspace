@@ -14,10 +14,6 @@ import { DistributionComponent } from './components/distribution/distribution.co
 import { SelectionComponent } from './components/selection/selection.component';
 import { OptionsComponent } from './components/options/options.component';
 import { HangersShellComponent } from './components/hangers-shell/hangers-shell.component';
-import { HangersPrepareConfigurator } from './prepare/hangers-prepare-config';
-import { HangersPrepareResolver } from './prepare/hangers-prepare.resolver';
-import { HangersProgressConfigurator } from './progress/hangers-progress-configurator';
-import { HangersProgressResolver } from './progress/hangers-progress.resolver';
 import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button';
 import { HangersPrepareEffects } from './+state/hangers-prepare.effects';
 import { DistributionServiceClientModule } from './distribution-service-client.module';
@@ -62,7 +58,6 @@ import { HangersApplyModelEffects } from './+state/hangers-apply-model.effects';
     HangersShellComponent
   ],
   exports: [HangersShellComponent],
-  providers: [HangersPrepareConfigurator, HangersPrepareResolver, HangersProgressConfigurator, HangersProgressResolver],
 })
 export class HangersDataAccessModule {
   static forRoot(): ModuleWithProviders<DistributionServiceClientModule> {
