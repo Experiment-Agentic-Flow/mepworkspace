@@ -111,7 +111,7 @@ export class ProjectsEffects {
       ofType(ProjectsActions.deleteProject),
       switchMap(action => {
         return this.projectsService.deleteProject(action.payload).pipe(
-          map((project: Project) => ProjectsActions.deleteProjectSuccess(action.payload)),
+          map(() => ProjectsActions.deleteProjectSuccess(action.payload)),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('projects.deleteProjectFailed'));
             return of(ProjectsActions.deleteProjectError());
