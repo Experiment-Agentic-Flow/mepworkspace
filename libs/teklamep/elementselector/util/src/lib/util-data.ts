@@ -248,7 +248,7 @@ export const getShape = (discipline: string, fitting: string): FilterItem => {
   let shape = RoundShape; // default case, example piping flowpath
   if (discipline === Discipline.Ventilation) {
     shape = RectangularShape; // default case, example ventilation flowpathrect
-    for (let [key, value] of shapesFittings) {
+    for (const [key, value] of shapesFittings) {
       if (value.has(fitting)) {
         shape = key;
       }
