@@ -46,14 +46,19 @@ export class NewDrawingListComponent implements OnInit {
         return allDrawings.map(drawing => {
           return {
             ...drawing,
-            status: '',
             hasAnnotation: ''
           }
         })
       }),
     ).subscribe(allDrawings => {
       this.gridOptions.dataSource = allDrawings;
+       allDrawings.find((item) =>{
+        if(!item.scale){ 
+          item.scaleId = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
+        }
+      });
     });
+    
     this.scalesService.scales$.subscribe(scaleData => {
       this.scalesData = scaleData;
     }
@@ -79,6 +84,7 @@ export class NewDrawingListComponent implements OnInit {
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
+    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
   }
 
   onToolbarPreparing(e) {
@@ -93,7 +99,7 @@ export class NewDrawingListComponent implements OnInit {
       });
   }
 
-   onRowUpdating = (event) => {
+  onRowUpdating = (event) => {
     const updatePropertyName = Object.keys(event.newData)[0];
     if (updatePropertyName === 'name') {
       this.newDrawingName = event.newData[updatePropertyName];
@@ -104,10 +110,12 @@ export class NewDrawingListComponent implements OnInit {
       const previousValue = this.scalesData.find((item) => item.id === event.oldData[updatePropertyName]);
       const previousScale = event.key['scale'] == null ? selectedScale : previousValue;
       this.updateAnnotations(selectedScale, previousScale, event.key);
+    } else if (updatePropertyName === 'status') {
+      this.drawingsFacade.editDrawingStatus(event.key['id'], event.newData[updatePropertyName], event.oldData[updatePropertyName]);
     }
   };
 
-   onRowUpdated = (event) => {
+  onRowUpdated = (event) => {
     if (this.newDrawingName) {
       this.drawingsFacade.editDrawingName(event.data.id, this.newDrawingName, this.oldDrawingName);
       this.newDrawingName = undefined;
@@ -144,6 +152,12 @@ export class NewDrawingListComponent implements OnInit {
   updateEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
       this.stateService.updateEstimateItemsScale(drawingId, scaleMultiplier);
+    }
+  }
+
+  private onEditorPreparing(e: any) {
+    if (e.parentType === "dataRow" && (e.dataField === "status" || e.dataField === "scaleId")) {
+      e.editorOptions.searchEnabled = false;
     }
   }
 }

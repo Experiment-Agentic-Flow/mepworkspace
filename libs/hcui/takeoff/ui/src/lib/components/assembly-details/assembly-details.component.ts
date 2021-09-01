@@ -19,7 +19,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { map, takeWhile } from 'rxjs/operators';
+import { filter, map, takeWhile } from 'rxjs/operators';
 import { custom } from 'devextreme/ui/dialog';
 
 @Component({
@@ -68,12 +68,17 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     this.gridOptions.columns.find((column) => {
       return column.dataField === this.columnDefinitions.quantity.dataField;
     }).allowEditing = this.isCustomizeAssemblyEnabled;
-
-    this.deselectRow.pipe(takeWhile(() => this.isAlive)).subscribe((deselectRow) => {
-      if (deselectRow) {
-        this.mepGrid?.dxGrid?.instance.deselectAll();
-      }
-    });
+    
+    if (this.deselectRow) {
+      this.deselectRow
+        .pipe(
+          takeWhile(() => this.isAlive),
+          filter((shouldDeslectRow) => shouldDeslectRow)
+        )
+        .subscribe(() => {
+          this.mepGrid?.dxGrid?.instance.deselectAll();
+        });
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {

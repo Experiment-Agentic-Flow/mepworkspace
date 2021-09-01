@@ -12,6 +12,8 @@ export const PollDistributionProgress = createAction('[HangersStatus] PollDistri
 
 export const PollDistributionSuccess = createAction('[HangersStatus] PollDistributionSuccess');
 
+export const PollDistributionFinished = createAction('[HangersStatus] PollDistributionFinished');
+
 export const PollDistributionCanceled = createAction('[HangersStatus] PollDistributionCanceled');
 
 export const PollDistributionCanceledSuccess = createAction('[HangersStatus] PollDistributionCanceledSuccess');

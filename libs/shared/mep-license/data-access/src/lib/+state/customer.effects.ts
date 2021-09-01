@@ -32,7 +32,6 @@ export class CustomerEffects {
       );
     },
     onError: (action: LoadCustomer, error) => {
-      console.error('Error', error);
       return new CustomerLoadError(error);
     }
   });

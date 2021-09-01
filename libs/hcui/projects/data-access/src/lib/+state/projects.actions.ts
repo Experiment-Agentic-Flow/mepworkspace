@@ -44,11 +44,26 @@ export const createProjectError = createAction (
   '[Projects] Create Project Error'
 );
 
+export const editProject = createAction (
+  '[Projects] Edit Project',
+  (payload: Project) => ({payload})
+);
+
+export const editProjectSuccess = createAction (
+  '[Projects] Edit Project Success',
+  (payload: Project) => ({payload})
+);
+
+export const editProjectError = createAction (
+  '[Projects] Edit Project Error'
+);
+
 const projectsActions = union({
   loadUserProjects,
   loadUserProjectsSuccess,
   loadUserProjectsFailure,
   createProject,
+  editProject,
   setCustomersConnectLicenseId,
   setCustomersConnectLicenseIdSuccess,
   setCustomersConnectLicenseIdFailure

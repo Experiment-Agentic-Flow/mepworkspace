@@ -60,7 +60,7 @@
     }
   }
   ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row td{
-    padding: 0;
+    padding: 5px;
     height: 90px;
     .text-truncate{
       padding: 0 16px;
@@ -88,19 +88,18 @@
       height: 34px;
       &:hover, &:active {
         background-color: $col_blue_palest;
-        font-weight: 600;
+        font-weight: bold;
       }
   }
   .dx-list-item-selected{
     font-size:14px !important;
     background-color: $col_white !important;
     color: $col_blue !important;
-    font-weight: bold;
+    font-weight: $font-weight-semi-bold;
     &:hover, &:active{
       background-color: $col_white !important;
     }
   }
-  
 }
 
 ::ng-deep .dx-scrollview-content{

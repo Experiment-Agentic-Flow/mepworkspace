@@ -10,9 +10,7 @@ describe('Service: EstimateGridConfig', () => {
       translate() {},
     };
     TestBed.configureTestingModule({
-      providers: [EstimateGridConfig,
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-      ]
+      providers: [EstimateGridConfig, { provide: TranslocoService, useFactory: () => translocoServiceStub }],
     });
   });
 
@@ -20,7 +18,7 @@ describe('Service: EstimateGridConfig', () => {
     expect(service).toBeTruthy();
   }));
   it('should provide the right columns to Estimate grid', () => {
-    const dataFields = ['name', 'estimateid', 'status', 'createdDate'];
+    const dataFields = ['name', 'estimateid', 'status', 'dueDate', 'createdDate'];
     const config = TestBed.inject(EstimateGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
@@ -28,5 +26,4 @@ describe('Service: EstimateGridConfig', () => {
       expect(config.options.columns[index].dataField).toEqual(dataField);
     });
   });
-
 });

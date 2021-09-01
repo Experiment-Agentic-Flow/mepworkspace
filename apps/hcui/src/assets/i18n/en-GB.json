@@ -107,15 +107,19 @@
       "name": "Name",
       "estimateId": "Estimate ID",
       "status": "Status",
-      "submitByDate": "Submit By Date"
+      "submitByDate": "Submit By Date",
+      "createdDate": "Created On"
     },
-    "createEstimateError":"Failed to save estimate"
+    "createEstimateError":"Failed to save estimate",
+    "deleteEstimateError":"Failed to delete estimate"
   },
   "projects": {
     "create": "Create",
+    "save": "Save",
     "project": "Project",
     "estimate": "Estimate",
     "createProject": "Create Project",
+    "editProject": "Edit Project",
     "projectNameLabel": "Name",
     "projectNamePlaceholder": "Enter name",
     "projectNameRequired": "Name is required",
@@ -124,8 +128,9 @@
     "startDate": "Start Date",
     "endDate": "End Date",
     "dateDisplayFormat": "dd/MM/yyyy",
-    "datePlaceholder": "dd/mm/yyyy",    
-    "createProjectFailed": "Failed to save project"
+    "datePlaceholder": "dd/mm/yyyy",
+    "saveProjectFailed": "Failed to save project",
+    "noProjects": "There are no Projects yet! Click \"Create Project\" to create your first Project."
   },
   "menu": {
     "drawings": "Drawings",
@@ -689,6 +694,7 @@
       "sendToBack": "Send to Back"
     },
     "drawingScale": {
+      "noScale": "No Scale",
       "noScaleSet": "No Scale Set",
       "isometricScaleName": "Not To Scale / Isometric",
       "meters": "Metre",
@@ -907,6 +913,7 @@
       "arrow": "Arrow",
       "note": "Note",
       "highlighter": "Highlighter",
+      "freeHandHighlighter": "Freehand Highlighter",
       "count": "Count",
       "length": "Length",
       "currentDrawing": "Current Drawing",
@@ -1618,7 +1625,8 @@
   "itemQuantity": {
     "quantity": "Quantity",
     "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
-    "quantityPlaceholder": "Enter Quantity"
+    "quantityPlaceholder": "Enter Quantity",
+    "quantityZeroValidationMessage": "Quantity cannot be 0"
   },
   "pricingLabor": {
     "pricingAndLabor": "Pricing and Labour",
@@ -1709,6 +1717,7 @@
     "myContent": "My Content",
     "contacts": "Contacts",
     "sites": "Sites",
-    "attachments": "Attachments"
+    "attachments": "Attachments",
+    "projects": "Projects"
   }
 }

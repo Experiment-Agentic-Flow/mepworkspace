@@ -107,15 +107,19 @@
       "name": "Name",
       "estimateId": "Offerten-ID",
       "status": "Status",
-      "submitByDate": "Termin für die Angebotseingabe"
+      "submitByDate": "Termin für die Angebotseingabe",
+      "createdDate": "Erstellt am"
     },
-    "createEstimateError":"Voranschlag konnte nicht gespeichert werden"
+    "createEstimateError":"Voranschlag konnte nicht gespeichert werden",
+    "deleteEstimateError":"Offerte konnte konnte nicht gelöscht werden"
   },
   "projects": {
     "create": "Erstellen",
+    "save": "Speichern",
     "project": "Projekt",
     "estimate": "Offerte",
     "createProject": "Projekt erstellen",
+    "editProject": "Projekt bearbeiten",
     "projectNameLabel": "Name",
     "projectNamePlaceholder": "Name eingeben",
     "projectNameRequired": "Name ist erforderlich",
@@ -125,7 +129,8 @@
     "endDate": "Enddatum",
     "dateDisplayFormat": "dd.MM.yyyy",
     "datePlaceholder": "TT.MM.JJJJ",
-    "createProjectFailed": "Projekt konnte nicht gespeichert werden"
+    "saveProjectFailed": "Projekt konnte nicht gespeichert werden",
+    "noProjects": "Es sind noch keine Projekte vorhanden! Klicken Sie auf „Projekt erstellen“, um Ihr erstes Projekt zu erstellen"
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -690,6 +695,7 @@
       "sendToBack": "Nach hinten senden"
     },
     "drawingScale": {
+      "noScale": "Kein Masstab",
       "noScaleSet": "Kein Massstab gesetzt",
       "isometricScaleName": "[Not To Scale / Isometric]",
       "meters": "Meter",
@@ -906,6 +912,7 @@
       "arrow": "Pfeil",
       "note": "Hinweis",
       "highlighter": "Textmarker",
+      "freeHandHighlighter": "Freihand-Highlighter",
       "count": "Anzahl",
       "length": "Länge",
       "currentDrawing": "Aktuelle Zeichnung",
@@ -1618,7 +1625,8 @@
   "itemQuantity": {
     "quantity": "Menge",
     "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
-    "quantityPlaceholder": "Menge eingeben"
+    "quantityPlaceholder": "Menge eingeben",
+    "quantityZeroValidationMessage": "Die Menge kan niet 0 zijn"
   },
   "pricingLabor": {
     "pricingAndLabor": "Preisgestaltung und Arbeit",
@@ -1709,6 +1717,7 @@
     "myContent": "Meine Kataloge",
     "contacts": "Kontakte",
     "sites": "Standorte",
-    "attachments": "Anhänge"
+    "attachments": "Anhänge",
+    "projects": "Projekte"
   }
 }

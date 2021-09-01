@@ -1,0 +1,83 @@
+import { Injectable } from '@angular/core';
+import { ContentItem, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { Guid } from 'guid-typescript';
+import { combineLatest } from 'rxjs';
+import { map, switchMap, take } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class TakeoffContentService {
+  constructor(private estimateTakeoffFacade: EstimateTakeoffFacade, private stateService: StateService) {}
+
+  prepareContentForTakeoff(contentItemId: string, contentProviderKey: string) {
+    const contentProvider$ = this.stateService.contentProviders$.pipe(
+      take(1),
+      map((providers) => providers.find((provider) => provider.providerKey === contentProviderKey))
+    );
+
+    contentProvider$.pipe();
+    combineLatest([this.stateService.selectedEstimateId$, this.stateService.selectedDrawing$, contentProvider$])
+      .pipe(
+        take(1),
+        switchMap(([selectedEstimateId, selectedDrawing, contentProvider]) => {
+          return contentProvider.getContentDetails(contentItemId).pipe(
+            map((contentItem) => {
+              const drawingId = selectedDrawing === undefined ? selectedEstimateId : selectedDrawing.id;
+              const drawingName = selectedDrawing?.name;
+              const estimateLineItem = this.mapToEstimateLine(contentItem, selectedEstimateId, drawingId, drawingName);
+              estimateLineItem.children = contentItem.children?.map((component) =>
+                this.mapToEstimateLine(component, selectedEstimateId, drawingId, drawingName)
+              );
+              return { estimateLineItem, availableSizes: contentItem.availableSizes || [] };
+            })
+          );
+        })
+      )
+      .subscribe(({ estimateLineItem, availableSizes }) => {
+        this.estimateTakeoffFacade.setAvailableLineItemSizes(availableSizes);
+        this.estimateTakeoffFacade.setSelectedLineItem(estimateLineItem);
+      });
+  }
+
+  private mapToEstimateLine(contentItem: ContentItem, estimateId, drawingId = null, drawingName = null) {
+    const estimateLineItem: EstimateLineItem = {
+      id: Guid.create().toString(),
+      itemId: contentItem.itemId,
+      itemDescription: contentItem.itemDescription,
+      catalog: contentItem.catalog,
+      discountMultiplier: 1,
+      drawingId: drawingId,
+      drawingName: drawingName,
+      estimateId: estimateId,
+      itemType: contentItem.itemType,
+      labor: contentItem.laborHours,
+      manufacturer: contentItem.manufacturerName,
+      catalogNumber: contentItem.catalogNumber,
+      material: contentItem.materialName,
+      measureType: contentItem.measureType,
+      priceLaborUnit: contentItem.priceLaborUnit,
+      priceLaborUnitDisplayValue: !!contentItem.priceLaborUnit
+        ? `${contentItem.priceLaborUnit} ${contentItem.priceLaborUnitMeasure}`
+        : '',
+      quantity: contentItem.quantity ?? 0,
+      sizeString: contentItem.size,
+      sizes: [],
+      unitPrice: contentItem.unitPrice,
+      wbsMetadata: undefined,
+      isAssembly: contentItem.children?.length > 0,
+      // Calculated server side
+      laborTotal: 0,
+      netPrice: 0,
+      priceTotal: 0,
+    };
+
+    if (estimateLineItem.isAssembly && estimateLineItem.quantity === 0) {
+      estimateLineItem.quantity = undefined;
+    }
+
+    return estimateLineItem;
+  }
+}

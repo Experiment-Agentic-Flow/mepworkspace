@@ -18,7 +18,7 @@ import * as AnnotationsActions from './annotations.actions';
 import { AnnotationsService } from '../services/annotations.service';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsFacade } from './annotations.facade';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
 
 describe('AnnotationEffects', () => {
@@ -88,6 +88,7 @@ describe('AnnotationEffects', () => {
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: ToolsService, useValue: mockToolsService },
         provideMockActions(() => actions$),
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
 
@@ -352,6 +353,8 @@ describe('AnnotationEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById("groupid_489783") });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupById').and.returnValue(of(null));
+      const toastService = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastService, "success");
 
       effects = TestBed.inject(AnnotationsEffects);
 
@@ -377,12 +380,16 @@ describe('AnnotationEffects', () => {
     it('should call deleteAnnotationGroupById() and dispatch deleteAnnotationGroupByIdError when the service errors', () => {
       actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById("test") });
       annotationsService = TestBed.inject(AnnotationsService);
+      const toastService = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastService, "error");
+
       const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupById').and.returnValue(throwError("save error"));
 
       effects = TestBed.inject(AnnotationsEffects);
 
       expect(effects.deleteAnnotationGroupById$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdError() }));
       expect(serviceSpy).toHaveBeenCalledWith("test");
+      expect(toastSpy).toHaveBeenCalled();
     });
 
     it('should display an error toast message when the service errors', () => {
@@ -419,6 +426,8 @@ describe('AnnotationEffects', () => {
     it('should call updateAnnotationsOnScaleChange() and dispatch updateAnnotationScaleFailure when the service errors', () => {
       const mockDrawingId = 'drawing-id';
       const mockMultiplier = 0.5;
+      const toastService = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastService, "error");
       
       actions$ = hot('a', { a: AnnotationsActions.updateAnnotationScale(mockDrawingId, mockMultiplier) });
       annotationsService = TestBed.inject(AnnotationsService);
@@ -428,6 +437,7 @@ describe('AnnotationEffects', () => {
 
       expect(effects.updateAnnotationsForScaleChange$).toBeObservable(hot('a', { a: AnnotationsActions.updateAnnotationScaleFailure({ message: null }) }));
       expect(serviceSpy).toHaveBeenCalledWith(mockDrawingId, mockMultiplier);
+      expect(toastSpy).toHaveBeenCalled();
     });
   });
 

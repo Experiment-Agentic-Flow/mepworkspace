@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { combineLatest, Observable, of } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 import { DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { distinctUntilChanged, map } from 'rxjs/operators';
@@ -21,8 +22,8 @@ export class ScalesService {
     this.allNewScales$ = combineLatest([this.scalesFacade.scales$, this.estimatesFacade.selectedEstimateMeasurementSystem$]).pipe(
       map(([scales, measurementSystem]) => {
         return measurementSystem === MeasurementSystem.UsScale
-          ? scales.filter(scale => scale.scaleType !== 'Metric')
-          : scales.filter(scale => scale.scaleType !== 'Imperial')
+        ? scales.filter(scale => scale.scaleType !== ScaleType.Metric)
+        : scales.filter(scale => scale.scaleType !== ScaleType.Imperial)
       })
     );
     this.scales$ = combineLatest([

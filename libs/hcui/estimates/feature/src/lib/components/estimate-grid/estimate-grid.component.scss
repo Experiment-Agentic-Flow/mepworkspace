@@ -1,8 +1,11 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-::ng-deep #mainContent {
-  background-color: $col_white!important;
+::ng-deep
+  #estimatesActionToolBar
+  #createContainer.dx-template-wrapper.dx-item-content.dx-toolbar-item-content {
+  margin-right: 5px;
 }
+
 .estimate-grid-container {
   height: 100%;
   ::ng-deep.dx-datagrid-nodata {
