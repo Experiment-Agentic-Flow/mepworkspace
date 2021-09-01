@@ -46,6 +46,12 @@
     "uploadDrawing": "Télécharger un dessin",
     "dateFormat": "dd/MM/yyyy",
     "search": "Rechercher",
-    "drawingNameRequired": "Le nom du dessin est requis"
+    "drawingNameRequired": "Le nom du dessin est requis",
+    "drawingStatus": {
+      "none": "Aucun",
+      "inProgress": "En cours",
+      "complete": "Terminé"
+    },
+    "editDrawingStatusError": "Failed to update the drawing status to "
   }
 }

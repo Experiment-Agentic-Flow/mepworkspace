@@ -114,7 +114,8 @@
       "mechanical": "Gebäudetechnik",
       "electrical": "Elektro"
     },
-    "createEstimateError": "Voranschlag konnte nicht gespeichert werden"
+    "createEstimateError":"Voranschlag konnte nicht gespeichert werden",
+    "deleteEstimateError":"Offerte konnte konnte nicht gelöscht werden"
   },
   "projects": {
     "create": "Erstellen",
@@ -132,7 +133,8 @@
     "endDate": "Enddatum",
     "dateDisplayFormat": "dd.MM.yyyy",
     "datePlaceholder": "TT.MM.JJJJ",
-    "saveProjectFailed": "Projekt konnte nicht gespeichert werden"
+    "saveProjectFailed": "Projekt konnte nicht gespeichert werden",
+    "noProjects": "Es sind noch keine Projekte vorhanden! Klicken Sie auf „Projekt erstellen“, um Ihr erstes Projekt zu erstellen"
   },
   "menu": {
     "drawings": "Zeichnungen",
