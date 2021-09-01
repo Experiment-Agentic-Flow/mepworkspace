@@ -326,5 +326,23 @@ describe('DrawingService', () => {
 
       req.flush({ data: [] });
     });
-  })
+  });
+
+  describe('updateDrawingStatus', () => {
+    it('should send a patch request to replace drawing status', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
+      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+
+      const subject: DrawingsService = TestBed.inject(DrawingsService);
+      subject.updateDrawingStatus('drawing-1', 1).subscribe(drawings => { });
+
+      const req = httpTestingController.expectOne('http://service/drawings/drawing/drawing-1');
+      expect(req.request.method).toEqual('PATCH');
+      expect(req.request.body).toEqual([{ op: 'replace', path: '/status', value: 1 }]);
+
+      req.flush([]);
+    });
+  });
 })
