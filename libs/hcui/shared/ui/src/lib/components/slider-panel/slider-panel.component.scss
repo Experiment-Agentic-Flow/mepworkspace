@@ -44,7 +44,6 @@
   }
 }
 
-
 .side-panel {
   height: 100%;
   position: fixed;
@@ -58,13 +57,13 @@
 
   &-right {
     right: -400px;
-
+    
     &.open {
       right: 0;
     }
   }
   &-left {
-    left: -310px;
+    left: -400px;
 
     &.open {
       left: 0;

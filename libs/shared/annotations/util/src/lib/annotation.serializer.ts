@@ -12,6 +12,11 @@ export class AnnotationSerializer {
   private readonly GROUP_PROPERTY_KEYS: (keyof AnnotationGroup)[] = ['detailScaleMultiplier', 'workspaceId'];
 
   /**
+   * the path property of fabric.Path annotation
+   */
+  private readonly PATH_PROPERTY_KEY = 'path';
+
+  /**
    * Creates a partial annotation group from the given objects containing raw shapes (serialized fabric objects).
    * @param newTakeoffId if given, sets the takeoffId of every annotation
    */
@@ -57,6 +62,11 @@ export class AnnotationSerializer {
         annotation.takeoffId = newTakeoffId;
       }
 
+      // necessary for free hand highlighter
+      if (annotation[this.PATH_PROPERTY_KEY]) {
+        annotation.highlighterPath = JSON.stringify(annotation[this.PATH_PROPERTY_KEY]);
+      }
+
       return annotation;
     });
 
@@ -72,6 +82,12 @@ export class AnnotationSerializer {
       this.GROUP_PROPERTY_KEYS.forEach((key) => {
         annotationClone[key] = group[key];
       });
+
+      // necessary for free hand highlighter
+      if (annotationClone.highlighterPath) {
+        annotationClone[this.PATH_PROPERTY_KEY] = JSON.parse(annotationClone.highlighterPath);
+      }
+
       return annotationClone;
     });
     return result;
