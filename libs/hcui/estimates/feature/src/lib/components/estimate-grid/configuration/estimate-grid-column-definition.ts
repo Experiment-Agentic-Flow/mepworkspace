@@ -4,6 +4,7 @@ import { DateFnsType } from '../../../models/date-fns-type';
 import { parse, toDate, isValid } from 'date-fns';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { IndustryCellTemplateComponent } from '../templates/industry-cell-template.component';
+import { StatusCellTemplateComponent } from '../templates/status-cell-template.component';
 
 @Injectable({
   providedIn: 'root',
@@ -42,6 +43,10 @@ export class EstimateGridColumnDefinition {
   status = createColumnOptions({
     dataField: 'status',
     caption: this.translocoService.translate('estimates.grid.status'),
+    customCellTemplate: {
+      templateName: 'statusTemplate',
+      component: StatusCellTemplateComponent,
+    },
     cssClass: 'read-only-cell',
     allowSorting: false,
     allowFiltering: false,
