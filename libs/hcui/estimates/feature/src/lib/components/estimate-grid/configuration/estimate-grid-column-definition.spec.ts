@@ -2,6 +2,7 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { IndustryCellTemplateComponent } from '../templates/industry-cell-template.component';
+import { StatusCellTemplateComponent } from '../templates/status-cell-template.component';
 import { EstimateGridColumnDefinition } from './estimate-grid-column-definition';
 
 describe('EstimateGridColumnDefinition', () => {
@@ -76,6 +77,10 @@ describe('EstimateGridColumnDefinition', () => {
       propertyName: 'status',
       expected: {
         dataField: 'status',
+        customCellTemplate: {
+          templateName: 'statusTemplate',
+          component: StatusCellTemplateComponent,
+        },
         cssClass: 'read-only-cell',
         allowSorting: false,
         allowFiltering: false,
