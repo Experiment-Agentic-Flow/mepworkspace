@@ -46,14 +46,19 @@ export class NewDrawingListComponent implements OnInit {
         return allDrawings.map(drawing => {
           return {
             ...drawing,
-            status: '',
             hasAnnotation: ''
           }
         })
       }),
     ).subscribe(allDrawings => {
       this.gridOptions.dataSource = allDrawings;
+       allDrawings.find((item) =>{
+        if(!item.scale){ 
+          item.scaleId = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
+        }
+      });
     });
+    
     this.scalesService.scales$.subscribe(scaleData => {
       this.scalesData = scaleData;
     }
@@ -94,7 +99,7 @@ export class NewDrawingListComponent implements OnInit {
       });
   }
 
-   onRowUpdating = (event) => {
+  onRowUpdating = (event) => {
     const updatePropertyName = Object.keys(event.newData)[0];
     if (updatePropertyName === 'name') {
       this.newDrawingName = event.newData[updatePropertyName];
@@ -105,10 +110,12 @@ export class NewDrawingListComponent implements OnInit {
       const previousValue = this.scalesData.find((item) => item.id === event.oldData[updatePropertyName]);
       const previousScale = event.key['scale'] == null ? selectedScale : previousValue;
       this.updateAnnotations(selectedScale, previousScale, event.key);
+    } else if (updatePropertyName === 'status') {
+      this.drawingsFacade.editDrawingStatus(event.key['id'], event.newData[updatePropertyName], event.oldData[updatePropertyName]);
     }
   };
 
-   onRowUpdated = (event) => {
+  onRowUpdated = (event) => {
     if (this.newDrawingName) {
       this.drawingsFacade.editDrawingName(event.data.id, this.newDrawingName, this.oldDrawingName);
       this.newDrawingName = undefined;
@@ -149,7 +156,7 @@ export class NewDrawingListComponent implements OnInit {
   }
 
   private onEditorPreparing(e: any) {
-    if (e.parentType === "dataRow" && e.dataField === "scaleId") {
+    if (e.parentType === "dataRow" && (e.dataField === "status" || e.dataField === "scaleId")) {
       e.editorOptions.searchEnabled = false;
     }
   }

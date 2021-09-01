@@ -47,6 +47,12 @@
     "dateFormat": "dd/MM/yyyy",
     "search": "Rechercher",
     "drawingNameRequired": "Le nom du dessin est requis",
-    "noScaleSelected": "Aucune échelle sélectionnée"
+    "noScaleSelected": "Aucune échelle sélectionnée",
+    "drawingStatus": {
+      "none": "Aucun",
+      "inProgress": "En cours",
+      "complete": "Terminé"
+    },
+    "editDrawingStatusError": "Failed to update the drawing status to "
   }
 }

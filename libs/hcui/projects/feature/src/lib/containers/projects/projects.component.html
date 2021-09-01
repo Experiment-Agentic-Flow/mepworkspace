@@ -1,10 +1,28 @@
 <div class="projects-view-container" [mepBusy]="!isDataLoaded" mepBusySize="large" mepBusyPosition="centre">
   <mep-grid
-    *ngIf="hasProjects"
+    *ngIf="hasProjects; else showNoItems"
     id="projectsListsGrid"
     [gridOptions]="gridOptions"
     (selectedRowEvent)="onProjectSelected($event)"
   ></mep-grid>
+
+  <ng-template #showNoItems>
+    <mep-toolbar
+      id="actionToolBar"
+      [toolbarItems]="toolbarItems"
+      [toolbarHeight]="50"
+      (actionItemClicked)="onActionItemClicked($event)"
+    ></mep-toolbar>
+
+    <div *ngIf="!hasProjects" id="noItemsCardContainer">
+      <div id="noItemsCard">
+        <div id="noItemsMessage" *transloco="let t; read: 'projects'">
+          {{ t('noProjects') }}
+        </div>
+      </div>
+    </div>
+
+  </ng-template>
 </div>
 
 <div id="manageProjectContainer">
