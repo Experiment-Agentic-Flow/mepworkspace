@@ -58,6 +58,8 @@ export class DistributionComponent implements OnInit {
       this.tables = value;
       if (this.tables != null) {
         this.tables = value.slice().sort((a, b) => (a.presetName > b.presetName ? 1 : -1));
+      } else {
+        this.tables = []
       }
     });
   }

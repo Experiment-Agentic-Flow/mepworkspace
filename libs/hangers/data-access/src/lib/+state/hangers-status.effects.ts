@@ -27,13 +27,25 @@ export class HangersStatusEffects {
       map(([_, storeState]) => {
         if (storeState.progressStatus === 'Poll') {
           this.clientService.getDistributionStatus(storeState.sessionId).subscribe((status) => {
-            if (status === 'Succeeded') {
-              this.store$.dispatch(statusActions.PollDistributionSuccess());
-            } else if (status === 'InProgress' || status === 'Created') {
-              setTimeout(() => this.store$.dispatch(statusActions.PollDistributionStatus()), 500);
-            } else if (status === 'Failed') {
-              this.store$.dispatch(statusActions.PollDistributionCanceled());
+            switch(status){
+              case 'Succeeded':{
+                this.store$.dispatch(statusActions.PollDistributionSuccess());
+                break;
+              }
+              case 'InProgress':{
+                setTimeout(() => this.store$.dispatch(statusActions.PollDistributionStatus()), 500);
+                break;
+              }
+              case 'Created':{
+                setTimeout(() => this.store$.dispatch(statusActions.PollDistributionStatus()), 500);
+                break;
+              }
+              case 'Failed':{
+                this.store$.dispatch(statusActions.PollDistributionCanceled());
+                break;
+              }
             }
+            return statusActions.PollDistributionFinished();
           });
         } else {
           setTimeout(() => this.store$.dispatch(statusActions.PollDistributionStatus()), 500);

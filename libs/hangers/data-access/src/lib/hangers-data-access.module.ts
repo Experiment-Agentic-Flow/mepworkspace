@@ -21,7 +21,6 @@ import { HangersProgressResolver } from './progress/hangers-progress.resolver';
 import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button';
 import { HangersPrepareEffects } from './+state/hangers-prepare.effects';
 import { DistributionServiceClientModule } from './distribution-service-client.module';
-import { HangersTokenProvider } from './services/hangers-token-provider';
 import { HangerURLProvider } from './services/hangers-url-provider';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule ,ReactiveFormsModule} from '@angular/forms';
@@ -40,7 +39,7 @@ import { HangersApplyModelEffects } from './+state/hangers-apply-model.effects';
     TeklamepSharedButtonModule,
     EffectsModule.forFeature([HangersInitializeEffects, HangersPrepareEffects, HangersStatusEffects, HangersStartEffects, HangersApplyModelEffects]),
     StoreModule.forFeature(fromHangers.HANGERS_FEATURE_KEY, fromHangers.hangersReducer),
-    DistributionServiceClientModule.forRoot(HangersTokenProvider, HangerURLProvider),
+    DistributionServiceClientModule.forRoot(HangerURLProvider),
     BrowserModule,
     DxSelectBoxModule,
     DxTextBoxModule,

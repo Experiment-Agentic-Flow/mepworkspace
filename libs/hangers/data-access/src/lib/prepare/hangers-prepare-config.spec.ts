@@ -4,7 +4,7 @@
 
 import { HangersPrepareConfigurator } from './hangers-prepare-config';
 
-describe('SWPrepareConfigurator', () => {
+describe('PrepareConfigurator', () => {
   it('should create prepare configurator', () => {
     const configurator = new HangersPrepareConfigurator(null);
     expect(configurator).toBeTruthy();
