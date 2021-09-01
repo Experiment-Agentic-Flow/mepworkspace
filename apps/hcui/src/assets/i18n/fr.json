@@ -697,6 +697,7 @@
       "sendToBack": "Mettre en arrière-plan"
     },
     "drawingScale": {
+      "noScale": "Aucune échelle",
       "noScaleSet": "Aucune échelle définie",
       "isometricScaleName": "[Not To Scale / Isometric]",
       "meters": "Mètres",
@@ -914,6 +915,7 @@
       "arrow": "Flèche",
       "note": "Note",
       "highlighter": "Surligneur",
+      "freeHandHighlighter": "Surligneur à main levée",
       "count": "Nombre",
       "length": "Longueur",
       "currentDrawing": "Dessin actuel",
@@ -1625,7 +1627,8 @@
   "itemQuantity": {
     "quantity": "Quantité",
     "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
-    "quantityPlaceholder": "Saisir la quantité"
+    "quantityPlaceholder": "Saisir la quantité",
+    "quantityZeroValidationMessage": "Quantité ne peut pas être égale à 0"
   },
   "pricingLabor": {
     "pricingAndLabor": "Prix et Main-d'œuvre",
