@@ -105,7 +105,7 @@ export class UtilsService {
         const isFlowpath = OpenMode.ForFlowpaths === UserConfig.OpenMode;
 
         // getting the right categories map
-        let categoriessMap: Map<string, Property[]> = undefined;
+        let categoriessMap: Map<string, Property[]>;
         if (editDiscipline === Discipline.Piping) {
           categoriessMap = isFlowpath ? pipeCategories : pipeFittingsCategories;
         } else {
