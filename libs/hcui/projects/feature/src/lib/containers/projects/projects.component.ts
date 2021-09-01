@@ -74,55 +74,54 @@ export class ProjectsComponent implements OnInit {
     this.gridOptions.wordWrapEnabled = true;
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.toolbarOptions.visible = true;
-    (this.gridOptions.width = '100%'),
-      (this.gridOptions.columnResizingMode = 'nextColumn'),
-      (this.gridOptions.toolbarOptions.items = [
-        {
-          ...defaultDeleteToolbarItem,
+    this.gridOptions.width = '100%',
+    this.gridOptions.columnResizingMode = 'nextColumn',
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultDeleteToolbarItem,
+      },
+      {
+        ...defaultEditToolbarItem,
+        disableItem$: this.toolbarItemDisabled$,
+        itemClicked: (e) => {
+          this.editProject();
         },
-        {
-          ...defaultEditToolbarItem,
-          disableItem$: this.toolbarItemDisabled$,
-          itemClicked: (e) => {
-            this.editProject();
-          },
+      },
+      {
+        ...defaultCreateToolbarItem,
+        text: this.getCreateText(),
+        id: 'createButton',
+        itemClicked: (e) => {
+          this.createProject();
         },
-        {
-          ...defaultCreateToolbarItem,
-          text: this.getCreateText(),
-          id: 'createButton',
-          itemClicked: (e) => {
-            this.isNewProject = true;
-            this.isManageProjectPopUpVisible = true;
-          },
-        },
+      },
 
-        //This will be reimplemented when creating an estimate from the project page is reintroduced
-        // {
-        //   ...defaultDropDownButtonItem,
-        //   text: this.getCreateText(),
-        //   id: "createDropDownButton",
-        //   items: [
-        //     {
-        //       id: "projectMenuItem",
-        //       text: this.getProjectText(),
-        //       itemClicked: (e) => {
-        //         this.isNewProject = true;
-        //         this.isManageProjectPopUpVisible = true;
-        //       }
-        //     },
-        //     {
-        //       id: "estimateMenuItem",
-        //       text: this.getEstimateText(),
-        //       itemClicked: (e) => {
-        //        //e = {id: "estimate", text: "estimate"}
-        //        throw new Error('Method not implemented.');
-        //       }
-        //     }
+      //This will be reimplemented when creating an estimate from the project page is reintroduced
+      // {
+      //   ...defaultDropDownButtonItem,
+      //   text: this.getCreateText(),
+      //   id: "createDropDownButton",
+      //   items: [
+      //     {
+      //       id: "projectMenuItem",
+      //       text: this.getProjectText(),
+      //       itemClicked: (e) => {
+      //         this.isNewProject = true;
+      //         this.isManageProjectPopUpVisible = true;
+      //       }
+      //     },
+      //     {
+      //       id: "estimateMenuItem",
+      //       text: this.getEstimateText(),
+      //       itemClicked: (e) => {
+      //        //e = {id: "estimate", text: "estimate"}
+      //        throw new Error('Method not implemented.');
+      //       }
+      //     }
 
-        //   ]
-        // }
-      ]);
+      //   ]
+      // }
+    ];
   }
 
   setToolbarItems() {
@@ -132,8 +131,7 @@ export class ProjectsComponent implements OnInit {
         text: this.getCreateText(),
         id: 'createButton',
         itemClicked: (e) => {
-          this.isNewProject = true;
-          this.isManageProjectPopUpVisible = true;
+          this.createProject();
         },
       }),
     ] as MEPToolbarItem[];
@@ -153,6 +151,11 @@ export class ProjectsComponent implements OnInit {
 
   onCloseManageProjectPopup() {
     this.isManageProjectPopUpVisible = false;
+  }
+
+  createProject() {
+    this.isNewProject = true;
+    this.isManageProjectPopUpVisible = true;
   }
 
   editProject() {

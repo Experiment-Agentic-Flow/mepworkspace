@@ -307,6 +307,35 @@ describe('ProjectsComponent', () => {
     });
   });
 
+  describe('setToolbarItems', () => {
+
+    it('should call translate for create', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      component.setToolbarItems();
+
+      expect(translateSpy).toHaveBeenCalledWith('projects.createProject');
+    });
+
+    it('should call getCreateText on setToolbarItems call', () => {
+      const getSpy = spyOn(component, 'getCreateText');
+
+      component.setToolbarItems();
+
+      expect(getSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call createProject on itemClicked', () => {
+      const getSpy = spyOn(component, 'createProject');
+
+      component.setToolbarItems();
+      component.toolbarItems[0].itemClicked('test');
+
+      expect(getSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('NgOninit', () => {
     it('should get the AccountId from the users license and the call setCustomersConnectLicenseId on the projects facade', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
@@ -317,68 +346,36 @@ describe('ProjectsComponent', () => {
 
       expect(projectsFacadeSpy).toHaveBeenCalledWith("ACC_123456");
     });
-  });
 
-  describe('OnContentReady', () => {
-    it('should prepare no data text on content ready', fakeAsync(() => {
-      const grid = document.createElement('div');
-      const noDataDiv = document.createElement('div');
-      noDataDiv.className = 'dx-datagrid-nodata';
-      noDataDiv.innerHTML = 'noDataText';
-      grid.append(noDataDiv);
+    it('should set hasProjects to true if projects has a length greater than 0', () => {
+      component.hasProjects = false;
 
-      const noDataContainerDiv = document.createElement('div');
-      noDataContainerDiv.id = 'noDataContainer';
-      noDataContainerDiv.innerHTML = 'noDataText';
-      grid.append(noDataContainerDiv);
-
-      const contentReadyEventArgs = <any>{
-        component: {
-          element() {
-            return grid;
-          },
-        },
-      };
-      const service: ProjectsFacade = TestBed.inject(ProjectsFacade);
-      spyOnProperty(service, 'allUserProjects$').and.returnValue(of([]));
-
-      const fixture = TestBed.createComponent(ProjectsComponent);
       fixture.detectChanges();
+      component.ngOnInit();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+      expect(component.hasProjects).toBeTruthy();
+    });
+
+    it('should not set hasProjects to true if projects does not have a length greater than 0', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      spyOnProperty(projectsFacade, "allUserProjects$").and.returnValue(of([]));
+      component.hasProjects = false;
+
       fixture.detectChanges();
+      component.ngOnInit();
 
-      tick(200);
+      expect(component.hasProjects).toBeFalsy();
+    });
 
-      expect(noDataContainerDiv.innerText).toEqual('noDataText');
-    }));
+    it('should not set hasProjects to true if projects is null', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      spyOnProperty(projectsFacade, "allUserProjects$").and.returnValue(of(null));
+      component.hasProjects = false;
 
-    it('should not prepare no data text on content ready', fakeAsync(() => {
-      const grid = document.createElement('div');
-      const noDataDiv = document.createElement('div');
-      noDataDiv.className = 'dx-datagrid-nodata-demo';
-      noDataDiv.innerHTML = 'noDataText';
-      grid.append(noDataDiv);
-      const contentReadyEventArgs = <any>{
-        component: {
-          element() {
-            return grid;
-          },
-        },
-      };
-      const service: ProjectsFacade = TestBed.inject(ProjectsFacade);
-      spyOnProperty(service, 'allUserProjects$').and.returnValue(of(allUserProjects));
-
-      const fixture = TestBed.createComponent(ProjectsComponent);
       fixture.detectChanges();
+      component.ngOnInit();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
-
-      tick(100);
-
-      expect(fixture.debugElement.query(By.css('.dx-datagrid-nodata'))).toEqual(null);
-    }));
+      expect(component.hasProjects).toBeFalsy();
+    });
   });
 });
