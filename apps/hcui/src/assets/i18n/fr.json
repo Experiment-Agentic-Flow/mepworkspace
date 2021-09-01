@@ -110,7 +110,8 @@
       "submitByDate": "Date d'échéance de l'offre",
       "createdDate": "Créé sur"
     },
-    "createEstimateError":"Erreur lors de l'enregistrement de l'offre"
+    "createEstimateError":"Erreur lors de l'enregistrement de l'offre",
+    "deleteEstimateError":"Erreur lors de la suppression de l'offre"
   },
   "projects": {
     "create": "Créer",
@@ -128,7 +129,8 @@
     "endDate": "Date de fin",
     "dateDisplayFormat": "dd/MM/yyyy",
     "datePlaceholder": "jj/mm/aaaa",
-    "saveProjectFailed": "Erreur lors de l'enregistrement du projet"
+    "saveProjectFailed": "Erreur lors de l'enregistrement du projet",
+    "noProjects": "Il n'y a pas encore de projets! Cliquez sur «Créer un projet» pour créer votre premier projet"
   },
   "menu": {
     "drawings": "Dessins",
@@ -381,7 +383,7 @@
     "loadDrawings": "Erreur lors du chargement des dessins",
     "convertDrawing": "Erreur lors du traitement du dessin",
     "deleteDrawingError": "Erreur lors de la suppression du dessin:",
-    "editDrawingName": "Erreur lors de la mise à jour du nom du dessin en ",
+    "editDrawingName": "Erreur lors de la mise à jour de l'état du dessin en ",
     "editDrawingOrder": "Erreur lors de la mise à jour du dessin",
     "editDrawingScale": "Erreur lors de la mise à jour de l'échelle du dessin en ",
     "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en ",

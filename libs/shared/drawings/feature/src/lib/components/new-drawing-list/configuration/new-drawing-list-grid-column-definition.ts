@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { createColumnOptions, createRequiredRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { ThumbnailCellTemplateComponent } from '@hcworkspace/shared/drawings/ui';
-import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { ScalesService } from '../../../services/scales.service';
+import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { take } from 'rxjs/operators';
 
 @Injectable({
@@ -11,6 +11,11 @@ import { take } from 'rxjs/operators';
 })
 
 export class NewDrawingListGridColumnDefinition {
+  statusItems = [
+    { 'id': 0, 'value': this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none') },
+    { 'id': 1, 'value': this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress') },
+    { 'id': 2, 'value': this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete') }
+  ];
   scalesData: Array<Scale> = [];
   constructor(private translocoService: TranslocoService,
     private scalesService: ScalesService,
@@ -18,6 +23,8 @@ export class NewDrawingListGridColumnDefinition {
     this.scalesService.scales$.pipe(take(1)).subscribe((scaleData) => {
       this.scalesData = scaleData;
     })
+  
+    
   }
   get thumbnailPath(): MEPColumnOptions {
     return createColumnOptions({
@@ -31,7 +38,6 @@ export class NewDrawingListGridColumnDefinition {
       allowSorting: false
     });
   }
-
   get name(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'name',
@@ -51,7 +57,6 @@ export class NewDrawingListGridColumnDefinition {
       width: '25%'
     });
   }
-
   get hasAnnotation(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'hasAnnotation',
@@ -60,31 +65,30 @@ export class NewDrawingListGridColumnDefinition {
       allowSorting: false
     });
   }
-
   get status(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'status',
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.status'),
+      allowEditing: true,
+      showEditorAlways: true,
       cssClass: 'read-only-cell',
       width: '15%',
+      lookup: { dataSource: this.statusItems, displayExpr: 'value', valueExpr: 'id' },
       allowSorting: true
     });
   }
-
   get scale(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'scaleId',
-      showEditorAlways: true,
-      allowEditing: true,
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.scale'),
+      allowEditing: true,
+      showEditorAlways: true,
       cssClass: 'read-only-cell',
-      width: '15%',
-      allowSorting: true,
-      customizeText: (cellInfo: { value: number }) => this.setScaleValue(cellInfo.value),
-      lookup: { dataSource: this.scalesData, displayExpr: 'name', valueExpr: 'id' }
+      width: '20%',
+      lookup: { dataSource: this.scalesData, displayExpr: 'name', valueExpr: 'id' },
+      allowSorting: true
     });
   }
-
   get uploaded(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'createdDate',
@@ -92,15 +96,8 @@ export class NewDrawingListGridColumnDefinition {
       format: this.translocoService.translate('drawingsFeature.newDrawingList.dateFormat'),
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
       cssClass: 'read-only-cell',
-      width: '15%',
+      width: '10%',
       allowSorting: true
     });
-  }
-
-  setScaleValue(cellInfo) {
-    if (!cellInfo) {
-      cellInfo = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected')
-    }
-    return cellInfo
   }
 }
