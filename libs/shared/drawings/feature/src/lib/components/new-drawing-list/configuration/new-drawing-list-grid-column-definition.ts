@@ -74,6 +74,7 @@ export class NewDrawingListGridColumnDefinition {
   get scale(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'scaleId',
+      showEditorAlways: true,
       allowEditing: true,
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.scale'),
       cssClass: 'read-only-cell',
