@@ -128,7 +128,8 @@
     "endDate": "Date de fin",
     "dateDisplayFormat": "dd/MM/yyyy",
     "datePlaceholder": "jj/mm/aaaa",
-    "saveProjectFailed": "Erreur lors de l'enregistrement du projet"
+    "saveProjectFailed": "Erreur lors de l'enregistrement du projet",
+    "noProjects": "Il n'y a pas encore de projets! Cliquez sur «Créer un projet» pour créer votre premier projet"
   },
   "menu": {
     "drawings": "Dessins",
