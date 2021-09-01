@@ -46,6 +46,12 @@
     "uploadDrawing": "Upload Drawing",
     "dateFormat": "dd/MM/yyyy",
     "search": "Search",
-    "drawingNameRequired": "Drawing name is required"
+    "drawingNameRequired": "Drawing name is required",
+    "drawingStatus": {
+      "none": "None",
+      "inProgress": "In Progress",
+      "complete": "Complete"
+    },
+    "editDrawingStatusError": "Failed to update the drawing status to "
   }
 }

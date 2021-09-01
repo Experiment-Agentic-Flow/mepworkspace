@@ -17,6 +17,7 @@ describe('NewDrawingListComponent', () => {
     allDrawings$: of(),
     convertingDrawings$: of(),
     editDrawingName: () => { },
+    editDrawingStatus: () => { }
   };
 
   const scalesGridConfigMock = {
@@ -199,13 +200,13 @@ describe('NewDrawingListComponent', () => {
       const editDrawingSpy = spyOn(drawingsFacade, 'editDrawingName');
 
       const rowUpdateArgs = {
-        newData: { name: "drawing name" },
-        oldData: { name: "old drawing name" },
+        newData: { name: "drawing name", id: 1 },
+        oldData: { name: "old drawing name", id: 3 },
       };
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
+      expect(component.newDrawingName).toEqual(rowUpdateArgs.newData.name);
       mepGrid.gridOptions.onRowUpdated({ data: rowUpdateArgs.newData });
       expect(editDrawingSpy).toHaveBeenCalled();
-      expect(component.newDrawingName).toEqual(rowUpdateArgs.newData.name);
     });
 
     it('should NOT call editDrawingName on the facade', () => {
@@ -220,6 +221,23 @@ describe('NewDrawingListComponent', () => {
       component.onRowUpdated(drawing);
 
       expect(editDrawingSpy).not.toHaveBeenCalled();
+    });
+
+    it('should call the drawing facade on status change', () => {
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      const editDrawingSpy = spyOn(drawingsFacade, 'editDrawingStatus');  
+      const rowUpdateArgs = {
+        newData: { status: 0, id: 1 },
+        oldData: { status: 1, id: 2 },
+        key: {id: 1}
+      };
+      component.onRowUpdating(rowUpdateArgs);
+      fixture.detectChanges();
+
+      expect(editDrawingSpy).toHaveBeenCalled();
     });
   });
 
@@ -236,6 +254,40 @@ describe('NewDrawingListComponent', () => {
     const expectedStorageKey = 'new-drawing-grid-user-state-user-id-1';
 
     expect(component.gridOptions.stateStoring.storageKey).toEqual(expectedStorageKey);
+  });
+
+  describe('onEditorPreparing', () => {
+    it('should disable search for status dataField when row editing ', () => {
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        parentType: 'dataRow',
+        dataField: 'status',
+        editorOptions: { searchEnabled: true }
+      };
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.editorOptions.searchEnabled).toBe(false);
+    });
+
+    it('should check searchEnabled when dataField is other than status ', () => {
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        parentType: 'dataRow',
+        dataField: 'name',
+        editorOptions: { searchEnabled: true }
+      };
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.editorOptions.searchEnabled).toBe(true);
+    });
   });
 
 });

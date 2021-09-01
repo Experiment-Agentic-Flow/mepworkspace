@@ -33,6 +33,8 @@ import {
   UploadDrawingSuccess,
   QueryUploadedDrawings,
   QueryUploadedDrawingsSuccess,
+  EditDrawingStatus,
+  EditDrawingStatusError
 } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 import { ScalesService } from '../services/scales.service';
@@ -79,7 +81,8 @@ describe('DrawingsEffects', () => {
       updateDrawingRotation() { },
       requestUploadDrawings(uploadRequest: UploadRequest) { },
       uploadDrawings(uploadRequestResponse: UploadRequestResponse[], files: File[]) { },
-      queryUploadedDrawing(conversionId: string, estimateId: string) { }
+      queryUploadedDrawing(conversionId: string, estimateId: string) { },
+      updateDrawingStatus() {}
     };
 
     const toastServiceStub = <any>{
@@ -918,6 +921,56 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.queryUploadedDrawings$.subscribe(() => { }, () => { });
+
+      getTestScheduler().flush();
+
+      expect(toastServiceSpy).toHaveBeenCalled();
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+  describe('editDrawingStatus$', () => {
+    it('should call updateDrawing with correct params', () => {
+      actions$ = hot('a', { a: new EditDrawingStatus('drawingId', 1, 2) });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingStatus').and.returnValue(cold('a|', {}));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.editDrawingStatus$.subscribe();
+      getTestScheduler().flush();
+
+      expect(updateSpy).toHaveBeenCalledWith('drawingId', 1);
+    });
+
+    it('should return a RevertDrawingStatus action on error', () => {
+      actions$ = hot('a', { a: new EditDrawingStatus('drawingId', 1, 2) });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'updateDrawingStatus').and.returnValue(cold('#|', 'error'));
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.editDrawingStatus$).toBeObservable(
+        hot('a', { a: new EditDrawingStatusError('drawingId', 2) })
+      );
+    });
+
+    it('should call the toast service on failure', () => {
+      actions$ = hot('a', { a: new EditDrawingStatus('drawing-id', 1, 2) });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'updateDrawingStatus').and.returnValue(cold('#|', 'error'));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceSpy = spyOn(toastServiceStub, 'error').and.callThrough();
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.editDrawingStatus$.subscribe(
+        () => { },
+        () => { }
+      );
 
       getTestScheduler().flush();
 
