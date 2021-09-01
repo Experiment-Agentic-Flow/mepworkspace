@@ -110,7 +110,7 @@
       "submitByDate": "Submit By Date",
       "createdDate": "Created On"
     },
-    "createEstimateError":"Failed to save estimate"
+    "saveEstimateError":"Failed to save estimate"
   },
   "projects": {
     "create": "Create",

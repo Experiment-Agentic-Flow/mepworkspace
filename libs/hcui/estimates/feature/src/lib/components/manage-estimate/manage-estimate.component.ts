@@ -111,6 +111,7 @@ export class ManageEstimateComponent implements OnInit {
     this.currentStatus = null;
     this.currentLaborUnit = null;
     this.isOnSubmit = false;
+    this.isPopUpVisible = false;
   }
 
   getEnumKeyAsString(scale: MeasurementSystem) {
@@ -208,14 +209,19 @@ export class ManageEstimateComponent implements OnInit {
     if (this.estimateForm.invalid) {
       return;
     }
-
     this.mapFormFieldsToViewModel();
     if (this.newEstimate) {
       this.estimateFacade.createEstimate(this.estimateViewModel);
     } else {
       this.estimateFacade.editEstimate(this.estimateViewModel);
+      this.estimateFacade.isEditSuccessfull$.subscribe((isEditSuccessfull) => {
+        if (isEditSuccessfull) {
+          this.isPopUpVisible = false;
+        } else {
+          this.isPopUpVisible = true;
+        }
+      });
     }
-    this.isPopUpVisible = false;
   }
 
   getTranslationString(choice) {

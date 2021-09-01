@@ -110,7 +110,7 @@
       "submitByDate": "Termin für die Angebotseingabe",
       "createdDate": "Erstellt am"
     },
-    "createEstimateError": "Voranschlag konnte nicht gespeichert werden"
+    "saveEstimateError": "Voranschlag konnte nicht gespeichert werden"
   },
   "projects": {
     "create": "Erstellen",
