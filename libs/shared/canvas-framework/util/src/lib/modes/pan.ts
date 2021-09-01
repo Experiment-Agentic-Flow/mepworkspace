@@ -136,6 +136,7 @@ export default class PanMode {
       ActiveCanvas.canvas.zoomToPoint(point, zoom);
       ActiveCanvas.foregroundCanvas.zoomToPoint(point, zoom);
       ActiveCanvas.canvas.requestRenderAll();
+      ActiveCanvas.foregroundCanvas.requestRenderAll();
       event.e.preventDefault();
       event.e.stopPropagation();
     }

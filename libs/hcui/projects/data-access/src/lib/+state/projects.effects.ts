@@ -12,7 +12,7 @@ import { ProjectsService } from '../services/projects.service';
 export class ProjectsEffects {
 
   constructor(
-    private actions$: Actions<ProjectsActions.ProjectsActionsUnion>,   
+    private actions$: Actions<ProjectsActions.ProjectsActionsUnion>,
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private projectsService: ProjectsService
@@ -28,12 +28,12 @@ export class ProjectsEffects {
               projects: result
             });
           }),
-          catchError((error) => { 
+          catchError((error) => {
             return of(
               ProjectsActions.loadUserProjectsFailure({
                 errorMessage: error
               })
-            );       
+            );
           })
         )
       })
@@ -50,7 +50,7 @@ export class ProjectsEffects {
             result.forEach(license => {
               license.accounts.forEach(account => {
                 if (account.accountId === action.accountId){
-                  licenseId = license.id; 
+                  licenseId = license.id;
                 }
               });
             });
@@ -60,16 +60,16 @@ export class ProjectsEffects {
             }
             else{
               return ProjectsActions.setCustomersConnectLicenseIdFailure({
-                errorMessage: "Unable to find license Id"     
-              })        
+                errorMessage: "Unable to find license Id"
+              })
             }
           }),
-          catchError((error) => { 
+          catchError((error) => {
             return of(
               ProjectsActions.setCustomersConnectLicenseIdFailure({
                 errorMessage: error
               })
-            );       
+            );
           })
         )
       })
@@ -83,8 +83,23 @@ export class ProjectsEffects {
         return this.projectsService.createProject(action.payload).pipe(
           map((project: Project) => ProjectsActions.createProjectSuccess(project)),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('projects.createProjectFailed'));
+            this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
             return of(ProjectsActions.createProjectError());
+          })
+        );
+      })
+    )
+  );
+
+  editProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.editProject),
+      switchMap(action => {
+        return this.projectsService.editProject(action.payload).pipe(
+          map((project: Project) => ProjectsActions.editProjectSuccess(project)),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
+            return of(ProjectsActions.editProjectError());
           })
         );
       })

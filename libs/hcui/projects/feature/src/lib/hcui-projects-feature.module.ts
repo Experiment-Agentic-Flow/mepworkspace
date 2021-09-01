@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ProjectsComponent } from './containers/projects/projects.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { CreateProjectComponent } from './components/create-project/create-project.component';
+import { ManageProjectComponent } from './components/manage-project/manage-project.component';
 import { DxDateBoxModule, DxPopupModule, DxScrollViewModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -23,7 +23,7 @@ import { ModifiedByCellTemplateComponent } from './containers/projects/configura
     FormsModule,
     ReactiveFormsModule
   ],
-  declarations: [ProjectsComponent, CreateProjectComponent, ModifiedByCellTemplateComponent],
+  declarations: [ProjectsComponent, ManageProjectComponent, ModifiedByCellTemplateComponent],
   exports: [
     ModifiedByCellTemplateComponent
   ]

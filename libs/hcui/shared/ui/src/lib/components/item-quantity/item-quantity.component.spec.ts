@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { FormBuilder } from '@angular/forms';
+import { FormBuilder, FormControl } from '@angular/forms';
 import { ItemQuantityComponent } from './item-quantity.component';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { MeasureTypeComponent } from '../measure-type/measure-type.component';
 import { TakeoffMode } from '@hcworkspace/data-models/estimate-models';
@@ -12,7 +12,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 
 @Directive({ selector: '[readOnly]' })
 class ReadOlnyStubDirective {
-  @Input() readOnly;  
+  @Input() readOnly;
 }
 
 @Directive({ selector: '[formGroup]' })
@@ -30,13 +30,15 @@ describe('ItemQuantityComponent', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
-        declarations: [ItemQuantityComponent,
+        declarations: [
+          ItemQuantityComponent,
           MockComponent(MeasureTypeComponent),
           ReadOlnyStubDirective,
-          FormGroupStubDirective],
+          FormGroupStubDirective,
+        ],
         providers: [
           { provide: FormBuilder, useFactory: () => formBuilder },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         ],
       }).compileComponents();
     })
@@ -126,14 +128,14 @@ describe('ItemQuantityComponent', () => {
   describe('setFocus()', () => {
     it('should call focus on the quantity input component to reset takeoff and remove annotations', () => {
       component.quantityInput = <any>{
-        instance:{
-          focus(){}
-        }
-      }
-  
+        instance: {
+          focus() {},
+        },
+      };
+
       const quantityInputSpy = spyOn(component.quantityInput.instance, 'focus');
       component.setFocus();
-      
+
       expect(quantityInputSpy).toHaveBeenCalled();
     });
   });
@@ -172,9 +174,9 @@ describe('ItemQuantityComponent', () => {
     });
 
     it('should emit the changed value when changes were by the user', () => {
-      const valueChangedArgs = { 
-        value: 123, 
-        event: {} // Set when value change is due to user event
+      const valueChangedArgs = {
+        value: 123,
+        event: {}, // Set when value change is due to user event
       };
       const emitValueSpy = spyOn(component, 'emitValue');
 
@@ -183,9 +185,9 @@ describe('ItemQuantityComponent', () => {
     });
 
     it('should NOT emit the value when changes were as a result of handling internal state i.e form reset, input value changed', () => {
-      const valueChangedArgs = { 
-        value: 123, 
-        event: null
+      const valueChangedArgs = {
+        value: 123,
+        event: null,
       };
       const emitValueSpy = spyOn(component, 'emitValue');
 
@@ -215,6 +217,24 @@ describe('ItemQuantityComponent', () => {
     component.quantity.setValue(-99999999999999999999999);
 
     expect(component.quantity.errors).not.toBeNull();
+  });
+
+  it('should show a translated range validation error message when quantity entered is not in range', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+    translocoService.translate = jasmine
+      .createSpy('translate')
+      .and.returnValue('')
+      .withArgs('itemQuantity.quantityValidationRangeMessage', undefined, 'en')
+      .and.returnValue('translated-quantityValidationRangeMessage');
+    component.quantityForm.get('quantity').markAsTouched();
+    component.allowZeroQuantity = false;
+    component.quantity.setValue(-99999999999999999999999);
+    fixture.detectChanges();
+
+    const quantityErrorDiv = fixture.debugElement.query(By.css('#quantityValidationError'))
+      .nativeElement as HTMLElement;
+
+    expect(quantityErrorDiv.innerText).toContain('translated-quantityValidationRangeMessage');
   });
 
   it('should clear the form input when clearQuantityInput is called', () => {
@@ -260,8 +280,7 @@ describe('ItemQuantityComponent', () => {
     component.parentId = null;
     fixture.detectChanges();
 
-    const quantityInput = fixture.debugElement.query(By.css('#quantityInput'))
-      .nativeElement as HTMLInputElement;
+    const quantityInput = fixture.debugElement.query(By.css('#quantityInput')).nativeElement as HTMLInputElement;
 
     expect(quantityInput.innerText).toEqual('');
   });
@@ -270,16 +289,16 @@ describe('ItemQuantityComponent', () => {
     [
       { takeoffMode: TakeoffMode.NewCustomItem, parentId: TakeoffIdentifier.AddCustomItemGraphical },
       { takeoffMode: TakeoffMode.NewCustomItem, parentId: TakeoffIdentifier.AddCustomItemNonGraphical },
-      { takeoffMode: TakeoffMode.ExistingCustomItem, parentId: TakeoffIdentifier.AddItem }
+      { takeoffMode: TakeoffMode.ExistingCustomItem, parentId: TakeoffIdentifier.AddItem },
     ].forEach(({ takeoffMode, parentId }) => {
       it(`should set quantity value when takeoff mode is ${TakeoffMode[takeoffMode]} and parent id is "${parentId}"`, () => {
         component.parentId = parentId;
         component.takeoffMode = takeoffMode;
         const setSpy = spyOn(component.quantity, 'setValue');
         component.quantityNumericRepresentation = undefined;
-    
+
         component.value = 42.42;
-    
+
         expect(component.quantityNumericRepresentation).toEqual(42.42);
         expect(setSpy).toHaveBeenCalled();
       });
@@ -288,19 +307,82 @@ describe('ItemQuantityComponent', () => {
     [
       { takeoffMode: TakeoffMode.ExistingCustomItem, parentId: TakeoffIdentifier.AddCustomItemGraphical },
       { takeoffMode: TakeoffMode.ExistingCustomItem, parentId: TakeoffIdentifier.AddCustomItemNonGraphical },
-      { takeoffMode: TakeoffMode.NewCustomItem, parentId: TakeoffIdentifier.AddItem }
+      { takeoffMode: TakeoffMode.NewCustomItem, parentId: TakeoffIdentifier.AddItem },
     ].forEach(({ takeoffMode, parentId }) => {
       it(`should NOT set quantity value when takeoff mode is ${TakeoffMode[takeoffMode]} and parent id is "${parentId}"`, () => {
         component.parentId = parentId;
         component.takeoffMode = takeoffMode;
         const setSpy = spyOn(component.quantity, 'setValue');
         component.quantityNumericRepresentation = Infinity;
-    
+
         component.value = 111;
-    
+
         expect(component.quantityNumericRepresentation).toEqual(Infinity);
         expect(setSpy).not.toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('notEqualsZeroValidation', () => {
+    it('should show a translated validation message when the quantity entered is zero and configured not to allow zero', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('itemQuantity.quantityZeroValidationMessage', undefined, 'en')
+        .and.returnValue('translated-quantityZeroValidationMessage');
+      component.quantityForm.get('quantity').markAsTouched();
+      component.allowZeroQuantity = false;
+      component.quantity.setValue(0);
+      fixture.detectChanges();
+
+      const quantityErrorDiv = fixture.debugElement.query(By.css('#quantityValidationError'))
+        .nativeElement as HTMLElement;
+
+      expect(quantityErrorDiv.innerText).toContain('translated-quantityZeroValidationMessage');
+    });
+
+    it('should add invalid class to quantity control when zero validation error occurs', () => {
+      component.quantityForm.get('quantity').markAsTouched();
+      component.allowZeroQuantity = false;
+      component.parentId = TakeoffIdentifier.AddItem;
+      component.quantity.setValue(0);
+      fixture.detectChanges();
+
+      const quantityErrorDiv = fixture.debugElement.query(By.css('#quantityInput-takeoff-add-item'))
+        .nativeElement as HTMLElement;
+
+      expect(quantityErrorDiv.classList).toContain('invalid');
+    });
+
+    it('should return equalsZero error when control value is zero and configured not to allow zero', () => {
+      component.allowZeroQuantity = false;
+      const control = new FormControl(0);
+      const result = component.notEqualsZeroValidation(control);
+
+      expect(result).toEqual({ equalsZero: true });
+    });
+
+    it('should NOT show validation message when quantity is not zero and configured not to allow zero', () => {
+      component.quantityForm.get('quantity').markAsTouched();
+      component.allowZeroQuantity = false;
+      component.quantity.setValue(12345);
+      fixture.detectChanges();
+
+      const quantityErrorDiv = fixture.debugElement.query(By.css('#quantityValidationError'));
+
+      expect(quantityErrorDiv).toBeNull();
+    });
+
+    it('should NOT show validation message for zero quantity when zero is allowed', () => {
+      component.quantityForm.get('quantity').markAsTouched();
+      component.allowZeroQuantity = true;
+      component.quantity.setValue(0);
+      fixture.detectChanges();
+
+      const quantityErrorDiv = fixture.debugElement.query(By.css('#quantityValidationError'));
+
+      expect(quantityErrorDiv).toBeNull();
     });
   });
 });

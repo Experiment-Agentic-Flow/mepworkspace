@@ -2,12 +2,15 @@ import { Component, OnInit } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
 import {
+  defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
   defaultDropDownButtonItem,
   defaultEditToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { ProjectsFacade } from  '@hcworkspace/hcui/projects/data-access';
+import { BehaviorSubject } from 'rxjs';
+import { ProjectModel } from '@hcworkspace/hcui/projects/model';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -20,9 +23,12 @@ export class ProjectsComponent implements OnInit {
   alive = true;
   hasProjects = true;
   gridOptions: MEPGridOptions;
-  isCreateProjectPopUpVisible: boolean;
+  isManageProjectPopUpVisible: boolean;
   isDataLoaded = false;
   isNewEstimatesFeatureEnabled = false;
+  isNewProject: boolean;
+  selectedProject: ProjectModel;
+  toolbarItemDisabled$ = new BehaviorSubject(true);
 
   constructor(
     private translocoService: TranslocoService,
@@ -43,6 +49,8 @@ export class ProjectsComponent implements OnInit {
   ngOnInit(): void {
     this.projectsFacade.allUserProjects$.subscribe((projects) => {
       this.gridOptions.dataSource = projects;
+      // update the toolbars when the grid refreshes
+      this.clearSelectedItem();
     })
   }
 
@@ -68,48 +76,81 @@ export class ProjectsComponent implements OnInit {
       },
       {
         ...defaultEditToolbarItem,
+        disableItem$: this.toolbarItemDisabled$,
+        itemClicked: (e) => {
+          this.editProject();
+        },
       },
-     {
-        ...defaultDropDownButtonItem,
+      {
+        ...defaultCreateToolbarItem,
         text: this.getCreateText(),
-        id: "createDropDownButton",
-        items: [
-          {
-            id: "projectMenuItem",
-            text: this.getProjectText(),
-            itemClicked: (e) => {
-              this.isCreateProjectPopUpVisible = true;
-            }
-          },
-          {
-            id: "estimateMenuItem",
-            text: this.getEstimateText(),
-            itemClicked: (e) => {
-             //e = {id: "estimate", text: "estimate"}
-             throw new Error('Method not implemented.');
-            }
-          }
-
-        ]
+        id: "createButton",
+        itemClicked: (e) => {
+          this.isNewProject = true;
+          this.isManageProjectPopUpVisible = true;
+        }
       }
+
+      //This will be reimplemented when creating an estimate from the project page is reintroduced
+      // {
+      //   ...defaultDropDownButtonItem,
+      //   text: this.getCreateText(),
+      //   id: "createDropDownButton",
+      //   items: [
+      //     {
+      //       id: "projectMenuItem",
+      //       text: this.getProjectText(),
+      //       itemClicked: (e) => {
+      //         this.isNewProject = true;
+      //         this.isManageProjectPopUpVisible = true;
+      //       }
+      //     },
+      //     {
+      //       id: "estimateMenuItem",
+      //       text: this.getEstimateText(),
+      //       itemClicked: (e) => {
+      //        //e = {id: "estimate", text: "estimate"}
+      //        throw new Error('Method not implemented.');
+      //       }
+      //     }
+
+      //   ]
+      // }
 
 
     ];
   }
 
   getCreateText(): string {
-    return this.translocoService.translate('projects.create');
+    return this.translocoService.translate('projects.createProject');
   }
 
-  getProjectText(): string {
-    return this.translocoService.translate('projects.project');
+  // getProjectText(): string {
+  //   return this.translocoService.translate('projects.project');
+  // }
+
+  // getEstimateText(): string {
+  //   return this.translocoService.translate('projects.estimate');
+  // }
+
+  onCloseManageProjectPopup() {
+    this.isManageProjectPopUpVisible = false;
   }
 
-  getEstimateText(): string {
-    return this.translocoService.translate('projects.estimate');
+  editProject() {
+    this.isNewProject = false;
+    this.isManageProjectPopUpVisible = true;
   }
 
-  onCloseCreateProjectPopup() {
-    this.isCreateProjectPopUpVisible = false;
+  onProjectSelected(project: ProjectModel[]) {
+    if (project?.length > 0) {
+      this.selectedProject = project[0];
+      this.toolbarItemDisabled$.next(false);
+    }
+  }
+
+  clearSelectedItem() {
+    this.selectedProject = undefined;
+    this.toolbarItemDisabled$.next(true);
   }
 }

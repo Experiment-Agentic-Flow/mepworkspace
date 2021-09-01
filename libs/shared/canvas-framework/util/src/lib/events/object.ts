@@ -87,6 +87,7 @@ export default class ObjectEvents {
         object.groupType === 'pointGroup' ||
         object.groupType === 'searchResults' ||
         object.groupType === AnnotationsConstants.GROUP_TYPE.highlighterLine ||
+        object.groupType === AnnotationsConstants.GROUP_TYPE.highlighter ||
         object.groupType === 'arrow'
       ) {
         Selector.getObjectGroup(object.groupId).forEach((objToSave) => {

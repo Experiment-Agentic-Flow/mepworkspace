@@ -6,7 +6,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 })
 export class ProjectsService implements OnDestroy {
   isAlive = true;
-  
+
 
   constructor(
     @Inject(ProjectsConfig) private projectConfig: ProjectsConfig,
@@ -17,10 +17,14 @@ export class ProjectsService implements OnDestroy {
     return this.httpClient.get(`${this.projectConfig.connectURI}/projects`);
   }
 
-  createProject(project) {   
+  createProject(project) {
     //Trimble connect doesnt allow headers so cant add No-Toast-On-Error to the request
     //{ headers: { "No-Toast-On-Error" : "true" }});
     return this.httpClient.post<any>(`${this.projectConfig.connectURI}/projects`, project);
+  }
+
+  editProject(project) {
+    return this.httpClient.patch<any>(`${this.projectConfig.connectURI}/projects/${project.id}`, project);
   }
 
   getUsersConnectLicenses(){

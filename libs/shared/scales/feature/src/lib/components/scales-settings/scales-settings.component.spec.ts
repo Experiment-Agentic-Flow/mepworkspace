@@ -33,9 +33,7 @@ describe('ScalesSettingsComponent', () => {
           mode: ""
         },
         scrolling: {
-          showScrollbar: "",
-          mode: "",
-          rowRenderingMode: ""
+          showScrollbar: ""
         },
         remoteOperations: false,
         paging: {
@@ -95,12 +93,10 @@ describe('ScalesSettingsComponent', () => {
           mode: "cell"
         },
         scrolling: {
-          showScrollbar: "onHover",
-          mode: "virtual",
-          rowRenderingMode: "virtual"
+          showScrollbar: "onHover"
         },
         paging: {
-          pageSize: 25,
+          pageSize: 100,
           enabled: true
         },
         wordWrapEnabled: false,

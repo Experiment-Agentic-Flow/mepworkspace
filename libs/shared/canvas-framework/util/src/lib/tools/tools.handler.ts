@@ -34,6 +34,9 @@ export class AnnotationToolsHandler {
     if (tool.setElevation) {
       canvas.on(Constants.EVENTS.setElevation, this.createHandler(tool, 'setElevation'));
     }
+    if (tool.onPathCreated) {
+      canvas.on('path:created', this.createHandler(tool, 'onPathCreated'));
+    }
   }
 
   /**
