@@ -128,6 +128,19 @@ describe('ScalesService', () => {
       expect(emits[0]).toEqual(newScalesMock);
     });
 
+    it('should return the new scales + the orphaned old scale when the new scales feature flag is enabled', () => {
+      stateServiceStub.enableNewScales$ = of(true);
+      drawingsFacadeStub.selectedDrawing$ = of(<any>{ scaleId: 'old-scaleId', scale: null });
+      const emits = [];
+      const subject = TestBed.inject(ScalesService);
+      subject.allNewScales$ = newScalesMock$;
+      subject.scales$.subscribe(e => emits.push(e));
+     
+      expect(emits[0].length).toEqual(2);
+      expect(emits[0].some(scale => scale.id === 'old-scaleId')).toBe(true);
+      expect(emits[0].some(scale => scale.id === '132558')).toBe(true);
+    });
+
   });
 
 });
