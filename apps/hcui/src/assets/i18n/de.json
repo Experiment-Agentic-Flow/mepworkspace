@@ -111,7 +111,7 @@
       "createdDate": "Erstellt am"
     },
     "createEstimateError":"Voranschlag konnte nicht gespeichert werden",
-    "deleteEstimateError":"Offerte konnte konnte nicht gelöscht werden"
+    "deleteEstimateError":"Offerte konnte nicht gelöscht werden"
   },
   "projects": {
     "create": "Erstellen",
