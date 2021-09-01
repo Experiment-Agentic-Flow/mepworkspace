@@ -455,7 +455,7 @@ describe('AssemblyDetailsComponent', () => {
     });
   });
 
-  it('should deselect the row when deselectRow is true', () => {
+  it('should deselect the row when deselectRow is configured and emits true', () => {
     const fixture = TestBed.createComponent(AssemblyDetailsComponent);
     const component = fixture.componentInstance;
     component.isCustomizeAssemblyEnabled = true;
@@ -467,6 +467,20 @@ describe('AssemblyDetailsComponent', () => {
     fixture.detectChanges();
 
     expect(deselectSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should NOT deselect the row when deselectRow is not configured', () => {
+    const fixture = TestBed.createComponent(AssemblyDetailsComponent);
+    const component = fixture.componentInstance;
+    component.isCustomizeAssemblyEnabled = true;
+    component.gridOptions.dataSource = <any>[{}, {}];
+    component.deselectRow = undefined
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
+    const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+
+    fixture.detectChanges();
+
+    expect(deselectSpy).not.toHaveBeenCalled();
   });
 });
 

@@ -1,5 +1,5 @@
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TakeoffMode } from '@hcworkspace/data-models/estimate-models';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { TakeoffIdentifier } from '../../models/takeoff-identifier';
@@ -43,6 +43,7 @@ export class ItemQuantityComponent implements OnInit {
   @Input() alwaysShowClearButton = false;
   @Input() measureType = null;
   @Input() takeoffMode: TakeoffMode;
+  @Input() allowZeroQuantity = true;
 
   @Output() quantityEdited = new EventEmitter();
   @Output() quantityCleared = new EventEmitter();
@@ -56,7 +57,10 @@ export class ItemQuantityComponent implements OnInit {
 
   ngOnInit() {
     this.quantityForm = this.formBuilder.group({
-      quantity: [this.quantityNumericRepresentation, [Validators.min(-9999999999.999), Validators.max(9999999999.999)]],
+      quantity: [
+        this.quantityNumericRepresentation,
+        [Validators.min(-9999999999.999), Validators.max(9999999999.999), this.notEqualsZeroValidation.bind(this)],
+      ],
     });
   }
 
@@ -85,10 +89,10 @@ export class ItemQuantityComponent implements OnInit {
     }
   }
 
-  setFocus(){
+  setFocus() {
     this.quantityInput.instance.focus();
   }
-  
+
   resetForm() {
     this.quantityForm.reset();
     this.quantityNumericRepresentation = undefined;
@@ -105,5 +109,9 @@ export class ItemQuantityComponent implements OnInit {
       this.quantityCleared.emit();
     }
     this.quantityNumericRepresentation = undefined;
+  }
+
+  notEqualsZeroValidation(control: AbstractControl) {
+    return control.value === 0 && !this.allowZeroQuantity ? { equalsZero: true } : null;
   }
 }
