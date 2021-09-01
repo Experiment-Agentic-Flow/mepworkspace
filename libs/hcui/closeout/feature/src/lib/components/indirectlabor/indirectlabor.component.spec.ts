@@ -4,21 +4,12 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { of, ReplaySubject } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { GridRowManagerService } from '@hcworkspace/utils-common';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { By } from '@angular/platform-browser';
 
 describe('IndirectlaborComponent', () => {
-
-  const translocoServiceStub: TranslocoService = <any>{
-    translate() { },
-    config: {
-      availableLangs: ['en-GB', 'en-US'],
-      defaultLang: 'en-US',
-      reRenderOnLangChange: false
-    },
-    langChanges$: of()
-  };
 
   beforeEach(async(() => {
     const closeoutFacadeStub = <any>{
@@ -53,7 +44,6 @@ describe('IndirectlaborComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: CloseoutStateService, useFactory: () => stateServiceStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: GridRowManagerService, useFactory: () => gridServiceStub }
       ],
     })
@@ -368,5 +358,25 @@ describe('IndirectlaborComponent', () => {
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(1);
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
     });
+  });
+
+  it('should add a new row when AddIndirectLabor button is pressed', () => {
+    const fixture = TestBed.createComponent(IndirectlaborComponent);
+    const subject = fixture.componentInstance;
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
+
+    const addRowSpy = spyOn(gridServiceStub, 'addRow').and.callThrough();
+    const addLaborSpy = spyOn(subject, 'addLabor').and.callThrough();
+
+    subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
+    fixture.detectChanges();
+
+    const addIndirectLaborButton = fixture.debugElement.query(By.css('#btnAddLabor')).nativeElement;
+    expect(addIndirectLaborButton).toBeDefined();
+
+    addIndirectLaborButton.click();
+
+    expect(addLaborSpy).toHaveBeenCalled();
+    expect(addRowSpy).toHaveBeenCalled();
   });
 });
