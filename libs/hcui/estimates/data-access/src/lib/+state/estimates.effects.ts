@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
 import { DataPersistence } from '@nrwl/angular';
-import { DiscriminatorIndustry, Tier, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Actions, createEffect, Effect, ofType } from '@ngrx/effects';
 import { EstimateDataService } from './../services/estimate-data.service';
 import { EstimateService } from '../services/estimate.service';
@@ -39,7 +39,6 @@ import {
   RevertEditedEstimateLaborUnits,
   EstimatesAction,
 } from './estimates.actions';
-import { WorkBreakdownTree } from '../models';
 import { StateService } from '../application-services/state.service';
 
 @Injectable()

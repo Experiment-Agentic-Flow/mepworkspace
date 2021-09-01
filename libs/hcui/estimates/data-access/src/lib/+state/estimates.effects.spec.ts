@@ -1,6 +1,6 @@
 import { DataPersistence } from '@nrwl/angular';
-import { DiscriminatorIndustry, LaborUnits } from '@hcworkspace/data-models/estimate-models';
-import { DuplicateEstimateViewModel, Estimate, WorkBreakdownTree } from '../models';
+import { DiscriminatorIndustry, LaborUnits, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { DuplicateEstimateViewModel, Estimate } from '../models';
 import { EffectsModule } from '@ngrx/effects';
 import { EstimateDataService } from '../services/estimate-data.service';
 import { EstimateService } from '../services/estimate.service';
@@ -39,9 +39,10 @@ import {
   ChangeLaborSavingStatus,
   RevertEditedEstimateLaborUnits,
   EstimatesLoaded,
+  LoadEstimate,
+  LoadEstimateSuccess,
 } from './estimates.actions';
 import { StateService } from '../application-services/state.service';
-import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -128,6 +129,24 @@ describe('EstimatesEffects', () => {
       });
     });
 
+    it('should emit a LoadEstimateSuccess action with the payload of the retrieved estimate that includes the drawing thumbnail Uri', () => {
+      const estimateServiceStub = TestBed.inject(EstimateService);
+      estimateServiceStub.getEstimate = () => cold('-a|', { a: { id: 'estimate-1' } });
+
+      estimateServiceStub.getFirstDrawingForEstimate = () => cold('-a|', { a: { thumbnailPath: 'thumb-url' } });
+
+      actions$ = hot('-a', { a: new LoadEstimate('estimate-id-1') });
+      expect(subject.loadEstimate$).toBeObservable(
+        hot('--a', {
+          a: new LoadEstimateSuccess(<any>{
+            id: 'estimate-1',
+            firstDrawingThumbUri: 'thumb-url',
+            firstDrawingRotation: undefined,
+          }),
+        })
+      );
+    });
+
     [
       { service: EstimateService, isNewEstimatesFeatureEnabled: false },
       { service: EstimateDataService, isNewEstimatesFeatureEnabled: true },
@@ -141,7 +160,7 @@ describe('EstimatesEffects', () => {
             workBreakdownTreeList: [],
           },
         ]);
-        const wbsReferenceData = <WbsReferenceData>{
+        const wbsReferenceData = <any>{
           treeId: 'treeId',
           treeName: 'WorkBreakdown',
           color: 'red',
@@ -163,7 +182,7 @@ describe('EstimatesEffects', () => {
         expect(serviceSpy).toHaveBeenCalled();
         expect(stateServiceSpy).toHaveBeenCalled();
         expect(result.payload[0].workBreakdownTreeList).toEqual([
-          <WorkBreakdownTree>{ id: 'treeId', name: 'WorkBreakdown', color: 'red' },
+          <WorkBreakdownTree>{ id: wbsReferenceData.treeId, name: wbsReferenceData.treeName, color: wbsReferenceData.color },
         ]);
       });
     });
