@@ -120,7 +120,7 @@ export class EstimatesEffects {
           catchError((error) => {
             console.error('Error', error);
             if (action.isNewEstimatesFeatureEnabled) {
-              this.toastService.error(this.translocoService.translate('estimates.createEstimateError'));
+              this.toastService.error(this.translocoService.translate('estimates.saveEstimateError'));
             } else {
               this.apiErrorRaise(error, 'CreateEstimate');
             }
@@ -159,8 +159,12 @@ export class EstimatesEffects {
       );
     },
     onError: (action: EditEstimate, error) => {
+      if (action.isNewEstimatesFeatureEnabled) {
+        this.toastService.error(this.translocoService.translate('estimates.saveEstimateError'));
+      } else {
+        this.apiErrorRaise(error, 'EditEstimate');
+      }
       console.error('Error', error);
-      this.apiErrorRaise(error, 'EditEstimate');
       return new EditEstimateError(error);
     },
   });

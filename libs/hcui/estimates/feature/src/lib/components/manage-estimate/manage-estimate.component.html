@@ -1,11 +1,12 @@
-<div *transloco="let t" [mepSpinner]="isSpinnerVisible$ | async" mepSpinnerSize="medium" mepSpinnerPosition="centre">
+<div *transloco="let t">
+  <div [mepSpinner]="isSpinnerVisible$ | async" mepSpinnerSize="medium" mepSpinnerPosition="center"></div>
   <dx-popup
     [width]="415"
     [height]="'auto'"
     [dragEnabled]="false"
     [closeOnOutsideClick]="false"
     [(visible)]="isPopUpVisible"
-    title="{{newEstimate ? t('estimates.createEstimate') : t('estimates.editEstimate')}}"
+    title="{{ newEstimate ? t('estimates.createEstimate') : t('estimates.editEstimate') }}"
     [tabIndex]="-1"
     id="estimatePopup"
     [showCloseButton]="false"

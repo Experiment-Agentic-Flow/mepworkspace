@@ -27,6 +27,7 @@ export interface EstimatesState {
   selectedPhysicalDrawingId?: string;
   estimatesNavigationList: { [estimateId: string]: string };
   isSpinnerVisible: boolean;
+  isEditSuccessfull: boolean;
 }
 
 export const initialStateEst: EstimatesState = {
@@ -38,6 +39,7 @@ export const initialStateEst: EstimatesState = {
   selectedPhysicalDrawingId: null,
   estimatesNavigationList: {},
   isSpinnerVisible: false,
+  isEditSuccessfull: false,
 };
 
 export function estimatesReducer(
@@ -62,6 +64,7 @@ export function estimatesReducer(
         ...state,
         loaded: false,
         estimateLaborChangeSaving: false,
+        isSpinnerVisible: false,
       };
       break;
     }
@@ -107,6 +110,14 @@ export function estimatesReducer(
         selectedId: action.payload.id,
         selectedPhysicalDrawingId: null,
         isSpinnerVisible: false,
+      };
+      break;
+    }
+
+    case EstimatesActionTypes.CreateEstimate: {
+      state = {
+        ...state,
+        isSpinnerVisible: true,
       };
       break;
     }
@@ -183,6 +194,7 @@ export function estimatesReducer(
         ...state,
         estimateList: estimatelist,
         isSpinnerVisible: false,
+        isEditSuccessfull: true,
       };
       break;
     }
@@ -191,6 +203,16 @@ export function estimatesReducer(
       state = {
         ...state,
         estimateLaborChangeSaving: false,
+        isSpinnerVisible: false,
+        isEditSuccessfull: false,
+      };
+      break;
+    }
+
+    case EstimatesActionTypes.EstimateCreateError: {
+      state = {
+        ...state,
+        isSpinnerVisible: false,
       };
       break;
     }
