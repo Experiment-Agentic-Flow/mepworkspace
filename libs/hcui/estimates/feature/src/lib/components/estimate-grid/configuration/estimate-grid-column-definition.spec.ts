@@ -1,7 +1,7 @@
 /* tslint:disable:no-unused-variable */
-
-import { TestBed, async, inject } from '@angular/core/testing';
+import { TestBed, inject } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { IndustryCellTemplateComponent } from '../templates/industry-cell-template.component';
 import { EstimateGridColumnDefinition } from './estimate-grid-column-definition';
 
 describe('EstimateGridColumnDefinition', () => {
@@ -94,6 +94,10 @@ describe('EstimateGridColumnDefinition', () => {
       propertyName: 'industry',
       expected: {
         dataField: 'industry',
+        customCellTemplate: {
+          templateName: 'industryTemplate',
+          component: IndustryCellTemplateComponent,
+        },
         cssClass: 'read-only-cell',
         allowSorting: false,
         allowFiltering: false,
