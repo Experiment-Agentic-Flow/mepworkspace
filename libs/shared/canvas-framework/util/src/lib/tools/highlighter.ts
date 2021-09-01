@@ -1,19 +1,16 @@
-import { ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
-import ActiveCanvas from '../+state/active-canvas';
-import ActiveMode from '../+state/active-mode';
+import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
-import Config from '../config/config';
 import Constants from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
+import { AnnotationTool } from './tool.annotation';
 
 /** Highlighter Tool
  *  Freehand highlighting tool, remains active until enter is hit or right click end run
  *
- *  canvas.manager.js init calls bindToolHighlighter
  *  set ActiveTool.tool.name = 'highlighter' to activate
  *  it will use canvas scale for the measurement unless first point is placed inside a workspace with a different scale
  *
@@ -21,104 +18,89 @@ import Utilities from '../core/utilities';
  *            self.CALLBACK.cancelRunCallBack
  *
  */
-export default class HighlighterTool {
-  static bindToolHighlighter() {
-    var isHighlighter = function () {
-      return ActiveTool.tool && 'highlighter' === ActiveTool.tool.name && ActiveMode.mode.name !== Constants.MODES.pan;
-    };
+export default class HighlighterTool extends AnnotationTool {
+  private objectsToSave: any[] = [];
 
-    var options = {
+  isActive() {
+    return ActiveTool.tool && ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.highlighter;
+  }
+
+  getDefaultOptions() {
+    return {
       groupId: '',
-      groupType: 'highlighter',
+      groupType: AnnotationsConstants.GROUP_TYPE.highlighter,
     };
+  }
 
-    var runStarted = false;
-    var objectsToSave: any[] = [];
+  onMouseUp() {
+    if (this.canvas.isDrawingMode === true) {
+      this.canvas.isDrawingMode = false;
+    }
+  }
 
-    ActiveCanvas.canvas.on('mouse:down', function (event) {
-      if (isHighlighter()) {
-        //nothing
-      }
-    });
+  onMouseMove() {
+    if (this.canvas.isDrawingMode === false) {
+      this.canvas.isDrawingMode = true;
 
-    ActiveCanvas.canvas.on('mouse:up', function (event) {
-      if (isHighlighter()) {
-        if (ActiveCanvas.canvas.isDrawingMode === true) {
-          ActiveCanvas.canvas.isDrawingMode = false;
-        }
-      }
-    });
+      const toolStroke = ActiveTool.properties.highlighterStroke || ActiveTool.properties.stroke;
+      const color = Utilities.convertHexToRGBA(toolStroke, StyleConstants.STYLE_OPTIONS.highlighterOpacity);
 
-    ActiveCanvas.canvas.on('mouse:move', function (event) {
-      if (isHighlighter()) {
-        if (ActiveCanvas.canvas.isDrawingMode === false) {
-          ActiveCanvas.canvas.isDrawingMode = true;
-          const color = Utilities.convertHexToRGBA(ActiveTool.properties.stroke, StyleConstants.STYLE_OPTIONS.highlighterOpacity);
-          ActiveCanvas.canvas.freeDrawingBrush.color = color;
-          var width = ActiveTool.properties.strokeWidth < 10 ? 10 : ActiveTool.properties.strokeWidth;
-          ActiveCanvas.canvas.freeDrawingBrush.width = width;
-        }
-      }
-    });
+      this.canvas.freeDrawingBrush.color = color;
 
-    ActiveCanvas.canvas.on('path:created', function (event: any) {
-      if (!isHighlighter()) {
-        return;
-      }
+      const width = ActiveTool.properties.strokeWidth < 10 ? 10 : ActiveTool.properties.strokeWidth;
+      this.canvas.freeDrawingBrush.width = width;
 
-      if (!options.groupId) {
-        options.groupId = ObjectUtils.generateGuid();
-      }
+      this.options.stroke = toolStroke;
+      this.options.opacity = StyleConstants.STYLE_OPTIONS.highlighterOpacity;
+    }
+  }
 
-      const path = ObjectFactory.buildHighlighterPath(event.path, options);
-      objectsToSave.push(path);
-      ActiveRun.run = objectsToSave;
-    });
-
-    ActiveCanvas.canvas.on('key:down', function (e: any) {
-      if (isHighlighter() && e.which === Constants.KEY_CODES.Enter) {
-        endRun();
-      } else if (isHighlighter() && e.which === Constants.KEY_CODES.Escape) {
-        cancelRun(false);
-      }
-    });
-
-    ActiveCanvas.canvas.on(Constants.EVENTS.endRun, function () {
-      if (isHighlighter()) {
-        endRun();
-      }
-    });
-
-    ActiveCanvas.canvas.on(Constants.EVENTS.cancelRun, function (external: any) {
-      if (isHighlighter()) {
-        cancelRun(external);
-      }
-    });
-
-    function endRun() {
-      DataSerializer.saveObjects(objectsToSave, { isNew: true, unCount: false, notify: false, context: null });
-      resetToolState();
+  onPathCreated(args: { path: fabric.Path }) {
+    if (!this.options.groupId) {
+      this.options.groupId = ObjectUtils.generateGuid();
     }
 
-    function cancelRun(external: boolean) {
-      runStarted = false;
-      for (var obj in objectsToSave) {
-        if (objectsToSave.hasOwnProperty(obj)) {
-          ActiveCanvas.canvas.remove(objectsToSave[obj]);
-        }
-      }
-      resetToolState();
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.cancelRunCallBack,
-        type: 'notify',
-        data: { external: external },
-      });
-    }
+    const path = ObjectFactory.buildHighlighterPath(args.path, this.options);
+    path.dirty = true;
+    this.objectsToSave.push(path);
+    ActiveRun.run = this.objectsToSave;
+  }
 
-    function resetToolState() {
-      options.groupId = '';
-      objectsToSave.length = 0;
-      Utilities.resetActiveTool();
+  onKeyDown(e) {
+    if (e.which === Constants.KEY_CODES.Enter) {
+      this.endRun();
+    } else if (e.which === Constants.KEY_CODES.Escape) {
+      this.cancelRun(false);
     }
+  }
+
+  endRun() {
+    DataSerializer.saveObjects([...this.objectsToSave], { isNew: true, unCount: false, notify: false, context: null });
+
+    this.resetToolState();
+
+    this.canvas.requestRenderAll();
+  }
+
+  cancelRun(external?: boolean) {
+    this.canvas.remove(...this.objectsToSave);
+
+    this.resetToolState();
+
+    this.canvas.requestRenderAll();
+
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.cancelRunCallBack,
+      type: 'notify',
+      data: { external: external },
+    });
+  }
+
+  resetToolState() {
+    this.objectsToSave.length = 0;
+
+    this.canvas.isDrawingMode = false;
+
+    super.resetToolState();
   }
 }

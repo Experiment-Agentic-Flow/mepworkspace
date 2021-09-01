@@ -1,4 +1,5 @@
 import { UnitOfMeasure } from "@hcworkspace/data-models/estimate-models";
+import { ScaleType } from "./scale-type";
 
 export interface Scale {
   id: string;
@@ -13,7 +14,7 @@ export interface Scale {
   category?: string;
   createdOn?: Date;
   createdBy?: string;
-  scaleType?: string;
+  scaleType?: ScaleType;
   drawingId?: string;
 }
 export interface Platformidentifier {

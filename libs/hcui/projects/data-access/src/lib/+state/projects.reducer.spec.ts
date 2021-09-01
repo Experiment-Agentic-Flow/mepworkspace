@@ -19,7 +19,7 @@ describe('Projects Reducer', () => {
   describe('CreateProject', () => {
     it('CreateProject - should set the ProjectStatus to CreateProjectPending', () => {
       initialState.projectStatus = ProjectStatus.Undefined
-      
+
       // Act
       const action = ProjectsActions.createProject(<any>{name: "test project"})
       const newState = projectsReducer(initialState, action);
@@ -53,10 +53,47 @@ describe('Projects Reducer', () => {
     });
   });
 
+  describe('EditProject', () => {
+    it('EditProject - should set the ProjectStatus to EditProjectPending', () => {
+      initialState.projectStatus = ProjectStatus.Undefined
+
+      // Act
+      const action = ProjectsActions.editProject(<any>{name: "test project"})
+      const newState = projectsReducer(initialState, action);
+
+      // Assert
+      expect(newState.projectStatus).toEqual(ProjectStatus.EditProjectPending)
+    });
+
+    it('EditProjectSuccess - Should update the existing list of projects and set ProjectStatus to EditProjectSuccess', () => {
+      initialState.projects = [{name: "project1"}]
+      initialState.projectStatus = ProjectStatus.Undefined
+
+      // Act
+      const action = ProjectsActions.editProjectSuccess(<any>{name: "project2"})
+      const newState = projectsReducer(initialState, action);
+
+      // Assert
+      expect(newState.projects).toEqual([{name: "project2"}]);
+      expect(newState.projectStatus).toEqual(ProjectStatus.EditProjectSuccess);
+    });
+
+    it('editProjectError - should set the ProjectStatus to EditProjectFailed', () => {
+      initialState.projectStatus = ProjectStatus.Undefined
+
+      // Act
+      const action = ProjectsActions.editProjectError();
+      const newState = projectsReducer(initialState, action);
+
+      // Assert
+      expect(newState.projectStatus).toEqual(ProjectStatus.EditProjectFailed);
+    });
+  });
+
   describe('setCustomersConnectLicenseIdSuccess', () => {
     it('should set the connectLicenseId', () => {
       initialState.connectLicenseId = undefined;
-      
+
       // Act
       const action = ProjectsActions.setCustomersConnectLicenseIdSuccess({licenseId: "123456"});
       const newState = projectsReducer(initialState, action);

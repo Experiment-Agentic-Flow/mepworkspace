@@ -1,25 +1,74 @@
 import { Directive, Input } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
 import { BusyDirective } from '@hcworkspace/utils-common';
 import { ProjectsComponent } from './projects.component';
 import { MockComponent } from 'ng-mocks';
-import { CreateProjectComponent } from '../../components/create-project/create-project.component';
+import { ManageProjectComponent } from '../../components/manage-project/manage-project.component';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { BehaviorSubject, of } from 'rxjs';
+import { of } from 'rxjs';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { StateService } from '../../application-services/state.service';
+import { ProjectModel } from '@hcworkspace/hcui/projects/model';
 import { getTestScheduler, cold } from 'jasmine-marbles';
+import { By } from '@angular/platform-browser';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
   let fixture: ComponentFixture<ProjectsComponent>;
-  
+
   const stateServiceStub = <any>{
    accountId$: of("ACC_123456")
   }
 
+  const allUserProjects = [
+    {
+      name: "Westminster Building",
+      startDate: new Date(2021,6,4),
+      endDate: new Date(2021,7,4),
+      lastVisited: new Date(2021,6,25),
+      modifiedOn: new Date(2021,6,20),
+      createdOn: new Date(2021,6,20),
+      modifiedBy: "Ken Adams"
+    },
+    {
+      name: "Project 1",
+      startDate: new Date(2021,4,3),
+      endDate: new Date(2021,7,4),
+      lastVisited: new Date(2021,6,25),
+      modifiedOn: new Date(2021,6,21),
+      createdOn: new Date(2021,6,21),
+      modifiedBy: "Ken Adams"
+    },
+    {
+      name: "Project 2",
+      startDate: new Date(2020,11,4),
+      endDate: new Date(2021,3,31),
+      lastVisited: new Date(2021,6,25),
+      modifiedOn: new Date(2021,6,22),
+      createdOn: new Date(2021,6,22),
+      modifiedBy: "Ken Adams"
+    },
+    {
+      name: "Project 3",
+      startDate: new Date(2021,2,28),
+      endDate: new Date(2021,7,4),
+      lastVisited: new Date(2021,6,25),
+      modifiedOn: new Date(2021,6,23),
+      createdOn: new Date(2021,6,23),
+      modifiedBy: "Ken Adams"
+    },
+    {
+      name: "Project 4",
+      startDate: new Date(2021,5,19),
+      endDate: new Date(2021,7,4),
+      lastVisited: new Date(2021,6,25),
+      modifiedOn: new Date(2021,6,24),
+      createdOn: new Date(2021,6,24),
+      modifiedBy: "Ken Adams"
+    }
+  ];
   @Directive({ selector: '[mepBusy]' })
   class BusyStubDirective {
     @Input() mepBusy;
@@ -73,60 +122,16 @@ describe('ProjectsComponent', () => {
     const projectsFacadeStub = <any>{
      loadCustomerProjects() {},
      setCustomersConnectLicenseId() {},
-     allUserProjects$: of([
-      {
-        name: "Westminster Building",
-        startDate: new Date(2021,6,4),
-        endDate: new Date(2021,7,4),
-        lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,20),
-        createdOn: new Date(2021,6,20),
-        modifiedBy: "Ken Adams"
-      },
-      {
-        name: "Project 1",
-        startDate: new Date(2021,4,3),
-        endDate: new Date(2021,7,4),
-        lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,21),
-        createdOn: new Date(2021,6,21),
-        modifiedBy: "Ken Adams"
-      },
-      {
-        name: "Project 2",
-        startDate: new Date(2020,11,4),
-        endDate: new Date(2021,3,31),
-        lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,22),
-        createdOn: new Date(2021,6,22),
-        modifiedBy: "Ken Adams"
-      },
-      {
-        name: "Project 3",
-        startDate: new Date(2021,2,28),
-        endDate: new Date(2021,7,4),
-        lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,23),
-        createdOn: new Date(2021,6,23),
-        modifiedBy: "Ken Adams"
-      },
-      {
-        name: "Project 4",
-        startDate: new Date(2021,5,19),
-        endDate: new Date(2021,7,4),
-        lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,24),
-        createdOn: new Date(2021,6,24),
-        modifiedBy: "Ken Adams"
-      }
-    ])
+     get allUserProjects$() {
+      return of(allUserProjects);
+     }
     }
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
         ProjectsComponent,
-        MockComponent(CreateProjectComponent),
+        MockComponent(ManageProjectComponent),
         MockComponent(BusyDirective),
         MockComponent(MEPGridComponent),
       ],
@@ -189,23 +194,29 @@ describe('ProjectsComponent', () => {
       );
       expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
         jasmine.objectContaining({
-          template: 'dropDownButtonAction',
+          template: 'createAction',
           location: 'after',
-          text: 'projects.create',
         })
       );
-      expect(component.gridOptions.toolbarOptions.items[2].items[0]).toEqual(
-        jasmine.objectContaining({
-          id: 'projectMenuItem',
-          text: 'projects.project',
-        })
-      );
-      expect(component.gridOptions.toolbarOptions.items[2].items[1]).toEqual(
-        jasmine.objectContaining({
-          id: 'estimateMenuItem',
-          text: 'projects.estimate',
-        })
-      );
+      // expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
+      //   jasmine.objectContaining({
+      //     template: 'dropDownButtonAction',
+      //     location: 'after',
+      //     text: 'projects.create',
+      //   })
+      // );
+      // expect(component.gridOptions.toolbarOptions.items[2].items[0]).toEqual(
+      //   jasmine.objectContaining({
+      //     id: 'projectMenuItem',
+      //     text: 'projects.project',
+      //   })
+      // );
+      // expect(component.gridOptions.toolbarOptions.items[2].items[1]).toEqual(
+      //   jasmine.objectContaining({
+      //     id: 'estimateMenuItem',
+      //     text: 'projects.estimate',
+      //   })
+      // );
     });
 
     it('should set the datasource to the test data in projectsFacadeStub', () => {
@@ -217,24 +228,112 @@ describe('ProjectsComponent', () => {
     });
   });
 
-  describe('DropDownButton Toolbar Item', () => {
-    it('Project item should set isCreateProjectPopupVisible to true', () => {
-      component.isCreateProjectPopUpVisible = false;
-      component.gridOptions.toolbarOptions.items[2].items[0].itemClicked('test');
-      expect(component.isCreateProjectPopUpVisible).toEqual(true);
-    });
+  // describe('DropDownButton Toolbar Item', () => {
+  //   it('Project item should set isManageProjectPopUpVisible and isNewProject to true', () => {
+  //     component.isManageProjectPopUpVisible = false;
+  //     component.isNewProject = false;
+  //     component.gridOptions.toolbarOptions.items[2].items[0].itemClicked('test');
+  //     expect(component.isManageProjectPopUpVisible).toEqual(true);
+  //     expect(component.isNewProject).toEqual(true);
+    //   });
 
-    it('Estimate item should throw not implemented error', () => {
-      expect(component.gridOptions.toolbarOptions.items[2].items[1].itemClicked).toThrowError(
-        'Method not implemented.'
-      );
+  //   it('Estimate item should throw not implemented error', () => {
+  //     expect(component.gridOptions.toolbarOptions.items[2].items[1].itemClicked).toThrowError(
+  //       'Method not implemented.'
+  //     );
+  //   });
+  // });
+
+  it('Create Project toolbar item should set isManageProjectPopUpVisible and isNewProject to true', () => {
+    component.isManageProjectPopUpVisible = false;
+    component.isNewProject = false;
+    component.gridOptions.toolbarOptions.items[2].itemClicked('test');
+    expect(component.isManageProjectPopUpVisible).toEqual(true);
+    expect(component.isNewProject).toEqual(true);
+  });
+
+  describe('Edit Toolbar Item', () => {
+    it('Edit item should call editProject to true', () => {
+      component.isManageProjectPopUpVisible = false;
+      const editSpy = spyOn(component, 'editProject');
+      const item = component.gridOptions.toolbarOptions.items.find(x => x.template === 'editAction');
+      item.itemClicked('test');
+      expect(editSpy).toHaveBeenCalled();
     });
   });
 
-  it('onCloseCreateProjectPopup sets isCreateProjectPopupVisible to false', () => {
-    component.isCreateProjectPopUpVisible = true;
-    component.onCloseCreateProjectPopup();
-    expect(component.isCreateProjectPopUpVisible).toEqual(false);
+  it('onCloseManageProjectPopup sets isManageProjectPopupVisible to false', () => {
+    component.isManageProjectPopUpVisible = true;
+    component.onCloseManageProjectPopup();
+    expect(component.isManageProjectPopUpVisible).toEqual(false);
+  });
+
+  describe('editProject', () => {
+    it('should set isNewProject to false and isManageProjectPopUpVisible to true', () => {
+      component.isManageProjectPopUpVisible = false;
+      component.isNewProject = true;
+
+      component.editProject();
+
+      expect(component.isManageProjectPopUpVisible).toBe(true);
+      expect(component.isNewProject).toBe(false);
+    });
+  });
+
+  describe('onProjectSelected', () => {
+    it('should do nothing if project is null', () => {
+      component.selectedProject = null;
+      component.onProjectSelected(null);
+
+      expect(component.selectedProject).toBe(null);
+    });
+
+    it('should do nothing if project length is 0', () => {
+      component.selectedProject = null;
+      const testProjectArray = [] as ProjectModel[];
+      component.onProjectSelected(testProjectArray);
+
+      expect(component.selectedProject).toBe(null);
+    });
+
+    it('should set selected project if project is not 0', () => {
+      component.selectedProject = null;
+      const testProjectArray = [{
+        id: 'testId'
+      }] as ProjectModel[];
+      component.onProjectSelected(testProjectArray);
+
+      expect(component.selectedProject.id).toEqual('testId');
+    });
+  });
+
+  describe('setToolbarItems', () => {
+
+    it('should call translate for create', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      component.setToolbarItems();
+
+      expect(translateSpy).toHaveBeenCalledWith('projects.createProject');
+    });
+
+    it('should call getCreateText on setToolbarItems call', () => {
+      const getSpy = spyOn(component, 'getCreateText');
+
+      component.setToolbarItems();
+
+      expect(getSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call createProject on itemClicked', () => {
+      const getSpy = spyOn(component, 'createProject');
+
+      component.setToolbarItems();
+      component.toolbarItems[0].itemClicked('test');
+
+      expect(getSpy).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('NgOninit', () => {
@@ -246,6 +345,37 @@ describe('ProjectsComponent', () => {
       fixture.detectChanges();
 
       expect(projectsFacadeSpy).toHaveBeenCalledWith("ACC_123456");
+    });
+
+    it('should set hasProjects to true if projects has a length greater than 0', () => {
+      component.hasProjects = false;
+
+      fixture.detectChanges();
+      component.ngOnInit();
+
+      expect(component.hasProjects).toBeTruthy();
+    });
+
+    it('should not set hasProjects to true if projects does not have a length greater than 0', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      spyOnProperty(projectsFacade, "allUserProjects$").and.returnValue(of([]));
+      component.hasProjects = false;
+
+      fixture.detectChanges();
+      component.ngOnInit();
+
+      expect(component.hasProjects).toBeFalsy();
+    });
+
+    it('should not set hasProjects to true if projects is null', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      spyOnProperty(projectsFacade, "allUserProjects$").and.returnValue(of(null));
+      component.hasProjects = false;
+
+      fixture.detectChanges();
+      component.ngOnInit();
+
+      expect(component.hasProjects).toBeFalsy();
     });
   });
 });

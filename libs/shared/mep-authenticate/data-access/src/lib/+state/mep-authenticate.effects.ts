@@ -56,7 +56,6 @@ export class MepAuthenticateEffects {
       );
     },
     onError: (action: GetSession, error) => {
-      console.error('Error', error);
       return new GetSessionError(error);
     },
   });

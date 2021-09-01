@@ -129,6 +129,20 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       }
       break;
     }
+    case DrawingsActionTypes.EditDrawingStatus: {
+      state = {
+        ...state,
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'status', action.newStatus)
+      }
+      break;
+    }
+    case DrawingsActionTypes.EditDrawingStatusError: {
+      state = {
+        ...state,
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'status', action.oldStatus)
+      }
+      break;
+    }
     case DrawingsActionTypes.EditDrawingOrder: {
       state = {
         ...state,

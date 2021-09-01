@@ -82,7 +82,6 @@ describe('Canvas Manager', () => {
 
     spyOn(FabricExtensionsService, 'initialize');
 
-    spyOn(HighlighterTool, 'bindToolHighlighter');
     spyOn(KeyboardEvents, 'bindKeyboardEvents');
     spyOn(LinkedViewTool, 'bindToolLinkedView');
     spyOn(ObjectEvents, 'bindObjectEvents');
@@ -171,6 +170,7 @@ describe('Canvas Manager', () => {
         jasmine.any(PointGroupTool),
         jasmine.any(ConnectedLineTool),
         jasmine.any(PolygonWorkspaceTool),
+        jasmine.any(HighlighterTool),
       ]);
     });
   });

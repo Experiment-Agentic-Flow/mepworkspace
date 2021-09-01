@@ -46,8 +46,17 @@ export class EstimateGridColumnDefinition {
     allowFiltering: false,
   });
   submitByDate = createColumnOptions({
-    dataField: 'createdDate',
+    dataField: 'dueDate',
     caption: this.translocoService.translate('estimates.grid.submitByDate'),
+    cssClass: 'read-only-cell',
+    dataType: 'date',
+    format: this.dateFormatter,
+    allowSorting: false,
+    allowFiltering: false,
+  });
+  createdDate = createColumnOptions({
+    dataField: 'createdDate',
+    caption: this.translocoService.translate('estimates.grid.createdDate'),
     cssClass: 'read-only-cell',
     dataType: 'date',
     format: this.dateFormatter,

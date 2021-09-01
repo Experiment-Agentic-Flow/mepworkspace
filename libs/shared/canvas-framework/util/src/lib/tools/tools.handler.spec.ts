@@ -47,6 +47,7 @@ describe('AnnotationToolsHandler', () => {
       [Constants.EVENTS.cancelRun, 'cancelRun'],
       ['object:modified', 'onObjectModified'],
       [Constants.EVENTS.setElevation, 'setElevation'],
+      ['path:created', 'onPathCreated'],
     ] as [string, string][]).forEach(([eventName, handlerName]) => {
       it(`if tool defines the ${handlerName} method, it should register it on canvas "${eventName}"`, () => {
         let isActive: boolean;

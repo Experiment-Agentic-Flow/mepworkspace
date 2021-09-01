@@ -19,7 +19,6 @@
     </dxi-toolbar-item>
 
     <div id="estimatePopupContent" *dxTemplate="let data of 'content'">
-      <dx-scroll-view [height]="'auto'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
         <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
           <input type="hidden" name="id" formControlName="id" />
           <div class="form-group">
@@ -118,7 +117,6 @@
             </div>
           </div>
         </form>
-      </dx-scroll-view>
     </div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">

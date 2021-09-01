@@ -107,15 +107,19 @@
       "name": "Nom",
       "estimateId": "Numéro de l'offre",
       "status": "Statut",
-      "submitByDate": "Date d'échéance de l'offre"
+      "submitByDate": "Date d'échéance de l'offre",
+      "createdDate": "Créé sur"
     },
-    "createEstimateError":"Erreur lors de l'enregistrement de l'offre"
+    "createEstimateError":"Erreur lors de l'enregistrement de l'offre",
+    "deleteEstimateError":"Erreur lors de la suppression de l'offre"
   },
   "projects": {
     "create": "Créer",
+    "save": "Enregistrer",
     "project": "Projet",
     "estimate": "Offre",
     "createProject": "Créer un projet",
+    "editProject": "Modifier le projet",
     "projectNameLabel": "Nom",
     "projectNamePlaceholder": "Entrer un nom",
     "projectNameRequired": "Le nom est requis",
@@ -125,7 +129,8 @@
     "endDate": "Date de fin",
     "dateDisplayFormat": "dd/MM/yyyy",
     "datePlaceholder": "jj/mm/aaaa",
-    "createProjectFailed": "Erreur lors de l'enregistrement du projet"
+    "saveProjectFailed": "Erreur lors de l'enregistrement du projet",
+    "noProjects": "Il n'y a pas encore de projets! Cliquez sur «Créer un projet» pour créer votre premier projet"
   },
   "menu": {
     "drawings": "Dessins",
@@ -378,7 +383,7 @@
     "loadDrawings": "Erreur lors du chargement des dessins",
     "convertDrawing": "Erreur lors du traitement du dessin",
     "deleteDrawingError": "Erreur lors de la suppression du dessin:",
-    "editDrawingName": "Erreur lors de la mise à jour du nom du dessin en ",
+    "editDrawingName": "Erreur lors de la mise à jour de l'état du dessin en ",
     "editDrawingOrder": "Erreur lors de la mise à jour du dessin",
     "editDrawingScale": "Erreur lors de la mise à jour de l'échelle du dessin en ",
     "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en ",
@@ -690,6 +695,7 @@
       "sendToBack": "Mettre en arrière-plan"
     },
     "drawingScale": {
+      "noScale": "Aucune échelle",
       "noScaleSet": "Aucune échelle définie",
       "isometricScaleName": "[Not To Scale / Isometric]",
       "meters": "Mètres",
@@ -907,6 +913,7 @@
       "arrow": "Flèche",
       "note": "Note",
       "highlighter": "Surligneur",
+      "freeHandHighlighter": "Surligneur à main levée",
       "count": "Nombre",
       "length": "Longueur",
       "currentDrawing": "Dessin actuel",
@@ -1618,7 +1625,8 @@
   "itemQuantity": {
     "quantity": "Quantité",
     "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
-    "quantityPlaceholder": "Saisir la quantité"
+    "quantityPlaceholder": "Saisir la quantité",
+    "quantityZeroValidationMessage": "Quantité ne peut pas être égale à 0"
   },
   "pricingLabor": {
     "pricingAndLabor": "Prix et Main-d'œuvre",
@@ -1709,6 +1717,7 @@
     "myContent": "Mes catalogues",
     "contacts": "Contacts",
     "sites": "Sites",
-    "attachments": "Pièces jointes"
+    "attachments": "Pièces jointes",
+    "projects": "Projets"
   }
 }
