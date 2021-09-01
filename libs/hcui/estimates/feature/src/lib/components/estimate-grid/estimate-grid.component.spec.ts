@@ -12,6 +12,7 @@ import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { of } from 'rxjs';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 describe('EstimateGridComponent', () => {
   const gridConfigFactoryStub = {
@@ -32,6 +33,10 @@ describe('EstimateGridComponent', () => {
         },
       ],
       stateStoring: { storageKey: '' },
+      toolbarOptions: {
+        elementAttr: '',
+        visible: false,
+      },
     },
   };
   const estimates: Estimate[] = [
@@ -90,6 +95,7 @@ describe('EstimateGridComponent', () => {
       return of();
     },
     selectEstimate() {},
+    deleteEstimate() {},
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -102,6 +108,7 @@ describe('EstimateGridComponent', () => {
           provide: StateService,
           useFactory: () => MockService(StateService, { resetUnassignedScheduleItems() {}, resetLastUserWbsNode() {} }),
         },
+        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
       ],
     }).compileComponents();
   });
@@ -121,6 +128,105 @@ describe('EstimateGridComponent', () => {
     fixture.detectChanges();
 
     expect(component.featureWbs).toBeTruthy();
+  });
+
+  it('should disable the delete button when no item was selected', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+    spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(true);
+    spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
+    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => {});
+
+    const fixture = TestBed.createComponent(EstimateGridComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    let expected: boolean;
+    component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
+    component.gridOptions.onSelectionChanged({});
+
+    expect(expected).toBeTruthy();
+  });
+
+  it('should enable the delete button when an item was selected', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+    spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(true);
+    spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
+    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => {});
+
+    const fixture = TestBed.createComponent(EstimateGridComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    let expected: boolean;
+    component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
+    component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+
+    expect(expected).toBeFalsy();
+  });
+
+  it('should call estimatefacade.deleteEstimate if dialogResult is true', async () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+    spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+    const deleteEstimateSpy = spyOn(estimatesFacade, 'deleteEstimate').and.callFake(() => {});
+
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(true);
+    spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
+    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => {});
+
+    const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
+    spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+
+    const fixture = TestBed.createComponent(EstimateGridComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.deleteSelectedEstimate(<any>{ id: 'test' });
+
+    await fixture.whenStable();
+
+    expect(deleteEstimateSpy).toHaveBeenCalledWith('test', true);
+  });
+
+  it('should not call estimatefacade.deleteEstimate and deselect all rows if dialogResult is false', async () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+    spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+    const deleteEstimateSpy = spyOn(estimatesFacade, 'deleteEstimate').and.callFake(() => {});
+
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(true);
+    spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
+    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => {});
+
+    const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
+    spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+
+    const fixture = TestBed.createComponent(EstimateGridComponent);
+    const component = fixture.componentInstance;
+    component.mepGrid = <any>{
+      dxGrid: {
+        instance: { deselectAll() {} },
+      },
+    };
+    const deselectAllSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+    fixture.detectChanges();
+
+    component.deleteSelectedEstimate(<any>{ id: 'test' });
+
+    await fixture.whenStable();
+
+    expect(deleteEstimateSpy).not.toHaveBeenCalledWith('test');
+    expect(deselectAllSpy).not.toHaveBeenCalled();
   });
 
   describe('OnContentReady', () => {
@@ -281,6 +387,58 @@ describe('EstimateGridComponent', () => {
       expect(resetUnassignedScheduleItemsSpy).toHaveBeenCalled();
       expect(selectEstimateSpy).toHaveBeenCalledWith(expectedEstimateid);
       expect(resetLastUserWbsNodeSpy).not.toHaveBeenCalledWith();
+    });
+  });
+
+  describe('onToolbarPreparing', () => {
+    it('should add id for grid toolbar', () => {
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.featureWBS$ = of(true);
+
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      fixture.detectChanges();
+
+      const args = <any>{ toolbarOptions: {} };
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      mepGrid.gridOptions.onToolbarPreparing(args);
+      fixture.detectChanges();
+
+      expect(args.toolbarOptions.elementAttr.id).toEqual('estimateGridToolbar');
+    });
+
+    [{ selectedRowsData: [{ id: '123456' }] }, { selectedRowsData: undefined }].forEach((selectedRows) => {
+      it('should call deleteSelectedEstimate when delete button is clicked', () => {
+        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+        spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+        spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.featureWBS$ = of(true);
+
+        const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
+        const deleteSpy = spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+
+        const fixture = TestBed.createComponent(EstimateGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.mepGrid.dxGrid = <any>{
+          instance: <any>{
+            getRowIndexByKey: (key: string) => 1,
+          },
+        };
+        component.gridOptions.onSelectionChanged(selectedRows);
+        const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+        item.itemClicked(undefined);
+        fixture.detectChanges();
+
+        expect(deleteSpy).toHaveBeenCalled();
+      });
     });
   });
 });

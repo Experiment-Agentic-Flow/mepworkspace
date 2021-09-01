@@ -110,7 +110,8 @@
       "submitByDate": "Date d'échéance de l'offre",
       "createdDate": "Créé sur"
     },
-    "createEstimateError":"Erreur lors de l'enregistrement de l'offre"
+    "createEstimateError":"Erreur lors de l'enregistrement de l'offre",
+    "deleteEstimateError":"Erreur lors de la suppression de l'offre"
   },
   "projects": {
     "create": "Créer",
