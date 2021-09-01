@@ -113,8 +113,8 @@ export class ProjectsEffects {
         return this.projectsService.deleteProject(action.payload).pipe(
           map((project: Project) => ProjectsActions.deleteProjectSuccess(action.payload)),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
-            return of(ProjectsActions.createProjectError());
+            this.toastService.error(this.translocoService.translate('projects.deleteProjectFailed'));
+            return of(ProjectsActions.deleteProjectError());
           })
         );
       })

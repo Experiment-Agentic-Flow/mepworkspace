@@ -58,13 +58,21 @@ export class ProjectsComponent implements OnInit {
     this.projectsFacade.allUserProjects$.subscribe((projects) => {
       this.gridOptions.dataSource = projects;
       this.hasProjects = projects?.length > 0;
+      this.isDataLoaded = true;
     });
 
-    // this.projectsFacade.projectStatus$
-    // .pipe(filter((status) => status === ProjectStatus.DeleteProjectSuccess))
-    // .subscribe((_) => {
-    //   this.clearSelectedItem();
-    // });
+    this.projectsFacade.projectStatus$
+    .pipe(filter((status) => status === ProjectStatus.DeleteProjectFailed))
+    .subscribe((_) => {
+      this.isDataLoaded = true;
+    });
+
+    this.projectsFacade.projectStatus$
+    .pipe(filter((status) => status === ProjectStatus.DeleteProjectSuccess))
+    .subscribe((_) => {
+      this.isDataLoaded = true;
+      this.clearSelectedItem();
+    });
 
   }
 
@@ -186,10 +194,7 @@ export class ProjectsComponent implements OnInit {
       deleteDialog.afterClosed$.subscribe(dialogResult => {
         if (dialogResult) {
           this.projectsFacade.deleteProject(project.id);
-          this.clearSelectedItem();
-          
-          
-          
+          this.isDataLoaded = false;
         }
       });
   }
