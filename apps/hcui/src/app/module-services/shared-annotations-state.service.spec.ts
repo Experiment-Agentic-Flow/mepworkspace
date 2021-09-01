@@ -9,6 +9,7 @@ import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { DrawingsStateService } from './drawings-state.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 describe('SharedAnnotationStateService', () => {
   const mockDrawingConfig = <any>{
@@ -223,11 +224,11 @@ describe('SharedAnnotationStateService', () => {
     const mockScales = of([
       {
         id: "132557", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
-        drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: "Imperial"
+        drawingLength: 5, drawingUoM: null, category: "Imperial", scaleType: ScaleType.Imperial
       },
       {
         id: "132558", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
-        drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: "Metric"
+        drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: ScaleType.Metric
       }
     ]);
 
@@ -245,7 +246,7 @@ describe('SharedAnnotationStateService', () => {
       expect(emits[0]).toEqual([
         {
           id: "132557", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
-          drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: "Imperial"
+          drawingLength: 5, drawingUoM: null, category: "Imperial", scaleType: ScaleType.Imperial
         }
       ]);
     });
@@ -265,7 +266,7 @@ describe('SharedAnnotationStateService', () => {
       expect(emits[0]).toEqual([
         {
           id: "132558", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
-          drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: 'Metric'
+          drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: ScaleType.Metric
         }
       ]);
     });
