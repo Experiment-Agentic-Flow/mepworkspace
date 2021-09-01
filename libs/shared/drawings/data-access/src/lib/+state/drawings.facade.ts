@@ -25,6 +25,7 @@ import { map, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
 import { StateService } from '../application-services/state.service';
 import { UploadRequest } from '../models/upload-request';
+import { StatusType } from '../models/status-type';
 
 @Injectable({
   providedIn: 'root'
@@ -120,7 +121,7 @@ export class DrawingsFacade {
     this.store.dispatch(new EditDrawingScale(drawingId, newScale, oldScaleId));
   }
 
-  editDrawingStatus(drawingId: string, newStatus: number, oldStatus: number) {
+  editDrawingStatus(drawingId: string, newStatus: StatusType, oldStatus: StatusType) {
     this.store.dispatch(new EditDrawingStatus(drawingId, newStatus, oldStatus));
   }
 

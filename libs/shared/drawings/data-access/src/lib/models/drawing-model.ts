@@ -1,4 +1,5 @@
 import { Scale } from "./scale-model";
+import { StatusType } from "./status-type";
 
 export interface Drawing {
   id: string;
@@ -18,7 +19,7 @@ export interface Drawing {
   scale: Scale;
   isDigitalDrawing: boolean;
   isNoDrawing: boolean;
-  status: number;
+  status: StatusType;
 }
 
 export class DrawingViewModel implements Drawing  {
@@ -39,5 +40,5 @@ export class DrawingViewModel implements Drawing  {
   scale: Scale;
   isDigitalDrawing: boolean;
   isNoDrawing: boolean;
-  status: number;
+  status: StatusType;
 }
