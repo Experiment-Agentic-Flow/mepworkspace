@@ -216,6 +216,17 @@ export class MenuDefinition {
     return menuAttachments;
   }
 
+  projects() {
+    const menuProjects = new Menu();
+    menuProjects.text = this.translocoService.translate('leftNavigation.projects');
+    menuProjects.link = '/projects';
+    menuProjects.icon = 'icon-project.svg';
+    menuProjects.items = [];
+    menuProjects.id = 'menuProjects';
+
+    return menuProjects;
+  }
+
   separator() {
     const menuSeparator = new Menu();
     menuSeparator.isSeparator = true;

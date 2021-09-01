@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { TrimbleButtonComponent } from './trimble-button.component';
 
@@ -6,7 +6,7 @@ describe('TrimbleButtonComponent', () => {
   let component: TrimbleButtonComponent;
   let fixture: ComponentFixture<TrimbleButtonComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ TrimbleButtonComponent ]
     })
@@ -22,18 +22,14 @@ describe('TrimbleButtonComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-  it('Should emit the event on click', () => {
-   spyOn(component.onClick, 'emit').and.callThrough();
+
+  it('should emit the event on click', () => {
+    const emitSpy = spyOn(component.onClick, 'emit');
 
     const button = fixture.debugElement.nativeElement.querySelector('button');
     button.click();
 
-    fixture.detectChanges();
-
     expect(button).not.toBeNull();
-
-    fixture.whenStable().then(() => {
-      expect(component.onClick.emit).toHaveBeenCalled();
-    });
+    expect(emitSpy).toHaveBeenCalled();
   });
 });

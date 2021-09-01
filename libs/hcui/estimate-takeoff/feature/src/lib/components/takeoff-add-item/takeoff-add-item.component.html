@@ -1,20 +1,18 @@
 <ng-container *transloco="let t; read: 'estimateTakeoff.addItem'">
   <mep-slider-panel
-    *ngIf="isOpen"
     id="addTakeoffItemSlider"
     [canTrapFocus]="true"
     [panelWidth]="382"
     [panelHeight]="panelHeight"
     [panelTopPosition]="panelTopPosition"
     direction="right"
-    [isOpen]="isOpen && !isManageWbsVisibile"
+    [isOpen]="isOpen && !isManageWbsVisible"
     [showCloseBtn]="true"
     [isFooterHidden]="false"
     [isHeaderHidden]="false"
     [showMepBusy]="showBusy"
     mepBusySize="medium"
     (close)="onPanelClosed()"
-    (open)="onPanelOpen()"
   >
     <ng-template #headerTitleTemplate>
       <h2 class="title" id="headerTitle">{{ t(estimateLineItem?.isAssembly ? 'takeoffAssembly' : 'takeoffItem') }}</h2>
@@ -46,10 +44,16 @@
               (focusout)="onAssemblyDescriptionEndEdit()"
             >
             </textarea>
-            <div class="theme-input-error-message" *ngIf="assemblyDescriptionControl.errors && assemblyDescriptionControl.errors.required">
+            <div
+              class="theme-input-error-message"
+              *ngIf="assemblyDescriptionControl.errors && assemblyDescriptionControl.errors.required"
+            >
               {{ t('descriptionRequired') }}
             </div>
-            <div class="theme-input-error-message" *ngIf="isAssemblyDescriptionUniqueError && !assemblyDescriptionControl.errors">
+            <div
+              class="theme-input-error-message"
+              *ngIf="isAssemblyDescriptionUniqueError && !assemblyDescriptionControl.errors"
+            >
               {{ t('assemblyDescriptionNotUnique') }}
             </div>
           </div>
@@ -107,9 +111,8 @@
             [measureType]="estimateLineItem?.measureType"
             [measureTypeTitle]="t(estimateLineItem?.isAssembly ? 'assemblyIs' : 'itemIs')"
             [measureTypeDisabled]="estimateLineItem?.isAssembly"
-            [parentId]="takeoffIdentifier.AddItem"
-            [takeoffMode]="takeoffMode"
             [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
+            [allowZeroQuantity]="!estimateLineItem?.isAssembly"
             (quantityEdited)="onQuantityEdited($event)"
             (quantityCleared)="onQuantityCleared()"
             (measureTypeChanged)="onMeasureTypeChanged($event)"
@@ -177,7 +180,7 @@
         type="button"
         class="theme-button-primary submit-button"
         (click)="onCommitButtonClicked()"
-        [disabled]="submitDisabled"
+        [disabled]="isFormInvalid$ | async"
       >
         {{ t('commit') }}
       </button>

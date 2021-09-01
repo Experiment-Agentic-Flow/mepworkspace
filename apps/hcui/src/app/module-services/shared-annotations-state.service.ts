@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+import { FeatureToggleData, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
 import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
@@ -57,8 +57,8 @@ export class SharedAnnotationStateService extends StateService {
     this.allNewScales$ = combineLatest([this.scalesFacade.scales$, this.estimatesFacade.selectedEstimateMeasurementSystem$]).pipe(
       map(([scales, measurementSystem]) =>{
         return measurementSystem === MeasurementSystem.UsScale
-          ? scales.filter(scale => scale.scaleType !== 'Metric')
-          : scales.filter(scale => scale.scaleType !== 'Imperial')
+          ? scales.filter(scale => scale.scaleType !== ScaleType.Metric)
+          : scales.filter(scale => scale.scaleType !== ScaleType.Imperial)
       })
     );
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
@@ -69,7 +69,7 @@ export class SharedAnnotationStateService extends StateService {
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
 
     const environmentFeatures = environment.features;
-    this.enableNewScales$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales));       
+    this.enableNewScales$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales));
   }
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {

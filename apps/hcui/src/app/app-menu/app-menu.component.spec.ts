@@ -47,7 +47,7 @@ describe('AppMenuComponent', () => {
 
   describe('setDefaultActiveElement', () => {
     using
-      .cases(['estimates'], ['drawings'], ['systems'], ['takeoff'], ['ticksheet'], ['search'], ['closeout'], ['attachments'])
+      .cases(['estimates'], ['drawings'], ['systems'], ['takeoff'], ['ticksheet'], ['search'], ['closeout'], ['attachments'], ['projects'])
       .it('should call setActiveElement if activeItem has estimates value', (value) => {
         const fixture = TestBed.createComponent(AppMenuComponent);
         const component = fixture.componentInstance;

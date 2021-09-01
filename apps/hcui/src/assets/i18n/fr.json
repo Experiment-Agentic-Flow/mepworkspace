@@ -114,9 +114,11 @@
   },
   "projects": {
     "create": "Créer",
+    "save": "Enregistrer",
     "project": "Projet",
     "estimate": "Offre",
     "createProject": "Créer un projet",
+    "editProject": "Modifier le projet",
     "projectNameLabel": "Nom",
     "projectNamePlaceholder": "Entrer un nom",
     "projectNameRequired": "Le nom est requis",
@@ -126,7 +128,7 @@
     "endDate": "Date de fin",
     "dateDisplayFormat": "dd/MM/yyyy",
     "datePlaceholder": "jj/mm/aaaa",
-    "createProjectFailed": "Erreur lors de l'enregistrement du projet"
+    "saveProjectFailed": "Erreur lors de l'enregistrement du projet"
   },
   "menu": {
     "drawings": "Dessins",
@@ -691,6 +693,7 @@
       "sendToBack": "Mettre en arrière-plan"
     },
     "drawingScale": {
+      "noScale": "Aucune échelle",
       "noScaleSet": "Aucune échelle définie",
       "isometricScaleName": "[Not To Scale / Isometric]",
       "meters": "Mètres",
@@ -908,6 +911,7 @@
       "arrow": "Flèche",
       "note": "Note",
       "highlighter": "Surligneur",
+      "freeHandHighlighter": "Surligneur à main levée",
       "count": "Nombre",
       "length": "Longueur",
       "currentDrawing": "Dessin actuel",
@@ -1619,7 +1623,8 @@
   "itemQuantity": {
     "quantity": "Quantité",
     "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
-    "quantityPlaceholder": "Saisir la quantité"
+    "quantityPlaceholder": "Saisir la quantité",
+    "quantityZeroValidationMessage": "Quantité ne peut pas être égale à 0"
   },
   "pricingLabor": {
     "pricingAndLabor": "Prix et Main-d'œuvre",
@@ -1710,6 +1715,7 @@
     "myContent": "Mes catalogues",
     "contacts": "Contacts",
     "sites": "Sites",
-    "attachments": "Pièces jointes"
+    "attachments": "Pièces jointes",
+    "projects": "Projets"
   }
 }

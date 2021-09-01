@@ -306,7 +306,6 @@ export class CanvasManager {
     RectangleTool.bindToolRectangle();
     CircleTool.bindToolCircle();
     StickyNoteTool.bindToolStickyNote();
-    HighlighterTool.bindToolHighlighter();
     SearchResultsTool.bindToolSearchResult();
     LinkedViewTool.bindToolLinkedView();
     PaintBrushTool.bindToolBrush();
@@ -319,6 +318,7 @@ export class CanvasManager {
       new PointGroupTool(),
       new ConnectedLineTool(),
       new PolygonWorkspaceTool(),
+      new HighlighterTool(),
     ]);
 
     //modes

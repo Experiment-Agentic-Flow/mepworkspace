@@ -184,7 +184,7 @@ const appRoutes: Routes = [
     children: [...estimatesRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
-      menuType: MenuType.Home,
+      menuType: MenuType.Projects,
     },
   },
   {
@@ -399,7 +399,7 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
       featureFlagGuard: { name: 'TruEst_ProjectAttachments', redirectTo: 'estimates' },
-      menuType: MenuType.Home
+      menuType: MenuType.Projects
     },
   },
 ];

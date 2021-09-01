@@ -1,7 +1,5 @@
 import { projectsQuery, ProjectStatus } from './projects.selectors';
-import { DiscriminatorIndustry, Tier, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { ProjectsState } from './projects.reducer';
-import { using } from 'jasmine-test-cases';
 
 describe('Projects Selectors', () => {
   let storeState: {
@@ -29,6 +27,12 @@ describe('Projects Selectors', () => {
     storeState.projects.projectStatus = ProjectStatus.CreateProjectSuccess
     const result = projectsQuery.getCreateProjectStatus(storeState);
     expect(result).toEqual(ProjectStatus.CreateProjectSuccess);
+  });
+
+  it('getEditProjectStatus should return the current edit Project status', () => {
+    storeState.projects.projectStatus = ProjectStatus.EditProjectSuccess
+    const result = projectsQuery.getEditProjectStatus(storeState);
+    expect(result).toEqual(ProjectStatus.EditProjectSuccess);
   });
 
   it('getConnectLicenseId should return the current connect License Id', () => {
