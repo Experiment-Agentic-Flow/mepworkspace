@@ -79,6 +79,7 @@ export class NewDrawingListComponent implements OnInit {
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
+    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
   }
 
   onToolbarPreparing(e) {
@@ -144,6 +145,12 @@ export class NewDrawingListComponent implements OnInit {
   updateEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
       this.stateService.updateEstimateItemsScale(drawingId, scaleMultiplier);
+    }
+  }
+
+  private onEditorPreparing(e: any) {
+    if (e.parentType === "dataRow" && e.dataField === "scaleId") {
+      e.editorOptions.searchEnabled = false;
     }
   }
 }

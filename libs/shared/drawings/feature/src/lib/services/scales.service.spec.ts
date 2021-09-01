@@ -1,10 +1,11 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed,fakeAsync, flush, tick } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { ScalesService } from './scales.service';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 describe('ScalesService', () => {
   const drawingsFacadeStub: DrawingsFacade = <any>{
@@ -45,11 +46,11 @@ describe('ScalesService', () => {
     const mockScales = of([
       {
         id: "132557", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
-        drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: "Imperial"
+        drawingLength: 5, drawingUoM: null, category: "Imperial", scaleType: ScaleType.Imperial
       },
       {
         id: "132558", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
-        drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: "Metric"
+        drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: ScaleType.Metric
       }
     ]);
 
@@ -67,7 +68,7 @@ describe('ScalesService', () => {
       expect(emits[0]).toEqual([
         {
           id: "132557", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
-          drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: "Imperial"
+          drawingLength: 5, drawingUoM: null, category: "Imperial", scaleType: ScaleType.Imperial
         }
       ]);
     });
@@ -87,7 +88,7 @@ describe('ScalesService', () => {
       expect(emits[0]).toEqual([
         {
           id: "132558", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
-          drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: 'Metric'
+          drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: ScaleType.Metric
         }
       ]);
     });
@@ -98,7 +99,7 @@ describe('ScalesService', () => {
     const newScalesMock = [
       {
         id: "132558", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
-        drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: "Metric"
+        drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: ScaleType.Metric
       }
     ];
 
@@ -127,15 +128,13 @@ describe('ScalesService', () => {
       subject.allNewScales$ = newScalesMock$;
       subject.allNewScales$.subscribe(e => emits.push(e));
       subject.scales$.subscribe(e => emits.push(e));
-      console.log(emits[0])
       expect(emits[0]).toEqual([
         {
           id: "132558", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
-          drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: "Metric"
+          drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: ScaleType.Metric
         }
       ]);
     });
-
-  });
+  })
 
 });
