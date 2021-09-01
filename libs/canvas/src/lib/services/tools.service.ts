@@ -790,6 +790,20 @@ export class ToolsService implements OnDestroy {
         active: false,
         order: 181,
       });
+
+      tools.push({
+        id: 'canvasFreeHandHighlighter',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.freeHandHighlighter'),
+        tool: { name: CANVAS_OBJECT_GROUP_TYPE.highlighter },
+        cssIcon: 'fas fa-highlighter',
+        enabled: true,
+        active: false,
+        order: 182,
+      });
     }
 
     if (this.enableRectangularWorkspaceTool) {

@@ -18,6 +18,9 @@ export class EstimateGridConfig {
       this.columnDefinitions.estimateId,
       this.columnDefinitions.status,
       this.columnDefinitions.submitByDate,
+      this.columnDefinitions.industry,
+      this.columnDefinitions.createdDate,
+      this.columnDefinitions.createdBy,
     ];
   }
 }

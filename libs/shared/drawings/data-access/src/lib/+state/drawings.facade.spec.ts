@@ -1,5 +1,5 @@
 import { DrawingsFacade } from './drawings.facade';
-import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing, EditDrawingOrder, LoadDrawingScales, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingScale, SelectDrawingScale, SetCalibratedDrawingScale, SaveCalibratedDrawingScale, SelectDrawingIds, ClearSelectedDrawingIds, RequestUploadDrawingBatch, QueryUploadedDrawings } from './drawings.actions';
+import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing, EditDrawingOrder, LoadDrawingScales, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingScale, SelectDrawingScale, SetCalibratedDrawingScale, SaveCalibratedDrawingScale, SelectDrawingIds, ClearSelectedDrawingIds, RequestUploadDrawingBatch, QueryUploadedDrawings, EditDrawingStatus } from './drawings.actions';
 import { Drawing } from '../models/drawing-model';
 import { of, EMPTY } from 'rxjs';
 import { Store, StoreModule } from '@ngrx/store';
@@ -265,6 +265,18 @@ describe('DrawingsFacade', () => {
       subject.editDrawingScale('drawing-id', { id: 'new-scale' }, 'old-scale');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingScale('drawing-id', { id: 'new-scale' }, 'old-scale'));
+    });
+  });
+
+  describe('editDrawingStatus', () => {
+    it('should dispatch a EditDrawingStatus action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.editDrawingStatus('drawing-id', 1, 2);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingStatus('drawing-id', 1, 2));
     });
   });
 

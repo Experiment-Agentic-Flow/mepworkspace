@@ -1,12 +1,14 @@
-import { Inject, Injectable } from '@angular/core';
+import { Inject, Injectable, OnDestroy } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
 import {
   CompanySettings,
+  DiscriminatorIndustry,
   FeatureToggleData,
   Region,
-  WbsNode,
+  Tier,
+  WbsTreeFilter,
 } from '@hcworkspace/data-models/estimate-models';
 import {
   ApplicationSettingsConfig,
@@ -16,11 +18,13 @@ import {
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { filter, switchMap, takeWhile, withLatestFrom } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
-export class EstimatesStateService extends StateService {
+export class EstimatesStateService extends StateService implements OnDestroy {
+  alive = true;
   allDrawings$: Observable<Drawing[]>;
   isUkLicense$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
@@ -30,19 +34,21 @@ export class EstimatesStateService extends StateService {
   featureFlagData$: Observable<FeatureToggleData>;
   featureNewEstimates$: Observable<boolean>;
   region$: Observable<Region>;
+  industry$: Observable<DiscriminatorIndustry>;
   userName$: Observable<string>;
   isAuthenticated$: Observable<boolean>;
   regionLocales: Record<Region, string>;
   companySettings$: Observable<CompanySettings>;
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   featureWBS$: Observable<boolean>;
+  estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
 
   constructor(
-    licenseFacade: LicenseFacade,
     applicationSettingsFacade: ApplicationSettingsFacade,
     appSettingsFacade: ApplicationSettingsFacade,
     mcaaFacade: McaaFacade,
     mepAuthenticateFacade: MepAuthenticateFacade,
+    private licenseFacade: LicenseFacade,
     private scheduleItemsFacade: ScheduleItemsFacade,
     private wbsFacade: WbsFacade,
     private drawingFacade:DrawingsFacade,
@@ -57,6 +63,7 @@ export class EstimatesStateService extends StateService {
     this.featureFlagData$ = licenseFacade.featureFlagData$;
     this.featureNewEstimates$ = licenseFacade.featureNewEstimates$;
     this.region$ = applicationSettingsFacade.region$;
+    this.industry$ = applicationSettingsFacade.industry$;
     this.mcaaAuthDetails$ = mcaaFacade.mcaaAuthDetails$;
     this.isAuthenticated$ = mepAuthenticateFacade.isAuthenticated$;
     this.companySettings$ = appSettingsFacade.companySettings$;
@@ -64,7 +71,33 @@ export class EstimatesStateService extends StateService {
     this.regionLocales = appSettingsConfig.regionLocales;
     this.featureWBS$ = licenseFacade.featureWBS$;
     this.featureWBS$ = licenseFacade.featureWBS$;
-    this.allDrawings$ = this.drawingFacade.allDrawings$
+    this.allDrawings$ = this.drawingFacade.allDrawings$;
+
+    this.estimateWbsReferenceTrees$ = this.licenseFacade.featureWBS$.pipe(
+      filter((isWbsFeatureFlag) => isWbsFeatureFlag),
+      withLatestFrom(
+        this.region$,
+        this.industry$,
+        this.licenseFacade.featureProWBS$,
+        this.licenseFacade.featureProFixedWBS$
+      ),
+      takeWhile(() => this.alive),
+      switchMap(([_, region, industry, featureProWBS, featureProFixedWBS]) => {
+        let tier = Tier.Base;
+
+        if (featureProWBS && featureProFixedWBS) {
+          tier = Tier.Pro;
+        }
+
+        const wbsFilter: WbsTreeFilter = {
+          industry: industry,
+          region: region,
+          tier: tier
+        }
+
+        return this.wbsFacade.getRegionalWbsReferenceDataByTierAndIndustry(wbsFilter);
+      })
+    );
   }
 
   resetUnassignedScheduleItems() {
@@ -73,5 +106,9 @@ export class EstimatesStateService extends StateService {
 
   resetLastUserWbsNode() {
     this.wbsFacade.resetLastUserWbsNode();
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }

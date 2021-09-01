@@ -333,6 +333,14 @@
     "ZW": "Zimbabwe"
   },
   "graphicalTakeoff": {
+    "contextMenu": {
+      "commit": "Commit",
+      "cancel": "Cancel",
+      "bringToFront": "Bring to Front",
+      "bringForward": "Bring Forward",
+      "sendBackward": "Send Backward",
+      "sendToBack": "Send to Back"
+    },
     "upload": "Upload",
     "deleteTakeoff": {
       "title": "Delete Takeoff",
@@ -344,6 +352,7 @@
       "scale": "Scale"
     },
     "drawingScale": {
+      "noScale": "No Scale",
       "noScaleSet": "No Scale Set",
       "isometricScaleName": "Not To Scale / Isometric",
       "meters": "Meter",
@@ -381,6 +390,7 @@
       "rectangleWorkspace": "Rectangular Workspace",
       "polygonWorkspace": "Polygon Workspace",
       "highlighter": "Highlighter",
+      "freeHandHighlighter": "Freehand Highlighter",
       "count": "Count",
       "length": "Length"
     },

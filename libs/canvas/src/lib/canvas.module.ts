@@ -21,7 +21,8 @@ import {
   DxButtonModule,
   DxDropDownBoxModule,
   DxTreeViewModule,
-  DxTooltipModule
+  DxTooltipModule,
+  DxContextMenuModule
 } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { ToolsService } from './services/tools.service';
@@ -43,16 +44,14 @@ import { NgxResizeObserverModule } from 'ngx-resize-observer';
     DxDropDownBoxModule,
     DxTreeViewModule,
     DxTooltipModule,
+    DxContextMenuModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     EstimateModelsModule,
     NgxResizeObserverModule
-  //  StoreModule.forFeature(fromCanvas.CANVAS_FEATURE_KEY, fromCanvas.canvasReducer)
-  //  EffectsModule.forFeature([CanvasEffects])
   ],
   declarations: [
     CanvasComponent,
-
     ToolbarComponent,
     ContextMenuComponent,
     EditObjectComponent,
@@ -67,7 +66,6 @@ import { NgxResizeObserverModule } from 'ngx-resize-observer';
   ],
   exports: [
     CanvasComponent,
-
     ToolbarComponent,
     ContextMenuComponent,
     EditObjectComponent,

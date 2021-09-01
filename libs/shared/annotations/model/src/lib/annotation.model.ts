@@ -76,4 +76,5 @@ export interface Annotation {
   visible?: boolean;
   width?: number;
   workspaceId?: string;
+  highlighterPath?: string;
 }

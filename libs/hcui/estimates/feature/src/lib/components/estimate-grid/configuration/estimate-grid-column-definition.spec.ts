@@ -1,16 +1,18 @@
 /* tslint:disable:no-unused-variable */
-
-import { TestBed, async, inject } from '@angular/core/testing';
+import { TestBed, inject } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { EstimateGridColumnDefinition} from './estimate-grid-column-definition';
+import { IndustryCellTemplateComponent } from '../templates/industry-cell-template.component';
+import { StatusCellTemplateComponent } from '../templates/status-cell-template.component';
+import { EstimateGridColumnDefinition } from './estimate-grid-column-definition';
 
 describe('EstimateGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      providers: [EstimateGridColumnDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ]
+      providers: [
+        EstimateGridColumnDefinition,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
     });
   });
 
@@ -75,6 +77,10 @@ describe('EstimateGridColumnDefinition', () => {
       propertyName: 'status',
       expected: {
         dataField: 'status',
+        customCellTemplate: {
+          templateName: 'statusTemplate',
+          component: StatusCellTemplateComponent,
+        },
         cssClass: 'read-only-cell',
         allowSorting: false,
         allowFiltering: false,
@@ -83,13 +89,43 @@ describe('EstimateGridColumnDefinition', () => {
     {
       propertyName: 'submitByDate',
       expected: {
+        dataField: 'dueDate',
+        cssClass: 'read-only-cell',
+        allowSorting: false,
+        allowFiltering: false,
+      },
+    },
+    {
+      propertyName: 'industry',
+      expected: {
+        dataField: 'industry',
+        customCellTemplate: {
+          templateName: 'industryTemplate',
+          component: IndustryCellTemplateComponent,
+        },
+        cssClass: 'read-only-cell',
+        allowSorting: false,
+        allowFiltering: false,
+      },
+    },
+    {
+      propertyName: 'createdDate',
+      expected: {
         dataField: 'createdDate',
         cssClass: 'read-only-cell',
         allowSorting: false,
         allowFiltering: false,
       },
     },
-
+    {
+      propertyName: 'createdBy',
+      expected: {
+        dataField: 'estimatorName',
+        cssClass: 'read-only-cell',
+        allowSorting: false,
+        allowFiltering: false,
+      },
+    },
   ];
   cases.forEach((testData) => {
     it(`should provide the ${testData.propertyName} column`, () => {

@@ -1,4 +1,5 @@
 import { createAction, props, union } from '@ngrx/store';
+import { Project } from 'trimble-connect-sdk';
 
 export const loadUserProjects = createAction(
   '[Projects] Load Customer Projects'
@@ -14,10 +15,58 @@ export const loadUserProjectsFailure = createAction(
   props<{ errorMessage: any }>()
 );
 
+export const setCustomersConnectLicenseId = createAction(
+  '[Projects] Set Customers Connect License Id',
+  props<{ accountId: string }>()
+);
+
+export const setCustomersConnectLicenseIdSuccess = createAction(
+  '[Projects] Set Customers Connect License Id Success',
+  props<{ licenseId: string }>()
+);
+
+export const setCustomersConnectLicenseIdFailure = createAction(
+  '[Projects] Set Customers Connect License Id Failure',
+  props<{ errorMessage: any }>()
+);
+
+export const createProject = createAction (
+  '[Projects] Create Project',
+  (payload: Project) => ({payload})
+);
+
+export const createProjectSuccess = createAction (
+  '[Projects] Create Project Success',
+  (payload: Project) => ({payload})
+);
+
+export const createProjectError = createAction (
+  '[Projects] Create Project Error'
+);
+
+export const editProject = createAction (
+  '[Projects] Edit Project',
+  (payload: Project) => ({payload})
+);
+
+export const editProjectSuccess = createAction (
+  '[Projects] Edit Project Success',
+  (payload: Project) => ({payload})
+);
+
+export const editProjectError = createAction (
+  '[Projects] Edit Project Error'
+);
+
 const projectsActions = union({
   loadUserProjects,
   loadUserProjectsSuccess,
-  loadUserProjectsFailure
+  loadUserProjectsFailure,
+  createProject,
+  editProject,
+  setCustomersConnectLicenseId,
+  setCustomersConnectLicenseIdSuccess,
+  setCustomersConnectLicenseIdFailure
 });
 
 export type ProjectsActionsUnion = typeof projectsActions;

@@ -1,20 +1,23 @@
+import { Observable } from 'rxjs';
 import * as $ from 'jquery';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
+import { ActivatedRoute } from '@angular/router';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DxPopupComponent } from 'devextreme-angular';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { EstimatesFacade, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { of } from 'rxjs';
-import { take, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { BehaviorSubject, of } from 'rxjs';
+import { map, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import {
-  createToolbarItem,
   defaultCreateToolbarItem,
   MEPToolbarItem,
+  defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { StateService } from '../../application-services/state.service';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-estimate-grid',
@@ -22,10 +25,15 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./estimate-grid.component.scss'],
 })
 export class EstimateGridComponent implements OnInit, OnDestroy {
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   isAlive = true;
+
   gridOptions: MEPGridOptions;
   estimates: DataSource;
   toolbarItems = [];
+  user: string;
+  estimateViewModel: EstimateViewModel;
+  private selectedRows = new BehaviorSubject<EstimateViewModel[]>(undefined);
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
@@ -35,11 +43,12 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     private gridConfig: EstimateGridConfig,
     private estimatesFacade: EstimatesFacade,
     private translocoService: TranslocoService,
-    private stateService: StateService
+    private route: ActivatedRoute,
+    private stateService: StateService,
+    private confirmationDialog: ConfirmationDialog
   ) {
     this.gridOptions = this.gridConfig.options;
     this.createGridOptions();
-    this.setToolbarItems();
   }
 
   ngOnInit(): void {
@@ -60,9 +69,12 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         }
       });
 
+    this.user = this.route.snapshot.data['user'];
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
     });
+
+    this.prepareGridToolBar();
   }
 
   onRowDblClick = (e) => {
@@ -84,6 +96,10 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
     };
+
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'estimateGridToolbar' });
+    this.gridOptions.toolbarOptions.visible = true;
   }
 
   private addNoDataText(event: any) {
@@ -98,17 +114,43 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   }
 
   createEstimate() {
+    this.estimateViewModel = new EstimateViewModel(this.user);
     this.isCreateEstimatePopUpVisible = true;
   }
 
-  setToolbarItems() {
-    this.toolbarItems = [
-      createToolbarItem({
+  onSelectionChanged(e) {
+    this.selectedRows.next(e.selectedRowsData || []);
+  }
+
+  prepareGridToolBar() {
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultDeleteToolbarItem,
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteSelectedEstimate(this.selectedRows?.value[0]);
+        },
+      },
+      {
         ...defaultCreateToolbarItem,
         disableItem$: of(false),
         text: this.translocoService.translate('estimates.createEstimate'),
-      }),
-    ] as MEPToolbarItem[];
+        itemClicked: (action: MEPToolbarItem) => {
+          this.createEstimate();
+        },
+      },
+    ];
+  }
+
+  deleteSelectedEstimate(estimate: EstimateViewModel) {
+    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+
+    deleteDialog.afterClosed$.subscribe((dialogResult) => {
+      if (dialogResult) {
+        this.estimatesFacade.deleteEstimate(estimate.id, true);
+        this.mepGrid?.dxGrid?.instance.deselectAll();
+      }
+    });
   }
 
   onActionItemClicked(action: string) {

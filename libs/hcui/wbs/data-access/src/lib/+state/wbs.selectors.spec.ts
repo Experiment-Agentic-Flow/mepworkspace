@@ -156,6 +156,52 @@ describe('Wbs Selectors', () => {
     expect(result).toBeNull();
   });
 
+  it('getWbsByIndustryRegionTier should return a WbsReferenceData list by provided region, industry and tier', () => {
+    const tier = Tier.Pro;
+    const region = 'US';
+    const industry = 'Electrical';
+    const expectedwbsReferenceDataList: WbsReferenceData[] = [
+      <any>{
+        forestId: 'testForest',
+        id: '1234',
+        industry: industry,
+        region: region,
+        treeId: '1',
+        treeName: 'treeName',
+        tier: tier,
+      },
+    ];
+
+    const storeState = {
+      workBreakdownStructures: <any>{
+        wbsReferenceDataList: expectedwbsReferenceDataList,
+      },
+    };
+
+    const result = wbsQuery.getWbsByIndustryRegionTier(storeState, <any>{
+      region: region,
+      industry: industry,
+      tier: tier,
+    });
+
+    expect(result).toBeTruthy();
+    expect(result.length).toEqual(1);
+    expect(result).toEqual(expectedwbsReferenceDataList);
+  });
+
+  it('getWbsByIndustryRegionTier should return null when a tree is not found by provided region, industry and tier', () => {
+    const emptyRefDataState = {
+      workBreakdownStructures: {},
+    };
+
+    const result = wbsQuery.getWbsByIndustryRegionTier(emptyRefDataState, <any>{
+      region: 'UK',
+      industry: 'Electrical',
+      tier: Tier.Pro,
+    });
+    expect(result).toBeNull();
+  });
+
   it('getForestId should return the forest id from state', () => {
     const result = wbsQuery.getForestId(storeState);
     expect(result).toEqual('customer_forest');

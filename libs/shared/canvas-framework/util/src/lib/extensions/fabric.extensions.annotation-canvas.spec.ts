@@ -358,8 +358,8 @@ describe('ANNOTATION CANVAS', function () {
       expect(canvas.contextContainer.clearRect).toHaveBeenCalledWith(
         0,
         0,
-        htmlCanvasElement.width,
-        htmlCanvasElement.height
+        Math.ceil(htmlCanvasElement.width / window.devicePixelRatio),
+        Math.ceil(htmlCanvasElement.height / window.devicePixelRatio)
       );
     });
 
@@ -380,8 +380,8 @@ describe('ANNOTATION CANVAS', function () {
         175,
         0,
         0,
-        htmlCanvasElement.width,
-        htmlCanvasElement.height
+        Math.ceil(htmlCanvasElement.width / window.devicePixelRatio),
+        Math.ceil(htmlCanvasElement.height / window.devicePixelRatio)
       );
     });
 

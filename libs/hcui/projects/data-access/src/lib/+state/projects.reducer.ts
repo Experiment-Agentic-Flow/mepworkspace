@@ -1,10 +1,13 @@
 import { Action, createReducer, on } from '@ngrx/store';
 import * as ProjectsActions from './projects.actions';
+import { ProjectStatus, projectsQuery } from './projects.selectors';
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
 export interface ProjectsState {
   projects: any[];
+  projectStatus: ProjectStatus,
+  connectLicenseId: string
 }
 
 export interface ProjectsPartialState {
@@ -12,7 +15,9 @@ export interface ProjectsPartialState {
 }
 
 export const initialState: ProjectsState = {
-  projects: undefined
+  projects: undefined,
+  projectStatus: ProjectStatus.Undefined,
+  connectLicenseId: ""
 };
 
 export const reducer = createReducer(
@@ -20,6 +25,36 @@ export const reducer = createReducer(
   on(ProjectsActions.loadUserProjectsSuccess, (state, action) => ({
     ...state,
     projects: action.projects
+  })),
+  on(ProjectsActions.createProjectSuccess, (state, action) => ({
+    ...state,
+    projects: [...state.projects, action.payload],
+    projectStatus: ProjectStatus.CreateProjectSuccess
+  })),
+  on(ProjectsActions.createProject, (state) => ({
+    ...state,
+    projectStatus: ProjectStatus.CreateProjectPending
+  })),
+  on(ProjectsActions.createProjectError, (state) => ({
+    ...state,
+    projectStatus: ProjectStatus.CreateProjectFailed
+  })),
+  on(ProjectsActions.editProjectSuccess, (state, action) => ({
+    ...state,
+    projects: [...state.projects.filter(p => p.id !== action.payload.id), action.payload],
+    projectStatus: ProjectStatus.EditProjectSuccess
+  })),
+  on(ProjectsActions.editProject, (state) => ({
+    ...state,
+    projectStatus: ProjectStatus.EditProjectPending
+  })),
+  on(ProjectsActions.editProjectError, (state) => ({
+    ...state,
+    projectStatus: ProjectStatus.EditProjectFailed
+  })),
+  on(ProjectsActions.setCustomersConnectLicenseIdSuccess, (state, action) => ({
+    ...state,
+    connectLicenseId: action.licenseId
   }))
 );
 

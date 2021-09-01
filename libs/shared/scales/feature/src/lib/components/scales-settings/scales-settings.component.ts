@@ -1,13 +1,14 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
+import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.config';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@ngneat/transloco';
+import { Guid } from 'guid-typescript';
 import { combineLatest, Observable } from 'rxjs';
 import { map, takeWhile } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { StateService } from '../../application-services/state.service';
+import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.config';
 
 @Component({
   selector: 'mep-scales-settings',
@@ -47,7 +48,7 @@ export class ScalesSettingsComponent implements OnInit {
     combineLatest([this.stateService.region$, this.scalesFacade.scales$]).pipe(
       takeWhile(() => this.alive),
       map(([region, scalesData]) => (region && region !== 'US' && region !== 'CA')
-        ? scalesData.filter(d => d.scaleType !== 'Imperial')
+        ? scalesData.filter(d => d.scaleType !== ScaleType.Imperial )
         : scalesData)
     ).subscribe((scales) => this.gridOptions.dataSource = scales);
   }
@@ -56,10 +57,8 @@ export class ScalesSettingsComponent implements OnInit {
     this.gridOptions = this.scalesGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.scrolling.mode = 'virtual';
-    this.gridOptions.scrolling.rowRenderingMode = 'virtual',
-      this.gridOptions.paging.enabled = true;
-    this.gridOptions.paging.pageSize = 25;
+    this.gridOptions.paging.enabled = true;
+    this.gridOptions.paging.pageSize = 100;
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.searchPanel = {
@@ -96,17 +95,32 @@ export class ScalesSettingsComponent implements OnInit {
   }
 
   onScaleCreated(scale) {
+    const abbrLookUp = { "Feet": "Ft", "Inches": "In", "Meters": "m", "Centimeters": "cm" };
     const createdScale: Scale = {
       id: null,
       name: scale.name,
       screenLength: scale.screenLength,
       screenUnitType: scale.screenLengthUoM.name,
+      screenUoM: {
+        id: Guid.create().toString(),
+        name: scale.screenLengthUoM.label,
+        abbreviation:  abbrLookUp[scale.screenLengthUoM.label],
+        isMetric: this.isMetric(scale.screenLengthUoM.label)
+      },
       drawingLength: scale.drawingLength,
       drawingUnitType: scale.drawingLengthUoM.name,
-      scaleType: 'custom'
+      drawingUoM: {
+        id: Guid.create().toString(),
+        name: scale.drawingLengthUoM.label,
+        abbreviation: abbrLookUp[scale.drawingLengthUoM.label],
+        isMetric: this.isMetric(scale.drawingLengthUoM.label)
+      },
+      scaleType: ScaleType.Custom
     };
     this.scalesFacade.createScale(createdScale);
   }
+
+  isMetric = (lengthType: string) => !['Feet', 'Inches'].includes(lengthType);
 
   onRowClick = (event) => {
     if (!this.selectionChangedRaised) {

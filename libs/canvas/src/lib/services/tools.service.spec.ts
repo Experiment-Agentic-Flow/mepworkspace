@@ -205,22 +205,29 @@ describe('ToolsService', () => {
   });
 
   describe('getCanvasTools()', () => {
-
     [
       { featureTool: 'enableDimensionTool$', tool: AnnotationsConstants.GROUP_TYPE.dimensionLine },
-      { featureTool: 'enableHighlighterTool$' , tool: AnnotationsConstants.GROUP_TYPE.highlighterLine},
-      { featureTool: 'enableRectangularWorkspaceTool$' , tool: AnnotationsConstants.GROUP_TYPE.rectangleWorkspace},
-      { featureTool: 'enablePolygonWorkspaceTool$' , tool: AnnotationsConstants.GROUP_TYPE.polygonWorkspaceCircle},
-      { featureTool: 'enableManualCountTool$' , tool: AnnotationsConstants.GROUP_TYPE.pointGroup},
-      { featureTool: 'enableLengthTool$' , tool: AnnotationsConstants.GROUP_TYPE.connectedLine},
+      { featureTool: 'enableHighlighterTool$', tool: AnnotationsConstants.GROUP_TYPE.highlighterLine },
+      { featureTool: 'enableHighlighterTool$', tool: AnnotationsConstants.GROUP_TYPE.highlighter },
+      { featureTool: 'enableRectangularWorkspaceTool$', tool: AnnotationsConstants.GROUP_TYPE.rectangleWorkspace },
+      { featureTool: 'enablePolygonWorkspaceTool$', tool: AnnotationsConstants.GROUP_TYPE.polygonWorkspaceCircle },
+      { featureTool: 'enableManualCountTool$', tool: AnnotationsConstants.GROUP_TYPE.pointGroup },
+      { featureTool: 'enableLengthTool$', tool: AnnotationsConstants.GROUP_TYPE.connectedLine },
     ].forEach((testCase) => {
       it(`should not contains the tool = '${testCase.tool}' when ${testCase.featureTool} =  false`, () => {
         stateService[testCase.featureTool] = of(false);
         const toolsService: ToolsService = TestBed.inject(ToolsService);
 
         const result = toolsService.getCanvasTools();
-  
-        expect(result.length).toEqual(15);
+
+        if (
+          testCase.tool === AnnotationsConstants.GROUP_TYPE.highlighter ||
+          testCase.tool === AnnotationsConstants.GROUP_TYPE.highlighterLine
+        ) {
+          expect(result.length).toEqual(15);
+        } else {
+          expect(result.length).toEqual(16);
+        }
 
         stateService[testCase.featureTool] = of(true);
       });

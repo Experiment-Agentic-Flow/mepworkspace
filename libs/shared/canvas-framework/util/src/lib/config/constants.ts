@@ -22,7 +22,6 @@ export default class Constants {
     objectsSelectedCallBack: 'objectsSelectedCallBack',
     deleteAnnotationCallBack: 'deleteAnnotationCallBack',
     toolChangedCallBack: 'toolChangedCallBack',
-    openContextMenuCallBack: 'openContextMenuCallBack',
     closeContextMenuCallBack: 'closeContextMenuCallBack',
     selectionClearedCallBack: 'selectionClearedCallBack',
     displayTooltipCallBack: 'displayTooltipCallBack',

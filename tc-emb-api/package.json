@@ -1,0 +1,60 @@
+{
+  "_from": "@twebcomponents/tc-emb-api",
+  "_id": "@twebcomponents/tc-emb-api@0.0.9",
+  "_inBundle": false,
+  "_integrity": "sha1-gTmyHsUKTzxsnRNs91di3pk/8bA=",
+  "_location": "/@twebcomponents/tc-emb-api",
+  "_phantomChildren": {},
+  "_requested": {
+    "type": "tag",
+    "registry": true,
+    "raw": "@twebcomponents/tc-emb-api",
+    "name": "@twebcomponents/tc-emb-api",
+    "escapedName": "@twebcomponents%2ftc-emb-api",
+    "scope": "@twebcomponents",
+    "rawSpec": "",
+    "saveSpec": null,
+    "fetchSpec": "latest"
+  },
+  "_requiredBy": [
+    "#USER",
+    "/"
+  ],
+  "_resolved": "https://artifactory.trimble.tools/artifactory/api/npm/trimble-web-components-npm/@twebcomponents/tc-emb-api/-/@twebcomponents/tc-emb-api-0.0.9.tgz",
+  "_shasum": "8139b21ec50a4f3c6c9d136cf75762de993ff1b0",
+  "_spec": "@twebcomponents/tc-emb-api",
+  "_where": "D:\\git\\workspace\\ui\\mepworkspace",
+  "author": "",
+  "bundleDependencies": false,
+  "dependencies": {
+    "global": "^4.4.0"
+  },
+  "deprecated": false,
+  "description": "Trimble Connect Embed API is a simple library to help integrators integrate the Trimble Connect application as an embeddable component into their application for use.",
+  "devDependencies": {
+    "none": "^1.0.0",
+    "tslib": "^2.0.3",
+    "typedoc": "^0.20.36",
+    "typescript": "^3.9.9"
+  },
+  "keywords": [
+    "Trimble Connect Embeddable API",
+    "tc-emb-api"
+  ],
+  "license": "ISC",
+  "main": "index.js",
+  "name": "@twebcomponents/tc-emb-api",
+  "publishConfig": {
+    "registry": "https://artifactory.trimble.tools/artifactory/api/npm/trimble-web-components-npm/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://bitbucket.trimble.tools/projects/TWC/repos/tc-emb-api"
+  },
+  "scripts": {
+    "build": "tsc && npx typedoc",
+    "push": "npm run build && npm publish",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "version": "0.0.9"
+}

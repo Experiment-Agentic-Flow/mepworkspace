@@ -1,180 +1,103 @@
+import { Component, Input } from '@angular/core';
 import {
-  Component,
-  OnInit,
-  Input,
-  OnChanges,
-  ViewChild,
-  TemplateRef,
-  Output,
-  EventEmitter
-} from '@angular/core';
-import { ToolsService } from '../../services/tools.service';
-import { CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
+  CanvasManager,
+  ContextInfo,
+  ContextProcessor,
+  CursorEventsProcessor,
+} from '@hcworkspace/shared/canvas-framework/util';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-context-menu',
+  selector: 'mep-canvas-context-menu',
   templateUrl: './context-menu.component.html',
-  styleUrls: ['./context-menu.component.css']
+  styleUrls: ['./context-menu.component.scss'],
 })
-export class ContextMenuComponent implements OnInit, OnChanges {
-  @Input() position: any;
-  @Input() display: boolean;
-  @Input() selection: any;
-  @Input() tools: any;
-  @Input() runValid: boolean;
+export class ContextMenuComponent {
+  /** HTML selector for the target element where context menu event should be handled. */
+  @Input() target: string;
 
-  @Output() contextMenuEvent = new EventEmitter<CanvasCommandRequest>();
+  constructor(
+    private canvasManager: CanvasManager,
+    private contextProcessor: ContextProcessor,
+    private cursorProcessor: CursorEventsProcessor,
+    private translocoService: TranslocoService
+  ) {}
 
-  @ViewChild('runActiveTemplate', { static: true })
-  runActiveTemplate: TemplateRef<any>;
-  @ViewChild('canvasToolsTemplate', { static: true })
-  canvasToolsTemplate: TemplateRef<any>;
-  @ViewChild('takeoffSelectedTemplate', { static: true })
-  takeoffSelectedTemplate: TemplateRef<any>;
+  readonly items: ContextMenuItem[] = [];
 
-  activeTemplate = '';
-  supportsAddToRun = false;
-  supportsMulti = false;
-  linkPending = false;
-  elevation = 0;
-
-  constructor() {}
-
-  innerCtx = {};
-
-  ngOnInit() {
-    if (this.selection) {
-      this.readContext(this.selection, this.tools);
+  onShowing(e: { jQEvent?: MouseEvent; cancel?: boolean }) {
+    const mouseEvent = e?.jQEvent;
+    if (!mouseEvent) {
+      return;
     }
-  }
 
-  ngOnChanges() {
-    if (this.selection) {
-      this.readContext(this.selection, this.tools);
+    const contextInfo = this.cursorProcessor.onContextMenu(mouseEvent);
+    if (!contextInfo) {
+      e.cancel = true;
+      return;
     }
+
+    this.items.length = 0;
+
+    this.addMenuItemsForAnnotationOrder(contextInfo);
+    this.addMenuItemsForActiveRun(contextInfo);
   }
 
-  readContext(contextInfo, tools) {
-    // couldnt set the ()Input contextInfo directly to the context passed into the template, have to wrap it in another object
-    this.innerCtx = { contextInfo: contextInfo, tools: tools };
-    this.supportsAddToRun = this.supportsMulti =
-    contextInfo.runType === 'connectedLine' ||
-        contextInfo.runType === 'pointGroup';
-
-    if (contextInfo.activeRun) {
-      this.activeTemplate = 'runActiveTemplate';
-    } else if (contextInfo.objects && contextInfo.objects.length > 0) {
-      this.activeTemplate = 'takeoffSelectedTemplate';
-
-    } else {
-      this.activeTemplate = 'canvasToolsTemplate';
-    }
-  }
-
-  getActiveTemplate() {
-    switch (this.activeTemplate) {
-      case 'runActiveTemplate':
-        return this.runActiveTemplate;
-      case 'takeoffSelectedTemplate':
-        return this.takeoffSelectedTemplate;
-      case 'canvasToolsTemplate':
-        return this.canvasToolsTemplate;
-      default:
-        return this.canvasToolsTemplate;
-    }
-  }
-
-  activateTool(tool, $event) {
-    this.contextMenuEvent.emit(tool);
-    this.display = false;
-  }
-
-  //disabled per request
-  // addToRun(contextInfo) {
-  //   if (contextInfo.objects && contextInfo.objects.length > 0) {
-  //     const existingRun = contextInfo.objects[0];
-  //     const runInfo = {
-  //       id: existingRun.groupId,
-  //       takeoffId: existingRun.takeoffId,
-  //       name: existingRun.type,
-  //       isAddition: true,
-  //       takeoffItem: existingRun.takeoffItem,
-  //       systemColor: existingRun.baseFill
-  //     }
-  //     const command = this.toolsService.buildAddTakeoffCommand(runInfo);
-
-  //     this.contextMenuEvent.emit(command);
-  //     this.display = false;
-  //   }
-  // }
-
-  endRun() {
-
-    let command = COMMAND.endRun;
-
-    this.contextMenuEvent.emit({
-      command: command, commandArgs: null, message: null
+  private addMenuItemsForActiveRun(contextInfo: ContextInfo) {
+    if (this.contextProcessor.canEndRun(contextInfo)) {
+      this.items.push({
+        id: 'commitRunMenuItem',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.commit'),
+        callback: () => this.canvasManager.endRun(false),
       });
-    this.display = false;
-  }
+    }
 
-  cancelRun() {
-    let command = COMMAND.cancelRun;
-    this.contextMenuEvent.emit({
-      command: command, commandArgs: null, message: null
+    if (this.contextProcessor.canCancelRun(contextInfo)) {
+      this.items.push({
+        id: 'cancelRunMenuItem',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.cancel'),
+        callback: () => this.canvasManager.cancelRun(false),
       });
-    this.display = false;
+    }
   }
 
-  // setElevation(elevation) {
-  //   const event: CanvasCommand = {
-  //     id: '1',
-  //     type: TOOL_TYPE.simple,
-  //     category: TOOL_CATEGORY.commands,
-  //     command: COMMAND.setElevation,
-  //     commandArgs: elevation,
-  //     name: 'Cancel Run',
-  //     enabled: true,
-  //     hotkey: KEY_BINDING_ACTION.setElevation,
-  //     order: 0
-  //   };
-  //   this.contextMenuEvent.emit(event);
-  //   this.display = false;
-  // }
+  private addMenuItemsForAnnotationOrder(contextInfo: ContextInfo) {
+    if (!this.contextProcessor.canChangeZOrder(contextInfo)) {
+      return;
+    }
 
-  // multiPageRun() {
-  //   const event: CanvasCommand = {
-  //     // Select Mode (default)
-  //     id: '0',
-  //     type: TOOL_TYPE.simple,
-  //     category: TOOL_CATEGORY.commands,
-  //     command: COMMAND.endRun,
-  //     commandArgs: {continueRun: true},
-  //     name: 'End Run',
-  //     tool: {},
-  //     cssIcon: 'lcc lcc-select',
-  //     svgIcon: null,
-  //     enabled: true,
-  //     default: true,
-  //     active: true,
-  //     allowAnnotations: true,
-  //     hotkey: KEY_BINDING_ACTION.endRun,
-  //     order: 0
-  //   };
-
-  //   this.contextMenuEvent.emit(event);
-  //   this.display = false;
-  // }
-
-  checkForMultipageLinks(objects) {
-    let hasLink = false;
-    for (const idx in objects) {
-      if (objects.hasOwnProperty(idx)) {
-        if (objects[idx].multiDrawingLink) {
-          hasLink = true;
-        }
+    const { selectedObject } = contextInfo;
+    this.items.push(
+      {
+        id: 'annotationBringToFront',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.bringToFront'),
+        callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'front'),
+      },
+      {
+        id: 'annotationBringForward',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.bringForward'),
+        callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'forward'),
+      },
+      {
+        id: 'annotationSendBackward',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.sendBackward'),
+        callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'backward'),
+      },
+      {
+        id: 'annotationSendToBack',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.sendToBack'),
+        callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'back'),
       }
-    }
-    return hasLink;
+    );
   }
+
+  onItemClick(e: { itemData: ContextMenuItem }) {
+    e.itemData.callback();
+  }
+}
+
+interface ContextMenuItem {
+  id: string;
+  text: string;
+  callback: () => void;
 }

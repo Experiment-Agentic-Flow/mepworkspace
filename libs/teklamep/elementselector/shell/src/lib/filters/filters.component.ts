@@ -50,11 +50,11 @@ export class FiltersComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.disciplines = util.disciplines;
-
     const receivedDiscipline =
-      util.disciplines.find((e) => e.id.toLocaleLowerCase() === UserConfig.Discipline) ??
-      util.disciplines[0];
+      util.disciplines.find((e) => e.id.toLocaleLowerCase() === UserConfig.Discipline) ?? util.disciplines[0];
+
+    this.disciplines = UserConfig.IsDisciplineGiven ? [receivedDiscipline] : util.disciplines;
+
     this.filtersStore.dispatch(fromESShellAction.changeDiscipline({ newDiscipline: receivedDiscipline.id }));
 
     this.filtersStore.pipe(select(fromESShellReducer.getFittings)).subscribe((data) => {

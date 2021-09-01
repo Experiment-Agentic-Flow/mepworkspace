@@ -1,11 +1,11 @@
-import { TestBed, inject } from '@angular/core/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { EstimatesConfig } from '../config/estimatesConfig';
 import { Currency } from '@hcworkspace/utils-common';
-import { draft, Estimate } from '../models/estimate';
-import { DuplicateEstimateViewModel } from './../models/estimate';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DuplicateEstimateViewModel } from './../models/estimate';
 import { EstimateDataService } from './estimate-data.service';
+import { EstimatesConfig } from '../config/estimatesConfig';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { TestBed, inject } from '@angular/core/testing';
+import { draft, Estimate } from '../models/estimate';
 
 describe('EstimateDataService', () => {
   let httpTestingController: HttpTestingController;
@@ -69,6 +69,24 @@ describe('EstimateDataService', () => {
       expect(req.request.method).toEqual('POST');
       expect(req.request.url).toEqual(config.estimateDataURI, null);
     });
+
+    it('should make a httpClient POST request with "No-Toast-On-Error" in headers', () => {
+      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      const subject = TestBed.inject(EstimateDataService);
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const emissions = [];
+      subject.createEstimate(<Estimate>{ id: 'estimate-id' }).subscribe((e) => emissions.push(e));
+
+      const req = httpTestController.expectOne({
+        url: 'http://service/estimatedata/estimate',
+        method: 'POST',
+      });
+
+      httpTestController.verify();
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
+    });
   });
 
   describe('duplicateEstimate()', () => {
@@ -126,6 +144,7 @@ describe('EstimateDataService', () => {
       const testRequest = httpTestingController.expectOne(config.estimateDataURI + '/' + estimateId, null);
       expect(testRequest.request.method).toEqual('DELETE');
       expect(testRequest.request.url).toEqual(config.estimateDataURI + '/' + estimateId, null);
+      expect(testRequest.request.headers.get('No-Toast-On-Error')).toEqual('true');
     });
 
     it('should return an observable that emits the result.', () => {

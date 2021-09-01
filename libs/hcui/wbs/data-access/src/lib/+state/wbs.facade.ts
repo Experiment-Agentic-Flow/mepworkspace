@@ -45,6 +45,10 @@ export class WbsFacade {
     });
   }
 
+  getRegionalWbsReferenceDataByTierAndIndustry(wbsTreeFilter: WbsTreeFilter): Observable<WbsReferenceData[]> {
+    return this.store.select(wbsQuery.getWbsByIndustryRegionTier, wbsTreeFilter);
+  }
+
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
     this.store.dispatch(WbsActions.loadNodes({ treesInformation: treesInformation }));
   }

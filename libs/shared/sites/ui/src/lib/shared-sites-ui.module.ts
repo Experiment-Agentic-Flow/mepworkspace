@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { SiteDetailsComponent } from './components/site-details/site-details.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
@@ -20,7 +19,7 @@ import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
     NgSelectModule,
     NgOptionHighlightModule
   ],
-  declarations: [SiteDetailsComponent, SiteSelectComponent],
-  exports: [SiteDetailsComponent,SiteSelectComponent]
+  declarations: [SiteSelectComponent],
+  exports: [SiteSelectComponent]
 })
 export class SharedSitesUiModule {}

@@ -4,10 +4,13 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsPartialState, ProjectsState } from './projects.reducer';
 import { ProjectsFacade } from './projects.facade';
+import { ProjectStatus } from './projects.selectors';
 
 describe('ProjectsFacade', () => {
   const initialState: ProjectsState = {
-    projects: []
+    projects: [],
+    projectStatus: ProjectStatus.Undefined,
+    connectLicenseId: ""
   };
 
   let store: MockStore<ProjectsPartialState>;
@@ -33,5 +36,35 @@ describe('ProjectsFacade', () => {
     subject.loadCustomerProjects();
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadUserProjects());
+  });
+
+  it('setCustomersConnectLicenseId should dispatch a setCustomersConnectLicenseId action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(ProjectsFacade);
+
+    subject.setCustomersConnectLicenseId("ACC_123");
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.setCustomersConnectLicenseId({accountId: "ACC_123"}));
+  });
+
+  it('createProject should dispatch a createProject action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(ProjectsFacade);
+
+    subject.createProject({name: "New Project"});
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.createProject(<any>{name: "New Project"}));
+  });
+
+  it('editProject should dispatch an editProject action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(ProjectsFacade);
+
+    subject.editProject({name: "New Project"});
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.editProject(<any>{name: "New Project"}));
   });
 });
