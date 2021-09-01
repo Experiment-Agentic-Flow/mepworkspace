@@ -690,7 +690,9 @@
       "bringToFront": "Nach vorne bringen",
       "bringForward": "Vorwärts bringen",
       "sendBackward": "Rückwärts senden",
-      "sendToBack": "Nach hinten senden"
+      "sendToBack": "Nach hinten senden",
+      "lock": "Sperren",
+      "unlock": "Entriegeln"
     },
     "drawingScale": {
       "noScaleSet": "Kein Massstab gesetzt",
