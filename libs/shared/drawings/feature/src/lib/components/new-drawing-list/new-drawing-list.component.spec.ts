@@ -256,4 +256,38 @@ describe('NewDrawingListComponent', () => {
     expect(component.gridOptions.stateStoring.storageKey).toEqual(expectedStorageKey);
   });
 
+  describe('onEditorPreparing', () => {
+    it('should disable search for status dataField when row editing ', () => {
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        parentType: 'dataRow',
+        dataField: 'status',
+        editorOptions: { searchEnabled: true }
+      };
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.editorOptions.searchEnabled).toBe(false);
+    });
+
+    it('should check searchEnabled when dataField is other than status ', () => {
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        parentType: 'dataRow',
+        dataField: 'name',
+        editorOptions: { searchEnabled: true }
+      };
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.editorOptions.searchEnabled).toBe(true);
+    });
+  });
+
 });

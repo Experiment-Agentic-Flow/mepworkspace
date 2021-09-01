@@ -7,6 +7,7 @@ import { Drawing } from '../models/drawing-model';
 import { UploadRequestResponse } from '../models/upload-request-response';
 import { UploadRequest } from '../models/upload-request';
 import { Scale } from '../models/scale-model';
+import { StatusType } from '../models/status-type';
 
 @Injectable({
   providedIn: 'root'
@@ -72,7 +73,7 @@ export class DrawingsService {
       [{ op: 'replace', path: '/scaleId', value: newScaleId }]);
   }
 
-  updateDrawingStatus(drawingId: string, status: number) {
+  updateDrawingStatus(drawingId: string, status: StatusType) {
     return this.httpClient.patch(
       `${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`,
       [{ op: 'replace', path: '/status', value: status}]);
