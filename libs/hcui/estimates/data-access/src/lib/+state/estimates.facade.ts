@@ -53,6 +53,8 @@ export class EstimatesFacade {
 
   selectedEstimateLabor$ = this.store.select(estimatesQuery.getCurrentLaborUnits);
 
+  isSpinnerVisible$ = this.store.select(estimatesQuery.getSpinnerState);
+
   private EstimateCreatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
   estimateCreatePopupVisibleStatus$ = this.EstimateCreatePopupVisible.asObservable();
 
@@ -88,7 +90,7 @@ export class EstimatesFacade {
     this.store.dispatch(new CreateEstimate(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled));
   }
 
-  editEstimate(estimate: Estimate, featureScheduleItems: boolean, isNewEstimatesFeatureEnabled: boolean) {
+  editEstimate(estimate: Estimate, featureScheduleItems: boolean = true, isNewEstimatesFeatureEnabled: boolean = true) {
     this.store.dispatch(new EditEstimate(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled));
   }
 
