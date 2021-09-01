@@ -31,15 +31,20 @@ describe('IndustryCellTemplateComponent', () => {
       expect(result).toEqual('translatedValue');
     });
 
-    it('Should call translocoService with specific value', () => {
-      const fixture = TestBed.createComponent(IndustryCellTemplateComponent);
-      const component = fixture.componentInstance;
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate');
+    [
+      { industry: DiscriminatorIndustry.Electrical, translocoStringValue: 'electrical' },
+      { industry: DiscriminatorIndustry.Mechanical, translocoStringValue: 'mechanical' },
+    ].forEach((testData) => {
+      it(`Should call translocoService with specific value: status:${testData.industry}, :translocoStringValue:${testData.translocoStringValue}`, () => {
+        const fixture = TestBed.createComponent(IndustryCellTemplateComponent);
+        const component = fixture.componentInstance;
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate');
 
-      component.getTranslatedValue(DiscriminatorIndustry.Electrical);
+        component.getTranslatedValue(testData.industry);
 
-      expect(translocoService.translate).toHaveBeenCalledWith('estimates.grid.electrical');
+        expect(translocoService.translate).toHaveBeenCalledWith(`estimates.grid.${testData.translocoStringValue}`);
+      });
     });
 
     it('Should not call translocoService on null value', () => {
