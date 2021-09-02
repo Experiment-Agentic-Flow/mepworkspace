@@ -59,6 +59,7 @@ export class ProjectsComponent implements OnInit {
       this.gridOptions.dataSource = projects;
       this.hasProjects = projects?.length > 0;
       this.isDataLoaded = true;
+      this.clearSelectedItem();
     });
 
     this.projectsFacade.projectStatus$
@@ -66,14 +67,6 @@ export class ProjectsComponent implements OnInit {
     .subscribe((_) => {
       this.isDataLoaded = true;
     });
-
-    this.projectsFacade.projectStatus$
-    .pipe(filter((status) => status === ProjectStatus.DeleteProjectSuccess))
-    .subscribe((_) => {
-      this.isDataLoaded = true;
-      this.clearSelectedItem();
-    });
-
   }
 
   ngOnDestroy() {
