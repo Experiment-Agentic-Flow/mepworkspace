@@ -10,7 +10,6 @@ import { HangersState } from '../+state/hangers.reducer';
 import { getAccessToken } from '../+state/hangers.selectors';
 
 import { HttpInterceptorService } from './http-interceptor.service';
-import { TokenProvider } from './token.provider';
 
 describe('HttpInterceptorService', () => {
   const mockedState = {
@@ -80,12 +79,6 @@ describe('HttpInterceptorService', () => {
     expect(actual.headers.get('Authorization')).toBe('Bearer ' + expectedToken);
   });
 });
-
-class TokenProviderMock implements TokenProvider {
-  public getToken(): string {
-    throw new Error('Method not implemented.');
-  }
-}
 
 class HttpHandlerMock implements HttpHandler {
   handle(req: HttpRequest<any>): import('rxjs').Observable<import('@angular/common/http').HttpEvent<any>> {
