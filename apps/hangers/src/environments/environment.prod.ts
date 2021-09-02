@@ -3,5 +3,6 @@
  */
 
 export const environment = {
-  production: true
+  production: true,
+  apiUrl: 'https://cloud.api.trimble.com/networkcalculations/platform/1.0',
 };
