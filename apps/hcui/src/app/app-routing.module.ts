@@ -402,12 +402,6 @@ const appRoutes: Routes = [
       menuType: MenuType.Projects,
     },
   },
-  {
-    path: 'distributormanagement',
-    children: [],
-    data: { FeatureFlagGuard: { name: 'CX_Distributor_Management', redirectTo: 'estimates' } },
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
-  },
 ];
 
 @NgModule({
