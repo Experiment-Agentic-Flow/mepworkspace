@@ -1,5 +1,5 @@
 import { By } from '@angular/platform-browser';
-import { CreateEstimateComponent } from '../create-estimate/create-estimate.component';
+import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { Currency } from '@hcworkspace/utils-common';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Estimate, EstimatesFacade, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
@@ -100,7 +100,7 @@ describe('EstimateGridComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, RouterTestingModule],
-      declarations: [EstimateGridComponent, MockComponent(MEPGridComponent), MockComponent(CreateEstimateComponent)],
+      declarations: [EstimateGridComponent, MockComponent(MEPGridComponent), MockComponent(ManageEstimateComponent)],
       providers: [
         { provide: EstimateGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
