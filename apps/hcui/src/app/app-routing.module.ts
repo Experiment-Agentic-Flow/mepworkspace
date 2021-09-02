@@ -194,7 +194,7 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: 'estimates' },
-      menuType: MenuType.Home
+      menuType: MenuType.Home,
     },
   },
   {
@@ -399,8 +399,14 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
       featureFlagGuard: { name: 'TruEst_ProjectAttachments', redirectTo: 'estimates' },
-      menuType: MenuType.Projects
+      menuType: MenuType.Projects,
     },
+  },
+  {
+    path: 'distributormanagement',
+    children: [],
+    data: { FeatureFlagGuard: { name: 'CX_Distributor_Management', redirectTo: 'estimates' } },
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
   },
 ];
 
@@ -410,4 +416,4 @@ const appRoutes: Routes = [
   imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
   exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}
