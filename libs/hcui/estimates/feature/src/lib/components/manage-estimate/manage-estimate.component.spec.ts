@@ -390,12 +390,24 @@ describe('ManageEstimateComponent', () => {
         component.isPopUpVisible = true;
         component.isNewEstimate = true;
 
-        fixture.detectChanges();
         const setDefaulValuesSpy = spyOn(component, 'setDefaultValues');
 
         component.onShowing();
 
         expect(setDefaulValuesSpy).toHaveBeenCalledTimes(1);
+      });
+
+      it('should call mapViewModelToFormFields for isNewEstimate = false', () => {
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        component.isPopUpVisible = true;
+        component.isNewEstimate = false;
+
+        const mapViewModelToFormFieldsSpy = spyOn(component, 'mapViewModelToFormFields');
+
+        component.onShowing();
+
+        expect(mapViewModelToFormFieldsSpy).toHaveBeenCalledTimes(1);
       });
     });
 
