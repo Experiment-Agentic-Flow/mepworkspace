@@ -52,21 +52,19 @@ export class ManageProjectComponent implements OnInit {
     if (this.isNewProject) {
       this.projectsFacade.connectLicenseId$.subscribe((licenseId) => {
         const project = this.getProject(licenseId);
-
         this.projectsFacade.createProject(project);
       });
-
-      this.projectsFacade.projectStatus$
-        .pipe(filter((status) => status === ProjectStatus.CreateProjectSuccess || status === ProjectStatus.EditProjectSuccess ))
-        .subscribe((_) => {
-          this.isFormSubmitted = false;
-          this.closePopUp();
-        });
-
     } else {
       const project = this.getProject(null);
       this.projectsFacade.editProject(project);
     }
+
+    this.projectsFacade.projectStatus$
+    .pipe(filter((status) => status === ProjectStatus.CreateProjectSuccess || status === ProjectStatus.EditProjectSuccess ))
+    .subscribe((_) => {
+      this.isFormSubmitted = false;
+      this.closePopUp();
+    });
   }
 
   getProject(licenseId) {
