@@ -389,7 +389,16 @@ const appRoutes: Routes = [
     path: 'settings',
     loadChildren: () =>
       import('@hcworkspace/shared/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
-    data: { featureFlagGuard: { name: 'TruEst_LC_Settings', redirectTo: 'estimates' } },
+      data: {
+        featureFlagGuard: { name: 'TruEst_LC_Settings', redirectTo: 'estimates' },
+        topBarElements: <TopBarElements>{
+          isGainsightIconHidden: false,
+          isSettingsCogHidden: false,
+          isMenuIconAndEstimateNameHidden: true,
+          isUserSettingsHidden: false,
+          isEstimateIconLinkActive: true,
+        }
+      },
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
   },
   {
