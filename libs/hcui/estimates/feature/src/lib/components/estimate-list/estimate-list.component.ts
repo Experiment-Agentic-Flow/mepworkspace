@@ -72,7 +72,6 @@ export class EstimateListComponent implements OnInit, OnDestroy {
 
   private showBusySpinner: BehaviorSubject<boolean> = new BehaviorSubject(false);
   showBusySpinner$ = this.showBusySpinner.asObservable();
-  featureWbs: boolean;
 
   constructor(
     readonly estimatesFacade: EstimatesFacade,
@@ -87,9 +86,6 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     });
     this.stateService.featureNewEstimates$.pipe(takeWhile(() => this.alive)).subscribe((flagSet) => {
       this.isNewEstimatesFeatureEnabled = flagSet;
-    });
-    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
-      this.featureWbs = featureWBS;
     });
   }
 
@@ -138,9 +134,8 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     // when user goes estimate1 -> estimates -> estimate2: reset this so UnassignedScheduleItemsGuard can determine if user should be forced to /systems
     this.stateService.resetUnassignedScheduleItems();
     this.estimatesFacade.selectEstimate(id);
-    if (this.featureWbs) {
-      this.stateService.resetLastUserWbsNode();
-    }
+    this.stateService.resetLastUserWbsNode();
+
   }
 
   createEstimate() {
@@ -152,9 +147,7 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     } else{
       this.isPopupCreated = true;
     }
-    if (this.featureWbs) {
-      this.stateService.resetLastUserWbsNode();
-    }
+    this.stateService.resetLastUserWbsNode();
   }
 
 
@@ -230,9 +223,7 @@ export class EstimateListComponent implements OnInit, OnDestroy {
       this.isDuplicateEstimateSpinnerVisible$ = this.estimatesFacade.estimateDuplicateSpinnerVisibleStatus$;
 
       this.estimatesFacade.duplicateEstimate(estimate, this.isNewEstimatesFeatureEnabled);
-      if (this.featureWbs) {
-        this.stateService.resetLastUserWbsNode();
-      }
+      this.stateService.resetLastUserWbsNode();
     }
     this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(false);
   }

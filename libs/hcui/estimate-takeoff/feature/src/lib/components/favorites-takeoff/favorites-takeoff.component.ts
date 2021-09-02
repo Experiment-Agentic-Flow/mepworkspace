@@ -29,7 +29,6 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
   currencySymbol$ = this.stateService.currencySymbol$;
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
-  featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
   isManageWbsSliderOpened$: Observable<boolean>;
@@ -69,16 +68,8 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
         this.estimateLineItem = selectedItem;
       });
 
-    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
-      this.featureWbs = featureWBS;
-      if (featureWBS) {
-        this.wbsNodes$ = this.stateService.customerWbsNodes$;
-        this.selectedWbsNode$ = this.stateService.lastUsedNode$;
-      } else {
-        this.wbsNodes$ = EMPTY;
-        this.selectedWbsNode$ = EMPTY;
-      }
-    });
+    this.wbsNodes$ = this.stateService.customerWbsNodes$;
+    this.selectedWbsNode$ = this.stateService.lastUsedNode$;
 
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => (this.userId = userId));
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
@@ -93,7 +84,7 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemAdded$
       .pipe(withLatestFrom(
-        this.stateService.selectedEstimateId$, 
+        this.stateService.selectedEstimateId$,
         this.stateService.contentProviders$,
         this.stateService.selectedDrawing$
       ))
@@ -114,7 +105,7 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
         // Once duplicate custom assembly/item description error occured in takeoff slider. dont close the slider
         // Navigate to estimates. Click another estimate and takeoff assembly
         // Duplicate description error show as default.
-        // Need to reset description error on opening add takeoff slider. 
+        // Need to reset description error on opening add takeoff slider.
         // Will create tech debt to remove this
         this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false);
         this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(false);
@@ -158,8 +149,7 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
     this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false);
     this.estimateTakeoffFacade.saveLineItem(
       eventObject.estimateItem as EstimateLineItem,
-      eventObject.node as WbsNode,
-      this.featureWbs
+      eventObject.node as WbsNode
     );
   }
 

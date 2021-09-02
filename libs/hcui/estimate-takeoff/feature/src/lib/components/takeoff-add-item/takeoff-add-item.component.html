@@ -120,7 +120,6 @@
         </div>
 
         <mep-work-breakdown-selection
-          *ngIf="isWbsEnabled"
           #workBreakdownSelection
           [form]="addTakeoffForm"
           [items]="wbsNodes$ | async"

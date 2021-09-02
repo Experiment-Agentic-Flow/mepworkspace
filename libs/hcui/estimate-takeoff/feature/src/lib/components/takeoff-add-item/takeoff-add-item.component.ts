@@ -32,7 +32,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   @Output() measureTypeChanged = new EventEmitter();
   @Output() isOpenChange = new EventEmitter<boolean>();
 
-  isWbsEnabled: boolean;
   estimateLineItem: EstimateLineItem;
   viewType: ContentViewType;
   currencySymbol: string;
@@ -50,7 +49,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isFormInvalid$;
   private unsubscribe = new Subject();
   private formReady$ = new BehaviorSubject(false);
-  
+
   get assemblyDescriptionControl() {
     return this.addTakeoffForm?.get('assemblyDescriptionFormControl');
   }
@@ -113,10 +112,9 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       this.sizes = sizes;
     });
 
-    combineLatest([this.stateService.featureWBS$, this.stateService.isManageWbsSliderOpened$])
+    combineLatest([this.stateService.isManageWbsSliderOpened$])
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([featureWBS, isManageWbsSliderOpen]) => {
-        this.isWbsEnabled = featureWBS;
+      .subscribe(([isManageWbsSliderOpen]) => {
         this.addTakeoffForm.addControl('workBreakdown', new FormControl(null));
 
         // Remove below wbs specific state as part of https://jira.trimble.tools/browse/HON-10808
@@ -230,7 +228,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     };
 
     this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false); // Replace with async-validator
-    this.estimateTakeoffFacade.saveLineItem(this.estimateLineItem, selectedNode, this.isWbsEnabled);
+    this.estimateTakeoffFacade.saveLineItem(this.estimateLineItem, selectedNode);
     this.takeoffCommitted.emit({ estimateItem: this.estimateLineItem, node: selectedNode });
     this.isFormSubmitted = false;
   }
