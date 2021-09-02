@@ -173,6 +173,34 @@ describe('ContextMenuComponent', () => {
             item.callback();
             expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'back');
           });
+
+          [true, false].forEach((locked) => {
+            [true, false].forEach((selectable) => {
+              it(`should show ${locked ? 'Lock' : 'Unlock'} if the annotation is ${
+                selectable ? '' : 'not'
+              } selectable, ${locked ? 'locked' : 'unlocked'} and can toogle workspace`, () => {
+                selectedObject.selectable = selectable;
+                selectedObject.locked = locked;
+
+                (contextProcessor.canToggleLockWorkspace as any).and.returnValue(true);
+
+                component.onShowing(e);
+
+                const item = component.items.find((x) => x.id === 'annotationWorkspace' + (locked ? 'Unlock' : 'Lock'));
+                expect(item).toBeDefined();
+                expect(item.text).toBe('en.graphicalTakeoff.contextMenu.' + (locked ? 'unlock' : 'lock'));
+                expect(item.cssStyle).toEqual('border-top: 1px solid #C4C4C4;');
+
+                item.callback();
+
+                expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(
+                  selectedObject,
+                  selectable ? 'back' : 'front'
+                );
+                expect(canvasManager.toggleAnnotationLock).toHaveBeenCalledWith(selectedObject);
+              });
+            });
+          });
         });
       });
     });
@@ -184,6 +212,7 @@ describe('ContextMenuComponent', () => {
       component.onItemClick({
         itemData: {
           id: '',
+          cssStyle: '',
           text: '',
           callback,
         },
