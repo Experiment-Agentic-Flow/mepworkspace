@@ -34,7 +34,7 @@ export default class Utilities {
   static setObjectSelectionBehavior(object: any) {
     object.perPixelTargetFind = true;
     object.hasControls = object.hasBorders = true;
-    object.selectable = true;
+    object.selectable = !Boolean(object.locked);
 
     if (object.specialType === 'crossPoint' || object.specialType) object.selectable = false;
 

@@ -118,7 +118,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       this.industry = companySettings.industry;
     });
 
-    this.estimateStateService.estimateWbsReferenceTrees$.pipe(take(1)).subscribe((estimateWbsTrees) => {
+    this.estimateStateService.estimateWbsReferenceTrees$?.pipe(take(1)).subscribe((estimateWbsTrees) => {
       this.estimateWbsTreeList = estimateWbsTrees.map((wbsTree) => {
         return <WorkBreakdownTree>{
           id: wbsTree.treeId,

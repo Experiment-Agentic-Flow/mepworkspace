@@ -5,12 +5,9 @@
 import { Injectable } from '@angular/core';
 import { HttpRequest, HttpMethod } from '../models/http-request.model';
 import { Ticket } from '../models/ticket.model';
-import { Element } from '../models/element.model';
 import { HttpService } from './http.service';
-import { HangersUiUrlService } from './hangers-ui-url.service';
 import { URLProvider } from './url.provider';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
 import { DistributionContext } from '../models/distribution-context.model';
 
 @Injectable({
@@ -19,7 +16,6 @@ import { DistributionContext } from '../models/distribution-context.model';
 export class HangersUiClientService {
   constructor(
     private httpService: HttpService,
-    // private uiUrlService: HangersUiUrlService,
     private configservice: URLProvider
   ) {}
 

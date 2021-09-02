@@ -12,7 +12,6 @@ import { HttpClient, HttpHandler } from '@angular/common/http';
 
 import * as applyModelActions from './hangers-apply-model.actions';
 import { HangersApplyModelEffects } from './hangers-apply-model.effects';
-import { HangersConfigService } from '../services/hangers-config.service';
 import { Injectable } from '@angular/core';
 import { ClientController } from '../services/client-controller';
 import { ReturnCodes, TransferStatus } from '../models/transfer-status.model';
@@ -69,7 +68,6 @@ describe('Apply Model Effects Test', () => {
         provideMockStore({ initialState }),
         HttpHandler,
         HttpClient,
-        HangersConfigService,
       ],
     }).compileComponents();
   });

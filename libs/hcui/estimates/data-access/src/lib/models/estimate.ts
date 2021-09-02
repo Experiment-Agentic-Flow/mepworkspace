@@ -78,7 +78,7 @@ export class EstimateViewModel implements Estimate {
   status: estimateStatus;
   contentLanguage: string;
   version?: number;
-  workBreakdownTreeList?: WorkBreakdownTree[];
+  workBreakdownTreeList?: WorkBreakdownTree[] = [];
 }
 
 export class DuplicateEstimateViewModel {

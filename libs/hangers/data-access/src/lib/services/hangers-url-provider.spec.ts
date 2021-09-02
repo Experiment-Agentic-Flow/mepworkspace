@@ -3,19 +3,19 @@
  */
 
 import { TestBed } from '@angular/core/testing';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 import { HangerURLProvider } from './hangers-url-provider';
 
 describe('HangerURLProvider', () => {
   const initialState = {
     hangers: {
-      platformURL: 'dummy-url'
-    }
+      platformURL: 'dummy-url',
+    },
   };
 
   beforeEach(() =>
     TestBed.configureTestingModule({
-      providers: [HangerURLProvider, provideMockStore({ initialState })]
+      providers: [HangerURLProvider, provideMockStore({ initialState }), { provide: 'calculationApiURL', useValue: 'dummy-url-calculation' }],
     })
   );
 
@@ -26,11 +26,9 @@ describe('HangerURLProvider', () => {
 
   it('getURL should return url', () => {
     const service: HangerURLProvider = TestBed.inject(HangerURLProvider);
-    
-    //TODO - TO BE CHANGED LATER
-    //const expectedUrlResult = 'dummy-url';
-    const expectedUrlResult = 'https://cloud.dev.api.trimblecloud.com/networkcalculations/platform/1.0';
-   
+
+    const expectedUrlResult = 'dummy-url-calculation';
+
     const actualUrlResult = service.getURL();
 
     expect(actualUrlResult).toEqual(expectedUrlResult);

@@ -413,6 +413,17 @@ describe('EstimatesFacade', () => {
     expect(action).toEqual(new EstimateDelete('1', isNewEstimatesFeatureEnabled));
   });
 
+  it('default deleteEstimate should dispatch a EstimateDelete action with newEstimates ff on false', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const isNewEstimatesFeatureEnabled = false;
+
+    facade.deleteEstimate('1');
+
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(new EstimateDelete('1', isNewEstimatesFeatureEnabled));
+  });
+
   it('duplicateEstimate should dispatch a DuplicateEstimate action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const isNewEstimatesFeatureEnabled = false;
