@@ -189,7 +189,7 @@ describe('Wbs Selectors', () => {
     expect(result).toEqual(expectedwbsReferenceDataList);
   });
 
-  it('getWbsByIndustryRegionTier should return null when a tree is not found by provided region, industry and tier', () => {
+  it('getWbsByIndustryRegionTier should return an empty list when a tree is not found by provided region, industry and tier', () => {
     const emptyRefDataState = {
       workBreakdownStructures: {},
     };
@@ -199,7 +199,7 @@ describe('Wbs Selectors', () => {
       industry: 'Electrical',
       tier: Tier.Pro,
     });
-    expect(result).toBeNull();
+    expect(result).toEqual([]);
   });
 
   it('getWbsReferenceDataByTreeId should return a WbsReferenceData by provided tree id', () => {

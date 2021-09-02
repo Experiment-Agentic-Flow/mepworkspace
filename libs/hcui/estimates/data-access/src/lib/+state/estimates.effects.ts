@@ -221,7 +221,11 @@ export class EstimatesEffects {
     },
     onError: (action: EstimateDelete, error) => {
       console.error('Error', error);
-      this.apiErrorRaise(error, 'EstimateDelete');
+      if (action.isNewEstimatesFeatureEnabled) {
+        this.toastService.error(this.translocoService.translate('estimates.deleteEstimateError'));
+      } else {
+        this.apiErrorRaise(error, 'CreateEstimate');
+      }
       return new EstimateDeleteError(error);
     },
   });

@@ -13,16 +13,10 @@ import { FooterComponent } from './components/footer/footer.component';
 import { DistributionComponent } from './components/distribution/distribution.component';
 import { SelectionComponent } from './components/selection/selection.component';
 import { OptionsComponent } from './components/options/options.component';
-import { UserpreferencesComponent } from './components/userpreferences/userpreferences.component';
 import { HangersShellComponent } from './components/hangers-shell/hangers-shell.component';
-import { HangersPrepareConfigurator } from './prepare/hangers-prepare-config';
-import { HangersPrepareResolver } from './prepare/hangers-prepare.resolver';
-import { HangersProgressConfigurator } from './progress/hangers-progress-configurator';
-import { HangersProgressResolver } from './progress/hangers-progress.resolver';
 import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button';
 import { HangersPrepareEffects } from './+state/hangers-prepare.effects';
 import { DistributionServiceClientModule } from './distribution-service-client.module';
-import { HangersTokenProvider } from './services/hangers-token-provider';
 import { HangerURLProvider } from './services/hangers-url-provider';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule ,ReactiveFormsModule} from '@angular/forms';
@@ -41,7 +35,7 @@ import { HangersApplyModelEffects } from './+state/hangers-apply-model.effects';
     TeklamepSharedButtonModule,
     EffectsModule.forFeature([HangersInitializeEffects, HangersPrepareEffects, HangersStatusEffects, HangersStartEffects, HangersApplyModelEffects]),
     StoreModule.forFeature(fromHangers.HANGERS_FEATURE_KEY, fromHangers.hangersReducer),
-    DistributionServiceClientModule.forRoot(HangersTokenProvider, HangerURLProvider),
+    DistributionServiceClientModule.forRoot(HangerURLProvider),
     BrowserModule,
     DxSelectBoxModule,
     DxTextBoxModule,
@@ -61,11 +55,9 @@ import { HangersApplyModelEffects } from './+state/hangers-apply-model.effects';
     DistributionComponent,
     SelectionComponent,
     OptionsComponent,
-    UserpreferencesComponent,
     HangersShellComponent
   ],
   exports: [HangersShellComponent],
-  providers: [HangersPrepareConfigurator, HangersPrepareResolver, HangersProgressConfigurator, HangersProgressResolver],
 })
 export class HangersDataAccessModule {
   static forRoot(): ModuleWithProviders<DistributionServiceClientModule> {

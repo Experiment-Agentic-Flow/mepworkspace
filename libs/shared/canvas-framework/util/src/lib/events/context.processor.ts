@@ -93,6 +93,12 @@ export class ContextProcessor {
     return Boolean(selectedObject && selectedObject.groupType !== GROUP_TYPE.legend);
   }
 
+  canToggleLockWorkspace(contextInfo: ContextInfo) {
+    const { selectedObject } = contextInfo;
+
+    return Boolean(selectedObject && AnnotationObjectInfo.isWorkspace(selectedObject));
+  }
+
   private findSelectionObj(pointer: { x: number; y: number }, canvas: AnnotationCanvas) {
     const objectsFound = [];
     let object: any = {};
@@ -123,11 +129,11 @@ export class ContextProcessor {
       return false;
     }
 
-    if (!obj.selectable) {
+    if (!obj.selectable && !AnnotationObjectInfo.isWorkspace(obj)) {
       return false;
     }
 
-    if (obj.locked && AnnotationObjectInfo.isWorkspace(obj)) {
+    if (obj.locked && !AnnotationObjectInfo.isWorkspace(obj)) {
       return false;
     }
 
