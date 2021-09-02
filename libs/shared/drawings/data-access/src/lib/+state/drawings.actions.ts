@@ -62,7 +62,10 @@ export enum DrawingsActionTypes {
 
   QueryUploadedDrawings = '[Drawings] Query Uploaded Drawings',
   QueryUploadedDrawingsError = '[Drawings] Query Uploaded Drawings Error',
-  QueryUploadedDrawingsSuccess = '[Drawings] Query Uploaded Drawings Success'
+  QueryUploadedDrawingsSuccess = '[Drawings] Query Uploaded Drawings Success',
+
+  EditDrawingStatus = '[Drawings] Edit Drawing Status',
+  EditDrawingStatusError = '[Drawings] Edit Drawing Status Error',
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -129,6 +132,16 @@ export class EditDrawingName implements Action {
 export class EditDrawingNameError implements Action {
   readonly type = DrawingsActionTypes.EditDrawingNameError;
   constructor(public drawingId: string, public oldName: string) { }
+}
+
+export class EditDrawingStatus implements Action {
+  readonly type = DrawingsActionTypes.EditDrawingStatus;
+  constructor(public drawingId: string, public newStatus: number, public oldStatus: number) { }
+}
+
+export class EditDrawingStatusError implements Action {
+  readonly type = DrawingsActionTypes.EditDrawingStatusError;
+  constructor(public drawingId: string, public oldStatus: number) { }
 }
 
 export class EditDrawingOrder implements Action {
@@ -284,6 +297,7 @@ export type DrawingsAction =
   | SelectDrawing | ClearSelectedDrawing
   | DeleteDrawing | DeleteDrawingSuccess
   | EditDrawingName | EditDrawingNameError
+  | EditDrawingStatus | EditDrawingStatusError
   | EditDrawingOrder | EditDrawingOrderError
   | EditDrawingScale | EditDrawingScaleError
   | EditDrawingRotation | EditDrawingRotationError
