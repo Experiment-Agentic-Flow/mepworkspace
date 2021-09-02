@@ -23,12 +23,11 @@ import { Observable } from 'rxjs';
 })
 export class ManageEstimateComponent implements OnInit {
   @Input() isPopUpVisible: boolean;
-  @Input('isNewEstimate') set editableEstimate(value: boolean) {
-    this.newEstimate = value;
-  }
+  @Input() isNewEstimate: boolean;
+
   @Input('estimateViewModel') set selectedEstimateViewModel(value: EstimateViewModel) {
     this.estimateViewModel = value;
-    if (this.estimateViewModel && this.newEstimate === false) {
+    if (this.estimateViewModel && this.isNewEstimate === false) {
       this.mapViewModelToFormFields();
     }
   }
@@ -50,7 +49,6 @@ export class ManageEstimateComponent implements OnInit {
   isMechanicalNA: boolean;
   isOnSubmit: boolean;
   estimateViewModel: EstimateViewModel;
-  newEstimate: boolean;
   popUpTitle: string;
   isSpinnerVisible$: Observable<boolean>;
 
@@ -135,7 +133,7 @@ export class ManageEstimateComponent implements OnInit {
   }
 
   onShowing() {
-    if (!this.newEstimate) {
+    if (!this.isNewEstimate) {
       this.mapViewModelToFormFields();
     } else {
       this.setDefaultValues();
@@ -208,7 +206,7 @@ export class ManageEstimateComponent implements OnInit {
       return;
     }
     this.mapFormFieldsToViewModel();
-    if (this.newEstimate) {
+    if (this.isNewEstimate) {
       this.setCompanySettingsDetailsToViewModel();
       this.estimateFacade.createEstimate(this.estimateViewModel);
     } else {
@@ -237,4 +235,3 @@ export class ManageEstimateComponent implements OnInit {
     }
   }
 }
-
