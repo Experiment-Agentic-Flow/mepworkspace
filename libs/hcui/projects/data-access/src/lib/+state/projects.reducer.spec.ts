@@ -92,6 +92,43 @@ describe('Projects Reducer', () => {
     });
   });
 
+  describe('deleteProject', () => {
+    it('deleteProject - should set the ProjectStatus to DeleteProjectPending', () => {
+      initialState.projectStatus = ProjectStatus.Undefined
+
+      // Act
+      const action = ProjectsActions.deleteProject("123456")
+      const newState = projectsReducer(initialState, action);
+
+      // Assert
+      expect(newState.projectStatus).toEqual(ProjectStatus.DeleteProjectPending)
+    });
+
+    it('deleteProjectSuccess - Should remove the deleted item from the existing list of projects and set ProjectStatus to DeleteProjectSuccess', () => {
+      initialState.projects = [{id: "123456",name: "project1"},{id: "789415",name: "project2"}]
+      initialState.projectStatus = ProjectStatus.Undefined
+
+      // Act
+      const action = ProjectsActions.deleteProjectSuccess("123456")
+      const newState = projectsReducer(initialState, action);
+
+      // Assert
+      expect(newState.projects).toEqual([{id: "789415",name: "project2"}]);
+      expect(newState.projectStatus).toEqual(ProjectStatus.DeleteProjectSuccess);
+    });
+
+    it('deleteProjectError - should set the ProjectStatus to deleteProjectFailed', () => {
+      initialState.projectStatus = ProjectStatus.Undefined
+
+      // Act
+      const action = ProjectsActions.deleteProjectError();
+      const newState = projectsReducer(initialState, action);
+
+      // Assert
+      expect(newState.projectStatus).toEqual(ProjectStatus.DeleteProjectFailed);
+    });
+  });
+
   describe('setCustomersConnectLicenseIdSuccess', () => {
     it('should set the connectLicenseId', () => {
       initialState.connectLicenseId = undefined;
