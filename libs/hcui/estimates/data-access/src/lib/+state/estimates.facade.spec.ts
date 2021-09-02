@@ -196,7 +196,7 @@ describe('EstimatesFacade', () => {
       const subject = new EstimatesFacade(store);
 
       const emits = [];
-      subject.selectedEstimateWbsTreeList$.subscribe((val) => {
+      subject.wbsTreeList$.subscribe((val) => {
         emits.push(val);
       });
 

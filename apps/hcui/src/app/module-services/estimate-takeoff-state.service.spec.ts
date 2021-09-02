@@ -35,7 +35,7 @@ describe('EstimateTakeoffStateService', () => {
     get selectedEstimateIndustry$() {
       return EMPTY;
     },
-    get selectedEstimateWbsTreeList$() {
+    get wbsTreeList$() {
       return EMPTY;
     },
     get currency$() {
@@ -109,14 +109,14 @@ describe('EstimateTakeoffStateService', () => {
   );
 
   describe('regionIndustryReferenceTree$', () => {
-    it('should set regionIndustryReferenceTree$ with the object returned from selectedEstimateWbsTreeList selector when featureWBS$ is true', () => {
+    it('should set regionIndustryReferenceTree$ with the object returned from wbsTreeList selector when featureWBS$ is true', () => {
       const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureWBS$').and.returnValue(of(true));
 
       const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       spyOnProperty(estimateFacade, 'selectedEstimateRegion$').and.returnValue(of('UK'));
       spyOnProperty(estimateFacade, 'selectedEstimateIndustry$').and.returnValue(of('Electrical'));
-      spyOnProperty(estimateFacade, 'selectedEstimateWbsTreeList$').and.returnValue(of([<WorkBreakdownTree>{id: 'treeId', name: 'treeName'}]));
+      spyOnProperty(estimateFacade, 'wbsTreeList$').and.returnValue(of([<WorkBreakdownTree>{id: 'treeId', name: 'treeName'}]));
 
       const expectedReferenceTree = <WbsReferenceData>{ forestId: 'testForest', treeId: 'treeId', treeName: 'treeName', industry: 'Electrical', region: 'UK' };
 

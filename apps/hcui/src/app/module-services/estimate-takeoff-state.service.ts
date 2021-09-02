@@ -95,7 +95,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       withLatestFrom(
         this.estimatesFacade.selectedEstimateRegion$,
         this.estimatesFacade.selectedEstimateIndustry$,
-        this.estimatesFacade.selectedEstimateWbsTreeList$
+        this.estimatesFacade.wbsTreeList$
       ),
       takeWhile(() => this.alive),
       switchMap(([_, region, industry, selectedEstimateWbsTreeList]) => {

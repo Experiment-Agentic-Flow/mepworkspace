@@ -70,7 +70,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.userName$ = mepAuthenticateFacade.userName$;
     this.regionLocales = appSettingsConfig.regionLocales;
     this.featureWBS$ = licenseFacade.featureWBS$;
-    this.featureWBS$ = licenseFacade.featureWBS$;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
 
     this.estimateWbsReferenceTrees$ = this.licenseFacade.featureWBS$.pipe(

@@ -123,8 +123,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         return <WorkBreakdownTree>{
           id: wbsTree.treeId,
           name: wbsTree.treeName,
-          color: wbsTree.color
-        }
+          color: wbsTree.color,
+        };
       });
     });
 
