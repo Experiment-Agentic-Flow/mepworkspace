@@ -163,8 +163,6 @@ export class ManageEstimateComponent implements OnInit {
   mapFormFieldsToViewModel() {
     this.estimateViewModel.name = this.getControlValue('estimateName');
     this.estimateViewModel.estimateid = this.getControlValue('estimateId');
-    this.estimateViewModel.industry = this.industry;
-    this.estimateViewModel.region = this.region;
     this.estimateViewModel.laborUnits = this.currentLaborUnit;
     this.estimateViewModel.mcaaLaborChosen = this.currentLaborUnit === LaborUnits.MCAALabor;
     this.estimateViewModel.currency = this.getCurrencyBasedOnLabor(this.currentLaborUnit);
@@ -211,6 +209,7 @@ export class ManageEstimateComponent implements OnInit {
     }
     this.mapFormFieldsToViewModel();
     if (this.newEstimate) {
+      this.setCompanySettingsDetailsToViewModel();
       this.estimateFacade.createEstimate(this.estimateViewModel);
     } else {
       this.estimateFacade.editEstimate(this.estimateViewModel);
@@ -224,6 +223,11 @@ export class ManageEstimateComponent implements OnInit {
     }
   }
 
+  setCompanySettingsDetailsToViewModel() {
+    this.estimateViewModel.industry = this.industry;
+    this.estimateViewModel.region = this.region;
+  }
+
   getTranslationString(choice) {
     switch (MeasurementSystem[choice]) {
       case MeasurementSystem.MetricScale:
@@ -233,3 +237,4 @@ export class ManageEstimateComponent implements OnInit {
     }
   }
 }
+

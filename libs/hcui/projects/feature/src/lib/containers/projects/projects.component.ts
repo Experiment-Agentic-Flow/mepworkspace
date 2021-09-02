@@ -4,11 +4,12 @@ import { ProjectsGridConfig } from './configuration/projects-grid.config';
 import {
   defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
-  defaultDropDownButtonItem,
+  createToolbarItem,
   defaultEditToolbarItem,
+  MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { ProjectsFacade } from  '@hcworkspace/hcui/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { BehaviorSubject } from 'rxjs';
 import { ProjectModel } from '@hcworkspace/hcui/projects/model';
 import { StateService } from '../../application-services/state.service';
@@ -16,18 +17,18 @@ import { StateService } from '../../application-services/state.service';
 @Component({
   selector: 'mep-projects',
   templateUrl: './projects.component.html',
-  styleUrls: ['./projects.component.scss']
+  styleUrls: ['./projects.component.scss'],
 })
 export class ProjectsComponent implements OnInit {
-
   alive = true;
-  hasProjects = true;
   gridOptions: MEPGridOptions;
+  hasProjects = false;
   isManageProjectPopUpVisible: boolean;
   isDataLoaded = false;
   isNewEstimatesFeatureEnabled = false;
   isNewProject: boolean;
   selectedProject: ProjectModel;
+  toolbarItems = [];
   toolbarItemDisabled$ = new BehaviorSubject(true);
 
   constructor(
@@ -35,7 +36,7 @@ export class ProjectsComponent implements OnInit {
     private projectsGridConfig: ProjectsGridConfig,
     private projectsFacade: ProjectsFacade,
     private stateService: StateService
-    ) {
+  ) {
     this.configureGridOptions();
 
     this.isDataLoaded = true;
@@ -44,14 +45,19 @@ export class ProjectsComponent implements OnInit {
     });
 
     this.projectsFacade.loadCustomerProjects();
-   }
+
+    this.setToolbarItems();
+  }
 
   ngOnInit(): void {
     this.projectsFacade.allUserProjects$.subscribe((projects) => {
       this.gridOptions.dataSource = projects;
+      if (projects?.length > 0) {
+        this.hasProjects = true;
+      }
       // update the toolbars when the grid refreshes
       this.clearSelectedItem();
-    })
+    });
   }
 
   ngOnDestroy() {
@@ -84,12 +90,11 @@ export class ProjectsComponent implements OnInit {
       {
         ...defaultCreateToolbarItem,
         text: this.getCreateText(),
-        id: "createButton",
+        id: 'createButton',
         itemClicked: (e) => {
-          this.isNewProject = true;
-          this.isManageProjectPopUpVisible = true;
-        }
-      }
+          this.createProject();
+        },
+      },
 
       //This will be reimplemented when creating an estimate from the project page is reintroduced
       // {
@@ -116,9 +121,20 @@ export class ProjectsComponent implements OnInit {
 
       //   ]
       // }
-
-
     ];
+  }
+
+  setToolbarItems() {
+    this.toolbarItems = [
+      createToolbarItem({
+        ...defaultCreateToolbarItem,
+        text: this.getCreateText(),
+        id: 'createButton',
+        itemClicked: (e) => {
+          this.createProject();
+        },
+      }),
+    ] as MEPToolbarItem[];
   }
 
   getCreateText(): string {
@@ -135,6 +151,11 @@ export class ProjectsComponent implements OnInit {
 
   onCloseManageProjectPopup() {
     this.isManageProjectPopUpVisible = false;
+  }
+
+  createProject() {
+    this.isNewProject = true;
+    this.isManageProjectPopUpVisible = true;
   }
 
   editProject() {

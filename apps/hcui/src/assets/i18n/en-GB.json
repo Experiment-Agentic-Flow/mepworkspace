@@ -108,9 +108,15 @@
       "estimateId": "Estimate ID",
       "status": "Status",
       "submitByDate": "Submit By Date",
-      "createdDate": "Created On"
+      "industry": "Industry",
+      "createdDate": "Created On",
+      "createdBy":"Created By",
+      "mechanical": "Mechanical",
+      "electrical": "Electrical"
     },
-    "saveEstimateError":"Failed to save estimate"
+    "saveEstimateError":"Failed to save estimate",
+    "createEstimateError":"Failed to save estimate",
+    "deleteEstimateError":"Failed to delete estimate"
   },
   "projects": {
     "create": "Create",
@@ -128,7 +134,8 @@
     "endDate": "End Date",
     "dateDisplayFormat": "dd/MM/yyyy",
     "datePlaceholder": "dd/mm/yyyy",
-    "saveProjectFailed": "Failed to save project"
+    "saveProjectFailed": "Failed to save project",
+    "noProjects": "There are no Projects yet! Click \"Create Project\" to create your first Project."
   },
   "menu": {
     "drawings": "Drawings",
