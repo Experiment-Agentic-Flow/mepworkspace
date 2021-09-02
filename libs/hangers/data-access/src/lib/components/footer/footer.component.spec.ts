@@ -7,11 +7,15 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { HangersState } from '../../+state/hangers.reducer';
-import { getDistributionPreferences, getSpinnerLabel, getSpinnerVisible, getValidSelection } from '../../+state/hangers.selectors';
+import {
+  getDistributionPreferences,
+  getSpinnerLabel,
+  getSpinnerVisible,
+  getValidSelection,
+} from '../../+state/hangers.selectors';
 import { FooterComponent } from './footer.component';
 import { DotNetRequestMessageService } from 'web-browser-bridge';
 import { DistributionPreferences } from '../../models/distribution-preferences.model';
-
 
 const mockedState = {
   accessToken: '',
@@ -24,30 +28,39 @@ const mockedState = {
   hangersOptions: {
     TableName: '',
     EqualDistances: false,
-    DistanceFromFitting: 0.0
+    DistanceFromFitting: 0.0,
   },
   table: {
     id: '1',
     presetName: 'dummy',
-    distributionDimensionsList: [{ diameter: 1, maxHangersDistance: 2 }, { diameter: 10, maxHangersDistance: 23 }]
+    distributionDimensionsList: [
+      { diameter: 1, maxHangersDistance: 2 },
+      { diameter: 10, maxHangersDistance: 23 },
+    ],
   },
   tables: [
     {
       id: '1',
       presetName: 'dummy',
-      distributionDimensionsList: [{ diameter: 1, maxHangersDistance: 2 }, { diameter: 10, maxHangersDistance: 23 }]
+      distributionDimensionsList: [
+        { diameter: 1, maxHangersDistance: 2 },
+        { diameter: 10, maxHangersDistance: 23 },
+      ],
     },
     {
       id: '2',
       presetName: 'dummytwo',
-      distributionDimensionsList: [{ diameter: 5, maxHangersDistance: 78 }, { diameter: 1, maxHangersDistance: 25 }]
-    }
+      distributionDimensionsList: [
+        { diameter: 5, maxHangersDistance: 78 },
+        { diameter: 1, maxHangersDistance: 25 },
+      ],
+    },
   ],
   hangersOptionsLoaded: false,
   validSelection: false,
   distributionPreferences: { equalDistances: false, distanceFromFitting: 0, tableId: '1' },
   spinnerLabel: '',
-  spinnerVisible: false
+  spinnerVisible: false,
 };
 
 describe('FooterComponent', () => {
@@ -57,31 +70,28 @@ describe('FooterComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [ StoreModule.forRoot({
-      })],
+      imports: [StoreModule.forRoot({})],
       declarations: [FooterComponent],
-      providers: [Store, provideMockStore({ initialState: mockedState }), DotNetRequestMessageService]
+      providers: [Store, provideMockStore({ initialState: mockedState }), DotNetRequestMessageService],
     }).compileComponents();
   }));
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule,
-      ],
+      imports: [TranslocoTestingModule],
       providers: [
         {
           provide: TRANSLOCO_CONFIG,
           useValue: {
             prodMode: true,
-            missingHandler: { logMissingKey: false }
-          }
-        }
-      ]
+            missingHandler: { logMissingKey: false },
+          },
+        },
+      ],
     });
     store = TestBed.inject<Store<HangersState>>(Store) as MockStore<HangersState>;
     store.setState({
-      ...mockedState
+      ...mockedState,
     });
     store.refreshState();
     jasmine.clock().uninstall();
@@ -91,7 +101,11 @@ describe('FooterComponent', () => {
     store.overrideSelector(getValidSelection, true);
     store.overrideSelector(getSpinnerLabel, 'dummy');
     store.overrideSelector(getSpinnerVisible, false);
-    store.overrideSelector(getDistributionPreferences, <DistributionPreferences>{distanceFromFitting: 100, equalDistances: true, tableId: "3"})
+    store.overrideSelector(getDistributionPreferences, <DistributionPreferences>{
+      distanceFromFitting: 100,
+      equalDistances: true,
+      tableId: '3',
+    });
     fixture.detectChanges();
   });
 
@@ -105,16 +119,34 @@ describe('FooterComponent', () => {
 
   it('should send place command', () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(
-      {result: {
-       item1: "dummy-access-token",
-       item2: "dummy-sessionId"}
-      }
-    );
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue({
+      result: {
+        item1: 'dummy-access-token',
+        item2: 'dummy-sessionId',
+      },
+    });
 
     component.sendPlaceRequest();
 
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should change spinner visibility to false', () => {
+    component.spinnerVisible = true;
+    
+    store.setState({
+      ...mockedState,
+      spinnerVisible: undefined
+    });
+    
+    store.overrideSelector(getSpinnerVisible, undefined);
+
+    store.refreshState();
+
+
+    fixture.detectChanges();
+
+    expect(component.spinnerVisible).toEqual(false)
   });
 
   it('should send cancel command', () => {
@@ -137,7 +169,6 @@ describe('FooterComponent', () => {
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
   });
 
-  
   it('should send cancel command - failed', () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
     const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(null);
@@ -148,7 +179,4 @@ describe('FooterComponent', () => {
     expect(consoleSpy).toHaveBeenCalled();
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
   });
-
-
-
 });
