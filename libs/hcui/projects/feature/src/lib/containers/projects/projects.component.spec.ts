@@ -422,15 +422,17 @@ describe('ProjectsComponent', () => {
       expect(component.isDataLoaded).toEqual(true);
     });
 
-    it('should not set hasProjects to true if projects does not have a length greater than 0 and set isDataLoaded to true', () => {
+    it('should not set hasProjects to true if projects does not have a length greater than 0 and set isDataLoaded to true and call clear selectedItem', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      spyOnProperty(projectsFacade, "allUserProjects$").and.returnValue(of([]));
+      spyOnProperty(projectsFacade, "allUserProjects$").and.returnValue(of([]));     
+      const clearSpy = spyOn(component, 'clearSelectedItem').and.returnValue();
       component.hasProjects = false;
       component.isDataLoaded = false;
 
       fixture.detectChanges();
       component.ngOnInit();
 
+      expect(clearSpy).toHaveBeenCalled();
       expect(component.hasProjects).toBeFalsy();
       expect(component.isDataLoaded).toEqual(true);
     });
@@ -448,7 +450,7 @@ describe('ProjectsComponent', () => {
       expect(component.isDataLoaded).toEqual(true);
     });
 
-    it('should set isDataLoaded to true if delete project failed and not call clearSelectedItem', () => {
+    it('should set isDataLoaded to true if delete project failed', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectFailed);
       const clearSpy = spyOn(component, 'clearSelectedItem').and.returnValue();
@@ -458,34 +460,6 @@ describe('ProjectsComponent', () => {
       component.ngOnInit();
      
       expect(component.isDataLoaded).toEqual(true);
-      expect(clearSpy).not.toHaveBeenCalled();
-    });
-
-    it('should set isDataLoaded to true and call clearSelectedItem if delete project is successfull', () => {
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
-      const clearSpy = spyOn(component, 'clearSelectedItem').and.returnValue();
-
-      component.isDataLoaded = false;
-
-      fixture.detectChanges();
-      component.ngOnInit();
-
-      expect(clearSpy).toHaveBeenCalled();
-      expect(component.isDataLoaded).toEqual(true);
-    });
-
-    it('should not call clearSelectedItem if delete project is neither successfull or failed', () => {
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.projectStatus$ = of(ProjectStatus.Undefined);
-      const clearSpy = spyOn(component, 'clearSelectedItem').and.returnValue();
-
-      component.isDataLoaded = false;
-
-      fixture.detectChanges();
-      component.ngOnInit();
-
-      expect(clearSpy).not.toHaveBeenCalled();
     });
   });
 
