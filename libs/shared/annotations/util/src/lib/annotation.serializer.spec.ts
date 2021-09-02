@@ -188,13 +188,15 @@ describe('AnnotationSerializer', () => {
         id: '1',
         detailScaleMultiplier: 3,
         workspaceId: 'test-workspace-id',
-      } as Annotation);
+        selectable: true,
+      } as any);
 
       expect(result[1]).toEqual({
         id: '2',
         detailScaleMultiplier: 3,
         workspaceId: 'test-workspace-id',
-      } as Annotation);
+        selectable: true,
+      } as any);
     });
 
     it('should set the path property for free hand highlighter annotation', () => {
@@ -206,6 +208,21 @@ describe('AnnotationSerializer', () => {
         ['M', 15.267, 45.785],
         ['L', 742.359, 754.324, 985.759],
       ]);
+    });
+
+    [
+      { locked: undefined, expected: true },
+      { locked: null, expected: true },
+      { locked: false, expected: true },
+      { locked: true, expected: false },
+    ].forEach((testCase) => {
+      it(`should set annotation.selected = ${testCase.expected} when annotation.locked = ${testCase.locked}`, () => {
+        const result = annotationSerializer.ungroup({
+          annotations: [{ id: '1', locked: testCase.locked }],
+        } as AnnotationGroup);
+
+        expect((result[0] as any).selectable).toEqual(testCase.expected);
+      });
     });
   });
 });

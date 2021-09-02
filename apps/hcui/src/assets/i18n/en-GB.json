@@ -695,7 +695,9 @@
       "bringToFront": "Bring to Front",
       "bringForward": "Bring Forward",
       "sendBackward": "Send Backward",
-      "sendToBack": "Send to Back"
+      "sendToBack": "Send to Back",
+      "lock": "Lock",
+      "unlock": "Unlock"
     },
     "drawingScale": {
       "noScale": "No Scale",
