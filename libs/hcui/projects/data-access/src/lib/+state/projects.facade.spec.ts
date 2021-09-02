@@ -10,6 +10,7 @@ describe('ProjectsFacade', () => {
   const initialState: ProjectsState = {
     projects: [],
     projectStatus: ProjectStatus.Undefined,
+    selectedProjectId: undefined,
     connectLicenseId: ""
   };
 

@@ -7,6 +7,7 @@ export const PROJECTS_FEATURE_KEY = 'projects';
 export interface ProjectsState {
   projects: any[];
   projectStatus: ProjectStatus,
+  selectedProjectId: string,
   connectLicenseId: string
 }
 
@@ -17,6 +18,7 @@ export interface ProjectsPartialState {
 export const initialState: ProjectsState = {
   projects: undefined,
   projectStatus: ProjectStatus.Undefined,
+  selectedProjectId: undefined,
   connectLicenseId: ""
 };
 
@@ -29,7 +31,8 @@ export const reducer = createReducer(
   on(ProjectsActions.createProjectSuccess, (state, action) => ({
     ...state,
     projects: [...state.projects, action.payload],
-    projectStatus: ProjectStatus.CreateProjectSuccess
+    projectStatus: ProjectStatus.CreateProjectSuccess,
+    selectedProjectId: action.payload.id
   })),
   on(ProjectsActions.createProject, (state) => ({
     ...state,

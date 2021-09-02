@@ -20,7 +20,7 @@ export abstract class StateService {
   abstract regionLocales: Record<Region, string>;
   abstract featureWBS$: Observable<boolean>;
   abstract allDrawings$: Observable<Drawing[]>;
-  abstract estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
+  abstract estimateWbsReferenceTrees$?: Observable<WbsReferenceData[]>;
   abstract resetUnassignedScheduleItems();
   abstract resetLastUserWbsNode();
 }

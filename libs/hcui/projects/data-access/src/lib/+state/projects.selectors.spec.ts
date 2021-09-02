@@ -13,6 +13,7 @@ describe('Projects Selectors', () => {
       projects: {
         projects: projectsArray,
         projectStatus: ProjectStatus.Undefined,
+        selectedProjectId: undefined,
         connectLicenseId: ""
       }
     };
@@ -28,6 +29,12 @@ describe('Projects Selectors', () => {
     const result = projectsQuery.getProjectStatus(storeState);
     expect(result).toEqual(ProjectStatus.CreateProjectSuccess);
   });  
+
+  it('getSelectedProjectId should return the selected project id', () => {
+    storeState.projects.selectedProjectId = "test";
+    const result = projectsQuery.getSelectedProjectId(storeState);
+    expect(result).toEqual("test");
+  });
 
   it('getConnectLicenseId should return the current connect License Id', () => {
     storeState.projects.connectLicenseId = "123456"

@@ -27,7 +27,9 @@ import {
   RequestUploadDrawingBatch, 
   UploadDrawing, 
   UploadDrawingSuccess,
-  QueryUploadedDrawingsSuccess
+  QueryUploadedDrawingsSuccess,
+  EditDrawingStatus,
+  EditDrawingStatusError
 } from './drawings.actions';
 import {
   DrawingsState,
@@ -152,6 +154,39 @@ describe('Drawings Reducer', () => {
       ]));
     });
 
+    it('EditDrawingStatus - should set correct drawing status', () => {
+      const drawings = [
+        { id: 'drawing-1', status: 0 },
+        { id: 'drawing-2', status: 1 },
+        { id: 'drawing-3', status: 2 }
+      ];
+
+      const result = drawingsReducer(<DrawingsState>{ drawingsList: drawings }, new EditDrawingStatus('drawing-2', 1, 2));
+
+      expect(result.drawingsList.length).toBe(3);
+      expect(result.drawingsList).toEqual(jasmine.arrayContaining(<Drawing[]>[
+        { id: 'drawing-1', status: 0 },
+        { id: 'drawing-2', status: 1 },
+        { id: 'drawing-3', status: 2 }
+      ]));
+    });
+
+    it('RevertDrawingStatus - should set correct drawing status', () => {
+      const drawings = [
+        { id: 'drawing-1', status: 0 },
+        { id: 'drawing-2', status: 1 },
+        { id: 'drawing-3', status: 2 }
+      ];
+
+      const result = drawingsReducer(<DrawingsState>{ drawingsList: drawings }, new EditDrawingStatusError('drawing-2', 1));
+
+      expect(result.drawingsList).toEqual(jasmine.arrayContaining(<Drawing[]>[
+        { id: 'drawing-1', status: 0 },
+        { id: 'drawing-2', status: 1 },
+        { id: 'drawing-3', status: 2 }
+      ]));
+    });
+    
     it('EditDrawingOrder - should set drawing order to the specified new order, for the correct drawing', () => {
       const drawings = [
         { id: 'drawing-1', order: 1 },
