@@ -59,7 +59,7 @@ export class DistributionComponent implements OnInit {
       if (this.tables != null) {
         this.tables = value.slice().sort((a, b) => (a.presetName > b.presetName ? 1 : -1));
       } else {
-        this.tables = []
+        this.tables = [];
       }
     });
   }
@@ -67,7 +67,7 @@ export class DistributionComponent implements OnInit {
   onPresetChange(event) {
     this.table = this.tables.find((tb) => tb.id === event.value);
     this.table = JSON.parse(JSON.stringify(this.table));
-    this.store.dispatch(UpdateTableId({tableId: event.value}))
+    this.store.dispatch(UpdateTableId({ tableId: event.value }));
   }
 
   menuItems(event) {

@@ -7,8 +7,7 @@ import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent } from '@angular/c
 import { Observable } from 'rxjs';
 import { HangersState } from '../+state/hangers.reducer';
 import { Store } from '@ngrx/store';
-import { take } from 'rxjs/operators';
-import { getAccessToken, getHangersState } from '../+state/hangers.selectors';
+import { getAccessToken } from '../+state/hangers.selectors';
 
 @Injectable({
   providedIn: 'root',
@@ -20,7 +19,7 @@ export class HttpInterceptorService implements HttpInterceptor {
     let token: string = null;
 
     this.store.select(getAccessToken).subscribe((accessToken) => (token = accessToken));
-      
+
     request = request.clone({
       setHeaders: {
         Authorization: `Bearer ${token}`,
