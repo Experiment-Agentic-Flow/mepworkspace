@@ -18,12 +18,14 @@ import {
   QueryUploadedDrawings,
   RequestUploadDrawingBatch,
   SelectDrawingIds,
-  ClearSelectedDrawingIds
+  ClearSelectedDrawingIds,
+  EditDrawingStatus
 } from './drawings.actions';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
 import { StateService } from '../application-services/state.service';
 import { UploadRequest } from '../models/upload-request';
+import { StatusType } from '../models/status-type';
 
 @Injectable({
   providedIn: 'root'
@@ -117,6 +119,10 @@ export class DrawingsFacade {
 
   editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string) {
     this.store.dispatch(new EditDrawingScale(drawingId, newScale, oldScaleId));
+  }
+
+  editDrawingStatus(drawingId: string, newStatus: StatusType, oldStatus: StatusType) {
+    this.store.dispatch(new EditDrawingStatus(drawingId, newStatus, oldStatus));
   }
 
   selectDrawingScale(scaleId: string) {

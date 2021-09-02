@@ -1,5 +1,5 @@
 import { Directive, Input } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
 import { BusyDirective } from '@hcworkspace/utils-common';
 import { ProjectsComponent } from './projects.component';
@@ -11,6 +11,8 @@ import { of } from 'rxjs';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { StateService } from '../../application-services/state.service';
 import { ProjectModel } from '@hcworkspace/hcui/projects/model';
+import { getTestScheduler, cold } from 'jasmine-marbles';
+import { By } from '@angular/platform-browser';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
@@ -20,6 +22,53 @@ describe('ProjectsComponent', () => {
    accountId$: of("ACC_123456")
   }
 
+  const allUserProjects = [
+    {
+      name: "Westminster Building",
+      startDate: new Date(2021,6,4),
+      endDate: new Date(2021,7,4),
+      lastVisited: new Date(2021,6,25),
+      modifiedOn: new Date(2021,6,20),
+      createdOn: new Date(2021,6,20),
+      modifiedBy: "Ken Adams"
+    },
+    {
+      name: "Project 1",
+      startDate: new Date(2021,4,3),
+      endDate: new Date(2021,7,4),
+      lastVisited: new Date(2021,6,25),
+      modifiedOn: new Date(2021,6,21),
+      createdOn: new Date(2021,6,21),
+      modifiedBy: "Ken Adams"
+    },
+    {
+      name: "Project 2",
+      startDate: new Date(2020,11,4),
+      endDate: new Date(2021,3,31),
+      lastVisited: new Date(2021,6,25),
+      modifiedOn: new Date(2021,6,22),
+      createdOn: new Date(2021,6,22),
+      modifiedBy: "Ken Adams"
+    },
+    {
+      name: "Project 3",
+      startDate: new Date(2021,2,28),
+      endDate: new Date(2021,7,4),
+      lastVisited: new Date(2021,6,25),
+      modifiedOn: new Date(2021,6,23),
+      createdOn: new Date(2021,6,23),
+      modifiedBy: "Ken Adams"
+    },
+    {
+      name: "Project 4",
+      startDate: new Date(2021,5,19),
+      endDate: new Date(2021,7,4),
+      lastVisited: new Date(2021,6,25),
+      modifiedOn: new Date(2021,6,24),
+      createdOn: new Date(2021,6,24),
+      modifiedBy: "Ken Adams"
+    }
+  ];
   @Directive({ selector: '[mepBusy]' })
   class BusyStubDirective {
     @Input() mepBusy;
@@ -73,53 +122,9 @@ describe('ProjectsComponent', () => {
     const projectsFacadeStub = <any>{
      loadCustomerProjects() {},
      setCustomersConnectLicenseId() {},
-     allUserProjects$: of([
-      {
-        name: "Westminster Building",
-        startDate: new Date(2021,6,4),
-        endDate: new Date(2021,7,4),
-        lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,20),
-        createdOn: new Date(2021,6,20),
-        modifiedBy: "Ken Adams"
-      },
-      {
-        name: "Project 1",
-        startDate: new Date(2021,4,3),
-        endDate: new Date(2021,7,4),
-        lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,21),
-        createdOn: new Date(2021,6,21),
-        modifiedBy: "Ken Adams"
-      },
-      {
-        name: "Project 2",
-        startDate: new Date(2020,11,4),
-        endDate: new Date(2021,3,31),
-        lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,22),
-        createdOn: new Date(2021,6,22),
-        modifiedBy: "Ken Adams"
-      },
-      {
-        name: "Project 3",
-        startDate: new Date(2021,2,28),
-        endDate: new Date(2021,7,4),
-        lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,23),
-        createdOn: new Date(2021,6,23),
-        modifiedBy: "Ken Adams"
-      },
-      {
-        name: "Project 4",
-        startDate: new Date(2021,5,19),
-        endDate: new Date(2021,7,4),
-        lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,24),
-        createdOn: new Date(2021,6,24),
-        modifiedBy: "Ken Adams"
-      }
-    ])
+     get allUserProjects$() {
+      return of(allUserProjects);
+     }
     }
 
     await TestBed.configureTestingModule({
@@ -302,6 +307,35 @@ describe('ProjectsComponent', () => {
     });
   });
 
+  describe('setToolbarItems', () => {
+
+    it('should call translate for create', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      component.setToolbarItems();
+
+      expect(translateSpy).toHaveBeenCalledWith('projects.createProject');
+    });
+
+    it('should call getCreateText on setToolbarItems call', () => {
+      const getSpy = spyOn(component, 'getCreateText');
+
+      component.setToolbarItems();
+
+      expect(getSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call createProject on itemClicked', () => {
+      const getSpy = spyOn(component, 'createProject');
+
+      component.setToolbarItems();
+      component.toolbarItems[0].itemClicked('test');
+
+      expect(getSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('NgOninit', () => {
     it('should get the AccountId from the users license and the call setCustomersConnectLicenseId on the projects facade', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
@@ -311,6 +345,37 @@ describe('ProjectsComponent', () => {
       fixture.detectChanges();
 
       expect(projectsFacadeSpy).toHaveBeenCalledWith("ACC_123456");
+    });
+
+    it('should set hasProjects to true if projects has a length greater than 0', () => {
+      component.hasProjects = false;
+
+      fixture.detectChanges();
+      component.ngOnInit();
+
+      expect(component.hasProjects).toBeTruthy();
+    });
+
+    it('should not set hasProjects to true if projects does not have a length greater than 0', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      spyOnProperty(projectsFacade, "allUserProjects$").and.returnValue(of([]));
+      component.hasProjects = false;
+
+      fixture.detectChanges();
+      component.ngOnInit();
+
+      expect(component.hasProjects).toBeFalsy();
+    });
+
+    it('should not set hasProjects to true if projects is null', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      spyOnProperty(projectsFacade, "allUserProjects$").and.returnValue(of(null));
+      component.hasProjects = false;
+
+      fixture.detectChanges();
+      component.ngOnInit();
+
+      expect(component.hasProjects).toBeFalsy();
     });
   });
 });
