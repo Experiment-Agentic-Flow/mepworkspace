@@ -108,9 +108,15 @@
       "estimateId": "Offerten-ID",
       "status": "Status",
       "submitByDate": "Termin für die Angebotseingabe",
-      "createdDate": "Erstellt am"
+      "industry": "Branche",
+      "createdDate": "Erstellt am",
+      "createdBy":"Erstellt von",
+      "mechanical": "Gebäudetechnik",
+      "electrical": "Elektro"
     },
-    "saveEstimateError": "Voranschlag konnte nicht gespeichert werden"
+    "saveEstimateError": "Voranschlag konnte nicht gespeichert werden",
+    "createEstimateError":"Voranschlag konnte nicht gespeichert werden",
+    "deleteEstimateError":"Offerte konnte nicht gelöscht werden"
   },
   "projects": {
     "create": "Erstellen",
@@ -128,7 +134,8 @@
     "endDate": "Enddatum",
     "dateDisplayFormat": "dd.MM.yyyy",
     "datePlaceholder": "TT.MM.JJJJ",
-    "saveProjectFailed": "Projekt konnte nicht gespeichert werden"
+    "saveProjectFailed": "Projekt konnte nicht gespeichert werden",
+    "noProjects": "Es sind noch keine Projekte vorhanden! Klicken Sie auf „Projekt erstellen“, um Ihr erstes Projekt zu erstellen"
   },
   "menu": {
     "drawings": "Zeichnungen",

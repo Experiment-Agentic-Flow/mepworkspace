@@ -8,6 +8,12 @@ import { ThumbnailCellTemplateComponent } from '@hcworkspace/shared/drawings/ui'
 })
 
 export class NewDrawingListGridColumnDefinition {
+  statusItems = [
+    { 'id': 0, 'value': this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none') },
+    { 'id': 1, 'value': this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress') },
+    { 'id': 2, 'value': this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete') }
+  ];
+
   constructor(private translocoService: TranslocoService) {
   }
   thumbnailPath = createColumnOptions({
@@ -49,8 +55,11 @@ export class NewDrawingListGridColumnDefinition {
   status = createColumnOptions({
     dataField: 'status',
     caption: this.translocoService.translate('drawingsFeature.newDrawingList.status'),
+    allowEditing: true,
+    showEditorAlways: true,
     cssClass: 'read-only-cell',
     width: '15%',
+    lookup: { dataSource: this.statusItems, displayExpr: 'value', valueExpr: 'id' },
     allowSorting: true
   });
 

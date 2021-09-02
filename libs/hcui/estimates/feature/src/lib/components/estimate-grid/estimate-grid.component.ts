@@ -1,3 +1,4 @@
+import { Observable } from 'rxjs';
 import * as $ from 'jquery';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
@@ -6,7 +7,7 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DxPopupComponent } from 'devextreme-angular';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { EstimatesFacade, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { map, take, takeWhile, withLatestFrom } from 'rxjs/operators';
@@ -14,8 +15,10 @@ import {
   defaultCreateToolbarItem,
   defaultEditToolbarItem,
   MEPToolbarItem,
+  defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { StateService } from '../../application-services/state.service';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-estimate-grid',
@@ -23,7 +26,9 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./estimate-grid.component.scss'],
 })
 export class EstimateGridComponent implements OnInit, OnDestroy {
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   isAlive = true;
+
   gridOptions: MEPGridOptions;
   estimates: DataSource;
   toolbarItems = [];
@@ -41,7 +46,8 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     private estimatesFacade: EstimatesFacade,
     private translocoService: TranslocoService,
     private route: ActivatedRoute,
-    private stateService: StateService
+    private stateService: StateService,
+    private confirmationDialog: ConfirmationDialog
   ) {
     this.gridOptions = this.gridConfig.options;
     this.createGridOptions();
@@ -69,6 +75,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
     });
+
     this.prepareGridToolBar();
   }
 
@@ -91,6 +98,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
     };
+
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'estimateGridToolbar' });
     this.gridOptions.toolbarOptions.visible = true;
@@ -135,6 +143,13 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         },
       },
       {
+        ...defaultDeleteToolbarItem,
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteSelectedEstimate(this.selectedRows?.value[0]);
+        },
+      },
+      {
         ...defaultCreateToolbarItem,
         disableItem$: of(false),
         text: this.translocoService.translate('estimates.createEstimate'),
@@ -143,6 +158,29 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         },
       },
     ];
+  }
+
+  deleteSelectedEstimate(estimate: EstimateViewModel) {
+    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+
+    deleteDialog.afterClosed$.subscribe((dialogResult) => {
+      if (dialogResult) {
+        this.estimatesFacade.deleteEstimate(estimate.id, true);
+        this.mepGrid?.dxGrid?.instance.deselectAll();
+      }
+    });
+  }
+
+  onActionItemClicked(action: string) {
+    switch (action) {
+      case 'create': {
+        this.createEstimate();
+        break;
+      }
+      default: {
+        break;
+      }
+    }
   }
 
   onClosePopup() {

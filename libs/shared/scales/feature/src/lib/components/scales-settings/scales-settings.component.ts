@@ -4,6 +4,7 @@ import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { Guid } from 'guid-typescript';
 import { combineLatest, Observable } from 'rxjs';
 import { map, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -94,17 +95,32 @@ export class ScalesSettingsComponent implements OnInit {
   }
 
   onScaleCreated(scale) {
+    const abbrLookUp = { "Feet": "Ft", "Inches": "In", "Meters": "m", "Centimeters": "cm" };
     const createdScale: Scale = {
       id: null,
       name: scale.name,
       screenLength: scale.screenLength,
       screenUnitType: scale.screenLengthUoM.name,
+      screenUoM: {
+        id: Guid.create().toString(),
+        name: scale.screenLengthUoM.label,
+        abbreviation:  abbrLookUp[scale.screenLengthUoM.label],
+        isMetric: this.isMetric(scale.screenLengthUoM.label)
+      },
       drawingLength: scale.drawingLength,
       drawingUnitType: scale.drawingLengthUoM.name,
+      drawingUoM: {
+        id: Guid.create().toString(),
+        name: scale.drawingLengthUoM.label,
+        abbreviation: abbrLookUp[scale.drawingLengthUoM.label],
+        isMetric: this.isMetric(scale.drawingLengthUoM.label)
+      },
       scaleType: ScaleType.Custom
     };
     this.scalesFacade.createScale(createdScale);
   }
+
+  isMetric = (lengthType: string) => !['Feet', 'Inches'].includes(lengthType);
 
   onRowClick = (event) => {
     if (!this.selectionChangedRaised) {
