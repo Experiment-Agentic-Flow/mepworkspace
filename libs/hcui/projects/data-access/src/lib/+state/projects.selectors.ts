@@ -31,8 +31,14 @@ const getConnectLicenseId = createSelector(
   (state: ProjectsState) => state.connectLicenseId
 );
 
+const getSelectedProjectId = createSelector(
+  getProjectsState,
+  (state: ProjectsState) => state.selectedProjectId
+);
+
 export const projectsQuery = {
   getAllProjects,
   getProjectStatus,
+  getSelectedProjectId,
   getConnectLicenseId
 };

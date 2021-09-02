@@ -108,10 +108,14 @@
       "estimateId": "Offerten-ID",
       "status": "Status",
       "submitByDate": "Termin für die Angebotseingabe",
-      "createdDate": "Erstellt am"
+      "industry": "Branche",
+      "createdDate": "Erstellt am",
+      "createdBy":"Erstellt von",
+      "mechanical": "Gebäudetechnik",
+      "electrical": "Elektro"
     },
     "createEstimateError":"Voranschlag konnte nicht gespeichert werden",
-    "deleteEstimateError":"Offerte konnte konnte nicht gelöscht werden"
+    "deleteEstimateError":"Offerte konnte nicht gelöscht werden"
   },
   "projects": {
     "create": "Erstellen",
@@ -693,7 +697,9 @@
       "bringToFront": "Nach vorne bringen",
       "bringForward": "Vorwärts bringen",
       "sendBackward": "Rückwärts senden",
-      "sendToBack": "Nach hinten senden"
+      "sendToBack": "Nach hinten senden",
+      "lock": "Sperren",
+      "unlock": "Entriegeln"
     },
     "drawingScale": {
       "noScale": "Kein Masstab",
