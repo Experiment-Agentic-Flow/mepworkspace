@@ -13,6 +13,7 @@ import {
   LoadEstimate,
   RevertEditedEstimateLaborUnits,
 } from '@hcworkspace/hcui/estimates/data-access';
+import { createProjectSuccess } from '@hcworkspace/hcui/projects/data-access'
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 
 import {
@@ -83,6 +84,16 @@ export class OrchestrationEffects {
       } else {
         this.router.navigate(['drawings'], { state: { waitForResolver: false } });
       }
+    })
+  );
+
+  @Effect({ dispatch: false })
+  navigateToProjectEstimates$ = this.actions$.pipe(
+    filter(
+      (action) => action.type === createProjectSuccess.type
+    ),
+    tap(() => {
+      this.router.navigate(['./estimates'], { state: { waitForResolver: false } });
     })
   );
 
