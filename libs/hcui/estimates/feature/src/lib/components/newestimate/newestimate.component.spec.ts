@@ -53,7 +53,8 @@ describe('NewestimateComponent', () => {
       mcaaAuthDetails$: of({}),
       companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
       regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
-      estimateWbsReferenceTrees$: EMPTY
+      estimateWbsReferenceTrees$: EMPTY,
+      selectedProjectId$: of("123456")
     };
 
     const logsFacade: LogsFacade = <any>{
@@ -96,10 +97,11 @@ describe('NewestimateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set selectedProjectId to the ', () => {
+  it('should set selectedProjectId to the one in the estimateStateService', () => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
-    expect(component).toBeTruthy();
+    
+    expect(component.selectedProjectId).toBe("123456");
   });
 
   it('should validate CallBack EstimateId Not Taken', async(() => {
@@ -1361,6 +1363,97 @@ describe('NewestimateComponent', () => {
         expect(component.estimateViewModel.status).toEqual('Draft');
         expect(newEstimateSpy).toHaveBeenCalled();
         expect(logSpy).toHaveBeenCalled();
+      });
+
+      it('should not set the projectId on an existing estimate', () => {
+        const fixture = TestBed.createComponent(NewestimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.estimateForm = <any>{
+          instance: {
+            resetValues() { },
+            validate() {
+              return { isValid: true };
+            },
+            itemOption() { }
+          }
+        };
+
+        const estimateFacadeStub = TestBed.inject(EstimatesFacade);
+        spyOn(estimateFacadeStub, 'editEstimate').and.callThrough();
+
+        const logsFacadeStub = TestBed.inject(LogsFacade);
+        spyOn(logsFacadeStub, 'saveLog').and.callThrough();
+
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.featureFlagData$ = of(<any>{TruEst_Schedule_Items: false});
+        
+        component.selectedProjectId = "new id";
+        component.estimateViewModel = new EstimateViewModel('smokey');
+        component.estimateViewModel.name = 'testName';
+        component.estimateViewModel.estimateid = 'testEstimateId';
+        component.estimateViewModel.id = '124';
+        component.estimateViewModel.projectId = "already set";
+       
+        component.onFormSubmit({ preventDefault: function () { } });
+
+        expect(component.estimateViewModel.projectId).toBe("already set");
+      });
+
+      it('should set the projectId when a new estimate is created and the selectedProjectId is truthy', () => {
+        const fixture = TestBed.createComponent(NewestimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.estimateForm = <any>{
+          instance: {
+            resetValues() { },
+            validate() {
+              return { isValid: true };
+            },
+            itemOption() { }
+          }
+        };
+        const estimateFacadeStub = TestBed.inject(EstimatesFacade);
+        spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
+
+        const logsFacadeStub = TestBed.inject(LogsFacade);
+        spyOn(logsFacadeStub, 'saveLog').and.callThrough();
+
+        component.estimateViewModel = new EstimateViewModel('smokey');
+        component.selectedProjectId = "456789";
+        component.onFormSubmit({ preventDefault: function () { } });
+
+        expect(component.estimateViewModel.projectId).toEqual('456789');
+      });
+
+      it('should not set the projectId when a new estimate is created and the selectedProjectId is falsy', () => {
+        const fixture = TestBed.createComponent(NewestimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.estimateForm = <any>{
+          instance: {
+            resetValues() { },
+            validate() {
+              return { isValid: true };
+            },
+            itemOption() { }
+          }
+        };
+        const estimateFacadeStub = TestBed.inject(EstimatesFacade);
+        spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
+
+        const logsFacadeStub = TestBed.inject(LogsFacade);
+        spyOn(logsFacadeStub, 'saveLog').and.callThrough();
+
+        component.estimateViewModel = new EstimateViewModel('smokey');
+        component.estimateViewModel.projectId = "test"
+        component.selectedProjectId = "";
+        component.onFormSubmit({ preventDefault: function () { } });
+
+        expect(component.estimateViewModel.projectId).toEqual('test');
       });
 
       it('should set estimateViewModel.mcaaLaborChosen to true if the user has set the current Labor Unit to MCAA Labor', () => {
