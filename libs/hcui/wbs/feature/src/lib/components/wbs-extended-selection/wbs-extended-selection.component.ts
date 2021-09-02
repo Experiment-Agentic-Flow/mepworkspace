@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'hcworkspace-wbs-extended-selection',
+  selector: 'mep-wbs-extended-selection',
   templateUrl: './wbs-extended-selection.component.html',
   styleUrls: ['./wbs-extended-selection.component.scss'],
 })
