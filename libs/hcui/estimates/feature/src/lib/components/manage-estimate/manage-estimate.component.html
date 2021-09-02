@@ -1,5 +1,5 @@
 <div *transloco="let t">
-  <div [mepSpinner]="isSpinnerVisible$ | async" mepSpinnerSize="medium" mepSpinnerPosition="center"></div>
+  <!-- <div id="spinner" [mepSpinner]="isSpinnerVisible$ | async" mepSpinnerSize="medium" mepSpinnerPosition="center"></div> -->
   <dx-popup
     [width]="415"
     [height]="'auto'"
@@ -21,104 +21,104 @@
     </dxi-toolbar-item>
 
     <div id="estimatePopupContent" *dxTemplate="let data of 'content'">
-        <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
-          <input type="hidden" name="id" formControlName="id" />
-          <div class="form-group">
-            <label class="theme-input-label t-input-required-asterisk">{{ t('estimates.estimateNameLabel') }}</label>
-            <input
-              #estimateName
-              id="estimateName"
-              class="theme-input"
-              [class.invalid]="showWarningForInvalidEstimateName"
-              name="estimateName"
-              formControlName="estimateName"
-              [placeholder]="t('estimates.estimateNamePlaceholder')"
-              clearButton
-            />
-            <div>
-              <label class="theme-input-error-message" *ngIf="showWarningForInvalidEstimateName">
-                {{ t('estimates.nameRequired') }}
-              </label>
-            </div>
+      <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
+        <input type="hidden" name="id" formControlName="id" />
+        <div class="form-group">
+          <label class="theme-input-label t-input-required-asterisk">{{ t('estimates.estimateNameLabel') }}</label>
+          <input
+            #estimateName
+            id="estimateName"
+            class="theme-input"
+            [class.invalid]="showWarningForInvalidEstimateName"
+            name="estimateName"
+            formControlName="estimateName"
+            [placeholder]="t('estimates.estimateNamePlaceholder')"
+            clearButton
+          />
+          <div>
+            <label class="theme-input-error-message" *ngIf="showWarningForInvalidEstimateName">
+              {{ t('estimates.nameRequired') }}
+            </label>
           </div>
+        </div>
 
-          <div class="form-group">
-            <label class="theme-input-label">{{ t('estimates.estimateID') }}</label>
-            <input
-              id="estimateId"
-              class="theme-input"
-              name="estimateId"
-              formControlName="estimateId"
-              [placeholder]="t('estimates.estimateIdPlaceholder')"
-              clearButton
-            />
-          </div>
+        <div class="form-group">
+          <label class="theme-input-label">{{ t('estimates.estimateID') }}</label>
+          <input
+            id="estimateId"
+            class="theme-input"
+            name="estimateId"
+            formControlName="estimateId"
+            [placeholder]="t('estimates.estimateIdPlaceholder')"
+            clearButton
+          />
+        </div>
 
-          <div class="form-group">
-            <label class="theme-input-label">{{ t('estimates.estimateStatus') }} </label>
-            <div id="estimateStatusContainer">
-              <ng-select
-                id="estimateStatus"
-                class="estimate-status-select"
-                [items]="statuses"
-                [(ngModel)]="currentStatus"
-                [ngModelOptions]="{ standalone: true }"
-                bindLabel="name"
-                [multiple]="false"
-                [clearable]="false"
-                [searchable]="false"
-              >
-              </ng-select>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="theme-input-label">{{ t('estimates.submitDate') }}</label>
-            <dx-date-box
-              id="submitDate"
-              name="submitDate"
-              formControlName="submitDate"
-              type="date"
-              placeholder="{{ t('estimates.submitDatePlaceholder') }}"
-              [useMaskBehavior]="true"
-              displayFormat="{{ t('estimates.submitDateDisplayFormat') }}"
-              pickerType="calendar"
-              applyValueMode="useButtons"
-              cancelButtonText="{{ t('cancel') }}"
-            >
-            </dx-date-box>
-          </div>
-
-          <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
-            <label class="theme-input-label">{{ t('estimates.laborUnits') }} </label>
+        <div class="form-group">
+          <label class="theme-input-label">{{ t('estimates.estimateStatus') }} </label>
+          <div id="estimateStatusContainer">
             <ng-select
-              id="laborUnits"
-              class="estimate-laborUnits-select"
-              [items]="allowedLaborUnits"
-              name="laborUnits"
-              [(ngModel)]="currentLaborUnit"
+              id="estimateStatus"
+              class="estimate-status-select"
+              [items]="statuses"
+              [(ngModel)]="currentStatus"
               [ngModelOptions]="{ standalone: true }"
+              bindLabel="name"
               [multiple]="false"
               [clearable]="false"
               [searchable]="false"
             >
             </ng-select>
           </div>
+        </div>
 
-          <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
-            <label class="theme-input-label">{{ t('estimates.measurementUnits') }}</label>
-            <div class="theme-radio-input" *ngFor="let choice of MeasurementSystemKeys">
-              <input
-                [id]="choice"
-                type="radio"
-                [value]="choice"
-                formControlName="measurementUnits"
-                [checked]="selectedMeasuringUnit == choice"
-              />
-              <label class="theme-radio-label" [for]="choice">{{ t(getTranslationString(choice)) }}</label>
-            </div>
+        <div class="form-group">
+          <label class="theme-input-label">{{ t('estimates.submitDate') }}</label>
+          <dx-date-box
+            id="submitDate"
+            name="submitDate"
+            formControlName="submitDate"
+            type="date"
+            placeholder="{{ t('estimates.submitDatePlaceholder') }}"
+            [useMaskBehavior]="true"
+            displayFormat="{{ t('estimates.submitDateDisplayFormat') }}"
+            pickerType="calendar"
+            applyValueMode="useButtons"
+            cancelButtonText="{{ t('cancel') }}"
+          >
+          </dx-date-box>
+        </div>
+
+        <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
+          <label class="theme-input-label">{{ t('estimates.laborUnits') }} </label>
+          <ng-select
+            id="laborUnits"
+            class="estimate-laborUnits-select"
+            [items]="allowedLaborUnits"
+            name="laborUnits"
+            [(ngModel)]="currentLaborUnit"
+            [ngModelOptions]="{ standalone: true }"
+            [multiple]="false"
+            [clearable]="false"
+            [searchable]="false"
+          >
+          </ng-select>
+        </div>
+
+        <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
+          <label class="theme-input-label">{{ t('estimates.measurementUnits') }}</label>
+          <div class="theme-radio-input" *ngFor="let choice of MeasurementSystemKeys">
+            <input
+              [id]="choice"
+              type="radio"
+              [value]="choice"
+              formControlName="measurementUnits"
+              [checked]="selectedMeasuringUnit == choice"
+            />
+            <label class="theme-radio-label" [for]="choice">{{ t(getTranslationString(choice)) }}</label>
           </div>
-        </form>
+        </div>
+      </form>
     </div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
