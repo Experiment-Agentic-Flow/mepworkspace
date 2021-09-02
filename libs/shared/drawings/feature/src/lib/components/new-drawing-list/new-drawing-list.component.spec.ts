@@ -139,12 +139,12 @@ describe('NewDrawingListComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>(
         of([
-          { id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-3', isConverting: false, isDigitalDrawing: false }
+          { id: 'drawing-id-1', scale : "123", isConverting: false, isDigitalDrawing: true },
+          { id: 'drawing-id-3', scale : "123", isConverting: false, isDigitalDrawing: false }
         ])
       );
       drawingsFacade.convertingDrawings$ = <any>(
-        of([{ id: 'drawing-id-2', isConverting: true, isDigitalDrawing: true }])
+        of([{ id: 'drawing-id-2', scale : "123", isConverting: true, isDigitalDrawing: true }])
       );
 
       const fixture = TestBed.createComponent(NewDrawingListComponent);
@@ -152,11 +152,11 @@ describe('NewDrawingListComponent', () => {
 
       const emissions = [];
       fixture.componentInstance.drawings$.subscribe(v => emissions.push(v));
-
+   
       expect(emissions).toEqual([
         [
-          { id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-2', isConverting: true, isDigitalDrawing: true }
+          { id: 'drawing-id-1', scale : "123", isConverting: false, isDigitalDrawing: true },
+          { id: 'drawing-id-2', scale : "123", isConverting: true, isDigitalDrawing: true }
         ]
       ]);
     });
@@ -174,6 +174,7 @@ describe('NewDrawingListComponent', () => {
 
       expect(drawingsA === drawingsB).toBeTruthy();
     });
+    
   });
 
   describe('onToolbarPreparing', () => {
