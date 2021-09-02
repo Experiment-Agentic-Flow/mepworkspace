@@ -44,7 +44,6 @@ export class TakeoffAddCustomItemComponent implements OnInit, AfterViewInit, OnD
   @Input() isEUContent$: Observable<boolean>;
   @Input() estimateIndustry$: Observable<DiscriminatorIndustry>;
   @Input() currencySymbol$: Observable<string>;
-  @Input() featureWbs: boolean;
   @Input() forceQuantityReadonly = false;
   @Input() wbsNodes$: Observable<WbsNode[]>;
   @Input() selectedEstimateId: string;
@@ -91,9 +90,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, AfterViewInit, OnD
     this.itemForm = this.createFormObject();
     this.onMeasureTypeChanged(ItemMeasureType.Count);
 
-    if (this.featureWbs) {
-      this.itemForm.addControl('workBreakdown', new FormControl(''));
-    }
+    this.itemForm.addControl('workBreakdown', new FormControl(''));
 
     if (this.isFormSubmitted) {
       this.onQuantityEdited(0);
@@ -160,9 +157,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, AfterViewInit, OnD
         ? this.itemForm.value.workBreakdown
         : { id: null, treeId: null, nodeName: null, forestId: null };
 
-      if (this.featureWbs) {
-        this.selectedWbsNode = selectedNode;
-      }
+      this.selectedWbsNode = selectedNode;
       this.formSubmitEvent.emit({ estimateItem, node: selectedNode });
     }
   }
@@ -249,16 +244,12 @@ export class TakeoffAddCustomItemComponent implements OnInit, AfterViewInit, OnD
     if (this.itemQuantity) {
       this.itemQuantity.resetForm();
     }
-    if (this.featureWbs) {
-      this.itemForm.reset({
-        workBreakdown: this.selectedWbsNode,
-        measureType: this.itemForm.get('measureType').value,
-      });
-    } else {
-      this.itemForm.reset({
-        measureType: this.itemForm.get('measureType').value,
-      });
-    }
+
+    this.itemForm.reset({
+      workBreakdown: this.selectedWbsNode,
+      measureType: this.itemForm.get('measureType').value,
+    });
+
     this.initPriceLaborQuantity();
     this.isFormSubmitted = false;
     setTimeout(() => {

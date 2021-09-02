@@ -18,7 +18,6 @@ export abstract class StateService {
   abstract companySettings$: Observable<CompanySettings>;
   abstract userName$: Observable<string>;
   abstract regionLocales: Record<Region, string>;
-  abstract featureWBS$: Observable<boolean>;
   abstract allDrawings$: Observable<Drawing[]>;
   abstract estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
   abstract resetUnassignedScheduleItems();

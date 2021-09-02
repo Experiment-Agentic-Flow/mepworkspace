@@ -24,7 +24,6 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   alive = true;
   switchBreakdownType: string;
   showWbsBreakdown: boolean;
-  featureWbs: boolean;
 
   constructor(
     private closeoutFacade: CloseoutFacade,
@@ -35,10 +34,10 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   ngOnInit() {
     let breakdownType: BreakdownType = null;
 
-    combineLatest([this.closeoutFacade.breakdown$, this.stateService.featureWbs$])
+    combineLatest([this.closeoutFacade.breakdown$])
       .pipe(takeWhile(() => this.alive))
-      .subscribe(([data, featureWbs]) => {
-        this.featureWbs = featureWbs;
+      .subscribe(([data]) => {
+
         if (data) {
           this.breakdownPayloadModelCopy = data;
           if (data.selectedBreakdown !== null) {
@@ -49,7 +48,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
             } else if (breakdownType.toString() === '1') {
               this.showDrawingBreakdown = true;
               this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeDrawingBreakdown');
-            } else if (breakdownType.toString() === '2' && featureWbs) {
+            } else if (breakdownType.toString() === '2') {
               this.showWbsBreakdown = true;
               this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeWbsBreakdown');
             }
@@ -90,7 +89,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
       this.showSystemBreakdown = true;
       this.showDrawingBreakdown = false;
       this.showWbsBreakdown = false;
-    } else if (existingselectedBreakdown === BreakdownType.WorkBreakdown && this.featureWbs) {
+    } else if (existingselectedBreakdown === BreakdownType.WorkBreakdown) {
       this.showWbsBreakdown = true;
       this.showDrawingBreakdown = false;
       this.showSystemBreakdown = false;
@@ -115,7 +114,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
 
       this.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.Drawing;
       this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
-    } else if (this.switchBreakdownType === 'Work Breakdown' && this.featureWbs) {
+    } else if (this.switchBreakdownType === 'Work Breakdown') {
       this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeWbsBreakdown');
       this.showSystemBreakdown = false;
       this.showDrawingBreakdown = false;

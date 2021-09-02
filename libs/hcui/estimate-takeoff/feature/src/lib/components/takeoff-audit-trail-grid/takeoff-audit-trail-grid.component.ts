@@ -225,11 +225,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   ngAfterViewInit() {
-    this.stateService.featureWBS$.pipe(takeWhile(() => this.isAlive)).subscribe((featureWbs) => {
-      if (!featureWbs) {
-        this.mepGrid.dxGrid.instance.columnOption('workBreakdown1', 'visible', false);
-      }
-    });
     this.stateService.featureLineItemAttachments$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((featureLineItemAttachments) => {
@@ -269,7 +264,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   duplicateSelectedRow() {
     this.duplicateSelectedRowClicked.emit(this.selectedRows.value[0]);
   }
-  
+
   openAttachmentsPanel() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();

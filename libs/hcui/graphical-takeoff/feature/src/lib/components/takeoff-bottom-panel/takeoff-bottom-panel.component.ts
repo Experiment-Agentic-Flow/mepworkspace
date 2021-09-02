@@ -28,7 +28,6 @@ export class TakeoffBottomPanelComponent {
   @Input() selectedEstimateId$;
   @Input() accessToken$;
   @Input() customerWbsNodes$;
-  @Input() featureWBS$;
   @Input() isEstimateItemCreated$;
   @Input() isEstimateItemError$;
   @Input() isCustomItemSubmitted;
