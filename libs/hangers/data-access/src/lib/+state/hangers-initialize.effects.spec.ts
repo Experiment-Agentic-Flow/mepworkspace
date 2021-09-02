@@ -12,7 +12,6 @@ import { HttpClient, HttpHandler } from '@angular/common/http';
 
 import * as initActions from './hangers-initialize.actions';
 import { HangersInitializeEffects } from './hangers-initialize.effects';
-import { HangersConfigService } from '../services/hangers-config.service';
 
 let actions: Observable<any>;
 
@@ -44,7 +43,6 @@ describe('Initialize Distribution Effects Test', () => {
         provideMockStore({ initialState }),
         HttpHandler,
         HttpClient,
-        HangersConfigService,
       ],
     }).compileComponents();
   });
@@ -69,9 +67,6 @@ describe('Initialize Distribution Effects Test', () => {
   it('InitDistribution should dispatch InitDistributionSuccess', () => {
     // Arrange
     const effects = TestBed.inject<HangersInitializeEffects>(HangersInitializeEffects);
-    const configService = TestBed.inject(HangersConfigService);
-
-    spyOn(configService, 'getDefaultUrl').and.callFake(() => of('dummy-url.com'));
 
     // Act
     actions = hot('-a', { a: initActions.InitDistribution() });
@@ -80,7 +75,6 @@ describe('Initialize Distribution Effects Test', () => {
     const expected = hot('-a', {
       a: initActions.InitDistributionSuccess({
         distributionKey: 'CALC-HANGERS',
-        platformURL: 'dummy-url.com',
       }),
     });
 
@@ -90,7 +84,6 @@ describe('Initialize Distribution Effects Test', () => {
   it('InitDistribution should dispatch InitDistributionNoAction', () => {
     // Arrange
     const effects = TestBed.inject<HangersInitializeEffects>(HangersInitializeEffects);
-    const configService = TestBed.inject(HangersConfigService);
 
     const store = TestBed.inject<MockStore>(MockStore);
     store.setState({
@@ -98,8 +91,6 @@ describe('Initialize Distribution Effects Test', () => {
         distributionKey: 'dummy-text-distributionKey',
       },
     });
-
-    spyOn(configService, 'getDefaultUrl').and.callFake(() => of('dummy-url.com'));
 
     // Act
     actions = hot('-a', { a: initActions.InitDistribution() });

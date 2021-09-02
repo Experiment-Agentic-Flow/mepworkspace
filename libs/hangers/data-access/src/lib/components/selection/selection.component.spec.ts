@@ -78,6 +78,24 @@ describe('SelectionComponent', () => {
     expect(component.numberOfSelectedSystems).toEqual(expectedResult.result.item2);
   });
 
+  it('should send selection and not dispatch valid selection', () => {
+    const event = {
+      itemData: {
+        ID: 'dummySelection'
+      }
+    };
+
+    const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
+    const expectedResult = { result: { item1: 0, item2: 0 }};
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(expectedResult);
+
+    component.sendSelectionMethod(event);
+
+    expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
+    expect(component.numberOfSelectedElements).toEqual(expectedResult.result.item1);
+    expect(component.numberOfSelectedSystems).toEqual(expectedResult.result.item2);
+  });
+
   it('should send no selection', () => {
     const event = {
       selectedItem: null

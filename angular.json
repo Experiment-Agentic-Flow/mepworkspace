@@ -3728,6 +3728,34 @@
                 }
               ]
             },
+            "local": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hangers/src/environments/environment.ts",
+                  "with": "apps/hangers/src/environments/environment.local.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
+                }
+              ]
+            },
             "production-e2e": {
               "fileReplacements": [
                 {
@@ -3828,6 +3856,9 @@
             },
             "stg": {
               "browserTarget": "hangers:build:stg"
+            },
+            "local": {
+              "browserTarget": "hangers:build:local"
             },
             "production-e2e": {
               "browserTarget": "hangers:build:production-e2e"

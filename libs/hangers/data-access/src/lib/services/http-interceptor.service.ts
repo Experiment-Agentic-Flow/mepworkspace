@@ -5,18 +5,24 @@
 import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { TokenProvider } from './token.provider';
+import { HangersState } from '../+state/hangers.reducer';
+import { Store } from '@ngrx/store';
+import { getAccessToken } from '../+state/hangers.selectors';
 
 @Injectable({
   providedIn: 'root',
 })
 export class HttpInterceptorService implements HttpInterceptor {
-  constructor(private token: TokenProvider) {}
+  constructor(private store: Store<HangersState>) {}
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    let token: string = null;
+
+    this.store.select(getAccessToken).subscribe((accessToken) => (token = accessToken));
+
     request = request.clone({
       setHeaders: {
-        Authorization: `Bearer ${this.token.getToken()}`,
+        Authorization: `Bearer ${token}`,
         Accept: 'application/json',
       },
     });

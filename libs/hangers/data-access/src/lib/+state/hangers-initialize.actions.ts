@@ -55,7 +55,6 @@ export const InitDistributionSuccess = createAction(
   '[HangersInitialize] InitDistributionSuccess',
   props<{
     distributionKey: string;
-    platformURL: string;
   }>()
 );
 
