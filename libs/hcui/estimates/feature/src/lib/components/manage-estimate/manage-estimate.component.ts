@@ -98,8 +98,6 @@ export class ManageEstimateComponent implements OnInit {
       return true;
     });
 
-    this.setDefaultValues();
-
     locale(this.translocoService.getActiveLang());
   }
 
