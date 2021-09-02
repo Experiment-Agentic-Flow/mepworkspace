@@ -23,4 +23,5 @@ export abstract class StateService {
   abstract estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
   abstract resetUnassignedScheduleItems();
   abstract resetLastUserWbsNode();
+  abstract selectedProjectId$: Observable<string>;
 }

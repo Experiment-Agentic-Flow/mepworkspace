@@ -96,6 +96,12 @@ describe('NewestimateComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should set selectedProjectId to the ', () => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    expect(component).toBeTruthy();
+  });
+
   it('should validate CallBack EstimateId Not Taken', async(() => {
     const est: Estimate = {
       id: 'abc',
