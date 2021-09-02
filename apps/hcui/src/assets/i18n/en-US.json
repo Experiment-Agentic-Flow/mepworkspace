@@ -701,7 +701,7 @@
     "drawingScale": {
       "noScale": "No Scale",
       "noScaleSet": "No Scale Set",
-      "isometricScaleName": "Not To Scale / Isometric",
+      "isometricScaleName": "Not To Scale",
       "meters": "Meter",
       "feet": "Feet"
     },
