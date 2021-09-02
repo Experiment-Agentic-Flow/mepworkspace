@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { ScalesService } from './scales.service';
@@ -103,15 +103,17 @@ describe('ScalesService', () => {
     ];
 
     const newScalesMock$ = of(newScalesMock);
-    const drawingFacade = TestBed.inject(DrawingsFacade);
-    beforeEach(() => {
 
+    
+    beforeEach(() => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.allScales$ = oldScalesMock$;
       drawingFacade.allCalibratedDrawingScales$ = of(<any>[]);
     });
-
     it('should return old scales when the new scales feature flag is disabled', () => {
-      stateServiceStub.enableNewScales$ = of(false);
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      const stateService = TestBed.inject(StateService);
+      stateService.enableNewScales$ = of(false);
       drawingFacade.selectedDrawing$ = of(<any>{});
       const subject = TestBed.inject(ScalesService);
       const emits = [];
@@ -120,6 +122,7 @@ describe('ScalesService', () => {
     });
 
     it('should return the new scales when the new scales feature flag is enabled', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
       const stateService = TestBed.inject(StateService);
       stateService.enableNewScales$ = of(true);
       drawingFacade.selectedDrawing$ = of(<any>{ scaleId: '132558', scale: <any>{ id: '132558' } });
@@ -128,13 +131,33 @@ describe('ScalesService', () => {
       subject.allNewScales$ = newScalesMock$;
       subject.allNewScales$.subscribe(e => emits.push(e));
       subject.scales$.subscribe(e => emits.push(e));
-      expect(emits[0]).toEqual([
+
+      expect(emits[0]).toEqual(newScalesMock);
+    });
+
+    it('should return the new scales & drawing scale when the new scales feature flag is enabled',() => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.selectedDrawing$ = of(<any>{ scaleId: '132559', scale: <any>{ id: '132559' } });
+      const stateService = TestBed.inject(StateService);
+      stateService.enableNewScales$ = of(true);
+
+      const subject = TestBed.inject(ScalesService);
+      const emits = [];
+      subject.allNewScales$ = newScalesMock$;
+      subject.allNewScales$.subscribe(e => emits.push(e));
+      subject.scales$.subscribe(e => emits.push(e));
+      const newScalesMock = [
         {
           id: "132558", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
           drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: ScaleType.Metric
-        }
-      ]);
+        },
+      ];
+
+      expect(emits[0]).toEqual(newScalesMock);
     });
+
   })
 
 });
+
+
