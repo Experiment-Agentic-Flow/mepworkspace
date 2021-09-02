@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
 import { DataPersistence } from '@nrwl/angular';
-import { DiscriminatorIndustry, Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Actions, createEffect, Effect, ofType } from '@ngrx/effects';
 import { EstimateDataService } from './../services/estimate-data.service';
 import { EstimateService } from '../services/estimate.service';
@@ -11,7 +11,7 @@ import { Injectable } from '@angular/core';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, of } from 'rxjs';
-import { map, mergeMap, mapTo, switchMap, catchError, take } from 'rxjs/operators';
+import { map, mergeMap, mapTo, switchMap, catchError } from 'rxjs/operators';
 import {
   EstimatesLoaded,
   EstimatesLoadError,
@@ -39,7 +39,6 @@ import {
   RevertEditedEstimateLaborUnits,
   EstimatesAction,
 } from './estimates.actions';
-import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class EstimatesEffects {
@@ -51,31 +50,7 @@ export class EstimatesEffects {
 
         return service.getEstimates().pipe(
           map((estimatesList) => {
-            //for each estimate that doesn't have a workBreakdownTreeList defined, it will be set based on region, industry and Base Tier.
-            //ProTier Wbs Trees will be already set on Estimate creation as part of HON-11026
-            Array.from(estimatesList).forEach((estimate) => {
-              if (estimate.workBreakdownTreeList.length === 0) {
-                const wbsFilter: WbsTreeFilter = {
-                  industry: estimate.industry,
-                  region: estimate.region,
-                  tier: Tier.Base,
-                };
 
-                this.stateService
-                  .getReferenceDataByFilter(wbsFilter)
-                  .pipe(take(1))
-                  .subscribe((wbsReferenceTrees) => {
-                    const correspondingRefTrees = wbsReferenceTrees.map((wbsTree) => {
-                      return <WorkBreakdownTree>{
-                        id: wbsTree.treeId,
-                        name: wbsTree.treeName,
-                        color: wbsTree.color,
-                      };
-                    });
-                    estimate.workBreakdownTreeList = correspondingRefTrees;
-                  });
-              }
-            });
 
             return new EstimatesLoaded(estimatesList);
           }),
@@ -272,8 +247,7 @@ export class EstimatesEffects {
     private estimatesFacade: EstimatesFacade,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private actions$: Actions<EstimatesAction>,
-    private stateService: StateService
+    private actions$: Actions<EstimatesAction>
   ) {}
 
   errorMessage = { customText: '', error: '' };

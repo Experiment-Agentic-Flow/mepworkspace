@@ -30,6 +30,6 @@ export class WbsStateApiService extends WbsStateService {
     this.estimateRegion$ = this.estimatesFacade.selectedEstimateRegion$;
     this.featureProWBS$ = this.licenseFacade.featureProWBS$;
     this.featureProFixedWBS$ = this.licenseFacade.featureProFixedWBS$;
-    this.estimateWbsTreeList$ = this.estimatesFacade.selectedEstimateWbsTreeList$;
+    this.estimateWbsTreeList$ = this.estimatesFacade.wbsTreeList$;
   }
 }
