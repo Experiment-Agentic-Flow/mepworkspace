@@ -103,6 +103,14 @@ export default class Utilities {
         object.perPixelTargetFind = true; //this could be problematic
         break;
       case 'rectangleWorkspace':
+        object.hasControls = object.hasBorders = Boolean(object.selectable);
+        object.objectCaching = false;
+        object.hasRotatingPoint = Boolean(object.selectable);
+        object.lockScalingX = Boolean(object.locked);
+        object.lockScalingY = Boolean(object.locked);
+        object.lockMovementX = Boolean(object.locked);
+        object.lockMovementY = Boolean(object.locked);
+        break;
       case 'stickyNote':
         object.hasControls = object.hasBorders = true;
         break;
@@ -112,6 +120,8 @@ export default class Utilities {
         object.hasRotatingPoint = false;
         object.lockScalingX = true;
         object.lockScalingY = true;
+        object.lockMovementX = Boolean(object.locked);
+        object.lockMovementY = Boolean(object.locked);
         break;
       case 'polygon':
         object.hasControls = object.hasBorders = false;
