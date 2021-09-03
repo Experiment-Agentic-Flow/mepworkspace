@@ -22,6 +22,4 @@ export class ManageExtendedWbsComponent implements OnInit {
   onCancel() {
     this.wbsFacade.toggleManageWbsSlider(false);
   }
-
-  deleteSelectedNode() {}
 }
