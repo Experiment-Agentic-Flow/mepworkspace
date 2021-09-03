@@ -34,6 +34,7 @@ describe('HangersModelChecksService', () => {
         HttpService,
         Store,
         { provide: URLProvider, useClass: UrlProviderMock },
+        { provide: 'calculationApiURL', useValue: 'dummy-url-calculation' }
       ],
     })
   );

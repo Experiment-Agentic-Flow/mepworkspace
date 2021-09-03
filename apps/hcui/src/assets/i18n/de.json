@@ -134,6 +134,7 @@
     "dateDisplayFormat": "dd.MM.yyyy",
     "datePlaceholder": "TT.MM.JJJJ",
     "saveProjectFailed": "Projekt konnte nicht gespeichert werden",
+    "deleteProjectFailed": "Fehler beim Löschen des Projekts",
     "noProjects": "Es sind noch keine Projekte vorhanden! Klicken Sie auf „Projekt erstellen“, um Ihr erstes Projekt zu erstellen"
   },
   "menu": {
@@ -696,7 +697,9 @@
       "bringToFront": "Nach vorne bringen",
       "bringForward": "Vorwärts bringen",
       "sendBackward": "Rückwärts senden",
-      "sendToBack": "Nach hinten senden"
+      "sendToBack": "Nach hinten senden",
+      "lock": "Sperren",
+      "unlock": "Entriegeln"
     },
     "drawingScale": {
       "noScale": "Kein Masstab",

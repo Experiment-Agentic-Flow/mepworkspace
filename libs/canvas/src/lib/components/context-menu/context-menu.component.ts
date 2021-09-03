@@ -41,6 +41,7 @@ export class ContextMenuComponent {
 
     this.addMenuItemsForAnnotationOrder(contextInfo);
     this.addMenuItemsForActiveRun(contextInfo);
+    this.addMenuItemsForWorkspace(contextInfo);
   }
 
   private addMenuItemsForActiveRun(contextInfo: ContextInfo) {
@@ -48,6 +49,7 @@ export class ContextMenuComponent {
       this.items.push({
         id: 'commitRunMenuItem',
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.commit'),
+        cssStyle: '',
         callback: () => this.canvasManager.endRun(false),
       });
     }
@@ -56,6 +58,7 @@ export class ContextMenuComponent {
       this.items.push({
         id: 'cancelRunMenuItem',
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.cancel'),
+        cssStyle: '',
         callback: () => this.canvasManager.cancelRun(false),
       });
     }
@@ -71,24 +74,60 @@ export class ContextMenuComponent {
       {
         id: 'annotationBringToFront',
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.bringToFront'),
+        cssStyle: '',
         callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'front'),
       },
       {
         id: 'annotationBringForward',
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.bringForward'),
+        cssStyle: '',
         callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'forward'),
       },
       {
         id: 'annotationSendBackward',
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.sendBackward'),
+        cssStyle: '',
         callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'backward'),
       },
       {
         id: 'annotationSendToBack',
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.sendToBack'),
+        cssStyle: '',
         callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'back'),
       }
     );
+  }
+
+  private addMenuItemsForWorkspace(contextInfo: ContextInfo) {
+    if (!this.contextProcessor.canToggleLockWorkspace(contextInfo)) {
+      return;
+    }
+
+    const { selectedObject } = contextInfo;
+
+    if (selectedObject.locked) {
+      this.items.push({
+        id: 'annotationWorkspaceUnlock',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.unlock'),
+        cssStyle: 'border-top: 1px solid #C4C4C4;',
+        callback: () => {
+          const direction = selectedObject.selectable ? 'back' : 'front';
+          this.canvasManager.changeAnnotationZOrder(selectedObject, direction);
+          this.canvasManager.toggleAnnotationLock(selectedObject);
+        },
+      });
+    } else {
+      this.items.push({
+        id: 'annotationWorkspaceLock',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.lock'),
+        cssStyle: 'border-top: 1px solid #C4C4C4;',
+        callback: () => {
+          const direction = selectedObject.selectable ? 'back' : 'front';
+          this.canvasManager.changeAnnotationZOrder(selectedObject, direction);
+          this.canvasManager.toggleAnnotationLock(selectedObject);
+        },
+      });
+    }
   }
 
   onItemClick(e: { itemData: ContextMenuItem }) {
@@ -99,5 +138,6 @@ export class ContextMenuComponent {
 interface ContextMenuItem {
   id: string;
   text: string;
+  cssStyle: string;
   callback: () => void;
 }
