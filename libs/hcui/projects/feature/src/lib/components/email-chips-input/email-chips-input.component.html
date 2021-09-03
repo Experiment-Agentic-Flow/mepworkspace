@@ -1,15 +1,14 @@
-<form [formGroup]="emailsSelectForm">
+<form [formGroup]="emailsForm">
 <ng-select 
     class="hide-arrow"
-    [items]="companies" 
+    [items]="emails"
     [addTag]="true" 
     [hideSelected]="true" 
     multiple="true" 
     bindLabel="name"
-    
     [isOpen]="false"
     [placeholder]="placeholder"
-    formControlName="selectedEmailsFormControl"
+    formControlName="emailsControl"
 >
     <ng-template ng-label-tmp let-item="item" let-clear="clear">
     <div
@@ -30,7 +29,7 @@
 
 </ng-select>
 <div>
-    <label *ngIf="emailsSelectForm.get('selectedEmailsFormControl').errors?.invalidChips"
+    <label *ngIf="_emailsForm.get('emailsControl').errors?.invalidChips"
         class="t-input-error-message">
     {{ validationError }}
     </label>
