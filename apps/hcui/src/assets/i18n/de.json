@@ -110,13 +110,12 @@
       "submitByDate": "Termin für die Angebotseingabe",
       "industry": "Branche",
       "createdDate": "Erstellt am",
-      "createdBy":"Erstellt von",
+      "createdBy": "Erstellt von",
       "mechanical": "Gebäudetechnik",
       "electrical": "Elektro"
     },
     "saveEstimateError": "Voranschlag konnte nicht gespeichert werden",
-    "createEstimateError":"Voranschlag konnte nicht gespeichert werden",
-    "deleteEstimateError":"Offerte konnte nicht gelöscht werden"
+    "deleteEstimateError": "Offerte konnte nicht gelöscht werden"
   },
   "projects": {
     "create": "Erstellen",

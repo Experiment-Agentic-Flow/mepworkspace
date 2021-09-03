@@ -103,7 +103,7 @@ export class ManageEstimateComponent implements OnInit {
   }
 
   getEnumKeyAsString(scale: MeasurementSystem) {
-    return Object.keys(MeasurementSystem).filter((key) => MeasurementSystem[key] === scale)[0];
+    return this.MeasurementSystemKeys.filter((key) => MeasurementSystem[key] === scale)[0];
   }
 
   setDefaultValues() {
@@ -168,7 +168,7 @@ export class ManageEstimateComponent implements OnInit {
     )[0];
     this.estimateForm.get('submitDate').setValue(this.estimateViewModel.dueDate);
     this.currentLaborUnit = this.estimateViewModel.laborUnits as LaborUnits;
-    this.selectedMeasuringUnit = Object.keys(MeasurementSystem).filter(
+    this.selectedMeasuringUnit = this.MeasurementSystemKeys.filter(
       (key) => MeasurementSystem[key] === this.estimateViewModel.measurementSystem
     )[0];
     this.estimateForm.get('measurementUnits').setValue(this.selectedMeasuringUnit);
