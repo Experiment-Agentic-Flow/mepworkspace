@@ -264,8 +264,8 @@ export class WbsEffects {
     )
   );
 
-  //the treeId is taken from the first tree in the `estimateWbsTreeList`, because we don't have support yet for creating nodes for WBS Pro categories
-  //for Base Wbs, it will work as before - will have only a tree as referenceTree
+  //the treeId is taken from the first tree in the `estimateWbsTreeList`, because we don't have support yet for creating nodes for WBS extended categories
+  //for Base WBS, it will work as before - will have only one tree as referenceTree
   prepareNodeCreation$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.prepareNodeCreation),
