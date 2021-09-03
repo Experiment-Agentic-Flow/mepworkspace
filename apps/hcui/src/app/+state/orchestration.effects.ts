@@ -3,8 +3,9 @@ import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, take, of } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, take } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
+import { of } from 'rxjs';
 
 import {
   ChangeLaborSavingStatus,
@@ -276,7 +277,7 @@ export class OrchestrationEffects {
     )
   );
 
-  updatedEstimates$ = createEffect(() =>
+  updateEstimates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimatesActionTypes.EstimatesLoaded),
       map((action: EstimatesLoaded) => {
