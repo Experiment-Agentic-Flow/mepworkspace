@@ -1,7 +1,7 @@
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { map, switchMap, takeWhile, withLatestFrom, filter } from 'rxjs/operators';
 import {
@@ -88,8 +88,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
 
     //observable used only in wbs-nodes-resolver
-    //the treeId is taken from the first tree in the `estimateWbsTreeList` ,because we do not have support for showing multiple WBS categories yet
-    //for Base Wbs, it will work as before - will have only a tree as referenceTree
+    //the treeId is taken from the first tree in the `estimateWbsTreeList`, because we do not have support for showing exteded WBS categories yet
+    //for Base WBS, it will work as before - will have only one tree ("WorkbreakDown") as reference Tree
     this.regionIndustryReferenceTree$ = this.licenseFacade.featureWBS$.pipe(
       filter((isWbsFeatureFlag) => isWbsFeatureFlag),
       withLatestFrom(
@@ -98,12 +98,12 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
         this.estimatesFacade.wbsTreeList$
       ),
       takeWhile(() => this.alive),
-      switchMap(([_, region, industry, selectedEstimateWbsTreeList]) => {
-        return this.wbsFacade.getWbsReferenceDataByTreeId(selectedEstimateWbsTreeList[0].id).pipe(
+      switchMap(([_, region, industry, estimateWbsTreeList]) => {
+        return this.wbsFacade.getWbsReferenceDataByTreeId(estimateWbsTreeList[0].id).pipe(
           map((wbsData) => {
             const wbsReferenceData = <WbsReferenceData>{
-              treeId: selectedEstimateWbsTreeList[0].id,
-              treeName: selectedEstimateWbsTreeList[0].name,
+              treeId: estimateWbsTreeList[0].id,
+              treeName: estimateWbsTreeList[0].name,
               region: region,
               industry: industry,
               forestId: wbsData.forestId,
@@ -114,6 +114,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
         );
       })
     );
+
     this.customerForest$ = this.wbsFacade.customerForestId$;
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.userId$ = this.mepAuthenticateFacade.userId$;

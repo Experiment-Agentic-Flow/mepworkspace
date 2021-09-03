@@ -14,7 +14,7 @@ import {
   createCustomRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { map, switchMap, take, takeWhile } from 'rxjs/operators';
+import { map, take, takeWhile } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -97,8 +97,8 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
       this.customerForestId = customerForestId;
     });
 
-    //the tree id is taken from the firt tree in the `estimateWbsTreeList`, because we do not have support for managing multiple WBS categories
-    //for Base Wbs, it will work as before - will have only a tree as referenceTree
+    //the tree id is taken from the firt tree in the `estimateWbsTreeList`, because we do not have support for managing extended WBS categories
+    //for Base WBS, it will work as before - will have only one tree as referenceTree
     this.wbsStateService.estimateWbsTreeList$.pipe(takeWhile(() => this.isAlive)).subscribe((referenceTrees) => {
       this.regionIndustryReferenceTreeId = referenceTrees[0]?.id;
     });
