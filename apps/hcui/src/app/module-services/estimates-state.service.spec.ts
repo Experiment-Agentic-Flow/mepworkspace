@@ -13,6 +13,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
 import { using } from 'jasmine-test-cases';
+import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 
 describe('EstimatesStateService', () => {
   beforeEach(() => {
@@ -42,6 +43,10 @@ describe('EstimatesStateService', () => {
       }
     };
 
+    const projectsFacadeStub: ProjectsFacade = <any>{
+      selectedProjectId$: of("123456")
+    }
+
     const wbsFacadeStub: WbsFacade = <any>{
       getRegionalWbsReferenceDataByTierAndIndustry(){},
       resetLastUserWbsNode(){}
@@ -60,6 +65,7 @@ describe('EstimatesStateService', () => {
         { provide: EstimateLineItemSummaryService, useFactory: () => MockService(EstimateLineItemSummaryService) },
         { provide: BuildingDataSearchService, useFactory: () => MockService(BuildingDataSearchService) },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
+        { provide: ProjectsFacade, useFactory: () => appSettingsConfig },
       ],
     });
   });

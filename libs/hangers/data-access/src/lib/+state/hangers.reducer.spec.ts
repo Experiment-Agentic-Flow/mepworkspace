@@ -13,10 +13,8 @@ describe('ReducerTests', () => {
   it('InitDistributionSuccess reducer test', () => {
     // Arrange
     const expectedDistributionKey = 'dummy-distribution-key';
-    const expectedPlatformURL = 'dummy-platform-url';
     const action = initActions.InitDistributionSuccess({
       distributionKey: 'dummy-distribution-key',
-      platformURL: 'dummy-platform-url',
     });
 
     // Act
@@ -24,7 +22,6 @@ describe('ReducerTests', () => {
 
     // Assert
     expect(newState.distributionKey).toBe(expectedDistributionKey);
-    expect(newState.platformURL).toBe(expectedPlatformURL);
   });
 
   it('InitPreferencesSuccess reducer test', () => {
