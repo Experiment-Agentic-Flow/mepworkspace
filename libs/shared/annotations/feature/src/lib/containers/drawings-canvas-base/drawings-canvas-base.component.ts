@@ -23,6 +23,7 @@ import { CreateWorkspacePopupComponent } from '../../components/create-workspace
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -120,13 +121,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     public annotationsFacade: AnnotationsFacade,
     private toolsService: ToolsService,
     private translocoService: TranslocoService,
-    private scalesService: ScalesService
+    private scalesService: ScalesService,
+    private router:Router
   ) {
     this.tools = this.toolsService.getCanvasTools();
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
 
   ngOnInit(): void {
+    if(history.state.id){
+      this.stateService.selectDrawing(history.state.id);
+      }
     this.startSubscriptions();
 
     this.defineObservables();
