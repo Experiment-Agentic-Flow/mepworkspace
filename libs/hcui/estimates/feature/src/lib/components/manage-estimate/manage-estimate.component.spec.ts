@@ -551,23 +551,28 @@ describe('ManageEstimateComponent', () => {
         expect(component.setCompanySettingsDetailsToViewModel).toHaveBeenCalled();
       });
 
-      it('should call editEstimate from EstimatesFacade and keep the pop up opened if isNewEstimate is false', () => {
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-        component.estimateViewModel = new EstimateViewModel('estimator');
-        component.currentStatus = { type: 'draft', name: 'Draft' };
-        component.isNewEstimate = false;
-        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
+      [
+        { isEditSuccessfull: true, isPopUpVisible: false },
+        { isEditSuccessfull: false, isPopUpVisible: true },
+      ].forEach((testData) => {
+        it(`should call editEstimate from EstimatesFacade and set isPopUpVisible to ${testData.isPopUpVisible} if isNewEstimate is false and isEditSuccessfull is ${testData.isEditSuccessfull}`, () => {
+          const fixture = TestBed.createComponent(ManageEstimateComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+          component.estimateViewModel = new EstimateViewModel('estimator');
+          component.currentStatus = { type: 'draft', name: 'Draft' };
+          component.isNewEstimate = false;
+          spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
 
-        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.isEditSuccessfull$ = of(false);
-        const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
+          const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+          estimatesFacade.isEditSuccessfull$ = of(testData.isEditSuccessfull);
+          const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
 
-        component.onSubmit();
+          component.onSubmit();
 
-        expect(editEstimateSpy).toHaveBeenCalled();
-        expect(component.isPopUpVisible).toBeTruthy();
+          expect(editEstimateSpy).toHaveBeenCalled();
+          expect(component.isPopUpVisible).toEqual(testData.isPopUpVisible);
+        });
       });
     });
 
