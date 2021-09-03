@@ -25,12 +25,7 @@ export class ManageEstimateComponent implements OnInit {
   @Input() isPopUpVisible: boolean;
   @Input() isNewEstimate: boolean;
 
-  @Input('estimateViewModel') set selectedEstimateViewModel(value: EstimateViewModel) {
-    this.estimateViewModel = value;
-    if (this.estimateViewModel && this.isNewEstimate === false) {
-      this.mapViewModelToFormFields();
-    }
-  }
+  @Input() estimateViewModel: EstimateViewModel;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @ViewChild('estimateName') estimateNameInput: ElementRef;
 
@@ -48,7 +43,6 @@ export class ManageEstimateComponent implements OnInit {
   selectedMeasuringUnit: string;
   isMechanicalNA: boolean;
   isOnSubmit: boolean;
-  estimateViewModel: EstimateViewModel;
   popUpTitle: string;
   isSpinnerVisible$: Observable<boolean>;
 

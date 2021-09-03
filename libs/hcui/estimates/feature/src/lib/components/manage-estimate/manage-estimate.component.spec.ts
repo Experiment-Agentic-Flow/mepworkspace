@@ -5,7 +5,7 @@ import { EMPTY, of } from 'rxjs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { StateService } from '../../application-services/state.service';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { getDebugNode } from '@angular/core';
 import { using } from 'jasmine-test-cases';
@@ -411,6 +411,35 @@ describe('ManageEstimateComponent', () => {
       });
     });
 
+    describe('mapViewModelToFormFields', () => {
+      it('should set form  fileds based on estimateVireModel fields', () => {
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translateObject')
+          .withArgs('status')
+          .and.returnValue(<any>{ won: 'Won' });
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.estimateViewModel = new EstimateViewModel('testUser');
+        component.estimateViewModel.name = 'testEstimate';
+        component.estimateViewModel.estimateid = 'testId';
+        component.estimateViewModel.status = 'Won';
+        const date = new Date();
+        component.estimateViewModel.dueDate = date;
+        component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+        component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+
+        component.mapViewModelToFormFields();
+
+        expect(component.estimateForm.controls['estimateName'].value).toEqual('testEstimate');
+        expect(component.estimateForm.controls['estimateId'].value).toEqual('testId');
+        expect(component.currentStatus).toEqual({ type: 'won', name: 'Won' });
+        expect(component.estimateForm.controls['submitDate'].value).toEqual(date);
+        expect(component.currentLaborUnit).toEqual(LaborUnits.TrimbleLabor);
+        expect(component.estimateForm.controls['measurementUnits'].value).toEqual('MetricScale');
+      });
+    });
+
     describe('onShown', () => {
       it('onShown should set focus on name field', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -515,6 +544,25 @@ describe('ManageEstimateComponent', () => {
         component.onSubmit();
 
         expect(component.setCompanySettingsDetailsToViewModel).toHaveBeenCalled();
+      });
+
+      it('should call editEstimate from EstimatesFacade and keep the pop up opened if isNewEstimate is false', () => {
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.estimateViewModel = new EstimateViewModel('estimator');
+        component.currentStatus = { type: 'draft', name: 'Draft' };
+        component.isNewEstimate = false;
+        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
+
+        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+        estimatesFacade.isEditSuccessfull$ = of(false);
+        const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
+
+        component.onSubmit();
+
+        expect(editEstimateSpy).toHaveBeenCalled();
+        expect(component.isPopUpVisible).toBeTruthy();
       });
     });
 
