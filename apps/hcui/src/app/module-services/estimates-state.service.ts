@@ -21,6 +21,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { filter, switchMap, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { combineLatest } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService implements OnDestroy {
@@ -70,16 +71,15 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.regionLocales = appSettingsConfig.regionLocales;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
 
-    this.estimateWbsReferenceTrees$ = this.licenseFacade.featureWBS$.pipe(
-      filter((isWbsFeatureFlag) => isWbsFeatureFlag),
-      withLatestFrom(
-        this.region$,
-        this.industry$,
-        this.licenseFacade.featureProWBS$,
-        this.licenseFacade.featureProFixedWBS$
-      ),
+    this.estimateWbsReferenceTrees$ = combineLatest([
+      this.region$,
+      this.industry$,
+      this.licenseFacade.featureProWBS$,
+      this.licenseFacade.featureProFixedWBS$]
+    ).pipe(
+
       takeWhile(() => this.alive),
-      switchMap(([_, region, industry, featureProWBS, featureProFixedWBS]) => {
+      switchMap(([region, industry, featureProWBS, featureProFixedWBS]) => {
         let tier = Tier.Base;
 
         if (featureProWBS && featureProFixedWBS) {
@@ -89,8 +89,8 @@ export class EstimatesStateService extends StateService implements OnDestroy {
         const wbsFilter: WbsTreeFilter = {
           industry: industry,
           region: region,
-          tier: tier
-        }
+          tier: tier,
+        };
 
         return this.wbsFacade.getRegionalWbsReferenceDataByTierAndIndustry(wbsFilter);
       })
