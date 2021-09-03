@@ -9,7 +9,8 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockService } from 'ng-mocks';
 import { RouterTestingModule } from '@angular/router/testing';
 import { StateService } from '../../application-services/state.service';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
@@ -100,8 +101,14 @@ describe('EstimateGridComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, RouterTestingModule],
-      declarations: [EstimateGridComponent, MockComponent(MEPGridComponent), MockComponent(CreateEstimateComponent)],
+      declarations: [
+        EstimateGridComponent,
+        MockComponent(MEPGridComponent),
+        MockComponent(CreateEstimateComponent),
+        MockComponent(MepToolbarComponent),
+      ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: EstimateGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         {
@@ -230,77 +237,6 @@ describe('EstimateGridComponent', () => {
   });
 
   describe('OnContentReady', () => {
-    it('should prepare no data text on content ready', fakeAsync(() => {
-      const grid = document.createElement('div');
-      const noDataDiv = document.createElement('div');
-      noDataDiv.className = 'dx-datagrid-nodata';
-      noDataDiv.innerHTML = 'noDataText';
-      grid.append(noDataDiv);
-
-      const noDataContainerDiv = document.createElement('div');
-      noDataContainerDiv.id = 'noDataContainer';
-      noDataContainerDiv.innerHTML = 'noDataText';
-      grid.append(noDataContainerDiv);
-
-      const contentReadyEventArgs = <any>{
-        component: {
-          element() {
-            return grid;
-          },
-        },
-      };
-      const service: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      spyOnProperty(service, 'allEstimates$').and.returnValue(of([]));
-      spyOnProperty(service, 'loaded$').and.returnValue(of(true));
-
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.featureWBS$ = of(false);
-
-      const fixture = TestBed.createComponent(EstimateGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
-      fixture.detectChanges();
-
-      tick(200);
-
-      expect(noDataContainerDiv.innerText).toEqual('noDataText');
-    }));
-
-    it('should not prepare no data text on content ready', fakeAsync(() => {
-      const grid = document.createElement('div');
-      const noDataDiv = document.createElement('div');
-      noDataDiv.className = 'dx-datagrid-nodata-demo';
-      noDataDiv.innerHTML = 'noDataText';
-      grid.append(noDataDiv);
-      const contentReadyEventArgs = <any>{
-        component: {
-          element() {
-            return grid;
-          },
-        },
-      };
-      const service: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      spyOnProperty(service, 'allEstimates$').and.returnValue(of(estimates));
-      spyOnProperty(service, 'loaded$').and.returnValue(of(true));
-
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.featureWBS$ = of(false);
-
-      const fixture = TestBed.createComponent(EstimateGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
-
-      tick(100);
-
-      expect(fixture.debugElement.query(By.css('.dx-datagrid-nodata'))).toEqual(null);
-    }));
-
     it('createEstimate should set isCreateEstimatePopUpVisible to true and initialize estimateViewModel', () => {
       const testFixture = TestBed.createComponent(EstimateGridComponent);
       const component = testFixture.componentInstance;
@@ -393,7 +329,7 @@ describe('EstimateGridComponent', () => {
   describe('onToolbarPreparing', () => {
     it('should add id for grid toolbar', () => {
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
 
       const stateService: StateService = TestBed.inject(StateService);
@@ -414,7 +350,7 @@ describe('EstimateGridComponent', () => {
     [{ selectedRowsData: [{ id: '123456' }] }, { selectedRowsData: undefined }].forEach((selectedRows) => {
       it('should call deleteSelectedEstimate when delete button is clicked', () => {
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-        spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+        spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
         spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
 
         const stateService: StateService = TestBed.inject(StateService);
@@ -440,5 +376,45 @@ describe('EstimateGridComponent', () => {
         expect(deleteSpy).toHaveBeenCalled();
       });
     });
+  });
+
+  it('should call translate for create', () => {
+    const translateService = TestBed.inject(TranslocoService);
+    const translateSpy = spyOn(translateService, 'translate');
+    const testFixture = TestBed.createComponent(EstimateGridComponent);
+    const component = testFixture.componentInstance;
+
+    component.setToolbarItems();
+
+    expect(translateSpy).toHaveBeenCalledWith('estimates.createEstimate');
+  });
+
+  it('should set hasEstimates to true if allEstimates has a length greater than 0', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
+    spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(true);
+    const testFixture = TestBed.createComponent(EstimateGridComponent);
+    const component = testFixture.componentInstance;
+    component.hasEstimates = false;
+
+    testFixture.detectChanges();
+
+    expect(component.hasEstimates).toBeTruthy();
+  });
+
+  it('should not set hasEstimates to true if allEstimates does not have a length greater than 0', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    spyOnProperty(estimatesFacade, "allEstimates$").and.returnValue(of([]));
+    spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(true);
+    const testFixture = TestBed.createComponent(EstimateGridComponent);
+    const component = testFixture.componentInstance;
+
+    testFixture.detectChanges();
+
+    expect(component.hasEstimates).toBeFalsy();
   });
 });
