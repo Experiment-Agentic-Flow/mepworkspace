@@ -43,7 +43,7 @@ export class NewDrawingListComponent implements OnInit {
         return allDrawings.map(drawing => {
           return {
             ...drawing,
-            hasAnnotation: '',
+            hasAnnotation: true, // TODO: Remove this line once we get real value from API: drawing.hasAnnotation
             scale: ''
           }
         })
