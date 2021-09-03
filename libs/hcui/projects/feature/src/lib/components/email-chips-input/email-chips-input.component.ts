@@ -1,28 +1,40 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { AbstractControl, ControlValueAccessor, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-email-chips-input',
   templateUrl: './email-chips-input.component.html',
   styleUrls: ['./email-chips-input.component.scss']
 })
-export class EmailChipsInputComponent implements OnInit, ControlValueAccessor  {
+export class EmailChipsInputComponent implements OnInit {
 
+
+  @Input() emails$: Observable<string[]>; 
   @Input() placeholder = "";
   @Input() validationError = "";
+  
+  get emailsForm(): FormGroup {
+    return this._emailsForm;
+  }
+  private _emailsForm: FormGroup;
 
-  _onChange: any;
-_onTouched: any;
-_disabled: boolean;
-_value: any;
   emails: any[] = [];
-  emailsSelectForm: FormGroup;
+
+  public get emailsControl() {
+    return this._emailsForm?.get('emailsControl') || undefined;
+  }
+
+  @Input() set value(value){
+    this.emailsControl.setValue(value);
+  }
+  get value() { return this.emailsForm.get('emailsControl').value; }
   
   constructor(private formBuilder: FormBuilder) {}
 
   ngOnInit(): void {
-    this.emailsSelectForm = this.formBuilder.group({
-      selectedEmailsFormControl: new FormControl(null, [
+    this._emailsForm = this.formBuilder.group({
+      emailsControl: new FormControl(null, [
         this.chipsValidator.bind(this),      
       ]),
     });
@@ -44,22 +56,6 @@ _value: any;
     const hasInvalidChips = contactsFromSelectedChips.some((email) => !this.hasValidEmail(email));
 
     return hasInvalidChips ? { invalidChips: true } : null;
-  }
-
-  registerOnChange(fn: any): void {
-    this._onChange = fn;
-  }
-
-  registerOnTouched(fn: any): void {
-    this._onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this._disabled = isDisabled;
-  }
-
-  writeValue(obj: any): void {
-    this._value = obj;
   }
 
 }

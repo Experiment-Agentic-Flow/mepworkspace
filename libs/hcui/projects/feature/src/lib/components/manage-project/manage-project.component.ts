@@ -3,6 +3,7 @@ import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from
 import { ProjectModel } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
 import { filter } from 'rxjs/operators';
+import { EmailChipsInputComponent } from '../email-chips-input/email-chips-input.component';
 
 @Component({
   selector: 'mep-manage-project',
@@ -16,6 +17,7 @@ export class ManageProjectComponent implements OnInit {
   @Output() close: EventEmitter<boolean> = new EventEmitter();
 
   @ViewChild('projectName') projectNameInput: ElementRef;
+  @ViewChild(EmailChipsInputComponent) emailChipsInput: EmailChipsInputComponent;
 
   projectForm: FormGroup;
   isFormSubmitted: boolean = false;
@@ -46,7 +48,7 @@ export class ManageProjectComponent implements OnInit {
 
   onSubmit(event) {
     this.isFormSubmitted = true;
-    if (this.projectForm.invalid) {
+    if (this.projectForm.invalid || this.emailChipsInput.emailsForm.invalid) {
       return;
     }
 
@@ -89,8 +91,18 @@ export class ManageProjectComponent implements OnInit {
           ? this.projectForm.value.startDate
           : undefined,
       endDate: this.projectForm.value.endDate,
+      users: this.getUsers(this.emailChipsInput.value),
       licenseId: licenseId,
     };
+  }
+
+  getUsers(userList){
+    const users = [];
+    for (let index = 0; index < userList.length; index++) {
+      users[index] = userList[index].name;
+    }
+
+    return users;
   }
 
   closePopUp() {
@@ -117,23 +129,5 @@ export class ManageProjectComponent implements OnInit {
   onShown() {
     this.isFormSubmitted = false;
     this.projectNameInput.nativeElement.focus();
-  }
-
-  chipsValidator(control: AbstractControl) {
-    const projectsFromSelectedChips = ((control && control.value) || []) as any[];
-    const hasInvalidChips = projectsFromSelectedChips.some((email) => !this.hasValidEmail(email));
-
-    return hasInvalidChips ? { invalidChips: true } : null;
-  }
-
-  hasValidEmail(item): boolean {
-    if (item == null || item.name.trim().length === 0) {
-      return false;
-    }
-    const emailFormControl = new FormControl(item.name, Validators.email);
-    if (emailFormControl.errors !== null) {
-      return false;
-    }
-    return true;
   }
 }

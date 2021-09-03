@@ -90,6 +90,7 @@
           <div class="form-group">
             <label class="theme-input-label">{{ t('projects.inviteOthersToProject') }}</label>
             <mep-email-chips-input
+              #emailChipsInput
               id="projectUsers"
               placeholder="{{ t('projects.addPeopleByEmail') }}"
               validationError="{{ t('projects.invalidEmailValidationError') }}"
