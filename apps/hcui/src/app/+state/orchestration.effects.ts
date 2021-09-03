@@ -3,7 +3,7 @@ import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, take, of } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
 
 import {
@@ -24,7 +24,6 @@ import {
   CollapseTicksheetPanel,
   TakeoffSetCustomSize,
 } from '@hcworkspace/hcui/old-takeoff/data-access';
-import { forkJoin, of } from 'rxjs';
 import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
 import { RouterNavigationAction, ROUTER_NAVIGATION, ROUTER_REQUEST, ROUTER_NAVIGATED } from '@ngrx/router-store';
@@ -46,7 +45,6 @@ import {
 } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { EstimatesDataAccessStateService } from '../module-services/estimates-data-state.service';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable()
@@ -278,38 +276,22 @@ export class OrchestrationEffects {
     )
   );
 
-  @Effect()
-  updatedEstimates$ = this.actions$.pipe(
-    ofType(EstimatesActionTypes.EstimatesLoaded),
-    map((action: EstimatesLoaded) => {
-      const estimates = cloneDeep(action.payload);
-      estimates.forEach((estimate) => {
-        if (estimate.workBreakdownTreeList.length === 0) {
-          const wbsFilter: WbsTreeFilter = {
-            industry: estimate.industry,
-            region: estimate.region,
-            tier: Tier.Base,
-          };
-
-          this.wbsFacade.getRegionalWbsReferenceDataByTierAndIndustry(wbsFilter).pipe(
-            map((wbsReferenceData) => {
-              const correspondingRefTrees = wbsReferenceData.map((wbsTree) => {
-                return <WorkBreakdownTree>{
-                  id: wbsTree.treeId,
-                  name: wbsTree.treeName,
-                  color: wbsTree.color,
-                };
-              });
-              estimate.workBreakdownTreeList = correspondingRefTrees;
-
-              return estimate;
-            })
-          );
-        }
-      });
-      return new EstimatesUpdated(estimates);
-    })
-  );
+  updatedEstimates$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimatesActionTypes.EstimatesLoaded),
+      map((action: EstimatesLoaded) => {
+        const allEstimates: Estimate[] = cloneDeep(action.payload);
+        allEstimates.forEach((estimate: Estimate) => {
+          if (estimate.workBreakdownTreeList.length === 0) {
+            return this.updateEstimateWbsTreeList(estimate);
+          }
+          else {
+            return of(estimate);
+          }
+        });
+        return new EstimatesUpdated(allEstimates);
+      })
+    ));
 
   // populates the wbsMetadata for the current lineItem and then the lineItem create request will be executed
   populateAndCreateLineItem$ = createEffect(() =>
@@ -328,6 +310,29 @@ export class OrchestrationEffects {
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
+  }
+  
+  //after all estimates are loaded: set the workBreakdownTreeList in state
+  private updateEstimateWbsTreeList(estimate: Estimate) {
+    const wbsFilter: WbsTreeFilter = {
+      industry: estimate.industry,
+      region: estimate.region,
+      tier: Tier.Base,
+    };
+
+    return this.wbsFacade.getRegionalWbsReferenceDataByTierAndIndustry(wbsFilter).pipe(
+      take(1)).
+      subscribe((wbsReferenceData) => {
+        const correspondingRefTrees = wbsReferenceData.map((wbsTree) => {
+          return <WorkBreakdownTree>{
+            id: wbsTree.treeId,
+            name: wbsTree.treeName,
+            color: wbsTree.color,
+          };
+        });
+        estimate.workBreakdownTreeList = correspondingRefTrees;
+        return estimate;
+      });
   }
 
   private estimateLineItemsLaborUpdated() {

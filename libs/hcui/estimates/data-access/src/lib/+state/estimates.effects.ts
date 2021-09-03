@@ -47,11 +47,8 @@ export class EstimatesEffects {
       ofType(EstimatesActionTypes.LoadEstimates),
       switchMap((payload) => {
         const service = payload.isNewEstimatesFeatureEnabled ? this.estimateDataService : this.estimateService;
-
         return service.getEstimates().pipe(
           map((estimatesList) => {
-
-
             return new EstimatesLoaded(estimatesList);
           }),
           catchError((error) => {
