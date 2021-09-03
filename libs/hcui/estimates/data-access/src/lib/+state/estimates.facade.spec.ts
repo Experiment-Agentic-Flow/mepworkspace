@@ -58,6 +58,8 @@ describe('EstimatesFacade', () => {
     estimateLaborChangeSaving: false,
     selectedPhysicalDrawingId: null,
     estimatesNavigationList: {},
+    isSpinnerVisible: false,
+    isEditSuccessfull: false,
   };
 
   beforeEach(() => {
@@ -314,6 +316,42 @@ describe('EstimatesFacade', () => {
     expect(emits[0]).toEqual(industry);
   });
 
+  it('isSpinnerVisible$ should return the spinner visibility', () => {
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === estimatesQuery.getSpinnerState) {
+        return of(false);
+      }
+      return EMPTY;
+    });
+
+    const subject = new EstimatesFacade(store);
+
+    const emits = [];
+    subject.isSpinnerVisible$.subscribe((val) => {
+      emits.push(val);
+    });
+
+    expect(emits).toEqual([false]);
+  });
+
+  it('isEditSuccessfull$ should return the edit state', () => {
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === estimatesQuery.getEditState) {
+        return of(false);
+      }
+      return EMPTY;
+    });
+
+    const subject = new EstimatesFacade(store);
+
+    const emits = [];
+    subject.isEditSuccessfull$.subscribe((val) => {
+      emits.push(val);
+    });
+
+    expect(emits).toEqual([false]);
+  });
+
   it('fetchThumbNails should dispatch a LoadEstimateFinalPricing action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
@@ -351,7 +389,6 @@ describe('EstimatesFacade', () => {
       new CreateEstimate(<Estimate>{ id: '1' }, featureScheduleItems, isNewEstimatesFeatureEnabled)
     );
   });
-
 
   it('editEstimate should dispatch a EditEstimate action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();

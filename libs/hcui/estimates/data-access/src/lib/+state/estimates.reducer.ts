@@ -122,14 +122,6 @@ export function estimatesReducer(
       break;
     }
 
-    case EstimatesActionTypes.CreateEstimate: {
-      state = {
-        ...state,
-        isSpinnerVisible: true,
-      };
-      break;
-    }
-
     case EstimatesActionTypes.EstimateSelected: {
       state = {
         ...state,
