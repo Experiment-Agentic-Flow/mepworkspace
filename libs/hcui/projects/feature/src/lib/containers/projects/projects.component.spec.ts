@@ -1,16 +1,19 @@
 import { Directive, Input } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
 import { BusyDirective } from '@hcworkspace/utils-common';
 import { ProjectsComponent } from './projects.component';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { ManageProjectComponent } from '../../components/manage-project/manage-project.component';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
 import { StateService } from '../../application-services/state.service';
 import { ProjectModel } from '@hcworkspace/hcui/projects/model';
+import { getTestScheduler, cold } from 'jasmine-marbles';
+import { By } from '@angular/platform-browser';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
@@ -20,6 +23,53 @@ describe('ProjectsComponent', () => {
    accountId$: of("ACC_123456")
   }
 
+  const allUserProjects = [
+    {
+      name: "Westminster Building",
+      startDate: new Date(2021,6,4),
+      endDate: new Date(2021,7,4),
+      lastVisited: new Date(2021,6,25),
+      modifiedOn: new Date(2021,6,20),
+      createdOn: new Date(2021,6,20),
+      modifiedBy: "Ken Adams"
+    },
+    {
+      name: "Project 1",
+      startDate: new Date(2021,4,3),
+      endDate: new Date(2021,7,4),
+      lastVisited: new Date(2021,6,25),
+      modifiedOn: new Date(2021,6,21),
+      createdOn: new Date(2021,6,21),
+      modifiedBy: "Ken Adams"
+    },
+    {
+      name: "Project 2",
+      startDate: new Date(2020,11,4),
+      endDate: new Date(2021,3,31),
+      lastVisited: new Date(2021,6,25),
+      modifiedOn: new Date(2021,6,22),
+      createdOn: new Date(2021,6,22),
+      modifiedBy: "Ken Adams"
+    },
+    {
+      name: "Project 3",
+      startDate: new Date(2021,2,28),
+      endDate: new Date(2021,7,4),
+      lastVisited: new Date(2021,6,25),
+      modifiedOn: new Date(2021,6,23),
+      createdOn: new Date(2021,6,23),
+      modifiedBy: "Ken Adams"
+    },
+    {
+      name: "Project 4",
+      startDate: new Date(2021,5,19),
+      endDate: new Date(2021,7,4),
+      lastVisited: new Date(2021,6,25),
+      modifiedOn: new Date(2021,6,24),
+      createdOn: new Date(2021,6,24),
+      modifiedBy: "Ken Adams"
+    }
+  ];
   @Directive({ selector: '[mepBusy]' })
   class BusyStubDirective {
     @Input() mepBusy;
@@ -73,53 +123,11 @@ describe('ProjectsComponent', () => {
     const projectsFacadeStub = <any>{
      loadCustomerProjects() {},
      setCustomersConnectLicenseId() {},
-     allUserProjects$: of([
-      {
-        name: "Westminster Building",
-        startDate: new Date(2021,6,4),
-        endDate: new Date(2021,7,4),
-        lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,20),
-        createdOn: new Date(2021,6,20),
-        modifiedBy: "Ken Adams"
-      },
-      {
-        name: "Project 1",
-        startDate: new Date(2021,4,3),
-        endDate: new Date(2021,7,4),
-        lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,21),
-        createdOn: new Date(2021,6,21),
-        modifiedBy: "Ken Adams"
-      },
-      {
-        name: "Project 2",
-        startDate: new Date(2020,11,4),
-        endDate: new Date(2021,3,31),
-        lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,22),
-        createdOn: new Date(2021,6,22),
-        modifiedBy: "Ken Adams"
-      },
-      {
-        name: "Project 3",
-        startDate: new Date(2021,2,28),
-        endDate: new Date(2021,7,4),
-        lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,23),
-        createdOn: new Date(2021,6,23),
-        modifiedBy: "Ken Adams"
-      },
-      {
-        name: "Project 4",
-        startDate: new Date(2021,5,19),
-        endDate: new Date(2021,7,4),
-        lastVisited: new Date(2021,6,25),
-        modifiedOn: new Date(2021,6,24),
-        createdOn: new Date(2021,6,24),
-        modifiedBy: "Ken Adams"
-      }
-    ])
+     get allUserProjects$() {
+      return of(allUserProjects);
+     },
+     projectStatus$: of(ProjectStatus.Undefined),
+     deleteProject(){}
     }
 
     await TestBed.configureTestingModule({
@@ -135,7 +143,8 @@ describe('ProjectsComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
-        { provide: StateService, useFactory: () => stateServiceStub }
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
       ],
     }).compileComponents();
   });
@@ -193,6 +202,8 @@ describe('ProjectsComponent', () => {
           location: 'after',
         })
       );
+
+        //DO NOT DELETE - to be reinstated when creating estimates from the project page is implemented
       // expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
       //   jasmine.objectContaining({
       //     template: 'dropDownButtonAction',
@@ -223,6 +234,7 @@ describe('ProjectsComponent', () => {
     });
   });
 
+  //DO NOT DELETE - to be reinstated when creating estimates from the project page is implemented
   // describe('DropDownButton Toolbar Item', () => {
   //   it('Project item should set isManageProjectPopUpVisible and isNewProject to true', () => {
   //     component.isManageProjectPopUpVisible = false;
@@ -257,6 +269,19 @@ describe('ProjectsComponent', () => {
     });
   });
 
+  describe('Delete Toolbar Item', () => {
+    it('Delete item should call deleteProject with the selectedProject', () => {
+      component.isManageProjectPopUpVisible = false;
+      component.selectedProject = <any>"123456";
+      const deleteSpy = spyOn(component, 'deleteProject').and.returnValue();
+      
+      const item = component.gridOptions.toolbarOptions.items.find(x => x.template === 'deleteAction');
+      item.itemClicked('test');
+      
+      expect(deleteSpy).toHaveBeenCalledWith("123456");
+    });
+  });
+
   it('onCloseManageProjectPopup sets isManageProjectPopupVisible to false', () => {
     component.isManageProjectPopUpVisible = true;
     component.onCloseManageProjectPopup();
@@ -274,6 +299,50 @@ describe('ProjectsComponent', () => {
       expect(component.isNewProject).toBe(false);
     });
   });
+
+  describe('deleteProject', () => {
+    it('should call deleteConfirmation', async () => {
+      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
+      const deleteSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({afterClosed$: of(false)});
+
+      component.deleteProject(<any>"123456");
+     
+      await fixture.whenStable();
+
+      expect(deleteSpy).toHaveBeenCalled();
+    });
+
+    it('should call deleteProject on the facade paasing the project id if confirmation is true and set isDataLoaded to false', async () => {
+      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({afterClosed$: of(true)});
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      const projectsFacadeSpy = spyOn(projectsFacade, "deleteProject");
+      component.isDataLoaded = true;
+
+      component.deleteProject(<any>{id: "123456"});
+      await fixture.whenStable();
+
+      expect(projectsFacadeSpy).toHaveBeenCalledWith("123456");
+      expect(component.isDataLoaded).toEqual(false);
+    });
+
+    it('should not call deleteProject on the facade or set isDataLoaded to false if confirmation is false ', async () => {
+      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({afterClosed$: of(false)});
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      const projectsFacadeSpy = spyOn(projectsFacade, "deleteProject");
+      component.isDataLoaded = true;
+
+      component.deleteProject(<any>{id: "123456"});
+     
+      await fixture.whenStable();
+
+      expect(projectsFacadeSpy).not.toHaveBeenCalled();
+      expect(component.isDataLoaded).toEqual(true);
+    });
+   
+  });
+
 
   describe('onProjectSelected', () => {
     it('should do nothing if project is null', () => {
@@ -302,6 +371,35 @@ describe('ProjectsComponent', () => {
     });
   });
 
+  describe('setToolbarItems', () => {
+
+    it('should call translate for create', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      component.setToolbarItems();
+
+      expect(translateSpy).toHaveBeenCalledWith('projects.createProject');
+    });
+
+    it('should call getCreateText on setToolbarItems call', () => {
+      const getSpy = spyOn(component, 'getCreateText');
+
+      component.setToolbarItems();
+
+      expect(getSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call createProject on itemClicked', () => {
+      const getSpy = spyOn(component, 'createProject');
+
+      component.setToolbarItems();
+      component.toolbarItems[0].itemClicked('test');
+
+      expect(getSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('NgOninit', () => {
     it('should get the AccountId from the users license and the call setCustomersConnectLicenseId on the projects facade', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
@@ -312,5 +410,78 @@ describe('ProjectsComponent', () => {
 
       expect(projectsFacadeSpy).toHaveBeenCalledWith("ACC_123456");
     });
+
+    it('should set hasProjects to true if projects has a length greater than 0 and set isDataLoaded to true', () => {
+      component.hasProjects = false;
+      component.isDataLoaded = false;
+
+      fixture.detectChanges();
+      component.ngOnInit();
+
+      expect(component.hasProjects).toBeTruthy();
+      expect(component.isDataLoaded).toEqual(true);
+    });
+
+    it('should not set hasProjects to true if projects does not have a length greater than 0 and set isDataLoaded to true and call clear selectedItem', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      spyOnProperty(projectsFacade, "allUserProjects$").and.returnValue(of([]));     
+      const clearSpy = spyOn(component, 'clearSelectedItem').and.returnValue();
+      component.hasProjects = false;
+      component.isDataLoaded = false;
+
+      fixture.detectChanges();
+      component.ngOnInit();
+
+      expect(clearSpy).toHaveBeenCalled();
+      expect(component.hasProjects).toBeFalsy();
+      expect(component.isDataLoaded).toEqual(true);
+    });
+
+    it('should not set hasProjects to true if projects is null and set isDataLoaded to true', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      spyOnProperty(projectsFacade, "allUserProjects$").and.returnValue(of(null));
+      component.hasProjects = false;
+      component.isDataLoaded = false;
+
+      fixture.detectChanges();
+      component.ngOnInit();
+
+      expect(component.hasProjects).toBeFalsy();
+      expect(component.isDataLoaded).toEqual(true);
+    });
+
+    it('should set isDataLoaded to true if delete project failed', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectFailed);
+      const clearSpy = spyOn(component, 'clearSelectedItem').and.returnValue();
+      component.isDataLoaded = false;
+
+      fixture.detectChanges();
+      component.ngOnInit();
+     
+      expect(component.isDataLoaded).toEqual(true);
+    });
   });
+
+  describe('clearSelectedItem', () => {
+    it('should call deselectAll on the grid, set the selectedProject to undefined and set the toolbarItemDisabled to true', () => {
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            deselectAll(){}
+          }
+        }
+      }
+      const gridSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+      component.selectedProject = <any>{id: "test"};
+      component.toolbarItemDisabled$.next(false);
+
+      component.clearSelectedItem();
+
+      expect(component.toolbarItemDisabled$.value).toEqual(true);
+      expect(gridSpy).toHaveBeenCalled();
+      expect(component.selectedProject).toBeUndefined();
+    });
+  });
+
 });

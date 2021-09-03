@@ -19,7 +19,8 @@ export abstract class StateService {
   abstract userName$: Observable<string>;
   abstract regionLocales: Record<Region, string>;
   abstract allDrawings$: Observable<Drawing[]>;
-  abstract estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
+  abstract estimateWbsReferenceTrees$?: Observable<WbsReferenceData[]>;
   abstract resetUnassignedScheduleItems();
   abstract resetLastUserWbsNode();
+  abstract selectedProjectId$: Observable<string>;
 }

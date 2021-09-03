@@ -67,11 +67,10 @@ export class HangersOptions {
 
 const reducerHangers = createReducer(
   initialHangersState,
-  on(HangersInitializeActions.InitDistributionSuccess, (state, { distributionKey, platformURL }) => {
+  on(HangersInitializeActions.InitDistributionSuccess, (state, { distributionKey }) => {
     return {
       ...state,
       distributionKey: distributionKey,
-      platformURL: platformURL,
     };
   }),
   on(HangersStatusActions.PollDistributionSuccess, (state) => {

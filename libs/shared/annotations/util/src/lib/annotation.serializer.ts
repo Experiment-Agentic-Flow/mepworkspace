@@ -11,6 +11,8 @@ export class AnnotationSerializer {
   /** Keys of properties common to every annotation in a group (only saved at group level on server document) */
   private readonly GROUP_PROPERTY_KEYS: (keyof AnnotationGroup)[] = ['detailScaleMultiplier', 'workspaceId'];
 
+  private readonly SELECTABLE_PROPERTY_KEY = 'selectable';
+
   /**
    * the path property of fabric.Path annotation
    */
@@ -87,6 +89,8 @@ export class AnnotationSerializer {
       if (annotationClone.highlighterPath) {
         annotationClone[this.PATH_PROPERTY_KEY] = JSON.parse(annotationClone.highlighterPath);
       }
+
+      annotationClone[this.SELECTABLE_PROPERTY_KEY] = !Boolean(annotationClone.locked);
 
       return annotationClone;
     });

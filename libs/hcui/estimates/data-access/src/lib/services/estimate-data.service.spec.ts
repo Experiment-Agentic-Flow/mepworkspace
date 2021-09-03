@@ -144,6 +144,7 @@ describe('EstimateDataService', () => {
       const testRequest = httpTestingController.expectOne(config.estimateDataURI + '/' + estimateId, null);
       expect(testRequest.request.method).toEqual('DELETE');
       expect(testRequest.request.url).toEqual(config.estimateDataURI + '/' + estimateId, null);
+      expect(testRequest.request.headers.get('No-Toast-On-Error')).toEqual('true');
     });
 
     it('should return an observable that emits the result.', () => {
