@@ -132,6 +132,7 @@ describe('ManageEstimateComponent', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.isPopUpVisible = true;
+      component.estimateViewModel = new EstimateViewModel('estimator');
 
       fixture.detectChanges();
 
@@ -168,9 +169,9 @@ describe('ManageEstimateComponent', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.isPopUpVisible = true;
+      component.estimateViewModel = new EstimateViewModel('estimator');
 
       fixture.detectChanges();
-      component.estimateViewModel = new EstimateViewModel('estimator');
 
       const compiled = fixture.debugElement.nativeElement;
       const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
@@ -188,7 +189,6 @@ describe('ManageEstimateComponent', () => {
       component.isPopUpVisible = true;
 
       fixture.detectChanges();
-      component.estimateViewModel = new EstimateViewModel('estimator');
 
       const compiled = fixture.debugElement.nativeElement;
       const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
@@ -389,6 +389,7 @@ describe('ManageEstimateComponent', () => {
         const component = fixture.componentInstance;
         component.isPopUpVisible = true;
         component.isNewEstimate = true;
+        component.estimateViewModel = new EstimateViewModel('estimator');
 
         const setDefaulValuesSpy = spyOn(component, 'setDefaultValues');
 
@@ -412,10 +413,13 @@ describe('ManageEstimateComponent', () => {
     });
 
     describe('onShown', () => {
-      it('onShown should set focus on name field', () => {
+      it('should set focus on name field', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
+
         component.isPopUpVisible = true;
+        spyOn(component, 'setDefaultValues');
+        spyOn(component, 'mapViewModelToFormFields');
         fixture.detectChanges();
 
         const compiled = fixture.debugElement.nativeElement;
@@ -424,7 +428,8 @@ describe('ManageEstimateComponent', () => {
 
         const element = content.querySelector('#estimateName');
         element.focus = jasmine.createSpy('focus');
-        fixture.componentInstance.onShown();
+
+        component.onShown();
         expect(element.focus).toHaveBeenCalled();
       });
     });
