@@ -6,6 +6,7 @@ import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsFacade, Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-new-drawing-list',
@@ -23,7 +24,8 @@ export class NewDrawingListComponent implements OnInit {
     private drawingsFacade: DrawingsFacade,
     private newDrawingsListGridConfig: NewDrawingListGridConfig,
     private translocoService: TranslocoService,
-    private stateService: StateService) {
+    private stateService: StateService,
+    private router: Router) {
     this.configureGridOptions();
     this.stateService.userId$
     .pipe(
@@ -74,6 +76,7 @@ export class NewDrawingListComponent implements OnInit {
     this.gridOptions.onRowUpdated = this.onRowUpdated;
 
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
+    this.gridOptions.onCellClick =(event) => this.onCellClick(event);
   }
 
   onToolbarPreparing(e) {
@@ -109,6 +112,12 @@ export class NewDrawingListComponent implements OnInit {
   private onEditorPreparing(e: any) {
     if (e.parentType === "dataRow" && e.dataField === "status") {
       e.editorOptions.searchEnabled = false;
+    }
+  }
+  onCellClick(e: any) {
+    if (e.rowType === "data" && e.column.dataField === "thumbnailPath") {
+      // this.drawingsFacade.selectDrawing(e.key['id']);
+      this.router.navigate(['/graphical-takeoff'], { state:{ id:e.key['id'],  waitForResolver: true} });
     }
   }
 }
