@@ -5,12 +5,13 @@ import { MeasurementSystem, Estimate, draft, LaborUnits } from '../models';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
-  const getEstimatesId = it => it['id'];
+  const getEstimatesId = (it) => it['id'];
 
   let storeState;
 
   beforeEach(() => {
-    const createEstimates = (id: string,
+    const createEstimates = (
+      id: string,
       name: string,
       isDeleted: boolean,
       measurementSystem: MeasurementSystem,
@@ -19,34 +20,68 @@ describe('Estimates Selectors', () => {
       estimatorName: string,
       dueDate: Date,
       isPricingLoaded: boolean = undefined,
-      physicalDrawings: PhysicalDrawing[] = []): Estimate => (
-        {
-          id,
-          name: name || `name-${id}`, isDeleted: isDeleted, measurementSystem: measurementSystem,
-          projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
-          dueDate: dueDate, createdDate: null,
-          laborUnits: LaborUnits.TrimbleLabor,
-          priceUpdateAvailable: null,
-          datePriceUpdateAvailable: null,
-          physicalDrawings: physicalDrawings,
-          currency: Currency.USD,
-          mcaaLaborChosen: false,
-          region: 'US',
-          industry: DiscriminatorIndustry.Mechanical,
-          status: draft,
-          contentLanguage: 'en'
-        });
+      physicalDrawings: PhysicalDrawing[] = []
+    ): Estimate => ({
+      id,
+      name: name || `name-${id}`,
+      isDeleted: isDeleted,
+      measurementSystem: measurementSystem,
+      projectId: projectId,
+      estimateid: estimateid,
+      estimatorName: estimatorName,
+      dueDate: dueDate,
+      createdDate: null,
+      laborUnits: LaborUnits.TrimbleLabor,
+      priceUpdateAvailable: null,
+      datePriceUpdateAvailable: null,
+      physicalDrawings: physicalDrawings,
+      currency: Currency.USD,
+      mcaaLaborChosen: false,
+      region: 'US',
+      industry: DiscriminatorIndustry.Mechanical,
+      status: draft,
+      contentLanguage: 'en',
+    });
 
     storeState = {
       estimates: {
         estimateList: [
-          createEstimates('PRODUCT-AAA', 'name', false, MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date(), true),
-          createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(), false,
+          createEstimates(
+            'PRODUCT-AAA',
+            'name',
+            false,
+            MeasurementSystem.MetricScale,
+            'projectId',
+            'estimateid',
+            'estimatorname',
+            new Date(),
+            true
+          ),
+          createEstimates(
+            'PRODUCT-BBB',
+            'name',
+            false,
+            MeasurementSystem.UsScale,
+            'projectId',
+            'estimateid',
+            'estimatorname',
+            new Date(),
+            false,
             <any>[
               { id: 'drawing1', name: 'name-drawing1' },
-              { id: 'drawing2', name: 'name-drawing2' }
-            ]),
-          createEstimates('PRODUCT-CCC', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
+              { id: 'drawing2', name: 'name-drawing2' },
+            ]
+          ),
+          createEstimates(
+            'PRODUCT-CCC',
+            'name',
+            false,
+            MeasurementSystem.UsScale,
+            'projectId',
+            'estimateid',
+            'estimatorname',
+            new Date()
+          ),
         ],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
@@ -55,11 +90,13 @@ describe('Estimates Selectors', () => {
         selectedPhysicalDrawingId: 'drawing2',
         estimatesNavigationList: {
           estimate1: 'estimate1-id',
-          estimate2: 'estimate2-id'
+          estimate2: 'estimate2-id',
         },
         successOnEstimateTransfer: true,
-        errorOnEstimateTransfer: false
-      }
+        errorOnEstimateTransfer: false,
+        isSpinnerVisible: false,
+        isEditSuccessfull: false,
+      },
     };
   });
 
@@ -73,12 +110,11 @@ describe('Estimates Selectors', () => {
     });
 
     describe('getEstimateSetupNavigationList()', () => {
-
       it('should return the list of estimate set up navigation urls, for each estimate', () => {
         const result = estimatesQuery.getEstimateSetupNavigationList(storeState);
         expect(result).toEqual({
           estimate1: 'estimate1-id',
-          estimate2: 'estimate2-id'
+          estimate2: 'estimate2-id',
         });
       });
 
@@ -86,25 +122,24 @@ describe('Estimates Selectors', () => {
         const updatedState = {
           estimates: {
             loaded: false,
-          }
+          },
         };
 
         const result = estimatesQuery.getEstimateSetupNavigationList(updatedState);
-        expect(result).toEqual({ });
+        expect(result).toEqual({});
       });
 
       it('should return an empty list if the navigation list is empty and an estimate is loaded', () => {
         const updatedState = {
           estimates: {
             loaded: true,
-          }
+          },
         };
 
         const result = estimatesQuery.getEstimateSetupNavigationList(updatedState);
-        expect(result).toEqual({ });
+        expect(result).toEqual({});
       });
     });
-
 
     describe('getEstimateSetupNavigationUrl()', () => {
       it('should return the url for the selected estimate', () => {
@@ -114,9 +149,9 @@ describe('Estimates Selectors', () => {
             selectedId: 'estimate2',
             estimatesNavigationList: {
               estimate1: 'estimate1-id',
-              estimate2: '/urlforselectedestimate'
-            }
-          }
+              estimate2: '/urlforselectedestimate',
+            },
+          },
         };
 
         const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
@@ -127,8 +162,8 @@ describe('Estimates Selectors', () => {
         const updatedState = {
           estimates: {
             loaded: true,
-            selectedId: 'estimate1'
-          }
+            selectedId: 'estimate1',
+          },
         };
 
         const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
@@ -138,8 +173,8 @@ describe('Estimates Selectors', () => {
       it('should return the default nav url when an estimate is not selected and estimatesNavigationList does not exist', () => {
         const updatedState = {
           estimates: {
-            loaded: false
-          }
+            loaded: false,
+          },
         };
 
         const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
@@ -153,9 +188,9 @@ describe('Estimates Selectors', () => {
             selectedId: 'estimate1-id',
             estimatesNavigationList: {
               estimate1: 'estimate1-id',
-              estimate2: ''
-            }
-          }
+              estimate2: '',
+            },
+          },
         };
 
         const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
@@ -164,15 +199,15 @@ describe('Estimates Selectors', () => {
     });
 
     it('getSelectedPhysicalDrawing() should return the selected physical drawing', () => {
-      storeState.estimates.selectedId = "PRODUCT-BBB";
-      storeState.selectedPhysicalDrawingId = "drawing2";
+      storeState.estimates.selectedId = 'PRODUCT-BBB';
+      storeState.selectedPhysicalDrawingId = 'drawing2';
       const result = estimatesQuery.getSelectedPhysicalDrawing(storeState);
       expect(result).toEqual(<any>{ id: 'drawing2', name: 'name-drawing2' });
     });
 
     it('getSelectedPhysicalDrawing() should return undefined if selectedPhysicalDrawingId is not present in physicalDrawings', () => {
-      storeState.estimates.selectedId = "PRODUCT-3";
-      storeState.selectedPhysicalDrawingId = "drawing3";
+      storeState.estimates.selectedId = 'PRODUCT-3';
+      storeState.selectedPhysicalDrawingId = 'drawing3';
       const result = estimatesQuery.getSelectedPhysicalDrawing(storeState);
       expect(result).toBeUndefined();
     });
@@ -193,7 +228,7 @@ describe('Estimates Selectors', () => {
       const result = estimatesQuery.getSelectedEstimatePhysicalDrawings(storeState);
       expect(result).toEqual(<any>[
         { id: 'drawing1', name: 'name-drawing1' },
-        { id: 'drawing2', name: 'name-drawing2' }
+        { id: 'drawing2', name: 'name-drawing2' },
       ]);
     });
 
@@ -267,10 +302,10 @@ describe('Estimates Selectors', () => {
     it('getCurrentLaborUnits should return labor units', () => {
       const result = estimatesQuery.getCurrentLaborUnits(storeState);
       expect(result).toBe(LaborUnits.TrimbleLabor);
-    })
+    });
 
     it('getCurrentLaborUnits should return undefined if target is false', () => {
-      storeState.estimates.selectedId = "PRODUCT-DDD";
+      storeState.estimates.selectedId = 'PRODUCT-DDD';
       const result = estimatesQuery.getCurrentLaborUnits(storeState);
       expect(result).toBeUndefined();
     });
@@ -321,15 +356,27 @@ describe('Estimates Selectors', () => {
     });
 
     it('getIsSelectedEstimateImperial() should return false when measurement system is not UsScale', () => {
-      storeState.estimates.selectedId = "PRODUCT-AAA";
+      storeState.estimates.selectedId = 'PRODUCT-AAA';
       const result = estimatesQuery.getIsSelectedEstimateImperial(storeState);
       expect(result).toBeFalsy();
     });
 
     it('getSelectedEstimateMeasurementSystem() should return undefined if target is false', () => {
-      storeState.estimates.selectedId = "PRODUCT-DDD";
+      storeState.estimates.selectedId = 'PRODUCT-DDD';
       const result = estimatesQuery.getSelectedEstimateMeasurementSystem(storeState);
       expect(result).toBeUndefined();
+    });
+
+    it('getSpinnerState() should return the current spinner state', () => {
+      const result = estimatesQuery.getSpinnerState(storeState);
+
+      expect(result).toBe(false);
+    });
+
+    it('getEditState() should return the editing status', () => {
+      const result = estimatesQuery.getEditState(storeState);
+
+      expect(result).toBe(false);
     });
   });
 });
