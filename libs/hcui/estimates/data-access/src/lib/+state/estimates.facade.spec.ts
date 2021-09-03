@@ -362,7 +362,7 @@ describe('EstimatesFacade', () => {
     expect(action).toEqual(new FetchThumbNails(['estimateId']));
   });
 
-  it('createEstimate should dispatch a CreateEstimate action with isNewEstimatesFeatureEnabled default value(true)', () => {
+  it('createEstimate should dispatch CreateEstimate action with isNewEstimatesFeatureEnabled default value(true)', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     const featureScheduleItems = false;
@@ -376,7 +376,7 @@ describe('EstimatesFacade', () => {
     );
   });
 
-  it('createEstimate should dispatch a CreateEstimate action with featureScheduleItems default value(true)', () => {
+  it('createEstimate should dispatch CreateEstimate action with featureScheduleItems and isNewEstimatesFeatureEnabled default value(true)', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     const featureScheduleItems = true;
@@ -390,12 +390,24 @@ describe('EstimatesFacade', () => {
     );
   });
 
-  it('editEstimate should dispatch a EditEstimate action', () => {
+  it('editEstimate should dispatch EditEstimate action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     const featureScheduleItems = false;
     const isNewEstimatesFeatureEnabled = false;
     facade.editEstimate(<Estimate>{ id: '1' }, featureScheduleItems, isNewEstimatesFeatureEnabled);
+
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(new EditEstimate(<Estimate>{ id: '1' }, featureScheduleItems, isNewEstimatesFeatureEnabled));
+  });
+
+  it('editEstimate should dispatch EditEstimate action with featureScheduleItems and isNewEstimatesFeatureEnabled default value(true)', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    const featureScheduleItems = true;
+    const isNewEstimatesFeatureEnabled = true;
+    facade.editEstimate(<Estimate>{ id: '1' });
 
     const action = dispatchSpy.calls.first().args[0];
 
