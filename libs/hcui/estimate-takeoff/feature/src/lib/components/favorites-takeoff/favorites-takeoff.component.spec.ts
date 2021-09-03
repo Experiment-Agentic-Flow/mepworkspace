@@ -62,7 +62,6 @@ describe('FavoritesTakeoffComponent', () => {
     get selectedDrawing$() {
       return of({});
     },
-    featureWBS$: of(false),
     lastUsedNode$: EMPTY,
     customerWbsNodes$: of(),
     toggleManageWbsSlider() {},
@@ -224,7 +223,7 @@ describe('FavoritesTakeoffComponent', () => {
       spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of(expectedId));
       spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
       spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(selectedDrawing));
-  
+
       const addItemSubject = new Subject();
       const options = new ContentSearchOptions();
       options.api = <any>{
@@ -232,20 +231,20 @@ describe('FavoritesTakeoffComponent', () => {
           searchItemAdded$: addItemSubject.asObservable(),
         },
       };
-  
+
       const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => {});
-  
+
       const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
       fixture.detectChanges();
-  
+
       const contentSearchComponent = fixture.debugElement
         .query(By.directive(ContentSearchComponent))
         .injector.get(ContentSearchComponent);
       contentSearchComponent.searchReady.emit(options);
-  
+
       addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
-  
+
       const expectedCreationConfig: EstimateLineItemCreationConfig = {
         itemId: '1',
         estimateId: expectedId,
@@ -380,9 +379,8 @@ describe('FavoritesTakeoffComponent', () => {
     expect(addTakeoffPanel.showBusy).toBeTruthy();
   });
 
-  it('should set wbsNodes$ with customerWbsNodes$ when featureWBS$ is true', () => {
+  it('should set wbsNodes$ with customerWbsNodes$', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureWBS$ = of(true);
     stateService.lastUsedNode$ = of(null);
     const wbsNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
     stateService.customerWbsNodes$ = of(<WbsNode[]>[wbsNode]);
@@ -397,9 +395,8 @@ describe('FavoritesTakeoffComponent', () => {
     expect(emit[0]).toEqual(<WbsNode[]>[wbsNode]);
   });
 
-  it('should set wbsNodes$ to EMPTY when featureWBS$ is false', () => {
+  it('should set wbsNodes$ to EMPTY', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureWBS$ = of(false);
     stateService.lastUsedNode$ = of(null);
 
     const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
@@ -413,7 +410,6 @@ describe('FavoritesTakeoffComponent', () => {
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const saveLineItemSpy = spyOn(estimateTakeoffFacade, 'saveLineItem');
     const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureWBS$ = of(true);
     const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
     const estimateItem = <EstimateLineItem>{};
     const eventOject = { estimateItem: estimateItem, node: selectedNode };
@@ -427,11 +423,10 @@ describe('FavoritesTakeoffComponent', () => {
     expect(saveLineItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node, true);
   });
 
-  it('should set selectedWbsNode$ with lastUsedNode$ when featureWBS is true', () => {
+  it('should set selectedWbsNode$ with lastUsedNode$', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const wbsNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
     stateService.lastUsedNode$ = of(<WbsNode>wbsNode);
-    stateService.featureWBS$ = of(true);
 
     const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
     const component = fixture.componentInstance;
@@ -443,9 +438,8 @@ describe('FavoritesTakeoffComponent', () => {
     expect(emit[0]).toEqual(wbsNode);
   });
 
-  it('should set selectedWbsNode$ to EMPTY when featureWBS$ is false', () => {
+  it('should set selectedWbsNode$ to EMPTY', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureWBS$ = of(false);
 
     const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
     const component = fixture.componentInstance;
@@ -908,7 +902,7 @@ describe('FavoritesTakeoffComponent', () => {
       const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
       fixture.detectChanges();
 
-      
+
       fixture.componentInstance.isAddTakeoffBusy = true;
       fixture.detectChanges();
 

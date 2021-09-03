@@ -43,12 +43,6 @@ describe('BreakmasterComponent', () => {
       updateWbsBreakdowns() {},
     };
 
-    const closeoutStateService: CloseoutStateService = <any>{
-      get featureWbs$() {
-        return of(false);
-      },
-    };
-
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [
@@ -63,7 +57,6 @@ describe('BreakmasterComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: CloseoutStateService, useFactory: () => closeoutStateService },
       ],
     }).compileComponents();
   });
@@ -113,9 +106,8 @@ describe('BreakmasterComponent', () => {
       expect(component.showWbsBreakdown).toEqual(false);
     });
 
-    it('should set showWbsBreakdown to true when selectedBreakdown is Work Breakdown and featureWbs is true on closeoutFacade.breakdown$ subscribe', () => {
+    it('should set showWbsBreakdown to true when selectedBreakdown is Work Breakdown on closeoutFacade.breakdown$ subscribe', () => {
       const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-      spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(true));
 
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
       closeoutFacade.breakdown$ = of(<any>{
@@ -148,8 +140,6 @@ describe('BreakmasterComponent', () => {
   describe('onShowBreakdownType()', () => {
     it('should set correct booleans if existingSelectedBreakdown is Drawing', () => {
       // Arrange
-      const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-      spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(false));
       component.showSystemBreakdown = true;
       component.showDrawingBreakdown = false;
       component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.Drawing;
@@ -166,8 +156,6 @@ describe('BreakmasterComponent', () => {
 
     it('should set correct booleans if existingSelectedBreakdown is System', () => {
       // Arrange
-      const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-      spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(false));
       component.showSystemBreakdown = false;
       component.showDrawingBreakdown = true;
       component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.System;
@@ -183,8 +171,6 @@ describe('BreakmasterComponent', () => {
     });
 
     it('should set correct booleans if existingSelectedBreakdown is Work Breakdown', () => {
-      const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-      spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(true));
       const fixture = TestBed.createComponent(BreakmasterComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -306,9 +292,6 @@ describe('BreakmasterComponent', () => {
 
   describe('remove Work Breakdown', () => {
     it('should display the remove dialog for Work Breakdown', () => {
-      const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-      spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(true));
-
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
       closeoutFacade.breakdown$ = of(<any>{
         selectedBreakdown: 2,
@@ -340,9 +323,6 @@ describe('BreakmasterComponent', () => {
     });
 
     it('should not remove the Work Breakdown when cancelRemove event emits', () => {
-      const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-      spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(true));
-
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
       const selectedBreakdown = 2;
       closeoutFacade.breakdown$ = of(<any>{
@@ -367,9 +347,6 @@ describe('BreakmasterComponent', () => {
     });
 
     it('should remove the Work Breakdown when removeBreakdownType event emits', () => {
-      const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-      spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(true));
-
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
       const selectedBreakdown = 2;
       closeoutFacade.breakdown$ = of(<any>{

@@ -83,7 +83,6 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
       //these are the inputs to the component.
       component.selectedEstimateId$ = of('123');
       component.accessToken$ = of('1234567890');
-      component.featureWBS$ = of(false);
       component.isEstimateItemCreated$ = of();
       component.isEstimateItemError$ = of();
       component.isCustomItemSubmitted$ = of();
@@ -167,7 +166,6 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.itemsDataSource = dataSource;
     component.selectedEstimateId$ = of(estimateId);
     component.accessToken$ = of(accessToken);
-    component.featureWBS$ = of(false);
     component.isEstimateItemCreated$ = of();
     component.isEstimateItemError$ = of();
     component.isCustomItemSubmitted = false;
@@ -187,7 +185,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(dataSource, expectedRequestOptions);
   });
 
-  it('should set wbsNodes$ and selectedWbsNode$ when featureWBS$ is true', () => {
+  it('should set wbsNodes$ and selectedWbsNode$', () => {
     const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
     const component = fixture.componentInstance;
     const stateService: StateService = TestBed.inject(StateService);
@@ -201,7 +199,6 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.accessToken$ = of('1234567890');
     component.isEstimateItemCreated$ = of();
     component.isEstimateItemError$ = of();
-    component.featureWBS$ = of(true);
     component.isCustomItemSubmitted = false;
     fixture.detectChanges();
 
@@ -215,7 +212,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     expect(selectedNodeResult[0]).toEqual(wbsNode);
   });
 
-  it('should set wbsNodes$ and selectedWbsNode$ to EMPTY when featureWBS$ is false', () => {
+  it('should set wbsNodes$ and selectedWbsNode$ to EMPTY', () => {
     const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
     const component = fixture.componentInstance;
 
@@ -223,7 +220,6 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.accessToken$ = of('1234567890');
     component.isEstimateItemCreated$ = of();
     component.isEstimateItemError$ = of();
-    component.featureWBS$ = of(false);
     component.isCustomItemSubmitted = false;
 
     fixture.detectChanges();
@@ -251,7 +247,6 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
 
     component.isEstimateItemCreated$ = of(true);
     component.isEstimateItemError$ = of(false);
-    component.featureWBS$ = of(false);
     component.isCustomItemSubmitted = false;
 
     fixture.detectChanges();
@@ -277,7 +272,6 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isCustomFormSubmitted = true;
     component.isEstimateItemCreated$ = of(false);
     component.isEstimateItemError$ = of(true);
-    component.featureWBS$ = of(false);
     component.isCustomItemSubmitted = false;
 
     fixture.detectChanges();
@@ -340,7 +334,6 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isCustomFormSubmitted = true;
     component.isEstimateItemCreated$ = of(false);
     component.isEstimateItemError$ = of(true);
-    component.featureWBS$ = of(false);
     component.isCustomItemSubmitted = false;
 
     fixture.detectChanges();
@@ -365,7 +358,6 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isCustomFormSubmitted = true;
     component.isEstimateItemCreated$ = of(false);
     component.isEstimateItemError$ = of(true);
-    component.featureWBS$ = of(false);
     component.isCustomItemSubmitted = false;
 
     fixture.detectChanges();

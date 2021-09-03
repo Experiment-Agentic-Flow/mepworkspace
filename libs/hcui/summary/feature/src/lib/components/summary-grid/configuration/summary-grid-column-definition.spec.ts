@@ -12,7 +12,6 @@ import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-dr
 describe('SummaryGridColumnDefinition', () => {
   beforeEach(() => {
     const stateServiceStub = {
-      isFeatureWbs$: of(false),
       currencySymbol$: EMPTY,
     };
 
@@ -293,14 +292,13 @@ describe('SummaryGridColumnDefinition', () => {
       });
     });
 
-    it('should allowGrouping for workBreakdown only when isFeatureWbs flag is true', () => {
+    it('should allowGrouping for workBreakdown', () => {
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = <T>() => {
         return <any>'caption';
       };
 
       const stateService = TestBed.inject(StateService);
-      stateService.isFeatureWbs$ = of(true);
 
       const definitions = TestBed.inject(SummaryGridColumnDefinition);
 
