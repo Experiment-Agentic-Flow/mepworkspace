@@ -131,10 +131,10 @@ export class ManageEstimateComponent implements OnInit {
   }
 
   onShowing() {
-    if (!this.isNewEstimate) {
-      this.mapViewModelToFormFields();
-    } else {
+    if (this.isNewEstimate) {
       this.setDefaultValues();
+    } else {
+      this.mapViewModelToFormFields();
     }
   }
 
