@@ -450,7 +450,7 @@ export class CanvasManager {
       this.forEachCanvas((canvas) => {
         canvas.setDimensions({ width: viewport.width, height: viewport.height });
       });
-      
+
       this.forEachCanvas((canvas) => {
         canvas.calcOffset();
       });
@@ -1583,5 +1583,13 @@ export class CanvasManager {
 
   saveObjects(objectsToSave: any[], options: any) {
     DataSerializer.saveObjects(objectsToSave, options);
+  }
+
+  toggleAnnotationLock(obj) {
+    obj.selectable = !obj.selectable;
+    obj.locked = !obj.selectable;
+    obj.hoverCursor = obj.locked ? 'default' : 'move';
+
+    this.saveObjects([obj], {});
   }
 }
