@@ -150,6 +150,8 @@ describe('ManageEstimateComponent', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.isPopUpVisible = true;
+      spyOn(component, 'setDefaultValues');
+      spyOn(component, 'mapViewModelToFormFields');
 
       fixture.detectChanges();
 
@@ -187,6 +189,8 @@ describe('ManageEstimateComponent', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.isPopUpVisible = true;
+      spyOn(component, 'setDefaultValues');
+      spyOn(component, 'mapViewModelToFormFields');
 
       fixture.detectChanges();
 
