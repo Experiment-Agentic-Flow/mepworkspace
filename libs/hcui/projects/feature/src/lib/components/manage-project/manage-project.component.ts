@@ -1,5 +1,5 @@
 import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ProjectModel } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
 import { filter } from 'rxjs/operators';
@@ -29,6 +29,7 @@ export class ManageProjectComponent implements OnInit {
       projectDescription: [],
       startDate: [],
       endDate: [],
+      projectUsers: []
     });
   }
 
@@ -116,5 +117,23 @@ export class ManageProjectComponent implements OnInit {
   onShown() {
     this.isFormSubmitted = false;
     this.projectNameInput.nativeElement.focus();
+  }
+
+  chipsValidator(control: AbstractControl) {
+    const projectsFromSelectedChips = ((control && control.value) || []) as any[];
+    const hasInvalidChips = projectsFromSelectedChips.some((email) => !this.hasValidEmail(email));
+
+    return hasInvalidChips ? { invalidChips: true } : null;
+  }
+
+  hasValidEmail(item): boolean {
+    if (item == null || item.name.trim().length === 0) {
+      return false;
+    }
+    const emailFormControl = new FormControl(item.name, Validators.email);
+    if (emailFormControl.errors !== null) {
+      return false;
+    }
+    return true;
   }
 }
