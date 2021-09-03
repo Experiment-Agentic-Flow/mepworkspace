@@ -52,7 +52,6 @@ describe('TakeoffAddCustomItemComponent', () => {
     component = fixture.componentInstance;
 
     component.isFormSubmitted = false;
-    component.featureWbs = false;
     component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
     component.itemDetails = mockItemDetailsComponent;
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
@@ -318,7 +317,6 @@ describe('TakeoffAddCustomItemComponent', () => {
       measureType: 'count',
     });
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
-    component.featureWbs = false;
     const expectedPriceLaborQuantity = {
       price: {
         price: 0,
@@ -341,7 +339,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(component.priceLaborQuantity).toEqual(expectedPriceLaborQuantity);
   });
 
-  it('clearForm() should reset form and set the default value for workBreakdown with selectedWbsNode when featureWbs is true', () => {
+  it('clearForm() should reset form and set the default value for workBreakdown with selectedWbsNode', () => {
     component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
     component.itemDetails = mockItemDetailsComponent;
     component.isFormSubmitted = true;
@@ -350,7 +348,6 @@ describe('TakeoffAddCustomItemComponent', () => {
       measureType: 'count',
     });
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
-    component.featureWbs = true;
 
     const expectedNode: WbsNode = { id: null, treeId: null, nodeName: null, forestId: null };
     component.selectedWbsNode = expectedNode;
@@ -362,21 +359,19 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(component.itemForm.value.workBreakdown).toEqual(expectedNode);
   });
 
-  it('should add wbs control when featureWbs is true', () => {
+  it('should add wbs control', () => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
     component.isFormSubmitted = false;
-    component.featureWbs = true;
     fixture.detectChanges();
 
     expect(component.itemForm.controls.workBreakdown).toBeTruthy();
   });
 
-  it('should not add wbs control when featureWbs is false', () => {
+  it('should not add wbs control', () => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
     component.isFormSubmitted = false;
-    component.featureWbs = false;
     fixture.detectChanges();
 
     expect(component.wbsNodes$).toEqual(undefined);
@@ -457,11 +452,10 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(onFormSubmitEventSpy).toHaveBeenCalledWith({ estimateItem: expectedItem, node: expectedNode });
   });
 
-  it('onFormSubmit() should set selectedWbsNode if featureWbs is true', () => {
+  it('onFormSubmit() should set selectedWbsNode', () => {
     const onFormSubmitEventSpy = spyOn(component.formSubmitEvent, 'emit');
     component.initPriceLaborQuantity();
     component.selectedEstimateId = '1234';
-    component.featureWbs = true;
 
     const expectedItem: EstimateLineItem = {
       catalog: Catalog.Custom,
@@ -510,11 +504,10 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(onFormSubmitEventSpy).toHaveBeenCalledWith({ estimateItem: expectedItem, node: expectedNode });
   });
 
-  it('onFormSubmit() should not set selectedWbsNode if featureWbs is false', () => {
+  it('onFormSubmit() should not set selectedWbsNode', () => {
     const onFormSubmitEventSpy = spyOn(component.formSubmitEvent, 'emit');
     component.initPriceLaborQuantity();
     component.selectedEstimateId = '1234';
-    component.featureWbs = false;
 
     const expectedItem: EstimateLineItem = {
       catalog: Catalog.Custom,

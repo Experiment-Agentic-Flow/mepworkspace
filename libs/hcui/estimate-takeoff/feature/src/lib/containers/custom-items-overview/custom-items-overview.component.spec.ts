@@ -374,7 +374,6 @@ describe('CustomItemsOverviewComponent', () => {
       const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
       fixture.detectChanges();
 
-      fixture.componentInstance.featureWbs = true;
       const createCustomItemSlider = fixture.debugElement
         .query(By.directive(TakeoffAddCustomItemComponent))
         .injector.get(TakeoffAddCustomItemComponent);
@@ -389,7 +388,6 @@ describe('CustomItemsOverviewComponent', () => {
           id: 'node1',
         })
       );
-      expect(saveLineItemSpy.calls.all()[0].args[2]).toBeTruthy();
     });
   });
 
@@ -753,7 +751,6 @@ describe('CustomItemsOverviewComponent', () => {
     beforeEach(() => {
       featureWBSSubject = new Subject();
       const stateService = TestBed.inject(StateService);
-      stateService.featureWBS$ = featureWBSSubject.asObservable();
       stateService.customerWbsNodes$ = of([<WbsNode>{ id: 'nodeId-1' }, <WbsNode>{ id: 'nodeId-2' }]);
       stateService.lastUsedNode$ = of(<WbsNode>{ id: 'nodeId-1' });
       fixture = TestBed.createComponent(CustomItemsOverviewComponent);

@@ -70,7 +70,6 @@ describe('GraphicalTakeoffStateService', () => {
     };
 
     const licenseFacadeStub = <any>{
-      featureWBS$: of(false),
       featureFlagData$: of(),
     };
 
@@ -347,18 +346,6 @@ describe('GraphicalTakeoffStateService', () => {
 
       expect(estimateLineItemService.reloadItems).toHaveBeenCalled();
     });
-  });
-
-  it('should return featureWBS$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureWBS$ = of(true);
-
-    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-    const emit = [];
-    subject.featureWBS$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
   });
 
   it('should return customerWbsNodes$ from WbsFacade', () => {

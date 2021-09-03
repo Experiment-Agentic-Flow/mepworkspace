@@ -20,9 +20,6 @@ describe('BreakpanelComponent', () => {
     get hideSystems$() {
       return of(false);
     },
-    get featureWbs$() {
-      return of(false);
-    },
     get selectedEstimate$() {
       return of(<any>{});
     },
@@ -53,7 +50,6 @@ describe('BreakpanelComponent', () => {
         const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
         spyOnProperty(closeoutStateService, 'hideSystems$').and.returnValue(of(false));
         spyOnProperty(closeoutStateService, 'selectedEstimate$').and.returnValue(of(selectedEstimate));
-        spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(false));
 
         const translocoServiceStub = TestBed.inject(TranslocoService);
         translocoServiceStub.translateObject = () => <any>({ system: "System", drawing: "Drawing" })
@@ -71,9 +67,6 @@ describe('BreakpanelComponent', () => {
   describe('ngOnInit()', () => {
     it('closeoutFacade.breakdown$.subscribe should NOT set selectedBreakdownVal', () => {
       // Arrange
-      const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-      spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(false));
-
       const fixture = TestBed.createComponent(BreakpanelComponent);
       const component = fixture.componentInstance;
       component.enableTrashIcon = false;
@@ -93,9 +86,6 @@ describe('BreakpanelComponent', () => {
 
     it('closeoutFacade.breakdown$.subscribe should set selectedBreakdownVal to Drawing', () => {
       // Arrange
-      const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-      spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(false));
-
       const fixture = TestBed.createComponent(BreakpanelComponent);
       const component = fixture.componentInstance;
       component.enableDropdown = false;
@@ -119,9 +109,6 @@ describe('BreakpanelComponent', () => {
 
     it('closeoutFacade.breakdown$.subscribe should set selectedBreakdownVal to System', () => {
       // Arrange
-      const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-      spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(false));
-
       const fixture = TestBed.createComponent(BreakpanelComponent);
       const component = fixture.componentInstance;
       component.enableDropdown = false;
@@ -145,9 +132,6 @@ describe('BreakpanelComponent', () => {
 
     it('closeoutFacade.breakdown$.subscribe should set selectedBreakdownVal to Work Breakdown', () => {
       // Arrange
-      const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-      spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(true));
-
       const fixture = TestBed.createComponent(BreakpanelComponent);
       const component = fixture.componentInstance;
       component.enableDropdown = false;
@@ -208,7 +192,6 @@ describe('BreakpanelComponent', () => {
         [
           false,
           false,
-          false,
           { drawing: 'drawtestVal1', system: 'Systemval3' },
           [
             { value: 'System', text: 'Systemval3' },
@@ -220,7 +203,6 @@ describe('BreakpanelComponent', () => {
         [
           true,
           true,
-          true,
           { drawing: 'drawtestVal1', workBreakdown: 'wbs' },
           [
             { value: 'Drawing', text: 'drawtestVal1' },
@@ -229,7 +211,6 @@ describe('BreakpanelComponent', () => {
         ],
         [
           false,
-          true,
           true,
           { drawing: 'drawtestVal1', system: 'Systemval3', workBreakdown: 'wbs' },
           [
@@ -241,7 +222,6 @@ describe('BreakpanelComponent', () => {
         [
           false,
           false,
-          true,
           { drawing: 'drawtestVal1', system: 'Systemval3' },
           [
             { value: 'System', text: 'Systemval3' },
@@ -250,13 +230,13 @@ describe('BreakpanelComponent', () => {
         ]
       )
       .it(
-        'should return an array of localized Breakdown types based on hideSystems, isV2Estimate and featureWbs$ flags',
-        (hideSystems, isV2Estimate, featureWbs, translator, expected) => {
+        'should return an array of localized Breakdown types based on hideSystems, isV2Estimate ',
+        (hideSystems, isV2Estimate, translator, expected) => {
           const fixture = TestBed.createComponent(BreakpanelComponent);
           const component = fixture.componentInstance;
 
           component.translator = translator;
-          const returnedLocalizedTypes = component.getBreakdownTypes(hideSystems, isV2Estimate, featureWbs);
+          const returnedLocalizedTypes = component.getBreakdownTypes(hideSystems, isV2Estimate);
 
           expect(returnedLocalizedTypes).toEqual(expected);
         }

@@ -50,9 +50,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
   beforeEach(() => {
     const stateServiceStub = {
       contentViewType$: of(ContentViewType.NAMechanical),
-      get featureWBS$() {
-        return of(true);
-      },
       userId$: EMPTY,
       customerWbsNodes$: of(),
       deletedWbsNodes$: of(),
@@ -624,21 +621,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
-  it('should hide `workBreakdown1` column when featureWBS$ is false', () => {
-    const stateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
-
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-
-    const dataGridStub = { dxGrid: { instance: { columnOption: jasmine.createSpy('columnOption') } } };
-    Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
-
-    fixture.detectChanges();
-
-    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('workBreakdown1', 'visible', false);
-  });
-
   it('should hide `attachments` column when featureLineItemAttachments$ is false', () => {
     const stateService = TestBed.inject(StateService);
     stateService.featureLineItemAttachments$ = of(false);
@@ -865,7 +847,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1'}, { id: '2'}] });
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1'}] });
-      
+
       expect(disabledStates).toEqual([
         true, // empty selection (default)
         true,  // multiple rows
