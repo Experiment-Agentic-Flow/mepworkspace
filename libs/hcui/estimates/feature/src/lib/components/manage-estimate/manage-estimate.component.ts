@@ -24,7 +24,6 @@ import { Observable } from 'rxjs';
 export class ManageEstimateComponent implements OnInit {
   @Input() isPopUpVisible: boolean;
   @Input() isNewEstimate: boolean;
-
   @Input() estimateViewModel: EstimateViewModel;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @ViewChild('estimateName') estimateNameInput: ElementRef;
@@ -43,7 +42,6 @@ export class ManageEstimateComponent implements OnInit {
   selectedMeasuringUnit: string;
   isMechanicalNA: boolean;
   isOnSubmit: boolean;
-  popUpTitle: string;
   isSpinnerVisible$: Observable<boolean>;
 
   constructor(

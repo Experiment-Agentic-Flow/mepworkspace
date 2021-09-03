@@ -144,7 +144,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       },
       {
         ...defaultDeleteToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedEstimate(this.selectedRows?.value[0]);
         },
