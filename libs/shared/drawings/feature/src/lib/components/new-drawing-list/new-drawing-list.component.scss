@@ -62,6 +62,42 @@
   ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row td{
     padding: 0;
     height: 90px;
+    .text-truncate{
+      padding: 0 16px;
+    }
+    .dx-show-invalid-badge{
+      border-color: $col_gray_1;
+      padding: 0;
+    }
+    .dx-dropdowneditor-icon{
+      background: none;
+    }
+    .dx-dropdowneditor-active{
+      .dx-dropdowneditor-input-wrapper{
+        border-bottom: 2px solid $col_blue_light;
+      }
+    }
   }
-  
+}
+::ng-deep .dx-overlay-wrapper{
+  .dx-overlay-content{
+    padding: 0;
+  }
+  .dx-list-item {
+      font-size: 14px;
+      height: 34px;
+      &:hover, &:active {
+        background-color: $col_blue_palest;
+        font-weight: bold;
+      }
+  }
+  .dx-list-item-selected{
+    font-size:14px !important;
+    background-color: $col_white !important;
+    color: $col_blue !important;
+    font-weight: $font-weight-semi-bold;
+    &:hover, &:active{
+      background-color: $col_white !important;
+    }
+  }
 }

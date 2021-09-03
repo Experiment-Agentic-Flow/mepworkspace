@@ -18,7 +18,7 @@ describe('Service: EstimateGridConfig', () => {
     expect(service).toBeTruthy();
   }));
   it('should provide the right columns to Estimate grid', () => {
-    const dataFields = ['name', 'estimateid', 'status', 'dueDate', 'createdDate'];
+    const dataFields = ['name', 'estimateid', 'status', 'dueDate', 'industry', 'createdDate', 'estimatorName'];
     const config = TestBed.inject(EstimateGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
