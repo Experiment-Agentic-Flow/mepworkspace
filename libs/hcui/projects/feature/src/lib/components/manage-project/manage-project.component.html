@@ -87,6 +87,20 @@
             >
             </dx-date-box>
           </div>
+          <div class="form-group">
+            <label class="theme-input-label">{{ t('projects.inviteOthersToProject') }}</label>
+            <mep-email-chips-input
+              id="projectUsers"
+              placeholder="{{ t('projects.addPeopleByEmail') }}"
+              validationError="{{ t('projects.invalidEmailValidationError') }}"
+            ></mep-email-chips-input>
+            <!-- <div>
+              <label *ngIf="projectForm.get('projectUsers').errors?.invalidChips"
+                  class="t-input-error-message">
+                  "{{ t('projects.invalidEmailValidationError') }}"
+              </label>
+          </div> -->
+          </div>
         </form>
       </dx-scroll-view>
     </div>
