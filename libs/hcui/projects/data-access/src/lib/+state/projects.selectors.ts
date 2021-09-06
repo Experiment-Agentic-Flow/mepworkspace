@@ -8,6 +8,9 @@ export enum ProjectStatus {
   EditProjectPending,
   EditProjectSuccess,
   EditProjectFailed,
+  DeleteProjectPending,
+  DeleteProjectSuccess,
+  DeleteProjectFailed,
   Undefined
 }
 
@@ -18,12 +21,7 @@ const getProjectsState = createFeatureSelector<ProjectsState>(PROJECTS_FEATURE_K
 // All projects for the user
 const getAllProjects = createSelector(getProjectsState, (state) => state.projects);
 
-const getCreateProjectStatus = createSelector(
-  getProjectsState,
-  (state: ProjectsState) => state.projectStatus
-);
-
-const getEditProjectStatus = createSelector(
+const getProjectStatus = createSelector(
   getProjectsState,
   (state: ProjectsState) => state.projectStatus
 );
@@ -33,9 +31,14 @@ const getConnectLicenseId = createSelector(
   (state: ProjectsState) => state.connectLicenseId
 );
 
+const getSelectedProjectId = createSelector(
+  getProjectsState,
+  (state: ProjectsState) => state.selectedProjectId
+);
+
 export const projectsQuery = {
   getAllProjects,
-  getCreateProjectStatus,
-  getEditProjectStatus,
+  getProjectStatus,
+  getSelectedProjectId,
   getConnectLicenseId
 };
