@@ -37,7 +37,7 @@ describe('Edit Estimate', () => {
   });
 
   afterAll(async () => {
-    await _estimatesHelper.DeleteEstimate(_estimate.EstimateName);
+    await _estimatesHelper.DeleteEstimate();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
@@ -129,7 +129,7 @@ describe('Edit Estimate', () => {
         await _navigationHelper.EditEstimate(_estimate.EstimateName);
         await _estimatesHelper.EditEstimateTest(estimate, ResultType.DuplicateValue, EstimatesResources.EstimateName);
       } finally {
-        await _estimatesHelper.DeleteEstimate(estimate.EstimateName);
+        await _estimatesHelper.DeleteEstimate();
       }
     });
   });
@@ -191,7 +191,7 @@ describe('Edit Estimate', () => {
         await _navigationHelper.EditEstimate(_estimate.EstimateName);
         await _estimatesHelper.EditEstimateTest(estimate, ResultType.DuplicateValue, EstimatesResources.EstimateId);
       } finally {
-        await _estimatesHelper.DeleteEstimate(estimate.EstimateName);
+        await _estimatesHelper.DeleteEstimate();
       }
     });
   });
@@ -324,7 +324,7 @@ describe('Edit Estimate', () => {
 
     it('US customary units', async () => {
       const estimate = new Estimate(_estimate);
-      estimate.MeasurementUnits = CommonResources.USCustomaryUnits;
+      estimate.MeasurementUnits = CommonResources.Imperial;
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
   });
