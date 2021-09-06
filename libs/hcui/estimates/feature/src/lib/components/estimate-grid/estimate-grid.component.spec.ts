@@ -354,6 +354,7 @@ describe('EstimateGridComponent', () => {
     component.mepGrid.dxGrid = <any>{
       instance: <any>{
         getRowIndexByKey: (key: string) => 1,
+        getSelectedRowsData: () => [expectedViewModel],
       },
     };
     component.gridOptions.onSelectionChanged(selectedRows);
