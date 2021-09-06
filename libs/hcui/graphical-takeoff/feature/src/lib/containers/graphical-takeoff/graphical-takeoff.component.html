@@ -95,7 +95,7 @@
 ></mep-takeoff-add-item>
 
 <mep-manage-work-breakdowns
-  *ngIf="!(featureProWBS$ | async )"
+  *ngIf="!(isfeatureProWbsEnabled$ | async )"
   class="manage-work-breakdowns"
   [isSliderOpened]="isManageWbsSliderOpened$ | async"
   [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"
@@ -108,7 +108,7 @@
 ></mep-takeoff-assembly-item-search>
 
 <mep-manage-extended-wbs
-  *ngIf="(featureProWBS$ | async )"
+  *ngIf="(isfeatureProWbsEnabled$ | async )"
   class="manage-extended-wbs"
   [isSliderOpened]="isManageWbsSliderOpened$ | async"
   [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"

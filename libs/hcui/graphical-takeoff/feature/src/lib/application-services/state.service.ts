@@ -53,7 +53,7 @@ export abstract class StateService {
   abstract isLineItemDescriptionUniqueError$: Observable<boolean>;
   abstract isCustomizeAssemblyEnabled$: Observable<boolean>;
   abstract isAssemblyDescriptionUniqueError$: Observable<boolean>;
-  abstract featureProWBS$: Observable<boolean>;
+  abstract isfeatureProWbsEnabled$: Observable<boolean>;
 
   abstract addCanvasCommand(command: CanvasCommand);
   abstract saveLineItem(estimateItem: EstimateLineItem, node: WbsNode, featureWbs: boolean);

@@ -40,7 +40,7 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
   isAssemblyItemSearchActive = false;
   isCustomizeAssemblyFeatureFlagEnabled$ = this.stateService.isCustomizeAssemblyEnabled$;
   isAssemblyDescriptionUniqueError$ = this.estimateTakeoffFacade.isAssemblyDescriptionUniqueError$;
-  featureProWBS$: Observable<boolean>;
+  isfeatureProWbsEnabled$: Observable<boolean>;
 
 
   constructor(
@@ -90,7 +90,7 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
         this.isAddTakeoffBusy = false;
       }
     });
-    this.featureProWBS$ = this.stateService.featureProWBS$;
+    this.isfeatureProWbsEnabled$ = this.stateService.isfeatureProWbsEnabled$;
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
