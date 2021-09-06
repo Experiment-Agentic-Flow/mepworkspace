@@ -35,8 +35,8 @@ export abstract class StateService {
   abstract isCustomizeAssemblyEnabled$: Observable<boolean>;
   abstract selectedDrawing$: Observable<Drawing>;
   abstract isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
+  abstract isfeatureProWbsEnabled$: Observable<boolean>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract toggleManageWbsSlider(isOpened: boolean);
   abstract toggleAttachmentsSlider(isOpened: boolean);
-  abstract featureProWBS$: Observable<boolean>;
 }

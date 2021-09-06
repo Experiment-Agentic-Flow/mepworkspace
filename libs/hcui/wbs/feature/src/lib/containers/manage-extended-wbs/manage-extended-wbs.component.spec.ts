@@ -1,4 +1,4 @@
-import { Directive, Input } from '@angular/core';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
@@ -10,11 +10,6 @@ import { MockDirective } from 'ng-mocks';
 import { ManageExtendedWbsComponent } from './manage-extended-wbs.component';
 
 describe('ManageExtendedWbsComponent', () => {
-  @Directive({ selector: '[cdkTrapFocus]' })
-  class CdkTrapFocusStubDirective {
-    @Input() cdkTrapFocus;
-  }
-
   let component: ManageExtendedWbsComponent;
   let fixture: ComponentFixture<ManageExtendedWbsComponent>;
 
@@ -29,7 +24,7 @@ describe('ManageExtendedWbsComponent', () => {
         ManageExtendedWbsComponent,
         SliderPanelComponent,
         MockDirective(SpinnerDirective),
-        CdkTrapFocusStubDirective,
+        MockDirective(CdkTrapFocus),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
