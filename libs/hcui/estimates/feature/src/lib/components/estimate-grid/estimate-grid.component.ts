@@ -123,8 +123,9 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
   editEstimate() {
     this.isNewEstimate = false;
+    this.selectedRows.next(this.mepGrid.dxGrid.instance.getSelectedRowsData());
     this.selectedRows.asObservable().subscribe((row) => {
-      this.estimateViewModel = row[0];
+      this.estimateViewModel = { ...row[0] };
     });
     this.isCreateEstimatePopUpVisible = true;
   }
