@@ -21,6 +21,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedDrawingsUiModule } from '@hcworkspace/shared/drawings/ui';
+import { DrawingSelectComponent } from './components/drawing-select/drawing-select.component';
 
 @NgModule({
   imports: [
@@ -47,8 +48,8 @@ import { SharedDrawingsUiModule } from '@hcworkspace/shared/drawings/ui';
     SharedUserInterfaceMepToolbarModule,
     SharedDrawingsUiModule
   ],
-  declarations: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingListItemComponent, DrawingTabComponent, FileUploadServerlessComponent, NewDrawingListComponent],
-  exports: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingTabComponent, FileUploadServerlessComponent, NewDrawingListComponent],
+  declarations: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingListItemComponent, DrawingTabComponent, FileUploadServerlessComponent, NewDrawingListComponent, DrawingSelectComponent],
+  exports: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingTabComponent, FileUploadServerlessComponent, NewDrawingListComponent,DrawingSelectComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

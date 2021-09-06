@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { RequestOptions, EstimateLineItemService, FilterOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { combineLatest, Observable } from 'rxjs';
-import { filter, take, takeWhile } from 'rxjs/operators';
+import { filter, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { StateService } from '../../application-services/state.service';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-takeoff-audit-trail',
@@ -58,7 +59,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   }
 
   onAuditTrailGridDuplicateRowClicked(item: EstimateLineItem) {
-    this.duplicateItem = item; 
+    this.duplicateItem = _.cloneDeep(item) ; 
     this.isDuplicateTakeoffPanelOpen = true;
   }
 

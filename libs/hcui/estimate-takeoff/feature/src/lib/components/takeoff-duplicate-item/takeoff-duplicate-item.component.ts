@@ -16,6 +16,7 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Input() duplicateItem: EstimateLineItem;
   @Input() topPosition: string;
+  @Input() hasGraphicalTakeoff: boolean=false;
 
   itemDetails: TakeoffItemBasicDetail;
   priceLabor: PriceLaborQuantity;
