@@ -1,9 +1,10 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffItemBasicDetail } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -22,6 +23,12 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   priceLabor: PriceLaborQuantity;
   currencySymbol$: Observable<string>;
   duplicateAuditTrailForm: FormGroup;
+  isWbsEnabled: boolean;
+  isManageWbsVisible = false;
+  wbsNodes$: Observable<WbsNode[]>;
+  selectedWbsNode$: Observable<WbsNode>;
+
+  private unsubscribe = new Subject();
 
   get quantity() {
     return this.duplicateAuditTrailForm.get('quantity');
@@ -46,6 +53,18 @@ export class TakeoffDuplicateItemComponent implements OnInit {
       'quantity',
       new FormControl(this.duplicateItem.quantity, [Validators.min(-9999999999.999), Validators.max(9999999999.999)])
     );
+
+    combineLatest([this.stateService.featureWBS$, this.stateService.isManageWbsSliderOpened$])
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe(([featureWBS, isManageWbsSliderOpen]) => {
+      this.isWbsEnabled = featureWBS;
+      this.duplicateAuditTrailForm.addControl('workBreakdown', new FormControl(null));
+
+      // Remove below wbs specific state as part of https://jira.trimble.tools/browse/HON-10808
+      this.isManageWbsVisible = isManageWbsSliderOpen;
+      this.wbsNodes$ = this.stateService.customerWbsNodes$;
+      this.selectedWbsNode$ = this.stateService.lastUsedNode$;
+    });
   }
 
   onCancelButtonClicked() {
@@ -91,5 +110,9 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     this.quantity.setValue(e.value);
     this.duplicateItem.quantity = e.value;
     this.mapItemPriceLabor(this.duplicateItem);
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
   }
 }

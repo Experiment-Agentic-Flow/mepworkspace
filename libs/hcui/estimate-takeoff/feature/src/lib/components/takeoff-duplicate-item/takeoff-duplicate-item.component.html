@@ -48,6 +48,16 @@
           <mep-drawing-select [(selectedDrawingId)]="duplicateItem.drawingId" [isDisabled]="!hasGraphicalTakeoff">
           </mep-drawing-select>
         </div>
+        <div class="wbs-list">
+        <mep-work-breakdown-selection
+          *ngIf="isWbsEnabled"
+          #workBreakdownSelection
+          [form]="duplicateAuditTrailForm"
+          [items]="wbsNodes$ | async"
+          [selectedItem]="selectedWbsNode$ | async"
+        >
+        </mep-work-breakdown-selection>
+      </div>
         <mep-pricing-labor
           [currencySymbol]="currencySymbol$ | async"
           [editable]="false"
