@@ -7,21 +7,21 @@ import {
   EditEstimateError,
   LoadEstimate,
   EstimateEdited,
-  EditEstimate,
   EstimateCreated,
   EstimateSelected,
   EstimateDuplicated,
   LoadEstimates,
   EstimateDeleted,
   ChangeLaborSavingStatus,
-  ClearSelectedEstimate
+  ClearSelectedEstimate,
+  EstimatesUpdated
 } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, draft } from '../models';
 import { LaborUnits, DuplicateEstimateViewModel } from './../models/estimate';
 import { Currency } from '@hcworkspace/utils-common';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 
 describe('Estimates Reducer', () => {
   const getEstimatesId = (it) => it['id'];
@@ -37,7 +37,8 @@ describe('Estimates Reducer', () => {
       estimateid: string,
       estimatorName: string,
       laborUnits: LaborUnits,
-      dueDate: Date
+      dueDate: Date,
+      workBreakdownTreeList?: WorkBreakdownTree
     ): Estimate => ({
       id,
       name: name || `name-${id}`,
@@ -90,6 +91,51 @@ describe('Estimates Reducer', () => {
       const selId: string = getEstimatesId(result.estimateList[1]);
 
       expect(result.loaded).toBe(true);
+      expect(result.estimateList.length).toBe(2);
+      expect(selId).toBe('PRODUCT-BBB');
+    });
+
+    it('should return set the list of updated Estimates', () => {
+      const estimates = [
+        createEstimates(
+          'PRODUCT-AAA',
+          'name',
+          false,
+          MeasurementSystem.UsScale,
+          'projectId',
+          'estimateid',
+          'estimatorname',
+          new Date(),
+          [
+            <WorkBreakdownTree>{
+              color: 'red',
+              id: 'treeId',
+              name: 'WorkBreakdwon',
+            },
+          ]
+        ),
+        createEstimates(
+          'PRODUCT-BBB',
+          'name',
+          false,
+          MeasurementSystem.MetricScale,
+          'projectId',
+          'estimateid',
+          'estimatorname',
+          new Date(),
+          [
+            <WorkBreakdownTree>{
+              color: 'red',
+              id: 'treeId',
+              name: 'WorkBreakdwon',
+            },
+          ]
+        ),
+      ];
+      const action = new EstimatesUpdated(estimates);
+      const result: EstimatesState = estimatesReducer(initialStateEst, action);
+      const selId: string = getEstimatesId(result.estimateList[1]);
+
       expect(result.estimateList.length).toBe(2);
       expect(selId).toBe('PRODUCT-BBB');
     });
