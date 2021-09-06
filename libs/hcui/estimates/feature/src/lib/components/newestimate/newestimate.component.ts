@@ -59,6 +59,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   preselectedContentLanguage = 'en';
   contentLanguages: ContentLanguage[] = [this.frenchContentLanguage, this.germanContentLanguage];
   isContentLanguageSelectionDisabled = false;
+  selectedProjectId = undefined;
 
   region: Region;
   industry: DiscriminatorIndustry;
@@ -196,6 +197,12 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
     this.localizationLanguage = translocoService.getActiveLang();
     locale(this.localizationLanguage);
+
+    this.estimateStateService.selectedProjectId$.pipe(
+      takeWhile(() => this.alive))
+    .subscribe((projectId) => {
+      this.selectedProjectId = projectId;
+    });
   }
 
   ngOnInit() {
@@ -343,6 +350,10 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         //multiple estimates can sometimes get created on a single create estimate
         //console.log('Form Submit New Estimate created temp log:' + this.estimateViewModel.name);
         this.estimateViewModel.status = draft;
+
+        if (this.selectedProjectId){
+          this.estimateViewModel.projectId = this.selectedProjectId;
+        }
 
         // Flag new estimates as "Version 2" to allow access to new graphical-takeoff and new estimate-takeoff features
         const isMechanicalNA =
