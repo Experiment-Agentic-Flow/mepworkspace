@@ -368,16 +368,6 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(component.itemForm.controls.workBreakdown).toBeTruthy();
   });
 
-  it('should not add wbs control', () => {
-    fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
-    component = fixture.componentInstance;
-    component.isFormSubmitted = false;
-    fixture.detectChanges();
-
-    expect(component.wbsNodes$).toEqual(undefined);
-    expect(component.itemForm.controls.workBreakdown).toBeFalsy();
-  });
-
   it('should update quantity and emit formUpdated on onQuantityEdited()', () => {
     const fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     const component = fixture.componentInstance;
@@ -501,58 +491,6 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.onFormSubmit();
 
     expect(component.selectedWbsNode).toEqual(expectedNode);
-    expect(onFormSubmitEventSpy).toHaveBeenCalledWith({ estimateItem: expectedItem, node: expectedNode });
-  });
-
-  it('onFormSubmit() should not set selectedWbsNode', () => {
-    const onFormSubmitEventSpy = spyOn(component.formSubmitEvent, 'emit');
-    component.initPriceLaborQuantity();
-    component.selectedEstimateId = '1234';
-
-    const expectedItem: EstimateLineItem = {
-      catalog: Catalog.Custom,
-      catalogNumber: 'catalogNumber',
-      itemDescription: 'description',
-      discountMultiplier: 1.0,
-      estimateId: component.selectedEstimateId,
-      id: null,
-      itemId: null,
-      itemType: 'itemType',
-      labor: 0,
-      laborTotal: undefined,
-      manufacturer: 'manufacturerTest',
-      material: 'materialTest',
-      netPrice: 0,
-      priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1',
-      priceTotal: undefined,
-      sizeString: '2x10x100',
-      sizes: ['2', '10', '100'],
-      unitPrice: 0,
-      quantity: 0,
-      wbsMetadata: {},
-      isAssembly: false,
-      measureType: undefined,
-    };
-
-    const expectedNode: WbsNode = { id: null, treeId: null, nodeName: null, forestId: null };
-    component.itemForm = new FormBuilder().group({
-      description: expectedItem.itemDescription,
-      catalogNumber: expectedItem.catalogNumber,
-      sizeOne: '2',
-      sizeTwo: '10',
-      sizeThree: '100',
-      itemType: expectedItem.itemType,
-      manufacturer: expectedItem.manufacturer,
-      material: expectedItem.material,
-      workBreakdown: null,
-    });
-
-    spyOnProperty(component.itemQuantity.quantityForm, 'valid').and.returnValue(true);
-
-    component.onFormSubmit();
-
-    expect(component.selectedWbsNode).toEqual(undefined);
     expect(onFormSubmitEventSpy).toHaveBeenCalledWith({ estimateItem: expectedItem, node: expectedNode });
   });
 

@@ -354,15 +354,6 @@ describe('TakeoffAddItemComponent', () => {
     expect(component.itemForm.controls.workBreakdown).toBeTruthy();
   });
 
-  it('should not add wbs control', () => {
-    fixture = TestBed.createComponent(TakeoffAddItemComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.wbsNodes).toEqual(undefined);
-    expect(component.itemForm.controls.workBreakdown).toBeFalsy();
-  });
-
   it('should add assemblyDescriptionFormControl control on form when isCustomizeAssemblyEnabled is true', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
