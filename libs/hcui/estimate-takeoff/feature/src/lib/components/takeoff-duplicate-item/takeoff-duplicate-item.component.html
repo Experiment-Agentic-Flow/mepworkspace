@@ -40,13 +40,19 @@
           >
           </dx-number-box>
           <div class="theme-input-error-message" *ngIf="quantity.invalid && (quantity.dirty || quantity.touched)">
-            <div id="duplicateQuantityValidationRangeError">{{ t('quantityValidationRangeMessage') }}</div>
+            <div id="duplicateQuantityValidationRangeError">
+              {{
+                quantity.errors.equalsZero
+                ? t('quantityZeroValidationMessage')
+                : t('quantityValidationRangeMessage')
+              }}
+            </div>
           </div>
         </div>
         <mep-pricing-labor
           [currencySymbol]="currencySymbol$ | async"
           [editable]="false"
-          [isTotalsCalculationsEnabled]="!duplicateItem?.isAssembly"
+          [isTotalsCalculationsEnabled]="true"
           [(priceLaborQuantity)]="priceLabor"
           [showPriceLaborUnitColumn]="!duplicateItem?.isAssembly"
         ></mep-pricing-labor>

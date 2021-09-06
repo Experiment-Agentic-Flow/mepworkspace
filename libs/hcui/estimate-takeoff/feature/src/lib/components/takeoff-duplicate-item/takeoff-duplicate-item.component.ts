@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffItemBasicDetail } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
@@ -25,9 +25,11 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   get quantity() {
     return this.duplicateAuditTrailForm.get('quantity');
   }
+
   get duplicateDisabled() {
     return this.duplicateAuditTrailForm.invalid || this.quantity.value === null;
   }
+
   constructor(private stateService: StateService, private formBuilder: FormBuilder) {
     this.duplicateAuditTrailForm = this.formBuilder.group({});
   }
@@ -43,8 +45,19 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     this.currencySymbol$ = this.stateService.currencySymbol$;
     this.duplicateAuditTrailForm.addControl(
       'quantity',
-      new FormControl(this.duplicateItem.quantity, [Validators.min(-9999999999.999), Validators.max(9999999999.999)])
+      new FormControl(this.duplicateItem.quantity, [
+        this.zeroQuantityValidator.bind(this),
+        Validators.min(-9999999999.999),
+        Validators.max(9999999999.999),
+      ])
     );
+  }
+
+  zeroQuantityValidator(control: AbstractControl) {
+    if (control.value === 0) {
+      return { equalsZero: true };
+    }
+    return null;
   }
 
   onCancelButtonClicked() {
@@ -71,6 +84,10 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   }
 
   private mapItemPriceLabor(item: EstimateLineItem) {
+    if (item.isAssembly) {
+      item.priceLaborUnit = 1;
+    }
+
     this.priceLabor = {
       price: {
         price: item.unitPrice,
