@@ -15,8 +15,7 @@ describe('ManageProjectComponent', () => {
 
   const projectsFacadeStub = <any>{
     connectLicenseId$: of("LIC_123456"),
-    createProjectStatus$: of(),
-    editProjectStatus$: of(),
+    projectStatus$: of(),
     createProject(){},
     editProject(){}
   };
@@ -229,9 +228,11 @@ describe('ManageProjectComponent', () => {
             projectDescription: "test description",
             endDate: "12/02/2021",
             startDate: "1/02/2021"
-          }
+          },
+          reset(){}
         };
         component.isFormSubmitted = true;
+        spyOn(component, "closePopUp").and.returnValue();
 
         component.onSubmit({});
 
@@ -260,7 +261,8 @@ describe('ManageProjectComponent', () => {
             projectDescription: "test description",
             endDate: endDate,
             startDate: startDate
-          }
+          },
+          reset(){}
         };
         component.isFormSubmitted = true;
 
@@ -280,9 +282,9 @@ describe('ManageProjectComponent', () => {
       it('should set form submitted status to false and call closePopup if the form is valid and createProjectStatus is returned as CreateProjectSuccess', () => {
         const projectsFacade = TestBed.inject(ProjectsFacade);
         spyOn(component, "getProject");
-        projectsFacade.createProjectStatus$ = of(ProjectStatus.CreateProjectSuccess);
+        projectsFacade.projectStatus$ = of(ProjectStatus.CreateProjectSuccess);
 
-        component.projectForm = <any>{ invalid: false };
+        component.projectForm = <any>{ invalid: false,reset(){} };
         component.isFormSubmitted = true;
 
         spyOn(component, "closePopUp").and.returnValue();
@@ -297,9 +299,9 @@ describe('ManageProjectComponent', () => {
       it('should not set form submitted status to false and call closePopup if the form is valid and createProjectStatus is returned as not CreateProjectSuccess', () => {
         const projectsFacade = TestBed.inject(ProjectsFacade);
         spyOn(component, "getProject");
-        projectsFacade.createProjectStatus$ = of(ProjectStatus.CreateProjectFailed);
+        projectsFacade.projectStatus$ = of(ProjectStatus.CreateProjectFailed);
 
-        component.projectForm = <any>{ invalid: false };
+        component.projectForm = <any>{ invalid: false ,reset(){}};
         component.isFormSubmitted = true;
 
         spyOn(component, "closePopUp").and.returnValue();
@@ -319,7 +321,7 @@ describe('ManageProjectComponent', () => {
       it('should get the data from the project form then call editProject', () => {
         const projectsFacade = TestBed.inject(ProjectsFacade);
         const editProjectSpy = spyOn(projectsFacade, "editProject");
-
+        spyOn(component, "closePopUp").and.returnValue();
         component.projectForm = <any>{
           invalid: false,
           value: {
@@ -328,7 +330,8 @@ describe('ManageProjectComponent', () => {
             projectDescription: "test description",
             endDate: "12/02/2021",
             startDate: "1/02/2021"
-          }
+          },
+          reset(){}
         };
         component.isFormSubmitted = true;
 
@@ -347,9 +350,9 @@ describe('ManageProjectComponent', () => {
       it('should set form submitted status to false and call closePopup if the form is valid and editProjectStatus is returned as EditProjectSuccess', () => {
         const projectsFacade = TestBed.inject(ProjectsFacade);
         spyOn(component, "getProject");
-        projectsFacade.editProjectStatus$ = of(ProjectStatus.EditProjectSuccess);
+        projectsFacade.projectStatus$ = of(ProjectStatus.EditProjectSuccess);
 
-        component.projectForm = <any>{ invalid: false };
+        component.projectForm = <any>{ invalid: false, reset(){} };
         component.isFormSubmitted = true;
 
         spyOn(component, "closePopUp").and.returnValue();
@@ -363,9 +366,9 @@ describe('ManageProjectComponent', () => {
       it('should not set form submitted status to false and call closePopup if the form is valid and editProjectStatus is returned as EditProjectFailed', () => {
         const projectsFacade = TestBed.inject(ProjectsFacade);
         spyOn(component, "getProject");
-        projectsFacade.editProjectStatus$ = of(ProjectStatus.EditProjectFailed);
+        projectsFacade.projectStatus$ = of(ProjectStatus.EditProjectFailed);
 
-        component.projectForm = <any>{ invalid: false };
+        component.projectForm = <any>{ invalid: false, reset(){} };
         component.isFormSubmitted = true;
 
         spyOn(component, "closePopUp").and.returnValue();

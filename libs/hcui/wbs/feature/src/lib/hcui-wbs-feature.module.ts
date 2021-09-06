@@ -7,6 +7,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { WbsExtendedSelectionComponent } from './components/wbs-extended-selection/wbs-extended-selection.component';
 
 @NgModule({
   imports: [
@@ -18,9 +19,7 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
     TranslocoModule,
     TranslocoLocaleModule.init(),
   ],
-  declarations: [
-    ManageWorkBreakdownsComponent
-  ],
-  exports: [ManageWorkBreakdownsComponent]
+  declarations: [ManageWorkBreakdownsComponent, WbsExtendedSelectionComponent],
+  exports: [ManageWorkBreakdownsComponent, WbsExtendedSelectionComponent],
 })
 export class HcuiWbsFeatureModule {}

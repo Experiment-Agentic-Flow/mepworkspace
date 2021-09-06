@@ -21,6 +21,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { filter, switchMap, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService implements OnDestroy {
@@ -42,6 +43,8 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   featureWBS$: Observable<boolean>;
   estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
+  selectedProjectId$: Observable<string>;
+
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
@@ -52,7 +55,8 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     private scheduleItemsFacade: ScheduleItemsFacade,
     private wbsFacade: WbsFacade,
     private drawingFacade:DrawingsFacade,
-    @Inject(ApplicationSettingsConfigService) appSettingsConfig: ApplicationSettingsConfig
+    @Inject(ApplicationSettingsConfigService) appSettingsConfig: ApplicationSettingsConfig,
+    private projectsFacade: ProjectsFacade
   ) {
     super();
     this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
@@ -71,6 +75,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.regionLocales = appSettingsConfig.regionLocales;
     this.featureWBS$ = licenseFacade.featureWBS$;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
+    this.selectedProjectId$ = this.projectsFacade.selectedProjectId$;
 
     this.estimateWbsReferenceTrees$ = this.licenseFacade.featureWBS$.pipe(
       filter((isWbsFeatureFlag) => isWbsFeatureFlag),
