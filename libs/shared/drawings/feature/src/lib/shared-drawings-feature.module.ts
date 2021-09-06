@@ -2,7 +2,19 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FileUploadComponent } from './components/file-upload/file-upload.component';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { DxFileUploaderModule, DxLoadIndicatorModule, DxTemplateModule, DxPopupModule, DxScrollViewModule, DxListModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxTooltipModule, DxCheckBoxModule, } from 'devextreme-angular';
+import {
+  DxFileUploaderModule,
+  DxLoadIndicatorModule,
+  DxTemplateModule,
+  DxPopupModule,
+  DxScrollViewModule,
+  DxListModule,
+  DxSelectBoxModule,
+  DxButtonModule,
+  DxTextBoxModule,
+  DxTooltipModule,
+  DxCheckBoxModule,
+} from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
 import { DrawingRotationComponent } from './components/drawing-rotation/drawing-rotation.component';
@@ -46,20 +58,43 @@ import { DrawingSelectComponent } from './components/drawing-select/drawing-sele
     DxDataGridModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
-    SharedDrawingsUiModule
+    SharedDrawingsUiModule,
   ],
-  declarations: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingListItemComponent, DrawingTabComponent, FileUploadServerlessComponent, NewDrawingListComponent, DrawingSelectComponent],
-  exports: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingTabComponent, FileUploadServerlessComponent, NewDrawingListComponent,DrawingSelectComponent],
+  declarations: [
+    DrawingScaleComponent,
+    DrawingRotationComponent,
+    FileUploadComponent,
+    DrawingListActionsComponent,
+    UniqueDrawingNameValidatorDirective,
+    DrawingListComponent,
+    DrawingListItemComponent,
+    DrawingTabComponent,
+    FileUploadServerlessComponent,
+    NewDrawingListComponent,
+    DrawingSelectComponent,
+  ],
+  exports: [
+    DrawingScaleComponent,
+    DrawingRotationComponent,
+    FileUploadComponent,
+    DrawingListActionsComponent,
+    UniqueDrawingNameValidatorDirective,
+    DrawingListComponent,
+    DrawingTabComponent,
+    FileUploadServerlessComponent,
+    NewDrawingListComponent,
+    DrawingSelectComponent,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useValue: {
         scope: scopeName,
-        loader: scopeLoader
+        loader: scopeLoader,
       },
-      multi: true
-    }
-  ]
+      multi: true,
+    },
+  ],
 })
 export class SharedDrawingsFeatureModule {
   static overrideTranslations(translation: any) {
