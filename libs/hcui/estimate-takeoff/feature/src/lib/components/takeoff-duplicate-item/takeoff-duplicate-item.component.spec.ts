@@ -10,7 +10,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { MockComponent, MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
@@ -151,7 +151,7 @@ describe('TakeoffDuplicateItemComponent', () => {
     });
   });
 
-  describe('Price / labor details', () => {
+  describe('Price / Labor details', () => {
     it('should display the price labor details of the item being duplicated', () => {
       fixture.componentInstance.isOpen = true;
       fixture.componentInstance.duplicateItem = <any>{
@@ -188,6 +188,30 @@ describe('TakeoffDuplicateItemComponent', () => {
         .componentInstance as PricingLaborComponent;
 
       expect(priceLaborComponent.currencySymbol).toEqual('$');
+    });
+  });
+
+  describe('zeroQuantityValidator', () => {
+    it('should return zero quantity error on control having a zero value', () => {
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      const component = fixture.componentInstance;
+      const control = new FormControl(null);
+      control.setValue(0);
+
+      const result = component.zeroQuantityValidator(control);
+
+      expect(result).toEqual({ equalsZero: true });
+    });
+
+    it('should not display zero quantity error on control having a non-zero value', () => {
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      const component = fixture.componentInstance;
+      const control = new FormControl(null);
+      control.setValue(1);
+
+      const result = component.zeroQuantityValidator(control);
+
+      expect(result).toEqual(null);
     });
   });
 
@@ -395,7 +419,7 @@ describe('TakeoffDuplicateItemComponent', () => {
   });
 
   describe('Price & Labor Recalculation', () => {
-    it('should enable the price and labor recalculation if item is not assembly', () => {
+    it('should enable the price and labor recalculation if item is not an assembly', () => {
       component.duplicateItem.isAssembly = false;
       fixture.detectChanges();
 
@@ -405,14 +429,14 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(priceLabor.isTotalsCalculationsEnabled).toBeTruthy();
     });
 
-    it('should not enable the price and labor recalculation if item is assembly', () => {
+    it('should enable the price and labor recalculation if item is an assembly', () => {
       component.duplicateItem.isAssembly = true;
       fixture.detectChanges();
 
       const priceLabor = fixture.debugElement
         .query(By.directive(PricingLaborComponent))
         .injector.get(PricingLaborComponent);
-      expect(priceLabor.isTotalsCalculationsEnabled).toBeFalsy();
+      expect(priceLabor.isTotalsCalculationsEnabled).toBeTruthy();
     });
   });
 
