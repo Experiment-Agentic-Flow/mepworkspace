@@ -47,6 +47,9 @@ describe('MenuEstimatesConfig', () => {
     get featureProjects$() {
       return EMPTY;
     },
+    get featureDistributorManagement$() {
+      return EMPTY;
+    },
   };
 
   const hideSystemsServiceStub = <any>{
@@ -183,7 +186,12 @@ describe('MenuEstimatesConfig', () => {
       },
       <any>{ selectedEstimate$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
       <any>{ allDrawings$: of([]) },
-      <any>{ featureScheduleItems$: of(false), featureProjectAttachments$: of(false), featureProjects$: of(false) },
+      <any>{
+        featureScheduleItems$: of(false),
+        featureProjectAttachments$: of(false),
+        featureProjects$: of(false),
+        featureDistributorManagement$: of(false),
+      },
       <any>{
         checkHideSystems() {
           return of(true);
@@ -276,6 +284,7 @@ describe('MenuEstimatesConfig', () => {
           return menuSummary;
         },
         myContent() {},
+        myDistributors() {},
         sites() {},
         contacts() {},
         prelims() {},
@@ -310,7 +319,12 @@ describe('MenuEstimatesConfig', () => {
       },
       <any>{ selectedEstimate$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
       <any>{ allDrawings$: of([]) },
-      <any>{ featureScheduleItems$: of(false), featureProjectAttachments$: of(false), featureProjects$: of(false) },
+      <any>{
+        featureScheduleItems$: of(false),
+        featureProjectAttachments$: of(false),
+        featureProjects$: of(false),
+        featureDistributorManagement$: of(false),
+      },
       <any>{
         checkHideSystems() {
           return of(true);
@@ -441,7 +455,12 @@ describe('MenuEstimatesConfig', () => {
       },
       <any>{ selectedEstimate$: of({ physicalDrawings: [], version: 2 }), estimateSetupUrlForEstimate$: of(undefined) },
       <any>{ allDrawings$: of([]) },
-      <any>{ featureScheduleItems$: of(false), featureProjectAttachments$: of(false), featureProjects$: of(false) },
+      <any>{
+        featureScheduleItems$: of(false),
+        featureProjectAttachments$: of(false),
+        featureProjects$: of(false),
+        featureDistributorManagement$: of(false),
+      },
       <any>{
         checkHideSystems() {
           return of(true);
@@ -579,7 +598,12 @@ describe('MenuEstimatesConfig', () => {
       },
       <any>{ selectedEstimate$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
       <any>{ allDrawings$: of([]) },
-      <any>{ featureScheduleItems$: of(false), featureProjectAttachments$: of(false), featureProjects$: of(false) },
+      <any>{
+        featureScheduleItems$: of(false),
+        featureProjectAttachments$: of(false),
+        featureProjects$: of(false),
+        featureDistributorManagement$: of(false),
+      },
       <any>{
         checkHideSystems() {
           return of(true);
@@ -714,7 +738,12 @@ describe('MenuEstimatesConfig', () => {
       },
       <any>{ selectedEstimate$: of({ physicalDrawings: [], version: 2 }), estimateSetupUrlForEstimate$: of(undefined) },
       <any>{ allDrawings$: of([{ isDigitalDrawing: true }]) },
-      <any>{ featureScheduleItems$: of(false), featureProjectAttachments$: of(false), featureProjects$: of(false) },
+      <any>{
+        featureScheduleItems$: of(false),
+        featureProjectAttachments$: of(false),
+        featureProjects$: of(false),
+        featureDistributorManagement$: of(false),
+      },
       <any>{
         checkHideSystems() {
           return of(false);
@@ -838,7 +867,12 @@ describe('MenuEstimatesConfig', () => {
       },
       <any>{ selectedEstimate$: of({ physicalDrawings: [], version: 2 }), estimateSetupUrlForEstimate$: of(undefined) },
       <any>{ allDrawings$: of([{ isDigitalDrawing: true }]) },
-      <any>{ featureScheduleItems$: of(false), featureProjectAttachments$: of(false), featureProjects$: of(false) },
+      <any>{
+        featureScheduleItems$: of(false),
+        featureProjectAttachments$: of(false),
+        featureProjects$: of(false),
+        featureDistributorManagement$: of(false),
+      },
       <any>{
         checkHideSystems() {
           return of(false);
@@ -963,7 +997,12 @@ describe('MenuEstimatesConfig', () => {
       },
       <any>{ selectedEstimate$: of({ physicalDrawings: [], version: 2 }), estimateSetupUrlForEstimate$: of(undefined) },
       <any>{ allDrawings$: of([{ isDigitalDrawing: false }]) },
-      <any>{ featureScheduleItems$: of(false), featureProjectAttachments$: of(false), featureProjects$: of(false) },
+      <any>{
+        featureScheduleItems$: of(false),
+        featureProjectAttachments$: of(false),
+        featureProjects$: of(false),
+        featureDistributorManagement$: of(false),
+      },
       <any>{
         checkHideSystems() {
           return of(false);
@@ -1088,7 +1127,12 @@ describe('MenuEstimatesConfig', () => {
       },
       <any>{ selectedEstimate$: of({ physicalDrawings: [], version: 2 }), estimateSetupUrlForEstimate$: of(undefined) },
       <any>{ allDrawings$: of([{ isDigitalDrawing: false }]) },
-      <any>{ featureScheduleItems$: of(false), featureProjectAttachments$: of(true), featureProjects$: of(false) },
+      <any>{
+        featureScheduleItems$: of(false),
+        featureProjectAttachments$: of(true),
+        featureProjects$: of(false),
+        featureDistributorManagement$: of(false),
+      },
       <any>{
         checkHideSystems() {
           return of(false);
@@ -1222,7 +1266,12 @@ describe('MenuEstimatesConfig', () => {
       },
       <any>{ selectedEstimate$: of({ physicalDrawings: [], version: 2 }), estimateSetupUrlForEstimate$: of(undefined) },
       <any>{ allDrawings$: of([{ isDigitalDrawing: false }]) },
-      <any>{ featureScheduleItems$: of(false), featureProjects$: of(true), featureProjectAttachments$: of(false) },
+      <any>{
+        featureScheduleItems$: of(false),
+        featureProjects$: of(true),
+        featureProjectAttachments$: of(false),
+        featureDistributorManagement$: of(false),
+      },
       <any>{
         checkHideSystems() {
           return of(false);
@@ -1237,5 +1286,156 @@ describe('MenuEstimatesConfig', () => {
 
     expect(emissions[0].menuTop.length).toEqual(9);
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
+  });
+
+  it('should include distributor management link when featureDistributorManagement$ is true', () => {
+    const subject = new MenuEstimatesConfig(
+      <any>{
+        estimates() {
+          const menuEstimates = new Menu();
+          menuEstimates.text = 'leftNavigation.estimates';
+          menuEstimates.link = '/estimates';
+          menuEstimates.icon = 'icon-estimates.svg';
+          menuEstimates.items = [];
+          menuEstimates.id = 'menuEstimates';
+          return menuEstimates;
+        },
+        projects() {
+          const menuProjects = new Menu();
+          menuProjects.text = 'leftNavigation.projects';
+          menuProjects.link = '/projects';
+          menuProjects.icon = 'icon-project.svg';
+          menuProjects.items = [];
+          menuProjects.id = 'menuProjects';
+          return menuProjects;
+        },
+        estimatesHome() {},
+        drawings() {
+          const menuDrawing = new Menu();
+          menuDrawing.text = 'leftNavigation.drawings';
+          menuDrawing.link = '/drawings';
+          menuDrawing.id = 'menuDrawings';
+          menuDrawing.icon = 'icon-drawings.svg';
+          menuDrawing.items = [];
+          return menuDrawing;
+        },
+        systems() {
+          const menuSystems = new Menu();
+          menuSystems.text = 'leftNavigation.systems';
+          menuSystems.link = '/systems';
+          menuSystems.id = 'menuSystems';
+          menuSystems.icon = 'icon-systems.svg';
+          menuSystems.items = [];
+          return menuSystems;
+        },
+        takeoff() {
+          const menuTakeoff = new Menu();
+          menuTakeoff.text = 'leftNavigation.takeoff';
+          menuTakeoff.link = '/takeoff';
+          menuTakeoff.id = 'menuTakeoff';
+          menuTakeoff.icon = 'icon-takeoff.svg';
+          menuTakeoff.items = [];
+          return menuTakeoff;
+        },
+        ticksheet() {
+          const menuTakeoff = new Menu();
+          menuTakeoff.text = 'leftNavigation.takeoff';
+          menuTakeoff.link = '/ticksheet';
+          menuTakeoff.id = 'menuTicksheet';
+          menuTakeoff.icon = 'icon-takeoff.svg';
+          menuTakeoff.items = [];
+          return menuTakeoff;
+        },
+        graphicalTakeoff() {
+          const menuTakeoff = new Menu();
+          menuTakeoff.text = 'leftNavigation.takeoff';
+          menuTakeoff.link = '/graphical-takeoff';
+          menuTakeoff.id = 'menuGraphicalTakeoff';
+          menuTakeoff.icon = 'icon-takeoff.svg';
+          menuTakeoff.items = [];
+          return menuTakeoff;
+        },
+        estimateTakeoff() {
+          const menuTakeoff = new Menu();
+          menuTakeoff.text = 'leftNavigation.takeoff';
+          menuTakeoff.link = '/estimate-takeoff/search';
+          menuTakeoff.id = 'menuEstimateTakeoff';
+          menuTakeoff.icon = 'icon-takeoff.svg';
+          menuTakeoff.items = [];
+          return menuTakeoff;
+        },
+        summary() {
+          const menuSummary = new Menu();
+          menuSummary.text = 'leftNavigation.summary';
+          menuSummary.link = '/summary';
+          menuSummary.id = 'menuSummary';
+          menuSummary.icon = 'icon-summary.svg';
+          menuSummary.items = [];
+          return menuSummary;
+        },
+        myContent() {},
+        myDistributors() {
+          const menuMyDistributors = new Menu();
+          menuMyDistributors.link = '/mydistributors';
+          menuMyDistributors.id = 'menuMyDistributors';
+          menuMyDistributors.icon = 'icon-mydistributors.svg';
+          menuMyDistributors.items = [];
+          return menuMyDistributors;
+        },
+        sites() {},
+        contacts() {},
+        prelims() {},
+        rentalEquipment() {},
+        subContractors() {},
+        finalPricing() {},
+        closeout() {
+          const menuCloseOut = new Menu();
+          menuCloseOut.text = 'leftNavigation.closeout';
+          menuCloseOut.link = '/closeout';
+          menuCloseOut.id = 'menuCloseout';
+          menuCloseOut.icon = 'icon-closeout.svg';
+          menuCloseOut.items = [];
+          return menuCloseOut;
+        },
+        attachments() {
+          const menuAttachments = new Menu();
+          menuAttachments.text = 'leftNavigation.attachments';
+          menuAttachments.link = '/attachments';
+          menuAttachments.icon = 'icon-attachments.svg';
+          menuAttachments.id = 'menuAttachments';
+          menuAttachments.items = [];
+          return menuAttachments;
+        },
+        separator() {
+          const menuSeparator = new Menu();
+          menuSeparator.isSeparator = true;
+          return menuSeparator;
+        },
+      },
+      <any>{
+        selectedEstimate$: of({ physicalDrawings: [], version: 2 }),
+        estimateSetupUrlForEstimate$: of(undefined),
+      },
+      <any>{ allDrawings$: of([{ isDigitalDrawing: false }]) },
+      <any>{
+        featureScheduleItems$: of(false),
+        featureProjects$: of(true),
+        featureProjectAttachments$: of(false),
+        featureDistributorManagement$: of(true),
+      },
+      <any>{
+        checkHideSystems() {
+          return of(false);
+        },
+      }
+    );
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    //expect(emissions[0].menuBottom.length).toEqual(3);
+    //expect(emissions[0].menuBottom[1].id).toEqual('menuMyDistributors');
   });
 });

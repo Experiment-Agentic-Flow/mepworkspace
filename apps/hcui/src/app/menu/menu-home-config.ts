@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { Menu } from './menu';
 import { MenuDefinition } from './menu-definition';
@@ -22,17 +22,28 @@ export class MenuHomeConfig {
       })
     );
 
-    this.menuOptions$ = projectsOrEstimatesLink$.pipe(
-      map(([projectOrEstimates]) => {
+    const distributorManagement$ = this.licenseFacade.featureDistributorManagement$.pipe(
+      map((featureDistributorManagement) => {
+        return featureDistributorManagement ? [this.menuDefinition.myDistributors()] : [];
+      })
+    );
+
+    this.menuOptions$ = combineLatest([projectsOrEstimatesLink$, distributorManagement$]).pipe(
+      map(([projectOrEstimates, distributorManagement]) => {
+        console.log('top');
         const menuTopItems: Menu[] = [].concat(projectOrEstimates);
 
-        const menuButtomItems: Menu[] = [];
-        menuButtomItems.push(this.menuDefinition.myContent());
-        menuButtomItems.push(this.menuDefinition.contacts());
+        const menuButtomItems: Menu[] = [].concat(
+          this.menuDefinition.myContent(),
+          distributorManagement,
+          this.menuDefinition.contacts(),
+        );
 
         const menuOptions = new MenuOptions();
         menuOptions.menuTop = menuTopItems;
         menuOptions.menuBottom = menuButtomItems;
+
+        console.dir(menuOptions);
 
         return menuOptions;
       })
