@@ -16,6 +16,8 @@ export class WorkspacePage {
   createWorkspaceScaleDropdown = element(by.id('createWorkspaceScaleInput'));
   createWorkspaceScaleDropdownOptions = element.all(by.css('[class="ng-option-label"]'));
   createWorkspaceSaveButton= element(by.id('createWorkspaceForm')).element(by.id('createWorkspaceSaveButton'));
+  createWorkspaceDistanceField= element(by.id('paneForm')).element(by.id('paneInput'));
+  createWorkspaceSetScaleButton= element(by.id('paneButtonContainer')).element(by.id('pane-button-primary'));
   
   public async SendKeysCreateWorkspaceNameField(workspaceName) {
     await this.EventHandler.sendKeys(workspaceName, this.createWorkspaceNameField);
@@ -31,5 +33,13 @@ export class WorkspacePage {
 
   public async ClickCreateWorkspaceSaveButton() {
     await this.EventHandler.Click(this.createWorkspaceSaveButton);
+  };
+
+  public async SendKeysCalibrateWorkspaceDistanceField(distance) {
+    await this.EventHandler.sendKeys(distance, this.createWorkspaceDistanceField);
+  };
+
+  public async ClickCalibrateWorkspaceSetScaleButton() {
+    await this.EventHandler.Click(this.createWorkspaceSetScaleButton);
   };
 } // end WorkspacePage
