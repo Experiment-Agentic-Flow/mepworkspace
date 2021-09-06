@@ -125,9 +125,9 @@ describe('WbsStateService', () => {
     expect(emit[0]).toEqual(false);
   });
 
-  it('should return estimateWbsTreeList$ from EstimatesFacade', () => {
+  it('should return wbsTreeList$ from EstimatesFacade', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimateWbsTreeList$ = of(<any>{});
+    estimatesFacade.wbsTreeList$ = of(<any>{});
 
     const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
 
