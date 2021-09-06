@@ -474,7 +474,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(drawingSelection.selectedDrawingId).toEqual('1243');
     });
 
-    it('should be disabled for a non graphical line item', () => {
+    it('should be disabled for a non graphical estimates', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       component = fixture.componentInstance;
       component.duplicateItem = { quantity: 1, drawingId: '1243' } as any;
@@ -487,7 +487,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(drawingSelection.isDisabled).toBeTruthy();
     });
 
-    it('should be enabled for graphical line item', () => {
+    it('should be enabled for graphical estimates', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       component = fixture.componentInstance;
       component.duplicateItem = { quantity: 1, drawingId: '1243' } as any;
@@ -508,7 +508,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       component.isOpen = true;
       component.hasGraphicalTakeoff = true;
       fixture.detectChanges();
-      
+
       const drawingSelection = fixture.debugElement
         .query(By.directive(DrawingSelectComponent))
         .injector.get(DrawingSelectComponent);

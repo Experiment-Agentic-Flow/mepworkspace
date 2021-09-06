@@ -229,7 +229,7 @@ describe('TakeoffAuditTrailComponent', () => {
       expect(component.duplicateItem).toBeUndefined();
     });
 
-    it('should open for a non graphical take off by default', () => {
+    it('should set hasGraphicalTakeoff=false for non-graphical ', () => {
       component = fixture.componentInstance;
 
       const auditTrailGrid = fixture.debugElement
@@ -238,7 +238,7 @@ describe('TakeoffAuditTrailComponent', () => {
       // Act
       auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ description: 'item-description' });
       fixture.detectChanges();
-      
+
       const duplicatePanel = fixture.debugElement
         .query(By.directive(TakeoffDuplicateItemComponent))
         .injector.get(TakeoffDuplicateItemComponent);
@@ -246,7 +246,7 @@ describe('TakeoffAuditTrailComponent', () => {
       expect(duplicatePanel.hasGraphicalTakeoff).toBeFalsy();
     });
 
-    it('should open with hasGraphicalTakeoff value set', () => {
+    it('should set hasGraphicalTakeoff=true for graphical estimates', () => {
       component = fixture.componentInstance;
       component.hasGraphicalTakeoff = true;
 

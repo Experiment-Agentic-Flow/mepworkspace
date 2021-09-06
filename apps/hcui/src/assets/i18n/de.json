@@ -110,12 +110,12 @@
       "submitByDate": "Termin für die Angebotseingabe",
       "industry": "Branche",
       "createdDate": "Erstellt am",
-      "createdBy":"Erstellt von",
+      "createdBy": "Erstellt von",
       "mechanical": "Gebäudetechnik",
       "electrical": "Elektro"
     },
-    "createEstimateError":"Voranschlag konnte nicht gespeichert werden",
-    "deleteEstimateError":"Offerte konnte nicht gelöscht werden"
+    "createEstimateError": "Voranschlag konnte nicht gespeichert werden",
+    "deleteEstimateError": "Offerte konnte nicht gelöscht werden"
   },
   "projects": {
     "create": "Erstellen",
@@ -848,7 +848,7 @@
       "quantity": "Menge",
       "quantityPlaceholder": "Menge eingeben",
       "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
-      "drawing":"Zeichnung"
+      "drawing": "Zeichnung"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",

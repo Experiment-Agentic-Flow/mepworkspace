@@ -30,6 +30,7 @@ describe('DrawingSelectComponent', () => {
       name: 'scale 3',
     },
   ] as any;
+
   beforeEach(async () => {
     drawingsFacadeStub = <any>{
       allDrawings$: of([]),
@@ -60,6 +61,7 @@ describe('DrawingSelectComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
   it('should set selected drawing on initial loading', () => {
     fixture = TestBed.createComponent(DrawingSelectComponent);
     component = fixture.componentInstance;
@@ -117,7 +119,7 @@ describe('DrawingSelectComponent', () => {
       expect(selectedDrawingChangedSpy).toHaveBeenCalledWith('id2');
     });
 
-    it('should set selectedDrawingId on selectedDrawingIdChange', () => {
+    it('should set selectedDrawingId', () => {
       component.drawings = [
         { id: 'id1', name: 'ABC' },
         { id: 'id2', name: 'abc' },
@@ -131,7 +133,7 @@ describe('DrawingSelectComponent', () => {
   });
 
   describe('handleDrawingSearch()', () => {
-    it('should set and call filterDrawings function', () => {
+    it('should set drawingSearchText and call filterDrawings function', () => {
       component.drawingSearchText = '';
       const searchSpy = spyOn(component, 'filterDrawings');
       const expected = 'search123';
@@ -155,7 +157,7 @@ describe('DrawingSelectComponent', () => {
       ]);
     });
 
-    it('should show nothing when no matches found', () => {
+    it('should show no items in the list when no matches found', () => {
       component.allDrawings = drawingList;
       const expected = 'id10';
       component.handleDrawingSearch(expected);
@@ -163,7 +165,7 @@ describe('DrawingSelectComponent', () => {
       expect(component.drawings).toEqual([]);
     });
 
-    it('should show nothing if drawings are empty', () => {
+    it('should show no items if drawings are empty', () => {
       component.allDrawings = [];
       const expected = 'abc';
       component.handleDrawingSearch(expected);
@@ -171,7 +173,7 @@ describe('DrawingSelectComponent', () => {
       expect(component.drawings).toEqual([]);
     });
 
-    it('should show no drawing on the top', () => {
+    it('should show no-drawing item always on the top', () => {
       component.allDrawings = [
         { id: 'id1', name: 'ABC' },
         { id: 'id2', name: 'abc' },
@@ -183,6 +185,7 @@ describe('DrawingSelectComponent', () => {
       expect(component.drawings[0]).toEqual({ id: 'id4', name: 'no drawing', order: 1000000 });
     });
   });
+
   describe('getScaleStringById()', () => {
     it('should return the scale name if the given string matches an id in the scales array', () => {
       component.allScales = scalesList;
