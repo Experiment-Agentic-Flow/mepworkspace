@@ -69,8 +69,10 @@
     "dateAndTime": "Estimate due date & time",
     "select": "Select",
     "measurementUnits": "Measurement Units",
-    "metricMeasurementUnits": "Metric (centimeters, meters)",
-    "imperialMeasurementUnits": "Imperial (feet, inches)",
+    "measurementUnitTypes":{
+      "MetricScale":"Metric (centimeters, meters)",
+      "UsScale":"Imperial (feet, inches)"
+    },
     "createEstimateButton": "Create estimate",
     "nameRequired": "Name is required",
     "saveEstimateButton": "Save estimate",

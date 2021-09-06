@@ -215,13 +215,4 @@ export class ManageEstimateComponent implements OnInit {
     this.estimateViewModel.industry = this.industry;
     this.estimateViewModel.region = this.region;
   }
-
-  getTranslationString(choice) {
-    switch (MeasurementSystem[choice]) {
-      case MeasurementSystem.MetricScale:
-        return 'estimates.metricMeasurementUnits';
-      case MeasurementSystem.UsScale:
-        return 'estimates.imperialMeasurementUnits';
-    }
-  }
 }

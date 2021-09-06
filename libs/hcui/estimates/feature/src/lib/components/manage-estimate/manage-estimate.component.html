@@ -115,7 +115,7 @@
               formControlName="measurementUnits"
               [checked]="selectedMeasuringUnit == choice"
             />
-            <label class="theme-radio-label" [for]="choice">{{ t(getTranslationString(choice)) }}</label>
+            <label class="theme-radio-label" [for]="choice">{{  t('estimates.measurementUnitTypes.'+choice) }}</label>
           </div>
         </div>
       </form>
