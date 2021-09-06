@@ -110,12 +110,12 @@
       "submitByDate": "Submit By Date",
       "industry": "Industry",
       "createdDate": "Created On",
-      "createdBy":"Created By",
+      "createdBy": "Created By",
       "mechanical": "Mechanical",
       "electrical": "Electrical"
     },
-    "createEstimateError":"Failed to save estimate",
-    "deleteEstimateError":"Failed to delete estimate"
+    "createEstimateError": "Failed to save estimate",
+    "deleteEstimateError": "Failed to delete estimate"
   },
   "projects": {
     "create": "Create",
@@ -846,7 +846,7 @@
       "quantity": "Quantity",
       "quantityPlaceholder": "Enter Quantity",
       "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
-      "drawing":"Drawing"
+      "drawing": "Drawing"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",

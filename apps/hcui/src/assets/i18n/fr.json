@@ -110,12 +110,12 @@
       "submitByDate": "Date d'échéance de l'offre",
       "industry": "Secteur industriel",
       "createdDate": "Créé le",
-      "createdBy":"Créé par",
+      "createdBy": "Créé par",
       "mechanical": "CVS",
       "electrical": "Électricité"
     },
-    "createEstimateError":"Erreur lors de l'enregistrement de l'offre",
-    "deleteEstimateError":"Erreur lors de la suppression de l'offre"
+    "createEstimateError": "Erreur lors de l'enregistrement de l'offre",
+    "deleteEstimateError": "Erreur lors de la suppression de l'offre"
   },
   "projects": {
     "create": "Créer",
@@ -847,7 +847,7 @@
       "quantity": "Quantité",
       "quantityPlaceholder": "Saisir la quantité",
       "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
-      "drawing":"Dessin"
+      "drawing": "Dessin"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",

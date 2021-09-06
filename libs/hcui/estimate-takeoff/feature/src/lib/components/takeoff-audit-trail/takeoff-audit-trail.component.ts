@@ -59,7 +59,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   }
 
   onAuditTrailGridDuplicateRowClicked(item: EstimateLineItem) {
-    this.duplicateItem = _.cloneDeep(item) ; 
+    this.duplicateItem = _.cloneDeep(item);
     this.isDuplicateTakeoffPanelOpen = true;
   }
 
@@ -68,7 +68,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       this.duplicateItem = undefined;
     }
   }
-  
+
   onShowAttachments(estimateLineItem) {
     // add logic to provide estimate line item data to slider panel
     this.stateService.toggleAttachmentsSlider(true);
