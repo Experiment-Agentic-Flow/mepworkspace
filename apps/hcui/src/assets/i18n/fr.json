@@ -69,8 +69,10 @@
     "dateAndTime": "Date limite pour la remise des offres",
     "select": "Sélectionner",
     "measurementUnits": "Unités de mesure",
-    "metricMeasurementUnits": "Métrique (centimètres, mètres)",
-    "imperialMeasurementUnits": "Impériale (pieds, pouces)",
+    "measurementUnitTypes":{
+      "MetricScale": "Métrique (centimètres, mètres)",
+      "UsScale": "Impériale (pieds, pouces)"
+    },
     "createEstimateButton": "Créer une offre",
     "nameRequired": "Le nom est requis",
     "saveEstimateButton": "Enregistrer l'offre",

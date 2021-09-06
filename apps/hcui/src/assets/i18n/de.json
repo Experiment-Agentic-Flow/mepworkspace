@@ -69,8 +69,10 @@
     "dateAndTime": "Eingabetermin",
     "select": "Auswählen",
     "measurementUnits": "Mengeneinheiten",
-    "metricMeasurementUnits": "Metrisch (Zentimeter, Meter)",
-    "imperialMeasurementUnits": "Imperial (Fuss, Zoll)",
+    "measurementUnitTypes":{
+      "MetricScale": "Metrisch (Zentimeter, Meter)",
+      "UsScale": "Imperial (Fuss, Zoll)"
+    },
     "nameRequired": "Name ist erforderlich",
     "createEstimateButton": "Offerte erstellen",
     "saveEstimateButton": "Offerte speichern",
