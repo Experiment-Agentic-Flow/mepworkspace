@@ -6,7 +6,7 @@
   (onShowing)="onShowing($event)"
 >
   <div *dxTemplate="let item of 'item'">
-    <div class="menu-item">
+    <div class="menu-item" [style] = "item.cssStyle">
       <span id="{{ item.id }}">{{ item.text }}</span>
     </div>
   </div>

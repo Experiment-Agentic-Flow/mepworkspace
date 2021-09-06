@@ -44,7 +44,7 @@
                     <ng-container *ngIf="(enableNewScales$ | async); then newScale; else oldScale">
                     </ng-container>
                     <ng-template #newScale >
-                      <span *ngIf="item.scaleId && item.scaleId != 'Not Set'" class="drawing-option-scale-value">
+                      <span class="drawing-option-scale-value" [class.no-scale]="!item?.scale">
                         {{ item?.scale?.name ||  t('drawingScale.noScale') }}
                       </span>
                     </ng-template>
