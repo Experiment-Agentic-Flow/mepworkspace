@@ -704,7 +704,7 @@
     "drawingScale": {
       "noScale": "Aucune échelle",
       "noScaleSet": "Aucune échelle définie",
-      "isometricScaleName": "[Not To Scale / Isometric]",
+      "isometricScaleName": "Pas à l'échelle",
       "meters": "Mètres",
       "feet": "Pieds"
     },
@@ -724,14 +724,14 @@
     "upload": "Télécharger",
     "uploadYourDrawingsModalTitle": "Télécharger vos dessins",
     "workspaceProperties": {
-      "createWorkspace": "[Create Workspace]",
+      "createWorkspace": "Créer l'espace de travail",
       "cancelButton": "Annuler",
       "saveButton": "Enregistrer",
       "nameLabel": "Nom",
       "namePlaceholder": "Entrer un nom",
       "nameRequired": "Le nom est requis",
       "scaleLabel": "Échelle",
-      "doNotAskAgainThisSession": "[Don't ask me again this session]"
+      "doNotAskAgainThisSession": "Ne plus me poser la question pendant cette session"
     },
     "deleteTakeoff": {
       "title": "Supprimer la sélection",
@@ -912,10 +912,10 @@
       "annotate": "Annoter",
       "nextSummary": "Suivant : Aperçu",
       "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations ou des saisies",
-      "polygon": "[Polygon]",
+      "polygon": "Polygone",
       "dimension": "Dimension",
-      "rectangleWorkspace": "[Rectangle Workspace]",
-      "polygonWorkspace": "[Polygon Workspace]",
+      "rectangleWorkspace": "Espace de travail rectangulaire",
+      "polygonWorkspace": "Espace de travail polygone",
       "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",
@@ -1155,18 +1155,18 @@
     "cancelRun": "Annuler l'exécution",
     "perimeter": "Périmètre",
     "area": "Zone",
-    "rectangleWorkspaceLabel": "[Workspace]",
-    "polygonWorkspaceLabel": "[Polygon Workspace]",
+    "rectangleWorkspaceLabel": "Espace de travail",
+    "polygonWorkspaceLabel": "Espace de travail polygone",
     "calibratedScaleName": "[Calibrated]",
     "stickyNoteText": "Entrer votre note",
     "copy-paste": {
       "rulesWarningMessages": {
-        "selectMinimumTwoPoints": "[You should select minimum 2 points.]",
-        "notSelectMultiPagePoints": "[You should not include in selection the multi-page run points.]",
-        "copyNotSupportedForSelectedAnnotations": "[Copy is not supported for the selected annotation(s).]",
-        "cannotPasteOnDrawingWithInvalidScale": "[Cannot paste on a drawing with an invalid scale.]]",
-        "cannotPasteOnDrawingWithIsometricScale": "[Cannot paste this annotation on a drawing with an isometric scale / not to scale.]",
-        "cannotPasteIsometricAnnotationOnScaledDrawing": "[Cannot paste this annotation on a scaled drawing.]"
+        "selectMinimumTwoPoints": "Vous devez sélectionner au moins 2 points",
+        "notSelectMultiPagePoints": "Vous ne devez pas inclure dans la sélection les points d'exécution multi-pages",
+        "copyNotSupportedForSelectedAnnotations": "La copie n'est pas prise en charge pour la ou les annotations sélectionnées",
+        "cannotPasteOnDrawingWithInvalidScale": "Impossible de coller sur un dessin dont l'échelle n'est pas valide",
+        "cannotPasteOnDrawingWithIsometricScale": "Impossible de coller cette annotation sur un dessin dont l'échelle est isométrique / pas à l'échelle",
+        "cannotPasteIsometricAnnotationOnScaledDrawing": "Impossible de coller cette annotation sur un dessin à l'échelle"
       }
     }
   },
