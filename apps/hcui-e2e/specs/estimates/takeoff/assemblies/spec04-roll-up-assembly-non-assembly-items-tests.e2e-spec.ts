@@ -83,7 +83,7 @@ describe('Full screen takeoff, Roll up assembly and non-assembly item tests', ()
 
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
+            await new EstimatesHelper().DeleteEstimate();
         })
     })
 })

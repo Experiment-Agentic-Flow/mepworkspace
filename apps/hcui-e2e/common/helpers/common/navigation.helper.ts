@@ -48,7 +48,7 @@ export class NavigationHelper {
 
   public async CreateEstimate(email?: string, password?: string, region?: string, industry?: string) {
     region == null ? await this.Estimates() : await this.EstimatesViaRegion(email, password, region, industry);
-    await this.EstimatesPage.ClickCreateYourFirstEstimateButton();
+    await this.EstimatesPage.ClickCreateEstimateButton();
   }
 
   public async EditEstimate(estimateName: string) {

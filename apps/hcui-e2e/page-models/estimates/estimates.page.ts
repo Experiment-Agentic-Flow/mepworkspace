@@ -1,7 +1,15 @@
 import { browser, by, element, ElementFinder } from 'protractor/built';
 import { EventHandler } from '../../common/handlers/event-handler';
 import { BrowserWaitHelper } from '../../common/helpers/common/browser-wait.helper';
+import { CommonGridsPage } from '../common/common-grids.page';
 import { CreateEstimatePage } from './create-estimate.page';
+import { EstimatesGridCommonColumns, EstimatesGridSwissColumns, EstimatesGridUKColumns, EstimatesGridUSElectricalColumns, EstimatesGridUSMechanicalColumns } from './estimates-grid.columns';
+
+export class EstimatesGrid extends CommonGridsPage {
+  constructor(gridId: string, columns: {}) {
+      super(gridId, columns);
+  }
+}
 
 export class EstimatesPage {
   constructor() {
@@ -9,14 +17,34 @@ export class EstimatesPage {
     this.EventHandler = new EventHandler();
   }
 
+  get grid(): EstimatesGrid {
+    return new EstimatesGrid('estimateGrid', EstimatesGridCommonColumns);
+}
+
+get gridSwiss(): EstimatesGrid {
+    return new EstimatesGrid('estimateGrid', EstimatesGridSwissColumns);
+  }
+
+  get gridUK(): EstimatesGrid {
+    return new EstimatesGrid('estimateGrid', EstimatesGridUKColumns);
+  }
+
+  get gridUSElectrical(): EstimatesGrid {
+    return new EstimatesGrid('estimateGrid', EstimatesGridUSElectricalColumns);
+  }
+
+  get gridUSMechanical(): EstimatesGrid {
+    return new EstimatesGrid('estimateGrid', EstimatesGridUSMechanicalColumns);
+  }
+
   BrowserWaitHelper: BrowserWaitHelper;
   EventHandler: EventHandler;
 
   AllDrawingNames = element.all(by.css('[data-test="estimate-name"]'));
-  AreYouSureDeleteButton = element(by.css('[aria-label="Delete"]'));
-  CreateEstimateButton = element(by.id('estimate-create-button'));
-  CreateYourFirstEstimateButton = element(by.id('btnCreateEstimate'));
-  DeleteButton = element.all(by.id('deleteEstimateKebabMenu'));
+  AreYouSureDeleteButton = element(by.id('modalSubmit'));
+  CreateEstimateButton = element(by.id('createButton'));
+  CreateYourFirstEstimateButton = element(by.id('createButton'));
+  DeleteButton = element(by.id('deleteButton'));
   EditButton = element(by.css('[data-test="estimate-edit"]'));
   ElipsisIcon = element.all(by.id('dropdownMenuLink'));
   EstimateName = element(by.id('estimate-name-header'));
@@ -46,7 +74,7 @@ export class EstimatesPage {
   }
 
   public async ClickDeleteButton() {
-    await this.EventHandler.Click(this.DeleteButton, 0);
+    await this.EventHandler.Click(this.DeleteButton);
   }
 
   public async ClickAreYouSureDeleteButton() {
@@ -58,7 +86,7 @@ export class EstimatesPage {
   }
 
   public async IsCreateYourFirstEstimateButtonDisplayed() {
-    return await this.CreateYourFirstEstimateButton.isDisplayed().then(
+    return await this.CreateEstimateButton.isDisplayed().then(
       () => {
         return true;
       },
