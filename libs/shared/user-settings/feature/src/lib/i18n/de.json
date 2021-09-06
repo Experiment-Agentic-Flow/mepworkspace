@@ -1,24 +1,24 @@
 {
-  "settings": "[Settings]",
+  "settings": "Einstellungen",
   "scales": "Massstäbe",
   "canvasSettings": {
-    "userSettings": "[User Settings]",
-    "verticalLength": "[Vertical Length]",
-    "elevation": "[Elevation]",
-    "adder": "[Adder]",
-    "adderValue": "[Adder Value]",
-    "showOnCanvas": "[Show On Drawing]",
+    "userSettings": "Benutzereinstellungen",
+    "verticalLength": "Vertikale Länge",
+    "elevation": "Höhe",
+    "adder": "Addierer",
+    "adderValue": "Addiererwert",
+    "showOnCanvas": "Auf Zeichnung zeigen",
     "verticalLengthRequired": "[Vertical Length is required]",
-    "adderValueRequired": "[Adder Value is required]",
+    "adderValueRequired": "Addiererwert ist erforderlich",
     "showOnCanvasRequired": "[Show On Drawing is required]",
     "adderValueValidation": "[Adder value muss eine Zahl grösser oder gleich 0 sein]",
-    "saveUserAppSettingsSuccess": "[Saved successfully]",
-    "saveUserAppSettingsError": "[Failed to save user app settings]"
+    "saveUserAppSettingsSuccess": "Erfolgreich gespeichert",
+    "saveUserAppSettingsError": "Speichern der Benutzer-App-Einstellungen ist fehlgeschlagen"
   },
   "polarSettings": {
-    "polarSettings": "[Polar Settings]",
-    "polarAngles": "[Polar Angles]",
-    "polarCountEnabled": "[Turn Polar Mode off while counting]",
+    "polarSettings": "Polar-Einstellungen",
+    "polarAngles": "Polarwinkel",
+    "polarCountEnabled": "Schalten Sie den Polar-Modus während des Zählens aus",
     "only": "[only]"
   },
   "symbolPoints": {
