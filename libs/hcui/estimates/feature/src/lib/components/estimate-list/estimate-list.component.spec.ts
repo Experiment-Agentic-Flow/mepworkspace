@@ -208,17 +208,6 @@ describe('ViewComponent', () => {
     expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should not call resetLastUserWbsNode() when onEstimateDuplicate() is called', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
-
-    const estimate = <any>{ duplicate: true, originalId: '12', user: 'user' };
-
-    component.onEstimateDuplicate(estimate);
-
-    expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(0);
-  });
-
   it('should call resetLastUserWbsNode() when selectEstimate() is called', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
@@ -230,14 +219,6 @@ describe('ViewComponent', () => {
     expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should not call resetLastUserWbsNode() when selectEstimate() is called', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
-
-    component.selectEstimate('1');
-    expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(0);
-  });
-
   it('should call resetLastUserWbsNode() when createEstimate() is called', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
@@ -247,14 +228,6 @@ describe('ViewComponent', () => {
 
     subject.createEstimate();
     expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('should not call resetLastUserWbsNode() when createEstimate() is called', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
-
-    component.createEstimate();
-    expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(0);
   });
 
   it('should set popup visible and popupVisibleEdit to false when onEstimateSaveCanceled() is called', () => {

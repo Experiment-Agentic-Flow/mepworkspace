@@ -342,33 +342,6 @@ describe('EstimateGridComponent', () => {
       expect(selectEstimateSpy).toHaveBeenCalledWith(expectedEstimateid);
       expect(stateService.resetLastUserWbsNode).toHaveBeenCalled();
     });
-
-    it('should select an estimate when user double clicks and not call resetLastUserWbsNode()', () => {
-      const expectedEstimateid = 'testId';
-      const fakeEvent = { data: { id: expectedEstimateid } };
-
-      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
-      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
-      const selectEstimateSpy = spyOn(estimatesFacade, 'selectEstimate').and.callFake(() => {});
-
-      const stateService: StateService = TestBed.inject(StateService);
-      const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
-      const resetUnassignedScheduleItemsSpy = spyOn(
-        stateService,
-        'resetUnassignedScheduleItems'
-      ).and.callFake(() => {});
-
-      const fixture = TestBed.createComponent(EstimateGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.onRowDblClick(fakeEvent);
-
-      expect(resetUnassignedScheduleItemsSpy).toHaveBeenCalled();
-      expect(selectEstimateSpy).toHaveBeenCalledWith(expectedEstimateid);
-      expect(resetLastUserWbsNodeSpy).not.toHaveBeenCalledWith();
-    });
   });
 
   describe('onToolbarPreparing', () => {
