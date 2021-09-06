@@ -168,6 +168,8 @@ describe('ReducerTests', () => {
 
   it('PollDistributionSuccess reducer test', () => {
     // Arrange
+    const validSelection = true;
+    const spinnerVisible = false;
     const progressStatus = 'Canceled';
     const action = statusActions.PollDistributionCanceled();
 
@@ -175,6 +177,8 @@ describe('ReducerTests', () => {
     const newState = hangersReducer(initialHangersState, action);
 
     // Assert
+    expect(newState.validSelection).toBe(validSelection);
+    expect(newState.spinnerVisible).toBe(spinnerVisible);
     expect(newState.progressStatus).toBe(progressStatus);
   });
 
@@ -195,6 +199,7 @@ describe('ReducerTests', () => {
   it('ApplyModelFinished reducer test', () => {
     // Arrange
     const spinnerLabel = 'Dummy-spinnerLabel';
+    const validSelection = true;
     const spinnerVisible = true;
     const action = applyModelActions.ApplyModelFinished({ spinnerLabel: spinnerLabel, spinnerVisible: spinnerVisible });
 
@@ -202,6 +207,7 @@ describe('ReducerTests', () => {
     const newState = hangersReducer(initialHangersState, action);
 
     // Assert
+    expect(newState.validSelection).toBe(spinnerVisible);
     expect(newState.spinnerLabel).toBe(spinnerLabel);
     expect(newState.spinnerVisible).toBe(spinnerVisible);
   });
