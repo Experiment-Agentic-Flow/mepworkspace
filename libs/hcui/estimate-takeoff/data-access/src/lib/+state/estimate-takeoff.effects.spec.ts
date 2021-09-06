@@ -529,16 +529,5 @@ describe('EstimateTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.cacheLineItemToCreate({ lineItem: <any>{}, node: <any>{} }));
     });
-
-    it('should dispatch createLineItem action', () => {
-      actions$.next(EstimateTakeoffActions.saveLineItem({ node: <any>{}, estimateItem: <any>{} }));
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.saveLineItem$.subscribe((result) => emits.push(result));
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.createLineItem({ item: <any>{} }));
-    });
   });
 });

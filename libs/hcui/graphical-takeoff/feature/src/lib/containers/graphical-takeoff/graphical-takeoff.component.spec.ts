@@ -1650,17 +1650,6 @@ describe('GraphicalTakeoffComponent', () => {
     expect(emit[0]).toEqual(<WbsNode[]>{});
   });
 
-  it('should set wbsNodes$ to EMPTY', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.lastUsedNode$ = of(null);
-
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.wbsNodes$).toBe(EMPTY);
-  });
-
   it('should set selectedWbsNode$ with lastUsedNode$', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const wbsNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
@@ -2091,7 +2080,7 @@ describe('GraphicalTakeoffComponent', () => {
         component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any>{} });
         fixture.detectChanges();
 
-        expect(saveLineItemSpy).toHaveBeenCalledWith(updatedLineItem, {}, true);
+        expect(saveLineItemSpy).toHaveBeenCalledWith(updatedLineItem, {});
       });
     });
 
@@ -2157,6 +2146,7 @@ describe('GraphicalTakeoffComponent', () => {
   describe('handleEstimateLineItemFormSubmitted', () => {
     it('should allow for currentAnnotation being null', () => {
       const stateService: StateService = TestBed.inject(StateService);
+
       const mockEstimateLineItem = <any>{
         id: 'estimate-item-id',
         itemDescription: 'Item',
@@ -2182,7 +2172,7 @@ describe('GraphicalTakeoffComponent', () => {
       component.handleEstimateLineItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: mockWbsNode });
 
       expect(commitTakeoffSpy).toHaveBeenCalled();
-      expect(saveLineItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode, true);
+      expect(saveLineItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode);
       expect(mockEstimateLineItem.annotationGroupId).toBeNull();
     });
 
@@ -2213,7 +2203,7 @@ describe('GraphicalTakeoffComponent', () => {
       component.handleEstimateLineItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: mockWbsNode });
 
       expect(commitTakeoffSpy).toHaveBeenCalled();
-      expect(saveLineItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode, true);
+      expect(saveLineItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode);
       expect(mockEstimateLineItem.annotationGroupId).toEqual('new-annotation-group-id');
     });
   });

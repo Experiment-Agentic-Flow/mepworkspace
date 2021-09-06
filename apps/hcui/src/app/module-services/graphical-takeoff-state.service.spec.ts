@@ -221,9 +221,9 @@ describe('GraphicalTakeoffStateService', () => {
     const wbsNode = <WbsNode>{ id: 'node123', nodeName: 'Level x', treeId: 'tree11', forestId: 'forest22' };
     const estimateItem = <EstimateLineItem>{ estimateId: '123', wbsMetadata: {} };
 
-    subject.saveLineItem(estimateItem, wbsNode, true);
+    subject.saveLineItem(estimateItem, wbsNode);
 
-    expect(saveLineItemSpy).toHaveBeenCalledWith(estimateItem, wbsNode, true);
+    expect(saveLineItemSpy).toHaveBeenCalledWith(estimateItem, wbsNode);
   });
 
   it('should set lastUsedNode$ with the lastUsedNode$ from WbsFacade', () => {

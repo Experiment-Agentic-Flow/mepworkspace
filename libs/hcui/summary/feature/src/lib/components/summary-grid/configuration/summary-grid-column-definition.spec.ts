@@ -260,7 +260,7 @@ describe('SummaryGridColumnDefinition', () => {
           dataField: 'workBreakdown1',
           visible: false,
           allowFiltering: true,
-          allowGrouping: false,
+          allowGrouping: true,
         },
       },
       {

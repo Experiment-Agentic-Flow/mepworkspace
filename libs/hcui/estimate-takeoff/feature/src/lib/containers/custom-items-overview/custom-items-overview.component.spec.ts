@@ -746,10 +746,8 @@ describe('CustomItemsOverviewComponent', () => {
 
   describe('featureWBS', () => {
     let fixture: ComponentFixture<CustomItemsOverviewComponent>;
-    let featureWBSSubject: Subject<boolean>;
 
     beforeEach(() => {
-      featureWBSSubject = new Subject();
       const stateService = TestBed.inject(StateService);
       stateService.customerWbsNodes$ = of([<WbsNode>{ id: 'nodeId-1' }, <WbsNode>{ id: 'nodeId-2' }]);
       stateService.lastUsedNode$ = of(<WbsNode>{ id: 'nodeId-1' });
@@ -760,8 +758,7 @@ describe('CustomItemsOverviewComponent', () => {
       };
     });
 
-    it('should load the wbs details to the create custom item slider if wbs feature is enabled', () => {
-      featureWBSSubject.next(true);
+    it('should load the wbs details to the create custom item slider', () => {
       fixture.detectChanges();
 
       const createCustomItemSlider = fixture.debugElement
@@ -771,35 +768,6 @@ describe('CustomItemsOverviewComponent', () => {
       createCustomItemSlider.wbsNodes$.subscribe((wbsNodes) => (emit = wbsNodes));
       expect(emit).toEqual([<WbsNode>{ id: 'nodeId-1' }, <WbsNode>{ id: 'nodeId-2' }]);
       expect(createCustomItemSlider.selectedWbsNode).toEqual(<WbsNode>{ id: 'nodeId-1' });
-    });
-
-    it('should not load the wbs details to the create custom item slider if wbs feature is not enabled', () => {
-      featureWBSSubject.next(false);
-      fixture.detectChanges();
-
-      const createCustomItemSlider = fixture.debugElement
-        .query(By.directive(TakeoffAddCustomItemComponent))
-        .injector.get(TakeoffAddCustomItemComponent);
-      let emit: WbsNode[];
-      createCustomItemSlider.wbsNodes$.subscribe((wbsNodes) => (emit = wbsNodes));
-      expect(emit).toBeUndefined();
-      expect(createCustomItemSlider.selectedWbsNode).toBeNull();
-    });
-
-    it('should take feature wbs value only one from the stream', () => {
-      featureWBSSubject.next(false);
-      fixture.detectChanges();
-
-      featureWBSSubject.next(true);
-      fixture.detectChanges();
-
-      const createCustomItemSlider = fixture.debugElement
-        .query(By.directive(TakeoffAddCustomItemComponent))
-        .injector.get(TakeoffAddCustomItemComponent);
-      let emit: WbsNode[];
-      createCustomItemSlider.wbsNodes$.subscribe((wbsNodes) => (emit = wbsNodes));
-      expect(emit).toBeUndefined();
-      expect(createCustomItemSlider.selectedWbsNode).toBeNull();
     });
   });
 

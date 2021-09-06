@@ -212,22 +212,6 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     expect(selectedNodeResult[0]).toEqual(wbsNode);
   });
 
-  it('should set wbsNodes$ and selectedWbsNode$ to EMPTY', () => {
-    const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
-    const component = fixture.componentInstance;
-
-    component.selectedEstimateId$ = of('123');
-    component.accessToken$ = of('1234567890');
-    component.isEstimateItemCreated$ = of();
-    component.isEstimateItemError$ = of();
-    component.isCustomItemSubmitted = false;
-
-    fixture.detectChanges();
-
-    expect(component.wbsNodes$).toBe(EMPTY);
-    expect(component.selectedWbsNode$).toBe(EMPTY);
-  });
-
   it('should reload the grid, clear the form and stop the spinner only when a custom item is created', () => {
     const stateService: StateService = TestBed.inject(StateService);
 

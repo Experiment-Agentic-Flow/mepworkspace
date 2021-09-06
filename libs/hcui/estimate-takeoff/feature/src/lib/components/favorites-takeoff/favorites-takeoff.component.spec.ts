@@ -395,17 +395,6 @@ describe('FavoritesTakeoffComponent', () => {
     expect(emit[0]).toEqual(<WbsNode[]>[wbsNode]);
   });
 
-  it('should set wbsNodes$ to EMPTY', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.lastUsedNode$ = of(null);
-
-    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.wbsNodes$).toBe(EMPTY);
-  });
-
   it('onEstimateLineItemSubmitted() should call saveLineItem()', () => {
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const saveLineItemSpy = spyOn(estimateTakeoffFacade, 'saveLineItem');
@@ -420,7 +409,7 @@ describe('FavoritesTakeoffComponent', () => {
 
     component.onEstimateLineItemSubmitted(eventOject);
 
-    expect(saveLineItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node, true);
+    expect(saveLineItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node);
   });
 
   it('should set selectedWbsNode$ with lastUsedNode$', () => {
@@ -436,16 +425,6 @@ describe('FavoritesTakeoffComponent', () => {
     component.selectedWbsNode$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(wbsNode);
-  });
-
-  it('should set selectedWbsNode$ to EMPTY', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-
-    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.selectedWbsNode$).toBe(EMPTY);
   });
 
   it('should update state when the takeoff quantity is updated by the user inputting a quantity', () => {

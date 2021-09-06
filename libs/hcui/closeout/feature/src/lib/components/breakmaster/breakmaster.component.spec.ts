@@ -43,6 +43,9 @@ describe('BreakmasterComponent', () => {
       updateWbsBreakdowns() {},
     };
 
+    const closeoutStateService: CloseoutStateService = <any>{
+    };
+
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [
@@ -57,6 +60,7 @@ describe('BreakmasterComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+        { provide: CloseoutStateService, useFactory: () => closeoutStateService },
       ],
     }).compileComponents();
   });
