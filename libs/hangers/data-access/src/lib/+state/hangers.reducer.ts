@@ -95,6 +95,7 @@ const reducerHangers = createReducer(
     return {
       ...state,
       validSelection: true,
+      spinnerVisible: false,
       progressStatus: 'Canceled',
     };
   }),
