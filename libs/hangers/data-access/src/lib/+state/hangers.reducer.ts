@@ -67,6 +67,12 @@ export class HangersOptions {
 
 const reducerHangers = createReducer(
   initialHangersState,
+  on(HangersInitializeActions.InitDistribution, (state) => {
+    return {
+      ...state,
+      validSelection: false, //disable place button
+    };
+  }),
   on(HangersInitializeActions.InitDistributionSuccess, (state, { distributionKey }) => {
     return {
       ...state,
@@ -88,6 +94,7 @@ const reducerHangers = createReducer(
   on(HangersStatusActions.PollDistributionCanceled, (state) => {
     return {
       ...state,
+      validSelection: true,
       progressStatus: 'Canceled',
     };
   }),
@@ -113,6 +120,7 @@ const reducerHangers = createReducer(
   on(HangersApplyModelActions.ApplyModelFinished, (state, { spinnerLabel, spinnerVisible }) => {
     return {
       ...state,
+      validSelection: true,
       spinnerLabel: spinnerLabel,
       spinnerVisible: spinnerVisible,
     };
