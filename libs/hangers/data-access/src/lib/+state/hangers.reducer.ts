@@ -30,6 +30,7 @@ export interface HangersState {
   validSelection: boolean;
   spinnerLabel: string;
   spinnerVisible: boolean;
+  warningVisible: boolean;
 }
 
 export interface HangersPartialState {
@@ -57,6 +58,7 @@ export const initialHangersState: HangersState = {
   validSelection: false,
   spinnerLabel: '',
   spinnerVisible: false,
+  warningVisible: false,
 };
 
 export class HangersOptions {

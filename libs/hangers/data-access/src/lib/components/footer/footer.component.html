@@ -24,10 +24,10 @@
     </div>
     <p class="text">{{spinnerLabel}}</p>
   </div>
-  <div>
+  <div *ngIf="warningVisible" class="warning-container">
     <div>
-      <span>&#9888;</span>
+      <img src="assets/images/warning.svg" />
     </div>
-    <p class="text">Unable to process selection</p>
+    <p class="text text-warning">Unable to process selection</p>
   </div>
 </div>
