@@ -10,6 +10,18 @@ import * as applyModelActions from './hangers-apply-model.actions';
 import { Table } from '../models/table.model';
 
 describe('ReducerTests', () => {
+  it('InitDistribution reducer test', () => {
+    // Arrange
+    const expectedValidSelection = false;
+    const action = initActions.InitDistribution();
+
+    // Act
+    const newState = hangersReducer(initialHangersState, action);
+
+    // Assert
+    expect(newState.validSelection).toBe(expectedValidSelection);
+  });
+  
   it('InitDistributionSuccess reducer test', () => {
     // Arrange
     const expectedDistributionKey = 'dummy-distribution-key';
