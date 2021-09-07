@@ -20,6 +20,7 @@ export class SharedDrawingsStateService extends StateService {
   ) {
     super();
     this.userId$ = this.mepAuthenticateFacade.userId$;
+    this.drawingIdsHasAnnotations$ = this.annotationsFacade.drawingIdsHasAnnotations$;
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
