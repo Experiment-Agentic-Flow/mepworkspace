@@ -42,6 +42,7 @@ import {
   UpdateFittingItemLaborViewModel,
 } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
+import { createProjectSuccess } from '@hcworkspace/hcui/projects/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -192,6 +193,22 @@ describe('Orchestration effects', () => {
       getTestScheduler().flush();
 
       expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: false } });
+    });
+  });
+
+  describe('navigateToProjectEstimates$', () => {
+    it('should redirect to ./estimates when the createProjectSuccess action is dispatched', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+
+      const projectCreated: any = createProjectSuccess;
+      actions$ = hot('--a', { a: projectCreated });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+      subject.navigateToProjectEstimates$.subscribe();
+      getTestScheduler().flush();
+
+      expect(router.navigate).toHaveBeenCalledWith(['./estimates'], { state: { waitForResolver: false } });
     });
   });
 

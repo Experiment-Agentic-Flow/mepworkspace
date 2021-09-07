@@ -22,7 +22,7 @@ module.exports = function(config) {
           statements: 94,
           branches: 94,
           functions: 95,
-          lines: 94
+          lines: 93
         }
       }
     }

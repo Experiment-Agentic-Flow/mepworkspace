@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { Annotation } from '@hcworkspace/shared/annotations/model';
+import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -10,11 +11,11 @@ import { ContextInfo, ContextProcessor } from './context.processor';
 import { CursorEventsProcessor } from './cursor-events.processor';
 
 describe('ContextProcessor', () => {
-  let subject: ContextProcessor;
+  let contextProcessor: ContextProcessor;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
-    subject = TestBed.inject(ContextProcessor);
+    contextProcessor = TestBed.inject(ContextProcessor);
   });
 
   let pointer: { x: number; y: number };
@@ -25,19 +26,19 @@ describe('ContextProcessor', () => {
   describe('buildContextInfo', () => {
     it('should return nothing if active mode is pan', () => {
       ActiveMode.mode.name = Constants.MODES.pan;
-      const result = subject.buildContextInfo(pointer);
+      const result = contextProcessor.buildContextInfo(pointer);
       expect(result).toBeFalsy();
     });
 
     it('should return nothing if active mode is auto count', () => {
       ActiveMode.mode.name = 'Auto Count';
-      const result = subject.buildContextInfo(pointer);
+      const result = contextProcessor.buildContextInfo(pointer);
       expect(result).toBeFalsy();
     });
 
     it('should return nothing if active mode is review on drawing', () => {
       ActiveMode.mode.name = 'reviewOnDrawing';
-      const result = subject.buildContextInfo(pointer);
+      const result = contextProcessor.buildContextInfo(pointer);
       expect(result).toBeFalsy();
     });
 
@@ -57,7 +58,7 @@ describe('ContextProcessor', () => {
             callback(testObject);
           } as any);
 
-          subject.buildContextInfo(pointer);
+          contextProcessor.buildContextInfo(pointer);
 
           expect(ActiveCanvas.canvas.searchPossibleTarget).toHaveBeenCalled();
           const searchPossibleTargetArgs = (ActiveCanvas.canvas.searchPossibleTarget as jasmine.Spy).calls.mostRecent()
@@ -67,19 +68,68 @@ describe('ContextProcessor', () => {
           expect(searchPossibleTargetArgs[1].y).toBe(pointer.y);
         });
       });
+
+      describe('objectAllowsContextMenu()', () => {
+        let testAnnotation: Annotation;
+
+        beforeEach(() => {
+          testAnnotation = {} as Annotation;
+          spyOn(contextProcessor as any, 'findSelectionObj').and.returnValue(testAnnotation);
+        });
+
+        it('should return null if the annotation is textDecoration', () => {
+          (testAnnotation as any).specialType = 'textDecoration'
+
+          const result = contextProcessor.buildContextInfo(pointer);
+          expect(result).toEqual(null);
+        });
+
+        it('should return null if the annotation is not selectable', () => {
+          (testAnnotation as any).selectable = false;
+
+          const result = contextProcessor.buildContextInfo(pointer);
+          expect(result).toEqual(null);
+        });
+
+        it('should return the annotation if it is not selectable but is workspace', () => {
+          (testAnnotation as any).selectable = false;
+          spyOn(AnnotationObjectInfo, 'isWorkspace').and.returnValue(true);
+
+          const result = contextProcessor.buildContextInfo(pointer);
+          expect(result.selectedObject).toEqual(testAnnotation);
+        });
+
+        it('should return null if the annotation is locked', () => {
+          (testAnnotation as any).selectable = true;
+          testAnnotation.locked = true;
+
+          const result = contextProcessor.buildContextInfo(pointer);
+          expect(result).toEqual(null);
+        });
+
+        it('should return the annotation if it is locked and workspace', () => {
+          (testAnnotation as any).selectable = true;
+          testAnnotation.locked = true;
+
+          spyOn(AnnotationObjectInfo, 'isWorkspace').and.returnValue(true);
+
+          const result = contextProcessor.buildContextInfo(pointer);
+          expect(result.selectedObject).toEqual(testAnnotation);
+        });
+      });
     });
   });
 
   describe('canEndRun', () => {
     it('should return false if a run is not active', () => {
-      const result = subject.canEndRun({
+      const result = contextProcessor.canEndRun({
         activeRun: false,
       } as ContextInfo);
       expect(result).toBe(false);
     });
 
     it('should return false for a length run with 2 objects', () => {
-      const result = subject.canEndRun({
+      const result = contextProcessor.canEndRun({
         activeRun: true,
         runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
         runLength: 2,
@@ -88,7 +138,7 @@ describe('ContextProcessor', () => {
     });
 
     it('should return true for a length run with 3 objects', () => {
-      const result = subject.canEndRun({
+      const result = contextProcessor.canEndRun({
         activeRun: true,
         runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
         runLength: 3,
@@ -97,7 +147,7 @@ describe('ContextProcessor', () => {
     });
 
     it('should return false for a count run with 0 objects', () => {
-      const result = subject.canEndRun({
+      const result = contextProcessor.canEndRun({
         activeRun: true,
         runType: AnnotationsConstants.GROUP_TYPE.pointGroup,
         runLength: 0,
@@ -106,7 +156,7 @@ describe('ContextProcessor', () => {
     });
 
     it('should return true for a count run with 1 object', () => {
-      const result = subject.canEndRun({
+      const result = contextProcessor.canEndRun({
         activeRun: true,
         runType: AnnotationsConstants.GROUP_TYPE.pointGroup,
         runLength: 1,
@@ -117,7 +167,7 @@ describe('ContextProcessor', () => {
 
   describe('canCancelRun', () => {
     it('should return false if run is not active', () => {
-      const result = subject.canCancelRun({
+      const result = contextProcessor.canCancelRun({
         activeRun: false,
       } as ContextInfo);
       expect(result).toBe(false);
@@ -126,7 +176,7 @@ describe('ContextProcessor', () => {
     describe('if run is active', () => {
       [AnnotationsConstants.GROUP_TYPE.connectedLine, AnnotationsConstants.GROUP_TYPE.pointGroup].forEach((groupType) =>
         it(`should return true if run type is ${groupType}`, () => {
-          const result = subject.canCancelRun({
+          const result = contextProcessor.canCancelRun({
             activeRun: true,
             runType: groupType,
           } as ContextInfo);
@@ -151,13 +201,34 @@ describe('ContextProcessor', () => {
         AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
       ].forEach((groupType) =>
         it(`should return false if run type is ${groupType}`, () => {
-          const result = subject.canCancelRun({
+          const result = contextProcessor.canCancelRun({
             activeRun: true,
             runType: groupType,
           } as ContextInfo);
           expect(result).toBe(false);
         })
       );
+    });
+  });
+
+  describe('canToggleLockWorkspace()', () => {
+    it('should return false if the selected object is not defined', () => {
+      const result = contextProcessor.canToggleLockWorkspace({} as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return false if selected object is not workspace', () => {
+      spyOn(AnnotationObjectInfo, 'isWorkspace').and.returnValue(false);
+
+      const result = contextProcessor.canToggleLockWorkspace({ selectedObject: {} } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return true if selected object is workspace', () => {
+      spyOn(AnnotationObjectInfo, 'isWorkspace').and.returnValue(true);
+
+      const result = contextProcessor.canToggleLockWorkspace({ selectedObject: {} } as ContextInfo);
+      expect(result).toBe(true);
     });
   });
 });

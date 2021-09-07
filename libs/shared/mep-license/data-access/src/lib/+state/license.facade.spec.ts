@@ -37,6 +37,7 @@ describe('LicenseFacade', () => {
         'TruEst_Dev_EditCustomItems',
         'TruEst_NewEstimates',
         'TruEst_Projects',
+        'CX_Distributor_Management',
       ]),
     };
 
@@ -378,6 +379,21 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.featureProjects$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
+    it('featureDistributorManagement$ should return whether the current user has the CX_Distributor_Management feature flag', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ CX_Distributor_Management: true });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureDistributorManagement$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([true]);
     });

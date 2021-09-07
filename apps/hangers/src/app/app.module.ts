@@ -15,7 +15,6 @@ import { environment } from '../environments/environment';
 import { httpLoader } from './transloco.loader';
 import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/transloco';
 
-
 @NgModule({
   declarations: [AppComponent],
   imports: [
@@ -24,9 +23,11 @@ import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/tran
     EffectsModule.forRoot([]),
     RouterModule.forRoot([]),
     HangersDataAccessModule.forRoot(),
-    TranslocoModule
+    TranslocoModule,
   ],
-  providers: [ httpLoader,
+  providers: [
+    { provide: 'calculationApiURL', useValue: environment.apiUrl },
+    httpLoader,
     {
       provide: TRANSLOCO_CONFIG,
       useValue: {
@@ -35,9 +36,10 @@ import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/tran
         fallbackLang: 'en',
         defaultLang: 'en',
         prodMode: environment.production,
-        scopeStrategy: 'shared'
-      } as TranslocoConfig
-    }],
-  bootstrap: [AppComponent]
+        scopeStrategy: 'shared',
+      } as TranslocoConfig,
+    },
+  ],
+  bootstrap: [AppComponent],
 })
 export class AppModule {}
