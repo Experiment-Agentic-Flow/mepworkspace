@@ -25,7 +25,7 @@ export class EstimateDataService {
   }
 
   updateEstimate(estimate: Estimate): Observable<Estimate> {
-    return this.httpClient.put<Estimate>(this.env.estimateDataURI, estimate);
+    return this.httpClient.put<Estimate>(this.env.estimateDataURI, estimate, this.headers);
   }
 
   duplicateEstimate(estimate: DuplicateEstimateViewModel): Observable<Estimate> {
