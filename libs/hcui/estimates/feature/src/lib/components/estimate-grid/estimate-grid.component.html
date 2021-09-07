@@ -1,4 +1,4 @@
-<div id="estimateGridContainer">
+<div id="estimateGridContainer" fxFlexFill fxLayout="column">
   <div id="createEstimateControl">
     <mep-create-estimate
       (close)="onClosePopup()"
@@ -7,7 +7,7 @@
     ></mep-create-estimate>
   </div>
 
-  <div class="estimate-grid-container mep-grid mep-grid-list" *transloco="let t; read: 'estimates'">
+  <div fxFlexFill class="estimate-grid-container mep-grid mep-grid-list" *transloco="let t; read: 'estimates'">
     <mep-grid id="estimateGrid" [gridOptions]="gridOptions"> </mep-grid>
     <div id="noDataContainer" class="hide">
       <div class="no-data-container">
@@ -18,4 +18,9 @@
       </div>
     </div>
   </div>
+  <div fxFlex="1px" fxLayoutAlign="end center">
+  </div>
 </div>
+
+
+
