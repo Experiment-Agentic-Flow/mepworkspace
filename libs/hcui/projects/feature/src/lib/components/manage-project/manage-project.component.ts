@@ -4,6 +4,7 @@ import { ProjectModel } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
 import { filter } from 'rxjs/operators';
 import { EmailChipsInputComponent } from '../email-chips-input/email-chips-input.component';
+import { emailChipsValidator, hasValidEmail } from '../../validators/emailValidator';
 
 @Component({
   selector: 'mep-manage-project',
@@ -31,7 +32,7 @@ export class ManageProjectComponent implements OnInit {
       projectDescription: [],
       startDate: [],
       endDate: [],
-      projectUsers: []
+      projectUsers: [[],emailChipsValidator]
     });
   }
 
@@ -48,7 +49,7 @@ export class ManageProjectComponent implements OnInit {
 
   onSubmit(event) {
     this.isFormSubmitted = true;
-    if (this.projectForm.invalid || this.emailChipsInput.invalidInput) {
+    if (this.projectForm.invalid) {
       return;
     }
 
@@ -117,8 +118,12 @@ export class ManageProjectComponent implements OnInit {
       projectDescription: [this.projectData?.description],
       startDate: [this.projectData?.startDate],
       endDate: [this.projectData?.endDate],
-      projectUsers: new FormControl([{name: "user@emailc.om", id: "12456"}])
+      projectUsers: [["user@email.com"],emailChipsValidator]
     });
+  }
+
+  hasValidEmail(item){
+    return hasValidEmail(item);
   }
 
   onShowing() {
