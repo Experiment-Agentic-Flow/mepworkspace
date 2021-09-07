@@ -52,6 +52,7 @@ export class EstimatesFacade {
   currentStatus$ = this.store.select(estimatesQuery.getCurrentStatus);
 
   selectedEstimateLabor$ = this.store.select(estimatesQuery.getCurrentLaborUnits);
+  wbsTreeList$ = this.store.select(estimatesQuery.getWbsTreeList);
 
   isSpinnerVisible$ = this.store.select(estimatesQuery.getSpinnerState);
 

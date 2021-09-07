@@ -3,12 +3,16 @@ import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, take } from 'rxjs/operators';
+import { cloneDeep } from 'lodash';
+import { of } from 'rxjs';
 
 import {
   ChangeLaborSavingStatus,
   Estimate,
   EstimatesActionTypes,
+  EstimatesLoaded,
+  EstimatesUpdated,
   LaborUnitsChanged,
   LoadEstimate,
   RevertEditedEstimateLaborUnits,
@@ -21,7 +25,6 @@ import {
   CollapseTicksheetPanel,
   TakeoffSetCustomSize,
 } from '@hcworkspace/hcui/old-takeoff/data-access';
-import { of } from 'rxjs';
 import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
 import { RouterNavigationAction, ROUTER_NAVIGATION, ROUTER_REQUEST, ROUTER_NAVIGATED } from '@ngrx/router-store';
@@ -32,17 +35,18 @@ import {
   EstimateLineItemSummaryService,
   SummaryActionTypes,
 } from '@hcworkspace/hcui/summary/data-access';
-import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
-import { Catalog, EstimateLineItem, LaborUnits, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, LaborUnits, Tier, WbsNode, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import {
   BuildingDataSearchService,
   UpdateFittingItemLaborViewModel,
 } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -57,7 +61,8 @@ export class OrchestrationEffects {
     private estimateLineItemSummaryService: EstimateLineItemSummaryService,
     private buildingDataSearchService: BuildingDataSearchService,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private wbsFacade: WbsFacade
   ) {}
 
   @Effect()
@@ -272,6 +277,23 @@ export class OrchestrationEffects {
     )
   );
 
+  updateEstimates$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimatesActionTypes.EstimatesLoaded),
+      map((action: EstimatesLoaded) => {
+        const allEstimates: Estimate[] = cloneDeep(action.payload);
+        allEstimates.forEach((estimate: Estimate) => {
+          if (estimate.workBreakdownTreeList.length === 0) {
+            return this.updateEstimateWbsTreeList(estimate);
+          }
+          else {
+            return of(estimate);
+          }
+        });
+        return new EstimatesUpdated(allEstimates);
+      })
+    ));
+
   // populates the wbsMetadata for the current lineItem and then the lineItem create request will be executed
   populateAndCreateLineItem$ = createEffect(() =>
     this.actions$.pipe(
@@ -289,6 +311,29 @@ export class OrchestrationEffects {
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
+  }
+  
+  //after all estimates are loaded: set the workBreakdownTreeList in state
+  private updateEstimateWbsTreeList(estimate: Estimate) {
+    const wbsFilter: WbsTreeFilter = {
+      industry: estimate.industry,
+      region: estimate.region,
+      tier: Tier.Base,
+    };
+
+    return this.wbsFacade.getRegionalWbsReferenceDataByTierAndIndustry(wbsFilter).pipe(
+      take(1)).
+      subscribe((wbsReferenceData) => {
+        const correspondingRefTrees = wbsReferenceData.map((wbsTree) => {
+          return <WorkBreakdownTree>{
+            id: wbsTree.treeId,
+            name: wbsTree.treeName,
+            color: wbsTree.color,
+          };
+        });
+        estimate.workBreakdownTreeList = correspondingRefTrees;
+        return estimate;
+      });
   }
 
   private estimateLineItemsLaborUpdated() {
