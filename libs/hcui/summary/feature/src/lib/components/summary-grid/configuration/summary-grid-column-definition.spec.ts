@@ -298,8 +298,6 @@ describe('SummaryGridColumnDefinition', () => {
         return <any>'caption';
       };
 
-      const stateService = TestBed.inject(StateService);
-
       const definitions = TestBed.inject(SummaryGridColumnDefinition);
 
       expect(definitions['workBreakdown'].allowGrouping).toBeTruthy();
