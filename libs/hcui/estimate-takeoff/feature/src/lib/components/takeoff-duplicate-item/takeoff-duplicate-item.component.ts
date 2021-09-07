@@ -3,8 +3,8 @@ import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms'
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffItemBasicDetail } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
-import { combineLatest, Observable, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { combineLatest, Observable, of, Subject } from 'rxjs';
+import { takeUntil, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -24,10 +24,11 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   currencySymbol$: Observable<string>;
   duplicateAuditTrailForm: FormGroup;
   isWbsEnabled: boolean;
-  isManageWbsVisible = false;
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
+  isManageWbsSliderOpened$: Observable<boolean>;
 
+  private isSelectedWbsNodeSet = false;
   private unsubscribe = new Subject();
 
   get quantity() {
@@ -53,17 +54,21 @@ export class TakeoffDuplicateItemComponent implements OnInit {
       'quantity',
       new FormControl(this.duplicateItem.quantity, [Validators.min(-9999999999.999), Validators.max(9999999999.999)])
     );
-
-    combineLatest([this.stateService.featureWBS$, this.stateService.isManageWbsSliderOpened$])
-    .pipe(takeUntil(this.unsubscribe))
-    .subscribe(([featureWBS, isManageWbsSliderOpen]) => {
+    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.isWbsEnabled = featureWBS;
       this.duplicateAuditTrailForm.addControl('workBreakdown', new FormControl(null));
-
-      // Remove below wbs specific state as part of https://jira.trimble.tools/browse/HON-10808
-      this.isManageWbsVisible = isManageWbsSliderOpen;
-      this.wbsNodes$ = this.stateService.customerWbsNodes$;
-      this.selectedWbsNode$ = this.stateService.lastUsedNode$;
+      if (this.isWbsEnabled) {
+        this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
+        this.stateService.customerWbsNodes$.pipe(takeUntil(this.unsubscribe)).subscribe((wbsNodes) => {
+          this.wbsNodes$ = of(wbsNodes);
+          if (!this.isSelectedWbsNodeSet) {
+            wbsNodes.some((node) =>
+              node.nodeName === this.duplicateItem.workBreakdown1 ? (this.selectedWbsNode$ = of(node)) : null
+            );
+            this.isSelectedWbsNodeSet = true;
+          }
+        });
+      }
     });
   }
 
@@ -111,8 +116,14 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     this.duplicateItem.quantity = e.value;
     this.mapItemPriceLabor(this.duplicateItem);
   }
-
+  onManageWbsClicked() {
+    this.stateService.toggleManageWbsSlider(true);
+  }
+  toggleManageWbsSlider(isOpened: boolean) {
+    this.stateService.toggleManageWbsSlider(isOpened);
+  }
   ngOnDestroy() {
     this.unsubscribe.next();
+    this.toggleManageWbsSlider(false);
   }
 }
