@@ -73,6 +73,7 @@ const reducerHangers = createReducer(
     return {
       ...state,
       validSelection: false, //disable place button
+      warningVisible: false, //disable warning 
     };
   }),
   on(HangersInitializeActions.InitDistributionSuccess, (state, { distributionKey }) => {
@@ -98,6 +99,7 @@ const reducerHangers = createReducer(
       ...state,
       validSelection: true,
       spinnerVisible: false,
+      warningVisible: true,
       progressStatus: 'Canceled',
     };
   }),
