@@ -1,25 +1,39 @@
-<div id="estimateGridContainer" fxFlexFill fxLayout="column">
+<div id="estimateViewContainer" fxFlexFill fxLayout="column" class="estimate-view-container" *transloco="let t; read: 'estimates'">
   <div id="createEstimateControl">
-    <mep-create-estimate
+    <mep-manage-estimate
       (close)="onClosePopup()"
       [isPopUpVisible]="isCreateEstimatePopUpVisible"
       [estimateViewModel]="estimateViewModel"
-    ></mep-create-estimate>
+      [isNewEstimate]="isNewEstimate"
+    ></mep-manage-estimate>
   </div>
 
-  <div fxFlexFill class="estimate-grid-container mep-grid mep-grid-list" *transloco="let t; read: 'estimates'">
-    <mep-grid id="estimateGrid" [gridOptions]="gridOptions"> </mep-grid>
-    <div id="noDataContainer" class="hide">
-      <div class="no-data-container">
-        <div class="no-data">
-          <img id="noDataImg" src="assets/images/sad.svg" />
-          <div id="noDataTextMessage">{{ t('grid.noDataText') }}</div>
+  <div fxFlexFill id="estimateGridContainer"  *ngIf="hasEstimates; else showNoItems">
+    <div class="estimate-grid-container mep-grid mep-grid-list">
+      <mep-grid id="estimateGrid" [gridOptions]="gridOptions"> </mep-grid>
+    </div>
+  </div>
+
+  <ng-template #showNoItems>
+      <mep-toolbar
+      id="estimatesActionToolBar"
+      [toolbarItems]="toolbarItems"
+      [toolbarHeight]="50"
+      (actionItemClicked)="onActionItemClicked($event)"
+    >
+    </mep-toolbar>
+    <div *ngIf="!hasEstimates" id="noItemsCardContainer">
+      <div id="noItemsCard">
+        <div id="noItemsMessage">
+          {{ t('grid.noDataText') }}
         </div>
       </div>
     </div>
-  </div>
+  </ng-template>
+
   <div fxFlex="1px" fxLayoutAlign="end center">
   </div>
+
 </div>
 
 

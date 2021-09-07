@@ -1,8 +1,8 @@
 <div id="estimatesContainer">
-  <mep-create *ngIf="!(estimatesExist$ | async) && (loggingOut$ | async)"></mep-create>
+  <mep-create *ngIf="!(estimatesExist$ | async) && (loggingOut$ | async) && !isNewEstimatesFeatureEnabled"></mep-create>
 
   <ng-container *ngIf="isNewEstimatesFeatureEnabled; else estimateList">
-    <mep-estimate-grid *ngIf="(estimatesExist$ | async) && (loggingOut$ | async)"></mep-estimate-grid>
+    <mep-estimate-grid *ngIf="(loggingOut$ | async)"></mep-estimate-grid>
   </ng-container>
 
   <ng-template #estimateList>
