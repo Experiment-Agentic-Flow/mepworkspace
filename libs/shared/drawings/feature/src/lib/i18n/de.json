@@ -53,6 +53,6 @@
       "complete": "Abgeschlossen"
     },
     "editDrawingStatusError": "Fehler beim Aktualisieren des status auf ",
-    "hasAnnotationTitle": "Diese Zeichnung enthält Stücklisten-Anmerkungen"
+    "hasAnnotationsTitle": "Diese Zeichnung enthält Stücklisten-Anmerkungen"
   }
 }

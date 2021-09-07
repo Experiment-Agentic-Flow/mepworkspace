@@ -6,6 +6,7 @@ import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsFacade, Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
 @Component({
   selector: 'mep-new-drawing-list',
@@ -43,13 +44,23 @@ export class NewDrawingListComponent implements OnInit {
         return allDrawings.map(drawing => {
           return {
             ...drawing,
-            hasAnnotation: true, // TODO: Remove this line once we get real value from API: drawing.hasAnnotation
             scale: ''
           }
         })
       }),
     ).subscribe(allDrawings => {
+      if (allDrawings.length > 0) {
+        this.stateService.loadDrawingIdsHasAnnotationsByEstimateId(allDrawings[0].estimateId);
+      }
       this.gridOptions.dataSource = allDrawings;
+    });
+
+    this.stateService.drawingIdsHasAnnotations$.subscribe((drawingIds) => {
+      const allDrawings = this.gridOptions.dataSource as Drawing[];
+      allDrawings.forEach((drawing) => {
+          drawing.hasAnnotations = drawingIds.includes(drawing.id);
+      });
+      console.log('drawings Id has annotations', drawingIds);
     });
   }
 

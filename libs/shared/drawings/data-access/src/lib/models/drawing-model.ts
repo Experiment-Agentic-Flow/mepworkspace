@@ -20,7 +20,7 @@ export interface Drawing {
   isDigitalDrawing: boolean;
   isNoDrawing: boolean;
   status: StatusType;
-  hasAnnotation: boolean;
+  hasAnnotations: boolean;
 }
 
 export class DrawingViewModel implements Drawing  {
@@ -42,5 +42,5 @@ export class DrawingViewModel implements Drawing  {
   isDigitalDrawing: boolean;
   isNoDrawing: boolean;
   status: StatusType;
-  hasAnnotation: boolean;
+  hasAnnotations: boolean;
 }

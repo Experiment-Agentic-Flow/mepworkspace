@@ -3,23 +3,23 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
 
 @Component({
   // tslint:disable-next-line: component-selector
-  selector: 'mep-has-annotation-cell-template',
+  selector: 'mep-has-annotations-cell-template',
   template: `
     <div
-      *dxTemplate="let cell of 'hasAnnotationCelltemplate'"
+      *dxTemplate="let cell of 'hasAnnotationsCelltemplate'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
     <div *ngIf="cell.value == true">
       <div *transloco="let t; read: 'drawingsFeature.newDrawingList'">
-          <img id="hasAnnotationImage" src="assets/images/has_annotations.svg" title="{{ t('hasAnnotationTitle') }}">
+          <img id="hasAnnotationsImage" src="assets/images/has_annotations.svg" title="{{ t('hasAnnotationsTitle') }}">
         </div>
       </div>
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HasAnnotationCellTemplateComponent extends BaseCellTemplateComponent {
+export class hasAnnotationsCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 }

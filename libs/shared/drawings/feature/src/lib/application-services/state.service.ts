@@ -6,5 +6,7 @@ export abstract class StateService {
     abstract enableNewScales$: Observable<boolean>;
     abstract enableReordering$: Observable<boolean>;
     abstract userId$: Observable<string>;
+    abstract drawingIdsHasAnnotations$: Observable<string[]>;
     abstract canDeleteDrawing(id: string): Observable<boolean>;
+    abstract loadDrawingIdsHasAnnotationsByEstimateId(estimateId: string);
 }
