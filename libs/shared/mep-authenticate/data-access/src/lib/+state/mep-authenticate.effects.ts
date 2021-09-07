@@ -96,7 +96,8 @@ export class MepAuthenticateEffects {
   automaticTokenRefresh$ = this.actions$.pipe(
     ofType(
       MepAuthenticateActionTypes.SetToken,
-      MepAuthenticateActionTypes.AuthenticatedLogin
+      MepAuthenticateActionTypes.AuthenticatedLogin,
+      MepAuthenticateActionTypes.TokenRefresh
     ),
     map((action: any) => action.payload),
     filter((sessionToken) => sessionToken && !!sessionToken.idToken),
