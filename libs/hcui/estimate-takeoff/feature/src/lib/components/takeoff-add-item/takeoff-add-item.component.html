@@ -187,7 +187,7 @@
   </mep-slider-panel>
 
   <mep-manage-work-breakdowns
-    *ngIf="isManageWbsVisible"
+    *ngIf="isManageWbsVisible && !(isfeatureProWbsEnabled$ | async)"
     [isSliderOpened]="isManageWbsVisible"
     [panelHeight]="panelHeight"
     [panelTopPosition]="panelTopPosition"
@@ -198,4 +198,11 @@
     *ngIf="isAssemblyItemSearchVisible"
     (closeAssemblyItemSearch)="onAssemblyItemSearchClosed()"
   ></mep-takeoff-assembly-item-search>
+
+  <mep-manage-extended-wbs
+    *ngIf="isManageWbsVisible && (isfeatureProWbsEnabled$ | async)"
+    [isSliderOpened]="isManageWbsVisible"
+    [panelHeight]="panelHeight + '40px'"
+    [panelTopPosition]="panelTopPosition"
+  ></mep-manage-extended-wbs>
 </ng-container>

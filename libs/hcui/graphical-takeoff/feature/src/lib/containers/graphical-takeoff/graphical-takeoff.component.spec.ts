@@ -52,6 +52,7 @@ import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffAssemblyItemSearchComponent } from 'libs/hcui/estimate-takeoff/feature/src/lib/components/takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { ManageExtendedWbsComponent } from '@hcworkspace/hcui/wbs/feature';
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
@@ -363,6 +364,7 @@ describe('GraphicalTakeoffComponent', () => {
           MockComponent(SliderPanelComponent),
           MockComponent(TakeoffAddCustomItemComponent),
           MockComponent(TakeoffAssemblyItemSearchComponent),
+          MockComponent(ManageExtendedWbsComponent),
           DxTemplateTestDoubleDirective,
           DxContextMenuDoubleComponent,
           DxPopupTestDoubleComponent,

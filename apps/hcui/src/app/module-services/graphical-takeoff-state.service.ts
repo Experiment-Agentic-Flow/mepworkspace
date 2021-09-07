@@ -63,6 +63,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   featureServerSideCalculations$: Observable<boolean>;
   lcFeatures$: Observable<boolean>;
   isCustomizeAssemblyEnabled$: Observable<boolean>;
+  isfeatureProWbsEnabled$: Observable<boolean>;
 
   isCustomItemSpinnerVisible$: Observable<any> = this.estimateLineItemService.isCustomItemSpinnerVisible$;
   isCustomItemSubmitted$: Observable<any> = this.estimateLineItemService.isCustomItemSubmitted$;
@@ -75,7 +76,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   sizes$ = this.estimateTakeoffFacade.availableLineItemSizes$;
   isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
   isAssemblyDescriptionUniqueError$ = this.estimateTakeoffFacade.isAssemblyDescriptionUniqueError$;
-
+  
   addCanvasCommand = (command: CanvasCommand) => this.annotationsFacade.setActiveCanvasCommand(command);
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
@@ -165,6 +166,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
     this.isCustomizeAssemblyEnabled$ = this.licenseFacade.featureCustomizeAssembly$;
+    this.isfeatureProWbsEnabled$ = this.licenseFacade.featureProWBS$;
   }
 
   public setScale(scale, activeDrawing): void {

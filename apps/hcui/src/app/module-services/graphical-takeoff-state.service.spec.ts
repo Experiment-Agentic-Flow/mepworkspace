@@ -528,4 +528,16 @@ describe('GraphicalTakeoffStateService', () => {
 
     expect(estimateTakeoffFacade.deleteAssemblyItem).toHaveBeenCalledWith(assemblySelectedToDelete);
   });
+
+  it('should return isfeatureProWbsEnabled$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureProWBS$ = of(true);
+
+    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    const emit = [];
+    subject.isfeatureProWbsEnabled$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
 });

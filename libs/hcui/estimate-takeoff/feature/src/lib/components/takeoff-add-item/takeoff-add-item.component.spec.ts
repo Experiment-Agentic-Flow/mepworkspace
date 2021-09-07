@@ -21,7 +21,7 @@ import { EMPTY, of, ReplaySubject, Subject } from 'rxjs';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
-import { ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
+import { ManageExtendedWbsComponent, ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
 import { Component, forwardRef } from '@angular/core';
 
 @Component({
@@ -81,6 +81,7 @@ describe('TakeoffAddItemComponent', () => {
           MockComponent(ManageWorkBreakdownsComponent),
           MockComponent(PricingLaborComponent),
           MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
+          MockComponent(ManageExtendedWbsComponent)
         ],
         providers: [
           { provide: TranslocoPipe, useFactory: () => translocoPipeStub },

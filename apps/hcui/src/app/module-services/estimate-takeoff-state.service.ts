@@ -7,9 +7,7 @@ import { Observable, combineLatest } from 'rxjs';
 import {
   ContentProvider,
   DiscriminatorIndustry,
-  Tier,
   WbsNode,
-  WbsTreeFilter,
 } from '@hcworkspace/data-models/estimate-models';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
@@ -52,6 +50,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureNewApplicationNavigation$: Observable<boolean>;
   isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   featureLineItemAttachments$: Observable<boolean>;
+  isfeatureProWbsEnabled$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -88,34 +87,31 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
 
     //observable used only in wbs-nodes-resolver
-    //until tree ids are set on the estimate, the tree id will be selected from wbs reference data trees using the region, industry, tier and tree name (Pro is set to WorkBreakdown4 tree name as default)
-    //TODO: HON-11026 - once the tree ids are set on the estimate, we should get the tree id/ids from the estimate => in this way we don't have to use the getWbsReferenceData selector as we already have the trees on the estimate
+    //the treeId is taken from the first tree in the `estimateWbsTreeList`, because we do not have support for showing exteded WBS categories yet
+    //for Base WBS, it will work as before - will have only one tree ("WorkbreakDown") as reference Tree
     this.regionIndustryReferenceTree$ = combineLatest([
       this.estimatesFacade.selectedEstimateRegion$,
         this.estimatesFacade.selectedEstimateIndustry$,
-        this.licenseFacade.featureProWBS$,
-        this.licenseFacade.featureProFixedWBS$]).pipe(
+        this.estimatesFacade.wbsTreeList$]).pipe(
 
       takeWhile(() => this.alive),
-      switchMap(([region, industry, featureProWBS, featureProFixedWBS]) => {
-        let tier = Tier.Base;
-        let treeName = 'Work Breakdown';
+      switchMap(([region, industry, estimateWbsTreeList]) => {
+        return this.wbsFacade.getWbsReferenceDataByTreeId(estimateWbsTreeList[0].id).pipe(
+          map((wbsData) => {
+            const wbsReferenceData = <WbsReferenceData>{
+              treeId: estimateWbsTreeList[0].id,
+              treeName: estimateWbsTreeList[0].name,
+              region: region,
+              industry: industry,
+              forestId: wbsData.forestId,
+            };
 
-        if (featureProWBS && featureProFixedWBS) {
-          tier = Tier.Pro;
-          treeName = 'WorkBreakdown4';
-        }
-
-        const wbsTreeFilter: WbsTreeFilter = {
-          region: region,
-          industry: industry,
-          tier: tier,
-          treeName: treeName,
-        };
-
-        return this.wbsFacade.getWbsReferenceData(wbsTreeFilter);
+            return wbsReferenceData;
+          })
+        );
       })
     );
+
     this.customerForest$ = this.wbsFacade.customerForestId$;
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
@@ -131,6 +127,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
     this.featureLineItemAttachments$ = this.licenseFacade.featureLineItemAttachments$;
+    this.isfeatureProWbsEnabled$ = this.licenseFacade.featureProWBS$;
   }
 
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {

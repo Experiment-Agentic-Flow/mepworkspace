@@ -1,7 +1,7 @@
-import { combineLatest, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { Component, Input, OnInit, OnChanges, ViewChild, OnDestroy } from '@angular/core';
-import { Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { BehaviorSubject } from 'rxjs';
@@ -14,7 +14,7 @@ import {
   createCustomRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { map, switchMap, take, takeWhile } from 'rxjs/operators';
+import { map, take, takeWhile } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -97,37 +97,11 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
       this.customerForestId = customerForestId;
     });
 
-    //until tree ids are set on the estimate, the tree id will be selected from wbs reference data trees using the region, industry, tier and tree name (Pro is set to WorkBreakdown4 tree name as default)
-    //TODO: HON-11026 - once the tree ids are set on the estimate, we should get the tree id/ids from the estimate => in this way we don't have to use the selector getWbsReferenceData as we already have the trees on the estimate
-    combineLatest([
-      this.wbsStateService.estimateRegion$,
-      this.wbsStateService.estimateIndustry$,
-      this.wbsStateService.featureProWBS$,
-      this.wbsStateService.featureProFixedWBS$,
-    ])
-      .pipe(
-        switchMap(([region, industry, featureProWBS, featureProFixedWBS]) => {
-          let tier = Tier.Base;
-          let treeName = 'Work Breakdown';
-
-          if (featureProWBS && featureProFixedWBS) {
-            tier = Tier.Pro;
-            treeName = 'WorkBreakdown4';
-          }
-          const wbsTreeFilter: WbsTreeFilter = {
-            region: region,
-            industry: industry,
-            tier: tier,
-            treeName: treeName,
-          };
-
-          return this.wbsFacade.getWbsReferenceData(wbsTreeFilter).pipe(map((referenceTree) => referenceTree?.treeId));
-        })
-      )
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe((treeId) => {
-        this.regionIndustryReferenceTreeId = treeId;
-      });
+    //the tree id is taken from the firt tree in the `estimateWbsTreeList`, because we do not have support for managing extended WBS categories
+    //for Base WBS, it will work as before - will have only one tree as referenceTree
+    this.wbsStateService.estimateWbsTreeList$.pipe(takeWhile(() => this.isAlive)).subscribe((referenceTrees) => {
+      this.regionIndustryReferenceTreeId = referenceTrees[0]?.id;
+    });
 
     this.wbsFacade.deletedWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((deletedWbsNodes) => {
       this.deletedWbsNodes = cloneDeep(deletedWbsNodes);

@@ -1,5 +1,5 @@
 import { By } from '@angular/platform-browser';
-import { CreateEstimateComponent } from '../create-estimate/create-estimate.component';
+import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { Currency } from '@hcworkspace/utils-common';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Estimate, EstimatesFacade, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
@@ -100,7 +100,7 @@ describe('EstimateGridComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, RouterTestingModule],
-      declarations: [EstimateGridComponent, MockComponent(MEPGridComponent), MockComponent(CreateEstimateComponent)],
+      declarations: [EstimateGridComponent, MockComponent(MEPGridComponent), MockComponent(ManageEstimateComponent)],
       providers: [
         { provide: EstimateGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
@@ -283,27 +283,79 @@ describe('EstimateGridComponent', () => {
 
       expect(fixture.debugElement.query(By.css('.dx-datagrid-nodata'))).toEqual(null);
     }));
+  });
 
-    it('createEstimate should set isCreateEstimatePopUpVisible to true and initialize estimateViewModel', () => {
-      const testFixture = TestBed.createComponent(EstimateGridComponent);
-      const component = testFixture.componentInstance;
-      component.user = 'EstimatorName';
-      const expectedUser = new EstimateViewModel(component.user);
+  it('createEstimate should set isCreateEstimatePopUpVisible to true and initialize estimateViewModel', () => {
+    const testFixture = TestBed.createComponent(EstimateGridComponent);
+    const component = testFixture.componentInstance;
+    component.user = 'EstimatorName';
+    const expectedViewModel = new EstimateViewModel(component.user);
 
-      component.createEstimate();
+    component.createEstimate();
 
-      expect(component.isCreateEstimatePopUpVisible).toBeTruthy();
-      expect(component.estimateViewModel).toEqual(expectedUser);
-    });
+    expect(component.isCreateEstimatePopUpVisible).toBeTruthy();
+    expect(component.estimateViewModel).toEqual(expectedViewModel);
+  });
 
-    it('onClosePopup should set isCreateEstimatePopUpVisible to false', () => {
-      const testFixture = TestBed.createComponent(EstimateGridComponent);
-      const component = testFixture.componentInstance;
+  it('editEstimate should set isCreateEstimatePopUpVisible to true, isNewEstimate to false and bind estimateViewModel to selected grid row', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+    spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
 
-      component.onClosePopup();
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(true);
 
-      expect(component.isCreateEstimatePopUpVisible).toBeFalsy();
-    });
+    const testFixture = TestBed.createComponent(EstimateGridComponent);
+    const component = testFixture.componentInstance;
+    component.user = 'EstimatorName';
+    component.isNewEstimate = true;
+    let expectedViewModel = new EstimateViewModel(component.user);
+    expectedViewModel = {
+      ...expectedViewModel,
+      id: 'abcd',
+      name: 'ekp1',
+      isDeleted: false,
+      projectId: '',
+      estimateid: 'id1',
+      dueDate: null,
+      createdDate: null,
+      firstDrawingThumbUri: 'string',
+      measurementSystem: null,
+      priceUpdateAvailable: false,
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: [],
+      currency: Currency.USD,
+      mcaaLaborChosen: false,
+      region: 'US',
+      industry: DiscriminatorIndustry.Mechanical,
+      status: 'Draft',
+    };
+
+    testFixture.detectChanges();
+
+    const selectedRows = { selectedRowsData: [expectedViewModel] };
+    component.mepGrid.dxGrid = <any>{
+      instance: <any>{
+        getRowIndexByKey: (key: string) => 1,
+        getSelectedRowsData: () => [expectedViewModel],
+      },
+    };
+    component.gridOptions.onSelectionChanged(selectedRows);
+
+    component.editEstimate();
+
+    expect(component.isCreateEstimatePopUpVisible).toBeTruthy();
+    expect(component.isNewEstimate).toBeFalsy();
+    expect(component.estimateViewModel).toEqual(expectedViewModel);
+  });
+
+  it('onClosePopup should set isCreateEstimatePopUpVisible to false', () => {
+    const testFixture = TestBed.createComponent(EstimateGridComponent);
+    const component = testFixture.componentInstance;
+
+    component.onClosePopup();
+
+    expect(component.isCreateEstimatePopUpVisible).toBeFalsy();
   });
 
   describe('onActionItemClicked()', () => {
@@ -391,6 +443,56 @@ describe('EstimateGridComponent', () => {
 
         expect(deleteSpy).toHaveBeenCalled();
       });
+    });
+
+    [{ selectedRowsData: [{ id: '123456' }] }, { selectedRowsData: undefined }].forEach((selectedRows) => {
+      it('should call editEstimate when edit button is clicked', () => {
+        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+        spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+        spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.featureWBS$ = of(true);
+
+        const fixture = TestBed.createComponent(EstimateGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const editSpy = spyOn(component, 'editEstimate');
+
+        component.mepGrid.dxGrid = <any>{
+          instance: <any>{
+            getRowIndexByKey: (key: string) => 1,
+          },
+        };
+        component.gridOptions.onSelectionChanged(selectedRows);
+        const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'editAction');
+        item.itemClicked(undefined);
+        fixture.detectChanges();
+
+        expect(editSpy).toHaveBeenCalled();
+      });
+    });
+
+    it('should call createEstimate when create button is clicked', () => {
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.featureWBS$ = of(true);
+
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const createSpy = spyOn(component, 'createEstimate');
+
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'createAction');
+      item.itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(createSpy).toHaveBeenCalled();
     });
   });
 });

@@ -30,8 +30,8 @@ class EditEstimateStatusComponentStub {
   @Input() estimateViewModel;
 }
 
-@Component({ selector: 'mep-create-estimate', template: '' })
-class CreateEstimateStubComponent {
+@Component({ selector: 'mep-manage-estimate', template: '' })
+class ManageEstimateStubComponent {
   @Input() isPopUpVisible;
 }
 
@@ -116,7 +116,7 @@ describe('ViewComponent', () => {
         UiCommonModule,
         TranslocoTestingModule
       ],
-      declarations: [EstimateListComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent), BusyStubDirective, EditEstimateStatusComponentStub, CreateEstimateStubComponent],
+      declarations: [EstimateListComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent), BusyStubDirective, EditEstimateStatusComponentStub, ManageEstimateStubComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store, useFactory: () => storeStub },
