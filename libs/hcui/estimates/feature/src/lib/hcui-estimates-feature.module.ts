@@ -38,7 +38,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 import { EstimateGridComponent } from './components/estimate-grid/estimate-grid.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { CreateEstimateComponent } from './components/create-estimate/create-estimate.component';
+import { ManageEstimateComponent } from './components/manage-estimate/manage-estimate.component';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { IndustryCellTemplateComponent } from './components/estimate-grid/templates/industry-cell-template.component';
 import { StatusCellTemplateComponent } from './components/estimate-grid/templates/status-cell-template.component';
@@ -92,7 +92,7 @@ export const estimatesRoutes: Route[] = [
     ContainsPipe,
     EstimateNameComponent,
     DupestimateComponent,
-    CreateEstimateComponent,
+    ManageEstimateComponent,
     EstimateGridComponent,
     IndustryCellTemplateComponent,
     StatusCellTemplateComponent,
