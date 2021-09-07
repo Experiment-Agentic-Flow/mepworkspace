@@ -1,6 +1,0 @@
-{
-  "dev": "https://cloud.dev.api.trimblecloud.com/networkcalculations/platform/1.0",
-  "local": "https://localhost:44367/calculation/api/v1",
-  "prod": "https://cloud.api.trimble.com/networkcalculations/platform/1.0",
-  "stg": "https://cloud.stage.api.trimblecloud.com/networkcalculations/platform/1.0"
-}

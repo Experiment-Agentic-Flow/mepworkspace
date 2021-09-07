@@ -1,5 +1,5 @@
 import { By } from '@angular/platform-browser';
-import { CreateEstimateComponent } from '../create-estimate/create-estimate.component';
+import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { Currency } from '@hcworkspace/utils-common';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Estimate, EstimatesFacade, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
@@ -104,7 +104,7 @@ describe('EstimateGridComponent', () => {
       declarations: [
         EstimateGridComponent,
         MockComponent(MEPGridComponent),
-        MockComponent(CreateEstimateComponent),
+        MockComponent(ManageEstimateComponent),
         MockComponent(MepToolbarComponent),
       ],
       providers: [
@@ -376,8 +376,57 @@ describe('EstimateGridComponent', () => {
         expect(deleteSpy).toHaveBeenCalled();
       });
     });
-  });
 
+    [{ selectedRowsData: [{ id: '123456' }] }, { selectedRowsData: undefined }].forEach((selectedRows) => {
+      it('should call editEstimate when edit button is clicked', () => {
+        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+        spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+        spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.featureWBS$ = of(true);
+
+        const fixture = TestBed.createComponent(EstimateGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const editSpy = spyOn(component, 'editEstimate');
+
+        component.mepGrid.dxGrid = <any>{
+          instance: <any>{
+            getRowIndexByKey: (key: string) => 1,
+          },
+        };
+        component.gridOptions.onSelectionChanged(selectedRows);
+        const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'editAction');
+        item.itemClicked(undefined);
+        fixture.detectChanges();
+
+        expect(editSpy).toHaveBeenCalled();
+      });
+    });
+
+    it('should call createEstimate when create button is clicked', () => {
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.featureWBS$ = of(true);
+
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const createSpy = spyOn(component, 'createEstimate');
+
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'createAction');
+      item.itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(createSpy).toHaveBeenCalled();
+    });
+    
   it('should call translate for create', () => {
     const translateService = TestBed.inject(TranslocoService);
     const translateSpy = spyOn(translateService, 'translate');
