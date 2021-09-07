@@ -30,7 +30,6 @@ export class MenuHomeConfig {
 
     this.menuOptions$ = combineLatest([projectsOrEstimatesLink$, distributorManagement$]).pipe(
       map(([projectOrEstimates, distributorManagement]) => {
-        console.log('top');
         const menuTopItems: Menu[] = [].concat(projectOrEstimates);
 
         const menuButtomItems: Menu[] = [].concat(
@@ -42,8 +41,6 @@ export class MenuHomeConfig {
         const menuOptions = new MenuOptions();
         menuOptions.menuTop = menuTopItems;
         menuOptions.menuBottom = menuButtomItems;
-
-        console.dir(menuOptions);
 
         return menuOptions;
       })

@@ -1435,7 +1435,7 @@ describe('MenuEstimatesConfig', () => {
       emissions.push(v);
     });
 
-    //expect(emissions[0].menuBottom.length).toEqual(3);
-    //expect(emissions[0].menuBottom[1].id).toEqual('menuMyDistributors');
+    expect(emissions[0].menuBottom.length).toEqual(3);
+    expect(emissions[0].menuBottom[1].id).toEqual('menuMyDistributors');
   });
 });
