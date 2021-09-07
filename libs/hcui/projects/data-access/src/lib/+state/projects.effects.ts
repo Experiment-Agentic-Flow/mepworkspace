@@ -105,4 +105,19 @@ export class ProjectsEffects {
       })
     )
   );
+
+  deleteProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.deleteProject),
+      switchMap(action => {
+        return this.projectsService.deleteProject(action.payload).pipe(
+          map(() => ProjectsActions.deleteProjectSuccess(action.payload)),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('projects.deleteProjectFailed'));
+            return of(ProjectsActions.deleteProjectError());
+          })
+        );
+      })
+    )
+  );
 }

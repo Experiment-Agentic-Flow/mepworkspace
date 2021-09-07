@@ -1,6 +1,5 @@
 import { Currency } from "@hcworkspace/utils-common";
-import { Region, PhysicalDrawing, DiscriminatorIndustry } from "@hcworkspace/data-models/estimate-models";
-import { WorkBreakdownTree } from "./workbreakdown-tree";
+import { Region, PhysicalDrawing, DiscriminatorIndustry, WorkBreakdownTree } from "@hcworkspace/data-models/estimate-models";
 
 export enum MeasurementSystem {
   UsScale = "US customary units (feet, inches)",
@@ -79,7 +78,7 @@ export class EstimateViewModel implements Estimate {
   status: estimateStatus;
   contentLanguage: string;
   version?: number;
-  workBreakdownTreeList?: WorkBreakdownTree[];
+  workBreakdownTreeList?: WorkBreakdownTree[] = [];
 }
 
 export class DuplicateEstimateViewModel {

@@ -110,12 +110,12 @@
       "submitByDate": "Termin für die Angebotseingabe",
       "industry": "Branche",
       "createdDate": "Erstellt am",
-      "createdBy":"Erstellt von",
+      "createdBy": "Erstellt von",
       "mechanical": "Gebäudetechnik",
       "electrical": "Elektro"
     },
-    "createEstimateError":"Voranschlag konnte nicht gespeichert werden",
-    "deleteEstimateError":"Offerte konnte nicht gelöscht werden"
+    "saveEstimateError": "Voranschlag konnte nicht gespeichert werden",
+    "deleteEstimateError": "Offerte konnte nicht gelöscht werden"
   },
   "projects": {
     "create": "Erstellen",
@@ -134,6 +134,7 @@
     "dateDisplayFormat": "dd.MM.yyyy",
     "datePlaceholder": "TT.MM.JJJJ",
     "saveProjectFailed": "Projekt konnte nicht gespeichert werden",
+    "deleteProjectFailed": "Fehler beim Löschen des Projekts",
     "noProjects": "Es sind noch keine Projekte vorhanden! Klicken Sie auf „Projekt erstellen“, um Ihr erstes Projekt zu erstellen"
   },
   "menu": {
@@ -703,7 +704,7 @@
     "drawingScale": {
       "noScale": "Kein Masstab",
       "noScaleSet": "Kein Massstab gesetzt",
-      "isometricScaleName": "[Not To Scale / Isometric]",
+      "isometricScaleName": "Nicht massstabsgetreu",
       "meters": "Meter",
       "feet": "Füße"
     },
@@ -723,14 +724,14 @@
     "upload": "Hochladen",
     "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen",
     "workspaceProperties": {
-      "createWorkspace": "[Create Workspace]",
+      "createWorkspace": "Arbeitsbereich erstellen",
       "cancelButton": "Abbrechen",
       "saveButton": "Speichern",
       "nameLabel": "Name",
       "namePlaceholder": "Name eingeben",
       "nameRequired": "Name ist erforderlich",
       "scaleLabel": "Masstab",
-      "doNotAskAgainThisSession": "[Don't ask me again this session]"
+      "doNotAskAgainThisSession": "In dieser Sitzung nicht mehr fragen"
     },
     "deleteTakeoff": {
       "title": "Artikel löschen",
@@ -909,10 +910,10 @@
       "navigate": "Navigieren",
       "annotate": "Kommentieren",
       "nextSummary": "Weiter: Zusammenfassung",
-      "polygon": "[Polygon]",
+      "polygon": "Polygon",
       "dimension": "Abmessung",
-      "rectangleWorkspace": "[Rectangle Workspace]",
-      "polygonWorkspace": "[Polygon Workspace]",
+      "rectangleWorkspace": "Rechteckiger Arbeitsbereich",
+      "polygonWorkspace": "Polygon-Arbeitsbereich",
       "rectangle": "Rechteck",
       "circle": "Zirkel",
       "arrow": "Pfeil",
@@ -1153,18 +1154,18 @@
     "cancelRun": "Lauf abbrechen",
     "perimeter": "Umfang",
     "area": "Bereich",
-    "rectangleWorkspaceLabel": "[Workspace]",
-    "polygonWorkspaceLabel": "[Polygon Workspace]",
+    "rectangleWorkspaceLabel": "Arbeitsbereich",
+    "polygonWorkspaceLabel": "Polygon-Arbeitsbereich",
     "calibratedScaleName": "[Calibrated]",
     "stickyNoteText": "Ihr Hinweis eingeben",
     "copy-paste": {
       "rulesWarningMessages": {
-        "selectMinimumTwoPoints": "[You should select minimum 2 points.]",
-        "notSelectMultiPagePoints": "[You should not include in selection the multi-page run points.]",
-        "copyNotSupportedForSelectedAnnotations": "[Copy is not supported for the selected annotation(s).]",
-        "cannotPasteOnDrawingWithInvalidScale": "[Cannot paste on a drawing with an invalid scale.]]",
-        "cannotPasteOnDrawingWithIsometricScale": "[Cannot paste this annotation on a drawing with an isometric scale / not to scale.]",
-        "cannotPasteIsometricAnnotationOnScaledDrawing": "[Cannot paste this annotation on a scaled drawing.]"
+        "selectMinimumTwoPoints": "Sie sollten mindestens 2 Punkte auswählen",
+        "notSelectMultiPagePoints": "Sie sollten die mehrseitigen Laufpunkte nicht in die Auswahl einbeziehen",
+        "copyNotSupportedForSelectedAnnotations": "Kopieren wird für die ausgewählte Kommentar(e) nicht unterstützt",
+        "cannotPasteOnDrawingWithInvalidScale": "Kann nicht in eine Zeichnung mit einem ungültigen Massstab eingefügt werden",
+        "cannotPasteOnDrawingWithIsometricScale": "Dieser Kommentar kann nicht in eine Zeichnung mit isometrischem Massstab / in eine nicht massstabsgetreue Zeichnung eingefügt werden",
+        "cannotPasteIsometricAnnotationOnScaledDrawing": "Dieser Kommentar kann nicht in eine skalierte Zeichnung eingefügt werden"
       }
     }
   },

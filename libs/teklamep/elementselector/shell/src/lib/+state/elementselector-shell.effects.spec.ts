@@ -32,6 +32,7 @@ import {
   TrimbleIdState,
 } from './elementselector-shell.reducer';
 import { Store } from '@ngrx/store';
+import { Discipline } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 describe('ElementSelectorEffects', () => {
   let store: MockStore<{
@@ -406,18 +407,18 @@ describe('ElementSelectorEffects', () => {
 
   using
     .cases(
-      ['Duct', 'flowpathrect', ductCategories.get('flowpathrect')],
-      ['Piping', 'flowpath', pipeCategories.get('flowpath')],
-      ['Piping', 'coupling', pipeFittingsCategories.get('coupling')],
-      ['Piping', 'notavalidcategory', pipeFittingsCategories[0]]
+      [Discipline.Ventilation, 'flowpathrect', ductCategories.get('flowpathrect')],
+      [Discipline.Piping, 'flowpath', pipeCategories.get('flowpath')],
+      [Discipline.Piping, 'coupling', pipeFittingsCategories.get('coupling')],
+      [Discipline.Piping, 'notavalidcategory', pipeFittingsCategories[0]]
     )
     .it('loadSelectablePropertiesHeader$', (discipline, newFitting, expectedCategory) => {
       store.setState({
         ...initialState,
         Filters: {
           ...initialState.Filters,
-          discipline: discipline
-        }
+          discipline: discipline,
+        },
       });
 
       actions$ = hot('a', {

@@ -110,12 +110,12 @@
       "submitByDate": "Submit By Date",
       "industry": "Industry",
       "createdDate": "Created On",
-      "createdBy":"Created By",
+      "createdBy": "Created By",
       "mechanical": "Mechanical",
       "electrical": "Electrical"
     },
-    "createEstimateError":"Failed to save estimate",
-    "deleteEstimateError":"Failed to delete estimate"
+    "saveEstimateError": "Failed to save estimate",
+    "deleteEstimateError": "Failed to delete estimate"
   },
   "projects": {
     "create": "Create",
@@ -134,6 +134,7 @@
     "dateDisplayFormat": "MM/dd/yyyy",
     "datePlaceholder": "mm/dd/yyyy",
     "saveProjectFailed": "Failed to save project",
+    "deleteProjectFailed": "Failed to delete project",
     "noProjects": "There are no Projects yet! Click \"Create Project\" to create your first Project."
   },
   "menu": {
@@ -703,7 +704,7 @@
     "drawingScale": {
       "noScale": "No Scale",
       "noScaleSet": "No Scale Set",
-      "isometricScaleName": "Not To Scale / Isometric",
+      "isometricScaleName": "Not To Scale",
       "meters": "Meter",
       "feet": "Feet"
     },

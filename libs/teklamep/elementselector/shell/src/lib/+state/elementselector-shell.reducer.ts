@@ -4,7 +4,7 @@
 
 import { Action, createReducer, on, createFeatureSelector, createSelector } from '@ngrx/store';
 import * as ESActions from './elementselector-shell.actions';
-
+import * as util from '@hcworkspace/teklamep/elementselector/util';
 import { Property, Manufacturer, FilterItem } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { SelectableProperties, SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
 
@@ -371,6 +371,18 @@ const filtersReducer = createReducer(
     (state, { newValue }): FiltersState => ({
       ...state,
       areFiltersDisabled: newValue,
+    })
+  ),
+  on(
+    ESActions.loadToBeEditedComponentSuccess,
+    (state, { editComponent }): FiltersState => ({
+      ...state,
+      discipline: editComponent.attributeSets.item.data.usage,
+      fitting: editComponent.attributeSets.item.data.category.toLowerCase(),
+      shape: util.getShape(
+        editComponent.attributeSets.item.data.usage,
+        editComponent.attributeSets.item.data.category.toLowerCase()
+      ),
     })
   )
 );

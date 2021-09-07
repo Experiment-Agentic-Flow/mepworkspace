@@ -29,6 +29,12 @@ export class WbsFacade {
     this.store.dispatch(WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: forestId, treeId: treeId }));
   }
 
+  getWbsReferenceDataByTreeId(treeId: string): Observable<WbsReferenceData> {
+    return this.store.select(wbsQuery.getWbsReferenceDataByTreeId, {
+      treeId: treeId
+    });
+  }
+
   getWbsReferenceData(wbsTreeFilter: WbsTreeFilter): Observable<WbsReferenceData> {
     return this.store.select(wbsQuery.getWbsReferenceDataTree, {
       region: wbsTreeFilter.region,
