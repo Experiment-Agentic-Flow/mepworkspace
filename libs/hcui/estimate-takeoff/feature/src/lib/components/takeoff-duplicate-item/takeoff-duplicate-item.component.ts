@@ -85,7 +85,7 @@ export class TakeoffDuplicateItemComponent implements OnInit {
 
   private mapItemPriceLabor(item: EstimateLineItem) {
     if (item.isAssembly) {
-      item.priceLaborUnit = 1;
+      item.priceLaborUnit = item.priceLaborUnit || 1;
     }
 
     this.priceLabor = {

@@ -418,28 +418,6 @@ describe('TakeoffDuplicateItemComponent', () => {
     });
   });
 
-  describe('Price & Labor Recalculation', () => {
-    it('should enable the price and labor recalculation if item is not an assembly', () => {
-      component.duplicateItem.isAssembly = false;
-      fixture.detectChanges();
-
-      const priceLabor = fixture.debugElement
-        .query(By.directive(PricingLaborComponent))
-        .injector.get(PricingLaborComponent);
-      expect(priceLabor.isTotalsCalculationsEnabled).toBeTruthy();
-    });
-
-    it('should enable the price and labor recalculation if item is an assembly', () => {
-      component.duplicateItem.isAssembly = true;
-      fixture.detectChanges();
-
-      const priceLabor = fixture.debugElement
-        .query(By.directive(PricingLaborComponent))
-        .injector.get(PricingLaborComponent);
-      expect(priceLabor.isTotalsCalculationsEnabled).toBeTruthy();
-    });
-  });
-
   describe('Price/labor per unit column', () => {
     it('should show price/labor per unit column if duplicate item is not assembly', () => {
       component.duplicateItem.isAssembly = false;
