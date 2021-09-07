@@ -13,6 +13,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { map, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import {
   defaultCreateToolbarItem,
+  defaultEditToolbarItem,
   MEPToolbarItem,
   defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -33,7 +34,8 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   toolbarItems = [];
   user: string;
   estimateViewModel: EstimateViewModel;
-  private selectedRows = new BehaviorSubject<EstimateViewModel[]>(undefined);
+  isNewEstimate: boolean;
+  private selectedRows = new BehaviorSubject<EstimateViewModel[]>([]);
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
@@ -114,7 +116,17 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   }
 
   createEstimate() {
+    this.isNewEstimate = true;
     this.estimateViewModel = new EstimateViewModel(this.user);
+    this.isCreateEstimatePopUpVisible = true;
+  }
+
+  editEstimate() {
+    this.isNewEstimate = false;
+    this.selectedRows.next(this.mepGrid.dxGrid.instance.getSelectedRowsData());
+    this.selectedRows.asObservable().subscribe((row) => {
+      this.estimateViewModel = { ...row[0] };
+    });
     this.isCreateEstimatePopUpVisible = true;
   }
 
@@ -125,8 +137,15 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
       {
+        ...defaultEditToolbarItem,
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.editEstimate();
+        },
+      },
+      {
         ...defaultDeleteToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedEstimate(this.selectedRows?.value[0]);
         },
