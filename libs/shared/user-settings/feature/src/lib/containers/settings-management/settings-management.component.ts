@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CanvasSettings, PolarSettings } from '@hcworkspace/data-models/estimate-models';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { StateService } from '../../application-services/state.service';
@@ -11,16 +11,9 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./settings-management.component.scss']
 })
 export class SettingsManagementComponent implements OnInit, OnDestroy {
-
+  showuserSettings:boolean;
   alive = true;
-  tabs = [
-    {
-      name: 'canvasSettings.userSettings',
-      disabled: false,
-      template: 'canvasSettings'
-    },
-  ];
-
+  tabs = [];
   canvasSettings$: Observable<CanvasSettings>;
   polarSettings$: Observable<PolarSettings>;
   canvasSettingsData: CanvasSettings;
@@ -45,6 +38,22 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       this.polarSettingsData = polarSettings;
     });
 
+    combineLatest([this.stateService.enableAddersElevationFeature$,
+    this.stateService.enablePolarModeSettingsfeature$,
+    this.stateService.enableShowOnDrawingFeature$,
+    this.stateService.enableSymbolPointsFeature$])
+      .pipe(
+        takeWhile(() => this.alive)
+      ).subscribe(([enableAddersElevationFeature, enablePolarModeSettingsfeature, enableShowOnDrawingFeature, enableSymbolPointsFeature]) => {
+        if (enableAddersElevationFeature && enablePolarModeSettingsfeature && enableShowOnDrawingFeature && enableSymbolPointsFeature) {
+          this.tabs.push({
+            name: 'canvasSettings.userSettings',
+            disabled: false,
+            template: 'canvasSettings'
+          });
+        }
+      });
+
     this.enableNewScalesFeature$.pipe(takeWhile(() => this.alive)).subscribe(enableScalesFeature => {
       if (enableScalesFeature) {
         this.tabs.push({
@@ -54,6 +63,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
         });
       }
     });
+ 
   }
 
   onCanvasSettingsChanged(event) {
