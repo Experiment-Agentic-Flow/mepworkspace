@@ -33,6 +33,7 @@ export class TakeoffAuditTrailGridSwissConfig {
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.workBreakdown,
+      ...this.columnDefinitions.workBreakdownExtendedColumns,
       this.columnDefinitions.drawing,
       this.columnDefinitions.quantity,
       this.columnDefinitions.attachments,

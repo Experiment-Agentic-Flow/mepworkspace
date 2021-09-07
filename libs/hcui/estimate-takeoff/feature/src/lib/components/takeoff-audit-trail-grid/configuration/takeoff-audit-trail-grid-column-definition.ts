@@ -8,15 +8,35 @@ import {
   WorkBreakdownCellTemplateComponent,
   WorkBreakdownEditCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { createColumnOptions, createCustomRule, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createCustomRule, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { StateService } from '../../../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
-export class TakeoffAuditTrailGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+export class TakeoffAuditTrailGridColumnDefinition{  
+  workBreakdownExtendedColumns: MEPColumnOptions[] = [];
 
+  constructor(private translocoService: TranslocoService, private stateService: StateService) {
+    //todo: if Dev_Pro fflag
+    this.stateService.estimateWbsReferenceTrees$
+     // .pipe(take(1))
+      .subscribe(wbsTrees => {
+        debugger
+        wbsTrees.forEach(tree => {
+          const workBreakdownColumn = createColumnOptions({
+            dataField: tree.name.toLowerCase(),
+            caption: tree.name,
+            allowEditing: false,
+            allowSorting: false,
+            allowFiltering: false
+          });
+          this.workBreakdownExtendedColumns.push(workBreakdownColumn);
+        });
+      })
+  }
+  
   source = createColumnOptions({
     dataField: 'catalog',
     caption: this.translocoService.translate('estimateTakeoff.grid.source'),
@@ -192,5 +212,9 @@ export class TakeoffAuditTrailGridColumnDefinition {
     return value === Catalog.CustomAssembly || value === Catalog.Custom
       ? [['Catalog', '=', Catalog.Custom], 'and', ['IsAssembly', '=', value === Catalog.CustomAssembly]]
       : ['Catalog', '=', value];
+  }
+
+  ngOnDestroy(): void {
+    this.isAlive = false;
   }
 }
