@@ -234,15 +234,6 @@ describe('BreakpanelComponent', () => {
             { value: 'Drawing', text: 'drawtestVal1' },
             { value: 'Work Breakdown', text: 'wbs' },
           ],
-        ],
-        [
-          false,
-          false,
-          { drawing: 'drawtestVal1', system: 'Systemval3' },
-          [
-            { value: 'System', text: 'Systemval3' },
-            { value: 'Drawing', text: 'drawtestVal1' },
-          ],
         ]
       )
       .it(
