@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DistributorManagementComponent } from './distributor-management/distributor-management.component';
+import { DistributorManagementComponent } from './components/distributor-management/distributor-management.component';
 
 @NgModule({
   imports: [CommonModule],
