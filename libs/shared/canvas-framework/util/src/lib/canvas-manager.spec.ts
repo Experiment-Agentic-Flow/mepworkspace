@@ -474,4 +474,34 @@ describe('Canvas Manager', () => {
       })
     );
   });
+
+  describe('toggleAnnotationLock()', () => {
+    beforeEach(() => {
+      spyOn(canvasManager, 'saveObjects');
+    });
+
+    it('should lock an unlock annotation', () => {
+      const testAnnotation = { selectable: true, locked: false, hoverCursor: '' };
+
+      canvasManager.toggleAnnotationLock(testAnnotation);
+
+      expect(testAnnotation.selectable).toEqual(false);
+      expect(testAnnotation.locked).toEqual(true);
+      expect(testAnnotation.hoverCursor).toEqual('default');
+
+      expect(canvasManager.saveObjects).toHaveBeenCalledWith([testAnnotation], {});
+    });
+
+    it('should unlock a locked annotation', () => {
+      const testAnnotation = { selectable: false, locked: true, hoverCursor: '' };
+
+      canvasManager.toggleAnnotationLock(testAnnotation);
+
+      expect(testAnnotation.selectable).toEqual(true);
+      expect(testAnnotation.locked).toEqual(false);
+      expect(testAnnotation.hoverCursor).toEqual('move');
+
+      expect(canvasManager.saveObjects).toHaveBeenCalledWith([testAnnotation], {});
+    });
+  });
 });

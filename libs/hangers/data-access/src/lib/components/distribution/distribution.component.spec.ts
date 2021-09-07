@@ -105,7 +105,7 @@ describe('DistributionComponent', () => {
   let fixture: ComponentFixture<DistributionComponent>;
   let store: MockStore<HangersState>;
 
-  beforeEach(async(() => {
+  beforeEach((() => {
     TestBed.configureTestingModule({
       declarations: [DistributionComponent],
       providers: [Store, provideMockStore({ initialState: mockedState })],
@@ -206,7 +206,38 @@ describe('DistributionComponent', () => {
     expect(component.tables.length).toEqual(2);
   });
 
-  it('get preference by userId', () => {
+  it('get all tables failed', () => {
+    store.overrideSelector(getTables, null);
+
+    component.getAllTables();
+    expect(component.tables.length).toEqual(0);
+  });
+
+  it('get all tables failed', () => {
+    store.overrideSelector(getTables, [
+      {
+        id: '1',
+        presetName: '2-dummy',
+        distributionDimensionsList: [
+          { diameter: 1, maxHangersDistance: 2 },
+          { diameter: 10, maxHangersDistance: 23 }
+        ]
+      },
+      {
+        id: '2',
+        presetName: '1-dummy',
+        distributionDimensionsList: [
+          { diameter: 5, maxHangersDistance: 78 },
+          { diameter: 1, maxHangersDistance: 25 }
+        ]
+      }
+    ]);
+
+    component.getAllTables();
+    expect(component.tables.length).toEqual(2);
+  });
+
+   it('get preference by userId', () => {
     component.setPreferences();
     expect(component.preferences).toEqual(mockedState.distributionPreferences);
   });

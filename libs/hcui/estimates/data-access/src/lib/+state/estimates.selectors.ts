@@ -103,6 +103,10 @@ const getIndustry = createSelector(getSelectedEstimate, getLoaded, (estimate: Es
   return selectedEstimateIndustry;
 });
 
+const getSpinnerState = createSelector(getEstimatesState, (state) => state.isSpinnerVisible);
+
+const getEditState = createSelector(getEstimatesState, (state) => state.isEditSuccessfull);
+
 export const estimatesQuery = {
   getLoaded,
   getError,
@@ -122,5 +126,7 @@ export const estimatesQuery = {
   getCurrentStatus,
   getCurrentLaborUnits,
   getRegion,
-  getIndustry
+  getIndustry,
+  getSpinnerState,
+  getEditState,
 };
