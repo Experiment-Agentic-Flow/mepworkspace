@@ -56,6 +56,9 @@ export class EstimateListComponent implements OnInit, OnDestroy {
   scheduledItemsFlag = false;
   isNewEstimatesFeatureEnabled = false;
 
+  projectId: string;
+  isProjectsFeatureEnabled = false;
+
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isPopupCreated: boolean;
   isCreateEstimatePopUpVisible: boolean;
@@ -88,6 +91,9 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     this.stateService.featureNewEstimates$.pipe(takeWhile(() => this.alive)).subscribe((flagSet) => {
       this.isNewEstimatesFeatureEnabled = flagSet;
     });
+    this.stateService.featureProjects$.pipe(takeWhile(() => this.alive)).subscribe((flagSet) => {
+      this.isProjectsFeatureEnabled = flagSet;
+    });
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
     });
@@ -99,6 +105,11 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     // estimates being loaded via resolver service, page should not render if load fails therefore show message
     this.logsFacade.saveLog('Estimates Loaded', 'success');
     this.isPopupCreated = false;
+
+    this.stateService.selectedProjectId$.pipe(takeWhile(() => this.alive))
+    .subscribe((projectId) => {
+      this.projectId = projectId;
+    });
 
     this.estimatesFacade.allEstimates$
       .pipe(
@@ -117,6 +128,12 @@ export class EstimateListComponent implements OnInit, OnDestroy {
   setupEstimateCardList() {
     //create a deep copy of the estimate list in order to not refresh the entire DOM every time an estimate changes
     let updatedEstimateList = [...this.allEstimatesCopy];
+
+    //only show estimates for the selected project if flag is set
+    if(this.isProjectsFeatureEnabled) {
+      updatedEstimateList = updatedEstimateList.filter(e => e.projectId == this.projectId);
+    }
+
     updatedEstimateList = this.sortByDate(updatedEstimateList);
 
     //this goes first because we want to remove any deleted estimates so the copy array for displaying card estimates is updated in the same session

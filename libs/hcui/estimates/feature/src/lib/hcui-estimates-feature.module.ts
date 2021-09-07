@@ -19,7 +19,7 @@ import {
 import { EstimateListComponent } from './components/estimate-list/estimate-list.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { NewestimateComponent } from './components/newestimate/newestimate.component';
 import { StartsWithPipe, ContainsPipe } from './components/estimate-list/list-filters.pipe';
 import { EstimateNameComponent } from './components/estimate-name/estimate-name.component';
@@ -42,6 +42,7 @@ import { ManageEstimateComponent } from './components/manage-estimate/manage-est
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { IndustryCellTemplateComponent } from './components/estimate-grid/templates/industry-cell-template.component';
 import { StatusCellTemplateComponent } from './components/estimate-grid/templates/status-cell-template.component';
+import { MenuType } from '@hcworkspace/data-models/estimate-models';
 
 export const estimatesRoutes: Route[] = [
   {
@@ -51,6 +52,17 @@ export const estimatesRoutes: Route[] = [
       EstimatesResolverService,
       user: UserResolverService,
     },
+  },
+  {
+    path: ':projectId',
+    pathMatch: 'full',
+    component: EstimatesComponent,
+    data: {
+      featureFlagGuard: { name: 'TruEst_Projects', redirectTo: 'estimates' },
+      menuType: MenuType.Home,
+    },
+    canActivate: [FeatureFlagGuard],
+    canActivateChild: [FeatureFlagGuard]
   },
 ];
 
