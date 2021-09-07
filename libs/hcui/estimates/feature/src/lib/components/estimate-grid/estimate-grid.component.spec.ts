@@ -389,8 +389,6 @@ describe('EstimateGridComponent', () => {
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.featureWBS$ = of(true);
       const testFixture = TestBed.createComponent(EstimateGridComponent);
       const component = testFixture.componentInstance;
       component.hasEstimates = false;
@@ -404,8 +402,6 @@ describe('EstimateGridComponent', () => {
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       spyOnProperty(estimatesFacade, "allEstimates$").and.returnValue(of([]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.featureWBS$ = of(true);
       const testFixture = TestBed.createComponent(EstimateGridComponent);
       const component = testFixture.componentInstance;
 
