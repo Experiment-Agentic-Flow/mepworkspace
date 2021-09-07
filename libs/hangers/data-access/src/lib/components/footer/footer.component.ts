@@ -11,6 +11,7 @@ import {
   getSpinnerLabel,
   getSpinnerVisible,
   getValidSelection,
+  getWarningVisible,
 } from '../../+state/hangers.selectors';
 import * as HangersInitializeActions from '../../+state/hangers-initialize.actions';
 import * as HangersPrepareActions from '../../+state/hangers-prepare.actions';
@@ -30,6 +31,7 @@ export class FooterComponent implements OnInit {
   userPreferences: DistributionPreferences;
   spinnerLabel: string;
   spinnerVisible: boolean;
+  warningVisible: boolean;
 
   constructor(protected store: Store<HangersState>, private messageHandler: DotNetRequestMessageService) {}
 
@@ -48,13 +50,20 @@ export class FooterComponent implements OnInit {
     this.store.select(getSpinnerVisible).subscribe((value: boolean) => {
       this.spinnerVisible = value === undefined ? false : value;
     });
-  }
 
-  sendPlaceRequest() {
+    this.store.select(getWarningVisible).subscribe((value: boolean) => {
+      this.warningVisible = value === undefined ? false : value;
+    });
+
     this.store.select(getDistributionPreferences).subscribe((value: DistributionPreferences) => {
       this.userPreferences = value;
     });
 
+  }
+
+  sendPlaceRequest() {
+    this.store.dispatch(HangersInitializeActions.InitDistribution());
+    
     const requestResponse = this.messageHandler.sendRequest('OnPlaceCommand', [
       this.userPreferences.equalDistances,
       this.userPreferences.distanceFromFitting,
@@ -65,8 +74,6 @@ export class FooterComponent implements OnInit {
       console.log('Distribute hangers has failed');
       return;
     }
-
-    this.store.dispatch(HangersInitializeActions.InitDistribution());
 
     this.store.dispatch(
       HangersInitializeActions.InitPlaceDistributionSuccess({
