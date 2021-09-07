@@ -10,6 +10,7 @@ import {
   Tier,
   WbsNode,
   WbsTreeFilter,
+  WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
@@ -53,6 +54,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureNewApplicationNavigation$: Observable<boolean>;
   isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   featureLineItemAttachments$: Observable<boolean>;
+  estimateWbsReferenceTrees$: Observable<WorkBreakdownTree[]>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -135,6 +137,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
     this.featureLineItemAttachments$ = this.licenseFacade.featureLineItemAttachments$;
+    this.estimateWbsReferenceTrees$ = this.estimatesFacade.wbsTreeList$;
   }
 
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
