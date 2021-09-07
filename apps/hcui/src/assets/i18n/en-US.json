@@ -114,7 +114,7 @@
       "mechanical": "Mechanical",
       "electrical": "Electrical"
     },
-    "createEstimateError": "Failed to save estimate",
+    "saveEstimateError": "Failed to save estimate",
     "deleteEstimateError": "Failed to delete estimate"
   },
   "projects": {
