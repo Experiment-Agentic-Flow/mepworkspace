@@ -95,8 +95,8 @@ describe('EstimateGridComponent', () => {
     get loaded$() {
       return of();
     },
-    selectEstimate() {},
-    deleteEstimate() {},
+    selectEstimate() { },
+    deleteEstimate() { },
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -113,9 +113,9 @@ describe('EstimateGridComponent', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         {
           provide: StateService,
-          useFactory: () => MockService(StateService, { resetUnassignedScheduleItems() {}, resetLastUserWbsNode() {} }),
+          useFactory: () => MockService(StateService, { resetUnassignedScheduleItems() { }, resetLastUserWbsNode() { } }),
         },
-        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
+        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() { } }) },
       ],
     }).compileComponents();
   });
@@ -144,8 +144,8 @@ describe('EstimateGridComponent', () => {
 
     const stateService: StateService = TestBed.inject(StateService);
     stateService.featureWBS$ = of(true);
-    spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
-    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => {});
+    spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => { });
+    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => { });
 
     const fixture = TestBed.createComponent(EstimateGridComponent);
     const component = fixture.componentInstance;
@@ -165,8 +165,8 @@ describe('EstimateGridComponent', () => {
 
     const stateService: StateService = TestBed.inject(StateService);
     stateService.featureWBS$ = of(true);
-    spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
-    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => {});
+    spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => { });
+    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => { });
 
     const fixture = TestBed.createComponent(EstimateGridComponent);
     const component = fixture.componentInstance;
@@ -183,12 +183,12 @@ describe('EstimateGridComponent', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
     spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
-    const deleteEstimateSpy = spyOn(estimatesFacade, 'deleteEstimate').and.callFake(() => {});
+    const deleteEstimateSpy = spyOn(estimatesFacade, 'deleteEstimate').and.callFake(() => { });
 
     const stateService: StateService = TestBed.inject(StateService);
     stateService.featureWBS$ = of(true);
-    spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
-    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => {});
+    spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => { });
+    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => { });
 
     const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
     spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
@@ -208,12 +208,12 @@ describe('EstimateGridComponent', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
     spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
-    const deleteEstimateSpy = spyOn(estimatesFacade, 'deleteEstimate').and.callFake(() => {});
+    const deleteEstimateSpy = spyOn(estimatesFacade, 'deleteEstimate').and.callFake(() => { });
 
     const stateService: StateService = TestBed.inject(StateService);
     stateService.featureWBS$ = of(true);
-    spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
-    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => {});
+    spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => { });
+    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => { });
 
     const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
     spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
@@ -222,7 +222,7 @@ describe('EstimateGridComponent', () => {
     const component = fixture.componentInstance;
     component.mepGrid = <any>{
       dxGrid: {
-        instance: { deselectAll() {} },
+        instance: { deselectAll() { } },
       },
     };
     const deselectAllSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
@@ -279,12 +279,12 @@ describe('EstimateGridComponent', () => {
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
-      const selectEstimateSpy = spyOn(estimatesFacade, 'selectEstimate').and.callFake(() => {});
+      const selectEstimateSpy = spyOn(estimatesFacade, 'selectEstimate').and.callFake(() => { });
 
       const stateService: StateService = TestBed.inject(StateService);
       stateService.featureWBS$ = of(true);
-      spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
-      spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => {});
+      spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => { });
+      spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => { });
 
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
@@ -304,15 +304,15 @@ describe('EstimateGridComponent', () => {
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
-      const selectEstimateSpy = spyOn(estimatesFacade, 'selectEstimate').and.callFake(() => {});
+      const selectEstimateSpy = spyOn(estimatesFacade, 'selectEstimate').and.callFake(() => { });
 
       const stateService: StateService = TestBed.inject(StateService);
       stateService.featureWBS$ = of(false);
-      const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
+      const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => { });
       const resetUnassignedScheduleItemsSpy = spyOn(
         stateService,
         'resetUnassignedScheduleItems'
-      ).and.callFake(() => {});
+      ).and.callFake(() => { });
 
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
@@ -380,7 +380,7 @@ describe('EstimateGridComponent', () => {
     [{ selectedRowsData: [{ id: '123456' }] }, { selectedRowsData: undefined }].forEach((selectedRows) => {
       it('should call editEstimate when edit button is clicked', () => {
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-        spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+        spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
         spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
 
         const stateService: StateService = TestBed.inject(StateService);
@@ -408,7 +408,7 @@ describe('EstimateGridComponent', () => {
 
     it('should call createEstimate when create button is clicked', () => {
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
 
       const stateService: StateService = TestBed.inject(StateService);
@@ -426,44 +426,45 @@ describe('EstimateGridComponent', () => {
 
       expect(createSpy).toHaveBeenCalled();
     });
-    
-  it('should call translate for create', () => {
-    const translateService = TestBed.inject(TranslocoService);
-    const translateSpy = spyOn(translateService, 'translate');
-    const testFixture = TestBed.createComponent(EstimateGridComponent);
-    const component = testFixture.componentInstance;
 
-    component.setToolbarItems();
+    it('should call translate for create', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      const testFixture = TestBed.createComponent(EstimateGridComponent);
+      const component = testFixture.componentInstance;
 
-    expect(translateSpy).toHaveBeenCalledWith('estimates.createEstimate');
-  });
+      component.setToolbarItems();
 
-  it('should set hasEstimates to true if allEstimates has a length greater than 0', () => {
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
-    spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureWBS$ = of(true);
-    const testFixture = TestBed.createComponent(EstimateGridComponent);
-    const component = testFixture.componentInstance;
-    component.hasEstimates = false;
+      expect(translateSpy).toHaveBeenCalledWith('estimates.createEstimate');
+    });
 
-    testFixture.detectChanges();
+    it('should set hasEstimates to true if allEstimates has a length greater than 0', () => {
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.featureWBS$ = of(true);
+      const testFixture = TestBed.createComponent(EstimateGridComponent);
+      const component = testFixture.componentInstance;
+      component.hasEstimates = false;
 
-    expect(component.hasEstimates).toBeTruthy();
-  });
+      testFixture.detectChanges();
 
-  it('should not set hasEstimates to true if allEstimates does not have a length greater than 0', () => {
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOnProperty(estimatesFacade, "allEstimates$").and.returnValue(of([]));
-    spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureWBS$ = of(true);
-    const testFixture = TestBed.createComponent(EstimateGridComponent);
-    const component = testFixture.componentInstance;
+      expect(component.hasEstimates).toBeTruthy();
+    });
 
-    testFixture.detectChanges();
+    it('should not set hasEstimates to true if allEstimates does not have a length greater than 0', () => {
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      spyOnProperty(estimatesFacade, "allEstimates$").and.returnValue(of([]));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.featureWBS$ = of(true);
+      const testFixture = TestBed.createComponent(EstimateGridComponent);
+      const component = testFixture.componentInstance;
 
-    expect(component.hasEstimates).toBeFalsy();
+      testFixture.detectChanges();
+
+      expect(component.hasEstimates).toBeFalsy();
+    });
   });
 });
