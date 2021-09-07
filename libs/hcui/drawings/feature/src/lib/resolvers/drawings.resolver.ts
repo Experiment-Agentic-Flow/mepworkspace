@@ -3,7 +3,7 @@ import { Resolve, ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@a
 import { of, throwError, merge, zip, combineLatest, race } from 'rxjs';
 import { DrawingsFacade, DrawingsActionTypes } from '@hcworkspace/shared/drawings/data-access';
 import { Actions, ofType } from '@ngrx/effects';
-import { mapTo, switchMapTo, filter, switchMap, take, map, tap } from 'rxjs/operators';
+import { mapTo, switchMapTo, filter, switchMap, take, map } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 @Injectable({
@@ -52,13 +52,6 @@ export class DrawingsResolver implements Resolve<boolean> {
       switchMap((drawingsError, scaleError) => throwError(drawingsError ? drawingsError : scaleError))
     );
 
-    return merge(success$, error$).pipe(take(1),
-      tap(_ => {
-        const drawingId = this.router.getCurrentNavigation().extras.state?.id;
-        console.log("hiiii");
-        if (drawingId) {
-          this.drawingsFacade.selectDrawing(drawingId);
-        }
-      }));
+    return merge(success$, error$).pipe(take(1));
   }
 }

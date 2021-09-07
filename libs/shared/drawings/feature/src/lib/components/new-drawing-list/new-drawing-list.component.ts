@@ -114,10 +114,11 @@ export class NewDrawingListComponent implements OnInit {
       e.editorOptions.searchEnabled = false;
     }
   }
+
   onCellClick(e: any) {
     if (e.rowType === "data" && e.column.dataField === "thumbnailPath") {
-      // this.drawingsFacade.selectDrawing(e.key['id']);
-      this.router.navigate(['/graphical-takeoff'], { state:{ id:e.key['id'],  waitForResolver: true} });
+      this.router.navigate(['/graphical-takeoff'], { state: { selectedDrawingId: e.key['id'] } });
     }
   }
+
 }
