@@ -429,6 +429,13 @@
     },
     "hcui-projects-model": {
       "tags": ["scope:hcui", "type:model"]
+    },
+    "cxui": {
+      "tags": []
+    },
+    "cxui-e2e": {
+      "tags": [],
+      "implicitDependencies": ["cxui"]
     }
   }
 }
