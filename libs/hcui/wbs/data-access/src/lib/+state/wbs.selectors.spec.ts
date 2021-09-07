@@ -189,7 +189,7 @@ describe('Wbs Selectors', () => {
     expect(result).toEqual(expectedwbsReferenceDataList);
   });
 
-  it('getWbsByIndustryRegionTier should return null when a tree is not found by provided region, industry and tier', () => {
+  it('getWbsByIndustryRegionTier should return an empty list when a tree is not found by provided region, industry and tier', () => {
     const emptyRefDataState = {
       workBreakdownStructures: {},
     };
@@ -199,6 +199,44 @@ describe('Wbs Selectors', () => {
       industry: 'Electrical',
       tier: Tier.Pro,
     });
+    expect(result).toEqual([]);
+  });
+
+  it('getWbsReferenceDataByTreeId should return a WbsReferenceData by provided tree id', () => {
+    const expectedwbsReferenceData: WbsReferenceData = <any>{
+      forestId: 'testForest',
+      id: '1234',
+      industry: 'Electrical',
+      region: 'US',
+      treeId: '1',
+      treeName: 'treeName',
+    };
+
+    const storeState = {
+      workBreakdownStructures: <any>{
+        wbsReferenceDataList: [expectedwbsReferenceData],
+      },
+    };
+
+    const result = wbsQuery.getWbsReferenceDataByTreeId(storeState, <any>{
+      treeId: '1',
+    });
+
+    expect(result).toBeTruthy();
+    expect(result).toEqual(expectedwbsReferenceData);
+  });
+
+  it('getWbsReferenceDataByTreeId should return a null WbsReferenceData object when wbsReferenceDataList is empty', () => {
+    const storeState = {
+      workBreakdownStructures: <any>{
+        wbsReferenceDataList: [],
+      },
+    };
+
+    const result = wbsQuery.getWbsReferenceDataByTreeId(storeState, <any>{
+      treeId: '1',
+    });
+
     expect(result).toBeNull();
   });
 

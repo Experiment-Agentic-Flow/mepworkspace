@@ -97,8 +97,30 @@ describe('ProjectsService', () => {
       expect(request.request.method).toEqual('PATCH');
       expect(request.request.url).toEqual('http://projects.service/projects/123456');
       expect(request.request.body).toEqual({name: "edited project", id: "123456"});
+    });
   });
-});
+
+  describe('deleteProject', () => {
+    it('should delete the project', () => {
+      const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
+      config.connectURI = 'http://projects.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ProjectsService = TestBed.inject(ProjectsService);
+
+      const results = [];
+      subject.deleteProject("123456").subscribe(result => results.push(result));
+
+      const request = httpTestingController.expectOne('http://projects.service/projects/123456');
+      request.flush("");
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual("");
+
+      expect(request.request.method).toEqual('DELETE');
+      expect(request.request.url).toEqual('http://projects.service/projects/123456');
+    });
+  });
 
   describe('getUsersConnectLicenses', () => {
     it('should return the licenses associated with the currrent user', () => {

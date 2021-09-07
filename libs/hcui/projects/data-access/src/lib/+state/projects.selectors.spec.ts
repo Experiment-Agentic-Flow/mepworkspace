@@ -24,17 +24,11 @@ describe('Projects Selectors', () => {
     expect(result).toEqual(projectsArray);
   });
 
-  it('getCreateProjectStatus should return the current create Project status', () => {
+  it('getProjectStatus should return the current Project status', () => {
     storeState.projects.projectStatus = ProjectStatus.CreateProjectSuccess
-    const result = projectsQuery.getCreateProjectStatus(storeState);
+    const result = projectsQuery.getProjectStatus(storeState);
     expect(result).toEqual(ProjectStatus.CreateProjectSuccess);
-  });
-
-  it('getEditProjectStatus should return the current edit Project status', () => {
-    storeState.projects.projectStatus = ProjectStatus.EditProjectSuccess
-    const result = projectsQuery.getEditProjectStatus(storeState);
-    expect(result).toEqual(ProjectStatus.EditProjectSuccess);
-  });
+  });  
 
   it('getSelectedProjectId should return the selected project id', () => {
     storeState.projects.selectedProjectId = "test";

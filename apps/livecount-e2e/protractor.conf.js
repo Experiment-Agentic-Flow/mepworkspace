@@ -52,6 +52,7 @@ exports.config = {
     // './specs/rectangularWorkspace/updateDrawingScaleVerifyQuantityOfAnnotationsInRectangularWorkspace.e2e-spec.ts',
     // './specs/rectangularWorkspace/annotationDrawnInWorkspaceHonorsDetailScale.e2e-spec.ts',
     // './specs/length/drawLengthRun.e2e-spec.ts',
+    // './specs/rectangularWorkspace/calibrateRectangularWorkspace.e2e-spec.ts',
 
     //  PERFORMANCE TESTS
     // './performance/drawingUpload/upload50Drawings.e2e-spec.ts',
