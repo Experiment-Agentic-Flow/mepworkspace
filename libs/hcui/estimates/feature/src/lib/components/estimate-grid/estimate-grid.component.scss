@@ -1,8 +1,6 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-::ng-deep
-  #estimatesActionToolBar
-  #createContainer.dx-template-wrapper.dx-item-content.dx-toolbar-item-content {
+::ng-deep #estimateGridContainer #createContainer.dx-template-wrapper.dx-item-content.dx-toolbar-item-content {
   margin-right: 5px;
 }
 
