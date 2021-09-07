@@ -5,7 +5,7 @@ import { filter, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { StateService } from '../../application-services/state.service';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import * as _ from 'lodash';
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'mep-takeoff-audit-trail',
@@ -59,7 +59,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   }
 
   onAuditTrailGridDuplicateRowClicked(item: EstimateLineItem) {
-    this.duplicateItem = _.cloneDeep(item);
+    this.duplicateItem = cloneDeep(item);
     this.isDuplicateTakeoffPanelOpen = true;
   }
 
