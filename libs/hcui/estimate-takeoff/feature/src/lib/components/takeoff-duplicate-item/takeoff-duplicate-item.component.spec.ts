@@ -492,7 +492,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       component = fixture.componentInstance;
       component.duplicateItem = { quantity: 1, drawingId: '1243' } as any;
       component.isOpen = true;
-      component.hasGraphicalTakeoff = true;
+      component.isDrawingSelectionEnabled = true;
       fixture.detectChanges();
       const drawingSelection = fixture.debugElement
         .query(By.directive(DrawingSelectComponent))
@@ -506,7 +506,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       component = fixture.componentInstance;
       component.duplicateItem = { quantity: 1, drawingId: '1243' } as any;
       component.isOpen = true;
-      component.hasGraphicalTakeoff = true;
+      component.isDrawingSelectionEnabled = true;
       fixture.detectChanges();
 
       const drawingSelection = fixture.debugElement

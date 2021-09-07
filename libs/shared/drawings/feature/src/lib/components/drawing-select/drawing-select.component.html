@@ -27,7 +27,7 @@
         />
         <button
           id="btnClear"
-          *ngIf="drawingSearchText != ''"
+          *ngIf="drawingSearchText !== ''"
           class="t-input-icon clear ticons ticons-clear"
           (click)="clearDrawingSearch()"
           ngbTooltip="{{ tc('clear') }}"
@@ -37,7 +37,7 @@
     <ng-template ng-option-tmp let-item="item" let-index="index">
       <div
         class="drawing-option"
-        [ngClass]="{ 'drawing-option-selected': item.id == selectedDrawing.id, 'no-drawing': item.isDigitalDrawing }"
+        [ngClass]="{ 'drawing-option-selected': item.id === selectedDrawing.id, 'no-drawing': item.isDigitalDrawing }"
       >
         <div class="drawing-option-namescale">
           <div class="drawing-option-name">
@@ -47,15 +47,15 @@
             {{ t('footer.scale') }}:
             <ng-container *ngIf="enableNewScales$ | async; then newScale; else oldScale"> </ng-container>
             <ng-template #newScale>
-              <span *ngIf="item.scaleId && item.scaleId != 'Not Set'" class="drawing-option-scale-value">
+              <span class="drawing-option-scale-value" [class.no-scale]="!item?.scale">
                 {{ item?.scale?.name || t('drawingScale.noScale') }}
               </span>
             </ng-template>
             <ng-template #oldScale>
-              <span *ngIf="item.scaleId && item.scaleId != 'Not Set'" class="drawing-option-scale-value">
+              <span *ngIf="item.scaleId && item.scaleId !== 'Not Set'" class="drawing-option-scale-value">
                 {{ getScaleStringById(item.scaleId) }}
               </span>
-              <span *ngIf="!item.scaleId || item.scaleId == 'Not Set'" class="drawing-option-scale-value no-scale">
+              <span *ngIf="!item.scaleId || item.scaleId === 'Not Set'" class="drawing-option-scale-value no-scale">
                 {{ t('drawingScale.noScaleSet') }}
               </span>
             </ng-template>
