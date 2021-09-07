@@ -19,6 +19,7 @@ describe('WbsStateService', () => {
   const estimatesFacadeStub = <any>{
     selectedEstimateIndustry$: EMPTY,
     selectedEstimateRegion$: EMPTY,
+    estimateWbsTreeList$: EMPTY
   };
 
   const licenseFacadeStub = <any>{
@@ -122,5 +123,17 @@ describe('WbsStateService', () => {
     subject.featureProFixedWBS$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(false);
+  });
+
+  it('should return wbsTreeList$ from EstimatesFacade', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.wbsTreeList$ = of(<any>{});
+
+    const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
+
+    const emit = [];
+    subject.estimateWbsTreeList$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(<any>{});
   });
 });

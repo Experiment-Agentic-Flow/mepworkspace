@@ -14,6 +14,9 @@ import {
   LaborUnitsChanged,
   ChangeLaborSavingStatus,
   RevertEditedEstimateLaborUnits,
+  EstimatesLoaded,
+  Estimate,
+  EstimatesUpdated,
 } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
@@ -32,7 +35,7 @@ import {
 } from '@hcworkspace/hcui/summary/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { Catalog, EstimateLineItem, LaborUnits, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, DiscriminatorIndustry, EstimateLineItem, LaborUnits, Tier, WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
 import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
 import { MockService } from 'ng-mocks';
@@ -43,6 +46,7 @@ import {
 } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
 import { createProjectSuccess } from '@hcworkspace/hcui/projects/data-access';
+import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -95,6 +99,10 @@ describe('Orchestration effects', () => {
 
     const toastServiceStub = MockService(ToastService);
 
+    const wbsFacadeStub: WbsFacade = <any>{
+      getRegionalWbsReferenceDataByTierAndIndustry() {},
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -108,6 +116,7 @@ describe('Orchestration effects', () => {
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
         { provide: BuildingDataSearchService, useFactory: () => buildingDataSearchServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -747,5 +756,91 @@ describe('Orchestration effects', () => {
           });
         }
       );
+  });
+
+  describe('updateEstimates$', () => {
+    it('should dispatch [Estimates] EstimatesUpdated action on [Estimates] EstimatesLoaded when workBreakdownTreeList is empty', () => {
+      const expectedWbsReferenceData = [
+        <WbsReferenceData>{
+          color: 'red',
+          forestId: 'forestId',
+          id: 'id',
+          industry: DiscriminatorIndustry.Electrical,
+          region: 'UK',
+          tier: Tier.Pro,
+          treeId: 'treeId',
+          treeName: 'WorkBreakdown',
+        },
+      ];
+
+      const estimates = [
+        <Estimate>{
+          workBreakdownTreeList: [],
+          estimateid: 'estimateId',
+        },
+      ];
+
+      const expectedEstimates = [
+        <Estimate>{
+          workBreakdownTreeList: [
+            <WorkBreakdownTree>{
+              color: expectedWbsReferenceData[0].color,
+              id: expectedWbsReferenceData[0].treeId,
+              name: expectedWbsReferenceData[0].treeName,
+            },
+          ],
+          estimateid: estimates[0].estimateid,
+        },
+      ];
+
+      actions$ = hot('a', { a: new EstimatesLoaded(estimates) });
+
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      const getRegionalWbsReferenceSpy = spyOn(
+        wbsFacade,
+        'getRegionalWbsReferenceDataByTierAndIndustry'
+      ).and.returnValue(of(expectedWbsReferenceData));
+
+      const subject = TestBed.inject(OrchestrationEffects);
+      expect(subject.updateEstimates$).toBeObservable(hot('a', { a: new EstimatesUpdated(expectedEstimates) }));
+      expect(getRegionalWbsReferenceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch [Estimates] EstimatesUpdated action with the workBreakdownTreeList on [Estimates] EstimatesLoaded', () => {
+      const expectedWbsReferenceData = [
+        <WbsReferenceData>{
+          color: 'red',
+          forestId: 'forestId',
+          id: 'id',
+          industry: DiscriminatorIndustry.Electrical,
+          region: 'UK',
+          tier: Tier.Pro,
+          treeId: 'treeId',
+          treeName: 'WorkBreakdown',
+        },
+      ];
+
+      const estimates = [
+        <Estimate>{
+          workBreakdownTreeList: [
+            <WorkBreakdownTree>{
+              color: expectedWbsReferenceData[0].color,
+              id: expectedWbsReferenceData[0].treeId,
+              name: expectedWbsReferenceData[0].treeName,
+            },
+          ],
+          estimateid: 'estimateId',
+        },
+      ];
+
+      actions$ = hot('a', { a: new EstimatesLoaded(estimates) });
+
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      const getRegionalWbsReferenceSpy = spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTierAndIndustry');
+
+      const subject = TestBed.inject(OrchestrationEffects);
+      expect(subject.updateEstimates$).toBeObservable(hot('a', { a: new EstimatesUpdated(estimates) }));
+      expect(getRegionalWbsReferenceSpy).not.toHaveBeenCalled();
+    });
   });
 });
