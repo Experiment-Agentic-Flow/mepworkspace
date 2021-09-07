@@ -12,7 +12,9 @@ import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { map, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import {
+  createToolbarItem,
   defaultCreateToolbarItem,
+  defaultEditToolbarItem,
   MEPToolbarItem,
   defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -33,11 +35,13 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   toolbarItems = [];
   user: string;
   estimateViewModel: EstimateViewModel;
-  private selectedRows = new BehaviorSubject<EstimateViewModel[]>(undefined);
+  isNewEstimate: boolean;
+  private selectedRows = new BehaviorSubject<EstimateViewModel[]>([]);
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
   featureWbs: boolean;
+  hasEstimates: boolean;
 
   constructor(
     private gridConfig: EstimateGridConfig,
@@ -49,6 +53,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   ) {
     this.gridOptions = this.gridConfig.options;
     this.createGridOptions();
+    this.setToolbarItems();
   }
 
   ngOnInit(): void {
@@ -59,6 +64,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       )
       .subscribe(([allEstimates, loaded]) => {
         if (loaded) {
+          this.hasEstimates = allEstimates.length !== 0 ? true : false;
           this.estimates = new DataSource({
             store: new ArrayStore({
               key: 'id',
@@ -93,28 +99,24 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.onRowDblClick = this.onRowDblClick;
-    this.gridOptions.onContentReady = (event) => {
-      this.addNoDataText(event);
-    };
 
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'estimateGridToolbar' });
     this.gridOptions.toolbarOptions.visible = true;
   }
 
-  private addNoDataText(event: any) {
-    const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
-    if (noDataSpan.length > 0) {
-      const noDataContainer = $('#noDataContainer');
-
-      setTimeout(() => {
-        noDataSpan.html(noDataContainer.html());
-      }, 100);
-    }
+  createEstimate() {
+    this.isNewEstimate = true;
+    this.estimateViewModel = new EstimateViewModel(this.user);
+    this.isCreateEstimatePopUpVisible = true;
   }
 
-  createEstimate() {
-    this.estimateViewModel = new EstimateViewModel(this.user);
+  editEstimate() {
+    this.isNewEstimate = false;
+    this.selectedRows.next(this.mepGrid.dxGrid.instance.getSelectedRowsData());
+    this.selectedRows.asObservable().subscribe((row) => {
+      this.estimateViewModel = { ...row[0] };
+    });
     this.isCreateEstimatePopUpVisible = true;
   }
 
@@ -125,8 +127,15 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
       {
+        ...defaultEditToolbarItem,
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.editEstimate();
+        },
+      },
+      {
         ...defaultDeleteToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedEstimate(this.selectedRows?.value[0]);
         },
@@ -171,5 +180,15 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.isAlive = false;
+  }
+
+  setToolbarItems() {
+    this.toolbarItems = [
+      createToolbarItem({
+        ...defaultCreateToolbarItem,
+        disableItem$: of(false),
+        text: this.translocoService.translate('estimates.createEstimate'),
+      }),
+    ] as MEPToolbarItem[];
   }
 }

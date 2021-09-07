@@ -65,6 +65,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   featureServerSideCalculations$: Observable<boolean>;
   lcFeatures$: Observable<boolean>;
   isCustomizeAssemblyEnabled$: Observable<boolean>;
+  isfeatureProWbsEnabled$: Observable<boolean>;
 
   isCustomItemSpinnerVisible$: Observable<any> = this.estimateLineItemService.isCustomItemSpinnerVisible$;
   isCustomItemSubmitted$: Observable<any> = this.estimateLineItemService.isCustomItemSubmitted$;

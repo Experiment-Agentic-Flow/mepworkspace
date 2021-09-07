@@ -100,6 +100,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isCustomizeAssemblyFeatureFlagEnabled$: Observable<boolean>;
   isAssemblyItemSearchActive = false;
   isAssemblyDescriptionUniqueError$ = this.stateService.isAssemblyDescriptionUniqueError$;
+  isFeatureProWbsEnabled$: Observable<boolean>;
 
   emptyNewCustomItemObject = () => ({
     id: Guid.create().toString(),
@@ -211,9 +212,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.contentSearchOptions.api?.clearSelectedResults();
       });
 
-      this.stateService.isFeatureProWbsEnabled$.pipe(take(1)).subscribe((isFeatureProWbsEnabled) => {
-        this.isFeatureProWbsEnabled = isFeatureProWbsEnabled;
-      });
+    this.isFeatureProWbsEnabled$ = this.stateService.isFeatureProWbsEnabled$;
   }
 
   onSearchReady(options) {
@@ -236,7 +235,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         // Once duplicate custom assembly/item description error occured in takeoff slider. dont close the slider
         // Navigate to estimates. Click another estimate and takeoff assembly
         // Duplicate description error show as default.
-        // Need to reset description error on opening add takeoff slider. 
+        // Need to reset description error on opening add takeoff slider.
         // Will create tech debt to remove this
         this.stateService.setIsAssemblyDescriptionUniqueError(false);
         this.stateService.setIsLineItemDescriptionUniqueError(false);
