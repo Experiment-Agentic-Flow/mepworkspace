@@ -1,39 +1,58 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { Component, forwardRef, Input, OnInit, ViewChild } from '@angular/core';
+import { AbstractControl, ControlValueAccessor, FormBuilder, FormControl, FormGroup, NG_VALUE_ACCESSOR, Validators } from '@angular/forms';
+import { NgSelectComponent } from '@ng-select/ng-select';
 import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-email-chips-input',
   templateUrl: './email-chips-input.component.html',
-  styleUrls: ['./email-chips-input.component.scss']
+  styleUrls: ['./email-chips-input.component.scss'],
+  providers: [{
+    provide: NG_VALUE_ACCESSOR,
+    useExisting: forwardRef(() => EmailChipsInputComponent),
+    multi: true
+  }],
 })
-export class EmailChipsInputComponent implements OnInit {
+export class EmailChipsInputComponent implements OnInit, ControlValueAccessor {
+  @ViewChild(NgSelectComponent) ref: NgSelectComponent;
 
-
-  @Input() emails$: Observable<string[]>; 
   @Input() placeholder = "";
   @Input() validationError = "";
+  @Input() items: any[];
   
-  get emailsForm(): FormGroup {
-    return this._emailsForm;
+  public get invalidInput(){
+    return this.emailsForm.invalid;
   }
-  private _emailsForm: FormGroup;
+  private emailsForm: FormGroup;
 
   emails: any[] = [];
-
-  public get emailsControl() {
-    return this._emailsForm?.get('emailsControl') || undefined;
-  }
-
-  @Input() set value(value){
-    this.emailsControl.setValue(value);
-  }
-  get value() { return this.emailsForm.get('emailsControl').value; }
   
   constructor(private formBuilder: FormBuilder) {}
 
+  _onChange: any;
+  _onTouched: any;
+  _disabled: boolean;
+  _value: any;
+ 
+
+  registerOnChange(fn: any): void {
+    this._onChange = fn;
+  }
+
+  registerOnTouched(fn: any): void {
+    this._onTouched = fn;
+  }
+
+  setDisabledState(isDisabled: boolean): void {
+    this._disabled = isDisabled;
+  }
+
+  writeValue(obj: any): void {
+    this._value = obj;
+  }
+
   ngOnInit(): void {
-    this._emailsForm = this.formBuilder.group({
+    this.emailsForm = this.formBuilder.group({
       emailsControl: new FormControl(null, [
         this.chipsValidator.bind(this),      
       ]),

@@ -5,10 +5,13 @@
     [addTag]="true" 
     [hideSelected]="true" 
     multiple="true" 
-    bindLabel="name"
     [isOpen]="false"
     [placeholder]="placeholder"
     formControlName="emailsControl"
+    [(ngModel)]="_value"
+[disabled]="_disabled"
+(change)="_onChange($event)"
+(focus)="_onTouched($event)"
 >
     <ng-template ng-label-tmp let-item="item" let-clear="clear">
     <div
@@ -29,7 +32,7 @@
 
 </ng-select>
 <div>
-    <label *ngIf="_emailsForm.get('emailsControl').errors?.invalidChips"
+    <label *ngIf="emailsForm.get('emailsControl').errors?.invalidChips"
         class="t-input-error-message">
     {{ validationError }}
     </label>
