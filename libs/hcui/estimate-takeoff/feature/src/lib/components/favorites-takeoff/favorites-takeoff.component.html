@@ -14,6 +14,7 @@
     [wbsNodes]="wbsNodes$ | async"
     [selectedWbsNode]="selectedWbsNode$ | async"
     [featureWbs]="featureWbs"
+    [isFeatureProWbsEnabled]="isFeatureProWbsEnabled"
     [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 133px)' : 'calc(100% - 143px)'"
     [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
     [isServerSideCalculationsEnabled]="isServerSideCalculationsFeatureFlagEnabled$ | async"

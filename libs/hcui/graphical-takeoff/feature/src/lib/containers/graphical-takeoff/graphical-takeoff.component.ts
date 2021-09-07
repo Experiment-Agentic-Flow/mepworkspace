@@ -47,6 +47,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   estimateIndustry$;
   wbsNodes$;
   featureWbs;
+  isFeatureProWbsEnabled: boolean;
   customItemsDataSource: DataSource;
   activeBottomPanel: string;
   activeDrawing: any = {}; //Needed here
@@ -208,6 +209,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe(() => {
         this.contentSearchOptions.api?.clearSelectedResults();
+      });
+
+      this.stateService.isFeatureProWbsEnabled$.pipe(take(1)).subscribe((isFeatureProWbsEnabled) => {
+        this.isFeatureProWbsEnabled = isFeatureProWbsEnabled;
       });
   }
 
