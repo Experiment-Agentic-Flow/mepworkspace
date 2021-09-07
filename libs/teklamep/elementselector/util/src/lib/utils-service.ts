@@ -8,7 +8,14 @@ import './array.extend'; // Global declared extension cannot be used without thi
 import { SelectableProperties } from './selectable-properties';
 import { SelectableItem } from './selectable-item';
 import { MeasureUnit } from './measure-unit';
-import { RoundShape, pipeCategories, pipeFittingsCategories, ductCategories, shapeFittings } from './util-data';
+import {
+  getShape,
+  RoundShape,
+  pipeCategories,
+  pipeFittingsCategories,
+  ductCategories,
+  shapesFittings,
+} from './util-data';
 import { Property, DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { Discipline, OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { map } from 'rxjs/operators';
@@ -38,7 +45,7 @@ export class UtilsService {
     productLine: string
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
     const categories = Discipline.Piping === discipline || shape === RoundShape ? pipeCategories : ductCategories;
-    const fittingCategories = shapeFittings.get(shape);
+    const fittingCategories = shapesFittings.get(shape);
     const properties = categories.get(fitting)
       ? categories.get(fitting)
       : fittingCategories.get(fitting)
@@ -92,13 +99,27 @@ export class UtilsService {
           return null;
         }
 
+        // check the the discipline and category of the edit element
+        const editDiscipline = productLine.attributeSets.item.data.description;
+        const editCategory = editComponent.attributeSets.item.data.category.toLowerCase();
+        const isFlowpath = OpenMode.ForFlowpaths === UserConfig.OpenMode;
+
         // getting the right categories map
-        const categoriessMap: Map<string, Property[]> =
-          UserConfig.OpenMode === OpenMode.ForFlowpaths ? pipeCategories : pipeFittingsCategories;
+        let categoriessMap: Map<string, Property[]>;
+        if (editDiscipline === Discipline.Piping) {
+          categoriessMap = isFlowpath ? pipeCategories : pipeFittingsCategories;
+        } else {
+          if (isFlowpath) {
+            categoriessMap = ductCategories;
+          } else {
+            const shape = getShape(editDiscipline, editCategory);
+            categoriessMap = shapesFittings.get(shape.id);
+          }
+        }
 
         const fittingsKey = Array.from(categoriessMap.keys());
-        const editCategory = editComponent.attributeSets.item.data.category.toLowerCase();
         const foundEditCategory = !!fittingsKey.find((fitting) => fitting === editCategory);
+
         // if category is wrong edit component will be invalid
         return foundEditCategory ? editComponent : null;
       })
