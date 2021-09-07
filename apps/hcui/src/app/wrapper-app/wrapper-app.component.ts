@@ -14,7 +14,7 @@ export class WrapperAppComponent implements OnDestroy {
   isNewLayout = false;
   isAlive = true;
   isSidebarShown = false;
-  routesWithoutSidebar = ['/customers', '/eula/download', '/eula', '/companysettings', '/region'];
+  routesWithoutSidebar = ['/customers', '/eula/download', '/eula', '/companysettings', '/region', '/settings'];
   isMarginTopShown: boolean;
   routesWithMarginTop = ['/drawings', '/systems'];
   activeMenu: string;
