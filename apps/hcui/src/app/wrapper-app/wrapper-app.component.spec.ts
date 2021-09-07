@@ -19,7 +19,7 @@ class StubComponent { }
 
 describe('WrapperAppComponent', () => {
   let routes: Routes;
-  const routesWithoutSidebar = ['/customers', '/eula/download', '/eula'];
+  const routesWithoutSidebar = ['/customers', '/eula/download', '/eula', '/settings'];
   const routesWithMarginTop = ['/drawings', '/systems'];
 
   beforeEach(() => {
@@ -85,6 +85,7 @@ describe('WrapperAppComponent', () => {
       { path: 'systems', component: StubComponent },
       { path: 'drawings', component: StubComponent },
       { path: 'companysettings', component: StubComponent },
+      { path: 'settings', component: StubComponent },
       { path: 'apiError', component: StubComponent },
     ];
 

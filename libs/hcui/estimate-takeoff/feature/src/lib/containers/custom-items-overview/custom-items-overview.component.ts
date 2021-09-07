@@ -43,6 +43,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   isSwissRegion$: Observable<boolean>;
   selectedWbsNode$: Observable<WbsNode>;
   wbsNodes$: Observable<WbsNode[]>;
+  isfeatureProWbsEnabled$: Observable<boolean>;
 
   constructor(
     private stateService: StateService,
@@ -120,6 +121,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
+    this.isfeatureProWbsEnabled$ = this.stateService.isfeatureProWbsEnabled$;
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
