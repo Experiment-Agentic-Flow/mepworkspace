@@ -95,14 +95,22 @@
 ></mep-takeoff-add-item>
 
 <mep-manage-work-breakdowns
+  *ngIf="!(isfeatureProWbsEnabled$ | async )"
   class="manage-work-breakdowns"
   [isSliderOpened]="isManageWbsSliderOpened$ | async"
   [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"
   [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 40px)' : 'calc(100% - 48px)'"
 ></mep-manage-work-breakdowns>
 
-
 <mep-takeoff-assembly-item-search
 *ngIf="isAssemblyItemSearchActive"
 (closeAssemblyItemSearch)="closeAssemblyItemSearch()"
 ></mep-takeoff-assembly-item-search>
+
+<mep-manage-extended-wbs
+  *ngIf="(isfeatureProWbsEnabled$ | async )"
+  class="manage-extended-wbs"
+  [isSliderOpened]="isManageWbsSliderOpened$ | async"
+  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"
+  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 40px)' : 'calc(100% - 48px)'"
+></mep-manage-extended-wbs>
