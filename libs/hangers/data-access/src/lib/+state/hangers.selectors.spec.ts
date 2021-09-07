@@ -20,6 +20,7 @@ import {
   getDistributionPreferences,
   getSpinnerLabel,
   getSpinnerVisible,
+  getWarningVisible
 } from './hangers.selectors';
 
 const createState = {
@@ -107,12 +108,17 @@ describe('HangersSelectorTest', () => {
     expect(expectedTable).toEqual(initialHangersState.spinnerLabel);
   });
 
-  it('Should select tables ', () => {
+  it('Should select Spinner Visible ', () => {
     const expectedTables = getSpinnerVisible(createState);
     expect(expectedTables).toEqual(initialHangersState.spinnerVisible);
   });
 
-  it('Should select table ', () => {
+  it('Should select warning Visible ', () => {
+    const expectedTables = getWarningVisible(createState);
+    expect(expectedTables).toEqual(initialHangersState.warningVisible);
+  });
+
+  it('Should select table preferences', () => {
     const expectedTable = getTablePreferences(createState);
     expect(expectedTable).toEqual(initialHangersState.table);
   });
