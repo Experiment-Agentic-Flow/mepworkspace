@@ -120,7 +120,7 @@
         </div>
 
         <mep-work-breakdown-selection
-          *ngIf="isWbsEnabled"
+          *ngIf="isWbsEnabled && !isFeatureProWbsEnabled"
           #workBreakdownSelection
           [form]="addTakeoffForm"
           [items]="wbsNodes$ | async"
@@ -128,6 +128,12 @@
           (onManageWbsOptionClicked)="onManageWbsClicked()"
         >
         </mep-work-breakdown-selection>
+
+        <mep-wbs-extended-selection
+          *ngIf="isFeatureProWbsEnabled"
+          #wbsSelectionPro
+        >
+        </mep-wbs-extended-selection>
 
         <div class="assembly-details" *ngIf="estimateLineItem?.isAssembly">
           <mep-assembly-details

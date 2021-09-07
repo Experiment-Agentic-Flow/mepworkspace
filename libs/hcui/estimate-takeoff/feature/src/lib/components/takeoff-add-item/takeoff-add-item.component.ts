@@ -33,6 +33,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   @Output() isOpenChange = new EventEmitter<boolean>();
 
   isWbsEnabled: boolean;
+  isFeatureProWbsEnabled: boolean;
   estimateLineItem: EstimateLineItem;
   viewType: ContentViewType;
   currencySymbol: string;
@@ -50,7 +51,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isFormInvalid$;
   private unsubscribe = new Subject();
   private formReady$ = new BehaviorSubject(false);
-  
+
   get assemblyDescriptionControl() {
     return this.addTakeoffForm?.get('assemblyDescriptionFormControl');
   }
@@ -185,6 +186,10 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         );
       })
     );
+
+    this.stateService.isFeatureProWbsEnabled$.pipe(takeUntil(this.unsubscribe)).subscribe((isFeatureProWbsEnabled) => {
+      this.isFeatureProWbsEnabled = isFeatureProWbsEnabled;
+    });
   }
 
   ngAfterViewInit() {

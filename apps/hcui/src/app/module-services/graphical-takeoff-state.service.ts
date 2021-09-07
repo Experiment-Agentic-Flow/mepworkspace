@@ -58,6 +58,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   annotationGroups$ = this.annotationsFacade.annotationGroups$;
   userId$: Observable<string>;
   featureWBS$: Observable<boolean>;
+  isFeatureProWbsEnabled$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
   lastUsedNode$: Observable<WbsNode>;
   isManageWbsSliderOpened$: Observable<boolean>;
@@ -167,6 +168,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
     this.isCustomizeAssemblyEnabled$ = this.licenseFacade.featureCustomizeAssembly$;
+    this.isFeatureProWbsEnabled$ = this.licenseFacade.featureProWBS$;
   }
 
   public setScale(scale, activeDrawing): void {

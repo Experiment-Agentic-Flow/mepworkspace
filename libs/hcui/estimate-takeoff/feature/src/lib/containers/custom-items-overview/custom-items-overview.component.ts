@@ -22,6 +22,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   activeDrawing = null;
   featureWbs: boolean;
+  isFeatureProWbsEnabled: boolean;
   itemsDataSource: DataSource;
   isAlive = true;
   isCustomItemSubmitted: boolean;
@@ -77,6 +78,10 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
         this.wbsNodes$ = EMPTY;
         this.selectedWbsNode$ = EMPTY;
       }
+    });
+
+    this.stateService.isFeatureProWbsEnabled$.pipe(take(1)).subscribe((isFeatureProWbsEnabled) => {
+      this.isFeatureProWbsEnabled = isFeatureProWbsEnabled;
     });
 
     this.estimateTakeoffFacade.isLineItemCreated$
