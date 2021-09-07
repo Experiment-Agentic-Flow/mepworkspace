@@ -20,7 +20,7 @@ export class AnnotationsFacade {
   activeCanvasCommand$ = this.store.select(annotationsQuery.getActiveCanvasCommand);
   takeoffActive$ = this.store.select(annotationsQuery.getIsTakeoffActive);
   isAnnotationScaleUpdated$ = this.store.select(annotationsQuery.getIsAnnotationScaleUpdated);
-  drawingIdsHasAnnotations$ = this.store.select(annotationsQuery.drawingIdsHasAnnotations);
+  drawingIdsHasAnnotations$ = this.store.select(annotationsQuery.getDrawingIdsHasAnnotations);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 

@@ -6,7 +6,6 @@ import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsFacade, Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
 @Component({
   selector: 'mep-new-drawing-list',
@@ -60,7 +59,6 @@ export class NewDrawingListComponent implements OnInit {
       allDrawings.forEach((drawing) => {
           drawing.hasAnnotations = drawingIds.includes(drawing.id);
       });
-      console.log('drawings Id has annotations', drawingIds);
     });
   }
 

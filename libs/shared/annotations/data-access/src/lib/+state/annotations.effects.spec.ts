@@ -32,7 +32,8 @@ describe('AnnotationEffects', () => {
     deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId) {},
     saveNonTakeoffAnnotationGroup() {},
     deleteAnnotationGroupById() {},
-    updateAnnotationsOnScaleChange() {}
+    updateAnnotationsOnScaleChange() {},
+    loadDrawingIdsHasAnnotationsByEstimateId(estimateId) {}
   };
 
   let annotationsFacade = {
@@ -272,7 +273,7 @@ describe('AnnotationEffects', () => {
   });
 
   describe('createAnnotationGroup$', () => {
-   
+
      it('should start the current takeoff', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockStartRunCommand));
       actions$ = hot('-a-|', { a: AnnotationsActions.createAnnotationGroup({}) });
@@ -284,7 +285,7 @@ describe('AnnotationEffects', () => {
   });
 
   describe('cancelTakeoff$', () => {
-    
+
     it('should cancel the current takeoff', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockCancelRunCommand));
       actions$ = hot('-a-|', { a: AnnotationsActions.cancelTakeoff() });
@@ -428,7 +429,7 @@ describe('AnnotationEffects', () => {
       const mockMultiplier = 0.5;
       const toastService = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastService, "error");
-      
+
       actions$ = hot('a', { a: AnnotationsActions.updateAnnotationScale(mockDrawingId, mockMultiplier) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'updateAnnotationsOnScaleChange').and.returnValue(throwError("update error"));
@@ -449,6 +450,36 @@ describe('AnnotationEffects', () => {
       effects = TestBed.inject(AnnotationsEffects);
 
       expect(effects.updateAnnotationsScaleSuccess$).toBeObservable(hot('a', { a: AnnotationsActions.loadDrawingAnnotations(mockDrawingId) }));
+    });
+  });
+
+  describe('loadDrawingIdsHasAnnotationsByEstimateId$', () => {
+    it('should call loadDrawingIdsHasAnnotationsByEstimateId and dispatch loadDrawingIdsHasAnnotationsByEstimateIdSuccess() action when service result is valid', () => {
+      const mockDrawingIdsHasAnnotations: string[] = ['1', '2'];
+
+      actions$ = hot('a', { a: AnnotationsActions.loadDrawingIdsHasAnnotationsByEstimateId('estimateId') });
+
+      annotationsService = TestBed.inject(AnnotationsService);
+
+      const serviceSpy = spyOn(annotationsService, 'loadDrawingIdsHasAnnotationsByEstimateId').and.returnValue(of(mockDrawingIdsHasAnnotations));
+
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.loadDrawingIdsHasAnnotationsByEstimateId$).toBeObservable(hot('a', { a: AnnotationsActions.loadDrawingIdsHasAnnotationsByEstimateIdSuccess(mockDrawingIdsHasAnnotations)}));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call loadDrawingIdsHasAnnotationsByEstimateId() method and dispatch loadDrawingIdsHasAnnotationsByEstimateIdError when the service errors', () => {
+      actions$ = hot('a', { a: AnnotationsActions.loadDrawingIdsHasAnnotationsByEstimateId('estimateId') });
+      annotationsService = TestBed.inject(AnnotationsService);
+
+      const serviceSpy = spyOn(annotationsService, 'loadDrawingIdsHasAnnotationsByEstimateId').and.returnValue(throwError("Load drawing Ids error"));
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.loadDrawingIdsHasAnnotationsByEstimateId$).toBeObservable(hot('a', { a: AnnotationsActions.loadDrawingIdsHasAnnotationsByEstimateIdError() }));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
 

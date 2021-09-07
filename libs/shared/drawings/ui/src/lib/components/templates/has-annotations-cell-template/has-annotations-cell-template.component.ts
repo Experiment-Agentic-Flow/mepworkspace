@@ -19,7 +19,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class hasAnnotationsCellTemplateComponent extends BaseCellTemplateComponent {
+export class HasAnnotationsCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 }
