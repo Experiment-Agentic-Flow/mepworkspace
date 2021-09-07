@@ -27,16 +27,15 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
 
   constructor(
     private closeoutFacade: CloseoutFacade,
-    private translocoService: TranslocoService,
-    private stateService: CloseoutStateService
+    private translocoService: TranslocoService
   ) {}
 
   ngOnInit() {
     let breakdownType: BreakdownType = null;
 
-    combineLatest([this.closeoutFacade.breakdown$])
+    this.closeoutFacade.breakdown$
       .pipe(takeWhile(() => this.alive))
-      .subscribe(([data]) => {
+      .subscribe((data) => {
 
         if (data) {
           this.breakdownPayloadModelCopy = data;

@@ -58,9 +58,9 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
     let breakdownTypeSel: BreakdownType = null;
     this.initShowDefineBreakdownDDL();
 
-    combineLatest([this.closeoutFacade.breakdown$])
+    this.closeoutFacade.breakdown$
       .pipe(takeWhile(() => this.alive))
-      .subscribe(([data]) => {
+      .subscribe((data) => {
         if (data) {
           if (data.selectedBreakdown !== null) {
             breakdownTypeSel = data.selectedBreakdown;

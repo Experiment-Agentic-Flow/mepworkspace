@@ -112,9 +112,9 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       this.sizes = sizes;
     });
 
-    combineLatest([this.stateService.isManageWbsSliderOpened$])
+    this.stateService.isManageWbsSliderOpened$
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([isManageWbsSliderOpen]) => {
+      .subscribe((isManageWbsSliderOpen) => {
         this.addTakeoffForm.addControl('workBreakdown', new FormControl(null));
 
         // Remove below wbs specific state as part of https://jira.trimble.tools/browse/HON-10808
