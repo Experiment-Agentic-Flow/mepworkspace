@@ -611,7 +611,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(manageWbs.isSliderOpened).toBeFalsy();
     });
 
-    it('should set selectedItem', () => {
+    it('should set selectedItem of wbs selection component', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureWBS$ = of(true);
       const wbsMockData = <any>[
@@ -660,7 +660,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       } as any);
     });
 
-    it('should NOT set selectedItem if already set', () => {
+    it('should NOT set selectedItem of wbs selection component again if already set once', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureWBS$ = of(true);
       const wbsMockData = <any>[
@@ -691,7 +691,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(wbsSelection.selectedItem).toBeNull();
     });
 
-    it('should set selectedItem to null if no matches found', () => {
+    it('should set selectedItem of wbs selection component to null if no matches found', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureWBS$ = of(true);
       const wbsMockData = <any>[
@@ -721,7 +721,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(wbsSelection.selectedItem).toBeNull();
     });
 
-    it('should set manage wbs visibility on manage wbs click ', () => {
+    it('should set manage wbs slider visibilty on manage button click ', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureWBS$ = of(true);
 
@@ -734,11 +734,11 @@ describe('TakeoffDuplicateItemComponent', () => {
       const wbsSelection = fixture.debugElement
         .query(By.directive(WorkBreakdownSelectionComponent))
         .injector.get(WorkBreakdownSelectionComponent);
-      const spyOnCancelBreakdownRemove = spyOn(stateService, 'toggleManageWbsSlider');
+      const spyOntoggleManageWbsSlider = spyOn(stateService, 'toggleManageWbsSlider');
       wbsSelection.onManageWbsOptionClicked.emit();
       fixture.detectChanges();
 
-      expect(spyOnCancelBreakdownRemove).toHaveBeenCalledWith(true);
+      expect(spyOntoggleManageWbsSlider).toHaveBeenCalledWith(true);
     });
   });
 });
