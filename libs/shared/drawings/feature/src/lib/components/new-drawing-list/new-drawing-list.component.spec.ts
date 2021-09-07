@@ -50,7 +50,9 @@ describe('NewDrawingListComponent', () => {
   }
 
   const stateServiceStub = {
-    userId$: of()
+    userId$: of(),
+    drawingIdsHasAnnotations$: of(),
+    loadDrawingIdsHasAnnotationsByEstimateId(estimateId: string) {}
   };
 
   beforeEach(async () => {
@@ -228,7 +230,7 @@ describe('NewDrawingListComponent', () => {
       const component = fixture.componentInstance;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      const editDrawingSpy = spyOn(drawingsFacade, 'editDrawingStatus');  
+      const editDrawingSpy = spyOn(drawingsFacade, 'editDrawingStatus');
       const rowUpdateArgs = {
         newData: { status: 0, id: 1 },
         oldData: { status: 1, id: 2 },
@@ -287,6 +289,28 @@ describe('NewDrawingListComponent', () => {
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
       expect(editingEvent.editorOptions.searchEnabled).toBe(true);
+    });
+  });
+
+  describe('loadDrawingIdsHasAnnotationsByEstimateId & drawingIdsHasAnnotations', () => {
+    it('should provide drawing Ids which has annotations and assign value to hasAnnotations', () => {
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true }]);
+      drawingsFacade.convertingDrawings$ = <any>(
+        of([{ id: 'drawing-id-2', isConverting: true, isDigitalDrawing: true }])
+      );
+
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+
+      const stateService = TestBed.inject(StateService);
+      const stateServiceSpy = spyOn(stateService, "loadDrawingIdsHasAnnotationsByEstimateId");
+      stateService.drawingIdsHasAnnotations$ = of(['drawing-id-1']);
+
+      component.ngOnInit();
+      expect(stateServiceSpy).toHaveBeenCalled();
+      expect(component.gridOptions.dataSource[0].hasAnnotations).toBe(true);
+      expect(component.gridOptions.dataSource[1].hasAnnotations).toBe(false);
     });
   });
 

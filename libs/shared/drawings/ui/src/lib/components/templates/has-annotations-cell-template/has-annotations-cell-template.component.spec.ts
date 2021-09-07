@@ -1,11 +1,11 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { hasAnnotationsCellTemplateComponent } from './has-annotations-cell-template.component';
+import { HasAnnotationsCellTemplateComponent } from './has-annotations-cell-template.component';
 
 describe('hasAnnotationsCellTemplateComponent', () => {
-  let component: hasAnnotationsCellTemplateComponent;
-  let fixture: ComponentFixture<hasAnnotationsCellTemplateComponent>;
+  let component: HasAnnotationsCellTemplateComponent;
+  let fixture: ComponentFixture<HasAnnotationsCellTemplateComponent>;
 
   @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
@@ -14,13 +14,13 @@ describe('hasAnnotationsCellTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [hasAnnotationsCellTemplateComponent, DxTemplateStubDirective]
+      declarations: [HasAnnotationsCellTemplateComponent, DxTemplateStubDirective]
     })
       .compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(hasAnnotationsCellTemplateComponent);
+    fixture = TestBed.createComponent(HasAnnotationsCellTemplateComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
