@@ -237,7 +237,7 @@ describe('MenuHomeConfig', () => {
           return menuSeparator;
         },
       },
-      <any>{ featureProjects$: of(false).pipe(tap(() => { console.log("test"); })), featureDistributorManagement$: of(true).pipe(tap(() => { console.log("jsklfs"); })), }
+      <any>{ featureProjects$: of(false), featureDistributorManagement$: of(true), }
     );
 
     const emissions = [];
