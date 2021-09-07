@@ -882,7 +882,6 @@ describe('FavoritesTakeoffComponent', () => {
       const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
       fixture.detectChanges();
 
-
       fixture.componentInstance.isAddTakeoffBusy = true;
       fixture.detectChanges();
 

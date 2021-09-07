@@ -238,10 +238,7 @@ describe('EstimateGridComponent', () => {
       spyOnProperty(service, 'allEstimates$').and.returnValue(of([]));
       spyOnProperty(service, 'loaded$').and.returnValue(of(true));
 
-      const stateService: StateService = TestBed.inject(StateService);
-
       const fixture = TestBed.createComponent(EstimateGridComponent);
-      const component = fixture.componentInstance;
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -301,9 +298,6 @@ describe('EstimateGridComponent', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
     spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
-
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureWBS$ = of(true);
 
     const testFixture = TestBed.createComponent(EstimateGridComponent);
     const component = testFixture.componentInstance;
@@ -379,7 +373,6 @@ describe('EstimateGridComponent', () => {
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       const selectEstimateSpy = spyOn(estimatesFacade, 'selectEstimate').and.callFake(() => {});
-
       const stateService: StateService = TestBed.inject(StateService);
       spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
       spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => {});
@@ -451,9 +444,6 @@ describe('EstimateGridComponent', () => {
         spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
         spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
 
-        const stateService: StateService = TestBed.inject(StateService);
-        stateService.featureWBS$ = of(true);
-
         const fixture = TestBed.createComponent(EstimateGridComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -478,9 +468,6 @@ describe('EstimateGridComponent', () => {
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
-
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.featureWBS$ = of(true);
 
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
