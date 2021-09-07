@@ -223,7 +223,7 @@ describe('MepAuthenticateEffects', () => {
       expect(results[0]).toEqual(new TokenRefresh(<any>{ idToken: 'refreshed-token' }));
     }));
 
-    it('should continue to monitor tokens for expiry after a token refresh has occured', fakeAsync(() => {
+    it('should continue to monitor tokens for expiry after a token refresh occurs', fakeAsync(() => {
       const actionsSubject = new ReplaySubject<any>(1);
       actions$ = actionsSubject.asObservable();
 
@@ -234,10 +234,10 @@ describe('MepAuthenticateEffects', () => {
       subject.automaticTokenRefresh$.subscribe();
 
       const expiryBelowThreshold = new Date();
-      expiryBelowThreshold.setMinutes(expiryBelowThreshold.getMinutes() + 4);
-      actionsSubject.next(new SetToken(<any>{ idToken: 'token-a', expires: expiryBelowThreshold.toISOString() }));
+      expiryBelowThreshold.setMinutes(expiryBelowThreshold.getMinutes() + 4); // 4 minutes from current time will fall below the 5 minute threshold
+      actionsSubject.next(new SetToken(<any>{ idToken: 'inital-token', expires: expiryBelowThreshold.toISOString() })); // inital token at bootstrap
       tick(1);
-      actionsSubject.next(new SetToken(<any>{ idToken: 'token-b', expires: expiryBelowThreshold.toISOString() }));
+      actionsSubject.next(new TokenRefresh(<any>{ idToken: 'refreshed-token', expires: expiryBelowThreshold.toISOString() })); // refreshed token
       tick(1);
 
       expect(credentialsService.refreshToken).toHaveBeenCalledTimes(2);
