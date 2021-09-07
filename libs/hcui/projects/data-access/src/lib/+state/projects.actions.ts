@@ -72,6 +72,11 @@ export const deleteProjectError = createAction (
   '[Projects] Delete Project Error'
 );
 
+export const selectProject = createAction (
+  '[Projects] Select Project',
+  (projectId: string) => ({projectId})
+);
+
 
 const projectsActions = union({
   loadUserProjects,

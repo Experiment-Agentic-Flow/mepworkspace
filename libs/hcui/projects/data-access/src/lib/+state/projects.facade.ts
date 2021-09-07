@@ -3,7 +3,6 @@ import { Store } from '@ngrx/store';
 import { ProjectsPartialState } from './projects.reducer';
 import * as ProjectsActions from './projects.actions';
 import { projectsQuery } from './projects.selectors';
-import { Project } from 'trimble-connect-sdk';
 
 @Injectable({
   providedIn: 'root',
@@ -16,7 +15,7 @@ export class ProjectsFacade {
   allUserProjects$ = this.store.select(projectsQuery.getAllProjects);
   projectStatus$ = this.store.select(projectsQuery.getProjectStatus);
   selectedProjectId$ = this.store.select(projectsQuery.getSelectedProjectId);
-  
+
   loadCustomerProjects() {
     this.store.dispatch(ProjectsActions.loadUserProjects());
   }
@@ -35,5 +34,9 @@ export class ProjectsFacade {
 
   deleteProject(projectId){
     this.store.dispatch(ProjectsActions.deleteProject(projectId));
+  }
+
+  selectProject(projectId){
+    this.store.dispatch(ProjectsActions.selectProject(projectId))
   }
 }
