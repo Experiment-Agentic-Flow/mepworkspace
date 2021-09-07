@@ -27,8 +27,8 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
   isManageWbsSliderOpened$: Observable<boolean>;
+  isSelectedWbsNodeSet = false;
 
-  private isSelectedWbsNodeSet = false;
   private unsubscribe = new Subject();
 
   get quantity() {
@@ -117,7 +117,7 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     this.mapItemPriceLabor(this.duplicateItem);
   }
   onManageWbsClicked() {
-    this.stateService.toggleManageWbsSlider(true);
+    this.toggleManageWbsSlider(true);
   }
   toggleManageWbsSlider(isOpened: boolean) {
     this.stateService.toggleManageWbsSlider(isOpened);
