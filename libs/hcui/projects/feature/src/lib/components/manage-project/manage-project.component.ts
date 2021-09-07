@@ -48,7 +48,7 @@ export class ManageProjectComponent implements OnInit {
 
   onSubmit(event) {
     this.isFormSubmitted = true;
-    if (this.projectForm.invalid || this.emailChipsInput.emailsForm.invalid) {
+    if (this.projectForm.invalid || this.emailChipsInput.invalidInput) {
       return;
     }
 
@@ -91,7 +91,7 @@ export class ManageProjectComponent implements OnInit {
           ? this.projectForm.value.startDate
           : undefined,
       endDate: this.projectForm.value.endDate,
-      users: this.getUsers(this.emailChipsInput.value),
+      users: this.getUsers(this.projectForm.value.projectUsers),
       licenseId: licenseId,
     };
   }
@@ -117,6 +117,7 @@ export class ManageProjectComponent implements OnInit {
       projectDescription: [this.projectData?.description],
       startDate: [this.projectData?.startDate],
       endDate: [this.projectData?.endDate],
+      projectUsers: new FormControl([{name: "user@emailc.om", id: "12456"}])
     });
   }
 
