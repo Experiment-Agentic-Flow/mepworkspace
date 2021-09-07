@@ -10,6 +10,18 @@ import * as applyModelActions from './hangers-apply-model.actions';
 import { Table } from '../models/table.model';
 
 describe('ReducerTests', () => {
+  it('InitDistribution reducer test', () => {
+    // Arrange
+    const expectedValidSelection = false;
+    const action = initActions.InitDistribution();
+
+    // Act
+    const newState = hangersReducer(initialHangersState, action);
+
+    // Assert
+    expect(newState.validSelection).toBe(expectedValidSelection);
+  });
+  
   it('InitDistributionSuccess reducer test', () => {
     // Arrange
     const expectedDistributionKey = 'dummy-distribution-key';
@@ -156,6 +168,8 @@ describe('ReducerTests', () => {
 
   it('PollDistributionSuccess reducer test', () => {
     // Arrange
+    const validSelection = true;
+    const spinnerVisible = false;
     const progressStatus = 'Canceled';
     const action = statusActions.PollDistributionCanceled();
 
@@ -163,6 +177,8 @@ describe('ReducerTests', () => {
     const newState = hangersReducer(initialHangersState, action);
 
     // Assert
+    expect(newState.validSelection).toBe(validSelection);
+    expect(newState.spinnerVisible).toBe(spinnerVisible);
     expect(newState.progressStatus).toBe(progressStatus);
   });
 
@@ -183,6 +199,7 @@ describe('ReducerTests', () => {
   it('ApplyModelFinished reducer test', () => {
     // Arrange
     const spinnerLabel = 'Dummy-spinnerLabel';
+    const validSelection = true;
     const spinnerVisible = true;
     const action = applyModelActions.ApplyModelFinished({ spinnerLabel: spinnerLabel, spinnerVisible: spinnerVisible });
 
@@ -190,6 +207,7 @@ describe('ReducerTests', () => {
     const newState = hangersReducer(initialHangersState, action);
 
     // Assert
+    expect(newState.validSelection).toBe(spinnerVisible);
     expect(newState.spinnerLabel).toBe(spinnerLabel);
     expect(newState.spinnerVisible).toBe(spinnerVisible);
   });

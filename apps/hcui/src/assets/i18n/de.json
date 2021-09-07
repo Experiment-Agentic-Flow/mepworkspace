@@ -114,7 +114,7 @@
       "mechanical": "Gebäudetechnik",
       "electrical": "Elektro"
     },
-    "createEstimateError": "Voranschlag konnte nicht gespeichert werden",
+    "saveEstimateError": "Voranschlag konnte nicht gespeichert werden",
     "deleteEstimateError": "Offerte konnte nicht gelöscht werden"
   },
   "projects": {
