@@ -75,6 +75,20 @@ export const loadDrawingAnnotationsError = createAction(
   '[Annotations] Load Drawing Annotations Error'
 );
 
+export const loadDrawingIdsHasAnnotationsByEstimateId = createAction(
+  '[Annotations] Load Drawing Ids which Has Annotations by Estimate Id',
+  (payload: string) => ({payload})
+);
+
+export const loadDrawingIdsHasAnnotationsByEstimateIdSuccess = createAction(
+  '[Annotations] Load Drawing Ids which Has Annotations by Estimate Id Success',
+  (payload: string[]) => ({payload})
+);
+
+export const loadDrawingIdsHasAnnotationsByEstimateIdError = createAction(
+  '[Annotations] Load Drawing Ids which Has Annotations by Estimate Id Error'
+);
+
 export const deleteAnnotationGroupByEstimateLineItemId = createAction(
   '[Annotations] Delete Annotation Group By Estimate Line Item',
   (payload: string) => ({payload})
@@ -156,6 +170,9 @@ const allAnnotationActions = union({
   loadDrawingAnnotations,
   loadDrawingAnnotationsSuccess,
   loadDrawingAnnotationsError,
+  loadDrawingIdsHasAnnotationsByEstimateId,
+  loadDrawingIdsHasAnnotationsByEstimateIdSuccess,
+  loadDrawingIdsHasAnnotationsByEstimateIdError,
   deleteAnnotationGroupByEstimateLineItemId,
   deleteAnnotationGroupByEstimateLineItemIdSuccess,
   deleteAnnotationGroupByEstimateLineItemIdError,

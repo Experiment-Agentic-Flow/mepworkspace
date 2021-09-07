@@ -53,6 +53,6 @@
       "complete": "Complete"
     },
     "editDrawingStatusError": "Failed to update the drawing status to ",
-    "hasAnnotationTitle": "This drawing contains takeoff annotations"
+    "hasAnnotationsTitle": "This drawing contains takeoff annotations"
   }
 }

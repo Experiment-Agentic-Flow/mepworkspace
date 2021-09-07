@@ -45,7 +45,7 @@ export class DrawingListModel {
     return this.drawing.rotation;
   }
 
-  get hasAnnotation() {
-    return this.drawing.hasAnnotation;
+  get hasAnnotations() {
+    return this.drawing.hasAnnotations;
   }
 }

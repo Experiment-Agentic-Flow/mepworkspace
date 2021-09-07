@@ -53,6 +53,6 @@
       "complete": "Terminé"
     },
     "editDrawingStatusError": "Failed to update the drawing status to ",
-    "hasAnnotationTitle": "Ce dessin contient des annotations"
+    "hasAnnotationsTitle": "Ce dessin contient des annotations"
   }
 }

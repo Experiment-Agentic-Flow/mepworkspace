@@ -20,6 +20,7 @@ export class AnnotationsFacade {
   activeCanvasCommand$ = this.store.select(annotationsQuery.getActiveCanvasCommand);
   takeoffActive$ = this.store.select(annotationsQuery.getIsTakeoffActive);
   isAnnotationScaleUpdated$ = this.store.select(annotationsQuery.getIsAnnotationScaleUpdated);
+  drawingIdsHasAnnotations$ = this.store.select(annotationsQuery.drawingIdsHasAnnotations);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 
@@ -53,6 +54,10 @@ export class AnnotationsFacade {
 
   loadAnnotationsForDrawing(drawingId: string) {
     this.store.dispatch(AnnotationActions.loadDrawingAnnotations(drawingId));
+  }
+
+  loadDrawingIdsHasAnnotationsByEstimateId(estimateId: string) {
+    this.store.dispatch(AnnotationActions.loadDrawingIdsHasAnnotationsByEstimateId(estimateId));
   }
 
   deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {
