@@ -120,7 +120,7 @@ export class EstimatesEffects {
           catchError((error) => {
             console.error('Error', error);
             if (action.isNewEstimatesFeatureEnabled) {
-              this.toastService.error(this.translocoService.translate('estimates.createEstimateError'));
+              this.toastService.error(this.translocoService.translate('estimates.saveEstimateError'));
             } else {
               this.apiErrorRaise(error, 'CreateEstimate');
             }
@@ -149,7 +149,9 @@ export class EstimatesEffects {
           ) {
             emits.push(new LaborUnitsChanged(action.payload, estimate.laborUnits));
           } else {
-            this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
+            if (!action.isNewEstimatesFeatureEnabled) {
+              this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
+            }
             emits.push(new ChangeLaborSavingStatus(false));
           }
           return emits;
@@ -157,8 +159,12 @@ export class EstimatesEffects {
       );
     },
     onError: (action: EditEstimate, error) => {
+      if (action.isNewEstimatesFeatureEnabled) {
+        this.toastService.error(this.translocoService.translate('estimates.saveEstimateError'));
+      } else {
+        this.apiErrorRaise(error, 'EditEstimate');
+      }
       console.error('Error', error);
-      this.apiErrorRaise(error, 'EditEstimate');
       return new EditEstimateError(error);
     },
   });

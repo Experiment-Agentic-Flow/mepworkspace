@@ -1,10 +1,11 @@
 <div id="estimateGridContainer">
   <div id="createEstimateControl">
-    <mep-create-estimate
+    <mep-manage-estimate
       (close)="onClosePopup()"
       [isPopUpVisible]="isCreateEstimatePopUpVisible"
       [estimateViewModel]="estimateViewModel"
-    ></mep-create-estimate>
+      [isNewEstimate]="isNewEstimate"
+    ></mep-manage-estimate>
   </div>
 
   <div class="estimate-grid-container mep-grid mep-grid-list" *transloco="let t; read: 'estimates'">
