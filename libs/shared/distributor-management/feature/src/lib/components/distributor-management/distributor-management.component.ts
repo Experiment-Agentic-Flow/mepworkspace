@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'hcworkspace-distributor-management',
+  selector: 'mep-distributor-management',
   templateUrl: './distributor-management.component.html',
   styleUrls: ['./distributor-management.component.scss']
 })
