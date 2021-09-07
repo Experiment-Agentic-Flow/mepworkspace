@@ -77,8 +77,15 @@
         border-bottom: 2px solid $col_blue_light;
       }
     }
+     .dx-placeholder{
+      color:$col_trimble_gray !important;
+      font-style: normal !important;
+      font-size: 12px !important;
+     }
+   
   }
 }
+
 ::ng-deep .dx-overlay-wrapper{
   .dx-overlay-content{
     padding: 0;

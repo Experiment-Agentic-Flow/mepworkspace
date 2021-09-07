@@ -156,8 +156,13 @@ export class NewDrawingListComponent implements OnInit {
   }
 
   private onEditorPreparing(e: any) {
-    if (e.parentType === "dataRow" && (e.dataField === "status" || e.dataField === "scaleId")) {
+    if (e.parentType === "dataRow" && e.dataField === "status") {
       e.editorOptions.searchEnabled = false;
+      e.editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none')
+    }
+    else if (e.parentType === "dataRow" && e.dataField === "scaleId") {
+      e.editorOptions.searchEnabled = false;
+      e.editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
     }
   }
 }

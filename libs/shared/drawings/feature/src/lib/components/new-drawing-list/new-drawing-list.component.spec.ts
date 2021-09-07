@@ -364,6 +364,22 @@ describe('NewDrawingListComponent', () => {
 
       expect(editingEvent.editorOptions.searchEnabled).toBe(false);
     });
+    
+    it('should disable search for scaleId dataField when row editing ', () => {
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        parentType: 'dataRow',
+        dataField: 'scaleId',
+        editorOptions: { searchEnabled: true }
+      };
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.editorOptions.searchEnabled).toBe(false);
+    });
 
     it('should check searchEnabled when dataField is other than status ', () => {
       const fixture = TestBed.createComponent(NewDrawingListComponent);
