@@ -7,9 +7,8 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
-import { DiscriminatorIndustry, Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { using } from 'jasmine-test-cases';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{};
@@ -31,6 +30,9 @@ describe('EstimateTakeoffStateService', () => {
       return EMPTY;
     },
     get selectedEstimateIndustry$() {
+      return EMPTY;
+    },
+    get wbsTreeList$() {
       return EMPTY;
     },
     get currency$() {
@@ -64,6 +66,7 @@ describe('EstimateTakeoffStateService', () => {
     setLastUsedNode() {},
     isManageWbsSliderOpened$: of(),
     toggleManageWbsSlider() {},
+    getWbsReferenceDataByTreeId() {}
   };
 
   beforeEach(() =>
@@ -102,117 +105,26 @@ describe('EstimateTakeoffStateService', () => {
     })
   );
 
-  describe('getWbsReferenceData', () => {
-    it('should set regionIndustryReferenceTree$ with the object returned from getWbsReferenceData selector', () => {
+  describe('regionIndustryReferenceTree$', () => {
+    it('should set regionIndustryReferenceTree$ with the object returned from wbsTreeList selector', () => {
       const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
 
       const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       spyOnProperty(estimateFacade, 'selectedEstimateRegion$').and.returnValue(of('UK'));
       spyOnProperty(estimateFacade, 'selectedEstimateIndustry$').and.returnValue(of('Electrical'));
+      spyOnProperty(estimateFacade, 'wbsTreeList$').and.returnValue(of([<WorkBreakdownTree>{id: 'treeId', name: 'treeName'}]));
+
+      const expectedReferenceTree = <WbsReferenceData>{ forestId: 'testForest', treeId: 'treeId', treeName: 'treeName', industry: 'Electrical', region: 'UK' };
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      const expectedReferenceTree = <any>{ forestId: 'testForest', treeId: 'testTree' };
-      const spyOnGetWbsReferenceData = spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(
-        of(expectedReferenceTree)
-      );
+      const getWbsReferenceDataByTreeIdSpy = spyOn(wbsFacade, 'getWbsReferenceDataByTreeId').and.returnValue(of(expectedReferenceTree));
 
       const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
       const result = [];
       service.regionIndustryReferenceTree$.subscribe((res) => result.push(res));
 
       expect(result[0]).toEqual(expectedReferenceTree);
-      expect(spyOnGetWbsReferenceData).toHaveBeenCalledTimes(1);
-    });
-
-    using
-      .cases([false, false], [true, false], [false, true])
-      .it(
-        'should call getWbsReferenceData with Tier.Base and Work Breakdown tree name when one or both featureProWBS and featureProFixedWBS are false',
-        (featureProWBS, featureProFixedWBS) => {
-          const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-          spyOnProperty(licenseFacade, 'featureProWBS$').and.returnValue(of(featureProWBS));
-          spyOnProperty(licenseFacade, 'featureProFixedWBS$').and.returnValue(of(featureProFixedWBS));
-
-          const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-          const industry = DiscriminatorIndustry.Mechanical;
-          const region = 'US';
-          spyOnProperty(estimateFacade, 'selectedEstimateRegion$').and.returnValue(of(region));
-          spyOnProperty(estimateFacade, 'selectedEstimateIndustry$').and.returnValue(of(industry));
-
-          const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-          const tier = Tier.Base;
-          const treeName = 'Work Breakdown';
-          const wbsReferenceDataTree: WbsReferenceData = {
-            forestId: 'forestId123',
-            id: 'testId',
-            industry: industry,
-            region: region,
-            treeId: 'treeId123',
-            treeName: treeName,
-            tier: tier,
-            color: 'red',
-          };
-          const spyOnGetWbsReferenceData = spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(
-            of(wbsReferenceDataTree)
-          );
-
-          const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-          const result = [];
-          service.regionIndustryReferenceTree$.subscribe((res) => result.push(res));
-
-          expect(result[0]).toEqual(wbsReferenceDataTree);
-
-          const expectedWbsTreeFilter: WbsTreeFilter = {
-            region: region,
-            industry: industry,
-            tier: tier,
-            treeName: treeName,
-          };
-          expect(spyOnGetWbsReferenceData).toHaveBeenCalledWith(expectedWbsTreeFilter);
-        }
-      );
-
-    it('should call getWbsReferenceData with Tier.Pro and WorkBreakdown4 tree name when both featureProWBS and featureProFixedWBS are true', () => {
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureProWBS$').and.returnValue(of(true));
-      spyOnProperty(licenseFacade, 'featureProFixedWBS$').and.returnValue(of(true));
-
-      const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      const industry = DiscriminatorIndustry.Mechanical;
-      const region = 'US';
-      spyOnProperty(estimateFacade, 'selectedEstimateRegion$').and.returnValue(of(region));
-      spyOnProperty(estimateFacade, 'selectedEstimateIndustry$').and.returnValue(of(industry));
-
-      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      const tier = Tier.Pro;
-      const treeName = 'WorkBreakdown4';
-      const wbsReferenceDataTree: WbsReferenceData = {
-        forestId: 'forestId123',
-        id: 'testId',
-        industry: industry,
-        region: region,
-        treeId: 'treeId123',
-        treeName: treeName,
-        tier: tier,
-        color: 'red',
-      };
-      const spyOnGetWbsReferenceData = spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(
-        of(wbsReferenceDataTree)
-      );
-
-      const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-      const result = [];
-      service.regionIndustryReferenceTree$.subscribe((res) => result.push(res));
-
-      expect(result[0]).toEqual(wbsReferenceDataTree);
-
-      const expectedWbsTreeFilter: WbsTreeFilter = {
-        region: region,
-        industry: industry,
-        tier: tier,
-        treeName: treeName,
-      };
-      expect(spyOnGetWbsReferenceData).toHaveBeenCalledWith(expectedWbsTreeFilter);
+      expect(getWbsReferenceDataByTreeIdSpy).toHaveBeenCalledWith('treeId');
     });
   });
 
@@ -406,5 +318,17 @@ describe('EstimateTakeoffStateService', () => {
     service.ngOnDestroy();
 
     expect(service.alive).toEqual(false);
+  });
+
+  it('should return isfeatureProWbsEnabled$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureProWBS$').and.returnValue(of(true));
+
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.isfeatureProWbsEnabled$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
   });
 });

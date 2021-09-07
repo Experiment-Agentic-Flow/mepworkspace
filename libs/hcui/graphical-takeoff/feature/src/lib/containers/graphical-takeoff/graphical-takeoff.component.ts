@@ -98,6 +98,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isCustomizeAssemblyFeatureFlagEnabled$: Observable<boolean>;
   isAssemblyItemSearchActive = false;
   isAssemblyDescriptionUniqueError$ = this.stateService.isAssemblyDescriptionUniqueError$;
+  isfeatureProWbsEnabled$: Observable<boolean>;
 
   emptyNewCustomItemObject = () => ({
     id: Guid.create().toString(),
@@ -201,6 +202,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.contentSearchOptions.api?.clearSelectedResults();
       });
+    
+    this.isfeatureProWbsEnabled$ = this.stateService.isfeatureProWbsEnabled$;
   }
 
   onSearchReady(options) {

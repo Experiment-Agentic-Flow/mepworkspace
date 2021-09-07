@@ -7,6 +7,7 @@ import { WbsPartialState, WbsState } from './wbs.reducer';
 import { EMPTY, of } from 'rxjs';
 import * as WbsActions from './wbs.actions';
 import { DiscriminatorIndustry, Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
+import { WbsReferenceData } from '../models/wbsReferenceData';
 
 describe('WbsFacade', () => {
   const initialState: WbsState = {
@@ -103,6 +104,30 @@ describe('WbsFacade', () => {
     const emits = [];
     subject.getRegionalWbsReferenceDataByTierAndIndustry(wbsTreeFilter).subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual([<any>{ treeName: wbsTreeFilter.treeName, region: wbsTreeFilter.region, tier: wbsTreeFilter.tier, industry: wbsTreeFilter.industry }]);
+  });
+
+  it('getWbsReferenceDataByTreeId should return WbsReferenceData by tree id', () => {
+    const subject = TestBed.inject(WbsFacade);
+    const wbsReferenceData = <WbsReferenceData>{
+      treeName: 'Wbs test tree',
+      region: 'UK',
+      industry: 'Mechanical',
+      tier: Tier.Base,
+      color: 'red',
+      forestId: 'forestId',
+      treeId: 'treeId'
+    };
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getWbsReferenceDataByTreeId) {
+        return of(wbsReferenceData);
+      }
+      return EMPTY;
+    });
+
+    const emits = [];
+    subject.getWbsReferenceDataByTreeId('treeId').subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(wbsReferenceData);
   });
 
   it('loadNodes() should dispatch an loadNodes() action', () => {
