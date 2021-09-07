@@ -6259,15 +6259,15 @@
       }
     },
     "cxui": {
+      "root": "apps/cxui",
+      "sourceRoot": "apps/cxui/src",
       "projectType": "application",
+      "prefix": "mep",
       "schematics": {
         "@schematics/angular:component": {
           "style": "scss"
         }
       },
-      "root": "apps/cxui",
-      "sourceRoot": "apps/cxui/src",
-      "prefix": "hcworkspace",
       "architect": {
         "build": {
           "builder": "@angular-devkit/build-angular:browser",
@@ -6283,11 +6283,11 @@
             "scripts": []
           },
           "configurations": {
-            "production": {
-              "fileReplacements": [
+            "prod": {
+              "budgets": [
                 {
-                  "replace": "apps/cxui/src/environments/environment.ts",
-                  "with": "apps/cxui/src/environments/environment.prod.ts"
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
                 }
               ],
               "optimization": true,
@@ -6297,19 +6297,7 @@
               "namedChunks": false,
               "extractLicenses": true,
               "vendorChunk": false,
-              "buildOptimizer": true,
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "2mb",
-                  "maximumError": "5mb"
-                },
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "6kb",
-                  "maximumError": "10kb"
-                }
-              ]
+              "buildOptimizer": true
             }
           }
         },
@@ -6319,8 +6307,8 @@
             "browserTarget": "cxui:build"
           },
           "configurations": {
-            "production": {
-              "browserTarget": "cxui:build:production"
+            "prod": {
+              "browserTarget": "cxui:build:prod"
             }
           }
         },
@@ -6330,27 +6318,23 @@
             "browserTarget": "cxui:build"
           }
         },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "apps/cxui/tsconfig.app.json",
-              "apps/cxui/tsconfig.spec.json",
-              "apps/cxui/tsconfig.editor.json"
-            ],
-            "exclude": ["**/node_modules/**", "!apps/cxui/**/*"]
-          }
-        },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
             "main": "apps/cxui/src/test.ts",
+            "polyfills": "apps/cxui/src/polyfills.ts",
             "tsConfig": "apps/cxui/tsconfig.spec.json",
             "karmaConfig": "apps/cxui/karma.conf.js",
-            "polyfills": "apps/cxui/src/polyfills.ts",
             "styles": [],
             "scripts": [],
-            "assets": []
+            "assets": ["apps/cxui/src/favicon.ico", "apps/cxui/src/assets"]
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["apps/cxui/tsconfig.app.json", "apps/cxui/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
