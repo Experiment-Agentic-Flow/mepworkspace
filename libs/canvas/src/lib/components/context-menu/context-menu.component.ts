@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { ToolsService } from '@hcworkspace/canvas';
+import { Component, Input, OnDestroy } from '@angular/core';
+import { StateService, ToolsService } from '@hcworkspace/canvas';
 import {
   CanvasManager,
   ContextInfo,
@@ -7,23 +7,35 @@ import {
   CursorEventsProcessor,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-canvas-context-menu',
   templateUrl: './context-menu.component.html',
   styleUrls: ['./context-menu.component.scss'],
 })
-export class ContextMenuComponent {
+export class ContextMenuComponent implements OnDestroy {
   /** HTML selector for the target element where context menu event should be handled. */
   @Input() target: string;
+
+  private alive = true;
+  private enableManualCountTool = false;
 
   constructor(
     private canvasManager: CanvasManager,
     private contextProcessor: ContextProcessor,
     private cursorProcessor: CursorEventsProcessor,
     private translocoService: TranslocoService,
-    private toolsService: ToolsService
-  ) {}
+    private toolsService: ToolsService,
+    private stateService: StateService
+  ) {
+    this.stateService.enableManualCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableManualCountTool) => {
+      this.enableManualCountTool = enableManualCountTool;
+    });
+  }
+  ngOnDestroy(): void {
+    this.alive = false;
+  }
 
   readonly items: ContextMenuItem[] = [];
 
@@ -49,26 +61,27 @@ export class ContextMenuComponent {
 
   private addMenuItemsForAnnotations(contextInfo: ContextInfo) {
     if (this.contextProcessor.canAddToRun(contextInfo)) {
-      const { selectedObject } = contextInfo;
+      if (this.enableManualCountTool) {
+        const { selectedObject } = contextInfo;
 
-      this.items.push({
-        id: 'addToRunMenuItem',
-        text: this.translocoService.translate('graphicalTakeoff.contextMenu.addToRun'),
-        cssStyle: '',
-        callback: () => {
-          const command = {
-            //create a clone
-            ...this.toolsService.getCanvasTools().find((t) => t.tool?.name === selectedObject.groupType),
-          };
+        this.items.push({
+          id: 'addToRunMenuItem',
+          text: this.translocoService.translate('graphicalTakeoff.contextMenu.addToRun'),
+          cssStyle: '',
+          callback: () => {
+            const command = {
+              //create a clone
+              ...this.toolsService.getCanvasTools().find((t) => t.tool?.name === selectedObject.groupType),
+            };
 
-          if (command.tool) {
-            command.tool.isAddition = true;
-            command.tool.groupId = selectedObject.groupId;
-          }
-
-          this.canvasManager.changeTool(command);
-        },
-      });
+            if (command.tool) {
+              command.tool.isAddition = true;
+              command.tool.groupId = selectedObject.groupId;
+              this.canvasManager.changeTool(command);
+            }
+          },
+        });
+      }
     }
   }
 
@@ -102,7 +115,7 @@ export class ContextMenuComponent {
       {
         id: 'annotationBringToFront',
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.bringToFront'),
-        cssStyle: '',
+        cssStyle: this.items.length > 0 ? 'border-top: 1px solid #C4C4C4;' : '',
         callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'front'),
       },
       {
