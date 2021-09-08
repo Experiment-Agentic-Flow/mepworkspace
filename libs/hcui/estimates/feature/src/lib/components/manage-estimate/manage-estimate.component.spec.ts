@@ -276,7 +276,7 @@ describe('ManageEstimateComponent', () => {
 
         component.setDefaultValues();
 
-        expect(component.selectedMeasuringUnit).toEqual(expectedResult);
+        expect(component.currentMeasuringUnit).toEqual(expectedResult);
       });
 
       it('setDefaultValues should set selectedMeasuringUnit to metric for chLicense', () => {
@@ -291,7 +291,7 @@ describe('ManageEstimateComponent', () => {
 
         component.setDefaultValues();
 
-        expect(component.selectedMeasuringUnit).toEqual(expectedResult);
+        expect(component.currentMeasuringUnit).toEqual(expectedResult);
       });
 
       it('setDefaultValues should set selectedMeasuringUnit to imperial when not ukLicense or chLicense', () => {
@@ -306,7 +306,7 @@ describe('ManageEstimateComponent', () => {
 
         component.setDefaultValues();
 
-        expect(component.selectedMeasuringUnit).toEqual(expectedResult);
+        expect(component.currentMeasuringUnit).toEqual(expectedResult);
       });
 
       it('setDefaultValues should set currentStatus to default values', () => {
@@ -417,7 +417,7 @@ describe('ManageEstimateComponent', () => {
     });
 
     describe('mapViewModelToFormFields', () => {
-      it('should set form  fileds based on estimateVireModel fields', () => {
+      it('should set form fileds based on estimateViewModel fields', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translateObject')
           .withArgs('status')
@@ -541,20 +541,6 @@ describe('ManageEstimateComponent', () => {
         expect(component.mapFormFieldsToViewModel).toHaveBeenCalled();
       });
 
-      it('should call setCompanySettingsDetailsToViewModel() for isNewEstimate', () => {
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-        spyOn(component, 'mapFormFieldsToViewModel');
-        spyOn(component, 'setCompanySettingsDetailsToViewModel');
-        component.isNewEstimate = true;
-
-        component.onSubmit();
-
-        expect(component.setCompanySettingsDetailsToViewModel).toHaveBeenCalled();
-      });
-
       [
         { isEditSuccessfull: true, isPopUpVisible: false },
         { isEditSuccessfull: false, isPopUpVisible: true },
@@ -569,7 +555,7 @@ describe('ManageEstimateComponent', () => {
           spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
 
           const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-          estimatesFacade.isEditSuccessfull$ = of(testData.isEditSuccessfull);
+          estimatesFacade.isActionResultSuccessfull$ = of(testData.isEditSuccessfull);
           const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
 
           component.onSubmit();
@@ -640,6 +626,19 @@ describe('ManageEstimateComponent', () => {
           expect(component.estimateViewModel.laborUnits).toEqual(testData.laborUnits);
           expect(component.estimateViewModel.currency).toEqual(testData.currency);
         });
+
+        it('should call setCompanySettingsDetailsToViewModel() for isNewEstimate', () => {
+          const fixture = TestBed.createComponent(ManageEstimateComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+
+          spyOn(component, 'setCompanySettingsDetailsToViewModel');
+          component.isNewEstimate = true;
+
+          component.mapFormFieldsToViewModel();
+
+          expect(component.setCompanySettingsDetailsToViewModel).toHaveBeenCalled();
+        });
       });
     });
 
@@ -672,10 +671,11 @@ describe('ManageEstimateComponent', () => {
           component.isNewEstimate = true;
           fixture.detectChanges();
 
-          component.estimateNameControl.setValue(estimateName);
+          const estimateNameControl = component.estimateForm.get('estimateName');
+          estimateNameControl.setValue(estimateName);
           component.isOnSubmit = true;
 
-          expect(component.estimateNameControl.errors).toBeDefined();
+          expect(estimateNameControl.errors).toBeDefined();
           expect(component.showWarningForInvalidEstimateName).toBe(true);
         }
       );
@@ -688,9 +688,10 @@ describe('ManageEstimateComponent', () => {
           const component = fixture.componentInstance;
           fixture.detectChanges();
 
-          component.estimateNameControl.setValue(estimateName);
+          const estimateNameControl = component.estimateForm.get('estimateName');
+          estimateNameControl.setValue(estimateName);
 
-          expect(component.estimateNameControl.errors).toBeDefined();
+          expect(estimateNameControl.errors).toBeDefined();
           expect(component.showWarningForInvalidEstimateName).toBeFalsy();
         }
       );
@@ -707,6 +708,7 @@ describe('ManageEstimateComponent', () => {
         laborUnits: null,
         measurementUnits: null,
         estimateName: '',
+        estimateContentLanguage: '',
       });
 
       fixture.detectChanges();
@@ -729,6 +731,7 @@ describe('ManageEstimateComponent', () => {
         laborUnits: null,
         measurementUnits: null,
         estimateName: 'name',
+        estimateContentLanguage: '',
       });
 
       fixture.detectChanges();
