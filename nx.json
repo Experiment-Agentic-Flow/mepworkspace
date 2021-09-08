@@ -674,15 +674,13 @@
       ]
     },
     "hcui-projects-model": {
-      "tags": [
-        "scope:hcui",
-        "type:model"
-      ]
+      "tags": ["scope:hcui", "type:model"]
     },
     "hcui-adminpicklist": {
-      "tags": [
-        "scope:legacy"
-      ]
+      "tags": ["scope:hcui", "type:feature"]
+    },
+    "shared-distributor-management-feature": {
+      "tags": ["scope:shared", "type:feature"]
     }
   }
 }

@@ -393,6 +393,9 @@
       ],
       "@hcworkspace/hcui/adminpicklist": [
         "libs/hcui/adminpicklist/src/index.ts"
+      ],
+      "@hcworkspace/shared/distributor-management/feature": [
+        "libs/shared/distributor-management/feature/src/index.ts"
       ]
     }
   },
