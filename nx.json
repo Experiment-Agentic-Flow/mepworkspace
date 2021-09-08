@@ -8,13 +8,21 @@
   "tasksRunnerOptions": {
     "default": {
       "options": {
-        "cacheableOperations": ["build", "lint", "test"],
+        "cacheableOperations": [
+          "build",
+          "lint",
+          "test"
+        ],
         "cacheDirectory": "tmp/nx"
       }
     },
     "cicd": {
       "options": {
-        "cacheableOperations": ["build", "lint", "test"],
+        "cacheableOperations": [
+          "build",
+          "lint",
+          "test"
+        ],
         "cacheDirectory": "/tmp/nx"
       }
     }
@@ -30,52 +38,83 @@
       "tags": []
     },
     "takeoff": {
-      "tags": ["scope:legacy"]
+      "tags": [
+        "scope:legacy"
+      ]
     },
     "devextreme-test-doubles": {
-      "tags": ["scope:shared", "type:util"]
-    },
-    "adminpicklist": {
-      "tags": ["scope:legacy"]
+      "tags": [
+        "scope:shared",
+        "type:util"
+      ]
     },
     "ui-common": {
-      "tags": ["scope:legacy"]
+      "tags": [
+        "scope:legacy"
+      ]
     },
     "utils-common": {
-      "tags": ["scope:shared", "type:util"]
+      "tags": [
+        "scope:shared",
+        "type:util"
+      ]
     },
     "logger": {
-      "tags": ["scope:shared"]
+      "tags": [
+        "scope:shared"
+      ]
     },
     "luckinsmodule": {
-      "tags": ["scope:legacy"]
+      "tags": [
+        "scope:legacy"
+      ]
     },
     "content-data": {
-      "tags": ["scope:legacy"]
+      "tags": [
+        "scope:legacy"
+      ]
     },
     "canvas": {
-      "tags": ["scope:legacy"]
+      "tags": [
+        "scope:legacy"
+      ]
     },
     "mepfeature": {
-      "tags": ["scope:legacy"]
+      "tags": [
+        "scope:legacy"
+      ]
     },
     "ipaddress": {
-      "tags": ["scope:shared", "type:util"]
+      "tags": [
+        "scope:shared",
+        "type:util"
+      ]
     },
     "gainsight": {
-      "tags": ["scope:legacy"]
+      "tags": [
+        "scope:legacy"
+      ]
     },
     "schedule-items": {
-      "tags": ["scope:legacy"]
+      "tags": [
+        "scope:legacy"
+      ]
     },
     "estimate-models": {
-      "tags": ["scope:shared", "type:model"]
+      "tags": [
+        "scope:shared",
+        "type:model"
+      ]
     },
     "symbol-points": {
-      "tags": ["scope:legacy"]
+      "tags": [
+        "scope:legacy"
+      ]
     },
     "livecountcustomelements": {
-      "tags": ["custom-elements"]
+      "tags": [
+        "custom-elements"
+      ]
     },
     "teklamep-shared-utils-nameof": {
       "tags": []
@@ -129,13 +168,22 @@
       "tags": []
     },
     "shared-content-search-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "shared-content-search-feature": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+        "scope:shared",
+        "type:feature"
+      ]
     },
     "shared-content-search-ui": {
-      "tags": ["scope:shared", "type:ui"]
+      "tags": [
+        "scope:shared",
+        "type:ui"
+      ]
     },
     "productselector": {
       "tags": []
@@ -156,22 +204,36 @@
       "tags": []
     },
     "application-settings": {
-      "tags": ["scope:shared"]
+      "tags": [
+        "scope:shared"
+      ]
     },
     "teklamep-shared-devextreme-imports": {
       "tags": []
     },
     "hcui-closeout-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "shared-content-providers-luckins-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "hcui-estimates-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "hcui-estimates-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
     "systemmanager": {
       "tags": []
@@ -198,64 +260,121 @@
       "tags": []
     },
     "hcui-estimate-takeoff-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "hcui-estimate-takeoff-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
     "hcui-estimate-takeoff-ui": {
-      "tags": ["scope:hcui", "type:ui"]
+      "tags": [
+        "scope:hcui",
+        "type:ui"
+      ]
     },
     "hcui-graphical-takeoff-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
     "hcui-graphical-takeoff-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "shared-content-providers-topaz-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "teklamep-systemmanager-util": {
       "tags": []
     },
     "hcui-picklist-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "hcui-picklist-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
     "hcui-item-manager-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "hcui-item-manager-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
     "shared-terms-of-service-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "shared-terms-of-service-feature": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+        "scope:shared",
+        "type:feature"
+      ]
     },
     "shared-terms-of-service-ui": {
-      "tags": ["scope:shared", "type:ui"]
+      "tags": [
+        "scope:shared",
+        "type:ui"
+      ]
     },
     "shared-ui": {
-      "tags": ["scope:shared", "type:ui"]
+      "tags": [
+        "scope:shared",
+        "type:ui"
+      ]
     },
     "shared-content-providers-building-data-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "hcui-closeout-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
     "hcui-drawings-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
     "hcui-summary-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
     "hcui-summary-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "hangers": {
       "tags": []
@@ -267,62 +386,115 @@
       "tags": []
     },
     "hcui-wbs-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "shared-sites-feature": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+        "scope:shared",
+        "type:feature"
+      ]
     },
     "shared-sites-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "shared-sites-ui": {
-      "tags": ["scope:shared", "type:ui"]
+      "tags": [
+        "scope:shared",
+        "type:ui"
+      ]
     },
     "shared-util": {
-      "tags": ["scope:shared", "type:util"]
+      "tags": [
+        "scope:shared",
+        "type:util"
+      ]
     },
     "shared-contacts-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "shared-contacts-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
     "shared-contacts-ui": {
-      "tags": ["scope:hcui", "type:ui"]
+      "tags": [
+        "scope:hcui",
+        "type:ui"
+      ]
     },
     "hcui-shared-ui": {
-      "tags": ["scope:hcui", "type:ui"]
+      "tags": [
+        "scope:hcui",
+        "type:ui"
+      ]
     },
     "hcui-mcaa-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "hcui-mcaa-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
     "hcui-content-providers-my-content-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "constructionxchange": {
       "tags": []
     },
     "constructionxchange-e2e": {
       "tags": [],
-      "implicitDependencies": ["constructionxchange"]
+      "implicitDependencies": [
+        "constructionxchange"
+      ]
     },
     "hcui-estimate-export-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "shared-mep-authenticate-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "hcui-content-providers-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
     "shared-annotations-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "shared-annotations-feature": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+        "scope:shared",
+        "type:feature"
+      ]
     },
     "teklamep-quickconnector-shell": {
       "tags": []
@@ -332,7 +504,9 @@
     },
     "contentbrowser-e2e": {
       "tags": [],
-      "implicitDependencies": ["contentbrowser"]
+      "implicitDependencies": [
+        "contentbrowser"
+      ]
     },
     "teklamep-contentbrowser-shell": {
       "tags": []
@@ -347,7 +521,10 @@
       "tags": []
     },
     "shared-canvas-framework-util": {
-      "tags": ["scope:shared", "type:util"]
+      "tags": [
+        "scope:shared",
+        "type:util"
+      ]
     },
     "teklamep-shared-entity-details": {
       "tags": []
@@ -356,79 +533,156 @@
       "tags": []
     },
     "hcui-wbs-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
     "hcui-takeoff-ui": {
-      "tags": ["scope:hcui", "type:ui"]
+      "tags": [
+        "scope:hcui",
+        "type:ui"
+      ]
     },
     "shared-drawings-feature": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+        "scope:shared",
+        "type:feature"
+      ]
     },
     "shared-drawings-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "shared-mep-license-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "shared-mep-license-feature": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+        "scope:shared",
+        "type:feature"
+      ]
     },
     "hcui-old-takeoff-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "hcui-shared-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
     "teklamep-shared-filters": {
       "tags": []
     },
     "shared-annotations-util": {
-      "tags": ["scope:shared", "type:util"]
+      "tags": [
+        "scope:shared",
+        "type:util"
+      ]
     },
     "shared-user-settings-feature": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+        "scope:shared",
+        "type:feature"
+      ]
     },
     "livecount-graphical-takeoff-feature": {
-      "tags": ["scope:livecount", "type:feature"]
+      "tags": [
+        "scope:livecount",
+        "type:feature"
+      ]
     },
     "shared-user-settings-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "shared-storage-util": {
-      "tags": ["scope:shared", "type:util"]
+      "tags": [
+        "scope:shared",
+        "type:util"
+      ]
     },
     "shared-symbol-points-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "shared-user-interface-mep-grid": {
-      "tags": ["scope:shared", "type:ui"]
+      "tags": [
+        "scope:shared",
+        "type:ui"
+      ]
     },
     "shared-user-interface-mep-toolbar": {
-      "tags": ["scope:shared", "type:ui"]
+      "tags": [
+        "scope:shared",
+        "type:ui"
+      ]
     },
     "hcui-projects-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
     "shared-annotations-model": {
-      "tags": ["scope:shared", "type:model"]
+      "tags": [
+        "scope:shared",
+        "type:model"
+      ]
     },
     "shared-scales-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "shared-scales-feature": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+        "scope:shared",
+        "type:feature"
+      ]
     },
     "hcui-attachments-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
     "shared-drawings-ui": {
-      "tags": ["scope:shared", "type:ui"]
+      "tags": [
+        "scope:shared",
+        "type:ui"
+      ]
     },
     "hcui-projects-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "hcui-projects-model": {
-      "tags": ["scope:hcui", "type:model"]
+      "tags": [
+        "scope:hcui",
+        "type:model"
+      ]
+    },
+    "hcui-adminpicklist": {
+      "tags": [
+        "scope:legacy"
+      ]
     }
   }
 }
