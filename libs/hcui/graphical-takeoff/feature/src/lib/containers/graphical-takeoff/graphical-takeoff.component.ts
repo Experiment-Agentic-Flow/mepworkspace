@@ -47,7 +47,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   estimateIndustry$;
   wbsNodes$;
   featureWbs;
-  isFeatureProWbsEnabled: boolean;
   customItemsDataSource: DataSource;
   activeBottomPanel: string;
   activeDrawing: any = {}; //Needed here

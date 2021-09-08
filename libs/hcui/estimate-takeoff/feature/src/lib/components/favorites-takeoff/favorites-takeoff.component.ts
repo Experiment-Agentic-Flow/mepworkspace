@@ -30,7 +30,6 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
   featureWbs: boolean;
-  isFeatureProWbsEnabled: boolean;
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
   isManageWbsSliderOpened$: Observable<boolean>;
@@ -41,7 +40,7 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
   isAssemblyItemSearchActive = false;
   isCustomizeAssemblyFeatureFlagEnabled$ = this.stateService.isCustomizeAssemblyEnabled$;
   isAssemblyDescriptionUniqueError$ = this.estimateTakeoffFacade.isAssemblyDescriptionUniqueError$;
-  isfeatureProWbsEnabled$: Observable<boolean>;
+  isFeatureProWbsEnabled$: Observable<boolean>;
 
 
   constructor(
@@ -83,10 +82,6 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.stateService.isFeatureProWbsEnabled$.pipe(take(1)).subscribe((isFeatureProWbsEnabled) => {
-      this.isFeatureProWbsEnabled = isFeatureProWbsEnabled;
-    });
-
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => (this.userId = userId));
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
@@ -95,7 +90,7 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
         this.isAddTakeoffBusy = false;
       }
     });
-    this.isfeatureProWbsEnabled$ = this.stateService.isfeatureProWbsEnabled$;
+    this.isFeatureProWbsEnabled$ = this.stateService.isFeatureProWbsEnabled$;
   }
 
   onContentSearchReady(options: ContentSearchOptions) {

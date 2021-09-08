@@ -120,7 +120,7 @@
         </div>
 
         <mep-work-breakdown-selection
-          *ngIf="isWbsEnabled && !isFeatureProWbsEnabled"
+          *ngIf="isWbsEnabled && !(isFeatureProWbsEnabled$ | async)"
           #workBreakdownSelection
           [form]="addTakeoffForm"
           [items]="wbsNodes$ | async"
@@ -130,7 +130,7 @@
         </mep-work-breakdown-selection>
 
         <mep-wbs-extended-selection
-          *ngIf="isFeatureProWbsEnabled"
+          *ngIf="isFeatureProWbsEnabled$ | async"
           #wbsSelectionPro
         >
         </mep-wbs-extended-selection>
@@ -194,7 +194,7 @@
   </mep-slider-panel>
 
   <mep-manage-work-breakdowns
-    *ngIf="isManageWbsVisible && !(isfeatureProWbsEnabled$ | async)"
+    *ngIf="isManageWbsVisible && !(isFeatureProWbsEnabled$ | async)"
     [isSliderOpened]="isManageWbsVisible"
     [panelHeight]="panelHeight"
     [panelTopPosition]="panelTopPosition"
@@ -207,7 +207,7 @@
   ></mep-takeoff-assembly-item-search>
 
   <mep-manage-extended-wbs
-    *ngIf="isManageWbsVisible && (isfeatureProWbsEnabled$ | async)"
+    *ngIf="isManageWbsVisible && (isFeatureProWbsEnabled$ | async)"
     [isSliderOpened]="isManageWbsVisible"
     [panelHeight]="panelHeight + '40px'"
     [panelTopPosition]="panelTopPosition"
