@@ -849,7 +849,8 @@
       "quantity": "Quantity",
       "quantityPlaceholder": "Enter Quantity",
       "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
-      "quantityZeroValidationMessage": "Quantity cannot be 0"
+      "quantityZeroValidationMessage": "Quantity cannot be 0",
+      "drawing": "Drawing"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",

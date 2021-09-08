@@ -850,7 +850,8 @@
       "quantity": "Quantité",
       "quantityPlaceholder": "Saisir la quantité",
       "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
-      "quantityZeroValidationMessage": "Quantité ne peut pas être égale à 0"
+      "quantityZeroValidationMessage": "Quantité ne peut pas être égale à 0",
+      "drawing": "Dessin"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
