@@ -194,9 +194,10 @@ describe('TakeoffDuplicateItemComponent', () => {
   });
 
   describe('zeroQuantityValidator', () => {
-    it('should return zero quantity error on control having a zero value', () => {
+    it('should display zero quantity error on control having a zero value for an assembly item', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       const component = fixture.componentInstance;
+      component.duplicateItem = <any>{ isAssembly: true };
       const control = new FormControl(null);
       control.setValue(0);
 
@@ -205,9 +206,22 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(result).toEqual({ equalsZero: true });
     });
 
-    it('should not display zero quantity error on control having a non-zero value', () => {
+    it('should not display zero quantity error on control having a zero value for an non-assembly item', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       const component = fixture.componentInstance;
+      component.duplicateItem = <any>{ isAssembly: false };
+      const control = new FormControl(null);
+      control.setValue(0);
+
+      const result = component.zeroQuantityValidator(control);
+
+      expect(result).toEqual(null);
+    });
+
+    it('should not display zero quantity error on control having a non-zero value for an assembly item', () => {
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      const component = fixture.componentInstance;
+      component.duplicateItem = <any>{ isAssembly: true };
       const control = new FormControl(null);
       control.setValue(1);
 

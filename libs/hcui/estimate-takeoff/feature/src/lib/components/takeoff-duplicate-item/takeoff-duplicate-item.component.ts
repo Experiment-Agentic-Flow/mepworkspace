@@ -55,7 +55,7 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   }
 
   zeroQuantityValidator(control: AbstractControl) {
-    if (control.value === 0) {
+    if (this.duplicateItem.isAssembly && control.value === 0) {
       return { equalsZero: true };
     }
     return null;
