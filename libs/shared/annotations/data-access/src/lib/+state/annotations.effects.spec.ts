@@ -33,7 +33,7 @@ describe('AnnotationEffects', () => {
     saveNonTakeoffAnnotationGroup() {},
     deleteAnnotationGroupById() {},
     updateAnnotationsOnScaleChange() {},
-    loadDrawingIdsHasAnnotationsByEstimateId(estimateId) {}
+    getDrawingsWithAnnotations(estimateId) {}
   };
 
   let annotationsFacade = {
@@ -453,31 +453,31 @@ describe('AnnotationEffects', () => {
     });
   });
 
-  describe('loadDrawingIdsHasAnnotationsByEstimateId$', () => {
-    it('should call loadDrawingIdsHasAnnotationsByEstimateId and dispatch loadDrawingIdsHasAnnotationsByEstimateIdSuccess() action when service result is valid', () => {
+  describe('getDrawingsWithAnnotations$', () => {
+    it('should call getDrawingsWithAnnotations and dispatch getDrawingsWithAnnotationsSuccess() action when service result is valid', () => {
       const mockDrawingIdsHasAnnotations: string[] = ['1', '2'];
 
-      actions$ = hot('a', { a: AnnotationsActions.loadDrawingIdsHasAnnotationsByEstimateId('estimateId') });
+      actions$ = hot('a', { a: AnnotationsActions.getDrawingsWithAnnotations('estimateId') });
 
       annotationsService = TestBed.inject(AnnotationsService);
 
-      const serviceSpy = spyOn(annotationsService, 'loadDrawingIdsHasAnnotationsByEstimateId').and.returnValue(of(mockDrawingIdsHasAnnotations));
+      const serviceSpy = spyOn(annotationsService, 'getDrawingsWithAnnotations').and.returnValue(of(mockDrawingIdsHasAnnotations));
 
       effects = TestBed.inject(AnnotationsEffects);
 
-      expect(effects.loadDrawingIdsHasAnnotationsByEstimateId$).toBeObservable(hot('a', { a: AnnotationsActions.loadDrawingIdsHasAnnotationsByEstimateIdSuccess(mockDrawingIdsHasAnnotations)}));
+      expect(effects.getDrawingsWithAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.getDrawingsWithAnnotationsSuccess(mockDrawingIdsHasAnnotations)}));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should call loadDrawingIdsHasAnnotationsByEstimateId() method and dispatch loadDrawingIdsHasAnnotationsByEstimateIdError when the service errors', () => {
-      actions$ = hot('a', { a: AnnotationsActions.loadDrawingIdsHasAnnotationsByEstimateId('estimateId') });
+    it('should call getDrawingsWithAnnotations() method and dispatch getDrawingsWithAnnotationsError when the service errors', () => {
+      actions$ = hot('a', { a: AnnotationsActions.getDrawingsWithAnnotations('estimateId') });
       annotationsService = TestBed.inject(AnnotationsService);
 
-      const serviceSpy = spyOn(annotationsService, 'loadDrawingIdsHasAnnotationsByEstimateId').and.returnValue(throwError("Load drawing Ids error"));
+      const serviceSpy = spyOn(annotationsService, 'getDrawingsWithAnnotations').and.returnValue(throwError("Load drawing Ids error"));
       effects = TestBed.inject(AnnotationsEffects);
 
-      expect(effects.loadDrawingIdsHasAnnotationsByEstimateId$).toBeObservable(hot('a', { a: AnnotationsActions.loadDrawingIdsHasAnnotationsByEstimateIdError() }));
+      expect(effects.getDrawingsWithAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.getDrawingsWithAnnotationsError() }));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });

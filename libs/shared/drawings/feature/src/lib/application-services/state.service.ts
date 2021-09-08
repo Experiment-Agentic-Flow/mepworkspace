@@ -8,5 +8,5 @@ export abstract class StateService {
     abstract userId$: Observable<string>;
     abstract drawingIdsHasAnnotations$: Observable<string[]>;
     abstract canDeleteDrawing(id: string): Observable<boolean>;
-    abstract loadDrawingIdsHasAnnotationsByEstimateId(estimateId: string);
+    abstract getDrawingsWithAnnotations(estimateId: string);
 }

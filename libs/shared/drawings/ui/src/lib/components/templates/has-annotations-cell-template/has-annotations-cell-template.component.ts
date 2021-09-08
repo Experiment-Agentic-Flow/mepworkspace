@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'mep-has-annotations-cell-template',
   template: `
     <div
@@ -10,9 +9,9 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-    <div *ngIf="cell.value == true">
+    <div *ngIf="cell.value">
       <div *transloco="let t; read: 'drawingsFeature.newDrawingList'">
-          <img id="hasAnnotationsImage" src="assets/images/has_annotations.svg" title="{{ t('hasAnnotationsTitle') }}">
+          <img src="assets/images/has_annotations.svg" title="{{ t('hasAnnotationsTitle') }}">
         </div>
       </div>
     </div>

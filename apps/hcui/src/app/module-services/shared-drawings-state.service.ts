@@ -37,7 +37,7 @@ export class SharedDrawingsStateService extends StateService {
     return this.takeoffService.getAllTakeoffRecordsByDrawingId(id).pipe(map(takeoff => takeoff.auditList.length < 1));
   }
 
-  loadDrawingIdsHasAnnotationsByEstimateId(estimateId: string) {
-    this.annotationsFacade.loadDrawingIdsHasAnnotationsByEstimateId(estimateId);
+  getDrawingsWithAnnotations(estimateId: string) {
+    this.annotationsFacade.getDrawingsWithAnnotations(estimateId);
   }
 }

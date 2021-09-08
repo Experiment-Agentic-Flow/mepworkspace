@@ -120,16 +120,16 @@ export class AnnotationsEffects {
     })
   ));
 
-  loadDrawingIdsHasAnnotationsByEstimateId$ = createEffect(() => this.actions$.pipe(
-    ofType(AnnotationActions.loadDrawingIdsHasAnnotationsByEstimateId),
+  getDrawingsWithAnnotations$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.getDrawingsWithAnnotations),
     concatMap(action => {
-      return this.annotationsService.loadDrawingIdsHasAnnotationsByEstimateId(action.payload).pipe(
+      return this.annotationsService.getDrawingsWithAnnotations(action.payload).pipe(
         map((drawingIds: string[]) => {
-          return AnnotationActions.loadDrawingIdsHasAnnotationsByEstimateIdSuccess(drawingIds);
+          return AnnotationActions.getDrawingsWithAnnotationsSuccess(drawingIds);
         }),
         catchError(_ => {
           return of(
-            AnnotationActions.loadDrawingIdsHasAnnotationsByEstimateIdError()
+            AnnotationActions.getDrawingsWithAnnotationsError()
           );
         })
       );

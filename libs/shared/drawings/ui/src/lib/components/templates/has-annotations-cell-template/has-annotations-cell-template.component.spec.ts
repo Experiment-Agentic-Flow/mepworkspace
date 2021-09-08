@@ -1,20 +1,14 @@
-import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { DxTemplateTestDoubleDirective } from '@hcworkspace/devextreme-test-doubles'
 import { HasAnnotationsCellTemplateComponent } from './has-annotations-cell-template.component';
 
 describe('hasAnnotationsCellTemplateComponent', () => {
   let component: HasAnnotationsCellTemplateComponent;
   let fixture: ComponentFixture<HasAnnotationsCellTemplateComponent>;
 
-  @Directive({ selector: '[dxTemplate]' })
-  class DxTemplateStubDirective {
-    @Input() dxTemplateOf: any;
-  }
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [HasAnnotationsCellTemplateComponent, DxTemplateStubDirective]
+      declarations: [HasAnnotationsCellTemplateComponent, DxTemplateTestDoubleDirective]
     })
       .compileComponents();
   });

@@ -52,7 +52,7 @@ describe('NewDrawingListComponent', () => {
   const stateServiceStub = {
     userId$: of(),
     drawingIdsHasAnnotations$: of(),
-    loadDrawingIdsHasAnnotationsByEstimateId(estimateId: string) {}
+    getDrawingsWithAnnotations(estimateId: string) {}
   };
 
   beforeEach(async () => {
@@ -292,7 +292,7 @@ describe('NewDrawingListComponent', () => {
     });
   });
 
-  describe('loadDrawingIdsHasAnnotationsByEstimateId & drawingIdsHasAnnotations', () => {
+  describe('getDrawingsWithAnnotations & drawingIdsHasAnnotations', () => {
     it('should provide drawing Ids which has annotations and assign value to hasAnnotations', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true }]);
@@ -304,7 +304,7 @@ describe('NewDrawingListComponent', () => {
       const component = fixture.componentInstance;
 
       const stateService = TestBed.inject(StateService);
-      const stateServiceSpy = spyOn(stateService, "loadDrawingIdsHasAnnotationsByEstimateId");
+      const stateServiceSpy = spyOn(stateService, "getDrawingsWithAnnotations");
       stateService.drawingIdsHasAnnotations$ = of(['drawing-id-1']);
 
       component.ngOnInit();
