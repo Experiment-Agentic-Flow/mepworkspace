@@ -2,6 +2,9 @@ import { Injectable } from '@angular/core';
 import { createColumnOptions, createRequiredRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { ThumbnailCellTemplateComponent } from '@hcworkspace/shared/drawings/ui';
+import { ScalesService } from '../../../services/scales.service';
+import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -13,70 +16,93 @@ export class NewDrawingListGridColumnDefinition {
     { 'id': 1, 'value': this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress') },
     { 'id': 2, 'value': this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete') }
   ];
+  scalesData: Array<Scale> = [];
 
-  constructor(private translocoService: TranslocoService) {
+  constructor(private translocoService: TranslocoService,
+              private scalesService: ScalesService,
+  ) {
+    this.scalesService.scales$.pipe(take(1)).subscribe((scaleData) => {
+      console.log(1,scaleData);
+      this.scalesData = scaleData;
+    })
   }
 
-  selection =  <Partial<MEPColumnOptions>> {
-    type: 'selection',
-    width: '5%',
-    headerCellTemplate: 'multiSelection',
-  };
+  get selection(): MEPColumnOptions{
+    return <Partial<MEPColumnOptions>>{
+      type: 'selection',
+      width: '7%',
+      headerCellTemplate: 'multiSelection',
+    };
+  }
 
-  thumbnailPath = createColumnOptions({
-    dataField: 'thumbnailPath',
-    cssClass: 'read-only-cell',
-    width: '20%',
-    customCellTemplate: {
-      templateName: 'drawingThumbnailTemplate',
-      component: ThumbnailCellTemplateComponent
-    },
-    allowSorting: false
-  });
 
-  name = createColumnOptions({
-    dataField: 'name',
-    caption: this.translocoService.translate('drawingsFeature.newDrawingList.name'),
-    cssClass: 'read-only-cell',
-    sortOrder: 'asc',
-    allowSorting: true,
-    allowEditing: true,
-    allowSearch: true,
-    validationRules: [
-      createRequiredRule({
-        type: 'required',
-        trim: true,
-        message: this.translocoService.translate('drawingsFeature.newDrawingList.drawingNameRequired'),
-      })
-    ],
-    width: '25%'
-  });
+  get thumbnailPath(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'thumbnailPath',
+      cssClass: 'read-only-cell',
+      width: '13%',
+      customCellTemplate: {
+        templateName: 'drawingThumbnailTemplate',
+        component: ThumbnailCellTemplateComponent
+      },
+      allowSorting: false
+    });
+  }
 
-  hasAnnotation = createColumnOptions({
-    dataField: 'hasAnnotation',
-    cssClass: 'read-only-cell',
-    width: '10%',
-    allowSorting: false
-  });
+  get name(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'name',
+      caption: this.translocoService.translate('drawingsFeature.newDrawingList.name'),
+      cssClass: 'read-only-cell',
+      sortOrder: 'asc',
+      allowSorting: true,
+      allowEditing: true,
+      allowSearch: true,
+      validationRules: [
+        createRequiredRule({
+          type: 'required',
+          trim: true,
+          message: this.translocoService.translate('drawingsFeature.newDrawingList.drawingNameRequired'),
+        })
+      ],
+      width: '20%'
+    });
+  }
 
-  status = createColumnOptions({
-    dataField: 'status',
-    caption: this.translocoService.translate('drawingsFeature.newDrawingList.status'),
-    allowEditing: true,
-    showEditorAlways: true,
-    cssClass: 'read-only-cell',
-    width: '10%',
-    lookup: { dataSource: this.statusItems, displayExpr: 'value', valueExpr: 'id' },
-    allowSorting: true
-  });
+  get hasAnnotation(): MEPColumnOptions{
+    return createColumnOptions({
+      dataField: 'hasAnnotation',
+      cssClass: 'read-only-cell',
+      width: '10%',
+      allowSorting: false
+    });
+  }
 
-  scale = createColumnOptions({
-    dataField: 'scale',
-    caption: this.translocoService.translate('drawingsFeature.newDrawingList.scale'),
-    cssClass: 'read-only-cell',
-    width: '10%',
-    allowSorting: true
-  });
+  get status(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'status',
+      caption: this.translocoService.translate('drawingsFeature.newDrawingList.status'),
+      allowEditing: true,
+      showEditorAlways: true,
+      cssClass: 'read-only-cell',
+      width: '15%',
+      lookup: { dataSource: this.statusItems, displayExpr: 'value', valueExpr: 'id' },
+      allowSorting: true
+    });
+  }
+
+  get scale(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'scaleId',
+      caption: this.translocoService.translate('drawingsFeature.newDrawingList.scale'),
+      allowEditing: true,
+      showEditorAlways: true,
+      cssClass: 'read-only-cell',
+      width: '15%',
+      lookup: { dataSource: this.scalesData, displayExpr: 'name', valueExpr: 'id' },
+      allowSorting: true
+    });
+  }
 
   uploaded = createColumnOptions({
     dataField: 'createdDate',
