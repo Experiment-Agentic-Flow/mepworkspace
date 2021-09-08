@@ -110,12 +110,12 @@
       "submitByDate": "Submit By Date",
       "industry": "Industry",
       "createdDate": "Created On",
-      "createdBy":"Created By",
+      "createdBy": "Created By",
       "mechanical": "Mechanical",
       "electrical": "Electrical"
     },
-    "createEstimateError":"Failed to save estimate",
-    "deleteEstimateError":"Failed to delete estimate"
+    "saveEstimateError": "Failed to save estimate",
+    "deleteEstimateError": "Failed to delete estimate"
   },
   "projects": {
     "create": "Create",
@@ -134,10 +134,11 @@
     "dateDisplayFormat": "dd/MM/yyyy",
     "datePlaceholder": "dd/mm/yyyy",
     "saveProjectFailed": "Failed to save project",
-    "noProjects": "There are no Projects yet! Click \"Create Project\" to create your first Project.",
     "inviteOthersToProject": "Invite Others To This Project",
     "addPeopleByEmail": "Add people by email address",
-    "invalidEmailValidationError": "One or more email addresses are invalid"
+    "invalidEmailValidationError": "One or more email addresses are invalid",
+    "deleteProjectFailed": "Failed to delete project",
+    "noProjects": "There are no Projects yet! Click \"Create Project\" to create your first Project."
   },
   "menu": {
     "drawings": "Drawings",
@@ -705,7 +706,7 @@
     "drawingScale": {
       "noScale": "No Scale",
       "noScaleSet": "No Scale Set",
-      "isometricScaleName": "Not To Scale / Isometric",
+      "isometricScaleName": "Not To Scale",
       "meters": "Metre",
       "feet": "Feet"
     },
@@ -850,7 +851,8 @@
       "duplicateItem": "Duplicate Item",
       "quantity": "Quantity",
       "quantityPlaceholder": "Enter Quantity",
-      "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999"
+      "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
+      "drawing": "Drawing"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
@@ -1724,6 +1726,7 @@
     "subContractors": "Sub-contractors",
     "finalPricing": "Final Pricing",
     "myContent": "My Content",
+    "myDistributors": "My Distributors",
     "contacts": "Contacts",
     "sites": "Sites",
     "attachments": "Attachments",

@@ -7,8 +7,8 @@ import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
-import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, ContentLanguage, WorkBreakdownTree } from '@hcworkspace/hcui/estimates/data-access';
-import { Region, DiscriminatorIndustry, ContentLanguage as ContentLanguageEnum } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, ContentLanguage } from '@hcworkspace/hcui/estimates/data-access';
+import { Region, DiscriminatorIndustry, ContentLanguage as ContentLanguageEnum, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { locale } from 'devextreme/localization';
 import { StateService } from '../../application-services/state.service';
@@ -59,6 +59,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   preselectedContentLanguage = 'en';
   contentLanguages: ContentLanguage[] = [this.frenchContentLanguage, this.germanContentLanguage];
   isContentLanguageSelectionDisabled = false;
+  selectedProjectId = undefined;
 
   region: Region;
   industry: DiscriminatorIndustry;
@@ -118,13 +119,14 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       this.industry = companySettings.industry;
     });
 
+    //set the estimate WbsTreeList from estimateWbsReferenceTrees$ that keeps the WbsReferenceData based on Tier
     this.estimateStateService.estimateWbsReferenceTrees$?.pipe(take(1)).subscribe((estimateWbsTrees) => {
       this.estimateWbsTreeList = estimateWbsTrees.map((wbsTree) => {
         return <WorkBreakdownTree>{
           id: wbsTree.treeId,
           name: wbsTree.treeName,
-          color: wbsTree.color
-        }
+          color: wbsTree.color,
+        };
       });
     });
 
@@ -195,6 +197,12 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
     this.localizationLanguage = translocoService.getActiveLang();
     locale(this.localizationLanguage);
+
+    this.estimateStateService.selectedProjectId$.pipe(
+      takeWhile(() => this.alive))
+    .subscribe((projectId) => {
+      this.selectedProjectId = projectId;
+    });
   }
 
   ngOnInit() {
@@ -342,6 +350,10 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         //multiple estimates can sometimes get created on a single create estimate
         //console.log('Form Submit New Estimate created temp log:' + this.estimateViewModel.name);
         this.estimateViewModel.status = draft;
+
+        if (this.selectedProjectId){
+          this.estimateViewModel.projectId = this.selectedProjectId;
+        }
 
         // Flag new estimates as "Version 2" to allow access to new graphical-takeoff and new estimate-takeoff features
         const isMechanicalNA =
