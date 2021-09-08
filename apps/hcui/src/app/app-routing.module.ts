@@ -26,7 +26,7 @@ import {
   AllpicklistsResolveService,
   SystemsResolver,
   TheronGuard,
-} from '@hcworkspace/adminpicklist';
+} from '@hcworkspace/hcui/adminpicklist';
 import { uiCommonRoutes } from '@hcworkspace/ui-common';
 import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
 import {
