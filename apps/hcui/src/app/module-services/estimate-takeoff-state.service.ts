@@ -83,7 +83,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
     this.estimateIndustry$ = this.estimatesFacade.selectedEstimateIndustry$;
     this.featureWBS$ = this.licenseFacade.featureWBS$;
-    this.isFeatureProWbsEnabled$ = this.licenseFacade.featureProWBS$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.deletedWbsNodes$ = this.wbsFacade.deletedWbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;

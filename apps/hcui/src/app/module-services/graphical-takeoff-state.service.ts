@@ -58,14 +58,13 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   annotationGroups$ = this.annotationsFacade.annotationGroups$;
   userId$: Observable<string>;
   featureWBS$: Observable<boolean>;
-  isFeatureProWbsEnabled$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
   lastUsedNode$: Observable<WbsNode>;
   isManageWbsSliderOpened$: Observable<boolean>;
   featureServerSideCalculations$: Observable<boolean>;
   lcFeatures$: Observable<boolean>;
   isCustomizeAssemblyEnabled$: Observable<boolean>;
-  isfeatureProWbsEnabled$: Observable<boolean>;
+  isFeatureProWbsEnabled$: Observable<boolean>;
 
   isCustomItemSpinnerVisible$: Observable<any> = this.estimateLineItemService.isCustomItemSpinnerVisible$;
   isCustomItemSubmitted$: Observable<any> = this.estimateLineItemService.isCustomItemSubmitted$;
