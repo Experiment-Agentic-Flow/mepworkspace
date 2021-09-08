@@ -59,7 +59,7 @@ describe('EstimatesFacade', () => {
     selectedPhysicalDrawingId: null,
     estimatesNavigationList: {},
     isSpinnerVisible: false,
-    isEditSuccessfull: false,
+    isActionResultSuccessfull: false,
   };
 
   beforeEach(() => {
@@ -345,7 +345,7 @@ describe('EstimatesFacade', () => {
     const subject = new EstimatesFacade(store);
 
     const emits = [];
-    subject.isEditSuccessfull$.subscribe((val) => {
+    subject.isActionResultSuccessfull$.subscribe((val) => {
       emits.push(val);
     });
 

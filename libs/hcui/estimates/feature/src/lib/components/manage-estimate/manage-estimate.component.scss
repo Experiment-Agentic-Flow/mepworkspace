@@ -27,3 +27,24 @@
     margin-bottom: 0;
   }
 }
+
+::ng-deep #estimatePopupContent {
+  .ng-select .ng-select-container .ng-placeholder {
+    font-style: italic;
+    color: $col_gray_5;
+    font-size: 14px;
+  }
+
+  .ng-select.ng-invalid > .ng-select-container
+  {
+    border-bottom-color: $col_red;
+    border-bottom-width: 2px;
+  }
+
+  .content-language-label {
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 21px;
+    color: #363545;
+  }
+}

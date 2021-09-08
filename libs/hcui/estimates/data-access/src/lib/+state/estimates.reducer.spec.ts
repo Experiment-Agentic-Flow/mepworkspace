@@ -296,7 +296,7 @@ describe('Estimates Reducer', () => {
 
     expect(result.estimateLaborChangeSaving).toEqual(false);
     expect(result.isSpinnerVisible).toEqual(false);
-    expect(result.isEditSuccessfull).toEqual(false);
+    expect(result.isActionResultSuccessfull).toEqual(false);
   });
 
   it('should set selectedEstimateLoaded to false on LoadEstimate', () => {
@@ -342,7 +342,7 @@ describe('Estimates Reducer', () => {
 
     expect(result.estimateList).toEqual(jasmine.arrayContaining(<Estimate[]>[updatedEstimate]));
     expect(result.isSpinnerVisible).toBeFalsy();
-    expect(result.isEditSuccessfull).toBeTruthy();
+    expect(result.isActionResultSuccessfull).toBeTruthy();
   });
 
   it('should set selectedPhysicalDrawingId to null and isSpinnerVisible to false on EstimateCreated', () => {
@@ -523,7 +523,7 @@ describe('Estimates Reducer', () => {
     );
 
     expect(result.isSpinnerVisible).toBeTruthy();
-    expect(result.isEditSuccessfull).toBeFalsy();
+    expect(result.isActionResultSuccessfull).toBeFalsy();
   });
 
   it('should set isSpinnerVisible to false on EstimateCreateError action', () => {
