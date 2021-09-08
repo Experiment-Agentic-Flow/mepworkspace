@@ -21,6 +21,7 @@
   [selectedWbsNode]="selectedWbsNode$ | async"
   [selectedEstimateId]="selectedEstimateId"
   [featureWbs]="featureWbs"
+  [isFeatureProWbsEnabled]="isFeatureProWbsEnabled$ | async"
   [panelWidth]="382"
   [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 133px)' : 'calc(100% - 143px)'"
   [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
@@ -39,15 +40,15 @@
 </mep-takeoff-item>
 <!-- Wbs slider open condition will be removed in future by making create custom slider as smart component -->
 <mep-manage-work-breakdowns
-  *ngIf="!(isfeatureProWbsEnabled$ | async )"
+  *ngIf="!(isFeatureProWbsEnabled$ | async )"
   class="manage-work-breakdowns"
-  [isSliderOpened]="(isManageWbsSliderOpened$ | async) && isCreateCustomItemSliderOpened" 
+  [isSliderOpened]="(isManageWbsSliderOpened$ | async) && isCreateCustomItemSliderOpened"
   [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
   [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 133px)' : 'calc(100% - 95px)'"
 ></mep-manage-work-breakdowns>
 
 <mep-manage-extended-wbs
-  *ngIf="(isfeatureProWbsEnabled$ | async )"
+  *ngIf="(isFeatureProWbsEnabled$ | async )"
   class="manage-extended-wbs"
   [isSliderOpened]="(isManageWbsSliderOpened$ | async) && isCreateCustomItemSliderOpened"
   [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
