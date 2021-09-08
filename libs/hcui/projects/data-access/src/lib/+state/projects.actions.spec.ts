@@ -78,4 +78,31 @@ describe('Projects Actions', () => {
     );
   });
 
+  it('should return deleteProject action', () => {
+    const payload: string = <any>{};
+    expect(fromProjects.deleteProject(payload).type).toBe(
+      '[Projects] Delete Project'
+    );
+  });
+
+  it('should return deleteProjectSuccess action', () => {
+    const payload: string = <any>{};
+    expect(fromProjects.deleteProjectSuccess(payload).type).toBe(
+      '[Projects] Delete Project Success'
+    );
+  });
+
+  it('should return deleteProjectFailure action', () => {
+    expect(fromProjects.deleteProjectError().type).toBe(
+      '[Projects] Delete Project Error'
+    );
+  });
+
+  it('should return selectProject action', () => {
+    const payload: string = <any>{};
+    expect(fromProjects.selectProject(payload).type).toBe(
+      '[Projects] Select Project'
+    );
+  });
+
 });
