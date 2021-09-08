@@ -49,7 +49,7 @@ export class NewDrawingListComponent implements OnInit {
       }),
     ).subscribe(allDrawings => {
       if (allDrawings.length > 0) {
-        this.stateService.loadDrawingIdsHasAnnotationsByEstimateId(allDrawings[0].estimateId);
+        this.stateService.getDrawingsWithAnnotations(allDrawings[0].estimateId);
       }
       this.gridOptions.dataSource = allDrawings;
     });

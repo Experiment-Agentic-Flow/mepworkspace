@@ -19,7 +19,7 @@ describe('SharedDrawingsStateService', () => {
 
   const annotationsFacadeStub = <any>{
     drawingIdsHasAnnotations$: of(),
-    loadDrawingIdsHasAnnotationsByEstimateId(estimateId: string) {}
+    getDrawingsWithAnnotations(estimateId: string) {}
   };
 
   beforeEach(() => {
@@ -160,14 +160,14 @@ describe('SharedDrawingsStateService', () => {
       expect(result).toEqual(mockDrawingIds);
     });
 
-    it('should call loadDrawingIdsHasAnnotationsByEstimateId on the annotationsFacade when loadDrawingIdsHasAnnotationsByEstimateId is called', () => {
+    it('should call getDrawingsWithAnnotations on the annotationsFacade when getDrawingsWithAnnotations is called', () => {
       const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
-      annotationsFacadeStub.loadDrawingIdsHasAnnotationsByEstimateId = () => {};
+      annotationsFacadeStub.getDrawingsWithAnnotations = () => {};
 
-      const facadeSpy = spyOn(annotationsFacadeStub, 'loadDrawingIdsHasAnnotationsByEstimateId');
+      const facadeSpy = spyOn(annotationsFacadeStub, 'getDrawingsWithAnnotations');
       const subject = TestBed.inject(SharedDrawingsStateService);
 
-      subject.loadDrawingIdsHasAnnotationsByEstimateId('estimateId');
+      subject.getDrawingsWithAnnotations('estimateId');
 
       expect(facadeSpy).toHaveBeenCalled();
     });

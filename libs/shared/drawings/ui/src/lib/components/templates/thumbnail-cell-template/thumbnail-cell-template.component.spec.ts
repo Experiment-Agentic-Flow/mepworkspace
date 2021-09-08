@@ -7,14 +7,9 @@ describe('ThumbnailCellTemplateComponent', () => {
   let component: ThumbnailCellTemplateComponent;
   let fixture: ComponentFixture<ThumbnailCellTemplateComponent>;
 
-  @Directive({ selector: '[dxTemplate]' })
-  class DxTemplateStubDirective {
-    @Input() dxTemplateOf: any;
-  }
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ThumbnailCellTemplateComponent, DxTemplateStubDirective]
+      declarations: [ThumbnailCellTemplateComponent]
     })
       .compileComponents();
   });

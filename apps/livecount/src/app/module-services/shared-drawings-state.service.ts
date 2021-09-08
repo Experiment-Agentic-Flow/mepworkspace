@@ -27,7 +27,7 @@ export class SharedDrawingsStateService extends StateService {
     return of(false);
   }
 
-  loadDrawingIdsHasAnnotationsByEstimateId(estimateId: string) {
-    this.annotationsFacade.loadDrawingIdsHasAnnotationsByEstimateId(estimateId);
+  getDrawingsWithAnnotations(estimateId: string) {
+    this.annotationsFacade.getDrawingsWithAnnotations(estimateId);
   }
 }
