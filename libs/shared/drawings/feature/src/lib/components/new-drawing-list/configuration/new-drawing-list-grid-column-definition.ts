@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { createColumnOptions, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createRequiredRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { ThumbnailCellTemplateComponent } from '@hcworkspace/shared/drawings/ui';
 
@@ -16,6 +16,13 @@ export class NewDrawingListGridColumnDefinition {
 
   constructor(private translocoService: TranslocoService) {
   }
+
+  selection =  <Partial<MEPColumnOptions>> {
+    type: 'selection',
+    width: '5%',
+    headerCellTemplate: 'multiSelection',
+  };
+
   thumbnailPath = createColumnOptions({
     dataField: 'thumbnailPath',
     cssClass: 'read-only-cell',
@@ -58,7 +65,7 @@ export class NewDrawingListGridColumnDefinition {
     allowEditing: true,
     showEditorAlways: true,
     cssClass: 'read-only-cell',
-    width: '15%',
+    width: '10%',
     lookup: { dataSource: this.statusItems, displayExpr: 'value', valueExpr: 'id' },
     allowSorting: true
   });
@@ -77,7 +84,7 @@ export class NewDrawingListGridColumnDefinition {
     format: this.translocoService.translate('drawingsFeature.newDrawingList.dateFormat'),
     caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
     cssClass: 'read-only-cell',
-    width: '20%',
+    width: '10%',
     allowSorting: true
   });
 }
