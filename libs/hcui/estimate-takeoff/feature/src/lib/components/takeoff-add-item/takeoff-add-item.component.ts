@@ -33,7 +33,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   @Output() isOpenChange = new EventEmitter<boolean>();
 
   isWbsEnabled: boolean;
-  isFeatureProWbsEnabled: boolean;
   estimateLineItem: EstimateLineItem;
   viewType: ContentViewType;
   currencySymbol: string;
