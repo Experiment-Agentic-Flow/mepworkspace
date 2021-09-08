@@ -52,6 +52,7 @@
       "inProgress": "In Progress",
       "complete": "Complete"
     },
-    "editDrawingStatusError": "Failed to update the drawing status to "
+    "editDrawingStatusError": "Failed to update the drawing status to ",
+    "hasAnnotationsTitle": "This drawing contains takeoff annotations"
   }
 }

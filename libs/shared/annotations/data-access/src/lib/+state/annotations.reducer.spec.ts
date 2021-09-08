@@ -1,7 +1,7 @@
 import { annotationsReducer, AnnotationsState, initialState } from './annotations.reducer';
 import * as annotationsActions from './annotations.actions';
 import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
-import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models'; 
+import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 import { Guid } from 'guid-typescript';
 
 describe('Annotations Reducer', () => {
@@ -487,8 +487,8 @@ describe('Annotations Reducer', () => {
       const result: AnnotationsState =  annotationsReducer(state, annotationsActions.clearActiveCanvasCommand());
       expect(result.activeCommand).toEqual(null);
     })
-  })  
-  
+  })
+
   describe('updateAnnotationScale', () => {
     it('should set isAnnotationScaleUpdated as false when updateAnnotationScale action is executed', () => {
       const state = <any>{...initialState, isAnnotationScaleUpdated: true};
@@ -516,6 +516,17 @@ describe('Annotations Reducer', () => {
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
       expect(result.isAnnotationScaleUpdated).toBe(false);
+    });
+  });
+
+  describe('getDrawingsWithAnnotationsSuccess', () => {
+    it('should set drawingIdsHasAnnotations in state if getDrawingsWithAnnotationsSuccess action is executed', () => {
+      const mockDrawingIdsHasAnnotations: string[] = ['1', '2'];
+
+      const action = annotationsActions.getDrawingsWithAnnotationsSuccess(mockDrawingIdsHasAnnotations);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.drawingIdsHasAnnotations).toEqual(mockDrawingIdsHasAnnotations);
     });
   });
 

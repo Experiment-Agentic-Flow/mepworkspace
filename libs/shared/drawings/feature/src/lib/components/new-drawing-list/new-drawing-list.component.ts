@@ -43,13 +43,22 @@ export class NewDrawingListComponent implements OnInit {
         return allDrawings.map(drawing => {
           return {
             ...drawing,
-            hasAnnotation: '',
             scale: ''
           }
         })
       }),
     ).subscribe(allDrawings => {
+      if (allDrawings.length > 0) {
+        this.stateService.getDrawingsWithAnnotations(allDrawings[0].estimateId);
+      }
       this.gridOptions.dataSource = allDrawings;
+    });
+
+    this.stateService.drawingIdsHasAnnotations$.subscribe((drawingIds) => {
+      const allDrawings = this.gridOptions.dataSource as Drawing[];
+      allDrawings.forEach((drawing) => {
+          drawing.hasAnnotations = drawingIds.includes(drawing.id);
+      });
     });
   }
 

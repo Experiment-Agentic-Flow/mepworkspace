@@ -11,8 +11,8 @@ describe('NewDrawingListGridConfig', () => {
     name: {
       dataField: 'originalFileName',
     },
-    hasAnnotation: {
-      dataField: 'hasAnnotation',
+    hasAnnotations: {
+      dataField: 'hasAnnotations',
     },
     status: {
       dataField: 'status',
@@ -43,7 +43,7 @@ describe('NewDrawingListGridConfig', () => {
     const dataFields = [
       'thumbnailPath',
       'originalFileName',
-      'hasAnnotation',
+      'hasAnnotations',
       'status',
       'scale',
       'createdDate'

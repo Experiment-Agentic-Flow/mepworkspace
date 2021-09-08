@@ -120,6 +120,22 @@ export class AnnotationsEffects {
     })
   ));
 
+  getDrawingsWithAnnotations$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.getDrawingsWithAnnotations),
+    concatMap(action => {
+      return this.annotationsService.getDrawingsWithAnnotations(action.payload).pipe(
+        map((drawingIds: string[]) => {
+          return AnnotationActions.getDrawingsWithAnnotationsSuccess(drawingIds);
+        }),
+        catchError(_ => {
+          return of(
+            AnnotationActions.getDrawingsWithAnnotationsError()
+          );
+        })
+      );
+    })
+  ));
+
   deleteAnnotationGroupByEstimateLineItemId$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.deleteAnnotationGroupByEstimateLineItemId),
     concatMap(action => {
