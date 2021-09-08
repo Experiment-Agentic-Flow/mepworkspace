@@ -1,7 +1,7 @@
 import { ActivatedRouteSnapshot, Resolve, RouterStateSnapshot } from '@angular/router';
 import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
-import { filter, switchMap, take, withLatestFrom, switchMapTo } from 'rxjs/operators';
+import { filter, switchMap, take, withLatestFrom, switchMapTo, map } from 'rxjs/operators';
 import { Observable, merge, throwError, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
@@ -17,28 +17,42 @@ export class WbsNodesResolverService implements Resolve<boolean> {
     this.stateService.featureWBS$
       .pipe(
         filter((isWbsFeature) => isWbsFeature),
-        withLatestFrom(this.stateService.regionIndustryReferenceTree$, this.stateService.customerForest$),
+        withLatestFrom(
+          this.stateService.estimateIndustry$,
+          this.stateService.estimateRegion$,
+          this.stateService.estimateWbsTreeList$,
+          this.stateService.customerForest$
+        ),
         take(1)
       )
-      .subscribe(([_, regionIndustryReferenceTree, customerForest]) => {
+      .subscribe(([_, industry, region, wbsTreeList, customerForest]) => {
         const treeInformationList: { forestId: string; treeId: string; deletedNodes: boolean }[] = [];
-        if (regionIndustryReferenceTree != null && customerForest != null) {
-          treeInformationList.push({
-            forestId: customerForest,
-            treeId: regionIndustryReferenceTree.treeId,
-            deletedNodes: true,
-          });
-        }
-        if (
-          (regionIndustryReferenceTree.region === 'US' || regionIndustryReferenceTree.region === 'CA') &&
-          regionIndustryReferenceTree.industry === DiscriminatorIndustry.Mechanical
-        ) {
-          treeInformationList.push({
-            forestId: regionIndustryReferenceTree.forestId,
-            treeId: regionIndustryReferenceTree.treeId,
-            deletedNodes: false,
-          });
-        }
+        wbsTreeList.map((wbsTree) => {
+          if (wbsTree != null && customerForest != null) {
+            treeInformationList.push({
+              forestId: customerForest,
+              treeId: wbsTree.id,
+              deletedNodes: true,
+            });
+          }
+
+          if ((region === 'US' || region === 'CA') && industry === DiscriminatorIndustry.Mechanical) {
+            let wbsForestId;
+            this.stateService
+              .getWbsReferenceDataByTreeId(wbsTree.id)
+              .pipe()
+              .subscribe((wbs) => {
+                wbsForestId = wbs.forestId;
+              });
+
+            treeInformationList.push({
+              forestId: wbsForestId,
+              treeId: wbsTree.id,
+              deletedNodes: false,
+            });
+          }
+        });
+
         return this.stateService.loadNodes(treeInformationList);
       });
 
