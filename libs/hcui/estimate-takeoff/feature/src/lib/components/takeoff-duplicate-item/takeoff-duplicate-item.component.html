@@ -50,7 +50,6 @@
         </div>
         <div class="wbs-list">
           <mep-work-breakdown-selection
-            *ngIf="isWbsEnabled"
             #workBreakdownSelection
             [form]="duplicateAuditTrailForm"
             [items]="wbsNodes$ | async"

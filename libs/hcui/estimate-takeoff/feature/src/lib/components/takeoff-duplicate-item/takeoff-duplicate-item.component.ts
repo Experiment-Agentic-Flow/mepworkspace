@@ -4,7 +4,7 @@ import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-mod
 import { TakeoffItemBasicDetail } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { Observable, of, Subject } from 'rxjs';
-import { takeUntil, take } from 'rxjs/operators';
+import { takeUntil, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -23,13 +23,11 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   priceLabor: PriceLaborQuantity;
   currencySymbol$: Observable<string>;
   duplicateAuditTrailForm: FormGroup;
-  isWbsEnabled: boolean;
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
-  isManageWbsSliderOpened$: Observable<boolean>;
   isSelectedWbsNodeSet = false;
-
-  private unsubscribe = new Subject();
+  isAlive = true;
+  isManageWbsSliderOpened$: Observable<boolean> = this.stateService.isManageWbsSliderOpened$;
 
   get quantity() {
     return this.duplicateAuditTrailForm.get('quantity');
@@ -54,20 +52,14 @@ export class TakeoffDuplicateItemComponent implements OnInit {
       'quantity',
       new FormControl(this.duplicateItem.quantity, [Validators.min(-9999999999.999), Validators.max(9999999999.999)])
     );
-    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
-      this.isWbsEnabled = featureWBS;
-      this.duplicateAuditTrailForm.addControl('workBreakdown', new FormControl(null));
-      if (this.isWbsEnabled) {
-        this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
-        this.stateService.customerWbsNodes$.pipe(takeUntil(this.unsubscribe)).subscribe((wbsNodes) => {
-          this.wbsNodes$ = of(wbsNodes);
-          if (!this.isSelectedWbsNodeSet) {
-            wbsNodes.some((node) =>
-              node.nodeName === this.duplicateItem.workBreakdown1 ? (this.selectedWbsNode$ = of(node)) : null
-            );
-            this.isSelectedWbsNodeSet = true;
-          }
-        });
+    this.duplicateAuditTrailForm.addControl('workBreakdown', new FormControl(null));
+    this.stateService.customerWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((wbsNodes) => {
+      this.wbsNodes$ = of(wbsNodes);
+      if (!this.isSelectedWbsNodeSet) {
+        wbsNodes.some((node) =>
+          node.nodeName === this.duplicateItem.workBreakdown1 ? (this.selectedWbsNode$ = of(node)) : null
+        );
+        this.isSelectedWbsNodeSet = true;
       }
     });
   }
@@ -123,7 +115,7 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     this.stateService.toggleManageWbsSlider(isOpened);
   }
   ngOnDestroy() {
-    this.unsubscribe.next();
+    this.isAlive = false;
     this.toggleManageWbsSlider(false);
   }
 }
