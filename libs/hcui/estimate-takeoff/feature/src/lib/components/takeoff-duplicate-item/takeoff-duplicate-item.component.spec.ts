@@ -26,7 +26,6 @@ describe('TakeoffDuplicateItemComponent', () => {
     waitForAsync(() => {
       const stateServiceStub = MockService(StateService, {
         currencySymbol$: of(undefined),
-        featureWBS$: of(undefined),
         isManageWbsSliderOpened$: of(undefined),
         customerWbsNodes$: of([]),
         toggleManageWbsSlider: null,
@@ -528,10 +527,7 @@ describe('TakeoffDuplicateItemComponent', () => {
   });
 
   describe('WBS', () => {
-    it('should show the wbs selection when feature flag is enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureWBS$ = of(true);
-
+    it('should show the wbs selection on duplicate slider opens', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       component = fixture.componentInstance;
       component.duplicateItem = { quantity: 1, drawingId: '1243' } as any;
@@ -545,22 +541,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(wbsSelection).not.toBeNull();
     });
 
-    it('should NOT show wbs selection when feature flag not enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureWBS$ = of(false);
-
-      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
-      component = fixture.componentInstance;
-      component.duplicateItem = { quantity: 1, drawingId: '1243' } as any;
-      component.isOpen = true;
-      fixture.detectChanges();
-
-      const wbsSelection = fixture.debugElement.query(By.directive(WorkBreakdownSelectionComponent));
-
-      expect(wbsSelection).toBeNull();
-    });
-
-    it('should be hidden the wbs manage pop up by default', () => {
+    it('should hide wbs manage slider by default', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       component = fixture.componentInstance;
       component.duplicateItem = { quantity: 1, drawingId: '1243' } as any;
@@ -574,9 +555,8 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(manageWbs.isSliderOpened).toBeFalsy();
     });
 
-    it('should show the wbs manage pop up when the manage wbs slider state is open and feature is enabled', () => {
+    it('should show the wbs manage slider when the manage wbs slider state is open', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.featureWBS$ = of(true);
       stateService.isManageWbsSliderOpened$ = of(true);
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
@@ -595,7 +575,6 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     it('should NOT show the wbs manage pop up when the manage wbs slider state is closed', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.featureWBS$ = of(true);
       stateService.isManageWbsSliderOpened$ = of(false);
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
@@ -611,9 +590,8 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(manageWbs.isSliderOpened).toBeFalsy();
     });
 
-    it('should set selectedItem of wbs selection component', () => {
+    it('should set selectedItem of wbs selection component on duplicate slider opens', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.featureWBS$ = of(true);
       const wbsMockData = <any>[
         {
           nodeName: 'System 3',
@@ -662,7 +640,6 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     it('should NOT set selectedItem of wbs selection component again if already set once', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.featureWBS$ = of(true);
       const wbsMockData = <any>[
         {
           nodeName: 'System 3',
@@ -693,7 +670,6 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     it('should set selectedItem of wbs selection component to null if no matches found', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.featureWBS$ = of(true);
       const wbsMockData = <any>[
         {
           nodeName: 'System 3',
@@ -723,7 +699,6 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     it('should set manage wbs slider visibilty on manage button click ', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.featureWBS$ = of(true);
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       component = fixture.componentInstance;
@@ -739,6 +714,17 @@ describe('TakeoffDuplicateItemComponent', () => {
       fixture.detectChanges();
 
       expect(spyOntoggleManageWbsSlider).toHaveBeenCalledWith(true);
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should close ManageWbsSlider and set isAlive to false ', () => {
+      const manageWbsSpy = spyOn(component, 'toggleManageWbsSlider');
+
+      component.ngOnDestroy();
+
+      expect(manageWbsSpy).toHaveBeenCalledWith(false);
+      expect(component.isAlive).toBeFalsy();
     });
   });
 });
