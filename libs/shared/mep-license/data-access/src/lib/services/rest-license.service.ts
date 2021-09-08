@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { MepLicenseConfigService } from '../config/mep-license-config-service';
 import { Customer } from '../models/customer.model';
 import { Entitlement } from '../models/entitlement.model';
@@ -10,7 +10,7 @@ import { RequestTrialPayload } from '../models/request-trial.model';
 import { MepLicenseConfig } from '../config/mep-license.config';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class RestLicenseService {
   public trialProductSku: string;
@@ -62,9 +62,15 @@ export class RestLicenseService {
     return this.httpClient.post<any>(this.env.licenseURIv2 + '/license/createtrial', payload);
   }
 
+  updateAccessToken(oldAccessToken: string, licenseId: string): Observable<any> {
+    const headers = new HttpHeaders({ 'x-licenseid': licenseId });
+    return this.httpClient
+      .put(this.env.licenseURIv2 + '/license/updateToken', { oldAccessToken: oldAccessToken }, { headers, responseType: 'text'});
+  }
+
   buildQuery(skuList: any[], paramName: string) {
-    let parameters = [];
-    skuList.forEach(item => {
+    const parameters = [];
+    skuList.forEach((item) => {
       if (item.hasOwnProperty('sku')) {
         parameters.push(encodeURI(paramName + '=' + item.sku));
       }

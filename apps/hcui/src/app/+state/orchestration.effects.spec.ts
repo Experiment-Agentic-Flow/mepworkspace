@@ -2,9 +2,9 @@ import { Router } from '@angular/router';
 import { TestBed, inject } from '@angular/core/testing';
 import { OrchestrationEffects } from './orchestration.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { EMPTY, Observable, of, throwError } from 'rxjs';
+import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { hot, getTestScheduler } from 'jasmine-marbles';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-license/data-access';
 import {
   EstimateSelected,
   EstimateCreated,
@@ -31,7 +31,7 @@ import {
   LoadContacts as SummaryLoadContactsAction,
 } from '@hcworkspace/hcui/summary/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Catalog, EstimateLineItem, LaborUnits, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
 import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
@@ -72,6 +72,8 @@ describe('Orchestration effects', () => {
       },
       featureScheduleItems$: of(false),
       featureNewEstimates$: of(false),
+      license$: EMPTY,
+      loaded$: EMPTY
     };
 
     const priceLaborServiceStub = <any>{
@@ -95,6 +97,13 @@ describe('Orchestration effects', () => {
 
     const toastServiceStub = MockService(ToastService);
 
+    const licenseServiceStub = MockService(RestLicenseService, {
+      updateAccessToken() {
+        console.log('fakeCalled');
+        return of();
+      },
+    });
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -108,6 +117,7 @@ describe('Orchestration effects', () => {
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
         { provide: BuildingDataSearchService, useFactory: () => buildingDataSearchServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: RestLicenseService, useFactory: () => licenseServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -545,7 +555,11 @@ describe('Orchestration effects', () => {
 
       expect(subject.laborUnitsChanged$).toBeObservable(
         hot('(ab)', {
-          a: new RevertEditedEstimateLaborUnits(<any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor }, false, false),
+          a: new RevertEditedEstimateLaborUnits(
+            <any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor },
+            false,
+            false
+          ),
           b: new ChangeLaborSavingStatus(false),
         })
       );
@@ -600,7 +614,11 @@ describe('Orchestration effects', () => {
 
       expect(subject.laborUnitsChanged$).toBeObservable(
         hot('(ab)', {
-          a: new RevertEditedEstimateLaborUnits(<any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor }, false, false),
+          a: new RevertEditedEstimateLaborUnits(
+            <any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor },
+            false,
+            false
+          ),
           b: new ChangeLaborSavingStatus(false),
         })
       );
@@ -631,7 +649,11 @@ describe('Orchestration effects', () => {
 
       expect(subject.laborUnitsChanged$).toBeObservable(
         hot('(ab)', {
-          a: new RevertEditedEstimateLaborUnits(<any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor }, false, false),
+          a: new RevertEditedEstimateLaborUnits(
+            <any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor },
+            false,
+            false
+          ),
           b: new ChangeLaborSavingStatus(false),
         })
       );
@@ -658,7 +680,11 @@ describe('Orchestration effects', () => {
 
       expect(subject.laborUnitsChanged$).toBeObservable(
         hot('(ab)', {
-          a: new RevertEditedEstimateLaborUnits(<any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor }, false, false),
+          a: new RevertEditedEstimateLaborUnits(
+            <any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor },
+            false,
+            false
+          ),
           b: new ChangeLaborSavingStatus(false),
         })
       );
@@ -680,7 +706,7 @@ describe('Orchestration effects', () => {
     const effect = TestBed.inject(OrchestrationEffects);
 
     expect(effect.cacheLineItemToCreate$).toBeObservable(
-      hot('a', { a: WbsActions.setOrCreateWorkBreakdown({ node: node })})
+      hot('a', { a: WbsActions.setOrCreateWorkBreakdown({ node: node }) })
     );
   });
 
@@ -700,7 +726,7 @@ describe('Orchestration effects', () => {
       const effect = TestBed.inject(OrchestrationEffects);
 
       expect(effect.populateAndCreateLineItem$).toBeObservable(
-        hot('a', { a: EstimateTakeoffActions.createLineItem({ item: estimateLineItem })})
+        hot('a', { a: EstimateTakeoffActions.createLineItem({ item: estimateLineItem }) })
       );
     });
 
@@ -722,7 +748,7 @@ describe('Orchestration effects', () => {
           const estimateLineItem: EstimateLineItem = <any>{
             isAssembly: isAssembly,
             children: children,
-            wbsMetadata: {}
+            wbsMetadata: {},
           };
 
           const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -737,7 +763,7 @@ describe('Orchestration effects', () => {
           const effect = TestBed.inject(OrchestrationEffects);
 
           expect(effect.populateAndCreateLineItem$).toBeObservable(
-            hot('a', { a: EstimateTakeoffActions.createLineItem({ item: estimateLineItem })})
+            hot('a', { a: EstimateTakeoffActions.createLineItem({ item: estimateLineItem }) })
           );
           expect(estimateLineItem.wbsMetadata).not.toBeNull();
           expect(estimateLineItem.wbsMetadata['workBreakdown1']).toEqual({
@@ -747,5 +773,53 @@ describe('Orchestration effects', () => {
           });
         }
       );
+  });
+
+  describe('updateLicenseAccessToken$', () => {
+    it('should update the license access token when a token refresh occurs', () => {
+      const licenseService = TestBed.inject(RestLicenseService);
+      licenseService.updateAccessToken = jasmine.createSpy('updateAccessToken').and.returnValue(of());
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.license$ = of(<any>{ id: 'license-id'});
+      licenseFacade.loaded$ = of(true);
+
+      const actionsSource$ = new ReplaySubject(1);
+      actionsSource$.next(
+        new TokenRefreshSuccess({
+          refreshedToken: <any>{ accessToken: 'refreshed-access-token' },
+          expiredToken: <any>{ accessToken: 'old-access-token' },
+        })
+      );
+      actions$ = actionsSource$.asObservable();
+
+      const subject = TestBed.inject(OrchestrationEffects);
+      subject.updateLicenseAccessToken$.subscribe();
+
+      expect(licenseService.updateAccessToken).toHaveBeenCalledWith('old-access-token', 'license-id');
+    });
+
+    it('should NOT attempt to update the license access token when a token refresh occurs and no license exists', () => {
+      const licenseService = TestBed.inject(RestLicenseService);
+      licenseService.updateAccessToken = jasmine.createSpy('updateAccessToken').and.returnValue(of());
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.license$ = of(<any>{ id: 'license-id'});
+      licenseFacade.loaded$ = of(false);
+
+      const actionsSource$ = new ReplaySubject(1);
+      actionsSource$.next(
+        new TokenRefreshSuccess({
+          refreshedToken: <any>{ accessToken: 'refreshed-access-token' },
+          expiredToken: <any>{ accessToken: 'old-access-token' },
+        })
+      );
+      actions$ = actionsSource$.asObservable();
+
+      const subject = TestBed.inject(OrchestrationEffects);
+      subject.updateLicenseAccessToken$.subscribe();
+
+      expect(licenseService.updateAccessToken).not.toHaveBeenCalled();
+    });
   });
 });
