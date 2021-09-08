@@ -1,6 +1,6 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 
-export type MEPHeaderCellTemplate = 'defaultHeaderCell' | 'currencyHeaderCell';
+export type MEPHeaderCellTemplate = 'defaultHeaderCell' | 'currencyHeaderCell' | 'multiSelection';
 
 @Component({
   selector: 'mep-common-header-cell-templates',
@@ -9,6 +9,10 @@ export type MEPHeaderCellTemplate = 'defaultHeaderCell' | 'currencyHeaderCell';
 })
 export class CommonHeaderCellTemplatesComponent {
   @Input() currencySymbol: string;
+  @Input() selectAll? = false;
+  @Input() menuItems;
 
+  @Output() menuItemClick: EventEmitter<any> = new EventEmitter<any>();
+  @Output() selectionValueChanged: EventEmitter<any> = new EventEmitter<any>();
   constructor() {}
 }
