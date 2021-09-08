@@ -14,6 +14,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { DrawingSelectComponent } from 'libs/shared/drawings/feature/src/lib/components/drawing-select/drawing-select.component';
 
 describe('TakeoffDuplicateItemComponent', () => {
   let component: TakeoffDuplicateItemComponent;
@@ -33,6 +34,7 @@ describe('TakeoffDuplicateItemComponent', () => {
           MockComponent(TakeoffItemBasicDetailComponent),
           MockComponent(PricingLaborComponent),
           MockComponent(DxNumberBoxComponent),
+          MockComponent(DrawingSelectComponent),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -435,6 +437,84 @@ describe('TakeoffDuplicateItemComponent', () => {
         .query(By.directive(PricingLaborComponent))
         .injector.get(PricingLaborComponent);
       expect(priceLabor.showPriceLaborUnitColumn).toBeFalsy();
+    });
+  });
+  describe('Drawing', () => {
+    it('should have a translated label', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('estimateTakeoff.duplicateItem.drawing', undefined, 'en')
+        .and.returnValue('translated-drawing');
+
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      component = fixture.componentInstance;
+
+      component.duplicateItem = {} as any;
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      const quantityLabel = fixture.debugElement.query(By.css('#duplicateItemDrawingLabel'))
+        .nativeElement as HTMLLabelElement;
+
+      expect(quantityLabel.innerText).toContain('translated-drawing');
+    });
+
+    it('should set selectedDrawingID from duplicateItem', () => {
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      component = fixture.componentInstance;
+      component.duplicateItem = { quantity: 1, drawingId: '1243' } as any;
+      component.isOpen = true;
+      fixture.detectChanges();
+      const drawingSelection = fixture.debugElement
+        .query(By.directive(DrawingSelectComponent))
+        .injector.get(DrawingSelectComponent);
+
+      expect(drawingSelection.selectedDrawingId).toEqual('1243');
+    });
+
+    it('should be disabled for a non graphical estimates', () => {
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      component = fixture.componentInstance;
+      component.duplicateItem = { quantity: 1, drawingId: '1243' } as any;
+      component.isOpen = true;
+      fixture.detectChanges();
+      const drawingSelection = fixture.debugElement
+        .query(By.directive(DrawingSelectComponent))
+        .injector.get(DrawingSelectComponent);
+
+      expect(drawingSelection.isDisabled).toBeTruthy();
+    });
+
+    it('should be enabled for graphical estimates', () => {
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      component = fixture.componentInstance;
+      component.duplicateItem = { quantity: 1, drawingId: '1243' } as any;
+      component.isOpen = true;
+      component.isDrawingSelectionEnabled = true;
+      fixture.detectChanges();
+      const drawingSelection = fixture.debugElement
+        .query(By.directive(DrawingSelectComponent))
+        .injector.get(DrawingSelectComponent);
+
+      expect(drawingSelection.isDisabled).toBeFalsy();
+    });
+
+    it('should set drawingId of duplicate item when selection changes', () => {
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      component = fixture.componentInstance;
+      component.duplicateItem = { quantity: 1, drawingId: '1243' } as any;
+      component.isOpen = true;
+      component.isDrawingSelectionEnabled = true;
+      fixture.detectChanges();
+
+      const drawingSelection = fixture.debugElement
+        .query(By.directive(DrawingSelectComponent))
+        .injector.get(DrawingSelectComponent);
+      drawingSelection.selectedDrawingIdChange.emit('23456');
+
+      expect(component.duplicateItem.drawingId).toEqual('23456');
     });
   });
 });
