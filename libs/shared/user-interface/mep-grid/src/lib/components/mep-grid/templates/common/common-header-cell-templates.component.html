@@ -1,4 +1,4 @@
-<!-- 
+<!--
   THIS VIEW CONTAINS A SET OF COMMON GENERIC DX HEADER CELL TEMPLATES THAT WILL ALWAYS BE AVAILABLE TO THE MEP-GRID.
   THE PURPOSE HERE IS TO PROVIDE FORMATTING FOR COMMON CELL HEADERS i.e TEXT, CURRENCY
   IT SHOULD NOT CONTAIN TEMPLATES SPECIFIC TO A PARTICULAR LIBRARY.
@@ -12,10 +12,29 @@
   {{ cell.column.caption }}
 </div>
 
-<div 
+<div
   *dxTemplate="let cell of 'currencyHeaderCell'"
   class="grid-column-header"
   [attr.data-test-header]="cell.column.dataField"
   [style.textAlign]="cell.column.alignment">
   {{ cell.column.caption }} ({{ currencySymbol }})
+</div>
+
+<div
+  *dxTemplate="let cell of 'multiSelection'"
+  class="grid-column-header custom-selection-header"
+  [attr.data-test-header]="cell.column.dataField">
+  <dx-check-box
+    [(value)]="selectAll"
+    (onValueChanged)="selectionValueChanged.emit($event)"
+  ></dx-check-box>
+  <i id="icon" class="dx-icon-spindown"></i>
+  <dx-context-menu
+    [dataSource]="menuItems"
+    width="auto"
+    target="#icon"
+    showEvent="click"
+    (onItemClick)="menuItemClick.emit($event)"
+  >
+  </dx-context-menu>
 </div>
