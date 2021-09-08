@@ -6283,11 +6283,11 @@
             "scripts": []
           },
           "configurations": {
-            "prod": {
-              "budgets": [
+            "dev": {
+              "fileReplacements": [
                 {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "6kb"
+                  "replace": "apps/cxui/src/environments/environment.ts",
+                  "with": "apps/cxui/src/environments/environment.dev.ts"
                 }
               ],
               "optimization": true,
@@ -6295,6 +6295,76 @@
               "sourceMap": false,
               "extractCss": true,
               "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            },
+            "stg": {
+              "budgets": [
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
+                }
+              ],
+              "fileReplacements": [
+                {
+                  "replace": "apps/cxui/src/environments/environment.ts",
+                  "with": "apps/cxui/src/environments/environment.stg.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            },
+            "prod-eu": {
+              "budgets": [
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
+                }
+              ],
+              "fileReplacements": [
+                {
+                  "replace": "apps/cxui/src/environments/environment.ts",
+                  "with": "apps/cxui/src/environments/environment.prod-eu.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            },
+            "prod-na": {
+              "budgets": [
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
+                }
+              ],
+              "fileReplacements": [
+                {
+                  "replace": "apps/cxui/src/environments/environment.ts",
+                  "with": "apps/cxui/src/environments/environment.prod-na.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
               "extractLicenses": true,
               "vendorChunk": false,
               "buildOptimizer": true
@@ -6307,8 +6377,17 @@
             "browserTarget": "cxui:build"
           },
           "configurations": {
-            "prod": {
-              "browserTarget": "cxui:build:prod"
+            "dev": {
+              "browserTarget": "cxui:build:dev"
+            },
+            "stg": {
+              "browserTarget": "cxui:build:stg"
+            },
+            "prod-eu": {
+              "browserTarget": "cxui:build:prod-eu"
+            },
+            "prod-na": {
+              "browserTarget": "cxui:build:prod-eu"
             }
           }
         },
@@ -6328,7 +6407,8 @@
             "styles": [],
             "scripts": [],
             "assets": ["apps/cxui/src/favicon.ico", "apps/cxui/src/assets"]
-          }
+          },
+          "outputs": ["testreports/cxui"]
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
