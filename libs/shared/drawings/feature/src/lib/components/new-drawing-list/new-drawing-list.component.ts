@@ -69,10 +69,10 @@ export class NewDrawingListComponent implements OnInit {
     this.gridOptions = this.newDrawingsListGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.scrolling.mode = 'virtual';
-    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.sorting.mode = 'single';
     this.gridOptions.selection.mode = 'multiple';
+    this.gridOptions.paging.enabled = true;
+    this.gridOptions.paging.pageSize = 100;
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.selection.showCheckBoxesMode = 'always';
     this.gridOptions.hoverStateEnabled = true;

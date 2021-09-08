@@ -32,9 +32,11 @@ describe('NewDrawingListComponent', () => {
           mode: ""
         },
         scrolling: {
-          showScrollbar: "",
-          mode: "",
-          rowRenderingMode: ""
+          showScrollbar: ""
+        },
+        paging: {
+          pageSize: 0,
+          enabled: false
         },
         selection: {
           mode: "",
@@ -99,8 +101,10 @@ describe('NewDrawingListComponent', () => {
         },
         scrolling: {
           showScrollbar: "onHover",
-          mode: "virtual",
-          rowRenderingMode: "virtual"
+        },
+        paging: {
+          pageSize: 100,
+          enabled: true
         },
         selection: {
           mode: "multiple",
