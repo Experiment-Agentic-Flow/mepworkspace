@@ -1,3 +1,4 @@
+import { ProjectModel } from '@hcworkspace/hcui/projects/model';
 import { createAction, props, union } from '@ngrx/store';
 import { Project } from 'trimble-connect-sdk';
 
@@ -32,7 +33,7 @@ export const setCustomersConnectLicenseIdFailure = createAction(
 
 export const createProject = createAction (
   '[Projects] Create Project',
-  (payload: Project) => ({payload})
+  (payload: ProjectModel) => ({payload})
 );
 
 export const createProjectSuccess = createAction (
