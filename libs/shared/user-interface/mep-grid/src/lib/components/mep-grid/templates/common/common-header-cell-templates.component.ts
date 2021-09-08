@@ -10,7 +10,7 @@ export type MEPHeaderCellTemplate = 'defaultHeaderCell' | 'currencyHeaderCell' |
 export class CommonHeaderCellTemplatesComponent {
   @Input() currencySymbol: string;
   @Input() selectAll? = false;
-  @Input() menuItems;
+  @Input() menuItems?: [] = [];
 
   @Output() menuItemClick: EventEmitter<any> = new EventEmitter<any>();
   @Output() selectionValueChanged: EventEmitter<any> = new EventEmitter<any>();

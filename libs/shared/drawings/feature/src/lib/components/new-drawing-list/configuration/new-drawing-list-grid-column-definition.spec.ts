@@ -20,13 +20,13 @@ describe('NewDrawingListGridColumnDefinition', () =>
 
   describe('configure custom item columns', () => {
     const cases = [
-      { propertyName: 'selection', expected: { type:'selection', headerCellTemplate: 'multiSelection', width: '5%' } },
-      { propertyName: 'thumbnailPath', expected: { dataField: 'thumbnailPath', alignment: 'left', cssClass: 'read-only-cell', width: '20%' } },
-      { propertyName: 'name', expected: { dataField: 'name', alignment: 'left', allowSorting: true, cssClass: 'read-only-cell', width: '25%' } },
+      { propertyName: 'selection', expected: { type:'selection', headerCellTemplate: 'multiSelection', width: '7%' } },
+      { propertyName: 'thumbnailPath', expected: { dataField: 'thumbnailPath', alignment: 'left', cssClass: 'read-only-cell', width: '13%' } },
+      { propertyName: 'name', expected: { dataField: 'name', alignment: 'left', allowSorting: true, cssClass: 'read-only-cell', width: '20%' } },
       { propertyName: 'hasAnnotation', expected: { dataField: 'hasAnnotation', alignment: 'left', cssClass: 'read-only-cell', width: '10%' } },
       { propertyName: 'status', expected: { dataField: 'status', alignment: 'left', cssClass: 'read-only-cell', width: '15%' } },
-      { propertyName: 'scale', expected: { dataField: 'scaleId', alignment: 'left', cssClass: 'read-only-cell', width: '10%' } },
-      { propertyName: 'uploaded', expected: { dataField: 'createdDate', alignment: 'left', cssClass: 'read-only-cell', dataType: 'date', width: '20%' } },
+      { propertyName: 'scale', expected: { dataField: 'scaleId', alignment: 'left', cssClass: 'read-only-cell', width: '15%' } },
+      { propertyName: 'uploaded', expected: { dataField: 'createdDate', alignment: 'left', cssClass: 'read-only-cell', dataType: 'date', width: '10%' } },
     ];
     cases.forEach(testData => {
       it(`should provide the ${testData.propertyName} column`, () => {

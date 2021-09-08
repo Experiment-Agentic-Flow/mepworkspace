@@ -91,9 +91,9 @@ describe('NewDrawingListComponent', () => {
 
   describe('constructor', () => {
     it('should configure the grid options', () => {
-      fixture.detectChanges();
-
-      expect(component.gridOptions).toEqual(jasmine.objectContaining({
+      const transLocoService = TestBed.inject(TranslocoService);
+      const mockGridOptions = {
+        keyExpr: 'id',
         sorting: {
           mode: "single"
         },
@@ -103,17 +103,33 @@ describe('NewDrawingListComponent', () => {
         scrolling: {
           showScrollbar: "onHover",
         },
-        paging: {
-          pageSize: 100,
-          enabled: true
-        },
         selection: {
           mode: "multiple",
           showRowSelector: true,
           showCheckBoxesMode: "always",
+          selectAllMode: 'allPages',
+          selectAll: false,
+          contextMenuItems: [
+            {
+              text: transLocoService.translate('drawingsFeature.newDrawingList.selectContextMenu.all'),
+              menuType: 'All'
+            },
+            {
+              text: transLocoService.translate('drawingsFeature.newDrawingList.selectContextMenu.hasAnnotations'),
+              menuType: 'hasAnnotations'
+            }
+          ],
+          selectionValueChanged: (e) => {},
+          menuItemClick: (e) => {}
         },
         hoverStateEnabled: true,
-      }));
+        onSelectionChanged: (e) => {}
+      };
+
+      component.gridOptions = <any> mockGridOptions;
+
+      fixture.detectChanges();
+      expect(component.gridOptions).toEqual(jasmine.objectContaining(mockGridOptions));
 
     });
     it('gridOptions.selection.selectionValueChanged() method should call its handler', () => {
@@ -185,7 +201,7 @@ describe('NewDrawingListComponent', () => {
 
       const emissions = [];
       fixture.componentInstance.drawings$.subscribe(v => emissions.push(v));
-   
+
       expect(emissions).toEqual([
         [
           { id: 'drawing-id-1', scale : "123", isConverting: false, isDigitalDrawing: true },
@@ -207,7 +223,7 @@ describe('NewDrawingListComponent', () => {
 
       expect(drawingsA === drawingsB).toBeTruthy();
     });
-    
+
   });
 
   describe('onToolbarPreparing', () => {
@@ -287,7 +303,7 @@ describe('NewDrawingListComponent', () => {
   });
 
   it('should call the drawing facade on scale change', () => {
-    const scalesService = TestBed.inject(ScalesService);
+    const scalesService = TestBed.inject(ScalesService) as ScalesService;
     scalesService.scales$ = of([{ id: "drawing name", scaleId: "test123" }]);
     const fixture = TestBed.createComponent(NewDrawingListComponent);
     const component = fixture.componentInstance;
@@ -346,7 +362,7 @@ describe('NewDrawingListComponent', () => {
   });
 
   it('should assign previous scale value if current scale is null', () => {
-    const scalesService = TestBed.inject(ScalesService);
+    const scalesService = TestBed.inject(ScalesService) as ScalesService;
     scalesService.scales$ = of([{ id: "testId", scaleId: "test123" }]);
     const fixture = TestBed.createComponent(NewDrawingListComponent);
     const component = fixture.componentInstance;
@@ -397,7 +413,7 @@ describe('NewDrawingListComponent', () => {
 
       expect(editingEvent.editorOptions.searchEnabled).toBe(false);
     });
-    
+
     it('should disable search for scaleId dataField when row editing ', () => {
       const fixture = TestBed.createComponent(NewDrawingListComponent);
       fixture.detectChanges();
