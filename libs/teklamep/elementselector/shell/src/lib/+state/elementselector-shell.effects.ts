@@ -20,20 +20,24 @@ import { switchMap, map, withLatestFrom, catchError, flatMap } from 'rxjs/operat
 import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
 
 import { FiltersService } from '../filters/filters.service';
-import { Discipline } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { Discipline, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { ContentService, IContentService } from '@hcworkspace/teklamep/shared/content-service';
 
 @Injectable()
 export class ElementSelectorEffects {
   discipline: string;
-
+  private dataService: IContentService;
   constructor(
     private readonly actions$: Actions,
     private readonly store$: Store<any>,
-    private readonly dataService: DataAccessMsdsService,
+    private readonly dataServiceMsds: DataAccessMsdsService,
+    private readonly contentService: ContentService,
     private readonly utilService: UtilsService,
     private readonly filtersService: FiltersService,
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>
-  ) {}
+  ) {
+    this.dataService = dataServiceMsds;
+  }
 
   /**
    * Load categories$ of pseffects
@@ -65,8 +69,10 @@ export class ElementSelectorEffects {
     this.actions$.pipe(
       ofType(actions.loadFittingsSuccess, actions.changeFitting, actions.changeDiscipline),
       withLatestFrom(this.store$.select((store) => store.Filters)),
-      switchMap(([action, store]) =>
-        this.dataService.getManufacturersAndProductLines(store.discipline, [store.fitting]).pipe(
+      switchMap(([action, store]) => {
+        this.dataService = UserConfig.UseTopazV3 ? this.contentService : this.dataServiceMsds;
+
+        return this.dataService.getManufacturersAndProductLines(store.discipline, [store.fitting]).pipe(
           map((manufacturerQueryResult) =>
             manufacturerQueryResult.length !== 0
               ? actions.loadManufacturersSuccess({
@@ -78,8 +84,8 @@ export class ElementSelectorEffects {
                   noContent: true,
                 })
           )
-        )
-      ),
+        );
+      }),
       catchError((err) => of(actions.displayError({ newError: err })))
     )
   );
