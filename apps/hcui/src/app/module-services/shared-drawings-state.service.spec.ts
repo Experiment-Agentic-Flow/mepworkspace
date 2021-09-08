@@ -6,6 +6,7 @@ import { TakeoffService } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { hot } from 'jasmine-marbles/es6';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
 describe('SharedDrawingsStateService', () => {
   const licenseFacadeStub = <any>{
@@ -15,14 +16,20 @@ describe('SharedDrawingsStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
     userId$: of()
   };
-  
+
+  const annotationsFacadeStub = <any>{
+    drawingIdsHasAnnotations$: of(),
+    getDrawingsWithAnnotations(estimateId: string) {}
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         SharedDrawingsStateService,
         { provide: TakeoffService, useValue: {} },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub }
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub }
       ]
     });
   });
@@ -140,5 +147,30 @@ describe('SharedDrawingsStateService', () => {
       })
     );
   });
-  
+
+  describe('load drawing Ids which has annotations', () => {
+    it('drawingIdsHasAnnotations$ should return drawing Ids', () => {
+      let result: string[] = [];
+      const mockDrawingIds = ['1', '2'];
+      const subject = TestBed.inject(SharedDrawingsStateService);
+      subject.drawingIdsHasAnnotations$ = of(mockDrawingIds);
+
+      subject.drawingIdsHasAnnotations$.subscribe((res) => result = res);
+
+      expect(result).toEqual(mockDrawingIds);
+    });
+
+    it('should call getDrawingsWithAnnotations on the annotationsFacade when getDrawingsWithAnnotations is called', () => {
+      const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
+      annotationsFacadeStub.getDrawingsWithAnnotations = () => {};
+
+      const facadeSpy = spyOn(annotationsFacadeStub, 'getDrawingsWithAnnotations');
+      const subject = TestBed.inject(SharedDrawingsStateService);
+
+      subject.getDrawingsWithAnnotations('estimateId');
+
+      expect(facadeSpy).toHaveBeenCalled();
+    });
+  });
+
 });
