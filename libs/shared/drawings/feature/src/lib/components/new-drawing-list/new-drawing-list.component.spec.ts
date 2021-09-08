@@ -35,9 +35,10 @@ describe('NewDrawingListComponent', () => {
           rowRenderingMode: ""
         },
         selection: {
-          mode: "",
-          showRowSelector: false,
-          showCheckBoxesMode: "",
+          mode: "multiple",
+          showRowSelector: true,
+          showCheckBoxesMode: "always",
+          selectAllMode: 'allPages'
         },
         remoteOperations: false,
         dataSource: {
@@ -100,6 +101,34 @@ describe('NewDrawingListComponent', () => {
         },
         hoverStateEnabled: true,
       }));
+
+    });
+    it('gridOptions.selection.selectionValueChanged() method should call its handler', () => {
+
+    });
+    it('gridOptions.selection.menuItemClick() method should call its handler', () => {
+
+    });
+    it('gridOptions.onSelectionChanged() method should call its handler', () => {
+
+    });
+  });
+  describe('onMenuItemClick', () =>{
+    it('menu type \'all\' should call grid\'s selectAll method', () => {
+
+    });
+
+    it('menu type \'has annotations\' should call grid\'s selectRows method', () => {
+
+    });
+  });
+
+  describe('onSelectionValueChanged', () =>{
+    it('', () => {
+
+    });
+
+    it('', () => {
 
     });
   });
@@ -228,7 +257,7 @@ describe('NewDrawingListComponent', () => {
       const component = fixture.componentInstance;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      const editDrawingSpy = spyOn(drawingsFacade, 'editDrawingStatus');  
+      const editDrawingSpy = spyOn(drawingsFacade, 'editDrawingStatus');
       const rowUpdateArgs = {
         newData: { status: 0, id: 1 },
         oldData: { status: 1, id: 2 },
