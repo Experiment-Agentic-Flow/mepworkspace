@@ -55,6 +55,13 @@
     "laborUnits": "Labor Units",
     "contentLanguage": "Content language",
     "contentLanguageRequired": "Content language is required",
+    "contentLanguagePlaceholder":"Select content language",
+    "contentLanguageTypes":{
+      "DECH": "German (Switzerland)",
+      "FRCH": "French (Switzerland)"
+    },
+    "languageGermanSwitzerland": "German (Switzerland)",
+    "languageFrenchSwitzerland": "French (Switzerland)",
     "deleteEstimate": "Delete estimate",
     "laborNotHavingMCAA": "Unable to copy MCAA labor units due to not having MCAA. Click",
     "laborExpiredMCAA": "Unable to copy MCAA labor units due to expired MCAA token. Click",
@@ -94,8 +101,6 @@
     "editEstimateStatus": "The estimate has been successfully updated",
     "estimateUpdated": "Estimate updated",
     "estimateCreated": "Estimate created",
-    "languageGermanSwitzerland": "German (Switzerland)",
-    "languageFrenchSwitzerland": "French (Switzerland)",
     "laborUnitsUpdateError": "Failed to update the labor units",
     "estimateStatus": "Status",
     "submitDate": "Submit By Date",
