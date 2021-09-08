@@ -153,7 +153,8 @@
       "@hcworkspace/shared/drawings/ui": ["libs/shared/drawings/ui/src/index.ts"],
       "@hcworkspace/hcui/projects/data-access": ["libs/hcui/projects/data-access/src/index.ts"],
       "@hcworkspace/hcui/projects/model": ["libs/hcui/projects/model/src/index.ts"],
-      "@hcworkspace/shared/distributor-management/feature": ["libs/shared/distributor-management/feature/src/index.ts"]
+      "@hcworkspace/shared/distributor-management/feature": ["libs/shared/distributor-management/feature/src/index.ts"],
+      "@hcworkspace/teklamep/shared/content-service": ["libs/teklamep/shared/content-service/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

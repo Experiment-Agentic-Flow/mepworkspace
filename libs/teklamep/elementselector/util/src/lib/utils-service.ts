@@ -19,9 +19,11 @@ import {
 import { Property, DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { Discipline, OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { map } from 'rxjs/operators';
+import { ContentService, EType, IContentService } from '@hcworkspace/teklamep/shared/content-service';
 
 @Injectable()
 export class UtilsService {
+  private service: IContentService;
   private readonly noPropValue = '-';
   private readonly measureUnitRegExMap: Map<MeasureUnit, RegExp> = new Map<MeasureUnit, RegExp>([
     [MeasureUnit.DN, /^(?<![wd])DN[0-9]+$/im],
@@ -30,7 +32,9 @@ export class UtilsService {
     [MeasureUnit.m, /^(?<![wd])[0-9]+(([,|.][0-9]+)?)+M[^M]*$/im],
   ]);
 
-  constructor(private readonly service: DataAccessMsdsService) {}
+  constructor(private readonly msdsService: DataAccessMsdsService, private readonly contentService: ContentService) {
+    this.service = UserConfig.UseTopazV3 ? contentService : msdsService;
+  }
 
   /**
    * Gets selectable properties
@@ -53,7 +57,7 @@ export class UtilsService {
       : fittingCategories[0];
     let components = [];
     const selectableItems: SelectableProperties = {};
-
+    this.service = UserConfig.UseTopazV3 ? this.contentService : this.msdsService;
     return !productLine || !fitting
       ? of({ components, selectableItems: {} })
       : this.service.getCollectionList(fitting, discipline, shape, productLine).pipe(
@@ -139,13 +143,23 @@ export class UtilsService {
       return propertySet;
     }
 
-    const catalogArticle = collection.attributeSets.catalogArticle.data;
-    const valueToAdd = this.service.getJsonProperty(catalogArticle, selectableProperty.propertyName);
+    const catalogArticle = UserConfig.UseTopazV3
+      ? collection.contributors.find((item) => item.provider === 'stabi').data.templateAttributes
+      : collection.attributeSets.catalogArticle.data;
+    const valueToAdd = this.service.getJsonProperty(catalogArticle, selectableProperty.propertyName, EType.String);
 
-    let sortingValueToAdd = this.service.getJsonProperty(catalogArticle, selectableProperty.sortingPropertyName);
+    let sortingValueToAdd = this.service.getJsonProperty(
+      catalogArticle,
+      selectableProperty.sortingPropertyName,
+      EType.String
+    );
 
     if (sortingValueToAdd === this.noPropValue) {
-      sortingValueToAdd = this.service.getJsonProperty(catalogArticle, selectableProperty.flexiblePropertyName);
+      sortingValueToAdd = this.service.getJsonProperty(
+        catalogArticle,
+        selectableProperty.flexiblePropertyName,
+        EType.String
+      );
     }
 
     sortingValueToAdd = sortingValueToAdd === this.noPropValue ? undefined : sortingValueToAdd;
