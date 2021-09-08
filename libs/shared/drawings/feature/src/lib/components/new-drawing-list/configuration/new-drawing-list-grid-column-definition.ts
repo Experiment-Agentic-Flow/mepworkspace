@@ -22,7 +22,6 @@ export class NewDrawingListGridColumnDefinition {
               private scalesService: ScalesService,
   ) {
     this.scalesService.scales$.pipe(take(1)).subscribe((scaleData) => {
-      console.log(1,scaleData);
       this.scalesData = scaleData;
     })
   }
@@ -104,13 +103,15 @@ export class NewDrawingListGridColumnDefinition {
     });
   }
 
-  uploaded = createColumnOptions({
-    dataField: 'createdDate',
-    dataType: 'date',
-    format: this.translocoService.translate('drawingsFeature.newDrawingList.dateFormat'),
-    caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
-    cssClass: 'read-only-cell',
-    width: '10%',
-    allowSorting: true
-  });
+  get uploaded(): MEPColumnOptions{
+    return createColumnOptions({
+      dataField: 'createdDate',
+      dataType: 'date',
+      format: this.translocoService.translate('drawingsFeature.newDrawingList.dateFormat'),
+      caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
+      cssClass: 'read-only-cell',
+      width: '10%',
+      allowSorting: true
+    });
+  }
 }
