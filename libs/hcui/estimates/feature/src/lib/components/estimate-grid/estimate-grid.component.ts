@@ -12,6 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { map, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import {
+  createToolbarItem,
   defaultCreateToolbarItem,
   defaultEditToolbarItem,
   MEPToolbarItem,
@@ -40,6 +41,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
   featureWbs: boolean;
+  hasEstimates: boolean;
 
   constructor(
     private gridConfig: EstimateGridConfig,
@@ -51,6 +53,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   ) {
     this.gridOptions = this.gridConfig.options;
     this.createGridOptions();
+    this.setToolbarItems();
   }
 
   ngOnInit(): void {
@@ -61,6 +64,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       )
       .subscribe(([allEstimates, loaded]) => {
         if (loaded) {
+          this.hasEstimates = allEstimates.length !== 0 ? true : false;
           this.estimates = new DataSource({
             store: new ArrayStore({
               key: 'id',
@@ -95,24 +99,10 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.onRowDblClick = this.onRowDblClick;
-    this.gridOptions.onContentReady = (event) => {
-      this.addNoDataText(event);
-    };
 
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'estimateGridToolbar' });
     this.gridOptions.toolbarOptions.visible = true;
-  }
-
-  private addNoDataText(event: any) {
-    const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
-    if (noDataSpan.length > 0) {
-      const noDataContainer = $('#noDataContainer');
-
-      setTimeout(() => {
-        noDataSpan.html(noDataContainer.html());
-      }, 100);
-    }
   }
 
   createEstimate() {
@@ -190,5 +180,15 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.isAlive = false;
+  }
+
+  setToolbarItems() {
+    this.toolbarItems = [
+      createToolbarItem({
+        ...defaultCreateToolbarItem,
+        disableItem$: of(false),
+        text: this.translocoService.translate('estimates.createEstimate'),
+      }),
+    ] as MEPToolbarItem[];
   }
 }
