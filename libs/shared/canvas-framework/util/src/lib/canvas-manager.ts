@@ -1304,6 +1304,8 @@ export class CanvasManager {
   calibrateScaleMode(knownLength?: CalibrationKnownLength) {
     ActiveCanvas.knownLength = knownLength;
     ActiveCanvas.calibratingScale = true;
+
+    this.disableAll();
   }
 
   setCalibrateKnownLength(knownLength: CalibrationKnownLength) {
@@ -1313,6 +1315,8 @@ export class CanvasManager {
 
   cleanupCalibration() {
     ActiveCanvas.canvas.fire(Constants.EVENTS.cleanupCalibration);
+
+    this.enableAll();
   }
 
   setDrawingScale(scale: any) {

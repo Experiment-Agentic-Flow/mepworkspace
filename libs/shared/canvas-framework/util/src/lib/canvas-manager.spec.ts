@@ -1,4 +1,5 @@
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
+import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from './+state/active-canvas';
 import ActiveRun from './+state/active-run';
@@ -502,6 +503,29 @@ describe('Canvas Manager', () => {
       expect(testAnnotation.hoverCursor).toEqual('move');
 
       expect(canvasManager.saveObjects).toHaveBeenCalledWith([testAnnotation], {});
+    });
+  });
+
+  describe('calibrateScaleMode()', () => {
+    it('should disable annotations on canvas', () => {
+      spyOn(canvasManager, 'disableAll');
+
+      canvasManager.calibrateScaleMode({} as CalibrationKnownLength);
+
+      expect(canvasManager.disableAll).toHaveBeenCalled();
+      expect(ActiveCanvas.knownLength).toEqual({} as CalibrationKnownLength);
+      expect(ActiveCanvas.calibratingScale).toEqual(true);
+    });
+  });
+
+  describe('cleanupCalibration()', () => {
+    it('should enable annotations on canvas', () => {
+      spyOn(canvasManager, 'enableAll');
+
+      canvasManager.cleanupCalibration();
+
+      expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cleanupCalibration);
+      expect(canvasManager.enableAll).toHaveBeenCalled();
     });
   });
 });
