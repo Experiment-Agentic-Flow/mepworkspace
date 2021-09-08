@@ -15,6 +15,8 @@ import {
   LaborUnits,
   MeasurementSystem,
 } from '@hcworkspace/hcui/estimates/data-access';
+import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 
 describe('ManageEstimateComponent', () => {
   const stateServiceStub = {
@@ -22,6 +24,7 @@ describe('ManageEstimateComponent', () => {
     isCHLicense$: EMPTY,
     companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
     featureFlagData$: of({ TruEst_Schedule_Items: false }),
+    estimateWbsReferenceTrees$: EMPTY,
   };
 
   const estimatesFacadeStub = {
@@ -738,5 +741,31 @@ describe('ManageEstimateComponent', () => {
       const estimateNameValidator = control.validator(control);
       expect(estimateNameValidator).toEqual(null);
     }));
+  });
+
+  it('should set estimateWbsTreeList when creating the component', () => {
+    const referenceData = [
+      <WbsReferenceData>{
+        color: 'red',
+        treeId: 'treeId',
+        treeName: 'WorkBreakdown',
+      },
+    ];
+
+    const expectedWbsTreeList = [
+      <WorkBreakdownTree>{
+        color: 'red',
+        id: 'treeId',
+        name: 'WorkBreakdown',
+      },
+    ];
+    const stateServiceStub = TestBed.inject(StateService);
+    stateServiceStub.estimateWbsReferenceTrees$ = of(referenceData);
+    const fixture = TestBed.createComponent(ManageEstimateComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    expect(component.estimateWbsTreeList).toEqual(expectedWbsTreeList);
   });
 });
