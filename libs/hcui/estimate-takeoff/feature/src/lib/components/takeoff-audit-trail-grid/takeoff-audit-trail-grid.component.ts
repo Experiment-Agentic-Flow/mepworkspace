@@ -1,3 +1,4 @@
+import { cloneDeep } from 'lodash';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -9,8 +10,8 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import { createExtensionMethods, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { createColumnOptions, createExtensionMethods, MEPColumnOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { filter, map, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
@@ -53,6 +54,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Output() showAttachments = new EventEmitter<any>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  wbsExtendedColumns: MEPColumnOptions[] = [];
 
   constructor(
     private stateService: StateService,
@@ -60,8 +62,28 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private translocoService: TranslocoService,
     private toastService: ToastService
   ) {
+    //TODO: if pro fflag
+    this.stateService.estimateWbsReferenceTrees$.
+      pipe(
+        filter(wbsTrees => wbsTrees && wbsTrees.length > 0)
+      )
+      .subscribe(wbsTrees => {
+        wbsTrees.forEach(tree => {
+          const workBreakdownColumn = createColumnOptions({
+            dataField: tree.name.toLowerCase(),
+            caption: tree.name,
+            allowEditing: false,
+            allowSorting: false,
+            allowFiltering: false
+          });
+          this.wbsExtendedColumns.push(workBreakdownColumn);
+        });
+      });
+
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
-      this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
+      const options = cloneDeep(this.gridConfigFactory.getGridOptions(viewType));
+      options.columns = [...options.columns, ...this.wbsExtendedColumns];
+      this.gridOptions = options;
       this.sourceFilterValues = this.gridConfigFactory.getSourceFilterValues(viewType);
       this.createGridOptions();
     });
