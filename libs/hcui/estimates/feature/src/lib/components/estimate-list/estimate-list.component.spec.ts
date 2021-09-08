@@ -91,6 +91,8 @@ describe('ViewComponent', () => {
       get featureScheduleItems$() { return of(true) },
       get featureWBS$() { return of(false) },
       get featureNewEstimates$() {return of(false)},
+      get featureProjects$() {return of(false)},
+      selectedProjectId$: of(""),
       resetUnassignedScheduleItems: () => { },
       resetLastUserWbsNode: () => { }
     }
@@ -154,6 +156,67 @@ describe('ViewComponent', () => {
       expect(subject.estimateLaborChangeSaving$).toBeFalsy();
       expect(estimateFacadeStub.allEstimates$).toBeTruthy();
       expect(subject.isPopupCreated).toBeFalsy();
+    });
+  });
+
+  describe('Projects', () => {
+    it('should set isProjectsFeatureEnabled if featureProjects$ is true', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'featureProjects$').and.returnValue(of(true));
+
+      const fixture = TestBed.createComponent(EstimateListComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isProjectsFeatureEnabled).toBeTruthy();
+    });
+
+    it('should get the projectId from stateService', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.selectedProjectId$ = of("test");
+
+      const fixture = TestBed.createComponent(EstimateListComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.projectId).toBe("test");
+    });
+
+    it('should filter out estimates which do not have the projectId', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'featureProjects$').and.returnValue(of(true));
+      stateService.selectedProjectId$ = of("test1");
+      const testFixture = TestBed.createComponent(EstimateListComponent);
+      const component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      component.allEstimatesCopy = [
+        <any>{ status: 'Draft', id: 'id1', projectId: 'test1' },
+        <any>{ status: 'Lost', id: 'id2', projectId: 'test2' }];
+
+      component.setupEstimateCardList();
+
+      expect(component.allEstimatesCards.length).toEqual(1);
+      expect(component.allEstimatesCards).toEqual([
+        <any>{ status: 'Draft', id: 'id1', projectId: 'test1' }
+      ]);
+    });
+
+    it('should filter out all estimates if none have the projectId', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'featureProjects$').and.returnValue(of(true));
+      stateService.selectedProjectId$ = of("test3");
+      const testFixture = TestBed.createComponent(EstimateListComponent);
+      const component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      component.allEstimatesCopy = [
+        <any>{ status: 'Draft', id: 'id1', projectId: 'test1' },
+        <any>{ status: 'Lost', id: 'id2', projectId: 'test2' }];
+
+      component.setupEstimateCardList();
+
+      expect(component.allEstimatesCards.length).toEqual(0);
     });
   });
 

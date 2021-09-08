@@ -44,14 +44,15 @@ describe('EstimatesStateService', () => {
     };
 
     const projectsFacadeStub: ProjectsFacade = <any>{
-      selectedProjectId$: of("123456")
+      selectedProjectId$: of("123456"),
+      selectProject(){}
     }
 
     const wbsFacadeStub: WbsFacade = <any>{
       getRegionalWbsReferenceDataByTierAndIndustry(){},
       resetLastUserWbsNode(){}
     };
-    
+
     TestBed.configureTestingModule({
       providers: [
         EstimatesStateService,
@@ -65,7 +66,7 @@ describe('EstimatesStateService', () => {
         { provide: EstimateLineItemSummaryService, useFactory: () => MockService(EstimateLineItemSummaryService) },
         { provide: BuildingDataSearchService, useFactory: () => MockService(BuildingDataSearchService) },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
-        { provide: ProjectsFacade, useFactory: () => appSettingsConfig },
+        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
       ],
     });
   });
@@ -88,6 +89,16 @@ describe('EstimatesStateService', () => {
     stateService.resetLastUserWbsNode();
 
     expect(wbsFacade.resetLastUserWbsNode).toHaveBeenCalled();
+  });
+
+  it('should select project', () => {
+    const projectsFacade = TestBed.inject(ProjectsFacade);
+    const stateService = TestBed.inject(EstimatesStateService);
+    spyOn(projectsFacade, 'selectProject');
+
+    stateService.setProjectId("test");
+
+    expect(projectsFacade.selectProject).toHaveBeenCalledWith("test");
   });
 
   describe('estimateWbsTrees$', () => {

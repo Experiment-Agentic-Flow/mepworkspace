@@ -73,7 +73,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       )
       .subscribe(([allEstimates, loaded]) => {
         if (loaded) {
-          if(this.isProjectsFeatureEnabled) {
+          if(this.isProjectsFeatureEnabled && this.projectId) {
             allEstimates = allEstimates.filter(e => e.projectId == this.projectId);
           }
 

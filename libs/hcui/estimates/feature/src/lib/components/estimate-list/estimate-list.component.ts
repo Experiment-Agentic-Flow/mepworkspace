@@ -130,7 +130,7 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     let updatedEstimateList = [...this.allEstimatesCopy];
 
     //only show estimates for the selected project if flag is set
-    if(this.isProjectsFeatureEnabled) {
+    if(this.isProjectsFeatureEnabled && this.projectId) {
       updatedEstimateList = updatedEstimateList.filter(e => e.projectId == this.projectId);
     }
 

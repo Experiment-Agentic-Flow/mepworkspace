@@ -141,4 +141,17 @@ describe('Projects Reducer', () => {
       expect(newState.connectLicenseId).toEqual("123456");
     });
   });
+
+  describe('selectProject', () => {
+    it('should set the selectedProjectId', () => {
+      initialState.selectedProjectId = undefined;
+
+      // Act
+      const action = ProjectsActions.selectProject("123456");
+      const newState = projectsReducer(initialState, action);
+
+      // Assert
+      expect(newState.selectedProjectId).toEqual("123456");
+    });
+  });
 });
