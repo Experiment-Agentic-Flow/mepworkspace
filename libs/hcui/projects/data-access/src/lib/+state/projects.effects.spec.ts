@@ -236,4 +236,34 @@ describe('ProjectsEffects', () => {
       expect(result).toEqual(ProjectsActions.editProjectError());
     });
   });
+
+  describe('deleteProject$', () => {
+    it('should call deleteProject() method and dispatch deleteProjectSuccess action with the deleted projects id when service responds', () => {
+      const service = TestBed.inject(ProjectsService);
+      service.deleteProject = jasmine.createSpy('deleteProject').and.returnValue(of(""));
+      let result;
+      effects.deleteProject$.subscribe(action => result = action);
+
+      //Act
+      actions$.next(ProjectsActions.deleteProject("123456"));
+
+      //Assert
+      expect(service.deleteProject).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.deleteProjectSuccess("123456"));
+    });
+
+    it('should dispatch deleteProjectError action when error is thrown from service ', () => {
+      const service = TestBed.inject(ProjectsService);      
+      service.deleteProject = jasmine.createSpy('deleteProject').and.returnValue(throwError("error"));
+      let result;
+      effects.deleteProject$.subscribe(action => result = action);
+
+      //Act
+      actions$.next(ProjectsActions.deleteProject("123456"));
+
+      //Assert
+      expect(service.deleteProject).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.deleteProjectError());
+    });
+  });
 });
