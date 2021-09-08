@@ -11,17 +11,11 @@ import { of } from 'rxjs';
 import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
 import { StateService } from '../../application-services/state.service';
 import { ProjectModel } from '@hcworkspace/hcui/projects/model';
-import { getTestScheduler, cold } from 'jasmine-marbles';
-import { By } from '@angular/platform-browser';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
   let fixture: ComponentFixture<ProjectsComponent>;
-
-  const stateServiceStub = <any>{
-   accountId$: of("ACC_123456")
-  }
 
   const allUserProjects = [
     {
@@ -120,6 +114,10 @@ describe('ProjectsComponent', () => {
   };
 
   beforeEach(async () => {
+    const stateServiceStub = <any>{
+      accountId$: of("ACC_123456")
+     }
+
     const projectsFacadeStub = <any>{
      loadCustomerProjects() {},
      setCustomersConnectLicenseId() {},
@@ -409,6 +407,16 @@ describe('ProjectsComponent', () => {
       fixture.detectChanges();
 
       expect(projectsFacadeSpy).toHaveBeenCalledWith("ACC_123456");
+    });
+
+    it('should load connect projects for the user', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      const projectsFacadeSpy = spyOn(projectsFacade, 'loadCustomerProjects');
+      const fixture = TestBed.createComponent(ProjectsComponent);
+
+      fixture.detectChanges();
+
+      expect(projectsFacadeSpy).toHaveBeenCalledWith('ACC_123456');
     });
 
     it('should set hasProjects to true if projects has a length greater than 0 and set isDataLoaded to true', () => {
