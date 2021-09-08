@@ -55,6 +55,19 @@ export const reducer = createReducer(
     ...state,
     projectStatus: ProjectStatus.EditProjectFailed
   })),
+  on(ProjectsActions.deleteProjectSuccess, (state, action) => ({
+    ...state,
+    projects: [...state.projects.filter(p => p.id !== action.payload)],
+    projectStatus: ProjectStatus.DeleteProjectSuccess
+  })),
+  on(ProjectsActions.deleteProject, (state) => ({
+    ...state,
+    projectStatus: ProjectStatus.DeleteProjectPending
+  })),
+  on(ProjectsActions.deleteProjectError, (state) => ({
+    ...state,
+    projectStatus: ProjectStatus.DeleteProjectFailed
+  })),
   on(ProjectsActions.setCustomersConnectLicenseIdSuccess, (state, action) => ({
     ...state,
     connectLicenseId: action.licenseId
