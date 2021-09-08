@@ -420,7 +420,7 @@ describe('PointGroupTool', () => {
 
   describe('endRun', () => {
     it('should not call saveObjects if these are not set', () => {
-      pointGroupTool.endRun({ runEndedFromCanvas: true });
+      pointGroupTool.endRun();
 
       expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
     });

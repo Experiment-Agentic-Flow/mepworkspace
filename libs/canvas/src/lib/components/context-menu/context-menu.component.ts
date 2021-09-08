@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { ToolsService } from '@hcworkspace/canvas';
 import {
   CanvasManager,
   ContextInfo,
@@ -20,7 +21,8 @@ export class ContextMenuComponent {
     private canvasManager: CanvasManager,
     private contextProcessor: ContextProcessor,
     private cursorProcessor: CursorEventsProcessor,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private toolsService: ToolsService
   ) {}
 
   readonly items: ContextMenuItem[] = [];
@@ -39,9 +41,35 @@ export class ContextMenuComponent {
 
     this.items.length = 0;
 
+    this.addMenuItemsForAnnotations(contextInfo);
     this.addMenuItemsForAnnotationOrder(contextInfo);
     this.addMenuItemsForActiveRun(contextInfo);
     this.addMenuItemsForWorkspace(contextInfo);
+  }
+
+  private addMenuItemsForAnnotations(contextInfo: ContextInfo) {
+    if (this.contextProcessor.canAddToRun(contextInfo)) {
+      const { selectedObject } = contextInfo;
+
+      this.items.push({
+        id: 'addToRunMenuItem',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.addToRun'),
+        cssStyle: '',
+        callback: () => {
+          const command = {
+            //create a clone
+            ...this.toolsService.getCanvasTools().find((t) => t.tool?.name === selectedObject.groupType),
+          };
+
+          if (command.tool) {
+            command.tool.isAddition = true;
+            command.tool.groupId = selectedObject.groupId;
+          }
+
+          this.canvasManager.changeTool(command);
+        },
+      });
+    }
   }
 
   private addMenuItemsForActiveRun(contextInfo: ContextInfo) {

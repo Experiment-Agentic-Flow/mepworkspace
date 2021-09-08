@@ -698,7 +698,8 @@
       "sendBackward": "Send Backward",
       "sendToBack": "Send to Back",
       "lock": "Lock",
-      "unlock": "Unlock"
+      "unlock": "Unlock",
+      "addToRun": "Add to Run"
     },
     "drawingScale": {
       "noScale": "No Scale",
