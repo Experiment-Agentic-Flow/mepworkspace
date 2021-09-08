@@ -3,7 +3,7 @@ import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, delayWhen, delay, audit, skipUntil } from 'rxjs/operators';
 
 import {
   ChangeLaborSavingStatus,
@@ -32,9 +32,9 @@ import {
   EstimateLineItemSummaryService,
   SummaryActionTypes,
 } from '@hcworkspace/hcui/summary/data-access';
-import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-license/data-access';
 import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
 import { Catalog, EstimateLineItem, LaborUnits, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import {
@@ -43,6 +43,9 @@ import {
 } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import {
+ MepAuthenticateActionTypes
+} from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -57,8 +60,22 @@ export class OrchestrationEffects {
     private estimateLineItemSummaryService: EstimateLineItemSummaryService,
     private buildingDataSearchService: BuildingDataSearchService,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private licenseService: RestLicenseService
   ) {}
+
+  updateLicenseAccessToken$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(MepAuthenticateActionTypes.TokenRefreshSuccess),
+      withLatestFrom(this.licenseFacade.license$),
+      skipUntil(this.licenseFacade.loaded$.pipe(filter(loaded => !!loaded))),
+      switchMap(([action, license]) => {
+        const oldAccessToken = (action as TokenRefreshSuccess).payload.expiredToken.accessToken;
+        return this.licenseService.updateAccessToken(oldAccessToken, license.id);
+      })
+    ), 
+    { dispatch: false}
+  )
 
   @Effect()
   navigateFromEstimateSelectedToDrawings$ = this.actions$.pipe(

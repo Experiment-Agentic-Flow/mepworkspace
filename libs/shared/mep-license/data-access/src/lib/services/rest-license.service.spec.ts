@@ -211,4 +211,21 @@ describe('RestLicenseService', () => {
       expect(testRequest.request.body).toEqual({ trialSku: configStub.trialproductSKUs[0].sku });
     });
   });
+
+  describe('updateToken', () => {
+    it('should make a request to force an update of the old token associated with the specified license', () => {
+      const restService: RestLicenseService = TestBed.inject(RestLicenseService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      restService.updateAccessToken('old-token', 'license-id').subscribe();
+
+      const testRequest = httpTestingController.expectOne({
+        url: configStub.licenseURIv2 + '/license/updateToken',
+        method: 'PUT',
+       });
+
+      expect(testRequest.request.headers.get('x-licenseid')).toEqual('license-id');
+      expect(testRequest.request.body).toEqual({ oldAccessToken: 'old-token' });
+    });
+  });
 });
