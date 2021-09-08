@@ -199,6 +199,7 @@ import {
 } from '@hcworkspace/hcui/attachments/feature';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
+import { SharedDistributorManagementFeatureModule } from '@hcworkspace/shared/distributor-management/feature';
 
 @NgModule({
   declarations: [
@@ -221,7 +222,10 @@ import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-ac
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
     { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
-    { provide: ContentProvidersMyContentDataAccessStateServiceInterface, useExisting: ContentProvidersMyContentDataAccessStateService },
+    {
+      provide: ContentProvidersMyContentDataAccessStateServiceInterface,
+      useExisting: ContentProvidersMyContentDataAccessStateService,
+    },
     { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
@@ -291,7 +295,7 @@ import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-ac
       useExisting: CanvasStateService,
     },
     OrchestrationFacade,
-    MenuConfigFactory
+    MenuConfigFactory,
   ],
   imports: [
     FlexLayoutModule,
@@ -370,7 +374,8 @@ import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-ac
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     HcuiSharedFeatureModule.forRoot(sharedFeatureConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
-    HcuiAttachmentsFeatureModule.forRoot(attachmentsConfig)
+    HcuiAttachmentsFeatureModule.forRoot(attachmentsConfig),
+    SharedDistributorManagementFeatureModule,
   ],
   bootstrap: [WrapperAppComponent],
 })
