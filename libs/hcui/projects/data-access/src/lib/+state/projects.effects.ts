@@ -1,5 +1,5 @@
 import { map, switchMap, catchError } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { forkJoin, Observable, of } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ProjectsActions from './projects.actions';
@@ -76,20 +76,55 @@ export class ProjectsEffects {
     )
   );
 
-  createProject$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ProjectsActions.createProject),
-      switchMap(action => {
-        return this.projectsService.createProject(action.payload).pipe(
-          map((project: Project) => ProjectsActions.createProjectSuccess(project)),
-          catchError(() => {
-            this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
-            return of(ProjectsActions.createProjectError());
+  createProject$ = createEffect(() => this.actions$.pipe(
+    ofType(ProjectsActions.createProject),
+    switchMap((action) => {
+      return this.projectsService.createProject(action.payload).pipe(
+        switchMap((project) => {
+
+          const users$: Observable<any>[] = [];
+          action.payload.users.forEach(user => {
+            const user$ = this.projectsService.addUsersToProject(project.id, user);
+            users$.push(user$);
           })
-        );
-      })
-    )
-  );
+
+
+          return forkJoin(users$).pipe(
+            map(() => ProjectsActions.createProjectSuccess(project))
+            //catchError(() => of(ProjectsActions.createProjectError()))
+          );
+        }),
+        catchError(() => {
+          this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
+          return  of(ProjectsActions.createProjectError());
+        }))
+    }),
+  ));
+
+  // oldcreateProject$ = createEffect(() => this.actions$.pipe(
+  //   ofType(ProjectsActions.createProject),
+  //   switchMap((action) => {
+  //     return this.projectsService.createProject(action.payload).pipe(
+  //       switchMap((project) => {
+
+  //         const users$: Observable<any>[] = [];
+  //         action.payload.users.forEach(user => {
+  //           const user$ = this.projectsService.addUsersToProject(project.id, action.payload.users);
+  //           users$.push(user$);
+  //         })
+
+
+  //         return this.projectsService.addUsersToProject(project.id, action.payload.users).pipe(
+  //           map((project: Project) => ProjectsActions.createProjectSuccess(project))
+  //           //catchError(() => of(ProjectsActions.createProjectError()))
+  //         );
+  //       }),
+  //       catchError(() => {
+  //         this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
+  //         return  of(ProjectsActions.createProjectError());
+  //       }))
+  //   }),
+  // ));
 
   editProject$ = createEffect(() =>
     this.actions$.pipe(

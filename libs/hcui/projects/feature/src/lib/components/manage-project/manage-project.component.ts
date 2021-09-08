@@ -1,6 +1,6 @@
 import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { ProjectModel } from '@hcworkspace/hcui/projects/model';
+import { ProjectModel, ProjectUserRole } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
 import { filter } from 'rxjs/operators';
 import { EmailChipsInputComponent } from '../email-chips-input/email-chips-input.component';
@@ -99,8 +99,8 @@ export class ManageProjectComponent implements OnInit {
 
   getUsers(userList){
     const users = [];
-    for (let index = 0; index < userList.length; index++) {
-      users[index] = userList[index].name;
+    for (let index = 0; index < userList?.length; index++) {
+      users[index] = {email: userList[index],role: ProjectUserRole.ADMIN};
     }
 
     return users;
