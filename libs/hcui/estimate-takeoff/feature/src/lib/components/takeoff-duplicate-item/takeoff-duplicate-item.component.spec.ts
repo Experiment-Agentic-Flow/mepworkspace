@@ -4,6 +4,7 @@ import {
   PricingLaborComponent,
   SliderPanelComponent,
   SliderPanelTestDoubleComponent,
+  WorkBreakdownSelectionComponent,
 } from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -14,9 +15,8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { DrawingSelectComponent } from 'libs/shared/drawings/feature/src/lib/components/drawing-select/drawing-select.component';
-import { WorkBreakdownSelectionComponent } from 'libs/hcui/shared/ui/src/lib/components/work-breakdown-selection/work-breakdown-selection.component';
 import { ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
+import { DrawingSelectComponent } from '@hcworkspace/shared/drawings/feature';
 
 describe('TakeoffDuplicateItemComponent', () => {
   let component: TakeoffDuplicateItemComponent;
