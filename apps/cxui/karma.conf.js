@@ -9,23 +9,12 @@ module.exports = function (config) {
   config.set({
     ...baseConfig,
     junitReporter: {
-      outputDir: '../../testreports',
+      ...baseConfig.junitReporter,
+      outputDir: '../../testreports/cxui',
       outputFile: 'cxui.xml',
-      suite: '',
-      useBrowserName: false,
-      nameFormatter: undefined,
-      classNameFormatter: undefined,
-      properties: {},
-      xmlVersion: null,
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
-      'report-config': {
-        html: {
-          subdir: 'html',
-        },
-      },
       dir: join(__dirname, '../../testreports/cxui/coverage'),
       thresholds: {
         emitWarning: false,
@@ -37,6 +26,5 @@ module.exports = function (config) {
         },
       },
     },
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
   });
 };
