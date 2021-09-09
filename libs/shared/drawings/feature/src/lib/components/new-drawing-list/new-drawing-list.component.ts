@@ -7,6 +7,7 @@ import { DrawingsFacade, Drawing, Scale } from '@hcworkspace/shared/drawings/dat
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-new-drawing-list',
@@ -26,7 +27,8 @@ export class NewDrawingListComponent implements OnInit {
     private newDrawingsListGridConfig: NewDrawingListGridConfig,
     private scalesService:ScalesService,
     private translocoService: TranslocoService,
-    private stateService: StateService) {
+    private stateService: StateService,
+    private router: Router) {
     this.configureGridOptions();
     this.stateService.userId$
     .pipe(
@@ -85,6 +87,7 @@ export class NewDrawingListComponent implements OnInit {
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
+    this.gridOptions.onCellClick =(event) => this.onCellClick(event);
   }
 
   onToolbarPreparing(e) {
@@ -165,4 +168,11 @@ export class NewDrawingListComponent implements OnInit {
       e.editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
     }
   }
+
+  onCellClick(e: any) {
+    if (e.rowType === "data" && e.column.dataField === "thumbnailPath") {
+      this.router.navigate(['/graphical-takeoff'], { state: { selectedDrawingId: e.key['id'] } });
+    }
+  }
+
 }
