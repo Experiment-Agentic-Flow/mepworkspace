@@ -33,6 +33,11 @@ textarea {
     height: 150px;
 }
 
+#inviteUsersSelect {
+  max-height: 70px;
+  overflow-y: auto;
+}
+
 
 
 :host ::ng-deep .ng-select {

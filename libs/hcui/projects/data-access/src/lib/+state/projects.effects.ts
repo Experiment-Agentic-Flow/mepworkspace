@@ -81,29 +81,33 @@ export class ProjectsEffects {
     concatMap((action) => {
       return this.projectsService.createProject(action.payload).pipe(
         concatMap((project) => {
-
-          if(action.payload.users.length < 1){
+          if(action.payload.users?.length < 1){
             return of(ProjectsActions.createProjectSuccess(project));
           }
           else{
-
-            let hasErrors = false;
-
             const users$: Observable<any>[] = [];
             action.payload.users.forEach(user => {
               const user$ = this.projectsService.addUsersToProject(project.id, user).pipe(
+                map(() => null),
                 catchError(() => {
-                  hasErrors = true;
-                  this.toastService.error("Failed to add user " + user.email);
-                  console.error("Failed to add user " + user.email);
-                  return of(hasErrors);
+                  return of(user.email);
                 })
               );
               users$.push(user$);
             })
 
             return forkJoin(users$).pipe(
-              map(() => ProjectsActions.createProjectSuccess(project)),            
+              map((failedUsers) => {
+                console.log(failedUsers);
+                const filteredUsers = failedUsers.filter((a) => a);
+
+                if(filteredUsers.length > 0){
+                  const errorMessage = this.translocoService.translate('projects.failedToInvitePeopleToProject') +  filteredUsers.join(', ');
+                  this.toastService.error(errorMessage,"",5000);
+                  console.error(errorMessage);
+                }
+                return ProjectsActions.createProjectSuccess(project);
+              }),            
             );
           }
         }),
