@@ -10,12 +10,12 @@ module.exports = function(config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../testreports/adminpicklist',
-      outputFile: 'adminpicklist.xml'
+      outputDir: '../../../testreports/hcui-adminpicklist',
+      outputFile: 'hcui-adminpicklist.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../testreports/adminpicklist/coverage'),
+      dir: join(__dirname, '../../../testreports/hcui-adminpicklist/coverage'),
       thresholds: {
         emitWarning: false,
         global: {

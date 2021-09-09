@@ -6279,7 +6279,7 @@
             "tsConfig": "libs/hcui/adminpicklist/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/adminpicklist/karma.conf.js"
           },
-          "outputs": ["testreports/adminpicklist"]
+          "outputs": ["testreports/hcui-adminpicklist"]
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
