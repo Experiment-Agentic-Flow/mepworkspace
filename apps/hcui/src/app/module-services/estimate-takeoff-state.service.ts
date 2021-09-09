@@ -51,11 +51,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedDrawing$: Observable<Drawing>;
   featureNewApplicationNavigation$: Observable<boolean>;
   isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
-  featureLineItemAttachments$: Observable<boolean>;
-  
-  isfeatureProWbsEnabled$: Observable<boolean>;
+  featureLineItemAttachments$: Observable<boolean>;  
+  isFeatureProWbsEnabled$: Observable<boolean>;
   estimateWbsReferenceTrees$: Observable<WorkBreakdownTree[]>;
-
+  
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private licenseFacade: LicenseFacade,
@@ -135,8 +134,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
     this.featureLineItemAttachments$ = this.licenseFacade.featureLineItemAttachments$;
 
-    this.isfeatureProWbsEnabled$ = this.licenseFacade.featureProWBS$;
-    this.estimateWbsReferenceTrees$ = this.estimatesFacade.wbsTreeList$;
+    this.isFeatureProWbsEnabled$ = this.licenseFacade.featureProWBS$;
+    this.estimateWbsReferenceTrees$ = this.estimatesFacade.wbsTreeList$;   
   }
 
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {

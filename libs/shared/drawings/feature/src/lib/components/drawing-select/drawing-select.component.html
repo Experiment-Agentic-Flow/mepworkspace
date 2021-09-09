@@ -1,0 +1,70 @@
+<div class="drawing-list" *transloco="let t; read: 'graphicalTakeoff'">
+  <ng-select
+    #drawingsDropDown
+    [items]="drawings"
+    bindLabel="name"
+    [multiple]="false"
+    [clearable]="false"
+    placeholder="loading..."
+    [disabled]="isDisabled"
+    [ngModel]="selectedDrawing"
+    [searchable]="false"
+    (change)="onSelectedDrawingChanged($event)"
+    [closeOnSelect]="true"
+    (close)="onCloseDrawingSelect()"
+  >
+    <ng-template ng-header-tmp>
+      <div class="drawing-select-filter" *transloco="let tc">
+        <div class="t-input-icon ticons ticons-filter"></div>
+        <input
+          id="txtSearch"
+          type="text"
+          class="t-input input-with-icon"
+          placeholder="{{ t('filterList') }}"
+          [ngModel]="drawingSearchText"
+          (ngModelChange)="handleDrawingSearch($event)"
+          autocomplete="off"
+        />
+        <button
+          id="btnClear"
+          *ngIf="drawingSearchText !== ''"
+          class="t-input-icon clear ticons ticons-clear"
+          (click)="clearDrawingSearch()"
+          ngbTooltip="{{ tc('clear') }}"
+        ></button>
+      </div>
+    </ng-template>
+    <ng-template ng-option-tmp let-item="item" let-index="index">
+      <div
+        class="drawing-option"
+        [ngClass]="{ 'drawing-option-selected': item.id === selectedDrawing.id, 'no-drawing': item.isDigitalDrawing }"
+      >
+        <div class="drawing-option-namescale">
+          <div class="drawing-option-name">
+            {{ item.name }}
+          </div>
+          <div class="drawing-option-scale">
+            {{ t('footer.scale') }}:
+            <ng-container *ngIf="enableNewScales$ | async; then newScale; else oldScale"> </ng-container>
+            <ng-template #newScale>
+              <span class="drawing-option-scale-value" [class.no-scale]="!item?.scale">
+                {{ item?.scale?.name || t('drawingScale.noScale') }}
+              </span>
+            </ng-template>
+            <ng-template #oldScale>
+              <span *ngIf="item.scaleId && item.scaleId !== 'Not Set'" class="drawing-option-scale-value">
+                {{ getScaleStringById(item.scaleId) }}
+              </span>
+              <span *ngIf="!item.scaleId || item.scaleId === 'Not Set'" class="drawing-option-scale-value no-scale">
+                {{ t('drawingScale.noScaleSet') }}
+              </span>
+            </ng-template>
+          </div>
+        </div>
+        <div class="drawing-option-selected">
+          <i class="ticons ticons-check"></i>
+        </div>
+      </div>
+    </ng-template>
+  </ng-select>
+</div>

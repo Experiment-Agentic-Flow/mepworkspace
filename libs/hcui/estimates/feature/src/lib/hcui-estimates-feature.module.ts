@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateComponent } from './components/create/create.component';
+import { FlexLayoutModule } from '@angular/flex-layout';
 import {
   DxButtonModule,
   DxPopupModule,
@@ -82,6 +83,7 @@ export const estimatesRoutes: Route[] = [
     HcuiSharedUiModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
+    FlexLayoutModule
   ],
   declarations: [
     EstimatesComponent,
