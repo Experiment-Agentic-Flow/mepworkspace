@@ -39,13 +39,13 @@ apps/hcui/                                                        @@EstimationGr
 apps/hcui/src/app/+state/                                         @@Quantum
 apps/livecount/                                                   @@Panthers
 canvaslib/                                                        @@Panthers @@Phoenix william_thomas@trimble.com
-libs/adminpicklist/                                               @@EstimationGroup
 libs/application-settings/                                        @@Quantum @@Phoenix
 libs/canvas/                                                      @@Panthers @@Phoenix william_thomas@trimble.com
 libs/content-data/                                                @@EstimationGroup
 libs/data-models/                                                 @@EstimationGroup
 libs/gainsight/                                                   @@EstimationGroup
 libs/hcui/	                                                      @@EstimationGroup
+libs/hcui/adminpicklist/                                          @@EstimationGroup
 libs/hcui/closeout/	                                              @@EstimationGroup
 libs/hcui/content-providers/	                                    @@Willow
 libs/hcui/drawings/	                                              @@EstimationGroup
