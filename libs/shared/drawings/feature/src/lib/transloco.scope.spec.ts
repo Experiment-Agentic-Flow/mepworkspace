@@ -13,7 +13,7 @@ describe('Shared drawing feature transloco scope', () => {
     const footerKeys = ["unableToRotate", "rotateLeft", "rotateRight"];
     const drawingPopupKeys = ["uploadYourDrawings", "addDrawing", "drawingName", "drawingCode", "drawingNameRequired", "deleteDrawing", "noDrawing"];
     const drawingScaleKeys = ["chooseAScale", "setScale", "or", "drawScale", "dimension", "noScale","unitOfMeasurement"];
-    const newDrawingListKeys = ["name", "status", "scale", "uploaded", "uploadDrawing", "dateFormat", "search", "drawingNameRequired", "drawingStatus", "editDrawingStatusError"]
+    const newDrawingListKeys = ["name", "status", "scale", "uploaded", "uploadDrawing", "dateFormat", "search", "drawingNameRequired","noScaleSelected", "drawingStatus", "editDrawingStatusError"]
 
     it('should check translation strings for en-US', async () => {
       const result = await scopeLoader['en-US']();

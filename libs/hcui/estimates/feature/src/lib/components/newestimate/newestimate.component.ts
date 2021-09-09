@@ -7,8 +7,8 @@ import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
-import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, ContentLanguage, WorkBreakdownTree } from '@hcworkspace/hcui/estimates/data-access';
-import { Region, DiscriminatorIndustry, ContentLanguage as ContentLanguageEnum } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, ContentLanguage } from '@hcworkspace/hcui/estimates/data-access';
+import { Region, DiscriminatorIndustry, ContentLanguage as ContentLanguageEnum, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { locale } from 'devextreme/localization';
 import { StateService } from '../../application-services/state.service';
@@ -119,13 +119,14 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       this.industry = companySettings.industry;
     });
 
+    //set the estimate WbsTreeList from estimateWbsReferenceTrees$ that keeps the WbsReferenceData based on Tier
     this.estimateStateService.estimateWbsReferenceTrees$?.pipe(take(1)).subscribe((estimateWbsTrees) => {
       this.estimateWbsTreeList = estimateWbsTrees.map((wbsTree) => {
         return <WorkBreakdownTree>{
           id: wbsTree.treeId,
           name: wbsTree.treeName,
-          color: wbsTree.color
-        }
+          color: wbsTree.color,
+        };
       });
     });
 

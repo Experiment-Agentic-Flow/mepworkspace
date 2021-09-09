@@ -166,7 +166,46 @@ describe('UtilsService', () => {
       spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(
         cold('(a|)', { a: { name: 'Unspecified' } })
       );
-      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(cold('(b|)', { b: { name: 'Steel' } }));
+      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(
+        cold('(b|)', {
+          b: {
+            attributeSets: {
+              item: {
+                data: {
+                  description: 'Piping',
+                },
+              },
+            },
+          },
+        })
+      );
+      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('(a|)', { a: expectedResult }));
+    });
+
+  using
+    .cases(
+      [UtilServiceMocks.ductComponent, UtilServiceMocks.ductComponent, OpenMode.ForFlowpaths],
+      [UtilServiceMocks.bendComponent, UtilServiceMocks.bendComponent, OpenMode.ForFittings],
+      [UtilServiceMocks.bendComponent, null, OpenMode.ForFlowpaths]
+    )
+    .it('getValidComponent duct', (editComponent, expectedResult, openMode) => {
+      spyOnProperty(UserConfig, 'OpenMode').and.returnValue(openMode);
+      spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(
+        cold('(a|)', { a: { name: 'Unspecified' } })
+      );
+      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(
+        cold('(b|)', {
+          b: {
+            attributeSets: {
+              item: {
+                data: {
+                  description: 'Ventilation',
+                },
+              },
+            },
+          },
+        })
+      );
       expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('(a|)', { a: expectedResult }));
     });
 
@@ -182,9 +221,23 @@ describe('UtilsService', () => {
     .it('getValidComponent fitting', (editComponent, expectedResult) => {
       spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFittings);
       spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(
-        cold('(a|)', { a: { name: 'Unspecified' } })
+        cold('(a|)', {
+          a: { name: 'Steel' },
+        })
       );
-      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(cold('(b|)', { b: { name: 'Steel' } }));
+      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(
+        cold('(b|)', {
+          b: {
+            attributeSets: {
+              item: {
+                data: {
+                  description: 'Piping',
+                },
+              },
+            },
+          },
+        })
+      );
       expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('(a|)', { a: expectedResult }));
     });
 

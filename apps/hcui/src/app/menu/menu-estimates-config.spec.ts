@@ -62,6 +62,9 @@ describe('MenuEstimatesConfig', () => {
     labor() {
       return <any>{ id: 'menuLabor' };
     },
+    myDistributors() {
+      return <any>{ id: 'menuMyDistributors', link: '/mydistributors' };
+    },
     closeout() {
       return <any>{
         id: 'menuCloseout',
@@ -97,6 +100,7 @@ describe('MenuEstimatesConfig', () => {
     featureProjectAttachments$: of(false),
     featureProjects$: of(false),
     featureScheduleItems$: of(false),
+    featureDistributorManagement$: of(false),
   };
 
   const hideSystemsServiceStub = {
@@ -331,5 +335,26 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[6].id).toEqual('menuEstimateTakeoff');
     expect(emissions[0].menuTop[7].id).toEqual('menuSummary');
     expect(emissions[0].menuTop[8].id).toEqual('menuCloseout');
+  });
+
+  it('should include distributor management link when featureDistributorManagement$ is true', () => {
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
+
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureProjects$ = of(true);
+    licenseFacade.featureDistributorManagement$ = of(true);
+
+    const subject = TestBed.inject(MenuEstimatesConfig);
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuBottom.length).toEqual(3);
+    expect(emissions[0].menuBottom[0].id).toEqual('menuMycontent');
+    expect(emissions[0].menuBottom[1].id).toEqual('menuMyDistributors');
+    expect(emissions[0].menuBottom[2].id).toEqual('menuContacts');
   });
 });
