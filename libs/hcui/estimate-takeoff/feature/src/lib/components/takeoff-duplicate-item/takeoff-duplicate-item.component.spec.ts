@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -15,6 +15,7 @@ import { DxNumberBoxComponent } from 'devextreme-angular';
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { DrawingSelectComponent } from 'libs/shared/drawings/feature/src/lib/components/drawing-select/drawing-select.component';
+import { ClearButtonDirective } from '@hcworkspace/shared/ui';
 
 describe('TakeoffDuplicateItemComponent', () => {
   let component: TakeoffDuplicateItemComponent;
@@ -35,6 +36,7 @@ describe('TakeoffDuplicateItemComponent', () => {
           MockComponent(PricingLaborComponent),
           MockComponent(DxNumberBoxComponent),
           MockComponent(DrawingSelectComponent),
+          MockDirective(ClearButtonDirective)
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
