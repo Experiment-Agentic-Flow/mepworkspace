@@ -134,11 +134,12 @@
     "dateDisplayFormat": "dd/MM/yyyy",
     "datePlaceholder": "dd/mm/yyyy",
     "saveProjectFailed": "Failed to save project",
+    "deleteProjectFailed": "Failed to delete project",
+    "noProjects": "There are no Projects yet! Click \"Create Project\" to create your first Project.",
     "inviteOthersToProject": "Invite Others To This Project",
     "addPeopleByEmail": "Add people by email address",
     "invalidEmailValidationError": "One or more email addresses are invalid",
-    "deleteProjectFailed": "Failed to delete project",
-    "noProjects": "There are no Projects yet! Click \"Create Project\" to create your first Project."
+    "failedToInvitePeopleToProject": "Failed to invite people to project: "
   },
   "menu": {
     "drawings": "Drawings",
