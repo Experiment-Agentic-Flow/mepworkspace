@@ -21,9 +21,9 @@ import { IContentService } from './content-service.interface';
   providedIn: 'root',
 })
 export class ContentService implements IContentService {
+  private static viewId: string;
   private readonly stringEmpty = '';
   private readonly noPropValue = '-';
-  private static viewId: string;
 
   /**
    * First page number of msds service
@@ -54,7 +54,7 @@ export class ContentService implements IContentService {
       .pipe(
         map((data) => (data as any).classifications.items),
         mergeMap((manufacturers) => {
-          let requests = [];
+          const requests = [];
           manufacturersList = manufacturers;
           manufacturers.forEach((manufacturer) => {
             requests.push(
@@ -71,7 +71,7 @@ export class ContentService implements IContentService {
           return forkJoin(requests);
         }),
         map((productLines): Manufacturer[] => {
-          let list: Manufacturer[] = [];
+          const list: Manufacturer[] = [];
           productLines.forEach((productLine, index) => {
             const productLineNames = (productLine as any).classifications.items;
             list.push({
@@ -104,26 +104,25 @@ export class ContentService implements IContentService {
     };
     let bodyFilters = [disciplineFilter, fittingsFilter, productLineFilter];
     if (discipline !== Discipline.Piping) {
-      let shapeFilter: ViewBodyFilter; //add implementation
+      const shapeFilter: ViewBodyFilter = {
+        property: '',
+        values: [],
+      }; //add implementation
       bodyFilters = [...bodyFilters, shapeFilter];
     }
     const bodyParameters = this.createViewBodyParameters(bodyFilters);
     return this.httpClient.post<any>(this.getViewCreationUrl(PropertyConstants.ManufacturerName), bodyParameters).pipe(
       concatMap((result) => {
-        console.log(result.viewId);
         ContentService.viewId = result.viewId;
         const bodyParameters = this.createComponentsBodyParameters([]);
         return this.getBatchData(this.getComponentsUrl(result.viewId), bodyParameters);
       }),
-      map((result) => {
-        console.log(result);
-        return result;
-      })
+      map((result) => result)
     );
   }
 
   getProductById(id: string): Observable<any> {
-    throw new Error('Method not implemented.');
+    return of(id);
   }
   getProductLineById(id: string): Observable<any> {
     return of(id);
@@ -131,6 +130,7 @@ export class ContentService implements IContentService {
   getManufacturerById(id: string): Observable<any> {
     return of(id);
   }
+
   getProductListWithPagination(
     categories: string[],
     manufacturers: string[],
@@ -221,7 +221,7 @@ export class ContentService implements IContentService {
         }`;
 
     viewBodyFilters.forEach((filter) => {
-      let jsonString = JSON.stringify(filter);
+      const jsonString = JSON.stringify(filter);
       body = `
       ${body}
       ,
@@ -251,7 +251,7 @@ export class ContentService implements IContentService {
       "expressions": [`;
 
     componentBodyFilers.forEach((filter, index) => {
-      let jsonString = JSON.stringify(filter);
+      const jsonString = JSON.stringify(filter);
       if (index > 0) {
         body = body + ',';
       }
