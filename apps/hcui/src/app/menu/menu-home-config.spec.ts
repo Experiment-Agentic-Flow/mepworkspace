@@ -1,24 +1,23 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { EMPTY, of } from 'rxjs';
-import { Menu } from './menu';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { MenuDefinition } from './menu-definition';
 import { MenuHomeConfig } from './menu-home-config';
 
 describe('MenuHomeConfig', () => {
   const menuDefinitionStub = {
-    estimates() {},
-    projects() {},
-    myContent() {},
-    contacts() {},
-    sites() {},
-    attachments() {},
-    separator() {},
-  };
-
-  const licenseFacadeStub: LicenseFacade = <any>{
-    get featureProjects$() {
-      return EMPTY;
+    projects() {
+      return <any>{ id: 'menuProjects' };
+    },
+    estimates() {
+      return <any>{ id: 'menuEstimates' };
+    },
+    contacts() {
+      return <any>{ id: 'menuContacts' };
+    },
+    myContent() {
+      return <any>{ id: 'menuMycontent' };
     },
   };
 
@@ -26,8 +25,8 @@ describe('MenuHomeConfig', () => {
     TestBed.configureTestingModule({
       providers: [
         MenuHomeConfig,
-        { provide: MenuDefinition, useFactory: () => menuDefinitionStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
+        { provide: LicenseFacade, useFactory: () => MockService(LicenseFacade, { featureProjects$: of(false) }) },
       ],
     });
   });
@@ -37,62 +36,10 @@ describe('MenuHomeConfig', () => {
   }));
 
   it('should get the home menu with projects when featureProjects is true', () => {
-    const subject = new MenuHomeConfig(
-      <any>{
-        estimates() {
-          const menuEstimates = new Menu();
-          menuEstimates.text = 'leftNavigation.estimates';
-          menuEstimates.link = '/estimates';
-          menuEstimates.icon = 'icon-estimates.svg';
-          menuEstimates.items = [];
-          menuEstimates.id = 'menuEstimates';
-          return menuEstimates;
-        },
-        myContent() {
-          const menuMyContent = new Menu();
-          menuMyContent.text = 'leftNavigation.myContent';
-          menuMyContent.link = '/mycontent';
-          menuMyContent.id = 'menuMycontent';
-          menuMyContent.icon = 'icon-mycontent.svg';
-          menuMyContent.items = [];
-          return menuMyContent;
-        },
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureProjects$ = of(true);
 
-        contacts() {
-          const menuContacts = new Menu();
-          menuContacts.text = 'leftNavigation.contacts';
-          menuContacts.link = '/contacts';
-          menuContacts.icon = 'icon-contacts.svg';
-          menuContacts.id = 'menuContacts';
-          menuContacts.items = [];
-          return menuContacts;
-        },
-        attachments() {
-          const menuAttachments = new Menu();
-          menuAttachments.text = 'leftNavigation.attachments';
-          menuAttachments.link = '/attachments';
-          menuAttachments.icon = 'icon-attachments.svg';
-          menuAttachments.id = 'menuAttachments';
-          menuAttachments.items = [];
-          return menuAttachments;
-        },
-        separator() {
-          const menuSeparator = new Menu();
-          menuSeparator.isSeparator = true;
-          return menuSeparator;
-        },
-        projects() {
-          const menuProjects = new Menu();
-          menuProjects.text = 'leftNavigation.projects';
-          menuProjects.link = '/projects';
-          menuProjects.icon = 'icon-project.svg';
-          menuProjects.items = [];
-          menuProjects.id = 'menuProjects';
-          return menuProjects;
-        },
-      },
-      <any>{featureProjects$: of(true) }
-    );
+    const subject = TestBed.inject(MenuHomeConfig);
 
     const emissions = [];
     subject.menuOptions$.subscribe((v) => {
@@ -102,55 +49,15 @@ describe('MenuHomeConfig', () => {
     expect(emissions[0].menuTop.length).toEqual(1);
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
     expect(emissions[0].menuBottom.length).toEqual(2);
+    expect(emissions[0].menuBottom[0].id).toEqual('menuMycontent');
+    expect(emissions[0].menuBottom[1].id).toEqual('menuContacts');
   });
 
   it('should get the home menu with estimates when featureProjects is false', () => {
-    const subject = new MenuHomeConfig(
-      <any>{
-        estimates() {
-          const menuEstimates = new Menu();
-          menuEstimates.text = 'leftNavigation.estimates';
-          menuEstimates.link = '/estimates';
-          menuEstimates.icon = 'icon-estimates.svg';
-          menuEstimates.items = [];
-          menuEstimates.id = 'menuEstimates';
-          return menuEstimates;
-        },
-        myContent() {
-          const menuMyContent = new Menu();
-          menuMyContent.text = 'leftNavigation.myContent';
-          menuMyContent.link = '/mycontent';
-          menuMyContent.id = 'menuMycontent';
-          menuMyContent.icon = 'icon-mycontent.svg';
-          menuMyContent.items = [];
-          return menuMyContent;
-        },
-        contacts() {
-          const menuContacts = new Menu();
-          menuContacts.text = 'leftNavigation.contacts';
-          menuContacts.link = '/contacts';
-          menuContacts.icon = 'icon-contacts.svg';
-          menuContacts.id = 'menuContacts';
-          menuContacts.items = [];
-          return menuContacts;
-        },
-        attachments() {
-          const menuAttachments = new Menu();
-          menuAttachments.text = 'leftNavigation.attachments';
-          menuAttachments.link = '/attachments';
-          menuAttachments.icon = 'icon-attachments.svg';
-          menuAttachments.id = 'menuAttachments';
-          menuAttachments.items = [];
-          return menuAttachments;
-        },
-        separator() {
-          const menuSeparator = new Menu();
-          menuSeparator.isSeparator = true;
-          return menuSeparator;
-        },
-      },
-      <any>{featureProjects$: of(false) }
-    );
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureProjects$ = of(false);
+
+    const subject = TestBed.inject(MenuHomeConfig);
 
     const emissions = [];
     subject.menuOptions$.subscribe((v) => {
@@ -160,5 +67,7 @@ describe('MenuHomeConfig', () => {
     expect(emissions[0].menuTop.length).toEqual(1);
     expect(emissions[0].menuTop[0].id).toEqual('menuEstimates');
     expect(emissions[0].menuBottom.length).toEqual(2);
+    expect(emissions[0].menuBottom[0].id).toEqual('menuMycontent');
+    expect(emissions[0].menuBottom[1].id).toEqual('menuContacts');
   });
 });
