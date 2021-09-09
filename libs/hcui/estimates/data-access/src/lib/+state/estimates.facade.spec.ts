@@ -334,9 +334,9 @@ describe('EstimatesFacade', () => {
     expect(emits).toEqual([false]);
   });
 
-  it('isEditSuccessfull$ should return the edit state', () => {
+  it('isActionResultSuccessfull$ should return the edit state', () => {
     spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === estimatesQuery.getEditState) {
+      if (selector === estimatesQuery.getActionResultState) {
         return of(false);
       }
       return EMPTY;

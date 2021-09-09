@@ -1,8 +1,9 @@
-import { ManageEstimateComponent } from './manage-estimate.component';
+import { ContentLanguage } from 'libs/data-models/estimate-models/src/lib/models/discriminator.model';
 import { Currency } from '@hcworkspace/utils-common';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { EMPTY, of } from 'rxjs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ManageEstimateComponent } from './manage-estimate.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
@@ -27,7 +28,7 @@ describe('ManageEstimateComponent', () => {
   const estimatesFacadeStub = {
     createEstimate() {},
     editEstimate() {},
-    isEditSuccessfull$: of(true),
+    isActionResultSuccessfull$: of(true),
   };
 
   beforeEach(
@@ -52,6 +53,14 @@ describe('ManageEstimateComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
     expect(component).toBeTruthy();
+  });
+
+  it('should set default isOnSubmit = false', () => {
+    const fixture = TestBed.createComponent(ManageEstimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.isOnSubmit).toBeFalsy();
   });
 
   describe('Labor Units', () => {
@@ -204,7 +213,7 @@ describe('ManageEstimateComponent', () => {
 
   describe('Methods', () => {
     describe('closePopUp', () => {
-      it('closePopUp should call closeEstimatePopUp', () => {
+      it('should call closeEstimatePopUp', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -215,7 +224,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.close.emit).toHaveBeenCalledWith(false);
       });
 
-      it('closePopUp should reset the values in the form', () => {
+      it('should reset the values in the form', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -231,7 +240,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.estimateForm.get('measurementUnits').value).toBeNull();
       });
 
-      it('closePopUp should set currentStatus to null', () => {
+      it('should set currentStatus to null', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -241,7 +250,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentStatus).toBeNull();
       });
 
-      it('closePopUp should set currentLaborUnit to null', () => {
+      it('should set currentLaborUnit to null', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -251,7 +260,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentLaborUnit).toBeNull();
       });
 
-      it('closePopUp should set isOnSubmit to false', () => {
+      it('should set isOnSubmit to false', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -264,7 +273,7 @@ describe('ManageEstimateComponent', () => {
     });
 
     describe('setDefaultValues', () => {
-      it('setDefaultValues should set selectedMeasuringUnit to metric for ukLicense', () => {
+      it('should set selectedMeasuringUnit to metric for ukLicense', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(true);
@@ -279,7 +288,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentMeasuringUnit).toEqual(expectedResult);
       });
 
-      it('setDefaultValues should set selectedMeasuringUnit to metric for chLicense', () => {
+      it('should set selectedMeasuringUnit to metric for chLicense', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(true);
         stateServiceStub.isUkLicense$ = of(false);
@@ -294,7 +303,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentMeasuringUnit).toEqual(expectedResult);
       });
 
-      it('setDefaultValues should set selectedMeasuringUnit to imperial when not ukLicense or chLicense', () => {
+      it('should set selectedMeasuringUnit to imperial when not ukLicense or chLicense', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
@@ -309,7 +318,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentMeasuringUnit).toEqual(expectedResult);
       });
 
-      it('setDefaultValues should set currentStatus to default values', () => {
+      it('should set currentStatus to default values', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -326,7 +335,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentStatus).toEqual(expectedResult);
       });
 
-      it('setDefaultValues should set currentLaborUnit to UK labour for ukLicense', () => {
+      it('should set currentLaborUnit to UK labour for ukLicense', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(true);
@@ -341,7 +350,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentLaborUnit).toEqual(expectedResult);
       });
 
-      it('setDefaultValues should set currentLaborUnit to CH labour for chLicense', () => {
+      it('should set currentLaborUnit to CH labour for chLicense', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(true);
         stateServiceStub.isUkLicense$ = of(false);
@@ -356,7 +365,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentLaborUnit).toEqual(expectedResult);
       });
 
-      it('setDefaultValues should set currentLaborUnit to MCAA labour for MechanicalNA', () => {
+      it('should set currentLaborUnit to MCAA labour for MechanicalNA', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
@@ -371,7 +380,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentLaborUnit).toEqual(expectedResult);
       });
 
-      it('setDefaultValues should set currentLaborUnit to trimble labour when not MechanicalNA', () => {
+      it('should set currentLaborUnit to trimble labour when not MechanicalNA', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
@@ -384,6 +393,21 @@ describe('ManageEstimateComponent', () => {
         component.setDefaultValues();
 
         expect(component.currentLaborUnit).toEqual(expectedResult);
+      });
+
+      it('should set `contentLanguageSelector` control value to null', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isCHLicense$ = of(false);
+        stateServiceStub.isUkLicense$ = of(true);
+        stateServiceStub.companySettings$ = of(<any>{ region: 'UK', industry: 'Mechanical' });
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        
+        fixture.detectChanges();
+
+        component.setDefaultValues();
+
+        expect(component.estimateForm.get('contentLanguageSelector').value).toBeNull;
       });
     });
 
@@ -421,7 +445,9 @@ describe('ManageEstimateComponent', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translateObject')
           .withArgs('status')
-          .and.returnValue(<any>{ won: 'Won' });
+          .and.returnValue(<any>{ won: 'Won' })
+          .withArgs('estimates.contentLanguageTypes')
+          .and.returnValue(<any>{ DECH: 'German (Switzerland)' });
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -442,6 +468,81 @@ describe('ManageEstimateComponent', () => {
         expect(component.estimateForm.controls['submitDate'].value).toEqual(date);
         expect(component.currentLaborUnit).toEqual(LaborUnits.TrimbleLabor);
         expect(component.estimateForm.controls['measurementUnits'].value).toEqual('MetricScale');
+      });
+
+      [
+        {
+          contentLanguageVal: ContentLanguage.DECH,
+          expectedContentLanguage: { name: 'German (Switzerland)', type: 'DECH' },
+        },
+        {
+          contentLanguageVal: ContentLanguage.FRCH,
+          expectedContentLanguage: { name: 'Français (Suisse)', type: 'FRCH' },
+        },
+        { contentLanguageVal: ContentLanguage.EN, expectedContentLanguage: { name: 'EN', type: 'EN' } },
+      ].forEach((testData) => {
+        it(`isCHLicense=true; should set contentLanguage estimateViewModel field for ${testData.contentLanguageVal}`, () => {
+          const stateServiceStub: StateService = TestBed.inject(StateService);
+          stateServiceStub.isCHLicense$ = of(true);
+          const translateService = TestBed.inject(TranslocoService);
+          const translateObjectSpy = spyOn(translateService, 'translateObject')
+            .withArgs('status')
+            .and.returnValue(<any>{ won: 'Won' })
+            .withArgs('estimates.contentLanguageTypes')
+            .and.returnValue(<any>{ DECH: 'German (Switzerland)', FRCH: 'Français (Suisse)' });
+          const translateSpy = spyOn(translateService, 'translate').and.returnValue(<any>testData.expectedContentLanguage.name);
+          const fixture = TestBed.createComponent(ManageEstimateComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+          component.estimateViewModel = new EstimateViewModel('testUser');
+          component.estimateViewModel.name = 'testEstimate';
+          component.estimateViewModel.estimateid = 'testId';
+          component.estimateViewModel.status = 'Won';
+          const date = new Date();
+          component.estimateViewModel.dueDate = date;
+          component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+          component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+          component.estimateViewModel.contentLanguage = testData.contentLanguageVal;
+
+          component.mapViewModelToFormFields();
+
+          expect(component.estimateForm.controls['contentLanguageSelector'].value).toEqual(
+            testData.expectedContentLanguage
+          );
+          expect(component.currentContentLanguageName).toEqual(testData.expectedContentLanguage.name);
+        });
+
+        it('isCHLicense=false; should not set contentLanguage estimateViewModel field', () => {
+          const stateServiceStub: StateService = TestBed.inject(StateService);
+          stateServiceStub.isCHLicense$ = of(false);
+          const translateService = TestBed.inject(TranslocoService);
+          const translateSpy = spyOn(translateService, 'translateObject')
+            .withArgs('status')
+            .and.returnValue(<any>{ won: 'Won' })
+            .withArgs('estimates.contentLanguageTypes')
+            .and.returnValue(<any>{ DECH: 'German (Switzerland)', FRCH: 'Français (Suisse)' })
+            .withArgs('en.estimates.contentLanguageTypes.FRCH')
+            .and.returnValue(<any>'Français (Suisse)')
+            .withArgs('en.estimates.contentLanguageTypes.DECH')
+            .and.returnValue(<any>'German (Switzerland)');
+          const fixture = TestBed.createComponent(ManageEstimateComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+          component.estimateViewModel = new EstimateViewModel('testUser');
+          component.estimateViewModel.name = 'testEstimate';
+          component.estimateViewModel.estimateid = 'testId';
+          component.estimateViewModel.status = 'Won';
+          const date = new Date();
+          component.estimateViewModel.dueDate = date;
+          component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+          component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+          component.estimateViewModel.contentLanguage = testData.contentLanguageVal;
+
+          component.mapViewModelToFormFields();
+
+          expect(component.estimateForm.controls['contentLanguageSelector'].value).toBeNull;
+          expect(component.currentContentLanguageName).toEqual(undefined);
+        });
       });
     });
 
@@ -493,6 +594,7 @@ describe('ManageEstimateComponent', () => {
 
       it('should call createEstimate from EstimatesFacade if the form is valid', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isCHLicense$ = of(false);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -502,6 +604,7 @@ describe('ManageEstimateComponent', () => {
 
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+        estimatesFacade.isActionResultSuccessfull$ = of(true);
         const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
 
         component.onSubmit();
@@ -509,7 +612,7 @@ describe('ManageEstimateComponent', () => {
         expect(createEstimateSpy).toHaveBeenCalled();
       });
 
-      it('should not call createEstimate from EstimatesFacade if the form is valid and is not a new estimate', () => {
+      it('should call editEstimate from EstimatesFacade if the form is valid and is not a new estimate', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -520,11 +623,14 @@ describe('ManageEstimateComponent', () => {
 
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+        estimatesFacade.isActionResultSuccessfull$ = of(true);
         const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
+        const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
 
         component.onSubmit();
 
         expect(createEstimateSpy).not.toHaveBeenCalled();
+        expect(editEstimateSpy).toHaveBeenCalled();
       });
 
       it('should call mapFormFieldsToViewModel() for isNewEstimate', () => {
@@ -534,6 +640,9 @@ describe('ManageEstimateComponent', () => {
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
         spyOn(component, 'mapFormFieldsToViewModel');
         spyOn(component, 'setCompanySettingsDetailsToViewModel');
+
+        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+        estimatesFacade.isActionResultSuccessfull$ = of(false);
         component.isNewEstimate = true;
 
         component.onSubmit();
@@ -542,25 +651,42 @@ describe('ManageEstimateComponent', () => {
       });
 
       [
-        { isEditSuccessfull: true, isPopUpVisible: false },
-        { isEditSuccessfull: false, isPopUpVisible: true },
+        { isActionResultSuccessfull: true, isPopUpVisible: false, isNewEstimate: true, createCalled: 1, editCalled: 0 },
+        { isActionResultSuccessfull: false, isPopUpVisible: true, isNewEstimate: true, createCalled: 1, editCalled: 0 },
+        {
+          isActionResultSuccessfull: true,
+          isPopUpVisible: false,
+          isNewEstimate: false,
+          createCalled: 0,
+          editCalled: 1,
+        },
+        {
+          isActionResultSuccessfull: false,
+          isPopUpVisible: true,
+          isNewEstimate: false,
+          createCalled: 0,
+          editCalled: 1,
+        },
       ].forEach((testData) => {
-        it(`should call editEstimate from EstimatesFacade and set isPopUpVisible to ${testData.isPopUpVisible} if isNewEstimate is false and isEditSuccessfull is ${testData.isEditSuccessfull}`, () => {
+        it(`should call editEstimate/createEstimate from EstimatesFacade and set isPopUpVisible to ${testData.isPopUpVisible}
+        if isNewEstimate is false and isActionResultSuccessfull is ${testData.isActionResultSuccessfull}`, () => {
           const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
           fixture.detectChanges();
           component.estimateViewModel = new EstimateViewModel('estimator');
           component.currentStatus = { type: 'draft', name: 'Draft' };
-          component.isNewEstimate = false;
+          component.isNewEstimate = testData.isNewEstimate;
           spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
 
           const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-          estimatesFacade.isActionResultSuccessfull$ = of(testData.isEditSuccessfull);
+          estimatesFacade.isActionResultSuccessfull$ = of(testData.isActionResultSuccessfull);
           const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
+          const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
 
           component.onSubmit();
 
-          expect(editEstimateSpy).toHaveBeenCalled();
+          expect(editEstimateSpy).toHaveBeenCalledTimes(testData.editCalled);
+          expect(createEstimateSpy).toHaveBeenCalledTimes(testData.createCalled);
           expect(component.isPopUpVisible).toEqual(testData.isPopUpVisible);
         });
       });
@@ -628,16 +754,128 @@ describe('ManageEstimateComponent', () => {
         });
 
         it('should call setCompanySettingsDetailsToViewModel() for isNewEstimate', () => {
+          const stateServiceStub: StateService = TestBed.inject(StateService);
+          stateServiceStub.isUkLicense$ = of(true);
+          stateServiceStub.isCHLicense$ = of(false);
+          stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
           const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
+
           fixture.detectChanges();
+
+          component.statuses = [
+            { type: 'draft', name: 'Draft' },
+            { type: 'submited', name: 'Submited' },
+          ];
+          component.setDefaultValues();
 
           spyOn(component, 'setCompanySettingsDetailsToViewModel');
           component.isNewEstimate = true;
+          component.estimateViewModel = new EstimateViewModel('testUser');
 
           component.mapFormFieldsToViewModel();
 
           expect(component.setCompanySettingsDetailsToViewModel).toHaveBeenCalled();
+        });
+
+        it('should not call setCompanySettingsDetailsToViewModel() for isNewEstimate = false', () => {
+          const stateServiceStub: StateService = TestBed.inject(StateService);
+          stateServiceStub.isUkLicense$ = of(true);
+          stateServiceStub.isCHLicense$ = of(false);
+          stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
+          const fixture = TestBed.createComponent(ManageEstimateComponent);
+          const component = fixture.componentInstance;
+
+          fixture.detectChanges();
+
+          component.statuses = [
+            { type: 'draft', name: 'Draft' },
+            { type: 'submited', name: 'Submited' },
+          ];
+          component.setDefaultValues();
+
+          spyOn(component, 'setCompanySettingsDetailsToViewModel');
+          component.isNewEstimate = false;
+          component.estimateViewModel = new EstimateViewModel('testUser');
+
+          component.mapFormFieldsToViewModel();
+
+          expect(component.setCompanySettingsDetailsToViewModel).not.toHaveBeenCalled();
+        });
+
+        it('should set contentLanguage to estimateViewModel on CHLicense for NewEstimate', () => {
+          const stateServiceStub: StateService = TestBed.inject(StateService);
+          stateServiceStub.isUkLicense$ = of(false);
+          stateServiceStub.isCHLicense$ = of(true);
+          stateServiceStub.companySettings$ = of(<any>{ region: 'CH', industry: 'Mechanical' });
+          const fixture = TestBed.createComponent(ManageEstimateComponent);
+          const component = fixture.componentInstance;
+
+          fixture.detectChanges();
+
+          component.statuses = [
+            { type: 'draft', name: 'Draft' },
+            { type: 'submited', name: 'Submited' },
+          ];
+          component.setDefaultValues();
+
+          component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
+          component.isNewEstimate = true;
+          component.estimateViewModel = new EstimateViewModel('testUser');
+
+          component.mapFormFieldsToViewModel();
+
+          expect(component.estimateViewModel.contentLanguage).toEqual(ContentLanguage.DECH);
+        });
+
+        it('should set `en` contentLanguage to estimateViewModel on CHLicense for isNewEstimate = false', () => {
+          const stateServiceStub: StateService = TestBed.inject(StateService);
+          stateServiceStub.isUkLicense$ = of(false);
+          stateServiceStub.isCHLicense$ = of(true);
+          stateServiceStub.companySettings$ = of(<any>{ region: 'CH', industry: 'Mechanical' });
+          const fixture = TestBed.createComponent(ManageEstimateComponent);
+          const component = fixture.componentInstance;
+
+          fixture.detectChanges();
+
+          component.statuses = [
+            { type: 'draft', name: 'Draft' },
+            { type: 'submited', name: 'Submited' },
+          ];
+          component.setDefaultValues();
+
+          component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
+          component.isNewEstimate = false;
+          component.estimateViewModel = new EstimateViewModel('testUser');
+
+          component.mapFormFieldsToViewModel();
+
+          expect(component.estimateViewModel.contentLanguage).toEqual('en');
+        });
+
+        it('should set `en` contentLanguage to estimateViewModel on UkLicense for NewEstimate', () => {
+          const stateServiceStub: StateService = TestBed.inject(StateService);
+          stateServiceStub.isUkLicense$ = of(true);
+          stateServiceStub.isCHLicense$ = of(false);
+          stateServiceStub.companySettings$ = of(<any>{ region: 'UK', industry: 'Mechanical' });
+          const fixture = TestBed.createComponent(ManageEstimateComponent);
+          const component = fixture.componentInstance;
+
+          fixture.detectChanges();
+
+          component.statuses = [
+            { type: 'draft', name: 'Draft' },
+            { type: 'submited', name: 'Submited' },
+          ];
+          component.setDefaultValues();
+
+          component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
+          component.isNewEstimate = true;
+          component.estimateViewModel = new EstimateViewModel('testUser');
+
+          component.mapFormFieldsToViewModel();
+
+          expect(component.estimateViewModel.contentLanguage).toEqual('en');
         });
       });
     });
@@ -661,40 +899,112 @@ describe('ManageEstimateComponent', () => {
       });
     });
 
-    using
-      .cases([''], [' '], [null], [undefined])
-      .it(
-        'get() estimateName should show warning when estimate name is empty, empty with space, null or undefined and create button/enter is pressed',
-        (estimateName) => {
-          const fixture = TestBed.createComponent(ManageEstimateComponent);
-          const component = fixture.componentInstance;
-          component.isNewEstimate = true;
-          fixture.detectChanges();
+    describe('get() showWarningForInvalidContentLanguage', () => {
+      it('should show warning on isCHLicense=true when nothing selected and isOnSubmit=true', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isCHLicense$ = of(true);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        component.isNewEstimate = true;
+        fixture.detectChanges();
 
-          const estimateNameControl = component.estimateForm.get('estimateName');
-          estimateNameControl.setValue(estimateName);
-          component.isOnSubmit = true;
+        const estimateNameControl = component.estimateForm.get('contentLanguageSelector');
+        estimateNameControl.setValue(null);
+        component.isOnSubmit = true;
 
-          expect(estimateNameControl.errors).toBeDefined();
-          expect(component.showWarningForInvalidEstimateName).toBe(true);
-        }
-      );
-    using
-      .cases([''], [' '], [null], [undefined])
-      .it(
-        'get() estimateName should not show warning when estimate name is empty, empty with space, null or undefined and create button/enter is not pressed',
-        (estimateName) => {
-          const fixture = TestBed.createComponent(ManageEstimateComponent);
-          const component = fixture.componentInstance;
-          fixture.detectChanges();
+        expect(estimateNameControl.errors).toBeDefined();
+        expect(component.showWarningForInvalidContentLanguage).toBe(true);
+      });
+      it('should not show warning on isCHLicense=true when nothing selected and isOnSubmit=false', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isCHLicense$ = of(true);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        component.isNewEstimate = true;
+        fixture.detectChanges();
 
-          const estimateNameControl = component.estimateForm.get('estimateName');
-          estimateNameControl.setValue(estimateName);
+        const estimateNameControl = component.estimateForm.get('contentLanguageSelector');
+        estimateNameControl.setValue(null);
+        component.isOnSubmit = false;
 
-          expect(estimateNameControl.errors).toBeDefined();
-          expect(component.showWarningForInvalidEstimateName).toBeFalsy();
-        }
-      );
+        expect(estimateNameControl.errors).toBeDefined();
+        expect(component.showWarningForInvalidContentLanguage).toBe(false);
+      });
+
+      using
+        .cases(['DECH'], ['FRCH'])
+        .it(
+          'should not show warning on isCHLicense=true when something is selected and isOnSubmit=true',
+          (contentLanguageName) => {
+            const stateServiceStub: StateService = TestBed.inject(StateService);
+            stateServiceStub.isCHLicense$ = of(true);
+            const fixture = TestBed.createComponent(ManageEstimateComponent);
+            const component = fixture.componentInstance;
+            component.isNewEstimate = true;
+            fixture.detectChanges();
+
+            const estimateNameControl = component.estimateForm.get('contentLanguageSelector');
+            estimateNameControl.setValue({ type: contentLanguageName });
+            component.isOnSubmit = true;
+
+            expect(estimateNameControl.errors).toBeNull();
+            expect(component.showWarningForInvalidContentLanguage).toBe(false);
+          }
+        );
+
+      it('should not show warning on isCHLicense=false when nothing selected and isOnSubmit=true', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isCHLicense$ = of(false);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        component.isNewEstimate = true;
+        fixture.detectChanges();
+
+        const estimateNameControl = component.estimateForm.get('contentLanguageSelector');
+        estimateNameControl.setValue(null);
+        component.isOnSubmit = true;
+
+        expect(estimateNameControl.errors).toBeNull();
+        expect(component.showWarningForInvalidContentLanguage).toBe(false);
+      });
+    });
+
+    describe('get() showWarningForInvalidEstimateName', () => {
+      using
+        .cases([''], [' '], [null], [undefined])
+        .it(
+          'estimateName should show warning when estimate name is empty, empty with space, null or undefined and create button/enter is pressed',
+          (estimateName) => {
+            const fixture = TestBed.createComponent(ManageEstimateComponent);
+            const component = fixture.componentInstance;
+            component.isNewEstimate = true;
+            fixture.detectChanges();
+
+            const estimateNameControl = component.estimateForm.get('estimateName');
+            estimateNameControl.setValue(estimateName);
+            component.isOnSubmit = true;
+
+            expect(estimateNameControl.errors).toBeDefined();
+            expect(component.showWarningForInvalidEstimateName).toBe(true);
+          }
+        );
+      using
+        .cases([''], [' '], [null], [undefined])
+        .it(
+          'estimateName should not show warning when estimate name is empty, empty with space, null or undefined and create button/enter is not pressed',
+          (estimateName) => {
+            const fixture = TestBed.createComponent(ManageEstimateComponent);
+            const component = fixture.componentInstance;
+            fixture.detectChanges();
+
+            const estimateNameControl = component.estimateForm.get('estimateName');
+            estimateNameControl.setValue(estimateName);
+
+            expect(estimateNameControl.errors).toBeDefined();
+            expect(component.showWarningForInvalidEstimateName).toBeFalsy();
+          }
+        );
+    });
 
     it('should have whitespace validator on empty name in form control', fakeAsync(() => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -708,7 +1018,7 @@ describe('ManageEstimateComponent', () => {
         laborUnits: null,
         measurementUnits: null,
         estimateName: '',
-        estimateContentLanguage: '',
+        contentLanguageSelector: '',
       });
 
       fixture.detectChanges();
@@ -731,7 +1041,7 @@ describe('ManageEstimateComponent', () => {
         laborUnits: null,
         measurementUnits: null,
         estimateName: 'name',
-        estimateContentLanguage: '',
+        contentLanguageSelector: '',
       });
 
       fixture.detectChanges();
