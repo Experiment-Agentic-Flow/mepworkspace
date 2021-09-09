@@ -49,9 +49,8 @@ export class ProjectsComponent implements OnInit {
     this.isDataLoaded = true;
     this.stateService.accountId$.subscribe((accountId) => {
       this.projectsFacade.setCustomersConnectLicenseId(accountId);
+      this.projectsFacade.loadCustomerProjects(accountId);
     });
-
-    this.projectsFacade.loadCustomerProjects();
 
     this.setToolbarItems();
   }
