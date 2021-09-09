@@ -1,7 +1,7 @@
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef, Type } from '@angular/core';
 import { Currency } from '@hcworkspace/utils-common';
-import { ContentLanguage, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { ContentLanguage, DiscriminatorIndustry, Region, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
@@ -42,6 +42,7 @@ export class ManageEstimateComponent implements OnInit {
   currentMeasuringUnit: string;
   isMechanicalNA: boolean;
   isOnSubmit = false;
+  estimateWbsTreeList: WorkBreakdownTree[] = [];
   isSpinnerVisible$: Observable<boolean>;
   contentLanguages: { type: string; name: any }[];
   currentContentLanguageName: string;
@@ -57,6 +58,17 @@ export class ManageEstimateComponent implements OnInit {
     this.estimateStateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
       this.industry = companySettings.industry;
       this.region = companySettings.region;
+    });
+
+    //set the estimate WbsTreeList from estimateWbsReferenceTrees$ that keeps the WbsReferenceData based on Tier
+    this.estimateStateService.estimateWbsReferenceTrees$?.pipe(take(1)).subscribe((estimateWbsTrees) => {
+      this.estimateWbsTreeList = estimateWbsTrees.map((wbsTree) => {
+        return <WorkBreakdownTree>{
+          id: wbsTree.treeId,
+          name: wbsTree.treeName,
+          color: wbsTree.color
+        }
+      });
     });
     this.isSpinnerVisible$ = this.estimateFacade.isSpinnerVisible$;
   }
@@ -121,7 +133,7 @@ export class ManageEstimateComponent implements OnInit {
   }
 
   getEnumKeyAsString(scale: MeasurementSystem) {
-    return Object.keys(MeasurementSystem).filter((key) => MeasurementSystem[key] === scale)[0];
+    return this.MeasurementSystemKeys.filter((key) => MeasurementSystem[key] === scale)[0];
   }
 
   setDefaultValues() {
@@ -189,6 +201,7 @@ export class ManageEstimateComponent implements OnInit {
   setCompanySettingsDetailsToViewModel() {
     this.estimateViewModel.industry = this.industry;
     this.estimateViewModel.region = this.region;
+    this.estimateViewModel.workBreakdownTreeList = this.estimateWbsTreeList;
   }
 
   mapViewModelToFormFields() {
@@ -199,7 +212,7 @@ export class ManageEstimateComponent implements OnInit {
     )[0];
     this.setControlValue('submitDate', this.estimateViewModel.dueDate);
     this.currentLaborUnit = this.estimateViewModel.laborUnits as LaborUnits;
-    this.currentMeasuringUnit = Object.keys(MeasurementSystem).filter(
+    this.currentMeasuringUnit = this.MeasurementSystemKeys.filter(
       (key) => MeasurementSystem[key] === this.estimateViewModel.measurementSystem
     )[0];
     this.setControlValue('measurementUnits', this.currentMeasuringUnit);

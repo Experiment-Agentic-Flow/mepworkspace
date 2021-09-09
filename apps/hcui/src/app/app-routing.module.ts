@@ -56,6 +56,7 @@ import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feat
 import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
+import { DistributorManagementComponent } from '@hcworkspace/shared/distributor-management/feature';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -203,6 +204,15 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       myContentGuard: { redirectTo: 'estimates' },
+      menuType: MenuType.Home,
+    },
+  },
+  {
+    path: 'mydistributors',
+    component: DistributorManagementComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      featureFlagGuard: { name: 'CX_Distributor_Management', redirectTo: 'estimates' },
       menuType: MenuType.Home,
     },
   },
@@ -389,7 +399,16 @@ const appRoutes: Routes = [
     path: 'settings',
     loadChildren: () =>
       import('@hcworkspace/shared/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
-    data: { featureFlagGuard: { name: 'TruEst_LC_Settings', redirectTo: 'estimates' } },
+      data: {
+        featureFlagGuard: { name: 'TruEst_LC_Settings', redirectTo: 'estimates' },
+        topBarElements: <TopBarElements>{
+          isGainsightIconHidden: false,
+          isSettingsCogHidden: false,
+          isMenuIconAndEstimateNameHidden: true,
+          isUserSettingsHidden: false,
+          isEstimateIconLinkActive: true,
+        }
+      },
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
   },
   {

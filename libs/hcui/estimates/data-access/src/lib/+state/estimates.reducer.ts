@@ -77,6 +77,14 @@ export function estimatesReducer(
       break;
     }
 
+    case EstimatesActionTypes.EstimatesUpdated: {
+      state = {
+        ...state,
+        estimateList: action.updatedEstimates,
+      };
+      break;
+    }
+
     case EstimatesActionTypes.EstimateFirstDrawingLoaded: {
       const index = state.estimateList.findIndex((estimate) => estimate.id === action.drawing.estimateId);
       const estimateList = [...state.estimateList];

@@ -64,6 +64,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   featureServerSideCalculations$: Observable<boolean>;
   lcFeatures$: Observable<boolean>;
   isCustomizeAssemblyEnabled$: Observable<boolean>;
+  isFeatureProWbsEnabled$: Observable<boolean>;
 
   isCustomItemSpinnerVisible$: Observable<any> = this.estimateLineItemService.isCustomItemSpinnerVisible$;
   isCustomItemSubmitted$: Observable<any> = this.estimateLineItemService.isCustomItemSubmitted$;
@@ -167,6 +168,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
     this.isCustomizeAssemblyEnabled$ = this.licenseFacade.featureCustomizeAssembly$;
+    this.isFeatureProWbsEnabled$ = this.licenseFacade.featureProWBS$;
   }
 
   public setScale(scale, activeDrawing): void {
