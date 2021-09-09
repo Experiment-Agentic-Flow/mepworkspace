@@ -1,4 +1,3 @@
-import { BehaviorSubject, combineLatest } from 'rxjs'
 import { Injectable } from '@angular/core'
 import { Catalog } from '@hcworkspace/data-models/estimate-models'
 import {
@@ -13,35 +12,31 @@ import { createColumnOptions, createCustomRule, createRangeRule, MEPColumnOption
 import { TranslocoService } from '@ngneat/transloco'
 import { filter, take } from 'rxjs/operators'
 import { StateService } from '../../../application-services/state.service'
+import { combineLatest } from 'rxjs'
 
-@Injectable({
-  providedIn: 'root',
-})
-export class TakeoffAuditTrailGridColumnDefinition{
-  workBreakdownExtendedColumns: BehaviorSubject<MEPColumnOptions[]> = new BehaviorSubject([]);
+
+@Injectable()
+export class TakeoffAuditTrailGridColumnDefinition {
+  workBreakdownExtendedColumns: MEPColumnOptions[] = [];
 
   constructor(private translocoService: TranslocoService, private stateService: StateService) {
-    combineLatest([
-      this.stateService.isFeatureProWbsEnabled$,
-      this.stateService.estimateWbsReferenceTrees$])
-      .pipe(
-        filter(([isFeatureProWbsEnabled, wbsTrees]) => isFeatureProWbsEnabled && wbsTrees && wbsTrees.length > 0)
-      ).subscribe(([_, wbsTrees]) => {
-        const wbsColumnsList: MEPColumnOptions[] = [];
-        wbsTrees.forEach(tree => {
-          const workBreakdownColumn = createColumnOptions({
-            dataField: tree.name.toLowerCase(),
-            caption: tree.name
-          })
-          wbsColumnsList.push(workBreakdownColumn)
-        })
-        this.workBreakdownExtendedColumns.next(wbsColumnsList);
+    combineLatest([this.stateService.isFeatureProWbsEnabled$, this.stateService.estimateWbsReferenceTrees$])
+      .pipe(filter(([isFeatureProWbsEnabled, wbsTrees]) => isFeatureProWbsEnabled && wbsTrees && wbsTrees.length > 0))
+      .subscribe(([_, wbsTrees]) => {
+        this.workBreakdownExtendedColumns = wbsTrees.map((tree) => {
+          return createColumnOptions({
+            dataField: tree.name === 'Work Breakdown' ? 'workBreakdown1' : tree.name.toLowerCase(),
+            caption: tree.name,
+          });
+        });
       });
-    this.stateService.isFeatureProWbsEnabled$.pipe(take(1)).subscribe(isFeatureProWbsEnabled =>
-      this.workBreakdown.visible = !isFeatureProWbsEnabled
-    );
+    
+    // when isFeatureProWbsEnabled: hide the existing WBS column used for Base to avoid duplication
+    this.stateService.isFeatureProWbsEnabled$
+      .pipe(take(1))
+      .subscribe((isFeatureProWbsEnabled) => (this.workBreakdown.visible = !isFeatureProWbsEnabled));
   }
-  
+
   source = createColumnOptions({
     dataField: 'catalog',
     caption: this.translocoService.translate('estimateTakeoff.grid.source'),
@@ -83,7 +78,7 @@ export class TakeoffAuditTrailGridColumnDefinition{
     allowEditing: true,
     allowSorting: false,
     allowFiltering: true,
-  })
+  });
 
   size = createColumnOptions({
     dataField: 'sizeString',
@@ -218,5 +213,4 @@ export class TakeoffAuditTrailGridColumnDefinition{
       ? [['Catalog', '=', Catalog.Custom], 'and', ['IsAssembly', '=', value === Catalog.CustomAssembly]]
       : ['Catalog', '=', value];
   }
-
 }

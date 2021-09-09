@@ -6,11 +6,8 @@ import { TakeoffAuditTrailGridNaElectricalConfig } from './takeoff-audit-trail-g
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridSwissConfig } from './takeoff-audit-trail-grid-swiss.config';
 import { TakeoffAuditTrailGridUkConfig } from './takeoff-audit-trail-grid-uk.config';
-import { cloneDeep } from 'lodash';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class TakeoffAuditTrailGridConfigFactory {
   constructor(
     private gridConfigNAMechancial: TakeoffAuditTrailGridNaMechanicalConfig,
@@ -28,11 +25,7 @@ export class TakeoffAuditTrailGridConfigFactory {
       case ContentViewType.UK:
         return this.gridConfigUK.options;
       case ContentViewType.Swiss:
-        {
-          const options = cloneDeep(this.gridConfigSwiss.options);
-          options.columns = this.gridConfigSwiss.getGridColumns();
-          return options;
-        }
+        return this.gridConfigSwiss.options;
     }
   };
 

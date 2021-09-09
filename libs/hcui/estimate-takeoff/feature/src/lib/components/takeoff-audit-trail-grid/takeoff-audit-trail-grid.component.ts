@@ -26,12 +26,25 @@ import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/utils-common';
 import { BehaviorSubject } from 'rxjs';
 import { CatalogTranslated, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
+import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
+import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-trail-grid-swiss.config';
+import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
+import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
   templateUrl: './takeoff-audit-trail-grid.component.html',
   styleUrls: ['./takeoff-audit-trail-grid.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [
+    TakeoffAuditTrailGridConfigFactory,
+    TakeoffAuditTrailGridNaMechanicalConfig,
+    TakeoffAuditTrailGridNaElectricalConfig,
+    TakeoffAuditTrailGridSwissConfig,
+    TakeoffAuditTrailGridUkConfig,
+    TakeoffAuditTrailGridColumnDefinition,
+  ],
 })
 export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterViewInit {
   isAlive = true;
@@ -269,7 +282,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   duplicateSelectedRow() {
     this.duplicateSelectedRowClicked.emit(this.selectedRows.value[0]);
   }
-  
+
   openAttachmentsPanel() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
