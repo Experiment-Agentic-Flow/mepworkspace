@@ -66,6 +66,9 @@ export enum DrawingsActionTypes {
 
   EditDrawingStatus = '[Drawings] Edit Drawing Status',
   EditDrawingStatusError = '[Drawings] Edit Drawing Status Error',
+
+  RefreshDrawings = '[Drawings] Refresh Drawings',
+  RefreshDrawingsSuccess = '[Drawings] Refresh Drawings Success'
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -291,6 +294,17 @@ export class ClearSelectedDrawingIds implements Action {
   constructor() {}
 }
 
+export class RefreshDrawings implements Action {
+  readonly type = DrawingsActionTypes.RefreshDrawings;
+  constructor(public estimateId: string) {}
+}
+
+export class RefreshDrawingsSuccess implements Action {
+  readonly type = DrawingsActionTypes.RefreshDrawingsSuccess;
+  constructor(public payload: Drawing[]) {}
+}
+
+
 export type DrawingsAction =
   EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | ConvertDrawing | ConvertDrawingError | ConvertDrawingSuccess
@@ -309,7 +323,8 @@ export type DrawingsAction =
   | RequestUploadDrawingBatch | RequestUploadDrawingBatchError
   | UploadDrawing | UploadDrawingError | UploadDrawingSuccess
   | QueryUploadedDrawings | QueryUploadedDrawingsError | QueryUploadedDrawingsSuccess
-  | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError | SelectDrawingIds | ClearSelectedDrawingIds;
+  | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError | SelectDrawingIds | ClearSelectedDrawingIds
+  | RefreshDrawings | RefreshDrawingsSuccess;
 
 export const fromDrawingsActions = {
   LoadDrawings,
