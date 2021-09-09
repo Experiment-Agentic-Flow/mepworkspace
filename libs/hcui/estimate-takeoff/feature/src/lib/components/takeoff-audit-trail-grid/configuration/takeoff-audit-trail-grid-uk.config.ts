@@ -8,9 +8,8 @@ import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-gri
 /**
  * Wrapper class to inject the underlying grid view configuration
  **/
-@Injectable({
-  providedIn: 'root',
-})
+
+ @Injectable()
 export class TakeoffAuditTrailGridUkConfig {
   options: MEPGridOptions;
 
@@ -34,7 +33,7 @@ export class TakeoffAuditTrailGridUkConfig {
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
       this.columnDefinitions.workBreakdown,
-      ...this.columnDefinitions.workBreakdownExtendedColumns.value,
+      ...this.columnDefinitions.workBreakdownExtendedColumns,
       this.columnDefinitions.drawing,
       this.columnDefinitions.quantity,
       this.columnDefinitions.attachments,
