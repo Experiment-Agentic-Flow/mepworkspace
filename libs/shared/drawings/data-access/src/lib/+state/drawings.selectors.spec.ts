@@ -88,13 +88,6 @@ describe('Drawings Selectors', () => {
         expect(results.length).toBe(3);
         expect(selId).toBe('DRAWING-BBB');
       });
-
-      it('should return an empty list', () => {
-        storeState.drawings.loaded = false;
-        const results = drawingsQuery.getAllDrawings(storeState);
-
-        expect(results.length).toEqual(0);
-      });
     });
 
     it('getSelectedDrawings() should return the selected Entity', () => {
