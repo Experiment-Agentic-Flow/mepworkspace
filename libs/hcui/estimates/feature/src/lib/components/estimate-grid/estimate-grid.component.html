@@ -1,4 +1,4 @@
-<div id="estimateViewContainer" class="estimate-view-container" *transloco="let t; read: 'estimates'">
+<div id="estimateViewContainer" fxFlexFill fxLayout="column" class="estimate-view-container" *transloco="let t; read: 'estimates'">
   <div id="createEstimateControl">
     <mep-manage-estimate
       (close)="onClosePopup()"
@@ -8,7 +8,7 @@
     ></mep-manage-estimate>
   </div>
 
-  <div id="estimateGridContainer"  *ngIf="hasEstimates; else showNoItems">
+  <div fxFlexFill id="estimateGridContainer"  *ngIf="hasEstimates; else showNoItems">
     <div class="estimate-grid-container mep-grid mep-grid-list">
       <mep-grid id="estimateGrid" [gridOptions]="gridOptions"> </mep-grid>
     </div>
@@ -30,5 +30,8 @@
       </div>
     </div>
   </ng-template>
+
+  <div fxFlex="1px" fxLayoutAlign="end center">
+  </div>
 
 </div>
