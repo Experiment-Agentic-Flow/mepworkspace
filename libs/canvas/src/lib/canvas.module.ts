@@ -24,6 +24,7 @@ import {
   DxTooltipModule,
   DxContextMenuModule
 } from 'devextreme-angular';
+import { AngularSvgIconModule } from 'angular-svg-icon';
 import { FormsModule } from '@angular/forms';
 import { ToolsService } from './services/tools.service';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -47,6 +48,7 @@ import { NgxResizeObserverModule } from 'ngx-resize-observer';
     DxContextMenuModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
+    AngularSvgIconModule,
     EstimateModelsModule,
     NgxResizeObserverModule
   ],

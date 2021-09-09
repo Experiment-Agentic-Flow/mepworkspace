@@ -11,6 +11,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { ToolsProvider } from './tools.provider';
 
 describe('ToolsService', () => {
   const translocoServiceStub: TranslocoService = <any>{
@@ -28,6 +29,7 @@ describe('ToolsService', () => {
     enableLengthTool$: of(true),
   };
 
+  let toolsProvider: ToolsProvider;
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -37,6 +39,8 @@ describe('ToolsService', () => {
         { provide: StateService, useFactory: () => stateService },
       ],
     });
+
+    toolsProvider = TestBed.inject(ToolsProvider);
   });
 
   it('should be created', inject([ToolsService], (service: ToolsService) => {
@@ -204,57 +208,104 @@ describe('ToolsService', () => {
     expect(result).toEqual(expected);
   });
 
-  describe('getCanvasTools()', () => {
-    [
-      { featureTool: 'enableDimensionTool$', tool: AnnotationsConstants.GROUP_TYPE.dimensionLine },
-      { featureTool: 'enableHighlighterTool$', tool: AnnotationsConstants.GROUP_TYPE.highlighterLine },
-      { featureTool: 'enableHighlighterTool$', tool: AnnotationsConstants.GROUP_TYPE.highlighter },
-      { featureTool: 'enableRectangularWorkspaceTool$', tool: AnnotationsConstants.GROUP_TYPE.rectangleWorkspace },
-      { featureTool: 'enablePolygonWorkspaceTool$', tool: AnnotationsConstants.GROUP_TYPE.polygonWorkspaceCircle },
-      { featureTool: 'enableManualCountTool$', tool: AnnotationsConstants.GROUP_TYPE.pointGroup },
-      { featureTool: 'enableLengthTool$', tool: AnnotationsConstants.GROUP_TYPE.connectedLine },
-    ].forEach((testCase) => {
-      it(`should not contains the tool = '${testCase.tool}' when ${testCase.featureTool} =  false`, () => {
-        stateService[testCase.featureTool] = of(false);
-        const toolsService: ToolsService = TestBed.inject(ToolsService);
+  describe('getNavigationTools()', () => {
+    it('should return all navigation tools', () => {
+      const tools = TestBed.inject(ToolsService).getNavigationTools();
 
-        const result = toolsService.getCanvasTools();
+      expect(tools).toEqual([
+        toolsProvider.pan,
+        toolsProvider.zoomIn,
+        toolsProvider.zoomOut,
+      ]);
+    });
+  });
 
-        if (
-          testCase.tool === AnnotationsConstants.GROUP_TYPE.highlighter ||
-          testCase.tool === AnnotationsConstants.GROUP_TYPE.highlighterLine
-        ) {
-          expect(result.length).toEqual(15);
-        } else {
-          expect(result.length).toEqual(16);
-        }
+  describe('getNonTakeoffTools()', () => {
+    it('should return all non takeoff tools if all features are enabled', () => {
+      stateService.enableDimensionTool$ = of(true);
+      stateService.enableHighlighterTool$ = of(true);
 
-        stateService[testCase.featureTool] = of(true);
-      });
+      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
+
+      expect(tools).toEqual([
+        toolsProvider.polygon,
+        toolsProvider.rectangle,
+        toolsProvider.circle,
+        toolsProvider.stickyNote,
+        toolsProvider.highlighterLine,
+        toolsProvider.highlighter,
+        toolsProvider.dimensionLine,
+      ]);
     });
 
-    describe('rectangular workspace', () => {
-      it('should define a style label', () => {
-        stateService.enableRectangularWorkspaceTool$ = of(true);
-        const toolsService: ToolsService = TestBed.inject(ToolsService);
-
-        const tools = toolsService.getCanvasTools();
-        const tool = tools.find((x) => x.tool?.name === 'rectangleWorkspace');
-
-        expect(tool.tool.style.label).toBeTruthy();
-      });
+    it('should not include dimension if not enabled', () => {
+      stateService.enableDimensionTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
+      expect(tools).not.toContain(toolsProvider.dimensionLine);
     });
 
-    describe('polygon workspace', () => {
-      it('should define a style label', () => {
-        stateService.enablePolygonWorkspaceTool$ = of(true);
-        const toolsService: ToolsService = TestBed.inject(ToolsService);
+    it('should not include highlighter if not enabled', () => {
+      stateService.enableHighlighterTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
+      expect(tools).not.toContain(toolsProvider.highlighter);
+    });
 
-        const tools = toolsService.getCanvasTools();
-        const tool = tools.find((x) => x.tool?.name === 'polygonWorkspace');
+    it('should not include highlighter line if not enabled', () => {
+      stateService.enableHighlighterTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
+      expect(tools).not.toContain(toolsProvider.highlighterLine);
+    });
+  });
 
-        expect(tool.tool.style.label).toBeTruthy();
-      });
+  describe('getWorkspaceTools()', () => {
+    it('should return all workspace tools if all features are enabled', () => {
+      stateService.enableRectangularWorkspaceTool$ = of(true);
+      stateService.enablePolygonWorkspaceTool$ = of(true);
+
+      const tools = TestBed.inject(ToolsService).getWorkspaceTools();
+
+      expect(tools).toEqual([
+        toolsProvider.rectangleWorkspace,
+        toolsProvider.polygonWorkspace,
+      ]);
+    });
+
+    it('should not include rectangle workspace if not enabled', () => {
+      stateService.enableRectangularWorkspaceTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getWorkspaceTools();
+      expect(tools).not.toContain(toolsProvider.rectangleWorkspace);
+    });
+
+    it('should not include polygon workspace if not enabled', () => {
+      stateService.enablePolygonWorkspaceTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getWorkspaceTools();
+      expect(tools).not.toContain(toolsProvider.polygonWorkspace);
+    });
+  });
+
+  describe('getTakeoffTools()', () => {
+    it('should return all takeoff tools if all features are enabled', () => {
+      stateService.enableManualCountTool$ = of(true);
+      stateService.enableLengthTool$ = of(true);
+
+      const tools = TestBed.inject(ToolsService).getTakeoffTools();
+
+      expect(tools).toEqual([
+        toolsProvider.pointGroup,
+        toolsProvider.connectedLine,
+      ]);
+    });
+
+    it('should not include manual count if not enabled', () => {
+      stateService.enableManualCountTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getTakeoffTools();
+      expect(tools).not.toContain(toolsProvider.pointGroup);
+    });
+
+    it('should not include length if not enabled', () => {
+      stateService.enableLengthTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getTakeoffTools();
+      expect(tools).not.toContain(toolsProvider.connectedLine);
     });
   });
 });
