@@ -101,8 +101,18 @@
             [multiple]="false"
             [clearable]="false"
             [searchable]="false"
+            (change)="onLabourUnitChanged()"
           >
           </ng-select>
+          <div>
+            <label *ngIf="!isMCAAValid" class="theme-input-error-message">
+              {{ t('estimates.mcaaNotSetOrExpiredPart1') }}
+              <a class="theme-input-error-message mcaaLink" routerLink="/mcaaauthentication">{{
+                t('estimates.mcaaNotSetOrExpiredPart2')
+              }}</a>
+              {{ t('estimates.mcaaNotSetOrExpiredPart3') }}
+            </label>
+          </div>
         </div>
 
         <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
