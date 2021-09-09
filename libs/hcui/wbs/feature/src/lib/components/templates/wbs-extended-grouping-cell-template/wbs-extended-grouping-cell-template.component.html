@@ -1,0 +1,14 @@
+<div
+  *dxTemplate="let cell of 'customGroupCellTemplate'"
+  [attr.data-test-group-header]="cell.column.dataField"
+  [attr.data-test-group-value]="cell.key"
+  style="position: relative"
+>
+  <p
+    class="vertical-center"
+    [style.background]="cell.data.collapsedItems ? cell.data.collapsedItems[0].color : cell.data.items[0].color"
+  ></p>
+  <div class="vertical-center" style="margin-left: 20px">
+    {{ getTreeName(cell) }}
+  </div>
+</div>

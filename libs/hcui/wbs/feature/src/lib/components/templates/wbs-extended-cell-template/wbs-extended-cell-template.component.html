@@ -1,0 +1,11 @@
+<div
+  class="workbreakdownProDisplaytemplate"
+  *dxTemplate="let cell of 'workBreakdownProTemplate'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+>
+  <div style="padding-left: 10px">
+    {{ cell.data.nodeName }}
+    <i *ngIf="cell.data.selected" class="ticons ticons-check checkmarkIcon"></i>
+  </div>
+</div>
