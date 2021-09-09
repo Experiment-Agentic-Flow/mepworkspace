@@ -1,6 +1,6 @@
 import { estimatesQuery } from './estimates.selectors';
 import { Currency } from '@hcworkspace/utils-common';
-import { DiscriminatorIndustry, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem, Estimate, draft, LaborUnits } from '../models';
 
 describe('Estimates Selectors', () => {
@@ -20,6 +20,7 @@ describe('Estimates Selectors', () => {
       estimatorName: string,
       dueDate: Date,
       isPricingLoaded: boolean = undefined,
+      workBreakdownTreeList: WorkBreakdownTree[] = [],
       physicalDrawings: PhysicalDrawing[] = []
     ): Estimate => ({
       id,
@@ -41,6 +42,7 @@ describe('Estimates Selectors', () => {
       industry: DiscriminatorIndustry.Mechanical,
       status: draft,
       contentLanguage: 'en',
+      workBreakdownTreeList: workBreakdownTreeList
     });
 
     storeState = {
@@ -67,6 +69,9 @@ describe('Estimates Selectors', () => {
             'estimatorname',
             new Date(),
             false,
+            [
+              <WorkBreakdownTree>{ id: 'treeId', name: 'WorkBreakdown', color: 'red'}
+            ],
             <any>[
               { id: 'drawing1', name: 'name-drawing1' },
               { id: 'drawing2', name: 'name-drawing2' },
@@ -377,6 +382,32 @@ describe('Estimates Selectors', () => {
       const result = estimatesQuery.getActionResultState(storeState);
 
       expect(result).toBe(false);
+    });
+  });
+
+  describe('getWbsTreeList()', () => {
+    it('should return the list of wbs tree, for each estimate', () => {
+      storeState.estimates.selectedId = 'PRODUCT-BBB';
+      const result = estimatesQuery.getWbsTreeList(storeState);
+
+      expect(result).toEqual([
+        <WorkBreakdownTree>{
+          color: 'red',
+          id: 'treeId',
+          name: 'WorkBreakdown',
+        },
+      ]);
+    });
+
+    it('should return an empty list if the estimate is not loaded', () => {
+      const updatedState = {
+        estimates: {
+          loaded: false,
+        },
+      };
+
+      const result = estimatesQuery.getWbsTreeList(updatedState);
+      expect(result).toEqual([]);
     });
   });
 });

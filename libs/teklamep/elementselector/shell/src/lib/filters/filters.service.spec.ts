@@ -7,9 +7,15 @@ import { FiltersService } from './filters.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 
-import { ductCategories, pipeCategories, shapes } from '@hcworkspace/teklamep/elementselector/util';
+import {
+  ductCategories,
+  pipeCategories,
+  RectangularShape,
+  RoundShape,
+  shapesFittingsKeys,
+} from '@hcworkspace/teklamep/elementselector/util';
 
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { Discipline, OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 describe('FiltersService', () => {
   let service: FiltersService;
@@ -41,21 +47,33 @@ describe('FiltersService', () => {
 
   using
     .cases(
-      ['forflowpaths', 'Piping', { id: 'Round', name: 'Round' }, 'flowpath', Array.from(pipeCategories.keys())],
-      ['forflowpaths', 'Ventilation', { id: 'Round', name: 'Round' }, 'flowpath', Array.from(pipeCategories.keys())],
       [
-        'forflowpaths',
-        'Ventilation',
-        { id: 'Rectangular', name: 'Rectangular' },
+        OpenMode.ForFlowpaths,
+        Discipline.Piping,
+        { id: RoundShape, name: RoundShape },
+        'flowpath',
+        Array.from(pipeCategories.keys()),
+      ],
+      [
+        OpenMode.ForFlowpaths,
+        Discipline.Ventilation,
+        { id: RoundShape, name: RoundShape },
+        'flowpath',
+        Array.from(pipeCategories.keys()),
+      ],
+      [
+        OpenMode.ForFlowpaths,
+        Discipline.Ventilation,
+        { id: RectangularShape, name: RectangularShape },
         'flowpathrect',
         Array.from(ductCategories.keys()),
       ],
       [
         null,
-        'Ventilation',
-        { id: 'Rectangular', name: 'Rectangular' },
+        Discipline.Ventilation,
+        { id: RectangularShape, name: RectangularShape },
         'bendrect',
-        Array.from(shapes.get('Rectangular')),
+        Array.from(shapesFittingsKeys.get(RectangularShape)),
       ]
     )
     .it('load categories', (openMode, discipline, shape, fitting, expectedCategories) => {

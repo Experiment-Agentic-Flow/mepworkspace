@@ -38,3 +38,5 @@ export const getValidSelection = createSelector(getHangersState, (state: Hangers
 export const getSpinnerLabel = createSelector(getHangersState, (state: HangersState) => state.spinnerLabel);
 
 export const getSpinnerVisible = createSelector(getHangersState, (state: HangersState) => state.spinnerVisible);
+
+export const getWarningVisible = createSelector(getHangersState, (state: HangersState) => state.warningVisible);

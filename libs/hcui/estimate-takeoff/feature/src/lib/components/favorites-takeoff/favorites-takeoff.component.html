@@ -14,6 +14,7 @@
     [wbsNodes]="wbsNodes$ | async"
     [selectedWbsNode]="selectedWbsNode$ | async"
     [featureWbs]="featureWbs"
+    [isFeatureProWbsEnabled]="isFeatureProWbsEnabled$ | async"
     [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 133px)' : 'calc(100% - 143px)'"
     [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
     [isServerSideCalculationsEnabled]="isServerSideCalculationsFeatureFlagEnabled$ | async"
@@ -34,6 +35,7 @@
   ></mep-takeoff-add-item>
 
   <mep-manage-work-breakdowns
+    *ngIf="!(isFeatureProWbsEnabled$ | async)"
     class="manage-work-breakdowns"
     [isSliderOpened]="isManageWbsSliderOpened$ | async"
     [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
@@ -44,4 +46,12 @@
     *ngIf="isAssemblyItemSearchActive"
     (closeAssemblyItemSearch)="closeAssemblyItemSearch()"
   ></mep-takeoff-assembly-item-search>
+
+  <mep-manage-extended-wbs
+    *ngIf="isFeatureProWbsEnabled$ | async"
+    class="manage-extended-wbs"
+    [isSliderOpened]="isManageWbsSliderOpened$ | async"
+    [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
+    [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 85px)' : 'calc(100% - 95px)'"
+  ></mep-manage-extended-wbs>
 </div>
