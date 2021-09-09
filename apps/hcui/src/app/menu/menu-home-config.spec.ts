@@ -1,9 +1,7 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { TRANSLOCO_NUMBER_TRANSFORMER } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { Menu } from './menu';
+import { of } from 'rxjs';
 import { MenuDefinition } from './menu-definition';
 import { MenuHomeConfig } from './menu-home-config';
 
