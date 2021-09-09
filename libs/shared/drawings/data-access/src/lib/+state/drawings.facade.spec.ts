@@ -1,5 +1,5 @@
 import { DrawingsFacade } from './drawings.facade';
-import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing, EditDrawingOrder, LoadDrawingScales, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingScale, SelectDrawingScale, SetCalibratedDrawingScale, SaveCalibratedDrawingScale, SelectDrawingIds, ClearSelectedDrawingIds, RequestUploadDrawingBatch, QueryUploadedDrawings, EditDrawingStatus } from './drawings.actions';
+import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing, EditDrawingOrder, LoadDrawingScales, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingScale, SelectDrawingScale, SetCalibratedDrawingScale, SaveCalibratedDrawingScale, SelectDrawingIds, ClearSelectedDrawingIds, RequestUploadDrawingBatch, QueryUploadedDrawings, EditDrawingStatus, getDrawingsWithAnnotations } from './drawings.actions';
 import { Drawing } from '../models/drawing-model';
 import { of, EMPTY } from 'rxjs';
 import { Store, StoreModule } from '@ngrx/store';
@@ -387,5 +387,14 @@ describe('DrawingsFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(new QueryUploadedDrawings(conversionId, estimateId));
     });
   });
-
+ 
+  describe('getDrawingsWithAnnotations', () => {
+    it('should dispatch an action to load drawing Ids which has annotations', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      subject.getDrawingsWithAnnotations('estimateId');
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new getDrawingsWithAnnotations('estimateId'));
+    });
+  })
 });

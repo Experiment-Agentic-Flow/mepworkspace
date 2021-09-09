@@ -126,7 +126,4 @@ export class AnnotationsService {
     return this.httpClient.post( `${this.annotationsConfig.annotationsURI}/annotations/change-scale/${drawingId}`, scaleMultiplierRatio);
   }
 
-  getDrawingsWithAnnotations(estimateId: string) {
-    return this.httpClient.get(this.annotationsConfig.annotationsURI + '/annotations/drawinghasannotations/' + estimateId);
-  }
 }

@@ -21,7 +21,9 @@ describe('NewDrawingListComponent', () => {
     convertingDrawings$: of(),
     editDrawingName: () => { },
     editDrawingScale: () => { },
-    editDrawingStatus: () => { }
+    editDrawingStatus: () => { },
+    drawingsWithAnnotations$: of(),
+    getDrawingsWithAnnotations(estimateId: string) {},
   };
 
   const router: Router = <any>{
@@ -61,8 +63,6 @@ describe('NewDrawingListComponent', () => {
 
   const stateServiceStub = {
     userId$: of(),
-    drawingsWithAnnotations$: of(),
-    getDrawingsWithAnnotations(estimateId: string) {},
     updateAnnotationsScale() { },
     updateEstimateItemsScale() { }
   };
@@ -422,12 +422,11 @@ describe('NewDrawingListComponent', () => {
       const fixture = TestBed.createComponent(NewDrawingListComponent);
       const component = fixture.componentInstance;
 
-      const stateService = TestBed.inject(StateService);
-      const stateServiceSpy = spyOn(stateService, "getDrawingsWithAnnotations");
-      stateService.drawingsWithAnnotations$ = of(['drawing-id-1']);
+    
+    
+      drawingsFacade.drawingsWithAnnotations$ = of(['drawing-id-1']);
 
       component.ngOnInit();
-      expect(stateServiceSpy).toHaveBeenCalled();
       expect(component.gridOptions.dataSource[0].hasAnnotations).toBe(true);
       expect(component.gridOptions.dataSource[1].hasAnnotations).toBe(false);
     });
