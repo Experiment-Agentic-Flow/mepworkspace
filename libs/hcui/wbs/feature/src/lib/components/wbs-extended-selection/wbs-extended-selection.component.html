@@ -2,19 +2,19 @@
   <div class="wbs-section">
     <h3 class="wbs-title">{{ t('workBreakdownSection') }}</h3>
   </div>
-  <dx-drop-down-box
-    class="workBreakdownSelectionPro"
-    [(value)]="selectedNodesNames"
-    valueExpr="treeId"
-    displayExpr="nodeName"
-    [dataSource]="nodeDataSource"
-    [(opened)]="isDropDownOpened"
-    #workBreakdownSelectionPro
-    placeholder="{{ t('wbsExtendedPlaceholder') }}"
-    [showClearButton]="true"
-    (onValueChanged)="onDropDownBoxValueChanged($event)"
-    (onOpened)="onDropDownBoxOpened($event)"
-  >
-    <mep-grid [gridOptions]="gridOptions"> </mep-grid>
-  </dx-drop-down-box>
+  <div class="workBreakdownSelectionPro" #workBreakdownSelectionPro>
+    <dx-drop-down-box
+      [(value)]="selectedNodesNames"
+      valueExpr="treeId"
+      displayExpr="nodeName"
+      [dataSource]="nodeDataSource"
+      [(opened)]="isDropDownOpened"
+      placeholder="{{ t('wbsExtendedPlaceholder') }}"
+      [showClearButton]="true"
+      (onValueChanged)="onDropDownBoxValueChanged($event)"
+      (onOpened)="onDropDownBoxOpened($event)"
+    >
+      <mep-grid id="wbsExtendedGrid" [gridOptions]="gridOptions"> </mep-grid>
+    </dx-drop-down-box>
+  </div>
 </div>
