@@ -15,9 +15,9 @@ export class ProjectsFacade {
   allUserProjects$ = this.store.select(projectsQuery.getAllProjects);
   projectStatus$ = this.store.select(projectsQuery.getProjectStatus);
   selectedProjectId$ = this.store.select(projectsQuery.getSelectedProjectId);
-
-  loadCustomerProjects() {
-    this.store.dispatch(ProjectsActions.loadUserProjects());
+  
+  loadCustomerProjects(accountId: string) {
+    this.store.dispatch(ProjectsActions.loadUserProjects({accountId}));
   }
 
   setCustomersConnectLicenseId(accountId: string) {

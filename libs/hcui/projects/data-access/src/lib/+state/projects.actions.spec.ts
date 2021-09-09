@@ -1,9 +1,9 @@
 import * as fromProjects from './projects.actions';
-import { Project } from 'trimble-connect-sdk';
+import { ProjectModel, ProjectResponse } from '@hcworkspace/hcui/projects/model';
 
 describe('Projects Actions', () => {
   it('should return loadUserProjects action', () => {
-    expect(fromProjects.loadUserProjects().type).toBe(
+    expect(fromProjects.loadUserProjects({accountId: 'asdf'}).type).toBe(
       '[Projects] Load Customer Projects'
     );
   });
@@ -39,14 +39,14 @@ describe('Projects Actions', () => {
   });
 
   it('should return createProject action', () => {
-    const payload: Project = <any>{};
+    const payload: ProjectModel = <any>{};
     expect(fromProjects.createProject(payload).type).toBe(
       '[Projects] Create Project'
     );
   });
 
   it('should return createProjectSuccess action', () => {
-    const payload: Project = <any>{};
+    const payload: ProjectResponse = <any>{};
     expect(fromProjects.createProjectSuccess(payload).type).toBe(
       '[Projects] Create Project Success'
     );
@@ -59,14 +59,14 @@ describe('Projects Actions', () => {
   });
 
   it('should return editProject action', () => {
-    const payload: Project = <any>{};
+    const payload: ProjectModel = <any>{};
     expect(fromProjects.editProject(payload).type).toBe(
       '[Projects] Edit Project'
     );
   });
 
   it('should return editProjectSuccess action', () => {
-    const payload: Project = <any>{};
+    const payload: ProjectResponse = <any>{};
     expect(fromProjects.editProjectSuccess(payload).type).toBe(
       '[Projects] Edit Project Success'
     );
