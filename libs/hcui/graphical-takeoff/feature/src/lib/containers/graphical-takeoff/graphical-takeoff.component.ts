@@ -581,7 +581,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe((_) => {
         // New takeoff feature component
-        if (this.takeoffMode == TakeoffMode.ContentSearch) {
+        if (this.takeoffMode === TakeoffMode.ContentSearch) {
           this.stateService.cancelCurrentTakeoff();
           this.openBottomPanel();
         } else {
