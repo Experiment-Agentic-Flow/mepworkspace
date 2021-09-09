@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
 import { DataPersistence } from '@nrwl/angular';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Actions, createEffect, Effect, ofType } from '@ngrx/effects';
 import { EstimateDataService } from './../services/estimate-data.service';
 import { EstimateService } from '../services/estimate.service';
@@ -13,7 +13,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, of } from 'rxjs';
 import { map, mergeMap, mapTo, switchMap, catchError } from 'rxjs/operators';
 import {
-  LoadEstimates,
   EstimatesLoaded,
   EstimatesLoadError,
   EstimatesActionTypes,
@@ -40,26 +39,27 @@ import {
   RevertEditedEstimateLaborUnits,
   EstimatesAction,
 } from './estimates.actions';
-import { WorkBreakdownTree } from '../models';
 
 @Injectable()
 export class EstimatesEffects {
-  @Effect()
-  loadEstimates$ = this.dataPersistence.fetch(EstimatesActionTypes.LoadEstimates, {
-    run: (a: LoadEstimates, state: EstimatesState) => {
-      const service = a.isNewEstimatesFeatureEnabled ? this.estimateDataService : this.estimateService;
-      return service.getEstimates().pipe(
-        map((data) => {
-          return new EstimatesLoaded(data);
-        })
-      );
-    },
-    onError: (action: LoadEstimates, error) => {
-      console.error('Estimates Loaded Error', error);
-      this.apiErrorRaise(error, 'LoadEstimates');
-      return new EstimatesLoadError(error);
-    },
-  });
+  loadEstimates$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimatesActionTypes.LoadEstimates),
+      switchMap((payload) => {
+        const service = payload.isNewEstimatesFeatureEnabled ? this.estimateDataService : this.estimateService;
+        return service.getEstimates().pipe(
+          map((estimatesList) => {
+            return new EstimatesLoaded(estimatesList);
+          }),
+          catchError((error) => {
+            console.error('Estimates Loaded Error', error);
+            this.apiErrorRaise(error, 'LoadEstimates');
+            return of(new EstimatesLoadError(error));
+          })
+        );
+      })
+    )
+  );
 
   @Effect()
   loadThumbNails$ = this.dataPersistence.fetch(EstimatesActionTypes.FetchThumbNails, {

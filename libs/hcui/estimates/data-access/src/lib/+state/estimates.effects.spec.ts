@@ -1,6 +1,6 @@
 import { DataPersistence } from '@nrwl/angular';
-import { DiscriminatorIndustry, LaborUnits } from '@hcworkspace/data-models/estimate-models';
-import { DuplicateEstimateViewModel, Estimate, WorkBreakdownTree } from '../models';
+import { DiscriminatorIndustry, LaborUnits, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { DuplicateEstimateViewModel, Estimate } from '../models';
 import { EffectsModule } from '@ngrx/effects';
 import { EstimateDataService } from '../services/estimate-data.service';
 import { EstimateService } from '../services/estimate.service';
@@ -20,16 +20,12 @@ import { hot, cold } from '@nrwl/angular/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import {
   LoadEstimates,
-  EstimatesLoaded,
   EstimateCreated,
   CreateEstimate,
   EditEstimate,
   EstimateEdited,
   EstimatesLoadError,
   EstimateCreateError,
-  LoadEstimate,
-  LoadEstimateError,
-  LoadEstimateSuccess,
   FetchThumbNails,
   ThumbNailsLoaded,
   EditEstimateStatus,
@@ -42,6 +38,9 @@ import {
   LaborUnitsChanged,
   ChangeLaborSavingStatus,
   RevertEditedEstimateLaborUnits,
+  EstimatesLoaded,
+  LoadEstimate,
+  LoadEstimateSuccess,
 } from './estimates.actions';
 
 describe('EstimatesEffects', () => {
@@ -124,23 +123,6 @@ describe('EstimatesEffects', () => {
       });
     });
 
-    [
-      { service: EstimateService, isNewEstimatesFeatureEnabled: false },
-      { service: EstimateDataService, isNewEstimatesFeatureEnabled: true },
-    ].forEach((testData) => {
-      it('should emit a EstimatesLoaded action after success retrieving estimates', () => {
-        const serviceStub = TestBed.inject(testData.service as Type<EstimateService | EstimateDataService>);
-        const data = [{ id: 'estimate-1' }, { id: 'estimate-2' }];
-        const createdEstimateResponse = cold('a', { a: data });
-
-        spyOn(serviceStub, 'getEstimates').and.returnValue(createdEstimateResponse);
-
-        actions$ = hot('-a', { a: new LoadEstimates(testData.isNewEstimatesFeatureEnabled) });
-
-        expect(subject.loadEstimates$).toBeObservable(hot('-a', { a: new EstimatesLoaded(<any>data) }));
-      });
-    });
-
     it('should emit a LoadEstimateSuccess action with the payload of the retrieved estimate that includes the drawing thumbnail Uri', () => {
       const estimateServiceStub = TestBed.inject(EstimateService);
       estimateServiceStub.getEstimate = () => cold('-a|', { a: { id: 'estimate-1' } });
@@ -157,6 +139,32 @@ describe('EstimatesEffects', () => {
           }),
         })
       );
+    });
+
+    [
+      { service: EstimateService, isNewEstimatesFeatureEnabled: false },
+      { service: EstimateDataService, isNewEstimatesFeatureEnabled: true },
+    ].forEach((testData) => {
+      it('should emit an EstimatesLoaded action after success retrieving estimates', () => {
+        const estimateResponse = of([
+          <any>{
+            id: 'estimate-1',
+            industry: DiscriminatorIndustry.Mechanical,
+            region: 'UK',
+            workBreakdownTreeList: [],
+          },
+        ]);
+
+        const createdEstimateResponse = cold('a', { a: estimateResponse });
+
+        const serviceStub = TestBed.inject(testData.service as Type<EstimateService | EstimateDataService>);
+        const serviceSpy = spyOn(serviceStub, 'getEstimates').and.returnValue(createdEstimateResponse);
+
+        actions$ = hot('-a', { a: new LoadEstimates(testData.isNewEstimatesFeatureEnabled) });
+
+        expect(subject.loadEstimates$).toBeObservable(hot('-a', { a: new EstimatesLoaded(<any>estimateResponse) }));
+        expect(serviceSpy).toHaveBeenCalled();
+      });
     });
 
     [

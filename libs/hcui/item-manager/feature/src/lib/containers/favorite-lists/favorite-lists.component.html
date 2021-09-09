@@ -14,7 +14,7 @@
 
 <dx-popup #ItemManagerModal [width]="295" [height]="modalHeight" 
     [showTitle]="false" [dragEnabled]="false" [shading]="true"
-    [closeOnOutsideClick]="true" class="favourite-dx-popup" [showCloseButton]="true"
+    [closeOnOutsideClick]="false" class="favourite-dx-popup" [showCloseButton]="true"
     [visible]="modalParameters" (onHidden)="onModalHidden($event)"
 >
   <div *dxTemplate="let data of 'content'">
