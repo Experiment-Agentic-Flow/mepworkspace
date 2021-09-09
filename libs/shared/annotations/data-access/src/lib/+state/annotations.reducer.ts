@@ -37,7 +37,7 @@ export interface AnnotationsState {
   isCanvasRefreshEnabled: boolean;
   activeCommand?: CanvasCommand;
   isAnnotationScaleUpdated: boolean;
-  drawingIdsHasAnnotations: string[];
+  drawingsWithAnnotations: string[];
 }
 
 export const initialState: AnnotationsState = {
@@ -51,7 +51,7 @@ export const initialState: AnnotationsState = {
   isCanvasRefreshEnabled: true,
   activeCommand: null,
   isAnnotationScaleUpdated: false,
-  drawingIdsHasAnnotations: []
+  drawingsWithAnnotations: []
 };
 
 export interface AnnotationsPartialState {
@@ -102,7 +102,7 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
     case getDrawingsWithAnnotationsSuccess.type: {
       state = {
         ...state,
-        drawingIdsHasAnnotations: action.payload
+        drawingsWithAnnotations: action.payload
       };
       break;
     }

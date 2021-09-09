@@ -11,7 +11,7 @@ export class SharedDrawingsStateService extends StateService {
   enableMultiSelection$: Observable<boolean> = of(true);
   enableReordering$: Observable<boolean> = of(true);
   enableNewScales$: Observable<boolean> = of(true);
-  drawingIdsHasAnnotations$: Observable<string[]>;
+  drawingsWithAnnotations$: Observable<string[]>;
 
   userId$: Observable<string>;
 
@@ -22,7 +22,7 @@ export class SharedDrawingsStateService extends StateService {
   ) {
     super();
     this.userId$ = this.mepAuthenticateFacade.userId$;
-    this.drawingIdsHasAnnotations$ = this.annotationsFacade.drawingIdsHasAnnotations$;
+    this.drawingsWithAnnotations$ = this.annotationsFacade.drawingsWithAnnotations$;
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
