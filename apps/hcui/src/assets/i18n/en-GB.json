@@ -851,7 +851,8 @@
       "duplicateItem": "Duplicate Item",
       "quantity": "Quantity",
       "quantityPlaceholder": "Enter Quantity",
-      "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999"
+      "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
+      "drawing": "Drawing"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
@@ -1725,6 +1726,7 @@
     "subContractors": "Sub-contractors",
     "finalPricing": "Final Pricing",
     "myContent": "My Content",
+    "myDistributors": "My Distributors",
     "contacts": "Contacts",
     "sites": "Sites",
     "attachments": "Attachments",
