@@ -168,6 +168,20 @@ describe('Service: MenuDefinition', () => {
     expect(data.id).toEqual('menuMycontent');
   });
 
+  it(`should provide the myDistributors menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.myDistributors();
+    expect(data.link).toEqual('/mydistributors');
+    expect(data.icon).toEqual('icon-mydistributors.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuMyDistributors');
+  });
+
   it(`should provide the sites menu item`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
