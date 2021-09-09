@@ -320,14 +320,14 @@ describe('EstimateTakeoffStateService', () => {
     expect(service.alive).toEqual(false);
   });
 
-  it('should return isfeatureProWbsEnabled$ from LicenseFacade', () => {
+  it('should return isFeatureProWbsEnabled$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     spyOnProperty(licenseFacade, 'featureProWBS$').and.returnValue(of(true));
 
     const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
     const emit = [];
-    subject.isfeatureProWbsEnabled$.subscribe((result) => emit.push(result));
+    subject.isFeatureProWbsEnabled$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
   });

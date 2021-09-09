@@ -88,8 +88,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   private createGridOptions() {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = false;
-    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
-    this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.onRowDblClick = this.onRowDblClick;
