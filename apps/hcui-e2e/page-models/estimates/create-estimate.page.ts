@@ -37,9 +37,7 @@ export class CreateEstimatePage {
 
   ErrorMessages = element.all(by.css('.dx-validationsummary-item-content'));
 
-  BidDateCombobox = element(by.css('.dx-date-box'))
-    .element(by.css('.dx-texteditor-input-container'))
-    .element(by.tagName('input'));
+  BidDateCombobox = element(by.id('submitDate'));
   CancelButton = element(by.id('btnCancelNewEstimate')).element(by.css('.dx-button-text'));
   ContentLanguageDropdown = element.all(by.css('[class="dx-dropdowneditor-icon"]')).get(0);
   CreateButton = element(by.id('btnCreateNewEstimate'));
@@ -50,7 +48,7 @@ export class CreateEstimatePage {
   GermanContentLanguage = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(1);
   FrenchContentLanguage = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(0);
   Labels = element.all(by.css('dx-field-item-label-text'));
-  LaborUnitsCombobox = element.all(by.css('[class="dx-item-content dx-list-item-content"]'));
+  LaborUnitsCombobox = element.all(by.css("div[class^='ng-option']"));
   MeasurementUnitsRadioButtons = element.all(by.css('.theme-radio-label'));
   Title = element(by.css('.dx-popup-title'));
   laborUnitsComboBox = browser.element(by.css("div[class^='dx-show-invalid-badge dx-selectbox dx-textbox dx-texteditor']"));
