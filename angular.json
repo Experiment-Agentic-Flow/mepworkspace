@@ -6387,7 +6387,7 @@
               "browserTarget": "cxui:build:prod-eu"
             },
             "prod-na": {
-              "browserTarget": "cxui:build:prod-eu"
+              "browserTarget": "cxui:build:prod-na"
             }
           }
         },
