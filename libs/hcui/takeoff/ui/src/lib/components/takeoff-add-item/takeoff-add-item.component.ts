@@ -35,6 +35,7 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   @Input() isSliderOpened: boolean;
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() featureWbs: boolean;
+  @Input() isFeatureProWbsEnabled: boolean;
   @Input() wbsNodes: WbsNode[];
   @Input() takeoffMode: TakeoffMode;
 

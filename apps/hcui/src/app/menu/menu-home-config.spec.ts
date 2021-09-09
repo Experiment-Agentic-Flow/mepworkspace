@@ -1,7 +1,9 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { TRANSLOCO_NUMBER_TRANSFORMER } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
+import { Menu } from './menu';
 import { MenuDefinition } from './menu-definition';
 import { MenuHomeConfig } from './menu-home-config';
 
@@ -19,6 +21,9 @@ describe('MenuHomeConfig', () => {
     myContent() {
       return <any>{ id: 'menuMycontent' };
     },
+    myDistributors() {
+      return <any>{ id: 'menuMyDistributors' };
+    },
   };
 
   beforeEach(() => {
@@ -26,7 +31,11 @@ describe('MenuHomeConfig', () => {
       providers: [
         MenuHomeConfig,
         { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
-        { provide: LicenseFacade, useFactory: () => MockService(LicenseFacade, { featureProjects$: of(false) }) },
+        {
+          provide: LicenseFacade,
+          useFactory: () =>
+            MockService(LicenseFacade, { featureProjects$: of(false), featureDistributorManagement$: of(false) }),
+        },
       ],
     });
   });
@@ -69,5 +78,22 @@ describe('MenuHomeConfig', () => {
     expect(emissions[0].menuBottom.length).toEqual(2);
     expect(emissions[0].menuBottom[0].id).toEqual('menuMycontent');
     expect(emissions[0].menuBottom[1].id).toEqual('menuContacts');
+  });
+
+  it('should get the bottom menu with distributor management when featureDistributorManagement is true', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureDistributorManagement$ = of(true);
+
+    const subject = TestBed.inject(MenuHomeConfig);
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuBottom.length).toEqual(3);
+    expect(emissions[0].menuBottom[0].id).toEqual('menuMycontent');
+    expect(emissions[0].menuBottom[1].id).toEqual('menuMyDistributors');
+    expect(emissions[0].menuBottom[2].id).toEqual('menuContacts');
   });
 });

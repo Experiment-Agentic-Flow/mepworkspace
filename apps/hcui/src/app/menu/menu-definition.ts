@@ -107,6 +107,16 @@ export class MenuDefinition {
     return menuMyContent;
   }
 
+  myDistributors() {
+    const menuMyDistributors = new Menu();
+    menuMyDistributors.text = this.translocoService.translate('leftNavigation.myDistributors');
+    menuMyDistributors.link = '/mydistributors';
+    menuMyDistributors.id = 'menuMyDistributors';
+    menuMyDistributors.icon = 'icon-mydistributors.svg';
+    menuMyDistributors.items = [];
+    return menuMyDistributors;
+  }
+
   sites() {
     const menuSites = new Menu();
     menuSites.text = this.translocoService.translate('leftNavigation.sites');

@@ -1,7 +1,7 @@
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
 import { Currency } from '@hcworkspace/utils-common';
-import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Region, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
@@ -42,6 +42,7 @@ export class ManageEstimateComponent implements OnInit {
   selectedMeasuringUnit: string;
   isMechanicalNA: boolean;
   isOnSubmit: boolean;
+  estimateWbsTreeList: WorkBreakdownTree[] = [];
   isSpinnerVisible$: Observable<boolean>;
 
   constructor(
@@ -55,6 +56,17 @@ export class ManageEstimateComponent implements OnInit {
     this.estimateStateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
       this.industry = companySettings.industry;
       this.region = companySettings.region;
+    });
+    
+    //set the estimate WbsTreeList from estimateWbsReferenceTrees$ that keeps the WbsReferenceData based on Tier
+    this.estimateStateService.estimateWbsReferenceTrees$?.pipe(take(1)).subscribe((estimateWbsTrees) => {
+      this.estimateWbsTreeList = estimateWbsTrees.map((wbsTree) => {
+        return <WorkBreakdownTree>{
+          id: wbsTree.treeId,
+          name: wbsTree.treeName,
+          color: wbsTree.color
+        }
+      });
     });
     this.isSpinnerVisible$ = this.estimateFacade.isSpinnerVisible$;
   }
@@ -158,6 +170,7 @@ export class ManageEstimateComponent implements OnInit {
     this.estimateViewModel.measurementSystem = MeasurementSystem[this.getControlValue('measurementUnits')];
     this.estimateViewModel.dueDate = this.estimateForm.get('submitDate').value;
     this.estimateViewModel.version = 2;
+    this.estimateViewModel.workBreakdownTreeList = this.estimateWbsTreeList;
   }
 
   mapViewModelToFormFields() {
