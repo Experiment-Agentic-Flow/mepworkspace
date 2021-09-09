@@ -60,7 +60,7 @@
     }
   }
   ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row td{
-    padding: 0;
+    padding: 5px;
     height: 90px;
     .text-truncate{
       padding: 0 16px;
@@ -77,8 +77,15 @@
         border-bottom: 2px solid $col_blue_light;
       }
     }
+     .dx-placeholder{
+      color:$col_trimble_gray !important;
+      font-style: normal !important;
+      font-size: 12px !important;
+     }
+   
   }
 }
+
 ::ng-deep .dx-overlay-wrapper{
   .dx-overlay-content{
     padding: 0;
@@ -100,4 +107,8 @@
       background-color: $col_white !important;
     }
   }
+}
+
+::ng-deep .dx-scrollview-content{
+  max-height: 240px !important;
 }
