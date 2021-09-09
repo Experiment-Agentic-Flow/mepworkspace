@@ -28,11 +28,11 @@
     [(value)]="selectAll"
     (onValueChanged)="selectionValueChanged.emit($event)"
   ></dx-check-box>
-  <i id="icon" class="dx-icon-spindown"></i>
+  <i #spindownIcon class="dx-icon-spindown"></i>
   <dx-context-menu
     [dataSource]="menuItems"
     width="auto"
-    target="#icon"
+    [target]="spindownIcon"
     showEvent="click"
     (onItemClick)="menuItemClick.emit($event)"
   >
