@@ -7,6 +7,7 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access'
 import { environment } from '../../environments/environment';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
@@ -22,7 +23,8 @@ export class SharedDrawingsStateService extends StateService {
     private takeoffService: TakeoffService,
     private licenseFacade:LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private annotationsFacade: AnnotationsFacade
+    private annotationsFacade: AnnotationsFacade,
+    private graphicalTakeoffFacade: GraphicalTakeoffFacade
   ) {
     super();
     const environmentFeatures = environment.features;
@@ -30,6 +32,7 @@ export class SharedDrawingsStateService extends StateService {
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.enableNewScales$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales));
     this.drawingIdsHasAnnotations$ = this.annotationsFacade.drawingIdsHasAnnotations$;
+
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
@@ -39,5 +42,11 @@ export class SharedDrawingsStateService extends StateService {
 
   getDrawingsWithAnnotations(estimateId: string) {
     this.annotationsFacade.getDrawingsWithAnnotations(estimateId);
+  }
+  updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {
+    this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplierRatio);
+  }
+  updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number) {
+    this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplierRatio);
   }
 }
