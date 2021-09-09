@@ -101,10 +101,10 @@ export class EstimatesHelper {
   public async DeleteAllEstimates() {
     await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
     await browser.sleep(500);
-    const countOfEstimates = await this.EstimatesPage.CountOfElipsisIcon();
+    const countOfEstimates = await this.EstimatesPage.CountOfEstimates();
     await browser.sleep(500);
     for (let i = 0; i < (await countOfEstimates); i++) {
-      await this.EstimatesPage.ClickElipsisIcon();
+      await this.EstimatesPage.ClickEstimateRow();
       await browser.sleep(500);
       await this.EstimatesPage.ClickDeleteButton();
       await browser.sleep(500);

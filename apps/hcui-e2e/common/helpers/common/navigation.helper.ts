@@ -56,7 +56,7 @@ export class NavigationHelper {
     await browser.sleep(500);
     await this.EstimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
     await browser.sleep(500);
-    await this.EstimatesPage.ClickElipsisIcon();
+    await this.EstimatesPage.ClickEstimateRow();
     await browser.sleep(500);
     await this.EstimatesPage.ClickEditButton();
     await browser.sleep(500);

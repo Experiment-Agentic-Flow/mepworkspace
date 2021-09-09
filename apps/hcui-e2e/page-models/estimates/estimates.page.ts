@@ -46,7 +46,7 @@ get gridSwiss(): EstimatesGrid {
   CreateYourFirstEstimateButton = element(by.id('createButton'));
   DeleteButton = element(by.id('deleteButton'));
   EditButton = element(by.css('[data-test="estimate-edit"]'));
-  ElipsisIcon = element.all(by.id('dropdownMenuLink'));
+  EstimateRow = element.all(by.css('tr[class^="dx-row dx-data-row"]'));
   EstimateName = element(by.id('estimate-name-header'));
   FilterEstimatesTextbox = element(by.id('estimate-filter-box')).element(by.css('[class="dx-texteditor-input"]'));
   createEstimateTrimbleButton = element(by.id('main-content')).element(by.css('trimble-button[class="btn btn-primary"]'));
@@ -60,8 +60,8 @@ get gridSwiss(): EstimatesGrid {
     await this.EventHandler.Click(this.CreateYourFirstEstimateButton);
   }
 
-  public async CountOfElipsisIcon() {
-    return await this.EventHandler.CountOfElements(this.ElipsisIcon);
+  public async CountOfEstimates() {
+    return await this.EventHandler.CountOfElements(this.EstimateRow);
   }
 
   public async EnterValueInFilterEstimatesTextbox(value: string) {
@@ -69,8 +69,8 @@ get gridSwiss(): EstimatesGrid {
     await this.EventHandler.SendKeys(value);
   }
 
-  public async ClickElipsisIcon() {
-    await this.EventHandler.Click(this.ElipsisIcon, 0);
+  public async ClickEstimateRow() {
+    await this.EventHandler.Click(this.EstimateRow, 0);
   }
 
   public async ClickDeleteButton() {
