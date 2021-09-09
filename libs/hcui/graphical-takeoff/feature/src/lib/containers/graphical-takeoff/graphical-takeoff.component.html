@@ -12,7 +12,9 @@
   <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
     <mep-takeoff-toolbar
       #takeofftoolbar
-      [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isSliderOpened$ | async) || (showAddTakeoffPanel$ | async)"
+      [isAddTakeoffDisabled]="
+        (!isNoDrawing && !isScaleSet) || (isSliderOpened$ | async) || (showAddTakeoffPanel$ | async)
+      "
       [(activeToolbarItem)]="activeToolbarItem"
       [showNextButton]="!(isNewApplicationNavigationEnabled$ | async)"
       [nextButtonText]="t('nextSummary')"
@@ -114,7 +116,7 @@
 ></mep-takeoff-item>
 
 <mep-manage-work-breakdowns
-  *ngIf="!(isFeatureProWbsEnabled$ | async )"
+  *ngIf="!(isFeatureProWbsEnabled$ | async)"
   class="manage-work-breakdowns"
   [isSliderOpened]="(isManageWbsSliderOpened$ | async) && takeoffMode !== takeoffModeEnum.ContentSearch"
   [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"
@@ -127,9 +129,9 @@
 ></mep-takeoff-assembly-item-search>
 
 <mep-manage-extended-wbs
-  *ngIf="(isFeatureProWbsEnabled$ | async )"
+  *ngIf="isFeatureProWbsEnabled$ | async"
   class="manage-extended-wbs"
-  [isSliderOpened]="isManageWbsSliderOpened$ | async"
+  [isSliderOpened]="(isManageWbsSliderOpened$ | async) && takeoffMode !== takeoffModeEnum.ContentSearch"
   [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"
   [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 40px)' : 'calc(100% - 48px)'"
 ></mep-manage-extended-wbs>

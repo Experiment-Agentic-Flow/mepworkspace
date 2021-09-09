@@ -54,6 +54,7 @@ import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
 import {
   TakeoffAddItemComponent as TakeoffAddItemFeatureComponent,
+  TakeoffAddItemComponentReadyEventArgs,
   TakeoffAssemblyItemSearchComponent,
   TakeoffContentService,
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
@@ -2630,6 +2631,22 @@ describe('GraphicalTakeoffComponent', () => {
 
   //New takeoff feature component
   describe('Takeoff add item feature component', () => {
+    describe('Disable Takeoff Toolbar', () => {
+      it('should disable takeoff toolbar when takeoff additem slider is open', () => {
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.showAddTakeoffPanel$.next(true);
+        fixture.detectChanges();
+
+        const takeoffToolbarComponent = fixture.debugElement
+          .query(By.directive(TakeoffToolbarComponent))
+          .injector.get(TakeoffToolbarComponent);
+        expect(takeoffToolbarComponent.isAddTakeoffDisabled).toBeTruthy();
+      });
+    });
+
     describe('Annotation Group Id', () => {
       let currentAnnotationSubject: BehaviorSubject<AnnotationGroup>;
 
@@ -2667,7 +2684,7 @@ describe('GraphicalTakeoffComponent', () => {
         expect(takeoffAddItemComponent.annotationGroupId).toBeUndefined();
       });
     });
-    
+
     describe('Create annotation group', () => {
       let stateService: StateService;
       let drawingSubject: BehaviorSubject<Drawing>;
@@ -2821,6 +2838,197 @@ describe('GraphicalTakeoffComponent', () => {
           .query(By.directive(TakeoffToolbarComponent))
           .injector.get(TakeoffToolbarComponent);
         expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Search);
+      });
+    });
+
+    describe('Takeoff canvas commit', () => {
+      it('should commit takeoff add item when click commit button in drawing canvas', () => {
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.showAddTakeoffPanel$.next(true);
+        fixture.detectChanges();
+
+        const takeoffAddItemComponentReadyEventArgs = <TakeoffAddItemComponentReadyEventArgs>{
+          estimateLineItem: <EstimateLineItem>{ id: '1' },
+          onCommit: jasmine.createSpy('onCommit'),
+          onCancel: () => {},
+          resetItemQuantity: () => {},
+        };
+        const takeoffAddItemComponent = fixture.debugElement
+          .query(By.directive(TakeoffAddItemFeatureComponent))
+          .injector.get(TakeoffAddItemFeatureComponent);
+        takeoffAddItemComponent.componentReady.emit(takeoffAddItemComponentReadyEventArgs);
+        const drawingCanvasBaseComponent = fixture.debugElement
+          .query(By.directive(DrawingsCanvasBaseComponent))
+          .injector.get(DrawingsCanvasBaseComponent);
+        drawingCanvasBaseComponent.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
+
+        expect(takeoffAddItemComponentReadyEventArgs.onCommit).toHaveBeenCalled();
+      });
+    });
+
+    describe('Takeoff add item panel open change', () => {
+      let takeoffAddItemComponent: TakeoffAddItemFeatureComponent;
+
+      beforeEach(() => {
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.showAddTakeoffPanel$.next(true);
+        fixture.detectChanges();
+        component.contentSearchOptions = <any>{
+          api: {
+            clearSelectedResults: jasmine.createSpy('clearSelectedResults'),
+          },
+        };
+        takeoffAddItemComponent = fixture.debugElement
+          .query(By.directive(TakeoffAddItemFeatureComponent))
+          .injector.get(TakeoffAddItemFeatureComponent);
+      });
+
+      it('should clear content search results on panel close', () => {
+        takeoffAddItemComponent.isOpenChange.emit(false);
+        fixture.detectChanges();
+
+        expect(component.contentSearchOptions.api.clearSelectedResults).toHaveBeenCalled();
+      });
+
+      it('should not show add takeoff item slider on panel close', () => {
+        component.contentSearchOptions = <ContentSearchOptions>{};
+        takeoffAddItemComponent.isOpenChange.emit(false);
+        fixture.detectChanges();
+
+        const featureComponent = fixture.debugElement.query(By.directive(TakeoffAddItemFeatureComponent));
+        expect(featureComponent).toBeNull();
+      });
+
+      it('should not show add takeoff item slider on panel open change', () => {
+        takeoffAddItemComponent.isOpenChange.emit(true);
+        fixture.detectChanges();
+
+        takeoffAddItemComponent = fixture.debugElement
+          .query(By.directive(TakeoffAddItemFeatureComponent))
+          .injector.get(TakeoffAddItemFeatureComponent);
+        expect(takeoffAddItemComponent.isOpen).toBeTruthy();
+      });
+    });
+
+    describe('Content Search Ready', () => {
+      let searchItemAddedSubject: Subject<any>;
+      beforeEach(() => {
+        searchItemAddedSubject = new Subject();
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        const searchReadyEventArgs = {
+          api: {
+            events: {
+              searchItemAdded$: searchItemAddedSubject.asObservable(),
+            },
+          },
+        };
+        component.onSearchReady(searchReadyEventArgs);
+      });
+
+      it('should get details of selected search item', () => {
+        const takeoffContentService = TestBed.inject(TakeoffContentService);
+        spyOn(takeoffContentService, 'prepareContentForTakeoff');
+
+        searchItemAddedSubject.next({ data: { id: '1' }, providerKey: 'TradeService' });
+
+        expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('1', 'TradeService');
+      });
+
+      it('should show the takeoff add item slider when item selected from search grid', () => {
+        searchItemAddedSubject.next({ data: { id: '1' }, providerKey: 'TradeService' });
+        fixture.detectChanges();
+
+        const takeoffAddItemComponent = fixture.debugElement
+          .query(By.directive(TakeoffAddItemFeatureComponent))
+          .injector.get(TakeoffAddItemFeatureComponent);
+        expect(takeoffAddItemComponent.isOpen).toBeTruthy();
+      });
+
+      it('should close bottom panel when item selected from search grid', () => {
+        searchItemAddedSubject.next({ data: { id: '1' }, providerKey: 'TradeService' });
+        fixture.detectChanges();
+
+        const takeoffBottomPanelComponent = fixture.debugElement
+          .query(By.directive(TakeoffBottomPanelComponent))
+          .injector.get(TakeoffBottomPanelComponent);
+        expect(takeoffBottomPanelComponent.isPanelOpen).toBeFalsy();
+      });
+    });
+
+    describe('Canvas quantity change', () => {
+      let canvasQuantityChangeSubject: BehaviorSubject<number>;
+      let takeoffAddItemComponentReadyEventArgs: TakeoffAddItemComponentReadyEventArgs;
+
+      beforeEach(() => {
+        takeoffAddItemComponentReadyEventArgs = {
+          estimateLineItem: <EstimateLineItem>{ id: '1' },
+          onCommit: () => {},
+          onCancel: () => {},
+          resetItemQuantity: jasmine.createSpy('resetItemQuantity'),
+        };
+        canvasQuantityChangeSubject = new BehaviorSubject(undefined);
+        const stateService = TestBed.inject(StateService);
+        stateService.currentLineItemQuantity$ = canvasQuantityChangeSubject.asObservable();
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.onTakeoffAddItemComponentReady(takeoffAddItemComponentReadyEventArgs);
+      });
+
+      it('should update canvas quantity on selected line item', () => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, 'updateSelectedLineItemQuantity');
+
+        canvasQuantityChangeSubject.next(22.5);
+
+        expect(stateService.updateSelectedLineItemQuantity).toHaveBeenCalledWith(22.5);
+      });
+
+      it('should reset takeoff add item quantity when canvas quantity is 0', fakeAsync(() => {
+        canvasQuantityChangeSubject.next(0);
+        tick();
+
+        expect(takeoffAddItemComponentReadyEventArgs.resetItemQuantity).toHaveBeenCalled();
+      }));
+    });
+
+    describe('Save Annotations Success', () => {
+      let saveAnnotationsSuccessSubject: BehaviorSubject<boolean>;
+
+      beforeEach(() => {
+        saveAnnotationsSuccessSubject = new BehaviorSubject(false);
+        const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+        graphicalTakeoffFacade.saveAnnotationsSuccess$ = saveAnnotationsSuccessSubject.asObservable();
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.isBottomPanelOpen = false;
+        fixture.detectChanges();
+      });
+
+      it('should cancel current annotation after save annotations success', () => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, 'cancelCurrentTakeoff');
+
+        saveAnnotationsSuccessSubject.next(true);
+
+        expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+      });
+
+      it('should open bottom panel after annotations success', () => {
+        saveAnnotationsSuccessSubject.next(true);
+        fixture.detectChanges();
+
+        const takeoffBottomPanelComponent = fixture.debugElement
+          .query(By.directive(TakeoffBottomPanelComponent))
+          .injector.get(TakeoffBottomPanelComponent);
+        expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
       });
     });
   });
