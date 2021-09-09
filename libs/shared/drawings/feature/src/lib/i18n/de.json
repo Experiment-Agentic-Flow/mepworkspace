@@ -47,6 +47,7 @@
     "dateFormat": "dd.MM.yyyy",
     "search": "Suchen",
     "drawingNameRequired": "Der Zeichnungsname ist erforderlich",
+    "noScaleSelected": "Kein Massstab ausgewählt",
     "drawingStatus": {
       "none": "Keiner",
       "inProgress": "In Bearbeitung",

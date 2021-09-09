@@ -47,6 +47,7 @@
     "dateFormat": "dd/MM/yyyy",
     "search": "Rechercher",
     "drawingNameRequired": "Le nom du dessin est requis",
+    "noScaleSelected": "Aucune échelle sélectionnée",
     "drawingStatus": {
       "none": "Aucun",
       "inProgress": "En cours",
