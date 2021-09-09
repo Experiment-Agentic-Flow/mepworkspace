@@ -36,6 +36,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
   @Input() forceQuantityReadonly;
   @Input() selectedEstimateId$: Observable<string>;
   @Input() accessToken$: Observable<string>;
+  @Input() isFeatureProWbsEnabled$: Observable<boolean>;
   @Input() isEstimateItemCreated$;
   @Input() isEstimateItemError$;
   @Input() isCustomItemSubmitted;

@@ -33,6 +33,7 @@ describe('HttpInterceptorService', () => {
     validSelection: false,
     spinnerLabel: '',
     spinnerVisible: false,
+    warningVisible: false,
   };
 
   let store: MockStore<HangersState>;

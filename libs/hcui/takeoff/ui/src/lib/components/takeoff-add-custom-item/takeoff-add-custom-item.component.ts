@@ -44,6 +44,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, AfterViewInit, OnD
   @Input() isEUContent$: Observable<boolean>;
   @Input() estimateIndustry$: Observable<DiscriminatorIndustry>;
   @Input() currencySymbol$: Observable<string>;
+  @Input() isFeatureProWbsEnabled: boolean;
   @Input() forceQuantityReadonly = false;
   @Input() wbsNodes$: Observable<WbsNode[]>;
   @Input() selectedEstimateId: string;
