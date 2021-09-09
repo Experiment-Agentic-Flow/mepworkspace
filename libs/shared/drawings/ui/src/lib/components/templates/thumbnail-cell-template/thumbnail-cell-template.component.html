@@ -1,5 +1,8 @@
-<div *dxTemplate="let cell of 'drawingThumbnailTemplate'" id="thumbnail-container">
-  <img class="thumbnailPath" [src]="cell.data.thumbnailPath"
-    [ngStyle]="{ 'transform' : 'rotate(' + cell.data.rotation + 'deg)' }"
-    [ngClass]="cell.data.rotation % 180 == 0 ? 'img-fluid':'h-100'" />
+<div *dxTemplate="let cell of 'drawingThumbnailTemplate'" id="thumbnail-container" class="container">
+  <div class="thumbnail-body">
+    <img class="thumbnail-path" [src]="cell.data.thumbnailPath"
+      [ngStyle]="{ 'transform' : 'rotate(' + cell.data.rotation + 'deg)' }"
+      [ngClass]="cell.data.rotation % 180 == 0 ? 'img-fluid':'h-100'"/>
+    <i class="ticons ticons-launch thumbnail-expand" ></i>
+  </div>
 </div>
