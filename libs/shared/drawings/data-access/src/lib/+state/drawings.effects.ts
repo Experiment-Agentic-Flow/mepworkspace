@@ -65,62 +65,35 @@ export class DrawingsEffects {
     private isometricScaleService: IsometricScalesService
   ) { }
 
-  // @Effect()
-  // loadDrawings$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawings, {
-  //   run: (action: LoadDrawings, state: DrawingsState) => {
-  //     return this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
-  //       map((data) => {
-  //         data = data.map((d) => {
-  //           d.isDigitalDrawing = true;
-  //           return d;
-  //         });
-
-  //         data.push(<any>{
-  //           id: action.estimateId,
-  //           estimateId: action.estimateId,
-  //           name: this.translocoService.translate('ticksheet.noDrawing'),
-  //           imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
-  //           isDigitalDrawing: false,
-  //           order: 1000000,
-  //         });
-
-  //         return new DrawingsLoaded(data);
-  //       })
-  //     );
-  //   },
-  //   onError: (action: LoadDrawings, error) => {
-  //     this.toastService.error(this.translocoService.translate('drawings.loadDrawings'));
-  //     return new DrawingsLoadError(error);
-  //   },
-  // });
-
   loadDrawings$ = createEffect(() => this.actions$.pipe(
     ofType(DrawingsActionTypes.LoadDrawings, DrawingsActionTypes.RefreshDrawings),
-    switchMap((action: any) => this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
-      map((data) => {
-        data = data.map((d) => {
-          d.isDigitalDrawing = true;
-          return d;
-        });
+    switchMap((action: any) =>
+      this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
+        map((data) => {
+          data = data.map((d) => {
+            d.isDigitalDrawing = true;
+            return d;
+          });
 
-        data.push(<any>{
-          id: action.estimateId,
-          estimateId: action.estimateId,
-          name: this.translocoService.translate('ticksheet.noDrawing'),
-          imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
-          isDigitalDrawing: false,
-          order: 1000000,
-        });
-        console.log(action.type);
-        if (action.type === DrawingsActionTypes.LoadDrawings) {
-          console.log('loaddrawings')
-          return new DrawingsLoaded(data);
-        } else if (action.type === DrawingsActionTypes.RefreshDrawings) {
-          console.log('refresh')
-          return new RefreshDrawingsSuccess(data);
-        }
-      })
-    ))
+          data.push(<any>{
+            id: action.estimateId,
+            estimateId: action.estimateId,
+            name: this.translocoService.translate('ticksheet.noDrawing'),
+            imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
+            isDigitalDrawing: false,
+            order: 1000000,
+          });
+          if (action.type === DrawingsActionTypes.LoadDrawings) {
+            return new DrawingsLoaded(data);
+          } else if (action.type === DrawingsActionTypes.RefreshDrawings) {
+            return new RefreshDrawingsSuccess(data);
+          }
+        }),
+        catchError((error) => {
+          this.toastService.error(this.translocoService.translate('drawings.loadDrawings'));
+          return of(new DrawingsLoadError(error));
+        })
+      ))
   ));
 
   @Effect()

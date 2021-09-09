@@ -378,5 +378,8 @@ export const fromDrawingsActions = {
 
   QueryUploadedDrawings,
   QueryUploadedDrawingsError,
-  QueryUploadedDrawingsSuccess
+  QueryUploadedDrawingsSuccess,
+  
+  RefreshDrawings,
+  RefreshDrawingsSuccess
 };
