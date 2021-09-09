@@ -14,7 +14,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   estimatesExist$: Observable<boolean> = this.estimatesFacade.loaded$.pipe(
     filter(Boolean),
     switchMapTo(this.estimatesFacade.allEstimates$),
-    map(estimates => estimates && estimates.length > 0 && estimates.some(e => e.projectId == this.projectId))
+    map(estimates => estimates && estimates.length > 0 && estimates.some(e => e.projectId === this.projectId))
   );
 
   loggingOut$: Observable<boolean>;
