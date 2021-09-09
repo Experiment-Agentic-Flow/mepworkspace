@@ -61,17 +61,13 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.stateService.selectedProjectId$.pipe(takeWhile(() => this.isAlive))
-    .subscribe((projectId) => {
-      this.projectId = projectId;
-    });
-
     this.estimatesFacade.allEstimates$
       .pipe(
         takeWhile(() => this.isAlive),
-        withLatestFrom(this.estimatesFacade.loaded$)
+        withLatestFrom(this.estimatesFacade.loaded$, this.stateService.selectedProjectId$)
       )
-      .subscribe(([allEstimates, loaded]) => {
+      .subscribe(([allEstimates, loaded, projectId]) => {
+        this.projectId = projectId;
         if (loaded) {
           if(this.isProjectsFeatureEnabled && this.projectId) {
             allEstimates = allEstimates.filter(e => e.projectId == this.projectId);

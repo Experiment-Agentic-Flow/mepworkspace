@@ -162,6 +162,9 @@ describe('ViewComponent', () => {
   describe('Projects', () => {
     it('should set isProjectsFeatureEnabled if featureProjects$ is true', () => {
       const stateService: StateService = TestBed.inject(StateService);
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([<any>{ id: 'test', name: 'test' }]));
       spyOnProperty(stateService, 'featureProjects$').and.returnValue(of(true));
 
       const fixture = TestBed.createComponent(EstimateListComponent);
@@ -173,6 +176,9 @@ describe('ViewComponent', () => {
 
     it('should get the projectId from stateService', () => {
       const stateService: StateService = TestBed.inject(StateService);
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([<any>{ id: 'test', name: 'test' }]));
       stateService.selectedProjectId$ = of("test");
 
       const fixture = TestBed.createComponent(EstimateListComponent);
@@ -184,6 +190,9 @@ describe('ViewComponent', () => {
 
     it('should filter out estimates which do not have the projectId', () => {
       const stateService: StateService = TestBed.inject(StateService);
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([<any>{ id: 'test', name: 'test' }]));
       spyOnProperty(stateService, 'featureProjects$').and.returnValue(of(true));
       stateService.selectedProjectId$ = of("test1");
       const testFixture = TestBed.createComponent(EstimateListComponent);
@@ -204,6 +213,9 @@ describe('ViewComponent', () => {
 
     it('should filter out all estimates if none have the projectId', () => {
       const stateService: StateService = TestBed.inject(StateService);
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([<any>{ id: 'test', name: 'test' }]));
       spyOnProperty(stateService, 'featureProjects$').and.returnValue(of(true));
       stateService.selectedProjectId$ = of("test3");
       const testFixture = TestBed.createComponent(EstimateListComponent);

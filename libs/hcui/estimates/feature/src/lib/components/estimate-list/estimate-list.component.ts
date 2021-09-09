@@ -106,18 +106,14 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     this.logsFacade.saveLog('Estimates Loaded', 'success');
     this.isPopupCreated = false;
 
-    this.stateService.selectedProjectId$.pipe(takeWhile(() => this.alive))
-    .subscribe((projectId) => {
-      this.projectId = projectId;
-    });
-
     this.estimatesFacade.allEstimates$
       .pipe(
         takeWhile(() => this.alive),
-        withLatestFrom(this.estimatesFacade.loaded$)
+        withLatestFrom(this.estimatesFacade.loaded$, this.stateService.selectedProjectId$)
       )
-      .subscribe(([allEstimates, loaded]) => {
+      .subscribe(([allEstimates, loaded, projectId]) => {
         if (loaded) {
+          this.projectId = projectId;
           this.allEstimatesCopy = allEstimates;
           this.setupEstimateCardList();
           this.showBusySpinner.next(false);
