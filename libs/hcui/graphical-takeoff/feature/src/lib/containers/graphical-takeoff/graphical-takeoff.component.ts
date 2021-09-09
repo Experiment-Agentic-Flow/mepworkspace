@@ -219,7 +219,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stateService.updateSelectedLineItemQuantity(quantity);
 
         if (quantity === 0) {
-          this.takeoffAddItemComponentReadyEventArgs.resetItemQuantity();
+          /* 
+              -- When you takeoff assembly as default zero quantity shown in the qaantity input.
+              -- This stream causing that returning 0 while switch between normal item and assembly item takeoff
+              -- This also resolve when switch measure type stream reset quantity and return 0.
+              -- On that time resetting quantity input also.
+          */
+          setTimeout(() => {
+            this.takeoffAddItemComponentReadyEventArgs.resetItemQuantity();
+          });
         }
       });
 
@@ -415,6 +423,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.alive = false;
     this.toggleManageWbsSlider(false);
+    /* 
+        -- When you on mid of canvas changes and refresh page
+        -- Current canvas change persist in the state because rehydrate
+        -- To resolve that cancel annotation on destroy
+    */
     this.stateService.clearSelectedLineItem();
     this.stateService.cancelCurrentTakeoff();
   }
@@ -567,6 +580,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         filter((success) => !!success) // Only listen to when emits true
       )
       .subscribe((_) => {
+        // New takeoff feature component
         if (this.takeoffMode == TakeoffMode.ContentSearch) {
           this.stateService.cancelCurrentTakeoff();
           this.openBottomPanel();
@@ -795,7 +809,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.deleteAssemblyItem(assemblyItem);
   }
 
-  //New takeoff feature component
+  //New takeoff feature component 
 
   //This getter needs to remove when new takeoff feature component fully replaced
   get takeoffModeEnum() {
