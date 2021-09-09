@@ -99,8 +99,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     return `${this.stateService.drawingsConvertURI}/convert`;
   }
 
-  tools: Array<CanvasCommand>;
-
   /*Canvas*/
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK }>();
   @Output() canvasAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
@@ -122,7 +120,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private scalesService: ScalesService
   ) {
-    this.tools = this.toolsService.getCanvasTools();
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
 

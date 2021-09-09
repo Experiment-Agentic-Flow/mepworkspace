@@ -17,7 +17,6 @@ module.exports = function(config) {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../testreports/canvas/coverage'),
       thresholds: {
-        emitWarning: false,
         global: {
           statements: 95,
           branches: 88,
