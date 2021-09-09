@@ -1355,6 +1355,7 @@
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",
       "workBreakdownPlaceholder": "Filtrer ou ajouter un nouvelle étiquette",
+      "wbsExtendedPlaceholder": "Sélectionner une étiquette",
       "manageWorkBreakdownOption": "Gérer les groupes de subdivision",
       "workBreakdownPlaceholderEditMode": "Sélectionner..."
     },
