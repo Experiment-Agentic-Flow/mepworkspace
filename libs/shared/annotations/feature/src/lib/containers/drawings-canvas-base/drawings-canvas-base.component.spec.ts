@@ -108,6 +108,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     annotationSerializer = MockService(AnnotationSerializer);
     spyOn(annotationSerializer, 'ungroup').and.returnValue([]);
     spyOn(annotationSerializer, 'groupObjects');
+    history.pushState({ selectedDrawingId: 'test123' }, '');
 
     const toolsServiceStub = <any>{
       buildSimpleCommand: () => { },
