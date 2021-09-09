@@ -5,7 +5,7 @@ import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate
 import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
-import { take } from 'rxjs/operators';
+import { map, take } from 'rxjs/operators';
 import {
   draft,
   EstimatesFacade,
@@ -14,7 +14,8 @@ import {
   LaborUnits,
   MeasurementSystem,
 } from '@hcworkspace/hcui/estimates/data-access';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -43,6 +44,9 @@ export class ManageEstimateComponent implements OnInit {
   isMechanicalNA: boolean;
   isOnSubmit: boolean;
   isSpinnerVisible$: Observable<boolean>;
+  isMCAAValid = true;
+  mcaaAuthDetails$: Observable<McaaAuthDetails>;
+  mcaaLaborFeatureFlag$: Observable<boolean>;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -57,6 +61,8 @@ export class ManageEstimateComponent implements OnInit {
       this.region = companySettings.region;
     });
     this.isSpinnerVisible$ = this.estimateFacade.isSpinnerVisible$;
+    this.mcaaAuthDetails$ = this.estimateStateService.mcaaAuthDetails$;
+    this.mcaaLaborFeatureFlag$ = this.estimateStateService.featureMCAALabor$;
   }
 
   ngOnInit(): void {
@@ -76,19 +82,6 @@ export class ManageEstimateComponent implements OnInit {
     }));
 
     this.isMechanicalNA = this.industry === DiscriminatorIndustry.Mechanical && !this.isCHLicense && !this.isUkLicense;
-    this.allowedLaborUnits = this.laborUnits.filter((laborUnit) => {
-      if (laborUnit === LaborUnits.MCAALabor) {
-        if (this.isMechanicalNA) {
-          return true;
-        } else {
-          return false;
-        }
-      }
-      if (laborUnit === LaborUnits.UKLabour || laborUnit === LaborUnits.CHLabour) {
-        return false;
-      }
-      return true;
-    });
 
     locale(this.translocoService.getActiveLang());
   }
@@ -124,10 +117,13 @@ export class ManageEstimateComponent implements OnInit {
 
   onShowing() {
     if (this.isNewEstimate) {
+      this.setAllowedIndustryForCreate();
       this.setDefaultValues();
     } else {
+      this.setAllowedIndustryForUpdate();
       this.mapViewModelToFormFields();
     }
+    this.isMCAAValid = true;
   }
 
   onShown() {
@@ -192,7 +188,7 @@ export class ManageEstimateComponent implements OnInit {
 
   onSubmit(): void {
     this.isOnSubmit = true;
-    if (this.estimateForm.invalid) {
+    if (this.isEstimateDataInvalid()) {
       return;
     }
     this.mapFormFieldsToViewModel();
@@ -222,6 +218,87 @@ export class ManageEstimateComponent implements OnInit {
         return 'estimates.metricMeasurementUnits';
       case MeasurementSystem.UsScale:
         return 'estimates.imperialMeasurementUnits';
+    }
+  }
+
+  validateMCAAToken() {
+    combineLatest([this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$])
+      .pipe(
+        map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
+          if (mcaaLaborFeatureFlag && !mcaaAuthDetails.mcaaTokenExpired && !this.isUkLicense && !this.isCHLicense) {
+            return true;
+          }
+          return false;
+        })
+      )
+      .subscribe((result) => {
+        this.isMCAAValid = result;
+      });
+  }
+
+  onLabourUnitChanged() {
+    this.isMCAAValid = true;
+  }
+
+  isEstimateDataInvalid(): boolean {
+    if (this.isNewEstimate) {
+      if (this.currentLaborUnit === LaborUnits.MCAALabor) {
+        return this.checkMCAAStatus();
+      } else {
+        return this.estimateForm.invalid;
+      }
+    } else {
+      if (
+        this.estimateViewModel.laborUnits === LaborUnits.TrimbleLabor &&
+        this.currentLaborUnit === LaborUnits.MCAALabor
+      ) {
+        return this.checkMCAAStatus();
+      }
+      return this.estimateForm.invalid;
+    }
+  }
+
+  setAllowedIndustryForUpdate() {
+    this.allowedLaborUnits = this.laborUnits.filter((laborUnit) => {
+      if (laborUnit === LaborUnits.MCAALabor) {
+        if (this.estimateViewModel.industry === DiscriminatorIndustry.Mechanical) {
+          return true;
+        } else {
+          return false;
+        }
+      }
+      if (laborUnit === LaborUnits.UKLabour || laborUnit === LaborUnits.CHLabour) {
+        return false;
+      }
+      return true;
+    });
+  }
+
+  setAllowedIndustryForCreate() {
+    this.allowedLaborUnits = this.laborUnits.filter((laborUnit) => {
+      if (laborUnit === LaborUnits.MCAALabor) {
+        if (this.isMechanicalNA) {
+          return true;
+        } else {
+          return false;
+        }
+      }
+      if (laborUnit === LaborUnits.UKLabour || laborUnit === LaborUnits.CHLabour) {
+        return false;
+      }
+      return true;
+    });
+  }
+
+  checkMCAAStatus(): boolean {
+    this.validateMCAAToken();
+    if (this.estimateForm.invalid) {
+      return true;
+    }
+    if (!this.isMCAAValid) {
+      return true;
+    } else {
+      return false;
     }
   }
 }
