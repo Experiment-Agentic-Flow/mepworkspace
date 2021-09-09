@@ -2,11 +2,11 @@ import { dxDataGridSelection } from 'devextreme/ui/data_grid';
 import * as _ from 'lodash';
 
 export interface MEPSelectionOptions extends dxDataGridSelection {
-  contextMenuItems: any [];
+  contextMenuItems?: any [];
   showRowSelector?: boolean;
   selectAll?: boolean | undefined;
-  selectionValueChanged(e: unknown): any;
-  menuItemClick(e: unknown): any;
+  selectionValueChanged?(e: unknown): any;
+  menuItemClick?(e: unknown): any;
 }
 
 export const defaultSelectionOptions: MEPSelectionOptions = {
