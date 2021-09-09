@@ -76,18 +76,17 @@ export class NewDrawingListComponent implements OnInit {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.sorting.mode = 'single';
-
     this.gridOptions.keyExpr = 'id';
     this.gridOptions.selection.mode = 'multiple';
     this.gridOptions.selection.selectAll = this.selectAll;
     this.gridOptions.selection.selectAllMode = 'allPages';
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.selection.showCheckBoxesMode = 'always';
-    this.gridOptions.selection.selectionValueChanged = (e) => this.onSelectionValueChanged(e);
+    this.gridOptions.selection.selectionValueChanged = (e) => this.onHeaderCheckboxSelectionValueChanged(e);
     this.gridOptions.selection.contextMenuItems = [
       {
         text: this.translocoService.translate('drawingsFeature.newDrawingList.selectContextMenu.all'),
-        menuType: 'All'
+        menuType: 'all'
       },
       {
         text: this.translocoService.translate('drawingsFeature.newDrawingList.selectContextMenu.hasAnnotations'),
@@ -95,8 +94,7 @@ export class NewDrawingListComponent implements OnInit {
       }
     ];
     this.gridOptions.selection.menuItemClick = (e) => this.onMenuItemClick(e);
-    this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
-
+    this.gridOptions.onSelectionChanged = (e) => this.onRowSelectionChanged(e);
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.searchPanel = {
       visible: true,
@@ -193,7 +191,7 @@ export class NewDrawingListComponent implements OnInit {
     const grid = this.mepGrid?.dxGrid?.instance;
 
     switch (menuType){
-      case 'All': {
+      case 'all': {
         this.selectAll = true;
         grid.selectAll();
         break;
@@ -213,7 +211,7 @@ export class NewDrawingListComponent implements OnInit {
   }
 
   //Emits when the header checkbox's value is changed.
-  onSelectionValueChanged({value: selectAllChecked}: any) {
+  onHeaderCheckboxSelectionValueChanged({value: selectAllChecked}: any) {
     const grid = this.mepGrid?.dxGrid?.instance;
 
     if (selectAllChecked === true) {
@@ -224,7 +222,7 @@ export class NewDrawingListComponent implements OnInit {
   }
 
   //Emits when a checkbox on a row is checked/unchecked
-  onSelectionChanged({selectedRowKeys, component}: any) {
+  onRowSelectionChanged({selectedRowKeys, component}: any) {
     if (selectedRowKeys.length === component.totalCount()) {
       this.selectAll = true; //sets the header checkbox in a checked mode
     } else if (selectedRowKeys.length === 0) {
