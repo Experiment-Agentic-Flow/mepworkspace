@@ -3,7 +3,6 @@ import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from
 import { ProjectModel, ProjectUserRole } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
 import { filter } from 'rxjs/operators';
-import { EmailChipsInputComponent } from '../email-chips-input/email-chips-input.component';
 import { emailChipsValidator, hasValidEmail } from '../../validators/emailValidator';
 
 @Component({
@@ -18,7 +17,6 @@ export class ManageProjectComponent implements OnInit {
   @Output() close: EventEmitter<boolean> = new EventEmitter();
 
   @ViewChild('projectName') projectNameInput: ElementRef;
-  @ViewChild(EmailChipsInputComponent) emailChipsInput: EmailChipsInputComponent;
 
   projectForm: FormGroup;
   isFormSubmitted: boolean = false;
