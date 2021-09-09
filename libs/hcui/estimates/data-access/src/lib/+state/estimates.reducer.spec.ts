@@ -287,7 +287,7 @@ describe('Estimates Reducer', () => {
     });
   });
 
-  it('should set estimateLaborChangeSaving to false, isSpinnerVisible to false and isEditSuccessfull to false on EditEstimateError', () => {
+  it('should set estimateLaborChangeSaving to false, isSpinnerVisible to false and isActionResultSuccessfull to false on EditEstimateError', () => {
     const previousState = <any>{
       estimateLaborChangeSaving: true,
     };
@@ -319,7 +319,7 @@ describe('Estimates Reducer', () => {
     expect(result.selectedEstimateLoaded).toBeFalsy();
   });
 
-  it('should update estimate and set isSpinnerVisible to false and isEditSuccessfull to true on EstimateEdited', () => {
+  it('should update estimate and set isSpinnerVisible to false and isActionResultSuccessfull to true on EstimateEdited', () => {
     const state = {
       estimateList: [
         { id: 'id1', name: 'estimate1' },
@@ -345,7 +345,7 @@ describe('Estimates Reducer', () => {
     expect(result.isActionResultSuccessfull).toBeTruthy();
   });
 
-  it('should set selectedPhysicalDrawingId to null and isSpinnerVisible to false on EstimateCreated', () => {
+  it('should set selectedPhysicalDrawingId to null and isSpinnerVisible to false, isActionResultSuccessfull to true on EstimateCreated', () => {
     const state = {
       estimateList: [{ id: 'id1', name: 'estimate1', laborUnits: LaborUnits.UKLabour }],
     };
@@ -366,6 +366,7 @@ describe('Estimates Reducer', () => {
 
     expect(result.selectedPhysicalDrawingId).toBeNull();
     expect(result.isSpinnerVisible).toBeFalsy();
+    expect(result.isActionResultSuccessfull).toBeTruthy();
   });
 
   it('should set selectedPhysicalDrawingId to null on EstimateSelected', () => {
@@ -472,7 +473,7 @@ describe('Estimates Reducer', () => {
     expect(result.estimateLaborChangeSaving).toBeTruthy();
   });
 
-  it('should set isSpinnerVisible to true on CreateEstimate action', () => {
+  it('should set isSpinnerVisible to true, isActionResultSuccessfull=false on CreateEstimate action', () => {
     const state = {
       isSpinnerVisible: true,
     };
@@ -496,12 +497,13 @@ describe('Estimates Reducer', () => {
     );
 
     expect(result.isSpinnerVisible).toBeTruthy();
+    expect(result.isActionResultSuccessfull).toBeFalsy();
   });
 
-  it('should set isSpinnerVisible to true and isEditSuccessfull to false on EditEstimate action', () => {
+  it('should set isSpinnerVisible to true and isActionResultSuccessfull to false on EditEstimate action', () => {
     const state = {
       isSpinnerVisible: false,
-      isEditSuccessfull: false,
+      isActionResultSuccessfull: false,
     };
 
     const result = estimatesReducer(
@@ -526,7 +528,7 @@ describe('Estimates Reducer', () => {
     expect(result.isActionResultSuccessfull).toBeFalsy();
   });
 
-  it('should set isSpinnerVisible to false on EstimateCreateError action', () => {
+  it('should set isSpinnerVisible to false, isActionResultSuccessfull=false on EstimateCreateError action', () => {
     const state = {
       isSpinnerVisible: true,
     };
@@ -534,5 +536,6 @@ describe('Estimates Reducer', () => {
     const result = estimatesReducer(<any>state, new EstimateCreateError('error'));
 
     expect(result.isSpinnerVisible).toBeFalsy();
+    expect(result.isActionResultSuccessfull).toBeFalsy();
   });
 });
