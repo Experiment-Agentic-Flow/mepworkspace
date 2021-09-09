@@ -127,6 +127,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if (history.state.selectedDrawingId) {
+      this.stateService.selectDrawing(history.state.selectedDrawingId);
+    }
     this.startSubscriptions();
 
     this.defineObservables();
