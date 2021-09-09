@@ -20,20 +20,20 @@ export class TakeoffAuditTrailGridSwissConfig {
     private translocoService: TranslocoService
   ) {
     this.options = createGridOptions({
-      columns: this.getGridColumns(),
+       columns: this.getGridColumns(),
     });
     this.stateService.currencySymbol$.subscribe((symbol) => {
       this.options.currencySymbol = symbol;
     });
   }
 
-  private getGridColumns() {
+  public getGridColumns() {
     return [
       this.columnDefinitions.source,
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.workBreakdown,
-      ...this.columnDefinitions.workBreakdownExtendedColumns,
+      ...this.columnDefinitions.workBreakdownExtendedColumns.value,
       this.columnDefinitions.drawing,
       this.columnDefinitions.quantity,
       this.columnDefinitions.attachments,

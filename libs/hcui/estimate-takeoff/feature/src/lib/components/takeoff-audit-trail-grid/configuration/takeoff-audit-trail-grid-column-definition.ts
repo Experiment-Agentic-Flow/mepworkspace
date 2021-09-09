@@ -1,5 +1,6 @@
-import { Injectable } from '@angular/core';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { BehaviorSubject, combineLatest } from 'rxjs'
+import { Injectable } from '@angular/core'
+import { Catalog } from '@hcworkspace/data-models/estimate-models'
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
@@ -7,34 +8,43 @@ import {
   SourceCellTemplateComponent,
   WorkBreakdownCellTemplateComponent,
   WorkBreakdownEditCellTemplateComponent,
-} from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { createColumnOptions, createCustomRule, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from '../../../application-services/state.service';
+} from '@hcworkspace/hcui/estimate-takeoff/ui'
+import { createColumnOptions, createCustomRule, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid'
+import { TranslocoService } from '@ngneat/transloco'
+import { filter, take } from 'rxjs/operators'
+import { StateService } from '../../../application-services/state.service'
 
 @Injectable({
   providedIn: 'root',
 })
-export class TakeoffAuditTrailGridColumnDefinition{  
-  workBreakdownExtendedColumns: MEPColumnOptions[] = [];
+export class TakeoffAuditTrailGridColumnDefinition{
+  wbsColumnsList: MEPColumnOptions[] = []
+  workBreakdownExtendedColumns: BehaviorSubject<MEPColumnOptions[]> = new BehaviorSubject([])
+  isFeatureProWbsEnabled = false;
 
   constructor(private translocoService: TranslocoService, private stateService: StateService) {
-    //todo: if Dev_Pro fflag
-    this.stateService.estimateWbsReferenceTrees$
-     // .pipe(take(1))
-      .subscribe(wbsTrees => {
-        debugger
+    combineLatest([
+      this.stateService.isFeatureProWbsEnabled$,
+      this.stateService.estimateWbsReferenceTrees$])
+      .pipe(
+        filter(([isFeatureProWbsEnabled, wbsTrees]) => isFeatureProWbsEnabled && wbsTrees && wbsTrees.length > 0)
+      ).subscribe(([_, wbsTrees]) => {
+        if (this.wbsColumnsList.length > 0) {
+          //reset the wbsColumnsList for the next subscribe that will get executed on changed estimate
+          this.wbsColumnsList = []
+        }
         wbsTrees.forEach(tree => {
           const workBreakdownColumn = createColumnOptions({
             dataField: tree.name.toLowerCase(),
-            caption: tree.name,
-            allowEditing: false,
-            allowSorting: false,
-            allowFiltering: false
-          });
-          this.workBreakdownExtendedColumns.push(workBreakdownColumn);
-        });
-      })
+            caption: tree.name
+          })
+          this.wbsColumnsList.push(workBreakdownColumn)
+        })
+        this.workBreakdownExtendedColumns.next(this.wbsColumnsList)
+      });
+    this.stateService.isFeatureProWbsEnabled$.pipe(take(1)).subscribe(isEnabled =>
+      this.isFeatureProWbsEnabled = isEnabled
+    );
   }
   
   source = createColumnOptions({
@@ -78,7 +88,8 @@ export class TakeoffAuditTrailGridColumnDefinition{
     allowEditing: true,
     allowSorting: false,
     allowFiltering: true,
-  });
+    visible: !this.isFeatureProWbsEnabled
+  })
 
   size = createColumnOptions({
     dataField: 'sizeString',
@@ -214,7 +225,4 @@ export class TakeoffAuditTrailGridColumnDefinition{
       : ['Catalog', '=', value];
   }
 
-  ngOnDestroy(): void {
-    this.isAlive = false;
-  }
 }

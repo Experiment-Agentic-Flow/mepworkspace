@@ -34,7 +34,7 @@ export class TakeoffAuditTrailGridUkConfig {
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
       this.columnDefinitions.workBreakdown,
-      ...this.columnDefinitions.workBreakdownExtendedColumns,
+      ...this.columnDefinitions.workBreakdownExtendedColumns.value,
       this.columnDefinitions.drawing,
       this.columnDefinitions.quantity,
       this.columnDefinitions.attachments,
