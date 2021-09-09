@@ -192,8 +192,7 @@ export class ManageEstimateComponent implements OnInit {
     if (this.isNewEstimate) {
       this.setCompanySettingsDetailsToViewModel();
       if (this.isCHLicense) {
-        const currentContentLanguage = this.getControlValue('contentLanguageSelector');
-        this.estimateViewModel.contentLanguage = ContentLanguage[currentContentLanguage.type];
+        this.estimateViewModel.contentLanguage = ContentLanguage[this.getControlValue('contentLanguageSelector').type];
       }
     }
   }
