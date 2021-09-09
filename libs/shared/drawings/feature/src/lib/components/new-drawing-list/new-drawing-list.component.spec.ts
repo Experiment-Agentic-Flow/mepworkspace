@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, fakeAsync, flush, TestBed} from '@angular/core/testing';
 import { of } from 'rxjs/internal/observable/of';
 import { NewDrawingListComponent } from './new-drawing-list.component';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
@@ -63,6 +63,39 @@ describe('NewDrawingListComponent', () => {
   const scalesServiceStub = {
     scales$: of([]),
   };
+  const mockGridOptions = {
+    keyExpr: 'id',
+    sorting: {
+      mode: "single"
+    },
+    editing: {
+      mode: "cell"
+    },
+    scrolling: {
+      showScrollbar: "onHover",
+    },
+    selection: {
+      mode: "multiple",
+      showRowSelector: true,
+      showCheckBoxesMode: "always",
+      selectAllMode: 'allPages',
+      selectAll: false,
+      contextMenuItems: [
+        {
+          text: 'All',
+          menuType: 'All'
+        },
+        {
+          text: 'Has Annotations',
+          menuType: 'hasAnnotations'
+        }
+      ],
+      selectionValueChanged: (e) => {},
+      menuItemClick: (e) => {}
+    },
+    hoverStateEnabled: true,
+    onSelectionChanged: (e) => {}
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -82,6 +115,12 @@ describe('NewDrawingListComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(NewDrawingListComponent);
     component = fixture.componentInstance;
+    component.mepGrid = <any>{
+      dxGrid: {
+        instance: { deselectAll() { }, selectAll() { } },
+      },
+    };
+
     fixture.detectChanges();
   });
 
@@ -91,75 +130,144 @@ describe('NewDrawingListComponent', () => {
 
   describe('constructor', () => {
     it('should configure the grid options', () => {
-      const transLocoService = TestBed.inject(TranslocoService);
-      const mockGridOptions = {
-        keyExpr: 'id',
-        sorting: {
-          mode: "single"
-        },
-        editing: {
-          mode: "cell"
-        },
-        scrolling: {
-          showScrollbar: "onHover",
-        },
-        selection: {
-          mode: "multiple",
-          showRowSelector: true,
-          showCheckBoxesMode: "always",
-          selectAllMode: 'allPages',
-          selectAll: false,
-          contextMenuItems: [
-            {
-              text: transLocoService.translate('drawingsFeature.newDrawingList.selectContextMenu.all'),
-              menuType: 'All'
-            },
-            {
-              text: transLocoService.translate('drawingsFeature.newDrawingList.selectContextMenu.hasAnnotations'),
-              menuType: 'hasAnnotations'
-            }
-          ],
-          selectionValueChanged: (e) => {},
-          menuItemClick: (e) => {}
-        },
-        hoverStateEnabled: true,
-        onSelectionChanged: (e) => {}
-      };
-
       component.gridOptions = <any> mockGridOptions;
 
       fixture.detectChanges();
       expect(component.gridOptions).toEqual(jasmine.objectContaining(mockGridOptions));
 
     });
-    it('gridOptions.selection.selectionValueChanged() method should call its handler', () => {
 
+    it('gridOptions.selection.selectionValueChanged() method should call its handler',() => {
+      spyOn(component, 'onHeaderCheckboxSelectionValueChanged');
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid).toBeTruthy();
+
+      mepGrid.gridOptions.selection.selectionValueChanged({ value: false });
+      expect(component.onHeaderCheckboxSelectionValueChanged).toHaveBeenCalledWith({ value: false });
     });
     it('gridOptions.selection.menuItemClick() method should call its handler', () => {
+      spyOn(component, 'onMenuItemClick');
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid).toBeTruthy();
+
+      const mockEventData = <any>{itemData: { menuType: 'All' }};
+      mepGrid.gridOptions.selection.menuItemClick(mockEventData);
+      expect(component.onMenuItemClick).toHaveBeenCalledWith(mockEventData);
 
     });
     it('gridOptions.onSelectionChanged() method should call its handler', () => {
+      spyOn(component, 'onRowSelectionChanged');
+      fixture.detectChanges();
 
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid).toBeTruthy();
+
+      const mockEventData = <any>{ selectedRowKeys: [], component:{ totalCount(){}} };
+      mepGrid.gridOptions.onSelectionChanged(mockEventData);
+      expect(component.onRowSelectionChanged).toHaveBeenCalledWith(mockEventData);
     });
   });
   describe('onMenuItemClick', () =>{
     it('menu type \'all\' should call grid\'s selectAll method', () => {
 
+      const mockEventData = <any>{itemData: { menuType: 'all' }};
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid).toBeTruthy();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          selectAll: jasmine.createSpy('selectAll'),
+        },
+      };
+      component.onMenuItemClick(mockEventData);
+      fixture.detectChanges();
+
+      expect(mepGrid.dxGrid.instance.selectAll).toHaveBeenCalled();
     });
 
-    it('menu type \'has annotations\' should call grid\'s selectRows method', () => {
+    it('menu type \'has annotations\' should call grid\'s selectRows method', fakeAsync(() => {
+      const mockEventData = <any>{itemData: { menuType: 'hasAnnotations' }};
 
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid).toBeTruthy();
+
+      mepGrid.dxGrid = <any>{
+        instance: <any>{
+          selectRows: jasmine.createSpy('selectRows'),
+          getDataSource:() => <any> {
+            store:() => <any> {
+                load: () => new Promise<any[]>((resolve, reject) => {
+                  resolve(<any>[{id:'1', hasAnnotation: true}]);
+                })
+              },
+            }
+        }
+      };
+
+      component.onMenuItemClick(mockEventData);
+      fixture.detectChanges();
+      flush();
+      expect(mepGrid.dxGrid.instance.selectRows).toHaveBeenCalled();
+    }));
+  });
+
+  describe('onHeaderCheckboxSelectionValueChanged', () =>{
+    it('should call grid\'s selectAll when checkbox is checked', () => {
+      const mockEventData = <any>{value: true};
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid).toBeTruthy();
+      mepGrid.dxGrid = <any>{
+        instance: <any>{
+          selectAll: jasmine.createSpy('selectAll'),
+        }
+      };
+
+      component.onHeaderCheckboxSelectionValueChanged(mockEventData);
+      expect(mepGrid.dxGrid.instance.selectAll).toHaveBeenCalled();
+    });
+
+    it('should call grid\'s deselectAll when checkbox is unchecked', () => {
+      const mockEventData = <any>{value: false};
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid).toBeTruthy();
+      mepGrid.dxGrid = <any>{
+        instance: <any>{
+          deselectAll: jasmine.createSpy('deselectAll'),
+        }
+      };
+
+      component.onHeaderCheckboxSelectionValueChanged(mockEventData);
+      expect(mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
     });
   });
 
-  describe('onSelectionValueChanged', () =>{
-    it('', () => {
+  describe('onRowSelectionChanged', () => {
+  it('should check the header checkbox if all rows are selected',()=>{
+    const mockEvent = {selectedRowKeys:['1'], component: {totalCount: () => 1}};
+    component.onRowSelectionChanged(mockEvent);
+    fixture.detectChanges();
+    expect(component.selectAll).toBe(true);
+  });
+  it('should uncheck the header checkbox if all rows are unselected',()=>{
+    const mockEvent = {selectedRowKeys:[], component: {totalCount: () => 999}};
 
-    });
-
-    it('', () => {
-
-    });
+    component.onRowSelectionChanged(mockEvent);
+    fixture.detectChanges();
+    expect(component.selectAll).toBe(false);
+  });
+  it('should set the header checkbox in a mixed mode if some rows are selected',()=>{
+    const mockEvent = {selectedRowKeys:[1,2], component: {totalCount: () => 5}};
+    component.onRowSelectionChanged(mockEvent);
+    fixture.detectChanges();
+    expect(component.selectAll).toBe(undefined);
+  });
   });
 
   describe('drawings$', () => {
