@@ -41,10 +41,10 @@ export class ManageEstimateComponent implements OnInit {
   currentLaborUnit: LaborUnits;
   currentMeasuringUnit: string;
   isMechanicalNA: boolean;
-  isOnSubmit: boolean;
+  isOnSubmit = false;
   isSpinnerVisible$: Observable<boolean>;
   contentLanguages: { type: string; name: any }[];
-  currentContentLanguage: { type: string; name: any } = { type: '', name: '' };
+  currentContentLanguageName: string;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -102,13 +102,13 @@ export class ManageEstimateComponent implements OnInit {
       submitDate: [],
       laborUnits: [],
       measurementUnits: [],
-      estimateContentLanguage: [null, this.showWarningForInvalidContentLanguage],
+      contentLanguageSelector: [null],
     });
-    // if (this.isCHLicense) {
-    //   const contentLanguageControl = this.estimateForm.get('estimateContentLanguage');
-    //   contentLanguageControl.setValidators([Validators.required]);
-    //   contentLanguageControl.updateValueAndValidity();
-    // }
+    if (this.isCHLicense) {
+      const contentLanguageControl = this.estimateForm.get('contentLanguageSelector');
+      contentLanguageControl.setValidators([Validators.required]);
+      contentLanguageControl.updateValueAndValidity();
+    }
   }
 
   closePopUp() {
@@ -137,8 +137,8 @@ export class ManageEstimateComponent implements OnInit {
     } else {
       this.currentLaborUnit = this.isMechanicalNA ? LaborUnits.MCAALabor : LaborUnits.TrimbleLabor;
     }
-    this.estimateForm.get('measurementUnits').setValue(this.currentMeasuringUnit);
-    this.currentContentLanguage = null;
+    this.setControlValue('measurementUnits', this.currentMeasuringUnit);
+    this.setControlValue('contentLanguageSelector', null);
   }
 
   onShowing() {
@@ -158,7 +158,7 @@ export class ManageEstimateComponent implements OnInit {
   }
 
   public get showWarningForInvalidContentLanguage() {
-    return this.isCHLicense && this.currentContentLanguage == null && this.isOnSubmit;
+    return this.isCHLicense && this.getControlValue('contentLanguageSelector') == null && this.isOnSubmit;
   }
 
   whitespaceValidator(control: AbstractControl) {
@@ -168,19 +168,20 @@ export class ManageEstimateComponent implements OnInit {
   }
 
   mapFormFieldsToViewModel() {
-    this.estimateViewModel.name = this.getControlValue('estimateName');
-    this.estimateViewModel.estimateid = this.getControlValue('estimateId');
+    this.estimateViewModel.name = this.trimString(this.getControlValue('estimateName'));
+    this.estimateViewModel.estimateid = this.trimString(this.getControlValue('estimateId'));
     this.estimateViewModel.laborUnits = this.currentLaborUnit;
     this.estimateViewModel.mcaaLaborChosen = this.currentLaborUnit === LaborUnits.MCAALabor;
     this.estimateViewModel.currency = this.getCurrencyBasedOnLabor(this.currentLaborUnit);
     this.estimateViewModel.status = this.currentStatus.type as estimateStatus;
     this.estimateViewModel.measurementSystem = MeasurementSystem[this.getControlValue('measurementUnits')];
-    this.estimateViewModel.dueDate = this.estimateForm.get('submitDate').value;
+    this.estimateViewModel.dueDate = this.getControlValue('submitDate');
     this.estimateViewModel.version = 2;
     if (this.isNewEstimate) {
       this.setCompanySettingsDetailsToViewModel();
       if (this.isCHLicense) {
-        this.estimateViewModel.contentLanguage = ContentLanguage[this.currentContentLanguage.type];
+        const currentContentLanguage = this.getControlValue('contentLanguageSelector');
+        this.estimateViewModel.contentLanguage = ContentLanguage[currentContentLanguage.type];
       }
     }
   }
@@ -191,25 +192,28 @@ export class ManageEstimateComponent implements OnInit {
   }
 
   mapViewModelToFormFields() {
-    this.estimateForm.get('estimateName').setValue(this.estimateViewModel.name);
-    this.estimateForm.get('estimateId').setValue(this.estimateViewModel.estimateid);
+    this.setControlValue('estimateName', this.estimateViewModel.name);
+    this.setControlValue('estimateId', this.estimateViewModel.estimateid);
     this.currentStatus = this.statuses.filter(
       (status) => status.type.localeCompare(this.estimateViewModel.status, undefined, { sensitivity: 'accent' }) === 0
     )[0];
-    this.estimateForm.get('submitDate').setValue(this.estimateViewModel.dueDate);
+    this.setControlValue('submitDate', this.estimateViewModel.dueDate);
     this.currentLaborUnit = this.estimateViewModel.laborUnits as LaborUnits;
     this.currentMeasuringUnit = Object.keys(MeasurementSystem).filter(
       (key) => MeasurementSystem[key] === this.estimateViewModel.measurementSystem
     )[0];
-    this.estimateForm.get('measurementUnits').setValue(this.currentMeasuringUnit);
+    this.setControlValue('measurementUnits', this.currentMeasuringUnit);
     if (this.isCHLicense) {
       const currentContentLanguageType = Object.keys(ContentLanguage)[
         Object.values(ContentLanguage).indexOf(this.estimateViewModel.contentLanguage as ContentLanguage)
       ];
-      this.currentContentLanguage = {
+      this.currentContentLanguageName = this.translocoService.translate(
+        `estimates.contentLanguageTypes.${currentContentLanguageType}`
+      );
+      this.setControlValue('contentLanguageSelector', {
         type: currentContentLanguageType,
-        name: this.translocoService.translate(`estimates.contentLanguageTypes.${currentContentLanguageType}`),
-      };
+        name: this.currentContentLanguageName,
+      });
     }
   }
 
@@ -223,10 +227,14 @@ export class ManageEstimateComponent implements OnInit {
         return Currency.USD;
     }
   }
-
+  trimString(input: string): string {
+    return input ? input.trim() : '';
+  }
   getControlValue(controlName: string): any {
-    const value = this.estimateForm.get(controlName).value;
-    return value ? value.trim() : '';
+    return this.estimateForm.get(controlName).value;
+  }
+  setControlValue(controlName: string, value: any) {
+    this.estimateForm.get(controlName).setValue(value);
   }
 
   onSubmit(): void {

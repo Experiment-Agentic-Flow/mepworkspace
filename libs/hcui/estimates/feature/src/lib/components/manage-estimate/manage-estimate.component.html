@@ -122,16 +122,14 @@
             <label class="theme-input-label t-input-required-asterisk">{{ t('estimates.contentLanguage') }} </label>
             <ng-select
               id="estimateContentLanguage"
-              name="estimateContentLanguage"
-              class="estimate-content-language-select"
               [items]="contentLanguages"
-              [(ngModel)]="currentContentLanguage"
-              [ngModelOptions]="{ standalone: true }"
+              formControlName="contentLanguageSelector"
               placeholder="{{ t('estimates.contentLanguagePlaceholder') }}"
               bindLabel="name"
               [multiple]="false"
               [clearable]="false"
               [searchable]="false"
+              [class.ng-invalid]="showWarningForInvalidContentLanguage"
             >
             </ng-select>
             <label class="theme-input-error-message" *ngIf="showWarningForInvalidContentLanguage">
@@ -142,7 +140,7 @@
           <ng-template #editEstimate>
             <label class="theme-input-label">{{ t('estimates.contentLanguage') }} </label>
             <div>
-              <label class="content-language-label">{{ currentContentLanguage.name }}</label>
+              <label class="content-language-label">{{ currentContentLanguageName }}</label>
             </div>
           </ng-template>
         </div>
