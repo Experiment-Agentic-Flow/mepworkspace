@@ -1222,6 +1222,7 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
+      spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
       const result = component.checkMCAAStatus();
 
       expect(result).toBeTruthy();
@@ -1241,9 +1242,10 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
+      spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
       const result = component.checkMCAAStatus();
 
-      expect(result).toBeTruthy();
+      expect(result).toBeFalsy();
     });
-  })
+  });
 });
