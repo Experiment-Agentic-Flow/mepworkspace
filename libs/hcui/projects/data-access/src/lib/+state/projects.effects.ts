@@ -82,15 +82,30 @@ export class ProjectsEffects {
       return this.projectsService.createProject(action.payload).pipe(
         concatMap((project) => {
 
-          const users$: Observable<any>[] = [];
-          action.payload.users.forEach(user => {
-            const user$ = this.projectsService.addUsersToProject(project.id, user);
-            users$.push(user$);
-          })
+          if(action.payload.users.length < 1){
+            return of(ProjectsActions.createProjectSuccess(project));
+          }
+          else{
 
-          return forkJoin(users$).pipe(
-            map(() => ProjectsActions.createProjectSuccess(project))            
-          );
+            let hasErrors = false;
+
+            const users$: Observable<any>[] = [];
+            action.payload.users.forEach(user => {
+              const user$ = this.projectsService.addUsersToProject(project.id, user).pipe(
+                catchError(() => {
+                  hasErrors = true;
+                  this.toastService.error("Failed to add user " + user.email);
+                  console.error("Failed to add user " + user.email);
+                  return of(hasErrors);
+                })
+              );
+              users$.push(user$);
+            })
+
+            return forkJoin(users$).pipe(
+              map(() => ProjectsActions.createProjectSuccess(project)),            
+            );
+          }
         }),
         catchError(() => {
           this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
