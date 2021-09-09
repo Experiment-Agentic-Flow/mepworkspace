@@ -12,7 +12,7 @@ import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { CustomItemGridComponent } from '../../components/custom-item-grid/custom-item-grid.component';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
+import { ManageExtendedWbsComponent, ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TakeoffAddItemComponent } from '../../components/takeoff-add-item/takeoff-add-item.component';
 import { By } from '@angular/platform-browser';
 import { Catalog, DiscriminatorIndustry, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
@@ -52,6 +52,7 @@ describe('CustomItemsOverviewComponent', () => {
           MockComponent(TakeoffAddItemComponent),
           MockComponent(CustomItemGridComponent),
           MockComponent(ManageWorkBreakdownsComponent),
+          MockComponent(ManageExtendedWbsComponent)
         ],
         providers: [
           { provide: StateService, useFactory: () => stateServiceStub },

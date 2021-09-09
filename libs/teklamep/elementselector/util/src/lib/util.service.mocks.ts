@@ -25,21 +25,21 @@ export class UtilServiceMocks {
         this.generateDiameter({ value: '89', sortingValue: '89' }),
         this.generateDiameter({
           value: 'Flexible Pipe',
-          sortingValue: undefined
+          sortingValue: undefined,
         }),
         this.generateDiameter({ value: 'Pipe', sortingValue: undefined }),
         this.generateDiameter({
           value: '1mm',
           sortingValue: '1',
-          measureUnit: MeasureUnit.mm
+          measureUnit: MeasureUnit.mm,
         }),
         this.generateDiameter({
           value: 'DN15',
           displayValue: 'DN 15',
           sortingValue: '15',
-          measureUnit: MeasureUnit.DN
-        })
-      ]
+          measureUnit: MeasureUnit.DN,
+        }),
+      ],
     };
   }
 
@@ -47,7 +47,7 @@ export class UtilServiceMocks {
     return {
       propertyName: 'diameter1Description',
       sortingPropertyName: 'diameter1',
-      translationKey: 'diameter'
+      translationKey: 'diameter',
     };
   }
 
@@ -56,18 +56,18 @@ export class UtilServiceMocks {
       {
         propertyName: 'type',
         translationKey: typeTranslateKey,
-        searchMode: searchModeContains
+        searchMode: searchModeContains,
       },
       {
         propertyName: 'diameter1Description',
         translationKey: incomingDiameterTranslateKey,
-        sortingPropertyName: 'diameter1'
+        sortingPropertyName: 'diameter1',
       },
       {
         propertyName: 'diameter2Description',
         translationKey: outgoingDiameterTranslateKey,
-        sortingPropertyName: 'diameter2'
-      }
+        sortingPropertyName: 'diameter2',
+      },
     ];
   }
 
@@ -78,10 +78,24 @@ export class UtilServiceMocks {
           data: {
             category: 'FLOWPATH',
             manufacturer: 'manufacturerId',
-            productLine: 'productLineId'
-          }
-        }
-      }
+            productLine: 'productLineId',
+          },
+        },
+      },
+    };
+  }
+
+  static get ductComponent() {
+    return {
+      attributeSets: {
+        item: {
+          data: {
+            category: 'FLOWPATHRECT',
+            manufacturer: 'manufacturerId',
+            productLine: 'productLineId',
+          },
+        },
+      },
     };
   }
 
@@ -92,10 +106,10 @@ export class UtilServiceMocks {
           data: {
             category: 'BEND',
             manufacturer: 'manufacturerId',
-            productLine: 'productLineId'
-          }
-        }
-      }
+            productLine: 'productLineId',
+          },
+        },
+      },
     };
   }
 
@@ -106,10 +120,10 @@ export class UtilServiceMocks {
           data: {
             category: 'COUPLING',
             manufacturer: 'manufacturerId',
-            productLine: 'productLineId'
-          }
-        }
-      }
+            productLine: 'productLineId',
+          },
+        },
+      },
     };
   }
 
@@ -123,10 +137,10 @@ export class UtilServiceMocks {
               diameter1: undefined,
               diameter1Description: '16',
               subcategory: 'ROUNDED',
-              type: 'Cover'
-            }
-          }
-        }
+              type: 'Cover',
+            },
+          },
+        },
       },
       {
         id: UtilServiceMocks.idDiam89RoundedCategory,
@@ -136,10 +150,10 @@ export class UtilServiceMocks {
               diameter1: '89',
               diameter1Description: '89',
               subcategory: 'ROUNDED',
-              type: 'Cover'
-            }
-          }
-        }
+              type: 'Cover',
+            },
+          },
+        },
       },
       {
         id: 'cbc06130-3e39-43f2-b3bf-bb90dacf8f26',
@@ -149,10 +163,10 @@ export class UtilServiceMocks {
               diameter1: undefined,
               diameter1Description: 'Pipe',
               subcategory: 'ROUNDED',
-              type: 'Cover'
-            }
-          }
-        }
+              type: 'Cover',
+            },
+          },
+        },
       },
       {
         id: 'cbc06130-3e39-43f2-b3bf-bb90dacf8f26',
@@ -162,10 +176,10 @@ export class UtilServiceMocks {
               diameter1: undefined,
               diameter1Description: 'Flexible Pipe',
               subcategory: 'ROUNDED',
-              type: 'Cover'
-            }
-          }
-        }
+              type: 'Cover',
+            },
+          },
+        },
       },
       {
         id: UtilServiceMocks.idDiam16RoundedCategory,
@@ -175,10 +189,10 @@ export class UtilServiceMocks {
               diameter1: undefined,
               diameter1Description: '60',
               subcategory: 'ROUNDED',
-              type: 'Cover'
-            }
-          }
-        }
+              type: 'Cover',
+            },
+          },
+        },
       },
       {
         id: UtilServiceMocks.idDiam89RoundedCategory,
@@ -188,10 +202,10 @@ export class UtilServiceMocks {
               diameter1: '50',
               diameter1Description: '50',
               subcategory: 'ROUNDED',
-              type: 'Cover'
-            }
-          }
-        }
+              type: 'Cover',
+            },
+          },
+        },
       },
       {
         id: UtilServiceMocks.idDiam89RoundedCategory,
@@ -201,10 +215,10 @@ export class UtilServiceMocks {
               diameter1: '15',
               diameter1Description: 'DN15',
               subcategory: 'ROUNDED',
-              type: 'Cover'
-            }
-          }
-        }
+              type: 'Cover',
+            },
+          },
+        },
       },
       {
         id: UtilServiceMocks.idDiam89RoundedCategory,
@@ -214,18 +228,18 @@ export class UtilServiceMocks {
               diameter1: '1',
               diameter1Description: '1mm',
               subcategory: 'ROUNDED',
-              type: 'Cover'
-            }
-          }
-        }
-      }
+              type: 'Cover',
+            },
+          },
+        },
+      },
     ];
   }
 
   static get itemWithComponents() {
     return {
       category: 'endpiece',
-      components: UtilServiceMocks.components
+      components: UtilServiceMocks.components,
     };
   }
 
@@ -239,24 +253,24 @@ export class UtilServiceMocks {
             measureUnit: 0,
             softSelected: false,
             sortingValue: undefined,
-            value: 'Cover'
-          }
+            value: 'Cover',
+          },
         ],
-        diameter1Description: UtilServiceMocks.diameter1Description.diameter1Description
-      }
+        diameter1Description: UtilServiceMocks.diameter1Description.diameter1Description,
+      },
     };
   }
 
   static get itemWithoutComponents() {
     return {
       category: 'endpiece',
-      components: []
+      components: [],
     };
   }
 
   static get emptySelectableItems() {
     return {
-      selectableItems: {}
+      selectableItems: {},
     };
   }
 
@@ -264,7 +278,7 @@ export class UtilServiceMocks {
     return new Map([
       ['endpiece', [UtilServiceMocks.properties[0], UtilServiceMocks.properties[1]]],
       ['bend', UtilServiceMocks.properties],
-      ['connection', UtilServiceMocks.properties]
+      ['connection', UtilServiceMocks.properties],
     ]);
   }
 
@@ -272,29 +286,29 @@ export class UtilServiceMocks {
     return [
       {
         id: 'bend',
-        name: 'bend'
+        name: 'bend',
       },
       {
         id: 'connection',
-        name: 'connection'
+        name: 'connection',
       },
       {
         id: 'endpiece',
-        name: 'endpiece'
-      }
+        name: 'endpiece',
+      },
     ];
   }
 
   static get itemWithOneComponent() {
     return {
       category: UtilServiceMocks.category,
-      component: UtilServiceMocks.components[0]
+      component: UtilServiceMocks.components[0],
     };
   }
 
   static get itemWithDiameter1Description() {
     return {
-      diameter1Description: [UtilServiceMocks.diameter1Description.diameter1Description[0]]
+      diameter1Description: [UtilServiceMocks.diameter1Description.diameter1Description[0]],
     };
   }
 
@@ -309,23 +323,23 @@ export class UtilServiceMocks {
         id: UtilServiceMocks.idDiam16RoundedCategory,
         attributeSets: {
           catalogArticle: {
-            data: undefined
-          }
-        }
-      }
+            data: undefined,
+          },
+        },
+      },
     };
   }
 
   static get itemWithEmptyDiameter1Description() {
     return {
-      diameter1Description: [new SelectableItem()]
+      diameter1Description: [new SelectableItem()],
     };
   }
 
   static get itemWithUndefinedComponent() {
     return {
       category: UtilServiceMocks.category,
-      component: undefined
+      component: undefined,
     };
   }
 
@@ -344,7 +358,7 @@ export class UtilServiceMocks {
     displayValue,
     disabled = false,
     softSelected = false,
-    measureUnit = MeasureUnit.none
+    measureUnit = MeasureUnit.none,
   }: {
     value: string;
     displayValue?: string;
@@ -359,7 +373,7 @@ export class UtilServiceMocks {
       sortingValue,
       disabled,
       softSelected,
-      measureUnit
+      measureUnit,
     };
   }
 }

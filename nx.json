@@ -429,6 +429,9 @@
     },
     "hcui-projects-model": {
       "tags": ["scope:hcui", "type:model"]
+    },
+    "shared-distributor-management-feature": {
+      "tags": ["scope:shared", "type:feature"]
     }
   }
 }
