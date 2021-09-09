@@ -520,13 +520,13 @@ describe('Annotations Reducer', () => {
   });
 
   describe('getDrawingsWithAnnotationsSuccess', () => {
-    it('should set drawingIdsHasAnnotations in state if getDrawingsWithAnnotationsSuccess action is executed', () => {
-      const mockDrawingIdsHasAnnotations: string[] = ['1', '2'];
+    it('should set drawingsWithAnnotations in state if getDrawingsWithAnnotationsSuccess action is executed', () => {
+      const mockdrawingsWithAnnotations: string[] = ['1', '2'];
 
-      const action = annotationsActions.getDrawingsWithAnnotationsSuccess(mockDrawingIdsHasAnnotations);
+      const action = annotationsActions.getDrawingsWithAnnotationsSuccess(mockdrawingsWithAnnotations);
       const result: AnnotationsState = annotationsReducer(initialState, action);
       expect(result).toBeDefined();
-      expect(result.drawingIdsHasAnnotations).toEqual(mockDrawingIdsHasAnnotations);
+      expect(result.drawingsWithAnnotations).toEqual(mockdrawingsWithAnnotations);
     });
   });
 

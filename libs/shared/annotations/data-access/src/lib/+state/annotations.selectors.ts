@@ -48,8 +48,8 @@ export const getIsAnnotationScaleUpdated = createSelector(
   (state: AnnotationsState) => state.isAnnotationScaleUpdated
 );
 
-const getDrawingIdsHasAnnotations = createSelector(getAnnotationsState, (state: AnnotationsState) => {
-  return state.drawingIdsHasAnnotations;
+const getDrawingsWithAnnotations  = createSelector(getAnnotationsState, (state: AnnotationsState) => {
+  return state.drawingsWithAnnotations;
 });
 
 const getIsCanvasRefreshEnabled = createSelector(getAnnotationsState, (state: AnnotationsState) => state.isCanvasRefreshEnabled );
@@ -69,5 +69,5 @@ export const annotationsQuery = {
   getActiveCanvasCommand,
   getIsTakeoffActive,
   getIsAnnotationScaleUpdated,
-  getDrawingIdsHasAnnotations
+  getDrawingsWithAnnotations 
 };

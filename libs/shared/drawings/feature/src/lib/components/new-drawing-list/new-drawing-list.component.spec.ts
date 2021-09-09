@@ -5,6 +5,8 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
@@ -20,6 +22,10 @@ describe('NewDrawingListComponent', () => {
     editDrawingName: () => { },
     editDrawingScale: () => { },
     editDrawingStatus: () => { }
+  };
+
+  const router: Router = <any>{
+    navigate() { }
   };
 
   const scalesGridConfigMock = {
@@ -55,7 +61,7 @@ describe('NewDrawingListComponent', () => {
 
   const stateServiceStub = {
     userId$: of(),
-    drawingIdsHasAnnotations$: of(),
+    drawingsWithAnnotations$: of(),
     getDrawingsWithAnnotations(estimateId: string) {},
     updateAnnotationsScale() { },
     updateEstimateItemsScale() { }
@@ -67,14 +73,15 @@ describe('NewDrawingListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, RouterTestingModule],
       declarations: [NewDrawingListComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: NewDrawingListGridConfig, useFactory: () => scalesGridConfigMock },
         { provide: TranslocoService },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: ScalesService, useFactory: () => scalesServiceStub }
+        { provide: ScalesService, useFactory: () => scalesServiceStub },
+        { provide: Router, useFactory: () => router }
       ]
     })
       .compileComponents();
@@ -404,7 +411,7 @@ describe('NewDrawingListComponent', () => {
     });
   });
 
-  describe('getDrawingsWithAnnotations & drawingIdsHasAnnotations', () => {
+  describe('getDrawingsWithAnnotations & drawingsWithAnnotations', () => {
     it('should provide drawing Ids which has annotations and assign value to hasAnnotations', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true }]);
@@ -417,12 +424,42 @@ describe('NewDrawingListComponent', () => {
 
       const stateService = TestBed.inject(StateService);
       const stateServiceSpy = spyOn(stateService, "getDrawingsWithAnnotations");
-      stateService.drawingIdsHasAnnotations$ = of(['drawing-id-1']);
+      stateService.drawingsWithAnnotations$ = of(['drawing-id-1']);
 
       component.ngOnInit();
       expect(stateServiceSpy).toHaveBeenCalled();
       expect(component.gridOptions.dataSource[0].hasAnnotations).toBe(true);
       expect(component.gridOptions.dataSource[1].hasAnnotations).toBe(false);
+    });
+  });
+
+  describe('onCellClick', () => {
+    it('should call onCellClick event when click on thumbnailPath dataField ', () => {
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const event = <any>{
+        rowType: 'data',
+        key: { id: 'test123' },
+        column: { dataField: 'thumbnailPath' }
+      };
+      mepGrid.gridOptions.onCellClick;
+      component.onCellClick(event);
+
+      expect(event.column.dataField).toBe('thumbnailPath');
+    });
+
+    it('should call onCellClick event when dataField is other than thumbnailPath', () => {
+      const event = <any>{
+        rowType: 'data',
+        key: { id: 'test123' },
+        column: { dataField: 'name' }
+      };
+
+      component.onCellClick(event);
+
+      expect(event.column.dataField).toBe('name');
     });
   });
 

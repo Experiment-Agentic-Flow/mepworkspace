@@ -13,7 +13,7 @@ describe('Annotations Selectors', () => {
       isCanvasRefreshEnabled: true,
       activeCommand: <any>{},
       isAnnotationScaleUpdated: false,
-      drawingIdsHasAnnotations: []
+      drawingsWithAnnotations: []
      } };
   });
 
@@ -210,16 +210,16 @@ describe('Annotations Selectors', () => {
   });
 
   it('getDrawingIdsHasAnnotations() should return drawingIds list which has annotations', () => {
-    const mockDrawingIdsHasAnnotations: string[] = ['1', '2'];
+    const mockmockdrawingsWithAnnotations: string[] = ['1', '2'];
 
     storeState = {
       annotations: {
         ...storeState.annotations,
-        drawingIdsHasAnnotations: mockDrawingIdsHasAnnotations
+        drawingsWithAnnotations: mockmockdrawingsWithAnnotations
       }
     };
 
-    const result = annotationsQuery.getDrawingIdsHasAnnotations(storeState);
-    expect(result).toEqual(mockDrawingIdsHasAnnotations)
+    const result = annotationsQuery.getDrawingsWithAnnotations(storeState);
+    expect(result).toEqual(mockmockdrawingsWithAnnotations)
   });
 });

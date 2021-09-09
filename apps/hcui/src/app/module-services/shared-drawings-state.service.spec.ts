@@ -19,7 +19,7 @@ describe('SharedDrawingsStateService', () => {
   };
 
   const annotationsFacadeStub = <any>{
-    drawingIdsHasAnnotations$: of(),
+    drawingsWithAnnotations$: of(),
     getDrawingsWithAnnotations(estimateId: string) {}
   };
 
@@ -151,13 +151,13 @@ describe('SharedDrawingsStateService', () => {
   });
 
   describe('load drawing Ids which has annotations', () => {
-    it('drawingIdsHasAnnotations$ should return drawing Ids', () => {
+    it('drawingsWithAnnotations$ should return drawing Ids', () => {
       let result: string[] = [];
       const mockDrawingIds = ['1', '2'];
       const subject = TestBed.inject(SharedDrawingsStateService);
-      subject.drawingIdsHasAnnotations$ = of(mockDrawingIds);
+      subject.drawingsWithAnnotations$ = of(mockDrawingIds);
 
-      subject.drawingIdsHasAnnotations$.subscribe((res) => result = res);
+      subject.drawingsWithAnnotations$.subscribe((res) => result = res);
 
       expect(result).toEqual(mockDrawingIds);
     });
