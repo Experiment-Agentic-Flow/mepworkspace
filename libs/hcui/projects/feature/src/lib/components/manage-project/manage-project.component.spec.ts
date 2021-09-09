@@ -8,6 +8,8 @@ import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
 import { ProjectModel } from '@hcworkspace/hcui/projects/model';
+import { NgSelectModule } from '@ng-select/ng-select';
+import * as validators from '../../validators/emailValidator';
 
 describe('ManageProjectComponent', () => {
   let component: ManageProjectComponent;
@@ -22,7 +24,7 @@ describe('ManageProjectComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
+      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule,NgSelectModule],
       declarations: [ ManageProjectComponent ],
       providers: [
         {
@@ -227,7 +229,8 @@ describe('ManageProjectComponent', () => {
             projectName: "new project",
             projectDescription: "test description",
             endDate: "12/02/2021",
-            startDate: "1/02/2021"
+            startDate: "1/02/2021",
+            projectUsers: ["test@com"]
           },
           reset(){}
         };
@@ -242,7 +245,8 @@ describe('ManageProjectComponent', () => {
           licenseId: "LIC_123456",
           description: "test description",
           endDate: "12/02/2021",
-          startDate: "1/02/2021"
+          startDate: "1/02/2021",
+          users: [{email:"test@com", role: "ADMIN" }]
         });
       });
 
@@ -260,7 +264,8 @@ describe('ManageProjectComponent', () => {
             projectName: "new project",
             projectDescription: "test description",
             endDate: endDate,
-            startDate: startDate
+            startDate: startDate,
+            projectUsers: ["test@com"]
           },
           reset(){}
         };
@@ -274,7 +279,8 @@ describe('ManageProjectComponent', () => {
           licenseId: "LIC_123456",
           description: "test description",
           endDate: endDate,
-          startDate: undefined
+          startDate: undefined,
+          users: [{email:"test@com", role: "ADMIN" }]
         });
       });
 
@@ -329,7 +335,8 @@ describe('ManageProjectComponent', () => {
             projectName: "new project",
             projectDescription: "test description",
             endDate: "12/02/2021",
-            startDate: "1/02/2021"
+            startDate: "1/02/2021",
+            projectUsers: ["test@com"]
           },
           reset(){}
         };
@@ -343,7 +350,8 @@ describe('ManageProjectComponent', () => {
           description: "test description",
           endDate: "12/02/2021",
           startDate: "1/02/2021",
-          licenseId: null
+          licenseId: null,
+          users: [{email:"test@com", role: "ADMIN" }]
         });
       });
 
@@ -394,6 +402,71 @@ describe('ManageProjectComponent', () => {
 
       expect(component.close.emit).toHaveBeenCalledWith(false);
       expect(projectFromResetSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('getProject()', () => {
+    it('should return a project based on the project form values and the licenseId passed in', () => {
+      component.projectForm = <any>{
+        reset(){},
+        value: {
+          id: "123456",
+          projectName: "Test Project",
+          projectDescription: "Test Description",
+          endDate: "12/02/2021",
+          startDate: "1/02/2021",
+          projectUsers: ["test@com"]
+        }
+      }
+      const getUsersSpy = spyOn(component, 'getUsers').and.returnValue( [{email:"test@com", role: "ADMIN" }]);
+
+      const project = component.getProject("LIC_1234")
+      
+      expect(getUsersSpy).toHaveBeenCalled();
+      
+      expect(project).toEqual({ 
+        id: "123456",
+        name: "Test Project",
+        description: "Test Description",
+        endDate: "12/02/2021",
+        startDate: "1/02/2021",
+        licenseId: "LIC_1234",
+        users: [{email:"test@com", role: "ADMIN" }]
+      });
+    });
+  });
+
+  describe('getUsers', () => {
+    it('should return an empty array if users list is undefined', () => {
+      const users = component.getUsers(null);
+      
+      expect(users).toEqual([]);
+    });
+
+    it('should return an empty array if users list is empty', () => {
+      const users = component.getUsers([]);
+      
+      expect(users).toEqual([]);
+    });
+
+    it('should return a list of user objects and set the role to Admin if an array of string emails is passed in ', () => {
+      const users = component.getUsers(["test@com", "test2@com"]);
+      
+      expect(users).toEqual([{email:"test@com", role: "ADMIN" }, {email:"test2@com", role: "ADMIN" }]);
+    });
+  });
+
+  describe('hasValidEmail', () => {
+    it('should return true if the email address is valid', () => {
+      const returnValue = component.hasValidEmail("test@com");
+      
+      expect(returnValue).toBe(true);
+    });
+    
+    it('should return false if the email address is not valid', () => {
+      const returnValue = component.hasValidEmail("test");
+      
+      expect(returnValue).toBe(false);
     });
   });
 });
