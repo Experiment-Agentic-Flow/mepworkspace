@@ -1,4 +1,3 @@
-import { cloneDeep } from 'lodash';
 import { Injectable } from '@angular/core';
 import { CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
@@ -7,6 +6,7 @@ import { TakeoffAuditTrailGridNaElectricalConfig } from './takeoff-audit-trail-g
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridSwissConfig } from './takeoff-audit-trail-grid-swiss.config';
 import { TakeoffAuditTrailGridUkConfig } from './takeoff-audit-trail-grid-uk.config';
+import { cloneDeep } from 'lodash';
 
 @Injectable({
   providedIn: 'root',
@@ -28,11 +28,10 @@ export class TakeoffAuditTrailGridConfigFactory {
       case ContentViewType.UK:
         return this.gridConfigUK.options;
       case ContentViewType.Swiss:
-        // return this.gridConfigSwiss.options;
         {
-            const options = cloneDeep(this.gridConfigSwiss.options);
-            options.columns = this.gridConfigSwiss.getGridColumns();
-            return options;
+          const options = cloneDeep(this.gridConfigSwiss.options);
+          options.columns = this.gridConfigSwiss.getGridColumns();
+          return options;
         }
     }
   };

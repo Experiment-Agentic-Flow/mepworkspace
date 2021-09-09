@@ -18,9 +18,7 @@ import { StateService } from '../../../application-services/state.service'
   providedIn: 'root',
 })
 export class TakeoffAuditTrailGridColumnDefinition{
-  wbsColumnsList: MEPColumnOptions[] = []
-  workBreakdownExtendedColumns: BehaviorSubject<MEPColumnOptions[]> = new BehaviorSubject([])
-  isFeatureProWbsEnabled = false;
+  workBreakdownExtendedColumns: BehaviorSubject<MEPColumnOptions[]> = new BehaviorSubject([]);
 
   constructor(private translocoService: TranslocoService, private stateService: StateService) {
     combineLatest([
@@ -29,21 +27,18 @@ export class TakeoffAuditTrailGridColumnDefinition{
       .pipe(
         filter(([isFeatureProWbsEnabled, wbsTrees]) => isFeatureProWbsEnabled && wbsTrees && wbsTrees.length > 0)
       ).subscribe(([_, wbsTrees]) => {
-        if (this.wbsColumnsList.length > 0) {
-          //reset the wbsColumnsList for the next subscribe that will get executed on changed estimate
-          this.wbsColumnsList = []
-        }
+        const wbsColumnsList: MEPColumnOptions[] = [];
         wbsTrees.forEach(tree => {
           const workBreakdownColumn = createColumnOptions({
             dataField: tree.name.toLowerCase(),
             caption: tree.name
           })
-          this.wbsColumnsList.push(workBreakdownColumn)
+          wbsColumnsList.push(workBreakdownColumn)
         })
-        this.workBreakdownExtendedColumns.next(this.wbsColumnsList)
+        this.workBreakdownExtendedColumns.next(wbsColumnsList);
       });
-    this.stateService.isFeatureProWbsEnabled$.pipe(take(1)).subscribe(isEnabled =>
-      this.isFeatureProWbsEnabled = isEnabled
+    this.stateService.isFeatureProWbsEnabled$.pipe(take(1)).subscribe(isFeatureProWbsEnabled =>
+      this.workBreakdown.visible = !isFeatureProWbsEnabled
     );
   }
   
@@ -88,7 +83,6 @@ export class TakeoffAuditTrailGridColumnDefinition{
     allowEditing: true,
     allowSorting: false,
     allowFiltering: true,
-    visible: !this.isFeatureProWbsEnabled
   })
 
   size = createColumnOptions({
