@@ -184,8 +184,8 @@ describe('TakeoffAuditTrailComponent', () => {
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);
 
-        // Act
-      auditTrailGrid.duplicateSelectedRowClicked.emit(<any>[{ id: 'item-id'}]);
+      // Act
+      auditTrailGrid.duplicateSelectedRowClicked.emit(<any>[{ id: 'item-id' }]);
       fixture.detectChanges();
 
       const duplicatePanel = fixture.debugElement
@@ -200,15 +200,15 @@ describe('TakeoffAuditTrailComponent', () => {
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);
 
-        // Act
-      auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ description: 'item-description'});
+      // Act
+      auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ description: 'item-description' });
       fixture.detectChanges();
 
       const duplicatePanel = fixture.debugElement
         .query(By.directive(TakeoffDuplicateItemComponent))
         .injector.get(TakeoffDuplicateItemComponent);
 
-      expect(duplicatePanel.duplicateItem).toEqual(<any>{ description: 'item-description'});
+      expect(duplicatePanel.duplicateItem).toEqual(<any>{ description: 'item-description' });
     });
 
     it('should clear the item for duplication when the duplication panel closes', () => {
@@ -216,17 +216,52 @@ describe('TakeoffAuditTrailComponent', () => {
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);
 
-        // Act
-      auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ description: 'item-description'});
+      // Act
+      auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ description: 'item-description' });
       fixture.detectChanges();
 
       const duplicatePanel = fixture.debugElement
         .query(By.directive(TakeoffDuplicateItemComponent))
         .injector.get(TakeoffDuplicateItemComponent);
-        
-        duplicatePanel.isOpenChange.emit(false);
+
+      duplicatePanel.isOpenChange.emit(false);
 
       expect(component.duplicateItem).toBeUndefined();
+    });
+
+    it('should set isDrawingSelectionEnabled=false for non-graphical estimates', () => {
+      component = fixture.componentInstance;
+
+      const auditTrailGrid = fixture.debugElement
+        .query(By.directive(TakeoffAuditTrailGridComponent))
+        .injector.get(TakeoffAuditTrailGridComponent);
+      // Act
+      auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ description: 'item-description' });
+      fixture.detectChanges();
+
+      const duplicatePanel = fixture.debugElement
+        .query(By.directive(TakeoffDuplicateItemComponent))
+        .injector.get(TakeoffDuplicateItemComponent);
+
+      expect(duplicatePanel.isDrawingSelectionEnabled).toBeFalsy();
+    });
+
+    it('should set isDrawingSelectionEnabled=true for graphical estimates', () => {
+      component = fixture.componentInstance;
+      component.hasGraphicalTakeoff = true;
+
+      const auditTrailGrid = fixture.debugElement
+        .query(By.directive(TakeoffAuditTrailGridComponent))
+        .injector.get(TakeoffAuditTrailGridComponent);
+      // Act
+      auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ description: 'item-description' });
+      fixture.detectChanges();
+
+      const duplicatePanel = fixture.debugElement
+        .query(By.directive(TakeoffDuplicateItemComponent))
+        .injector.get(TakeoffDuplicateItemComponent);
+
+      expect(duplicatePanel.isDrawingSelectionEnabled).toBeTruthy();
     });
   });
 });

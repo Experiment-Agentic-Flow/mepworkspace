@@ -3,9 +3,11 @@ import { Observable, combineLatest } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { DrawingsFacade, Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade, Drawing, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
+import { ScalesService } from '../../services/scales.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-new-drawing-list',
@@ -18,12 +20,15 @@ export class NewDrawingListComponent implements OnInit {
   drawings$: Observable<Drawing[]>;
   newDrawingName: string;
   oldDrawingName: string;
-
+  scalesData: Array<Scale> = [];
+  scaleMultiplier = null;
   constructor(
     private drawingsFacade: DrawingsFacade,
     private newDrawingsListGridConfig: NewDrawingListGridConfig,
+    private scalesService:ScalesService,
     private translocoService: TranslocoService,
-    private stateService: StateService) {
+    private stateService: StateService,
+    private router: Router) {
     this.configureGridOptions();
     this.stateService.userId$
     .pipe(
@@ -43,24 +48,33 @@ export class NewDrawingListComponent implements OnInit {
         return allDrawings.map(drawing => {
           return {
             ...drawing,
-            hasAnnotation: '',
-            scale: ''
+            hasAnnotation: ''
           }
         })
       }),
     ).subscribe(allDrawings => {
       this.gridOptions.dataSource = allDrawings;
+       allDrawings.find((item) =>{
+        if(!item.scale){ 
+          item.scaleId = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
+        }
+      });
     });
+    
+    this.scalesService.scales$.subscribe(scaleData => {
+      this.scalesData = scaleData;
+    }
+    );
   }
 
   private configureGridOptions() {
     this.gridOptions = this.newDrawingsListGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.scrolling.mode = 'virtual';
-    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.sorting.mode = 'single';
     this.gridOptions.selection.mode = 'multiple';
+    this.gridOptions.paging.enabled = true;
+    this.gridOptions.paging.pageSize = 100;
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.selection.showCheckBoxesMode = 'always';
     this.gridOptions.hoverStateEnabled = true;
@@ -72,8 +86,8 @@ export class NewDrawingListComponent implements OnInit {
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
-
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
+    this.gridOptions.onCellClick =(event) => this.onCellClick(event);
   }
 
   onToolbarPreparing(e) {
@@ -93,6 +107,12 @@ export class NewDrawingListComponent implements OnInit {
     if (updatePropertyName === 'name') {
       this.newDrawingName = event.newData[updatePropertyName];
       this.oldDrawingName = event.oldData[updatePropertyName];
+    } else if (updatePropertyName === 'scaleId') {
+      const selectedScale = this.scalesData.find((item) => item.id === event.newData[updatePropertyName]);
+      this.drawingsFacade.editDrawingScale(event.key['id'], selectedScale, event.oldData[updatePropertyName]);
+      const previousValue = this.scalesData.find((item) => item.id === event.oldData[updatePropertyName]);
+      const previousScale = event.key['scale'] == null ? selectedScale : previousValue;
+      this.updateAnnotations(selectedScale, previousScale, event.key);
     } else if (updatePropertyName === 'status') {
       this.drawingsFacade.editDrawingStatus(event.key['id'], event.newData[updatePropertyName], event.oldData[updatePropertyName]);
     }
@@ -105,10 +125,54 @@ export class NewDrawingListComponent implements OnInit {
       this.oldDrawingName = undefined;
     }
   };
+ 
+  updateAnnotations(newScale, oldScale, activeDrawing) {
+    const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
+    this.updateAnnotationsForScaleChange(activeDrawing?.id, scaleMultiplier);
+    this.updateEstimateItemsForScaleChange(activeDrawing?.id,scaleMultiplier);
+  }
+
+  updateAnnotationsForScaleChange(drawingId, scaleMultiplier) {
+    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
+      this.scaleMultiplier = scaleMultiplier;
+      this.stateService.updateAnnotationsScale(drawingId, scaleMultiplier);
+    }
+  }
+
+  calculateScaleMultiplierRatio = (newScale: Scale, oldScale: Scale) =>
+    this.getScaleMultiplier(newScale) / this.getScaleMultiplier(oldScale);
+
+  getScaleMultiplier(scale: Scale) {
+    if (!scale) {
+      return null;
+    }
+    const imageDpiValue = 96;
+    const inchToCmFactorValue = 2.54;
+    const scaleMultiplier = scale.drawingLength / scale.screenLength / imageDpiValue;
+    return scale.drawingUoM?.isMetric ? scaleMultiplier * inchToCmFactorValue : scaleMultiplier;
+  }
+
+  updateEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
+    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
+      this.stateService.updateEstimateItemsScale(drawingId, scaleMultiplier);
+    }
+  }
 
   private onEditorPreparing(e: any) {
     if (e.parentType === "dataRow" && e.dataField === "status") {
       e.editorOptions.searchEnabled = false;
+      e.editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none')
+    }
+    else if (e.parentType === "dataRow" && e.dataField === "scaleId") {
+      e.editorOptions.searchEnabled = false;
+      e.editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
     }
   }
+
+  onCellClick(e: any) {
+    if (e.rowType === "data" && e.column.dataField === "thumbnailPath") {
+      this.router.navigate(['/graphical-takeoff'], { state: { selectedDrawingId: e.key['id'] } });
+    }
+  }
+
 }
