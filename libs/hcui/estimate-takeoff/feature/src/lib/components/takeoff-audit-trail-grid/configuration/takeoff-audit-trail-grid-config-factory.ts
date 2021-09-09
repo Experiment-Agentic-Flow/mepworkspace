@@ -1,3 +1,4 @@
+import { cloneDeep } from 'lodash';
 import { Injectable } from '@angular/core';
 import { CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
@@ -27,7 +28,12 @@ export class TakeoffAuditTrailGridConfigFactory {
       case ContentViewType.UK:
         return this.gridConfigUK.options;
       case ContentViewType.Swiss:
-        return this.gridConfigSwiss.options;
+        // return this.gridConfigSwiss.options;
+        {
+            const options = cloneDeep(this.gridConfigSwiss.options);
+            options.columns = this.gridConfigSwiss.getGridColumns();
+            return options;
+        }
     }
   };
 
