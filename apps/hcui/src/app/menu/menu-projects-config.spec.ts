@@ -17,6 +17,9 @@ describe('MenuProjectsConfig', () => {
       attachments() {
         return <any>{ id: 'menuAttachments' };
       },
+      myDistributors() {
+        return <any>{ id: 'menuMyDistributors'};
+      }
     };
 
     TestBed.configureTestingModule({
@@ -29,7 +32,11 @@ describe('MenuProjectsConfig', () => {
         {
           provide: LicenseFacade,
           useFactory: () =>
-            MockService(LicenseFacade, { featureProjects$: of(false), featureProjectAttachments$: of(false) }),
+            MockService(LicenseFacade, {
+              featureProjects$: of(false),
+              featureProjectAttachments$: of(false),
+              featureDistributorManagement$: of(false),
+            }),
         },
       ],
     });
@@ -44,6 +51,7 @@ describe('MenuProjectsConfig', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureProjects$ = of(true);
     licenseFacade.featureProjectAttachments$ = of(false);
+    licenseFacade.featureDistributorManagement$ = of(false);
 
     const config = TestBed.inject(MenuProjectsConfig);
 
@@ -61,6 +69,7 @@ describe('MenuProjectsConfig', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureProjects$ = of(false);
     licenseFacade.featureProjectAttachments$ = of(false);
+    licenseFacade.featureDistributorManagement$ = of(false);
 
     const config = TestBed.inject(MenuProjectsConfig);
 
@@ -78,6 +87,7 @@ describe('MenuProjectsConfig', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureProjects$ = of(false);
     licenseFacade.featureProjectAttachments$ = of(true);
+    licenseFacade.featureDistributorManagement$ = of(false);
 
     const config = TestBed.inject(MenuProjectsConfig);
 
@@ -89,5 +99,22 @@ describe('MenuProjectsConfig', () => {
     expect(emissions[0].menuTop.length).toEqual(2);
     expect(emissions[0].menuTop[1].id).toEqual('menuAttachments');
     expect(emissions[0].menuBottom.length).toEqual(2);
+  });
+
+  it('should get the bottom menu with distributor management in the second position when featureDistributorManagement is true', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureProjects$ = of(false);
+    licenseFacade.featureProjectAttachments$ = of(true);
+    licenseFacade.featureDistributorManagement$ = of(true);
+
+    const config = TestBed.inject(MenuProjectsConfig);
+
+    const emissions = [];
+    config.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuBottom.length).toEqual(3);
+    expect(emissions[0].menuBottom[1].id).toEqual('menuMyDistributors');
   });
 });

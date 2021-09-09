@@ -20,6 +20,7 @@ import {
   getDistributionPreferences,
   getSpinnerLabel,
   getSpinnerVisible,
+  getWarningVisible
 } from './hangers.selectors';
 
 const createState = {
@@ -42,7 +43,8 @@ const createState = {
     tables: HarcodedUserTables.Tables,
     distributionPreferences: { equalDistances: false, distanceFromFitting: 250, tableId: HarcodedUserTables.Table.id },
     spinnerLabel: '',
-    spinnerVisible: false
+    spinnerVisible: false,
+    warningVisible: false
   },
 };
 
@@ -107,12 +109,17 @@ describe('HangersSelectorTest', () => {
     expect(expectedTable).toEqual(initialHangersState.spinnerLabel);
   });
 
-  it('Should select tables ', () => {
-    const expectedTables = getSpinnerVisible(createState);
-    expect(expectedTables).toEqual(initialHangersState.spinnerVisible);
+  it('Should select Spinner Visible ', () => {
+    const expectedSpinnerVisible = getSpinnerVisible(createState);
+    expect(expectedSpinnerVisible).toEqual(initialHangersState.spinnerVisible);
   });
 
-  it('Should select table ', () => {
+  it('Should select Warning Visible ', () => {
+    const expectedWarningVisible = getWarningVisible(createState);
+    expect(expectedWarningVisible).toEqual(initialHangersState.warningVisible);
+  });
+
+  it('Should select table preferences', () => {
     const expectedTable = getTablePreferences(createState);
     expect(expectedTable).toEqual(initialHangersState.table);
   });
