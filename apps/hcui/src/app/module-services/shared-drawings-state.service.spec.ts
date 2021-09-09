@@ -18,10 +18,6 @@ describe('SharedDrawingsStateService', () => {
     userId$: of()
   };
 
-  const annotationsFacadeStub = <any>{
-    drawingsWithAnnotations$: of(),
-    getDrawingsWithAnnotations(estimateId: string) {}
-  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -30,7 +26,7 @@ describe('SharedDrawingsStateService', () => {
         { provide: TakeoffService, useValue: {} },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
+        { provide: AnnotationsFacade, useValue: {} },
         { provide: GraphicalTakeoffFacade, useValue: {} },
       ]
     });
@@ -148,31 +144,6 @@ describe('SharedDrawingsStateService', () => {
         expect(subject.lcFeatures$).toBeObservable(hot('a', { a: value }));
       })
     );
-  });
-
-  describe('load drawing Ids which has annotations', () => {
-    it('drawingsWithAnnotations$ should return drawing Ids', () => {
-      let result: string[] = [];
-      const mockDrawingIds = ['1', '2'];
-      const subject = TestBed.inject(SharedDrawingsStateService);
-      subject.drawingsWithAnnotations$ = of(mockDrawingIds);
-
-      subject.drawingsWithAnnotations$.subscribe((res) => result = res);
-
-      expect(result).toEqual(mockDrawingIds);
-    });
-
-    it('should call getDrawingsWithAnnotations on the annotationsFacade when getDrawingsWithAnnotations is called', () => {
-      const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
-      annotationsFacadeStub.getDrawingsWithAnnotations = () => {};
-
-      const facadeSpy = spyOn(annotationsFacadeStub, 'getDrawingsWithAnnotations');
-      const subject = TestBed.inject(SharedDrawingsStateService);
-
-      subject.getDrawingsWithAnnotations('estimateId');
-
-      expect(facadeSpy).toHaveBeenCalled();
-    });
   });
   
   describe('enableNewScales$', () => {

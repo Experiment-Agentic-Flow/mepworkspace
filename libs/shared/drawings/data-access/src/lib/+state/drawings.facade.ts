@@ -19,7 +19,8 @@ import {
   RequestUploadDrawingBatch,
   SelectDrawingIds,
   ClearSelectedDrawingIds,
-  EditDrawingStatus
+  EditDrawingStatus,
+  getDrawingsWithAnnotations
 } from './drawings.actions';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
@@ -79,8 +80,8 @@ export class DrawingsFacade {
   // Conversion Serverless
   pendingConversions$ = this.store.select(drawingsQuery.getPendingConversions);
   conversionResults$ = this.store.select(drawingsQuery.getConversionResults);
-
-
+  drawingsWithAnnotations$ = this.store.select(drawingsQuery.getDrawingsWithAnnotations);
+ 
   loadAll(estimateId) {
     this.store.dispatch(new LoadDrawings(estimateId));
   }
@@ -153,5 +154,7 @@ export class DrawingsFacade {
   clearSelectedDrawingIds() {
     this.store.dispatch(new ClearSelectedDrawingIds());
   }
-
+  getDrawingsWithAnnotations(estimateId: string) {
+    this.store.dispatch(new getDrawingsWithAnnotations(estimateId));
+  }
 }

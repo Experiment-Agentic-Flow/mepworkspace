@@ -155,20 +155,4 @@ describe('AnnotationsService', () => {
     });
   });
 
-  describe('getDrawingsWithAnnotations', () => {
-    it('should return the drawing Ids which has annotations when successfully fetched from API endpoint', () => {
-      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
-      const uri = 'http://annotations.service/annotationservice';
-      config.annotationsURI = uri;
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
-
-      subject.getDrawingsWithAnnotations(null).subscribe();
-
-      const req = httpTestingController.expectOne(uri + '/annotations/drawinghasannotations/null');
-      expect(req.request.method).toEqual('GET');
-    });
-  });
-
 });

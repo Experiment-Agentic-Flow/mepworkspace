@@ -17,7 +17,6 @@ export class SharedDrawingsStateService extends StateService {
   enableNewDrawingList$: Observable<boolean>;
   enableNewScales$: Observable<boolean>;
   userId$: Observable<string>;
-  drawingsWithAnnotations$: Observable<string[]>;
 
   constructor(
     private takeoffService: TakeoffService,
@@ -31,7 +30,6 @@ export class SharedDrawingsStateService extends StateService {
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.enableNewScales$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales));
-    this.drawingsWithAnnotations$ = this.annotationsFacade.drawingsWithAnnotations$;
 
   }
 
@@ -40,9 +38,6 @@ export class SharedDrawingsStateService extends StateService {
     return this.takeoffService.getAllTakeoffRecordsByDrawingId(id).pipe(map(takeoff => takeoff.auditList.length < 1));
   }
 
-  getDrawingsWithAnnotations(estimateId: string) {
-    this.annotationsFacade.getDrawingsWithAnnotations(estimateId);
-  }
   updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {
     this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplierRatio);
   }

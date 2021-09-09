@@ -34,7 +34,10 @@ import {
   QueryUploadedDrawings,
   QueryUploadedDrawingsSuccess,
   EditDrawingStatus,
-  EditDrawingStatusError
+  EditDrawingStatusError,
+  getDrawingsWithAnnotations,
+  getDrawingsWithAnnotationsSuccess,
+  getDrawingsWithAnnotationsError
 } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 import { ScalesService } from '../services/scales.service';
@@ -82,7 +85,8 @@ describe('DrawingsEffects', () => {
       requestUploadDrawings(uploadRequest: UploadRequest) { },
       uploadDrawings(uploadRequestResponse: UploadRequestResponse[], files: File[]) { },
       queryUploadedDrawing(conversionId: string, estimateId: string) { },
-      updateDrawingStatus() {}
+      updateDrawingStatus() {},
+      getDrawingsWithAnnotations() {},
     };
 
     const toastServiceStub = <any>{
@@ -976,6 +980,35 @@ describe('DrawingsEffects', () => {
 
       expect(toastServiceSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+  describe('getDrawingsWithAnnotations$', () => {
+    it('should call getDrawingsWithAnnotations and dispatch getDrawingsWithAnnotationsSuccess() action when service result is valid', () => {
+      const mockDrawingIdsHasAnnotations: string[] = ['1', '2'];
+
+      actions$ = hot('a', { a: new getDrawingsWithAnnotations('estimateId') });
+
+     const drawingsService:DrawingsService = TestBed.inject(DrawingsService);
+
+      const serviceSpy = spyOn(drawingsService, 'getDrawingsWithAnnotations').and.returnValue(of(mockDrawingIdsHasAnnotations));
+
+     const effects:DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(effects.getDrawingsWithAnnotations$).toBeObservable(hot('a', { a: new getDrawingsWithAnnotationsSuccess(mockDrawingIdsHasAnnotations)}));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call getDrawingsWithAnnotations() method and dispatch getDrawingsWithAnnotationsError when the service errors', () => {
+      actions$ = hot('a', { a: new getDrawingsWithAnnotations('estimateId') });
+      const drawingsService:DrawingsService = TestBed.inject(DrawingsService);
+
+      const serviceSpy = spyOn(drawingsService, 'getDrawingsWithAnnotations').and.returnValue(throwError("Load drawing Ids error"));
+      const effects:DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(effects.getDrawingsWithAnnotations$).toBeObservable(hot('a', { a: new getDrawingsWithAnnotationsError() }));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

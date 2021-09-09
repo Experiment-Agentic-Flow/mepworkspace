@@ -53,7 +53,7 @@ export class NewDrawingListComponent implements OnInit {
       }),
     ).subscribe(allDrawings => {
       if (allDrawings.length > 0) {
-        this.stateService.getDrawingsWithAnnotations(allDrawings[0].estimateId);
+        this.drawingsFacade.getDrawingsWithAnnotations(allDrawings[0].estimateId);
       }
       this.gridOptions.dataSource = allDrawings;
        allDrawings.find((item) =>{
@@ -63,7 +63,7 @@ export class NewDrawingListComponent implements OnInit {
       });
     });
 
-    this.stateService.drawingsWithAnnotations$.subscribe((drawingIds) => {
+    this.drawingsFacade.drawingsWithAnnotations$.pipe(takeWhile(() => this.alive)).subscribe((drawingIds) => {
       const allDrawings = this.gridOptions.dataSource as Drawing[];
       allDrawings.forEach((drawing) => {
           drawing.hasAnnotations = drawingIds.includes(drawing.id);

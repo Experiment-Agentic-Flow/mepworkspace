@@ -29,7 +29,8 @@ import {
   UploadDrawingSuccess,
   QueryUploadedDrawingsSuccess,
   EditDrawingStatus,
-  EditDrawingStatusError
+  EditDrawingStatusError,
+  getDrawingsWithAnnotationsSuccess
 } from './drawings.actions';
 import {
   DrawingsState,
@@ -680,6 +681,17 @@ describe('Drawings Reducer', () => {
       ];
       const result = getFirstDrawingId(mockDrawingList);
       expect(result).toEqual('No-drawingId');
+    });
+  });
+
+  describe('getDrawingsWithAnnotationsSuccess', () => {
+    it('should set drawingsWithAnnotations in state if getDrawingsWithAnnotationsSuccess action is executed', () => {
+      const mockdrawingsWithAnnotations: string[] = ['1', '2'];
+
+      const action = new getDrawingsWithAnnotationsSuccess(mockdrawingsWithAnnotations);
+      const result: DrawingsState = drawingsReducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.drawingsWithAnnotations).toEqual(mockdrawingsWithAnnotations);
     });
   });
 });

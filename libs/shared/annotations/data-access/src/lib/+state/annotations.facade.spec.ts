@@ -234,14 +234,4 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('getDrawingsWithAnnotations', () => {
-    it('should dispatch an action to load drawing Ids which has annotations', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-      subject.getDrawingsWithAnnotations('estimateId');
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.getDrawingsWithAnnotations('estimateId'));
-    });
-  });
-
 });

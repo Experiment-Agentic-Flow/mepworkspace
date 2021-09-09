@@ -11,7 +11,6 @@ export class SharedDrawingsStateService extends StateService {
   enableMultiSelection$: Observable<boolean> = of(true);
   enableReordering$: Observable<boolean> = of(true);
   enableNewScales$: Observable<boolean> = of(true);
-  drawingsWithAnnotations$: Observable<string[]>;
 
   userId$: Observable<string>;
 
@@ -22,16 +21,12 @@ export class SharedDrawingsStateService extends StateService {
   ) {
     super();
     this.userId$ = this.mepAuthenticateFacade.userId$;
-    this.drawingsWithAnnotations$ = this.annotationsFacade.drawingsWithAnnotations$;
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
     return of(false);
   }
 
-  getDrawingsWithAnnotations(estimateId: string) {
-    this.annotationsFacade.getDrawingsWithAnnotations(estimateId);
-  }
   updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {
     this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplierRatio);
   }
