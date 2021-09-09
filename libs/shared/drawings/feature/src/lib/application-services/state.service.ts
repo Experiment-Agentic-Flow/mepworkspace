@@ -1,5 +1,4 @@
 import { Observable } from "rxjs";
-
 export abstract class StateService {
     abstract lcFeatures$: Observable<boolean>;
     abstract enableMultiSelection$: Observable<boolean>;
@@ -7,4 +6,6 @@ export abstract class StateService {
     abstract enableReordering$: Observable<boolean>;
     abstract userId$: Observable<string>;
     abstract canDeleteDrawing(id: string): Observable<boolean>;
+    abstract updateAnnotationsScale(drawingId: string, scaleMultiplier: number);
+    abstract updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number);
 }
