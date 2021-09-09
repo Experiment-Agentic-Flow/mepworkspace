@@ -1,4 +1,4 @@
-import { Directive, Input } from '@angular/core';
+import { Component, Directive, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
 import { BusyDirective } from '@hcworkspace/utils-common';
@@ -14,6 +14,7 @@ import { ProjectModel } from '@hcworkspace/hcui/projects/model';
 import { getTestScheduler, cold } from 'jasmine-marbles';
 import { By } from '@angular/platform-browser';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
@@ -137,6 +138,7 @@ describe('ProjectsComponent', () => {
         MockComponent(ManageProjectComponent),
         MockComponent(BusyDirective),
         MockComponent(MEPGridComponent),
+        MockComponent(MepToolbarComponent)
       ],
       providers: [
         { provide: ProjectsGridConfig, useFactory: () => projectsGridConfigStub },

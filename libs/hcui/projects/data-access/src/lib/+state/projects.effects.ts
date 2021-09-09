@@ -98,7 +98,6 @@ export class ProjectsEffects {
 
             return forkJoin(users$).pipe(
               map((failedUsers) => {
-                console.log(failedUsers);
                 const filteredUsers = failedUsers.filter((a) => a);
 
                 if(filteredUsers.length > 0){

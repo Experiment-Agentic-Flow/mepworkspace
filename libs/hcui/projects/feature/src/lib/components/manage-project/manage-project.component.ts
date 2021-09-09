@@ -105,7 +105,7 @@ export class ManageProjectComponent implements OnInit {
       projectDescription: [this.projectData?.description],
       startDate: [this.projectData?.startDate],
       endDate: [this.projectData?.endDate],
-      projectUsers: [["user@email.com"],emailChipsValidator]
+      projectUsers: []
     });
   }
 
