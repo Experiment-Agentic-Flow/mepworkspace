@@ -850,7 +850,8 @@
       "duplicateItem": "Artikel duplizieren",
       "quantity": "Menge",
       "quantityPlaceholder": "Menge eingeben",
-      "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein"
+      "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
+      "drawing": "Zeichnung"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
@@ -1722,6 +1723,7 @@
     "subContractors": "Subunternehmer",
     "finalPricing": "Endgültige Preisgestaltung",
     "myContent": "Meine Kataloge",
+    "myDistributors": "[My Distributors]",
     "contacts": "Kontakte",
     "sites": "Standorte",
     "attachments": "Anhänge",

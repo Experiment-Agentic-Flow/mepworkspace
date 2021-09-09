@@ -1,7 +1,8 @@
 #estimatesContainer {
   margin-left: -24px;
   margin-right: -24px;
-  height: 100%;
+  height: calc(100% - 1px);
+  width: calc(100% + 44px);
 }
 
 .logout-container {
