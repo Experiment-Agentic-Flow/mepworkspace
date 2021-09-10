@@ -1,9 +1,9 @@
-import { ProjectModel } from '@hcworkspace/hcui/projects/model';
+import { ProjectModel, ProjectResponse } from '@hcworkspace/hcui/projects/model';
 import { createAction, props, union } from '@ngrx/store';
-import { Project } from 'trimble-connect-sdk';
 
 export const loadUserProjects = createAction(
-  '[Projects] Load Customer Projects'
+  '[Projects] Load Customer Projects',
+  props<{ accountId: string }>()
 );
 
 export const loadUserProjectsSuccess = createAction(
@@ -38,7 +38,7 @@ export const createProject = createAction (
 
 export const createProjectSuccess = createAction (
   '[Projects] Create Project Success',
-  (payload: Project) => ({payload})
+  (payload: ProjectResponse) => ({payload})
 );
 
 export const createProjectError = createAction (
@@ -47,12 +47,12 @@ export const createProjectError = createAction (
 
 export const editProject = createAction (
   '[Projects] Edit Project',
-  (payload: Project) => ({payload})
+  (payload: ProjectModel) => ({payload})
 );
 
 export const editProjectSuccess = createAction (
   '[Projects] Edit Project Success',
-  (payload: Project) => ({payload})
+  (payload: ProjectResponse) => ({payload})
 );
 
 export const editProjectError = createAction (

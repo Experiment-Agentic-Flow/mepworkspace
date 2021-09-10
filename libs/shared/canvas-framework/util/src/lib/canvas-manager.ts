@@ -40,7 +40,7 @@ import PolygonTool from './tools/polygon';
 import HighlighterLineTool from './tools/highlighter-line';
 import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { COMMAND } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { Canvas } from 'fabric/fabric-impl';
 import { PolygonWorkspaceTool } from './tools/polygon-workspace';
@@ -670,7 +670,7 @@ export class CanvasManager {
     });
   }
 
-  changeTool(command: any) {
+  changeTool(command: CanvasCommand) {
     const tool = command.tool;
     this.changeMode({ name: 'Select' });
     if (tool.style) {

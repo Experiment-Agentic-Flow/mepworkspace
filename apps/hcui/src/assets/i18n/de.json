@@ -703,7 +703,8 @@
       "sendBackward": "Rückwärts senden",
       "sendToBack": "Nach hinten senden",
       "lock": "Sperren",
-      "unlock": "Entriegeln"
+      "unlock": "Entriegeln",
+      "addToRun": "Zum Ausführen hinzufügen"
     },
     "drawingScale": {
       "noScale": "Kein Masstab",
