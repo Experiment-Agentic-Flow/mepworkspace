@@ -1,0 +1,8 @@
+<div
+  *dxTemplate="let cell of 'customGroupCellTemplate'"
+  [attr.data-test-group-header]="cell.column.dataField"
+  [attr.data-test-group-value]="cell.key"
+  style="position: relative"
+>
+  {{ getTreeName(cell) }}
+</div>
