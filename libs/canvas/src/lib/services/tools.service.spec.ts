@@ -212,11 +212,7 @@ describe('ToolsService', () => {
     it('should return all navigation tools', () => {
       const tools = TestBed.inject(ToolsService).getNavigationTools();
 
-      expect(tools).toEqual([
-        toolsProvider.pan,
-        toolsProvider.zoomIn,
-        toolsProvider.zoomOut,
-      ]);
+      expect(tools).toEqual([toolsProvider.pan, toolsProvider.zoomIn, toolsProvider.zoomOut]);
     });
   });
 
@@ -264,10 +260,7 @@ describe('ToolsService', () => {
 
       const tools = TestBed.inject(ToolsService).getWorkspaceTools();
 
-      expect(tools).toEqual([
-        toolsProvider.rectangleWorkspace,
-        toolsProvider.polygonWorkspace,
-      ]);
+      expect(tools).toEqual([toolsProvider.rectangleWorkspace, toolsProvider.polygonWorkspace]);
     });
 
     it('should not include rectangle workspace if not enabled', () => {
@@ -290,10 +283,7 @@ describe('ToolsService', () => {
 
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
 
-      expect(tools).toEqual([
-        toolsProvider.pointGroup,
-        toolsProvider.connectedLine,
-      ]);
+      expect(tools).toEqual([toolsProvider.pointGroup, toolsProvider.connectedLine]);
     });
 
     it('should not include manual count if not enabled', () => {
@@ -306,6 +296,66 @@ describe('ToolsService', () => {
       stateService.enableLengthTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
       expect(tools).not.toContain(toolsProvider.connectedLine);
+    });
+  });
+
+  describe('getAdditionTool()', () => {
+    it('should return connectedLine tool if enabled', () => {
+      stateService.enableLengthTool$ = of(true);
+
+      const tool = TestBed.inject(ToolsService).getAdditionTool({
+        groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+        groupId: 'gid',
+      });
+
+      expect(tool).toEqual({
+        ...toolsProvider.connectedLine,
+        tool: {
+          ...toolsProvider.connectedLine.tool,
+          isAddition: true,
+          groupId: 'gid',
+        },
+      });
+    });
+
+    it('should NOT return connectedLine tool if NOT enabled', () => {
+      stateService.enableLengthTool$ = of(false);
+
+      const tool = TestBed.inject(ToolsService).getAdditionTool({
+        groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+        groupId: 'gid',
+      });
+
+      expect(tool).toBeFalsy();
+    });
+
+    it('should return pointGroup tool if enabled', () => {
+      stateService.enableManualCountTool$ = of(true);
+
+      const tool = TestBed.inject(ToolsService).getAdditionTool({
+        groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+        groupId: 'gid',
+      });
+
+      expect(tool).toEqual({
+        ...toolsProvider.pointGroup,
+        tool: {
+          ...toolsProvider.pointGroup.tool,
+          isAddition: true,
+          groupId: 'gid',
+        },
+      });
+    });
+
+    it('should NOT return pointGroup tool if NOT enabled', () => {
+      stateService.enableManualCountTool$ = of(false);
+
+      const tool = TestBed.inject(ToolsService).getAdditionTool({
+        groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+        groupId: 'gid',
+      });
+
+      expect(tool).toBeFalsy();
     });
   });
 });
