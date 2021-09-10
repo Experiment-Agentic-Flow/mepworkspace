@@ -1,11 +1,8 @@
 import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { ProjectModel, ProjectUserRole } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
 import { filter } from 'rxjs/operators';
-import { emailChipsValidator, hasValidEmail } from '../../validators/emailValidator';
-import { NgSelectComponent } from '@ng-select/ng-select';
-
 @Component({
   selector: 'mep-manage-project',
   templateUrl: './manage-project.component.html',

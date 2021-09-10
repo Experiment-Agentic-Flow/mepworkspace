@@ -53,10 +53,6 @@ export class EmailInputComponent implements OnInit,  ControlValueAccessor, Valid
     return this.emailForm.valid ? null : { invalidEmail: {valid: false, message: "Address fields are invalid"}};
   }
 
-  hasValidEmail(item){
-    return hasValidEmail(item);
-  }
-
   onBlur($event: Event) {
     const searchTerm = this.emailSelect.searchTerm;
     if (searchTerm){
@@ -64,5 +60,10 @@ export class EmailInputComponent implements OnInit,  ControlValueAccessor, Valid
       this.emailForm.get('emails').setValue([...this.emailForm.value.emails,searchTerm]);
     }
   }
+
+  hasValidEmail(item){
+    return hasValidEmail(item);
+  }
+
   
 }
