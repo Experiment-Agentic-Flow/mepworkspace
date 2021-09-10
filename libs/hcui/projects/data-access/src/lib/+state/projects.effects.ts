@@ -5,8 +5,8 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ProjectsActions from './projects.actions';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { Project } from 'trimble-connect-sdk';
 import { ProjectsService } from '../services/projects.service';
+import { ProjectResponse } from '@hcworkspace/hcui/projects/model';
 
 @Injectable()
 export class ProjectsEffects {
@@ -23,9 +23,12 @@ export class ProjectsEffects {
       ofType(ProjectsActions.loadUserProjects),
       switchMap((action) => {
         return this.projectsService.getAllProjects().pipe(
-          map((result) => {
+          map((projects: ProjectResponse[]) => {
+            const filteredProjects = projects.filter(proj => {
+              return proj.license.accounts.some(a => a.accountId === action.accountId);
+            });
             return ProjectsActions.loadUserProjectsSuccess({
-              projects: result
+              projects: filteredProjects
             });
           }),
           catchError((error) => {
@@ -81,7 +84,7 @@ export class ProjectsEffects {
       ofType(ProjectsActions.createProject),
       switchMap(action => {
         return this.projectsService.createProject(action.payload).pipe(
-          map((project: Project) => ProjectsActions.createProjectSuccess(project)),
+          map((project: ProjectResponse) => ProjectsActions.createProjectSuccess(project)),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
             return of(ProjectsActions.createProjectError());
@@ -96,7 +99,7 @@ export class ProjectsEffects {
       ofType(ProjectsActions.editProject),
       switchMap(action => {
         return this.projectsService.editProject(action.payload).pipe(
-          map((project: Project) => ProjectsActions.editProjectSuccess(project)),
+          map((project: ProjectResponse) => ProjectsActions.editProjectSuccess(project)),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
             return of(ProjectsActions.editProjectError());
