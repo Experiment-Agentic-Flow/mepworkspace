@@ -391,6 +391,38 @@ describe('ManageProjectComponent', () => {
     });
   });
 
+  describe('onBlur()', () => {
+    it('should update the projectUsers value on the project form to include the searchTerm in the select control', () => {
+      component.projectData = {
+        users: <any>["test@com", "existingValue@com"]
+      } as ProjectModel;
+
+      component.setEditValues();
+
+      component.emailSelect = <any>{searchTerm: "newemail@com" }
+      component.onBlur(null);
+
+      fixture.detectChanges();
+    
+      expect(component.projectForm.value.projectUsers).toEqual(["test@com", "existingValue@com","newemail@com"]);
+    });
+
+    it('should not update the projectUsers value on the project form to include the searchTerm if the search term is blank in the select control', () => {
+      component.projectData = {
+        users: <any>["test@com", "existingValue@com"]
+      } as ProjectModel;
+
+      component.setEditValues();
+
+      component.emailSelect = <any>{searchTerm: "" }
+      component.onBlur(null);
+
+      fixture.detectChanges();
+    
+      expect(component.projectForm.value.projectUsers).toEqual(["test@com", "existingValue@com"]);
+    });
+  });
+
   describe('closePopUp()', () => {
     it('should emit close and reset the form', () => {
       component.projectForm = <any>{
