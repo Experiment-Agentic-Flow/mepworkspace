@@ -458,7 +458,7 @@ describe('PriceAndLaborComponent', () => {
     });
   });
 
-  describe('PriceLaborQuantity Event', () => {
+  describe('PriceLaborQuantity Change', () => {
     it('should not emit a price labor quantity event when isTotalsCalculationsEnabled is false', () => {
       const fixture = TestBed.createComponent(PriceAndLaborComponent);
       const component = fixture.componentInstance;
@@ -472,7 +472,7 @@ describe('PriceAndLaborComponent', () => {
       component.isEditable = true;
       fixture.detectChanges();
 
-      const priceLaborQuantityEventSpy = spyOn(component.priceLaborQuantityEvent, 'emit');
+      const priceLaborQuantityChangeSpy = spyOn(component.priceLaborQuantityChange, 'emit');
 
       component.calculateTotals(
         component.priceLaborQuantity.price.price,
@@ -480,7 +480,7 @@ describe('PriceAndLaborComponent', () => {
         component.priceLaborQuantity.quantity,
         component.priceLaborQuantity.priceLaborUnit
       );
-      expect(priceLaborQuantityEventSpy).not.toHaveBeenCalled();
+      expect(priceLaborQuantityChangeSpy).not.toHaveBeenCalled();
     });
 
     it('should emit a price labor quantity event and set total values for priceLaborQuantity when isTotalsCalculationsEnabled is true', () => {
@@ -496,7 +496,7 @@ describe('PriceAndLaborComponent', () => {
       component.isEditable = true;
       fixture.detectChanges();
 
-      const priceLaborQuantityEventSpy = spyOn(component.priceLaborQuantityEvent, 'emit');
+      const priceLaborQuantityEventSpy = spyOn(component.priceLaborQuantityChange, 'emit');
       const priceLaborService: PriceLaborService = TestBed.inject(PriceLaborService);
       const calculateTotalPriceLaborSpy = spyOn(priceLaborService, 'calculateTotalPriceLabor').and.returnValue(
         of({ totalPrice: 20, totalLabor: 40 })
