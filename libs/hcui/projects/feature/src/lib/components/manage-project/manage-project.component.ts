@@ -4,6 +4,7 @@ import { ProjectModel, ProjectUserRole } from '@hcworkspace/hcui/projects/model'
 import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
 import { filter } from 'rxjs/operators';
 import { emailChipsValidator, hasValidEmail } from '../../validators/emailValidator';
+import { NgSelectComponent } from '@ng-select/ng-select';
 
 @Component({
   selector: 'mep-manage-project',
@@ -17,6 +18,7 @@ export class ManageProjectComponent implements OnInit {
   @Output() close: EventEmitter<boolean> = new EventEmitter();
 
   @ViewChild('projectName') projectNameInput: ElementRef;
+  @ViewChild(NgSelectComponent) emailSelect: NgSelectComponent;
 
   projectForm: FormGroup;
   isFormSubmitted: boolean = false;
@@ -45,11 +47,18 @@ export class ManageProjectComponent implements OnInit {
     return isEmpty ? { whitespace: true } : null;
   };
 
+  onBlur($event: Event) {
+    const searchTerm = this.emailSelect.searchTerm;
+    this.emailSelect.searchTerm = "";
+    this.projectForm.get('projectUsers').setValue([...this.projectForm.value.projectUsers,searchTerm]);
+  }
+
   onSubmit(event) {
-    this.isFormSubmitted = true;
     if (this.projectForm.invalid) {
       return;
     }
+
+    this.isFormSubmitted = true;
 
     if (this.isNewProject) {
       this.projectsFacade.connectLicenseId$.subscribe((licenseId) => {

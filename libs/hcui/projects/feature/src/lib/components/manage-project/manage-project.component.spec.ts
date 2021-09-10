@@ -9,7 +9,8 @@ import { of } from 'rxjs';
 import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
 import { ProjectModel } from '@hcworkspace/hcui/projects/model';
 import { NgSelectModule } from '@ng-select/ng-select';
-import * as validators from '../../validators/emailValidator';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { MockDirective } from 'ng-mocks';
 
 describe('ManageProjectComponent', () => {
   let component: ManageProjectComponent;
@@ -25,7 +26,7 @@ describe('ManageProjectComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule,NgSelectModule],
-      declarations: [ ManageProjectComponent ],
+      declarations: [ ManageProjectComponent, MockDirective(SpinnerDirective), ],
       providers: [
         {
           provide: TRANSLOCO_CONFIG,
