@@ -40,7 +40,7 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
   isAssemblyItemSearchActive = false;
   isCustomizeAssemblyFeatureFlagEnabled$ = this.stateService.isCustomizeAssemblyEnabled$;
   isAssemblyDescriptionUniqueError$ = this.estimateTakeoffFacade.isAssemblyDescriptionUniqueError$;
-  isfeatureProWbsEnabled$: Observable<boolean>;
+  isFeatureProWbsEnabled$: Observable<boolean>;
 
 
   constructor(
@@ -90,13 +90,13 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
         this.isAddTakeoffBusy = false;
       }
     });
-    this.isfeatureProWbsEnabled$ = this.stateService.isfeatureProWbsEnabled$;
+    this.isFeatureProWbsEnabled$ = this.stateService.isFeatureProWbsEnabled$;
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemAdded$
       .pipe(withLatestFrom(
-        this.stateService.selectedEstimateId$, 
+        this.stateService.selectedEstimateId$,
         this.stateService.contentProviders$,
         this.stateService.selectedDrawing$
       ))
@@ -117,7 +117,7 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
         // Once duplicate custom assembly/item description error occured in takeoff slider. dont close the slider
         // Navigate to estimates. Click another estimate and takeoff assembly
         // Duplicate description error show as default.
-        // Need to reset description error on opening add takeoff slider. 
+        // Need to reset description error on opening add takeoff slider.
         // Will create tech debt to remove this
         this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false);
         this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(false);
