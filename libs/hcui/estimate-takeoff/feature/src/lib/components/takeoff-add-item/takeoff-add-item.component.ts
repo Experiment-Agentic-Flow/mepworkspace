@@ -10,7 +10,7 @@ import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
-} from '../../models/takeoff-add-item-event-args.model';
+} from './takeoff-add-item-event-args.model';
 
 @Component({
   selector: 'mep-takeoff-item',
@@ -170,9 +170,11 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       .subscribe((lineItem) => {
         this.componentReady.emit({
           estimateLineItem: lineItem,
-          onCommit: this.onCommitButtonClicked.bind(this),
-          onCancel: this.onCancelButtonClicked.bind(this),
-          resetItemQuantity: this.resetItemQuantity.bind(this),
+          api: {
+            commit: this.onCommitButtonClicked.bind(this),
+            cancel: this.onCancelButtonClicked.bind(this),
+            clearItemQuantity: this.clearItemQuantity.bind(this)
+          },
         });
       });
 
@@ -309,11 +311,11 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
   private resetForm() {
     this.addTakeoffForm.reset();
-    this.resetItemQuantity();
+    this.clearItemQuantity();
     this.isFormSubmitted = false;
   }
 
-  private resetItemQuantity() {
+  private clearItemQuantity() {
     this.itemQuantity?.resetForm();
   }
 

@@ -16,7 +16,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, EMPTY, Observable } from 'rxjs';
-import { distinctUntilChanged, filter, take, takeWhile, pairwise, withLatestFrom } from 'rxjs/operators';
+import { distinctUntilChanged, filter, take, takeWhile, pairwise, withLatestFrom, skipWhile, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent, CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
@@ -25,7 +25,6 @@ import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
-//New takeoff feature component
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
@@ -96,7 +95,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   viewType$ = this.stateService.contentViewType$;
   currencySymbol$ = this.stateService.currencySymbol$;
   isSliderOpened$ = this.stateService.isAddTakeoffItemSliderOpened$;
-  currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
+  annotationQuantity$ = this.stateService.currentLineItemQuantity$;
   TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
   isManageWbsSliderOpened$: Observable<boolean>;
   isCanvasRefreshEnabled$ = this.stateService.isCanvasRefreshEnabled$;
@@ -109,9 +108,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isAssemblyDescriptionUniqueError$ = this.stateService.isAssemblyDescriptionUniqueError$;
   isFeatureProWbsEnabled$: Observable<boolean>;
 
-  //New takeoff feature component
   showAddTakeoffPanel$ = new BehaviorSubject(false);
-  private takeoffAddItemComponentReadyEventArgs: TakeoffAddItemComponentReadyEventArgs;
+  private takeoffAddItemPanelApi;
 
   emptyNewCustomItemObject = () => ({
     id: Guid.create().toString(),
@@ -124,7 +122,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     public stateService: StateService,
     private translocoService: TranslocoService,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
-    //New takeoff feature component
     private takeoffContentService: TakeoffContentService
   ) {
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
@@ -188,7 +185,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         };
       });
 
-    this.currentLineItemQuantity$
+    this.annotationQuantity$
       .pipe(
         takeWhile(() => this.alive),
         filter((quantity) => this.takeoffMode !== TakeoffMode.ContentSearch && Boolean(quantity || quantity === 0)),
@@ -202,35 +199,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.customItemQuantity = quantity;
       });
 
-    //New takeoff feature component
-    this.currentLineItemQuantity$
-      .pipe(
-        takeWhile(() => this.alive),
-        filter(
-          (quantity) =>
-            this.takeoffMode === TakeoffMode.ContentSearch &&
-            //Only receive annotation changes stream when takeoff item ready
-            !!this.takeoffAddItemComponentReadyEventArgs &&
-            Boolean(quantity || quantity === 0)
-        ),
-        distinctUntilChanged()
-      )
-      .subscribe((quantity) => {
-        this.stateService.updateSelectedLineItemQuantity(quantity);
-
-        if (quantity === 0) {
-          /* 
-              -- When you takeoff assembly as default zero quantity shown in the qaantity input.
-              -- This stream causing that returning 0 while switch between normal item and assembly item takeoff
-              -- This also resolve when switch measure type stream reset quantity and return 0.
-              -- On that time resetting quantity input also.
-          */
-          setTimeout(() => {
-            this.takeoffAddItemComponentReadyEventArgs.resetItemQuantity();
-          });
-        }
-      });
-
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
       if (featureWBS) {
@@ -241,6 +209,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.selectedWbsNode$ = EMPTY;
       }
     });
+
     this.isCustomizeAssemblyFeatureFlagEnabled$ = this.stateService.isCustomizeAssemblyEnabled$;
     this.setupSaveAnnotations();
 
@@ -469,7 +438,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
        But as it stands today, the quantityCleared event is triggered within the item-quantity when the form is submitted or canceled and so we need a mechanism to distinguish between
        the form cancelled, form submitted and the quantity cleared.
       */
-      setTimeout(() => {
+       setTimeout(() => {
         const measureType = this.getMeasureType();
         const estimateLineItemId = this.getItemId();
         this.stateService.createAnnotationGroup({
@@ -515,23 +484,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     switch (e.name) {
       case CANVAS_CALLBACK.endRunCallBack:
         if (this.takeoffMode === TakeoffMode.ContentSearch) {
-          this.onTakeoffAddItemCommit();
+          this.takeoffAddItemPanelApi.commit();
         } else {
           this.endRun();
         }
         break;
-      /* 
-          --On measure type change and clear quantity closing slider panel because of canvas change.
-          --Workaround rectify issue not handle cancel run callback for now
-          --Cause will be annotation cancel action from content menu won't work
-      */
-      // case CANVAS_CALLBACK.cancelRunCallBack:
-      //   if (this.takeoffMode === TakeoffMode.ContentSearch) {
-      //     this.onTakeoffAddItemCancel();
-      //   } else {
-      //     this.cancelRun();
-      //   }
-      //   break;
+      case CANVAS_CALLBACK.cancelRunCallBack:
+        this.cancelRun();
+        break;
     }
   }
 
@@ -543,19 +503,23 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  /* 
-        --On measure type change and clear quantity closing slider panel because of canvas change.
-        --Workaround rectify issue not handle cancel run callback for now
-        --Cause will be annotation cancel action from content menu won't work
-  */
-  // cancelRun() {
-  //   if (this.takeoffMode === TakeoffMode.NewCustomItem) {
-  //     this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.onCancelForm();
-  //   } else {
-  //     // Resets values in add takeoff form which then emits + calls onCancelForm()
-  //     this.takeoffAddItemComponent.onCancelForm();
-  //   }
-  // }
+  cancelRun() {
+    // When the user changes the item measureType or clears the quantity the annoations are being cleared.
+    // The canvas is incorrectly reporting this as a cancel command (introduced as part of HON-11170)
+    // We do not want to actually want to cancel in this instance. For now the workaround is to clear the quantity and leave the panel open. 
+    // The panel will have to to be closed manually until this issue is resolved.
+    if (this.takeoffMode === TakeoffMode.ContentSearch) {
+      this.takeoffAddItemPanelApi.clearItemQuantity();
+      //this.takeoffAddItemPanelApi.cancel();
+    } else if (this.takeoffMode === TakeoffMode.NewCustomItem) {
+      this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.quantityControl.reset();
+      //this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.onCancelForm();
+    } else {
+      // Resets values in add takeoff form which then emits + calls onCancelForm()
+      this.takeoffAddItemComponent.itemQuantity.resetForm();
+      //this.takeoffAddItemComponent.onCancelForm();
+    }
+  }
 
   //Save the estimate item and the annotations
   commitTakeoff() {
@@ -580,8 +544,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         filter((success) => !!success) // Only listen to when emits true
       )
       .subscribe((_) => {
-        // New takeoff feature component
         if (this.takeoffMode === TakeoffMode.ContentSearch) {
+          // New takeoff feature component
           this.stateService.cancelCurrentTakeoff();
           this.openBottomPanel();
         } else {
@@ -809,8 +773,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.deleteAssemblyItem(assemblyItem);
   }
 
-  //New takeoff feature component 
-
   //This getter needs to remove when new takeoff feature component fully replaced
   get takeoffModeEnum() {
     return TakeoffMode;
@@ -819,23 +781,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   onTakeoffAddItemOpenChange(isOpen) {
     if (!isOpen) {
       this.contentSearchOptions.api?.clearSelectedResults();
-      this.takeoffAddItemComponentReadyEventArgs = undefined;
     }
     this.showAddTakeoffPanel$.next(isOpen);
   }
-
-  onTakeoffAddItemCommit() {
-    this.takeoffAddItemComponentReadyEventArgs.onCommit();
-  }
-
-  /* 
-        --On measure type change and clear quantity closing slider panel because of canvas change.
-        --Workaround rectify issue not handle cancel run callback for now
-        --Cause will be annotation cancel action from content menu won't work
-  */
-  // onTakeoffAddItemCancel() {
-  //   this.takeoffAddItemComponentReadyEventArgs.onCancel();
-  // }
 
   onTakeoffAddItemCommitted() {
     this.graphicalTakeoffFacade.saveAnnotations();
@@ -847,8 +795,17 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTakeoffAddItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
-    this.takeoffAddItemComponentReadyEventArgs = e;
+    this.takeoffAddItemPanelApi = e.api;
     this.createAnnotationGroup(e.estimateLineItem.id, e.estimateLineItem.measureType);
+
+    this.annotationQuantity$
+      .pipe(
+        takeUntil(this.showAddTakeoffPanel$.pipe(filter((isOpen) => !isOpen))),
+        skipWhile((quantity) => !quantity)
+      )
+      .subscribe((quantity) => {
+        this.stateService.updateSelectedLineItemQuantity(quantity);
+      });
   }
 
   onTakeoffAddItemMeasureTypeChanged(e: TakeoffAddItemMeasureTypeEventArgs) {
@@ -857,7 +814,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onTakeoffAddItemQuantityCleared(e: TakeoffAddItemQuantityClearedEventArgs) {
     this.stateService.resetCurrentTakeoff();
-
     setTimeout(() => {
       this.createAnnotationGroup(e.estimateLineItem.id, e.estimateLineItem.measureType);
     });

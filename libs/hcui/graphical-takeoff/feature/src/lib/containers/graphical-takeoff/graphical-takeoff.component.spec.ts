@@ -595,7 +595,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.takeoffMode = TakeoffMode.ExistingCustomItem;
       component.estimateLineItem = <EstimateLineItem>{ quantity: 0 };
-      component.currentLineItemQuantity$ = of(3);
+      component.annotationQuantity$ = of(3);
       component.customItemQuantity = 0;
 
       component.ngOnInit();
@@ -608,7 +608,7 @@ describe('GraphicalTakeoffComponent', () => {
     it('currentLineItemQuantity$ from state service should set the quantity field on the new custom item object when the takeoff mode is new custom item', () => {
       component.newCustomItem = <any>{ quantity: 0 };
       component.takeoffMode = TakeoffMode.NewCustomItem;
-      component.currentLineItemQuantity$ = of(3);
+      component.annotationQuantity$ = of(3);
 
       component.ngOnInit();
       fixture.detectChanges();
@@ -2689,6 +2689,7 @@ describe('GraphicalTakeoffComponent', () => {
       let stateService: StateService;
       let drawingSubject: BehaviorSubject<Drawing>;
       let takeoffAddItemComponent: TakeoffAddItemFeatureComponent;
+
       beforeEach(() => {
         drawingSubject = new BehaviorSubject(<Drawing>{ id: 'Drawing-id-1', isDigitalDrawing: true });
         stateService = TestBed.inject(StateService);
@@ -2709,9 +2710,11 @@ describe('GraphicalTakeoffComponent', () => {
       it('should create annotation group when add takeoff item component is ready', () => {
         takeoffAddItemComponent.componentReady.emit({
           estimateLineItem: <EstimateLineItem>{ id: 'Estimate-line-item-id-1', measureType: ItemMeasureType.Count },
-          onCommit: () => {},
-          onCancel: () => {},
-          resetItemQuantity: () => {},
+          api: {
+            commit: () => {},
+            cancel: () => {},
+            clearItemQuantity: () => {},
+          }
         });
 
         expect(stateService.createAnnotationGroup).toHaveBeenCalledWith({
@@ -2769,9 +2772,11 @@ describe('GraphicalTakeoffComponent', () => {
 
         takeoffAddItemComponent.componentReady.emit({
           estimateLineItem: <EstimateLineItem>{ id: 'Estimate-line-item-id-1', measureType: ItemMeasureType.Count },
-          onCommit: () => {},
-          onCancel: () => {},
-          resetItemQuantity: () => {},
+          api: {
+            commit: () => {},
+            cancel: () => {},
+            clearItemQuantity: () => {},
+          }
         });
 
         expect(stateService.createAnnotationGroup).not.toHaveBeenCalled();
@@ -2851,20 +2856,24 @@ describe('GraphicalTakeoffComponent', () => {
 
         const takeoffAddItemComponentReadyEventArgs = <TakeoffAddItemComponentReadyEventArgs>{
           estimateLineItem: <EstimateLineItem>{ id: '1' },
-          onCommit: jasmine.createSpy('onCommit'),
-          onCancel: () => {},
-          resetItemQuantity: () => {},
+          api:{
+            commit: jasmine.createSpy('commit'),
+            cancel: () => {},
+            clearItemQuantity: () => {},
+          }
         };
         const takeoffAddItemComponent = fixture.debugElement
           .query(By.directive(TakeoffAddItemFeatureComponent))
           .injector.get(TakeoffAddItemFeatureComponent);
+
         takeoffAddItemComponent.componentReady.emit(takeoffAddItemComponentReadyEventArgs);
+
         const drawingCanvasBaseComponent = fixture.debugElement
           .query(By.directive(DrawingsCanvasBaseComponent))
           .injector.get(DrawingsCanvasBaseComponent);
         drawingCanvasBaseComponent.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
 
-        expect(takeoffAddItemComponentReadyEventArgs.onCommit).toHaveBeenCalled();
+        expect(takeoffAddItemComponentReadyEventArgs.api.commit).toHaveBeenCalled();
       });
     });
 
@@ -2968,15 +2977,18 @@ describe('GraphicalTakeoffComponent', () => {
       beforeEach(() => {
         takeoffAddItemComponentReadyEventArgs = {
           estimateLineItem: <EstimateLineItem>{ id: '1' },
-          onCommit: () => {},
-          onCancel: () => {},
-          resetItemQuantity: jasmine.createSpy('resetItemQuantity'),
+          api: {
+            commit: () => {},
+            cancel: () => {},
+            clearItemQuantity: () => {},
+          }
         };
         canvasQuantityChangeSubject = new BehaviorSubject(undefined);
         const stateService = TestBed.inject(StateService);
         stateService.currentLineItemQuantity$ = canvasQuantityChangeSubject.asObservable();
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
+        component.showAddTakeoffPanel$ = new BehaviorSubject(true);
         fixture.detectChanges();
         component.onTakeoffAddItemComponentReady(takeoffAddItemComponentReadyEventArgs);
       });
@@ -2989,13 +3001,6 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(stateService.updateSelectedLineItemQuantity).toHaveBeenCalledWith(22.5);
       });
-
-      it('should reset takeoff add item quantity when canvas quantity is 0', fakeAsync(() => {
-        canvasQuantityChangeSubject.next(0);
-        tick();
-
-        expect(takeoffAddItemComponentReadyEventArgs.resetItemQuantity).toHaveBeenCalled();
-      }));
     });
 
     describe('Save Annotations Success', () => {

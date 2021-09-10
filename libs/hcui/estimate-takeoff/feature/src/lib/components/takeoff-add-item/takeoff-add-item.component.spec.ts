@@ -23,7 +23,7 @@ import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/esti
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ManageExtendedWbsComponent, ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
 import { Component, forwardRef } from '@angular/core';
-import { TakeoffAddItemMeasureTypeEventArgs } from '../../models/takeoff-add-item-event-args.model';
+import { TakeoffAddItemMeasureTypeEventArgs } from './takeoff-add-item-event-args.model';
 
 @Component({
   selector: 'mep-item-quantity',
@@ -934,7 +934,7 @@ describe('TakeoffAddItemComponent', () => {
   });
 
   describe('ComponentReadyEvent', () => {
-    it('should emit component ready event when line item details are ready', () => {
+    it('should provide the current line item to the consumer', () => {
       const takeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       takeoffFacade.selectedLineItem$ = of(<EstimateLineItem>{ id: '1' });
 
@@ -945,9 +945,61 @@ describe('TakeoffAddItemComponent', () => {
 
       const componentReadyEventArgs = componentReadySpy.calls.first().args[0];
       expect(componentReadyEventArgs.estimateLineItem).toEqual(<EstimateLineItem>{ id: '1' });
-      expect(componentReadyEventArgs.onCommit).toBeDefined();
-      expect(componentReadyEventArgs.onCancel).toBeDefined();
-      expect(componentReadyEventArgs.resetItemQuantity).toBeDefined();
+    })
+
+    it('should provide an interface to the consumer that allows takeoff to be committed', () => {
+      const takeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      takeoffFacade.selectedLineItem$ = of(<EstimateLineItem>{ id: '1' });
+
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      const componentReadySpy = spyOn(component.componentReady, 'emit');
+      fixture.detectChanges();
+
+      const componentReadyEventArgs = componentReadySpy.calls.first().args[0];
+      componentReadyEventArgs.api.commit();
+
+      expect(component.isFormSubmitted).toBeTruthy();
+
+    })
+
+    it('should provide an interface to the consumer that allows takeoff to be cancelled', () => {
+      const takeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      takeoffFacade.selectedLineItem$ = of(<EstimateLineItem>{ id: '1' });
+
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      const componentReadySpy = spyOn(component.componentReady, 'emit');
+      fixture.detectChanges();
+
+      const componentReadyEventArgs = componentReadySpy.calls.first().args[0];
+
+      let takeoffCancelled = false;
+      component.takeoffCancelled.subscribe(() => takeoffCancelled = true);
+      componentReadyEventArgs.api.cancel();
+
+      expect(takeoffCancelled).toBeTruthy();
+
+    })
+
+    it('should provide an interface to the consumer that allows takeoff quantity to be cleared', () => {
+      const takeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      takeoffFacade.selectedLineItem$ = of(<EstimateLineItem>{ id: '1' });
+
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      const componentReadySpy = spyOn(component.componentReady, 'emit');
+      fixture.detectChanges();
+      component.itemQuantity = <any>{ resetForm: jasmine.createSpy('resetForm') };
+
+      const componentReadyEventArgs = componentReadySpy.calls.first().args[0];
+
+      let quantityCleared = false;
+      component.quantityCleared.subscribe(() => quantityCleared = true);
+      componentReadyEventArgs.api.clearItemQuantity();
+
+      expect(component.itemQuantity.resetForm).toHaveBeenCalled();
+
     })
   })
 });

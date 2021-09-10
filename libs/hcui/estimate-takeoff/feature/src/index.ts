@@ -9,4 +9,4 @@ export * from './lib/components/takeoff-audit-trail/takeoff-audit-trail.componen
 export * from './lib/containers/custom-items-overview/custom-items-overview.component';
 export * from './lib/components/takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 export * from './lib/components/takeoff-add-item/takeoff-add-item.component';
-export * from './lib/models/takeoff-add-item-event-args.model';
+export * from './lib/components/takeoff-add-item/takeoff-add-item-event-args.model';
