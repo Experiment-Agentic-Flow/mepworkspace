@@ -67,4 +67,8 @@ describe('Verify Canvas Annotation Toolbar buttons - en US', () => {
     expect(await _canvasAnnotationToolbarPage.GetToolTipCanvasAnnotationToolbar('length')).toBe('Length');
   });
 
+  it('should verify Freehand Highlighter Annotation Button is present on canvas annotation toolbar with tool tip', async () => {
+    expect(await _canvasAnnotationToolbarPage.GetToolTipCanvasAnnotationToolbar('freehandHighlighter')).toBe('Freehand Highlighter');
+  });
+
 });
