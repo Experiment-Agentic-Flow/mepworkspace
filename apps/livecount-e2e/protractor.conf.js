@@ -53,6 +53,8 @@ exports.config = {
     // './specs/rectangularWorkspace/annotationDrawnInWorkspaceHonorsDetailScale.e2e-spec.ts',
     // './specs/length/drawLengthRun.e2e-spec.ts',
     // './specs/rectangularWorkspace/calibrateRectangularWorkspace.e2e-spec.ts',
+    // './specs/copyPaste/copyPasteRectangleAnnotationShortcutKey.e2e-spec.ts',
+    // './specs/copyPaste/copyPasteCircleAnnotationShortcutKey.e2e-spec.ts',
 
     //  PERFORMANCE TESTS
     // './performance/drawingUpload/upload50Drawings.e2e-spec.ts',

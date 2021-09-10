@@ -47,6 +47,8 @@ export class NewGraphicalTakeoffPage {
   MeasureType = element(by.id('measureTypeSelect'));
   MeasureTypeToSelect = element.all(by.css('[class="ng-option-label"]'));
   ItemToSelectInScaleDropdown = element.all(by.css('[class="ng-option-label"]'));
+  DrawingDropdownArrow = element(by.css('[class="ng-arrow-wrapper"]'))
+  ItemToSelectInDrawingDropdown = element.all(by.css('[class="drawing-option-name"]'));
   ManufacturerFilteredNames = element.all(by.css('[class="dx-item-content dx-list-item-content"]'));
   ManufacturerFilterIcon = element.all(by.css('[class="dx-column-indicators"]')).get(4);
   ManufacturerReturned = element.all(by.css('[data-test-field="manufacturerName"]')).get(0);
@@ -198,5 +200,13 @@ export class NewGraphicalTakeoffPage {
 
   public async WaitForBusySpinnerInSearch2ToDisappear(timeout) {
     await new BrowserWaitHelper().BrowserWaitUntilInvisibilityOf(this.BusySpinnerInSearch2, timeout);
+  }
+
+  public async ClickDrawingDropdownArrow() {
+    await this.EventHandler.Click(this.DrawingDropdownArrow);
+  }
+
+  public async ClickItemToSelectInDrawingDropdown(drawingToSelect) {
+    await this.EventHandler.SelectValueFromElement(this.ItemToSelectInDrawingDropdown, drawingToSelect);
   }
 } // end NewGraphicalTakeoffPage
