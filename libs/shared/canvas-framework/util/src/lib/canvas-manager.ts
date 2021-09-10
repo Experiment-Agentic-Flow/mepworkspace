@@ -40,11 +40,12 @@ import PolygonTool from './tools/polygon';
 import HighlighterLineTool from './tools/highlighter-line';
 import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { COMMAND } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { Canvas } from 'fabric/fabric-impl';
 import { PolygonWorkspaceTool } from './tools/polygon-workspace';
 import { Injectable } from '@angular/core';
+import { CursorEventsProcessor } from './events/cursor-events.processor';
 
 /** Core Annotation Manager functions including "public" API
  *  DOES WAY TOO MUCH!!!
@@ -66,7 +67,7 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export class CanvasManager {
-  constructor(private cursorEventsHandler: CursorEventsHandler) {
+  constructor(private cursorEventsHandler: CursorEventsHandler, private cursorEventProcesor: CursorEventsProcessor) {
     // TODO: extensions only need to be initialized once; investigate if we can leverage angular di and use FabricExtensionsService as a singleton
     FabricExtensionsService.initialize();
   }
@@ -316,7 +317,7 @@ export class CanvasManager {
       new HighlighterLineTool(),
       new RectangleWorkspaceTool(),
       new PointGroupTool(),
-      new ConnectedLineTool(),
+      new ConnectedLineTool(this.cursorEventProcesor),
       new PolygonWorkspaceTool(),
       new HighlighterTool(),
     ]);
@@ -670,7 +671,7 @@ export class CanvasManager {
     });
   }
 
-  changeTool(command: any) {
+  changeTool(command: CanvasCommand) {
     const tool = command.tool;
     this.changeMode({ name: 'Select' });
     if (tool.style) {
@@ -1263,8 +1264,8 @@ export class CanvasManager {
 
   endRun(continueRun: boolean) {
     this.changeMode({ name: 'Select' });
-    ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
-    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
+    ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true});
+    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true });
   }
 
   sendElevationChange(elevation: number) {
