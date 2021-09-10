@@ -602,6 +602,7 @@ describe('ManageEstimateComponent', () => {
 
         component.estimateViewModel = new EstimateViewModel('testUser');
         component.isNewEstimate = true;
+        component.projectId = "test";
         component.estimateForm.get('estimateName').setValue('test_estimate_name');
         component.estimateForm.get('estimateId').setValue('test_estimate_id');
         const date: Date = new Date();
@@ -620,6 +621,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.estimateViewModel.status).toEqual('draft');
         expect(component.estimateViewModel.dueDate).toEqual(date);
         expect(component.estimateViewModel.version).toEqual(2);
+        expect(component.estimateViewModel.projectId).toEqual("test");
       });
 
       [

@@ -24,6 +24,7 @@ import { Observable } from 'rxjs';
 export class ManageEstimateComponent implements OnInit {
   @Input() isPopUpVisible: boolean;
   @Input() isNewEstimate: boolean;
+  @Input() projectId: string;
   @Input() estimateViewModel: EstimateViewModel;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @ViewChild('estimateName') estimateNameInput: ElementRef;
@@ -171,6 +172,7 @@ export class ManageEstimateComponent implements OnInit {
     this.estimateViewModel.dueDate = this.estimateForm.get('submitDate').value;
     this.estimateViewModel.version = 2;
     this.estimateViewModel.workBreakdownTreeList = this.estimateWbsTreeList;
+    this.estimateViewModel.projectId = this.projectId;
   }
 
   mapViewModelToFormFields() {
