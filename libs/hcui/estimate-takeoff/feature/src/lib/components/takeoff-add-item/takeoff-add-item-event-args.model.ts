@@ -2,14 +2,16 @@ import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/esti
 
 export interface TakeoffAddItemComponentReadyEventArgs {
   estimateLineItem: EstimateLineItem;
-  onCommit: () => void;
-  onCancel: () => void;
-  resetItemQuantity: () => void;
+  api?: {
+    cancel: () => void;
+    commit: () => void;
+    clearItemQuantity: () => void;
+  }
 }
 
 export interface TakeoffAddItemMeasureTypeEventArgs {
-  measureType: ItemMeasureType;
   estimateLineItem: EstimateLineItem;
+  measureType: ItemMeasureType;
 }
 
 export interface TakeoffAddItemQuantityClearedEventArgs {
