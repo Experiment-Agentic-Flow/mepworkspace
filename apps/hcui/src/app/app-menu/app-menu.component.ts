@@ -85,6 +85,9 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
         this.setActiveElement(document.getElementById('menuMycontent'));
         this.expanded = false;
         break;
+      case 'mydistributors':
+        this.setActiveElement(document.getElementById('menuMyDistributors'));
+        break;
       case 'sites':
         this.setActiveElement(document.getElementById('menuSites'));
         this.expanded = false;

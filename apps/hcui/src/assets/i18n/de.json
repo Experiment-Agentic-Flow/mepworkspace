@@ -699,7 +699,8 @@
       "sendBackward": "Rückwärts senden",
       "sendToBack": "Nach hinten senden",
       "lock": "Sperren",
-      "unlock": "Entriegeln"
+      "unlock": "Entriegeln",
+      "addToRun": "Zum Ausführen hinzufügen"
     },
     "drawingScale": {
       "noScale": "Kein Masstab",
@@ -1723,6 +1724,7 @@
     "subContractors": "Subunternehmer",
     "finalPricing": "Endgültige Preisgestaltung",
     "myContent": "Meine Kataloge",
+    "myDistributors": "[My Distributors]",
     "contacts": "Kontakte",
     "sites": "Standorte",
     "attachments": "Anhänge",

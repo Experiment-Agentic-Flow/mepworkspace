@@ -1,4 +1,4 @@
-import { COMMAND } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from './+state/active-canvas';
@@ -195,24 +195,24 @@ describe('Canvas Manager', () => {
 
     it('should change tool properties if given a style', () => {
       const style = { prop: 'value' };
-      canvasManager.changeTool({ tool: { style } });
+      canvasManager.changeTool({ tool: { style } } as CanvasCommand);
       expect(canvasManager.changeToolProperties).toHaveBeenCalledWith(style);
     });
 
     it('should NOT change tool properties if NOT given a style', () => {
-      canvasManager.changeTool({ tool: {} });
+      canvasManager.changeTool({ tool: {} } as CanvasCommand);
       expect(canvasManager.changeToolProperties).not.toHaveBeenCalled();
     });
 
     it('should enable foreground canvas if tool is draw tool', () => {
-      canvasManager.changeTool({ tool: {}, command: COMMAND.drawAnnotation });
+      canvasManager.changeTool({ tool: {}, command: COMMAND.drawAnnotation } as CanvasCommand);
       expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(true);
     });
 
     it('should call invokeToggleForegroundCanvasCallback afer cancelRun', () => {
       ActiveRun.inProgress = true;
       ActiveTool.tool.name = 'pointGroup';
-      canvasManager.changeTool({ tool: { name: 'connectedLine' }, command: COMMAND.drawAnnotation });
+      canvasManager.changeTool({ tool: { name: 'connectedLine' }, command: COMMAND.drawAnnotation } as CanvasCommand);
 
       expect(canvasManager.cancelRun).toHaveBeenCalledBefore(
         CallbackHandler.invokeToggleForegroundCanvasCallback as jasmine.Spy
@@ -220,7 +220,7 @@ describe('Canvas Manager', () => {
     });
 
     it('should not enable/disable foreground canvas if tool is not draw tool ', () => {
-      canvasManager.changeTool({ tool: {}, command: COMMAND.toggleCrosshair });
+      canvasManager.changeTool({ tool: {}, command: COMMAND.toggleCrosshair } as CanvasCommand);
       expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
     });
   });
