@@ -22,6 +22,8 @@ export class ManageProjectComponent implements OnInit {
 
   projectForm: FormGroup;
   isFormSubmitted: boolean = false;
+  showSpinner = false;
+
 
   constructor(private formBuilder: FormBuilder, private projectsFacade: ProjectsFacade) {}
 
@@ -49,16 +51,19 @@ export class ManageProjectComponent implements OnInit {
 
   onBlur($event: Event) {
     const searchTerm = this.emailSelect.searchTerm;
-    this.emailSelect.searchTerm = "";
-    this.projectForm.get('projectUsers').setValue([...this.projectForm.value.projectUsers,searchTerm]);
+    if (searchTerm){
+      this.emailSelect.searchTerm = "";
+      this.projectForm.get('projectUsers').setValue([...this.projectForm.value.projectUsers,searchTerm]);
+    }
   }
 
   onSubmit(event) {
+    this.isFormSubmitted = true;
     if (this.projectForm.invalid) {
       return;
     }
 
-    this.isFormSubmitted = true;
+    this.showSpinner = true;
 
     if (this.isNewProject) {
       this.projectsFacade.connectLicenseId$.subscribe((licenseId) => {
@@ -74,6 +79,7 @@ export class ManageProjectComponent implements OnInit {
     .pipe(filter((status) => status === ProjectStatus.CreateProjectSuccess || status === ProjectStatus.EditProjectSuccess ))
     .subscribe((_) => {
       this.isFormSubmitted = false;
+      this.showSpinner = false;
       this.closePopUp();
     });
   }
@@ -114,7 +120,7 @@ export class ManageProjectComponent implements OnInit {
       projectDescription: [this.projectData?.description],
       startDate: [this.projectData?.startDate],
       endDate: [this.projectData?.endDate],
-      projectUsers: []
+      projectUsers: [this.projectData?.users],
     });
   }
 

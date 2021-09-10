@@ -18,7 +18,7 @@
       </button>
     </dxi-toolbar-item>
 
-    <div id="projectPopupContent" *dxTemplate="let data of 'content'" [mepSpinner]="isFormSubmitted">
+    <div id="projectPopupContent" *dxTemplate="let data of 'content'" [mepSpinner]="showSpinner" mepSpinnerSize="medium">
       <dx-scroll-view [height]="'auto'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
         <form [formGroup]="projectForm" id="projectForm" name="projectForm" (ngSubmit)="onSubmit($event)">
           <input type="hidden" name="id" formControlName="id" />

@@ -219,8 +219,6 @@ describe('ProjectsEffects', () => {
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'error');
 
-      spyOn(console, 'error');
-
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
         .withArgs('projects.failedToInvitePeopleToProject')
@@ -237,7 +235,6 @@ describe('ProjectsEffects', () => {
       expect(service.addUsersToProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.createProjectSuccess(<any>projectCreated));
       expect(toastService.error).toHaveBeenCalledWith('Failed to invite people to project: test@com',"",5000)
-      expect(console.error).toHaveBeenCalledWith('Failed to invite people to project: test@com');
     });
 
     it('should dispatch createProjectError action when error is thrown from service ', () => {
