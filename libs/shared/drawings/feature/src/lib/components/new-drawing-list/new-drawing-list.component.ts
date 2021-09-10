@@ -198,7 +198,11 @@ export class NewDrawingListComponent implements OnInit {
 
  //Emits when a context menu item next to the header checkbox is selected
  onMenuItemClick({itemData: { menuType }}: any): void {
-    const grid = this.mepGrid?.dxGrid?.instance;
+    if(this.mepGrid === undefined || this.mepGrid.dxGrid === undefined){
+      return;
+    }
+
+    const grid = this.mepGrid.dxGrid.instance;
 
     switch (menuType){
       case 'all': {
