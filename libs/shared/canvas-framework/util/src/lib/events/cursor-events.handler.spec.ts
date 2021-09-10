@@ -21,6 +21,7 @@ describe('CursorEventsHandler', () => {
     } as fabric.IEvent;
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
     handler = TestBed.configureTestingModule({
       providers: [
@@ -55,6 +56,7 @@ describe('CursorEventsHandler', () => {
       handler.bindCursorEvents();
 
       expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('mouse:down', jasmine.anything());
+      expect(ActiveCanvas.foregroundCanvas.on).toHaveBeenCalledWith('mouse:down', jasmine.anything());
       const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls.all().find((call) => call.args[0] === 'mouse:down')
         .args[1];
       expect(callback).toBeDefined();
@@ -68,6 +70,7 @@ describe('CursorEventsHandler', () => {
       handler.bindCursorEvents();
 
       expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('mouse:up', jasmine.anything());
+      expect(ActiveCanvas.foregroundCanvas.on).toHaveBeenCalledWith('mouse:up', jasmine.anything());
       const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls.all().find((call) => call.args[0] === 'mouse:up')
         .args[1];
       expect(callback).toBeDefined();
@@ -81,6 +84,7 @@ describe('CursorEventsHandler', () => {
       handler.bindCursorEvents();
 
       expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('mouse:over', jasmine.anything());
+      expect(ActiveCanvas.foregroundCanvas.on).toHaveBeenCalledWith('mouse:over', jasmine.anything());
       const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls.all().find((call) => call.args[0] === 'mouse:over')
         .args[1];
       expect(callback).toBeDefined();
@@ -94,6 +98,7 @@ describe('CursorEventsHandler', () => {
       handler.bindCursorEvents();
 
       expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('mouse:move', jasmine.anything());
+      expect(ActiveCanvas.foregroundCanvas.on).toHaveBeenCalledWith('mouse:move', jasmine.anything());
       const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls.all().find((call) => call.args[0] === 'mouse:move')
         .args[1];
       expect(callback).toBeDefined();
@@ -107,6 +112,7 @@ describe('CursorEventsHandler', () => {
       handler.bindCursorEvents();
 
       expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('mouse:out', jasmine.anything());
+      expect(ActiveCanvas.foregroundCanvas.on).toHaveBeenCalledWith('mouse:out', jasmine.anything());
       const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls.all().find((call) => call.args[0] === 'mouse:out')
         .args[1];
       expect(callback).toBeDefined();
