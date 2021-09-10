@@ -718,7 +718,7 @@ describe('TakeoffDuplicateItemComponent', () => {
   });
 
   describe('ngOnDestroy', () => {
-    it('should close ManageWbsSlider and set isAlive to false ', () => {
+    it('should close ManageWbsSlider and set isAlive to false', () => {
       const manageWbsSpy = spyOn(component, 'toggleManageWbsSlider');
 
       component.ngOnDestroy();
