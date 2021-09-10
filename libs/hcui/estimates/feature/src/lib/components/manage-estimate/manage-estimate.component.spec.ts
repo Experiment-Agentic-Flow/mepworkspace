@@ -1,4 +1,4 @@
-import { ContentLanguage } from 'libs/data-models/estimate-models/src/lib/models/discriminator.model';
+import { ContentLanguage, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/utils-common';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { EMPTY, of } from 'rxjs';
@@ -17,7 +17,6 @@ import {
   MeasurementSystem,
 } from '@hcworkspace/hcui/estimates/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 
 describe('ManageEstimateComponent', () => {
   const stateServiceStub = {
@@ -405,12 +404,12 @@ describe('ManageEstimateComponent', () => {
         stateServiceStub.companySettings$ = of(<any>{ region: 'UK', industry: 'Mechanical' });
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
-        
+
         fixture.detectChanges();
 
         component.setDefaultValues();
 
-        expect(component.estimateForm.get('contentLanguageSelector').value).toBeNull;
+        expect(component.estimateForm.get('contentLanguageSelector').value).toBeNull();
       });
     });
 
@@ -493,7 +492,9 @@ describe('ManageEstimateComponent', () => {
             .and.returnValue(<any>{ won: 'Won' })
             .withArgs('estimates.contentLanguageTypes')
             .and.returnValue(<any>{ DECH: 'German (Switzerland)', FRCH: 'Français (Suisse)' });
-          const translateSpy = spyOn(translateService, 'translate').and.returnValue(<any>testData.expectedContentLanguage.name);
+          const translateSpy = spyOn(translateService, 'translate').and.returnValue(
+            <any>testData.expectedContentLanguage.name
+          );
           const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
           fixture.detectChanges();

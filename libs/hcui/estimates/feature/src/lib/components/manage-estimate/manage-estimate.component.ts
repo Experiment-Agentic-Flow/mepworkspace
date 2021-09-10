@@ -1,7 +1,12 @@
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef, Type } from '@angular/core';
 import { Currency } from '@hcworkspace/utils-common';
-import { ContentLanguage, DiscriminatorIndustry, Region, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import {
+  ContentLanguage,
+  DiscriminatorIndustry,
+  Region,
+  WorkBreakdownTree,
+} from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
@@ -66,8 +71,8 @@ export class ManageEstimateComponent implements OnInit {
         return <WorkBreakdownTree>{
           id: wbsTree.treeId,
           name: wbsTree.treeName,
-          color: wbsTree.color
-        }
+          color: wbsTree.color,
+        };
       });
     });
     this.isSpinnerVisible$ = this.estimateFacade.isSpinnerVisible$;
@@ -261,11 +266,7 @@ export class ManageEstimateComponent implements OnInit {
       this.estimateFacade.editEstimate(this.estimateViewModel);
     }
     this.estimateFacade.isActionResultSuccessfull$.subscribe((isActionResultSuccessfull) => {
-      if (isActionResultSuccessfull) {
-        this.isPopUpVisible = false;
-      } else {
-        this.isPopUpVisible = true;
-      }
+      this.isPopUpVisible = isActionResultSuccessfull ? false : true;
     });
   }
 }
