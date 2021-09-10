@@ -110,12 +110,12 @@
       "submitByDate": "Date d'échéance de l'offre",
       "industry": "Secteur industriel",
       "createdDate": "Créé le",
-      "createdBy":"Créé par",
+      "createdBy": "Créé par",
       "mechanical": "CVS",
       "electrical": "Électricité"
     },
-    "createEstimateError":"Erreur lors de l'enregistrement de l'offre",
-    "deleteEstimateError":"Erreur lors de la suppression de l'offre"
+    "saveEstimateError": "Erreur lors de l'enregistrement de l'offre",
+    "deleteEstimateError": "Erreur lors de la suppression de l'offre"
   },
   "projects": {
     "create": "Créer",
@@ -699,7 +699,8 @@
       "sendBackward": "Reculer",
       "sendToBack": "Mettre en arrière-plan",
       "lock": "Verrouiller",
-      "unlock": "Déverrouiller"
+      "unlock": "Déverrouiller",
+      "addToRun": "Ajouter à l'exécution"
     },
     "drawingScale": {
       "noScale": "Aucune échelle",
@@ -849,7 +850,8 @@
       "duplicateItem": "Dupliquer l'article",
       "quantity": "Quantité",
       "quantityPlaceholder": "Saisir la quantité",
-      "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999"
+      "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
+      "drawing": "Dessin"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
@@ -1722,6 +1724,7 @@
     "subContractors": "Sous-traitants",
     "finalPricing": "Prix final",
     "myContent": "Mes catalogues",
+    "myDistributors": "[My Distributors]",
     "contacts": "Contacts",
     "sites": "Sites",
     "attachments": "Pièces jointes",

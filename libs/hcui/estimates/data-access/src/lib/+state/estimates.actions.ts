@@ -18,8 +18,9 @@ export enum EstimatesActionTypes {
   EstimateDeleteError = '[Estimates] Estimate Delete Error',
   SaveEstimates = '[Estimates] Save Estimates',
   SaveEstimatesError = '[Estimates] Save Estimates Error',
-  EstimatesSaved = 'Estimates] Estimates Saved',
-  EstimatesSavedError = 'Estimates] Estimates Saved Error',
+  EstimatesSaved = '[Estimates] Estimates Saved',
+  EstimatesSavedError = '[Estimates] Estimates Saved Error',
+  EstimatesUpdated = '[Estimates] Estimates Updated',
   EditEstimate = '[Estimates] Edit Estimate',
   EditEstimateError = '[Estimates] Edit Estimate Error',
   EstimateEdited = '[Estimates] Estimate Edited',
@@ -129,6 +130,11 @@ export class EstimatesSavedError implements Action {
   constructor(public payload: any) {}
 }
 
+export class EstimatesUpdated implements Action {
+  readonly type = EstimatesActionTypes.EstimatesUpdated;
+  constructor(public updatedEstimates: Estimate[]) {}
+}
+
 export class EditEstimate implements Action {
   readonly type = EstimatesActionTypes.EditEstimate;
   constructor(public payload: Estimate, public featureScheduleItems: boolean, public isNewEstimatesFeatureEnabled: boolean) {}
@@ -218,6 +224,7 @@ export type EstimatesAction =
   | EstimateSelectedError
   | EstimatesSaved
   | EstimatesSavedError
+  | EstimatesUpdated
   | EditEstimate
   | EditEstimateError
   | EstimateEdited
@@ -250,6 +257,7 @@ export const fromEstimatesActions = {
   EstimateSelectedError,
   EstimatesSaved,
   EstimatesSavedError,
+  EstimatesUpdated,
   EditEstimate,
   EditEstimateError,
   EstimateEdited,

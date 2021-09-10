@@ -1,3 +1,4 @@
+import { browser } from 'protractor/built';
 import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
 import { CanvasAnnotationToolbarPage } from '../../page-models/canvasAnnotationToolbar.page';
 
@@ -9,7 +10,7 @@ export class AnnotationDrawHelper {
   AnnotationHelper: AnnotationHelper;
   CanvasAnnotationToolbarPage: CanvasAnnotationToolbarPage;
 
-  public async DrawAnyBasicAnnotation(annotationType, drawType, xArray, yArray) {
+  public async DrawAnyBasicAnnotation(annotationType, drawType, xArray, yArray, endRun?) {
     await this.CanvasAnnotationToolbarPage.ClickAnnotationIconDrawToolbar(annotationType);
     switch (drawType) {
       case 'click':
@@ -26,6 +27,11 @@ export class AnnotationDrawHelper {
         break;
       default:
         console.log('Draw Type is invalid !!!' + drawType);
+    }
+    if (endRun != null) {
+      await this.AnnotationHelper.endRun();
+    } else {
+      await console.log('endRun value not defined');
     }
   }
 } // end AnnotationDrawHelper

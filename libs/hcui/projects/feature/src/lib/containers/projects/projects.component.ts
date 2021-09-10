@@ -47,9 +47,8 @@ export class ProjectsComponent implements OnInit {
     this.isDataLoaded = true;
     this.stateService.accountId$.subscribe((accountId) => {
       this.projectsFacade.setCustomersConnectLicenseId(accountId);
+      this.projectsFacade.loadCustomerProjects(accountId);
     });
-
-    this.projectsFacade.loadCustomerProjects();
 
     this.setToolbarItems();
   }
@@ -83,8 +82,8 @@ export class ProjectsComponent implements OnInit {
     this.gridOptions.wordWrapEnabled = true;
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.toolbarOptions.visible = true;
-    this.gridOptions.width = '100%',
-    this.gridOptions.columnResizingMode = 'nextColumn',
+    this.gridOptions.width = '100%';
+    this.gridOptions.columnResizingMode = 'nextColumn';
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
@@ -164,8 +163,6 @@ export class ProjectsComponent implements OnInit {
   getCreateText(): string {
     return this.translocoService.translate('projects.createProject');
   }
-
-  
 
   onCloseManageProjectPopup() {
     this.isManageProjectPopUpVisible = false;

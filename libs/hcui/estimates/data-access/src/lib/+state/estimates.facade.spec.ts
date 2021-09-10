@@ -17,7 +17,7 @@ import { Currency } from '@hcworkspace/utils-common';
 import { Estimate, draft, LaborUnits, DuplicateEstimateViewModel } from '../models';
 import { EstimatesFacade } from './estimates.facade';
 import { EstimatesState, EstimatePartialState } from './estimates.reducer';
-import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Region, DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Store } from '@ngrx/store';
 import { TestBed } from '@angular/core/testing';
 import { estimatesQuery } from './estimates.selectors';
@@ -58,6 +58,8 @@ describe('EstimatesFacade', () => {
     estimateLaborChangeSaving: false,
     selectedPhysicalDrawingId: null,
     estimatesNavigationList: {},
+    isSpinnerVisible: false,
+    isEditSuccessfull: false,
   };
 
   beforeEach(() => {
@@ -174,6 +176,33 @@ describe('EstimatesFacade', () => {
       });
 
       expect(emits[0]).toEqual(['drawing1']);
+    });
+  });
+
+  describe('selectedEstimateWbsTreeList$', () => {
+    it('should provide the selected estimate wbs tree list from state', () => {
+      const wbsTreeList = <WorkBreakdownTree[]>[{
+        color: 'red',
+        id: 'treeId',
+        name: 'WorkBreakdown'
+      }];
+      
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === estimatesQuery.getWbsTreeList) {
+          return of(wbsTreeList);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = new EstimatesFacade(store);
+
+      const emits = [];
+      subject.wbsTreeList$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits[0]).toEqual(wbsTreeList);
     });
   });
 
@@ -314,6 +343,42 @@ describe('EstimatesFacade', () => {
     expect(emits[0]).toEqual(industry);
   });
 
+  it('isSpinnerVisible$ should return the spinner visibility', () => {
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === estimatesQuery.getSpinnerState) {
+        return of(false);
+      }
+      return EMPTY;
+    });
+
+    const subject = new EstimatesFacade(store);
+
+    const emits = [];
+    subject.isSpinnerVisible$.subscribe((val) => {
+      emits.push(val);
+    });
+
+    expect(emits).toEqual([false]);
+  });
+
+  it('isEditSuccessfull$ should return the edit state', () => {
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === estimatesQuery.getEditState) {
+        return of(false);
+      }
+      return EMPTY;
+    });
+
+    const subject = new EstimatesFacade(store);
+
+    const emits = [];
+    subject.isEditSuccessfull$.subscribe((val) => {
+      emits.push(val);
+    });
+
+    expect(emits).toEqual([false]);
+  });
+
   it('fetchThumbNails should dispatch a LoadEstimateFinalPricing action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
@@ -324,7 +389,7 @@ describe('EstimatesFacade', () => {
     expect(action).toEqual(new FetchThumbNails(['estimateId']));
   });
 
-  it('createEstimate should dispatch a CreateEstimate action with isNewEstimatesFeatureEnabled default value(true)', () => {
+  it('createEstimate should dispatch CreateEstimate action with isNewEstimatesFeatureEnabled default value(true)', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     const featureScheduleItems = false;
@@ -338,7 +403,7 @@ describe('EstimatesFacade', () => {
     );
   });
 
-  it('createEstimate should dispatch a CreateEstimate action with featureScheduleItems default value(true)', () => {
+  it('createEstimate should dispatch CreateEstimate action with featureScheduleItems and isNewEstimatesFeatureEnabled default value(true)', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     const featureScheduleItems = true;
@@ -352,13 +417,24 @@ describe('EstimatesFacade', () => {
     );
   });
 
-
-  it('editEstimate should dispatch a EditEstimate action', () => {
+  it('editEstimate should dispatch EditEstimate action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     const featureScheduleItems = false;
     const isNewEstimatesFeatureEnabled = false;
     facade.editEstimate(<Estimate>{ id: '1' }, featureScheduleItems, isNewEstimatesFeatureEnabled);
+
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(new EditEstimate(<Estimate>{ id: '1' }, featureScheduleItems, isNewEstimatesFeatureEnabled));
+  });
+
+  it('editEstimate should dispatch EditEstimate action with featureScheduleItems and isNewEstimatesFeatureEnabled default value(true)', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    const featureScheduleItems = true;
+    const isNewEstimatesFeatureEnabled = true;
+    facade.editEstimate(<Estimate>{ id: '1' });
 
     const action = dispatchSpy.calls.first().args[0];
 
