@@ -54,6 +54,7 @@ exports.config = {
     // './specs/length/drawLengthRun.e2e-spec.ts',
     // './specs/rectangularWorkspace/calibrateRectangularWorkspace.e2e-spec.ts',
     // './specs/polygonWorkspace/calibratePolygonWorkspace.e2e-spec.ts',
+    // './specs/freehandHighlighter/drawFreehandHighlighter.e2e-spec.ts',
 
     //  PERFORMANCE TESTS
     // './performance/drawingUpload/upload50Drawings.e2e-spec.ts',

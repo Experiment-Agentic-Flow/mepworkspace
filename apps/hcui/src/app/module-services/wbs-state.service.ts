@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { Observable } from 'rxjs';
-import { CompanySettings, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, DiscriminatorIndustry, Region, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -15,6 +15,7 @@ export class WbsStateApiService extends WbsStateService {
   estimateIndustry$: Observable<DiscriminatorIndustry>;
   featureProWBS$: Observable<boolean>;
   featureProFixedWBS$: Observable<boolean>;
+  estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -29,5 +30,6 @@ export class WbsStateApiService extends WbsStateService {
     this.estimateRegion$ = this.estimatesFacade.selectedEstimateRegion$;
     this.featureProWBS$ = this.licenseFacade.featureProWBS$;
     this.featureProFixedWBS$ = this.licenseFacade.featureProFixedWBS$;
+    this.estimateWbsTreeList$ = this.estimatesFacade.wbsTreeList$;
   }
 }

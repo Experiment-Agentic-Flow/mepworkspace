@@ -43,19 +43,20 @@ describe('ProjectsEffects', () => {
   });
 
   describe('loadUserProjects$', () => {
-    it('should call getAllProjects() method and dispatch loadUserProjectsSuccess action with projects response when service responds', () => {
+    it('should fetch all projects for the user, filter the results to match user\'s company, and dispatch loadUserProjectsSuccess', () => {
       const service = TestBed.inject(ProjectsService);
-      const projectsData = [{name: "Project 1" }];
-      service.getAllProjects = jasmine.createSpy('getAllProjects').and.returnValue(of(projectsData));
+      const mockProject1 = { name: "Project 1", license: { accounts: [ { accountId: 'abc42' } ] } };
+      const mockProject2 = { name: "Project 2", license: { accounts: [ { accountId: 'abc43' } ] } };
+      service.getAllProjects = jasmine.createSpy('getAllProjects').and.returnValue(of([mockProject1, mockProject2]));
       let result;
       effects.loadUserProjects$.subscribe(action => result = action);
 
       //Act
-      actions$.next(ProjectsActions.loadUserProjects());
+      actions$.next(ProjectsActions.loadUserProjects({accountId: 'abc42'}));
 
       //Assert
       expect(service.getAllProjects).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.loadUserProjectsSuccess({projects: projectsData}));
+      expect(result).toEqual(ProjectsActions.loadUserProjectsSuccess({projects: [mockProject1]}));
     });
 
     it('should dispatch loadUserProjectsError action when error is thrown from service ', () => {
@@ -66,7 +67,7 @@ describe('ProjectsEffects', () => {
       effects.loadUserProjects$.subscribe(action => result = action);
 
       //Act
-      actions$.next(ProjectsActions.loadUserProjects());
+      actions$.next(ProjectsActions.loadUserProjects({accountId: 'abc42'}));
 
       //Assert
       expect(service.getAllProjects).toHaveBeenCalledTimes(1);

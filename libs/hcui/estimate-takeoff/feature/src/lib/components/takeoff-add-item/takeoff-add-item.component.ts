@@ -48,9 +48,10 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
   isFormInvalid$;
+  isFeatureProWbsEnabled$: Observable<boolean>;
   private unsubscribe = new Subject();
   private formReady$ = new BehaviorSubject(false);
-  
+
   get assemblyDescriptionControl() {
     return this.addTakeoffForm?.get('assemblyDescriptionFormControl');
   }
@@ -185,6 +186,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         );
       })
     );
+
+    this.isFeatureProWbsEnabled$ = this.stateService.isFeatureProWbsEnabled$;
   }
 
   ngAfterViewInit() {

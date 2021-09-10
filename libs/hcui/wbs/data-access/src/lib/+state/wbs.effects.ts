@@ -1,6 +1,6 @@
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WbsFacade } from './wbs.facade';
-import { map, switchMap, tap, catchError, take, exhaustMap, withLatestFrom, mergeMap } from 'rxjs/operators';
+import { map, switchMap, tap, catchError, take, exhaustMap, withLatestFrom, mergeMap} from 'rxjs/operators';
 import { Observable, of, zip } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -12,7 +12,7 @@ import { WbsService } from '../services/wbs.service';
 import { WbsStateService } from '../application-services/wbs-state.service';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { ListNodesResponse, ServiceResponse } from 'trimble-connect-sdk';
-import { Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
+import { Tier, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { WbsConfig } from '../config/wbsConfig';
 import { cloneDeep } from 'lodash';
@@ -264,61 +264,37 @@ export class WbsEffects {
     )
   );
 
-  //until tree ids are set on the estimate, the tree id will be selected from wbs reference data trees using the region, industry, tier and tree name (Pro is set to WorkBreakdown4 tree name as default)
-  //TODO: HON-11026 - once the tree ids are set on the estimate, we should get the tree id through action payload => in this way we don't have to use the selector for wbs reference data
-  //the tree id is set on the action payload from the place we choose to create a new node
+  //the treeId is taken from the first tree in the `estimateWbsTreeList`, because we don't have support yet for creating nodes for WBS extended categories
+  //for Base WBS, it will work as before - will have only one tree as referenceTree
   prepareNodeCreation$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.prepareNodeCreation),
       withLatestFrom(
         this.wbsStateService.companySettings$,
-        this.wbsStateService.estimateRegion$,
-        this.wbsStateService.estimateIndustry$,
-        this.wbsStateService.featureProWBS$,
-        this.wbsStateService.featureProFixedWBS$
+        this.wbsStateService.estimateWbsTreeList$
       ),
-      switchMap(([action, companySettings, region, industry, featureProWBS, featureProFixedWBS]) => {
-        let tier = Tier.Base;
-        let treeName = 'Work Breakdown';
-
-        if (featureProWBS && featureProFixedWBS) {
-          tier = Tier.Pro;
-          treeName = 'WorkBreakdown4';
+      map(([action, companySettings, estimateWbsTreeList]) => {
+        if(estimateWbsTreeList.length > 0) {
+          const newNode: WbsNode = {
+            nodeName: action.nodeName,
+            id: null,
+            treeId: estimateWbsTreeList[0].id,
+            forestId: companySettings.estimationSettings.wbsForestId,
+            deleted: false,
+          };
+          return WbsActions.createNode({ node: newNode });
+        } else {
+          throw new Error(
+            this.translocoService.translate('workBreakdownStructure.workBreakdownData.referenceData', {
+              region: companySettings.region,
+              industry: companySettings.industry,
+            })
+          );
         }
-
-        const wbsTreeFilter: WbsTreeFilter = {
-          region: region,
-          industry: industry,
-          tier: tier,
-          treeName: treeName,
-        };
-
-        return this.wbsFacade.getWbsReferenceData(wbsTreeFilter).pipe(
-          take(1),
-          map((wbsRefData: WbsReferenceData) => {
-            if (wbsRefData == null) {
-              throw new Error(
-                this.translocoService.translate('workBreakdownStructure.workBreakdownData.referenceData', {
-                  region: region,
-                  industry: industry,
-                })
-              );
-            } else {
-              const newNode: WbsNode = {
-                nodeName: action.nodeName,
-                id: null,
-                treeId: wbsRefData.treeId,
-                forestId: companySettings.estimationSettings.wbsForestId,
-                deleted: false,
-              };
-              return WbsActions.createNode({ node: newNode });
-            }
-          }),
-          catchError((error) => {
-            this.logsFacade.saveLog(`${error.message}`, 'error');
-            return of(WbsActions.wbsError());
-          })
-        );
+      }),
+      catchError((error) => {
+        this.logsFacade.saveLog(`${error.message}`, 'error');
+        return of(WbsActions.wbsError());
       })
     )
   );
