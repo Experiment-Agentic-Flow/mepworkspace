@@ -84,7 +84,7 @@ export class ProjectsEffects {
     concatMap((action) => {
       return this.projectsService.createProject(action.payload).pipe(
         concatMap((project: ProjectResponse) => {
-          if(action.payload.users?.length < 1){
+          if(!action.payload.users || action.payload.users.length < 1){
             return of(ProjectsActions.createProjectSuccess(project));
           }
           else{
@@ -106,7 +106,7 @@ export class ProjectsEffects {
                 if(filteredUsers.length > 0){
                   const errorMessage = this.translocoService.translate('projects.failedToInvitePeopleToProject') +  filteredUsers.join(', ');
                   this.toastService.error(errorMessage,"",5000);
-                  console.error(errorMessage);
+                  //console.error(errorMessage);
                 }
                 return ProjectsActions.createProjectSuccess(project);
               }),            

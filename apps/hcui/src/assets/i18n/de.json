@@ -139,7 +139,7 @@
     "inviteOthersToProject": "Andere zu diesem Projekt einladen",
     "addPeopleByEmail": "Personen nach E-Mail-Adresse hinzufügen",
     "invalidEmailValidationError": "Eine oder mehrere E-Mail-Adressen sind ungültig",
-    "failedToInvitePeopleToProject": "[Failed to invite people to project:] "
+    "failedToInvitePeopleToProject": "Fehler beim Einladen von Personen zum Projekt: "
   },
   "menu": {
     "drawings": "Zeichnungen",
