@@ -31,6 +31,7 @@ import { TakeoffAssemblyItemSearchComponent } from './components/takeoff-assembl
 import { TakeoffAddItemComponent } from './components/takeoff-add-item/takeoff-add-item.component';
 import { TakeoffDuplicateItemComponent } from './components/takeoff-duplicate-item/takeoff-duplicate-item.component';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -122,6 +123,7 @@ export const estimateTakeoffRoutes: Route[] = [
     SharedUserInterfaceMepToolbarModule,
     DxNumberBoxModule,
     SharedUiModule,
+    SharedDrawingsFeatureModule
   ],
   declarations: [
     EstimateTakeoffComponent,

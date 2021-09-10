@@ -30,6 +30,7 @@ export interface HangersState {
   validSelection: boolean;
   spinnerLabel: string;
   spinnerVisible: boolean;
+  warningVisible: boolean;
 }
 
 export interface HangersPartialState {
@@ -57,6 +58,7 @@ export const initialHangersState: HangersState = {
   validSelection: false,
   spinnerLabel: '',
   spinnerVisible: false,
+  warningVisible: false,
 };
 
 export class HangersOptions {
@@ -67,6 +69,13 @@ export class HangersOptions {
 
 const reducerHangers = createReducer(
   initialHangersState,
+  on(HangersInitializeActions.InitDistribution, (state) => {
+    return {
+      ...state,
+      validSelection: false, //disable place button
+      warningVisible: false, //disable warning 
+    };
+  }),
   on(HangersInitializeActions.InitDistributionSuccess, (state, { distributionKey }) => {
     return {
       ...state,
@@ -88,6 +97,9 @@ const reducerHangers = createReducer(
   on(HangersStatusActions.PollDistributionCanceled, (state) => {
     return {
       ...state,
+      validSelection: true,
+      spinnerVisible: false,
+      warningVisible: true,
       progressStatus: 'Canceled',
     };
   }),
@@ -113,6 +125,7 @@ const reducerHangers = createReducer(
   on(HangersApplyModelActions.ApplyModelFinished, (state, { spinnerLabel, spinnerVisible }) => {
     return {
       ...state,
+      validSelection: true,
       spinnerLabel: spinnerLabel,
       spinnerVisible: spinnerVisible,
     };

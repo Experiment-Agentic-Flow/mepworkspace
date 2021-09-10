@@ -1,24 +1,24 @@
 {
-  "settings": "[Settings]",
+  "settings": "Paramètres",
   "scales": "Échelles",
   "canvasSettings": {
-    "userSettings": "[User Settings]",
-    "verticalLength": "[Vertical Length]",
-    "elevation": "[Elevation]",
-    "adder": "[Adder]",
-    "adderValue": "[Adder Value]",
-    "showOnCanvas": "[Show On Drawing]",
+    "userSettings": "Paramètres de l'utilisateur",
+    "verticalLength": "Longueur verticale",
+    "elevation": "Élévation",
+    "adder": "Additionneur",
+    "adderValue": "Valeur de l'additionneur",
+    "showOnCanvas": "Afficher sur le dessin",
     "verticalLengthRequired": "[Vertical Length is required]",
-    "adderValueRequired": "[Adder Value is required]",
+    "adderValueRequired": "Valeur de l'additionneur est requise",
     "showOnCanvasRequired": "[Show On Drawing is required]",
     "adderValueValidation": "[Adder value doit être un nombre supérieur ou égal à 0]",
-    "saveUserAppSettingsSuccess": "[Saved successfully]",
-    "saveUserAppSettingsError": "[Failed to save user app settings]"
+    "saveUserAppSettingsSuccess": "Enregistré avec succès",
+    "saveUserAppSettingsError": "Erreur lors de l'enregistrement des paramètres d’application de l'utilisateur"
   },
   "polarSettings": {
-    "polarSettings": "[Polar Settings]",
-    "polarAngles": "[Polar Angles]",
-    "polarCountEnabled": "[Turn Polar Mode off while counting]",
+    "polarSettings": "Paramètres polaires",
+    "polarAngles": "Angles polaires",
+    "polarCountEnabled": "Désactiver le mode polaire pendant le comptage",
     "only": "[only]"
   },
   "symbolPoints": {

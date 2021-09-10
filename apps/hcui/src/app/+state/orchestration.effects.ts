@@ -3,12 +3,16 @@ import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, skipUntil } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, take, skipUntil} from 'rxjs/operators';
+import { cloneDeep } from 'lodash';
+import { of } from 'rxjs';
 
 import {
   ChangeLaborSavingStatus,
   Estimate,
   EstimatesActionTypes,
+  EstimatesLoaded,
+  EstimatesUpdated,
   LaborUnitsChanged,
   LoadEstimate,
   RevertEditedEstimateLaborUnits,
@@ -21,7 +25,6 @@ import {
   CollapseTicksheetPanel,
   TakeoffSetCustomSize,
 } from '@hcworkspace/hcui/old-takeoff/data-access';
-import { of } from 'rxjs';
 import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
 import { RouterNavigationAction, ROUTER_NAVIGATION, ROUTER_REQUEST, ROUTER_NAVIGATED } from '@ngrx/router-store';
@@ -36,7 +39,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-license/data-access';
 import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
-import { Catalog, EstimateLineItem, LaborUnits, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, LaborUnits, Tier, WbsNode, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import {
   BuildingDataSearchService,
   UpdateFittingItemLaborViewModel,
@@ -46,6 +49,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import {
  MepAuthenticateActionTypes
 } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -61,7 +65,8 @@ export class OrchestrationEffects {
     private buildingDataSearchService: BuildingDataSearchService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private licenseService: RestLicenseService
+    private licenseService: RestLicenseService,
+    private wbsFacade: WbsFacade
   ) {}
 
   updateLicenseAccessToken$ = createEffect(() =>
@@ -289,6 +294,23 @@ export class OrchestrationEffects {
     )
   );
 
+  updateEstimates$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimatesActionTypes.EstimatesLoaded),
+      map((action: EstimatesLoaded) => {
+        const allEstimates: Estimate[] = cloneDeep(action.payload);
+        allEstimates.forEach((estimate: Estimate) => {
+          if (estimate.workBreakdownTreeList.length === 0) {
+            return this.updateEstimateWbsTreeList(estimate);
+          }
+          else {
+            return of(estimate);
+          }
+        });
+        return new EstimatesUpdated(allEstimates);
+      })
+    ));
+
   // populates the wbsMetadata for the current lineItem and then the lineItem create request will be executed
   populateAndCreateLineItem$ = createEffect(() =>
     this.actions$.pipe(
@@ -306,6 +328,29 @@ export class OrchestrationEffects {
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
+  }
+  
+  //after all estimates are loaded: set the workBreakdownTreeList in state
+  private updateEstimateWbsTreeList(estimate: Estimate) {
+    const wbsFilter: WbsTreeFilter = {
+      industry: estimate.industry,
+      region: estimate.region,
+      tier: Tier.Base,
+    };
+
+    return this.wbsFacade.getRegionalWbsReferenceDataByTierAndIndustry(wbsFilter).pipe(
+      take(1)).
+      subscribe((wbsReferenceData) => {
+        const correspondingRefTrees = wbsReferenceData.map((wbsTree) => {
+          return <WorkBreakdownTree>{
+            id: wbsTree.treeId,
+            name: wbsTree.treeName,
+            color: wbsTree.color,
+          };
+        });
+        estimate.workBreakdownTreeList = correspondingRefTrees;
+        return estimate;
+      });
   }
 
   private estimateLineItemsLaborUpdated() {
