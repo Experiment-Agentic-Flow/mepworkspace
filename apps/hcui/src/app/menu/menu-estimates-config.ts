@@ -84,8 +84,22 @@ export class MenuEstimatesConfig {
       })
     );
 
-    this.menuOptions$ = combineLatest([projectsLink$, drawingsLink$, systemsLink$, takeOffLink$, closeoutLink$, attachmentsLink$]).pipe(
-      map(([projects, drawings, systems, takeoff, closeout, attachments]) => {
+    const distributorManagement$ = this.licenseFacade.featureDistributorManagement$.pipe(
+      map((featureDistributorManagement) => {
+        return featureDistributorManagement ? [this.menuDefinition.myDistributors()] : [];
+      })
+    );
+
+    this.menuOptions$ = combineLatest([
+      projectsLink$,
+      drawingsLink$,
+      systemsLink$,
+      takeOffLink$,
+      closeoutLink$,
+      attachmentsLink$,
+      distributorManagement$,
+    ]).pipe(
+      map(([projects, drawings, systems, takeoff, closeout, attachments, distributorManagement]) => {
         const menuTopItems: Menu[] = [].concat(
           projects,
           this.menuDefinition.estimates(),
@@ -98,9 +112,11 @@ export class MenuEstimatesConfig {
           closeout
         );
 
-        const menuButtomItems: Menu[] = [];
-        menuButtomItems.push(this.menuDefinition.myContent());
-        menuButtomItems.push(this.menuDefinition.contacts());
+        const menuButtomItems: Menu[] = [].concat(
+          this.menuDefinition.myContent(),
+          distributorManagement,
+          this.menuDefinition.contacts(),
+        );
 
         const menuOptions = new MenuOptions();
         menuOptions.menuTop = menuTopItems;

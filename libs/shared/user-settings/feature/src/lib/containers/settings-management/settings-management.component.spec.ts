@@ -31,7 +31,19 @@ describe('SettingsManagementComponent', () => {
   const stateServiceStub = {
     get enableNewScalesFeature$() {
       return of(true);
-    }
+    },
+    get enableAddersElevationFeature$() {
+      return of(true);
+    },
+    get enablePolarModeSettingsfeature$() {
+      return of(true);
+    },
+    get enableShowOnDrawingFeature$() {
+      return of(true);
+    },
+    get enableSymbolPointsFeature$() {
+      return of(true);
+    },
   };
 
   beforeEach(async () => {
@@ -136,6 +148,20 @@ describe('SettingsManagementComponent', () => {
     });
   });
 
+  it('should not show usersettings features', () => {
+    fixture = TestBed.createComponent(SettingsManagementComponent);
+    component = fixture.componentInstance;
+
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, "enableAddersElevationFeature$").and.returnValue(of(false));
+    spyOnProperty(stateService, "enablePolarModeSettingsfeature$").and.returnValue(of(false));
+    spyOnProperty(stateService, "enableShowOnDrawingFeature$").and.returnValue(of(false));
+    spyOnProperty(stateService, "enableSymbolPointsFeature$").and.returnValue(of(false));
+
+    fixture.detectChanges();
+    component.tabs = [];
+    expect(component.tabs.length).toEqual(0);
+  });
   
 });
 

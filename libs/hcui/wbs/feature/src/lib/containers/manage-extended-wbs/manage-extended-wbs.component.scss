@@ -1,0 +1,14 @@
+:host ::ng-deep #manageExtendedWbsSlider {
+
+    .side-panel-right.open {
+        z-index: 1503 !important;
+      }
+
+      .panel-content {
+        height: calc(100% - 95px);
+      }
+}
+
+.manage-wbs-grid-container {
+    height: 100%;
+  }

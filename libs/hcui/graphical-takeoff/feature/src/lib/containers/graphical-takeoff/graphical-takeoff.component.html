@@ -36,6 +36,7 @@
     [accessToken$]="this.stateService.accessToken$"
     [customerWbsNodes$]="this.stateService.customerWbsNodes$"
     [featureWBS$]="this.stateService.featureWBS$"
+    [isFeatureProWbsEnabled$]="isFeatureProWbsEnabled$"
     [isEstimateItemCreated$]="this.stateService.isLineItemCreated$"
     [isEstimateItemError$]="this.stateService.isLineItemError$"
     [isCustomItemSubmitted]="this.isCustomItemSubmitted"
@@ -76,6 +77,7 @@
   [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 88px)' : 'calc(100% - 96px)'"
   [wbsNodes]="wbsNodes$ | async"
   [featureWbs]="featureWbs"
+  [isFeatureProWbsEnabled]="isFeatureProWbsEnabled$ | async"
   [takeoffMode]="takeoffMode"
   [isServerSideCalculationsEnabled]="isServerSideCalculationsFeatureFlagEnabled$ | async"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
@@ -95,14 +97,22 @@
 ></mep-takeoff-add-item>
 
 <mep-manage-work-breakdowns
+  *ngIf="!(isFeatureProWbsEnabled$ | async )"
   class="manage-work-breakdowns"
   [isSliderOpened]="isManageWbsSliderOpened$ | async"
   [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"
   [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 40px)' : 'calc(100% - 48px)'"
 ></mep-manage-work-breakdowns>
 
-
 <mep-takeoff-assembly-item-search
 *ngIf="isAssemblyItemSearchActive"
 (closeAssemblyItemSearch)="closeAssemblyItemSearch()"
 ></mep-takeoff-assembly-item-search>
+
+<mep-manage-extended-wbs
+  *ngIf="(isFeatureProWbsEnabled$ | async )"
+  class="manage-extended-wbs"
+  [isSliderOpened]="isManageWbsSliderOpened$ | async"
+  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"
+  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 40px)' : 'calc(100% - 48px)'"
+></mep-manage-extended-wbs>
