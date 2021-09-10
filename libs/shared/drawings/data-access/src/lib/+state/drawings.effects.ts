@@ -37,9 +37,9 @@ import {
   RequestUploadDrawingBatchError,
   EditDrawingStatus,
   EditDrawingStatusError,
-  getDrawingsWithAnnotations,
-  getDrawingsWithAnnotationsSuccess,
-  getDrawingsWithAnnotationsError
+  GetDrawingsWithAnnotations,
+  GetDrawingsWithAnnotationsSuccess,
+  GetDrawingsWithAnnotationsError
 } from './drawings.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingsService } from '../services/drawings.service';
@@ -149,15 +149,15 @@ export class DrawingsEffects {
   );
   @Effect()
   getDrawingsWithAnnotations$ =  this.actions$.pipe(
-    ofType<getDrawingsWithAnnotations>(DrawingsActionTypes.getDrawingsWithAnnotations),
+    ofType<GetDrawingsWithAnnotations>(DrawingsActionTypes.GetDrawingsWithAnnotations),
     concatMap(action => {
       return this.drawingService.getDrawingsWithAnnotations(action.payload).pipe(
         map((drawingIds: string[]) => {
-          return new getDrawingsWithAnnotationsSuccess(drawingIds);
+          return new GetDrawingsWithAnnotationsSuccess(drawingIds);
         }),
         catchError(_ => {
           return of(
-            new getDrawingsWithAnnotationsError()
+            new GetDrawingsWithAnnotationsError()
           );
         })
       );
@@ -304,7 +304,7 @@ export class DrawingsEffects {
         })))
   );
 
-  
+
   @Effect()
   queryUploadedDrawings$ = this.actions$.pipe(
     ofType<QueryUploadedDrawings>(DrawingsActionTypes.QueryUploadedDrawings),

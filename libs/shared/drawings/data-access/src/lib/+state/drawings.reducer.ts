@@ -243,7 +243,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-    case DrawingsActionTypes.getDrawingsWithAnnotationsSuccess: {
+    case DrawingsActionTypes.GetDrawingsWithAnnotationsSuccess: {
       state = {
         ...state,
         drawingsWithAnnotations: action.payload
