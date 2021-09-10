@@ -446,30 +446,6 @@
         }
       }
     },
-    "adminpicklist": {
-      "root": "libs/adminpicklist",
-      "sourceRoot": "libs/adminpicklist/src",
-      "projectType": "library",
-      "prefix": "mep",
-      "architect": {
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/adminpicklist/src/test.ts",
-            "tsConfig": "libs/adminpicklist/tsconfig.spec.json",
-            "karmaConfig": "libs/adminpicklist/karma.conf.js"
-          },
-          "outputs": ["testreports/adminpicklist"]
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/adminpicklist/tsconfig.lib.json", "libs/adminpicklist/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**"]
-          }
-        }
-      }
-    },
     "ui-common": {
       "root": "libs/ui-common",
       "sourceRoot": "libs/ui-common/src",
@@ -6287,6 +6263,30 @@
       "schematics": {
         "@schematics/angular:component": {
           "style": "scss"
+        }
+      }
+    },
+    "hcui-adminpicklist": {
+      "root": "libs/hcui/adminpicklist",
+      "sourceRoot": "libs/hcui/adminpicklist/src",
+      "projectType": "library",
+      "prefix": "mep",
+      "architect": {
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/adminpicklist/src/test.ts",
+            "tsConfig": "libs/hcui/adminpicklist/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/adminpicklist/karma.conf.js"
+          },
+          "outputs": ["testreports/hcui-adminpicklist"]
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/hcui/adminpicklist/tsconfig.lib.json", "libs/hcui/adminpicklist/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
+          }
         }
       }
     }
