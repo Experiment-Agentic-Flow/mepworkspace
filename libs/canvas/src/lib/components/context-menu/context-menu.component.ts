@@ -20,6 +20,7 @@ export class ContextMenuComponent implements OnDestroy {
 
   private alive = true;
   private enableManualCountTool = false;
+  private enableLengthTool = false;
 
   constructor(
     private canvasManager: CanvasManager,
@@ -31,6 +32,9 @@ export class ContextMenuComponent implements OnDestroy {
   ) {
     this.stateService.enableManualCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableManualCountTool) => {
       this.enableManualCountTool = enableManualCountTool;
+    });
+    stateService.enableLengthTool$.pipe(takeWhile(() => this.alive)).subscribe((enableLengthTool) => {
+      this.enableLengthTool = enableLengthTool;
     });
   }
   ngOnDestroy(): void {
@@ -61,7 +65,7 @@ export class ContextMenuComponent implements OnDestroy {
 
   private addMenuItemsForAnnotations(contextInfo: ContextInfo) {
     if (this.contextProcessor.canAddToRun(contextInfo)) {
-      if (this.enableManualCountTool) {
+      if (this.enableManualCountTool || this.enableLengthTool) {
         const { selectedObject } = contextInfo;
 
         this.items.push({

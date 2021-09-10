@@ -45,6 +45,7 @@ import { AnnotationToolsHandler } from './tools/tools.handler';
 import { Canvas } from 'fabric/fabric-impl';
 import { PolygonWorkspaceTool } from './tools/polygon-workspace';
 import { Injectable } from '@angular/core';
+import { CursorEventsProcessor } from './events/cursor-events.processor';
 
 /** Core Annotation Manager functions including "public" API
  *  DOES WAY TOO MUCH!!!
@@ -66,7 +67,7 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export class CanvasManager {
-  constructor(private cursorEventsHandler: CursorEventsHandler) {
+  constructor(private cursorEventsHandler: CursorEventsHandler, private cursorEventProcesor: CursorEventsProcessor) {
     // TODO: extensions only need to be initialized once; investigate if we can leverage angular di and use FabricExtensionsService as a singleton
     FabricExtensionsService.initialize();
   }
@@ -316,7 +317,7 @@ export class CanvasManager {
       new HighlighterLineTool(),
       new RectangleWorkspaceTool(),
       new PointGroupTool(),
-      new ConnectedLineTool(),
+      new ConnectedLineTool(this.cursorEventProcesor),
       new PolygonWorkspaceTool(),
       new HighlighterTool(),
     ]);
