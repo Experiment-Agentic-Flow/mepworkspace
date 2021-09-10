@@ -62,10 +62,13 @@ export class RestLicenseService {
     return this.httpClient.post<any>(this.env.licenseURIv2 + '/license/createtrial', payload);
   }
 
-  updateAccessToken(oldAccessToken: string, licenseId: string): Observable<any> {
-    const headers = new HttpHeaders({ 'x-licenseid': licenseId });
+  updateAccessToken(oldAccessToken: string): Observable<any> {
     return this.httpClient
-      .put(this.env.licenseURIv2 + '/license/updateToken', { oldAccessToken: oldAccessToken }, { headers, responseType: 'text'});
+      .put(
+        this.env.licenseURIv2 + '/license/updateToken',
+        { oldAccessToken: oldAccessToken },
+        { responseType: 'text' }
+      )
   }
 
   buildQuery(skuList: any[], paramName: string) {

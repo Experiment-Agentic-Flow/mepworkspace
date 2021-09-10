@@ -3,7 +3,7 @@ import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, delayWhen, delay, audit, skipUntil } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, skipUntil } from 'rxjs/operators';
 
 import {
   ChangeLaborSavingStatus,
@@ -69,9 +69,9 @@ export class OrchestrationEffects {
       ofType(MepAuthenticateActionTypes.TokenRefreshSuccess),
       withLatestFrom(this.licenseFacade.license$),
       skipUntil(this.licenseFacade.loaded$.pipe(filter(loaded => !!loaded))),
-      switchMap(([action, license]) => {
+      switchMap(([action, _]) => {
         const oldAccessToken = (action as TokenRefreshSuccess).payload.expiredToken.accessToken;
-        return this.licenseService.updateAccessToken(oldAccessToken, license.id);
+        return this.licenseService.updateAccessToken(oldAccessToken);
       })
     ), 
     { dispatch: false}
