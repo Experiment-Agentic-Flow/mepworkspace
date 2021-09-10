@@ -9,6 +9,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { WbsExtendedSelectionComponent } from './components/wbs-extended-selection/wbs-extended-selection.component';
 import { ManageExtendedWbsComponent } from './containers/manage-extended-wbs/manage-extended-wbs.component';
+import { ManageExtendedGroupingCellTemplateComponent } from './components/templates/manage-extended-grouping-cell-template/manage-extended-grouping-cell-template.component';
 
 @NgModule({
   imports: [
@@ -20,7 +21,7 @@ import { ManageExtendedWbsComponent } from './containers/manage-extended-wbs/man
     TranslocoModule,
     TranslocoLocaleModule.init(),
   ],
-  declarations: [ManageWorkBreakdownsComponent, WbsExtendedSelectionComponent, ManageExtendedWbsComponent],
-  exports: [ManageWorkBreakdownsComponent, WbsExtendedSelectionComponent, ManageExtendedWbsComponent],
+  declarations: [ManageWorkBreakdownsComponent, WbsExtendedSelectionComponent, ManageExtendedWbsComponent, ManageExtendedGroupingCellTemplateComponent],
+  exports: [ManageWorkBreakdownsComponent, WbsExtendedSelectionComponent, ManageExtendedWbsComponent, ManageExtendedGroupingCellTemplateComponent],
 })
 export class HcuiWbsFeatureModule {}

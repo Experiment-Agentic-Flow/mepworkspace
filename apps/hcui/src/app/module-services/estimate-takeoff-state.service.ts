@@ -1,15 +1,13 @@
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { map, takeWhile, filter } from 'rxjs/operators';
+import { map, takeWhile, filter, withLatestFrom, switchMap } from 'rxjs/operators';
 import {
   ContentProvider,
   DiscriminatorIndustry,
-  Region,
   WbsNode,
-  WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
@@ -39,6 +37,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   customerWbsNodes$: Observable<WbsNode[]>;
   deletedWbsNodes$: Observable<WbsNode[]>;
   wbsLastCreatedNode$: Observable<WbsNode>;
+  estimateReferenceTrees$: Observable<WbsReferenceData[]>;
   customerForest$: Observable<string>;
   nodesLoaded$: Observable<boolean>;
   userId$: Observable<string>;
@@ -53,8 +52,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   featureLineItemAttachments$: Observable<boolean>;
   isfeatureProWbsEnabled$: Observable<boolean>;
-  estimateRegion$: Observable<Region>;
-  estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -90,6 +87,19 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.deletedWbsNodes$ = this.wbsFacade.deletedWbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
+
+    this.estimateReferenceTrees$ = this.licenseFacade.featureWBS$.pipe(
+      filter((isWbsFeatureFlag) => isWbsFeatureFlag),
+      withLatestFrom(
+        this.estimatesFacade.wbsTreeList$,
+        this.wbsFacade.allWbsReferenceData$
+      ),
+      takeWhile(() => this.alive),
+      switchMap(([_, estimateWbsTreeList, allWbsReferenceData]) => {
+        return of(allWbsReferenceData.filter(wbsReferenceData => estimateWbsTreeList.find(tree => tree.id === wbsReferenceData.treeId)));
+      })
+    );
+    
     this.customerForest$ = this.wbsFacade.customerForestId$;
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
@@ -106,8 +116,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
     this.featureLineItemAttachments$ = this.licenseFacade.featureLineItemAttachments$;
     this.isfeatureProWbsEnabled$ = this.licenseFacade.featureProWBS$;
-    this.estimateRegion$ =  this.estimatesFacade.selectedEstimateRegion$;
-    this.estimateWbsTreeList$ = this.estimatesFacade.wbsTreeList$;
   }
 
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
@@ -120,10 +128,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   toggleAttachmentsSlider(isOpened: boolean) {
     this.estimatesFacade.toggleAttachmentsSlider(isOpened);
-  }
-
-  getWbsReferenceDataByTreeId(treeId: string): Observable<WbsReferenceData> {
-    return this.wbsFacade.getWbsReferenceDataByTreeId(treeId);
   }
 
   ngOnDestroy() {

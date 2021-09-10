@@ -22,17 +22,12 @@ export class WbsFacade {
   lastUsedNode$ = this.store.select(wbsQuery.getLastUsedNode);
   nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
   defaultNodeCopies$ = this.store.select(wbsQuery.getDefaultNodeCopies);
+  allWbsReferenceData$ = this.store.select(wbsQuery.getAllWbsReferenceData);
 
   constructor(private store: Store<WbsPartialState>) {}
 
   bulkUpdateNodes(wbsNodes: WbsNode[], forestId: string, treeId: string) {
     this.store.dispatch(WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: forestId, treeId: treeId }));
-  }
-
-  getWbsReferenceDataByTreeId(treeId: string): Observable<WbsReferenceData> {
-    return this.store.select(wbsQuery.getWbsReferenceDataByTreeId, {
-      treeId: treeId
-    });
   }
 
   getWbsReferenceData(wbsTreeFilter: WbsTreeFilter): Observable<WbsReferenceData> {

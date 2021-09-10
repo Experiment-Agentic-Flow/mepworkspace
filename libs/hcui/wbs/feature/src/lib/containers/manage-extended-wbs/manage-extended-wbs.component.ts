@@ -1,25 +1,61 @@
 import { Component, Input, OnInit } from '@angular/core';
+import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { BehaviorSubject } from 'rxjs';
+import { take } from 'rxjs/operators';
+import { cloneDeep } from 'lodash';
+import DataSource from 'devextreme/data/data_source';
+import ArrayStore from 'devextreme/data/array_store';
+import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ManageGridColumnDefinition } from '../../components/configuration/manage-grid-column-definition';
 
 @Component({
   selector: 'mep-manage-extended-wbs',
   templateUrl: './manage-extended-wbs.component.html',
   styleUrls: ['./manage-extended-wbs.component.scss'],
+  providers: [ManageGridColumnDefinition]
 })
 export class ManageExtendedWbsComponent implements OnInit {
   @Input() isSliderOpened: boolean;
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
 
-  private isDeleteButtonEnabledSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  isDeleteButtonEnabled$ = this.isDeleteButtonEnabledSource.asObservable();
+  activeWbsNodes: WbsNode[];
+  dataSource: DataSource;
 
-  constructor(private wbsFacade: WbsFacade) {}
+  constructor(private wbsFacade: WbsFacade, private columnDefinitions: ManageGridColumnDefinition) {}
 
-  ngOnInit() {}
+  gridOptions: MEPGridOptions = createGridOptions({
+    columns: [this.columnDefinitions.tagName, this.columnDefinitions.category],
+  });
+
+  ngOnInit() {
+    this.updateDataSource();
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.editing.mode = 'row';
+    this.gridOptions.editing.allowUpdating = false;
+    this.gridOptions.paging.enabled = true;
+    this.gridOptions.grouping.autoExpandAll = true;
+  }
+
+  updateDataSource() {
+    this.wbsFacade.customerWbsNodes$.pipe(take(1)).subscribe((customerWbsNodes) => {
+      this.activeWbsNodes = cloneDeep(customerWbsNodes);
+    });
+
+    this.dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [...this.activeWbsNodes],
+      }),
+    });
+    this.gridOptions.dataSource = this.dataSource;
+  }
 
   onCancel() {
     this.wbsFacade.toggleManageWbsSlider(false);
+  }
+  
+  ngOnChanges() {
+    this.updateDataSource();
   }
 }
