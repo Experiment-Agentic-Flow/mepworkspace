@@ -431,7 +431,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       Utilities.setObjectsSelectionBehavior(this.objectsToSave);
 
       DataSerializer.saveObjects([...this.objectsToSave], {
-        isNew: true,
+        isNew: !Boolean(ActiveTool.tool.isAddition),
         unCount: false,
         notify: args.notify,
         context: null,
