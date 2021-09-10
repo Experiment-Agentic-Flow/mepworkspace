@@ -1,0 +1,12 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.distributors-grid-container {
+  height: 100%;
+  padding-top: 20px;
+
+  & ::ng-deep #distributorsGrid {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-top: 20px;
+  }
+}
