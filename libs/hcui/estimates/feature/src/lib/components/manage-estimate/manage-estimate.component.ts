@@ -1,5 +1,5 @@
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef, Type } from '@angular/core';
+import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { Currency } from '@hcworkspace/utils-common';
 import {
   ContentLanguage,
@@ -10,7 +10,7 @@ import {
 import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
-import { take } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import {
   draft,
   EstimatesFacade,
@@ -26,13 +26,14 @@ import { Observable } from 'rxjs';
   templateUrl: './manage-estimate.component.html',
   styleUrls: ['./manage-estimate.component.scss'],
 })
-export class ManageEstimateComponent implements OnInit {
+export class ManageEstimateComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;
   @Input() isNewEstimate: boolean;
   @Input() estimateViewModel: EstimateViewModel;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @ViewChild('estimateName') estimateNameInput: ElementRef;
 
+  isAlive = true;
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;
   statuses: { type: string; name: any }[];
@@ -76,6 +77,11 @@ export class ManageEstimateComponent implements OnInit {
       });
     });
     this.isSpinnerVisible$ = this.estimateFacade.isSpinnerVisible$;
+    this.estimateFacade.isActionResultSuccessfull$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((isActionResultSuccessfull) => {
+        this.isPopUpVisible = isActionResultSuccessfull ? false : true;
+      });
   }
 
   ngOnInit(): void {
@@ -194,6 +200,7 @@ export class ManageEstimateComponent implements OnInit {
     this.estimateViewModel.measurementSystem = MeasurementSystem[this.getControlValue('measurementUnits')];
     this.estimateViewModel.dueDate = this.getControlValue('submitDate');
     this.estimateViewModel.version = 2;
+    this.estimateViewModel.workBreakdownTreeList = this.estimateWbsTreeList;
     if (this.isNewEstimate) {
       this.setCompanySettingsDetailsToViewModel();
       if (this.isCHLicense) {
@@ -205,7 +212,6 @@ export class ManageEstimateComponent implements OnInit {
   setCompanySettingsDetailsToViewModel() {
     this.estimateViewModel.industry = this.industry;
     this.estimateViewModel.region = this.region;
-    this.estimateViewModel.workBreakdownTreeList = this.estimateWbsTreeList;
   }
 
   mapViewModelToFormFields() {
@@ -265,8 +271,9 @@ export class ManageEstimateComponent implements OnInit {
     } else {
       this.estimateFacade.editEstimate(this.estimateViewModel);
     }
-    this.estimateFacade.isActionResultSuccessfull$.subscribe((isActionResultSuccessfull) => {
-      this.isPopUpVisible = isActionResultSuccessfull ? false : true;
-    });
+  }
+
+  ngOnDestroy(): void {
+    this.isAlive = false;
   }
 }

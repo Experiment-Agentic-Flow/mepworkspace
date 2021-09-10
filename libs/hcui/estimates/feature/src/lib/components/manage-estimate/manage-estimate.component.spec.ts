@@ -65,6 +65,14 @@ describe('ManageEstimateComponent', () => {
     expect(component.isOnSubmit).toBeFalsy();
   });
 
+  it('should set default isAlive = true', () => {
+    const fixture = TestBed.createComponent(ManageEstimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.isAlive).toBeTruthy();
+  });
+
   describe('Labor Units', () => {
     it('should show Trimble Labor as an option in Labor Units if NA Mechanical settings', () => {
       const expected = 'Mechanical';
@@ -608,7 +616,6 @@ describe('ManageEstimateComponent', () => {
 
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.isActionResultSuccessfull$ = of(true);
         const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
 
         component.onSubmit();
@@ -627,7 +634,6 @@ describe('ManageEstimateComponent', () => {
 
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.isActionResultSuccessfull$ = of(true);
         const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
         const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
 
@@ -645,8 +651,6 @@ describe('ManageEstimateComponent', () => {
         spyOn(component, 'mapFormFieldsToViewModel');
         spyOn(component, 'setCompanySettingsDetailsToViewModel');
 
-        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.isActionResultSuccessfull$ = of(false);
         component.isNewEstimate = true;
 
         component.onSubmit();
@@ -655,35 +659,20 @@ describe('ManageEstimateComponent', () => {
       });
 
       [
-        { isActionResultSuccessfull: true, isPopUpVisible: false, isNewEstimate: true, createCalled: 1, editCalled: 0 },
-        { isActionResultSuccessfull: false, isPopUpVisible: true, isNewEstimate: true, createCalled: 1, editCalled: 0 },
-        {
-          isActionResultSuccessfull: true,
-          isPopUpVisible: false,
-          isNewEstimate: false,
-          createCalled: 0,
-          editCalled: 1,
-        },
-        {
-          isActionResultSuccessfull: false,
-          isPopUpVisible: true,
-          isNewEstimate: false,
-          createCalled: 0,
-          editCalled: 1,
-        },
+        { isNewEstimate: true, createCalled: 1, editCalled: 0 },
+        { isNewEstimate: false, createCalled: 0, editCalled: 1 },
       ].forEach((testData) => {
-        it(`should call editEstimate/createEstimate from EstimatesFacade and set isPopUpVisible to ${testData.isPopUpVisible}
-        if isNewEstimate is false and isActionResultSuccessfull is ${testData.isActionResultSuccessfull}`, () => {
+        it(`should call editEstimate/createEstimate from EstimatesFacade`, () => {
           const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
+          const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
           fixture.detectChanges();
+
           component.estimateViewModel = new EstimateViewModel('estimator');
           component.currentStatus = { type: 'draft', name: 'Draft' };
           component.isNewEstimate = testData.isNewEstimate;
           spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
 
-          const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-          estimatesFacade.isActionResultSuccessfull$ = of(testData.isActionResultSuccessfull);
           const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
           const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
 
@@ -691,7 +680,6 @@ describe('ManageEstimateComponent', () => {
 
           expect(editEstimateSpy).toHaveBeenCalledTimes(testData.editCalled);
           expect(createEstimateSpy).toHaveBeenCalledTimes(testData.createCalled);
-          expect(component.isPopUpVisible).toEqual(testData.isPopUpVisible);
         });
       });
     });
@@ -1008,6 +996,18 @@ describe('ManageEstimateComponent', () => {
             expect(component.showWarningForInvalidEstimateName).toBeFalsy();
           }
         );
+    });
+
+    describe('onDestroy', () => {
+      it('should set isAlive=false', () => {
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+
+        component.isAlive = true;
+        component.ngOnDestroy();
+
+        expect(component.isAlive).toBeFalsy();
+      });
     });
 
     it('should have whitespace validator on empty name in form control', fakeAsync(() => {
