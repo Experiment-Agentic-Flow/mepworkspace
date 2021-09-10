@@ -1,0 +1,37 @@
+
+
+<span [formGroup]="emailForm" class="form-group">
+    <ng-select #emailSelect
+        class="hide-arrow"
+        [items]="emailItems"
+        [addTag]="true" 
+        [hideSelected]="true" 
+        multiple="true" 
+        [isOpen]="false"
+        [placeholder]="placeholderText"
+        formControlName="emails"
+        id="emailsSelect"  
+        (blur)="onBlur($event)"   
+        [ngStyle]="{'max-height': maxHeight ? maxHeight : '' }"
+        >
+        <ng-template ng-label-tmp let-item="item" let-clear="clear">
+            <div
+            class="contact-tag"
+            [ngClass]="{
+                'contact-tag-blue': hasValidEmail(item),       
+                'contact-tag-red': !hasValidEmail(item)
+            }"
+            >
+            <div class="contact-tag-wrapper">
+                <div class="ng-value-label text-truncate contact-tooltip" id="emailDisplayValue">
+                {{ item }}
+                </div>
+                <span (click)="clear(item)" aria-hidden="true"><i class="ticons ticons-clear"></i></span>
+            </div>
+            </div>
+        </ng-template>
+    </ng-select>
+</span>
+
+    
+

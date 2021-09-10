@@ -89,42 +89,18 @@
           </div>
           <div class="form-group">
             <label class="theme-input-label">{{ t('projects.inviteOthersToProject') }}</label>
-            <ng-select #emailSelect
-              class="hide-arrow"
-              [items]="emails"
-              [addTag]="true" 
-              [hideSelected]="true" 
-              multiple="true" 
-              [isOpen]="false"
-              placeholder="{{ t('projects.addPeopleByEmail') }}"
-              formControlName="projectUsers"
-              id="inviteUsersSelect"  
-              (blur)="onBlur($event)"   
-              >
-                <ng-template ng-label-tmp let-item="item" let-clear="clear">
-                  <div
-                    class="contact-tag"
-                    [ngClass]="{
-                      'contact-tag-blue': hasValidEmail(item),       
-                      'contact-tag-red': !hasValidEmail(item)
-                    }"
-                  >
-                    <div class="contact-tag-wrapper">
-                      <div class="ng-value-label text-truncate contact-tooltip" id="emailDisplayValue">
-                        {{ item }}
-                      </div>
-                      <span (click)="clear(item)" aria-hidden="true"><i class="ticons ticons-clear"></i></span>
-                    </div>
-                  </div>
-                </ng-template>
-          </ng-select>
-            <div>
-                <label *ngIf="projectForm.get('projectUsers').errors?.invalidChips"
-                    class="t-input-error-message">
-                    {{ t('projects.invalidEmailValidationError') }}
-                </label>
-            </div>
+            
+            <mep-email-input 
+              formControlName="projectUsers" 
+              placeholderText="{{ t('projects.addPeopleByEmail') }}"
+              maxHeight="70px">
+            </mep-email-input>
 
+            <div>
+              <label class="theme-input-error-message" *ngIf="projectForm.get('projectUsers').errors?.invalidEmail">
+                {{ t('projects.invalidEmailValidationError') }}
+              </label>
+            </div>
           </div>
         </form>
       </dx-scroll-view>

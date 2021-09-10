@@ -12,6 +12,7 @@ import { ModifiedByCellTemplateComponent } from './containers/projects/configura
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { EmailInputComponent } from './components/email-input/email-input.component';
 
 @NgModule({
   imports: [
@@ -29,7 +30,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     NgSelectModule,
     SharedUiModule
   ],
-  declarations: [ProjectsComponent, ManageProjectComponent, ModifiedByCellTemplateComponent],
+  declarations: [ProjectsComponent, ManageProjectComponent, ModifiedByCellTemplateComponent, EmailInputComponent],
   exports: [
     ModifiedByCellTemplateComponent
   ]

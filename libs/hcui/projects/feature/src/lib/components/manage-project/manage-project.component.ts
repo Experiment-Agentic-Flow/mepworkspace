@@ -18,7 +18,6 @@ export class ManageProjectComponent implements OnInit {
   @Output() close: EventEmitter<boolean> = new EventEmitter();
 
   @ViewChild('projectName') projectNameInput: ElementRef;
-  @ViewChild(NgSelectComponent) emailSelect: NgSelectComponent;
 
   projectForm: FormGroup;
   isFormSubmitted: boolean = false;
@@ -34,7 +33,8 @@ export class ManageProjectComponent implements OnInit {
       projectDescription: [],
       startDate: [],
       endDate: [],
-      projectUsers: [[],emailChipsValidator]
+      projectUsers: []
+      
     });
   }
 
@@ -48,15 +48,7 @@ export class ManageProjectComponent implements OnInit {
     const isEmpty = value.trim() === '';
     return isEmpty ? { whitespace: true } : null;
   };
-
-  onBlur($event: Event) {
-    const searchTerm = this.emailSelect.searchTerm;
-    if (searchTerm){
-      this.emailSelect.searchTerm = "";
-      this.projectForm.get('projectUsers').setValue([...this.projectForm.value.projectUsers,searchTerm]);
-    }
-  }
-
+ 
   onSubmit(event) {
     this.isFormSubmitted = true;
     if (this.projectForm.invalid) {
@@ -94,7 +86,7 @@ export class ManageProjectComponent implements OnInit {
           ? this.projectForm.value.startDate
           : undefined,
       endDate: this.projectForm.value.endDate,
-      users: this.getUsers(this.projectForm.value.projectUsers),
+      users: this.getUsers(this.projectForm.value.projectUsers.emails),
       licenseId: licenseId,
     };
   }
@@ -122,10 +114,6 @@ export class ManageProjectComponent implements OnInit {
       endDate: [this.projectData?.endDate],
       projectUsers: [this.projectData?.users],
     });
-  }
-
-  hasValidEmail(item){
-    return hasValidEmail(item);
   }
 
   onShowing() {
