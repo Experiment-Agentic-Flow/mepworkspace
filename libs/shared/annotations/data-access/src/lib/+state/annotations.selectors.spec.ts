@@ -12,7 +12,7 @@ describe('Annotations Selectors', () => {
       isAnnotationGroupDeleted: true,
       isCanvasRefreshEnabled: true,
       activeCommand: <any>{},
-      isAnnotationScaleUpdated: false,
+      isAnnotationScaleUpdated: false
      } };
   });
 
@@ -203,9 +203,8 @@ describe('Annotations Selectors', () => {
 
   it('getIsAnnotationScaleUpdated() should return false if the isAnnotationScaleUpdated is false', () => {
     const updatedState =  storeState;
-    updatedState.isAnnotationScaleUpdated = false;
+    updatedState.isAnnotationScaleUpdated = false;    
     const result = annotationsQuery.getIsAnnotationScaleUpdated(updatedState);
     expect(result).toBe(false);
   });
-
 });

@@ -67,9 +67,9 @@ export enum DrawingsActionTypes {
   EditDrawingStatus = '[Drawings] Edit Drawing Status',
   EditDrawingStatusError = '[Drawings] Edit Drawing Status Error',
 
-  getDrawingsWithAnnotations = '[Drawings] Load Drawing Ids which Has Annotations by Estimate Id',
-  getDrawingsWithAnnotationsSuccess = '[Drawings] Load Drawing Ids which Has Annotations by Estimate Id Success',
-  getDrawingsWithAnnotationsError = '[Drawings] Load Drawing Ids which Has Annotations by Estimate Id Error'
+  GetDrawingsWithAnnotations = '[Drawings] Get Drawings With Annotations',
+  GetDrawingsWithAnnotationsSuccess = '[Drawings] Get Drawings With Annotations Success',
+  GetDrawingsWithAnnotationsError = '[Drawings] Get Drawings With Annotations Error'
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -107,17 +107,17 @@ export class DrawingsLoaded implements Action {
   readonly type = DrawingsActionTypes.DrawingsLoaded;
   constructor(public payload: Drawing[]) { }
 }
-export class getDrawingsWithAnnotations  implements Action {
-  readonly type = DrawingsActionTypes.getDrawingsWithAnnotations;
+export class GetDrawingsWithAnnotations implements Action {
+  readonly type = DrawingsActionTypes.GetDrawingsWithAnnotations;
   constructor(public payload: string) { }
 }
-export class getDrawingsWithAnnotationsSuccess   implements Action {
-  readonly type = DrawingsActionTypes.getDrawingsWithAnnotationsSuccess;
+export class GetDrawingsWithAnnotationsSuccess implements Action {
+  readonly type = DrawingsActionTypes.GetDrawingsWithAnnotationsSuccess;
   constructor(public payload: string[]) { }
 }
 
-export class getDrawingsWithAnnotationsError  implements Action {
-  readonly type = DrawingsActionTypes.getDrawingsWithAnnotationsError;
+export class GetDrawingsWithAnnotationsError implements Action {
+  readonly type = DrawingsActionTypes.GetDrawingsWithAnnotationsError;
   constructor() { }
 }
 
@@ -325,7 +325,7 @@ export type DrawingsAction =
   | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError
   // Conversion Serverless
   | RequestUploadDrawingBatch | RequestUploadDrawingBatchError
-  | UploadDrawing | UploadDrawingError | UploadDrawingSuccess | getDrawingsWithAnnotations | getDrawingsWithAnnotationsSuccess | getDrawingsWithAnnotationsError
+  | UploadDrawing | UploadDrawingError | UploadDrawingSuccess | GetDrawingsWithAnnotations | GetDrawingsWithAnnotationsSuccess | GetDrawingsWithAnnotationsError
   | QueryUploadedDrawings | QueryUploadedDrawingsError | QueryUploadedDrawingsSuccess
   | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError | SelectDrawingIds | ClearSelectedDrawingIds;
 

@@ -20,7 +20,7 @@ import {
   deleteAnnotationGroupByIdSuccess,
   toggleCanvasRefresh,
   setActiveCanvasCommand,
-  clearActiveCanvasCommand, loadAnnotationsTemplate, updateAnnotationScaleSuccess, updateAnnotationScaleFailure, updateAnnotationScale,
+  clearActiveCanvasCommand, loadAnnotationsTemplate, updateAnnotationScaleSuccess, updateAnnotationScaleFailure, updateAnnotationScale
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
@@ -49,7 +49,7 @@ export const initialState: AnnotationsState = {
   isAnnotationGroupError: false,
   isCanvasRefreshEnabled: true,
   activeCommand: null,
-  isAnnotationScaleUpdated: false,
+  isAnnotationScaleUpdated: false
 };
 
 export interface AnnotationsPartialState {

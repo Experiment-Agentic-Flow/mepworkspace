@@ -20,7 +20,7 @@ import {
   SelectDrawingIds,
   ClearSelectedDrawingIds,
   EditDrawingStatus,
-  getDrawingsWithAnnotations
+  GetDrawingsWithAnnotations,
 } from './drawings.actions';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
@@ -81,7 +81,7 @@ export class DrawingsFacade {
   pendingConversions$ = this.store.select(drawingsQuery.getPendingConversions);
   conversionResults$ = this.store.select(drawingsQuery.getConversionResults);
   drawingsWithAnnotations$ = this.store.select(drawingsQuery.getDrawingsWithAnnotations);
- 
+
   loadAll(estimateId) {
     this.store.dispatch(new LoadDrawings(estimateId));
   }
@@ -155,6 +155,6 @@ export class DrawingsFacade {
     this.store.dispatch(new ClearSelectedDrawingIds());
   }
   getDrawingsWithAnnotations(estimateId: string) {
-    this.store.dispatch(new getDrawingsWithAnnotations(estimateId));
+    this.store.dispatch(new GetDrawingsWithAnnotations(estimateId));
   }
 }
