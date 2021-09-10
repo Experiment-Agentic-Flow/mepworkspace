@@ -42,9 +42,7 @@
           <div class="theme-input-error-message" *ngIf="quantity.invalid && (quantity.dirty || quantity.touched)">
             <div id="duplicateQuantityValidationRangeError">
               {{
-                quantity.errors.equalsZero
-                ? t('quantityZeroValidationMessage')
-                : t('quantityValidationRangeMessage')
+                quantity.errors.equalsZero ? t('quantityZeroValidationMessage') : t('quantityValidationRangeMessage')
               }}
             </div>
           </div>
@@ -54,12 +52,13 @@
           <mep-drawing-select [(selectedDrawingId)]="duplicateItem.drawingId" [isDisabled]="!isDrawingSelectionEnabled">
           </mep-drawing-select>
         </div>
-        <mep-pricing-labor
-          [currencySymbol]="currencySymbol$ | async"
-          [editable]="false"
+        <mep-price-and-labor
           [(priceLaborQuantity)]="priceLabor"
-          [showPriceLaborUnitColumn]="!duplicateItem?.isAssembly"
-        ></mep-pricing-labor>
+          [isPriceLaborUnitColumnVisible]="!duplicateItem?.isAssembly"
+          [currencySymbol]="currencySymbol$ | async"
+          [isTotalsCalculationsEnabled]="true"
+          [isEditable]="false"
+        ></mep-price-and-labor>
       </form>
     </ng-template>
     <ng-template #panelFooter>

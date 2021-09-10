@@ -1,10 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TakeoffDuplicateItemComponent } from './takeoff-duplicate-item.component';
-import {
-  PricingLaborComponent,
-  SliderPanelComponent,
-  SliderPanelTestDoubleComponent,
-} from '@hcworkspace/hcui/shared/ui';
+import { SliderPanelComponent, SliderPanelTestDoubleComponent } from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -15,6 +11,7 @@ import { DxNumberBoxComponent } from 'devextreme-angular';
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { DrawingSelectComponent } from 'libs/shared/drawings/feature/src/lib/components/drawing-select/drawing-select.component';
+import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 
 describe('TakeoffDuplicateItemComponent', () => {
   let component: TakeoffDuplicateItemComponent;
@@ -32,7 +29,7 @@ describe('TakeoffDuplicateItemComponent', () => {
           TakeoffDuplicateItemComponent,
           SliderPanelTestDoubleComponent,
           MockComponent(TakeoffItemBasicDetailComponent),
-          MockComponent(PricingLaborComponent),
+          MockComponent(PriceAndLaborComponent),
           MockComponent(DxNumberBoxComponent),
           MockComponent(DrawingSelectComponent),
         ],
@@ -154,26 +151,24 @@ describe('TakeoffDuplicateItemComponent', () => {
   });
 
   describe('Price / Labor details', () => {
-    it('should display the price labor details of the item being duplicated', () => {
+    it('should use the price,labor and quntity details of the item being duplicated', () => {
       fixture.componentInstance.isOpen = true;
       fixture.componentInstance.duplicateItem = <any>{
         unitPrice: 1,
-        priceTotal: 2,
         labor: 3,
-        laborTotal: 4,
+        quantity: 1,
+        priceLaborUnitDisplayValue: 3,
       };
       fixture.componentInstance.ngOnChanges({
         duplicateItem: { currentValue: fixture.componentInstance.duplicateItem },
       });
       fixture.detectChanges();
 
-      const priceLaborComponent = fixture.debugElement.query(By.directive(PricingLaborComponent))
-        .componentInstance as PricingLaborComponent;
-
+      const priceLaborComponent = fixture.debugElement.query(By.directive(PriceAndLaborComponent))
+        .componentInstance as PriceAndLaborComponent;
       expect(priceLaborComponent.priceLaborQuantity.price.price).toEqual(1);
-      expect(priceLaborComponent.priceLaborQuantity.price.totalPrice).toEqual(2);
       expect(priceLaborComponent.priceLaborQuantity.labor.labor).toEqual(3);
-      expect(priceLaborComponent.priceLaborQuantity.labor.totalLabor).toEqual(4);
+      expect(priceLaborComponent.priceLaborQuantity.quantity).toEqual(1);
     });
 
     it('should display correct currency for the price labor details', () => {
@@ -186,8 +181,8 @@ describe('TakeoffDuplicateItemComponent', () => {
       component.isOpen = true;
       fixture.detectChanges();
 
-      const priceLaborComponent = fixture.debugElement.query(By.directive(PricingLaborComponent))
-        .componentInstance as PricingLaborComponent;
+      const priceLaborComponent = fixture.debugElement.query(By.directive(PriceAndLaborComponent))
+        .componentInstance as PriceAndLaborComponent;
 
       expect(priceLaborComponent.currencySymbol).toEqual('$');
     });
@@ -428,8 +423,8 @@ describe('TakeoffDuplicateItemComponent', () => {
       fixture.detectChanges();
 
       const priceLabor = fixture.debugElement
-        .query(By.directive(PricingLaborComponent))
-        .injector.get(PricingLaborComponent);
+        .query(By.directive(PriceAndLaborComponent))
+        .injector.get(PriceAndLaborComponent);
       expect(priceLabor.priceLaborQuantity.quantity).toEqual(2);
     });
   });
@@ -440,9 +435,9 @@ describe('TakeoffDuplicateItemComponent', () => {
       fixture.detectChanges();
 
       const priceLabor = fixture.debugElement
-        .query(By.directive(PricingLaborComponent))
-        .injector.get(PricingLaborComponent);
-      expect(priceLabor.showPriceLaborUnitColumn).toBeTruthy();
+        .query(By.directive(PriceAndLaborComponent))
+        .injector.get(PriceAndLaborComponent);
+      expect(priceLabor.isPriceLaborUnitColumnVisible).toBeTruthy();
     });
 
     it('should not show price/labor per unit column if duplicate item is assembly', () => {
@@ -450,9 +445,9 @@ describe('TakeoffDuplicateItemComponent', () => {
       fixture.detectChanges();
 
       const priceLabor = fixture.debugElement
-        .query(By.directive(PricingLaborComponent))
-        .injector.get(PricingLaborComponent);
-      expect(priceLabor.showPriceLaborUnitColumn).toBeFalsy();
+        .query(By.directive(PriceAndLaborComponent))
+        .injector.get(PriceAndLaborComponent);
+      expect(priceLabor.isPriceLaborUnitColumnVisible).toBeFalsy();
     });
   });
   describe('Drawing', () => {

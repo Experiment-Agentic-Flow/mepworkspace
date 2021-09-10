@@ -92,11 +92,11 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     this.priceLabor = {
       price: {
         price: item.unitPrice,
-        totalPrice: item.priceTotal,
+        totalPrice: this.priceLabor?.price.totalPrice,
       },
       labor: {
         labor: item.labor,
-        totalLabor: item.laborTotal,
+        totalLabor: this.priceLabor?.labor.totalLabor,
       },
       quantity: item.quantity,
       priceLaborUnit: item.priceLaborUnit,
