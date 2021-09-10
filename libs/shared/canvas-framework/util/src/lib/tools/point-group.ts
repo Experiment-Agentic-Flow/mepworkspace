@@ -173,6 +173,11 @@ export default class PointGroupTool extends AnnotationTool {
   }
 
   undo() {
+    if (this.objectsToSave.length - 1 < this.additionStarts || this.objectsToSave.length < 2) {
+      this.cancelRun(false);
+      return;
+    }
+
     const lastPoint = this.objectsToSave.pop();
     this.canvas.remove(lastPoint);
     this.options.ordinal = this.options.ordinal - 1;
