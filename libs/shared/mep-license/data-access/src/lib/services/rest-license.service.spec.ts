@@ -213,18 +213,17 @@ describe('RestLicenseService', () => {
   });
 
   describe('updateToken', () => {
-    it('should make a request to force an update of the old token associated with the specified license', () => {
+    it('should make a request to force an update of the old token', () => {
       const restService: RestLicenseService = TestBed.inject(RestLicenseService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      restService.updateAccessToken('old-token', 'license-id').subscribe();
+      restService.updateAccessToken('old-token').subscribe();
 
       const testRequest = httpTestingController.expectOne({
         url: configStub.licenseURIv2 + '/license/updateToken',
         method: 'PUT',
        });
 
-      expect(testRequest.request.headers.get('x-licenseid')).toEqual('license-id');
       expect(testRequest.request.body).toEqual({ oldAccessToken: 'old-token' });
     });
   });

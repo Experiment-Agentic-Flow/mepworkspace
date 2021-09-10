@@ -796,10 +796,10 @@ describe('Orchestration effects', () => {
       const subject = TestBed.inject(OrchestrationEffects);
       subject.updateLicenseAccessToken$.subscribe();
 
-      expect(licenseService.updateAccessToken).toHaveBeenCalledWith('old-access-token', 'license-id');
+      expect(licenseService.updateAccessToken).toHaveBeenCalledWith('old-access-token');
     });
 
-    it('should NOT attempt to update the license access token when a token refresh occurs and no license exists', () => {
+    it('should NOT attempt to update the license access token when a token refresh occurs and no license has been checked out', () => {
       const licenseService = TestBed.inject(RestLicenseService);
       licenseService.updateAccessToken = jasmine.createSpy('updateAccessToken').and.returnValue(of());
 
