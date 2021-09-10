@@ -20,7 +20,6 @@ describe('ContextMenuComponent', () => {
   let contextProcessor: ContextProcessor;
   let cursorProcessor: CursorEventsProcessor;
   let toolsService: ToolsService;
-  let stateService: StateService;
 
   beforeEach(() => {
     canvasManager = MockService(CanvasManager);
@@ -31,16 +30,6 @@ describe('ContextMenuComponent', () => {
     spyOnAllFunctions(cursorProcessor);
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
-    stateService = {
-      lcFeatures$: of(true),
-      enableCopyPasteAnnotations$: of(true),
-      enableDimensionTool$: of(true),
-      enableHighlighterTool$: of(true),
-      enableLengthTool$: of(true),
-      enableManualCountTool$: of(true),
-      enablePolygonWorkspaceTool$: of(true),
-      enableRectangularWorkspaceTool$: of(true),
-    };
 
     TestBed.configureTestingModule({
       declarations: [ContextMenuComponent],
@@ -61,10 +50,6 @@ describe('ContextMenuComponent', () => {
         {
           provide: ToolsService,
           useValue: toolsService,
-        },
-        {
-          provide: StateService,
-          useValue: stateService,
         },
       ],
     }).compileComponents();
@@ -232,7 +217,7 @@ describe('ContextMenuComponent', () => {
             (contextProcessor.canAddToRun as any).and.returnValue(true);
 
             const commandTool = <any>{ tool: { name: 'groupType' } };
-            (toolsService.getCanvasTools as jasmine.Spy).and.returnValue([commandTool]);
+            (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(commandTool);
 
             component.onShowing(e);
 
@@ -241,44 +226,18 @@ describe('ContextMenuComponent', () => {
             expect(item.text).toBe('en.graphicalTakeoff.contextMenu.addToRun');
 
             item.callback();
-            const expectedCommand = { ...commandTool };
-            Object.assign(expectedCommand.tool, { isAddition: true, groupId: 'test-group-Id' });
-            expect(canvasManager.changeTool).toHaveBeenCalledWith(expectedCommand);
+            expect(canvasManager.changeTool).toHaveBeenCalledWith(commandTool);
           });
 
-          it('should not show the "Add to Run" item if the feature flag "enableManualCountTool$" = false', () => {
+          it('should NOT display the "Add to Run" item without isAddition tool', () => {
             (contextProcessor.canAddToRun as any).and.returnValue(true);
-            stateService.enableManualCountTool$ = of(false);
 
-            fixture = TestBed.createComponent(ContextMenuComponent);
-            component = fixture.componentInstance;
-            fixture.detectChanges();
+            (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(undefined);
 
             component.onShowing(e);
 
             const item = component.items.find((x) => x.id === 'addToRunMenuItem');
-            expect(item).toBeUndefined();
-
-            expect(toolsService.getCanvasTools).not.toHaveBeenCalled();
-            expect(canvasManager.changeTool).not.toHaveBeenCalled();
-          });
-
-          it('should display the "Add to Run" item without isAddition tool', () => {
-            (contextProcessor.canAddToRun as any).and.returnValue(true);
-
-            const commandTool = <any>{};
-            (toolsService.getCanvasTools as jasmine.Spy).and.returnValue([commandTool]);
-
-            component.onShowing(e);
-
-            const item = component.items.find((x) => x.id === 'addToRunMenuItem');
-            expect(item).toBeDefined();
-            expect(item.text).toBe('en.graphicalTakeoff.contextMenu.addToRun');
-
-            item.callback();
-            expect(commandTool.tool).toBeUndefined();
-
-            expect(canvasManager.changeTool).not.toHaveBeenCalled();
+            expect(item).not.toBeDefined();
           });
 
           it('should not show the "Add to Run" item if the selected object doesn\'t support add to run', () => {
@@ -289,7 +248,7 @@ describe('ContextMenuComponent', () => {
             const item = component.items.find((x) => x.id === 'addToRunMenuItem');
             expect(item).toBeUndefined();
 
-            expect(toolsService.getCanvasTools).not.toHaveBeenCalled();
+            expect(toolsService.getAdditionTool).not.toHaveBeenCalled();
             expect(canvasManager.changeTool).not.toHaveBeenCalled();
           });
         });

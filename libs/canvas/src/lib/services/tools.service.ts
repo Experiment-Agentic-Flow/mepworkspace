@@ -590,4 +590,30 @@ export class ToolsService implements OnDestroy {
 
     return tools;
   }
+
+  getAdditionTool(obj: { groupType: CANVAS_OBJECT_GROUP_TYPE; groupId: string }) {
+    let tool: CanvasCommand;
+
+    switch (obj.groupType) {
+      case CANVAS_OBJECT_GROUP_TYPE.connectedLine: {
+        if (this.enableLengthTool) {
+          tool = this.toolsProvider.connectedLine;
+        }
+        break;
+      }
+      case CANVAS_OBJECT_GROUP_TYPE.pointGroup: {
+        if (this.enableManualCountTool) {
+          tool = this.toolsProvider.pointGroup;
+        }
+        break;
+      }
+    }
+
+    if (tool) {
+      tool.tool.isAddition = true;
+      tool.tool.groupId = obj.groupId;
+    }
+
+    return tool;
+  }
 }
