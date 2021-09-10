@@ -25,12 +25,12 @@ export class TakeoffAuditTrailGridColumnDefinition {
       .subscribe(([_, wbsTrees]) => {
         this.workBreakdownExtendedColumns = wbsTrees.map((tree) => {
           return createColumnOptions({
-            dataField: tree.name === 'Work Breakdown' ? 'workBreakdown1' : tree.name.toLowerCase(),
+            dataField: this.formatWbsField(tree.name),
             caption: tree.name,
           });
         });
       });
-    
+
     // when isFeatureProWbsEnabled: hide the existing WBS column used for Base to avoid duplication
     this.stateService.isFeatureProWbsEnabled$
       .pipe(take(1))
@@ -212,5 +212,10 @@ export class TakeoffAuditTrailGridColumnDefinition {
     return value === Catalog.CustomAssembly || value === Catalog.Custom
       ? [['Catalog', '=', Catalog.Custom], 'and', ['IsAssembly', '=', value === Catalog.CustomAssembly]]
       : ['Catalog', '=', value];
+  }
+
+  //returns the WorkBreakdown field with first letter lowercase: workBreakdownx
+  formatWbsField(defaultTreeName: string) {
+    return defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
   }
 }

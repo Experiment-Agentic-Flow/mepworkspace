@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
@@ -9,15 +9,27 @@ import {
   WorkBreakdownEditCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoService } from '@ngneat/transloco';
+import { of } from 'rxjs';
+import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
   beforeEach(() => {
-    const translocoService = {};
+    const translocoServiceStub = {
+      translate() {
+        return <any>'caption';
+      },
+    };
+    const stateServiceStub = {
+      isFeatureProWbsEnabled$: of(),
+      estimateWbsReferenceTrees$: of(),
+    };
+
     TestBed.configureTestingModule({
       providers: [
         TakeoffAuditTrailGridColumnDefinition,
-        { provide: TranslocoService, useFactory: () => translocoService },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -192,11 +204,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
-        const transloco = TestBed.inject(TranslocoService);
-        transloco.translate = <T>() => {
-          return <any>'caption';
-        };
-
         const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
         Object.keys(testData.expected).forEach((key) => {
@@ -212,10 +219,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         data: <any>{ isAssembly: true },
         value: 0,
       };
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = <T>() => {
-        return <any>'caption';
-      };
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.validateAssemblyQuantity(eventArg);
@@ -226,10 +229,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       const eventArg = <any>{
         data: <any>{ isAssembly: true },
         value: 1,
-      };
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = <T>() => {
-        return <any>'caption';
       };
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
@@ -242,10 +241,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         data: <any>{ isAssembly: false },
         value: 0,
       };
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = <T>() => {
-        return <any>'caption';
-      };
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.validateAssemblyQuantity(eventArg);
@@ -253,12 +248,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     });
   });
 
-  describe('catlog filtering', () => {
+  describe('catalog filtering', () => {
     it('should apply with Catalog=Custom and IsAssembly=false on Custom Items filtering', () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = <T>() => {
-        return <any>'caption';
-      };
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.catalogFilterExpression(Catalog.Custom);
 
@@ -266,10 +257,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     });
 
     it('should apply with Catalog=Custom and IsAssembly=false on Custom Assembly Items filtering', () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = <T>() => {
-        return <any>'caption';
-      };
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.catalogFilterExpression(Catalog.CustomAssembly);
 
@@ -277,14 +264,74 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     });
 
     it('should apply catalog with same as selected value when not equal to Custom Assembly or Custom Items', () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = <T>() => {
-        return <any>'caption';
-      };
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.catalogFilterExpression(Catalog.Assemblies);
 
       expect(result).toEqual(['Catalog', '=', 'Assemblies']);
+    });
+  });
+
+  describe('workBreakdown columns when isFeatureProWbsEnabled', () => {
+    it('workBreakdownExtendedColumns should contain workBreakdown columns based on estimateWbsReferenceTrees$', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isFeatureProWbsEnabled$ = of(true);
+      const wbsTreeList: WorkBreakdownTree[] = [
+        <WorkBreakdownTree>{
+          id: '1232-1312-3123-4587',
+          name: 'WorkBreakdown2',
+        },
+        <WorkBreakdownTree>{
+          id: '4587-1312-3123-',
+          name: 'WorkBreakdown3',
+        },
+      ];
+      stateService.estimateWbsReferenceTrees$ = of(wbsTreeList);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+      expect(definitions.workBreakdownExtendedColumns).toBeDefined();
+      expect(definitions.workBreakdownExtendedColumns.length).toEqual(wbsTreeList.length);
+      expect(definitions.workBreakdownExtendedColumns[0].dataField).toEqual('workBreakdown2');
+      expect(definitions.workBreakdownExtendedColumns[0].caption).toEqual(wbsTreeList[0].name);
+      expect(definitions.workBreakdownExtendedColumns[1].dataField).toEqual('workBreakdown3');
+      expect(definitions.workBreakdownExtendedColumns[1].caption).toEqual(wbsTreeList[1].name);
+    });
+
+    it('workBreakdownExtendedColumns should be empty when estimateWbsReferenceTrees$ is empty', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isFeatureProWbsEnabled$ = of(true);
+      stateService.estimateWbsReferenceTrees$ = of([]);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+      expect(definitions.workBreakdownExtendedColumns).toBeDefined();
+      expect(definitions.workBreakdownExtendedColumns.length).toEqual(0);
+    });
+
+    it('workBreakdownExtendedColumns should be empty when isFeatureProWbsEnabled$ is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isFeatureProWbsEnabled$ = of(false);
+      const wbsTreeList: WorkBreakdownTree[] = [
+        <WorkBreakdownTree>{
+          id: '1232-1312-3123-4587',
+          name: 'Work Breakdown',
+        },
+      ];
+      stateService.estimateWbsReferenceTrees$ = of(wbsTreeList);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+      expect(definitions.workBreakdownExtendedColumns).toBeDefined();
+      expect(definitions.workBreakdownExtendedColumns.length).toEqual(0);
+    });
+
+    it('should set workBreakdown column visible:false when isFeatureProWbsEnabled$ is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isFeatureProWbsEnabled$ = of(true);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+      expect(definitions.workBreakdown.visible).toBeFalsy();
     });
   });
 });

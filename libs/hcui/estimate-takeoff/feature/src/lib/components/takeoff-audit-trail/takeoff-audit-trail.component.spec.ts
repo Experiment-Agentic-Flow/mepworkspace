@@ -25,6 +25,12 @@ describe('TakeoffAuditTrailComponent', () => {
       return of('testToken');
     },
     toggleAttachmentsSlider() {},
+    get isFeatureProWbsEnabled$() {
+      return of(false);
+    },
+    get estimateWbsReferenceTrees$() {
+      return of(<any>[]);
+    },
   };
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
