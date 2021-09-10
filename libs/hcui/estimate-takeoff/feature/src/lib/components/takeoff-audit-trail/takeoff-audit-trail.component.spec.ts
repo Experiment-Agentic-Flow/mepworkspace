@@ -25,6 +25,9 @@ describe('TakeoffAuditTrailComponent', () => {
       return of('testToken');
     },
     toggleAttachmentsSlider() {},
+    get currencySymbol$() {
+      return of('US');
+    },
     get isFeatureProWbsEnabled$() {
       return of(false);
     },

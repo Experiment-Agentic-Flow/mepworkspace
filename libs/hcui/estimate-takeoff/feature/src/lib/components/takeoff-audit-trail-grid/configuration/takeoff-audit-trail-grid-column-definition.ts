@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core'
+import { Injectable, OnDestroy } from '@angular/core'
 import { Catalog } from '@hcworkspace/data-models/estimate-models'
 import {
   DiscountMultiplierCellTemplateComponent,
@@ -10,18 +10,21 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/ui'
 import { createColumnOptions, createCustomRule, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid'
 import { TranslocoService } from '@ngneat/transloco'
-import { filter, take } from 'rxjs/operators'
+import { filter, take, takeWhile } from 'rxjs/operators'
 import { StateService } from '../../../application-services/state.service'
 import { combineLatest } from 'rxjs'
 
-
 @Injectable()
-export class TakeoffAuditTrailGridColumnDefinition {
+export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy{
+  isAlive = true;
   workBreakdownExtendedColumns: MEPColumnOptions[] = [];
 
   constructor(private translocoService: TranslocoService, private stateService: StateService) {
     combineLatest([this.stateService.isFeatureProWbsEnabled$, this.stateService.estimateWbsReferenceTrees$])
-      .pipe(filter(([isFeatureProWbsEnabled, wbsTrees]) => isFeatureProWbsEnabled && wbsTrees && wbsTrees.length > 0))
+      .pipe(
+        filter(([isFeatureProWbsEnabled, wbsTrees]) => isFeatureProWbsEnabled && wbsTrees && wbsTrees.length > 0),
+        takeWhile(() => this.isAlive)
+      )
       .subscribe(([_, wbsTrees]) => {
         this.workBreakdownExtendedColumns = wbsTrees.map((tree) => {
           return createColumnOptions({
@@ -217,5 +220,9 @@ export class TakeoffAuditTrailGridColumnDefinition {
   //returns the WorkBreakdown field with first letter lowercase: workBreakdownx
   formatWbsField(defaultTreeName: string) {
     return defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
+  }
+
+  ngOnDestroy(): void {
+    this.isAlive = false;
   }
 }

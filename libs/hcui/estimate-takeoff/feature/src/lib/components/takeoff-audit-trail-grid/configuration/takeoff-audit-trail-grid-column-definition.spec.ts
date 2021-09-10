@@ -334,4 +334,12 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       expect(definitions.workBreakdown.visible).toBeFalsy();
     });
   });
+
+  it('ngOnDestroy set isAlive false', () => {
+    const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+    expect(definitions.isAlive).toBeTruthy();
+    definitions.ngOnDestroy();
+
+    expect(definitions.isAlive).toBeFalsy();
+  });  
 });
