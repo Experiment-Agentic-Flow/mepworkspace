@@ -552,7 +552,7 @@ describe('ManageEstimateComponent', () => {
 
           component.mapViewModelToFormFields();
 
-          expect(component.estimateForm.controls['contentLanguageSelector'].value).toBeNull;
+          expect(component.estimateForm.controls['contentLanguageSelector'].value).toBeNull();
           expect(component.currentContentLanguageName).toEqual(undefined);
         });
       });
