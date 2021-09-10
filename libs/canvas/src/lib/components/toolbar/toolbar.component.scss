@@ -1,5 +1,3 @@
-@import 'theme.scss';
-
 .glow {
   text-shadow: 0px 0px 5px #ffffff;
 }
@@ -15,10 +13,10 @@ button.btn.btn-light {
 
 ::ng-deep .canvas-toolbar-svg-icon {
   .fill-primary {
-    fill: $col_trimble_gray;
+    fill: #363545;
   }
   .stroke-primary {
-    stroke: $col_trimble_gray;
+    stroke: #363545;
   }
 }
 
