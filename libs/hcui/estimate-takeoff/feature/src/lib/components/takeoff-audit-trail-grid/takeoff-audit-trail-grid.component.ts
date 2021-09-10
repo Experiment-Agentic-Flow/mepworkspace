@@ -37,6 +37,8 @@ import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff
   templateUrl: './takeoff-audit-trail-grid.component.html',
   styleUrls: ['./takeoff-audit-trail-grid.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  //imported all configs as providers in order to create a new instance of each of them so the grid options (and columns)
+  //will get updated when the component is initialized
   providers: [
     TakeoffAuditTrailGridConfigFactory,
     TakeoffAuditTrailGridNaMechanicalConfig,
