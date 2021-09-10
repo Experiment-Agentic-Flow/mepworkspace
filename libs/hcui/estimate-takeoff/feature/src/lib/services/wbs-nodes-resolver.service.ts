@@ -2,50 +2,45 @@ import { ActivatedRouteSnapshot, Resolve, RouterStateSnapshot } from '@angular/r
 import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { filter, switchMap, take, withLatestFrom, switchMapTo } from 'rxjs/operators';
-import { Observable, merge, throwError, of } from 'rxjs';
+import { Observable, merge, throwError, of, combineLatest } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Tier } from '@hcworkspace/data-models/estimate-models';
+import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable({
   providedIn: 'root',
 })
 export class WbsNodesResolverService implements Resolve<boolean> {
+  wbsReferenceData: WbsReferenceData[];
+  
   constructor(private stateService: StateService, private actions$: Actions) {}
 
   resolve(_route: ActivatedRouteSnapshot, _state: RouterStateSnapshot): Observable<boolean> {
-    this.stateService.featureWBS$
+    combineLatest([this.stateService.estimateReferenceTrees$, this.stateService.customerForest$])
       .pipe(
-        filter((isWbsFeature) => isWbsFeature),
-        withLatestFrom(
-          this.stateService.estimateIndustry$,
-          this.stateService.estimateRegion$,
-          this.stateService.estimateWbsTreeList$,
-          this.stateService.customerForest$
-        ),
-        take(1)
+        take(1),
+        filter(
+          ([estimateReferenceTrees, customerForest]) => estimateReferenceTrees.length > 0 && customerForest != null
+        )
       )
-      .subscribe(([_, industry, region, wbsTreeList, customerForest]) => {
+      .subscribe(([estimateTrees, customerForest]) => {
         const treeInformationList: { forestId: string; treeId: string; deletedNodes: boolean }[] = [];
-        wbsTreeList.map((wbsTree) => {
-          if (wbsTree != null && customerForest != null) {
+        estimateTrees.map((estimateTree) => {
+          treeInformationList.push({
+            forestId: customerForest,
+            treeId: estimateTree.treeId,
+            deletedNodes: true,
+          });
+
+          if (
+            estimateTree.tier === Tier.Base &&
+            (estimateTree.region === 'US' || estimateTree.region === 'CA') &&
+            estimateTree.industry === DiscriminatorIndustry.Mechanical
+          ) {
             treeInformationList.push({
-              forestId: customerForest,
-              treeId: wbsTree.id,
-              deletedNodes: true,
-            });
-          }
-          if ((region === 'US' || region === 'CA') && industry === DiscriminatorIndustry.Mechanical) {
-            let wbsForestId;
-            this.stateService
-              .getWbsReferenceDataByTreeId(wbsTree.id)
-              .pipe()
-              .subscribe((wbs) => {
-                wbsForestId = wbs.forestId;
-              });
-            treeInformationList.push({
-              forestId: wbsForestId,
-              treeId: wbsTree.id,
+              forestId: estimateTree.forestId,
+              treeId: estimateTree.treeId,
               deletedNodes: false,
             });
           }
