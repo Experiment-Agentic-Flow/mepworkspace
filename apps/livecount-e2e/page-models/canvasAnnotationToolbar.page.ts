@@ -22,6 +22,7 @@ export class CanvasAnnotationToolbarPage {
   polygonWorkspaceAnnotationButton = element(by.id('canvasPolygonWorkspace'));
   manualCountAnnotationButton = element(by.id('canvasToolManualCount'));
   lengthAnnotationButton = element(by.id('canvasToolLength'));
+  freehandHighlighterAnnotationButton = element(by.id('canvasFreeHandHighlighter'));
 
   public async GetToolTipCanvasAnnotationToolbar(annotation) {
     let toolTip = '';
@@ -56,6 +57,9 @@ export class CanvasAnnotationToolbarPage {
         break;
       case 'length':
         toolTip = await this.EventHandler.GetElementAttribute(this.lengthAnnotationButton, 'title');
+        break;
+      case 'freehandHighlighter':
+        toolTip = await this.EventHandler.GetElementAttribute(this.freehandHighlighterAnnotationButton, 'title');
         break;
       default:
         console.log('Annotation Type is invalid !!!' + annotation);
@@ -96,6 +100,9 @@ export class CanvasAnnotationToolbarPage {
         break;
       case 'length':
         await this.EventHandler.Click(this.lengthAnnotationButton);
+        break;
+      case 'freehandHighlighter':
+        await this.EventHandler.Click(this.freehandHighlighterAnnotationButton);
         break;
       default:
         console.log('Annotation Type is invalid !!!' + annotationType);

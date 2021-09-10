@@ -45,8 +45,11 @@
         </div>
         <div class="form-group">
           <label id="duplicateItemDrawingLabel" class="theme-input-label">{{ t('drawing') }} </label>
-          <mep-drawing-select [(selectedDrawingId)]="duplicateItem.drawingId" [isDisabled]="!isDrawingSelectionEnabled">
-          </mep-drawing-select>
+          <mep-drawing-selection
+            [(selectedDrawingId)]="duplicateItem.drawingId"
+            [isDisabled]="!isDrawingSelectionEnabled"
+          >
+          </mep-drawing-selection>
         </div>
         <mep-pricing-labor
           [currencySymbol]="currencySymbol$ | async"

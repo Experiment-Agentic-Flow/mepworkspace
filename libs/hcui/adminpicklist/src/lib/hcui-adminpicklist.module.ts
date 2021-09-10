@@ -55,4 +55,4 @@ export const adminpicklistRoutes: Route[] = [
     SearchItemComponent,
   ],
 })
-export class AdminpicklistModule {}
+export class HcuiAdminpicklistModule {}
