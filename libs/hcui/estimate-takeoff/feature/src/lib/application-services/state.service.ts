@@ -22,6 +22,7 @@ export abstract class StateService {
   abstract customerWbsNodes$: Observable<WbsNode[]>;
   abstract deletedWbsNodes$: Observable<WbsNode[]>;
   abstract wbsLastCreatedNode$: Observable<WbsNode>;
+  abstract estimateReferenceTrees$: Observable<WbsReferenceData[]>;
   abstract customerForest$: Observable<string>;
   abstract nodesLoaded$: Observable<boolean>;
   abstract userId$: Observable<string>;
@@ -40,5 +41,4 @@ export abstract class StateService {
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract toggleManageWbsSlider(isOpened: boolean);
   abstract toggleAttachmentsSlider(isOpened: boolean);
-  abstract getWbsReferenceDataByTreeId(treeId: string): Observable<WbsReferenceData>;
 }

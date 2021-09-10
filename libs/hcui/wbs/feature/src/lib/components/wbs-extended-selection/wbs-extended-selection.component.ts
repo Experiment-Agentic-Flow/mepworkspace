@@ -1,58 +1,33 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import {
-  createColumnOptions,
-  createGridOptions,
-  MEPGridComponent,
-  MEPGridOptions,
-} from '@hcworkspace/shared/user-interface/mep-grid';
+import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxTreeViewComponent } from 'devextreme-angular';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { take } from 'rxjs/operators';
-import { WbsExtendedCellTemplateComponent } from '../templates/wbs-extended-cell-template/wbs-extended-cell-template.component';
-import { WbsExtendedGroupingCellTemplateComponent } from '../templates/wbs-extended-grouping-cell-template/wbs-extended-grouping-cell-template.component';
 import { cloneDeep } from 'lodash';
+import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 
 @Component({
   selector: 'mep-wbs-extended-selection',
   templateUrl: './wbs-extended-selection.component.html',
   styleUrls: ['./wbs-extended-selection.component.scss'],
+  providers: [WbsSelectionGridColumnDefinition],
 })
 export class WbsExtendedSelectionComponent implements OnInit {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView;
 
   selectedNodesNames: string[] = [];
   selectedNodes: WbsNode[] = [];
-  categoryName = createColumnOptions({
-    dataField: 'treeId',
-    cssClass: 'read-only-cell',
-    allowGrouping: true,
-    groupIndex: 0,
-    visible: true,
-    sortOrder: 'asc',
-    customGroupCellTemplate: {
-      templateName: 'customGroupCellTemplate',
-      component: WbsExtendedGroupingCellTemplateComponent,
-    },
-  });
-
-  nodeName = createColumnOptions({
-    dataField: 'nodeName',
-    cssClass: 'read-only-cell',
-    customCellTemplate: {
-      templateName: 'workBreakdownProTemplate',
-      component: WbsExtendedCellTemplateComponent,
-    },
-    allowFiltering: true,
-    sortOrder: 'asc',
-  });
 
   gridOptions: MEPGridOptions = createGridOptions({
-    columns: [this.nodeName, this.categoryName],
+    columns: [this.columnDefinitions.nodeName, this.columnDefinitions.categoryName],
     showColumnHeaders: false,
+    showColumnLines: false,
+    showRowLines: false,
+    showBorders: false,
   });
 
   dataSource: DataSource;
@@ -60,7 +35,11 @@ export class WbsExtendedSelectionComponent implements OnInit {
   isDropDownOpened = false;
   activeWbsNodes: WbsNode[];
 
-  constructor(private translocoService: TranslocoService, private wbsFacade: WbsFacade) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private wbsFacade: WbsFacade,
+    private columnDefinitions: WbsSelectionGridColumnDefinition
+  ) {}
 
   ngOnInit() {
     this.updateDataSource();
