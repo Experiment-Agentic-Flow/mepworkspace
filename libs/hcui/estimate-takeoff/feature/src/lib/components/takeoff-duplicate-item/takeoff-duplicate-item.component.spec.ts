@@ -697,7 +697,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(wbsSelection.selectedItem).toBeNull();
     });
 
-    it('should set manage wbs slider visibilty on manage button click ', () => {
+    it('should set manage wbs slider visibilty on manage button click', () => {
       const stateService = TestBed.inject(StateService);
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
