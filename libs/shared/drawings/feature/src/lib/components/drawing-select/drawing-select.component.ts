@@ -6,7 +6,7 @@ import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-drawing-select',
+  selector: 'mep-drawing-selection',
   templateUrl: './drawing-select.component.html',
   styleUrls: ['./drawing-select.component.scss'],
 })
