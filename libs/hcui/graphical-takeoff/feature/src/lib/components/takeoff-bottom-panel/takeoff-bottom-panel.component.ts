@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { EstimateLineItem, WbsNode, TakeoffMode } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { Observable } from 'rxjs';
 import { GraphicalTakeoffCustomItemsOverviewComponent } from '../../containers/custom-items-overview/graphical-takeoff-custom-items-overview.component';
 
 @Component({
@@ -29,6 +30,7 @@ export class TakeoffBottomPanelComponent {
   @Input() accessToken$;
   @Input() customerWbsNodes$;
   @Input() featureWBS$;
+  @Input() isFeatureProWbsEnabled$: Observable<boolean>;
   @Input() isEstimateItemCreated$;
   @Input() isEstimateItemError$;
   @Input() isCustomItemSubmitted;

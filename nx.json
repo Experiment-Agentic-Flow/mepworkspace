@@ -35,9 +35,6 @@
     "devextreme-test-doubles": {
       "tags": ["scope:shared", "type:util"]
     },
-    "adminpicklist": {
-      "tags": ["scope:legacy"]
-    },
     "ui-common": {
       "tags": ["scope:legacy"]
     },
@@ -430,15 +427,18 @@
     "hcui-projects-model": {
       "tags": ["scope:hcui", "type:model"]
     },
+    "hcui-adminpicklist": {
+      "tags": ["scope:hcui", "type:feature"]
+    },
+    "shared-distributor-management-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
     "cxui": {
       "tags": []
     },
     "cxui-e2e": {
       "tags": [],
       "implicitDependencies": ["cxui"]
-    },
-    "shared-distributor-management-feature": {
-      "tags": ["scope:shared", "type:feature"]
     }
   }
 }

@@ -1,4 +1,4 @@
-<div class="projects-view-container" [mepBusy]="!isDataLoaded" mepBusySize="large" mepBusyPosition="centre">
+<div class="projects-view-container mep-grid mep-grid-list" [mepBusy]="!isDataLoaded" mepBusySize="large" mepBusyPosition="centre">
   <mep-grid
     *ngIf="hasProjects; else showNoItems"
     id="projectsListsGrid"
@@ -8,7 +8,7 @@
 
   <ng-template #showNoItems>
     <mep-toolbar
-      id="actionToolBar"
+      id="projectsActionToolBar"
       [toolbarItems]="toolbarItems"
       [toolbarHeight]="50"
     ></mep-toolbar>
