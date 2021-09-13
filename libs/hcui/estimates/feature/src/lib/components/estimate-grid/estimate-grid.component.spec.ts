@@ -60,7 +60,6 @@ describe('EstimateGridComponent', () => {
       get featureScheduleItems$() { return of(true) },
       get featureNewEstimates$() {return of(false)},
       featureProjects$: of(false),
-      featureWBS$: of(false),
       selectedProjectId$: of(""),
       resetUnassignedScheduleItems: () => { },
       resetLastUserWbsNode: () => { }
@@ -268,7 +267,6 @@ describe('EstimateGridComponent', () => {
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.featureWBS$ = of(true);
       stateService.featureProjects$ = of(true);
       stateService.selectedProjectId$ = of('test1');
       const testFixture = TestBed.createComponent(EstimateGridComponent);
@@ -287,7 +285,6 @@ describe('EstimateGridComponent', () => {
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.featureWBS$ = of(true);
       stateService.featureProjects$ = of(true);
       stateService.selectedProjectId$ = of('test2');
       const testFixture = TestBed.createComponent(EstimateGridComponent);
