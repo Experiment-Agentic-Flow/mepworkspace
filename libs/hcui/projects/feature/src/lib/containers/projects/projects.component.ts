@@ -15,6 +15,7 @@ import { ProjectModel } from '@hcworkspace/hcui/projects/model';
 import { StateService } from '../../application-services/state.service';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { filter } from 'rxjs/operators';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-projects',
@@ -23,7 +24,7 @@ import { filter } from 'rxjs/operators';
 })
 export class ProjectsComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  
+
   alive = true;
   gridOptions: MEPGridOptions;
   hasProjects = false;
@@ -40,6 +41,7 @@ export class ProjectsComponent implements OnInit {
     private projectsGridConfig: ProjectsGridConfig,
     private projectsFacade: ProjectsFacade,
     private stateService: StateService,
+    private router: Router,
     private confirmationDialog: ConfirmationDialog
   ) {
     this.configureGridOptions();
@@ -47,9 +49,8 @@ export class ProjectsComponent implements OnInit {
     this.isDataLoaded = true;
     this.stateService.accountId$.subscribe((accountId) => {
       this.projectsFacade.setCustomersConnectLicenseId(accountId);
+      this.projectsFacade.loadCustomerProjects(accountId);
     });
-
-    this.projectsFacade.loadCustomerProjects();
 
     this.setToolbarItems();
   }
@@ -83,8 +84,9 @@ export class ProjectsComponent implements OnInit {
     this.gridOptions.wordWrapEnabled = true;
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.toolbarOptions.visible = true;
-    this.gridOptions.width = '100%',
-    this.gridOptions.columnResizingMode = 'nextColumn',
+    this.gridOptions.width = '100%';
+    this.gridOptions.columnResizingMode = 'nextColumn';
+    this.gridOptions.onRowDblClick = this.onRowDblClick;
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
@@ -165,8 +167,6 @@ export class ProjectsComponent implements OnInit {
     return this.translocoService.translate('projects.createProject');
   }
 
-  
-
   onCloseManageProjectPopup() {
     this.isManageProjectPopUpVisible = false;
   }
@@ -183,7 +183,7 @@ export class ProjectsComponent implements OnInit {
 
   deleteProject(project: ProjectModel) {
     const deleteDialog = this.confirmationDialog.deleteConfirmation();
-      
+
       deleteDialog.afterClosed$.subscribe(dialogResult => {
         if (dialogResult) {
           this.projectsFacade.deleteProject(project.id);
@@ -204,4 +204,9 @@ export class ProjectsComponent implements OnInit {
     this.selectedProject = undefined;
     this.toolbarItemDisabled$.next(true);
   }
+
+  onRowDblClick = (e) => {
+    this.projectsFacade.selectProject(e.data.id);
+    this.router.navigateByUrl(`/estimates/${e.data.id}`);
+  };
 }

@@ -12,6 +12,7 @@ export abstract class StateService {
   abstract isEUContent$: Observable<boolean>;
   abstract featureFlagData$: Observable<FeatureToggleData>;
   abstract featureNewEstimates$: Observable<boolean>;
+  abstract featureProjects$: Observable<boolean>;
   abstract region$: Observable<Region>;
   abstract mcaaAuthDetails$: Observable<McaaAuthDetails>;
   abstract isAuthenticated$: Observable<boolean>;
@@ -22,5 +23,6 @@ export abstract class StateService {
   abstract estimateWbsReferenceTrees$?: Observable<WbsReferenceData[]>;
   abstract resetUnassignedScheduleItems();
   abstract resetLastUserWbsNode();
+  abstract setProjectId(projectId: string);
   abstract selectedProjectId$: Observable<string>;
 }

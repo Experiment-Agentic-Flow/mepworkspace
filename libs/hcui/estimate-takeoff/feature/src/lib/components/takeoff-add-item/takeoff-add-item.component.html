@@ -132,6 +132,7 @@
         <mep-wbs-extended-selection
           *ngIf="isFeatureProWbsEnabled$ | async"
           #wbsSelectionPro
+          (onManageWbsOptionClicked)="onManageWbsClicked()"
         >
         </mep-wbs-extended-selection>
 

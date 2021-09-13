@@ -31,6 +31,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   isUkLicense$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   featureScheduleItems$: Observable<boolean>;
+  featureProjects$: Observable<boolean>;
   featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
@@ -66,6 +67,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
     this.featureNewEstimates$ = licenseFacade.featureNewEstimates$;
+    this.featureProjects$ = licenseFacade.featureProjects$;
     this.region$ = applicationSettingsFacade.region$;
     this.industry$ = applicationSettingsFacade.industry$;
     this.mcaaAuthDetails$ = mcaaFacade.mcaaAuthDetails$;
@@ -108,6 +110,10 @@ export class EstimatesStateService extends StateService implements OnDestroy {
 
   resetLastUserWbsNode() {
     this.wbsFacade.resetLastUserWbsNode();
+  }
+
+  setProjectId(projectId: string) {
+    this.projectsFacade.selectProject(projectId);
   }
 
   ngOnDestroy() {

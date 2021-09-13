@@ -59,7 +59,7 @@ describe('EstimatesFacade', () => {
     selectedPhysicalDrawingId: null,
     estimatesNavigationList: {},
     isSpinnerVisible: false,
-    isEditSuccessfull: false,
+    isActionResultSuccessfull: false,
   };
 
   beforeEach(() => {
@@ -361,9 +361,9 @@ describe('EstimatesFacade', () => {
     expect(emits).toEqual([false]);
   });
 
-  it('isEditSuccessfull$ should return the edit state', () => {
+  it('isActionResultSuccessfull$ should return the edit state', () => {
     spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === estimatesQuery.getEditState) {
+      if (selector === estimatesQuery.getActionResultState) {
         return of(false);
       }
       return EMPTY;
@@ -372,7 +372,7 @@ describe('EstimatesFacade', () => {
     const subject = new EstimatesFacade(store);
 
     const emits = [];
-    subject.isEditSuccessfull$.subscribe((val) => {
+    subject.isActionResultSuccessfull$.subscribe((val) => {
       emits.push(val);
     });
 

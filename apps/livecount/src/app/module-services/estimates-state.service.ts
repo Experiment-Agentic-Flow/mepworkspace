@@ -15,6 +15,7 @@ export class EstimatesStateService extends StateService {
   isUkLicense$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   featureScheduleItems$: Observable<boolean>;
+  featureProjects$: Observable<boolean>;
   featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
@@ -42,6 +43,7 @@ export class EstimatesStateService extends StateService {
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
     this.featureNewEstimates$ = licenseFacade.featureNewEstimates$;
+    this.featureProjects$ = licenseFacade.featureProjects$;
     this.isAuthenticated$ = mepAuthenticateFacade.isAuthenticated$;
     this.userName$ = mepAuthenticateFacade.userName$;
     this.companySettings$ = appSettingsFacade.companySettings$;
@@ -51,4 +53,6 @@ export class EstimatesStateService extends StateService {
   resetUnassignedScheduleItems() {}
 
   resetLastUserWbsNode() {}
+
+  setProjectId(projectId: string) {}
 }
