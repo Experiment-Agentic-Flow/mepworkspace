@@ -185,9 +185,9 @@ export class EstimatesHelper {
 
     await this.CreateEstimatePage.EnterValueInEstimateNameTextbox(estimate.estimateName);
     await this.CreateEstimatePage.EnterValueInEstimateIdTextbox(estimate.estimateId);
-    // if (estimate.contentLanguage) {
-    //   await this.CreateEstimatePage.selectContentLanguage(estimate.contentLanguage); //is not yet implemented in the new UI
-    // }
+    if (estimate.contentLanguage) {
+      await this.CreateEstimatePage.selectContentLanguage(estimate.contentLanguage); 
+    }
     
     // Please let Rich Olson know why this was commented out - I have tests that need it
    // await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.bidDateTime);
