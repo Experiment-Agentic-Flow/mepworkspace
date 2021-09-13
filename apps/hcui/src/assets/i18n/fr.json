@@ -103,7 +103,7 @@
     "estimateNamePlaceholder": "Entrer un nom",
     "estimateIdPlaceholder": "Entrer un ID d'offre",
     "grid": {
-      "noDataText": "Il n'y a aucune offre! Cliquez sur «Créer» pour créer une offre",
+      "noDataText": "Il n'y a aucune offre! Cliquez sur «Créer une offre» pour créer une offre",
       "name": "Nom",
       "estimateId": "Numéro de l'offre",
       "status": "Statut",
