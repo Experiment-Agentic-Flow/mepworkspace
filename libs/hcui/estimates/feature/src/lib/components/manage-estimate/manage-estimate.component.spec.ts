@@ -17,7 +17,6 @@ import {
   MeasurementSystem,
 } from '@hcworkspace/hcui/estimates/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('ManageEstimateComponent', () => {
