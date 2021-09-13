@@ -19,7 +19,6 @@
       "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
       "@hcworkspace/takeoff": ["libs/takeoff/src/index.ts"],
       "@hcworkspace/devextreme-test-doubles": ["libs/devextreme-test-doubles/src/index.ts"],
-      "@hcworkspace/adminpicklist": ["libs/adminpicklist/src/index.ts"],
       "@hcworkspace/ui-common": ["libs/ui-common/src/index.ts"],
       "@hcworkspace/utils-common": ["libs/utils-common/src/index.ts"],
       "@hcworkspace/logger": ["libs/logger/src/index.ts"],
@@ -154,7 +153,8 @@
       "@hcworkspace/hcui/projects/data-access": ["libs/hcui/projects/data-access/src/index.ts"],
       "@hcworkspace/hcui/projects/model": ["libs/hcui/projects/model/src/index.ts"],
       "@hcworkspace/shared/distributor-management/feature": ["libs/shared/distributor-management/feature/src/index.ts"],
-      "@hcworkspace/teklamep/shared/content-service": ["libs/teklamep/shared/content-service/src/index.ts"]
+      "@hcworkspace/teklamep/shared/content-service": ["libs/teklamep/shared/content-service/src/index.ts"],
+      "@hcworkspace/hcui/adminpicklist": ["libs/hcui/adminpicklist/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

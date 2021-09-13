@@ -138,7 +138,7 @@ export default class PointGroupTool extends AnnotationTool {
 
     //command came from canvas, need to tell the outside world to save the data
     DataSerializer.saveObjects([...this.objectsToSave], {
-      isNew: true,
+      isNew: !Boolean(ActiveTool.tool.isAddition),
       unCount: false,
       notify: true,
       context: null,
@@ -173,6 +173,11 @@ export default class PointGroupTool extends AnnotationTool {
   }
 
   undo() {
+    if (this.objectsToSave.length - 1 < this.additionStarts || this.objectsToSave.length < 2) {
+      this.cancelRun(false);
+      return;
+    }
+
     const lastPoint = this.objectsToSave.pop();
     this.canvas.remove(lastPoint);
     this.options.ordinal = this.options.ordinal - 1;
