@@ -32,7 +32,15 @@
   .ng-select .ng-select-container .ng-placeholder {
     font-style: $font-style-italic;
     color: $col_gray_5;
-    font-size: $font-size-regular;
+    font-size: 13px;
+  }
+
+  .ng-select .ng-select-container .ng-value {
+    font-size: 13px;
+  }
+
+  .ng-dropdown-panel .ng-dropdown-panel-items .ng-option {
+    font-size: 13px;
   }
 
   .ng-select.ng-invalid > .ng-select-container {
