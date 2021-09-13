@@ -45,8 +45,21 @@
         </div>
         <div class="form-group">
           <label id="duplicateItemDrawingLabel" class="theme-input-label">{{ t('drawing') }} </label>
-          <mep-drawing-select [(selectedDrawingId)]="duplicateItem.drawingId" [isDisabled]="!isDrawingSelectionEnabled">
-          </mep-drawing-select>
+          <mep-drawing-selection
+            [(selectedDrawingId)]="duplicateItem.drawingId"
+            [isDisabled]="!isDrawingSelectionEnabled"
+          >
+          </mep-drawing-selection>
+        </div>
+        <div class="wbs-list">
+          <mep-work-breakdown-selection
+            #workBreakdownSelection
+            [form]="duplicateAuditTrailForm"
+            [items]="wbsNodes$ | async"
+            [selectedItem]="selectedWbsNode$ | async"
+            (onManageWbsOptionClicked)="onManageWbsClicked()"
+          >
+          </mep-work-breakdown-selection>
         </div>
         <mep-pricing-labor
           [currencySymbol]="currencySymbol$ | async"
@@ -78,4 +91,10 @@
       </button>
     </ng-template>
   </mep-slider-panel>
+  <mep-manage-work-breakdowns
+    [isSliderOpened]="isManageWbsSliderOpened$ | async"
+    [panelHeight]="'100%'"
+    [panelTopPosition]="topPosition"
+  >
+  </mep-manage-work-breakdowns>
 </ng-container>
