@@ -101,13 +101,12 @@
             [multiple]="false"
             [clearable]="false"
             [searchable]="false"
-            (change)="onLabourUnitChanged()"
           >
           </ng-select>
           <div>
-            <label *ngIf="!isMCAAValid" class="theme-input-error-message">
+            <label *ngIf="showWarningForInvalidMCAAToken" class="theme-input-error-message">
               {{ t('estimates.mcaaNotSetOrExpiredPart1') }}
-              <a class="theme-input-error-message mcaaLink" routerLink="/mcaaauthentication">{{
+              <a class="theme-input-error-message mcaa-link" routerLink="/mcaaauthentication">{{
                 t('estimates.mcaaNotSetOrExpiredPart2')
               }}</a>
               {{ t('estimates.mcaaNotSetOrExpiredPart3') }}

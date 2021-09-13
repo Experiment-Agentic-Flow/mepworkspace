@@ -85,6 +85,9 @@ describe('ManageEstimateComponent', () => {
       stateServiceStub.isCHLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
+      component.estimateViewModel = new EstimateViewModel('testUser');
+      component.estimateViewModel.name = 'testEstimate';
+      component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
       component.isPopUpVisible = true;
       spyOn(component, 'setDefaultValues');
       spyOn(component, 'mapViewModelToFormFields');
@@ -124,6 +127,9 @@ describe('ManageEstimateComponent', () => {
       stateServiceStub.isCHLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
+      component.estimateViewModel = new EstimateViewModel('testUser');
+      component.estimateViewModel.name = 'testEstimate';
+      component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
       component.isPopUpVisible = true;
       spyOn(component, 'setDefaultValues');
       spyOn(component, 'mapViewModelToFormFields');
@@ -340,6 +346,47 @@ describe('ManageEstimateComponent', () => {
         expect(setDefaulValuesSpy).toHaveBeenCalledTimes(1);
       });
 
+      using
+        .cases([true, false], [false, true])
+        .it(
+          'should set alowed labour units to [] when on UK or CH license and isNewEstimate = true',
+          (ukLicense, chLicense) => {
+            const expectedAllowedLabourUnits = [];
+            const stateServiceStub: StateService = TestBed.inject(StateService);
+            stateServiceStub.isUkLicense$ = of(ukLicense);
+            stateServiceStub.isCHLicense$ = of(chLicense);
+            const fixture = TestBed.createComponent(ManageEstimateComponent);
+            const component = fixture.componentInstance;
+            spyOn(component, 'setAllowedIndustryForCreate');
+            spyOn(component, 'setDefaultValues');
+            component.isPopUpVisible = true;
+            component.isNewEstimate = true;
+            component.estimateViewModel = new EstimateViewModel('estimator');
+
+            component.onShowing();
+
+            expect(component.allowedLaborUnits).toEqual(expectedAllowedLabourUnits);
+          }
+        );
+
+      it('should call setAllowedIndustryForCreate for isNewEstimate = true', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isUkLicense$ = of(false);
+        stateServiceStub.isCHLicense$ = of(false);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        component.isPopUpVisible = true;
+        component.isNewEstimate = true;
+        component.estimateViewModel = new EstimateViewModel('estimator');
+        spyOn(component, 'setDefaultValues');
+
+        const setAllowedIndustryForCreateSpy = spyOn(component, 'setAllowedIndustryForCreate');
+
+        component.onShowing();
+
+        expect(setAllowedIndustryForCreateSpy).toHaveBeenCalledTimes(1);
+      });
+
       it('should call mapViewModelToFormFields for isNewEstimate = false', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
@@ -352,6 +399,48 @@ describe('ManageEstimateComponent', () => {
         component.onShowing();
 
         expect(mapViewModelToFormFieldsSpy).toHaveBeenCalledTimes(1);
+      });
+
+      using
+        .cases([true, false], [false, true])
+        .it(
+          'set alowed labour units to [] when on UK or CH license and isNewEstimate = false',
+          (ukLicense, chLicense) => {
+            const expectedAllowedLabourUnits = [];
+            const stateServiceStub: StateService = TestBed.inject(StateService);
+            stateServiceStub.isUkLicense$ = of(ukLicense);
+            stateServiceStub.isCHLicense$ = of(chLicense);
+            const fixture = TestBed.createComponent(ManageEstimateComponent);
+            const component = fixture.componentInstance;
+            spyOn(component, 'setAllowedIndustryForUpdate');
+            component.isPopUpVisible = true;
+            component.isNewEstimate = false;
+            spyOn(component, 'mapViewModelToFormFields');
+
+            component.onShowing();
+
+            expect(component.allowedLaborUnits).toEqual(expectedAllowedLabourUnits);
+          }
+        );
+
+      it('should call setAllowedIndustryForUpdate for isNewEstimate = false', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isUkLicense$ = of(false);
+        stateServiceStub.isCHLicense$ = of(false);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        component.estimateViewModel = new EstimateViewModel('testUser');
+        component.estimateViewModel.name = 'testEstimate';
+        component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+        component.isPopUpVisible = true;
+        component.isNewEstimate = false;
+        component.estimateViewModel = new EstimateViewModel('estimator');
+        spyOn(component, 'mapViewModelToFormFields');
+        const setAllowedIndustryForUpdateSpy = spyOn(component, 'setAllowedIndustryForUpdate');
+
+        component.onShowing();
+
+        expect(setAllowedIndustryForUpdateSpy).toHaveBeenCalledTimes(1);
       });
     });
 
@@ -388,6 +477,9 @@ describe('ManageEstimateComponent', () => {
       it('should set focus on name field', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
+        component.estimateViewModel = new EstimateViewModel('testUser');
+        component.estimateViewModel.name = 'testEstimate';
+        component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
 
         component.isPopUpVisible = true;
         spyOn(component, 'setDefaultValues');
@@ -411,7 +503,7 @@ describe('ManageEstimateComponent', () => {
       it('should set isOnSubmit to true', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
-        const isEstimateDataInvalidSpy = spyOn(component, 'isEstimateDataInvalid').and.returnValue(true);
+        spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(true);
         fixture.detectChanges();
 
         component.isOnSubmit = false;
@@ -423,7 +515,7 @@ describe('ManageEstimateComponent', () => {
       it('should not close the dialog if the form is invalid', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
-        const isEstimateDataInvalidSpy = spyOn(component, 'isEstimateDataInvalid').and.returnValue(true);
+        spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(true);
         fixture.detectChanges();
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(true);
         spyOn(component.close, 'emit');
@@ -708,70 +800,8 @@ describe('ManageEstimateComponent', () => {
     expect(component.estimateWbsTreeList).toEqual(expectedWbsTreeList);
   });
 
-  describe('validateMCAAToken', () => {
-    using
-      .cases([true, false], [false, true])
-      .it('should set isMCAAValid to false for UK or CH region', (ukLicense, chLicense) => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.featureMCAALabor$ = of(true);
-        stateServiceStub.mcaaAuthDetails$ = of({
-          mcaaToken: undefined,
-          mcaaLinkDate: undefined,
-          mcaaTokenExpired: undefined,
-        });
-        stateServiceStub.isUkLicense$ = of(ukLicense);
-        stateServiceStub.isCHLicense$ = of(chLicense);
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-        const expectedMCAA = false;
-
-        component.validateMCAAToken();
-
-        expect(component.isMCAAValid).toEqual(expectedMCAA);
-      });
-
-    it('should set isMCAAValid to false for MCAA not set', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureMCAALabor$ = of(true);
-      stateServiceStub.mcaaAuthDetails$ = of({
-        mcaaToken: undefined,
-        mcaaLinkDate: undefined,
-        mcaaTokenExpired: true,
-      });
-      stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      const expectedMCAA = false;
-
-      component.validateMCAAToken();
-
-      expect(component.isMCAAValid).toEqual(expectedMCAA);
-    });
-
-    it('should set isMCAAValid to false for MCAA invalid', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureMCAALabor$ = of(true);
-      stateServiceStub.mcaaAuthDetails$ = of({
-        mcaaToken: 'INVALID',
-        mcaaLinkDate: undefined,
-        mcaaTokenExpired: true,
-      });
-      stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      const expectedMCAA = false;
-
-      component.validateMCAAToken();
-
-      expect(component.isMCAAValid).toEqual(expectedMCAA);
-    });
-
-    it('should set isMCAAValid to false for MCAA expired', () => {
+  describe('isEstimateDataFormInvalid', () => {
+    it('should return true when MCAA is not valid and creating a new estimate', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
@@ -783,15 +813,59 @@ describe('ManageEstimateComponent', () => {
       stateServiceStub.isCHLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
+      component.isNewEstimate = true;
+      component.currentLaborUnit = LaborUnits.MCAALabor;
       fixture.detectChanges();
-      const expectedMCAA = false;
 
-      component.validateMCAAToken();
+      const result = component.isEstimateDataFormInvalid();
 
-      expect(component.isMCAAValid).toEqual(expectedMCAA);
+      expect(result).toBeTruthy();
     });
 
-    it('should set isMCAAValid to true for valid MCAA', () => {
+    it('should return false when MCAA is valid and creating a new estimate', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.featureMCAALabor$ = of(true);
+      stateServiceStub.mcaaAuthDetails$ = of({
+        mcaaToken: 'ABCDE',
+        mcaaLinkDate: new Date('01/01/2019'),
+        mcaaTokenExpired: false,
+      });
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      component.isNewEstimate = true;
+      component.currentLaborUnit = LaborUnits.MCAALabor;
+      fixture.detectChanges();
+
+      const result = component.isEstimateDataFormInvalid();
+
+      expect(result).toBeFalsy();
+    });
+
+    it('should return true when form is invalid and creating a new estimate', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.featureMCAALabor$ = of(true);
+      stateServiceStub.mcaaAuthDetails$ = of({
+        mcaaToken: 'ABCDE',
+        mcaaLinkDate: new Date('01/01/2019'),
+        mcaaTokenExpired: true,
+      });
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      component.isNewEstimate = true;
+      component.currentLaborUnit = LaborUnits.TrimbleLabor;
+      fixture.detectChanges();
+      spyOnProperty(component.estimateForm, 'invalid').and.returnValue(true);
+
+      const result = component.isEstimateDataFormInvalid();
+
+      expect(result).toBeTruthy();
+    });
+
+    it('should return false when form is valid and creating a new estimate', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
@@ -804,178 +878,73 @@ describe('ManageEstimateComponent', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      const expectedMCAA = true;
-
-      component.validateMCAAToken();
-
-      expect(component.isMCAAValid).toEqual(expectedMCAA);
-    });
-  });
-
-  it('onLabourUnitChanged should set isMCAAValid to true', () => {
-    const fixture = TestBed.createComponent(ManageEstimateComponent);
-    const component = fixture.componentInstance;
-    component.isMCAAValid = false;
-    fixture.detectChanges();
-    const expectedMCAA = true;
-
-    component.onLabourUnitChanged();
-
-    expect(component.isMCAAValid).toEqual(expectedMCAA);
-  });
-
-  describe('isEstimateDataInvalid', () => {
-    it('should call checkMCAAStatus for creating a new estimate with MCAALabour', () => {
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      const checkMCAAStatusSpy = spyOn(component, 'checkMCAAStatus').and.returnValue(true);
-      component.isNewEstimate = true;
-      component.currentLaborUnit = LaborUnits.MCAALabor;
-      fixture.detectChanges();
-
-      const result = component.isEstimateDataInvalid();
-
-      expect(checkMCAAStatusSpy).toHaveBeenCalled();
-    });
-
-    it('should return true when MCAA is not valid and creating a new estimate', () => {
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      const checkMCAAStatusSpy = spyOn(component, 'checkMCAAStatus').and.returnValue(true);
-      component.isNewEstimate = true;
-      component.currentLaborUnit = LaborUnits.MCAALabor;
-      fixture.detectChanges();
-
-      const result = component.isEstimateDataInvalid();
-
-      expect(checkMCAAStatusSpy).toHaveBeenCalled();
-      expect(result).toBeTruthy();
-    });
-
-    it('should return false when MCAA is valid and creating a new estimate', () => {
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      const checkMCAAStatusSpy = spyOn(component, 'checkMCAAStatus').and.returnValue(false);
-      component.isNewEstimate = true;
-      component.currentLaborUnit = LaborUnits.MCAALabor;
-      fixture.detectChanges();
-
-      const result = component.isEstimateDataInvalid();
-
-      expect(checkMCAAStatusSpy).toHaveBeenCalled();
-      expect(result).toBeFalsy();
-    });
-
-    it('should not call checkMCAAStatus for creating a new estimate without MCAALabour', () => {
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      const checkMCAAStatusSpy = spyOn(component, 'checkMCAAStatus');
-      component.isNewEstimate = true;
-      component.currentLaborUnit = LaborUnits.TrimbleLabor;
-      fixture.detectChanges();
-
-      const result = component.isEstimateDataInvalid();
-
-      expect(checkMCAAStatusSpy).not.toHaveBeenCalled();
-    });
-
-    it('should return true when form is invalid and creating a new estimate', () => {
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      const checkMCAAStatusSpy = spyOn(component, 'checkMCAAStatus');
-      component.isNewEstimate = true;
-      component.currentLaborUnit = LaborUnits.TrimbleLabor;
-      fixture.detectChanges();
-      spyOnProperty(component.estimateForm, 'invalid').and.returnValue(true);
-
-      const result = component.isEstimateDataInvalid();
-
-      expect(checkMCAAStatusSpy).not.toHaveBeenCalled();
-      expect(result).toBeTruthy();
-    });
-
-    it('should return false when form is valid and creating a new estimate', () => {
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
       spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-      const checkMCAAStatusSpy = spyOn(component, 'checkMCAAStatus');
       component.isNewEstimate = true;
       component.currentLaborUnit = LaborUnits.TrimbleLabor;
 
-      const result = component.isEstimateDataInvalid();
+      const result = component.isEstimateDataFormInvalid();
 
-      expect(checkMCAAStatusSpy).not.toHaveBeenCalled();
       expect(result).toBeFalsy();
-    });
-
-    it('should call checkMCAAStatus when updating a estimate from TrimbleLabour to MCAALabour', () => {
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.estimateViewModel = new EstimateViewModel('testUser');
-      component.estimateViewModel.name = 'testEstimate';
-      component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
-      const checkMCAAStatusSpy = spyOn(component, 'checkMCAAStatus').and.returnValue(true);
-      component.isNewEstimate = false;
-      component.currentLaborUnit = LaborUnits.MCAALabor;
-
-      const result = component.isEstimateDataInvalid();
-
-      expect(checkMCAAStatusSpy).toHaveBeenCalled();
     });
 
     it('should return true when updating a estimate from TrimbleLabour to MCAALabour and MCAA is invalid', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.featureMCAALabor$ = of(true);
+      stateServiceStub.mcaaAuthDetails$ = of({
+        mcaaToken: 'ABCDE',
+        mcaaLinkDate: new Date('01/01/2019'),
+        mcaaTokenExpired: true,
+      });
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
       component.estimateViewModel = new EstimateViewModel('testUser');
       component.estimateViewModel.name = 'testEstimate';
       component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
-      const checkMCAAStatusSpy = spyOn(component, 'checkMCAAStatus').and.returnValue(true);
       component.isNewEstimate = false;
       component.currentLaborUnit = LaborUnits.MCAALabor;
 
-      const result = component.isEstimateDataInvalid();
+      const result = component.isEstimateDataFormInvalid();
 
-      expect(checkMCAAStatusSpy).toHaveBeenCalled();
       expect(result).toBeTruthy();
     });
 
     it('should return false when updating a estimate from TrimbleLabour to MCAALabour and MCAA is valid', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.featureMCAALabor$ = of(true);
+      stateServiceStub.mcaaAuthDetails$ = of({
+        mcaaToken: 'ABCDE',
+        mcaaLinkDate: new Date('01/01/2019'),
+        mcaaTokenExpired: false,
+      });
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
       component.estimateViewModel = new EstimateViewModel('testUser');
       component.estimateViewModel.name = 'testEstimate';
       component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
-      const checkMCAAStatusSpy = spyOn(component, 'checkMCAAStatus').and.returnValue(false);
       component.isNewEstimate = false;
       component.currentLaborUnit = LaborUnits.MCAALabor;
 
-      const result = component.isEstimateDataInvalid();
+      const result = component.isEstimateDataFormInvalid();
 
-      expect(checkMCAAStatusSpy).toHaveBeenCalled();
       expect(result).toBeFalsy();
     });
 
-    it('should not call checkMCAAStatus when updating a estimate from MCAALabour to TrimbleLabour', () => {
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.estimateViewModel = new EstimateViewModel('testUser');
-      component.estimateViewModel.name = 'testEstimate';
-      component.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
-      const checkMCAAStatusSpy = spyOn(component, 'checkMCAAStatus');
-      component.isNewEstimate = false;
-      component.currentLaborUnit = LaborUnits.TrimbleLabor;
-
-      const result = component.isEstimateDataInvalid();
-
-      expect(checkMCAAStatusSpy).not.toHaveBeenCalled();
-    });
-
     it('should return true when form is invalid and editing an estimate', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.featureMCAALabor$ = of(true);
+      stateServiceStub.mcaaAuthDetails$ = of({
+        mcaaToken: 'ABCDE',
+        mcaaLinkDate: new Date('01/01/2019'),
+        mcaaTokenExpired: false,
+      });
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -986,12 +955,21 @@ describe('ManageEstimateComponent', () => {
       component.isNewEstimate = false;
       component.currentLaborUnit = LaborUnits.TrimbleLabor;
 
-      const result = component.isEstimateDataInvalid();
+      const result = component.isEstimateDataFormInvalid();
 
       expect(result).toBeTruthy();
     });
 
     it('should return false when form is valid and editing an estimate', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.featureMCAALabor$ = of(true);
+      stateServiceStub.mcaaAuthDetails$ = of({
+        mcaaToken: 'ABCDE',
+        mcaaLinkDate: new Date('01/01/2019'),
+        mcaaTokenExpired: false,
+      });
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -1002,7 +980,7 @@ describe('ManageEstimateComponent', () => {
       component.isNewEstimate = false;
       component.currentLaborUnit = LaborUnits.TrimbleLabor;
 
-      const result = component.isEstimateDataInvalid();
+      const result = component.isEstimateDataFormInvalid();
 
       expect(result).toBeFalsy();
     });
@@ -1176,39 +1154,8 @@ describe('ManageEstimateComponent', () => {
     }));
   });
 
-  describe('checkMCAAStatus', () => {
-    it('should call validateMCAAToken', () => {
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      const validateMCAATokenSpy = spyOn(component, 'validateMCAAToken');
-      fixture.detectChanges();
-
-      component.checkMCAAStatus();
-
-      expect(validateMCAATokenSpy).toHaveBeenCalled();
-    });
-
-    it('should return true if estimate form is invalid', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureMCAALabor$ = of(true);
-      stateServiceStub.mcaaAuthDetails$ = of({
-        mcaaToken: 'ABCDE',
-        mcaaLinkDate: new Date('01/01/2019'),
-        mcaaTokenExpired: false,
-      });
-      stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-
-      fixture.detectChanges();
-      spyOnProperty(component.estimateForm, 'invalid').and.returnValue(true);
-      const result = component.checkMCAAStatus();
-
-      expect(result).toBeTruthy();
-    });
-
-    it('should return true if MCAA token is invalid', () => {
+  describe('MCAA', () => {
+    it('should set isValidMCAA to false if MCAA token is invalid', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
@@ -1222,13 +1169,11 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
-      spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-      const result = component.checkMCAAStatus();
 
-      expect(result).toBeTruthy();
+      expect(component.isMCAAValid).toBeFalsy();
     });
 
-    it('should return false if MCAA token is valid', () => {
+    it('should set isValidMCAA to true if MCAA token is valid', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
@@ -1242,10 +1187,117 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
-      spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-      const result = component.checkMCAAStatus();
 
-      expect(result).toBeFalsy();
+      expect(component.isMCAAValid).toBeTruthy();
+    });
+  });
+
+  describe('showWarningForInvalidMCAAToken', () => {
+    it('should not show MCAA warning when editing an estimate with MCAALabour already saved', () => {
+      const expectedResult = false;
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.estimateViewModel = new EstimateViewModel('testUser');
+      component.estimateViewModel.name = 'testEstimate';
+      component.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
+      component.isNewEstimate = false;
+
+      const result = component.showWarningForInvalidMCAAToken;
+
+      expect(result).toEqual(expectedResult);
+    });
+
+    it('should not show MCAA warning when MCAA valid', () => {
+      const expectedResult = false;
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.featureMCAALabor$ = of(true);
+      stateServiceStub.mcaaAuthDetails$ = of({
+        mcaaToken: 'ABCDE',
+        mcaaLinkDate: new Date('01/01/2019'),
+        mcaaTokenExpired: false,
+      });
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.isNewEstimate = true;
+      component.currentLaborUnit = LaborUnits.MCAALabor;
+      component.isOnSubmit = true;
+
+      const result = component.showWarningForInvalidMCAAToken;
+
+      expect(result).toEqual(expectedResult);
+    });
+
+    it('should not show MCAA warning when not on submit', () => {
+      const expectedResult = false;
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.featureMCAALabor$ = of(true);
+      stateServiceStub.mcaaAuthDetails$ = of({
+        mcaaToken: 'ABCDE',
+        mcaaLinkDate: new Date('01/01/2019'),
+        mcaaTokenExpired: false,
+      });
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.isNewEstimate = true;
+      component.currentLaborUnit = LaborUnits.MCAALabor;
+      component.isOnSubmit = false;
+
+      const result = component.showWarningForInvalidMCAAToken;
+
+      expect(result).toEqual(expectedResult);
+    });
+
+    it('should not show MCAA warning when selected labour is not MCAALabour', () => {
+      const expectedResult = false;
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.featureMCAALabor$ = of(true);
+      stateServiceStub.mcaaAuthDetails$ = of({
+        mcaaToken: 'ABCDE',
+        mcaaLinkDate: new Date('01/01/2019'),
+        mcaaTokenExpired: false,
+      });
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.isNewEstimate = true;
+      component.currentLaborUnit = LaborUnits.TrimbleLabor;
+      component.isOnSubmit = true;
+
+      const result = component.showWarningForInvalidMCAAToken;
+
+      expect(result).toEqual(expectedResult);
+    });
+
+    it('should show MCAA warning when MCAA is invalid', () => {
+      const expectedResult = true;
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.featureMCAALabor$ = of(true);
+      stateServiceStub.mcaaAuthDetails$ = of({
+        mcaaToken: 'ABCDE',
+        mcaaLinkDate: new Date('01/01/2019'),
+        mcaaTokenExpired: true,
+      });
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.isNewEstimate = true;
+      component.currentLaborUnit = LaborUnits.MCAALabor;
+      component.isOnSubmit = true;
+
+      const result = component.showWarningForInvalidMCAAToken;
+
+      expect(result).toEqual(expectedResult);
     });
   });
 });
