@@ -2,7 +2,7 @@ import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild }
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { ProjectModel, ProjectUserRole } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
-import { filter } from 'rxjs/operators';
+import { filter, skip } from 'rxjs/operators';
 @Component({
   selector: 'mep-manage-project',
   templateUrl: './manage-project.component.html',
@@ -63,7 +63,7 @@ export class ManageProjectComponent implements OnInit {
       this.projectsFacade.editProject(project);
     }
 
-    this.projectsFacade.projectStatus$
+    this.projectsFacade.projectStatus$.pipe(skip(1))
     .subscribe((status)  => {
       if (status === ProjectStatus.CreateProjectSuccess || status === ProjectStatus.EditProjectSuccess){
         this.isFormSubmitted = false;
