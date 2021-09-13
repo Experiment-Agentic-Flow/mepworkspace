@@ -39,14 +39,14 @@ export class CreateEstimatePage {
 
   BidDateCombobox = element(by.id('submitDate'));
   CancelButton = element(by.id('btnCancelNewEstimate')).element(by.css('.dx-button-text'));
-  ContentLanguageDropdown = element.all(by.css('[class="dx-dropdowneditor-icon"]')).get(0);
+  ContentLanguageDropdown = element(by.id('estimateContentLanguage'));
   CreateButton = element(by.id('btnCreateNewEstimate'));
   CreateEstimatePopup = element(by.id('popupCreateEstimate'));
   DropDownArrowForLaborUnits = element(by.id('laborUnits'));
   EstimateIdTextbox = element(by.css('[name="estimateId"]'));
   EstimateNameTextbox = element(by.css('[name="estimateName"]'));
-  GermanContentLanguage = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(1);
-  FrenchContentLanguage = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(0);
+  GermanContentLanguage = element.all(by.css("div[class^='ng-option']")).get(0);
+  FrenchContentLanguage = element.all(by.css("div[class^='ng-option']")).get(1);
   Labels = element.all(by.css('dx-field-item-label-text'));
   LaborUnitsCombobox = element.all(by.css("div[class^='ng-option']"));
   MeasurementUnitsRadioButtons = element.all(by.css('.theme-radio-label'));
