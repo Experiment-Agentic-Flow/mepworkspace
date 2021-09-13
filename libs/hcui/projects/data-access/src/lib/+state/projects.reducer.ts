@@ -1,11 +1,12 @@
+import { ProjectResponse } from '@hcworkspace/hcui/projects/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as ProjectsActions from './projects.actions';
-import { ProjectStatus, projectsQuery } from './projects.selectors';
+import { ProjectStatus } from './projects.selectors';
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
 export interface ProjectsState {
-  projects: any[];
+  projects: ProjectResponse[];
   projectStatus: ProjectStatus,
   selectedProjectId: string,
   connectLicenseId: string
@@ -71,6 +72,10 @@ export const reducer = createReducer(
   on(ProjectsActions.setCustomersConnectLicenseIdSuccess, (state, action) => ({
     ...state,
     connectLicenseId: action.licenseId
+  })),
+  on(ProjectsActions.selectProject, (state, action) => ({
+    ...state,
+    selectedProjectId: action.projectId
   }))
 );
 

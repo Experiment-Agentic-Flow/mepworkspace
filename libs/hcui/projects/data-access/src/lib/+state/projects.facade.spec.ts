@@ -34,9 +34,9 @@ describe('ProjectsFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(ProjectsFacade);
 
-    subject.loadCustomerProjects();
+    subject.loadCustomerProjects('asdf');
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadUserProjects());
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadUserProjects({accountId: 'asdf'}));
   });
 
   it('setCustomersConnectLicenseId should dispatch a setCustomersConnectLicenseId action', () => {
@@ -77,5 +77,15 @@ describe('ProjectsFacade', () => {
     subject.deleteProject("123456");
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.deleteProject("123456"));
+  });
+
+  it('selectProject should dispatch a selectProject action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(ProjectsFacade);
+
+    subject.selectProject("123456");
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.selectProject("123456"));
   });
 });

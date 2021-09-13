@@ -99,6 +99,16 @@ export class ContextProcessor {
     return Boolean(selectedObject && AnnotationObjectInfo.isWorkspace(selectedObject));
   }
 
+  canAddToRun(contextInfo: ContextInfo) {
+    if (!contextInfo) {
+      return false;
+    }
+
+    const { selectedObject } = contextInfo;
+
+    return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportAddToRun(selectedObject));
+  }
+
   private findSelectionObj(pointer: { x: number; y: number }, canvas: AnnotationCanvas) {
     const objectsFound = [];
     let object: any = {};
