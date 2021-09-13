@@ -58,6 +58,15 @@ describe('TakeoffAuditTrailGridComponent', () => {
       deletedWbsNodes$: of(),
       isDuplicateRowAuditTrailEnabled$: of(),
       featureLineItemAttachments$: of(),
+      get currencySymbol$() {
+        return of('US');
+      },
+      get isFeatureProWbsEnabled$() {
+        return of(false);
+      },
+      get estimateWbsReferenceTrees$() {
+        return of(<any>[]);
+      },
     };
 
     const toastServiceStub = MockService(ToastService);
