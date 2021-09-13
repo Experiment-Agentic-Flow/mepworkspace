@@ -142,7 +142,7 @@ export default class SearchResultsTool {
     function endRun() {
       runStarted = false;
       DataSerializer.saveObjects(objectsToSave, {
-        isNew: true,
+        isNew: !Boolean(ActiveTool.tool.isAddition),
         unCount: false,
         notify: true,
         context: null,
