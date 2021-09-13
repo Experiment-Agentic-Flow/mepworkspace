@@ -6,9 +6,9 @@ import {
   Output,
   ViewChild
 } from '@angular/core';
+import { ToolsService } from '@hcworkspace/canvas';
 import { CanvasCommand, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
-import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-canvas-toolbar',
@@ -22,7 +22,6 @@ export class CanvasToolbarComponent implements OnInit {
   activeCommand: CanvasCommand = null;
   activeCommandId: string = null;
 
-  @Input() tools: Array<CanvasCommand> = [];
   @Input() activeDrawing: any; //Required as input to the mep-drawing-rotation component.
   @Input() availableScales: Scale[];
   @Input() isScaleSelectorDisabled = false;
@@ -45,7 +44,19 @@ export class CanvasToolbarComponent implements OnInit {
   @ViewChild('scaleSelector', { static: false }) scaleSelector;
   previousScaleId = "";
   previousScale: Scale;
- 
+
+  navigationTools: CanvasCommand[];
+  workspaceTools: CanvasCommand[];
+  takeoffTools: CanvasCommand[];
+  nonTakeoffTools: CanvasCommand[];
+
+  constructor(toolsService: ToolsService) {
+    this.navigationTools = toolsService.getNavigationTools();
+    this.workspaceTools = toolsService.getWorkspaceTools();
+    this.takeoffTools = toolsService.getTakeoffTools();
+    this.nonTakeoffTools = toolsService.getNonTakeoffTools();
+  }
+
   onToolSelected($event) {
     this.toolSelected.emit($event);
   }
