@@ -45,8 +45,8 @@ describe('Copy Paste Polygon Annotation and verify annotation properties', () =>
       ];
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, 'endRun');
-      await _copyPasteHelper.CopyAtLocationShortcutKey(150, 150, 'c');
-      await _copyPasteHelper.PasteAtLocationShortcutKey(300, 150, 'v');
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(150, 150, 'c');
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(300, 150, 'v');
       await browser.sleep(1000);
     });
 
@@ -99,10 +99,10 @@ describe('Copy Paste Polygon Annotation and verify annotation properties', () =>
       ];
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, 'endRun');
-      await _copyPasteHelper.CopyAtLocationShortcutKey(350, 350, 'c');
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(350, 350, 'c');
       await new CanvasToolbarHelper().SelectNewDrawingSetScale('4PagePDF Page 3', '1/16" = 1\'');
       await browser.sleep(500);
-      await _copyPasteHelper.PasteAtLocationShortcutKey(400, 400, 'v');
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(400, 400, 'v');
       await browser.sleep(1000);
     });
 
