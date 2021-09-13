@@ -27,6 +27,11 @@
               "apps/hcui/src/assets",
               {
                 "glob": "**/*",
+                "input": "assets/estimation",
+                "output": "/assets/estimation"
+              },
+              {
+                "glob": "**/*",
                 "input": "node_modules/ngx-extended-pdf-viewer/assets/",
                 "output": "/assets"
               },
@@ -597,7 +602,10 @@
           "options": {
             "main": "libs/canvas/src/test.ts",
             "tsConfig": "libs/canvas/tsconfig.spec.json",
-            "karmaConfig": "libs/canvas/karma.conf.js"
+            "karmaConfig": "libs/canvas/karma.conf.js",
+            "stylePreprocessorOptions": {
+              "includePaths": ["trimbleThemes/hcui"]
+            }
           },
           "outputs": ["testreports/canvas"]
         }
@@ -5112,7 +5120,15 @@
             "polyfills": "apps/livecount/src/polyfills.ts",
             "tsConfig": "apps/livecount/tsconfig.app.json",
             "aot": true,
-            "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"],
+            "assets": [
+              "apps/livecount/src/favicon.ico",
+              "apps/livecount/src/assets",
+              {
+                "glob": "**/*",
+                "input": "assets/estimation",
+                "output": "/assets/estimation"
+              }
+            ],
             "styles": [
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
               "node_modules/devextreme/dist/css/dx.common.css",
