@@ -1729,12 +1729,5 @@
     "sites": "Sites",
     "attachments": "Pièces jointes",
     "projects": "Projets"
-  },
-  "distributorManagement" : {
-    "distributorId": "[Distributor ID]",
-    "distributorName": "[Distributor Name]",
-    "distributorAddress": "[Distributor Address]",
-    "statusChangeDate": "[Status Change Date]",
-    "status": "Statut"
   }
 }
