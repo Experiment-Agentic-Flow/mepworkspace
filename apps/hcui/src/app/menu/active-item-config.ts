@@ -1,5 +1,5 @@
 export interface ActiveItemConfig {
-  name: string;
-  ids: string[];
+  route: string;
+  menuItemIds: string[];
   shouldChangeExpanded?: boolean;
 }
