@@ -8,9 +8,9 @@ import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
 import { ProjectModel } from '@hcworkspace/hcui/projects/model';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
-import { MockDirective } from 'ng-mocks';
+import { MockDirective, MockComponent } from 'ng-mocks';
+import { EmailInputComponent } from 'libs/shared/ui/src/lib/components/email-input/email-input.component';
 
 describe('ManageProjectComponent', () => {
   let component: ManageProjectComponent;
@@ -25,8 +25,8 @@ describe('ManageProjectComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule,NgSelectModule],
-      declarations: [ ManageProjectComponent, MockDirective(SpinnerDirective), ],
+      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
+      declarations: [ ManageProjectComponent, MockDirective(SpinnerDirective), MockComponent(EmailInputComponent)],
       providers: [
         {
           provide: TRANSLOCO_CONFIG,
@@ -231,7 +231,7 @@ describe('ManageProjectComponent', () => {
             projectDescription: "test description",
             endDate: "12/02/2021",
             startDate: "1/02/2021",
-            projectUsers: ["test@com"]
+            projectUsers: {emails:["test@com"]}
           },
           reset(){}
         };
@@ -266,7 +266,7 @@ describe('ManageProjectComponent', () => {
             projectDescription: "test description",
             endDate: endDate,
             startDate: startDate,
-            projectUsers: ["test@com"]
+            projectUsers: {emails:["test@com"]}
           },
           reset(){}
         };
@@ -312,9 +312,10 @@ describe('ManageProjectComponent', () => {
         component.isFormSubmitted = true;
 
         spyOn(component, "closePopUp").and.returnValue();
-
+        component.showSpinner = true;
         component.onSubmit({});
 
+        expect(component.showSpinner).toBe(false);
         expect(component.isFormSubmitted).toEqual(true);
         expect(component.closePopUp).not.toHaveBeenCalled();
       });
@@ -337,7 +338,7 @@ describe('ManageProjectComponent', () => {
             projectDescription: "test description",
             endDate: "12/02/2021",
             startDate: "1/02/2021",
-            projectUsers: ["test@com"]
+            projectUsers: {emails:["test@com"]}
           },
           reset(){}
         };
@@ -382,12 +383,15 @@ describe('ManageProjectComponent', () => {
 
         spyOn(component, "closePopUp").and.returnValue();
 
+        component.showSpinner = true;
         component.onSubmit({});
 
+        expect(component.showSpinner).toBe(false);
         expect(component.isFormSubmitted).toEqual(true);
         expect(component.closePopUp).not.toHaveBeenCalled();
       });
 
+      
     });
   });
 
@@ -418,7 +422,7 @@ describe('ManageProjectComponent', () => {
           projectDescription: "Test Description",
           endDate: "12/02/2021",
           startDate: "1/02/2021",
-          projectUsers: ["test@com"]
+          projectUsers: {emails:["test@com"]}
         }
       }
       const getUsersSpy = spyOn(component, 'getUsers').and.returnValue( [{email:"test@com", role: "ADMIN" }]);
