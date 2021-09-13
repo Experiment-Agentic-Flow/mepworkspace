@@ -246,9 +246,10 @@ describe('ContextMenuComponent', () => {
             expect(canvasManager.changeTool).toHaveBeenCalledWith(expectedCommand);
           });
 
-          it('should not show the "Add to Run" item if the feature flag "enableManualCountTool$" = false', () => {
+          it('should not show the "Add to Run" item if feature flags "enableManualCountTool$" = false and "enableLengthTool$" = false', () => {
             (contextProcessor.canAddToRun as any).and.returnValue(true);
             stateService.enableManualCountTool$ = of(false);
+            stateService.enableLengthTool$ = of(false);
 
             fixture = TestBed.createComponent(ContextMenuComponent);
             component = fixture.componentInstance;
