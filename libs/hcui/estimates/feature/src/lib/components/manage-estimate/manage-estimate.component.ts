@@ -1,11 +1,11 @@
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
+import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { Currency } from '@hcworkspace/utils-common';
 import { DiscriminatorIndustry, Region, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
-import { map, take } from 'rxjs/operators';
+import { map, take, takeWhile } from 'rxjs/operators';
 import {
   draft,
   EstimatesFacade,
@@ -22,12 +22,15 @@ import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
   templateUrl: './manage-estimate.component.html',
   styleUrls: ['./manage-estimate.component.scss'],
 })
-export class ManageEstimateComponent implements OnInit {
+export class ManageEstimateComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;
   @Input() isNewEstimate: boolean;
   @Input() estimateViewModel: EstimateViewModel;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @ViewChild('estimateName') estimateNameInput: ElementRef;
+
+  mcaaAuthDetails$: Observable<McaaAuthDetails>;
+  isFeatureMCAALabour$: Observable<boolean>;
 
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;
@@ -45,9 +48,8 @@ export class ManageEstimateComponent implements OnInit {
   isOnSubmit: boolean;
   estimateWbsTreeList: WorkBreakdownTree[] = [];
   isSpinnerVisible$: Observable<boolean>;
-  isMCAAValid = true;
-  mcaaAuthDetails$: Observable<McaaAuthDetails>;
-  mcaaLaborFeatureFlag$: Observable<boolean>;
+  isMCAAValid: boolean;
+  isAlive: boolean;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -55,26 +57,41 @@ export class ManageEstimateComponent implements OnInit {
     private estimateStateService: StateService,
     private estimateFacade: EstimatesFacade
   ) {
+    this.isAlive = true;
     this.estimateStateService.isUkLicense$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
     this.estimateStateService.isCHLicense$.pipe(take(1)).subscribe((result) => (this.isCHLicense = result));
     this.estimateStateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
       this.industry = companySettings.industry;
       this.region = companySettings.region;
     });
-    
+
     //set the estimate WbsTreeList from estimateWbsReferenceTrees$ that keeps the WbsReferenceData based on Tier
     this.estimateStateService.estimateWbsReferenceTrees$?.pipe(take(1)).subscribe((estimateWbsTrees) => {
       this.estimateWbsTreeList = estimateWbsTrees.map((wbsTree) => {
         return <WorkBreakdownTree>{
           id: wbsTree.treeId,
           name: wbsTree.treeName,
-          color: wbsTree.color
-        }
+          color: wbsTree.color,
+        };
       });
     });
     this.isSpinnerVisible$ = this.estimateFacade.isSpinnerVisible$;
     this.mcaaAuthDetails$ = this.estimateStateService.mcaaAuthDetails$;
-    this.mcaaLaborFeatureFlag$ = this.estimateStateService.featureMCAALabor$;
+    this.isFeatureMCAALabour$ = this.estimateStateService.featureMCAALabor$;
+
+    combineLatest([this.isFeatureMCAALabour$, this.mcaaAuthDetails$])
+      .pipe(
+        takeWhile(() => this.isAlive),
+        map(([isFeatureMCAALabour, mcaaAuthDetails]) => {
+          if (isFeatureMCAALabour && !mcaaAuthDetails.mcaaTokenExpired && !this.isUkLicense && !this.isCHLicense) {
+            return true;
+          }
+          return false;
+        })
+      )
+      .subscribe((result) => {
+        this.isMCAAValid = result;
+      });
   }
 
   ngOnInit(): void {
@@ -96,6 +113,10 @@ export class ManageEstimateComponent implements OnInit {
     this.isMechanicalNA = this.industry === DiscriminatorIndustry.Mechanical && !this.isCHLicense && !this.isUkLicense;
 
     locale(this.translocoService.getActiveLang());
+  }
+
+  ngOnDestroy(): void {
+    this.isAlive = false;
   }
 
   closePopUp() {
@@ -129,13 +150,12 @@ export class ManageEstimateComponent implements OnInit {
 
   onShowing() {
     if (this.isNewEstimate) {
-      this.setAllowedIndustryForCreate();
+      this.isUkLicense || this.isCHLicense ? (this.allowedLaborUnits = []) : this.setAllowedIndustryForCreate();
       this.setDefaultValues();
     } else {
-      this.setAllowedIndustryForUpdate();
+      this.isUkLicense || this.isCHLicense ? (this.allowedLaborUnits = []) : this.setAllowedIndustryForUpdate();
       this.mapViewModelToFormFields();
     }
-    this.isMCAAValid = true;
   }
 
   onShown() {
@@ -148,6 +168,12 @@ export class ManageEstimateComponent implements OnInit {
 
   public get showWarningForInvalidEstimateName() {
     return this.estimateNameControl.invalid && this.isOnSubmit;
+  }
+
+  public get showWarningForInvalidMCAAToken() {
+    return !this.isNewEstimate && this.estimateViewModel.laborUnits === LaborUnits.MCAALabor
+      ? false
+      : (this.currentLaborUnit === LaborUnits.MCAALabor) && !this.isMCAAValid && this.isOnSubmit;
   }
 
   whitespaceValidator(control: AbstractControl) {
@@ -201,7 +227,7 @@ export class ManageEstimateComponent implements OnInit {
 
   onSubmit(): void {
     this.isOnSubmit = true;
-    if (this.isEstimateDataInvalid()) {
+    if (this.isEstimateDataFormInvalid()) {
       return;
     }
     this.mapFormFieldsToViewModel();
@@ -234,51 +260,26 @@ export class ManageEstimateComponent implements OnInit {
     }
   }
 
-  validateMCAAToken() {
-    combineLatest([this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$])
-      .pipe(
-        map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
-          if (mcaaLaborFeatureFlag && !mcaaAuthDetails.mcaaTokenExpired && !this.isUkLicense && !this.isCHLicense) {
-            return true;
-          }
-          return false;
-        })
-      )
-      .subscribe((result) => {
-        this.isMCAAValid = result;
-      });
-  }
-
-  onLabourUnitChanged() {
-    this.isMCAAValid = true;
-  }
-
-  isEstimateDataInvalid(): boolean {
+  isEstimateDataFormInvalid(): boolean {
     if (this.isNewEstimate) {
       if (this.currentLaborUnit === LaborUnits.MCAALabor) {
-        return this.checkMCAAStatus();
-      } else {
-        return this.estimateForm.invalid;
+        return !this.isMCAAValid;
       }
     } else {
       if (
         this.estimateViewModel.laborUnits === LaborUnits.TrimbleLabor &&
         this.currentLaborUnit === LaborUnits.MCAALabor
       ) {
-        return this.checkMCAAStatus();
+        return !this.isMCAAValid;
       }
-      return this.estimateForm.invalid;
     }
+    return this.estimateForm.invalid;
   }
 
   setAllowedIndustryForUpdate() {
     this.allowedLaborUnits = this.laborUnits.filter((laborUnit) => {
       if (laborUnit === LaborUnits.MCAALabor) {
-        if (this.estimateViewModel.industry === DiscriminatorIndustry.Mechanical) {
-          return true;
-        } else {
-          return false;
-        }
+        return this.estimateViewModel.industry === DiscriminatorIndustry.Mechanical;
       }
       if (laborUnit === LaborUnits.UKLabour || laborUnit === LaborUnits.CHLabour) {
         return false;
@@ -290,28 +291,12 @@ export class ManageEstimateComponent implements OnInit {
   setAllowedIndustryForCreate() {
     this.allowedLaborUnits = this.laborUnits.filter((laborUnit) => {
       if (laborUnit === LaborUnits.MCAALabor) {
-        if (this.isMechanicalNA) {
-          return true;
-        } else {
-          return false;
-        }
+        return this.isMechanicalNA;
       }
       if (laborUnit === LaborUnits.UKLabour || laborUnit === LaborUnits.CHLabour) {
         return false;
       }
       return true;
     });
-  }
-
-  checkMCAAStatus(): boolean {
-    this.validateMCAAToken();
-    if (this.estimateForm.invalid) {
-      return true;
-    }
-    if (!this.isMCAAValid) {
-      return true;
-    } else {
-      return false;
-    }
   }
 }
