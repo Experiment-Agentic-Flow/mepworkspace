@@ -1,9 +1,8 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { DxTreeViewComponent } from 'devextreme-angular';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { take } from 'rxjs/operators';
@@ -17,22 +16,14 @@ import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection
   providers: [WbsSelectionGridColumnDefinition],
 })
 export class WbsExtendedSelectionComponent implements OnInit {
-  @ViewChild(DxTreeViewComponent, { static: false }) treeView;
-
-  selectedNodesNames: string[] = [];
-  selectedNodes: WbsNode[] = [];
-
   gridOptions: MEPGridOptions = createGridOptions({
     columns: [this.columnDefinitions.nodeName, this.columnDefinitions.categoryName],
     showColumnHeaders: false,
     showColumnLines: false,
-    showRowLines: false,
     showBorders: false,
   });
 
   dataSource: DataSource;
-  selectedItemKeys: string[] = [];
-  isDropDownOpened = false;
   activeWbsNodes: WbsNode[];
 
   constructor(
@@ -46,8 +37,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.selection.showRowSelector = false;
-    this.gridOptions.onRowPrepared = (event) => this.onRowPrepared(event);
-    this.gridOptions.onRowClick = this.onRowClick;
+    this.gridOptions.rowAlternationEnabled = true;
     this.gridOptions.filterRow = {
       visible: true,
       resetOperationText: this.translocoService.translate('estimateTakeoff.grid.options.reset'),
@@ -68,39 +58,6 @@ export class WbsExtendedSelectionComponent implements OnInit {
     };
   }
 
-  onRowClick = (event) => {
-    if (event?.data && event?.rowType === 'data') {
-      const selectedNode: WbsNode = event.data as WbsNode;
-      selectedNode.selected = !selectedNode.selected;
-
-      const nodeFromSameTree = this.selectedNodes.find((node: WbsNode) => node.treeId === selectedNode.treeId);
-
-      if (nodeFromSameTree != undefined) {
-        nodeFromSameTree.selected = false;
-        const check = this.selectedNodes.indexOf(nodeFromSameTree);
-        this.selectedNodes.splice(check, 1);
-      }
-
-      if (selectedNode.selected) {
-        this.selectedNodes.push(selectedNode);
-      } else {
-        const node = this.selectedNodes.find((node: WbsNode) => node.id === selectedNode.id);
-        if (node != undefined) {
-          const check = this.selectedNodes.indexOf(node);
-          this.selectedNodes.splice(check, 1);
-        }
-      }
-      this.selectedNodesNames = this.selectedNodes.map((element) => element.nodeName).sort();
-    }
-  };
-
-  onRowPrepared(event) {
-    if (event.rowType == 'data') {
-      event.rowElement.style.backgroundColor = event.data.color;
-      event.rowElement.className = event.rowElement.className.replace('dx-row-alt', '');
-    }
-  }
-
   updateDataSource() {
     this.wbsFacade.customerWbsNodes$.pipe(take(1)).subscribe((customerWbsNodes) => {
       this.activeWbsNodes = cloneDeep(customerWbsNodes);
@@ -115,43 +72,10 @@ export class WbsExtendedSelectionComponent implements OnInit {
     this.gridOptions.dataSource = this.dataSource;
   }
 
-  onDropDownBoxValueChanged(e) {
-    if (e.value == null || e.value.length === 0) {
-      this.selectedNodes.forEach((node) => {
-        node.selected = false;
-      });
-      this.selectedNodes = [];
-      this.updateSelection(this.treeView && this.treeView.instance);
-    } else if (e.previousValue) {
-      if (!e.value.every((v, i) => v === e.previousValue[i])) {
-        this.updateSelection(this.treeView && this.treeView.instance);
-      }
-    }
-    this.isDropDownOpened = false;
-  }
-
   onDropDownBoxOpened(e) {
-    this.isDropDownOpened = true;
     //set padding to 0 for content element and parentElement - this is a devextreme property
     const contentElement = e.component.content();
     contentElement.style.padding = '0';
-    contentElement.parentElement.style.padding = 0
-  }
-
-  updateSelection(treeView) {
-    if (!treeView) return;
-
-    if (this.selectedNodes == undefined || this.selectedNodes.length === 0) {
-      treeView.unselectAll();
-    }
-
-    if (this.selectedNodes) {
-      treeView.unselectAll();
-      this.selectedNodes.forEach(
-        function (value) {
-          treeView.selectItem(value);
-        }.bind(this)
-      );
-    }
+    contentElement.parentElement.style.padding = 0;
   }
 }

@@ -4,11 +4,9 @@
   </div>
   <div class="workBreakdownSelectionPro" #workBreakdownSelectionPro>
     <dx-drop-down-box
-      [(value)]="selectedNodesNames"
       valueExpr="treeId"
       displayExpr="nodeName"
       [dataSource]="nodeDataSource"
-      [(opened)]="isDropDownOpened"
       placeholder="{{ t('wbsExtendedPlaceholder') }}"
       [showClearButton]="true"
       (onValueChanged)="onDropDownBoxValueChanged($event)"

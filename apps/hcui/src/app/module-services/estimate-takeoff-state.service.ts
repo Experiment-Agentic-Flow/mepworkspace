@@ -96,6 +96,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       withLatestFrom(this.estimatesFacade.wbsTreeList$, this.wbsFacade.allWbsReferenceData$),
       takeWhile(() => this.alive),
       map(([_, estimateWbsTreeList, allWbsReferenceData]) => {
+        //return all reference data according to the tree ids from estimateWbsTreeList
         return allWbsReferenceData.filter((wbsReferenceData) =>
           estimateWbsTreeList.find((tree) => tree.id === wbsReferenceData.treeId)
         );

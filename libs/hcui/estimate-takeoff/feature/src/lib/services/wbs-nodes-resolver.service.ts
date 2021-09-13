@@ -1,7 +1,7 @@
 import { ActivatedRouteSnapshot, Resolve, RouterStateSnapshot } from '@angular/router';
 import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
-import { filter, switchMap, take, withLatestFrom, switchMapTo } from 'rxjs/operators';
+import { filter, switchMap, take, switchMapTo } from 'rxjs/operators';
 import { Observable, merge, throwError, of, combineLatest } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
@@ -13,7 +13,7 @@ import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 })
 export class WbsNodesResolverService implements Resolve<boolean> {
   wbsReferenceData: WbsReferenceData[];
-  
+
   constructor(private stateService: StateService, private actions$: Actions) {}
 
   resolve(_route: ActivatedRouteSnapshot, _state: RouterStateSnapshot): Observable<boolean> {
@@ -33,6 +33,7 @@ export class WbsNodesResolverService implements Resolve<boolean> {
             deletedNodes: true,
           });
 
+          //add the default treeInformation only for the customers with Tier Base
           if (
             estimateTree.tier === Tier.Base &&
             (estimateTree.region === 'US' || estimateTree.region === 'CA') &&
