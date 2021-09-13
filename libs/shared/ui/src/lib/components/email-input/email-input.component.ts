@@ -1,7 +1,8 @@
 import { Component, forwardRef, Input, OnInit, ViewChild } from '@angular/core';
 import { ControlValueAccessor,NG_VALUE_ACCESSOR, NG_VALIDATORS, FormGroup,FormControl, Validator, Validators,AbstractControl, ValidationErrors } from "@angular/forms";
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { emailChipsValidator, hasValidEmail } from '../../validators/emailValidator';
+import { emailChipsValidator, hasValidEmail } from '../../validators/email-validator';
+
 
 @Component({
   selector: 'mep-email-input',
@@ -34,23 +35,26 @@ export class EmailInputComponent implements OnInit,  ControlValueAccessor, Valid
   ngOnInit() {
   }
 
-  public onTouched: () => void = () => {};
+  public onTouched: () => void = null;
 
   writeValue(val: any): void {
     val && this.emailForm.setValue(val, { emitEvent: false });
   }
+
   registerOnChange(fn: any): void {
     this.emailForm.valueChanges.subscribe(fn);
   }
+
   registerOnTouched(fn: any): void {
     this.onTouched = fn;
   }
+
   setDisabledState?(isDisabled: boolean): void {
     isDisabled ? this.emailForm.disable() : this.emailForm.enable();
   }
 
   validate(c: AbstractControl): ValidationErrors | null{
-    return this.emailForm.valid ? null : { invalidEmail: {valid: false, message: "Address fields are invalid"}};
+    return this.emailForm.valid ? null : { invalidEmail: {valid: false, message: "Invalid Email"}};
   }
 
   onBlur($event: Event) {
@@ -64,6 +68,4 @@ export class EmailInputComponent implements OnInit,  ControlValueAccessor, Valid
   hasValidEmail(item){
     return hasValidEmail(item);
   }
-
-  
 }
