@@ -598,7 +598,7 @@ div.dx-template-wrapper[data-test-field='total'] {
 }
 
 .select-css:before {
-  content: '\f11f';
+  content: '\f125'; /* ticons-arrow_drop_down_circle */
   font-family: trimble-icons !important;
   font-style: normal;
   font-weight: normal !important;
@@ -666,4 +666,3 @@ div.dx-template-wrapper[data-test-field='total'] {
     transform: rotate(360deg);
   }
 }
-

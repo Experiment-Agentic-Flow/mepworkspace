@@ -1,6 +1,6 @@
 import { waitForAsync, ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { CanvasModule, ToolbarComponent } from '@hcworkspace/canvas';
+import { CanvasModule, ToolbarComponent, ToolsService } from '@hcworkspace/canvas';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
 import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
@@ -12,11 +12,8 @@ import { HotkeysService } from 'angular2-hotkeys';
 import { of } from 'rxjs';
 import { CanvasToolbarComponent } from './canvas-toolbar.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-
-const takeoffStateServiceStub = <any>{
-  selectedEstimateId$: of(),
-}
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
 
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;
@@ -65,15 +62,23 @@ describe('CanvasToolbarComponent', () => {
     },
     langChanges$: of()
   };
+  let toolsService:ToolsService;
   beforeEach(waitForAsync(() => {
+    toolsService = MockService(ToolsService);
+    spyOnAllFunctions(toolsService);
+    toolsService.getNavigationTools = () => [];
+    toolsService.getWorkspaceTools = () => [];
+    toolsService.getTakeoffTools = () => [];
+    toolsService.getNonTakeoffTools = () => [];
+
     TestBed.configureTestingModule({
       imports: [CanvasModule, HcuiDrawingsFeatureModule, FormsModule, NgSelectModule, UiCommonModule, TranslocoLocaleModule, TranslocoTestingModule],
       declarations: [CanvasToolbarComponent, ToolbarComponent, DrawingRotationComponent],
       providers: [
+        { provide: ToolsService, useValue: toolsService },
         { provide: HotkeysService, useFactory: () => ({ add: () => { } }) },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-        { provide: StateService, useFactory: () => takeoffStateServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServceStub }
       ]
     })
