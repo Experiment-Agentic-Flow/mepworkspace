@@ -127,6 +127,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if (history.state.selectedDrawingId) {
+      this.stateService.selectDrawing(history.state.selectedDrawingId);
+    }
     this.startSubscriptions();
 
     this.defineObservables();
@@ -565,7 +568,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     const isLinked = Boolean(objects[0].takeoffId);
     if (isLinked) {
-      if (options?.runEnded || options?.isNew) {
+      if (options?.runEnded && options?.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
         this.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
         return;
