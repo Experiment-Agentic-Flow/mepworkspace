@@ -294,11 +294,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  setCompanySettingsDetailsToViewModel() {
-    this.estimateViewModel.industry = this.industry;
-    this.estimateViewModel.region = this.region;
-  }
-
   getTranslationString(choice) {
     switch (MeasurementSystem[choice]) {
       case MeasurementSystem.MetricScale:
