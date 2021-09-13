@@ -36,7 +36,6 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
   @Input() forceQuantityReadonly;
   @Input() selectedEstimateId$: Observable<string>;
   @Input() accessToken$: Observable<string>;
-  @Input() featureWBS$;
   @Input() isFeatureProWbsEnabled$: Observable<boolean>;
   @Input() isEstimateItemCreated$;
   @Input() isEstimateItemError$;
@@ -80,15 +79,8 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
         this.selectedEstimateId = selectedEstimateId;
       });
 
-    this.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
-      if (featureWBS) {
-        this.wbsNodes$ = this.stateService.customerWbsNodes$;
-        this.selectedWbsNode$ = this.stateService.lastUsedNode$;
-      } else {
-        this.wbsNodes$ = EMPTY;
-        this.selectedWbsNode$ = EMPTY;
-      }
-    });
+    this.wbsNodes$ = this.stateService.customerWbsNodes$;
+    this.selectedWbsNode$ = this.stateService.lastUsedNode$;
 
     this.isEstimateItemCreated$.pipe(takeWhile(() => this.isAlive)).subscribe((isItemCreated) => {
       //only when a custom item is created reload the grid, clear the form and stop the spinner
