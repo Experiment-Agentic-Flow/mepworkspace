@@ -53,8 +53,15 @@
     "systems": "Systems",
     "closeoutInfo": "Tender information",
     "laborUnits": "Labour Units",
-    "contentLanguage": "Content language",
+    "contentLanguage": "Content Language",
     "contentLanguageRequired": "Content language is required",
+    "contentLanguagePlaceholder":"Select content language",
+    "contentLanguageTypes":{
+      "DECH": "German (Switzerland)",
+      "FRCH": "French (Switzerland)"
+    },
+    "languageGermanSwitzerland": "German (Switzerland)",
+    "languageFrenchSwitzerland": "French (Switzerland)",
     "deleteEstimate": "Delete estimate",
     "laborNotHavingMCAA": "Unable to copy MCAA labour units due to not having MCAA. Click",
     "laborExpiredMCAA": "Unable to copy MCAA labour units due to expired MCAA token. Click",
@@ -69,8 +76,10 @@
     "dateAndTime": "Submit by date & time",
     "select": "Select",
     "measurementUnits": "Measurement Units",
-    "metricMeasurementUnits": "Metric (centimeters, meters)",
-    "imperialMeasurementUnits": "Imperial (feet, inches)",
+    "measurementUnitTypes":{
+      "MetricScale":"Metric (centimeters, meters)",
+      "UsScale":"Imperial (feet, inches)"
+    },
     "createEstimateButton": "Create estimate",
     "nameRequired": "Name is required",
     "saveEstimateButton": "Save estimate",
@@ -95,8 +104,6 @@
     "editEstimateStatus": "The estimate has been successfully updated",
     "estimateUpdated": "Estimate updated",
     "estimateCreated": "Estimate created",
-    "languageGermanSwitzerland": "German (Switzerland)",
-    "languageFrenchSwitzerland": "French (Switzerland)",
     "laborUnitsUpdateError": "Failed to update the labour units",
     "estimateStatus": "Status",
     "submitDate": "Submit By Date",
@@ -701,7 +708,8 @@
       "sendBackward": "Send Backward",
       "sendToBack": "Send to Back",
       "lock": "Lock",
-      "unlock": "Unlock"
+      "unlock": "Unlock",
+      "addToRun": "Add to Run"
     },
     "drawingScale": {
       "noScale": "No Scale",

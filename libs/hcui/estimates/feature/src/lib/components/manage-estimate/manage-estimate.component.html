@@ -35,11 +35,9 @@
             [placeholder]="t('estimates.estimateNamePlaceholder')"
             clearButton
           />
-          <div>
-            <label class="theme-input-error-message" *ngIf="showWarningForInvalidEstimateName">
-              {{ t('estimates.nameRequired') }}
-            </label>
-          </div>
+          <label class="theme-input-error-message" *ngIf="showWarningForInvalidEstimateName">
+            {{ t('estimates.nameRequired') }}
+          </label>
         </div>
 
         <div class="form-group">
@@ -56,20 +54,18 @@
 
         <div class="form-group">
           <label class="theme-input-label">{{ t('estimates.estimateStatus') }} </label>
-          <div id="estimateStatusContainer">
-            <ng-select
-              id="estimateStatus"
-              class="estimate-status-select"
-              [items]="statuses"
-              [(ngModel)]="currentStatus"
-              [ngModelOptions]="{ standalone: true }"
-              bindLabel="name"
-              [multiple]="false"
-              [clearable]="false"
-              [searchable]="false"
-            >
-            </ng-select>
-          </div>
+          <ng-select
+            id="estimateStatus"
+            class="estimate-status-select"
+            [items]="statuses"
+            [(ngModel)]="currentStatus"
+            [ngModelOptions]="{ standalone: true }"
+            bindLabel="name"
+            [multiple]="false"
+            [clearable]="false"
+            [searchable]="false"
+          >
+          </ng-select>
         </div>
 
         <div class="form-group">
@@ -122,10 +118,40 @@
               type="radio"
               [value]="choice"
               formControlName="measurementUnits"
-              [checked]="selectedMeasuringUnit == choice"
+              [checked]="currentMeasuringUnit == choice"
             />
-            <label class="theme-radio-label" [for]="choice">{{ t(getTranslationString(choice)) }}</label>
+            <label class="theme-radio-label" [for]="choice">{{ t('estimates.measurementUnitTypes.' + choice) }}</label>
           </div>
+        </div>
+
+        <div class="form-group" *ngIf="isCHLicense">
+          <ng-container *ngIf="isNewEstimate; then newEstimate; else editEstimate"> </ng-container>
+
+          <ng-template #newEstimate>
+            <label class="theme-input-label t-input-required-asterisk">{{ t('estimates.contentLanguage') }} </label>
+            <ng-select
+              id="estimateContentLanguage"
+              [items]="contentLanguages"
+              formControlName="contentLanguageSelector"
+              placeholder="{{ t('estimates.contentLanguagePlaceholder') }}"
+              bindLabel="name"
+              [multiple]="false"
+              [clearable]="false"
+              [searchable]="false"
+              [class.ng-invalid]="showWarningForInvalidContentLanguage"
+            >
+            </ng-select>
+            <label class="theme-input-error-message" *ngIf="showWarningForInvalidContentLanguage">
+              {{ t('estimates.contentLanguageRequired') }}
+            </label>
+          </ng-template>
+
+          <ng-template #editEstimate>
+            <label class="theme-input-label">{{ t('estimates.contentLanguage') }} </label>
+            <div>
+              <label class="content-language-label">{{ currentContentLanguageName }}</label>
+            </div>
+          </ng-template>
         </div>
       </form>
     </div>
