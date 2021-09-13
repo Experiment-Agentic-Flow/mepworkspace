@@ -106,30 +106,6 @@ describe('WbsFacade', () => {
     expect(emits[0]).toEqual([<any>{ treeName: wbsTreeFilter.treeName, region: wbsTreeFilter.region, tier: wbsTreeFilter.tier, industry: wbsTreeFilter.industry }]);
   });
 
-  it('getWbsReferenceDataByTreeId should return WbsReferenceData by tree id', () => {
-    const subject = TestBed.inject(WbsFacade);
-    const wbsReferenceData = <WbsReferenceData>{
-      treeName: 'Wbs test tree',
-      region: 'UK',
-      industry: 'Mechanical',
-      tier: Tier.Base,
-      color: 'red',
-      forestId: 'forestId',
-      treeId: 'treeId'
-    };
-
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === wbsQuery.getWbsReferenceDataByTreeId) {
-        return of(wbsReferenceData);
-      }
-      return EMPTY;
-    });
-
-    const emits = [];
-    subject.getWbsReferenceDataByTreeId('treeId').subscribe((data) => emits.push(data));
-    expect(emits[0]).toEqual(wbsReferenceData);
-  });
-
   it('loadNodes() should dispatch an loadNodes() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -219,6 +195,22 @@ describe('WbsFacade', () => {
     const emits = [];
     subject.additionalTreesToCreate$.subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expected);
+  });
+
+  it('allWbsReferenceData$ should return the wbs reference dara provided by selector from store', () => {
+    const expectedWbsReferenceData = [<any>{ treeId: 'treeId', treeName: 'treeName', region: 'UK', industry: DiscriminatorIndustry.Mechanical }];
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getAllWbsReferenceData) {
+        return of(expectedWbsReferenceData);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(WbsFacade);
+    const emits = [];
+    subject.allWbsReferenceData$.subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(expectedWbsReferenceData);
   });
 
   it('setLastUsedNode() should dispatch an setLastUsedNode() action', () => {
