@@ -231,6 +231,13 @@ describe('Drawings Selectors', () => {
       });
     });
 
+    describe('getAllCalibratedDrawingScales()', () => {
+      it('should not return calibrate drawing scales', () => {
+        const result = drawingsQuery.getAllCalibratedDrawingScales(storeState);
+        expect(result.length).toBe(0);
+      });
+    });
+
     describe('getSelectedDrawingScale()', () => {
       it('should return the selected drawing scale', () => {
         const result = drawingsQuery.getSelectedDrawingScale(storeState);
