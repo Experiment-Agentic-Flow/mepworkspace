@@ -286,7 +286,7 @@ describe('ManageProjectComponent', () => {
       });
 
 
-      it('should set form submitted status to false and call closePopup if the form is valid and createProjectStatus is returned as CreateProjectSuccess', () => {
+      it('should set form submitted status to false and call closePopup if the form is valid and projectStatus is returned as CreateProjectSuccess', () => {
         const projectsFacade = TestBed.inject(ProjectsFacade);
         spyOn(component, "getProject");
         projectsFacade.projectStatus$ = of(ProjectStatus.CreateProjectSuccess);
@@ -303,7 +303,7 @@ describe('ManageProjectComponent', () => {
         expect(component.closePopUp).toHaveBeenCalled();
       });
 
-      it('should not set form submitted status to false and call closePopup if the form is valid and createProjectStatus is returned as not CreateProjectSuccess', () => {
+      it('should not set form submitted status to false and call closePopup if the form is valid and projectStatus is returned as not CreateProjectSuccess', () => {
         const projectsFacade = TestBed.inject(ProjectsFacade);
         spyOn(component, "getProject");
         projectsFacade.projectStatus$ = of(ProjectStatus.CreateProjectFailed);
@@ -391,11 +391,11 @@ describe('ManageProjectComponent', () => {
         expect(component.closePopUp).not.toHaveBeenCalled();
       });
 
-      
+
     });
   });
 
- 
+
 
   describe('closePopUp()', () => {
     it('should emit close and reset the form', () => {
@@ -428,10 +428,10 @@ describe('ManageProjectComponent', () => {
       const getUsersSpy = spyOn(component, 'getUsers').and.returnValue( [{email:"test@com", role: "ADMIN" }]);
 
       const project = component.getProject("LIC_1234")
-      
+
       expect(getUsersSpy).toHaveBeenCalled();
-      
-      expect(project).toEqual({ 
+
+      expect(project).toEqual({
         id: "123456",
         name: "Test Project",
         description: "Test Description",
@@ -446,22 +446,22 @@ describe('ManageProjectComponent', () => {
   describe('getUsers', () => {
     it('should return an empty array if users list is undefined', () => {
       const users = component.getUsers(null);
-      
+
       expect(users).toEqual([]);
     });
 
     it('should return an empty array if users list is empty', () => {
       const users = component.getUsers([]);
-      
+
       expect(users).toEqual([]);
     });
 
     it('should return a list of user objects and set the role to Admin if an array of string emails is passed in ', () => {
       const users = component.getUsers(["test@com", "test2@com"]);
-      
+
       expect(users).toEqual([{email:"test@com", role: "ADMIN" }, {email:"test2@com", role: "ADMIN" }]);
     });
   });
 
-  
+
 });
