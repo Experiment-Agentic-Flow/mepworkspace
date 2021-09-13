@@ -35,4 +35,8 @@ export class ProjectsFacade {
   deleteProject(projectId){
     this.store.dispatch(ProjectsActions.deleteProject(projectId));
   }
+
+  selectProject(projectId){
+    this.store.dispatch(ProjectsActions.selectProject(projectId))
+  }
 }
