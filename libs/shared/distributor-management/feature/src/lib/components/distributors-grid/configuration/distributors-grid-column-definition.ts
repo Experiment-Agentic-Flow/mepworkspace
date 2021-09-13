@@ -2,16 +2,14 @@ import { Injectable } from '@angular/core';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class DistributorsGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
   get distributorId(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'distributorId',
-      caption: this.translocoService.translate('distributorManagement.distributorId'),
+      caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorId'),
       sortOrder: 'asc',
       allowSorting: true,
     });
@@ -21,7 +19,7 @@ export class DistributorsGridColumnDefinition {
     return createColumnOptions({
       dataField: 'distributorName',
       allowEditing: false,
-      caption: this.translocoService.translate('distributorManagement.distributorName'),
+      caption: this.translocoService.translate('distributorsGrid.distributorName'),
     });
   }
 
@@ -29,7 +27,7 @@ export class DistributorsGridColumnDefinition {
     return createColumnOptions({
       dataField: 'distributorAddress',
       allowEditing: false,
-      caption: this.translocoService.translate('distributorManagement.distributorAddress'),
+      caption: this.translocoService.translate('distributorsGrid.distributorAddress'),
       sortIndex: 1,
       sortOrder: 'asc',
     });
@@ -39,7 +37,7 @@ export class DistributorsGridColumnDefinition {
     return createColumnOptions({
       dataField: 'statusChangeDate',
       allowEditing: false,
-      caption: this.translocoService.translate('distributorManagement.statusChangeDate'),
+      caption: this.translocoService.translate('distributorsGrid.statusChangeDate'),
     });
   }
 
@@ -47,7 +45,7 @@ export class DistributorsGridColumnDefinition {
     return createColumnOptions({
       dataField: 'status',
       allowEditing: false,
-      caption: this.translocoService.translate('distributorManagement.status'),
+      caption: this.translocoService.translate('distributorManagement.distributorsGrid.status'),
     });
   }
 }

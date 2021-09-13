@@ -1729,12 +1729,5 @@
     "sites": "Standorte",
     "attachments": "Anhänge",
     "projects": "Projekte"
-  },
-  "distributorManagement" : {
-    "distributorId": "[Distributor ID]",
-    "distributorName": "[Distributor Name]",
-    "distributorAddress": "[Distributor Address]",
-    "statusChangeDate": "[Status Change Date]",
-    "status": "Status"
   }
 }
