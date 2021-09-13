@@ -39,4 +39,19 @@ export class AnnotationObjectInfo {
         return false;
     }
   }
+
+  static supportAddToRun(obj){
+    if (!obj || !obj.groupType) {
+      return false;
+    }
+
+    switch (obj.groupType.toLowerCase()) {
+      case AnnotationsConstants.GROUP_TYPE.pointGroup.toLowerCase():
+      case AnnotationsConstants.GROUP_TYPE.connectedLine.toLowerCase():
+      case AnnotationsConstants.GROUP_TYPE.searchResults.toLowerCase():
+        return true;
+      default:
+        return false;
+    }
+  }
 }

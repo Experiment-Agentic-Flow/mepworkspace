@@ -55,7 +55,7 @@
       </div>
       <div class="wbs-form" *ngIf="featureWbs">
         <mep-work-breakdown-selection
-          *ngIf="featureWbs"
+          *ngIf="featureWbs && !isFeatureProWbsEnabled"
           #workBreakdownSelection
           [form]="itemForm"
           [items]="wbsNodes$ | async"
@@ -63,6 +63,13 @@
           (onManageWbsOptionClicked)="onManageWbsClicked()"
         >
         </mep-work-breakdown-selection>
+
+        <mep-wbs-extended-selection
+          *ngIf="isFeatureProWbsEnabled"
+          #wbsSelectionPro
+          (onManageWbsOptionClicked)="onManageWbsClicked()"
+        >
+        </mep-wbs-extended-selection>
       </div>
       <mep-item-details
         #itemDetails
