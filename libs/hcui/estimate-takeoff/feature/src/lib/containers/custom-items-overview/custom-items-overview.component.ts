@@ -21,7 +21,6 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 })
 export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   activeDrawing = null;
-  featureWbs: boolean;
   itemsDataSource: DataSource;
   isAlive = true;
   isCustomItemSubmitted: boolean;
@@ -69,16 +68,8 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
         this.selectedEstimateId = selectedEstimateId;
       });
 
-    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
-      this.featureWbs = featureWBS;
-      if (featureWBS) {
-        this.wbsNodes$ = this.stateService.customerWbsNodes$;
-        this.selectedWbsNode$ = this.stateService.lastUsedNode$;
-      } else {
-        this.wbsNodes$ = EMPTY;
-        this.selectedWbsNode$ = EMPTY;
-      }
-    });
+    this.wbsNodes$ = this.stateService.customerWbsNodes$;
+    this.selectedWbsNode$ = this.stateService.lastUsedNode$;
 
     this.estimateTakeoffFacade.isLineItemCreated$
       .pipe(
@@ -124,7 +115,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     const estimateLineItem: EstimateLineItem = eventObject.estimateItem as EstimateLineItem;
     estimateLineItem.drawingId = this.activeDrawing?.id ?? this.selectedEstimateId;
     estimateLineItem.drawingName = this.activeDrawing?.name;
-    this.estimateTakeoffFacade.saveLineItem(estimateLineItem, eventObject.node as WbsNode, this.featureWbs);
+    this.estimateTakeoffFacade.saveLineItem(estimateLineItem, eventObject.node as WbsNode);
   }
 
   onCreateCustomItemCancelled() {
