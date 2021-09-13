@@ -56,7 +56,7 @@ export class EstimatesFacade {
 
   isSpinnerVisible$ = this.store.select(estimatesQuery.getSpinnerState);
 
-  isEditSuccessfull$ = this.store.select(estimatesQuery.getEditState);
+  isActionResultSuccessfull$ = this.store.select(estimatesQuery.getActionResultState);
 
   private EstimateCreatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
   estimateCreatePopupVisibleStatus$ = this.EstimateCreatePopupVisible.asObservable();
