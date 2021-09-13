@@ -10,41 +10,33 @@ export class DistributorsGridColumnDefinition {
     return createColumnOptions({
       dataField: 'distributorId',
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorId'),
-      sortOrder: 'asc',
-      allowSorting: true,
     });
   }
 
   get distributorName(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'distributorName',
-      allowEditing: false,
-      caption: this.translocoService.translate('distributorsGrid.distributorName'),
+      caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorName'),
     });
   }
 
   get distributorAddress(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'distributorAddress',
-      allowEditing: false,
-      caption: this.translocoService.translate('distributorsGrid.distributorAddress'),
-      sortIndex: 1,
-      sortOrder: 'asc',
+      caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorAddress'),
     });
   }
 
   get statusChangeDate(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'statusChangeDate',
-      allowEditing: false,
-      caption: this.translocoService.translate('distributorsGrid.statusChangeDate'),
+      caption: this.translocoService.translate('distributorManagement.distributorsGrid.statusChangeDate'),
     });
   }
 
   get status(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'status',
-      allowEditing: false,
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.status'),
     });
   }
