@@ -7,7 +7,13 @@
   (onToolbarPreparing)="onToolbarPreparing($event)"
 >
   <dxo-load-panel indicatorSrc="assets/images/blueSpinner.gif" text=""></dxo-load-panel>
-  <mep-common-header-cell-templates [currencySymbol]="gridOptions.currencySymbol"></mep-common-header-cell-templates>
+  <mep-common-header-cell-templates
+    [currencySymbol]="gridOptions.currencySymbol"
+    [selectAll]="gridOptions?.selection?.selectAll"
+    [menuItems]="gridOptions?.selection?.contextMenuItems"
+    (menuItemClick)="gridOptions.selection.menuItemClick($event)"
+    (selectionValueChanged)="gridOptions.selection.selectionValueChanged($event)"
+  ></mep-common-header-cell-templates>
   <mep-common-cell-templates
     [extensionMethods]="gridOptions.extensionMethods"
     [isGroupingApplied]="isGroupingApplied"
