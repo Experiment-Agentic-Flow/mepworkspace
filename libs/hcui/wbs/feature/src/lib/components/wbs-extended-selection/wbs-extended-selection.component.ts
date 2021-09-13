@@ -44,7 +44,6 @@ export class WbsExtendedSelectionComponent implements OnInit {
   ngOnInit() {
     this.updateDataSource();
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.editing.mode = 'row';
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.selection.showRowSelector = false;
     this.gridOptions.onRowPrepared = (event) => this.onRowPrepared(event);
@@ -133,6 +132,10 @@ export class WbsExtendedSelectionComponent implements OnInit {
 
   onDropDownBoxOpened(e) {
     this.isDropDownOpened = true;
+    //set padding to 0 for content element and parentElement - this is a devextreme property
+    const contentElement = e.component.content();
+    contentElement.style.padding = '0';
+    contentElement.parentElement.style.padding = 0
   }
 
   updateSelection(treeView) {
