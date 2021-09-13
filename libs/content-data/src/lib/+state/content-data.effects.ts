@@ -15,22 +15,22 @@ import {
   DataSourceItemsLoaded,
   CancelLoadItemDetails,
   FetchPriceForLuckinsItems,
-  PriceForLuckinsItemsLoaded
+  PriceForLuckinsItemsLoaded,
+  CancelContentData
 } from './content-data.actions';
 import { map, switchMap, catchError, take } from 'rxjs/operators';
 import { ContentDataService } from '../services/content-data.service';
 import { of } from 'rxjs';
 @Injectable()
 export class ContentDataEffects {
-  @Effect()
-  loadContentData$ = this.actions$.pipe(
+  loadContentData$ = createEffect(() => this.actions$.pipe(
     ofType<LoadContentData | ClearContentData>(
       ContentDataActionTypes.LoadContentData,
       ContentDataActionTypes.ClearContentData
     ),
     switchMap(action =>
       action.type === ContentDataActionTypes.ClearContentData
-        ? of()
+        ? of(new CancelContentData())
         : this.contentDataService.getContentData(action.payload).pipe(
             take(1),
             map(data => {
@@ -39,17 +39,16 @@ export class ContentDataEffects {
             catchError(error => of(new ContentDataLoadError(error)))
           )
     )
-  );
+  ));
 
-  @Effect()
-  loadItemDetails$ = this.actions$.pipe(
+  loadItemDetails$ = createEffect(() => this.actions$.pipe(
     ofType<LoadItemDetails | CancelLoadItemDetails>(
       ContentDataActionTypes.LoadItemDetails,
       ContentDataActionTypes.CancelLoadItemDetails
     ),
     switchMap(action =>
       action.type === ContentDataActionTypes.CancelLoadItemDetails
-        ? of()
+        ? of(new CancelContentData())
         : this.contentDataService.getItemDetails(action.payload).pipe(
             take(1),
             map(data => {
@@ -58,26 +57,24 @@ export class ContentDataEffects {
             catchError(error => of(new ContentDataLoadError(error)))
           )
     )
-  );
+  ));
 
-  @Effect({ dispatch: false })
-  loadError$ = this.actions$.pipe(
+  loadError$ = createEffect(() => this.actions$.pipe(
     ofType(ContentDataActionTypes.ContentDataLoadError),
     map((action: ContentDataLoadError) => action.payload),
     tap(error => {
       this.contentDataService.setError(error);
     })
-  );
+  ), { dispatch:false });
 
-  @Effect()
-  loadDataSourceItems$ = this.actions$.pipe(
+  loadDataSourceItems$ = createEffect(() => this.actions$.pipe(
     ofType<LoadDataSourceItems | CancelLoadPaging>(
       ContentDataActionTypes.LoadDataSourceItems,
       ContentDataActionTypes.CancelLoadPaging
     ),
     switchMap(action =>
       action.type === ContentDataActionTypes.CancelLoadPaging
-        ? of()
+        ? of(new CancelContentData())
         : this.contentDataService.getDataSourceItems(action.payload).pipe(
             take(1),
             map(data => {
@@ -86,7 +83,7 @@ export class ContentDataEffects {
             catchError(error => of(new ContentDataLoadError(error)))
           )
     )
-  );
+  ));
 
   fetchPriceForLuckinsItems$ = createEffect(() =>
     this.actions$.pipe(

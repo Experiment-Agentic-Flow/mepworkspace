@@ -8,8 +8,12 @@ import Utilities from '../core/utilities';
 export default class KeyboardEvents {
   static bindKeyboardEvents() {
     let lastDownTarget: any;
-    const annotationCanvas = document.getElementById('annotation-canvas-container').getElementsByClassName('upper-canvas')[0] as HTMLElement;
-    const foregroundCanvas = document.getElementById('foreground-canvas-container').getElementsByClassName('upper-canvas')[0] as HTMLElement;
+    const annotationCanvas = document
+      .getElementById('annotation-canvas-container')
+      .getElementsByClassName('upper-canvas')[0] as HTMLElement;
+    const foregroundCanvas = document
+      .getElementById('foreground-canvas-container')
+      .getElementsByClassName('upper-canvas')[0] as HTMLElement;
 
     let pasteInProgres: boolean = false;
     let copyInProgres: boolean = false;
@@ -20,7 +24,7 @@ export default class KeyboardEvents {
 
     $(document).mousedown(function (e: any) {
       if (lastDownTarget) {
-        if (e.target.id !== 'addToRunClick') {
+        if (e.target.id !== 'addToRunMenuItem') {
           lastDownTarget = e.target;
         }
       } else {
