@@ -3,7 +3,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimatesComponent } from './estimates.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Router } from "@angular/router";
+import { ActivatedRoute, Router } from "@angular/router";
 import { EMPTY, of } from 'rxjs';
 import { Component, Input } from '@angular/core';
 import { By } from '@angular/platform-browser';
@@ -32,10 +32,17 @@ describe('EstimatesComponent', () => {
       fetchThumbNails(a) { }
     };
 
+    const activatedRouteMock = <any>{
+      paramMap: of({
+        get() { }
+      })
+    };
+
     const stateServiceStub = <any>{
       get isAuthenticated$() { return of(); },
-
+      selectedProjectId$: of(),
       featureFlagData$: EMPTY,
+      setProjectId(){}
     };
 
     TestBed.configureTestingModule({
@@ -46,6 +53,7 @@ describe('EstimatesComponent', () => {
         Store,
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: Router, useClass: MockRouter }
       ]
     })
@@ -154,5 +162,46 @@ describe('EstimatesComponent', () => {
       .map(e => e.injector.get(ViewEstimatesStubComponent))[0];
 
     expect(viewEstimateStub).toBeUndefined();
+  });
+
+  it('should call setProjectId with the projectId if the projectId is not null and not empty', () => {
+    const stateServiceStub = TestBed.inject(StateService);
+    const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
+    activatedRouteSub.paramMap = <any>of(
+      {
+        get(param) {
+          return 'test';
+        }
+      });
+
+    stateServiceStub.setProjectId = jasmine.createSpy('setProjectId');
+
+    const fixture = TestBed.createComponent(EstimatesComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    expect(component.projectId).toBe('test');
+    expect(stateServiceStub.setProjectId).toHaveBeenCalledWith('test');
+  });
+
+  it('should get the projectId from state and NOT call setProjectId if the projectId is not in the route', () => {
+    const stateServiceStub = TestBed.inject(StateService);
+    const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
+    activatedRouteSub.paramMap = <any>of(
+      {
+        get(param) {
+          return null;
+        }
+      });
+
+    stateServiceStub.setProjectId = jasmine.createSpy('setProjectId');
+    stateServiceStub.selectedProjectId$ = of('test');
+
+    const fixture = TestBed.createComponent(EstimatesComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    expect(component.projectId).toBe('test');
+    expect(stateServiceStub.setProjectId).not.toHaveBeenCalled();
   });
 });

@@ -78,4 +78,14 @@ describe('ProjectsFacade', () => {
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.deleteProject("123456"));
   });
+
+  it('selectProject should dispatch a selectProject action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(ProjectsFacade);
+
+    subject.selectProject("123456");
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.selectProject("123456"));
+  });
 });
