@@ -6,7 +6,7 @@ describe('Projects Selectors', () => {
     projects: ProjectsState
   };
 
-  const projectsArray = [{name: 'Project 1'}, {name: 'Project 2'}];
+  const projectsArray = <any>[{name: 'Project 1'}, {name: 'Project 2'}];
 
   beforeEach(() => {
     storeState = {
