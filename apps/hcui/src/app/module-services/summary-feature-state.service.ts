@@ -33,7 +33,6 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
   isContactsPanelVisible$: Observable<boolean>;
   isContactsSpinnerVisible$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
-  isFeatureWbs$: Observable<boolean>;
   isLuckinsPriceUpdateAvailable$: Observable<boolean>;
   isLuckinsPriceUpdateFailed$: Observable<boolean>;
   isLuckinsPriceUpdatePending$: Observable<boolean>;
@@ -77,7 +76,6 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = estimatesFacade.selectedEstimate$;
-    this.isFeatureWbs$ = licenseFacade.featureWBS$;
     this.luckinsDatePriceUpdateAvailable$ = luckinsFacade.datePriceUpdateAvailable$;
     this.isLuckinsPriceUpdateAvailable$ = luckinsFacade.isPriceUpdatesAvailable$;
     this.isLuckinsPriceUpdateSuccess$ = luckinsFacade.isPriceUpdateSuccess$;
