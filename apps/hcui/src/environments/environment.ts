@@ -59,6 +59,7 @@ export const environment: IEnvironment = {
     polygonWorkspaceTool: false,
     manualCountTool: false,
     lengthTool: false,
+    styles: false
   },
 
   get ampURI() {
