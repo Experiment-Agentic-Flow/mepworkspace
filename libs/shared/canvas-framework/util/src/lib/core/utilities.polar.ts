@@ -12,11 +12,21 @@ export class PolarUtils {
   /**
    * Returns pointer coordinates adjusted if polar mode is active.
    */
-  static getPointerOrPolarCoords(mouseEvent: Event, startX: number, startY: number, canvas = ActiveCanvas.foregroundCanvas) {
+  static getPointerOrPolarCoords(
+    mouseEvent: Event,
+    startX: number,
+    startY: number,
+    canvas = ActiveCanvas.foregroundCanvas
+  ) {
     const pointer = canvas.getPointer(mouseEvent);
 
+    return this.getPolarCoords(pointer, startX, startY);
+  }
+
+  static getPolarCoords(pointer: { x: number; y: number }, startX: number, startY: number) {
     let x: number;
     let y: number;
+
     if (this.isPolarActive()) {
       const points = Calculate.calculatePolarAngle(startX, startY, pointer.x, pointer.y);
       x = points.x2;

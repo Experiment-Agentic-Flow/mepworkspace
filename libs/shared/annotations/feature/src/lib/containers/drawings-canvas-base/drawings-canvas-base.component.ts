@@ -99,8 +99,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     return `${this.stateService.drawingsConvertURI}/convert`;
   }
 
-  tools: Array<CanvasCommand>;
-
   /*Canvas*/
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK }>();
   @Output() canvasAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
@@ -122,7 +120,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private scalesService: ScalesService
   ) {
-    this.tools = this.toolsService.getCanvasTools();
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
 
@@ -568,7 +565,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     const isLinked = Boolean(objects[0].takeoffId);
     if (isLinked) {
-      if (options?.runEnded || options?.isNew) {
+      if (options?.runEnded && options?.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
         this.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
         return;
