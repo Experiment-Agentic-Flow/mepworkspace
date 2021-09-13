@@ -2,7 +2,7 @@ import { combineLatest } from 'rxjs';
 import { ActivatedRouteSnapshot, Resolve, RouterStateSnapshot } from '@angular/router';
 import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
-import { filter, switchMap, take, withLatestFrom, switchMapTo } from 'rxjs/operators';
+import { filter, switchMap, take, switchMapTo } from 'rxjs/operators';
 import { Observable, merge, throwError, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';

@@ -6,6 +6,7 @@ import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { StateService } from '../application-services/state.service';
 import { WbsNodesResolverService } from './wbs-nodes-resolver.service';
 import { using } from 'jasmine-test-cases';
+import { Tier } from '@hcworkspace/data-models/estimate-models';
 
 describe('WbsNodesResolverService', () => {
   let actions$: Observable<any> = <any>{};
@@ -16,7 +17,7 @@ describe('WbsNodesResolverService', () => {
       get featureWBS$() {
         return;
       },
-      get regionIndustryReferenceTree$() {
+      get estimateReferenceTrees$() {
         return;
       },
       get customerForest$() {
@@ -45,17 +46,17 @@ describe('WbsNodesResolverService', () => {
   using
     .cases(
       [
-        <any>{ treeId: 'refTree', forestId: 'refForest', region: 'UK', industry: 'Electrical' },
+        <any>[{ treeId: 'refTree', forestId: 'refForest', region: 'UK', industry: 'Electrical' }],
         [{ forestId: 'customerForest', treeId: 'refTree', deletedNodes: true }],
         'customerForest',
       ],
       [
-        <any>{ treeId: 'refTree', forestId: 'refForest', region: 'UK', industry: 'Mechanical' },
+        <any>[{ treeId: 'refTree', forestId: 'refForest', region: 'UK', industry: 'Mechanical' }],
         [{ forestId: 'customerForest', treeId: 'refTree', deletedNodes: true }],
         'customerForest',
       ],
       [
-        <any>{ treeId: 'refTree', forestId: 'refForest', region: 'US', industry: 'Mechanical' },
+        <any>[{ treeId: 'refTree', forestId: 'refForest', region: 'US', industry: 'Mechanical', tier: Tier.Base }],
         [
           { forestId: 'customerForest', treeId: 'refTree', deletedNodes: true },
           { forestId: 'refForest', treeId: 'refTree', deletedNodes: false },
@@ -63,12 +64,12 @@ describe('WbsNodesResolverService', () => {
         'customerForest',
       ],
       [
-        <any>{ treeId: 'refTree', forestId: 'refForest', region: 'US', industry: 'Electrical' },
+        <any>[{ treeId: 'refTree', forestId: 'refForest', region: 'US', industry: 'Electrical' }],
         [{ forestId: 'customerForest', treeId: 'refTree', deletedNodes: true }],
         'customerForest',
       ],
       [
-        <any>{ treeId: 'refTree', forestId: 'refForest', region: 'CA', industry: 'Mechanical' },
+        <any>[{ treeId: 'refTree', forestId: 'refForest', region: 'CA', industry: 'Mechanical', tier: Tier.Base }],
         [
           { forestId: 'customerForest', treeId: 'refTree', deletedNodes: true },
           { forestId: 'refForest', treeId: 'refTree', deletedNodes: false },
@@ -76,18 +77,18 @@ describe('WbsNodesResolverService', () => {
         'customerForest',
       ],
       [
-        <any>{ treeId: 'refTree', forestId: 'refForest', region: 'CA', industry: 'Electrical' },
+        <any>[{ treeId: 'refTree', forestId: 'refForest', region: 'CA', industry: 'Electrical' }],
         [{ forestId: 'customerForest', treeId: 'refTree', deletedNodes: true }],
         'customerForest',
       ]
     )
     .it(
-      'should load nodes when featureWBS$ is true and regionIndustryReferenceTree$ and customerForest$ are defined',
-      (regionIndustryReferenceTree, expectedTreesInformation, customerForest) => {
+      'should load nodes when estimateReferenceTrees$ and customerForest$ are defined',
+      (estimateReferenceTrees, expectedTreesInformation, customerForest) => {
         const stateService: StateService = TestBed.inject(StateService);
         spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
         spyOnProperty(stateService, 'customerForest$').and.returnValue(of(customerForest));
-        spyOnProperty(stateService, 'regionIndustryReferenceTree$').and.returnValue(of(regionIndustryReferenceTree));
+        spyOnProperty(stateService, 'estimateReferenceTrees$').and.returnValue(of(estimateReferenceTrees));
         const spyOnLoadNodes = spyOn(stateService, 'loadNodes');
 
         const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
@@ -98,26 +99,15 @@ describe('WbsNodesResolverService', () => {
       }
     );
 
-  it('should not load nodes when featureWBS$ is false', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
-    spyOnProperty(stateService, 'customerForest$').and.returnValue(of('1244forest'));
-    spyOnProperty(stateService, 'regionIndustryReferenceTree$').and.returnValue(of(<any>{ treeId: '1244tree' }));
-    const spyOnLoadNodes = spyOn(stateService, 'loadNodes');
-
-    const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
-
-    subject.resolve(<any>{}, <any>{});
-
-    expect(spyOnLoadNodes).toHaveBeenCalledTimes(0);
-  });
-
   it('should emit true when the nodes are loaded successfuly', () => {
     const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
     spyOnProperty(stateService, 'customerForest$').and.returnValue(of('1244forest'));
-    spyOnProperty(stateService, 'regionIndustryReferenceTree$').and.returnValue(of(<any>{ treeId: '1244tree' }));
     spyOnProperty(stateService, 'nodesLoaded$').and.returnValue(of(true));
+
+    const estimateReferenceTrees = <any>[{ treeId: 'refTree', forestId: 'refForest', region: 'UK', industry: 'Mechanical' }];
+    spyOnProperty(stateService, 'estimateReferenceTrees$').and.returnValue(of(estimateReferenceTrees));
+
     const spyOnLoadNodes = spyOn(stateService, 'loadNodes').and.callFake(() => {});
 
     actions$ = hot('-a', { a: WbsActions.loadNodesSuccess });
@@ -133,7 +123,7 @@ describe('WbsNodesResolverService', () => {
     const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'featureWBS$').and.returnValue(hot('-a', { a: false }));
     spyOnProperty(stateService, 'customerForest$').and.returnValue(of(undefined));
-    spyOnProperty(stateService, 'regionIndustryReferenceTree$').and.returnValue(of(<any>{ treeId: undefined }));
+    spyOnProperty(stateService, 'estimateReferenceTrees$').and.returnValue(of(<any>{ treeId: undefined }));
     spyOnProperty(stateService, 'nodesLoaded$').and.returnValue(of(undefined));
     const spyOnLoadNodes = spyOn(stateService, 'loadNodes');
 
@@ -150,8 +140,11 @@ describe('WbsNodesResolverService', () => {
     const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
     spyOnProperty(stateService, 'customerForest$').and.returnValue(of('1244forest'));
-    spyOnProperty(stateService, 'regionIndustryReferenceTree$').and.returnValue(of(<any>{ treeId: '1244tree' }));
     spyOnProperty(stateService, 'nodesLoaded$').and.returnValue(of(true));
+
+    const estimateReferenceTrees = <any>[{ treeId: 'refTree', forestId: 'refForest', region: 'UK', industry: 'Mechanical' }];
+    spyOnProperty(stateService, 'estimateReferenceTrees$').and.returnValue(of(estimateReferenceTrees));
+
     const spyOnLoadNodes = spyOn(stateService, 'loadNodes').and.callFake(() => {});
 
     actions$ = hot('a', { a: WbsActions.loadNodesError });

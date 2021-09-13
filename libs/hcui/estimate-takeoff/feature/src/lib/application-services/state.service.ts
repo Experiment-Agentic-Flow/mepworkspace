@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { ContentProvider, DiscriminatorIndustry, Region, WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { ContentProvider, DiscriminatorIndustry, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 
