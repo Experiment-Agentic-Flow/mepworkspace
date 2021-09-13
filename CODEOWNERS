@@ -38,7 +38,9 @@ apps/livecount-e2e/            @@QAPanthersGroup
 apps/hcui/                                                        @@EstimationGroup
 apps/hcui/src/app/+state/                                         @@Quantum
 apps/livecount/                                                   @@Panthers
-canvaslib/                                                        @@Panthers @@Phoenix william_thomas@trimble.com
+
+assets/estimation/                                                @@EstimationGroup
+
 libs/application-settings/                                        @@Quantum @@Phoenix
 libs/canvas/                                                      @@Panthers @@Phoenix william_thomas@trimble.com
 libs/content-data/                                                @@EstimationGroup
