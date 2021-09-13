@@ -1,3 +1,4 @@
+import { combineLatest } from 'rxjs';
 import { ActivatedRouteSnapshot, Resolve, RouterStateSnapshot } from '@angular/router';
 import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
@@ -13,40 +14,39 @@ import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 })
 export class WbsNodesResolverService implements Resolve<boolean> {
   wbsReferenceData: WbsReferenceData[];
-  constructor(private stateService: StateService, private actions$: Actions) {
-  }
+  constructor(private stateService: StateService, private actions$: Actions) {}
 
   resolve(_route: ActivatedRouteSnapshot, _state: RouterStateSnapshot): Observable<boolean> {
-
-    this.stateService.featureWBS$
+    combineLatest([this.stateService.estimateReferenceTrees$, this.stateService.customerForest$])
       .pipe(
-        filter((isWbsFeature) => isWbsFeature),
-        withLatestFrom(this.stateService.estimateReferenceTrees$, this.stateService.customerForest$),
-        take(1)
+        take(1),
+        filter(
+          ([estimateReferenceTrees, customerForest]) => estimateReferenceTrees.length > 0 && customerForest != null
+        )
       )
-      .subscribe(([_, estimateTrees, customerForest]) => {
+      .subscribe(([estimateTrees, customerForest]) => {
         const treeInformationList: { forestId: string; treeId: string; deletedNodes: boolean }[] = [];
-        if (customerForest != null) {
-          estimateTrees.map((estimateTree) => {
-            treeInformationList.push({
-              forestId: customerForest,
-              treeId: estimateTree.treeId,
-              deletedNodes: true,
-            });
-
-            if ( estimateTree.tier === Tier.Base &&
-              (estimateTree.region === 'US' || estimateTree.region === 'CA') &&
-              estimateTree.industry === DiscriminatorIndustry.Mechanical
-            ) {
-              treeInformationList.push({
-                forestId: estimateTree.forestId,
-                treeId: estimateTree.treeId,
-                deletedNodes: false,
-              });
-            }
+        estimateTrees.map((estimateTree) => {
+          treeInformationList.push({
+            forestId: customerForest,
+            treeId: estimateTree.treeId,
+            deletedNodes: true,
           });
-          return this.stateService.loadNodes(treeInformationList);
-        }
+
+          //add the default treeInformation only for the customers with Tier Base
+          if (
+            estimateTree.tier === Tier.Base &&
+            (estimateTree.region === 'US' || estimateTree.region === 'CA') &&
+            estimateTree.industry === DiscriminatorIndustry.Mechanical
+          ) {
+            treeInformationList.push({
+              forestId: estimateTree.forestId,
+              treeId: estimateTree.treeId,
+              deletedNodes: false,
+            });
+          }
+        });
+        return this.stateService.loadNodes(treeInformationList);
       });
 
     const wbsFeatureFlagNotRequired$ = this.stateService.featureWBS$.pipe(

@@ -1,9 +1,9 @@
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { map, takeWhile, filter, withLatestFrom, switchMap } from 'rxjs/operators';
+import { map, takeWhile, filter, withLatestFrom } from 'rxjs/operators';
 import {
   ContentProvider,
   DiscriminatorIndustry,
@@ -86,7 +86,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.deletedWbsNodes$ = this.wbsFacade.deletedWbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
-
+    
     this.estimateReferenceTrees$ = this.licenseFacade.featureWBS$.pipe(
       filter((isWbsFeatureFlag) => isWbsFeatureFlag),
       withLatestFrom(
@@ -94,8 +94,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
         this.wbsFacade.allWbsReferenceData$
       ),
       takeWhile(() => this.alive),
-      switchMap(([_, estimateWbsTreeList, allWbsReferenceData]) => {
-        return of(allWbsReferenceData.filter(wbsReferenceData => estimateWbsTreeList.find(tree => tree.id === wbsReferenceData.treeId)));
+      map(([_, estimateWbsTreeList, allWbsReferenceData]) => {
+        //return all reference data according to the tree ids from estimateWbsTreeList
+        return allWbsReferenceData.filter(wbsReferenceData => estimateWbsTreeList.find(tree => tree.id === wbsReferenceData.treeId));
       })
     );
     
