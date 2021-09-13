@@ -15,9 +15,6 @@ describe('CloseoutStateService', () => {
       },
     };
     const licenseFacadeStub: LicenseFacade = <any>{
-      get featureWBS$() {
-        return EMPTY;
-      },
       get featureNewApplicationNavigation$() {
         return EMPTY;
       },
@@ -71,17 +68,6 @@ describe('CloseoutStateService', () => {
     subject.exportEstimate(estimate);
 
     expect(exportSpy).toHaveBeenCalled();
-  });
-
-  it('should set featureWbs$ to value of featureWBS$ from the LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureWBS$').and.returnValue(of(true));
-
-    const emits = [];
-    const subject = TestBed.inject(CloseoutStateApiService);
-    subject.featureWbs$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual(true);
   });
 
   it('should set allEstimates$ to value of allEstimates$ from the estimateFacade', () => {

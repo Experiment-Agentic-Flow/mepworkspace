@@ -39,12 +39,12 @@ export const initialState: OrchestrationState = {
       flag: 'TruEst_LC_Settings',
       action: SymbolPointsAction.loadSelectedSymbolPointIds(),
       isExecuted: false,
-    }, 
+    },
     {
       flag: 'TruEst_LC_Settings',
       action: ScalesAction.loadScales(),
       isExecuted: false,
-    },    
+    },
     {
       flag: 'TruEst_MCAA_Labor',
       action: MccaActions.authenticateMcaaTokenOnLogin(),
@@ -53,11 +53,6 @@ export const initialState: OrchestrationState = {
     {
       flag: 'TruEst_NewTakeoff',
       action: annotationsActions.loadAnnotationsTemplate(),
-      isExecuted: false,
-    },
-    {
-      flag: 'TruEst_Dev_BaseWBS',
-      action: WbsActions.loadWbsReferenceData(),
       isExecuted: false,
     },
     {

@@ -18,9 +18,6 @@ describe('EstimateTakeoffStateService', () => {
     },
   };
   const licenseFacadeStub = <any>{
-    get featureWBS$() {
-      return EMPTY;
-    },
     get featureProWBS$() {
       return of(false);
     },
@@ -109,9 +106,8 @@ describe('EstimateTakeoffStateService', () => {
   );
 
   describe('regionIndustryReferenceTree$', () => {
-    it('should set regionIndustryReferenceTree$ with the object returned from wbsTreeList selector when featureWBS$ is true', () => {
+    it('should set regionIndustryReferenceTree$ with the object returned from wbsTreeList selector', () => {
       const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureWBS$').and.returnValue(of(true));
 
       const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       spyOnProperty(estimateFacade, 'selectedEstimateRegion$').and.returnValue(of('UK'));
