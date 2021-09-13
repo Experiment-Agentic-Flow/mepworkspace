@@ -30,7 +30,7 @@ import {
   QueryUploadedDrawingsSuccess,
   EditDrawingStatus,
   EditDrawingStatusError,
-  getDrawingsWithAnnotationsSuccess
+  GetDrawingsWithAnnotationsSuccess
 } from './drawings.actions';
 import {
   DrawingsState,
@@ -688,7 +688,7 @@ describe('Drawings Reducer', () => {
     it('should set drawingsWithAnnotations in state if getDrawingsWithAnnotationsSuccess action is executed', () => {
       const mockdrawingsWithAnnotations: string[] = ['1', '2'];
 
-      const action = new getDrawingsWithAnnotationsSuccess(mockdrawingsWithAnnotations);
+      const action = new GetDrawingsWithAnnotationsSuccess(mockdrawingsWithAnnotations);
       const result: DrawingsState = drawingsReducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.drawingsWithAnnotations).toEqual(mockdrawingsWithAnnotations);
