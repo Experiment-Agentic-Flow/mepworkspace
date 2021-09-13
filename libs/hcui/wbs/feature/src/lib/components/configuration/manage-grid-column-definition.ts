@@ -20,6 +20,7 @@ export class ManageGridColumnDefinition {
  tagName = createColumnOptions({
     dataField: 'nodeName',
     cssClass: 'read-only-cell',
+    sortOrder: 'asc',
     caption: this.translocoService.translate('workBreakdownStructure.tagName'),
     allowEditing: false,
   });
@@ -31,6 +32,7 @@ export class ManageGridColumnDefinition {
     allowGrouping: true,
     groupIndex: 0,
     calculateDisplayValue: this.getTreeName.bind(this),
+    sortOrder: 'asc',
     customGroupCellTemplate: {
       templateName: 'customGroupCellTemplate',
       component: ManageExtendedGroupingCellTemplateComponent,
@@ -40,5 +42,4 @@ export class ManageGridColumnDefinition {
   getTreeName(value) {
     return this.wbsTreeList.find((tree) => tree.id === value.treeId)?.name;
   }
-
 }
