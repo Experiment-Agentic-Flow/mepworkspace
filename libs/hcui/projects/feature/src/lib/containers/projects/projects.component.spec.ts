@@ -12,10 +12,15 @@ import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-a
 import { StateService } from '../../application-services/state.service';
 import { ProjectModel } from '@hcworkspace/hcui/projects/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { Router } from '@angular/router';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
   let fixture: ComponentFixture<ProjectsComponent>;
+
+  const router: Router = <any>{
+    navigateByUrl() { }
+  };
 
   const allUserProjects = [
     {
@@ -142,6 +147,7 @@ describe('ProjectsComponent', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: Router, useFactory: () => router },
         { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
       ],
     }).compileComponents();
@@ -272,10 +278,10 @@ describe('ProjectsComponent', () => {
       component.isManageProjectPopUpVisible = false;
       component.selectedProject = <any>"123456";
       const deleteSpy = spyOn(component, 'deleteProject').and.returnValue();
-      
+
       const item = component.gridOptions.toolbarOptions.items.find(x => x.template === 'deleteAction');
       item.itemClicked('test');
-      
+
       expect(deleteSpy).toHaveBeenCalledWith("123456");
     });
   });
@@ -304,7 +310,7 @@ describe('ProjectsComponent', () => {
       const deleteSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({afterClosed$: of(false)});
 
       component.deleteProject(<any>"123456");
-     
+
       await fixture.whenStable();
 
       expect(deleteSpy).toHaveBeenCalled();
@@ -332,13 +338,13 @@ describe('ProjectsComponent', () => {
       component.isDataLoaded = true;
 
       component.deleteProject(<any>{id: "123456"});
-     
+
       await fixture.whenStable();
 
       expect(projectsFacadeSpy).not.toHaveBeenCalled();
       expect(component.isDataLoaded).toEqual(true);
     });
-   
+
   });
 
 
@@ -432,7 +438,7 @@ describe('ProjectsComponent', () => {
 
     it('should not set hasProjects to true if projects does not have a length greater than 0 and set isDataLoaded to true and call clear selectedItem', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      spyOnProperty(projectsFacade, "allUserProjects$").and.returnValue(of([]));     
+      spyOnProperty(projectsFacade, "allUserProjects$").and.returnValue(of([]));
       const clearSpy = spyOn(component, 'clearSelectedItem').and.returnValue();
       component.hasProjects = false;
       component.isDataLoaded = false;
@@ -466,7 +472,7 @@ describe('ProjectsComponent', () => {
 
       fixture.detectChanges();
       component.ngOnInit();
-     
+
       expect(component.isDataLoaded).toEqual(true);
     });
   });
@@ -489,6 +495,25 @@ describe('ProjectsComponent', () => {
       expect(component.toolbarItemDisabled$.value).toEqual(true);
       expect(gridSpy).toHaveBeenCalled();
       expect(component.selectedProject).toBeUndefined();
+    });
+  });
+
+  describe('onRowDblClick', () => {
+    it('should call selectProject on the projectsFacade and navigate to estimates/{projectId}', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectProject = jasmine.createSpy('selectProject');
+
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      const routerStub = <Router>TestBed.inject(Router);
+      const routeSpy = spyOn(routerStub, 'navigateByUrl');
+      const expected = "test";
+      const fakeEvent = { data: { id: expected } };
+
+      component.onRowDblClick(fakeEvent);
+
+      expect(projectsFacade.selectProject).toHaveBeenCalledWith(expected);
+      expect(routeSpy).toHaveBeenCalledWith(`/estimates/${expected}`);
     });
   });
 
