@@ -31,7 +31,6 @@ export class ManageProjectComponent implements OnInit {
       startDate: [],
       endDate: [],
       projectUsers: []
-      
     });
   }
 
@@ -65,11 +64,12 @@ export class ManageProjectComponent implements OnInit {
     }
 
     this.projectsFacade.projectStatus$
-    .pipe(filter((status) => status === ProjectStatus.CreateProjectSuccess || status === ProjectStatus.EditProjectSuccess ))
-    .subscribe((_) => {
-      this.isFormSubmitted = false;
+    .subscribe((status)  => {
+      if (status === ProjectStatus.CreateProjectSuccess || status === ProjectStatus.EditProjectSuccess){
+        this.isFormSubmitted = false;
+        this.closePopUp();
+      }
       this.showSpinner = false;
-      this.closePopUp();
     });
   }
 
