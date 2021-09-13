@@ -8,11 +8,10 @@ export class CopyPasteHelper {
   }
     AnnotationHelper: AnnotationHelper;
 
-
-  public async CopyControlShortcutKey(copyShortcutKey) {
+  public async CopyPasteControlShortcutKey(ShortcutKey) {
         await browser.actions()
             .keyDown(protractor.Key.CONTROL)
-            .sendKeys(copyShortcutKey)
+            .sendKeys(ShortcutKey)
             .perform();
         browser.actions()
             .perform().then(() => browser.actions()
@@ -20,25 +19,9 @@ export class CopyPasteHelper {
             .perform());
     };
 
-    public async PasteControlShortcutKey(pasteShortcutKey) {
-        await browser.actions()
-            .keyDown(protractor.Key.CONTROL)
-            .sendKeys(pasteShortcutKey)
-            .perform();
-        browser.actions()
-            .perform().then(() => browser.actions()
-            .keyUp(protractor.Key.CONTROL)
-            .perform());
-    };
-
-    public async CopyAtLocationShortcutKey(xCopy, yCopy, copyShortcutKey) {
+    public async CopyPasteAtLocationShortcutKey(xCopy, yCopy, ShortcutKey) {
         await this.AnnotationHelper.moveMouseToXYCoordLeftClick(xCopy, yCopy);
-        await this.CopyControlShortcutKey(copyShortcutKey);
-    };
-
-    public async PasteAtLocationShortcutKey(xPaste, yPaste, pasteShortcutKey) {
-        await this.AnnotationHelper.moveMouseToXYCoordLeftClick(xPaste, yPaste);
-        await this.PasteControlShortcutKey(pasteShortcutKey);
+        await this.CopyPasteControlShortcutKey(ShortcutKey);
     };
 
 } // end CopyPasteHelper
