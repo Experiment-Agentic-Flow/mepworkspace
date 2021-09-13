@@ -3,12 +3,13 @@
 .projects-view-container {
   margin: 0 -24px;
   background-color: #fff;
-  padding: 0 16px 16px;
+  overflow: hidden;
   height: 100%;
 }
 
-:host ::ng-deep #mepGrid .dx-datagrid-header-panel .dx-toolbar {
-  padding: 16px 0px !important;
+:host ::ng-deep #projectsActionToolBar .dx-toolbar,
+:host ::ng-deep #projectsListsGrid #mepGrid .dx-datagrid-header-panel .dx-toolbar {
+  padding-right: 14px;
 }
 
 .hidden {

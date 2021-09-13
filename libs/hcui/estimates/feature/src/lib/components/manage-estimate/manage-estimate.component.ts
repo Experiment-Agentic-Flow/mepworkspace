@@ -1,7 +1,12 @@
-import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { Currency } from '@hcworkspace/utils-common';
-import { DiscriminatorIndustry, Region, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import {
+  ContentLanguage,
+  DiscriminatorIndustry,
+  Region,
+  WorkBreakdownTree,
+} from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
@@ -43,11 +48,13 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   industry: DiscriminatorIndustry;
   region: Region;
   currentLaborUnit: LaborUnits;
-  selectedMeasuringUnit: string;
+  currentMeasuringUnit: string;
   isMechanicalNA: boolean;
-  isOnSubmit: boolean;
+  isOnSubmit = false;
   estimateWbsTreeList: WorkBreakdownTree[] = [];
   isSpinnerVisible$: Observable<boolean>;
+  contentLanguages: { type: string; name: any }[];
+  currentContentLanguageName: string;
   isMCAAValid: boolean;
   isAlive: boolean;
 
@@ -76,6 +83,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       });
     });
     this.isSpinnerVisible$ = this.estimateFacade.isSpinnerVisible$;
+    this.estimateFacade.isActionResultSuccessfull$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((isActionResultSuccessfull) => {
+        this.isPopUpVisible = isActionResultSuccessfull ? false : true;
+      });
     this.mcaaAuthDetails$ = this.estimateStateService.mcaaAuthDetails$;
     this.isFeatureMCAALabour$ = this.estimateStateService.featureMCAALabor$;
 
@@ -95,20 +107,18 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.estimateForm = this.formBuilder.group({
-      id: [],
-      estimateName: ['', [this.whitespaceValidator]],
-      estimateId: [],
-      status: [],
-      submitDate: [],
-      laborUnits: [],
-      measurementUnits: [],
-    });
+    this.buildForm();
 
     this.statuses = Object.entries(this.translocoService.translateObject('status')).map(([key, value]) => ({
       type: key,
       name: value,
     }));
+    this.contentLanguages = Object.entries(this.translocoService.translateObject('estimates.contentLanguageTypes')).map(
+      ([key, value]) => ({
+        type: key,
+        name: value,
+      })
+    );
 
     this.isMechanicalNA = this.industry === DiscriminatorIndustry.Mechanical && !this.isCHLicense && !this.isUkLicense;
 
@@ -117,6 +127,24 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.isAlive = false;
+  }
+
+  buildForm() {
+    this.estimateForm = this.formBuilder.group({
+      id: [],
+      estimateName: ['', [this.whitespaceValidator]],
+      estimateId: [],
+      status: [],
+      submitDate: [],
+      laborUnits: [],
+      measurementUnits: [],
+      contentLanguageSelector: [null],
+    });
+    if (this.isCHLicense) {
+      const contentLanguageControl = this.estimateForm.get('contentLanguageSelector');
+      contentLanguageControl.setValidators([Validators.required]);
+      contentLanguageControl.updateValueAndValidity();
+    }
   }
 
   closePopUp() {
@@ -133,7 +161,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   setDefaultValues() {
-    this.selectedMeasuringUnit =
+    this.currentMeasuringUnit =
       this.isUkLicense || this.isCHLicense
         ? this.getEnumKeyAsString(MeasurementSystem.MetricScale)
         : this.getEnumKeyAsString(MeasurementSystem.UsScale);
@@ -145,7 +173,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     } else {
       this.currentLaborUnit = this.isMechanicalNA ? LaborUnits.MCAALabor : LaborUnits.TrimbleLabor;
     }
-    this.estimateForm.get('measurementUnits').setValue(this.selectedMeasuringUnit);
+    this.setControlValue('measurementUnits', this.currentMeasuringUnit);
+    this.setControlValue('contentLanguageSelector', null);
   }
 
   onShowing() {
@@ -162,12 +191,12 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateNameInput.nativeElement.focus();
   }
 
-  public get estimateNameControl() {
-    return this.estimateForm.get('estimateName');
+  public get showWarningForInvalidEstimateName() {
+    return this.estimateForm.get('estimateName').invalid && this.isOnSubmit;
   }
 
-  public get showWarningForInvalidEstimateName() {
-    return this.estimateNameControl.invalid && this.isOnSubmit;
+  public get showWarningForInvalidContentLanguage() {
+    return this.isCHLicense && this.getControlValue('contentLanguageSelector') == null && this.isOnSubmit;
   }
 
   public get showWarningForInvalidMCAAToken() {
@@ -183,30 +212,53 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   mapFormFieldsToViewModel() {
-    this.estimateViewModel.name = this.getControlValue('estimateName');
-    this.estimateViewModel.estimateid = this.getControlValue('estimateId');
+    this.estimateViewModel.name = this.trimString(this.getControlValue('estimateName'));
+    this.estimateViewModel.estimateid = this.trimString(this.getControlValue('estimateId'));
     this.estimateViewModel.laborUnits = this.currentLaborUnit;
     this.estimateViewModel.mcaaLaborChosen = this.currentLaborUnit === LaborUnits.MCAALabor;
     this.estimateViewModel.currency = this.getCurrencyBasedOnLabor(this.currentLaborUnit);
     this.estimateViewModel.status = this.currentStatus.type as estimateStatus;
     this.estimateViewModel.measurementSystem = MeasurementSystem[this.getControlValue('measurementUnits')];
-    this.estimateViewModel.dueDate = this.estimateForm.get('submitDate').value;
+    this.estimateViewModel.dueDate = this.getControlValue('submitDate');
     this.estimateViewModel.version = 2;
     this.estimateViewModel.workBreakdownTreeList = this.estimateWbsTreeList;
+    if (this.isNewEstimate) {
+      this.setCompanySettingsDetailsToViewModel();
+      if (this.isCHLicense) {
+        this.estimateViewModel.contentLanguage = ContentLanguage[this.getControlValue('contentLanguageSelector').type];
+      }
+    }
+  }
+
+  setCompanySettingsDetailsToViewModel() {
+    this.estimateViewModel.industry = this.industry;
+    this.estimateViewModel.region = this.region;
   }
 
   mapViewModelToFormFields() {
-    this.estimateForm.get('estimateName').setValue(this.estimateViewModel.name);
-    this.estimateForm.get('estimateId').setValue(this.estimateViewModel.estimateid);
+    this.setControlValue('estimateName', this.estimateViewModel.name);
+    this.setControlValue('estimateId', this.estimateViewModel.estimateid);
     this.currentStatus = this.statuses.filter(
       (status) => status.type.localeCompare(this.estimateViewModel.status, undefined, { sensitivity: 'accent' }) === 0
     )[0];
-    this.estimateForm.get('submitDate').setValue(this.estimateViewModel.dueDate);
+    this.setControlValue('submitDate', this.estimateViewModel.dueDate);
     this.currentLaborUnit = this.estimateViewModel.laborUnits as LaborUnits;
-    this.selectedMeasuringUnit = this.MeasurementSystemKeys.filter(
+    this.currentMeasuringUnit = this.MeasurementSystemKeys.filter(
       (key) => MeasurementSystem[key] === this.estimateViewModel.measurementSystem
     )[0];
-    this.estimateForm.get('measurementUnits').setValue(this.selectedMeasuringUnit);
+    this.setControlValue('measurementUnits', this.currentMeasuringUnit);
+    if (this.isCHLicense) {
+      const currentContentLanguageType = Object.keys(ContentLanguage)[
+        Object.values(ContentLanguage).indexOf(this.estimateViewModel.contentLanguage as ContentLanguage)
+      ];
+      this.currentContentLanguageName = this.translocoService.translate(
+        `estimates.contentLanguageTypes.${currentContentLanguageType}`
+      );
+      this.setControlValue('contentLanguageSelector', {
+        type: currentContentLanguageType,
+        name: this.currentContentLanguageName,
+      });
+    }
   }
 
   getCurrencyBasedOnLabor(labor: LaborUnits) {
@@ -219,10 +271,14 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         return Currency.USD;
     }
   }
-
+  trimString(input: string): string {
+    return input ? input.trim() : '';
+  }
   getControlValue(controlName: string): any {
-    const value = this.estimateForm.get(controlName).value;
-    return value ? value.trim() : '';
+    return this.estimateForm.get(controlName).value;
+  }
+  setControlValue(controlName: string, value: any) {
+    this.estimateForm.get(controlName).setValue(value);
   }
 
   onSubmit(): void {
@@ -232,17 +288,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
     this.mapFormFieldsToViewModel();
     if (this.isNewEstimate) {
-      this.setCompanySettingsDetailsToViewModel();
       this.estimateFacade.createEstimate(this.estimateViewModel);
     } else {
       this.estimateFacade.editEstimate(this.estimateViewModel);
-      this.estimateFacade.isEditSuccessfull$.subscribe((isEditSuccessfull) => {
-        if (isEditSuccessfull) {
-          this.isPopUpVisible = false;
-        } else {
-          this.isPopUpVisible = true;
-        }
-      });
     }
   }
 

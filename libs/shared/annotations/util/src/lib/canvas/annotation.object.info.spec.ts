@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { AnnotationsConstants } from '../config/annotation-constants';
 import { AnnotationObjectInfo } from './annotation.object.info';
 
 describe('AnnotationObjectInfo', () => {
@@ -60,6 +61,26 @@ describe('AnnotationObjectInfo', () => {
         const testObject = { groupType: testCase.type };
 
         const result = AnnotationObjectInfo.isWorkspace(testObject);
+
+        expect(result).toBe(testCase.expected);
+      })
+    );
+  });
+
+  describe('supportAddToRun()', () => {
+    [
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.pointGroup },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.searchResults },
+
+      { expected: false, groupType: null },
+      { expected: false, groupType: undefined },
+      { expected: false, groupType: '' },
+    ].forEach((testCase) =>
+      it(`should return ${testCase.expected} for object's groupType: ${testCase.groupType}`, function () {
+        const testObject = { groupType: testCase.groupType };
+
+        const result = AnnotationObjectInfo.supportAddToRun(testObject);
 
         expect(result).toBe(testCase.expected);
       })
