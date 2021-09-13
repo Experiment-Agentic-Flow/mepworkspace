@@ -85,7 +85,7 @@ export class DrawingsEffects {
           });
           if (action.type === DrawingsActionTypes.LoadDrawings) {
             return new DrawingsLoaded(data);
-          } else if (action.type === DrawingsActionTypes.RefreshDrawings) {
+          } else {
             return new RefreshDrawingsSuccess(data);
           }
         }),
