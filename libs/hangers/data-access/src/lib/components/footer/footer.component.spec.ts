@@ -12,6 +12,7 @@ import {
   getSpinnerLabel,
   getSpinnerVisible,
   getValidSelection,
+  getWarningVisible,
 } from '../../+state/hangers.selectors';
 import { FooterComponent } from './footer.component';
 import { DotNetRequestMessageService } from 'web-browser-bridge';
@@ -61,6 +62,7 @@ const mockedState = {
   distributionPreferences: { equalDistances: false, distanceFromFitting: 0, tableId: '1' },
   spinnerLabel: '',
   spinnerVisible: false,
+  warningVisible: false,
 };
 
 describe('FooterComponent', () => {
@@ -101,6 +103,7 @@ describe('FooterComponent', () => {
     store.overrideSelector(getValidSelection, true);
     store.overrideSelector(getSpinnerLabel, 'dummy');
     store.overrideSelector(getSpinnerVisible, false);
+    store.overrideSelector(getWarningVisible, false);
     store.overrideSelector(getDistributionPreferences, <DistributionPreferences>{
       distanceFromFitting: 100,
       equalDistances: true,
@@ -147,6 +150,24 @@ describe('FooterComponent', () => {
     fixture.detectChanges();
 
     expect(component.spinnerVisible).toEqual(false)
+  });
+
+  it('should change spinner visibility to false', () => {
+    component.warningVisible = true;
+    
+    store.setState({
+      ...mockedState,
+      warningVisible: undefined
+    });
+    
+    store.overrideSelector(getWarningVisible, undefined);
+
+    store.refreshState();
+
+
+    fixture.detectChanges();
+
+    expect(component.warningVisible).toEqual(false)
   });
 
   it('should send cancel command', () => {
