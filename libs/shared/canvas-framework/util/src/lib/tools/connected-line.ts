@@ -18,6 +18,7 @@ import { PolarUtils } from '../core/utilities.polar';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { UncountUtils } from '../core/utilities.uncount';
 import { AnnotationTool } from './tool.annotation';
+import { CursorEventsProcessor } from '../events/cursor-events.processor';
 
 /** ConnectedLine Tool
  *  Tool to draw a 'run' a set of circles with this.lines connecting them
@@ -45,6 +46,10 @@ export default class ConnectedLineTool extends AnnotationTool {
   private lineWithoutLength = false;
   private readonly objectsToSave: any[] = [];
   private runStarted = false;
+
+  constructor(private cursorEventProcesor: CursorEventsProcessor) {
+    super();
+  }
 
   isActive() {
     return ActiveTool.tool && AnnotationsConstants.GROUP_TYPE.connectedLine === ActiveTool.tool.name;
@@ -217,88 +222,7 @@ export default class ConnectedLineTool extends AnnotationTool {
   }
 
   onMouseMove(event) {
-    if (ActiveTool.tool.isAddition) {
-      // might not be the best place for this
-      // check to see if the addition has started, create the first line, update the last circle with first line
-      // start run
-      if (this.lineInProgress === null) {
-        this.runStarted = true;
-        this.options.groupId = ActiveTool.tool.groupId;
-        let group = Selector.getObjectGroup(this.options.groupId);
-        group = _.sortBy(group, 'ordinal');
-        const lastCircle = _.last(group);
-        const lastLine = group[group.length - 2];
-        const startPoints = [lastCircle.left, lastCircle.top, lastCircle.left, lastCircle.top];
-        this.options.ordinal = lastCircle.ordinal + 1;
-        this.options.fill = lastCircle.baseFill;
-        this.options.baseFill = lastCircle.baseFill;
-        this.options.baseStroke = lastLine.baseStroke;
-        this.options.baseVertexStroke = lastCircle.baseVertexStroke;
-        this.options.baseStrokeDashArray = lastLine.baseStrokeDashArray;
-        this.options.styleId = lastLine.styleId;
-        this.options.stroke = lastLine.baseStroke;
-        this.options.vertexStroke = lastCircle.baseVertexStroke;
-        this.options.radius = lastCircle.radius;
-        this.options.strokeDashArray = lastLine.baseStrokeDashArray;
-        this.options.strokeWidth = lastLine.strokeWidth;
-        this.options.takeoffId = lastCircle.takeoffId;
-        this.options.takeoffItem = lastCircle.takeoffItem;
-        this.options.detailScaleMultiplier = lastCircle.detailScaleMultiplier;
-        this.options.workspaceId = lastCircle.workspaceId;
-        this.options.isIsometric = ActiveCanvas.isIsoMode;
-        this.options.jobId = lastCircle.jobId;
-        this.options.jobName = lastCircle.jobName;
-        this.options.elevation = lastCircle.elevation;
-        this.additionStarts = group.length;
-        this.checkedDetailScale = true;
-        this.options.counted = true;
-
-        this.lineInProgress = ObjectFactory.buildLine(this.options, startPoints);
-        const lengthText = Decoration.drawLengthText('', { groupType: this.options.groupType });
-        Decoration.attach(this.lineInProgress, lengthText, false);
-        this.lines.push(this.lineInProgress);
-        this.canvas.add(this.lineInProgress);
-
-        const connection: ObjectConnection[] = [{ attach: 'start', line: this.lineInProgress }];
-        Connection.connect(lastCircle, connection);
-
-        for (let i = 0; i < group.length - 1; i++) {
-          this.objectsToSave.push(group[i]);
-        }
-        this.objectsToSave.push(lastCircle);
-      }
-    }
-
-    if (!this.runStarted) {
-      return;
-    }
-
-    if (this.lineInProgress.decorations) {
-      this.lineInProgress.showDecorations(false);
-    }
-
-    this.redrawLine(event);
-
-    if (DisconnectUtils.isDisconnectActive()) {
-      this.lineInProgress.counted = false;
-      this.lineInProgress.length = 0;
-    } else {
-      this.lineInProgress.counted = true;
-    }
-
-    Utilities.setObjectSpecialStyle(this.lineInProgress);
-
-    const lineLengths = Calculate.getScaledLineLengths(this.lineInProgress);
-    this.lineInProgress.length = lineLengths.length;
-    this.lineInProgress.rawLength = lineLengths.rawLength;
-
-    if (this.lineInProgress.decorations) {
-      this.lineInProgress.updateDecorations(true);
-      this.lineInProgress.showDecorations(true);
-    }
-    this.lineInProgress.setCoords();
-    this.lineInProgress.visible = true;
-    this.canvas.requestRenderAll();
+    this.moveToPointer(this.canvas.getPointer(event));
   }
 
   onKeyDown(e) {
@@ -507,7 +431,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       Utilities.setObjectsSelectionBehavior(this.objectsToSave);
 
       DataSerializer.saveObjects([...this.objectsToSave], {
-        isNew: true,
+        isNew: !Boolean(ActiveTool.tool.isAddition),
         unCount: false,
         notify: args.notify,
         context: null,
@@ -557,28 +481,21 @@ export default class ConnectedLineTool extends AnnotationTool {
   }
 
   undo() {
-    //remove working line
-    ObjectUtils.destroy(this.lineInProgress);
+    if (this.lines.length < 2) {
+      this.cancelRun(Boolean(ActiveTool.tool.takeoffId));
+      return;
+    }
 
-    //remove last circle and last saved line
+    //remove working line
+    this.removeLineInProgress();
+
+    //remove last circle
     const lastCircle = this.objectsToSave.pop();
     ObjectUtils.destroy(lastCircle);
 
-    const lastLine = this.objectsToSave.pop();
-    ObjectUtils.destroy(lastLine);
+    this.lineInProgress = this.objectsToSave.pop();
 
-    //set working line to last saved line
-    if (this.objectsToSave.length > 1) {
-      this.lineInProgress = this.objectsToSave[this.objectsToSave.length - 1].connections[1].line;
-    } else if (this.objectsToSave.length === 1) {
-      this.lineInProgress = this.objectsToSave[this.objectsToSave.length - 1].connections[0].line;
-    }
     this.options.ordinal = this.options.ordinal - 2;
-    this.canvas.add(this.lineInProgress);
-
-    if (this.lineInProgress.decorations) {
-      this.lineInProgress.showDecorations(false);
-    }
 
     this.canvas.requestRenderAll();
     ActiveRun.run = this.objectsToSave;
@@ -588,6 +505,11 @@ export default class ConnectedLineTool extends AnnotationTool {
       type: 'notify',
       data: { currentRun: DataSerializer.serializeAllObjects(ActiveRun.run) },
     });
+
+    const newLastCircle = this.objectsToSave[this.objectsToSave.length - 1];
+    this.options.elevation = newLastCircle.elevation;
+
+    this.moveToPointer(this.cursorEventProcesor.getLastCanvasPointer());
   }
 
   resetToolState() {
@@ -613,8 +535,93 @@ export default class ConnectedLineTool extends AnnotationTool {
     super.resetToolState();
   }
 
-  private redrawLine(event: any) {
-    const coords = PolarUtils.getPointerOrPolarCoords(event, this.lineInProgress.x1, this.lineInProgress.y1);
+  private moveToPointer(pointer: { x: number; y: number }) {
+    if (ActiveTool.tool.isAddition) {
+      // might not be the best place for this
+      // check to see if the addition has started, create the first line, update the last circle with first line
+      // start run
+      if (this.lineInProgress === null) {
+        this.runStarted = true;
+        this.options.groupId = ActiveTool.tool.groupId;
+        let group = Selector.getObjectGroup(this.options.groupId);
+        group = _.sortBy(group, 'ordinal');
+        const lastCircle = _.last(group);
+        const lastLine = group[group.length - 2];
+        const startPoints = [lastCircle.left, lastCircle.top, lastCircle.left, lastCircle.top];
+        this.options.ordinal = lastCircle.ordinal + 1;
+        this.options.fill = lastCircle.baseFill;
+        this.options.baseFill = lastCircle.baseFill;
+        this.options.baseStroke = lastLine.baseStroke;
+        this.options.baseVertexStroke = lastCircle.baseVertexStroke;
+        this.options.baseStrokeDashArray = lastLine.baseStrokeDashArray;
+        this.options.styleId = lastLine.styleId;
+        this.options.stroke = lastLine.baseStroke;
+        this.options.vertexStroke = lastCircle.baseVertexStroke;
+        this.options.radius = lastCircle.radius;
+        this.options.strokeDashArray = lastLine.baseStrokeDashArray;
+        this.options.strokeWidth = lastLine.strokeWidth;
+        this.options.takeoffId = lastCircle.takeoffId;
+        this.options.takeoffItem = lastCircle.takeoffItem;
+        this.options.detailScaleMultiplier = lastCircle.detailScaleMultiplier;
+        this.options.workspaceId = lastCircle.workspaceId;
+        this.options.isIsometric = ActiveCanvas.isIsoMode;
+        this.options.jobId = lastCircle.jobId;
+        this.options.jobName = lastCircle.jobName;
+        this.options.elevation = lastCircle.elevation;
+        this.additionStarts = group.length;
+        this.checkedDetailScale = true;
+        this.options.counted = true;
+
+        this.lineInProgress = ObjectFactory.buildLine(this.options, startPoints);
+        const lengthText = Decoration.drawLengthText('', { groupType: this.options.groupType });
+        Decoration.attach(this.lineInProgress, lengthText, false);
+        this.lines.push(this.lineInProgress);
+        this.canvas.add(this.lineInProgress);
+
+        const connection: ObjectConnection[] = [{ attach: 'start', line: this.lineInProgress }];
+        Connection.connect(lastCircle, connection);
+
+        for (let i = 0; i < group.length - 1; i++) {
+          this.objectsToSave.push(group[i]);
+        }
+        this.objectsToSave.push(lastCircle);
+      }
+    }
+
+    if (!this.runStarted) {
+      return;
+    }
+
+    if (this.lineInProgress.decorations) {
+      this.lineInProgress.showDecorations(false);
+    }
+
+    this.redrawLine(pointer);
+
+    if (DisconnectUtils.isDisconnectActive()) {
+      this.lineInProgress.counted = false;
+      this.lineInProgress.length = 0;
+    } else {
+      this.lineInProgress.counted = true;
+    }
+
+    Utilities.setObjectSpecialStyle(this.lineInProgress);
+
+    const lineLengths = Calculate.getScaledLineLengths(this.lineInProgress);
+    this.lineInProgress.length = lineLengths.length;
+    this.lineInProgress.rawLength = lineLengths.rawLength;
+
+    if (this.lineInProgress.decorations) {
+      this.lineInProgress.updateDecorations(true);
+      this.lineInProgress.showDecorations(true);
+    }
+    this.lineInProgress.setCoords();
+    this.lineInProgress.visible = true;
+    this.canvas.requestRenderAll();
+  }
+
+  private redrawLine(pointer: { x: number; y: number }) {
+    const coords = PolarUtils.getPolarCoords(pointer, this.lineInProgress.x1, this.lineInProgress.y1);
 
     this.lineInProgress.set({ x2: coords.x, y2: coords.y, scaleX: 1, scaleY: 1 });
   }

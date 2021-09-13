@@ -8,3 +8,4 @@ export * from './lib/components/drawing-tab/drawing-tab.component';
 export * from './lib/models/drawing-list.model';
 export * from './lib/components/drawing-list-item/drawing-list-item.component';
 export * from './lib/application-services/state.service';
+export * from './lib/components/drawing-select/drawing-select.component';
