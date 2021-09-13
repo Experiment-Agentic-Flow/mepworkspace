@@ -27,102 +27,101 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
   sidebarExpanded: boolean;
   activeItem: string;
   expanded = false;
-  menu: ActiveItemConfig;
-  menus:ActiveItemConfig[] = [
+  activeItemConfigs: ActiveItemConfig[] = [
     {
-      name: 'estimates',
-      ids: ['menuEstimates'],
+      route: 'estimates',
+      menuItemIds: ['menuEstimates'],
     },
     {
-      name: 'drawings',
-      ids: ['menuDrawings'],
+      route: 'drawings',
+      menuItemIds: ['menuDrawings'],
     },
     {
-      name: 'systems',
-      ids: ['menuSystems'],
+      route: 'systems',
+      menuItemIds: ['menuSystems'],
     },
     {
-      name: 'takeoff',
-      ids: ['menuTakeoff'],
+      route: 'takeoff',
+      menuItemIds: ['menuTakeoff'],
     },
     {
-      name: 'ticksheet',
-      ids: ['menuTicksheet'],
+      route: 'ticksheet',
+      menuItemIds: ['menuTicksheet'],
     },
     {
-      name: 'graphical-takeoff',
-      ids: ['menuGraphicalTakeoff'],
+      route: 'graphical-takeoff',
+      menuItemIds: ['menuGraphicalTakeoff'],
     },
     {
-      name: 'search',
-      ids: ['menuEstimateTakeoff'],
+      route: 'search',
+      menuItemIds: ['menuEstimateTakeoff'],
     },
     {
-      name: 'custom-item',
-      ids: ['menuEstimateTakeoff'],
+      route: 'custom-item',
+      menuItemIds: ['menuEstimateTakeoff'],
     },
     {
-      name: 'favorites',
-      ids: ['menuEstimateTakeoff'],
+      route: 'favorites',
+      menuItemIds: ['menuEstimateTakeoff'],
     },
     {
-      name: 'audit-trail',
-      ids: ['menuEstimateTakeoff'],
+      route: 'audit-trail',
+      menuItemIds: ['menuEstimateTakeoff'],
     },
     {
-      name: 'summary',
-      ids: ['menuSummary'],
+      route: 'summary',
+      menuItemIds: ['menuSummary'],
     },
     {
-      name: 'mycontent',
-      ids: ['menuMycontent'],
+      route: 'mycontent',
+      menuItemIds: ['menuMycontent'],
       shouldChangeExpanded: true,
     },
     {
-      name: 'mydistributors',
-      ids: ['menuMyDistributors'],
+      route: 'mydistributors',
+      menuItemIds: ['menuMyDistributors'],
     },
     {
-      name: 'sites',
-      ids: ['menuSites'],
+      route: 'sites',
+      menuItemIds: ['menuSites'],
       shouldChangeExpanded: true,
     },
     {
-      name: 'contacts',
-      ids: ['menuContacts'],
+      route: 'contacts',
+      menuItemIds: ['menuContacts'],
       shouldChangeExpanded: true,
     },
     {
-      name: 'labor',
-      ids: ['menuLabor', 'menuCloseout'],
+      route: 'labor',
+      menuItemIds: ['menuLabor', 'menuCloseout'],
     },
     {
-      name: 'general-expenses',
-      ids: ['menuGeneralExpenses', 'menuCloseout'],
+      route: 'general-expenses',
+      menuItemIds: ['menuGeneralExpenses', 'menuCloseout'],
     },
     {
-      name: 'rental-equipment',
-      ids: ['menuRentalEquipment', 'menuCloseout'],
+      route: 'rental-equipment',
+      menuItemIds: ['menuRentalEquipment', 'menuCloseout'],
     },
     {
-      name: 'sub-contractors',
-      ids: ['menuSubContractors', 'menuCloseout'],
+      route: 'sub-contractors',
+      menuItemIds: ['menuSubContractors', 'menuCloseout'],
     },
     {
-      name: 'final-pricing',
-      ids: ['menuFinalPricing', 'menuCloseout'],
+      route: 'final-pricing',
+      menuItemIds: ['menuFinalPricing', 'menuCloseout'],
     },
     {
-      name: 'closeout',
-      ids: ['menuCloseout'],
+      route: 'closeout',
+      menuItemIds: ['menuCloseout'],
     },
     {
-      name: 'attachments',
-      ids: ['menuAttachments'],
+      route: 'attachments',
+      menuItemIds: ['menuAttachments'],
     },
     {
-      name: 'projects',
-      ids: ['menuProjects'],
+      route: 'projects',
+      menuItemIds: ['menuProjects'],
     },
   ];
 
@@ -146,21 +145,19 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
   }
 
   setDefaultActiveElement() {
-    this.menu = this.menus.find((menu) => menu.name === this.activeItem);
+    const activeItem = this.activeItemConfigs.find((menu) => menu.route === this.activeItem);
 
-    if (this.menu) {
-      if (this.menu.ids.length !== 1) {
-        if (this.expanded) {
-          this.setActiveElement(document.getElementById(this.menu.ids[0]));
-        } else {
-          this.setActiveElement(document.getElementById(this.menu.ids[1]));
-        }
+    if (activeItem) {
+      if (activeItem.menuItemIds.length !== 1) {
+        this.expanded
+          ? this.setActiveElement(document.getElementById(activeItem.menuItemIds[0]))
+          : this.setActiveElement(document.getElementById(activeItem.menuItemIds[1]));
       } else {
-        this.setActiveElement(document.getElementById(this.menu.ids[0]));
+        this.setActiveElement(document.getElementById(activeItem.menuItemIds[0]));
       }
 
-      if (this.menu.shouldChangeExpanded) {
-        this.expanded = !this.menu.shouldChangeExpanded;
+      if (activeItem.shouldChangeExpanded) {
+        this.expanded = !activeItem.shouldChangeExpanded;
       }
     }
   }
