@@ -699,7 +699,8 @@
       "sendBackward": "Reculer",
       "sendToBack": "Mettre en arrière-plan",
       "lock": "Verrouiller",
-      "unlock": "Déverrouiller"
+      "unlock": "Déverrouiller",
+      "addToRun": "Ajouter à l'exécution"
     },
     "drawingScale": {
       "noScale": "Aucune échelle",
@@ -1724,6 +1725,7 @@
     "subContractors": "Sous-traitants",
     "finalPricing": "Prix final",
     "myContent": "Mes catalogues",
+    "myDistributors": "[My Distributors]",
     "contacts": "Contacts",
     "sites": "Sites",
     "attachments": "Pièces jointes",

@@ -1,9 +1,10 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffItemBasicDetail } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -22,6 +23,11 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   priceLabor: PriceLaborQuantity;
   currencySymbol$: Observable<string>;
   duplicateAuditTrailForm: FormGroup;
+  wbsNodes$: Observable<WbsNode[]>;
+  selectedWbsNode$: Observable<WbsNode>;
+  isSelectedWbsNodeSet = false;
+  isAlive = true;
+  isManageWbsSliderOpened$: Observable<boolean> = this.stateService.isManageWbsSliderOpened$;
 
   get quantity() {
     return this.duplicateAuditTrailForm.get('quantity');
@@ -52,6 +58,16 @@ export class TakeoffDuplicateItemComponent implements OnInit {
         Validators.max(9999999999.999),
       ])
     );
+    this.duplicateAuditTrailForm.addControl('workBreakdown', new FormControl(null));
+    this.stateService.customerWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((wbsNodes) => {
+      this.wbsNodes$ = of(wbsNodes);
+      if (!this.isSelectedWbsNodeSet) {
+        wbsNodes.some((node) =>
+          node.nodeName === this.duplicateItem.workBreakdown1 ? (this.selectedWbsNode$ = of(node)) : null
+        );
+        this.isSelectedWbsNodeSet = true;
+      }
+    });
   }
 
   zeroQuantityValidator(control: AbstractControl) {
@@ -108,5 +124,15 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     this.quantity.setValue(e.value);
     this.duplicateItem.quantity = e.value;
     this.mapItemPriceLabor(this.duplicateItem);
+  }
+  onManageWbsClicked() {
+    this.toggleManageWbsSlider(true);
+  }
+  toggleManageWbsSlider(isOpened: boolean) {
+    this.stateService.toggleManageWbsSlider(isOpened);
+  }
+  ngOnDestroy() {
+    this.isAlive = false;
+    this.toggleManageWbsSlider(false);
   }
 }

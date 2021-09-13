@@ -1,6 +1,10 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TakeoffDuplicateItemComponent } from './takeoff-duplicate-item.component';
-import { SliderPanelComponent, SliderPanelTestDoubleComponent } from '@hcworkspace/hcui/shared/ui';
+import {
+  SliderPanelComponent,
+  SliderPanelTestDoubleComponent,
+  WorkBreakdownSelectionComponent,
+} from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -10,8 +14,9 @@ import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { DrawingSelectComponent } from 'libs/shared/drawings/feature/src/lib/components/drawing-select/drawing-select.component';
 import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
+import { ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
+import { DrawingSelectComponent } from '@hcworkspace/shared/drawings/feature';
 
 describe('TakeoffDuplicateItemComponent', () => {
   let component: TakeoffDuplicateItemComponent;
@@ -21,6 +26,9 @@ describe('TakeoffDuplicateItemComponent', () => {
     waitForAsync(() => {
       const stateServiceStub = MockService(StateService, {
         currencySymbol$: of(undefined),
+        isManageWbsSliderOpened$: of(undefined),
+        customerWbsNodes$: of([]),
+        toggleManageWbsSlider: null,
       });
 
       TestBed.configureTestingModule({
@@ -32,6 +40,8 @@ describe('TakeoffDuplicateItemComponent', () => {
           MockComponent(PriceAndLaborComponent),
           MockComponent(DxNumberBoxComponent),
           MockComponent(DrawingSelectComponent),
+          MockComponent(WorkBreakdownSelectionComponent),
+          MockComponent(ManageWorkBreakdownsComponent),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -450,6 +460,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(priceLabor.isPriceLaborUnitColumnVisible).toBeFalsy();
     });
   });
+
   describe('Drawing', () => {
     it('should have a translated label', () => {
       const translocoService = TestBed.inject(TranslocoService);
@@ -526,6 +537,208 @@ describe('TakeoffDuplicateItemComponent', () => {
       drawingSelection.selectedDrawingIdChange.emit('23456');
 
       expect(component.duplicateItem.drawingId).toEqual('23456');
+    });
+  });
+
+  describe('WBS', () => {
+    it('should show the wbs selection on duplicate slider opens', () => {
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      component = fixture.componentInstance;
+      component.duplicateItem = { quantity: 1, drawingId: '1243' } as any;
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      const wbsSelection = fixture.debugElement
+        .query(By.directive(WorkBreakdownSelectionComponent))
+        .injector.get(WorkBreakdownSelectionComponent);
+
+      expect(wbsSelection).not.toBeNull();
+    });
+
+    it('should hide wbs manage slider by default', () => {
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      component = fixture.componentInstance;
+      component.duplicateItem = { quantity: 1, drawingId: '1243' } as any;
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      const manageWbs = fixture.debugElement
+        .query(By.directive(ManageWorkBreakdownsComponent))
+        .injector.get(ManageWorkBreakdownsComponent);
+
+      expect(manageWbs.isSliderOpened).toBeFalsy();
+    });
+
+    it('should show the wbs manage slider when the manage wbs slider state is open', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isManageWbsSliderOpened$ = of(true);
+
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      component = fixture.componentInstance;
+      component.duplicateItem = { quantity: 1, drawingId: '1243' } as any;
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      const manageWbs = fixture.debugElement
+        .query(By.directive(ManageWorkBreakdownsComponent))
+        .injector.get(ManageWorkBreakdownsComponent);
+
+      expect(manageWbs).not.toBeNull();
+      expect(manageWbs.isSliderOpened).toBeTruthy();
+    });
+
+    it('should NOT show the wbs manage pop up when the manage wbs slider state is closed', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isManageWbsSliderOpened$ = of(false);
+
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      component = fixture.componentInstance;
+      component.duplicateItem = { quantity: 1, drawingId: '1243' } as any;
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      const manageWbs = fixture.debugElement
+        .query(By.directive(ManageWorkBreakdownsComponent))
+        .injector.get(ManageWorkBreakdownsComponent);
+
+      expect(manageWbs.isSliderOpened).toBeFalsy();
+    });
+
+    it('should set selectedItem of wbs selection component on duplicate slider opens', () => {
+      const stateService = TestBed.inject(StateService);
+      const wbsMockData = <any>[
+        {
+          nodeName: 'System 3',
+          treeId: 'wbs_1',
+          treeName: 'Work Breakdown Structure',
+        },
+        {
+          nodeName: 'office area test',
+          treeId: 'wbs_1',
+          treeName: 'Work Breakdown Structure',
+        },
+        {
+          nodeName: 'Office Area',
+          treeId: 'wbs_1',
+          treeName: 'Work Breakdown Structure',
+        },
+        {
+          nodeName: 'level 2',
+          treeId: 'wbs_1',
+          treeName: 'Work Breakdown Structure',
+        },
+        {
+          nodeName: 'Level 1',
+          treeId: 'wbs_1',
+          treeName: 'Work Breakdown Structure',
+        },
+      ];
+      stateService.customerWbsNodes$ = of(wbsMockData);
+
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      component = fixture.componentInstance;
+      component.duplicateItem = { quantity: 1, drawingId: '1243', workBreakdown1: 'System 3' } as any;
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      const wbsSelection = fixture.debugElement
+        .query(By.directive(WorkBreakdownSelectionComponent))
+        .injector.get(WorkBreakdownSelectionComponent);
+
+      expect(wbsSelection.selectedItem).toEqual({
+        nodeName: 'System 3',
+        treeId: 'wbs_1',
+        treeName: 'Work Breakdown Structure',
+      } as any);
+    });
+
+    it('should NOT set selectedItem of wbs selection component again if already set once', () => {
+      const stateService = TestBed.inject(StateService);
+      const wbsMockData = <any>[
+        {
+          nodeName: 'System 3',
+          treeId: 'wbs_1',
+          treeName: 'Work Breakdown Structure',
+        },
+        {
+          nodeName: 'office area test',
+          treeId: 'wbs_1',
+          treeName: 'Work Breakdown Structure',
+        },
+      ];
+      stateService.customerWbsNodes$ = of(wbsMockData);
+
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      component = fixture.componentInstance;
+      component.duplicateItem = { quantity: 1, drawingId: '1243', workBreakdown1: 'System 3' } as any;
+      component.isOpen = true;
+      component.isSelectedWbsNodeSet = true;
+      fixture.detectChanges();
+
+      const wbsSelection = fixture.debugElement
+        .query(By.directive(WorkBreakdownSelectionComponent))
+        .injector.get(WorkBreakdownSelectionComponent);
+
+      expect(wbsSelection.selectedItem).toBeNull();
+    });
+
+    it('should set selectedItem of wbs selection component to null if no matches found', () => {
+      const stateService = TestBed.inject(StateService);
+      const wbsMockData = <any>[
+        {
+          nodeName: 'System 3',
+          treeId: 'wbs_1',
+          treeName: 'Work Breakdown Structure',
+        },
+        {
+          nodeName: 'office area test',
+          treeId: 'wbs_1',
+          treeName: 'Work Breakdown Structure',
+        },
+      ];
+      stateService.customerWbsNodes$ = of(wbsMockData);
+
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      component = fixture.componentInstance;
+      component.duplicateItem = { quantity: 1, drawingId: '1243', workBreakdown1: 'System 33' } as any;
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      const wbsSelection = fixture.debugElement
+        .query(By.directive(WorkBreakdownSelectionComponent))
+        .injector.get(WorkBreakdownSelectionComponent);
+
+      expect(wbsSelection.selectedItem).toBeNull();
+    });
+
+    it('should set manage wbs slider visibilty on manage button click', () => {
+      const stateService = TestBed.inject(StateService);
+
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      component = fixture.componentInstance;
+      component.duplicateItem = { quantity: 1, drawingId: '1243' } as any;
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      const wbsSelection = fixture.debugElement
+        .query(By.directive(WorkBreakdownSelectionComponent))
+        .injector.get(WorkBreakdownSelectionComponent);
+      const spyOntoggleManageWbsSlider = spyOn(stateService, 'toggleManageWbsSlider');
+      wbsSelection.onManageWbsOptionClicked.emit();
+      fixture.detectChanges();
+
+      expect(spyOntoggleManageWbsSlider).toHaveBeenCalledWith(true);
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should close ManageWbsSlider and set isAlive to false', () => {
+      const manageWbsSpy = spyOn(component, 'toggleManageWbsSlider');
+
+      component.ngOnDestroy();
+
+      expect(manageWbsSpy).toHaveBeenCalledWith(false);
+      expect(component.isAlive).toBeFalsy();
     });
   });
 });

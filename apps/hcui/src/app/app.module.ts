@@ -14,7 +14,7 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
-import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
+import { HcuiAdminpicklistModule } from '@hcworkspace/hcui/adminpicklist';
 import { reducers, metaReducers } from './+state/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
@@ -199,6 +199,7 @@ import {
 } from '@hcworkspace/hcui/attachments/feature';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
+import { SharedDistributorManagementFeatureModule } from '@hcworkspace/shared/distributor-management/feature';
 
 @NgModule({
   declarations: [
@@ -221,7 +222,10 @@ import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-ac
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
     { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
-    { provide: ContentProvidersMyContentDataAccessStateServiceInterface, useExisting: ContentProvidersMyContentDataAccessStateService },
+    {
+      provide: ContentProvidersMyContentDataAccessStateServiceInterface,
+      useExisting: ContentProvidersMyContentDataAccessStateService,
+    },
     { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
@@ -291,7 +295,7 @@ import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-ac
       useExisting: CanvasStateService,
     },
     OrchestrationFacade,
-    MenuConfigFactory
+    MenuConfigFactory,
   ],
   imports: [
     FlexLayoutModule,
@@ -311,7 +315,7 @@ import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-ac
     ScheduleItemsModule.forRoot(scheduleItemConfig),
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
     HcuiItemManagerFeatureModule,
-    AdminpicklistModule,
+    HcuiAdminpicklistModule,
     LuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
@@ -370,7 +374,8 @@ import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-ac
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     HcuiSharedFeatureModule.forRoot(sharedFeatureConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
-    HcuiAttachmentsFeatureModule.forRoot(attachmentsConfig)
+    HcuiAttachmentsFeatureModule.forRoot(attachmentsConfig),
+    SharedDistributorManagementFeatureModule,
   ],
   bootstrap: [WrapperAppComponent],
 })
