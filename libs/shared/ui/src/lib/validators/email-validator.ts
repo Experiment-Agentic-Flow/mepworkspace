@@ -1,4 +1,4 @@
-import { AbstractControl, FormControl, ValidationErrors, ValidatorFn, Validators } from "@angular/forms";
+import { AbstractControl, FormControl, Validators } from '@angular/forms';
 
 export function hasValidEmail(email): boolean {
   if (!email || email.trim().length === 0) {

@@ -1,8 +1,17 @@
 import { Component, forwardRef, Input, OnInit, ViewChild } from '@angular/core';
-import { ControlValueAccessor,NG_VALUE_ACCESSOR, NG_VALIDATORS, FormGroup,FormControl, Validator, Validators,AbstractControl, ValidationErrors } from "@angular/forms";
+import {
+  ControlValueAccessor,
+  NG_VALUE_ACCESSOR,
+  NG_VALIDATORS,
+  FormGroup,
+  FormControl,
+  Validator,
+  Validators,
+  AbstractControl,
+  ValidationErrors,
+} from '@angular/forms';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { emailChipsValidator, hasValidEmail } from '../../validators/email-validator';
-
 
 @Component({
   selector: 'mep-email-input',
@@ -12,30 +21,30 @@ import { emailChipsValidator, hasValidEmail } from '../../validators/email-valid
     {
       provide: NG_VALUE_ACCESSOR,
       useExisting: forwardRef(() => EmailInputComponent),
-      multi: true
+      multi: true,
     },
-     {
+    {
       provide: NG_VALIDATORS,
       useExisting: forwardRef(() => EmailInputComponent),
-      multi: true
-    }
-  ]
+      multi: true,
+    },
+  ],
 })
-export class EmailInputComponent implements OnInit,  ControlValueAccessor, Validator  {
+
+export class EmailInputComponent implements OnInit, ControlValueAccessor, Validator {
   @ViewChild(NgSelectComponent) emailSelect: NgSelectComponent;
-  
+
+  public onTouched: () => void = null;
+
   @Input() placeholderText: string;
   @Input() maxHeight: string;
 
   public emailForm: FormGroup = new FormGroup({
-    emails: new FormControl("",[emailChipsValidator]),  
+    emails: new FormControl('', [emailChipsValidator]),
   });
-  constructor() { }
+  constructor() {}
 
-  ngOnInit() {
-  }
-
-  public onTouched: () => void = null;
+  ngOnInit() {}
 
   writeValue(val: any): void {
     val && this.emailForm.setValue(val, { emitEvent: false });
@@ -53,8 +62,8 @@ export class EmailInputComponent implements OnInit,  ControlValueAccessor, Valid
     isDisabled ? this.emailForm.disable() : this.emailForm.enable();
   }
 
-  validate(c: AbstractControl): ValidationErrors | null{
-    return this.emailForm.valid ? null : { invalidEmail: {valid: false, message: "Invalid Email"}};
+  validate(c: AbstractControl): ValidationErrors | null {
+    return this.emailForm.valid ? null : { invalidEmail: { valid: false, message: 'Invalid Email' } };
   }
 
   reset(){
@@ -70,7 +79,7 @@ export class EmailInputComponent implements OnInit,  ControlValueAccessor, Valid
     }
   }
 
-  hasValidEmail(item){
+  hasValidEmail(item) {
     return hasValidEmail(item);
   }
 }
