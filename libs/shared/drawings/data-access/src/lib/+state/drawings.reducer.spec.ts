@@ -29,7 +29,8 @@ import {
   UploadDrawingSuccess,
   QueryUploadedDrawingsSuccess,
   EditDrawingStatus,
-  EditDrawingStatusError
+  EditDrawingStatusError,
+  RefreshDrawingsSuccess
 } from './drawings.actions';
 import {
   DrawingsState,
@@ -101,6 +102,18 @@ describe('Drawings Reducer', () => {
         createDrawings('drawing-2')
       ];
       const action = new DrawingsLoaded(drawings);
+      const result: DrawingsState = drawingsReducer(initialState, action);
+
+      expect(result.drawingsList.length).toBe(2);
+      expect(result.loaded).toBe(true);
+    });
+
+    it('RefreshDrawingsSuccess - should replace the list of known drawings', () => {
+      const drawings = [
+        createDrawings('drawing-1'),
+        createDrawings('drawing-2')
+      ];
+      const action = new RefreshDrawingsSuccess(drawings);
       const result: DrawingsState = drawingsReducer(initialState, action);
 
       expect(result.drawingsList.length).toBe(2);
