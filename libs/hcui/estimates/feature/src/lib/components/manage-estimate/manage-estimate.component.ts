@@ -307,15 +307,15 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   isEstimateDataFormInvalid(): boolean {
     if (this.isNewEstimate) {
-      if (this.currentLaborUnit === LaborUnits.MCAALabor) {
-        return !this.isMCAAValid;
+      if (this.currentLaborUnit === LaborUnits.MCAALabor && !this.isMCAAValid) {
+        return true;
       }
     } else {
       if (
         this.estimateViewModel.laborUnits === LaborUnits.TrimbleLabor &&
-        this.currentLaborUnit === LaborUnits.MCAALabor
+        this.currentLaborUnit === LaborUnits.MCAALabor && !this.isMCAAValid
       ) {
-        return !this.isMCAAValid;
+        return true;
       }
     }
     return this.estimateForm.invalid;
