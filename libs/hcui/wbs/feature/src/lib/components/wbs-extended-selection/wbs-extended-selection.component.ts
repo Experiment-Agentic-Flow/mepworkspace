@@ -1,16 +1,85 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@ngneat/transloco';
+import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
+import { take } from 'rxjs/operators';
+import { cloneDeep } from 'lodash';
+import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
+import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
-  selector: 'mep-wbs-extended-selection',
   templateUrl: './wbs-extended-selection.component.html',
   styleUrls: ['./wbs-extended-selection.component.scss'],
+  providers: [WbsSelectionGridColumnDefinition],
 })
 export class WbsExtendedSelectionComponent implements OnInit {
   @Output() onManageWbsOptionClicked = new EventEmitter();
-  constructor() {}
 
-  ngOnInit(): void {}
-  
+  gridOptions: MEPGridOptions = createGridOptions({
+    columns: [this.columnDefinitions.nodeName, this.columnDefinitions.categoryName],
+    showColumnHeaders: false,
+    showColumnLines: false,
+    showBorders: false,
+  });
+
+  dataSource: DataSource;
+  activeWbsNodes: WbsNode[];
+
+  constructor(
+    private translocoService: TranslocoService,
+    private wbsFacade: WbsFacade,
+    private columnDefinitions: WbsSelectionGridColumnDefinition
+  ) {}
+
+  ngOnInit() {
+    this.updateDataSource();
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.editing.allowUpdating = false;
+    this.gridOptions.selection.showRowSelector = false;
+    this.gridOptions.rowAlternationEnabled = true;
+    this.gridOptions.filterRow = {
+      visible: true,
+      resetOperationText: this.translocoService.translate('estimateTakeoff.grid.options.reset'),
+      operationDescriptions: {
+        between: this.translocoService.translate('estimateTakeoff.grid.options.between'),
+        contains: this.translocoService.translate('estimateTakeoff.grid.options.contains'),
+        endsWith: this.translocoService.translate('estimateTakeoff.grid.options.endsWith'),
+        equal: this.translocoService.translate('estimateTakeoff.grid.options.equals'),
+        greaterThan: this.translocoService.translate('estimateTakeoff.grid.options.greaterThan'),
+        greaterThanOrEqual: this.translocoService.translate('estimateTakeoff.grid.options.greaterThanOrEqual'),
+        lessThan: this.translocoService.translate('estimateTakeoff.grid.options.lessThan'),
+        lessThanOrEqual: this.translocoService.translate('estimateTakeoff.grid.options.lessThanOrEqual'),
+        notContains: this.translocoService.translate('estimateTakeoff.grid.options.notContains'),
+        notEqual: this.translocoService.translate('estimateTakeoff.grid.options.notEquals'),
+        startsWith: this.translocoService.translate('estimateTakeoff.grid.options.startsWith'),
+      },
+      showAllText: '(' + this.translocoService.translate('allText') + ')',
+    };
+  }
+
+  updateDataSource() {
+    this.wbsFacade.customerWbsNodes$.pipe(take(1)).subscribe((customerWbsNodes) => {
+      this.activeWbsNodes = cloneDeep(customerWbsNodes);
+    });
+
+    this.dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [...this.activeWbsNodes],
+      }),
+    });
+    this.gridOptions.dataSource = this.dataSource;
+  }
+
+  onDropDownBoxOpened(e) {
+    //set padding to 0 for content element and parentElement - this is a devextreme property
+    const contentElement = e.component.content();
+    contentElement.style.padding = '0';
+    contentElement.parentElement.style.padding = 0;
+  }
+
   onManageWbsClicked() {
     this.onManageWbsOptionClicked.emit();
   }

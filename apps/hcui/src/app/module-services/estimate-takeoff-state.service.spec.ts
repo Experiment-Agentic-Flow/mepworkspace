@@ -62,11 +62,13 @@ describe('EstimateTakeoffStateService', () => {
     get deletedWbsNodes$() {
       return EMPTY;
     },
+    get allWbsReferenceData$() {
+      return EMPTY;
+    },
     getWbsReferenceData() {},
     setLastUsedNode() {},
     isManageWbsSliderOpened$: of(),
     toggleManageWbsSlider() {},
-    getWbsReferenceDataByTreeId() {}
   };
 
   beforeEach(() =>
@@ -105,26 +107,23 @@ describe('EstimateTakeoffStateService', () => {
     })
   );
 
-  describe('regionIndustryReferenceTree$', () => {
-    it('should set regionIndustryReferenceTree$ with the object returned from wbsTreeList selector', () => {
+  describe('estimateReferenceTrees$', () => {
+    it('should set estimateReferenceTrees$ with the object returned from wbsTreeList selector', () => {
       const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
 
       const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      spyOnProperty(estimateFacade, 'selectedEstimateRegion$').and.returnValue(of('UK'));
-      spyOnProperty(estimateFacade, 'selectedEstimateIndustry$').and.returnValue(of('Electrical'));
       spyOnProperty(estimateFacade, 'wbsTreeList$').and.returnValue(of([<WorkBreakdownTree>{id: 'treeId', name: 'treeName'}]));
 
       const expectedReferenceTree = <WbsReferenceData>{ forestId: 'testForest', treeId: 'treeId', treeName: 'treeName', industry: 'Electrical', region: 'UK' };
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      const getWbsReferenceDataByTreeIdSpy = spyOn(wbsFacade, 'getWbsReferenceDataByTreeId').and.returnValue(of(expectedReferenceTree));
+      spyOnProperty(wbsFacade, 'allWbsReferenceData$').and.returnValue(of([expectedReferenceTree]));
 
       const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
       const result = [];
-      service.regionIndustryReferenceTree$.subscribe((res) => result.push(res));
+      service.estimateReferenceTrees$.subscribe((res) => result.push(res));
 
-      expect(result[0]).toEqual(expectedReferenceTree);
-      expect(getWbsReferenceDataByTreeIdSpy).toHaveBeenCalledWith('treeId');
+      expect(result[0]).toEqual([expectedReferenceTree]);
     });
   });
 
@@ -336,7 +335,7 @@ describe('EstimateTakeoffStateService', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     const wbsTreeList: WorkBreakdownTree[] = [<WorkBreakdownTree>{
       id: '1232-1312-3123-4587',
-      name: 'Work Breakdown', 
+      name: 'Work Breakdown',
     }];
     spyOnProperty(estimatesFacade, 'wbsTreeList$').and.returnValue(of(wbsTreeList));
 

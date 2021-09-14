@@ -1,0 +1,29 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+:host .workBreakdown-section ::ng-deep .wbs-section {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  height: 40px;
+  background-color: $col_gray_half;
+}
+
+:host .workBreakdown-section ::ng-deep .wbs-title {
+  margin: 9.5px 8px;
+  width: 117px;
+  height: 21px;
+  font-family: Open Sans;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 21px;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  color: $col_gray_8;
+}
+
+.wbsSelectionExtended {
+  margin: 9px;
+}
