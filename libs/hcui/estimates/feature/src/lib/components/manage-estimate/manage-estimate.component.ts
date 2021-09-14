@@ -296,15 +296,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  getTranslationString(choice) {
-    switch (MeasurementSystem[choice]) {
-      case MeasurementSystem.MetricScale:
-        return 'estimates.metricMeasurementUnits';
-      case MeasurementSystem.UsScale:
-        return 'estimates.imperialMeasurementUnits';
-    }
-  }
-
   isEstimateDataFormInvalid(): boolean {
     if (this.isNewEstimate) {
       if (this.currentLaborUnit === LaborUnits.MCAALabor && !this.isMCAAValid) {
