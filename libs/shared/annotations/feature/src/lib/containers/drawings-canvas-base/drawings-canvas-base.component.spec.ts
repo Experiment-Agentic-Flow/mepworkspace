@@ -108,6 +108,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     annotationSerializer = MockService(AnnotationSerializer);
     spyOn(annotationSerializer, 'ungroup').and.returnValue([]);
     spyOn(annotationSerializer, 'groupObjects');
+    history.pushState({ selectedDrawingId: 'test123' }, '');
 
     const toolsServiceStub = <any>{
       buildSimpleCommand: () => { },
@@ -1285,7 +1286,7 @@ describe('DrawingsCanvasBaseComponent', () => {
                 { id: '3', takeoffId },
               ],
               groupCount: { countedLength: 456.25 },
-              options: { runEnded: false, isNew: false },
+              options: { runEnded: true, isNew: false },
             },
           };
           component.onDataChanged(fakeEvent);
@@ -1303,7 +1304,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           });
         });
 
-        it('should emit endRun (instead of canvasAnnotationsUpdated) if run ended', () => {
+        it('should emit endRun (instead of canvasAnnotationsUpdated) if run ended and is new', () => {
           (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
             annotations: <any>[
               { id: '1', takeoffId },
@@ -1321,7 +1322,7 @@ describe('DrawingsCanvasBaseComponent', () => {
                 { id: '3', takeoffId },
               ],
               groupCount: { countedLength: 456.25 },
-              options: { runEnded: true, isNew: false },
+              options: { runEnded: true, isNew: true },
             },
           };
           component.onDataChanged(fakeEvent);

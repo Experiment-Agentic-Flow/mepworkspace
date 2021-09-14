@@ -1,25 +1,32 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { of } from 'rxjs';
+import { ScalesService } from '../../../services/scales.service';
 import { NewDrawingListGridColumnDefinition } from './new-drawing-list-grid-column-definition';
 
-describe('NewDrawingListGridColumnDefinition', () => 
+describe('NewDrawingListGridColumnDefinition', () =>
 {
+  const scalesServiceStub = {
+    scales$: of([]),
+  };
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      providers: [NewDrawingListGridColumnDefinition],
-      
+      providers: [NewDrawingListGridColumnDefinition,
+      { provide: ScalesService, useFactory: () => scalesServiceStub },
+      { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },],
     });
   });
 
   describe('configure custom item columns', () => {
     const cases = [
-      { propertyName: 'thumbnailPath', expected: { dataField: 'thumbnailPath', alignment: 'left', cssClass: 'read-only-cell', width: '20%' } },
-      { propertyName: 'name', expected: { dataField: 'name', alignment: 'left', allowSorting: true, cssClass: 'read-only-cell', width: '25%' } },
-      { propertyName: 'hasAnnotation', expected: { dataField: 'hasAnnotation', alignment: 'left', cssClass: 'read-only-cell', width: '10%' } },
+      { propertyName: 'selection', expected: { type:'selection', headerCellTemplate: 'multiSelection', width: '7%' } },
+      { propertyName: 'thumbnailPath', expected: { dataField: 'thumbnailPath', alignment: 'left', cssClass: 'read-only-cell', width: '13%' } },
+      { propertyName: 'name', expected: { dataField: 'name', alignment: 'left', allowSorting: true, cssClass: 'read-only-cell', width: '20%' } },
+      { propertyName: 'hasAnnotations', expected: { dataField: 'hasAnnotations', alignment: 'left', cssClass: 'read-only-cell', width: '10%' } },
       { propertyName: 'status', expected: { dataField: 'status', alignment: 'left', cssClass: 'read-only-cell', width: '15%' } },
-      { propertyName: 'scale', expected: { dataField: 'scale', alignment: 'left', cssClass: 'read-only-cell', width: '10%' } },
-      { propertyName: 'uploaded', expected: { dataField: 'createdDate', alignment: 'left', cssClass: 'read-only-cell', dataType: 'date', width: '20%' } },
+      { propertyName: 'scale', expected: { dataField: 'scaleId', alignment: 'left', cssClass: 'read-only-cell', width: '15%' } },
+      { propertyName: 'uploaded', expected: { dataField: 'createdDate', alignment: 'left', cssClass: 'read-only-cell', dataType: 'date', width: '10%' } },
     ];
     cases.forEach(testData => {
       it(`should provide the ${testData.propertyName} column`, () => {

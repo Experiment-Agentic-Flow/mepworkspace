@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { ToolsService } from '../../services/tools.service';
 import {
   CanvasManager,
   ContextInfo,
@@ -20,7 +21,8 @@ export class ContextMenuComponent {
     private canvasManager: CanvasManager,
     private contextProcessor: ContextProcessor,
     private cursorProcessor: CursorEventsProcessor,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private toolsService: ToolsService
   ) {}
 
   readonly items: ContextMenuItem[] = [];
@@ -39,9 +41,27 @@ export class ContextMenuComponent {
 
     this.items.length = 0;
 
+    this.addMenuItemsForAnnotations(contextInfo);
     this.addMenuItemsForAnnotationOrder(contextInfo);
     this.addMenuItemsForActiveRun(contextInfo);
     this.addMenuItemsForWorkspace(contextInfo);
+  }
+
+  private addMenuItemsForAnnotations(contextInfo: ContextInfo) {
+    if (this.contextProcessor.canAddToRun(contextInfo)) {
+      const { selectedObject } = contextInfo;
+      const tool = this.toolsService.getAdditionTool(selectedObject);
+      if (tool) {
+        this.items.push({
+          id: 'addToRunMenuItem',
+          text: this.translocoService.translate('graphicalTakeoff.contextMenu.addToRun'),
+          cssStyle: '',
+          callback: () => {
+            this.canvasManager.changeTool(tool);
+          },
+        });
+      }
+    }
   }
 
   private addMenuItemsForActiveRun(contextInfo: ContextInfo) {
@@ -74,7 +94,7 @@ export class ContextMenuComponent {
       {
         id: 'annotationBringToFront',
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.bringToFront'),
-        cssStyle: '',
+        cssStyle: this.items.length > 0 ? 'border-top: 1px solid #C4C4C4;' : '',
         callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'front'),
       },
       {

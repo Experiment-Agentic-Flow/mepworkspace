@@ -1,5 +1,3 @@
-import { Observable } from 'rxjs';
-import * as $ from 'jquery';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { ActivatedRoute } from '@angular/router';
@@ -36,11 +34,12 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   user: string;
   estimateViewModel: EstimateViewModel;
   isNewEstimate: boolean;
+  projectId: string;
+  isProjectsFeatureEnabled = false;
   private selectedRows = new BehaviorSubject<EstimateViewModel[]>([]);
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
-  featureWbs: boolean;
   hasEstimates: boolean;
 
   constructor(
@@ -54,16 +53,25 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.gridOptions = this.gridConfig.options;
     this.createGridOptions();
     this.setToolbarItems();
+
+    this.stateService.featureProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((flagSet) => {
+      this.isProjectsFeatureEnabled = flagSet;
+    });
   }
 
   ngOnInit(): void {
     this.estimatesFacade.allEstimates$
       .pipe(
         takeWhile(() => this.isAlive),
-        withLatestFrom(this.estimatesFacade.loaded$)
+        withLatestFrom(this.estimatesFacade.loaded$, this.stateService.selectedProjectId$)
       )
-      .subscribe(([allEstimates, loaded]) => {
+      .subscribe(([allEstimates, loaded, projectId]) => {
+        this.projectId = projectId;
         if (loaded) {
+          if(this.isProjectsFeatureEnabled && this.projectId) {
+            allEstimates = allEstimates.filter(e => e.projectId == this.projectId);
+          }
+
           this.hasEstimates = allEstimates.length !== 0 ? true : false;
           this.estimates = new DataSource({
             store: new ArrayStore({
@@ -76,9 +84,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       });
 
     this.user = this.route.snapshot.data['user'];
-    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
-      this.featureWbs = featureWBS;
-    });
 
     this.prepareGridToolBar();
   }
@@ -86,9 +91,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   onRowDblClick = (e) => {
     this.stateService.resetUnassignedScheduleItems();
     this.estimatesFacade.selectEstimate(e.data.id);
-    if (this.featureWbs) {
-      this.stateService.resetLastUserWbsNode();
-    }
+    this.stateService.resetLastUserWbsNode();
   };
 
   private createGridOptions() {
