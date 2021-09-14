@@ -53,6 +53,11 @@
       "inProgress": "En cours",
       "complete": "Terminé"
     },
-    "editDrawingStatusError": "Failed to update the drawing status to "
+    "editDrawingStatusError": "Failed to update the drawing status to ",
+    "selectContextMenu": {
+      "all": "Tout",
+      "hasAnnotations": "Inclut des annotations"
+    },
+    "hasAnnotationsTitle": "Ce dessin contient des annotations"
   }
 }

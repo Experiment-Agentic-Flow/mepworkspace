@@ -110,7 +110,7 @@
     "estimateNamePlaceholder": "Enter name",
     "estimateIdPlaceholder": "Enter estimate ID",
     "grid": {
-      "noDataText": "There are no Estimates! Click \"Create\" to create an Estimate.",
+      "noDataText": "There are no Estimates! Click \"Create Estimate\" to create an Estimate.",
       "name": "Name",
       "estimateId": "Estimate ID",
       "status": "Status",

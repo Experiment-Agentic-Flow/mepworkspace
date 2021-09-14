@@ -15,8 +15,8 @@ describe('SharedDrawingsStateService', () => {
       providers: [
         SharedDrawingsStateService,
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+        { provide: AnnotationsFacade,  useValue: {} },
         { provide: GraphicalTakeoffFacade, useValue: {} },
-        { provide: AnnotationsFacade, useValue: {} }
       ]
     });
   });
@@ -36,39 +36,39 @@ describe('SharedDrawingsStateService', () => {
       const result = [];
       const subject = TestBed.inject(SharedDrawingsStateService);
       subject.enableMultiSelection$ = of(true);
-  
+
       subject.enableMultiSelection$.subscribe((res) => result.push(res));
-  
+
       expect(result[0]).toEqual(true);
     });
-  
+
     it('enableMultiSelection$ should return false', () => {
       const result = [];
       const subject = TestBed.inject(SharedDrawingsStateService);
       subject.enableMultiSelection$ = of(false);
-  
+
       subject.enableMultiSelection$.subscribe((res) => result.push(res));
-  
+
       expect(result[0]).toEqual(false);
     });
-  
+
     it('enableReordering$ should return true', () => {
       const result = [];
       const subject = TestBed.inject(SharedDrawingsStateService);
       subject.enableReordering$ = of(true);
-  
+
       subject.enableReordering$.subscribe((res) => result.push(res));
-  
+
       expect(result[0]).toEqual(true);
     });
-  
+
     it('enableReordering$ should return false', () => {
       const result = [];
       const subject = TestBed.inject(SharedDrawingsStateService);
       subject.enableReordering$ = of(false);
-  
+
       subject.enableReordering$.subscribe((res) => result.push(res));
-  
+
       expect(result[0]).toEqual(false);
     });
   })
@@ -98,3 +98,4 @@ describe('SharedDrawingsStateService', () => {
   });
   
 });
+  

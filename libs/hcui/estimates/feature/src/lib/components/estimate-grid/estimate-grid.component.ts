@@ -40,7 +40,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
-  featureWbs: boolean;
   hasEstimates: boolean;
 
   constructor(
@@ -85,9 +84,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       });
 
     this.user = this.route.snapshot.data['user'];
-    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
-      this.featureWbs = featureWBS;
-    });
 
     this.prepareGridToolBar();
   }
@@ -95,9 +91,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   onRowDblClick = (e) => {
     this.stateService.resetUnassignedScheduleItems();
     this.estimatesFacade.selectEstimate(e.data.id);
-    if (this.featureWbs) {
-      this.stateService.resetLastUserWbsNode();
-    }
+    this.stateService.resetLastUserWbsNode();
   };
 
   private createGridOptions() {
