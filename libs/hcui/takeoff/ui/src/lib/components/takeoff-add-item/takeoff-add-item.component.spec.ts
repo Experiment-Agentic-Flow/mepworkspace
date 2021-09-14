@@ -345,24 +345,13 @@ describe('TakeoffAddItemComponent', () => {
     expect(sliderPanel.showMepBusy).toBeFalsy();
   });
 
-  it('should add workBreakdown control on form when featureWbs is true', () => {
+  it('should add workBreakdown control on form', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
-    component.featureWbs = true;
 
     fixture.detectChanges();
 
     expect(component.itemForm.controls.workBreakdown).toBeTruthy();
-  });
-
-  it('should not add wbs control when featureWbs is false', () => {
-    fixture = TestBed.createComponent(TakeoffAddItemComponent);
-    component = fixture.componentInstance;
-    component.featureWbs = false;
-    fixture.detectChanges();
-
-    expect(component.wbsNodes).toEqual(undefined);
-    expect(component.itemForm.controls.workBreakdown).toBeFalsy();
   });
 
   it('should add assemblyDescriptionFormControl control on form when isCustomizeAssemblyEnabled is true', () => {

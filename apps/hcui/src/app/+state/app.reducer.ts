@@ -23,6 +23,7 @@ import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/m
 import { ANNOTATIONS_FEATURE_KEY } from '@hcworkspace/shared/annotations/data-access';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
+import { PROJECTS_FEATURE_KEY } from '@hcworkspace/hcui/projects/data-access';
 export interface AppState {
   router: fromRouter.RouterReducerState;
 }
@@ -64,7 +65,8 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       ESTIMATETAKEOFF_FEATURE_KEY,
       SCALES_FEATURE_KEY,
       SYMBOL_POINTS_FEATURE_KEY,
-      USER_SETTINGS_FEATURE_KEY
+      USER_SETTINGS_FEATURE_KEY,
+      PROJECTS_FEATURE_KEY
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

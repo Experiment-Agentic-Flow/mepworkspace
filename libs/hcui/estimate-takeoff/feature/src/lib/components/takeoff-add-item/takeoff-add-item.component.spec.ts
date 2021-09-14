@@ -48,7 +48,6 @@ describe('TakeoffAddItemComponent', () => {
       const translocoPipeStub = <any>{ transform() {} };
 
       const stateServiceStub = MockService(StateService, {
-        featureWBS$: of(false),
         isManageWbsSliderOpened$: of(false),
         featureServerSideCalculations$: of(undefined),
         isCustomizeAssemblyEnabled$: of(false),

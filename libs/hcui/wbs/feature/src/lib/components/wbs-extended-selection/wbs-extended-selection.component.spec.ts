@@ -21,4 +21,12 @@ describe('WbsExtendedSelectionComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  describe('onManageWbsClicked', () => {
+    it('should emit onManageWbsOptionClicked', () => {
+      spyOn(component.onManageWbsOptionClicked, 'emit');
+      component.onManageWbsClicked();
+      expect(component.onManageWbsOptionClicked.emit).toHaveBeenCalledWith();
+    });
+  });
 });
