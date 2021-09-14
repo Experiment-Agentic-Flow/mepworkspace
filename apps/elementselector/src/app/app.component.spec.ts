@@ -30,18 +30,19 @@ describe('AppComponent', () => {
               strictStateImmutability: true,
               strictActionImmutability: true,
               strictStateSerializability: true,
-              strictActionSerializability: true
-            }
+              strictActionSerializability: true,
+            },
           }
-        )
+        ),
       ],
       providers: [
         { provide: 'msdsApiUrl', useValue: environment.apiUrl },
+        { provide: 'topazV3ApiUrl', useValue: environment.topazV3ApiUrl },
         {
           provide: 'trimbleIdentityUrl',
-          useValue: environment.trimbleIdentityUrl
-        }
-      ]
+          useValue: environment.trimbleIdentityUrl,
+        },
+      ],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(AppComponent);

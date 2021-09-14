@@ -17,7 +17,7 @@ import {
   reducerTrimbleId,
   reducerError,
   reducerEditComponent,
-  reducerSelectedItem
+  reducerSelectedItem,
 } from './+state/elementselector-shell.reducer';
 import { ElementSelectorEffects } from './+state/elementselector-shell.effects';
 import { FiltersComponent } from './filters/filters.component';
@@ -31,6 +31,7 @@ import { TeklamepSharedStateModule } from '@hcworkspace/teklamep/shared/state';
 import { TeklamepSharedUserInfoModule } from '@hcworkspace/teklamep/shared/user-info';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { TeklamepElementselectorGainsightModule } from '@hcworkspace/teklamep/elementselector/gainsight';
+import { TeklamepSharedContentServiceModule } from '@hcworkspace/teklamep/shared/content-service';
 
 @NgModule({
   imports: [
@@ -51,13 +52,14 @@ import { TeklamepElementselectorGainsightModule } from '@hcworkspace/teklamep/el
     EffectsModule.forRoot([ElementSelectorEffects]),
     TeklamepSharedDataAccessMsdsModule,
     TeklamepElementselectorGainsightModule,
+    TeklamepSharedContentServiceModule,
     HttpClientModule,
     TranslocoModule,
     TeklamepSharedStateModule,
-    TeklamepSharedUserInfoModule
+    TeklamepSharedUserInfoModule,
   ],
   declarations: [ElementSelectorShellComponent, FiltersComponent, PropertiesTableComponent, TreeViewComponent],
   providers: [ErrorHandlerService, UtilsService, { provide: ErrorHandler, useClass: ErrorHandlerService }],
-  exports: [ElementSelectorShellComponent]
+  exports: [ElementSelectorShellComponent],
 })
 export class TeklamepElementselectorShellModule {}

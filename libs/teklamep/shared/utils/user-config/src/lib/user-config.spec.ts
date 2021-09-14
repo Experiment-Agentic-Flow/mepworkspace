@@ -154,7 +154,7 @@ describe('UserConfig', () => {
       expect(UserConfig.AccessToken).toEqual(expectedAccessToken);
     });
 
-  using.cases([true, true], ['', false]).it('Set e2etoken from URL', (UseTopaV3, expectedTopaV3) => {
+  using.cases([true, true], ['', false]).it('Set usetopazv3 from URL', (UseTopaV3, expectedTopaV3) => {
     const params = new URL(`http://test.com/?usetopazv3=${UseTopaV3}`);
     UserConfig.setBoundObject(params);
     expect(UserConfig.UseTopazV3).toEqual(expectedTopaV3);
