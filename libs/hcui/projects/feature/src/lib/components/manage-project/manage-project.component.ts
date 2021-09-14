@@ -1,25 +1,27 @@
-import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { ProjectModel, ProjectUserRole } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
-import { filter, skip } from 'rxjs/operators';
+import { filter, skip, takeWhile } from 'rxjs/operators';
+import { EmailInputComponent } from 'libs/shared/ui/src/lib/components/email-input/email-input.component';
 @Component({
   selector: 'mep-manage-project',
   templateUrl: './manage-project.component.html',
   styleUrls: ['./manage-project.component.scss'],
 })
-export class ManageProjectComponent implements OnInit {
+export class ManageProjectComponent implements OnInit, OnDestroy {
+  @ViewChild(EmailInputComponent) emailInput: EmailInputComponent;
+  @ViewChild('projectName') projectNameInput: ElementRef;
+
   @Input() isPopUpVisible: boolean;
   @Input() isNewProject: boolean;
   @Input() projectData: ProjectModel;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
 
-  @ViewChild('projectName') projectNameInput: ElementRef;
-
+  alive = true;
   projectForm: FormGroup;
   isFormSubmitted: boolean = false;
   showSpinner = false;
-
 
   constructor(private formBuilder: FormBuilder, private projectsFacade: ProjectsFacade) {}
 
@@ -63,13 +65,17 @@ export class ManageProjectComponent implements OnInit {
       this.projectsFacade.editProject(project);
     }
 
-    this.projectsFacade.projectStatus$.pipe(skip(1))
-    .subscribe((status)  => {
+    this.projectsFacade.projectStatus$.pipe(takeWhile(() => this.alive))
+      .subscribe((status)  => {
       if (status === ProjectStatus.CreateProjectSuccess || status === ProjectStatus.EditProjectSuccess){
         this.isFormSubmitted = false;
         this.closePopUp();
+        this.showSpinner = false;
       }
-      this.showSpinner = false;
+      else if (status === ProjectStatus.CreateProjectFailed || status === ProjectStatus.EditProjectFailed){
+        this.showSpinner = false;
+      }
+      
     });
   }
 
@@ -83,7 +89,7 @@ export class ManageProjectComponent implements OnInit {
           ? this.projectForm.value.startDate
           : undefined,
       endDate: this.projectForm.value.endDate,
-      users: this.getUsers(this.projectForm.value.projectUsers.emails),
+      users: this.getUsers(this.projectForm.value.projectUsers?.emails),
       licenseId: licenseId,
     };
   }
@@ -100,6 +106,7 @@ export class ManageProjectComponent implements OnInit {
   closePopUp() {
     this.close.emit(false);
     this.projectForm.reset();
+    this.emailInput.reset();
   }
 
   setEditValues() {
@@ -122,5 +129,9 @@ export class ManageProjectComponent implements OnInit {
   onShown() {
     this.isFormSubmitted = false;
     this.projectNameInput.nativeElement.focus();
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }

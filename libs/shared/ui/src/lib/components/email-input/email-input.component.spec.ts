@@ -52,6 +52,17 @@ describe('EmailInputComponent', () => {
 
   });
 
+  describe('reset', () => {
+    it('should reset the email form', () => {
+      const resetSpy = spyOn(component.emailForm, 'reset');     
+    
+      component.reset();
+
+      expect(resetSpy).toHaveBeenCalled();
+    });
+  });
+
+
   describe('onBlur()', () => {
     it('should update the emails value on the form to include the current searchTerm', () => {
       component.emailForm.value.emails = ["test@com", "existingValue@com"];
@@ -70,6 +81,16 @@ describe('EmailInputComponent', () => {
     
       expect(component.emailForm.value.emails).toEqual(["test@com", "existingValue@com"]);
     });
+
+    it('should set the emails value to be teh search term if emails is null', () => {
+      component.emailForm.value.emails = null;
+      component.emailSelect = <any>{searchTerm: "newemail@com" }
+  
+      component.onBlur(null);
+    
+      expect(component.emailForm.value.emails).toEqual(["newemail@com"]);
+    });
+
   });
   
   describe('writeValue()', () => {

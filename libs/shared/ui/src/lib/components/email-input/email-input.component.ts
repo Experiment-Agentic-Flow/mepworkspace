@@ -57,11 +57,16 @@ export class EmailInputComponent implements OnInit,  ControlValueAccessor, Valid
     return this.emailForm.valid ? null : { invalidEmail: {valid: false, message: "Invalid Email"}};
   }
 
+  reset(){
+    this.emailForm.reset();
+  }
+
   onBlur($event: Event) {
     const searchTerm = this.emailSelect.searchTerm;
     if (searchTerm){
       this.emailSelect.searchTerm = "";
-      this.emailForm.get('emails').setValue([...this.emailForm.value.emails,searchTerm]);
+      const emails = this.emailForm.value.emails || [];
+      this.emailForm.get('emails').setValue([...emails,searchTerm]);
     }
   }
 
