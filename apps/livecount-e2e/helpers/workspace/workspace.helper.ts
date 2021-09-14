@@ -2,17 +2,23 @@ import { browser } from 'protractor';
 import { BrowserWaitHelper } from '../../../hcui-e2e/common/helpers/common/browser-wait.helper';
 import { WorkspacePage } from '../../page-models/workspace.page';
 import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
+import { MenuPage } from '../../../hcui-e2e/page-models/common/menu.page';
+import { LeftHandMenuPage } from '../../../hcui-e2e/page-models/common/left-hand-menu.page';
 
 export class WorkspaceHelper {
   constructor() {
     this.BrowserWaitHelper = new BrowserWaitHelper();
     this.WorkspacePage = new WorkspacePage();
     this.AnnotationHelper = new AnnotationHelper();
+    this.MenuPage = new MenuPage();
+    this.LeftHandMenuPage = new LeftHandMenuPage();
   }
 
   WorkspacePage: WorkspacePage;
   BrowserWaitHelper: BrowserWaitHelper;
   AnnotationHelper: AnnotationHelper;
+  MenuPage: MenuPage;
+  LeftHandMenuPage: LeftHandMenuPage;
 
   public async DefineWorkspaceOnCreation(type, workspaceName?, scale?) {
     await browser.sleep(1000);
@@ -39,6 +45,15 @@ export class WorkspaceHelper {
     await this.AnnotationHelper.endRun();
     await this.WorkspacePage.SendKeysCalibrateWorkspaceDistanceField(distance);
     await this.WorkspacePage.ClickCalibrateWorkspaceSetScaleButton();
+  };
+
+  public async LockWorkspaceVerifyLockRetained(xArray, yArray) {
+
+    await this.AnnotationHelper.moveMouseToSpecificXYCoordRightClick(xArray, yArray);
+    await this.WorkspacePage.ClickLockWorkspaceButtonRightClickMenu();
+    await this.MenuPage.ClickDrawingsMenu();
+    await this.LeftHandMenuPage.ClickTakeoffLink();
+    await this.AnnotationHelper.moveMouseToSpecificXYCoordRightClick(xArray, yArray);
   };
 
 } // end WorkspaceHelper

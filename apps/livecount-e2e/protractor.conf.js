@@ -55,6 +55,8 @@ exports.config = {
     // './specs/rectangularWorkspace/calibrateRectangularWorkspace.e2e-spec.ts',
     // './specs/polygonWorkspace/calibratePolygonWorkspace.e2e-spec.ts',
     // './specs/freehandHighlighter/drawFreehandHighlighter.e2e-spec.ts',
+    // './specs/rectangularWorkspace/lockRectangularWorkspaceVerifyLockRetained.e2e-spec.ts',
+    // './specs/polygonWorkspace/lockPolygonWorkspaceVerifyLockRetained.e2e-spec.ts',
 
     //  PERFORMANCE TESTS
     // './performance/drawingUpload/upload50Drawings.e2e-spec.ts',
