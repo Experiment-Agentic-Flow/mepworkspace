@@ -80,5 +80,25 @@ describe('WbsSelectionGridColumnDefinition', () => {
 
       expect(result).toEqual(workBreakdownTree.name);
     });
+
+    it('should return undefined when getTreeName is called with an non-existent treeId', () => {
+      const workBreakdownTree: WorkBreakdownTree = {
+        id: 'treeId',
+        name: 'treeName',
+        color: 'red',
+      };
+
+      const value = {
+        treeId: 'treeId2',
+      };
+
+      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of([workBreakdownTree]));
+
+      const definitions = TestBed.inject(WbsSelectionGridColumnDefinition);
+      const result = definitions.getTreeName(value);
+
+      expect(result).toEqual(undefined);
+    });
   });
 });

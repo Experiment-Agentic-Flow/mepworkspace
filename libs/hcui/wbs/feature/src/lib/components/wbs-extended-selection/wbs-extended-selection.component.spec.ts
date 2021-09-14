@@ -1,9 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DxDropDownBoxComponent, DxDropDownBoxModule } from 'devextreme-angular';
 import { EMPTY, of } from 'rxjs';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
-
 import { WbsExtendedSelectionComponent } from './wbs-extended-selection.component';
 
 describe('WbsExtendedSelectionComponent', () => {
@@ -24,7 +25,7 @@ describe('WbsExtendedSelectionComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, DxDropDownBoxModule],
       providers: [
         WbsSelectionGridColumnDefinition,
         {
@@ -53,5 +54,62 @@ describe('WbsExtendedSelectionComponent', () => {
       component.onManageWbsClicked();
       expect(component.onManageWbsOptionClicked.emit).toHaveBeenCalledWith();
     });
+  });
+
+  describe('set grid configuration', () => {
+    it('should set specific configuration to the grid', () => {
+      const updateDataSourceSpy = spyOn(component, 'updateDataSource');
+      component.gridOptions = <any>{
+        editing: {
+          allowUpdating: null,
+        },
+        scrolling: {
+          showScrollbar: '',
+        },
+        selection: {
+          showRowSelector: null,
+        },
+      };
+      component.dataSource = <any>{};
+
+      component.ngOnInit();
+
+      expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
+      expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+      expect(component.gridOptions.editing.allowUpdating).toEqual(false);
+      expect(component.gridOptions.selection.showRowSelector).toEqual(false);
+      expect(component.gridOptions.rowAlternationEnabled).toEqual(true);
+      expect(component.gridOptions.filterRow).toBeDefined();
+      expect(component.gridOptions.filterRow.visible).toEqual(true);
+      expect(component.gridOptions.filterRow.operationDescriptions.between).toBeDefined();
+      expect(component.gridOptions.filterRow.operationDescriptions.contains).toBeDefined();
+      expect(component.gridOptions.filterRow.operationDescriptions.endsWith).toBeDefined();
+      expect(component.gridOptions.filterRow.operationDescriptions.equal).toBeDefined();
+      expect(component.gridOptions.filterRow.operationDescriptions.greaterThan).toBeDefined();
+      expect(component.gridOptions.filterRow.operationDescriptions.greaterThanOrEqual).toBeDefined();
+      expect(component.gridOptions.filterRow.operationDescriptions.lessThan).toBeDefined();
+      expect(component.gridOptions.filterRow.operationDescriptions.lessThanOrEqual).toBeDefined();
+      expect(component.gridOptions.filterRow.operationDescriptions.notContains).toBeDefined();
+      expect(component.gridOptions.filterRow.operationDescriptions.notEqual).toBeDefined();
+      expect(component.gridOptions.filterRow.operationDescriptions.startsWith).toBeDefined();
+      expect(component.gridOptions.filterRow.resetOperationText).toBeDefined();
+      expect(component.gridOptions.filterRow.showAllText).toBeDefined();
+    });
+  });
+
+  it('should remove all padding from the dropdown', () => {
+    const dropdown = fixture.debugElement.query(By.directive(DxDropDownBoxComponent))
+      .componentInstance as DxDropDownBoxComponent;
+    const contentElement = {
+      style: { padding: undefined },
+      parentElement: {
+        style: { padding: undefined },
+      },
+    };
+    const args = { component: { _$content: [{ style: {} }], content: () => contentElement } };
+    dropdown.onOpened.emit(args);
+
+    expect(contentElement.style.padding).toEqual('0');
+    expect(contentElement.parentElement.style.padding).toEqual(0);
   });
 });
