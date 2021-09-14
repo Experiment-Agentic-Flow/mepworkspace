@@ -57,7 +57,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   selectedPhysicalDrawingId$: Observable<string>;
   annotationGroups$ = this.annotationsFacade.annotationGroups$;
   userId$: Observable<string>;
-  featureWBS$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
   lastUsedNode$: Observable<WbsNode>;
   isManageWbsSliderOpened$: Observable<boolean>;
@@ -161,7 +160,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     );
 
     this.contentViewType$ = this.contentViewTypeService.viewType$;
-    this.featureWBS$ = this.licenseFacade.featureWBS$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.isManageWbsSliderOpened$ = this.wbsFacade.isManageWbsSliderOpened$;
     this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
@@ -181,8 +179,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.estimateLineItemService.reloadItems();
   }
 
-  saveLineItem(estimateItem: EstimateLineItem, node: WbsNode, featureWbs: boolean) {
-    this.estimateTakeoffFacade.saveLineItem(estimateItem, node, featureWbs);
+  saveLineItem(estimateItem: EstimateLineItem, node: WbsNode) {
+    this.estimateTakeoffFacade.saveLineItem(estimateItem, node);
   }
 
   toggleManageWbsSlider(isOpened: boolean) {

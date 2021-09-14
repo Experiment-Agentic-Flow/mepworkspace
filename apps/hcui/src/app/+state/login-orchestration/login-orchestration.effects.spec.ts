@@ -413,11 +413,20 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('featureFlagsByGroupSuccess$', () => {
-    it('should dispatch doWorkBehindFeatureFlag action', () => {
+    it('should dispatch loadWbsReferenceData action', () => {
       actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_NewTakeoff: true }) });
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-      expect(subject.featureFlagsByGroupSuccess$).toBeObservable(
+      expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: WbsActions.loadWbsReferenceData() }));
+    });
+  });
+
+  describe('loadWbsReferenceDataSuccess$', () => {
+    it('should dispatch doWorkBehindFeatureFlag action', () => {
+      actions$ = hot('a', { a: WbsActions.loadWbsReferenceDataSuccess(<any>{}) });
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+      expect(subject.loadWbsReferenceDataSuccess$).toBeObservable(
         hot('a', { a: OrchestrationActions.doWorkBehindFeatureFlag() })
       );
     });
