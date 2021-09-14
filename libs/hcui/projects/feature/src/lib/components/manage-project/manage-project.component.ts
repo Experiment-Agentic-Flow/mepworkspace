@@ -2,7 +2,7 @@ import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, 
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { ProjectModel, ProjectUserRole } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
-import { filter, skip, takeWhile } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 import { EmailInputComponent } from 'libs/shared/ui/src/lib/components/email-input/email-input.component';
 @Component({
   selector: 'mep-manage-project',
@@ -46,7 +46,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
     const isEmpty = value.trim() === '';
     return isEmpty ? { whitespace: true } : null;
   };
- 
+
   onSubmit(event) {
     this.isFormSubmitted = true;
     if (this.projectForm.invalid) {
