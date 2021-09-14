@@ -10,6 +10,7 @@ import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
+  selector: 'mep-wbs-extended-selection',
   templateUrl: './wbs-extended-selection.component.html',
   styleUrls: ['./wbs-extended-selection.component.scss'],
   providers: [WbsSelectionGridColumnDefinition],
