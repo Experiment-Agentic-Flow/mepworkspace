@@ -26,12 +26,27 @@ import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/utils-common';
 import { BehaviorSubject } from 'rxjs';
 import { CatalogTranslated, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
+import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
+import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-trail-grid-swiss.config';
+import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
+import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
   templateUrl: './takeoff-audit-trail-grid.component.html',
   styleUrls: ['./takeoff-audit-trail-grid.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  //imported all configs as providers in order to create a new instance of each of them so the grid options (and columns)
+  //will get updated when the component is initialized
+  providers: [
+    TakeoffAuditTrailGridConfigFactory,
+    TakeoffAuditTrailGridNaMechanicalConfig,
+    TakeoffAuditTrailGridNaElectricalConfig,
+    TakeoffAuditTrailGridSwissConfig,
+    TakeoffAuditTrailGridUkConfig,
+    TakeoffAuditTrailGridColumnDefinition,
+  ],
 })
 export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterViewInit {
   isAlive = true;
@@ -225,11 +240,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   ngAfterViewInit() {
-    this.stateService.featureWBS$.pipe(takeWhile(() => this.isAlive)).subscribe((featureWbs) => {
-      if (!featureWbs) {
-        this.mepGrid.dxGrid.instance.columnOption('workBreakdown1', 'visible', false);
-      }
-    });
     this.stateService.featureLineItemAttachments$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((featureLineItemAttachments) => {
@@ -269,7 +279,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   duplicateSelectedRow() {
     this.duplicateSelectedRowClicked.emit(this.selectedRows.value[0]);
   }
-  
+
   openAttachmentsPanel() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();

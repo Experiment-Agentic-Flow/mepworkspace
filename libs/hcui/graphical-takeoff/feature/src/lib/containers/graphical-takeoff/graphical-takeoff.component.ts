@@ -15,8 +15,17 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, EMPTY, Observable } from 'rxjs';
-import { distinctUntilChanged, filter, take, takeWhile, pairwise, withLatestFrom, skipWhile, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, Observable } from 'rxjs';
+import {
+  distinctUntilChanged,
+  filter,
+  take,
+  takeWhile,
+  pairwise,
+  withLatestFrom,
+  skipWhile,
+  takeUntil,
+} from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent, CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
@@ -53,7 +62,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isEUContent$: Observable<boolean>;
   estimateIndustry$;
   wbsNodes$;
-  featureWbs;
   customItemsDataSource: DataSource;
   activeBottomPanel: string;
   activeDrawing: any = {}; //Needed here
@@ -199,16 +207,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.customItemQuantity = quantity;
       });
 
-    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
-      this.featureWbs = featureWBS;
-      if (featureWBS) {
-        this.wbsNodes$ = this.stateService.customerWbsNodes$;
-        this.selectedWbsNode$ = this.stateService.lastUsedNode$;
-      } else {
-        this.wbsNodes$ = EMPTY;
-        this.selectedWbsNode$ = EMPTY;
-      }
-    });
+    this.wbsNodes$ = this.stateService.customerWbsNodes$;
+    this.selectedWbsNode$ = this.stateService.lastUsedNode$;
 
     this.isCustomizeAssemblyFeatureFlagEnabled$ = this.stateService.isCustomizeAssemblyEnabled$;
     this.setupSaveAnnotations();
@@ -438,7 +438,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
        But as it stands today, the quantityCleared event is triggered within the item-quantity when the form is submitted or canceled and so we need a mechanism to distinguish between
        the form cancelled, form submitted and the quantity cleared.
       */
-       setTimeout(() => {
+      setTimeout(() => {
         const measureType = this.getMeasureType();
         const estimateLineItemId = this.getItemId();
         this.stateService.createAnnotationGroup({
@@ -504,10 +504,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   cancelRun() {
-    // When the user changes the item measureType or clears the quantity the annoations are being cleared.
-    // The canvas is incorrectly reporting this as a cancel command (introduced as part of HON-11170)
-    // We do not want to actually want to cancel in this instance. For now the workaround is to clear the quantity and leave the panel open. 
-    // The panel will have to to be closed manually until this issue is resolved.
+    // Previously this function was only invoked when the user had right clicked and selected to cancel the run from within the canvas itself.
+    // A recent change (HON-11170) means this function will now invoke on both an explicit cancel from the canvas and also when the run is cancelled by
+    // changing the measureType or clearing the quantity. In the later case we are also starting a new run and do not want to close the panel.
+    // The current workaround is to clear the quantity and leave the panel open. The panel will have to to be closed manually until this issue is resolved.
     if (this.takeoffMode === TakeoffMode.ContentSearch) {
       this.takeoffAddItemPanelApi.clearItemQuantity();
       //this.takeoffAddItemPanelApi.cancel();
@@ -673,7 +673,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     this.stateService.setSelectedLineItem(customItem);
-    this.stateService.saveLineItem(customItem, eventObject.node as WbsNode, this.featureWbs);
+    this.stateService.saveLineItem(customItem, eventObject.node as WbsNode);
     this.newCustomItem.quantity = eventObject.estimateItem.quantity;
     this.commitTakeoff();
     this.shouldDeselectCustomItemRow.next(true);
@@ -685,11 +685,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       eventObject.estimateItem.annotationGroupId = this.currentAnnotation.id;
     }
 
-    this.stateService.saveLineItem(
-      eventObject.estimateItem as EstimateLineItem,
-      eventObject.node as WbsNode,
-      this.featureWbs
-    );
+    this.stateService.saveLineItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode);
     this.stateService.setSelectedLineItem({
       ...eventObject.estimateItem,
       drawingId: this.activeDrawing?.id,

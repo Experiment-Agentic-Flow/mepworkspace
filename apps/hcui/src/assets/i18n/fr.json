@@ -53,8 +53,15 @@
     "systems": "Systèmes",
     "closeoutInfo": "Informations sur les offres",
     "laborUnits": "Unités de main d'œuvre",
-    "contentLanguage": "Langue du catalogue",
+    "contentLanguage": "Langue du contenu",
     "contentLanguageRequired": "La langue du catalogue est requise",
+    "contentLanguagePlaceholder":"Sélectionner la langue du contenu",
+    "contentLanguageTypes":{
+      "DECH": "Allemand (Suisse)",
+      "FRCH": "Français (Suisse)"
+    },
+    "languageGermanSwitzerland": "Allemand (Suisse)",
+    "languageFrenchSwitzerland": "Français (Suisse)",
     "deleteEstimate": "Supprimer l'offre",
     "laborNotHavingMCAA": "Impossible de copier les unités de main d'œuvre MCAA car il n'y a pas de token MCAA. Cliquez",
     "laborExpiredMCAA": "Impossible de copier les unités de main d'œuvre MCAA en raison d'un token MCCA expiré. Cliquez",
@@ -69,8 +76,10 @@
     "dateAndTime": "Date limite pour la remise des offres",
     "select": "Sélectionner",
     "measurementUnits": "Unités de mesure",
-    "metricMeasurementUnits": "Métrique (centimètres, mètres)",
-    "imperialMeasurementUnits": "Impériale (pieds, pouces)",
+    "measurementUnitTypes":{
+      "MetricScale": "Métrique (centimètres, mètres)",
+      "UsScale": "Impériale (pieds, pouces)"
+    },
     "createEstimateButton": "Créer une offre",
     "nameRequired": "Le nom est requis",
     "saveEstimateButton": "Enregistrer l'offre",
@@ -92,8 +101,6 @@
     "editEstimateStatus": "L'offre a bien été mise à jour",
     "estimateUpdated": "Offre mise à jour",
     "estimateCreated": "Offre créée",
-    "languageGermanSwitzerland": "Allemand (Suisse)",
-    "languageFrenchSwitzerland": "Français (Suisse)",
     "laborUnitsUpdateError": "Erreur lors de la mise à jour des unités de main d'œuvre",
     "estimateStatus": "Statut",
     "submitDate": "Date d'échéance de l'offre",
@@ -103,7 +110,7 @@
     "estimateNamePlaceholder": "Entrer un nom",
     "estimateIdPlaceholder": "Entrer un ID d'offre",
     "grid": {
-      "noDataText": "Il n'y a aucune offre! Cliquez sur «Créer» pour créer une offre",
+      "noDataText": "Il n'y a aucune offre! Cliquez sur «Créer une offre» pour créer une offre",
       "name": "Nom",
       "estimateId": "Numéro de l'offre",
       "status": "Statut",

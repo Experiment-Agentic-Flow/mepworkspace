@@ -206,7 +206,6 @@ describe('GraphicalTakeoffComponent', () => {
         selectedEstimateId$: of(),
         selectedLineItem$: of(),
         userId$: of(),
-        featureWBS$: EMPTY,
         lastUsedNode$: EMPTY,
         featureFavoriteListMgmt$: of(),
         isSwissRegion$: of(false),
@@ -1548,9 +1547,8 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  it('should set wbsNodes$ with customerWbsNodes$ when featureWBS$ is true', () => {
+  it('should set wbsNodes$ with customerWbsNodes$', () => {
     const stateService = TestBed.inject(StateService);
-    stateService.featureWBS$ = of(true);
     stateService.lastUsedNode$ = of(null);
     stateService.customerWbsNodes$ = of(<WbsNode[]>{});
 
@@ -1564,23 +1562,10 @@ describe('GraphicalTakeoffComponent', () => {
     expect(emit[0]).toEqual(<WbsNode[]>{});
   });
 
-  it('should set wbsNodes$ to EMPTY when featureWBS$ is false', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.featureWBS$ = of(false);
-    stateService.lastUsedNode$ = of(null);
-
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.wbsNodes$).toBe(EMPTY);
-  });
-
-  it('should set selectedWbsNode$ with lastUsedNode$ when featureWBS is true', () => {
+  it('should set selectedWbsNode$ with lastUsedNode$', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const wbsNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
     stateService.lastUsedNode$ = of(<WbsNode>wbsNode);
-    stateService.featureWBS$ = of(true);
 
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     const component = fixture.componentInstance;
@@ -1592,9 +1577,8 @@ describe('GraphicalTakeoffComponent', () => {
     expect(emit[0]).toEqual(wbsNode);
   });
 
-  it('should set selectedWbsNode$ to EMPTY when featureWBS$ is false', () => {
+  it('should set selectedWbsNode$ to EMPTY', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureWBS$ = of(false);
 
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     const component = fixture.componentInstance;
@@ -2008,12 +1992,11 @@ describe('GraphicalTakeoffComponent', () => {
           id: 'current-annotation-group-id',
           annotations: [{ id: 'annotation-id' }],
         };
-        component.featureWbs = true;
 
         component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any>{} });
         fixture.detectChanges();
 
-        expect(saveLineItemSpy).toHaveBeenCalledWith(updatedLineItem, {}, true);
+        expect(saveLineItemSpy).toHaveBeenCalledWith(updatedLineItem, {});
       });
     });
 
@@ -2079,6 +2062,7 @@ describe('GraphicalTakeoffComponent', () => {
   describe('handleEstimateLineItemFormSubmitted', () => {
     it('should allow for currentAnnotation being null', () => {
       const stateService: StateService = TestBed.inject(StateService);
+
       const mockEstimateLineItem = <any>{
         id: 'estimate-item-id',
         itemDescription: 'Item',
@@ -2092,7 +2076,6 @@ describe('GraphicalTakeoffComponent', () => {
         id: 'nodeId',
         nodeName: 'wbsNode',
       };
-      stateService.featureWBS$ = of(true);
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -2105,7 +2088,7 @@ describe('GraphicalTakeoffComponent', () => {
       component.handleEstimateLineItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: mockWbsNode });
 
       expect(commitTakeoffSpy).toHaveBeenCalled();
-      expect(saveLineItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode, true);
+      expect(saveLineItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode);
       expect(mockEstimateLineItem.annotationGroupId).toBeNull();
     });
 
@@ -2124,7 +2107,6 @@ describe('GraphicalTakeoffComponent', () => {
         id: 'nodeId',
         nodeName: 'wbsNode',
       };
-      stateService.featureWBS$ = of(true);
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -2137,7 +2119,7 @@ describe('GraphicalTakeoffComponent', () => {
       component.handleEstimateLineItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: mockWbsNode });
 
       expect(commitTakeoffSpy).toHaveBeenCalled();
-      expect(saveLineItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode, true);
+      expect(saveLineItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode);
       expect(mockEstimateLineItem.annotationGroupId).toEqual('new-annotation-group-id');
     });
   });
@@ -2714,7 +2696,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
-          }
+          },
         });
 
         expect(stateService.createAnnotationGroup).toHaveBeenCalledWith({
@@ -2776,7 +2758,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
-          }
+          },
         });
 
         expect(stateService.createAnnotationGroup).not.toHaveBeenCalled();
@@ -2856,11 +2838,11 @@ describe('GraphicalTakeoffComponent', () => {
 
         const takeoffAddItemComponentReadyEventArgs = <TakeoffAddItemComponentReadyEventArgs>{
           estimateLineItem: <EstimateLineItem>{ id: '1' },
-          api:{
+          api: {
             commit: jasmine.createSpy('commit'),
             cancel: () => {},
             clearItemQuantity: () => {},
-          }
+          },
         };
         const takeoffAddItemComponent = fixture.debugElement
           .query(By.directive(TakeoffAddItemFeatureComponent))
@@ -2981,7 +2963,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
-          }
+          },
         };
         canvasQuantityChangeSubject = new BehaviorSubject(undefined);
         const stateService = TestBed.inject(StateService);
