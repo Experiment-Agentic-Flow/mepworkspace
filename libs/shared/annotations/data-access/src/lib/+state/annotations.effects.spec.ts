@@ -32,7 +32,8 @@ describe('AnnotationEffects', () => {
     deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId) {},
     saveNonTakeoffAnnotationGroup() {},
     deleteAnnotationGroupById() {},
-    updateAnnotationsOnScaleChange() {}
+    updateAnnotationsOnScaleChange() {},
+    getDrawingsWithAnnotations(estimateId) {}
   };
 
   let annotationsFacade = {
@@ -272,7 +273,7 @@ describe('AnnotationEffects', () => {
   });
 
   describe('createAnnotationGroup$', () => {
-   
+
      it('should start the current takeoff', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockStartRunCommand));
       actions$ = hot('-a-|', { a: AnnotationsActions.createAnnotationGroup({}) });
@@ -284,7 +285,7 @@ describe('AnnotationEffects', () => {
   });
 
   describe('cancelTakeoff$', () => {
-    
+
     it('should cancel the current takeoff', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockCancelRunCommand));
       actions$ = hot('-a-|', { a: AnnotationsActions.cancelTakeoff() });
@@ -428,7 +429,7 @@ describe('AnnotationEffects', () => {
       const mockMultiplier = 0.5;
       const toastService = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastService, "error");
-      
+
       actions$ = hot('a', { a: AnnotationsActions.updateAnnotationScale(mockDrawingId, mockMultiplier) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'updateAnnotationsOnScaleChange').and.returnValue(throwError("update error"));

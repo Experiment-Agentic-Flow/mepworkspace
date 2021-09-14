@@ -49,6 +49,7 @@ describe('Drawings Selectors', () => {
           createDrawings('DRAWING-BBB'),
           createDrawings('DRAWING-CCC')
         ],
+        drawingsWithAnnotations: [],
         selectedId: 'DRAWING-BBB',
         error: ERROR_MSG,
         loaded: true,
@@ -88,6 +89,20 @@ describe('Drawings Selectors', () => {
         expect(results.length).toBe(3);
         expect(selId).toBe('DRAWING-BBB');
       });
+    });
+
+    it('getDrawingsWithAnnotations() should return drawingIds list which has annotations', () => {
+      const mockmockdrawingsWithAnnotations: string[] = ['1', '2'];
+  
+      storeState = {
+        drawings: {
+          ...storeState.annotations,
+          drawingsWithAnnotations: mockmockdrawingsWithAnnotations
+        }
+      };
+  
+      const result = drawingsQuery.getDrawingsWithAnnotations(storeState);
+      expect(result).toEqual(mockmockdrawingsWithAnnotations)
     });
 
     it('getSelectedDrawings() should return the selected Entity', () => {
@@ -158,7 +173,7 @@ describe('Drawings Selectors', () => {
         expect(results.length).toEqual(0);
       });
     });
-
+    
     describe('getIsDigitalDrawing()', () => {
       it("should return true", () => {
         let selDrawing = storeState.drawings.drawingsList.find(d => d.id === storeState.drawings.selectedId);
