@@ -16,9 +16,6 @@ describe('ItemListGridComponent', () => {
   let itemManagerFacadeStub;
 
   const stateServiceStub = {
-    get featureWBS$() {
-      return of(true);
-    },
     userId$: EMPTY,
     customerWbsNodes$: of(),
     deletedWbsNodes$: of(),
@@ -127,9 +124,9 @@ describe('ItemListGridComponent', () => {
   describe('ngOnInit', () => {
     it('should set specific configuration to the grid', () => {
       component.itemListParts$ = of({} as any);
-  
+
       component.ngOnInit();
-  
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid).toBeTruthy();
       expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
@@ -142,9 +139,9 @@ describe('ItemListGridComponent', () => {
     it('should provide a storage key for saving grid state that is unique to the user and item list grid', () => {
       const stateservice = TestBed.inject(StateService);
       stateservice.userId$ = of('user-id-1');
-  
+
       component.ngOnInit();
-  
+
       expect(component.gridOptions.stateStoring.storageKey).toEqual('item-list-grid-user-state-user-id-1');
     });
 
@@ -152,12 +149,12 @@ describe('ItemListGridComponent', () => {
       const stateservice = TestBed.inject(StateService);
       stateservice.userId$ = of('user-id-1');
       component.itemListParts$ = of({} as any);
-  
+
       component.ngOnInit();
-  
+
       expect(component.mepGrid.dxGrid.instance.repaint).toHaveBeenCalled();
     });
-  
+
     describe('deselect row', () => {
       it('should deselect row when deselectRow is true', () => {
         const itemManagerFacadestub = TestBed.inject(ItemManagerFacade);
@@ -165,21 +162,21 @@ describe('ItemListGridComponent', () => {
         itemManagerFacadestub.partList$ = EMPTY;
         stateServiceStub.userId$ = EMPTY;
         component.deselectRow = of(true);
-    
+
         component.ngOnInit();
-    
+
         expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
       });
-  
+
       it('should not deselect row when deselectRow is false', () => {
         const itemManagerFacadestub = TestBed.inject(ItemManagerFacade);
         const stateServiceStub = TestBed.inject(StateService);
         itemManagerFacadestub.partList$ = EMPTY;
         stateServiceStub.userId$ = EMPTY;
         component.deselectRow = of(false);
-    
+
         component.ngOnInit();
-    
+
         expect(component.mepGrid.dxGrid.instance.deselectAll).not.toHaveBeenCalled();
       });
     });
