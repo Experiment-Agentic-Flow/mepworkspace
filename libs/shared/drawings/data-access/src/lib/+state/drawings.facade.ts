@@ -76,7 +76,7 @@ export class DrawingsFacade {
   );
 
   selectedDrawingIds$ = this.store.select(drawingsQuery.getSelectedDrawingIds);
-
+  disableDeleteDrawing$ = this.store.select(drawingsQuery.disableDeleteDrawing);
   // Conversion Serverless
   pendingConversions$ = this.store.select(drawingsQuery.getPendingConversions);
   conversionResults$ = this.store.select(drawingsQuery.getConversionResults);

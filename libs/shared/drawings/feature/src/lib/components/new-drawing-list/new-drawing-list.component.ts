@@ -8,6 +8,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { Router } from '@angular/router';
+import { ConfirmationDialog,  } from '@hcworkspace/shared/ui';
+import { custom } from 'devextreme/ui/dialog';
 
 @Component({
   selector: 'mep-new-drawing-list',
@@ -20,18 +22,20 @@ export class NewDrawingListComponent implements OnInit {
   alive = true;
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
+  disableDeleteScale$:Observable<any>;
   newDrawingName: string;
   oldDrawingName: string;
   scalesData: Array<Scale> = [];
   scaleMultiplier = null;
   selectAll = false;
-
+  selectedDrawingsList:Array<Drawing>
   constructor(
     private drawingsFacade: DrawingsFacade,
     private newDrawingsListGridConfig: NewDrawingListGridConfig,
     private scalesService:ScalesService,
     private translocoService: TranslocoService,
     private stateService: StateService,
+    private confirmationDialog: ConfirmationDialog,
     private router: Router) {
     this.configureGridOptions();
     this.stateService.userId$
@@ -43,6 +47,7 @@ export class NewDrawingListComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.disableDeleteScale$ = this.drawingsFacade.disableDeleteDrawing$;
     this.drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
       map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting,])
     );
@@ -120,10 +125,17 @@ export class NewDrawingListComponent implements OnInit {
   }
 
   onToolbarPreparing(e) {
-    const items: [{ location: string; template: string; text?: string; name?: string }] = e.toolbarOptions.items;
+    const { items } = e.toolbarOptions;
     const index = items.findIndex(item => item.name === 'searchPanel');
     items[index].location = 'before';
     items.unshift(
+      {
+        location: 'after',
+        template: 'deleteAction',
+        disableItem$: this.disableDeleteScale$,
+        tooltipText: this.translocoService.translate('deleteButton'),
+        itemClicked: (_) => this.deleteDrawings()
+      },
       {
         location: 'after',
         template: 'createAction',
@@ -245,7 +257,8 @@ export class NewDrawingListComponent implements OnInit {
   }
 
   //Emits when a checkbox on a row is checked/unchecked
-  onRowSelectionChanged({selectedRowKeys, component}: any) {
+  onRowSelectionChanged({selectedRowKeys, component,selectedRowsData}: any) {
+    this.setSelectedDrawings(selectedRowKeys, selectedRowsData) 
     if (selectedRowKeys.length === component.totalCount()) {
       this.selectAll = true; //sets the header checkbox in a checked mode
     } else if (selectedRowKeys.length === 0) {
@@ -264,5 +277,35 @@ export class NewDrawingListComponent implements OnInit {
       }
     }
 
+  }
+  deleteDrawings() {
+    console.log(this.selectedDrawingsList)
+    if (this.selectedDrawingsList.filter(e => e.hasAnnotations === true).length > 0) {
+      const confirmDelete: Promise<boolean> = custom({
+        messageHtml: this.translocoService.translate('drawingsFeature.newDrawingList.deleteDrawing.cannotDeleteDrawing'),
+        buttons: [
+          { text: this.translocoService.translate('drawingsFeature.newDrawingList.deleteDrawing.ok'), elementAttr: { id:'okButton',class: 'modal-blue-button'}, onClick: () => true }
+        ],
+        showTitle: false
+      }).show();
+    }
+    else {
+      const deleteDialog = this.confirmationDialog.deleteConfirmation();
+      deleteDialog.afterClosed$.subscribe(deleteConfirmed => {
+        if (deleteConfirmed) {
+          //  this.drawingsFacade.deleteDrawing(drawing.id);
+          this.mepGrid.dxGrid?.instance?.deselectAll();
+        }
+      });
+    }
+  }
+  setSelectedDrawings(selectedRowKeys, selectedRowsData) {
+    if (selectedRowKeys.length) {
+      this.selectedDrawingsList = selectedRowsData;
+      this.drawingsFacade.setSelectedDrawingIds(selectedRowKeys);
+    } else {
+      this.selectedDrawingsList = []
+      this.drawingsFacade.clearSelectedDrawingIds();
+    }
   }
 }
