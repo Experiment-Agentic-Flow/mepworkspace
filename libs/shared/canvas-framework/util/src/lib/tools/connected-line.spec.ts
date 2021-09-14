@@ -25,14 +25,14 @@ import ConnectedLineTool from './connected-line';
 
 describe('ConnectedLineTool', () => {
   let connectedLineTool: ConnectedLineTool;
-  let cursorEventProcesor: CursorEventsProcessor;
+  let cursorEventsProcessor: CursorEventsProcessor;
   let spyResults: any;
 
   beforeEach(() => {
-    cursorEventProcesor = MockService(CursorEventsProcessor);
-    spyOnAllFunctions(cursorEventProcesor);
+    cursorEventsProcessor = MockService(CursorEventsProcessor);
+    spyOnAllFunctions(cursorEventsProcessor);
 
-    connectedLineTool = new ConnectedLineTool(cursorEventProcesor);
+    connectedLineTool = new ConnectedLineTool(cursorEventsProcessor);
 
     spyResults = {
       ActiveCanvas: {
@@ -1073,7 +1073,7 @@ describe('ConnectedLineTool', () => {
         data: { currentRun: [{ id: 'serialized_object_Id' }] },
       });
 
-      expect(cursorEventProcesor.getMostRecentPointer).toHaveBeenCalled();
+      expect(cursorEventsProcessor.getMostRecentPointer).toHaveBeenCalled();
     });
 
     it('should remove last line and circle and set the latest saved line as line in progres', () => {
@@ -1096,7 +1096,7 @@ describe('ConnectedLineTool', () => {
 
       expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
 
-      expect(cursorEventProcesor.getMostRecentPointer).toHaveBeenCalled();
+      expect(cursorEventsProcessor.getMostRecentPointer).toHaveBeenCalled();
     });
 
     it('should cancel if is draw less than 1 line', () => {
@@ -1108,7 +1108,7 @@ describe('ConnectedLineTool', () => {
 
       expect(connectedLineTool.cancelRun).toHaveBeenCalled();
       expect(ObjectUtils.destroy).not.toHaveBeenCalled();
-      expect(cursorEventProcesor.getMostRecentPointer).not.toHaveBeenCalled();
+      expect(cursorEventsProcessor.getMostRecentPointer).not.toHaveBeenCalled();
     });
   });
 });
