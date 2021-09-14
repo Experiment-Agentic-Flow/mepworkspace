@@ -432,6 +432,9 @@
     },
     "shared-distributor-management-feature": {
       "tags": ["scope:shared", "type:feature"]
+    },
+    "teklamep-shared-content-service": {
+      "tags": []
     }
   }
 }
