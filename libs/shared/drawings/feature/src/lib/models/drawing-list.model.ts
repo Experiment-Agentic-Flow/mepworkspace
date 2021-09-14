@@ -1,7 +1,7 @@
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 
 export class DrawingListModel {
-  constructor(public drawing: Drawing) { 
+  constructor(public drawing: Drawing) {
     this._drawingName = drawing.name;
   }
 
@@ -25,7 +25,7 @@ export class DrawingListModel {
   get name(): string {
     return this._drawingName;
   }
-  set name(name: string) { 
+  set name(name: string) {
     this._drawingName = name;
   }
 
@@ -37,11 +37,15 @@ export class DrawingListModel {
     return this.drawing.isConverting;
   }
 
-  get disabled() { 
+  get disabled() {
     return this.isConverting;
   }
 
   get rotation() {
     return this.drawing.rotation;
+  }
+
+  get hasAnnotations() {
+    return this.drawing.hasAnnotations;
   }
 }
