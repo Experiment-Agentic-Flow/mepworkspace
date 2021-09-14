@@ -67,7 +67,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         .subscribe(([loaded, allEstimates, featureProjects]) => {
           this.estimatesExist = allEstimates && allEstimates.length > 0;
           if (featureProjects) {
-            this.estimatesExist = allEstimates && allEstimates.length > 0 && (this.projectId ?? allEstimates.some(e => e.projectId === this.projectId));
+            this.estimatesExist = this.estimatesExist && (this.projectId ?? allEstimates.some(e => e.projectId === this.projectId));
           }
         });
 
