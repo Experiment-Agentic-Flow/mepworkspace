@@ -68,7 +68,11 @@ export enum DrawingsActionTypes {
   EditDrawingStatusError = '[Drawings] Edit Drawing Status Error',
 
   RefreshDrawings = '[Drawings] Refresh Drawings',
-  RefreshDrawingsSuccess = '[Drawings] Refresh Drawings Success'
+  RefreshDrawingsSuccess = '[Drawings] Refresh Drawings Success',
+
+  GetDrawingsWithAnnotations = '[Drawings] Get Drawings With Annotations',
+  GetDrawingsWithAnnotationsSuccess = '[Drawings] Get Drawings With Annotations Success',
+  GetDrawingsWithAnnotationsError = '[Drawings] Get Drawings With Annotations Error'
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -105,6 +109,19 @@ export class DrawingsLoadError implements Action {
 export class DrawingsLoaded implements Action {
   readonly type = DrawingsActionTypes.DrawingsLoaded;
   constructor(public payload: Drawing[]) { }
+}
+export class GetDrawingsWithAnnotations implements Action {
+  readonly type = DrawingsActionTypes.GetDrawingsWithAnnotations;
+  constructor(public payload: string) { }
+}
+export class GetDrawingsWithAnnotationsSuccess implements Action {
+  readonly type = DrawingsActionTypes.GetDrawingsWithAnnotationsSuccess;
+  constructor(public payload: string[]) { }
+}
+
+export class GetDrawingsWithAnnotationsError implements Action {
+  readonly type = DrawingsActionTypes.GetDrawingsWithAnnotationsError;
+  constructor() { }
 }
 
 export class SelectDrawing implements Action {
@@ -304,7 +321,6 @@ export class RefreshDrawingsSuccess implements Action {
   constructor(public payload: Drawing[]) {}
 }
 
-
 export type DrawingsAction =
   EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | ConvertDrawing | ConvertDrawingError | ConvertDrawingSuccess
@@ -321,7 +337,7 @@ export type DrawingsAction =
   | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError
   // Conversion Serverless
   | RequestUploadDrawingBatch | RequestUploadDrawingBatchError
-  | UploadDrawing | UploadDrawingError | UploadDrawingSuccess
+  | UploadDrawing | UploadDrawingError | UploadDrawingSuccess | GetDrawingsWithAnnotations | GetDrawingsWithAnnotationsSuccess | GetDrawingsWithAnnotationsError
   | QueryUploadedDrawings | QueryUploadedDrawingsError | QueryUploadedDrawingsSuccess
   | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError | SelectDrawingIds | ClearSelectedDrawingIds
   | RefreshDrawings | RefreshDrawingsSuccess;

@@ -13,7 +13,8 @@
     "showOnCanvasRequired": "[Show On Drawing is required]",
     "adderValueValidation": "[Adder value muss eine Zahl grösser oder gleich 0 sein]",
     "saveUserAppSettingsSuccess": "Erfolgreich gespeichert",
-    "saveUserAppSettingsError": "Speichern der Benutzer-App-Einstellungen ist fehlgeschlagen"
+    "saveUserAppSettingsError": "Speichern der Benutzer-App-Einstellungen ist fehlgeschlagen",
+    "stylesSettings": "Stile"
   },
   "polarSettings": {
     "polarSettings": "Polar-Einstellungen",
