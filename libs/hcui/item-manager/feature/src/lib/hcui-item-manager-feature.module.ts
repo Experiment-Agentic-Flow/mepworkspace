@@ -58,7 +58,7 @@ export const itemManagerRoutes: Routes = [
         component: FavoriteItemsComponent,
         canActivate: [FeatureFlagGuard, MepAuthenticateGuard],
         data: {
-          featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' },
+          featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: '', useDefaultRedirect: true },
           menuType: MenuType.Home,
         },
       },
@@ -68,7 +68,7 @@ export const itemManagerRoutes: Routes = [
         canActivate: [FeatureFlagGuard, MepAuthenticateGuard],
         data: {
           itemSelected: 'false',
-          featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' },
+          featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: '', useDefaultRedirect: true },
           menuType: MenuType.Home,
         },
       },
