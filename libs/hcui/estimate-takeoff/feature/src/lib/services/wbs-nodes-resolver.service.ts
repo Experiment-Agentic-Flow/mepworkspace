@@ -19,7 +19,7 @@ export class WbsNodesResolverService implements Resolve<boolean> {
       .pipe(
         take(1),
         filter(
-          ([estimateReferenceTrees, customerForest]) => estimateReferenceTrees?.length && customerForest != null
+          ([estimateReferenceTrees, customerForest]) => estimateReferenceTrees?.length > 0 && customerForest != null
         )
       )
       .subscribe(([estimateTrees, customerForest]) => {
