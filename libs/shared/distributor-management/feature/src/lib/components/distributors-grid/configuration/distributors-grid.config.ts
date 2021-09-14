@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { providerState } from 'libs/shared/content-search/data-access/src/lib/+state/providers/search-provider.selectors';
 import { DistributorsGridColumnDefinition } from './distributors-grid-column-definition';
 
 /**
