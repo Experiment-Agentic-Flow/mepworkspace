@@ -59,7 +59,7 @@ export const estimatesRoutes: Route[] = [
     pathMatch: 'full',
     component: EstimatesComponent,
     data: {
-      featureFlagGuard: { name: 'TruEst_Projects', redirectTo: 'estimates' },
+      featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
       menuType: MenuType.Home,
     },
     canActivate: [FeatureFlagGuard],
