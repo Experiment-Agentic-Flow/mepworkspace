@@ -8,14 +8,14 @@
 const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
-module.exports = function(config) {
+module.exports = function (config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
       outputDir: join(__dirname, '../../../../testreports/teklamep-elementselector-shell'),
-      outputFile: 'teklamep-elementselector-shell.xml'
+      outputFile: 'teklamep-elementselector-shell.xml',
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
@@ -24,11 +24,11 @@ module.exports = function(config) {
         emitWarning: false,
         global: {
           statements: 97,
-          branches: 95,
+          branches: 94,
           functions: 90,
-          lines: 97
-        }
-      }
-    }
+          lines: 97,
+        },
+      },
+    },
   });
 };
