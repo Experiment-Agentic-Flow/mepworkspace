@@ -2,14 +2,13 @@
   <div class="wbs-section">
     <h3 class="wbs-title">{{ t('workBreakdownSection') }}</h3>
   </div>
-  <div class="workBreakdownSelectionPro" #workBreakdownSelectionPro>
+  <div class="wbsSelectionExtended" #wbsSelectionExtended>
     <dx-drop-down-box
       valueExpr="treeId"
       displayExpr="nodeName"
-      [dataSource]="nodeDataSource"
-      placeholder="{{ t('wbsExtendedPlaceholder') }}"
+      [dataSource]="dataSource"
+      placeholder="{{ t('selectPlaceholder') }}"
       [showClearButton]="true"
-      (onValueChanged)="onDropDownBoxValueChanged($event)"
       (onOpened)="onDropDownBoxOpened($event)"
     >
       <mep-grid id="wbsExtendedGrid" [gridOptions]="gridOptions"> </mep-grid>

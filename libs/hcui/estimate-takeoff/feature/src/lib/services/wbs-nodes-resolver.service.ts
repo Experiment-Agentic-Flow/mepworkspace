@@ -6,13 +6,11 @@ import { Observable, merge, throwError, of, combineLatest } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { DiscriminatorIndustry, Tier } from '@hcworkspace/data-models/estimate-models';
-import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable({
   providedIn: 'root',
 })
 export class WbsNodesResolverService implements Resolve<boolean> {
-  wbsReferenceData: WbsReferenceData[];
 
   constructor(private stateService: StateService, private actions$: Actions) {}
 
@@ -33,7 +31,7 @@ export class WbsNodesResolverService implements Resolve<boolean> {
             deletedNodes: true,
           });
 
-          //add the default treeInformation only for the customers with Tier Base
+          //add the default treeInformation only for the Base Tier estimates, so the default nodes will get loaded also
           if (
             estimateTree.tier === Tier.Base &&
             (estimateTree.region === 'US' || estimateTree.region === 'CA') &&

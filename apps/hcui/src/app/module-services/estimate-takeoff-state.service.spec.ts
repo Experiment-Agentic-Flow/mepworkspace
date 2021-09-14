@@ -2,12 +2,12 @@ import { EMPTY, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
-import { WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 describe('EstimateTakeoffStateService', () => {
@@ -65,11 +65,13 @@ describe('EstimateTakeoffStateService', () => {
     get deletedWbsNodes$() {
       return EMPTY;
     },
+    get allWbsReferenceData$() {
+      return EMPTY;
+    },
     getWbsReferenceData() {},
     setLastUsedNode() {},
     isManageWbsSliderOpened$: of(),
     toggleManageWbsSlider() {},
-    getWbsReferenceDataByTreeId() {}
   };
 
   beforeEach(() =>
@@ -107,6 +109,27 @@ describe('EstimateTakeoffStateService', () => {
       ],
     })
   );
+
+  describe('estimateReferenceTrees$', () => {
+    it('should set estimateReferenceTrees$ with the object returned from wbsTreeList selector when featureWBS$ is true', () => {
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureWBS$').and.returnValue(of(true));
+
+      const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      spyOnProperty(estimateFacade, 'wbsTreeList$').and.returnValue(of([<WorkBreakdownTree>{id: 'treeId', name: 'treeName'}]));
+
+      const expectedReferenceTree = <WbsReferenceData>{ forestId: 'testForest', treeId: 'treeId', treeName: 'treeName', industry: 'Electrical', region: 'UK' };
+
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'allWbsReferenceData$').and.returnValue(of([expectedReferenceTree]));
+
+      const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+      const result = [];
+      service.estimateReferenceTrees$.subscribe((res) => result.push(res));
+
+      expect(result[0]).toEqual([expectedReferenceTree]);
+    });
+  });
 
   it('should set customerForest$ with the customerForestId$ from WbsFacade', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);

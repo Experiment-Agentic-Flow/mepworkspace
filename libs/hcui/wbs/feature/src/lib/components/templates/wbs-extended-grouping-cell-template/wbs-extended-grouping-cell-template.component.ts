@@ -1,6 +1,5 @@
 import { Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-wbs-extended-grouping-cell-template',
@@ -11,7 +10,7 @@ export class WbsExtendedGroupingCellTemplateComponent extends BaseCellTemplateCo
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
-  constructor(private translocoService: TranslocoService) {
+  constructor() {
     super();
   }
 
