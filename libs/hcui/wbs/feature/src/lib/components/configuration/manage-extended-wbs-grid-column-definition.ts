@@ -7,7 +7,7 @@ import { take } from 'rxjs/operators';
 import { ManageExtendedGroupingCellTemplateComponent } from '../templates/manage-extended-grouping-cell-template/manage-extended-grouping-cell-template.component';
 
 @Injectable()
-export class ManageGridColumnDefinition {
+export class ManageExtendedWbsGridColumnDefinition {
 
   wbsTreeList: WorkBreakdownTree[];
   
@@ -40,6 +40,7 @@ export class ManageGridColumnDefinition {
   });
 
   getTreeName(value) {
-    return this.wbsTreeList.find((tree) => tree.id === value.treeId).name;
+    const tree = this.wbsTreeList.find((tree) => tree.id === value.treeId);
+    return tree?.name;
   }
 }

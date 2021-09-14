@@ -197,7 +197,7 @@ describe('WbsFacade', () => {
     expect(emits[0]).toEqual(expected);
   });
 
-  it('allWbsReferenceData$ should return the wbs reference dara provided by selector from store', () => {
+  it('allWbsReferenceData$ should return the wbs reference data provided by selector from store', () => {
     const expectedWbsReferenceData = [<any>{ treeId: 'treeId', treeName: 'treeName', region: 'UK', industry: DiscriminatorIndustry.Mechanical }];
 
     spyOn(store, 'select').and.callFake((selector) => {

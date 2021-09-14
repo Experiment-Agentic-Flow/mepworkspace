@@ -28,7 +28,6 @@ describe('ManageExtendedWbsComponent', () => {
       return EMPTY;
     },
   }
-  let wbsNode: WbsNode;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -49,14 +48,6 @@ describe('ManageExtendedWbsComponent', () => {
   });
 
   beforeEach(() => {
-    wbsNode = {
-      id: 'id',
-      nodeName: 'nodeName',
-      treeId: 'regionIndustryReferenceTreeId',
-      forestId: 'customerForestId',
-      deleted: false,
-    };
-
     fixture = TestBed.createComponent(ManageExtendedWbsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -109,6 +100,14 @@ describe('ManageExtendedWbsComponent', () => {
 
   it('should set wbsNodes on updateDataSource', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+
+    const wbsNode: WbsNode = {
+      id: 'id',
+      nodeName: 'nodeName',
+      treeId: 'regionIndustryReferenceTreeId',
+      forestId: 'customerForestId',
+      deleted: false,
+    };
 
     spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of([wbsNode]));
 
