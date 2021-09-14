@@ -11,7 +11,6 @@ export interface IFeatureToggle {
   TruEst_NewTakeoff: boolean;
   TruEst_ProjectAttachments: boolean;
   TruEst_Dev_SetCountLength: boolean;
-  TruEst_Dev_BaseWBS: boolean;
   TruEst_Dev_ProWBS: boolean;
   TruEst_Assemblies: boolean;
   TruEst_Contacts_Slider: boolean;
@@ -62,7 +61,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_ProjectAttachments: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_Hide_Systems: boolean;
-  TruEst_Dev_BaseWBS: boolean;
   TruEst_Dev_ProWBS: boolean;
   TruEst_ServerlessConversion: boolean;
   TruEst_Assemblies: boolean;
@@ -97,6 +95,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_LengthAnnotation: boolean;
   TruEst_Projects: boolean;
   CX_Distributor_Management: boolean;
+  TruEst_LC_Styles: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -114,7 +113,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_ProjectAttachments: false,
   TruEst_Dev_SetCountLength: false,
   TruEst_Hide_Systems: false,
-  TruEst_Dev_BaseWBS: false,
   TruEst_Dev_ProWBS: false,
   TruEst_ServerlessConversion: false,
   TruEst_Assemblies: false,
@@ -149,4 +147,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_LengthAnnotation: false,
   TruEst_Projects: false,
   CX_Distributor_Management: false,
+  TruEst_LC_Styles: false
 };

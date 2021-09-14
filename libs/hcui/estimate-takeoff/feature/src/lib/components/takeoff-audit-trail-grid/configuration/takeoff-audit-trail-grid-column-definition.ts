@@ -1,5 +1,5 @@
-import { Injectable } from '@angular/core';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Injectable, OnDestroy } from '@angular/core'
+import { Catalog } from '@hcworkspace/data-models/estimate-models'
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
@@ -7,15 +7,38 @@ import {
   SourceCellTemplateComponent,
   WorkBreakdownCellTemplateComponent,
   WorkBreakdownEditCellTemplateComponent,
-} from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { createColumnOptions, createCustomRule, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+} from '@hcworkspace/hcui/estimate-takeoff/ui'
+import { createColumnOptions, createCustomRule, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid'
+import { TranslocoService } from '@ngneat/transloco'
+import { filter, take, takeWhile } from 'rxjs/operators'
+import { StateService } from '../../../application-services/state.service'
+import { combineLatest } from 'rxjs'
 
-@Injectable({
-  providedIn: 'root',
-})
-export class TakeoffAuditTrailGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+@Injectable()
+export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy{
+  isAlive = true;
+  workBreakdownExtendedColumns: MEPColumnOptions[] = [];
+
+  constructor(private translocoService: TranslocoService, private stateService: StateService) {
+    combineLatest([this.stateService.isFeatureProWbsEnabled$, this.stateService.estimateWbsReferenceTrees$])
+      .pipe(
+        filter(([isFeatureProWbsEnabled, wbsTrees]) => isFeatureProWbsEnabled && wbsTrees && wbsTrees.length > 0),
+        takeWhile(() => this.isAlive)
+      )
+      .subscribe(([_, wbsTrees]) => {
+        this.workBreakdownExtendedColumns = wbsTrees.map((tree) => {
+          return createColumnOptions({
+            dataField: this.formatWbsField(tree.name),
+            caption: tree.name,
+          });
+        });
+      });
+
+    // when isFeatureProWbsEnabled: hide the existing WBS column used for Base to avoid duplication
+    this.stateService.isFeatureProWbsEnabled$
+      .pipe(take(1))
+      .subscribe((isFeatureProWbsEnabled) => (this.workBreakdown.visible = !isFeatureProWbsEnabled));
+  }
 
   source = createColumnOptions({
     dataField: 'catalog',
@@ -192,5 +215,14 @@ export class TakeoffAuditTrailGridColumnDefinition {
     return value === Catalog.CustomAssembly || value === Catalog.Custom
       ? [['Catalog', '=', Catalog.Custom], 'and', ['IsAssembly', '=', value === Catalog.CustomAssembly]]
       : ['Catalog', '=', value];
+  }
+
+  //returns the WorkBreakdown field with first letter lowercase: workBreakdownx
+  formatWbsField(defaultTreeName: string) {
+    return defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
+  }
+
+  ngOnDestroy(): void {
+    this.isAlive = false;
   }
 }
