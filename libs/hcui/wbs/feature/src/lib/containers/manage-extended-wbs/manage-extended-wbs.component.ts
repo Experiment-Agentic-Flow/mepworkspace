@@ -6,13 +6,13 @@ import { cloneDeep } from 'lodash';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { ManageGridColumnDefinition } from '../../components/configuration/manage-grid-column-definition';
+import { ManageExtendedWbsGridColumnDefinition } from '../../components/configuration/manage-extended-wbs-grid-column-definition';
 
 @Component({
   selector: 'mep-manage-extended-wbs',
   templateUrl: './manage-extended-wbs.component.html',
   styleUrls: ['./manage-extended-wbs.component.scss'],
-  providers: [ManageGridColumnDefinition]
+  providers: [ManageExtendedWbsGridColumnDefinition]
 })
 export class ManageExtendedWbsComponent implements OnInit {
   @Input() isSliderOpened: boolean;
@@ -22,7 +22,7 @@ export class ManageExtendedWbsComponent implements OnInit {
   activeWbsNodes: WbsNode[];
   dataSource: DataSource;
 
-  constructor(private wbsFacade: WbsFacade, private columnDefinitions: ManageGridColumnDefinition) {}
+  constructor(private wbsFacade: WbsFacade, private columnDefinitions: ManageExtendedWbsGridColumnDefinition) {}
 
   gridOptions: MEPGridOptions = createGridOptions({
     columns: [this.columnDefinitions.tagName, this.columnDefinitions.category],

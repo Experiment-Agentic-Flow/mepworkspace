@@ -1,10 +1,10 @@
 <div
-  *dxTemplate="let cell of 'customGroupCellTemplate'"
-  [attr.data-test-group-header]="cell.column.dataField"
-  [attr.data-test-group-value]="cell.key"
+  *dxTemplate="let groupingInfo of 'customGroupCellTemplate'"
+  [attr.data-test-group-header]="groupingInfo.column.dataField"
+  [attr.data-test-group-value]="groupingInfo.key"
   style="position: relative"
 >
   <div class="tree-name">
-    {{ getTreeName(cell) }}
+    {{ getTreeName(groupingInfo) }}
   </div>
 </div>

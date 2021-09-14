@@ -7,13 +7,11 @@ import { Observable, merge, throwError, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { DiscriminatorIndustry, Tier } from '@hcworkspace/data-models/estimate-models';
-import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable({
   providedIn: 'root',
 })
 export class WbsNodesResolverService implements Resolve<boolean> {
-  wbsReferenceData: WbsReferenceData[];
   constructor(private stateService: StateService, private actions$: Actions) {}
 
   resolve(_route: ActivatedRouteSnapshot, _state: RouterStateSnapshot): Observable<boolean> {
@@ -21,7 +19,7 @@ export class WbsNodesResolverService implements Resolve<boolean> {
       .pipe(
         take(1),
         filter(
-          ([estimateReferenceTrees, customerForest]) => estimateReferenceTrees.length > 0 && customerForest != null
+          ([estimateReferenceTrees, customerForest]) => estimateReferenceTrees?.length && customerForest != null
         )
       )
       .subscribe(([estimateTrees, customerForest]) => {

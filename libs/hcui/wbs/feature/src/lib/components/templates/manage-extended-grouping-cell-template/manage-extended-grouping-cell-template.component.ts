@@ -14,7 +14,7 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
     super();
   }
 
-  getTreeName = (rowData) => {
-    return rowData.displayValue;
+  getTreeName = (groupingInfo) => {
+    return groupingInfo.displayValue;
   };
 }

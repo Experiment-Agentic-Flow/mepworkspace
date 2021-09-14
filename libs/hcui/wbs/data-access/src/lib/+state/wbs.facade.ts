@@ -12,6 +12,7 @@ import { Region, Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/data-models/e
 })
 export class WbsFacade {
   additionalTreesToCreate$ = this.store.select(wbsQuery.getAdditionalTreesToCreate);
+  allWbsReferenceData$ = this.store.select(wbsQuery.getAllWbsReferenceData);
   customerForestId$ = this.store.select(wbsQuery.getForestId);
   customerWbsNodes$ = this.store.select(wbsQuery.getFilteredActiveNodes);
   activeWbsNodes$ = this.store.select(wbsQuery.getActiveNodes);
@@ -22,7 +23,6 @@ export class WbsFacade {
   lastUsedNode$ = this.store.select(wbsQuery.getLastUsedNode);
   nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
   defaultNodeCopies$ = this.store.select(wbsQuery.getDefaultNodeCopies);
-  allWbsReferenceData$ = this.store.select(wbsQuery.getAllWbsReferenceData);
 
   constructor(private store: Store<WbsPartialState>) {}
 

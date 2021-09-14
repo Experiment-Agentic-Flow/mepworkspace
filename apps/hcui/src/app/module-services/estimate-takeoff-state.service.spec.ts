@@ -108,7 +108,7 @@ describe('EstimateTakeoffStateService', () => {
   );
 
   describe('estimateReferenceTrees$', () => {
-    it('should set estimateReferenceTrees$ with the object returned from wbsTreeList selector when featureWBS$ is true', () => {
+    it('should set estimateReferenceTrees$ with the object returned from wbsTreeList selector and allReferenceData', () => {
       const wbsTrees = <WorkBreakdownTree[]>[
         { id: 'treeId 1', name: 'WorkBreakdown', color: 'red' },
         { id: 'treeId 2', name: 'WorkBreakdown2', color: 'blue' },
@@ -118,11 +118,11 @@ describe('EstimateTakeoffStateService', () => {
       spyOnProperty(estimateFacade, 'wbsTreeList$').and.returnValue(of(wbsTrees));
 
       const expectedWbsReferenceData = <WbsReferenceData[]>[
-        { treeId: 'treeId 1', treeName: 'WorkBreakdown' },
-        { treeId: 'treeId 2', treeName: 'WorkBreakdown 2' },
+        { treeId: 'treeId 1', treeName: 'WorkBreakdown', forestId: 'forestId' },
+        { treeId: 'treeId 2', treeName: 'WorkBreakdown 2', forestId: 'forestId' },
       ];
 
-      const wbsReferenceData = [...expectedWbsReferenceData, { treeId: 'treeId 3', treeName: 'WorkBreakdown 3' }];
+      const wbsReferenceData = [...expectedWbsReferenceData, { treeId: 'treeId 3', treeName: 'WorkBreakdown 3', forestId: 'forestId' }];
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       spyOnProperty(wbsFacade, 'allWbsReferenceData$').and.returnValue(of(wbsReferenceData));
