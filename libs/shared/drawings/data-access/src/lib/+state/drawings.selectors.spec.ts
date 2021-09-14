@@ -89,13 +89,6 @@ describe('Drawings Selectors', () => {
         expect(results.length).toBe(3);
         expect(selId).toBe('DRAWING-BBB');
       });
-
-      it('should return an empty list', () => {
-        storeState.drawings.loaded = false;
-        const results = drawingsQuery.getAllDrawings(storeState);
-
-        expect(results.length).toEqual(0);
-      });
     });
 
     it('getDrawingsWithAnnotations() should return drawingIds list which has annotations', () => {
@@ -250,6 +243,13 @@ describe('Drawings Selectors', () => {
         const result = drawingsQuery.getActiveDrawingScale(storeState);
 
         expect(result).toBeUndefined();
+      });
+    });
+
+    describe('getAllCalibratedDrawingScales()', () => {
+      it('should not return calibrate drawing scales', () => {
+        const result = drawingsQuery.getAllCalibratedDrawingScales(storeState);
+        expect(result.length).toBe(0);
       });
     });
 
