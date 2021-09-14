@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, createRequiredRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { ThumbnailCellTemplateComponent } from '@hcworkspace/shared/drawings/ui';
+import { ThumbnailCellTemplateComponent, HasAnnotationsCellTemplateComponent } from '@hcworkspace/shared/drawings/ui';
 import { ScalesService } from '../../../services/scales.service';
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { take } from 'rxjs/operators';
@@ -67,12 +67,16 @@ export class NewDrawingListGridColumnDefinition {
       width: '20%'
     });
   }
-
-  get hasAnnotation(): MEPColumnOptions{
+  
+  get hasAnnotations(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'hasAnnotation',
+      dataField: 'hasAnnotations',
       cssClass: 'read-only-cell',
       width: '10%',
+      customCellTemplate: {
+        templateName: 'hasAnnotationsCelltemplate',
+        component: HasAnnotationsCellTemplateComponent
+      },
       allowSorting: false
     });
   }

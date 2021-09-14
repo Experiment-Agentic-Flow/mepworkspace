@@ -52,6 +52,7 @@ export const environment: IEnvironment = {
     polygonWorkspaceTool: false,
     manualCountTool: false,
     lengthTool: false,
+    styles: false,
   },
   scalesURI: 'https://dev-portal.mepdevelopment.com/drawings/scales',
 };
