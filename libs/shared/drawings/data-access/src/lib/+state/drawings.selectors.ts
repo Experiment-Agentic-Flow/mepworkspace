@@ -98,7 +98,7 @@ const getAllUoMs = createSelector(getDrawingsState, getLoadedUoMs, (state: Drawi
 });
 
 const getSelectedDrawingIds = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedDrawingIds);
-
+const disableDeleteDrawing = createSelector(getSelectedDrawingIds, (selectedDrawingIds => selectedDrawingIds.length === 0));
 
 // Conversion Serverless
 const getPendingConversions = createSelector(getDrawingsState, (state: DrawingsState) =>
@@ -135,5 +135,6 @@ export const drawingsQuery = {
 
   getSelectedDrawingIds,
   getAllCalibratedDrawingScales,
-  getDrawingsWithAnnotations
+  getDrawingsWithAnnotations,
+  disableDeleteDrawing
 };
