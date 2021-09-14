@@ -14,9 +14,6 @@ describe('WbsNodesResolverService', () => {
   beforeEach(() => {
     const stateServiceStub: StateService = <any>{
       loadNodes() {},
-      get featureWBS$() {
-        return;
-      },
       get estimateReferenceTrees$() {
         return;
       },
@@ -86,7 +83,6 @@ describe('WbsNodesResolverService', () => {
       'should load nodes when estimateReferenceTrees$ and customerForest$ are defined',
       (estimateReferenceTrees, expectedTreesInformation, customerForest) => {
         const stateService: StateService = TestBed.inject(StateService);
-        spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
         spyOnProperty(stateService, 'customerForest$').and.returnValue(of(customerForest));
         spyOnProperty(stateService, 'estimateReferenceTrees$').and.returnValue(of(estimateReferenceTrees));
         const spyOnLoadNodes = spyOn(stateService, 'loadNodes');
@@ -101,7 +97,6 @@ describe('WbsNodesResolverService', () => {
 
   it('should emit true when the nodes are loaded successfuly', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
     spyOnProperty(stateService, 'customerForest$').and.returnValue(of('1244forest'));
     spyOnProperty(stateService, 'nodesLoaded$').and.returnValue(of(true));
 
@@ -119,26 +114,8 @@ describe('WbsNodesResolverService', () => {
     expect(spyOnLoadNodes).toHaveBeenCalledTimes(1);
   });
 
-  it('should emit true when wbsFeatureFlagNotRequired$ emits value', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'featureWBS$').and.returnValue(hot('-a', { a: false }));
-    spyOnProperty(stateService, 'customerForest$').and.returnValue(of(undefined));
-    spyOnProperty(stateService, 'estimateReferenceTrees$').and.returnValue(of(<any>{ treeId: undefined }));
-    spyOnProperty(stateService, 'nodesLoaded$').and.returnValue(of(undefined));
-    const spyOnLoadNodes = spyOn(stateService, 'loadNodes');
-
-    actions$ = hot('c', { c: WbsActions.loadNodesSuccess });
-
-    const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
-    const expected$ = hot('-(b|)', { b: true });
-
-    expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
-    expect(spyOnLoadNodes).not.toHaveBeenCalled();
-  });
-
   it('should emit an error if there is an error when loading the nodes', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
     spyOnProperty(stateService, 'customerForest$').and.returnValue(of('1244forest'));
     spyOnProperty(stateService, 'nodesLoaded$').and.returnValue(of(true));
 
