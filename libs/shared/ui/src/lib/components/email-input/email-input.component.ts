@@ -38,6 +38,7 @@ export class EmailInputComponent implements OnInit, ControlValueAccessor, Valida
 
   @Input() placeholderText: string;
   @Input() maxHeight: string;
+  emailItems: {};
 
   public emailForm: FormGroup = new FormGroup({
     emails: new FormControl('', [emailChipsValidator]),
