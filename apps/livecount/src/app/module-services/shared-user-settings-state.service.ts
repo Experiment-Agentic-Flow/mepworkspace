@@ -18,6 +18,8 @@ export class SharedUserSettingsStateService extends StateService {
   enableShowOnDrawingFeature$: Observable<boolean>;
   enablePolarModeSettingsfeature$: Observable<boolean>;
   enableSymbolPointsFeature$: Observable<boolean>;
+  enableStylesFeature$: Observable<boolean>;
+
   constructor(
     private symbolPointsFacade: SymbolPointsFacade,
     private licenseFacade: LicenseFacade,
@@ -31,7 +33,8 @@ export class SharedUserSettingsStateService extends StateService {
     this.enableAddersElevationFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
     this.enableShowOnDrawingFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_ShowOnDrawing || environmentFeatures.showOnDrawing));
     this.enablePolarModeSettingsfeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings));
-    this.enableSymbolPointsFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SymbolPoints || environmentFeatures.symbolPoints ));
+    this.enableSymbolPointsFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SymbolPoints || environmentFeatures.symbolPoints));
+    this.enableStylesFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles || environmentFeatures.styles));
   }
   public loadAllSymbolPoints() {
     this.symbolPointsFacade.loadSymbolPoints();

@@ -23,9 +23,6 @@ describe('EstimatesStateService', () => {
     };
 
     const licenseFacadeStub: LicenseFacade = <any>{
-      get featureWBS$() {
-        return EMPTY;
-      },
       get featureProWBS$(){
         return of(false);
       },
@@ -44,14 +41,15 @@ describe('EstimatesStateService', () => {
     };
 
     const projectsFacadeStub: ProjectsFacade = <any>{
-      selectedProjectId$: of("123456")
+      selectedProjectId$: of("123456"),
+      selectProject(){}
     }
 
     const wbsFacadeStub: WbsFacade = <any>{
       getRegionalWbsReferenceDataByTierAndIndustry(){},
       resetLastUserWbsNode(){}
     };
-    
+
     TestBed.configureTestingModule({
       providers: [
         EstimatesStateService,
@@ -65,7 +63,7 @@ describe('EstimatesStateService', () => {
         { provide: EstimateLineItemSummaryService, useFactory: () => MockService(EstimateLineItemSummaryService) },
         { provide: BuildingDataSearchService, useFactory: () => MockService(BuildingDataSearchService) },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
-        { provide: ProjectsFacade, useFactory: () => appSettingsConfig },
+        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
       ],
     });
   });
@@ -90,10 +88,19 @@ describe('EstimatesStateService', () => {
     expect(wbsFacade.resetLastUserWbsNode).toHaveBeenCalled();
   });
 
+  it('should select project', () => {
+    const projectsFacade = TestBed.inject(ProjectsFacade);
+    const stateService = TestBed.inject(EstimatesStateService);
+    spyOn(projectsFacade, 'selectProject');
+
+    stateService.setProjectId("test");
+
+    expect(projectsFacade.selectProject).toHaveBeenCalledWith("test");
+  });
+
   describe('estimateWbsTrees$', () => {
-    it('should set estimateWbsReferenceTrees$ with the object returned from getRegionalWbsReferenceDataByTierAndIndustry selector when featureWBS$ is true', () => {
+    it('should set estimateWbsReferenceTrees$ with the object returned from getRegionalWbsReferenceDataByTierAndIndustry selector', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureWBS$').and.returnValue(of(true));
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       spyOnProperty(appSettingsFacade, 'region$').and.returnValue(of('UK'));
@@ -113,32 +120,12 @@ describe('EstimatesStateService', () => {
       expect(spyOnGetRegionalWbsReferenceData).toHaveBeenCalledTimes(1);
     });
 
-    it('should not set estimateWbsReferenceTrees$ with the object returned from getRegionalWbsReferenceDataByTierAndIndustry selector when featureWBS$ is false', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureWBS$').and.returnValue(of(false));
-
-      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      spyOnProperty(appSettingsFacade, 'region$').and.returnValue(of('UK'));
-      spyOnProperty(appSettingsFacade, 'industry$').and.returnValue(of('Mechanical'));
-
-      const wbsFacade = TestBed.inject(WbsFacade);
-      const spyOnGetRegionalWbsReferenceData = spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTierAndIndustry');
-
-      const subject = TestBed.inject(EstimatesStateService);
-      const result = [];
-      subject.estimateWbsReferenceTrees$.subscribe((res) => result.push(res));
-
-      expect(result.length).toEqual(0);
-      expect(spyOnGetRegionalWbsReferenceData).not.toHaveBeenCalled();
-    });
-
     using
       .cases([false, false], [true, false], [false, true])
       .it(
         'should call getRegionalWbsReferenceDataByTierAndIndustry with Tier.Base when one or both featureProWBS and featureProFixedWBS are false',
         (featureProWBS, featureProFixedWBS) => {
           const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-          spyOnProperty(licenseFacade, 'featureWBS$').and.returnValue(of(true));
           spyOnProperty(licenseFacade, 'featureProWBS$').and.returnValue(of(featureProWBS));
           spyOnProperty(licenseFacade, 'featureProFixedWBS$').and.returnValue(of(featureProFixedWBS));
 
@@ -184,7 +171,6 @@ describe('EstimatesStateService', () => {
 
     it('should call getRegionalWbsReferenceDataByTierAndIndustry with Tier.Pro when both featureProWBS and featureProFixedWBS are true', () => {
       const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureWBS$').and.returnValue(of(true));
       spyOnProperty(licenseFacade, 'featureProWBS$').and.returnValue(of(true));
       spyOnProperty(licenseFacade, 'featureProFixedWBS$').and.returnValue(of(true));
 

@@ -82,8 +82,8 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.deleteAssemblyItem({ assemblyItem }));
   }
 
-  saveLineItem(estimateItem: EstimateLineItem, node: WbsNode, featureWbs: boolean) {
-    this.store.dispatch(EstimateTakeoffActions.saveLineItem({ estimateItem: estimateItem, node: node, featureWbs: featureWbs }));
+  saveLineItem(estimateItem: EstimateLineItem, node: WbsNode) {
+    this.store.dispatch(EstimateTakeoffActions.saveLineItem({ estimateItem: estimateItem, node: node }));
   }
 
   setIsAssemblyDescriptionUniqueError(isError: boolean) {

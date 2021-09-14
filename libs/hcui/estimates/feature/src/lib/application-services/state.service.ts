@@ -12,16 +12,17 @@ export abstract class StateService {
   abstract isEUContent$: Observable<boolean>;
   abstract featureFlagData$: Observable<FeatureToggleData>;
   abstract featureNewEstimates$: Observable<boolean>;
+  abstract featureProjects$: Observable<boolean>;
   abstract region$: Observable<Region>;
   abstract mcaaAuthDetails$: Observable<McaaAuthDetails>;
   abstract isAuthenticated$: Observable<boolean>;
   abstract companySettings$: Observable<CompanySettings>;
   abstract userName$: Observable<string>;
   abstract regionLocales: Record<Region, string>;
-  abstract featureWBS$: Observable<boolean>;
   abstract allDrawings$: Observable<Drawing[]>;
   abstract estimateWbsReferenceTrees$?: Observable<WbsReferenceData[]>;
   abstract resetUnassignedScheduleItems();
   abstract resetLastUserWbsNode();
+  abstract setProjectId(projectId: string);
   abstract selectedProjectId$: Observable<string>;
 }
