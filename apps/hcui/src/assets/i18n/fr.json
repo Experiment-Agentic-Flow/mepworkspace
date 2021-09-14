@@ -145,7 +145,11 @@
     "datePlaceholder": "jj/mm/aaaa",
     "saveProjectFailed": "Erreur lors de l'enregistrement du projet",
     "deleteProjectFailed": "Erreur lors de la suppression du projet",
-    "noProjects": "Il n'y a pas encore de projets! Cliquez sur «Créer un projet» pour créer votre premier projet"
+    "noProjects": "Il n'y a pas encore de projets! Cliquez sur «Créer un projet» pour créer votre premier projet",
+    "inviteOthersToProject": "Invitez d'autres personnes dans ce projet",
+    "addPeopleByEmail": "Ajoutez des adresses mail",
+    "invalidEmailValidationError": "Une ou plusieurs adresses mail ne sont pas valides",
+    "failedToInvitePeopleToProject": "Erreur lors de l'invitation de personnes dans le projet: "
   },
   "menu": {
     "drawings": "Dessins",
