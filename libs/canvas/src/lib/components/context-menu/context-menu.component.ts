@@ -65,6 +65,15 @@ export class ContextMenuComponent {
   }
 
   private addMenuItemsForActiveRun(contextInfo: ContextInfo) {
+    if (this.contextProcessor.canUndoInRun(contextInfo)) {
+      this.items.push({
+        id: 'undoInRunMenuItem',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.undoInRun'),
+        cssStyle: '',
+        callback: () => this.canvasManager.undoInRun(),
+      });
+    }
+
     if (this.contextProcessor.canEndRun(contextInfo)) {
       this.items.push({
         id: 'commitRunMenuItem',

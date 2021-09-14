@@ -233,7 +233,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       }
     } else if (e.which === Constants.KEY_CODES.Escape) {
       if (this.objectsToSave.length > 1) {
-        this.undo();
+        this.undoInRun();
       } else {
         this.cancelRun(Boolean(ActiveTool.tool.takeoffId));
       }
@@ -480,7 +480,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     this.resetToolState();
   }
 
-  undo() {
+  undoInRun() {
     if (this.lines.length < 2) {
       this.cancelRun(Boolean(ActiveTool.tool.takeoffId));
       return;

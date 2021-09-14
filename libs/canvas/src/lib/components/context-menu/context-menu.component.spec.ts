@@ -98,6 +98,19 @@ describe('ContextMenuComponent', () => {
           (cursorProcessor.onContextMenu as any).and.returnValue(contextInfo);
         });
 
+        it('should show undo item if run supports undo', () => {
+          (contextProcessor.canUndoInRun as any).and.returnValue(true);
+
+          component.onShowing(e);
+
+          const item = component.items.find((x) => x.id === 'undoInRunMenuItem');
+          expect(item).toBeDefined();
+          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.undoInRun');
+
+          item.callback();
+          expect(canvasManager.undoInRun).toHaveBeenCalledWith();
+        });
+
         it('should show commit item if run can be ended', () => {
           (contextProcessor.canEndRun as any).and.returnValue(true);
 
@@ -111,7 +124,7 @@ describe('ContextMenuComponent', () => {
           expect(canvasManager.endRun).toHaveBeenCalledWith(false);
         });
 
-        it('should show cancel item if run can be ended', () => {
+        it('should show cancel item if run can be canceled', () => {
           (contextProcessor.canCancelRun as any).and.returnValue(true);
 
           component.onShowing(e);
