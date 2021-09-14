@@ -489,5 +489,14 @@ describe('ManageProjectComponent', () => {
     });
   });
 
+  describe('ngOnDestroy', () => {
+    it('should set alive to false', () => {
+     component.alive = true;
+
+     component.ngOnDestroy()
+
+     expect(component.alive).toEqual(false);
+    });
+  });
 
 });
