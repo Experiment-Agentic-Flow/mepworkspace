@@ -49,12 +49,6 @@ export class WbsNodesResolverService implements Resolve<boolean> {
         return this.stateService.loadNodes(treeInformationList);
       });
 
-    const wbsFeatureFlagNotRequired$ = this.stateService.featureWBS$.pipe(
-      filter((isWbsFeature) => !isWbsFeature),
-      take(1),
-      switchMap((isWbsFeature) => of(!isWbsFeature))
-    );
-
     const success$ = this.actions$.pipe(
       ofType(WbsActions.loadNodesSuccess),
       switchMapTo(this.stateService.nodesLoaded$),
@@ -66,6 +60,6 @@ export class WbsNodesResolverService implements Resolve<boolean> {
       switchMap((error) => throwError(error))
     );
 
-    return merge(wbsFeatureFlagNotRequired$, success$, error$).pipe(take(1));
+    return merge(success$, error$).pipe(take(1));
   }
 }

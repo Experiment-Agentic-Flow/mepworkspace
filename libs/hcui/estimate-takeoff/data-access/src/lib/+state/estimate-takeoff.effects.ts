@@ -16,7 +16,7 @@ export class EstimateTakeoffEffects {
     private estimateItemService: EstimateLineItemService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private toastService: ToastService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {}
 
   createEstimateLineItem$ = createEffect(() =>
@@ -33,13 +33,13 @@ export class EstimateTakeoffEffects {
           }),
           catchError((err) => {
             this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
-            if (action.item.isAssembly){
+            if (action.item.isAssembly) {
               return err.status === 409
                 ? of(EstimateTakeoffActions.setIsAssemblyDescriptionUniqueError({ isError: true }))
-                : of(EstimateTakeoffActions.estimateTakeoffError());              
+                : of(EstimateTakeoffActions.estimateTakeoffError());
             }
             return err.status === 409
-              ?  of(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }))
+              ? of(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }))
               : of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )
@@ -97,7 +97,7 @@ export class EstimateTakeoffEffects {
         EstimateTakeoffActions.updateSelectedLineItemQuantity,
         EstimateTakeoffActions.updateAssemblyItem,
         EstimateTakeoffActions.deleteAssemblyItem,
-        EstimateTakeoffActions.addAssemblyItem,
+        EstimateTakeoffActions.addAssemblyItem
       ),
       withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$),
       filter(([action, selectedEstimateLineItem]) => selectedEstimateLineItem.isAssembly),
@@ -109,7 +109,9 @@ export class EstimateTakeoffEffects {
               return EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess({ calculated: response });
             }),
             catchError(() => {
-              this.toastService.error(this.translocoService.translate('estimateTakeoff.addItem.assemblyPriceLaborCalculationError'));
+              this.toastService.error(
+                this.translocoService.translate('estimateTakeoff.addItem.assemblyPriceLaborCalculationError')
+              );
               return of(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
             })
           );
@@ -121,13 +123,8 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.saveLineItem),
       map((action) => {
-        if (action.featureWbs) {
-          // if the user has the wbs feature enabled, a line item with wbs will be created
-          return EstimateTakeoffActions.cacheLineItemToCreate({ lineItem: action.estimateItem, node: action.node });
-        } else {
-          // if the user doesn't have the wbs feature enabled, a line item without wbs will be created 
-          return EstimateTakeoffActions.createLineItem({ item: action.estimateItem });
-        }
+        //a line item with wbs will be created
+        return EstimateTakeoffActions.cacheLineItemToCreate({ lineItem: action.estimateItem, node: action.node });
       })
     )
   );

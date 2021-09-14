@@ -14,7 +14,7 @@
     <div style="margin-top: -4px" *ngIf="showDrawingBreakdown">
       <mep-breakdrawing (drawingBreakdownsChanged)="onDrawingBreakdownsChanged($event)"></mep-breakdrawing>
     </div>
-    <div style="margin-top: -4px" *ngIf="showWbsBreakdown && featureWbs">
+    <div style="margin-top: -4px" *ngIf="showWbsBreakdown">
       <mep-break-work-breakdown-structure
         (wbsBreakdownsChanged)="onWbsBreakdownsChanged($event)"
       ></mep-break-work-breakdown-structure>
