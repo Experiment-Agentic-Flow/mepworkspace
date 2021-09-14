@@ -34,7 +34,9 @@ import {
   QueryUploadedDrawings,
   QueryUploadedDrawingsSuccess,
   EditDrawingStatus,
-  EditDrawingStatusError
+  EditDrawingStatusError,
+  RefreshDrawings,
+  RefreshDrawingsSuccess
 } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 import { ScalesService } from '../services/scales.service';
@@ -151,9 +153,28 @@ describe('DrawingsEffects', () => {
 
       const emissions = [];
       subject.loadDrawings$.subscribe((v) => emissions.push(v));
-
       expect(emissions).toEqual([
         new DrawingsLoaded(
+          <any>jasmine.arrayContaining([
+            { id: 'A', isDigitalDrawing: true },
+            { id: 'B', isDigitalDrawing: true },
+          ])
+        ),
+      ]);
+    });
+
+    it('RefreshDrawings - should return a refresh drawings success action with a payload of drawings for the specified id', () => {
+      actions$ = of(new RefreshDrawings('estimate-id'));
+
+      const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
+      drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      const emissions = [];
+      subject.loadDrawings$.subscribe((v) => emissions.push(v));
+      expect(emissions).toEqual([
+        new RefreshDrawingsSuccess(
           <any>jasmine.arrayContaining([
             { id: 'A', isDigitalDrawing: true },
             { id: 'B', isDigitalDrawing: true },
@@ -194,10 +215,10 @@ describe('DrawingsEffects', () => {
     });
 
     it('should handle errors by returning a drawings load error action and notify the user', () => {
-      actions$ = hot('a', { a: new LoadDrawings('estimate-id') });
+      actions$ = hot('-a-|', { a: new LoadDrawings('estimate-id') });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      spyOn(drawingsServiceStub, 'getDrawingsForEstimate').and.returnValue(throwError('error loading drawings'));
+      drawingsServiceStub.getDrawingsForEstimate  = () => throwError('error loading drawings');
 
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => { });
@@ -206,7 +227,7 @@ describe('DrawingsEffects', () => {
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.loadDrawings$).toBeObservable(hot('a', { a: new DrawingsLoadError('error loading drawings') }));
+      expect(subject.loadDrawings$).toBeObservable(hot('-a-|', { a: new DrawingsLoadError('error loading drawings') }));
       expect(toastSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
@@ -221,7 +242,7 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.convertDrawing$).toBeObservable(
-        hot('--(ab)', { a: new LoadDrawings('estimate-id'), b: new ConvertDrawingSuccess('convert-id') })
+        hot('--(ab)', { a: new RefreshDrawings('estimate-id'), b: new ConvertDrawingSuccess('convert-id') })
       );
     });
 

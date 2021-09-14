@@ -1,67 +1,21 @@
-<div [ngClass]="orientationClass" role="group" >
+<div [ngClass]="orientationClass" role="group">
   <span *ngFor="let tool of tools">
-
-    <button id="{{tool.id}}" type="button" 
-     [ngClass]="{'disabled': tool.enabled == false, 'btnactive': tool.state, 'active' : tool.state && tool.type == 'toggle' }"
-      class="btn btn-light" title="{{tool.name}}" [disabled]="!tool.enabled || readOnly" (keyup)="$event.preventDefault();$event.stopPropagation();" (click)="activateTool(tool, $event);">
-      <i *ngIf="tool.cssIcon !== null" [ngClass]="tool.cssIcon"></i>
-
-      <!-- <svg-image *ngIf="tool.svgIcon !== null" class="icon-svg" src="tool.svgIcon" active-class="tool.isToolActive"></svg-image> -->
-    </button>
-    <!-- <dx-tooltip showEvent="mouseenter" hideEvent="mouseleave" position="{{tooltipPosition}}" target="#toolbar-activate-{{tool.id}}">
-      <div *dxTemplate="let data = data of 'content'">
-        {{tool.name}}
-      </div>
-    </dx-tooltip> -->
-  </span>
-  <!-- BELOW HTML IS FOR SVG ICON NEED TO PORT TO ANGULAR 6 AND USE A DIFFERENT POPOVER -->
-  <!--<button class="btn btn-secondary" style="margin-left: -15px; width: 15px;" uib-tooltip="Select Count Shape" *ngIf="tool.type === 'annotationList'" [disabled]="!tool.enabled" uib-popover-template="popoverInfo.template" popover-title="Select Shape" popover-append-to-body="true" popover-placement="bottom" popover-is-open="popoverInfo.isOpen" (click)="openPopover(tool, $index)"  [ngClass]="{'active': tool.active, 'disabled': tool.enabled == false }">
-          <i class="fa fa-ellipsis-v" aria-hidden="true"></i>
-      </button>-->
-
-  <!-- <span *ngIf="tool.type === 'spacer'" [ngClass]="tool.cssIcon">|</span> -->
-
-
-  <!-- <button id="toolbar-toggle-{{tool.type}}-{{tool.name}}"
+    <button
+      id="{{ tool.id }}"
       type="button"
-      [ngClass]="{'active': tool.state, 'disabled': tool.enabled == false }"
-      class="btn btn-secondary"
-      [disabled]="!tool.enabled" (keyup)="$event.preventDefault();$event.stopPropagation();" (click)="activateTool(tool, $event)">
-      {{tool.onName}}
-          <i *ngIf="tool.onCssIcon && tool.state" class="lcc-sm" [ngClass]="tool.onCssIcon"></i>
-          <i *ngIf="tool.offCssIcon && !tool.state" class="lcc-sm" [ngClass]="tool.offCssIcon"></i>
-           <svg-image *ngIf="tool.svgIcon !== null" class="icon-svg" src="tool.svgIcon" active-class="tool.state"></svg-image>
-      </button> -->
-  <!-- </span> -->
-
+      [ngClass]="{
+        disabled: tool.enabled == false,
+        btnactive: tool.state,
+        active: tool.state && tool.type == 'toggle'
+      }"
+      class="btn btn-light"
+      title="{{ tool.name }}"
+      [disabled]="!tool.enabled || readOnly"
+      (keyup)="$event.preventDefault(); $event.stopPropagation()"
+      (click)="activateTool(tool, $event)"
+    >
+      <i *ngIf="tool.cssIcon" [ngClass]="tool.cssIcon"></i>
+      <svg-icon *ngIf="tool.svgIcon" class="canvas-toolbar-svg-icon" [src]="tool.svgIcon"></svg-icon>
+    </button>
+  </span>
 </div>
-<!--
-<script type="text/ng-template" id="annotationList.html">
-  <div style="max-width:600px;">
-      <div class="row">
-          <div class="col-sm-12">
-              <div class="input-group">
-                  <span class="input-group-addon row-actions-filter-icon">
-                      <img src="/img/icon-search.svg" />
-                  </span>
-                  <input type="text" class="form-control" ng-model="filter" placeholder="Filter">
-              </div>
-          </div>
-      </div>
-      <div class="row pad-top">
-          <div class="col-sm-12">
-              <div class="col-sm-2 cursor-pointer" *ngFor="let symbol of popoverInfo.symbols | filter:filter | limitTo:symbolsPerPage:symbolsPerPage*(paginationActivePage-1)">
-                  <a class="thumbnail" [ngClass]="{'active' : symbol.lastActive}" uib-tooltip="{{symbol.tooltip}}" style="width:50px;height:50px;" (click)="changeSymbol(symbol);">
-                      <img *ngIf="symbol.path" ng-src="{{symbol.path}}" class="img-responsive" style="width:50px;height:50px;" />
-                      <i *ngIf="!symbol.path" class="fa fa-circle fa-2x"></i>
-                  </a>
-              </div>
-          </div>
-      </div>
-      <div class="row" >
-          <div class="col-sm-12">
-              <uib-pagination class="pagination-sm pagination" max-size="5" boundary-links="true" force-ellipses="true" total-items="popoverInfo.symbols.length" previous-text="&lsaquo;" next-text="&rsaquo;" ng-model="paginationActivePage" ng-change="pageChanged(paginationActivePage)" items-per-page="{{symbolsPerPage}}"></uib-pagination>
-          </div>
-      </div>
-  </div>
-</script> -->
