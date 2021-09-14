@@ -3,7 +3,8 @@ import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { ProjectModel, ProjectUserRole } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
 import { takeWhile } from 'rxjs/operators';
-import { EmailInputComponent } from 'libs/shared/ui/src/lib/components/email-input/email-input.component';
+import { EmailInputComponent } from '@hcworkspace/shared/ui';
+
 @Component({
   selector: 'mep-manage-project',
   templateUrl: './manage-project.component.html',
