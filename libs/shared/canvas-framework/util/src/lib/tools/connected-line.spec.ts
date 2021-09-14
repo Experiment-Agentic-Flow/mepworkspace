@@ -1073,7 +1073,7 @@ describe('ConnectedLineTool', () => {
         data: { currentRun: [{ id: 'serialized_object_Id' }] },
       });
 
-      expect(cursorEventProcesor.getLastCanvasPointer).toHaveBeenCalled();
+      expect(cursorEventProcesor.getMostRecentPointer).toHaveBeenCalled();
     });
 
     it('should remove last line and circle and set the latest saved line as line in progres', () => {
@@ -1096,7 +1096,7 @@ describe('ConnectedLineTool', () => {
 
       expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
 
-      expect(cursorEventProcesor.getLastCanvasPointer).toHaveBeenCalled();
+      expect(cursorEventProcesor.getMostRecentPointer).toHaveBeenCalled();
     });
 
     it('should cancel if is draw less than 1 line', () => {
@@ -1108,7 +1108,7 @@ describe('ConnectedLineTool', () => {
 
       expect(connectedLineTool.cancelRun).toHaveBeenCalled();
       expect(ObjectUtils.destroy).not.toHaveBeenCalled();
-      expect(cursorEventProcesor.getLastCanvasPointer).not.toHaveBeenCalled();
+      expect(cursorEventProcesor.getMostRecentPointer).not.toHaveBeenCalled();
     });
   });
 });

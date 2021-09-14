@@ -153,8 +153,12 @@ describe('CursorEventsProcessor', () => {
     it('should register most recent mouse event', () => {
       callback();
 
-      subject.getLastCanvasPointer();
+      subject.getMostRecentPointer();
+      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(mouseEvent);
 
+      (ActiveCanvas.canvas.getPointer as jasmine.Spy).calls.reset();
+
+      subject.getLastCanvasPointer();
       expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(mouseEvent);
     });
   }
