@@ -19,7 +19,7 @@ module.exports = function (config) {
       thresholds: {
         emitWarning: false,
         //Lower threshold because of transloco scope loader. 
-        //As we have separate story to handle as globally.
+        //We have separate story to handle as globally.
         global: {
           statements: 95,
           branches: 75,
