@@ -6,7 +6,7 @@ import { Store } from '@ngrx/store';
 import { EMPTY, of } from 'rxjs';
 import { annotationsQuery } from './annotations.selectors';
 import * as annotationsActions from './annotations.actions';
-import { CanvasCommand } from '@hcworkspace/data-models/estimate-models'; 
+import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 
 describe('AnnotationsFacade', () => {
 
@@ -132,7 +132,7 @@ describe('AnnotationsFacade', () => {
       const subject = TestBed.inject(AnnotationsFacade);
 
       subject.deleteAnnotationGroupByEstimateLineItemId("123456");
-      
+
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.deleteAnnotationGroupByEstimateLineItemId("123456"));
     });
   });
@@ -144,7 +144,7 @@ describe('AnnotationsFacade', () => {
       const subject = TestBed.inject(AnnotationsFacade);
 
       subject.deleteAnnotationGroupById("123456");
-      
+
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.deleteAnnotationGroupById("123456"));
     });
   });
@@ -165,7 +165,7 @@ describe('AnnotationsFacade', () => {
       const expected = <any>{id: "test"};
 
       subject.saveNonTakeoffAnnotations(expected);
-      
+
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveNonTakeoffAnnotations(expected));
     });
   });
@@ -177,7 +177,7 @@ describe('AnnotationsFacade', () => {
       const subject = TestBed.inject(AnnotationsFacade);
 
       subject.toggleCanvasRefresh(true);
-      
+
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleCanvasRefresh(true));
     });
   });
@@ -233,5 +233,5 @@ describe('AnnotationsFacade', () => {
       expect(emits[0]).toBeTruthy();
     });
   });
-  
+
 });

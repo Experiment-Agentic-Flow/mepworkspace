@@ -110,7 +110,7 @@
     "estimateNamePlaceholder": "Name eingeben",
     "estimateIdPlaceholder": "Offerten-ID eingeben",
     "grid": {
-      "noDataText": "Es sind keine Offerten vorhanden! Klicken Sie auf „Erstellen“, um eine Offerte zu erstellen",
+      "noDataText": "Es sind keine Offerten vorhanden! Klicken Sie auf „Offerte erstellen“, um eine Offerte zu erstellen",
       "name": "Name",
       "estimateId": "Offerten-ID",
       "status": "Status",

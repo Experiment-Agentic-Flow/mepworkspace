@@ -87,7 +87,7 @@ export class LoginOrchestrationEffects {
     private appSettingsFacade: ApplicationSettingsFacade,
     private aptrinsicService: AptrinsicService,
     private orchestrationFacade: OrchestrationFacade
-  ) { }
+  ) {}
 
   @Effect({ dispatch: false })
   loggedOut$ = this.actions$.pipe(
@@ -96,11 +96,17 @@ export class LoginOrchestrationEffects {
     filter(([_, authenticated]) => !authenticated),
     tap(([action, _]) => {
       this.mcaaFacade.clearMcaaToken();
-      this.router.navigate(['externalRedirect', {
-        externalUrl: this.mepCredentialService.logoutUrl +
-          '?id_token_hint=' + (action as LogoutSuccess).payload.idToken +
-          '&post_logout_redirect_uri=' + this.mepCredentialService.redirectUrl
-      }]);
+      this.router.navigate([
+        'externalRedirect',
+        {
+          externalUrl:
+            this.mepCredentialService.logoutUrl +
+            '?id_token_hint=' +
+            (action as LogoutSuccess).payload.idToken +
+            '&post_logout_redirect_uri=' +
+            this.mepCredentialService.redirectUrl,
+        },
+      ]);
     })
   );
 
@@ -182,7 +188,7 @@ export class LoginOrchestrationEffects {
   fetchFlags$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.SessionAcquired),
     map(() => new RequestInitialFeatureFlags())
-  )
+  );
 
   @Effect()
   loadSettings$ = this.actions$.pipe(
@@ -225,6 +231,14 @@ export class LoginOrchestrationEffects {
   @Effect()
   featureFlagsByGroupSuccess$ = this.actions$.pipe(
     ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
+    map(() => {
+      return WbsActions.loadWbsReferenceData();
+    })
+  );
+
+  @Effect()
+  loadWbsReferenceDataSuccess$ = this.actions$.pipe(
+    ofType(WbsActions.loadWbsReferenceDataSuccess),
     map(() => {
       return OrchestrationActions.doWorkBehindFeatureFlag();
     })
@@ -295,7 +309,10 @@ export class LoginOrchestrationEffects {
 
   @Effect()
   LoadSelectedSymbolPointIds$ = this.actions$.pipe(
-    ofType(SymbolPointsActions.loadSelectedSymbolPointIdsSuccess, SymbolPointsActions.loadSelectedSymbolPointIdsFailure),
+    ofType(
+      SymbolPointsActions.loadSelectedSymbolPointIdsSuccess,
+      SymbolPointsActions.loadSelectedSymbolPointIdsFailure
+    ),
     map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
   );
 
@@ -429,5 +446,4 @@ export class LoginOrchestrationEffects {
     ofType(OrchestrationActions.navigateToCustomers),
     tap(() => this.router.navigate(['customers']))
   );
-
 }

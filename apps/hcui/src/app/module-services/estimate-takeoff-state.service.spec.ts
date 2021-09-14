@@ -18,9 +18,6 @@ describe('EstimateTakeoffStateService', () => {
     },
   };
   const licenseFacadeStub = <any>{
-    get featureWBS$() {
-      return EMPTY;
-    },
     get featureProWBS$() {
       return of(false);
     },
@@ -109,9 +106,8 @@ describe('EstimateTakeoffStateService', () => {
   );
 
   describe('regionIndustryReferenceTree$', () => {
-    it('should set regionIndustryReferenceTree$ with the object returned from wbsTreeList selector when featureWBS$ is true', () => {
+    it('should set regionIndustryReferenceTree$ with the object returned from wbsTreeList selector', () => {
       const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureWBS$').and.returnValue(of(true));
 
       const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       spyOnProperty(estimateFacade, 'selectedEstimateRegion$').and.returnValue(of('UK'));
@@ -334,5 +330,23 @@ describe('EstimateTakeoffStateService', () => {
     subject.isFeatureProWbsEnabled$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
+  });
+
+  it('estimateWbsReferenceTrees$ should return the estimate workBreakdown tree list from EstimatesFacade', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    const wbsTreeList: WorkBreakdownTree[] = [<WorkBreakdownTree>{
+      id: '1232-1312-3123-4587',
+      name: 'Work Breakdown', 
+    }];
+    spyOnProperty(estimatesFacade, 'wbsTreeList$').and.returnValue(of(wbsTreeList));
+
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    let treesResult = [];
+    subject.estimateWbsReferenceTrees$.subscribe(result => treesResult = result);
+
+    expect(treesResult).toBeDefined();
+    expect(treesResult.length).toEqual(wbsTreeList.length);
+    expect(treesResult).toEqual(wbsTreeList);
   });
 });
