@@ -22,4 +22,11 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('getTreeName should return the displayValue of the cell', () => {
+    const rowData = {
+      displayValue: 'TreeName'
+    };
+    expect(component.getTreeName(rowData)).toEqual(rowData.displayValue);
+  });
 });

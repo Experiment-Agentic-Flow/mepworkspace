@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
 import { WbsExtendedCellTemplateComponent } from '../templates/wbs-extended-cell-template/wbs-extended-cell-template.component';
 import { WbsExtendedGroupingCellTemplateComponent } from '../templates/wbs-extended-grouping-cell-template/wbs-extended-grouping-cell-template.component';
@@ -10,7 +9,7 @@ import { WbsExtendedGroupingCellTemplateComponent } from '../templates/wbs-exten
 @Injectable()
 export class WbsSelectionGridColumnDefinition {
   wbsTreeList: WorkBreakdownTree[];
-  constructor(private translocoService: TranslocoService, private wbsStateService: WbsStateService) {
+  constructor(private wbsStateService: WbsStateService) {
     this.wbsStateService.estimateWbsTreeList$.pipe(take(1)).subscribe((wbsTreeList) => {
       this.wbsTreeList = wbsTreeList;
     });
@@ -20,7 +19,7 @@ export class WbsSelectionGridColumnDefinition {
     dataField: 'nodeName',
     cssClass: 'read-only-cell',
     customCellTemplate: {
-      templateName: 'workBreakdownProTemplate',
+      templateName: 'wbsExtendedCellTemplate',
       component: WbsExtendedCellTemplateComponent,
     },
     allowFiltering: true,
@@ -34,7 +33,7 @@ export class WbsSelectionGridColumnDefinition {
     calculateDisplayValue: this.getTreeName.bind(this),
     visible: false,
     customGroupCellTemplate: {
-      templateName: 'customGroupCellTemplate',
+      templateName: 'wbsExtendedGroupingCellTemplate',
       component: WbsExtendedGroupingCellTemplateComponent,
     },
   });

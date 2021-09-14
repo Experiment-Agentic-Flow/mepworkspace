@@ -1,15 +1,15 @@
-.checkmarkIcon {
-  position: absolute;
-  right: 0px;
-  margin: 15px;
-  color: #0d6aad;
-}
-
-.wbsExtendedDisplaytemplate {
+#wbsExtendedDisplaytemplate {
   font-size: 12px;
   padding-left: 10px;
-}
 
-i {
-  padding-right: 5px;
+  .checkmark-icon {
+    position: absolute;
+    right: 0px;
+    margin: 15px;
+    color: #0d6aad;
+  }
+
+  i {
+    padding-right: 5px;
+  }
 }

@@ -1355,7 +1355,7 @@
     "workBreakdownSelection": {
       "workBreakdownSection": "Gliederung",
       "workBreakdownPlaceholder": "Filtern oder neue Kennzeichnung hinzufügen",
-      "wbsExtendedPlaceholder": "Wählen Sie ein Kennzeichen aus",
+      "selectPlaceholder": "Wählen Sie ein Kennzeichen aus",
       "manageWorkBreakdownOption": "Gliederungen verwalten",
       "workBreakdownPlaceholderEditMode": "Wählen..."
     },
