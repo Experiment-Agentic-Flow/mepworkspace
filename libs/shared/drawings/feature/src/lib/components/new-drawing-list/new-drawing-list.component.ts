@@ -53,12 +53,14 @@ export class NewDrawingListComponent implements OnInit {
       map(allDrawings => {
         return allDrawings.map(drawing => {
           return {
-            ...drawing,
-            hasAnnotation: Math.random() < 0.5
+            ...drawing
           }
         })
       }),
     ).subscribe(allDrawings => {
+      if (allDrawings.length > 0) {
+        this.drawingsFacade.getDrawingsWithAnnotations(allDrawings[0].estimateId);
+      }
       this.gridOptions.dataSource = allDrawings;
        allDrawings.find((item) =>{
         if(!item.scale){
@@ -67,6 +69,13 @@ export class NewDrawingListComponent implements OnInit {
       });
     });
 
+    this.drawingsFacade.drawingsWithAnnotations$.pipe(takeWhile(() => this.alive)).subscribe((drawingIds) => {
+      const allDrawings = this.gridOptions.dataSource as Drawing[];
+      allDrawings.forEach((drawing) => {
+          drawing.hasAnnotations = drawingIds.includes(drawing.id);
+      });
+    });
+    
     this.scalesService.scales$.subscribe(scaleData => {
       this.scalesData = scaleData;
     }
