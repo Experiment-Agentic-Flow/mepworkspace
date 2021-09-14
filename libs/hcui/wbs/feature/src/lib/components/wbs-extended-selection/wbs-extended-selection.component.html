@@ -1,4 +1,21 @@
-<div id="manageWbsButton" (click)="onManageWbsClicked()">
-  <i class="ticons ticons-solid_plus"></i>
-  Manage
+<div class="workBreakdown-section" *transloco="let t; read: 'workBreakdownStructure.workBreakdownSelection'">
+  <div class="wbs-section">
+    <h3 class="wbs-title">{{ t('workBreakdownSection') }}</h3>
+  </div>
+  <div class="wbsSelectionExtended" #wbsSelectionExtended>
+    <dx-drop-down-box
+      valueExpr="treeId"
+      displayExpr="nodeName"
+      [dataSource]="dataSource"
+      placeholder="{{ t('selectPlaceholder') }}"
+      [showClearButton]="true"
+      (onOpened)="onDropDownBoxOpened($event)"
+    >
+      <mep-grid id="wbsExtendedGrid" [gridOptions]="gridOptions"> </mep-grid>
+    </dx-drop-down-box>
+  </div>
+  <div id="manageWbsButton" (click)="onManageWbsClicked()">
+    <i class="ticons ticons-solid_plus"></i>
+    Manage
+  </div>
 </div>

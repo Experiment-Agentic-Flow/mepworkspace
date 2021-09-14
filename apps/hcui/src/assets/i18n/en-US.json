@@ -1366,6 +1366,7 @@
     "workBreakdownSelection": {
       "workBreakdownSection": "Work Breakdown",
       "workBreakdownPlaceholder": "Filter or add new tag",
+      "selectPlaceholder": "Select a tag",
       "manageWorkBreakdownOption": "Manage Work Breakdowns",
       "workBreakdownPlaceholderEditMode": "Select..."
     },
