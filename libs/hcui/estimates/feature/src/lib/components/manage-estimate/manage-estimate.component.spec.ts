@@ -734,7 +734,7 @@ describe('ManageEstimateComponent', () => {
 
         component.estimateViewModel = new EstimateViewModel('testUser');
         component.isNewEstimate = true;
-        component.projectId = "test";
+        component.projectId = 'test';
         component.estimateForm.get('estimateName').setValue('test_estimate_name');
         component.estimateForm.get('estimateId').setValue('test_estimate_id');
         const date: Date = new Date();
@@ -753,7 +753,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.estimateViewModel.status).toEqual('draft');
         expect(component.estimateViewModel.dueDate).toEqual(date);
         expect(component.estimateViewModel.version).toEqual(2);
-        expect(component.estimateViewModel.projectId).toEqual("test");
+        expect(component.estimateViewModel.projectId).toEqual('test');
       });
 
       [
@@ -1153,6 +1153,7 @@ describe('ManageEstimateComponent', () => {
       component.isNewEstimate = true;
       component.currentLaborUnit = LaborUnits.MCAALabor;
       fixture.detectChanges();
+      spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
 
       const result = component.isEstimateDataFormInvalid();
 
@@ -1240,6 +1241,7 @@ describe('ManageEstimateComponent', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
+      spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
       component.estimateViewModel = new EstimateViewModel('testUser');
       component.estimateViewModel.name = 'testEstimate';
       component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
