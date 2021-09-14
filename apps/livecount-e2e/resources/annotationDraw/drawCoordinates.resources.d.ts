@@ -1,4 +1,5 @@
 interface Coordinates {
+    XCoord50: number,
     XCoord85: number,
     XCoord100: number,
     XCoord150: number,
@@ -20,6 +21,7 @@ interface Coordinates {
     XCoord950: number,
     XCoord1000: number,
     XCoord1200: number,
+    YCoord50: number,
     YCoord85: number,
     YCoord100: number,
     YCoord125: number, 
@@ -27,6 +29,7 @@ interface Coordinates {
     YCoord200: number,
     YCoord250: number,
     YCoord300: number,
+    YCoord350: number,
     YCoord400: number,
     YCoord500: number,
     YCoord595: number,
