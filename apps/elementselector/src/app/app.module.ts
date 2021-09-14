@@ -14,7 +14,7 @@ import { TeklamepElementselectorShellModule } from '@hcworkspace/teklamep/elemen
 import {
   TeklamepSharedErrorModule,
   ErrorHandlerService,
-  HttpErrorInterceptor
+  HttpErrorInterceptor,
 } from '@hcworkspace/teklamep/shared/error';
 import { environment } from '../environments/environment';
 import { httpLoader } from './transloco.loader';
@@ -34,29 +34,30 @@ import { AuthorizationInterceptor } from '@hcworkspace/teklamep/shared/data-acce
           strictStateImmutability: false,
           strictActionImmutability: false,
           strictStateSerializability: false,
-          strictActionSerializability: false
-        }
+          strictActionSerializability: false,
+        },
       }
     ),
     StoreDevtoolsModule.instrument({ name: 'Element Selector', maxAge: 50 }),
     TeklamepElementselectorShellModule,
     TeklamepSharedErrorModule,
-    TranslocoModule
+    TranslocoModule,
   ],
   providers: [
     ErrorHandlerService,
     {
       provide: HTTP_INTERCEPTORS,
       useClass: AuthorizationInterceptor,
-      multi: true
+      multi: true,
     },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpErrorInterceptor,
-      multi: true
+      multi: true,
     },
     { provide: ErrorHandler, useClass: ErrorHandlerService },
     { provide: 'msdsApiUrl', useValue: environment.apiUrl },
+    { provide: 'topazV3ApiUrl', useValue: environment.topazV3ApiUrl },
     { provide: 'trimbleIdentityUrl', useValue: environment.trimbleIdentityUrl },
     httpLoader,
     {
@@ -67,10 +68,10 @@ import { AuthorizationInterceptor } from '@hcworkspace/teklamep/shared/data-acce
         fallbackLang: 'en',
         defaultLang: 'en',
         prodMode: environment.production,
-        scopeStrategy: 'shared'
-      } as TranslocoConfig
-    }
+        scopeStrategy: 'shared',
+      } as TranslocoConfig,
+    },
   ],
-  bootstrap: [AppComponent]
+  bootstrap: [AppComponent],
 })
 export class AppModule {}
