@@ -19,6 +19,8 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   canvasSettingsData: CanvasSettings;
   polarSettingsData: PolarSettings;
   enableNewScalesFeature$: Observable<boolean>;
+  enableStylesFeature$: Observable<boolean>;
+
   popupVisible: boolean;
 
   constructor(
@@ -28,6 +30,8 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
     this.enableNewScalesFeature$ = this.stateService.enableNewScalesFeature$;
+    this.enableStylesFeature$ = this.stateService.enableStylesFeature$;
+
   }
 
   ngOnInit() {
@@ -60,6 +64,16 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
           name: 'scales',
           disabled: false,
           template: 'scalesList'
+        });
+      }
+    });
+
+    this.enableStylesFeature$.pipe(takeWhile(() => this.alive)).subscribe(enableStylesFeature => {
+      if (enableStylesFeature) {
+        this.tabs.push({
+          name: 'canvasSettings.stylesSettings',
+          disabled: false,
+          template: 'stylesList'
         });
       }
     });

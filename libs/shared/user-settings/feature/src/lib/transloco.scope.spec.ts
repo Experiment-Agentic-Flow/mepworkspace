@@ -20,7 +20,8 @@ describe('Shared settings feature transloco scope', () => {
       'showOnCanvasRequired',
       'adderValueValidation',
       'saveUserAppSettingsSuccess',
-      'saveUserAppSettingsError'
+      'saveUserAppSettingsError',
+      'stylesSettings'
     ];
     const polarSettingsKeys = [
       'polarSettings',
