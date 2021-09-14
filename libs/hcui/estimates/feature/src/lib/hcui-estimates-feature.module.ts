@@ -58,6 +58,10 @@ export const estimatesRoutes: Route[] = [
     path: ':projectId',
     pathMatch: 'full',
     component: EstimatesComponent,
+    resolve: {
+      EstimatesResolverService,
+      user: UserResolverService,
+    },
     data: {
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
       menuType: MenuType.Home,
