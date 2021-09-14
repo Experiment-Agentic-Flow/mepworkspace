@@ -457,7 +457,7 @@ describe('Canvas Manager', () => {
     });
   });
 
-  describe('cancel run', () => {
+  describe('cancelRun()', () => {
     [true, false].forEach((value) =>
       it(`it should fire cancel run for each canvas with isExternal ${value}`, () => {
         canvasManager.cancelRun(value);
@@ -468,19 +468,28 @@ describe('Canvas Manager', () => {
     );
   });
 
-  describe('end run', () => {
-    [true, false].forEach((value) =>
-      it(`it should fire end run for each canvas with continueRun ${value}`, () => {
-        canvasManager.endRun(value);
+  describe('endRun()', () => {
+    [true, false].forEach((continueRun) =>
+      it(`it should fire end run for each canvas with continueRun ${continueRun}`, () => {
+        canvasManager.endRun(continueRun);
 
-        const lastEventAnnotationCanvas = (ActiveCanvas.canvas.fire as jasmine.Spy).calls.mostRecent().args[0];
-        const lastEventForegroundCanvas = (ActiveCanvas.foregroundCanvas.fire as jasmine.Spy).calls.mostRecent()
-          .args[0];
-
-        expect(lastEventAnnotationCanvas).toBe(Constants.EVENTS.endRun, value);
-        expect(lastEventForegroundCanvas).toBe(Constants.EVENTS.endRun, value);
+        const args = {
+          continueRun,
+          runEndedFromCanvas: true,
+        };
+        expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.endRun, args);
+        expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.endRun, args);
       })
     );
+  });
+
+  describe('undoInRun()', () => {
+    it(`it should fire undo in run for each canvas`, () => {
+      canvasManager.undoInRun();
+
+      expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.undoInRun);
+      expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.undoInRun);
+    });
   });
 
   describe('toggleAnnotationLock()', () => {

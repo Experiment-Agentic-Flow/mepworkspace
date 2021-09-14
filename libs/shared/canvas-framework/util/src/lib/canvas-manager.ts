@@ -1264,8 +1264,13 @@ export class CanvasManager {
 
   endRun(continueRun: boolean) {
     this.changeMode({ name: 'Select' });
-    ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true});
+    ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true });
+  }
+
+  undoInRun() {
+    ActiveCanvas.canvas.fire(Constants.EVENTS.undoInRun);
+    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.undoInRun);
   }
 
   sendElevationChange(elevation: number) {
