@@ -23,6 +23,9 @@ export class WbsExtendedSelectionComponent implements OnInit {
     showColumnHeaders: false,
     showColumnLines: false,
     showBorders: false,
+    grouping: {
+      expandMode: 'rowClick',
+    },
   });
 
   dataSource: DataSource;
@@ -39,7 +42,6 @@ export class WbsExtendedSelectionComponent implements OnInit {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.selection.showRowSelector = false;
-    this.gridOptions.rowAlternationEnabled = true;
     this.gridOptions.filterRow = {
       visible: true,
       resetOperationText: this.translocoService.translate('estimateTakeoff.grid.options.reset'),
