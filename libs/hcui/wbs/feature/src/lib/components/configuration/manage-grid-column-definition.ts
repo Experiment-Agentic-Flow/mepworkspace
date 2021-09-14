@@ -40,6 +40,6 @@ export class ManageGridColumnDefinition {
   });
 
   getTreeName(value) {
-    return this.wbsTreeList.find((tree) => tree.id === value.treeId)?.name;
+    return this.wbsTreeList.find((tree) => tree.id === value.treeId).name;
   }
 }
