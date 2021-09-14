@@ -486,10 +486,8 @@ export default class ConnectedLineTool extends AnnotationTool {
       return;
     }
 
-    //remove working line
     this.removeLineInProgress();
 
-    //remove last circle
     const lastCircle = this.objectsToSave.pop();
     ObjectUtils.destroy(lastCircle);
 
@@ -497,7 +495,6 @@ export default class ConnectedLineTool extends AnnotationTool {
 
     this.options.ordinal = this.options.ordinal - 2;
 
-    this.canvas.requestRenderAll();
     ActiveRun.run = this.objectsToSave;
 
     CallbackHandler.invoke({
@@ -509,7 +506,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     const newLastCircle = this.objectsToSave[this.objectsToSave.length - 1];
     this.options.elevation = newLastCircle.elevation;
 
-    this.moveToPointer(this.cursorEventProcesor.getLastCanvasPointer());
+    this.moveToPointer(this.cursorEventProcesor.getMostRecentPointer());
   }
 
   resetToolState() {
