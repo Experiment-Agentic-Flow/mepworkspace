@@ -149,6 +149,28 @@ describe('CursorEventsProcessor', () => {
     });
   });
 
+  describe('getMostRecentPointer()', () => {
+    it('should return fabric pointer from window.event if available', () => {
+      const windowEvent = {
+        which: 2,
+        offsetX: 344,
+        offsetY: 455,
+      } as MouseEvent;
+      spyOnProperty(window, 'event').and.returnValue(windowEvent);
+      (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake((e) => ({
+        x: 1000 + e.offsetX,
+        y: 2000 + e.offsetY,
+      }));
+
+      const result = subject.getMostRecentPointer();
+      expect(result.x).toBe(1344);
+      expect(result.y).toBe(2455);
+
+      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(windowEvent);
+      expect(ActiveCanvas.canvas.getPointer).not.toHaveBeenCalledWith(mouseEvent);
+    });
+  });
+
   function it_shouldRegisterMostRecentMouseEvent(callback: Function) {
     it('should register most recent mouse event', () => {
       callback();
