@@ -110,7 +110,7 @@ const getWbsTreeList = createSelector(getSelectedEstimate, getLoaded, (estimate:
 
 const getSpinnerState = createSelector(getEstimatesState, (state) => state.isSpinnerVisible);
 
-const getEditState = createSelector(getEstimatesState, (state) => state.isEditSuccessfull);
+const getActionResultState = createSelector(getEstimatesState, (state) => state.isActionResultSuccessfull);
 
 export const estimatesQuery = {
   getLoaded,
@@ -134,5 +134,5 @@ export const estimatesQuery = {
   getIndustry,
   getWbsTreeList,
   getSpinnerState,
-  getEditState,
+  getActionResultState,
 };

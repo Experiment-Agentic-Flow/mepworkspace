@@ -34,7 +34,7 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   @Input() forceQuantityReadonly: boolean;
   @Input() isSliderOpened: boolean;
   @Input() alwaysShowClearButtonOnQuantity = false;
-  @Input() featureWbs: boolean;
+  @Input() isFeatureProWbsEnabled: boolean;
   @Input() wbsNodes: WbsNode[];
   @Input() takeoffMode: TakeoffMode;
 
@@ -101,9 +101,7 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
       );
     }
 
-    if (this.featureWbs) {
-      this.itemForm.addControl('workBreakdown', new FormControl(null));
-    }
+    this.itemForm.addControl('workBreakdown', new FormControl(null));
   }
 
   ngAfterViewInit() {

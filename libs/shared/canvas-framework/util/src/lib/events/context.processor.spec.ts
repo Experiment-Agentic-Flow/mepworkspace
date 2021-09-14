@@ -78,7 +78,7 @@ describe('ContextProcessor', () => {
         });
 
         it('should return null if the annotation is textDecoration', () => {
-          (testAnnotation as any).specialType = 'textDecoration'
+          (testAnnotation as any).specialType = 'textDecoration';
 
           const result = contextProcessor.buildContextInfo(pointer);
           expect(result).toEqual(null);
@@ -228,6 +228,30 @@ describe('ContextProcessor', () => {
       spyOn(AnnotationObjectInfo, 'isWorkspace').and.returnValue(true);
 
       const result = contextProcessor.canToggleLockWorkspace({ selectedObject: {} } as ContextInfo);
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('canAddToRun()', () => {
+    it('should return false if the context object is not defined', () => {
+      const result = contextProcessor.canAddToRun(null as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return false if active run is in progress', () => {
+      const result = contextProcessor.canAddToRun({ activeRun: true } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return false if the selected object is not defined', () => {
+      const result = contextProcessor.canAddToRun({} as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return true if not active run and the selected object support add to run', () => {
+      spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
+
+      const result = contextProcessor.canAddToRun({ selectedObject: {} } as ContextInfo);
       expect(result).toBe(true);
     });
   });
