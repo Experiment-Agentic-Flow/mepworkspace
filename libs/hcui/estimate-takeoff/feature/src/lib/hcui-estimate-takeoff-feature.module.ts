@@ -61,7 +61,7 @@ export const estimateTakeoffRoutes: Route[] = [
           },
         ],
         data: {
-          featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
+          featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: '', useDefaultRedirect: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: MenuType.Estimates,
         },
@@ -75,7 +75,7 @@ export const estimateTakeoffRoutes: Route[] = [
           },
         ],
         data: {
-          featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
+          featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: '', useDefaultRedirect: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: MenuType.Estimates,
         },
@@ -89,7 +89,7 @@ export const estimateTakeoffRoutes: Route[] = [
           },
         ],
         data: {
-          featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
+          featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: '', useDefaultRedirect: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: MenuType.Estimates,
         },
