@@ -38,7 +38,10 @@ import {
   EditDrawingStatus,
   EditDrawingStatusError,
   RefreshDrawings,
-  RefreshDrawingsSuccess
+  RefreshDrawingsSuccess,
+  GetDrawingsWithAnnotations,
+  GetDrawingsWithAnnotationsSuccess,
+  GetDrawingsWithAnnotationsError
 } from './drawings.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingsService } from '../services/drawings.service';
@@ -144,6 +147,22 @@ export class DrawingsEffects {
         catchError((err) => {
           this.toastService.error(this.translocoService.translate('drawings.editDrawingName') + action.newName);
           return of(new EditDrawingNameError(action.drawingId, action.oldName));
+        })
+      );
+    })
+  );
+  @Effect()
+  getDrawingsWithAnnotations$ =  this.actions$.pipe(
+    ofType<GetDrawingsWithAnnotations>(DrawingsActionTypes.GetDrawingsWithAnnotations),
+    concatMap(action => {
+      return this.drawingService.getDrawingsWithAnnotations(action.payload).pipe(
+        map((drawingIds: string[]) => {
+          return new GetDrawingsWithAnnotationsSuccess(drawingIds);
+        }),
+        catchError(_ => {
+          return of(
+            new GetDrawingsWithAnnotationsError()
+          );
         })
       );
     })
@@ -288,6 +307,7 @@ export class DrawingsEffects {
           return of(new UploadDrawingError(error));
         })))
   );
+
 
   @Effect()
   queryUploadedDrawings$ = this.actions$.pipe(
