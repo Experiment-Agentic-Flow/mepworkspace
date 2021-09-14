@@ -42,16 +42,16 @@ import { AnnotationToolsHandler } from './tools/tools.handler';
 describe('Canvas Manager', () => {
   let canvasManager: CanvasManager;
   let cursorEventsHandler: CursorEventsHandler;
-  let cursorEventProcesor: CursorEventsProcessor;
+  let cursorEventsProcessor: CursorEventsProcessor;
 
   beforeEach(() => {
     cursorEventsHandler = {
       bindCursorEvents: jasmine.createSpy() as any,
     } as CursorEventsHandler;
 
-    cursorEventProcesor = MockService(CursorEventsProcessor);
-    spyOnAllFunctions(cursorEventProcesor);
-    canvasManager = new CanvasManager(cursorEventsHandler, cursorEventProcesor);
+    cursorEventsProcessor = MockService(CursorEventsProcessor);
+    spyOnAllFunctions(cursorEventsProcessor);
+    canvasManager = new CanvasManager(cursorEventsHandler, cursorEventsProcessor);
 
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = new fabric.AnnotationCanvas('');
@@ -158,7 +158,7 @@ describe('Canvas Manager', () => {
   describe('constructor', () => {
     it('should initialize fabric extensions', () => {
       (FabricExtensionsService.initialize as jasmine.Spy).calls.reset();
-      canvasManager = new CanvasManager(cursorEventsHandler, cursorEventProcesor);
+      canvasManager = new CanvasManager(cursorEventsHandler, cursorEventsProcessor);
       expect(FabricExtensionsService.initialize).toHaveBeenCalledWith();
     });
   });

@@ -67,7 +67,7 @@ import { CursorEventsProcessor } from './events/cursor-events.processor';
   providedIn: 'root',
 })
 export class CanvasManager {
-  constructor(private cursorEventsHandler: CursorEventsHandler, private cursorEventProcesor: CursorEventsProcessor) {
+  constructor(private cursorEventsHandler: CursorEventsHandler, private cursorEventsProcessor: CursorEventsProcessor) {
     // TODO: extensions only need to be initialized once; investigate if we can leverage angular di and use FabricExtensionsService as a singleton
     FabricExtensionsService.initialize();
   }
@@ -317,7 +317,7 @@ export class CanvasManager {
       new HighlighterLineTool(),
       new RectangleWorkspaceTool(),
       new PointGroupTool(),
-      new ConnectedLineTool(this.cursorEventProcesor),
+      new ConnectedLineTool(this.cursorEventsProcessor),
       new PolygonWorkspaceTool(),
       new HighlighterTool(),
     ]);

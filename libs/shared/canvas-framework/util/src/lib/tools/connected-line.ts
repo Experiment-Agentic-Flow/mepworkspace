@@ -47,7 +47,7 @@ export default class ConnectedLineTool extends AnnotationTool {
   private readonly objectsToSave: any[] = [];
   private runStarted = false;
 
-  constructor(private cursorEventProcesor: CursorEventsProcessor) {
+  constructor(private cursorEventsProcessor: CursorEventsProcessor) {
     super();
   }
 
@@ -506,7 +506,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     const newLastCircle = this.objectsToSave[this.objectsToSave.length - 1];
     this.options.elevation = newLastCircle.elevation;
 
-    this.moveToPointer(this.cursorEventProcesor.getMostRecentPointer());
+    this.moveToPointer(this.cursorEventsProcessor.getMostRecentPointer());
   }
 
   resetToolState() {
