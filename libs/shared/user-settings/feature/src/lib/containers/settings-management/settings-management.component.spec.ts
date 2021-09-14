@@ -44,6 +44,9 @@ describe('SettingsManagementComponent', () => {
     get enableSymbolPointsFeature$() {
       return of(true);
     },
+    get enableStylesFeature$() {
+      return of(true);
+    },
   };
 
   beforeEach(async () => {
@@ -161,6 +164,35 @@ describe('SettingsManagementComponent', () => {
     fixture.detectChanges();
     component.tabs = [];
     expect(component.tabs.length).toEqual(0);
+  });
+
+  describe('styles feature', () => {
+    it('should enable scales features tab when enableStylesFeature', () => {
+      fixture = TestBed.createComponent(SettingsManagementComponent);
+      component = fixture.componentInstance;
+
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, "enableStylesFeature$").and.returnValue(of(true));
+ 
+      fixture.detectChanges();
+
+      const scalesElement = fixture.debugElement.query(By.css('#styles-settings'));
+      expect(scalesElement).toBeDefined();
+    });
+
+    it('should not enable scales features tab when enableStylesFeature is false', () => {
+
+      fixture = TestBed.createComponent(SettingsManagementComponent);
+      component = fixture.componentInstance;  
+
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, "enableStylesFeature$").and.returnValue(of(false));
+
+      fixture.detectChanges();
+  
+      const scalesElement = fixture.debugElement.query(By.css('#styles-settings'));
+      expect(scalesElement).toBeNull();
+    });
   });
   
 });

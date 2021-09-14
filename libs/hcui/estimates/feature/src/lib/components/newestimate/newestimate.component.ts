@@ -82,10 +82,11 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   @Output() canceled: EventEmitter<boolean> = new EventEmitter();
 
+  options = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' } as const;
+
   dateFormatter = {
     formatter: (date) => {
-      const options = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' };
-      const value = new Intl.DateTimeFormat(this.localizationLanguage, options).format(date);
+      const value = new Intl.DateTimeFormat(this.localizationLanguage, this.options).format(date);
       return value;
     },
     parser: (value) => {
