@@ -189,11 +189,11 @@ export class SystemManagerShellComponent implements OnInit {
     if (listProperty === undefined) {
       return;
     }
-    this.setUniqueSystemName(listProperty);
     this.setDisabledStateOnDeleteButtons(false, false);
     this.newButtonDisabled = false;
     if (this.selectedSystemNameCodeIndex === this.unselectIndex) {
       //New mode
+      this.setUniqueSystemName(listProperty);
       this.setUserInputs(undefined, undefined);
       this.systemNameCodeListDisabled = false;
       this.dataManager.createSystemProperty(

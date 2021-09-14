@@ -34,7 +34,12 @@ import {
   QueryUploadedDrawings,
   QueryUploadedDrawingsSuccess,
   EditDrawingStatus,
-  EditDrawingStatusError
+  EditDrawingStatusError,
+  RefreshDrawings,
+  RefreshDrawingsSuccess,
+  GetDrawingsWithAnnotations,
+  GetDrawingsWithAnnotationsSuccess,
+  GetDrawingsWithAnnotationsError
 } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 import { ScalesService } from '../services/scales.service';
@@ -82,7 +87,8 @@ describe('DrawingsEffects', () => {
       requestUploadDrawings(uploadRequest: UploadRequest) { },
       uploadDrawings(uploadRequestResponse: UploadRequestResponse[], files: File[]) { },
       queryUploadedDrawing(conversionId: string, estimateId: string) { },
-      updateDrawingStatus() {}
+      updateDrawingStatus() {},
+      getDrawingsWithAnnotations() {},
     };
 
     const toastServiceStub = <any>{
@@ -151,9 +157,28 @@ describe('DrawingsEffects', () => {
 
       const emissions = [];
       subject.loadDrawings$.subscribe((v) => emissions.push(v));
-
       expect(emissions).toEqual([
         new DrawingsLoaded(
+          <any>jasmine.arrayContaining([
+            { id: 'A', isDigitalDrawing: true },
+            { id: 'B', isDigitalDrawing: true },
+          ])
+        ),
+      ]);
+    });
+
+    it('RefreshDrawings - should return a refresh drawings success action with a payload of drawings for the specified id', () => {
+      actions$ = of(new RefreshDrawings('estimate-id'));
+
+      const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
+      drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      const emissions = [];
+      subject.loadDrawings$.subscribe((v) => emissions.push(v));
+      expect(emissions).toEqual([
+        new RefreshDrawingsSuccess(
           <any>jasmine.arrayContaining([
             { id: 'A', isDigitalDrawing: true },
             { id: 'B', isDigitalDrawing: true },
@@ -194,10 +219,10 @@ describe('DrawingsEffects', () => {
     });
 
     it('should handle errors by returning a drawings load error action and notify the user', () => {
-      actions$ = hot('a', { a: new LoadDrawings('estimate-id') });
+      actions$ = hot('-a-|', { a: new LoadDrawings('estimate-id') });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      spyOn(drawingsServiceStub, 'getDrawingsForEstimate').and.returnValue(throwError('error loading drawings'));
+      drawingsServiceStub.getDrawingsForEstimate  = () => throwError('error loading drawings');
 
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => { });
@@ -206,7 +231,7 @@ describe('DrawingsEffects', () => {
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.loadDrawings$).toBeObservable(hot('a', { a: new DrawingsLoadError('error loading drawings') }));
+      expect(subject.loadDrawings$).toBeObservable(hot('-a-|', { a: new DrawingsLoadError('error loading drawings') }));
       expect(toastSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
@@ -221,7 +246,7 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.convertDrawing$).toBeObservable(
-        hot('--(ab)', { a: new LoadDrawings('estimate-id'), b: new ConvertDrawingSuccess('convert-id') })
+        hot('--(ab)', { a: new RefreshDrawings('estimate-id'), b: new ConvertDrawingSuccess('convert-id') })
       );
     });
 
@@ -976,6 +1001,35 @@ describe('DrawingsEffects', () => {
 
       expect(toastServiceSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+  describe('getDrawingsWithAnnotations$', () => {
+    it('should call getDrawingsWithAnnotations and dispatch getDrawingsWithAnnotationsSuccess() action when service result is valid', () => {
+      const mockDrawingIdsHasAnnotations: string[] = ['1', '2'];
+
+      actions$ = hot('a', { a: new GetDrawingsWithAnnotations('estimateId') });
+
+     const drawingsService:DrawingsService = TestBed.inject(DrawingsService);
+
+      const serviceSpy = spyOn(drawingsService, 'getDrawingsWithAnnotations').and.returnValue(of(mockDrawingIdsHasAnnotations));
+
+     const effects:DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(effects.getDrawingsWithAnnotations$).toBeObservable(hot('a', { a: new GetDrawingsWithAnnotationsSuccess(mockDrawingIdsHasAnnotations)}));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call getDrawingsWithAnnotations() method and dispatch getDrawingsWithAnnotationsError when the service errors', () => {
+      actions$ = hot('a', { a: new GetDrawingsWithAnnotations('estimateId') });
+      const drawingsService:DrawingsService = TestBed.inject(DrawingsService);
+
+      const serviceSpy = spyOn(drawingsService, 'getDrawingsWithAnnotations').and.returnValue(throwError("Load drawing Ids error"));
+      const effects:DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(effects.getDrawingsWithAnnotations$).toBeObservable(hot('a', { a: new GetDrawingsWithAnnotationsError() }));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

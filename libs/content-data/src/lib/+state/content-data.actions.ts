@@ -7,6 +7,7 @@ export enum ContentDataActionTypes {
   LoadContentData = '[ContentData] Load ContentData',
   ContentDataLoaded = '[ContentData] ContentData Loaded',
   ContentDataLoadError = '[ContentData] ContentData Load Error',
+  CancelContentData = '[ContentData] Cancel ContentData',
   RowItemSelected = '[ContentData] Row Item Selected',
   RowItemSelectedError = '[ContentData] Row Item Selected Error',
   ClearContentData = '[ContentData] Clear Content Data',
@@ -35,6 +36,11 @@ export class ContentDataLoadError implements Action {
 export class ContentDataLoaded implements Action {
   readonly type = ContentDataActionTypes.ContentDataLoaded;
   constructor(public payload: SearchResultsViewModel[] | LuckinsSearchResultsViewModel[]) {}
+}
+
+export class CancelContentData implements Action {
+  readonly type = ContentDataActionTypes.CancelContentData;
+  constructor() {}
 }
 
 export class RowItemSelectedError implements Action {

@@ -16,7 +16,6 @@ describe('SummaryGridUkConfig', () => {
     const stateServiceStub = <any>{
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
-      isFeatureWbs$: of(false)
     };
 
     TestBed.configureTestingModule({
