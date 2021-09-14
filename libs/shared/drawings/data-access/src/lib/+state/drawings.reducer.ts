@@ -77,9 +77,18 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.LoadDrawings: {
       state = {
         ...state,
+        drawingsList: [],
         selectedDrawingScaleId: null,
         selectedDrawingIds: [],
         loaded: false
+      };
+      break;
+    }
+    case DrawingsActionTypes.RefreshDrawingsSuccess: {
+      state = {
+        ...state,
+        drawingsList: action.payload,
+        loaded: true
       };
       break;
     }

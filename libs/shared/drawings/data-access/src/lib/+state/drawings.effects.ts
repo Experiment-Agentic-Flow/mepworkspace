@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Effect, Actions, ofType } from '@ngrx/effects';
+import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { DrawingsState } from './drawings.reducer';
 import { concatMap, skip, catchError, mergeMap, mapTo, map, switchMap, withLatestFrom, take } from 'rxjs/operators';
@@ -37,6 +37,8 @@ import {
   RequestUploadDrawingBatchError,
   EditDrawingStatus,
   EditDrawingStatusError,
+  RefreshDrawings,
+  RefreshDrawingsSuccess,
   GetDrawingsWithAnnotations,
   GetDrawingsWithAnnotationsSuccess,
   GetDrawingsWithAnnotationsError
@@ -66,10 +68,10 @@ export class DrawingsEffects {
     private isometricScaleService: IsometricScalesService
   ) { }
 
-  @Effect()
-  loadDrawings$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawings, {
-    run: (action: LoadDrawings, state: DrawingsState) => {
-      return this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
+  loadDrawings$ = createEffect(() => this.actions$.pipe(
+    ofType(DrawingsActionTypes.LoadDrawings, DrawingsActionTypes.RefreshDrawings),
+    switchMap((action: any) =>
+      this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
         map((data) => {
           data = data.map((d) => {
             d.isDigitalDrawing = true;
@@ -84,16 +86,18 @@ export class DrawingsEffects {
             isDigitalDrawing: false,
             order: 1000000,
           });
-
-          return new DrawingsLoaded(data);
+          if (action.type === DrawingsActionTypes.LoadDrawings) {
+            return new DrawingsLoaded(data);
+          } else {
+            return new RefreshDrawingsSuccess(data);
+          }
+        }),
+        catchError((error) => {
+          this.toastService.error(this.translocoService.translate('drawings.loadDrawings'));
+          return of(new DrawingsLoadError(error));
         })
-      );
-    },
-    onError: (action: LoadDrawings, error) => {
-      this.toastService.error(this.translocoService.translate('drawings.loadDrawings'));
-      return new DrawingsLoadError(error);
-    },
-  });
+      ))
+  ));
 
   @Effect()
   convertDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.ConvertDrawing, {
@@ -105,7 +109,7 @@ export class DrawingsEffects {
           mergeMap(([convertResult, estimateId]) => {
             if (estimateId === action.estimateId) {
               // only reload drawings if we are still on the same estimate
-              return [new LoadDrawings(action.estimateId), new ConvertDrawingSuccess(action.convertId)];
+              return [new RefreshDrawings(action.estimateId), new ConvertDrawingSuccess(action.convertId)];
             } else {
               return [new ConvertDrawingSuccess(action.convertId)];
             }

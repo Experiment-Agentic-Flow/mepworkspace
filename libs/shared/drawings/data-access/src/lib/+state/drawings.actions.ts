@@ -67,6 +67,9 @@ export enum DrawingsActionTypes {
   EditDrawingStatus = '[Drawings] Edit Drawing Status',
   EditDrawingStatusError = '[Drawings] Edit Drawing Status Error',
 
+  RefreshDrawings = '[Drawings] Refresh Drawings',
+  RefreshDrawingsSuccess = '[Drawings] Refresh Drawings Success',
+
   GetDrawingsWithAnnotations = '[Drawings] Get Drawings With Annotations',
   GetDrawingsWithAnnotationsSuccess = '[Drawings] Get Drawings With Annotations Success',
   GetDrawingsWithAnnotationsError = '[Drawings] Get Drawings With Annotations Error'
@@ -308,6 +311,15 @@ export class ClearSelectedDrawingIds implements Action {
   constructor() {}
 }
 
+export class RefreshDrawings implements Action {
+  readonly type = DrawingsActionTypes.RefreshDrawings;
+  constructor(public estimateId: string) {}
+}
+
+export class RefreshDrawingsSuccess implements Action {
+  readonly type = DrawingsActionTypes.RefreshDrawingsSuccess;
+  constructor(public payload: Drawing[]) {}
+}
 
 export type DrawingsAction =
   EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
@@ -327,7 +339,8 @@ export type DrawingsAction =
   | RequestUploadDrawingBatch | RequestUploadDrawingBatchError
   | UploadDrawing | UploadDrawingError | UploadDrawingSuccess | GetDrawingsWithAnnotations | GetDrawingsWithAnnotationsSuccess | GetDrawingsWithAnnotationsError
   | QueryUploadedDrawings | QueryUploadedDrawingsError | QueryUploadedDrawingsSuccess
-  | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError | SelectDrawingIds | ClearSelectedDrawingIds;
+  | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError | SelectDrawingIds | ClearSelectedDrawingIds
+  | RefreshDrawings | RefreshDrawingsSuccess;
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -381,5 +394,8 @@ export const fromDrawingsActions = {
 
   QueryUploadedDrawings,
   QueryUploadedDrawingsError,
-  QueryUploadedDrawingsSuccess
+  QueryUploadedDrawingsSuccess,
+  
+  RefreshDrawings,
+  RefreshDrawingsSuccess
 };

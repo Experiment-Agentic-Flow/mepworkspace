@@ -10,8 +10,8 @@ const getLoadedUoMs = createSelector(getDrawingsState, (state: DrawingsState) =>
 
 const getError = createSelector(getDrawingsState, (state: DrawingsState) => state.error);
 
-const getAllDrawings = createSelector(getDrawingsState, getDrawingsLoaded, (state: DrawingsState, isLoaded) => {
-  return isLoaded ? state.drawingsList : [];
+const getAllDrawings = createSelector(getDrawingsState, (state: DrawingsState) => {
+ return state.drawingsList;
 });
 
 const getConvertingDrawings = createSelector(getDrawingsState, (state: DrawingsState) => {

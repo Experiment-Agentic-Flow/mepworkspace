@@ -13,7 +13,6 @@ import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-dr
   providedIn: 'root',
 })
 export class SummaryGridColumnDefinition {
-  private isFeatureWbs: boolean;
   private currencySymbol: string;
 
   constructor(
@@ -21,11 +20,6 @@ export class SummaryGridColumnDefinition {
     private translocoLocaleService: TranslocoLocaleService,
     private stateService: StateService
   ) {
-    //allow workBreakdown grouping only when isFeatureWbs$ fflag is enabled
-    this.stateService.isFeatureWbs$.pipe(take(1)).subscribe((isWbsFlagEnabled) => {
-      this.isFeatureWbs = isWbsFlagEnabled;
-    });
-
     this.stateService.currencySymbol$.pipe(take(1)).subscribe((currencySymbol) => {
       this.currencySymbol = currencySymbol;
     });
@@ -257,7 +251,7 @@ export class SummaryGridColumnDefinition {
       caption: this.translocoService.translate('summary.grouping.workBreakdown'),
       visible: false,
       allowFiltering: true,
-      allowGrouping: this.isFeatureWbs,
+      allowGrouping: true,
     });
   }
 

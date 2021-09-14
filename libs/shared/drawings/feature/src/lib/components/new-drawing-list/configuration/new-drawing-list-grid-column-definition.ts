@@ -17,18 +17,29 @@ export class NewDrawingListGridColumnDefinition {
     { 'id': 2, 'value': this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete') }
   ];
   scalesData: Array<Scale> = [];
+
   constructor(private translocoService: TranslocoService,
-    private scalesService: ScalesService,
+              private scalesService: ScalesService,
   ) {
     this.scalesService.scales$.pipe(take(1)).subscribe((scaleData) => {
       this.scalesData = scaleData;
     })
   }
+
+  get selection(): MEPColumnOptions{
+    return <Partial<MEPColumnOptions>>{
+      type: 'selection',
+      width: '7%',
+      headerCellTemplate: 'multiSelection',
+    };
+  }
+
+
   get thumbnailPath(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'thumbnailPath',
       cssClass: 'read-only-cell',
-      width: '20%',
+      width: '13%',
       customCellTemplate: {
         templateName: 'drawingThumbnailTemplate',
         component: ThumbnailCellTemplateComponent
@@ -36,6 +47,7 @@ export class NewDrawingListGridColumnDefinition {
       allowSorting: false
     });
   }
+
   get name(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'name',
@@ -52,9 +64,10 @@ export class NewDrawingListGridColumnDefinition {
           message: this.translocoService.translate('drawingsFeature.newDrawingList.drawingNameRequired'),
         })
       ],
-      width: '25%'
+      width: '20%'
     });
   }
+  
   get hasAnnotations(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'hasAnnotations',
@@ -67,6 +80,7 @@ export class NewDrawingListGridColumnDefinition {
       allowSorting: false
     });
   }
+
   get status(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'status',
@@ -79,6 +93,7 @@ export class NewDrawingListGridColumnDefinition {
       allowSorting: true
     });
   }
+
   get scale(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'scaleId',
@@ -86,12 +101,13 @@ export class NewDrawingListGridColumnDefinition {
       allowEditing: true,
       showEditorAlways: true,
       cssClass: 'read-only-cell',
-      width: '20%',
+      width: '15%',
       lookup: { dataSource: this.scalesData, displayExpr: 'name', valueExpr: 'id' },
       allowSorting: true
     });
   }
-  get uploaded(): MEPColumnOptions {
+
+  get uploaded(): MEPColumnOptions{
     return createColumnOptions({
       dataField: 'createdDate',
       dataType: 'date',

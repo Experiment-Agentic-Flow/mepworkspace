@@ -18,7 +18,6 @@ describe('SummaryFeatureStateService', () => {
       isUkLicenseFlag$: EMPTY,
       isEUContent$: EMPTY,
       isCHLicenseFlag$: EMPTY,
-      featureWBS$: EMPTY,
       featureNewApplicationNavigation$: EMPTY,
     };
 
@@ -180,17 +179,6 @@ describe('SummaryFeatureStateService', () => {
     subject.selectedEstimate$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual({ id: 'Estimate Id 1', estimateid: 'Estimate Id 1' });
-  });
-
-  it('should set "isFeatureWbs$" to vlaue of "featureWBS$" in the license facade', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureWBS$ = of(true);
-
-    const emits = [];
-    const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.isFeatureWbs$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toBeTruthy();
   });
 
   it('should set "luckinsDatePriceUpdateAvailable$" to value of "datePriceUpdateAvailable$" in the luckins facade', () => {

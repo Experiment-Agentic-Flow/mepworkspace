@@ -5,7 +5,7 @@ import { CanvasCommand, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/data-model
 @Component({
   selector: 'canvas-toolbar',
   templateUrl: './toolbar.component.html',
-  styleUrls: ['./toolbar.component.css']
+  styleUrls: ['./toolbar.component.scss']
 })
 export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() tools: Array<CanvasCommand>;
