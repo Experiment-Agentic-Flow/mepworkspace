@@ -7,9 +7,7 @@ import { TakeoffAuditTrailGridNaMechanicalConfig } from './takeoff-audit-trail-g
 import { TakeoffAuditTrailGridSwissConfig } from './takeoff-audit-trail-grid-swiss.config';
 import { TakeoffAuditTrailGridUkConfig } from './takeoff-audit-trail-grid-uk.config';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class TakeoffAuditTrailGridConfigFactory {
   constructor(
     private gridConfigNAMechancial: TakeoffAuditTrailGridNaMechanicalConfig,
