@@ -39,9 +39,7 @@ export class WbsSelectionGridColumnDefinition {
   });
 
   getTreeName(value) {
-    if (this.wbsTreeList) {
-      const treeName = this.wbsTreeList.find((tree) => tree.id === value.treeId)?.name;
-      return treeName;
-    }
+    const tree = this.wbsTreeList.find((tree) => tree.id === value.treeId);
+    return tree?.name;
   }
 }

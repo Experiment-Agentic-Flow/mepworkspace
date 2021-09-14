@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { DxTemplateDirective } from 'devextreme-angular';
+import { MockDirective } from 'ng-mocks';
 import { WbsExtendedGroupingCellTemplateComponent } from './wbs-extended-grouping-cell-template.component';
 
 describe('WbsExtendedGroupingCellTemplateComponent', () => {
@@ -8,9 +9,8 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ WbsExtendedGroupingCellTemplateComponent ]
-    })
-    .compileComponents();
+      declarations: [WbsExtendedGroupingCellTemplateComponent, MockDirective(DxTemplateDirective)],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -25,7 +25,7 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
 
   it('getTreeName should return the displayValue of the cell', () => {
     const rowData = {
-      displayValue: 'TreeName'
+      displayValue: 'TreeName',
     };
     expect(component.getTreeName(rowData)).toEqual(rowData.displayValue);
   });
