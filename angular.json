@@ -6282,6 +6282,38 @@
         }
       }
     },
+    "teklamep-shared-content-service": {
+      "projectType": "library",
+      "root": "libs/teklamep/shared/content-service",
+      "sourceRoot": "libs/teklamep/shared/content-service/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/teklamep/shared/content-service/tsconfig.lib.json",
+              "libs/teklamep/shared/content-service/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/content-service/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/teklamep/shared/content-service/src/test.ts",
+            "tsConfig": "libs/teklamep/shared/content-service/tsconfig.spec.json",
+            "karmaConfig": "libs/teklamep/shared/content-service/karma.conf.js"
+          },
+          "outputs": ["testreports/teklamep-shared-content-service"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
     "hcui-adminpicklist": {
       "root": "libs/hcui/adminpicklist",
       "sourceRoot": "libs/hcui/adminpicklist/src",
