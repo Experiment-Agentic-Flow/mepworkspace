@@ -53,8 +53,15 @@
     "systems": "Systeme",
     "closeoutInfo": "Ausschreibungsinformationen",
     "laborUnits": "Arbeitseinheiten",
-    "contentLanguage": "Katalogsprache",
+    "contentLanguage": "Sprache des Inhalts",
     "contentLanguageRequired": "Die Katalogsprache ist erforderlich",
+    "contentLanguagePlaceholder":"Katalogsprache auswählen",
+    "contentLanguageTypes":{
+      "DECH": "Deutsch (Schweiz)",
+      "FRCH": "Französisch (Schweiz)"
+    },
+    "languageGermanSwitzerland": "Deutsch (Schweiz)",
+    "languageFrenchSwitzerland": "Französisch (Schweiz)",
     "deleteEstimate": "Offerte löschen",
     "laborNotHavingMCAA": "MCAA-Arbeitseinheiten können nicht kopiert werden, da MCAA nicht vorhanden ist. Klicken",
     "laborExpiredMCAA": "MCAA-Arbeitseinheiten können aufgrund des abgelaufenen MCAA-Tokens nicht kopiert werden. Klicken",
@@ -69,8 +76,10 @@
     "dateAndTime": "Eingabetermin",
     "select": "Auswählen",
     "measurementUnits": "Mengeneinheiten",
-    "metricMeasurementUnits": "Metrisch (Zentimeter, Meter)",
-    "imperialMeasurementUnits": "Imperial (Fuss, Zoll)",
+    "measurementUnitTypes":{
+      "MetricScale": "Metrisch (Zentimeter, Meter)",
+      "UsScale": "Imperial (Fuss, Zoll)"
+    },
     "nameRequired": "Name ist erforderlich",
     "createEstimateButton": "Offerte erstellen",
     "saveEstimateButton": "Offerte speichern",
@@ -92,8 +101,6 @@
     "editEstimateStatus": "Die Offerte wurde erfolgreich aktualisiert",
     "estimateUpdated": "Offerte aktualisiert",
     "estimateCreated": "Offerte erstellt",
-    "languageGermanSwitzerland": "Deutsch (Schweiz)",
-    "languageFrenchSwitzerland": "Französisch (Schweiz)",
     "laborUnitsUpdateError": "Fehler beim Aktualisieren der Arbeitseinheiten",
     "estimateStatus": "Status",
     "submitDate": "Termin für die Angebotseingabe",
@@ -103,7 +110,7 @@
     "estimateNamePlaceholder": "Name eingeben",
     "estimateIdPlaceholder": "Offerten-ID eingeben",
     "grid": {
-      "noDataText": "Es sind keine Offerten vorhanden! Klicken Sie auf „Erstellen“, um eine Offerte zu erstellen",
+      "noDataText": "Es sind keine Offerten vorhanden! Klicken Sie auf „Offerte erstellen“, um eine Offerte zu erstellen",
       "name": "Name",
       "estimateId": "Offerten-ID",
       "status": "Status",
@@ -699,7 +706,8 @@
       "sendBackward": "Rückwärts senden",
       "sendToBack": "Nach hinten senden",
       "lock": "Sperren",
-      "unlock": "Entriegeln"
+      "unlock": "Entriegeln",
+      "addToRun": "Zum Ausführen hinzufügen"
     },
     "drawingScale": {
       "noScale": "Kein Masstab",
@@ -1723,6 +1731,7 @@
     "subContractors": "Subunternehmer",
     "finalPricing": "Endgültige Preisgestaltung",
     "myContent": "Meine Kataloge",
+    "myDistributors": "[My Distributors]",
     "contacts": "Kontakte",
     "sites": "Standorte",
     "attachments": "Anhänge",

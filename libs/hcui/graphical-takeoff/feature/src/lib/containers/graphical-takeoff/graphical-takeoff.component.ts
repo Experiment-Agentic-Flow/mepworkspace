@@ -46,7 +46,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isEUContent$: Observable<boolean>;
   estimateIndustry$;
   wbsNodes$;
-  featureWbs;
   customItemsDataSource: DataSource;
   activeBottomPanel: string;
   activeDrawing: any = {}; //Needed here
@@ -99,7 +98,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isCustomizeAssemblyFeatureFlagEnabled$: Observable<boolean>;
   isAssemblyItemSearchActive = false;
   isAssemblyDescriptionUniqueError$ = this.stateService.isAssemblyDescriptionUniqueError$;
-  isfeatureProWbsEnabled$: Observable<boolean>;
+  isFeatureProWbsEnabled$: Observable<boolean>;
 
   emptyNewCustomItemObject = () => ({
     id: Guid.create().toString(),
@@ -188,16 +187,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.customItemQuantity = quantity;
       });
 
-    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
-      this.featureWbs = featureWBS;
-      if (featureWBS) {
-        this.wbsNodes$ = this.stateService.customerWbsNodes$;
-        this.selectedWbsNode$ = this.stateService.lastUsedNode$;
-      } else {
-        this.wbsNodes$ = EMPTY;
-        this.selectedWbsNode$ = EMPTY;
-      }
-    });
+    this.wbsNodes$ = this.stateService.customerWbsNodes$;
+    this.selectedWbsNode$ = this.stateService.lastUsedNode$;
+
     this.isCustomizeAssemblyFeatureFlagEnabled$ = this.stateService.isCustomizeAssemblyEnabled$;
     this.setupSaveAnnotations();
 
@@ -210,8 +202,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.contentSearchOptions.api?.clearSelectedResults();
       });
-    
-    this.isfeatureProWbsEnabled$ = this.stateService.isfeatureProWbsEnabled$;
+
+    this.isFeatureProWbsEnabled$ = this.stateService.isFeatureProWbsEnabled$;
   }
 
   onSearchReady(options) {
@@ -234,7 +226,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         // Once duplicate custom assembly/item description error occured in takeoff slider. dont close the slider
         // Navigate to estimates. Click another estimate and takeoff assembly
         // Duplicate description error show as default.
-        // Need to reset description error on opening add takeoff slider. 
+        // Need to reset description error on opening add takeoff slider.
         // Will create tech debt to remove this
         this.stateService.setIsAssemblyDescriptionUniqueError(false);
         this.stateService.setIsLineItemDescriptionUniqueError(false);
@@ -633,7 +625,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     this.stateService.setSelectedLineItem(customItem);
-    this.stateService.saveLineItem(customItem, eventObject.node as WbsNode, this.featureWbs);
+    this.stateService.saveLineItem(customItem, eventObject.node as WbsNode);
     this.newCustomItem.quantity = eventObject.estimateItem.quantity;
     this.commitTakeoff();
     this.shouldDeselectCustomItemRow.next(true);
@@ -647,8 +639,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.stateService.saveLineItem(
       eventObject.estimateItem as EstimateLineItem,
-      eventObject.node as WbsNode,
-      this.featureWbs
+      eventObject.node as WbsNode
     );
     this.stateService.setSelectedLineItem({
       ...eventObject.estimateItem,

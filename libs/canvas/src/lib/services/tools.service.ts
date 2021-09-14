@@ -11,9 +11,9 @@ import {
   TOOL_CATEGORY,
   CANVAS_OBJECT_GROUP_TYPE,
   KEY_BINDING_ACTION,
-  CANVAS_OBJECT_TYPE,
 } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
+import { ToolsProvider } from './tools.provider';
 
 @Injectable({
   providedIn: 'root',
@@ -27,7 +27,11 @@ export class ToolsService implements OnDestroy {
   private enableLengthTool = false;
   alive = true;
 
-  constructor(stateService: StateService, private translocoService: TranslocoService) {
+  constructor(
+    private toolsProvider: ToolsProvider,
+    stateService: StateService,
+    private translocoService: TranslocoService
+  ) {
     stateService.enableDimensionTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDimensionTool) => {
       this.enableDimensionTool = enableDimensionTool;
     });
@@ -234,7 +238,6 @@ export class ToolsService implements OnDestroy {
         name: 'Select',
         tool: { name: 'select' },
         cssIcon: 'fa fa-mouse-pointer',
-        svgIcon: null,
         enabled: true,
         default: true,
         active: true,
@@ -258,7 +261,6 @@ export class ToolsService implements OnDestroy {
         offName: this.translocoService.translate('takeoff.footer.pan'),
         offCssIcon: 'fas fa-arrows-alt',
         offEnableTools: true,
-        svgIcon: null,
         enabled: true,
         default: false,
         active: false,
@@ -277,7 +279,6 @@ export class ToolsService implements OnDestroy {
         name: this.translocoService.translate('takeoff.footer.zoomIn'),
         tool: { step: 0.25, scalePage: false, scaleFull: false },
         cssIcon: 'fas fa-search-plus',
-        svgIcon: null,
         enabled: true,
         active: false,
         hotkey: null,
@@ -294,7 +295,6 @@ export class ToolsService implements OnDestroy {
         name: this.translocoService.translate('takeoff.footer.zoomOut'),
         tool: { step: -0.25, scalePage: false, scaleFull: false },
         cssIcon: 'fas fa-search-minus',
-        svgIcon: null,
         enabled: true,
         active: false,
         hotkey: null,
@@ -311,7 +311,6 @@ export class ToolsService implements OnDestroy {
         name: 'Actual Size',
         tool: { step: null, scalePage: false, scaleFull: true },
         cssIcon: 'far fa-image',
-        svgIcon: null,
         enabled: true,
         active: false,
         hotkey: null,
@@ -328,7 +327,6 @@ export class ToolsService implements OnDestroy {
         name: this.translocoService.translate('takeoff.footer.rectangle'),
         tool: { name: 'rectangle' },
         cssIcon: 'far fa-square',
-        svgIcon: null,
         enabled: true,
         active: false,
         hotkey: null,
@@ -344,7 +342,6 @@ export class ToolsService implements OnDestroy {
         name: this.translocoService.translate('takeoff.footer.circle'),
         tool: { name: 'circle' },
         cssIcon: 'far fa-circle',
-        svgIcon: null,
         enabled: true,
         active: false,
         hotkey: null,
@@ -360,7 +357,6 @@ export class ToolsService implements OnDestroy {
         name: this.translocoService.translate('takeoff.footer.arrow'),
         tool: { name: 'arrowLine' },
         cssIcon: 'fas fa-arrow-right',
-        svgIcon: null,
         enabled: true,
         active: false,
         hotkey: null,
@@ -376,7 +372,6 @@ export class ToolsService implements OnDestroy {
         name: this.translocoService.translate('takeoff.footer.note'),
         tool: { name: 'stickyNote' },
         cssIcon: 'far fa-sticky-note',
-        svgIcon: null,
         enabled: true,
         active: false,
         hotkey: null,
@@ -392,7 +387,6 @@ export class ToolsService implements OnDestroy {
         name: this.translocoService.translate('takeoff.footer.highlighter'),
         tool: { name: 'highlighter' },
         cssIcon: 'fas fa-highlighter',
-        svgIcon: null,
         enabled: true,
         active: false,
         hotkey: null,
@@ -543,358 +537,83 @@ export class ToolsService implements OnDestroy {
     return tools;
   }
 
-  /**
-   * @returns tools for **new** graphical takeoff
-   */
-  getCanvasTools() {
-    let tools: Array<CanvasCommand> = [
-      // View Tools
-      {
-        // Select Mode (default)
-        id: 'canvasToolSelect',
-        type: TOOL_TYPE.mode,
-        command: COMMAND.changeMode,
-        category: TOOL_CATEGORY.modes,
-        name: 'Select',
-        tool: { name: 'select' },
-        cssIcon: 'fa fa-mouse-pointer',
-        svgIcon: null,
-        enabled: true,
-        default: true,
-        active: true,
-        allowAnnotations: true,
-        hotkey: KEY_BINDING_ACTION.select,
-        order: 0,
-      },
-      {
-        // Zoom In
-        id: 'canvasToolZoomIn',
-        type: TOOL_TYPE.simple,
-        command: COMMAND.changeZoom,
-        category: TOOL_CATEGORY.views,
-        commandArgs: 1.25,
-        executeImmediately: true,
-        name: this.translocoService.translate('takeoff.footer.zoomIn'),
-        tool: { step: 0.25, scalePage: false, scaleFull: false },
-        cssIcon: 'ticons ticons-zoom_in',
-        svgIcon: null,
-        enabled: true,
-        active: false,
-        hotkey: null,
-        order: 3,
-      },
-      {
-        // Zoom Out
-        id: 'canvasToolZoomOut',
-        type: TOOL_TYPE.simple,
-        command: COMMAND.changeZoom,
-        category: TOOL_CATEGORY.views,
-        commandArgs: -1.25,
-        executeImmediately: true,
-        name: this.translocoService.translate('takeoff.footer.zoomOut'),
-        tool: { step: -0.25, scalePage: false, scaleFull: false },
-        cssIcon: 'ticons ticons-zoom_out',
-        svgIcon: null,
-        enabled: true,
-        active: false,
-        hotkey: null,
-        order: 4,
-      },
-      {
-        // Pan Mode
-        id: 'canvasToolPan',
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.toggleMode,
-        category: TOOL_CATEGORY.views,
-        executeImmediately: true,
-        name: this.translocoService.translate('takeoff.footer.pan'),
-        onName: this.translocoService.translate('takeoff.footer.pan'),
-        tool: { name: 'pan' },
-        state: false,
-        cssIcon: 'ticons ticons-move',
-        onCssIcon: 'ticons ticons-move',
-        offName: this.translocoService.translate('takeoff.footer.pan'),
-        offCssIcon: 'ticons ticons-move',
-        offEnableTools: true,
-        svgIcon: null,
-        enabled: true,
-        default: false,
-        active: false,
-        allowAnnotations: false,
-        hotkey: KEY_BINDING_ACTION.pan,
-        order: 2,
-      },
-      {
-        // Zoom Actual Size
-        id: 'canvasToolZoomActualSize',
-        type: TOOL_TYPE.simple,
-        command: COMMAND.changeZoom,
-        category: TOOL_CATEGORY.modes,
-        executeImmediately: true,
-        commandArgs: 0,
-        name: 'Actual Size',
-        tool: { step: null, scalePage: false, scaleFull: true },
-        cssIcon: 'far fa-image',
-        svgIcon: null,
-        enabled: true,
-        active: false,
-        hotkey: null,
-        order: 5,
-      },
-      {
-        // Rectangle Annotation Tool
-        id: 'canvasToolRectangle',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        executeImmediately: true,
-        name: this.translocoService.translate('takeoff.footer.rectangle'),
-        tool: { name: 'rectangle' },
-        cssIcon: 'far fa-square',
-        svgIcon: null,
-        enabled: true,
-        active: false,
-        hotkey: null,
-        order: 14,
-      },
-      {
-        // Circle Annotation Tool
-        id: 'canvasToolCircle',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        executeImmediately: true,
-        name: this.translocoService.translate('takeoff.footer.circle'),
-        tool: { name: 'circle' },
-        cssIcon: 'far fa-circle',
-        svgIcon: null,
-        enabled: true,
-        active: false,
-        hotkey: null,
-        order: 15,
-      },
-      // Disabled as per HON-7822. Not yet implemented.
-      // {
-      //   // Arrow Annotation Tool
-      //   id: 'canvasToolArrow',
-      //   type: TOOL_TYPE.annotation,
-      //   command: COMMAND.drawAnnotation,
-      //   category: TOOL_CATEGORY.annotations,
-      //   executeImmediately: true,
-      //   name: this.translocoService.translate('takeoff.footer.arrow'),
-      //   tool: { name: 'arrowLine' },
-      //   cssIcon: 'ticons ticons-arrow_forward',
-      //   svgIcon: null,
-      //   enabled: true,
-      //   active: false,
-      //   hotkey: null,
-      //   order: 16
-      // },
-      {
-        // Note Annotation Tool
-        id: 'canvasToolNote',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        executeImmediately: true,
-        name: this.translocoService.translate('takeoff.footer.note'),
-        tool: { name: 'stickyNote' },
-        cssIcon: 'far fa-sticky-note',
-        svgIcon: null,
-        enabled: true,
-        active: false,
-        hotkey: null,
-        order: 17,
-      },
-      // Disabled as per HON-7822. Not yet implemented.
-      // {
-      //   // Highlighter Annotation Tool
-      //   id: 'canvasToolHighlighter',
-      //   type: TOOL_TYPE.annotation,
-      //   command: COMMAND.drawAnnotation,
-      //   category: TOOL_CATEGORY.annotations,
-      //   executeImmediately: true,
-      //   name: this.translocoService.translate('takeoff.footer.highlighter'),
-      //   tool: { name: 'highlighter' },
-      //   cssIcon: 'fas fa-highlighter',
-      //   svgIcon: null,
-      //   enabled: true,
-      //   active: false,
-      //   hotkey: null,
-      //   order: 18
-      // },
-      {
-        // Show/Hide Annotations
-        id: 'canvasToolToggleAnnotations',
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.toggleAnnotations,
-        category: TOOL_CATEGORY.modes,
-        name: 'Hide Annotations',
-        cssIcon: 'far fa-eye-slash',
-        offName: 'Hide Annotations',
-        offCssIcon: 'far fa-eye-slash',
-        offEnableTools: true,
-        onName: 'Show Annotations',
-        onCssIcon: 'far fa-eye',
-        onEnableTools: false,
-        state: false,
-        active: false,
-        hotkey: null,
-        enabled: true,
-        order: 21,
-      },
-    ];
+  getNavigationTools() {
+    const tools: CanvasCommand[] = [];
 
-    tools.push({
-      id: 'canvasToolPolygon',
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.drawAnnotation,
-      category: TOOL_CATEGORY.annotations,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.polygon'),
-      tool: { name: CANVAS_OBJECT_GROUP_TYPE.connectedPolygon },
-      cssIcon: 'fas fa-draw-polygon',
-      enabled: true,
-      active: false,
-      hotkey: KEY_BINDING_ACTION.polygon,
-      order: 13, // TODO: order is not used
-    });
+    tools.push(this.toolsProvider.pan);
+    tools.push(this.toolsProvider.zoomIn);
+    tools.push(this.toolsProvider.zoomOut);
 
-    if (this.enableDimensionTool) {
-      tools.push({
-        id: 'canvasToolDimensionLine',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        executeImmediately: true,
-        name: this.translocoService.translate('takeoff.footer.dimension'),
-        tool: { name: CANVAS_OBJECT_GROUP_TYPE.dimensionLine },
-        cssIcon: 'fas fa-ruler-combined',
-        enabled: true,
-        active: false,
-        order: 19,
-      });
-    }
+    return tools;
+  }
 
+  getNonTakeoffTools() {
+    const tools: CanvasCommand[] = [];
+
+    tools.push(this.toolsProvider.polygon);
+    tools.push(this.toolsProvider.rectangle);
+    tools.push(this.toolsProvider.circle);
+    tools.push(this.toolsProvider.stickyNote);
     if (this.enableHighlighterTool) {
-      tools.push({
-        id: 'canvasHighlighterLine',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        executeImmediately: true,
-        name: this.translocoService.translate('takeoff.footer.highlighter'),
-        tool: { name: CANVAS_OBJECT_GROUP_TYPE.highlighterLine },
-        cssIcon: 'fas fa-highlighter',
-        enabled: true,
-        active: false,
-        order: 181,
-      });
-
-      tools.push({
-        id: 'canvasFreeHandHighlighter',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        executeImmediately: true,
-        name: this.translocoService.translate('takeoff.footer.freeHandHighlighter'),
-        tool: { name: CANVAS_OBJECT_GROUP_TYPE.highlighter },
-        cssIcon: 'fas fa-highlighter',
-        enabled: true,
-        active: false,
-        order: 182,
-      });
+      tools.push(this.toolsProvider.highlighterLine);
+      tools.push(this.toolsProvider.highlighter);
     }
-
-    if (this.enableRectangularWorkspaceTool) {
-      tools.push({
-        id: 'canvasRectangleWorkspace',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        executeImmediately: true,
-        name: this.translocoService.translate('takeoff.footer.rectangleWorkspace'),
-        tool: {
-          name: 'rectangleWorkspace',
-          style: {
-            label: this.translocoService.translate('canvas.rectangleWorkspaceLabel'),
-          },
-        },
-        cssIcon: 'fa fa-object-group',
-        enabled: true,
-        active: false,
-        order: 80,
-      });
-    }
-
-    if (this.enablePolygonWorkspaceTool) {
-      tools.push({
-        id: 'canvasPolygonWorkspace',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        executeImmediately: true,
-        name: this.translocoService.translate('takeoff.footer.polygonWorkspace'),
-        tool: {
-          name: 'polygonWorkspace',
-          style: {
-            label: this.translocoService.translate('canvas.polygonWorkspaceLabel'),
-          },
-        },
-        cssIcon: 'fa fa-draw-polygon',
-        enabled: true,
-        active: false,
-        order: 90,
-      });
-    }
-
-    if (this.enableManualCountTool) {
-      tools.push({
-        id: 'canvasToolManualCount',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        executeImmediately: true,
-        name: this.translocoService.translate('takeoff.footer.count'),
-        tool: {
-          name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
-          isAddition: false,
-          groupId: '',
-        },
-        cssIcon: 'fas fa-grip-horizontal',
-        enabled: true,
-        active: false,
-        hotkey: KEY_BINDING_ACTION.count,
-        order: 9,
-        //takeoff: true,
-      });
-    }
-
-    if (this.enableLengthTool) {
-      tools.push({
-        // Length Annotation Tool
-        id: 'canvasToolLength',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        executeImmediately: true,
-        name: this.translocoService.translate('takeoff.footer.length'),
-        tool: {
-          name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
-          isAddition: false,
-          groupId: '',
-          hoverCursor: 'default',
-        },
-        cssIcon: 'fas fa-share-alt',
-        svgIcon: null,
-        enabled: true,
-        active: false,
-        hotkey: KEY_BINDING_ACTION.length,
-        order: 10,
-        //takeoff: true,
-      });
+    if (this.enableDimensionTool) {
+      tools.push(this.toolsProvider.dimensionLine);
     }
 
     return tools;
+  }
+
+  getWorkspaceTools() {
+    const tools: CanvasCommand[] = [];
+
+    if (this.enableRectangularWorkspaceTool) {
+      tools.push(this.toolsProvider.rectangleWorkspace);
+    }
+    if (this.enablePolygonWorkspaceTool) {
+      tools.push(this.toolsProvider.polygonWorkspace);
+    }
+
+    return tools;
+  }
+
+  getTakeoffTools() {
+    const tools: CanvasCommand[] = [];
+
+    if (this.enableManualCountTool) {
+      tools.push(this.toolsProvider.pointGroup);
+    }
+    if (this.enableLengthTool) {
+      tools.push(this.toolsProvider.connectedLine);
+    }
+
+    return tools;
+  }
+
+  getAdditionTool(obj: { groupType: CANVAS_OBJECT_GROUP_TYPE; groupId: string }) {
+    let tool: CanvasCommand;
+
+    switch (obj.groupType) {
+      case CANVAS_OBJECT_GROUP_TYPE.connectedLine: {
+        if (this.enableLengthTool) {
+          tool = this.toolsProvider.connectedLine;
+        }
+        break;
+      }
+      case CANVAS_OBJECT_GROUP_TYPE.pointGroup: {
+        if (this.enableManualCountTool) {
+          tool = this.toolsProvider.pointGroup;
+        }
+        break;
+      }
+    }
+
+    if (tool) {
+      tool.tool.isAddition = true;
+      tool.tool.groupId = obj.groupId;
+    }
+
+    return tool;
   }
 }

@@ -29,7 +29,7 @@ describe('Projects Reducer', () => {
     });
 
     it('CreateProjectSuccess - Should add the project to the existing list of projects, set the selectedProjectId and set ProjectStatus to CreateProjectSuccess', () => {
-      initialState.projects = [{name: "project1", id: "project1"}];
+      initialState.projects = <any>[{name: "project1", id: "project1"}];
       initialState.projectStatus = ProjectStatus.Undefined;
       initialState.selectedProjectId = undefined;
 
@@ -68,7 +68,7 @@ describe('Projects Reducer', () => {
     });
 
     it('EditProjectSuccess - Should update the existing list of projects and set ProjectStatus to EditProjectSuccess', () => {
-      initialState.projects = [{name: "project1"}]
+      initialState.projects = <any>[{name: "project1"}]
       initialState.projectStatus = ProjectStatus.Undefined
 
       // Act
@@ -105,7 +105,7 @@ describe('Projects Reducer', () => {
     });
 
     it('deleteProjectSuccess - Should remove the deleted item from the existing list of projects and set ProjectStatus to DeleteProjectSuccess', () => {
-      initialState.projects = [{id: "123456",name: "project1"},{id: "789415",name: "project2"}]
+      initialState.projects = <any>[{id: "123456",name: "project1"},{id: "789415",name: "project2"}]
       initialState.projectStatus = ProjectStatus.Undefined
 
       // Act
@@ -139,6 +139,19 @@ describe('Projects Reducer', () => {
 
       // Assert
       expect(newState.connectLicenseId).toEqual("123456");
+    });
+  });
+
+  describe('selectProject', () => {
+    it('should set the selectedProjectId', () => {
+      initialState.selectedProjectId = undefined;
+
+      // Act
+      const action = ProjectsActions.selectProject("123456");
+      const newState = projectsReducer(initialState, action);
+
+      // Assert
+      expect(newState.selectedProjectId).toEqual("123456");
     });
   });
 });

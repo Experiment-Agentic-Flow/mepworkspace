@@ -82,7 +82,8 @@ const mockedState = {
   validSelection: false,
   distributionPreferences: { equalDistances: false, distanceFromFitting: 0, tableId: '1' },
   spinnerLabel: '',
-  spinnerVisible: false
+  spinnerVisible: false,
+  warningVisible: false
 };
 
 export const correctResponse = new HttpResponse({

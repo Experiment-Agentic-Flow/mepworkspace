@@ -50,6 +50,7 @@ interface IEnvironmentFeatures {
   polygonWorkspaceTool: boolean;
   manualCountTool: boolean;
   lengthTool: boolean;
+  styles: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it

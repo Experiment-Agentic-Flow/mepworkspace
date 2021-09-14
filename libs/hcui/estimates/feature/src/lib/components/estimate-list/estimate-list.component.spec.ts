@@ -89,8 +89,9 @@ describe('ViewComponent', () => {
 
     const stateServiceStub: StateService = <any>{
       get featureScheduleItems$() { return of(true) },
-      get featureWBS$() { return of(false) },
       get featureNewEstimates$() {return of(false)},
+      get featureProjects$() {return of(false)},
+      selectedProjectId$: of(""),
       resetUnassignedScheduleItems: () => { },
       resetLastUserWbsNode: () => { }
     }
@@ -157,6 +158,79 @@ describe('ViewComponent', () => {
     });
   });
 
+  describe('Projects', () => {
+    it('should set isProjectsFeatureEnabled if featureProjects$ is true', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([<any>{ id: 'test', name: 'test' }]));
+      spyOnProperty(stateService, 'featureProjects$').and.returnValue(of(true));
+
+      const fixture = TestBed.createComponent(EstimateListComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isProjectsFeatureEnabled).toBeTruthy();
+    });
+
+    it('should get the projectId from stateService', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([<any>{ id: 'test', name: 'test' }]));
+      stateService.selectedProjectId$ = of("test");
+
+      const fixture = TestBed.createComponent(EstimateListComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.projectId).toBe("test");
+    });
+
+    it('should filter out estimates which do not have the projectId', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([<any>{ id: 'test', name: 'test' }]));
+      spyOnProperty(stateService, 'featureProjects$').and.returnValue(of(true));
+      stateService.selectedProjectId$ = of("test1");
+      const testFixture = TestBed.createComponent(EstimateListComponent);
+      const component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      component.allEstimatesCopy = [
+        <any>{ status: 'Draft', id: 'id1', projectId: 'test1' },
+        <any>{ status: 'Lost', id: 'id2', projectId: 'test2' }];
+
+      component.setupEstimateCardList();
+
+      expect(component.allEstimatesCards.length).toEqual(1);
+      expect(component.allEstimatesCards).toEqual([
+        <any>{ status: 'Draft', id: 'id1', projectId: 'test1' }
+      ]);
+    });
+
+    it('should filter out all estimates if none have the projectId', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([<any>{ id: 'test', name: 'test' }]));
+      spyOnProperty(stateService, 'featureProjects$').and.returnValue(of(true));
+      stateService.selectedProjectId$ = of("test3");
+      const testFixture = TestBed.createComponent(EstimateListComponent);
+      const component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      component.allEstimatesCopy = [
+        <any>{ status: 'Draft', id: 'id1', projectId: 'test1' },
+        <any>{ status: 'Lost', id: 'id2', projectId: 'test2' }];
+
+      component.setupEstimateCardList();
+
+      expect(component.allEstimatesCards.length).toEqual(0);
+    });
+  });
+
   it('should provide a filter that filters on estimate name set to the search search term', () => {
     // Arrange
     const containsSpy = spyOn(ContainsPipeStub.prototype, 'transform').and.returnValue(null);
@@ -196,10 +270,9 @@ describe('ViewComponent', () => {
     expect(component.isPopupCreated).toBeTruthy();
   });
 
-  it('should call resetLastUserWbsNode() when onEstimateDuplicate() is called if featureWbs is true', () => {
+  it('should call resetLastUserWbsNode() when onEstimateDuplicate() is called', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
-    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
 
     const estimate = <any>{ duplicate: true, originalId: '12', user: 'user' };
     const testFixture = TestBed.createComponent(EstimateListComponent);
@@ -210,22 +283,9 @@ describe('ViewComponent', () => {
     expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should not call resetLastUserWbsNode() when onEstimateDuplicate() is called if featureWbs is false', () => {
+  it('should call resetLastUserWbsNode() when selectEstimate() is called', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
-    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
-
-    const estimate = <any>{ duplicate: true, originalId: '12', user: 'user' };
-
-    component.onEstimateDuplicate(estimate);
-
-    expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(0);
-  });
-
-  it('should call resetLastUserWbsNode() when selectEstimate() is called if featureWbs is true', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
-    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
     const testFixture = TestBed.createComponent(EstimateListComponent);
     const subject = testFixture.componentInstance;
     testFixture.detectChanges();
@@ -234,34 +294,15 @@ describe('ViewComponent', () => {
     expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should not call resetLastUserWbsNode() when selectEstimate() is called if featureWbs is false', () => {
+  it('should call resetLastUserWbsNode() when createEstimate() is called', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
-    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
-
-    component.selectEstimate('1');
-    expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(0);
-  });
-
-  it('should call resetLastUserWbsNode() when createEstimate() is called if featureWbs is true', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
-    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
     const testFixture = TestBed.createComponent(EstimateListComponent);
     const subject = testFixture.componentInstance;
     testFixture.detectChanges();
 
     subject.createEstimate();
     expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('should not call resetLastUserWbsNode() when createEstimate() is called if featureWbs is false', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
-    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
-
-    component.createEstimate();
-    expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(0);
   });
 
   it('should set popup visible and popupVisibleEdit to false when onEstimateSaveCanceled() is called', () => {
