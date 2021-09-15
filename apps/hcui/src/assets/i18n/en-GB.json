@@ -1372,7 +1372,11 @@
       "workBreakdownPlaceholder": "Filter or add new tag",
       "selectPlaceholder": "Select a tag",
       "manageWorkBreakdownOption": "Manage Work Breakdowns",
-      "workBreakdownPlaceholderEditMode": "Select..."
+      "workBreakdownPlaceholderEditMode": "Select...",
+      "Work Breakdown": "Work Breakdown",
+      "WorkBreakdown2": "System",
+      "WorkBreakdown3": "Phase",
+      "WorkBreakdown4": "Area"
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Failed to create customer Work Breakdown repository",
