@@ -48,12 +48,12 @@ export class NewDrawingListComponent implements OnInit {
     );
 
     this.drawings$.pipe(takeWhile(() => this.alive)).subscribe((allDrawings) => {
-      this.gridOptions.dataSource = allDrawings;
       allDrawings.find((item) => {
         if (!item.scale) {
           item.scaleId = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
         }
       });
+      this.gridOptions.dataSource = allDrawings;
     });
 
     this.drawingsFacade.drawingsWithAnnotations$.pipe(takeWhile(() => this.alive)).subscribe((drawingIds) => {
