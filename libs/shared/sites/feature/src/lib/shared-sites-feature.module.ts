@@ -22,7 +22,7 @@ export const sharedSitesFeatureRoutes: Route[] = [
     resolve: [SitesResolverService],
     canActivate: [FeatureFlagGuard],
     canDeactivate: [SharedCanDeactivateGuard],
-    data: { featureFlagGuard: { name: 'TruEst_ContractManagement', redirectTo: 'estimates' } }
+    data: { featureFlagGuard: { name: 'TruEst_ContractManagement', redirectTo: '', useDefaultRedirect: true } }
   }
 ];
 

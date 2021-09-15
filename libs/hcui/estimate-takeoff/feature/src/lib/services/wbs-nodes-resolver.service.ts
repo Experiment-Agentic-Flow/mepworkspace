@@ -11,7 +11,6 @@ import { DiscriminatorIndustry, Tier } from '@hcworkspace/data-models/estimate-m
   providedIn: 'root',
 })
 export class WbsNodesResolverService implements Resolve<boolean> {
-
   constructor(private stateService: StateService, private actions$: Actions) {}
 
   resolve(_route: ActivatedRouteSnapshot, _state: RouterStateSnapshot): Observable<boolean> {
@@ -19,7 +18,7 @@ export class WbsNodesResolverService implements Resolve<boolean> {
       .pipe(
         take(1),
         filter(
-          ([estimateReferenceTrees, customerForest]) => estimateReferenceTrees.length > 0 && customerForest != null
+          ([estimateReferenceTrees, customerForest]) => estimateReferenceTrees?.length > 0 && customerForest != null
         )
       )
       .subscribe(([estimateTrees, customerForest]) => {
