@@ -85,7 +85,7 @@ const estimateSetupRoutes: Route[] = [
           systemsetuppicklisttenantestimate: PicklistSetupEstimateResolver,
         },
         canActivate: [FeatureFlagGuard, HideSystemsGuard],
-        data: { context: 'TENANT', featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: 'estimates' } },
+        data: { context: 'TENANT', featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: '', useDefaultRedirect: true } },
       },
       {
         path: 'scheduleitems',
@@ -98,7 +98,7 @@ const estimateSetupRoutes: Route[] = [
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
-  { path: '', redirectTo: 'estimates', pathMatch: 'full' },
+  { path: '', redirectTo: 'projects', pathMatch: 'full' },
   {
     path: 'customers',
     component: MepCustomerComponent,
@@ -194,7 +194,7 @@ const appRoutes: Routes = [
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
-      featureFlagGuard: { name: 'TruEst_Projects', redirectTo: 'estimates' },
+      featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
       menuType: MenuType.Home,
     },
   },
@@ -212,7 +212,7 @@ const appRoutes: Routes = [
     component: DistributorManagementComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
-      featureFlagGuard: { name: 'CX_Distributor_Management', redirectTo: 'estimates' },
+      featureFlagGuard: { name: 'CX_Distributor_Management', redirectTo: '', useDefaultRedirect: true },
       menuType: MenuType.Home,
     },
   },
@@ -221,7 +221,7 @@ const appRoutes: Routes = [
     redirectTo: 'mycontent/favorites',
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
-    data: { featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } },
+    data: { featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: '', useDefaultRedirect: true } },
   },
   {
     path: 'estimate-setup',
@@ -281,7 +281,7 @@ const appRoutes: Routes = [
     children: [...estimateTakeoffRoutes, estimateNameRoute, estimateNameMenu],
     canActivate: [FeatureFlagGuard, EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
-      featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
+      featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: '', useDefaultRedirect: true },
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
         routeOldTicksheet: 'ticksheet',
@@ -298,7 +298,7 @@ const appRoutes: Routes = [
     children: [...graphicalTakeoffRoutes, estimateNameRoute, estimateNameMenu],
     canActivate: [FeatureFlagGuard, EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
-      featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
+      featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: '', useDefaultRedirect: true },
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
         routeOldTicksheet: 'ticksheet',
@@ -338,7 +338,7 @@ const appRoutes: Routes = [
     },
     data: {
       context: 'TENANT',
-      featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: 'estimates' },
+      featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: '', useDefaultRedirect: true },
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: MenuType.Estimates,
     },
@@ -400,7 +400,7 @@ const appRoutes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/shared/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
       data: {
-        featureFlagGuard: { name: 'TruEst_LC_Settings', redirectTo: 'estimates' },
+        featureFlagGuard: { name: 'TruEst_LC_Settings', redirectTo: '', useDefaultRedirect: true },
         topBarElements: <TopBarElements>{
           isGainsightIconHidden: false,
           isSettingsCogHidden: false,
@@ -417,7 +417,7 @@ const appRoutes: Routes = [
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
-      featureFlagGuard: { name: 'TruEst_ProjectAttachments', redirectTo: 'estimates' },
+      featureFlagGuard: { name: 'TruEst_ProjectAttachments', redirectTo: '', useDefaultRedirect: true },
       menuType: MenuType.Projects,
     },
   },

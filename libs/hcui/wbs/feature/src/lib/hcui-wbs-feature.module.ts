@@ -11,6 +11,7 @@ import { WbsExtendedSelectionComponent } from './components/wbs-extended-selecti
 import { ManageExtendedWbsComponent } from './containers/manage-extended-wbs/manage-extended-wbs.component';
 import { WbsExtendedGroupingCellTemplateComponent } from './components/templates/wbs-extended-grouping-cell-template/wbs-extended-grouping-cell-template.component';
 import { WbsExtendedCellTemplateComponent } from './components/templates/wbs-extended-cell-template/wbs-extended-cell-template.component';
+import { ManageExtendedGroupingCellTemplateComponent } from './components/templates/manage-extended-grouping-cell-template/manage-extended-grouping-cell-template.component';
 
 @NgModule({
   imports: [
@@ -29,6 +30,7 @@ import { WbsExtendedCellTemplateComponent } from './components/templates/wbs-ext
     ManageExtendedWbsComponent,
     WbsExtendedGroupingCellTemplateComponent,
     WbsExtendedCellTemplateComponent,
+    ManageExtendedGroupingCellTemplateComponent,
   ],
   exports: [
     ManageWorkBreakdownsComponent,
@@ -36,6 +38,7 @@ import { WbsExtendedCellTemplateComponent } from './components/templates/wbs-ext
     ManageExtendedWbsComponent,
     WbsExtendedGroupingCellTemplateComponent,
     WbsExtendedCellTemplateComponent,
+    ManageExtendedGroupingCellTemplateComponent,
   ],
 })
 export class HcuiWbsFeatureModule {}
