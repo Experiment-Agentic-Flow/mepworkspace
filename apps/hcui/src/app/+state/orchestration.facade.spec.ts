@@ -27,7 +27,7 @@ describe('OrchestrationFacade', () => {
     const expectedActionsWithFeatureFlag: ActionWithFeatureFlag[] = [
       {
         flag: 'TruEst_NewTakeoff',
-        action: OrchestrationActions.navigateToEstimates(),
+        action: OrchestrationActions.navigateToHome(),
         isExecuted: false,
       },
     ];

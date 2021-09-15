@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { ContentProvider, DiscriminatorIndustry, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { ContentProvider, DiscriminatorIndustry, WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 
@@ -17,12 +17,11 @@ export abstract class StateService {
   abstract estimateIndustry$: Observable<DiscriminatorIndustry>;
   abstract featureFavoriteListMgmt$: Observable<boolean>;
   abstract isSwissRegion$: Observable<boolean>;
-  abstract featureWBS$: Observable<boolean>;
   abstract featureLineItemAttachments$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
   abstract deletedWbsNodes$: Observable<WbsNode[]>;
   abstract wbsLastCreatedNode$: Observable<WbsNode>;
-  abstract regionIndustryReferenceTree$: Observable<WbsReferenceData>;
+  abstract estimateReferenceTrees$: Observable<WbsReferenceData[]>;
   abstract customerForest$: Observable<string>;
   abstract nodesLoaded$: Observable<boolean>;
   abstract userId$: Observable<string>;
@@ -36,6 +35,8 @@ export abstract class StateService {
   abstract selectedDrawing$: Observable<Drawing>;
   abstract isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   abstract isFeatureProWbsEnabled$: Observable<boolean>;
+  abstract estimateWbsReferenceTrees$: Observable<WorkBreakdownTree[]>;
+
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract toggleManageWbsSlider(isOpened: boolean);
   abstract toggleAttachmentsSlider(isOpened: boolean);

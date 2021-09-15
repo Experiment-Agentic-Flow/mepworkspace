@@ -61,6 +61,10 @@ export class DrawingsService {
       [{ op: 'replace', path: '/name', value: newName }]);
   }
 
+  getDrawingsWithAnnotations(estimateId: string) {
+    return this.httpClient.get(this.drawingsConfig.annotationsURI+ '/annotations/drawinghasannotations/' + estimateId);
+  }
+
   updateDrawingOrder(drawingId: string, newOrder: number) {
     return this.httpClient.patch(
       `${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`,
