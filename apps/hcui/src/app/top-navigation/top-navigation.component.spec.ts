@@ -189,4 +189,16 @@ describe('TopNavigationComponent', () => {
       expect(hamburgerButtonIsClickedSpy).toHaveBeenCalledWith();
     });
   });
+
+  describe('goToHome()', () => {
+    it('should emit homeButtonClicked event', () => {
+      fixture = TestBed.createComponent(TopNavigationComponent);
+      subject = fixture.componentInstance;
+      const homeSpy = spyOn(subject.homeButtonClicked, 'emit');
+
+      subject.goToHome()
+
+      expect(homeSpy).toHaveBeenCalled();
+    });
+  });
 });
