@@ -126,6 +126,15 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
+    case DrawingsActionTypes.DeleteDrawingsSuccess: {
+    const drawingList=  state.drawingsList.filter(v=>!(action.drawingIds.some(e=>e === v.id)))
+      state = {
+        ...state,
+        drawingsList:drawingList,
+        selectedId: getFirstDrawingId(drawingList)
+      };
+      break;
+    }
     case DrawingsActionTypes.EditDrawingName: {
       state = {
         ...state,
