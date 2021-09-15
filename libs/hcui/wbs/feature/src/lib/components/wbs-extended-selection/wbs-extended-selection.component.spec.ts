@@ -59,26 +59,18 @@ describe('WbsExtendedSelectionComponent', () => {
   describe('set grid configuration', () => {
     it('should set specific configuration to the grid', () => {
       const updateDataSourceSpy = spyOn(component, 'updateDataSource');
-      component.gridOptions = <any>{
-        editing: {
-          allowUpdating: null,
-        },
-        scrolling: {
-          showScrollbar: '',
-        },
-        selection: {
-          showRowSelector: null,
-        },
-      };
       component.dataSource = <any>{};
 
       component.ngOnInit();
 
       expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
+      expect(component.gridOptions.showColumnHeaders).toEqual(false);
+      expect(component.gridOptions.showColumnLines).toEqual(false);
+      expect(component.gridOptions.showBorders).toEqual(false);
+      expect(component.gridOptions.grouping.expandMode).toEqual('rowClick');
       expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
       expect(component.gridOptions.editing.allowUpdating).toEqual(false);
       expect(component.gridOptions.selection.showRowSelector).toEqual(false);
-      expect(component.gridOptions.rowAlternationEnabled).toEqual(true);
       expect(component.gridOptions.filterRow).toBeDefined();
       expect(component.gridOptions.filterRow.visible).toEqual(true);
       expect(component.gridOptions.filterRow.operationDescriptions.between).toBeDefined();
