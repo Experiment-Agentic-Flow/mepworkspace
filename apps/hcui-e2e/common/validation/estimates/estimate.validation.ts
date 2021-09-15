@@ -57,7 +57,7 @@ export class EstimateValidation {
         index
       );
       expectedEstimate.EstimateId === ''
-        ? expect(estimateIdInState === null || estimateIdInState === '').toBe(true)
+        ? expect(estimateIdInState === null || estimateIdInState === '').toBe(false)
         : expect(estimateIdInState).toEqual(expectedEstimate.EstimateId.trim());
       // DueDate
       let bidDateInState = await this.GetEstimatePropertyValueInState(stateHandler, 'dueDate', null, index);
@@ -79,15 +79,15 @@ export class EstimateValidation {
         await this.GetEstimatePropertyValueInState(stateHandler, 'laborUnits', expectedEstimateLaborUnits, index)
       ).toEqual(expectedEstimateLaborUnits);
       // Measurement System
-      const expectedEstimateMeasurementUnits = expectedEstimate.MeasurementUnits;
-      expect(
-        await this.GetEstimatePropertyValueInState(
-          stateHandler,
-          'measurementSystem',
-          expectedEstimateMeasurementUnits,
-          index
-        )
-      ).toEqual(expectedEstimateMeasurementUnits);
+       const expectedEstimateMeasurementUnits = expectedEstimate.MeasurementUnits;
+       expect(
+         await this.GetEstimatePropertyValueInState(
+           stateHandler,
+           'measurementSystem',
+           expectedEstimateMeasurementUnits,
+           index
+         )
+       ).toEqual(expectedEstimateMeasurementUnits);
     } catch (e) {
       console.log('ERROR: ', e);
     }
