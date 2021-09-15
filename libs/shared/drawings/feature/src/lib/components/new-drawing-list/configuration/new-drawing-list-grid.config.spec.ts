@@ -5,14 +5,18 @@ import { NewDrawingListGridConfig } from './new-drawing-list-grid.config';
 describe('NewDrawingListGridConfig', () => {
 
   const NewDrawingListGridColumnDefinitionMock = {
+    selection: {
+      dataField: ''
+    },
+
     thumbnailPath: {
       dataField: 'thumbnailPath',
     },
     name: {
       dataField: 'originalFileName',
     },
-    hasAnnotation: {
-      dataField: 'hasAnnotation',
+    hasAnnotations: {
+      dataField: 'hasAnnotations',
     },
     status: {
       dataField: 'status',
@@ -41,9 +45,10 @@ describe('NewDrawingListGridConfig', () => {
 
   it('should provide the right columns ', () => {
     const dataFields = [
+      '',
       'thumbnailPath',
       'originalFileName',
-      'hasAnnotation',
+      'hasAnnotations',
       'status',
       'scale',
       'createdDate'

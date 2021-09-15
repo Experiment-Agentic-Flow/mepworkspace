@@ -1,13 +1,14 @@
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
-import { Observable } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { map, switchMap, takeWhile, withLatestFrom, filter } from 'rxjs/operators';
+import { Observable, combineLatest } from 'rxjs';
 import {
   ContentProvider,
   DiscriminatorIndustry,
   WbsNode,
+  WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
@@ -32,7 +33,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   estimateIndustry$: Observable<DiscriminatorIndustry>;
   featureFavoriteListMgmt$: Observable<boolean>;
   isSwissRegion$: Observable<boolean>;
-  featureWBS$: Observable<boolean>;
   isItemAdded$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
   deletedWbsNodes$: Observable<WbsNode[]>;
@@ -50,8 +50,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedDrawing$: Observable<Drawing>;
   featureNewApplicationNavigation$: Observable<boolean>;
   isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
-  featureLineItemAttachments$: Observable<boolean>;
+  featureLineItemAttachments$: Observable<boolean>;  
   isFeatureProWbsEnabled$: Observable<boolean>;
+  estimateWbsReferenceTrees$: Observable<WorkBreakdownTree[]>;
+  
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private licenseFacade: LicenseFacade,
@@ -82,7 +84,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
     this.estimateIndustry$ = this.estimatesFacade.selectedEstimateIndustry$;
-    this.featureWBS$ = this.licenseFacade.featureWBS$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.deletedWbsNodes$ = this.wbsFacade.deletedWbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
@@ -90,15 +91,13 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     //observable used only in wbs-nodes-resolver
     //the treeId is taken from the first tree in the `estimateWbsTreeList`, because we do not have support for showing exteded WBS categories yet
     //for Base WBS, it will work as before - will have only one tree ("WorkbreakDown") as reference Tree
-    this.regionIndustryReferenceTree$ = this.licenseFacade.featureWBS$.pipe(
-      filter((isWbsFeatureFlag) => isWbsFeatureFlag),
-      withLatestFrom(
-        this.estimatesFacade.selectedEstimateRegion$,
+    this.regionIndustryReferenceTree$ = combineLatest([
+      this.estimatesFacade.selectedEstimateRegion$,
         this.estimatesFacade.selectedEstimateIndustry$,
-        this.estimatesFacade.wbsTreeList$
-      ),
+        this.estimatesFacade.wbsTreeList$]).pipe(
+
       takeWhile(() => this.alive),
-      switchMap(([_, region, industry, estimateWbsTreeList]) => {
+      switchMap(([region, industry, estimateWbsTreeList]) => {
         return this.wbsFacade.getWbsReferenceDataByTreeId(estimateWbsTreeList[0].id).pipe(
           map((wbsData) => {
             const wbsReferenceData = <WbsReferenceData>{
@@ -130,7 +129,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
     this.featureLineItemAttachments$ = this.licenseFacade.featureLineItemAttachments$;
+
     this.isFeatureProWbsEnabled$ = this.licenseFacade.featureProWBS$;
+    this.estimateWbsReferenceTrees$ = this.estimatesFacade.wbsTreeList$;   
   }
 
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
