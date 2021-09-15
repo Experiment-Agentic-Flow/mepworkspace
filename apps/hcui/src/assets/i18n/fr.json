@@ -934,6 +934,7 @@
       "length": "Longueur",
       "currentDrawing": "Dessin actuel",
       "pan": "Vue panoramique",
+      "select": "[Select]",
       "zoomIn": "Zoomer",
       "zoomOut": "Dézoomer",
       "rotateLeft": "Rotation à gauche",

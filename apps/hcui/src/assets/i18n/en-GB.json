@@ -934,6 +934,7 @@
       "length": "Length",
       "currentDrawing": "Current Drawing",
       "pan": "Pan",
+      "select": "Select",
       "zoomIn": "Zoom In",
       "zoomOut": "Zoom Out",
       "rotateLeft": "Rotate Left",
