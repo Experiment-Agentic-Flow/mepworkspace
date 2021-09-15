@@ -37,6 +37,7 @@ export class SharedDrawingsStateService extends StateService {
     //TODO: This kind of logics we can move into corresponding service/facade itself as we are using
     return this.takeoffService.getAllTakeoffRecordsByDrawingId(id).pipe(map(takeoff => takeoff.auditList.length < 1));
   }
+
   updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {
     this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplierRatio);
   }

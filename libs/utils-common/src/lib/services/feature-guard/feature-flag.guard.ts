@@ -26,7 +26,18 @@ export class FeatureFlagGuard implements CanActivate, CanActivateChild {
   activateRoute(next: ActivatedRouteSnapshot) {
     return this.stateService.featureFlagData$.pipe(
       switchMap(featureFlagData => {
-        return featureFlagData[next.data?.featureFlagGuard?.name] ? of(true) : this.buildTree(next.data?.featureFlagGuard?.redirectTo);
+        if (featureFlagData[next.data?.featureFlagGuard?.name]) {
+          return of(true);
+        }
+
+        // Else: redirect to default home path or a custom path
+        let redirect = featureFlagData.TruEst_Projects ? 'projects' : 'estimates';
+        const redirectTo = next.data?.featureFlagGuard?.redirectTo;
+        const useDefaultRedirect = next.data?.featureFlagGuard?.useDefaultRedirect;
+        if (useDefaultRedirect === false && redirectTo !== '') {
+          redirect = redirectTo;
+        }
+        return this.buildTree(redirect);
       })
     );
   }

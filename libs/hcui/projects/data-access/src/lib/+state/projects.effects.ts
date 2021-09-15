@@ -1,5 +1,5 @@
-import { map, switchMap, catchError } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { map, switchMap, catchError, concatMap } from 'rxjs/operators';
+import { forkJoin, Observable, of } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ProjectsActions from './projects.actions';
@@ -79,20 +79,46 @@ export class ProjectsEffects {
     )
   );
 
-  createProject$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ProjectsActions.createProject),
-      switchMap(action => {
-        return this.projectsService.createProject(action.payload).pipe(
-          map((project: ProjectResponse) => ProjectsActions.createProjectSuccess(project)),
-          catchError(() => {
-            this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
-            return of(ProjectsActions.createProjectError());
-          })
-        );
-      })
-    )
-  );
+  createProject$ = createEffect(() => this.actions$.pipe(
+    ofType(ProjectsActions.createProject),
+    concatMap((action) => {
+      return this.projectsService.createProject(action.payload).pipe(
+        concatMap((project: ProjectResponse) => {
+          if(!action.payload.users || action.payload.users.length < 1){
+            return of(ProjectsActions.createProjectSuccess(project));
+          }
+          else{
+            const users$: Observable<any>[] = [];
+            action.payload.users.forEach(user => {
+              const user$ = this.projectsService.addUsersToProject(project.id, user).pipe(
+                map(() => null),
+                catchError(() => {
+                  return of(user.email);
+                })
+              );
+              users$.push(user$);
+            })
+
+            return forkJoin(users$).pipe(
+              map((failedUsers) => {
+                const filteredUsers = failedUsers.filter((a) => a);
+
+                if(filteredUsers.length > 0){
+                  const errorMessage = this.translocoService.translate('projects.failedToInvitePeopleToProject') +  filteredUsers.join(', ');
+                  this.toastService.error(errorMessage,"",5000);
+                }
+                return ProjectsActions.createProjectSuccess(project);
+              }),            
+            );
+          }
+        }),
+        catchError(() => {
+          this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
+          return  of(ProjectsActions.createProjectError());
+        }))
+    }),
+  ));
+  
 
   editProject$ = createEffect(() =>
     this.actions$.pipe(

@@ -53,7 +53,11 @@
       "inProgress": "In Bearbeitung",
       "complete": "Abgeschlossen"
     },
-    "editDrawingStatusError": "Fehler beim Aktualisieren des status auf "
-
+    "editDrawingStatusError": "Fehler beim Aktualisieren des status auf ",
+    "selectContextMenu": {
+      "all": "Alle",
+      "hasAnnotations": "Hat Anmerkungen"
+    },
+    "hasAnnotationsTitle": "Diese Zeichnung enthält Stücklisten-Anmerkungen"
   }
 }
