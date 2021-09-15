@@ -46,6 +46,7 @@ import { Canvas } from 'fabric/fabric-impl';
 import { PolygonWorkspaceTool } from './tools/polygon-workspace';
 import { Injectable } from '@angular/core';
 import { CursorEventsProcessor } from './events/cursor-events.processor';
+import { ActiveCanvasService } from './+state/active.canvas.service';
 
 /** Core Annotation Manager functions including "public" API
  *  DOES WAY TOO MUCH!!!
@@ -67,7 +68,11 @@ import { CursorEventsProcessor } from './events/cursor-events.processor';
   providedIn: 'root',
 })
 export class CanvasManager {
-  constructor(private cursorEventsHandler: CursorEventsHandler, private cursorEventProcesor: CursorEventsProcessor) {
+  constructor(
+    private cursorEventsHandler: CursorEventsHandler,
+    private cursorEventProcesor: CursorEventsProcessor,
+    private activeCanvasService: ActiveCanvasService
+  ) {
     // TODO: extensions only need to be initialized once; investigate if we can leverage angular di and use FabricExtensionsService as a singleton
     FabricExtensionsService.initialize();
   }
@@ -735,6 +740,8 @@ export class CanvasManager {
     } else {
       this.enableAll();
     }
+
+    this.activeCanvasService.setAnnotationMode(ActiveMode.mode.name);
   }
 
   changeToolProperties(properties: any) {
@@ -1264,7 +1271,7 @@ export class CanvasManager {
 
   endRun(continueRun: boolean) {
     this.changeMode({ name: 'Select' });
-    ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true});
+    ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true });
   }
 
