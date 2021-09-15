@@ -72,6 +72,34 @@ describe('ProjectsService', () => {
     });
   });
 
+  describe('addUsersToProject', () => {
+    it('should invite the user to the specified project', () => {
+      const invitedUser = <any>{
+        user: "test@com",
+        id: "123456"
+      };
+
+      const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
+      config.connectURI = 'http://projects.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ProjectsService = TestBed.inject(ProjectsService);
+
+      const results = [];
+      subject.addUsersToProject("123456",{email:"test@com", role: "ADMIN"} ).subscribe(result => results.push(result));
+
+      const request = httpTestingController.expectOne('http://projects.service/projects/123456/users');
+      request.flush(invitedUser);
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(invitedUser);
+
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.url).toEqual('http://projects.service/projects/123456/users');
+      expect(request.request.body).toEqual({email:"test@com", role: "ADMIN"});
+  });
+});
+
   describe('editProject', () => {
     it('should return the edited project', () => {
       const editedProject = <any>{
