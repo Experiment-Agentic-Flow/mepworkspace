@@ -50,10 +50,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedDrawing$: Observable<Drawing>;
   featureNewApplicationNavigation$: Observable<boolean>;
   isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
-  featureLineItemAttachments$: Observable<boolean>;  
+  featureLineItemAttachments$: Observable<boolean>;
   isFeatureProWbsEnabled$: Observable<boolean>;
   estimateWbsReferenceTrees$: Observable<WorkBreakdownTree[]>;
-  
+
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private licenseFacade: LicenseFacade,
@@ -87,7 +87,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.deletedWbsNodes$ = this.wbsFacade.deletedWbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
-    
+
     this.estimateReferenceTrees$ = combineLatest([
       this.estimatesFacade.wbsTreeList$,
       this.wbsFacade.allWbsReferenceData$,
@@ -100,7 +100,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
         );
       })
     );
-    
+
     this.customerForest$ = this.wbsFacade.customerForestId$;
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
@@ -111,14 +111,14 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
     this.isEditCustomItemsEnabled$ = this.licenseFacade.featureEditCustomItems$;
     this.isCustomizeAssemblyEnabled$ = this.licenseFacade.featureCustomizeAssembly$;
-    this.isDuplicateRowAuditTrailEnabled$ = this.licenseFacade.featureDuplicateRowAuditTrail$
+    this.isDuplicateRowAuditTrailEnabled$ = this.licenseFacade.featureDuplicateRowAuditTrail$;
 
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
     this.featureLineItemAttachments$ = this.licenseFacade.featureLineItemAttachments$;
 
     this.isFeatureProWbsEnabled$ = this.licenseFacade.featureProWBS$;
-    this.estimateWbsReferenceTrees$ = this.estimatesFacade.wbsTreeList$;   
+    this.estimateWbsReferenceTrees$ = this.estimatesFacade.wbsTreeList$;
   }
 
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
