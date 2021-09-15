@@ -65,21 +65,21 @@ export class ContextMenuComponent {
   }
 
   private addMenuItemsForActiveRun(contextInfo: ContextInfo) {
-    if (this.contextProcessor.canUndoInRun(contextInfo)) {
-      this.items.push({
-        id: 'undoInRunMenuItem',
-        text: this.translocoService.translate('graphicalTakeoff.contextMenu.undoInRun'),
-        cssStyle: '',
-        callback: () => this.canvasManager.undoInRun(),
-      });
-    }
-
     if (this.contextProcessor.canEndRun(contextInfo)) {
       this.items.push({
         id: 'commitRunMenuItem',
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.commit'),
         cssStyle: '',
         callback: () => this.canvasManager.endRun(false),
+      });
+    }
+
+    if (this.contextProcessor.canUndoInRun(contextInfo)) {
+      this.items.push({
+        id: 'undoInRunMenuItem',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.undoInRun'),
+        cssStyle: this.items.length > 0 ? 'border-top: 1px solid #C4C4C4;' : '',
+        callback: () => this.canvasManager.undoInRun(),
       });
     }
 
