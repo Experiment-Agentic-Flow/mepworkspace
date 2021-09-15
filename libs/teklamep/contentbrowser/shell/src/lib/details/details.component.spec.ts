@@ -62,7 +62,7 @@ describe('DetailsComponent', () => {
       providers: [
         ContentDataService,
         provideMockStore({ initialState: mockedState }),
-        { provide: 'topazV3ConsumerUrl', useValue: 'mockedURL' },
+        { provide: 'topazV3ApiUrl', useValue: 'mockedURL' },
       ],
       imports: [HttpClientTestingModule],
     }).compileComponents();
