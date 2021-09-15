@@ -214,7 +214,7 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
         activeCommand: null
       };
       break;
-    }    
+    }
     case updateAnnotationScale.type: {
       state = {
         ...state,

@@ -13,7 +13,6 @@ export class CloseoutStateApiService extends CloseoutStateService {
   currency$: Observable<string>;
   featureFlagData$: Observable<FeatureToggleData>;
   featureNewApplicationNavigation$: Observable<boolean>;
-  featureWbs$: Observable<boolean>;
   hideSystems$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimateId$: Observable<string>;
@@ -29,7 +28,6 @@ export class CloseoutStateApiService extends CloseoutStateService {
     this.currency$ = this.estimateFacade.currency$;
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
-    this.featureWbs$ = this.licenseFacade.featureWBS$;
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.selectedEstimate$ = this.estimateFacade.selectedEstimate$;
     this.selectedEstimateId$ = this.estimateFacade.selectedEstimateId$;

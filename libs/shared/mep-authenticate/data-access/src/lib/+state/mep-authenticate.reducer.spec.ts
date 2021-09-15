@@ -1,5 +1,5 @@
 import { SessionToken } from '../models/session-token.model';
-import { ClearSession, ClearToken, SessionAcquired, SetToken, TokenRefresh } from './mep-authenticate.actions';
+import { ClearSession, ClearToken, SessionAcquired, SetToken, TokenRefreshSuccess } from './mep-authenticate.actions';
 import { mepAuthenticateInitialState, mepAuthenticateReducer, MepAuthenticateState } from './mep-authenticate.reducer';
 
 describe('MepAuthenticateReducer', () => {
@@ -39,7 +39,7 @@ describe('MepAuthenticateReducer', () => {
       const initial = mepAuthenticateInitialState;
       const refreshedToken = new FakeToken();
       refreshedToken.name = 'refreshed-token';
-      const refreshTokenAction = new TokenRefresh(refreshedToken);
+      const refreshTokenAction = new TokenRefreshSuccess({ refreshedToken: refreshedToken, expiredToken: undefined });
 
       const result = mepAuthenticateReducer(initial, refreshTokenAction);
       expect(result.token).toEqual(refreshedToken);
