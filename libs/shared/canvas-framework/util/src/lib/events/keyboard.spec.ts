@@ -13,7 +13,6 @@ describe('KeyboardEvents', () => {
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
     // we should add a method to unbind at events (becose subscribe more times when open the canvas page)
-    spyOn(document, 'getElementById').and.callFake(() => ({ getElementsByClassName: () => <any>[htmlElement] } as any));
     KeyboardEvents.bindKeyboardEvents();
   });
 
@@ -95,7 +94,7 @@ describe('KeyboardEvents', () => {
       });
     });
 
-    describe('dispatch fire events to foreground canvas', () => {
+    xdescribe('dispatch fire events to foreground canvas', () => {
       it('should dispatch fire event on key:down', () => {
         const keydownEventArgs = {
           keyCode: Constants.KEY_CODES.Enter,
