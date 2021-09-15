@@ -38,7 +38,8 @@ export class CreateEstimatePage {
   ErrorMessages = element.all(by.css('.dx-validationsummary-item-content'));
 
   BidDateCombobox = element(by.id('submitDate'));
-  CancelButton = element(by.id('btnCancelNewEstimate')).element(by.css('.dx-button-text'));
+//  CancelButton = element(by.id('btnCancelNewEstimate')).element(by.css('.dx-button-text'));
+  CancelButton = element(by.id('btnCancelNewEstimate'));
   ContentLanguageDropdown = element(by.id('estimateContentLanguage'));
   CreateButton = element(by.id('btnCreateNewEstimate'));
   CreateEstimatePopup = element(by.id('popupCreateEstimate'));
