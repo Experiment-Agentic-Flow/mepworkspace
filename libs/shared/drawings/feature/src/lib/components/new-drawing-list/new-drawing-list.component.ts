@@ -28,7 +28,8 @@ export class NewDrawingListComponent implements OnInit {
   scalesData: Array<Scale> = [];
   scaleMultiplier = null;
   selectAll = false;
-  selectedDrawingsList:Array<Drawing>
+  selectedDrawingsList:Array<Drawing>;
+  selectedDrawingIds:Array<string>;
   constructor(
     private drawingsFacade: DrawingsFacade,
     private newDrawingsListGridConfig: NewDrawingListGridConfig,
@@ -47,6 +48,9 @@ export class NewDrawingListComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.drawingsFacade.selectedDrawingIds$.pipe(takeWhile(() => this.alive)).subscribe(selectedIds=>{       
+      this.selectedDrawingIds = selectedIds
+     }) 
     this.disableDeleteScale$ = this.drawingsFacade.disableDeleteDrawing$;
     this.drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
       map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting,])
@@ -122,6 +126,7 @@ export class NewDrawingListComponent implements OnInit {
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onCellClick =(event) => this.onCellClick(event);
+    
   }
 
   onToolbarPreparing(e) {
@@ -279,7 +284,6 @@ export class NewDrawingListComponent implements OnInit {
 
   }
   deleteDrawings() {
-    console.log(this.selectedDrawingsList)
     if (this.selectedDrawingsList.filter(e => e.hasAnnotations === true).length > 0) {
       const confirmDelete: Promise<boolean> = custom({
         messageHtml: this.translocoService.translate('drawingsFeature.newDrawingList.deleteDrawing.cannotDeleteDrawing'),
@@ -293,8 +297,9 @@ export class NewDrawingListComponent implements OnInit {
       const deleteDialog = this.confirmationDialog.deleteConfirmation();
       deleteDialog.afterClosed$.subscribe(deleteConfirmed => {
         if (deleteConfirmed) {
-          //  this.drawingsFacade.deleteDrawing(drawing.id);
+          this.drawingsFacade.deleteDrawings(this.selectedDrawingIds);
           this.mepGrid.dxGrid?.instance?.deselectAll();
+          this.mepGrid.dxGrid.instance.refresh();
         }
       });
     }
@@ -304,8 +309,10 @@ export class NewDrawingListComponent implements OnInit {
       this.selectedDrawingsList = selectedRowsData;
       this.drawingsFacade.setSelectedDrawingIds(selectedRowKeys);
     } else {
-      this.selectedDrawingsList = []
+      this.selectedDrawingsList = [];
+      
       this.drawingsFacade.clearSelectedDrawingIds();
+      
     }
   }
 }
