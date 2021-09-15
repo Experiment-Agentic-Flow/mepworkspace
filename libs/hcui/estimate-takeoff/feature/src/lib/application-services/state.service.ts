@@ -21,7 +21,7 @@ export abstract class StateService {
   abstract customerWbsNodes$: Observable<WbsNode[]>;
   abstract deletedWbsNodes$: Observable<WbsNode[]>;
   abstract wbsLastCreatedNode$: Observable<WbsNode>;
-  abstract regionIndustryReferenceTree$: Observable<WbsReferenceData>;
+  abstract estimateReferenceTrees$: Observable<WbsReferenceData[]>;
   abstract customerForest$: Observable<string>;
   abstract nodesLoaded$: Observable<boolean>;
   abstract userId$: Observable<string>;

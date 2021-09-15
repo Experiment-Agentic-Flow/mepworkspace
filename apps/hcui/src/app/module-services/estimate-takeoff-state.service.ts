@@ -1,9 +1,9 @@
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
+import { combineLatest, Observable } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { map, switchMap, takeWhile, withLatestFrom, filter } from 'rxjs/operators';
-import { Observable, combineLatest } from 'rxjs';
+import { map, takeWhile, filter } from 'rxjs/operators';
 import {
   ContentProvider,
   DiscriminatorIndustry,
@@ -37,7 +37,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   customerWbsNodes$: Observable<WbsNode[]>;
   deletedWbsNodes$: Observable<WbsNode[]>;
   wbsLastCreatedNode$: Observable<WbsNode>;
-  regionIndustryReferenceTree$: Observable<WbsReferenceData>;
+  estimateReferenceTrees$: Observable<WbsReferenceData[]>;
   customerForest$: Observable<string>;
   nodesLoaded$: Observable<boolean>;
   userId$: Observable<string>;
@@ -87,33 +87,20 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.deletedWbsNodes$ = this.wbsFacade.deletedWbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
-
-    //observable used only in wbs-nodes-resolver
-    //the treeId is taken from the first tree in the `estimateWbsTreeList`, because we do not have support for showing exteded WBS categories yet
-    //for Base WBS, it will work as before - will have only one tree ("WorkbreakDown") as reference Tree
-    this.regionIndustryReferenceTree$ = combineLatest([
-      this.estimatesFacade.selectedEstimateRegion$,
-        this.estimatesFacade.selectedEstimateIndustry$,
-        this.estimatesFacade.wbsTreeList$]).pipe(
-
+    
+    this.estimateReferenceTrees$ = combineLatest([
+      this.estimatesFacade.wbsTreeList$,
+      this.wbsFacade.allWbsReferenceData$,
+    ]).pipe(
       takeWhile(() => this.alive),
-      switchMap(([region, industry, estimateWbsTreeList]) => {
-        return this.wbsFacade.getWbsReferenceDataByTreeId(estimateWbsTreeList[0].id).pipe(
-          map((wbsData) => {
-            const wbsReferenceData = <WbsReferenceData>{
-              treeId: estimateWbsTreeList[0].id,
-              treeName: estimateWbsTreeList[0].name,
-              region: region,
-              industry: industry,
-              forestId: wbsData.forestId,
-            };
-
-            return wbsReferenceData;
-          })
+      map(([estimateWbsTreeList, allWbsReferenceData]) => {
+        //return all reference data according to the tree ids from estimateWbsTreeList
+        return allWbsReferenceData.filter((wbsReferenceData) =>
+          estimateWbsTreeList.find((tree) => tree.id === wbsReferenceData.treeId)
         );
       })
     );
-
+    
     this.customerForest$ = this.wbsFacade.customerForestId$;
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
