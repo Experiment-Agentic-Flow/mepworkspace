@@ -38,7 +38,7 @@ export class EmailInputComponent implements OnInit, ControlValueAccessor, Valida
 
   @Input() placeholderText: string;
   @Input() maxHeight: string;
-  emailItems: {};
+  emailItems:string[] = [];
 
   public emailForm: FormGroup = new FormGroup({
     emails: new FormControl('', [emailChipsValidator]),
@@ -72,12 +72,11 @@ export class EmailInputComponent implements OnInit, ControlValueAccessor, Valida
   }
 
   onBlur($event: Event) {
-    const searchTerm = this.emailSelect.searchTerm;
-    if (searchTerm){
-      this.emailSelect.searchTerm = "";
-      const emails = this.emailForm.value.emails || [];
-      this.emailForm.get('emails').setValue([...emails,searchTerm]);
+    if (this.emailSelect.showAddTag){
+      this.emailSelect.selectTag();
     }
+
+    $event.preventDefault();
   }
 
   hasValidEmail(item) {
