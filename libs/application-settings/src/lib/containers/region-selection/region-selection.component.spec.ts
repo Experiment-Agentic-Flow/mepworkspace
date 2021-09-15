@@ -6,7 +6,7 @@ import { RegionSelectionComponent } from './region-selection.component';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 import { MockComponent } from 'ng-mocks';
@@ -52,7 +52,8 @@ describe('RegionSelectionComponent', () => {
       isIndustryRequired$: of(true),
       license$: of({
         productSku: '' // Empty productSku should not restrict the region options at all
-      })
+      }),
+      featureProjects$: EMPTY
     };
 
     const configStub: ApplicationSettingsConfig = <any>{
@@ -206,13 +207,35 @@ describe('RegionSelectionComponent', () => {
       expect(facadeSpy).toHaveBeenCalledWith(component.companySettingsModel);
     });
 
-    it('goToEstimates should navigate to /estimates', () => {
+    it('goToHome() should navigate to /projects when projects feature flag is true', () => {
+      const stateService = TestBed.inject(AppSettingsStateService);
+      stateService.featureProjects$ = of(true);
+  
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+  
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
-
-      component.goToEstimates();
-
-      expect(routerSpy).toHaveBeenCalledTimes(1);
+  
+      component.goToHome();
+  
+      expect(routerSpy).toHaveBeenCalledWith(['projects']);
+    });
+  
+    it('goToHome() should navigate to /estimates when projects feature flag is false', () => {
+      const stateService = TestBed.inject(AppSettingsStateService);
+      stateService.featureProjects$ = of(false);
+  
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+  
+      component.goToHome();
+  
       expect(routerSpy).toHaveBeenCalledWith(['estimates']);
     });
   });

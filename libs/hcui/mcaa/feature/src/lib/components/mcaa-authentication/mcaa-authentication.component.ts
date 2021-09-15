@@ -3,7 +3,7 @@ import { DxTextBoxComponent } from 'devextreme-angular';
 import { Observable, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
-import { takeWhile } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 type WizardState = 'Initial' | 'Authenticating' | 'AuthPassed' | 'AuthFailed';
@@ -23,9 +23,13 @@ export class McaaAuthenticationComponent implements OnInit, AfterViewInit, OnDes
   featureToggleData$ = this.stateService.featureFlagData$;
   disableSaveButton = true;
   private isAlive = true;
+  userHome: string;
 
-  constructor(private stateService: StateService, private mcaaFacade: McaaFacade, private router: Router) {
-  }
+  constructor(
+    private stateService: StateService, 
+    private mcaaFacade: McaaFacade, 
+    private router: Router,
+  ) { }
 
   ngOnInit() {
     this.mcaaFacade.mcaaAuthDetails$.pipe(takeWhile(() => this.isAlive)).subscribe(mcaaDetails => {
@@ -38,6 +42,10 @@ export class McaaAuthenticationComponent implements OnInit, AfterViewInit, OnDes
         }
         this.showBusy$ = of(false);
       }
+    });
+
+    this.stateService.featureProjects$.pipe(take(1)).subscribe(featureProjects => {
+      this.userHome = featureProjects ? 'projects' : 'estimates';
     });
   }
 
@@ -70,8 +78,8 @@ export class McaaAuthenticationComponent implements OnInit, AfterViewInit, OnDes
     }, false);
   }
 
-  onNavigateToEstimates() {
-    this.router.navigate(['/estimates']);
+  onNavigateToHome() {
+    this.router.navigate([this.userHome]);
   }
 
   onTryAgain() {

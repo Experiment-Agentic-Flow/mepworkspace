@@ -99,6 +99,15 @@
             [searchable]="false"
           >
           </ng-select>
+          <div>
+            <label *ngIf="showWarningForInvalidMCAAToken" class="theme-input-error-message">
+              {{ t('estimates.mcaaNotSetOrExpiredPart1') }}
+              <a class="theme-input-error-message mcaa-link" routerLink="/mcaaauthentication">{{
+                t('estimates.mcaaNotSetOrExpiredPart2')
+              }}</a>
+              {{ t('estimates.mcaaNotSetOrExpiredPart3') }}
+            </label>
+          </div>
         </div>
 
         <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">

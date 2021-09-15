@@ -15,11 +15,11 @@ import { Value } from '../set-extend/value.entity';
 import '@hcworkspace/teklamep/shared/set-extend'; // Global declared extension cannot be used without this import
 import * as msdsAttributes from './msds.attributes';
 import { Discipline } from '@hcworkspace/teklamep/shared/utils/user-config';
-
+import { IContentService } from '@hcworkspace/teklamep/shared/content-service';
 @Injectable({
   providedIn: 'root',
 })
-export class DataAccessMsdsService {
+export class DataAccessMsdsService implements IContentService {
   private readonly roundShape = 'Round';
 
   private readonly stringEmpty = '';

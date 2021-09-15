@@ -42,7 +42,7 @@ describe('HttpinterceptService', () => {
     expect(subject).toBeTruthy();
   }));
 
-  it('should should set skipLicense and skipIntercept based on header values and handle the case of skipIntercept', () => {
+  it('should should set skipIntercept based on header values and handle the case of skipIntercept', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.token$ = of('auth-token');
 
@@ -58,7 +58,7 @@ describe('HttpinterceptService', () => {
       },
       url: 'testURI',
       headers: { 
-        has: value => ( value === 'skipLicense' || value === 'skipIntercept' ),
+        has: value => (value === 'skipIntercept' ),
         delete(){} 
       },
     };
@@ -76,7 +76,6 @@ describe('HttpinterceptService', () => {
       () => {}
     );
 
-    expect(hasSpy).toHaveBeenCalledWith('skipLicense');
     expect(hasSpy).toHaveBeenCalledWith('skipIntercept');
     expect(headerDeleteSpy).toHaveBeenCalled();
   });

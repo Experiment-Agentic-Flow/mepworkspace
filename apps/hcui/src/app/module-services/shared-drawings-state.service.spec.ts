@@ -17,7 +17,8 @@ describe('SharedDrawingsStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
     userId$: of()
   };
-  
+
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -25,8 +26,8 @@ describe('SharedDrawingsStateService', () => {
         { provide: TakeoffService, useValue: {} },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+        { provide: AnnotationsFacade, useValue: {} },
         { provide: GraphicalTakeoffFacade, useValue: {} },
-        { provide: AnnotationsFacade, useValue: {} }
       ]
     });
   });
@@ -155,7 +156,6 @@ describe('SharedDrawingsStateService', () => {
       })
     );
   });
-
   
   it('Should call annotationsFacade.updateAnnotationsScale ', () => {
     const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
@@ -182,3 +182,5 @@ describe('SharedDrawingsStateService', () => {
   });
 
 });
+ 
+
