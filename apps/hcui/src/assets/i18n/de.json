@@ -145,7 +145,11 @@
     "datePlaceholder": "TT.MM.JJJJ",
     "saveProjectFailed": "Projekt konnte nicht gespeichert werden",
     "deleteProjectFailed": "Fehler beim Löschen des Projekts",
-    "noProjects": "Es sind noch keine Projekte vorhanden! Klicken Sie auf „Projekt erstellen“, um Ihr erstes Projekt zu erstellen"
+    "noProjects": "Es sind noch keine Projekte vorhanden! Klicken Sie auf „Projekt erstellen“, um Ihr erstes Projekt zu erstellen",
+    "inviteOthersToProject": "Andere zu diesem Projekt einladen",
+    "addPeopleByEmail": "Personen nach E-Mail-Adresse hinzufügen",
+    "invalidEmailValidationError": "Eine oder mehrere E-Mail-Adressen sind ungültig",
+    "failedToInvitePeopleToProject": "Fehler beim Einladen von Personen zum Projekt: "
   },
   "menu": {
     "drawings": "Zeichnungen",
