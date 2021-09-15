@@ -28,6 +28,7 @@ describe('ManageEstimateComponent', () => {
     estimateWbsReferenceTrees$: EMPTY,
     featureMCAALabor$: EMPTY,
     mcaaAuthDetails$: of({}),
+    resetLastUserWbsNode() {},
   };
 
   const estimatesFacadeStub = {
@@ -638,6 +639,8 @@ describe('ManageEstimateComponent', () => {
       it('should call createEstimate from EstimatesFacade if the form is valid', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
+        const resetWbsNodeSpy = spyOn(stateServiceStub, 'resetLastUserWbsNode');
+
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -652,11 +655,16 @@ describe('ManageEstimateComponent', () => {
         component.onSubmit();
 
         expect(createEstimateSpy).toHaveBeenCalled();
+        expect(resetWbsNodeSpy).toHaveBeenCalledTimes(1);
       });
 
       it('should call editEstimate from EstimatesFacade if the form is valid and is not a new estimate', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        const resetWbsNodeSpy = spyOn(stateServiceStub, 'resetLastUserWbsNode');
+
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
+       
         fixture.detectChanges();
         component.estimateViewModel = new EstimateViewModel('estimator');
         component.estimateViewModel.name = 'EstimatorName';
@@ -672,6 +680,7 @@ describe('ManageEstimateComponent', () => {
 
         expect(createEstimateSpy).not.toHaveBeenCalled();
         expect(editEstimateSpy).toHaveBeenCalled();
+        expect(resetWbsNodeSpy).toHaveBeenCalledTimes(1);
       });
 
       it('should call mapFormFieldsToViewModel() for isNewEstimate', () => {
@@ -693,10 +702,12 @@ describe('ManageEstimateComponent', () => {
         { isNewEstimate: true, createCalled: 1, editCalled: 0 },
         { isNewEstimate: false, createCalled: 0, editCalled: 1 },
       ].forEach((testData) => {
-        it(`should call editEstimate/createEstimate from EstimatesFacade`, () => {
+        it(`should call editEstimate/createEstimate from EstimatesFacade and resetLastUserWbsNode`, () => {
           const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
           const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+          const stateServiceStub: StateService = TestBed.inject(StateService);
+          const resetWbsNodeSpy = spyOn(stateServiceStub, 'resetLastUserWbsNode');
           fixture.detectChanges();
 
           component.estimateViewModel = new EstimateViewModel('estimator');
@@ -711,6 +722,7 @@ describe('ManageEstimateComponent', () => {
 
           expect(editEstimateSpy).toHaveBeenCalledTimes(testData.editCalled);
           expect(createEstimateSpy).toHaveBeenCalledTimes(testData.createCalled);
+          expect(resetWbsNodeSpy).toHaveBeenCalledTimes(1);
         });
       });
     });
