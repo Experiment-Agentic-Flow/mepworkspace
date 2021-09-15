@@ -1,4 +1,5 @@
 {
+    "XCoord50": 50,
     "XCoord85": 85,
     "XCoord100": 100,
     "XCoord150": 150,
@@ -20,6 +21,7 @@
     "XCoord950": 950,
     "XCoord1000": 1000,
     "XCoord1200": 1200,
+    "YCoord50": 50,
     "YCoord85": 85,
     "YCoord100": 100,
     "YCoord125": 125,
@@ -27,6 +29,7 @@
     "YCoord200": 200,
     "YCoord250": 250,
     "YCoord300": 300,
+    "YCoord350": 350,
     "YCoord400": 400,
     "YCoord500": 500,
     "YCoord595": 595,

@@ -202,44 +202,6 @@ describe('Wbs Selectors', () => {
     expect(result).toEqual([]);
   });
 
-  it('getWbsReferenceDataByTreeId should return a WbsReferenceData by provided tree id', () => {
-    const expectedwbsReferenceData: WbsReferenceData = <any>{
-      forestId: 'testForest',
-      id: '1234',
-      industry: 'Electrical',
-      region: 'US',
-      treeId: '1',
-      treeName: 'treeName',
-    };
-
-    const storeState = {
-      workBreakdownStructures: <any>{
-        wbsReferenceDataList: [expectedwbsReferenceData],
-      },
-    };
-
-    const result = wbsQuery.getWbsReferenceDataByTreeId(storeState, <any>{
-      treeId: '1',
-    });
-
-    expect(result).toBeTruthy();
-    expect(result).toEqual(expectedwbsReferenceData);
-  });
-
-  it('getWbsReferenceDataByTreeId should return a null WbsReferenceData object when wbsReferenceDataList is empty', () => {
-    const storeState = {
-      workBreakdownStructures: <any>{
-        wbsReferenceDataList: [],
-      },
-    };
-
-    const result = wbsQuery.getWbsReferenceDataByTreeId(storeState, <any>{
-      treeId: '1',
-    });
-
-    expect(result).toBeNull();
-  });
-
   it('getForestId should return the forest id from state', () => {
     const result = wbsQuery.getForestId(storeState);
     expect(result).toEqual('customer_forest');

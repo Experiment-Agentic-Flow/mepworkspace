@@ -93,6 +93,9 @@
     "mcaaExpiredWarningPart1": "MCAA-Token abgelaufen. Klicken",
     "mcaaExpiredWarningPart2": "hier",
     "mcaaExpiredWarningPart3": "token aktualisieren.",
+    "mcaaNotSetOrExpiredPart1": "MCAA-Token nicht gesetzt oder abgelaufen. Klicken Sie",
+    "mcaaNotSetOrExpiredPart2": "hier,",
+    "mcaaNotSetOrExpiredPart3": "um das Token zu setzen",
     "createFirstEstimate": "Erstellen Sie Ihre erste Offerte",
     "txtGuide": "Wir begleiten Sie bei der Erstellung Ihrer erster Offerte vom Start bis zur finalen Ausschreibung.",
     "txtDefine": "Zuerst laden wir Ihre Zeichnungen hoch und dann starten wir mit der Stückliste.",
@@ -110,7 +113,7 @@
     "estimateNamePlaceholder": "Name eingeben",
     "estimateIdPlaceholder": "Offerten-ID eingeben",
     "grid": {
-      "noDataText": "Es sind keine Offerten vorhanden! Klicken Sie auf „Erstellen“, um eine Offerte zu erstellen",
+      "noDataText": "Es sind keine Offerten vorhanden! Klicken Sie auf „Offerte erstellen“, um eine Offerte zu erstellen",
       "name": "Name",
       "estimateId": "Offerten-ID",
       "status": "Status",
@@ -142,7 +145,11 @@
     "datePlaceholder": "TT.MM.JJJJ",
     "saveProjectFailed": "Projekt konnte nicht gespeichert werden",
     "deleteProjectFailed": "Fehler beim Löschen des Projekts",
-    "noProjects": "Es sind noch keine Projekte vorhanden! Klicken Sie auf „Projekt erstellen“, um Ihr erstes Projekt zu erstellen"
+    "noProjects": "Es sind noch keine Projekte vorhanden! Klicken Sie auf „Projekt erstellen“, um Ihr erstes Projekt zu erstellen",
+    "inviteOthersToProject": "Andere zu diesem Projekt einladen",
+    "addPeopleByEmail": "Personen nach E-Mail-Adresse hinzufügen",
+    "invalidEmailValidationError": "Eine oder mehrere E-Mail-Adressen sind ungültig",
+    "failedToInvitePeopleToProject": "Fehler beim Einladen von Personen zum Projekt: "
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -758,7 +765,7 @@
     "laborGreater": "Die Arbeit muss einen Wert von 0.000 oder höher haben",
     "quantityMessage": "Die Menge muss eine Zahl zwischen -9999999999.999 und 9999999999.999 liegen",
     "linkedAnnotation": "Dieser Wert ist mit einer Anmerkung verknüpft und kann nur in der Zeichnung bearbeitet werden.",
-    "assemblyQuantityMessage": "Die Menge kan niet 0 zijn",
+    "assemblyQuantityMessage": "Menge kann nicht 0 sein",
     "itemDescriptionRequired": "Die Bezeichnung ist erforderlich",
     "itemDescriptionMustBeUnique": "Geben Sie bitte eine eindeutige Artikelbeschreibung ein",
     "priceValidationMessage": "Der Preis muss eine Zahl zwischen 0.00 und 99999.00 sein",
@@ -1363,8 +1370,13 @@
     "workBreakdownSelection": {
       "workBreakdownSection": "Gliederung",
       "workBreakdownPlaceholder": "Filtern oder neue Kennzeichnung hinzufügen",
+      "selectPlaceholder": "Wählen Sie ein Kennzeichen aus",
       "manageWorkBreakdownOption": "Gliederungen verwalten",
-      "workBreakdownPlaceholderEditMode": "Wählen..."
+      "workBreakdownPlaceholderEditMode": "Wählen...",
+      "Work Breakdown": "Gliederung",
+      "WorkBreakdown2": "System",
+      "WorkBreakdown3": "Phase",
+      "WorkBreakdown4": "Bereich"
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Kunden-Arbeitsaufschlüsselungsarchiv konnte nicht erstellt werden",
@@ -1642,7 +1654,7 @@
     "quantity": "Menge",
     "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
     "quantityPlaceholder": "Menge eingeben",
-    "quantityZeroValidationMessage": "Die Menge kan niet 0 zijn"
+    "quantityZeroValidationMessage": "Menge kann nicht 0 sein"
   },
   "pricingLabor": {
     "pricingAndLabor": "Preisgestaltung und Arbeit",

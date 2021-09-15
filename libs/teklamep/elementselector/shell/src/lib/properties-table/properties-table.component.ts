@@ -17,15 +17,17 @@ import {
   Property,
   DataAccessMsdsService,
   id,
-  attributeSetsCatalogData
+  attributeSetsCatalogData,
 } from '@hcworkspace/teklamep/shared/data-access-msds';
 
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { ContentService, EType, IContentService } from '@hcworkspace/teklamep/shared/content-service';
 
 @Component({
   selector: 'hcworkspace-properties-table',
   templateUrl: './properties-table.component.html',
-  styleUrls: ['./properties-table.component.scss']
+  styleUrls: ['./properties-table.component.scss'],
 })
 export class PropertiesTableComponent implements OnInit, AfterViewInit {
   @ViewChildren(DxListComponent) dxListComponents: QueryList<DxListComponent>;
@@ -33,6 +35,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   get DxListComponents() {
     return this.dxListComponents;
   }
+  private service: IContentService;
 
   showLoadingScreenOnSelectableProperties = false;
   url: string;
@@ -68,13 +71,15 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     private readonly editComponentStore: Store<fromESState.EditComponentState>,
     private readonly selectedItemStore: Store<fromESState.SelectedItemState>,
     private readonly handlerService: ErrorHandlerService,
-    private readonly service: DataAccessMsdsService,
+    private readonly msdsService: DataAccessMsdsService,
+    private readonly contentService: ContentService,
     private readonly utilService: util.UtilsService,
     private readonly translate: TranslocoService
   ) {}
 
   ngOnInit() {
-    this.storeSelectableProperties.pipe(select(fromESState.getSelectablePropertiesList)).subscribe(result => {
+    this.service = UserConfig.UseTopazV3 ? this.contentService : this.msdsService;
+    this.storeSelectableProperties.pipe(select(fromESState.getSelectablePropertiesList)).subscribe((result) => {
       if (!result) {
         return;
       }
@@ -99,11 +104,11 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
     this.storeSelectableProperties
       .pipe(select(fromESState.getSelectablePropertiesLoadingScreen))
-      .subscribe(showState => {
+      .subscribe((showState) => {
         this.showLoadingScreenOnSelectableProperties = showState;
       });
 
-    this.filterStore.pipe(select(fromESState.getFiltersState)).subscribe(filter => {
+    this.filterStore.pipe(select(fromESState.getFiltersState)).subscribe((filter) => {
       this.selectedProductLineId = filter.selectedProductLine;
     });
   }
@@ -112,7 +117,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
    * after content init read edit element from store
    */
   ngAfterViewInit(): void {
-    this.editComponentStore.pipe(select(fromESState.getEditComponent)).subscribe(editComponent => {
+    this.editComponentStore.pipe(select(fromESState.getEditComponent)).subscribe((editComponent) => {
       if (!editComponent) {
         this.initialPreselection = false;
         return;
@@ -162,7 +167,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     const elementToPreselect = selectableProps[property.propertyName][0];
     this.selectDeselectElement(elementToPreselect, property.propertyName, propertyIndex);
 
-    const propertyListIndex = renderedItems.findIndex(item => item.value === elementToPreselect.value);
+    const propertyListIndex = renderedItems.findIndex((item) => item.value === elementToPreselect.value);
 
     // if the item is not rendered yet return
     if (propertyListIndex === -1) {
@@ -193,7 +198,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     this.selectedProperties = [];
     this.unselectedProperties = [];
     if (this.properties && this.properties.length > 0) {
-      this.properties.forEach(prop => {
+      this.properties.forEach((prop) => {
         this.searchValuesMap[prop.propertyName] = '';
       });
     }
@@ -214,7 +219,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     if (message === util.emptyString) {
       return message;
     }
-    this.translate.selectTranslateObject(message).subscribe(translatedMessage => {
+    this.translate.selectTranslateObject(message).subscribe((translatedMessage) => {
       message = translatedMessage;
     });
 
@@ -330,7 +335,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
    */
   private getAvailableItems(componentList: DxListComponent) {
     return componentList && componentList.items
-      ? componentList.items.filter(item => {
+      ? componentList.items.filter((item) => {
           return !item.disabled;
         })
       : [];
@@ -357,11 +362,11 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     if (item && item.value && item.value !== util.noPropValue) {
       this.selectedItem = {
         selectedValue: _.cloneDeep(item),
-        property: propertyName
+        property: propertyName,
       };
       this.selectedItemStore.dispatch(
         fromESActions.changeSelectedItemProperties({
-          item: this.selectedItem
+          item: this.selectedItem,
         })
       );
       this.clearPreviousFilters();
@@ -382,7 +387,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
         this.selectableProperties[property.propertyName] &&
         this.selectableProperties[property.propertyName].length > 0
       ) {
-        this.selectableProperties[property.propertyName].forEach(selectableProperty => {
+        this.selectableProperties[property.propertyName].forEach((selectableProperty) => {
           selectableProperty.disabled = false;
           selectableProperty.softSelected = false;
         });
@@ -396,7 +401,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
    */
   private updateSelection(propertyIndex: number) {
     let selectedItemsIndex: number = this.selectedItems.findIndex(
-      value =>
+      (value) =>
         value.property === this.selectedItem.property &&
         value.selectedValue.value === this.selectedItem.selectedValue.value
     );
@@ -406,7 +411,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       this.selectedItems.splice(selectedItemsIndex, 1);
       this.visualDeselect(propertyIndex);
     } else {
-      selectedItemsIndex = this.selectedItems.findIndex(value => value.property === this.selectedItem.property);
+      selectedItemsIndex = this.selectedItems.findIndex((value) => value.property === this.selectedItem.property);
       if (selectedItemsIndex === -1) {
         this.selectedItems.push(this.selectedItem);
       } else {
@@ -414,10 +419,10 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       }
     }
 
-    this.selectedProperties = this.selectedItems.map(selectedItem => selectedItem.property);
+    this.selectedProperties = this.selectedItems.map((selectedItem) => selectedItem.property);
     this.unselectedProperties = this.properties
-      .map(property => property.propertyName)
-      .filter(propertyName => !this.selectedProperties.find(selectedproperty => selectedproperty === propertyName));
+      .map((property) => property.propertyName)
+      .filter((propertyName) => !this.selectedProperties.find((selectedproperty) => selectedproperty === propertyName));
   }
 
   /**
@@ -429,10 +434,17 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       return;
     }
     for (const unselectedProperty of this.unselectedProperties) {
-      this.selectableProperties[unselectedProperty].forEach(selectableProperty => (selectableProperty.disabled = true));
+      this.selectableProperties[unselectedProperty].forEach(
+        (selectableProperty) => (selectableProperty.disabled = true)
+      );
     }
     for (const dataList of this.dataLists) {
-      const catalogArticle = this.service.getJsonProperty(dataList, attributeSetsCatalogData);
+      const catalogArticleData = UserConfig.UseTopazV3
+        ? `contributors[${dataList.contributors.findIndex(
+            (item) => item.provider === 'stabi'
+          )}].data.templateAttributes`
+        : attributeSetsCatalogData;
+      const catalogArticle = this.service.getJsonProperty(dataList, catalogArticleData, EType.String);
 
       const validDataList = this.validateDataListForUnselectedColumns(catalogArticle);
       if (validDataList) {
@@ -451,8 +463,8 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   private validateDataListForUnselectedColumns(catalogArticle: any) {
     for (const selectedProperty of this.selectedProperties) {
       if (
-        this.service.getJsonProperty(catalogArticle, selectedProperty) !==
-        this.selectedItems.find(selectedItem => selectedItem.property === selectedProperty).selectedValue.value
+        this.service.getJsonProperty(catalogArticle, selectedProperty, EType.String) !==
+        this.selectedItems.find((selectedItem) => selectedItem.property === selectedProperty).selectedValue.value
       ) {
         return false;
       }
@@ -469,7 +481,12 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       for (const selectedProperty of this.selectedProperties) {
         this.disableSelectedProperties(selectedProperty);
         for (const dataList of this.dataLists) {
-          const catalogArticle = this.service.getJsonProperty(dataList, attributeSetsCatalogData);
+          const catalogArticleData = UserConfig.UseTopazV3
+            ? `contributors[${dataList.contributors.findIndex(
+                (item) => item.provider === 'stabi'
+              )}].data.templateAttributes`
+            : attributeSetsCatalogData;
+          const catalogArticle = this.service.getJsonProperty(dataList, catalogArticleData, EType.String);
           const validDataList = this.validateDataListForSelectedColumns(catalogArticle, selectedProperty);
           if (validDataList) {
             this.enableSelectedProperty(catalogArticle, selectedProperty);
@@ -484,10 +501,10 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
    * @param selectedProperty the selected property that should be disabled
    */
   private disableSelectedProperties(selectedProperty: string) {
-    this.selectableProperties[selectedProperty].forEach(selectableProperty => {
+    this.selectableProperties[selectedProperty].forEach((selectableProperty) => {
       if (
         !this.selectedItems.find(
-          selectedItem =>
+          (selectedItem) =>
             selectedItem.property === selectedProperty && selectedItem.selectedValue.value === selectableProperty.value
         )
       ) {
@@ -502,10 +519,10 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
    * @param property the proberty that should be enabled
    */
   private enableSelectedProperty(catalogArticle: any, property: string) {
-    const toAddItem = this.service.getJsonProperty(catalogArticle, property);
+    const toAddItem = this.service.getJsonProperty(catalogArticle, property, EType.String);
     if (toAddItem !== util.noPropValue) {
       this.selectableProperties[property].find(
-        selectableProperty => selectableProperty.value === toAddItem
+        (selectableProperty) => selectableProperty.value === toAddItem
       ).disabled = false;
     }
   }
@@ -517,10 +534,10 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
    * @returns boolean
    */
   private validateDataListForSelectedColumns(catalogArticle: any, selectedProperty: string): boolean {
-    for (const selProperty of this.selectedProperties.filter(property => property !== selectedProperty)) {
+    for (const selProperty of this.selectedProperties.filter((property) => property !== selectedProperty)) {
       if (
-        this.service.getJsonProperty(catalogArticle, selProperty) !==
-        this.selectedItems.find(selectedItem => selectedItem.property === selProperty).selectedValue.value
+        this.service.getJsonProperty(catalogArticle, selProperty, EType.String) !==
+        this.selectedItems.find((selectedItem) => selectedItem.property === selProperty).selectedValue.value
       ) {
         return false;
       }
@@ -537,17 +554,17 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     for (const unselectedProperty of this.unselectedProperties) {
       if (
         this.selectableProperties[unselectedProperty].filter(
-          selectableProperty => selectableProperty.disabled === false
+          (selectableProperty) => selectableProperty.disabled === false
         ).length === 1 &&
         this.selectableProperties[unselectedProperty][0].value !== util.noPropValue
       ) {
         const softSelectedItem = this.selectableProperties[unselectedProperty].find(
-          selectableProperty => selectableProperty.disabled === false
+          (selectableProperty) => selectableProperty.disabled === false
         );
         softSelectedItem.softSelected = true;
         const item: util.SelectedItem = {
           property: unselectedProperty,
-          selectedValue: _.cloneDeep(softSelectedItem)
+          selectedValue: _.cloneDeep(softSelectedItem),
         };
         this.selectedItemStore.dispatch(fromESActions.changeSelectedItemProperties({ item }));
         softSelectedItems.push(item);
@@ -559,7 +576,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     if (allUnselectedColumnsAreSoftSelected) {
       this.storeTrimbleId.dispatch(
         fromESActions.foundTrimbleId({
-          trimbleId: this.findTrimbleIdBasedOnProperties(softSelectedItems)
+          trimbleId: this.findTrimbleIdBasedOnProperties(softSelectedItems),
         })
       );
     } else {
@@ -575,12 +592,17 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   private findTrimbleIdBasedOnProperties(softSelectedItems: util.SelectedItem[]): string {
     let validTrimbleId = util.emptyString;
     for (const dataList of this.dataLists) {
-      const catalogArticle = this.service.getJsonProperty(dataList, attributeSetsCatalogData);
+      const catalogArticleData = UserConfig.UseTopazV3
+        ? `contributors[${dataList.contributors.findIndex(
+            (item) => item.provider === 'stabi'
+          )}].data.templateAttributes`
+        : attributeSetsCatalogData;
+      const catalogArticle = this.service.getJsonProperty(dataList, catalogArticleData, EType.String);
 
       const validDataList = this.validateDataListForTrimbleId(catalogArticle, softSelectedItems);
-
+      const productId = UserConfig.UseTopazV3 ? 'componentId' : id;
       if (validDataList) {
-        const foundTrimbleId = this.service.getJsonProperty(dataList, id);
+        const foundTrimbleId = this.service.getJsonProperty(dataList, productId, EType.String);
         validTrimbleId = foundTrimbleId !== util.noPropValue ? foundTrimbleId : util.emptyString;
       }
     }
@@ -596,17 +618,17 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   private validateDataListForTrimbleId(catalogArticle: any, softSelectedItems: util.SelectedItem[]): boolean {
     for (const selectableProperty of this.properties) {
       let selecteddItem = this.selectedItems.find(
-        selectedItem => selectedItem.property === selectableProperty.propertyName
+        (selectedItem) => selectedItem.property === selectableProperty.propertyName
       );
       if (!selecteddItem) {
         selecteddItem = softSelectedItems.find(
-          selectedItem => selectedItem.property === selectableProperty.propertyName
+          (selectedItem) => selectedItem.property === selectableProperty.propertyName
         );
       }
       if (
         selecteddItem &&
         selecteddItem.selectedValue.value !==
-          this.service.getJsonProperty(catalogArticle, selectableProperty.propertyName)
+          this.service.getJsonProperty(catalogArticle, selectableProperty.propertyName, EType.String)
       ) {
         return false;
       }
@@ -636,7 +658,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     if (event.event) {
       this.isDeselection = false;
       this.selectDeselectElement(
-        this.selectedItems.find(selectedItem => selectedItem.property === propertyName).selectedValue,
+        this.selectedItems.find((selectedItem) => selectedItem.property === propertyName).selectedValue,
         propertyName,
         index
       );
@@ -663,7 +685,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   noResultsDisplayed(index: number): boolean {
     const searchResult = this.getListComponent(index);
     let noResultsMessage: string;
-    this.translate.selectTranslateObject(util.noResults).subscribe(translatedText => {
+    this.translate.selectTranslateObject(util.noResults).subscribe((translatedText) => {
       noResultsMessage = translatedText;
     });
 
@@ -677,7 +699,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
    */
   shouldSearchAppear(propertyName: string): boolean {
     if (this.selectedItems && this.selectedItems.length > 0) {
-      const foundSelectedItem = this.selectedItems.find(selectedItem => selectedItem.property === propertyName);
+      const foundSelectedItem = this.selectedItems.find((selectedItem) => selectedItem.property === propertyName);
       return foundSelectedItem === undefined
         ? true
         : foundSelectedItem.selectedValue === undefined
@@ -696,7 +718,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
    */
   getSelectedValue(propertyName: string): string {
     if (this.selectedItems && this.selectedItems.length > 0) {
-      const foundSelectedItem = this.selectedItems.find(selectedItem => selectedItem.property === propertyName);
+      const foundSelectedItem = this.selectedItems.find((selectedItem) => selectedItem.property === propertyName);
       return foundSelectedItem === undefined
         ? undefined
         : foundSelectedItem.selectedValue === undefined
