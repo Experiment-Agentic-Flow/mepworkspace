@@ -134,10 +134,8 @@ export class EstimatesHelper {
   }
 
   public async EditEstimateTest(estimate: Estimate, resultType: ResultType, field?: string, value?: string) {
-    await this.EditEstimate(estimate);
-    await browser.sleep(500);
-    await this.ValidateEstimateTest(estimate, resultType, field, value);
-    await browser.sleep(500);
+    await this.EditEstimate(estimate);  
+    await this.ValidateEstimateTest(estimate, resultType, field, value);  
   }
 
   public async InitializeEstimate() {
