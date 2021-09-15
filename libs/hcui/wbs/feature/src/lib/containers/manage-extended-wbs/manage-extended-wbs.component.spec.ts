@@ -98,7 +98,7 @@ describe('ManageExtendedWbsComponent', () => {
     expect(component.gridOptions.grouping.autoExpandAll).toEqual(true);
   });
 
-  it('should set wbsNodes on updateDataSource', () => {
+  it('on updateDataSource() should set activeWbsNodes and gridOptions.dataSource', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
 
     const wbsNode: WbsNode = {
