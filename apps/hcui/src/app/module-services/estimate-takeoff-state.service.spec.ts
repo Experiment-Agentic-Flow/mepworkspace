@@ -343,7 +343,7 @@ describe('EstimateTakeoffStateService', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     const wbsTreeList: WorkBreakdownTree[] = [<WorkBreakdownTree>{
       id: '1232-1312-3123-4587',
-      name: 'Work Breakdown', 
+      name: 'Work Breakdown',
     }];
     spyOnProperty(estimatesFacade, 'wbsTreeList$').and.returnValue(of(wbsTreeList));
 
