@@ -7,9 +7,7 @@ import { HttpHeaders } from '@angular/common/http';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { SearchFilterCategory } from './models/search-filter-category';
 import { FilterProperties } from './models/filter-properties';
-import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
-import { PropertyConstants } from 'libs/teklamep/shared/content-service/src/lib/util/property-constants';
-import { ViewBodyFilter } from 'libs/teklamep/shared/content-service/src/lib/models/body-filter-property';
+import { ContentService, PropertyConstants, ViewBodyFilter } from '@hcworkspace/teklamep/shared/content-service';
 import { EMPTY, Observable } from 'rxjs';
 
 @Injectable()

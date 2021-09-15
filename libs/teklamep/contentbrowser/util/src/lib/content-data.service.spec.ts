@@ -4,7 +4,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ContentDataService } from './content-data.service';
-import { PropertyConstants } from 'libs/teklamep/shared/content-service/src/lib/util/property-constants';
+import { PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
 
 describe('ContentDataService', () => {
   let service: ContentDataService;
