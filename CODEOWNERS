@@ -34,10 +34,12 @@ libs/teklamep/				   @@DaVinci
 
 apps/hcui-e2e/                 @@QAGroup
 apps/livecount-e2e/            @@QAPanthersGroup
+apps/cxui-e2e/                 @@QAGroup
 
 apps/hcui/                                                        @@EstimationGroup
 apps/hcui/src/app/+state/                                         @@Quantum
 apps/livecount/                                                   @@Panthers
+apps/cxui/                                                        @@Beethoven
 
 assets/estimation/                                                @@EstimationGroup
 

@@ -16,3 +16,4 @@ export * from './lib/components/directives/clear-button.directive';
 export * from './lib/components/inputs/address/address.component';
 export * from './lib/components/custom-dialog/custom-dialog.component';
 export * from './lib/components/directives/unique-item-name.directive';
+export * from './lib/components/email-input/email-input.component';
