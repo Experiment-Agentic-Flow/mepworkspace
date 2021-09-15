@@ -6,33 +6,30 @@ import CallbackHandler from '../core/callback-handler';
 import Utilities from '../core/utilities';
 
 export default class KeyboardEvents {
-  static bindKeyboardEvents() {
-    let lastDownTarget: any;
-    const annotationCanvas = document
-      .getElementById('annotation-canvas-container')
-      .getElementsByClassName('upper-canvas')[0] as HTMLElement;
-    const foregroundCanvas = document
-      .getElementById('foreground-canvas-container')
-      .getElementsByClassName('upper-canvas')[0] as HTMLElement;
+  /** If true keyboard events should be fired forward to the canvas. */
+  private static listeningToKeyboardEvents = false;
 
+  static toggleListeningToKeyboardEvents(value: boolean) {
+    this.listeningToKeyboardEvents = value;
+  }
+
+  static bindKeyboardEvents() {
     let pasteInProgres: boolean = false;
     let copyInProgres: boolean = false;
 
-    function checkTargetOnCanvas(target) {
-      return target === annotationCanvas || target === foregroundCanvas;
+    function isCanvasElement(element: HTMLElement) {
+      return (
+        element === ActiveCanvas.canvas.getSelectionElement() ||
+        element === ActiveCanvas.foregroundCanvas.getSelectionElement()
+      );
     }
 
-    $(document).mousedown(function (e: any) {
-      if (lastDownTarget) {
-        if (e.target.id !== 'addToRunMenuItem') {
-          lastDownTarget = e.target;
-        }
-      } else {
-        lastDownTarget = e.target;
-      }
+    $(document).mousedown((e) => {
+      const targetIsCanvas = isCanvasElement(e.target as any);
+      this.toggleListeningToKeyboardEvents(targetIsCanvas);
     });
 
-    $(document).keydown(function (e: any) {
+    $(document).keydown((e) => {
       if (e.ctrlKey) {
         if (e.keyCode === Constants.KEY_CODES.C) {
           if (!copyInProgres) {
@@ -67,7 +64,7 @@ export default class KeyboardEvents {
         }
       }
 
-      if (checkTargetOnCanvas(lastDownTarget) && $(':focus').length === 0) {
+      if (this.listeningToKeyboardEvents && $(':focus').length === 0) {
         // monitor hot keys
         ActiveKeys.keys.pressedKeys[e.keyCode] = 1;
         ActiveKeys.keys.active = e.key;
@@ -86,8 +83,8 @@ export default class KeyboardEvents {
       }
     });
 
-    $(document).keyup(function (e) {
-      if (checkTargetOnCanvas(lastDownTarget) && $(':focus').length === 0) {
+    $(document).keyup((e) => {
+      if (this.listeningToKeyboardEvents && $(':focus').length === 0) {
         // turn off hotkeys.
         ActiveKeys.keys.pressedKeys[e.keyCode] = 0;
         ActiveKeys.keys.active = '';
@@ -101,11 +98,7 @@ export default class KeyboardEvents {
           Utilities.setCursors(Constants.CURSORS.activeTool, Constants.CURSORS.activeTool);
         }
         e.preventDefault();
-        // Prevent bubbling
-        // Keyboard events should use our key:up method
-        // Helps stop page scrolling when using cursor keys
 
-        // I re-enabled bubbling to fix the pass through to the UI hotkey handler in angular, did not see an issue with cursor keys
         return true;
       }
     });
