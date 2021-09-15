@@ -5,7 +5,7 @@
 import { Component, OnInit } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
-import { ScrollBarResult, EntityListMocks } from '@hcworkspace/teklamep/shared/entity-list';
+import { ScrollBarResult } from '@hcworkspace/teklamep/shared/entity-list';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import * as mapper from './entity-mapper';
 import { Subject } from 'rxjs';
@@ -66,7 +66,7 @@ export class DetailsComponent implements OnInit {
         .then(
           (data) =>
             (manufacturersDropdownFilter.data = [...new Set(data)].map(
-              (item) => new DropdownFilterItem(Guid.create().toString(), item)
+              (item: any) => new DropdownFilterItem(Guid.create().toString(), item)
             ))
         )
         .catch((error) => console.log(error));
@@ -86,7 +86,7 @@ export class DetailsComponent implements OnInit {
       .then(
         (data) =>
           (productSeriesDropdownFilter.data = [...new Set(data)].map(
-            (item) => new DropdownFilterItem(Guid.create().toString(), item)
+            (item: any) => new DropdownFilterItem(Guid.create().toString(), item)
           ))
       )
       .catch((error) => console.log(error));
@@ -96,7 +96,7 @@ export class DetailsComponent implements OnInit {
       .then(
         (data) =>
           (diametersDropdownFilter.data = [...new Set(data)].map(
-            (item) => new DropdownFilterItem(Guid.create().toString(), item)
+            (item: any) => new DropdownFilterItem(Guid.create().toString(), item)
           ))
       )
       .catch((error) => console.log(error));

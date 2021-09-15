@@ -2,6 +2,7 @@
   <div fxFlex="40px" fxLayoutAlign="start center">
     <mep-top-navigation
       (hamburgerButtonIsClicked)="hamburgerClickEventHandler($event)"
+      (homeButtonClicked)="onHomeButtonClicked()"
       [topBarElements]="topBarElements"
       [title]="title"
     ></mep-top-navigation>

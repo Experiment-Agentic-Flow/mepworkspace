@@ -1,7 +1,7 @@
 import { Router } from '@angular/router';
-import { Menu } from './../menu/menu';
-import { AfterViewInit, Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, Input, OnInit } from '@angular/core';
 import { MenuOptions } from '../menu/menu-options';
+import { ActiveItemConfig } from './../menu/active-item-config';
 
 @Component({
   selector: 'mep-app-menu',
@@ -27,6 +27,104 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
   sidebarExpanded: boolean;
   activeItem: string;
   expanded = false;
+  activeItemConfigs: ActiveItemConfig[] = [
+    {
+      route: 'estimates',
+      menuItemIds: ['menuEstimates'],
+    },
+    {
+      route: 'drawings',
+      menuItemIds: ['menuDrawings'],
+    },
+    {
+      route: 'systems',
+      menuItemIds: ['menuSystems'],
+    },
+    {
+      route: 'takeoff',
+      menuItemIds: ['menuTakeoff'],
+    },
+    {
+      route: 'ticksheet',
+      menuItemIds: ['menuTicksheet'],
+    },
+    {
+      route: 'graphical-takeoff',
+      menuItemIds: ['menuGraphicalTakeoff'],
+    },
+    {
+      route: 'search',
+      menuItemIds: ['menuEstimateTakeoff'],
+    },
+    {
+      route: 'custom-item',
+      menuItemIds: ['menuEstimateTakeoff'],
+    },
+    {
+      route: 'favorites',
+      menuItemIds: ['menuEstimateTakeoff'],
+    },
+    {
+      route: 'audit-trail',
+      menuItemIds: ['menuEstimateTakeoff'],
+    },
+    {
+      route: 'summary',
+      menuItemIds: ['menuSummary'],
+    },
+    {
+      route: 'mycontent',
+      menuItemIds: ['menuMycontent'],
+      shouldChangeExpanded: true,
+    },
+    {
+      route: 'mydistributors',
+      menuItemIds: ['menuMyDistributors'],
+    },
+    {
+      route: 'sites',
+      menuItemIds: ['menuSites'],
+      shouldChangeExpanded: true,
+    },
+    {
+      route: 'contacts',
+      menuItemIds: ['menuContacts'],
+      shouldChangeExpanded: true,
+    },
+    {
+      route: 'labor',
+      menuItemIds: ['menuLabor', 'menuCloseout'],
+    },
+    {
+      route: 'general-expenses',
+      menuItemIds: ['menuGeneralExpenses', 'menuCloseout'],
+    },
+    {
+      route: 'rental-equipment',
+      menuItemIds: ['menuRentalEquipment', 'menuCloseout'],
+    },
+    {
+      route: 'sub-contractors',
+      menuItemIds: ['menuSubContractors', 'menuCloseout'],
+    },
+    {
+      route: 'final-pricing',
+      menuItemIds: ['menuFinalPricing', 'menuCloseout'],
+    },
+    {
+      route: 'closeout',
+      menuItemIds: ['menuCloseout'],
+    },
+    {
+      route: 'attachments',
+      menuItemIds: ['menuAttachments'],
+    },
+    {
+      route: 'projects',
+      menuItemIds: ['menuProjects'],
+    },
+  ];
+
   constructor(private router: Router) {}
 
   ngOnInit(): void {}
@@ -47,100 +145,20 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
   }
 
   setDefaultActiveElement() {
-    switch (this.activeItem) {
-      case 'estimates':
-        this.setActiveElement(document.getElementById('menuEstimates'));
-        break;
-      case 'drawings':
-        this.setActiveElement(document.getElementById('menuDrawings'));
-        break;
+    const activeItem = this.activeItemConfigs.find((menu) => menu.route === this.activeItem);
 
-      case 'systems':
-        this.setActiveElement(document.getElementById('menuSystems'));
-        break;
-      case 'takeoff':
-        this.setActiveElement(document.getElementById('menuTakeoff'));
+    if (activeItem) {
+      if (activeItem.menuItemIds.length !== 1) {
+        this.expanded
+          ? this.setActiveElement(document.getElementById(activeItem.menuItemIds[0]))
+          : this.setActiveElement(document.getElementById(activeItem.menuItemIds[1]));
+      } else {
+        this.setActiveElement(document.getElementById(activeItem.menuItemIds[0]));
+      }
 
-        break;
-      case 'ticksheet':
-        this.setActiveElement(document.getElementById('menuTicksheet'));
-
-        break;
-      case 'graphical-takeoff':
-        this.setActiveElement(document.getElementById('menuGraphicalTakeoff'));
-        break;
-
-      case 'search':
-      case 'custom-item':
-      case 'favorites':
-      case 'audit-trail':
-        this.setActiveElement(document.getElementById('menuEstimateTakeoff'));
-        break;
-
-      case 'summary':
-        this.setActiveElement(document.getElementById('menuSummary'));
-        break;
-
-      case 'mycontent':
-        this.setActiveElement(document.getElementById('menuMycontent'));
-        this.expanded = false;
-        break;
-      case 'mydistributors':
-        this.setActiveElement(document.getElementById('menuMyDistributors'));
-        break;
-      case 'sites':
-        this.setActiveElement(document.getElementById('menuSites'));
-        this.expanded = false;
-        break;
-      case 'contacts':
-        this.setActiveElement(document.getElementById('menuContacts'));
-        this.expanded = false;
-        break;
-      case 'labor':
-        if (this.expanded) {
-          this.setActiveElement(document.getElementById('menuLabor'));
-        } else {
-          this.setActiveElement(document.getElementById('menuCloseout'));
-        }
-        break;
-      case 'general-expenses':
-        if (this.expanded) {
-          this.setActiveElement(document.getElementById('menuGeneralExpenses'));
-        } else {
-          this.setActiveElement(document.getElementById('menuCloseout'));
-        }
-        break;
-
-      case 'rental-equipment':
-        if (this.expanded) {
-          this.setActiveElement(document.getElementById('menuRentalEquipment'));
-        } else {
-          this.setActiveElement(document.getElementById('menuCloseout'));
-        }
-        break;
-      case 'sub-contractors':
-        if (this.expanded) {
-          this.setActiveElement(document.getElementById('menuSubContractors'));
-        } else {
-          this.setActiveElement(document.getElementById('menuCloseout'));
-        }
-        break;
-      case 'final-pricing':
-        if (this.expanded) {
-          this.setActiveElement(document.getElementById('menuFinalPricing'));
-        } else {
-          this.setActiveElement(document.getElementById('menuCloseout'));
-        }
-        break;
-      case 'closeout':
-        this.setActiveElement(document.getElementById('menuCloseout'));
-        break;
-      case 'attachments':
-        this.setActiveElement(document.getElementById('menuAttachments'));
-        break;
-      case 'projects':
-        this.setActiveElement(document.getElementById('menuProjects'));
-        break;
+      if (activeItem.shouldChangeExpanded) {
+        this.expanded = !activeItem.shouldChangeExpanded;
+      }
     }
   }
 

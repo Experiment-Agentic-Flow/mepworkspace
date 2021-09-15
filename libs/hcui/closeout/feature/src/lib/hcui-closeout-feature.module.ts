@@ -80,7 +80,7 @@ export const estimateCloseoutRoutes: Route[] = [
           },
         ],
         data: {
-          featureFlagGuard: { name: 'TruEst_NewApplicationNavigation', redirectTo: 'estimates' },
+          featureFlagGuard: { name: 'TruEst_NewApplicationNavigation', redirectTo: '', useDefaultRedirect: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: MenuType.Estimates,
         },
@@ -94,7 +94,7 @@ export const estimateCloseoutRoutes: Route[] = [
           },
         ],
         data: {
-          featureFlagGuard: { name: 'TruEst_NewApplicationNavigation', redirectTo: 'estimates' },
+          featureFlagGuard: { name: 'TruEst_NewApplicationNavigation', redirectTo: '', useDefaultRedirect: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: MenuType.Estimates,
         },
@@ -108,7 +108,7 @@ export const estimateCloseoutRoutes: Route[] = [
           },
         ],
         data: {
-          featureFlagGuard: { name: 'TruEst_NewApplicationNavigation', redirectTo: 'estimates' },
+          featureFlagGuard: { name: 'TruEst_NewApplicationNavigation', redirectTo: '', useDefaultRedirect: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: MenuType.Estimates,
         },
@@ -122,7 +122,7 @@ export const estimateCloseoutRoutes: Route[] = [
           },
         ],
         data: {
-          featureFlagGuard: { name: 'TruEst_NewApplicationNavigation', redirectTo: 'estimates' },
+          featureFlagGuard: { name: 'TruEst_NewApplicationNavigation', redirectTo: '', useDefaultRedirect: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: MenuType.Estimates,
         },
@@ -136,7 +136,7 @@ export const estimateCloseoutRoutes: Route[] = [
           },
         ],
         data: {
-          featureFlagGuard: { name: 'TruEst_NewApplicationNavigation', redirectTo: 'estimates' },
+          featureFlagGuard: { name: 'TruEst_NewApplicationNavigation', redirectTo: '', useDefaultRedirect: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: MenuType.Estimates,
         },

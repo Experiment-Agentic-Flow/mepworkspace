@@ -1,9 +1,9 @@
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
+import { combineLatest, Observable } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { map, takeWhile, filter } from 'rxjs/operators';
-import { Observable, combineLatest } from 'rxjs';
 import {
   ContentProvider,
   DiscriminatorIndustry,
@@ -35,9 +35,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isSwissRegion$: Observable<boolean>;
   isItemAdded$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
-  estimateReferenceTrees$: Observable<WbsReferenceData[]>;
   deletedWbsNodes$: Observable<WbsNode[]>;
   wbsLastCreatedNode$: Observable<WbsNode>;
+  estimateReferenceTrees$: Observable<WbsReferenceData[]>;
   customerForest$: Observable<string>;
   nodesLoaded$: Observable<boolean>;
   userId$: Observable<string>;
@@ -86,6 +86,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.estimateIndustry$ = this.estimatesFacade.selectedEstimateIndustry$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.deletedWbsNodes$ = this.wbsFacade.deletedWbsNodes$;
+    this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
 
     this.estimateReferenceTrees$ = combineLatest([
       this.estimatesFacade.wbsTreeList$,
@@ -100,7 +101,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       })
     );
 
-    this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
     this.customerForest$ = this.wbsFacade.customerForestId$;
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
