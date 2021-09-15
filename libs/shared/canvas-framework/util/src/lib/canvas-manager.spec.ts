@@ -14,7 +14,7 @@ import Selector from './core/selector';
 import Utilities from './core/utilities';
 import CursorEventsHandler from './events/cursor-events.handler';
 import { CursorEventsProcessor } from './events/cursor-events.processor';
-import KeyboardEvents from './events/keyboard';
+import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import ObjectEvents from './events/object';
 import { FabricExtensionsAnnotationCanvas } from './extensions/fabric.extensions.annotation-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
@@ -39,19 +39,21 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 
-describe('Canvas Manager', () => {
+describe('CanvasManager', () => {
   let canvasManager: CanvasManager;
   let cursorEventsHandler: CursorEventsHandler;
   let cursorEventsProcessor: CursorEventsProcessor;
+  let keyboardEventsHandler: KeyboardEventsHandler;
 
   beforeEach(() => {
-    cursorEventsHandler = {
-      bindCursorEvents: jasmine.createSpy() as any,
-    } as CursorEventsHandler;
-
+    cursorEventsHandler = MockService(CursorEventsHandler);
+    spyOnAllFunctions(cursorEventsHandler);
     cursorEventsProcessor = MockService(CursorEventsProcessor);
     spyOnAllFunctions(cursorEventsProcessor);
-    canvasManager = new CanvasManager(cursorEventsHandler, cursorEventsProcessor);
+    keyboardEventsHandler = MockService(KeyboardEventsHandler);
+    spyOnAllFunctions(keyboardEventsHandler);
+
+    canvasManager = new CanvasManager(cursorEventsHandler, cursorEventsProcessor, keyboardEventsHandler);
 
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = new fabric.AnnotationCanvas('');
@@ -90,7 +92,6 @@ describe('Canvas Manager', () => {
 
     spyOn(FabricExtensionsService, 'initialize');
 
-    spyOn(KeyboardEvents, 'bindKeyboardEvents');
     spyOn(LinkedViewTool, 'bindToolLinkedView');
     spyOn(ObjectEvents, 'bindObjectEvents');
     spyOn(PaintBrushTool, 'bindToolBrush');
@@ -158,7 +159,7 @@ describe('Canvas Manager', () => {
   describe('constructor', () => {
     it('should initialize fabric extensions', () => {
       (FabricExtensionsService.initialize as jasmine.Spy).calls.reset();
-      canvasManager = new CanvasManager(cursorEventsHandler, cursorEventsProcessor);
+      canvasManager = new CanvasManager(cursorEventsHandler, cursorEventsProcessor, keyboardEventsHandler);
       expect(FabricExtensionsService.initialize).toHaveBeenCalledWith();
     });
   });
