@@ -291,10 +291,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.mapFormFieldsToViewModel();
     if (this.isNewEstimate) {
       this.estimateFacade.createEstimate(this.estimateViewModel);
+      this.estimateStateService.resetLastUserWbsNode();
     } else {
       this.estimateFacade.editEstimate(this.estimateViewModel);
     }
-    this.estimateStateService.resetLastUserWbsNode();
   }
 
   isEstimateDataFormInvalid(): boolean {
