@@ -6337,6 +6337,192 @@
           }
         }
       }
+    },
+    "cxui": {
+      "root": "apps/cxui",
+      "sourceRoot": "apps/cxui/src",
+      "projectType": "application",
+      "prefix": "mep",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:browser",
+          "options": {
+            "outputPath": "dist/apps/cxui",
+            "index": "apps/cxui/src/index.html",
+            "main": "apps/cxui/src/main.ts",
+            "polyfills": "apps/cxui/src/polyfills.ts",
+            "tsConfig": "apps/cxui/tsconfig.app.json",
+            "aot": true,
+            "assets": ["apps/cxui/src/favicon.ico", "apps/cxui/src/assets"],
+            "styles": ["apps/cxui/src/styles.scss"],
+            "scripts": []
+          },
+          "configurations": {
+            "dev": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/cxui/src/environments/environment.ts",
+                  "with": "apps/cxui/src/environments/environment.dev.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            },
+            "stg": {
+              "budgets": [
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
+                }
+              ],
+              "fileReplacements": [
+                {
+                  "replace": "apps/cxui/src/environments/environment.ts",
+                  "with": "apps/cxui/src/environments/environment.stg.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            },
+            "prod-eu": {
+              "budgets": [
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
+                }
+              ],
+              "fileReplacements": [
+                {
+                  "replace": "apps/cxui/src/environments/environment.ts",
+                  "with": "apps/cxui/src/environments/environment.prod-eu.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            },
+            "prod-na": {
+              "budgets": [
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
+                }
+              ],
+              "fileReplacements": [
+                {
+                  "replace": "apps/cxui/src/environments/environment.ts",
+                  "with": "apps/cxui/src/environments/environment.prod-na.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            }
+          }
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "browserTarget": "cxui:build"
+          },
+          "configurations": {
+            "dev": {
+              "browserTarget": "cxui:build:dev"
+            },
+            "stg": {
+              "browserTarget": "cxui:build:stg"
+            },
+            "prod-eu": {
+              "browserTarget": "cxui:build:prod-eu"
+            },
+            "prod-na": {
+              "browserTarget": "cxui:build:prod-na"
+            }
+          }
+        },
+        "extract-i18n": {
+          "builder": "@angular-devkit/build-angular:extract-i18n",
+          "options": {
+            "browserTarget": "cxui:build"
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "apps/cxui/src/test.ts",
+            "polyfills": "apps/cxui/src/polyfills.ts",
+            "tsConfig": "apps/cxui/tsconfig.spec.json",
+            "karmaConfig": "apps/cxui/karma.conf.js",
+            "styles": [],
+            "scripts": [],
+            "assets": ["apps/cxui/src/favicon.ico", "apps/cxui/src/assets"]
+          },
+          "outputs": ["testreports/cxui"]
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["apps/cxui/tsconfig.app.json", "apps/cxui/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
+          }
+        }
+      }
+    },
+    "cxui-e2e": {
+      "root": "apps/cxui-e2e",
+      "projectType": "application",
+      "architect": {
+        "e2e": {
+          "builder": "@angular-devkit/build-angular:protractor",
+          "options": {
+            "protractorConfig": "apps/cxui-e2e/protractor.conf.js",
+            "devServerTarget": "cxui:serve"
+          },
+          "configurations": {
+            "production": {
+              "devServerTarget": "cxui:serve:production"
+            }
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["apps/cxui-e2e/tsconfig.e2e.json"],
+            "exclude": ["**/node_modules/**", "!apps/cxui-e2e/**/*"]
+          }
+        }
+      }
     }
   },
   "cli": {
