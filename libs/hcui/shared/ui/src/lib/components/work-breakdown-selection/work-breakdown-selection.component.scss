@@ -90,7 +90,7 @@
 
 ::ng-deep .ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-selected::before {
   font-family: trimble-icons !important;
-  content: "";
+  content: '\f177'; /* ticons-check */
   position: absolute;
   right: 8px;
   font-weight: bold;

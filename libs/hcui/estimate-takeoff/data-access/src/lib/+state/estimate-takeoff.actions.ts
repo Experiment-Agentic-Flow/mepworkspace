@@ -56,7 +56,7 @@ export const graphicalQuantityChanged = createAction(
 
 export const saveLineItem = createAction(
   '[EstimateTakeoff] Save Line Item',
-  props<{ estimateItem: EstimateLineItem; node: WbsNode; featureWbs: boolean }>()
+  props<{ estimateItem: EstimateLineItem; node: WbsNode }>()
 );
 
 export const setActivateTakeoff = createAction(

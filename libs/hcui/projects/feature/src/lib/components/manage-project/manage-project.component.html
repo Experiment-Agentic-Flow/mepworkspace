@@ -18,7 +18,7 @@
       </button>
     </dxi-toolbar-item>
 
-    <div id="projectPopupContent" *dxTemplate="let data of 'content'">
+    <div id="projectPopupContent" *dxTemplate="let data of 'content'" [mepSpinner]="showSpinner" mepSpinnerSize="medium">
       <dx-scroll-view [height]="'auto'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
         <form [formGroup]="projectForm" id="projectForm" name="projectForm" (ngSubmit)="onSubmit($event)">
           <input type="hidden" name="id" formControlName="id" />
@@ -86,6 +86,21 @@
               cancelButtonText="{{ t('cancel') }}"
             >
             </dx-date-box>
+          </div>
+          <div class="form-group">
+            <label class="theme-input-label">{{ t('projects.inviteOthersToProject') }}</label>
+            
+            <mep-email-input 
+              formControlName="projectUsers" 
+              placeholderText="{{ t('projects.addPeopleByEmail') }}"
+              maxHeight="70px">
+            </mep-email-input>
+
+            <div>
+              <label class="theme-input-error-message" *ngIf="projectForm.get('projectUsers').errors?.invalidEmail">
+                {{ t('projects.invalidEmailValidationError') }}
+              </label>
+            </div>
           </div>
         </form>
       </dx-scroll-view>

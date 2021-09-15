@@ -21,7 +21,6 @@ export abstract class StateService {
   abstract isContactsPanelVisible$: Observable<boolean>;
   abstract isContactsSpinnerVisible$: Observable<boolean>;
   abstract isEUContent$: Observable<boolean>;
-  abstract isFeatureWbs$: Observable<boolean>;
   abstract isLuckinsPriceUpdateAvailable$: Observable<boolean>;
   abstract isLuckinsPriceUpdateFailed$: Observable<boolean>;
   abstract isLuckinsPriceUpdatePending$: Observable<boolean>;
@@ -36,7 +35,7 @@ export abstract class StateService {
   abstract sessionToken$: Observable<SessionToken>;
   abstract userId$: Observable<string>;
   abstract allDrawings$: Observable<Drawing[]>;
-  
+
   abstract applyPriceUpdateForLuckinsItems();
   abstract closeContactsPanel();
   abstract luckinsCancelCheckForPriceUpdate();

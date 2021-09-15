@@ -60,6 +60,10 @@ describe('UtilsService', () => {
           provide: 'msdsApiUrl',
           useValue: '',
         },
+        {
+          provide: 'topazV3ApiUrl',
+          useValue: '',
+        },
       ],
     });
 
