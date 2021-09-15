@@ -8,7 +8,7 @@ describe('UserResolverService', () => {
     userName$: of('smokey')
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [],
       declarations: [],

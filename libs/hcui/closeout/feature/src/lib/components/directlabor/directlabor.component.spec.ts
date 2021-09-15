@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DirectlaborComponent } from './directlabor.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
@@ -71,7 +71,7 @@ describe('DirectlaborComponent', () => {
     aptrinsicTrack(event, params) { }
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [CommonModule,
         FormsModule,

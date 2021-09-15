@@ -1,8 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { UtilsCommonModule } from './utils-common.module';
 
 xdescribe('UtilsCommonModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [UtilsCommonModule]
     }).compileComponents();

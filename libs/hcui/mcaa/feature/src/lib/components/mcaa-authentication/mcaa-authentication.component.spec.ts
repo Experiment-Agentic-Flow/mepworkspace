@@ -1,4 +1,4 @@
-import { async, TestBed, waitForAsync } from '@angular/core/testing';
+import { waitForAsync, TestBed, waitForAsync } from '@angular/core/testing';
 import { Component, Input, Directive } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { McaaAuthenticationComponent } from './mcaa-authentication.component';

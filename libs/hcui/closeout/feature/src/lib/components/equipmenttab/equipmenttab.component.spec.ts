@@ -1,4 +1,4 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { EquipmenttabComponent } from './equipmenttab.component';
 import { of, ReplaySubject, BehaviorSubject } from 'rxjs';
@@ -10,7 +10,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 describe('EquipmenttabComponent', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const closeoutFacade = <any>{
       equipment$: of()
     };
