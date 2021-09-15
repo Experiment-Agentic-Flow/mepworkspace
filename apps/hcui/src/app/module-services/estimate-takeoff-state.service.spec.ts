@@ -68,7 +68,7 @@ describe('EstimateTakeoffStateService', () => {
     getWbsReferenceData() {},
     setLastUsedNode() {},
     isManageWbsSliderOpened$: of(),
-    toggleManageWbsSlider() {},
+    toggleManageWbsSlider() {}
   };
 
   beforeEach(() =>
@@ -108,22 +108,30 @@ describe('EstimateTakeoffStateService', () => {
   );
 
   describe('estimateReferenceTrees$', () => {
-    it('should set estimateReferenceTrees$ with the object returned from wbsTreeList selector', () => {
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    it('should set estimateReferenceTrees$ with the object returned from wbsTreeList selector and allReferenceData', () => {
+      const wbsTrees = <WorkBreakdownTree[]>[
+        { id: 'treeId 1', name: 'WorkBreakdown', color: 'red' },
+        { id: 'treeId 2', name: 'WorkBreakdown2', color: 'blue' },
+      ];
 
       const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      spyOnProperty(estimateFacade, 'wbsTreeList$').and.returnValue(of([<WorkBreakdownTree>{id: 'treeId', name: 'treeName'}]));
+      spyOnProperty(estimateFacade, 'wbsTreeList$').and.returnValue(of(wbsTrees));
 
-      const expectedReferenceTree = <WbsReferenceData>{ forestId: 'testForest', treeId: 'treeId', treeName: 'treeName', industry: 'Electrical', region: 'UK' };
+      const expectedWbsReferenceData = <WbsReferenceData[]>[
+        { treeId: 'treeId 1', treeName: 'WorkBreakdown', forestId: 'forestId' },
+        { treeId: 'treeId 2', treeName: 'WorkBreakdown 2', forestId: 'forestId' },
+      ];
+
+      const wbsReferenceData = [...expectedWbsReferenceData, { treeId: 'treeId 3', treeName: 'WorkBreakdown 3', forestId: 'forestId' }];
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'allWbsReferenceData$').and.returnValue(of([expectedReferenceTree]));
+      spyOnProperty(wbsFacade, 'allWbsReferenceData$').and.returnValue(of(wbsReferenceData));
 
       const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
       const result = [];
       service.estimateReferenceTrees$.subscribe((res) => result.push(res));
 
-      expect(result[0]).toEqual([expectedReferenceTree]);
+      expect(result[0]).toEqual(expectedWbsReferenceData);
     });
   });
 
