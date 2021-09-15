@@ -1,6 +1,7 @@
-import { COMMAND } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
 import { fabric } from 'fabric';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from './+state/active-canvas';
 import ActiveRun from './+state/active-run';
 import ActiveTool from './+state/active-tool';
@@ -12,6 +13,7 @@ import Connection from './core/connection';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
 import CursorEventsHandler from './events/cursor-events.handler';
+import { CursorEventsProcessor } from './events/cursor-events.processor';
 import KeyboardEvents from './events/keyboard';
 import ObjectEvents from './events/object';
 import { FabricExtensionsAnnotationCanvas } from './extensions/fabric.extensions.annotation-canvas';
@@ -40,11 +42,16 @@ import { AnnotationToolsHandler } from './tools/tools.handler';
 describe('Canvas Manager', () => {
   let canvasManager: CanvasManager;
   let cursorEventsHandler: CursorEventsHandler;
+  let cursorEventProcesor: CursorEventsProcessor;
+
   beforeEach(() => {
     cursorEventsHandler = {
       bindCursorEvents: jasmine.createSpy() as any,
     } as CursorEventsHandler;
-    canvasManager = new CanvasManager(cursorEventsHandler);
+
+    cursorEventProcesor = MockService(CursorEventsProcessor);
+    spyOnAllFunctions(cursorEventProcesor);
+    canvasManager = new CanvasManager(cursorEventsHandler, cursorEventProcesor);
 
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = new fabric.AnnotationCanvas('');
@@ -151,7 +158,7 @@ describe('Canvas Manager', () => {
   describe('constructor', () => {
     it('should initialize fabric extensions', () => {
       (FabricExtensionsService.initialize as jasmine.Spy).calls.reset();
-      canvasManager = new CanvasManager(cursorEventsHandler);
+      canvasManager = new CanvasManager(cursorEventsHandler, cursorEventProcesor);
       expect(FabricExtensionsService.initialize).toHaveBeenCalledWith();
     });
   });
@@ -195,24 +202,24 @@ describe('Canvas Manager', () => {
 
     it('should change tool properties if given a style', () => {
       const style = { prop: 'value' };
-      canvasManager.changeTool({ tool: { style } });
+      canvasManager.changeTool({ tool: { style } } as CanvasCommand);
       expect(canvasManager.changeToolProperties).toHaveBeenCalledWith(style);
     });
 
     it('should NOT change tool properties if NOT given a style', () => {
-      canvasManager.changeTool({ tool: {} });
+      canvasManager.changeTool({ tool: {} } as CanvasCommand);
       expect(canvasManager.changeToolProperties).not.toHaveBeenCalled();
     });
 
     it('should enable foreground canvas if tool is draw tool', () => {
-      canvasManager.changeTool({ tool: {}, command: COMMAND.drawAnnotation });
+      canvasManager.changeTool({ tool: {}, command: COMMAND.drawAnnotation } as CanvasCommand);
       expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(true);
     });
 
     it('should call invokeToggleForegroundCanvasCallback afer cancelRun', () => {
       ActiveRun.inProgress = true;
       ActiveTool.tool.name = 'pointGroup';
-      canvasManager.changeTool({ tool: { name: 'connectedLine' }, command: COMMAND.drawAnnotation });
+      canvasManager.changeTool({ tool: { name: 'connectedLine' }, command: COMMAND.drawAnnotation } as CanvasCommand);
 
       expect(canvasManager.cancelRun).toHaveBeenCalledBefore(
         CallbackHandler.invokeToggleForegroundCanvasCallback as jasmine.Spy
@@ -220,7 +227,7 @@ describe('Canvas Manager', () => {
     });
 
     it('should not enable/disable foreground canvas if tool is not draw tool ', () => {
-      canvasManager.changeTool({ tool: {}, command: COMMAND.toggleCrosshair });
+      canvasManager.changeTool({ tool: {}, command: COMMAND.toggleCrosshair } as CanvasCommand);
       expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
     });
   });

@@ -47,7 +47,6 @@ describe('TakeoffAddItemComponent', () => {
       const translocoPipeStub = <any>{ transform() {} };
 
       const stateServiceStub = MockService(StateService, {
-        featureWBS$: of(false),
         isManageWbsSliderOpened$: of(false),
         featureServerSideCalculations$: of(undefined),
         isCustomizeAssemblyEnabled$: of(false),
@@ -822,7 +821,7 @@ describe('TakeoffAddItemComponent', () => {
 
         lineItemSource.next({ isAssembly: true, itemDescription: 'assembly-description' });
         lineItemSource.next({ isAssembly: false, itemDescription: 'item-description' });
-        
+
         expect(descriptionControlStub.setValue).toHaveBeenCalledTimes(1);
         expect(descriptionControlStub.setValue).toHaveBeenCalledWith('assembly-description');
       });
@@ -871,7 +870,7 @@ describe('TakeoffAddItemComponent', () => {
       component.estimateLineItem = <any>{ itemDescription: 'Item description', isAssembly: false };
       component.isOpen = true;
       fixture.detectChanges();
-      
+
       const customItemComponent = fixture.debugElement.query(By.directive(ItemQuantityComponent));
       expect((customItemComponent.nativeElement as HTMLElement).getAttribute('ng-reflect-allow-zero-quantity')).toEqual(
         'true'

@@ -10,8 +10,8 @@ const getLoadedUoMs = createSelector(getDrawingsState, (state: DrawingsState) =>
 
 const getError = createSelector(getDrawingsState, (state: DrawingsState) => state.error);
 
-const getAllDrawings = createSelector(getDrawingsState, getDrawingsLoaded, (state: DrawingsState, isLoaded) => {
-  return isLoaded ? state.drawingsList : [];
+const getAllDrawings = createSelector(getDrawingsState, (state: DrawingsState) => {
+ return state.drawingsList;
 });
 
 const getConvertingDrawings = createSelector(getDrawingsState, (state: DrawingsState) => {
@@ -67,6 +67,10 @@ const getActiveDrawingScale = createSelector(
     return result ? Object.assign({}, result) : undefined;
   }
 );
+
+const getDrawingsWithAnnotations  = createSelector(getDrawingsState, (state: DrawingsState) => {
+  return state.drawingsWithAnnotations;
+});
 
 const getAllCalibratedDrawingScales = createSelector(getAllScales, (state) => state.filter(x => x.scaleType === 0));
 
@@ -130,5 +134,6 @@ export const drawingsQuery = {
   getConversionResults,
 
   getSelectedDrawingIds,
-  getAllCalibratedDrawingScales
+  getAllCalibratedDrawingScales,
+  getDrawingsWithAnnotations
 };
