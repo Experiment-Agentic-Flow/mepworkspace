@@ -145,7 +145,11 @@
     "datePlaceholder": "jj/mm/aaaa",
     "saveProjectFailed": "Erreur lors de l'enregistrement du projet",
     "deleteProjectFailed": "Erreur lors de la suppression du projet",
-    "noProjects": "Il n'y a pas encore de projets! Cliquez sur «Créer un projet» pour créer votre premier projet"
+    "noProjects": "Il n'y a pas encore de projets! Cliquez sur «Créer un projet» pour créer votre premier projet",
+    "inviteOthersToProject": "Invitez d'autres personnes dans ce projet",
+    "addPeopleByEmail": "Ajoutez des adresses mail",
+    "invalidEmailValidationError": "Une ou plusieurs adresses mail ne sont pas valides",
+    "failedToInvitePeopleToProject": "Erreur lors de l'invitation de personnes dans le projet: "
   },
   "menu": {
     "drawings": "Dessins",
@@ -760,7 +764,7 @@
     "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
     "laborGreater": "La main d'œuvre doit être une valeur égale à 0.000 ou plus",
     "quantityMessage": "La quantité doit être un nombre compris entre -9999999999,999 et 9999999999,999",
-    "assemblyQuantityMessage": "Quantité ne peut pas être égale à 0",
+    "assemblyQuantityMessage": "La quantité ne peut pas être 0",
     "itemDescriptionRequired": "La description est requise",
     "itemDescriptionMustBeUnique": "Veuillez entrer une description de l'article unique",
     "priceValidationMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
@@ -1650,7 +1654,7 @@
     "quantity": "Quantité",
     "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
     "quantityPlaceholder": "Saisir la quantité",
-    "quantityZeroValidationMessage": "Quantité ne peut pas être égale à 0"
+    "quantityZeroValidationMessage": "La quantité ne peut pas être 0"
   },
   "pricingLabor": {
     "pricingAndLabor": "Prix et Main-d'œuvre",

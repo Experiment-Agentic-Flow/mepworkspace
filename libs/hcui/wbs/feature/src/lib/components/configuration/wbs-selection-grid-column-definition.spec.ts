@@ -24,7 +24,7 @@ describe('WbsSelectionGridColumnDefinition', () => {
     });
   });
 
-  describe('configure summary columns', () => {
+  describe('configure wbs selection columns', () => {
     const cases = [
       {
         propertyName: 'nodeName',
@@ -68,10 +68,6 @@ describe('WbsSelectionGridColumnDefinition', () => {
         color: 'red',
       };
 
-      const value = {
-        treeId: 'treeId',
-      };
-
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = <T>() => {
         return <any>'caption';
@@ -81,7 +77,7 @@ describe('WbsSelectionGridColumnDefinition', () => {
       spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of([workBreakdownTree]));
 
       const definitions = TestBed.inject(WbsSelectionGridColumnDefinition);
-      const result = definitions.getTreeName(value);
+      const result = definitions.getTreeName({ treeId: 'treeId' });
 
       expect(result).toEqual('caption');
     });
@@ -93,10 +89,6 @@ describe('WbsSelectionGridColumnDefinition', () => {
         color: 'red',
       };
 
-      const value = {
-        treeId: 'treeId2',
-      };
-
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = <T>() => {
         return <any>'Work Breakdown';
@@ -106,7 +98,7 @@ describe('WbsSelectionGridColumnDefinition', () => {
       spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of([workBreakdownTree]));
 
       const definitions = TestBed.inject(WbsSelectionGridColumnDefinition);
-      const result = definitions.getTreeName(value);
+      const result = definitions.getTreeName({ treeId: 'treeId2' });
 
       expect(result).toEqual('Work Breakdown');
     });

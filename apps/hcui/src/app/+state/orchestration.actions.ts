@@ -1,7 +1,7 @@
 import { createAction, props } from '@ngrx/store';
 import { ActionWithFeatureFlag } from './orchestration.reducer';
 
-export const navigateToEstimates = createAction('[Orchestration] Navigate to estimates');
+export const navigateToHome = createAction('[Orchestration] Navigate to home');
 export const navigateToCustomers = createAction('[Orchestration] Navigate to customers');
 export const sendGainsightInfo = createAction('[Orchestration] Send Gainsight Info');
 export const checkNextActionWithFeatureFlag = createAction('[Orchestration] Check Next Action With Feature Flag');

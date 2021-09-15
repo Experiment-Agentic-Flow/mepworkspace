@@ -14,7 +14,7 @@
         class="appIcon"
         [src]="headerIcon"
       />
-      <a *ngIf="currentTopBarElements.isEstimateIconLinkActive" routerLink="/"
+      <a id='goToHomeLink' *ngIf="currentTopBarElements.isEstimateIconLinkActive" (click)="goToHome($event)"
         ><img id="logo" class="appIcon" [src]="headerIcon"
       /></a>
       <ng-container *ngIf="!currentTopBarElements.isMenuIconAndEstimateNameHidden">

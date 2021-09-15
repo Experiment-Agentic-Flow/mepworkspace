@@ -197,6 +197,22 @@ describe('WbsFacade', () => {
     expect(emits[0]).toEqual(expected);
   });
 
+  it('allWbsReferenceData$ should return the wbs reference data provided by selector from store', () => {
+    const expectedWbsReferenceData = [<any>{ treeId: 'treeId', treeName: 'treeName', region: 'UK', industry: DiscriminatorIndustry.Mechanical }];
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getAllWbsReferenceData) {
+        return of(expectedWbsReferenceData);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(WbsFacade);
+    const emits = [];
+    subject.allWbsReferenceData$.subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(expectedWbsReferenceData);
+  });
+
   it('setLastUsedNode() should dispatch an setLastUsedNode() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -324,33 +340,6 @@ describe('WbsFacade', () => {
     const subject = TestBed.inject(WbsFacade);
     const emits = [];
     subject.activeWbsNodes$.subscribe((data) => emits.push(data));
-    expect(emits[0]).toEqual(expected);
-  });
-
-  it('allWbsReferenceData$ should return all reference data from state', () => {
-    const expected: WbsReferenceData[] = [
-      {
-        id: '12',
-        color: 'red',
-        forestId: 'forestId',
-        industry: DiscriminatorIndustry.Electrical,
-        region: 'UK',
-        tier: Tier.Base,
-        treeId: 'treeId',
-        treeName: 'treeName'
-      },
-    ];
-
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === wbsQuery.getAllWbsReferenceData) {
-        return of(expected);
-      }
-      return EMPTY;
-    });
-
-    const subject = TestBed.inject(WbsFacade);
-    const emits = [];
-    subject.allWbsReferenceData$.subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expected);
   });
 });
