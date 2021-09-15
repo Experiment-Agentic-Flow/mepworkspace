@@ -53,9 +53,9 @@
           (measureTypeChanged)="onMeasureTypeChanged($event)"
         ></mep-item-quantity>
       </div>
-      <div class="wbs-form" *ngIf="featureWbs">
+      <div class="wbs-form">
         <mep-work-breakdown-selection
-          *ngIf="featureWbs && !isFeatureProWbsEnabled"
+          *ngIf="!isFeatureProWbsEnabled"
           #workBreakdownSelection
           [form]="itemForm"
           [items]="wbsNodes$ | async"

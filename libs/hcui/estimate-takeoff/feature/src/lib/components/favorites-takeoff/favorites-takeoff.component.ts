@@ -29,7 +29,6 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
   currencySymbol$ = this.stateService.currencySymbol$;
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
-  featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
   isManageWbsSliderOpened$: Observable<boolean>;
@@ -71,16 +70,8 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
         this.estimateLineItem = selectedItem;
       });
 
-    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
-      this.featureWbs = featureWBS;
-      if (featureWBS) {
-        this.wbsNodes$ = this.stateService.customerWbsNodes$;
-        this.selectedWbsNode$ = this.stateService.lastUsedNode$;
-      } else {
-        this.wbsNodes$ = EMPTY;
-        this.selectedWbsNode$ = EMPTY;
-      }
-    });
+    this.wbsNodes$ = this.stateService.customerWbsNodes$;
+    this.selectedWbsNode$ = this.stateService.lastUsedNode$;
 
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => (this.userId = userId));
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
@@ -161,8 +152,7 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
     this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false);
     this.estimateTakeoffFacade.saveLineItem(
       eventObject.estimateItem as EstimateLineItem,
-      eventObject.node as WbsNode,
-      this.featureWbs
+      eventObject.node as WbsNode
     );
   }
 

@@ -28,12 +28,12 @@
   }
   .sidebar-collapsed ::ng-deep.ticons-chevron_down {
     &:before {
-      content: '\f174';
+      content: '\f17a'; /* ticons-chevron_right */
     }
   }
   .sidebar-collapsed ::ng-deep.ticons-chevron_up {
     &:before {
-      content: '\f173';
+      content: '\f178'; /* ticons-chevron_left */
     }
   }
   .sidebar-collapsed ::ng-deep.menu-icon.menu-expanded {

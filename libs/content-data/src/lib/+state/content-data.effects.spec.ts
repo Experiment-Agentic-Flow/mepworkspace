@@ -23,7 +23,8 @@ import {
   PriceForLuckinsItemsLoaded,
   ClearContentData,
   CancelLoadItemDetails,
-  CancelLoadPaging
+  CancelLoadPaging,
+  CancelContentData
 } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
 import { SearchResultsViewModel } from '../models/search-view.model';
@@ -96,7 +97,7 @@ describe('ContentDataEffects', () => {
       let resultData: any[] = [];
       subject.loadContentData$.subscribe(data => resultData.push(data));
 
-      expect(resultData).toEqual([]);
+      expect(resultData).toEqual([new CancelContentData()]);
     });
 
     it('should emit a ContentDataLoadError when an error occurs', () => {
@@ -135,7 +136,7 @@ describe('ContentDataEffects', () => {
       let resultData: any[] = [];
       subject.loadItemDetails$.subscribe(data => resultData.push(data));
 
-      expect(resultData).toEqual([]);
+      expect(resultData).toEqual([new CancelContentData()]);
     });
 
     it('should emit a ContentDataLoadError when an error occurs', () => {
@@ -174,7 +175,7 @@ describe('ContentDataEffects', () => {
       let resultData: any[] = [];
       subject.loadDataSourceItems$.subscribe(data => resultData.push(data));
 
-      expect(resultData).toEqual([]);
+      expect(resultData).toEqual([new CancelContentData()]);
     });
 
     it('should emit a ContentDataLoadError when an error occurs', () => {

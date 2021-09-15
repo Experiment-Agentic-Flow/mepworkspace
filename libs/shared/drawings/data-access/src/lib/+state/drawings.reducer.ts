@@ -26,6 +26,7 @@ export interface DrawingsState {
   pendingConversions: UploadRequestResponse[];
   conversionResults: ConversionResult[];
   selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
+  drawingsWithAnnotations: string[];
 }
 
 export const initialState: DrawingsState = {
@@ -40,7 +41,8 @@ export const initialState: DrawingsState = {
   // Conversion Serverless
   pendingConversions: [],
   conversionResults: [],
-  selectedDrawingIds: []
+  selectedDrawingIds: [],
+  drawingsWithAnnotations: []
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -75,9 +77,18 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.LoadDrawings: {
       state = {
         ...state,
+        drawingsList: [],
         selectedDrawingScaleId: null,
         selectedDrawingIds: [],
         loaded: false
+      };
+      break;
+    }
+    case DrawingsActionTypes.RefreshDrawingsSuccess: {
+      state = {
+        ...state,
+        drawingsList: action.payload,
+        loaded: true
       };
       break;
     }
@@ -241,7 +252,13 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-
+    case DrawingsActionTypes.GetDrawingsWithAnnotationsSuccess: {
+      state = {
+        ...state,
+        drawingsWithAnnotations: action.payload
+      };
+      break;
+    }
     // Conversion Serverless
     case DrawingsActionTypes.RequestUploadDrawingBatch: {
       state = {

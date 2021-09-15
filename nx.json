@@ -432,6 +432,16 @@
     },
     "shared-distributor-management-feature": {
       "tags": ["scope:shared", "type:feature"]
+    },
+    "teklamep-shared-content-service": {
+      "tags": []
+    },
+    "cxui": {
+      "tags": []
+    },
+    "cxui-e2e": {
+      "tags": [],
+      "implicitDependencies": ["cxui"]
     }
   }
 }
