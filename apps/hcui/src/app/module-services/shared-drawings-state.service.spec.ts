@@ -6,6 +6,8 @@ import { TakeoffService } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { hot } from 'jasmine-marbles/es6';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
 describe('SharedDrawingsStateService', () => {
   const licenseFacadeStub = <any>{
@@ -15,14 +17,17 @@ describe('SharedDrawingsStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
     userId$: of()
   };
-  
+
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         SharedDrawingsStateService,
         { provide: TakeoffService, useValue: {} },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub }
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+        { provide: AnnotationsFacade, useValue: {} },
+        { provide: GraphicalTakeoffFacade, useValue: {} },
       ]
     });
   });
@@ -141,4 +146,41 @@ describe('SharedDrawingsStateService', () => {
     );
   });
   
+  describe('enableNewScales$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Scales: value } });
+        const subject = TestBed.inject(SharedDrawingsStateService);
+        expect(subject.enableNewScales$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  
+  it('Should call annotationsFacade.updateAnnotationsScale ', () => {
+    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
+    annotationsFacadeStub.updateAnnotationsScale = () => { };
+
+    const updateAnnotationsScaleSpy = spyOn(annotationsFacadeStub, 'updateAnnotationsScale');
+    const subject = TestBed.inject(SharedDrawingsStateService);
+    const scaleMultiplierRatio = 2.3333
+    subject.updateAnnotationsScale('ScaleId', scaleMultiplierRatio);
+
+    expect(updateAnnotationsScaleSpy).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
+  });
+
+  it('Should call annotationsFacade.updateEstimateItemsScale ', () => {
+    const graphicalTakeoffFacadeStub = TestBed.inject(GraphicalTakeoffFacade) as GraphicalTakeoffFacade;
+    graphicalTakeoffFacadeStub.updateScale = () => { };
+
+    const updateEstimateItmesSpy = spyOn(graphicalTakeoffFacadeStub, 'updateScale');
+    const subject = TestBed.inject(SharedDrawingsStateService);
+    const scaleMultiplierRatio = 2.3333
+    subject.updateEstimateItemsScale('ScaleId', scaleMultiplierRatio);
+
+    expect(updateEstimateItmesSpy).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
+  });
+
 });
+ 
+

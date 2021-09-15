@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { StateService, ToolsService } from '@hcworkspace/canvas';
 import {
   CanvasManager,
   ContextInfo,
@@ -7,6 +8,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 
 import { ContextMenuComponent } from './context-menu.component';
 
@@ -17,6 +19,7 @@ describe('ContextMenuComponent', () => {
   let canvasManager: CanvasManager;
   let contextProcessor: ContextProcessor;
   let cursorProcessor: CursorEventsProcessor;
+  let toolsService: ToolsService;
 
   beforeEach(() => {
     canvasManager = MockService(CanvasManager);
@@ -25,6 +28,8 @@ describe('ContextMenuComponent', () => {
     spyOnAllFunctions(contextProcessor);
     cursorProcessor = MockService(CursorEventsProcessor);
     spyOnAllFunctions(cursorProcessor);
+    toolsService = MockService(ToolsService);
+    spyOnAllFunctions(toolsService);
 
     TestBed.configureTestingModule({
       declarations: [ContextMenuComponent],
@@ -41,6 +46,10 @@ describe('ContextMenuComponent', () => {
         {
           provide: CursorEventsProcessor,
           useValue: cursorProcessor,
+        },
+        {
+          provide: ToolsService,
+          useValue: toolsService,
         },
       ],
     }).compileComponents();
@@ -200,6 +209,47 @@ describe('ContextMenuComponent', () => {
                 expect(canvasManager.toggleAnnotationLock).toHaveBeenCalledWith(selectedObject);
               });
             });
+          });
+
+          it('should show the "Add to Run" item if the selected object support add to run', () => {
+            selectedObject.groupType = 'groupType';
+            selectedObject.groupId = 'test-group-Id';
+            (contextProcessor.canAddToRun as any).and.returnValue(true);
+
+            const commandTool = <any>{ tool: { name: 'groupType' } };
+            (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(commandTool);
+
+            component.onShowing(e);
+
+            const item = component.items.find((x) => x.id === 'addToRunMenuItem');
+            expect(item).toBeDefined();
+            expect(item.text).toBe('en.graphicalTakeoff.contextMenu.addToRun');
+
+            item.callback();
+            expect(canvasManager.changeTool).toHaveBeenCalledWith(commandTool);
+          });
+
+          it('should NOT display the "Add to Run" item without isAddition tool', () => {
+            (contextProcessor.canAddToRun as any).and.returnValue(true);
+
+            (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(undefined);
+
+            component.onShowing(e);
+
+            const item = component.items.find((x) => x.id === 'addToRunMenuItem');
+            expect(item).not.toBeDefined();
+          });
+
+          it('should not show the "Add to Run" item if the selected object doesn\'t support add to run', () => {
+            (contextProcessor.canAddToRun as any).and.returnValue(false);
+
+            component.onShowing(e);
+
+            const item = component.items.find((x) => x.id === 'addToRunMenuItem');
+            expect(item).toBeUndefined();
+
+            expect(toolsService.getAdditionTool).not.toHaveBeenCalled();
+            expect(canvasManager.changeTool).not.toHaveBeenCalled();
           });
         });
       });

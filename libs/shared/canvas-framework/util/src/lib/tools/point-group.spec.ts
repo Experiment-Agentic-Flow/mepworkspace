@@ -420,7 +420,7 @@ describe('PointGroupTool', () => {
 
   describe('endRun', () => {
     it('should not call saveObjects if these are not set', () => {
-      pointGroupTool.endRun({ runEndedFromCanvas: true });
+      pointGroupTool.endRun();
 
       expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
     });
@@ -496,6 +496,7 @@ describe('PointGroupTool', () => {
   describe('undo', () => {
     it('should remove the point from canvas', () => {
       pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+      pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
 
       (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
 
@@ -504,11 +505,30 @@ describe('PointGroupTool', () => {
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledTimes(1);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
 
-      expect(ActiveRun.run).toEqual([]);
+      const addedObjects = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+      expect(ActiveRun.run).toEqual([addedObjects[0]]);
+
       expect(CallbackHandler.invoke).toHaveBeenCalledWith({
         name: Constants.CALLBACK.getCurrentRunCallBack,
         type: 'notify',
         data: { currentRun: [{ id: 'serialized_object_Id' }] },
+      });
+    });
+
+    describe('isAddition', () => {
+      beforeEach(() => {
+        ActiveTool.tool.isAddition = true;
+      });
+
+      it('should call cancel if all added points were reverted', () => {
+        spyOn(pointGroupTool, 'cancelRun');
+
+        pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+
+        pointGroupTool.undo();
+        pointGroupTool.undo();
+
+        expect(pointGroupTool.cancelRun).toHaveBeenCalled();
       });
     });
   });

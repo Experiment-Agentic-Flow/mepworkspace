@@ -47,12 +47,17 @@
     "dateFormat": "dd.MM.yyyy",
     "search": "Suchen",
     "drawingNameRequired": "Der Zeichnungsname ist erforderlich",
+    "noScaleSelected": "Kein Massstab ausgewählt",
     "drawingStatus": {
       "none": "Keiner",
       "inProgress": "In Bearbeitung",
       "complete": "Abgeschlossen"
     },
-    "editDrawingStatusError": "Fehler beim Aktualisieren des status auf "
-
+    "editDrawingStatusError": "Fehler beim Aktualisieren des status auf ",
+    "selectContextMenu": {
+      "all": "Alle",
+      "hasAnnotations": "Hat Anmerkungen"
+    },
+    "hasAnnotationsTitle": "Diese Zeichnung enthält Stücklisten-Anmerkungen"
   }
 }

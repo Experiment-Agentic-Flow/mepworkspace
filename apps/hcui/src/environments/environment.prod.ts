@@ -52,6 +52,7 @@ export const environment: IEnvironment = {
     polygonWorkspaceTool: false,
     manualCountTool: false,
     lengthTool: false,
+    styles: false
   },
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',

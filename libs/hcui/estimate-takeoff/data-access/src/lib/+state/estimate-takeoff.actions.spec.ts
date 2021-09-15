@@ -59,7 +59,7 @@ describe('EstimateTakeoff Actions', () => {
   });
 
   it('should return saveLineItem action', () => {
-    expect(EstimateTakeoffActions.saveLineItem({ node: <WbsNode>{}, estimateItem: <EstimateLineItem>{}, featureWbs: true }).type).toBe(
+    expect(EstimateTakeoffActions.saveLineItem({ node: <WbsNode>{}, estimateItem: <EstimateLineItem>{} }).type).toBe(
       '[EstimateTakeoff] Save Line Item'
     );
   });

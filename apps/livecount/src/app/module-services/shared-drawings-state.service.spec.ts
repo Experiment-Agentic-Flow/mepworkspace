@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { of } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
 describe('SharedDrawingsStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
@@ -12,7 +14,9 @@ describe('SharedDrawingsStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         SharedDrawingsStateService,
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub }
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+        { provide: AnnotationsFacade,  useValue: {} },
+        { provide: GraphicalTakeoffFacade, useValue: {} },
       ]
     });
   });
@@ -32,41 +36,66 @@ describe('SharedDrawingsStateService', () => {
       const result = [];
       const subject = TestBed.inject(SharedDrawingsStateService);
       subject.enableMultiSelection$ = of(true);
-  
+
       subject.enableMultiSelection$.subscribe((res) => result.push(res));
-  
+
       expect(result[0]).toEqual(true);
     });
-  
+
     it('enableMultiSelection$ should return false', () => {
       const result = [];
       const subject = TestBed.inject(SharedDrawingsStateService);
       subject.enableMultiSelection$ = of(false);
-  
+
       subject.enableMultiSelection$.subscribe((res) => result.push(res));
-  
+
       expect(result[0]).toEqual(false);
     });
-  
+
     it('enableReordering$ should return true', () => {
       const result = [];
       const subject = TestBed.inject(SharedDrawingsStateService);
       subject.enableReordering$ = of(true);
-  
+
       subject.enableReordering$.subscribe((res) => result.push(res));
-  
+
       expect(result[0]).toEqual(true);
     });
-  
+
     it('enableReordering$ should return false', () => {
       const result = [];
       const subject = TestBed.inject(SharedDrawingsStateService);
       subject.enableReordering$ = of(false);
-  
+
       subject.enableReordering$.subscribe((res) => result.push(res));
-  
+
       expect(result[0]).toEqual(false);
     });
   })
+
+  it('Should call annotationsFacade.updateAnnotationsScale ', () => {
+    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
+    annotationsFacadeStub.updateAnnotationsScale = () => { };
+
+    const updateAnnotationsScaleSpy = spyOn(annotationsFacadeStub, 'updateAnnotationsScale');
+    const subject = TestBed.inject(SharedDrawingsStateService);
+    const scaleMultiplierRatio = 2.3333
+    subject.updateAnnotationsScale('ScaleId', scaleMultiplierRatio);
+
+    expect(updateAnnotationsScaleSpy).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
+  });
+
+  it('Should call annotationsFacade.updateEstimateItemsScale ', () => {
+    const graphicalTakeoffFacadeStub = TestBed.inject(GraphicalTakeoffFacade) as GraphicalTakeoffFacade;
+    graphicalTakeoffFacadeStub.updateScale = () => { };
+
+    const updateEstimateItmesSpy = spyOn(graphicalTakeoffFacadeStub, 'updateScale');
+    const subject = TestBed.inject(SharedDrawingsStateService);
+    const scaleMultiplierRatio = 2.3333
+    subject.updateEstimateItemsScale('ScaleId', scaleMultiplierRatio);
+
+    expect(updateEstimateItmesSpy).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
+  });
   
 });
+  
