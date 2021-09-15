@@ -35,7 +35,8 @@ export class AddTakeoffItemSliderPage {
     assemblyDescriptionContent = this.assemblyDescription.element(by.css('div[class="takeoff-item-detail-content"]'));
     size = element(by.css('#sizeSelect .ng-input'));
     selectSizeTwoFromDropdown = element(by.id('sizeSelect')).all(by.css('div[class="ng-option"]')).get(0);
-    quantity = element(by.id('quantityInput-takeoff-add-item'));
+    quantity = element(by.id('quantityInput'));
+    //quantity = element(by.id('quantityInput-takeoff-add-item'));
     quantityInputBox = this.quantity.element(by.css('input[class="dx-texteditor-input"]'));
     workBreakdown = element(by.id('workBreakdownSelection'));
     workBreakdownInputBox = this.workBreakdown.element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
