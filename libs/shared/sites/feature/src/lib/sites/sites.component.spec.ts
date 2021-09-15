@@ -151,7 +151,7 @@ describe('SitesComponent', () => {
     expect(newNavigationValues[0]).toEqual(true);
   });
   
-  it('should load all sites', async(() => {
+  it('should load all sites', waitForAsync(() => {
     fixture.whenStable().then(() => {
       let emits: Site[];
       component.sites$.subscribe((data) => {
