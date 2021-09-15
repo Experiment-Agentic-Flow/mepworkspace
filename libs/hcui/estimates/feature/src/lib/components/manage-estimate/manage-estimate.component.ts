@@ -96,7 +96,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       .pipe(
         takeWhile(() => this.isAlive),
         map(([isFeatureMCAALabour, mcaaAuthDetails]) => {
-          if (isFeatureMCAALabour && !mcaaAuthDetails.mcaaTokenExpired && !this.isUkLicense && !this.isCHLicense) {
+          if (isFeatureMCAALabour && (mcaaAuthDetails.mcaaTokenExpired === false) && !this.isUkLicense && !this.isCHLicense) {
             return true;
           }
           return false;
