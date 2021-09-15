@@ -5,10 +5,10 @@ import {
   ContextInfo,
   ContextProcessor,
   CursorEventsProcessor,
+  KeyboardEventsHandler,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
 
 import { ContextMenuComponent } from './context-menu.component';
 
@@ -19,6 +19,7 @@ describe('ContextMenuComponent', () => {
   let canvasManager: CanvasManager;
   let contextProcessor: ContextProcessor;
   let cursorProcessor: CursorEventsProcessor;
+  let keyboardEventsHandler: KeyboardEventsHandler;
   let toolsService: ToolsService;
 
   beforeEach(() => {
@@ -28,6 +29,8 @@ describe('ContextMenuComponent', () => {
     spyOnAllFunctions(contextProcessor);
     cursorProcessor = MockService(CursorEventsProcessor);
     spyOnAllFunctions(cursorProcessor);
+    keyboardEventsHandler = MockService(KeyboardEventsHandler);
+    spyOnAllFunctions(keyboardEventsHandler);
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
 
@@ -46,6 +49,10 @@ describe('ContextMenuComponent', () => {
         {
           provide: CursorEventsProcessor,
           useValue: cursorProcessor,
+        },
+        {
+          provide: KeyboardEventsHandler,
+          useValue: keyboardEventsHandler,
         },
         {
           provide: ToolsService,
@@ -281,6 +288,18 @@ describe('ContextMenuComponent', () => {
         },
       });
       expect(callback).toHaveBeenCalled();
+    });
+
+    it('should enable listening to canvas keyboard events', () => {
+      component.onItemClick({
+        itemData: {
+          id: '',
+          cssStyle: '',
+          text: '',
+          callback: () => {},
+        },
+      });
+      expect(keyboardEventsHandler.toggleListeningToKeyboardEvents).toHaveBeenCalledWith(true);
     });
   });
 });
