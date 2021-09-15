@@ -10,6 +10,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ModifiedByCellTemplateComponent } from './containers/projects/configuration/grid-templates/modified-by-cell-template.component';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 @NgModule({
   imports: [
@@ -23,7 +24,8 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
     TranslocoLocaleModule.init(),
     FormsModule,
     SharedUserInterfaceMepToolbarModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    SharedUiModule
   ],
   declarations: [ProjectsComponent, ManageProjectComponent, ModifiedByCellTemplateComponent],
   exports: [

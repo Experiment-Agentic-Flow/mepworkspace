@@ -64,10 +64,26 @@ export class ProjectsComponent implements OnInit {
     });
 
     this.projectsFacade.projectStatus$
-    .pipe(filter((status) => status === ProjectStatus.DeleteProjectFailed))
-    .subscribe((_) => {
-      this.isDataLoaded = true;
+    .pipe(filter((status) => status === ProjectStatus.DeleteProjectFailed || status === ProjectStatus.DeleteProjectSuccess))
+    .subscribe((status) => {
+      if (status === ProjectStatus.DeleteProjectSuccess){
+        //delete all estimates associated with the project
+        if (this.selectedProject?.id){
+          this.stateService.deleteAllEstimatesForProject(this.selectedProject.id);
+        }
+        else{
+          this.isDataLoaded = true;
+        }
+      }
+      else if (status === ProjectStatus.DeleteProjectFailed){
+        this.isDataLoaded = true;
+      }
+      
     });
+
+    this.stateService.estimatesStatus$
+      .pipe(filter((status) => status && (status.toString() === "DeleteAllEstimatesForProjectSuccess" || status.toString() === "DeleteAllEstimatesForProjectFailed")))
+      .subscribe(_ => this.isDataLoaded = true);
   }
 
   ngOnDestroy() {
@@ -186,6 +202,7 @@ export class ProjectsComponent implements OnInit {
 
       deleteDialog.afterClosed$.subscribe(dialogResult => {
         if (dialogResult) {
+          this.selectedProject = project;
           this.projectsFacade.deleteProject(project.id);
           this.isDataLoaded = false;
         }

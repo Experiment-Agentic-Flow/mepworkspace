@@ -3,6 +3,7 @@ import { cloneDeep } from 'lodash';
 
 import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
 import { Estimate } from '../models';
+import { filter } from 'rxjs/operators';
 
 /**
  * Interface for the 'Estimates' data used in
@@ -11,6 +12,12 @@ import { Estimate } from '../models';
  *
  *  Note: replace if already defined in another module
  */
+
+export enum EstimatesStatus {
+  DeleteAllEstimatesForProjectPending,
+  DeleteAllEstimatesForProjectSuccess,
+  DeleteAllEstimatesForProjectFailed
+}
 
 export const ESTIMATE_FEATURE_KEY = 'estimates';
 export interface EstimatePartialState {
@@ -28,6 +35,7 @@ export interface EstimatesState {
   estimatesNavigationList: { [estimateId: string]: string };
   isSpinnerVisible: boolean;
   isActionResultSuccessfull: boolean;
+  estimateStatus?: EstimatesStatus;
 }
 
 export const initialStateEst: EstimatesState = {
@@ -40,6 +48,7 @@ export const initialStateEst: EstimatesState = {
   estimatesNavigationList: {},
   isSpinnerVisible: false,
   isActionResultSuccessfull: false,
+  estimateStatus: null
 };
 
 export function estimatesReducer(
@@ -150,6 +159,31 @@ export function estimatesReducer(
         ...state,
         selectedId: null,
         estimateList: oldEstimates,
+      };
+      break;
+    }
+
+    case EstimatesActionTypes.DeleteAllEstimatesForProject: {
+      state = {
+        ...state,        
+        estimateStatus: EstimatesStatus.DeleteAllEstimatesForProjectPending
+      };
+      break;
+    }
+
+    case EstimatesActionTypes.DeleteAllEstimatesForProjectSuccess: {
+      state = {
+        ...state,        
+        estimateList: [...state.estimateList.filter((estimate) => estimate.projectId !== action.projectId)],
+        estimateStatus: EstimatesStatus.DeleteAllEstimatesForProjectSuccess
+      };
+      break;
+    }
+
+    case EstimatesActionTypes.DeleteAllEstimatesForProjectError: {
+      state = {
+        ...state,        
+        estimateStatus: EstimatesStatus.DeleteAllEstimatesForProjectFailed
       };
       break;
     }

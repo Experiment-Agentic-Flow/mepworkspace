@@ -58,6 +58,8 @@ export class EstimatesFacade {
 
   isActionResultSuccessfull$ = this.store.select(estimatesQuery.getActionResultState);
 
+  estimatesStatus$ = this.store.select(estimatesQuery.getEstimatesStatus);
+
   private EstimateCreatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
   estimateCreatePopupVisibleStatus$ = this.EstimateCreatePopupVisible.asObservable();
 
@@ -152,5 +154,9 @@ export class EstimatesFacade {
 
   toggleAttachmentsSlider(status: boolean) {
     this.AttachmentsSliderOpened.next(status);
+  }
+
+  deleteAllEstimatesForProject(projectId: string){
+    this.store.dispatch(new this.deleteAllEstimatesForProject(projectId));
   }
 }
