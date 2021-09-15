@@ -1,3 +1,4 @@
+import { ProjectUser } from "./project-user";
 // NOTE: we decided to not use the tcps sdk (buggy and incomplete) however if you need a data model
 // you can probably copy one from here and modify as necessary: /node_modules/trimble-connect-sdk/tcps.d.ts
 
@@ -7,6 +8,7 @@ export class ProjectModel {
   description: string;
   startDate: string;
   endDate: string;
+  users: ProjectUser[] = [];
   licenseId: string;
   //crs ??
   //address ?? (see https://app.swaggerhub.com/apis/Trimble-Connect/tcps/2.0#/CreateaNewProjectRequest)
