@@ -5,6 +5,7 @@ import {
   ContextInfo,
   ContextProcessor,
   CursorEventsProcessor,
+  KeyboardEventsHandler,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -21,6 +22,7 @@ export class ContextMenuComponent {
     private canvasManager: CanvasManager,
     private contextProcessor: ContextProcessor,
     private cursorProcessor: CursorEventsProcessor,
+    private keyboardEventsHandler: KeyboardEventsHandler,
     private translocoService: TranslocoService,
     private toolsService: ToolsService
   ) {}
@@ -161,6 +163,7 @@ export class ContextMenuComponent {
 
   onItemClick(e: { itemData: ContextMenuItem }) {
     e.itemData.callback();
+    this.keyboardEventsHandler.toggleListeningToKeyboardEvents(true);
   }
 }
 
