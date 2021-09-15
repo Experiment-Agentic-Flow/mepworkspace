@@ -126,6 +126,10 @@ export class CommonGridsPage {
         await this.eventHandler.Click(this.getRequiredRow(rowNumber));
     }
 
+    async doubleClickRow(rowNumber: number): Promise<void> {
+        await this.eventHandler.DoubleClick(this.getRequiredRow(rowNumber));
+    }
+
     async addNewRow(values: string[], readOnlyColumns: string[]): Promise<void> {
         await this.eventHandler.Click(this.addButton);
         const keys = Object.keys(this.columns);

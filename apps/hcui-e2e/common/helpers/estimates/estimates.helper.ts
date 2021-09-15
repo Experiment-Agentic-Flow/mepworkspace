@@ -42,13 +42,13 @@ export class EstimatesHelper {
     await this.ValidateEstimateTest(estimate, resultType, field, value);
     await browser.sleep(500);
     if (resultType === ResultType.ValidParameters) {
-      await this.DeleteEstimate(estimate.EstimateName.trim());
+      await this.DeleteEstimate();
       await browser.sleep(500);
     }
   }
 
   public async CreateFirstEstimate(estimate: Estimate, company?: string, language?) {
-    await this.EstimatesPage.ClickCreateYourFirstEstimateButton();
+    await this.EstimatesPage.ClickCreateEstimateButton();
     await this.CreateEstimate(estimate, company, language);
   }
 
@@ -94,17 +94,17 @@ export class EstimatesHelper {
         break;
     }
 
-    await this.CreateEstimatePage.ClickCreateEstimateButton();
+    await this.CreateEstimatePage.ClickCreateButton();
     await browser.sleep(500);
   }
 
   public async DeleteAllEstimates() {
     await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
     await browser.sleep(500);
-    const countOfEstimates = await this.EstimatesPage.CountOfElipsisIcon();
+    const countOfEstimates = await this.EstimatesPage.CountOfEstimates();
     await browser.sleep(500);
     for (let i = 0; i < (await countOfEstimates); i++) {
-      await this.EstimatesPage.ClickElipsisIcon();
+      await this.EstimatesPage.ClickEstimateRow();
       await browser.sleep(500);
       await this.EstimatesPage.ClickDeleteButton();
       await browser.sleep(500);
@@ -113,13 +113,10 @@ export class EstimatesHelper {
     }
   }
 
-  public async DeleteEstimate(estimateName: string) {
+  public async DeleteEstimate() {
     await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
     await browser.sleep(500);
-    await this.EstimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
-    await browser.sleep(500);
-    await this.EstimatesPage.ClickElipsisIcon();
-    await browser.sleep(500);
+    await this.EstimatesPage.grid.selectRow(1);
     await this.EstimatesPage.ClickDeleteButton();
     await browser.sleep(500);
     await this.EstimatesPage.ClickAreYouSureDeleteButton();
@@ -133,7 +130,7 @@ export class EstimatesHelper {
     await this.CreateEstimatePage.ClickDropDownArrowForLaborUnits();
     await this.CreateEstimatePage.SelectValueFromLaborUnitsCombobox(estimate.LaborUnits);
     await this.CreateEstimatePage.SelectMeasurementUnitsRadioButton(estimate.MeasurementUnits);
-    await this.CreateEstimatePage.ClickCreateEstimateButton();
+    await this.CreateEstimatePage.ClickCreateButton();
   }
 
   public async EditEstimateTest(estimate: Estimate, resultType: ResultType, field?: string, value?: string) {
@@ -189,7 +186,7 @@ export class EstimatesHelper {
     await this.CreateEstimatePage.EnterValueInEstimateNameTextbox(estimate.estimateName);
     await this.CreateEstimatePage.EnterValueInEstimateIdTextbox(estimate.estimateId);
     if (estimate.contentLanguage) {
-      await this.CreateEstimatePage.selectContentLanguage(estimate.contentLanguage);
+      await this.CreateEstimatePage.selectContentLanguage(estimate.contentLanguage); 
     }
     
     // Please let Rich Olson know why this was commented out - I have tests that need it
@@ -203,12 +200,17 @@ export class EstimatesHelper {
       await this.CreateEstimatePage.SelectMeasurementUnitsRadioButton(estimate.measurementUnits);
     }
 
-    await new CreateEstimatePage().ClickCreateEstimateButton();
+    await new CreateEstimatePage().ClickCreateButton();
     await browser.sleep(3500);
   }
 
-  async ClickOnEstimate(estimateName: string) {
-    await this.EstimateCardElement(estimateName).click();
-    await (new BrowserWaitHelper().BrowserWaitForElementToBeClickable(this.EstimateTakeoffPage.nextSummaryButton), 120000);
+  async ClickOnEstimate() {
+    await this.EstimatesPage.grid.selectRow(1);
+    await (new BrowserWaitHelper().BrowserWaitForElementToBeClickable(this.EstimateTakeoffPage.searchButton), 120000);
+  }
+
+  async OpenEstimate() {
+    await this.EstimatesPage.grid.doubleClickRow(1);
+    await (new BrowserWaitHelper().BrowserWaitForElementToBeClickable(this.EstimateTakeoffPage.searchButton), 120000);
   }
 } // end EstimatesHelper
