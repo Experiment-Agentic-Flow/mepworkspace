@@ -1,4 +1,4 @@
-import { Directive, Input } from '@angular/core';
+import { Component, Directive, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
 import { BusyDirective } from '@hcworkspace/utils-common';
@@ -8,10 +8,11 @@ import { ManageProjectComponent } from '../../components/manage-project/manage-p
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsFacade, ProjectStatus, selectProject } from '@hcworkspace/hcui/projects/data-access';
 import { StateService } from '../../application-services/state.service';
 import { ProjectModel } from '@hcworkspace/hcui/projects/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Router } from '@angular/router';
 
 describe('ProjectsComponent', () => {
@@ -130,7 +131,8 @@ describe('ProjectsComponent', () => {
       return of(allUserProjects);
      },
      projectStatus$: of(ProjectStatus.Undefined),
-     deleteProject(){}
+     deleteProject(){},
+     selectProject(){}
     }
 
     await TestBed.configureTestingModule({
@@ -140,6 +142,7 @@ describe('ProjectsComponent', () => {
         MockComponent(ManageProjectComponent),
         MockComponent(BusyDirective),
         MockComponent(MEPGridComponent),
+        MockComponent(MepToolbarComponent)
       ],
       providers: [
         { provide: ProjectsGridConfig, useFactory: () => projectsGridConfigStub },
@@ -478,7 +481,9 @@ describe('ProjectsComponent', () => {
   });
 
   describe('clearSelectedItem', () => {
-    it('should call deselectAll on the grid, set the selectedProject to undefined and set the toolbarItemDisabled to true', () => {
+    it('should deselect on the grid, reset values for selected project, and set toolbarItemDisabled to true', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      const projectsFacadeSpy = spyOn(projectsFacade, 'selectProject');
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
@@ -495,6 +500,7 @@ describe('ProjectsComponent', () => {
       expect(component.toolbarItemDisabled$.value).toEqual(true);
       expect(gridSpy).toHaveBeenCalled();
       expect(component.selectedProject).toBeUndefined();
+      expect(projectsFacadeSpy).toHaveBeenCalledWith(undefined);
     });
   });
 
