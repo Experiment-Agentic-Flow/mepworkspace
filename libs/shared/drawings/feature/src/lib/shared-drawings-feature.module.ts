@@ -13,7 +13,7 @@ import {
   DxButtonModule,
   DxTextBoxModule,
   DxTooltipModule,
-  DxCheckBoxModule,
+  DxCheckBoxModule, DxContextMenuModule,
 } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
@@ -59,6 +59,7 @@ import { DrawingSelectComponent } from './components/drawing-select/drawing-sele
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     SharedDrawingsUiModule,
+    DxContextMenuModule,
   ],
   declarations: [
     DrawingScaleComponent,
