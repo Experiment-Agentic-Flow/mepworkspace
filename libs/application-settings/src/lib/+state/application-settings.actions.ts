@@ -17,7 +17,7 @@ export enum AppSettingsActionTypes {
   UpdateCompanySettingsLoading = '[ApplicationSettings] Update Company Settings Loading',
 
   SetDefaultMeasurementUnits = '[ApplicationSettings] Set Default Measurement Units',
-  SaveDefaultMeasurementUnitsSuccess = '[ApplicationSettings] Save  Default Measurement Units Success'
+  SaveDefaultMeasurementUnitsSuccess = '[ApplicationSettings] Save Default Measurement Units Success'
 
 }
 

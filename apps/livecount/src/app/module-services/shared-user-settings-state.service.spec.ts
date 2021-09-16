@@ -153,6 +153,7 @@ describe('SharedSettingsStateService', () => {
     const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService)
     spyOn(applicationSettingsFacadeStub, 'setDefaultMeasurementUnits').and.callThrough();
     service.setDefaultMeasurementUnits('US customary units (feet, inches)');
+    
     expect(applicationSettingsFacadeStub.setDefaultMeasurementUnits).toHaveBeenCalled();
   });
 });

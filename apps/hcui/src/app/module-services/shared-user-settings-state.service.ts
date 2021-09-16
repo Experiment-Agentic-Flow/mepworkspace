@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { MeasurementUnits } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { StateService } from '@hcworkspace/shared/user-settings/feature';
@@ -21,7 +22,7 @@ export class SharedUserSettingsStateService extends StateService {
   enableStylesFeature$: Observable<boolean>;
   isUkLicense$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
-  defaultMeasurementUnits$: Observable<string>;
+  defaultMeasurementUnits$: Observable<MeasurementUnits>;
 
   constructor(
     private symbolPointsFacade: SymbolPointsFacade,
@@ -57,7 +58,7 @@ export class SharedUserSettingsStateService extends StateService {
     this.symbolPointsFacade.saveSelectedSymbolPointIds(selectedSymbolPointIDs);
   }
 
-  public setDefaultMeasurementUnits(measurementUnits:string){
+  public setDefaultMeasurementUnits(measurementUnits: MeasurementUnits){
     this.applicationSettingsFacade.setDefaultMeasurementUnits(measurementUnits);
   }
 }

@@ -1,3 +1,4 @@
+import { MeasurementUnits } from "@hcworkspace/data-models/estimate-models";
 import { Observable } from "rxjs";
 
 export abstract class StateService {
@@ -9,11 +10,11 @@ export abstract class StateService {
     abstract enablePolarModeSettingsfeature$: Observable<boolean>;
     abstract enableSymbolPointsFeature$ : Observable<boolean>;
     abstract enableStylesFeature$ : Observable<boolean>;
-    abstract isUkLicense$: Observable<boolean>;
-    abstract isCHLicense$: Observable<boolean>;
-    abstract setDefaultMeasurementUnits(units);
-    abstract defaultMeasurementUnits$: Observable<string>
     abstract loadAllSymbolPoints();
     abstract loadSelectedSymbolPointIds();
     abstract updateSelectedSymbolPointIds(selectedSymbolPointIds);
+    abstract isUkLicense$: Observable<boolean>;
+    abstract isCHLicense$: Observable<boolean>;
+    abstract setDefaultMeasurementUnits(units);
+    abstract defaultMeasurementUnits$: Observable<MeasurementUnits>
 }

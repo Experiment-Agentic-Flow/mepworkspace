@@ -6,6 +6,7 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { MeasurementUnits } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -22,7 +23,7 @@ export class SharedUserSettingsStateService extends StateService {
   enableStylesFeature$: Observable<boolean>;
   isUkLicense$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
-  defaultMeasurementUnits$: Observable<string>;
+  defaultMeasurementUnits$: Observable<MeasurementUnits>;
 
   constructor(
     private symbolPointsFacade: SymbolPointsFacade,
@@ -58,7 +59,7 @@ export class SharedUserSettingsStateService extends StateService {
     this.symbolPointsFacade.saveSelectedSymbolPointIds(selectedSymbolPointIDs)
   }
 
-  public setDefaultMeasurementUnits(units:string){
-    this.applicationSettingsFacade.setDefaultMeasurementUnits(units);
+  public setDefaultMeasurementUnits(measurementUnits: MeasurementUnits){
+    this.applicationSettingsFacade.setDefaultMeasurementUnits(measurementUnits);
   }
 }

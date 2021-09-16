@@ -24,15 +24,7 @@ export function applicationSettingsReducer(
   switch (action.type) {
     case AppSettingsActionTypes.CompanySettingsSaved:
     case AppSettingsActionTypes.CompanySettingsLoaded:
-    case AppSettingsActionTypes.SaveDefaultMeasurementUnitsSuccess: {
-      action.payload.estimationSettings.defaultMeasurementUnits = action.payload.estimationSettings?.defaultMeasurementUnits ?? 'US customary units (feet, inches)';
-      state = {
-        ...state,
-        companySettings: action.payload,
-        isCompanySettingsPending: false
-      };
-      break;
-    }
+    case AppSettingsActionTypes.SaveDefaultMeasurementUnitsSuccess:
     case AppSettingsActionTypes.SaveCompanyWbsForestSuccess: {
       state = {
         ...state,

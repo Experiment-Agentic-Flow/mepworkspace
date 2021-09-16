@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
-import { CompanySettings, FeatureToggleData, Region } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, FeatureToggleData, MeasurementUnits, Region } from '@hcworkspace/data-models/estimate-models';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
@@ -29,7 +29,7 @@ export class EstimatesStateService extends StateService {
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   estimateWbsReferenceTrees$?: Observable<WbsReferenceData[]>;
   selectedProjectId$: Observable<string>;
-  defaultMeasurementUnits$: Observable<string>;
+  defaultMeasurementUnits$: Observable<MeasurementUnits>;
 
   constructor(
     licenseFacade: LicenseFacade,

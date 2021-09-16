@@ -100,14 +100,12 @@ export class ApplicationSettingsEffects {
   );
 
   @Effect()
-  UpdateDefaultMeasurementUnits$ = this.actions$.pipe(
-    ofType(AppSettingsActionTypes.SetDefaultMeasurementUnits),
-    withLatestFrom(this.applicationSettingsFacade.companySettings$),
-    switchMap(([action, companySettings]) => {
-      companySettings.estimationSettings.defaultMeasurementUnits = action['payload'];
-      return this.companySettingsService.saveCompanySettings(companySettings).pipe(
+  updateWbsForest$ = this.actions$.pipe(
+    ofType<SaveCompanyWbsForest>(AppSettingsActionTypes.SaveCompanyWbsForest),
+    exhaustMap((action) => {
+      return this.companySettingsService.saveCompanySettings(action.payload).pipe(
         map((settings) => {
-          return new SaveDefaultMeasurementUnitsSuccess(settings);
+          return new SaveCompanyWbsForestSuccess(settings);
         }),
         catchError((error) => {
           this.handleError('Set Wbs Forest Success', error);
@@ -118,15 +116,17 @@ export class ApplicationSettingsEffects {
   );
 
   @Effect()
-  updateWbsForest$ = this.actions$.pipe(
-    ofType<SaveCompanyWbsForest>(AppSettingsActionTypes.SaveCompanyWbsForest),
-    exhaustMap((action) => {
-      return this.companySettingsService.saveCompanySettings(action.payload).pipe(
+  updateDefaultMeasurementUnits$ = this.actions$.pipe(
+    ofType(AppSettingsActionTypes.SetDefaultMeasurementUnits),
+    withLatestFrom(this.applicationSettingsFacade.companySettings$),
+    switchMap(([action, companySettings]) => {
+      companySettings.estimationSettings.defaultMeasurementUnits = action['payload'];
+      return this.companySettingsService.saveCompanySettings(companySettings).pipe(
         map((settings) => {
-          return new SaveCompanyWbsForestSuccess(settings);
+          return new SaveDefaultMeasurementUnitsSuccess(settings);
         }),
         catchError((error) => {
-          this.handleError('Set Wbs Forest Success', error);
+          this.handleError('Set Default Measurement Units Success', error);
           return of(new ApplicationSettingsError(error));
         })
       );
