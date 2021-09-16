@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { NewestimateComponent } from './newestimate.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of, EMPTY } from 'rxjs';
@@ -103,7 +103,7 @@ describe('NewestimateComponent', () => {
     expect(component.selectedProjectId).toBe("123456");
   });
 
-  it('should validate CallBack EstimateId Not Taken', async(() => {
+  it('should validate CallBack EstimateId Not Taken', waitForAsync(() => {
     const est: Estimate = {
       id: 'abc',
       name: 'string',
@@ -146,7 +146,7 @@ describe('NewestimateComponent', () => {
     expect(callbackResult).toBeTruthy();
   }));
 
-  it('should return false if CallBack EstimateId is Not Taken', async(() => {
+  it('should return false if CallBack EstimateId is Not Taken', waitForAsync(() => {
 
     const estimate: Estimate = {
       id: 'abc',
@@ -183,7 +183,7 @@ describe('NewestimateComponent', () => {
     expect(callbackResult).toBe(false);
   }));
 
-  it('should validate CallBack Estimate name Not Taken', async(() => {
+  it('should validate CallBack Estimate name Not Taken', waitForAsync(() => {
     const est: Estimate = {
       id: 'abc',
       name: 'def',
@@ -226,7 +226,7 @@ describe('NewestimateComponent', () => {
     expect(callbackResult).toBeTruthy();
   }));
 
-  it('should return false if CallBack Estimate Name is Not Taken', async(() => {
+  it('should return false if CallBack Estimate Name is Not Taken', waitForAsync(() => {
 
     const estimate: Estimate = {
       id: 'abc',
@@ -263,7 +263,7 @@ describe('NewestimateComponent', () => {
     expect(callbackResult).toBe(false);
   }));
 
-  it('should validate CallBack Estimate date is in range when adding a newestimate', async(() => {
+  it('should validate CallBack Estimate date is in range when adding a newestimate', waitForAsync(() => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
 
@@ -312,7 +312,7 @@ describe('NewestimateComponent', () => {
     expect(callbackResult).toBeTruthy();
   }));
 
-  it('should validate CallBack Estimate date is in range when editing an estimate', async(() => {
+  it('should validate CallBack Estimate date is in range when editing an estimate', waitForAsync(() => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
 
@@ -366,7 +366,7 @@ describe('NewestimateComponent', () => {
     expect(callbackResult).toBeTruthy();
   }));
 
-  it('should validate CallBack Estimate date is outside range when editing or creating a new estimate', async(() => {
+  it('should validate CallBack Estimate date is outside range when editing or creating a new estimate', waitForAsync(() => {
     const mindate = new Date();
     mindate.setHours(0, 0, 0, 0); // last midnight
 

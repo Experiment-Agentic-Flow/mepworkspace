@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FinallaborComponent } from './finallabor.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -17,7 +17,7 @@ describe('FinallaborComponent', () => {
     @Input() isV2Estimate:boolean;
   }
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, HttpClientTestingModule],
       declarations: [ FinallaborComponent, FinallaborcalculatorMockComponent ]

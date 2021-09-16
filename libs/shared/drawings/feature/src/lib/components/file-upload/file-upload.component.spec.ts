@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FileUploadComponent } from './file-upload.component';
 import { Component, Input, Output, EventEmitter } from '@angular/core';
@@ -33,7 +33,7 @@ describe('UploadComponent', () => {
   let fixture: ComponentFixture<FileUploadComponent>;
   let dxUploadStub: DevExtremeFileUploaderStubComponent;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [FileUploadComponent, DevExtremeFileUploaderStubComponent],

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { SendQuoteComponent } from './send-quote.component';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
@@ -83,7 +83,7 @@ describe('SendQuoteComponent', () => {
     saveContact(contact) {},
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [
         SendQuoteComponent,

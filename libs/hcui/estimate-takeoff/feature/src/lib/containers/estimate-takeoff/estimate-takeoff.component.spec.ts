@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -19,7 +19,7 @@ describe('EstimateTakeoffComponent', () => {
   let component: EstimateTakeoffComponent;
   let fixture: ComponentFixture<EstimateTakeoffComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const estimateTakeoffFacadeStub = {
       isAddTakeoffItemSliderOpened$: of(false),
     };
