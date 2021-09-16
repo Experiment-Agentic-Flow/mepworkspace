@@ -704,6 +704,7 @@ describe('ManageEstimateComponent', () => {
           const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
           fixture.detectChanges();
 
+          component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
           component.estimateViewModel = new EstimateViewModel('estimator');
           component.currentStatus = { type: 'draft', name: 'Draft' };
           component.isNewEstimate = testData.isNewEstimate;

@@ -470,6 +470,55 @@ describe('EstimateGridComponent', () => {
       });
     });
 
+    it('editEstimate should set isCreateEstimatePopUpVisible to true, isNewEstimate to false and bind estimateViewModel to selected grid row', () => {
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
+      const testFixture = TestBed.createComponent(EstimateGridComponent);
+      const component = testFixture.componentInstance;
+      component.user = 'EstimatorName';
+      component.isNewEstimate = true;
+      let expectedViewModel = new EstimateViewModel(component.user);
+      expectedViewModel = {
+        ...expectedViewModel,
+        id: 'abcd',
+        name: 'ekp1',
+        isDeleted: false,
+        projectId: '',
+        estimateid: 'id1',
+        dueDate: null,
+        createdDate: null,
+        firstDrawingThumbUri: 'string',
+        measurementSystem: null,
+        priceUpdateAvailable: false,
+        datePriceUpdateAvailable: new Date(),
+        physicalDrawings: [],
+        currency: Currency.USD,
+        mcaaLaborChosen: false,
+        region: 'US',
+        industry: DiscriminatorIndustry.Mechanical,
+        status: 'Draft',
+      };
+
+      testFixture.detectChanges();
+
+      const selectedRows = { selectedRowsData: [expectedViewModel] };
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getRowIndexByKey: (key: string) => 1,
+          getSelectedRowsData: () => [expectedViewModel],
+        },
+      };
+      component.gridOptions.onSelectionChanged(selectedRows);
+
+      component.editEstimate();
+
+      expect(component.isCreateEstimatePopUpVisible).toBeTruthy();
+      expect(component.isNewEstimate).toBeFalsy();
+      expect(component.estimateViewModel).toEqual(expectedViewModel);
+    });
+
     it('should call createEstimate when create button is clicked', () => {
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
