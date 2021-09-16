@@ -58,6 +58,7 @@
       "all": "All",
       "hasAnnotations": "Has Annotations"
     },
-    "hasAnnotationsTitle": "This drawing contains takeoff annotations"
+    "hasAnnotationsTitle": "This drawing contains takeoff annotations",
+    "setScale": "Set Scale"
   }
 }

@@ -21,6 +21,7 @@ export class NewDrawingListComponent implements OnInit {
   alive = true;
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
+  drawings: Drawing[];
   newDrawingName: string;
   oldDrawingName: string;
   scalesData: Array<Scale> = [];
@@ -64,6 +65,7 @@ export class NewDrawingListComponent implements OnInit {
         this.drawingsFacade.getDrawingsWithAnnotations(allDrawings[0].estimateId);
       }
       this.gridOptions.dataSource = allDrawings;
+      this.drawings = allDrawings;
        allDrawings.find((item) =>{
         if(!item.scale){
           item.scaleId = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
@@ -140,7 +142,7 @@ export class NewDrawingListComponent implements OnInit {
           location: 'after',
           template: 'commonButtonAction',
           disableItem$: this.disableScaleMenu$,
-          tooltipText: 'Set scale for multiple drawings',
+          tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.setScale'),
           templateCssClass: 't-input-icon t-input-icon-new ticons ticons-scale action-icon',
           itemClicked: (e) => console.log(e),
         },
@@ -167,7 +169,7 @@ export class NewDrawingListComponent implements OnInit {
       const selectedScale = this.scalesData.find((item) => item.id === event.newData[updatePropertyName]);
       this.drawingsFacade.editDrawingScale(event.key, selectedScale, event.oldData[updatePropertyName]);
       const previousValue = this.scalesData.find((item) => item.id === event.oldData[updatePropertyName]);
-      const previousScale = event.key['scale'] == null ? selectedScale : previousValue;
+      const previousScale = previousValue || selectedScale;
       this.updateAnnotations(selectedScale, previousScale, event.key);
     } else if (updatePropertyName === 'status') {
       this.drawingsFacade.editDrawingStatus(event.key, event.newData[updatePropertyName], event.oldData[updatePropertyName]);
@@ -182,10 +184,10 @@ export class NewDrawingListComponent implements OnInit {
     }
   };
 
-  updateAnnotations(newScale, oldScale, activeDrawing) {
+  updateAnnotations(newScale, oldScale, activeDrawingId) {
     const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
-    this.updateAnnotationsForScaleChange(activeDrawing?.id, scaleMultiplier);
-    this.updateEstimateItemsForScaleChange(activeDrawing?.id,scaleMultiplier);
+    this.updateAnnotationsForScaleChange(activeDrawingId, scaleMultiplier);
+    this.updateEstimateItemsForScaleChange(activeDrawingId, scaleMultiplier);
   }
 
   updateAnnotationsForScaleChange(drawingId, scaleMultiplier) {
@@ -305,6 +307,17 @@ export class NewDrawingListComponent implements OnInit {
 
     const grid = this.mepGrid.dxGrid.instance;
     const selectedDrawingIds = grid.getSelectedRowKeys();
+    const selectedScaleObj = this.scalesData.find(x => x.id === scaleId);
+
+    if(selectedDrawingIds.length && selectedScaleObj){
+      selectedDrawingIds.map(drawingId => {
+        const oldScale = this.drawings.find(d => d.id === drawingId)?.scale
+        this.drawingsFacade.editDrawingScale(drawingId, selectedScaleObj,null);
+        this.updateAnnotations(selectedScaleObj, oldScale, drawingId);
+      })
+    }
+
+
     console.log(scaleId, selectedDrawingIds);
 
   }
