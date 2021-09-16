@@ -118,7 +118,7 @@ describe('SettingsMenuComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should log out', fakeAsync(() => {
+  it('logout() should call mepAuthenticateFacade logout', fakeAsync(() => {
     fixture = TestBed.createComponent(SettingsMenuComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -134,7 +134,7 @@ describe('SettingsMenuComponent', () => {
     expect(logoutSpy).toHaveBeenCalled();
   }));
 
-  it('should not call log out', fakeAsync(() => {
+  it('logout() should not call log out when confirmLogout is undefined', fakeAsync(() => {
     fixture = TestBed.createComponent(SettingsMenuComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
