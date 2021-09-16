@@ -1,6 +1,6 @@
 import { Directive, Input } from "@angular/core";
 import { ManageDrawingsComponent } from "./manage-drawings.component";
-import { TestBed, async, fakeAsync, flush } from "@angular/core/testing";
+import { TestBed, waitForAsync, fakeAsync, flush } from "@angular/core/testing";
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { StateService } from "../../application-services/state.service";
 import { of, ReplaySubject } from "rxjs";
@@ -17,7 +17,7 @@ describe('ManageDrawingComponent', () => {
     @Input() mepBusySize;
   }
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

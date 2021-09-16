@@ -1,4 +1,4 @@
-import { TestBed, async } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { UserResolverService } from './user-resolver.service';
 import { StateService } from '../application-services/state.service';
@@ -8,7 +8,7 @@ describe('UserResolverService', () => {
     userName$: of('smokey')
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [],
       declarations: [],
