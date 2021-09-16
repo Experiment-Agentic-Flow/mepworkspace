@@ -1,0 +1,28 @@
+import { ModuleWithProviders, NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import * as fromDistributorManagement from './+state/distributor-management.reducer';
+import { DistributorManagementEffects } from './+state/distributor-management.effects';
+import { DistributorManagementFacade } from './+state/distributor-management.facade';
+import { DistributorManagementConfig } from './config/distributorManagementConfig';
+
+@NgModule({
+  imports: [
+    CommonModule,
+    StoreModule.forFeature(
+      fromDistributorManagement.DISTRIBUTOR_MANAGEMENT_FEATURE_KEY,
+      fromDistributorManagement.reducer
+    ),
+    EffectsModule.forFeature([DistributorManagementEffects]),
+  ],
+  providers: [DistributorManagementFacade],
+})
+export class SharedDistributorManagementDataAccessModule {
+  static forRoot(config: DistributorManagementConfig): ModuleWithProviders<SharedDistributorManagementDataAccessModule> {
+    return {
+      ngModule: SharedDistributorManagementDataAccessModule,
+      providers: [{ provide: DistributorManagementConfig, useValue: config }]
+    };
+  }
+}

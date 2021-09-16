@@ -2,7 +2,7 @@ import { Product, LocalesRecord } from '@hcworkspace/data-models/estimate-models
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  applicationId: "mep",
+  applicationId: 'mep',
   production: true,
   type: 'prod',
   showToasts: true,
@@ -33,7 +33,7 @@ export const environment: IEnvironment = {
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
+    <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] },
   ],
   trimbleConnectEnvironment: 'prod',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
@@ -52,7 +52,7 @@ export const environment: IEnvironment = {
     polygonWorkspaceTool: false,
     manualCountTool: false,
     lengthTool: false,
-    styles: false
+    styles: false,
   },
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
@@ -60,13 +60,13 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
-  azureSignalRConnectionInfoURI: "", // no prod url yet
+  azureSignalRConnectionInfoURI: '', // no prod url yet
   closeoutURI: 'https://services.trimbleplatform.com/closeouts',
   connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://services.trimbleplatform.com/estimates/consumer',
   contactsURI: 'https://services.trimbleplatform.com/contacts/contact',
-  drawingConvertServerlessURI: "", // no prod url yet
+  drawingConvertServerlessURI: '', // no prod url yet
   drawingConvertURI: 'https://services.trimbleplatform.com/conversions',
   drawingScalesURI: 'https://services.trimbleplatform.com/canvasutilities',
   drawingsURI: 'https://services.trimbleplatform.com/drawings',
@@ -100,6 +100,8 @@ export const environment: IEnvironment = {
   toolsURI: '',
   topazAssemblyURI: 'https://prod-topaz.trimbleplatform.net',
   topazURI: 'https://prod-topaz.trimbleplatform.net/consumer/v3',
-  trimbleEcom: 'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com',
+  trimbleEcom:
+    'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com',
   wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata',
+  distributorManagementURI: 'http://dev-topaz.mepdevelopment.net/distributors',
 };
