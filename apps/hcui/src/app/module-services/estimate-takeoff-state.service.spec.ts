@@ -9,6 +9,7 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { Currency } from '@ngneat/transloco-locale';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{};
@@ -204,6 +205,19 @@ describe('EstimateTakeoffStateService', () => {
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
     service.lastUsedNode$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expected);
+  });
+
+  it('should set currencySymbol$ with thecurrency from EstimatesFacade', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    const expected: Currency = "narrow";
+    spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of(expected));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.alive = true;
+    const result = [];
+    service.currencySymbol$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expected);
   });
