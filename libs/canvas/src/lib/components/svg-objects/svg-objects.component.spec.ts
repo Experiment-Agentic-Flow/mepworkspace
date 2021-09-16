@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SvgObjectsComponent } from './svg-objects.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
@@ -12,7 +12,7 @@ describe('SvgObjectsComponent', () => {
   let component: SvgObjectsComponent;
   let fixture: ComponentFixture<SvgObjectsComponent>;  
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
 
     const logsFacade: LogsFacade = <any> {
       get allLogs$() {return;},

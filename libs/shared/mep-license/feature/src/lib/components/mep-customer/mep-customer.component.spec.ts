@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { MepCustomerComponent } from './mep-customer.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';

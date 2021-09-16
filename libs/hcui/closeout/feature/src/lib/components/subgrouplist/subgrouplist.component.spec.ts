@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SubgrouplistComponent } from './subgrouplist.component';
 import { MockComponent } from 'ng-mocks';
@@ -77,7 +77,7 @@ describe('SubgrouplistComponent', () => {
     NewName: "New Name"
   }
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule],
       providers: [
