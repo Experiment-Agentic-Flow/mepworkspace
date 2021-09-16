@@ -29,10 +29,10 @@ export function mepAuthenticateReducer(
       return result;
     }
 
-    case MepAuthenticateActions.MepAuthenticateActionTypes.TokenRefresh: { 
+    case MepAuthenticateActions.MepAuthenticateActionTypes.TokenRefreshSuccess: {
       const result = {
         ...state,
-        token: action.payload,
+        token: action.payload.refreshedToken,
       };
       return result;
     }

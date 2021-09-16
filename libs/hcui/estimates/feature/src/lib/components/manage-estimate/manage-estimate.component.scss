@@ -6,7 +6,7 @@
 }
 .close-icon-holder {
   height: 34px;
-  font-size: 20px;
+  font-size: $font-size-large;
   display: flex;
   align-items: center;
   padding: 0 10px;
@@ -20,10 +20,45 @@
   margin: 8px 16px 0 16px;
 
   & .theme-input-label {
-    margin-bottom: 4px;
+    margin-bottom: $spacing-01;
   }
 
   #measurementUnitsLabel {
     margin-bottom: 0;
   }
+}
+.theme-input {
+  padding-right: 24px;
+}
+
+::ng-deep #estimatePopupContent {
+  .ng-select .ng-select-container .ng-placeholder {
+    font-style: $font-style-italic;
+    color: $col_gray_5;
+    font-size: 13px;
+  }
+
+  .ng-select .ng-select-container .ng-value {
+    font-size: 13px;
+  }
+
+  .ng-dropdown-panel .ng-dropdown-panel-items .ng-option {
+    font-size: 13px;
+  }
+
+  .ng-select.ng-invalid > .ng-select-container {
+    border-bottom-color: $col_red;
+    border-bottom-width: 2px;
+  }
+
+  .content-language-label {
+    font-size: $font-size-regular;
+    font-weight: bold;
+    line-height: 21px;
+    color: $col_trimble_gray;
+  }
+}
+
+.mcaa-link {
+  text-decoration: underline;
 }

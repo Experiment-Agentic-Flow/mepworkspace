@@ -1,6 +1,6 @@
 import { Store } from 'node_modules/@ngrx/store';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { EstimateListComponent } from './estimate-list.component';
 import { of } from 'rxjs';
@@ -51,7 +51,7 @@ describe('ViewComponent', () => {
   let component: EstimateListComponent;
   let fixture: ComponentFixture<EstimateListComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
 
     const logsFacade: LogsFacade = <any>{
       get allLogs$() { return; },
@@ -89,7 +89,6 @@ describe('ViewComponent', () => {
 
     const stateServiceStub: StateService = <any>{
       get featureScheduleItems$() { return of(true) },
-      get featureWBS$() { return of(false) },
       get featureNewEstimates$() {return of(false)},
       get featureProjects$() {return of(false)},
       selectedProjectId$: of(""),
@@ -271,10 +270,9 @@ describe('ViewComponent', () => {
     expect(component.isPopupCreated).toBeTruthy();
   });
 
-  it('should call resetLastUserWbsNode() when onEstimateDuplicate() is called if featureWbs is true', () => {
+  it('should call resetLastUserWbsNode() when onEstimateDuplicate() is called', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
-    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
 
     const estimate = <any>{ duplicate: true, originalId: '12', user: 'user' };
     const testFixture = TestBed.createComponent(EstimateListComponent);
@@ -285,22 +283,9 @@ describe('ViewComponent', () => {
     expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should not call resetLastUserWbsNode() when onEstimateDuplicate() is called if featureWbs is false', () => {
+  it('should call resetLastUserWbsNode() when selectEstimate() is called', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
-    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
-
-    const estimate = <any>{ duplicate: true, originalId: '12', user: 'user' };
-
-    component.onEstimateDuplicate(estimate);
-
-    expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(0);
-  });
-
-  it('should call resetLastUserWbsNode() when selectEstimate() is called if featureWbs is true', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
-    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
     const testFixture = TestBed.createComponent(EstimateListComponent);
     const subject = testFixture.componentInstance;
     testFixture.detectChanges();
@@ -309,34 +294,15 @@ describe('ViewComponent', () => {
     expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should not call resetLastUserWbsNode() when selectEstimate() is called if featureWbs is false', () => {
+  it('should call resetLastUserWbsNode() when createEstimate() is called', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
-    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
-
-    component.selectEstimate('1');
-    expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(0);
-  });
-
-  it('should call resetLastUserWbsNode() when createEstimate() is called if featureWbs is true', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
-    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
     const testFixture = TestBed.createComponent(EstimateListComponent);
     const subject = testFixture.componentInstance;
     testFixture.detectChanges();
 
     subject.createEstimate();
     expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('should not call resetLastUserWbsNode() when createEstimate() is called if featureWbs is false', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
-    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
-
-    component.createEstimate();
-    expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(0);
   });
 
   it('should set popup visible and popupVisibleEdit to false when onEstimateSaveCanceled() is called', () => {

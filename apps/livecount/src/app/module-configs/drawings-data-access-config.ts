@@ -8,4 +8,5 @@ export const drawingsConfig: DrawingsDataAccessConfig = {
   drawingsConvertURI: environment.drawingConvertURI,
   drawingsConvertServerlessURI: 'NOT_IMPLEMENTED_drawingsConvertServerlessURI',
   drawingScalesURI: environment.drawingScalesURI,
+  annotationsURI: environment.annotationsURI
 };

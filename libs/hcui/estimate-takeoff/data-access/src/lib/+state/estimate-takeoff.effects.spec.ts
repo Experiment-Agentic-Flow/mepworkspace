@@ -519,8 +519,8 @@ describe('EstimateTakeoffEffects', () => {
   });
 
   describe('saveLineItem$', () => {
-    it('should dispatch cacheLineItemToCreate action when featureWbs is true', () => {
-      actions$.next(EstimateTakeoffActions.saveLineItem({ node: <any>{}, estimateItem: <any>{}, featureWbs: true }));
+    it('should dispatch cacheLineItemToCreate action', () => {
+      actions$.next(EstimateTakeoffActions.saveLineItem({ node: <any>{}, estimateItem: <any>{} }));
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
@@ -528,17 +528,6 @@ describe('EstimateTakeoffEffects', () => {
       effect.saveLineItem$.subscribe((result) => emits.push(result));
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.cacheLineItemToCreate({ lineItem: <any>{}, node: <any>{} }));
-    });
-
-    it('should dispatch createLineItem action when featureWbs is false', () => {
-      actions$.next(EstimateTakeoffActions.saveLineItem({ node: <any>{}, estimateItem: <any>{}, featureWbs: false }));
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.saveLineItem$.subscribe((result) => emits.push(result));
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.createLineItem({ item: <any>{} }));
     });
   });
 });

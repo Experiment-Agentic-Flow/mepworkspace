@@ -28,6 +28,9 @@ export class AnnotationToolsHandler {
     if (tool.cancelRun) {
       canvas.on(Constants.EVENTS.cancelRun, this.createHandler(tool, 'cancelRun'));
     }
+    if (tool.undoInRun) {
+      canvas.on(Constants.EVENTS.undoInRun, this.createHandler(tool, 'undoInRun'));
+    }
     if (tool.onObjectModified) {
       canvas.on('object:modified', this.createHandler(tool, 'onObjectModified'));
     }

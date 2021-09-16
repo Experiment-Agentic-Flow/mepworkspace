@@ -25,14 +25,14 @@ import ConnectedLineTool from './connected-line';
 
 describe('ConnectedLineTool', () => {
   let connectedLineTool: ConnectedLineTool;
-  let cursorEventProcesor: CursorEventsProcessor;
+  let cursorEventsProcessor: CursorEventsProcessor;
   let spyResults: any;
 
   beforeEach(() => {
-    cursorEventProcesor = MockService(CursorEventsProcessor);
-    spyOnAllFunctions(cursorEventProcesor);
+    cursorEventsProcessor = MockService(CursorEventsProcessor);
+    spyOnAllFunctions(cursorEventsProcessor);
 
-    connectedLineTool = new ConnectedLineTool(cursorEventProcesor);
+    connectedLineTool = new ConnectedLineTool(cursorEventsProcessor);
 
     spyResults = {
       ActiveCanvas: {
@@ -771,7 +771,7 @@ describe('ConnectedLineTool', () => {
     beforeEach(() => {
       spyOn(connectedLineTool, 'cancelRun');
       spyOn(connectedLineTool, 'endRun');
-      spyOn(connectedLineTool, 'undo');
+      spyOn(connectedLineTool, 'undoInRun');
     });
 
     it('should end run if key is Enter', () => {
@@ -799,7 +799,7 @@ describe('ConnectedLineTool', () => {
     it('should cancel run if key is Escape', () => {
       connectedLineTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
       expect(connectedLineTool.cancelRun).toHaveBeenCalledWith(false);
-      expect(connectedLineTool.undo).not.toHaveBeenCalled();
+      expect(connectedLineTool.undoInRun).not.toHaveBeenCalled();
     });
 
     it('should undo run if key is Escape and are annotations in progress', () => {
@@ -808,7 +808,7 @@ describe('ConnectedLineTool', () => {
       connectedLineTool.onMouseUp({ e: event });
       connectedLineTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
 
-      expect(connectedLineTool.undo).toHaveBeenCalled();
+      expect(connectedLineTool.undoInRun).toHaveBeenCalled();
       expect(connectedLineTool.cancelRun).not.toHaveBeenCalled();
     });
 
@@ -1057,12 +1057,12 @@ describe('ConnectedLineTool', () => {
 
       const addCanvasArgs = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
       const lastCircle = addCanvasArgs[2];
-      const lineInProgres = addCanvasArgs[3];
+      const lineInProgress = addCanvasArgs[3];
 
-      connectedLineTool.undo();
+      connectedLineTool.undoInRun();
 
       const removeArgs = (ObjectUtils.destroy as jasmine.Spy).calls.all().map((call) => call.args[0]);
-      expect(removeArgs[0]).toEqual(lineInProgres);
+      expect(removeArgs[0]).toEqual(lineInProgress);
       expect(removeArgs[1]).toEqual(lastCircle);
 
       expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
@@ -1073,7 +1073,7 @@ describe('ConnectedLineTool', () => {
         data: { currentRun: [{ id: 'serialized_object_Id' }] },
       });
 
-      expect(cursorEventProcesor.getLastCanvasPointer).toHaveBeenCalled();
+      expect(cursorEventsProcessor.getMostRecentPointer).toHaveBeenCalled();
     });
 
     it('should remove last line and circle and set the latest saved line as line in progres', () => {
@@ -1084,19 +1084,19 @@ describe('ConnectedLineTool', () => {
       const addCanvasArgs = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
       const latestSavedLine = addCanvasArgs[3];
       const lastCircle = addCanvasArgs[4];
-      const lineInProgres = addCanvasArgs[5];
+      const lineInProgress = addCanvasArgs[5];
 
-      connectedLineTool.undo();
+      connectedLineTool.undoInRun();
 
       const removeArgs = (ObjectUtils.destroy as jasmine.Spy).calls.all().map((call) => call.args[0]);
-      expect(removeArgs[0]).toEqual(lineInProgres);
+      expect(removeArgs[0]).toEqual(lineInProgress);
       expect(removeArgs[1]).toEqual(lastCircle);
 
       expect(ActiveRun.run).not.toContain(latestSavedLine);
 
       expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
 
-      expect(cursorEventProcesor.getLastCanvasPointer).toHaveBeenCalled();
+      expect(cursorEventsProcessor.getMostRecentPointer).toHaveBeenCalled();
     });
 
     it('should cancel if is draw less than 1 line', () => {
@@ -1104,11 +1104,11 @@ describe('ConnectedLineTool', () => {
 
       connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
 
-      connectedLineTool.undo();
+      connectedLineTool.undoInRun();
 
       expect(connectedLineTool.cancelRun).toHaveBeenCalled();
       expect(ObjectUtils.destroy).not.toHaveBeenCalled();
-      expect(cursorEventProcesor.getLastCanvasPointer).not.toHaveBeenCalled();
+      expect(cursorEventsProcessor.getMostRecentPointer).not.toHaveBeenCalled();
     });
   });
 });

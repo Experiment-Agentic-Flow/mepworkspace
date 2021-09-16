@@ -1,11 +1,11 @@
 import { ActivatedRouteSnapshot, Resolve, RouterStateSnapshot } from '@angular/router';
 import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
-import { filter, switchMap, take, withLatestFrom, switchMapTo } from 'rxjs/operators';
-import { Observable, merge, throwError, of } from 'rxjs';
+import { filter, switchMap, take, switchMapTo } from 'rxjs/operators';
+import { Observable, merge, throwError, combineLatest } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Tier } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
@@ -14,39 +14,37 @@ export class WbsNodesResolverService implements Resolve<boolean> {
   constructor(private stateService: StateService, private actions$: Actions) {}
 
   resolve(_route: ActivatedRouteSnapshot, _state: RouterStateSnapshot): Observable<boolean> {
-    this.stateService.featureWBS$
+    combineLatest([this.stateService.estimateReferenceTrees$, this.stateService.customerForest$])
       .pipe(
-        filter((isWbsFeature) => isWbsFeature),
-        withLatestFrom(this.stateService.regionIndustryReferenceTree$, this.stateService.customerForest$),
-        take(1)
+        take(1),
+        filter(
+          ([estimateReferenceTrees, customerForest]) => estimateReferenceTrees?.length > 0 && customerForest != null
+        )
       )
-      .subscribe(([_, regionIndustryReferenceTree, customerForest]) => {
+      .subscribe(([estimateTrees, customerForest]) => {
         const treeInformationList: { forestId: string; treeId: string; deletedNodes: boolean }[] = [];
-        if (regionIndustryReferenceTree != null && customerForest != null) {
+        estimateTrees.map((estimateTree) => {
           treeInformationList.push({
             forestId: customerForest,
-            treeId: regionIndustryReferenceTree.treeId,
+            treeId: estimateTree.treeId,
             deletedNodes: true,
           });
-        }
-        if (
-          (regionIndustryReferenceTree.region === 'US' || regionIndustryReferenceTree.region === 'CA') &&
-          regionIndustryReferenceTree.industry === DiscriminatorIndustry.Mechanical
-        ) {
-          treeInformationList.push({
-            forestId: regionIndustryReferenceTree.forestId,
-            treeId: regionIndustryReferenceTree.treeId,
-            deletedNodes: false,
-          });
-        }
+
+          //add the default treeInformation only for the customers with Tier Base
+          if (
+            estimateTree.tier === Tier.Base &&
+            (estimateTree.region === 'US' || estimateTree.region === 'CA') &&
+            estimateTree.industry === DiscriminatorIndustry.Mechanical
+          ) {
+            treeInformationList.push({
+              forestId: estimateTree.forestId,
+              treeId: estimateTree.treeId,
+              deletedNodes: false,
+            });
+          }
+        });
         return this.stateService.loadNodes(treeInformationList);
       });
-
-    const wbsFeatureFlagNotRequired$ = this.stateService.featureWBS$.pipe(
-      filter((isWbsFeature) => !isWbsFeature),
-      take(1),
-      switchMap((isWbsFeature) => of(!isWbsFeature))
-    );
 
     const success$ = this.actions$.pipe(
       ofType(WbsActions.loadNodesSuccess),
@@ -59,6 +57,6 @@ export class WbsNodesResolverService implements Resolve<boolean> {
       switchMap((error) => throwError(error))
     );
 
-    return merge(wbsFeatureFlagNotRequired$, success$, error$).pipe(take(1));
+    return merge(success$, error$).pipe(take(1));
   }
 }

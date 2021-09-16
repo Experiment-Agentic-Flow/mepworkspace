@@ -21,7 +21,7 @@ form {
   label {
     color: $col_gray_6;
     font-size: 10px;
-    margin-bottom: $space / 2;
+    margin-bottom: $space * 0.5;
   }
 
   & .form-row {

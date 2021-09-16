@@ -1,8 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { HcuiOldTakeoffDataAccessModule } from './hcui-old-takeoff-data-access-.module';
 
 describe('HcuiOldTakeoffDataAccessModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [HcuiOldTakeoffDataAccessModule]
     }).compileComponents();

@@ -1,4 +1,4 @@
-import { async, TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { waitForAsync, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { TakeoffTicksheetComponent } from './takeoff-ticksheet.component';
 import { LogsFacade } from '@hcworkspace/logger';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -95,7 +95,7 @@ describe('TakeoffTicksheetComponent', () => {
     pricePerUnit: ''
   }
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const contentDataFacadeStub = <any>{
       tsiItemCode$: EMPTY,
       fittingId$: EMPTY,

@@ -9,6 +9,7 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { Currency } from '@ngneat/transloco-locale';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{};
@@ -18,9 +19,6 @@ describe('EstimateTakeoffStateService', () => {
     },
   };
   const licenseFacadeStub = <any>{
-    get featureWBS$() {
-      return EMPTY;
-    },
     get featureProWBS$() {
       return of(false);
     },
@@ -65,11 +63,14 @@ describe('EstimateTakeoffStateService', () => {
     get deletedWbsNodes$() {
       return EMPTY;
     },
+    get allWbsReferenceData$() {
+      return EMPTY;
+    },
     getWbsReferenceData() {},
     setLastUsedNode() {},
     isManageWbsSliderOpened$: of(),
     toggleManageWbsSlider() {},
-    getWbsReferenceDataByTreeId() {}
+    loadNodes() {}
   };
 
   beforeEach(() =>
@@ -108,27 +109,31 @@ describe('EstimateTakeoffStateService', () => {
     })
   );
 
-  describe('regionIndustryReferenceTree$', () => {
-    it('should set regionIndustryReferenceTree$ with the object returned from wbsTreeList selector when featureWBS$ is true', () => {
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureWBS$').and.returnValue(of(true));
+  describe('estimateReferenceTrees$', () => {
+    it('should set estimateReferenceTrees$ with the object returned from wbsTreeList selector and allReferenceData', () => {
+      const wbsTrees = <WorkBreakdownTree[]>[
+        { id: 'treeId 1', name: 'WorkBreakdown', color: 'red' },
+        { id: 'treeId 2', name: 'WorkBreakdown2', color: 'blue' },
+      ];
 
       const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      spyOnProperty(estimateFacade, 'selectedEstimateRegion$').and.returnValue(of('UK'));
-      spyOnProperty(estimateFacade, 'selectedEstimateIndustry$').and.returnValue(of('Electrical'));
-      spyOnProperty(estimateFacade, 'wbsTreeList$').and.returnValue(of([<WorkBreakdownTree>{id: 'treeId', name: 'treeName'}]));
+      spyOnProperty(estimateFacade, 'wbsTreeList$').and.returnValue(of(wbsTrees));
 
-      const expectedReferenceTree = <WbsReferenceData>{ forestId: 'testForest', treeId: 'treeId', treeName: 'treeName', industry: 'Electrical', region: 'UK' };
+      const expectedWbsReferenceData = <WbsReferenceData[]>[
+        { treeId: 'treeId 1', treeName: 'WorkBreakdown', forestId: 'forestId' },
+        { treeId: 'treeId 2', treeName: 'WorkBreakdown 2', forestId: 'forestId' },
+      ];
+
+      const wbsReferenceData = [...expectedWbsReferenceData, { treeId: 'treeId 3', treeName: 'WorkBreakdown 3', forestId: 'forestId' }];
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      const getWbsReferenceDataByTreeIdSpy = spyOn(wbsFacade, 'getWbsReferenceDataByTreeId').and.returnValue(of(expectedReferenceTree));
+      spyOnProperty(wbsFacade, 'allWbsReferenceData$').and.returnValue(of(wbsReferenceData));
 
       const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
       const result = [];
-      service.regionIndustryReferenceTree$.subscribe((res) => result.push(res));
+      service.estimateReferenceTrees$.subscribe((res) => result.push(res));
 
-      expect(result[0]).toEqual(expectedReferenceTree);
-      expect(getWbsReferenceDataByTreeIdSpy).toHaveBeenCalledWith('treeId');
+      expect(result[0]).toEqual(expectedWbsReferenceData);
     });
   });
 
@@ -204,6 +209,19 @@ describe('EstimateTakeoffStateService', () => {
     expect(result[0]).toEqual(expected);
   });
 
+  it('should set currencySymbol$ with the currency from EstimatesFacade', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    const expected: Currency = "narrow";
+    spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of(expected));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.alive = true;
+    const result = [];
+    service.currencySymbol$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expected);
+  });
+
   it('should return isManageWbsSliderOpened$ from WbsFacade', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     wbsFacade.isManageWbsSliderOpened$ = of(true);
@@ -214,6 +232,22 @@ describe('EstimateTakeoffStateService', () => {
     subject.isManageWbsSliderOpened$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
+  });
+
+  it('loadNodes() should call WbsFacade loadNodes', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const loadNodesSpy = spyOn(wbsFacade, 'loadNodes');
+
+    const treesInformation = <any> {
+      forestId: 'forestId',
+      treeId: 'treeId',
+      deletedNodes: false
+    };
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.loadNodes(treesInformation);
+
+    expect(loadNodesSpy).toHaveBeenCalledWith(treesInformation);
   });
 
   it('should call toggleManageWbsSlider on the WbsFacade', () => {
@@ -334,5 +368,23 @@ describe('EstimateTakeoffStateService', () => {
     subject.isFeatureProWbsEnabled$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
+  });
+
+  it('estimateWbsReferenceTrees$ should return the estimate workBreakdown tree list from EstimatesFacade', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    const wbsTreeList: WorkBreakdownTree[] = [<WorkBreakdownTree>{
+      id: '1232-1312-3123-4587',
+      name: 'Work Breakdown',
+    }];
+    spyOnProperty(estimatesFacade, 'wbsTreeList$').and.returnValue(of(wbsTreeList));
+
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    let treesResult = [];
+    subject.estimateWbsReferenceTrees$.subscribe(result => treesResult = result);
+
+    expect(treesResult).toBeDefined();
+    expect(treesResult.length).toEqual(wbsTreeList.length);
+    expect(treesResult).toEqual(wbsTreeList);
   });
 });
