@@ -1,7 +1,7 @@
 import { async, TestBed, waitForAsync } from '@angular/core/testing';
 import { SharedDistributorManagementFeatureModule } from './shared-distributor-management-feature.module';
 
-describe('SharedContactsFeatureModule', () => {
+describe('SharedDistributorManagementFeatureModule', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({

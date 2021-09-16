@@ -1,28 +1,38 @@
 import { Injectable } from '@angular/core';
+import { catchError, map, switchMap } from 'rxjs/operators';
+import { of } from 'rxjs';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { fetch } from '@nrwl/angular';
 
-import * as fromDistributorManagement from './distributor-management.reducer';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+
 import * as DistributorManagementActions from './distributor-management.actions';
+import { Distributor } from '../models/distributor';
+import { DistributorManagementService } from '../distributor-management.service';
 
 @Injectable()
 export class DistributorManagementEffects {
-  loadDistributorManagement$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(DistributorManagementActions.loadDistributorManagement),
-      fetch({
-        run: (action) => {
-          // Your custom service 'load' logic goes here. For now just return a success action...
-          return DistributorManagementActions.loadDistributorManagementSuccess({ distributorManagement: [] });
-        },
+  constructor(
+    private actions$: Actions,
+    private distributorManagementService: DistributorManagementService,
+    private toastService: ToastService,
+    private translocoService: TranslocoService
+  ) {}
 
-        onError: (action, error) => {
-          console.error('Error', error);
-          return DistributorManagementActions.loadDistributorManagementFailure({ error });
-        },
-      })
+  loadMyDistributors$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorManagementActions.MyDistributorsActionTypes.LoadMyDistributors),
+      switchMap((_) =>
+        this.distributorManagementService.getMyDistributors().pipe(
+          map((myDistributors: Distributor[]) =>
+            DistributorManagementActions.loadMyDistributorsSuccess({ payload: myDistributors })
+          ),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('distributorManangement.failedLoadMyDistributors')); //!MW!: Need translation
+            return of(DistributorManagementActions.loadMyDistributorsFailure());
+          })
+        )
+      )
     )
   );
-
-  constructor(private actions$: Actions) {}
 }

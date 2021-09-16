@@ -1,14 +1,21 @@
 import { createAction, props } from '@ngrx/store';
-import { DistributorManagementEntity } from './distributor-management.models';
+import { Distributor } from '../models/distributor';
 
-export const loadDistributorManagement = createAction('[DistributorManagement] Load DistributorManagement');
+export enum MyDistributorsActionTypes {
+  LoadMyDistributors = '[DistributorManagement] Load MyDistributors',
+  LoadMyDistributorsSuccess = '[DistributorManagement] Load MyDistributors Success',
+  LoadMyDistributorsFailure = '[DistributorManagement] Load MyDistributors Failure',
+}
 
-export const loadDistributorManagementSuccess = createAction(
-  '[DistributorManagement] Load DistributorManagement Success',
-  props<{ distributorManagement: DistributorManagementEntity[] }>()
+export const loadMyDistributors = createAction(
+  MyDistributorsActionTypes.LoadMyDistributors
 );
 
-export const loadDistributorManagementFailure = createAction(
-  '[DistributorManagement] Load DistributorManagement Failure',
-  props<{ error: any }>()
+export const loadMyDistributorsSuccess = createAction(
+  MyDistributorsActionTypes.LoadMyDistributorsSuccess,
+  props<{ payload: Distributor[] }>()
+);
+
+export const loadMyDistributorsFailure = createAction(
+  MyDistributorsActionTypes.LoadMyDistributorsFailure,
 );

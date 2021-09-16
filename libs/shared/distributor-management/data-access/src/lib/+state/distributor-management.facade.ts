@@ -1,19 +1,17 @@
 import { Injectable } from '@angular/core';
+import { Store } from '@ngrx/store';
 
-import { select, Store, Action } from '@ngrx/store';
-
-import * as fromDistributorManagement from './distributor-management.reducer';
-import * as DistributorManagementSelectors from './distributor-management.selectors';
+import { DistributorManagementPartialState } from './distributor-management.reducer';
+import { myDistributorsQuery } from './distributor-management.selectors';
+import * as DistributorManagementActions from './distributor-management.actions';
 
 @Injectable()
 export class DistributorManagementFacade {
-  loaded$ = this.store.pipe(select(DistributorManagementSelectors.getDistributorManagementLoaded));
-  allDistributorManagement$ = this.store.pipe(select(DistributorManagementSelectors.getAllDistributorManagement));
-  selectedDistributorManagement$ = this.store.pipe(select(DistributorManagementSelectors.getSelected));
+  myDistributors$ = this.store.select(myDistributorsQuery.getMyDistributors);
 
-  constructor(private store: Store<fromDistributorManagement.DistributorManagementPartialState>) {}
+  constructor(private store: Store<DistributorManagementPartialState>) {}
 
-  dispatch(action: Action) {
-    this.store.dispatch(action);
+  loadMyDistributors() {
+    this.store.dispatch(DistributorManagementActions.loadMyDistributors());
   }
 }
