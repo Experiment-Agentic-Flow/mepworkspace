@@ -26,7 +26,6 @@ export class EstimatesStateService extends StateService {
   regionLocales: Record<Region, string>;
   companySettings$: Observable<CompanySettings>;
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
-  featureWBS$: Observable<boolean>;
   estimateWbsReferenceTrees$?: Observable<WbsReferenceData[]>;
   selectedProjectId$: Observable<string>;
 
@@ -47,7 +46,6 @@ export class EstimatesStateService extends StateService {
     this.featureProjects$ = licenseFacade.featureProjects$;
     this.isAuthenticated$ = mepAuthenticateFacade.isAuthenticated$;
     this.userName$ = mepAuthenticateFacade.userName$;
-    this.featureWBS$ = licenseFacade.featureWBS$;
     this.companySettings$ = appSettingsFacade.companySettings$;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
   }

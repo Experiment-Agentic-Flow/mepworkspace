@@ -8,13 +8,14 @@ import {
 } from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
 import { EMPTY, of, throwError } from 'rxjs';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { ClearButtonDirective } from '@hcworkspace/shared/ui';
 import { ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
 import { DrawingSelectComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
@@ -52,6 +53,7 @@ describe('TakeoffDuplicateItemComponent', () => {
           MockComponent(PricingLaborComponent),
           MockComponent(DxNumberBoxComponent),
           MockComponent(DrawingSelectComponent),
+          MockDirective(ClearButtonDirective),
           MockComponent(WorkBreakdownSelectionComponent),
           MockComponent(ManageWorkBreakdownsComponent),
         ],

@@ -34,6 +34,12 @@
         <mep-scales-settings></mep-scales-settings>
       </div>
     </div>
+
+    <div id="styles-settings" *ngIf="enableStylesFeature$ | async">
+      <div *dxTemplate="let tab of 'stylesList'">
+        <span>{{ t('canvasSettings.stylesSettings') }}</span>
+      </div>
+    </div>
   </dx-tab-panel>
 
 </div>

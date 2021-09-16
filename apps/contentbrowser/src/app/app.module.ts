@@ -57,7 +57,7 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
     { provide: ErrorHandler, useClass: ErrorHandlerService },
     { provide: 'msdsApiUrl', useValue: environment.apiUrl },
     { provide: 'trimbleIdentityUrl', useValue: environment.trimbleIdentityUrl },
-    { provide: 'topazV3ConsumerUrl', useValue: environment.topazV3ConsumerUrl },
+    { provide: 'topazV3ApiUrl', useValue: environment.topazV3ApiUrl },
     httpLoader,
     {
       provide: TRANSLOCO_CONFIG,

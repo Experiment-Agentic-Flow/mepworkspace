@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DupestimateComponent } from './dupestimate.component';
 import { DevextremeTestDoublesModule, DxiItemTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { of, EMPTY } from 'rxjs';
@@ -24,7 +24,7 @@ describe('DupestimateComponent', () => {
   let component: DupestimateComponent;
   let fixture: ComponentFixture<DupestimateComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const storeStub = {
       select() {
         return of();
@@ -137,7 +137,7 @@ describe('DupestimateComponent', () => {
     expect(component.duplicateComplete.emit).toHaveBeenCalled();
   });
 
-  it('should validate CallBack Estimate name Not Taken', async(() => {
+  it('should validate CallBack Estimate name Not Taken', waitForAsync(() => {
     const est: Estimate = {
       id: 'abc',
       name: 'def',
@@ -177,7 +177,7 @@ describe('DupestimateComponent', () => {
     expect(res).toBeTruthy();
   }));
 
-  it('should return false if CallBack Estimate name Not Taken', async(() => {
+  it('should return false if CallBack Estimate name Not Taken', waitForAsync(() => {
     const estimate: Estimate = {
       id: 'abc',
       name: 'ekp',
@@ -218,7 +218,7 @@ describe('DupestimateComponent', () => {
     expect(callbackResult).toBeFalsy();
   }));
 
-  it('should validate CallBack EstimateId Not Taken', async(() => {
+  it('should validate CallBack EstimateId Not Taken', waitForAsync(() => {
     const est: Estimate = {
       id: 'abc',
       name: 'string',
@@ -258,7 +258,7 @@ describe('DupestimateComponent', () => {
     expect(res).toBeTruthy();
   }));
 
-  it('should return false if CallBack Estimate id Not Taken', async(() => {
+  it('should return false if CallBack Estimate id Not Taken', waitForAsync(() => {
     const est: Estimate = {
       id: 'abc',
       name: 'ekp',
@@ -299,7 +299,7 @@ describe('DupestimateComponent', () => {
     expect(callbackResult).toBeFalsy();
   }));
 
-  it('should validate CallBack Estimate date is in range when duplicating an estimate', async(() => {
+  it('should validate CallBack Estimate date is in range when duplicating an estimate', waitForAsync(() => {
     const mindate = new Date();
     mindate.setHours(0, 0, 0, 0); // last midnight
 
@@ -316,7 +316,7 @@ describe('DupestimateComponent', () => {
     expect(callbackResult).toBeTruthy();
   }));
 
-  it('should validate CallBack Estimate date is outside range when duplicating an estimate', async(() => {
+  it('should validate CallBack Estimate date is outside range when duplicating an estimate', waitForAsync(() => {
     const mindate = new Date();
     mindate.setHours(0, 0, 0, 0); // last midnight
 

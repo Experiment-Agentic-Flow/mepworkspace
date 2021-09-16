@@ -100,7 +100,7 @@ describe('Estimates Selectors', () => {
         successOnEstimateTransfer: true,
         errorOnEstimateTransfer: false,
         isSpinnerVisible: false,
-        isEditSuccessfull: false,
+        isActionResultSuccessfull: false,
       },
     };
   });
@@ -378,8 +378,8 @@ describe('Estimates Selectors', () => {
       expect(result).toBe(false);
     });
 
-    it('getEditState() should return the editing status', () => {
-      const result = estimatesQuery.getEditState(storeState);
+    it('getActionResultState() should return the action result status', () => {
+      const result = estimatesQuery.getActionResultState(storeState);
 
       expect(result).toBe(false);
     });

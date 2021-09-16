@@ -2,11 +2,11 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { TeklamepSharedUtilsErrorConfigModule } from './teklamep-shared-utils-error-config.module';
 
 describe('TeklamepSharedUtilsErrorConfigModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [TeklamepSharedUtilsErrorConfigModule]
     }).compileComponents();

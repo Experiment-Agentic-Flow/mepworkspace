@@ -20,18 +20,7 @@ export class PolarUtils {
   ) {
     const pointer = canvas.getPointer(mouseEvent);
 
-    let x: number;
-    let y: number;
-    if (this.isPolarActive()) {
-      const points = Calculate.calculatePolarAngle(startX, startY, pointer.x, pointer.y);
-      x = points.x2;
-      y = points.y2;
-    } else {
-      x = pointer.x;
-      y = pointer.y;
-    }
-
-    return { x, y };
+    return this.getPolarCoords(pointer, startX, startY);
   }
 
   static getPolarCoords(pointer: { x: number; y: number }, startX: number, startY: number) {

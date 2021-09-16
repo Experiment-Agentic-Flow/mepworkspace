@@ -15,6 +15,7 @@ import { ClearButtonDirective } from './components/directives/clear-button.direc
 import { CustomDialogComponent } from './components/custom-dialog/custom-dialog.component';
 import { DialogModule } from '@ngneat/dialog';
 import { UniqueItemNameDirective } from './components/directives/unique-item-name.directive';
+import { EmailInputComponent } from './components/email-input/email-input.component';
 
 @NgModule({
   imports: [
@@ -37,7 +38,8 @@ import { UniqueItemNameDirective } from './components/directives/unique-item-nam
     ClearButtonDirective,
     AddressComponent,
     CustomDialogComponent,
-    UniqueItemNameDirective
+    UniqueItemNameDirective,
+    EmailInputComponent
   ],
   declarations: [
     NavigationBreadcrumbsComponent,
@@ -48,7 +50,8 @@ import { UniqueItemNameDirective } from './components/directives/unique-item-nam
     ClearButtonDirective,
     AddressComponent,
     CustomDialogComponent,
-    UniqueItemNameDirective
+    UniqueItemNameDirective,
+    EmailInputComponent
   ],
   entryComponents: [NavigationBreadcrumbsComponent, SelectionGroupingComponent],
 })

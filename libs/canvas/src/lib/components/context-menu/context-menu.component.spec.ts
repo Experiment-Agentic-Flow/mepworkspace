@@ -5,10 +5,10 @@ import {
   ContextInfo,
   ContextProcessor,
   CursorEventsProcessor,
+  KeyboardEventsHandler,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
 
 import { ContextMenuComponent } from './context-menu.component';
 
@@ -19,8 +19,8 @@ describe('ContextMenuComponent', () => {
   let canvasManager: CanvasManager;
   let contextProcessor: ContextProcessor;
   let cursorProcessor: CursorEventsProcessor;
+  let keyboardEventsHandler: KeyboardEventsHandler;
   let toolsService: ToolsService;
-  let stateService: StateService;
 
   beforeEach(() => {
     canvasManager = MockService(CanvasManager);
@@ -29,18 +29,10 @@ describe('ContextMenuComponent', () => {
     spyOnAllFunctions(contextProcessor);
     cursorProcessor = MockService(CursorEventsProcessor);
     spyOnAllFunctions(cursorProcessor);
+    keyboardEventsHandler = MockService(KeyboardEventsHandler);
+    spyOnAllFunctions(keyboardEventsHandler);
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
-    stateService = {
-      lcFeatures$: of(true),
-      enableCopyPasteAnnotations$: of(true),
-      enableDimensionTool$: of(true),
-      enableHighlighterTool$: of(true),
-      enableLengthTool$: of(true),
-      enableManualCountTool$: of(true),
-      enablePolygonWorkspaceTool$: of(true),
-      enableRectangularWorkspaceTool$: of(true),
-    };
 
     TestBed.configureTestingModule({
       declarations: [ContextMenuComponent],
@@ -59,12 +51,12 @@ describe('ContextMenuComponent', () => {
           useValue: cursorProcessor,
         },
         {
-          provide: ToolsService,
-          useValue: toolsService,
+          provide: KeyboardEventsHandler,
+          useValue: keyboardEventsHandler,
         },
         {
-          provide: StateService,
-          useValue: stateService,
+          provide: ToolsService,
+          useValue: toolsService,
         },
       ],
     }).compileComponents();
@@ -113,6 +105,19 @@ describe('ContextMenuComponent', () => {
           (cursorProcessor.onContextMenu as any).and.returnValue(contextInfo);
         });
 
+        it('should show undo item if run supports undo', () => {
+          (contextProcessor.canUndoInRun as any).and.returnValue(true);
+
+          component.onShowing(e);
+
+          const item = component.items.find((x) => x.id === 'undoInRunMenuItem');
+          expect(item).toBeDefined();
+          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.undoInRun');
+
+          item.callback();
+          expect(canvasManager.undoInRun).toHaveBeenCalledWith();
+        });
+
         it('should show commit item if run can be ended', () => {
           (contextProcessor.canEndRun as any).and.returnValue(true);
 
@@ -126,7 +131,7 @@ describe('ContextMenuComponent', () => {
           expect(canvasManager.endRun).toHaveBeenCalledWith(false);
         });
 
-        it('should show cancel item if run can be ended', () => {
+        it('should show cancel item if run can be canceled', () => {
           (contextProcessor.canCancelRun as any).and.returnValue(true);
 
           component.onShowing(e);
@@ -232,7 +237,7 @@ describe('ContextMenuComponent', () => {
             (contextProcessor.canAddToRun as any).and.returnValue(true);
 
             const commandTool = <any>{ tool: { name: 'groupType' } };
-            (toolsService.getCanvasTools as jasmine.Spy).and.returnValue([commandTool]);
+            (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(commandTool);
 
             component.onShowing(e);
 
@@ -241,45 +246,18 @@ describe('ContextMenuComponent', () => {
             expect(item.text).toBe('en.graphicalTakeoff.contextMenu.addToRun');
 
             item.callback();
-            const expectedCommand = { ...commandTool };
-            Object.assign(expectedCommand.tool, { isAddition: true, groupId: 'test-group-Id' });
-            expect(canvasManager.changeTool).toHaveBeenCalledWith(expectedCommand);
+            expect(canvasManager.changeTool).toHaveBeenCalledWith(commandTool);
           });
 
-          it('should not show the "Add to Run" item if feature flags "enableManualCountTool$" = false and "enableLengthTool$" = false', () => {
+          it('should NOT display the "Add to Run" item without isAddition tool', () => {
             (contextProcessor.canAddToRun as any).and.returnValue(true);
-            stateService.enableManualCountTool$ = of(false);
-            stateService.enableLengthTool$ = of(false);
 
-            fixture = TestBed.createComponent(ContextMenuComponent);
-            component = fixture.componentInstance;
-            fixture.detectChanges();
+            (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(undefined);
 
             component.onShowing(e);
 
             const item = component.items.find((x) => x.id === 'addToRunMenuItem');
-            expect(item).toBeUndefined();
-
-            expect(toolsService.getCanvasTools).not.toHaveBeenCalled();
-            expect(canvasManager.changeTool).not.toHaveBeenCalled();
-          });
-
-          it('should display the "Add to Run" item without isAddition tool', () => {
-            (contextProcessor.canAddToRun as any).and.returnValue(true);
-
-            const commandTool = <any>{};
-            (toolsService.getCanvasTools as jasmine.Spy).and.returnValue([commandTool]);
-
-            component.onShowing(e);
-
-            const item = component.items.find((x) => x.id === 'addToRunMenuItem');
-            expect(item).toBeDefined();
-            expect(item.text).toBe('en.graphicalTakeoff.contextMenu.addToRun');
-
-            item.callback();
-            expect(commandTool.tool).toBeUndefined();
-
-            expect(canvasManager.changeTool).not.toHaveBeenCalled();
+            expect(item).not.toBeDefined();
           });
 
           it('should not show the "Add to Run" item if the selected object doesn\'t support add to run', () => {
@@ -290,7 +268,7 @@ describe('ContextMenuComponent', () => {
             const item = component.items.find((x) => x.id === 'addToRunMenuItem');
             expect(item).toBeUndefined();
 
-            expect(toolsService.getCanvasTools).not.toHaveBeenCalled();
+            expect(toolsService.getAdditionTool).not.toHaveBeenCalled();
             expect(canvasManager.changeTool).not.toHaveBeenCalled();
           });
         });
@@ -310,6 +288,18 @@ describe('ContextMenuComponent', () => {
         },
       });
       expect(callback).toHaveBeenCalled();
+    });
+
+    it('should enable listening to canvas keyboard events', () => {
+      component.onItemClick({
+        itemData: {
+          id: '',
+          cssStyle: '',
+          text: '',
+          callback: () => {},
+        },
+      });
+      expect(keyboardEventsHandler.toggleListeningToKeyboardEvents).toHaveBeenCalledWith(true);
     });
   });
 });
