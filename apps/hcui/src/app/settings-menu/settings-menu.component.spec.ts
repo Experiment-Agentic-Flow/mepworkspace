@@ -118,17 +118,37 @@ describe('SettingsMenuComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should log out', () => {
+  it('should log out', fakeAsync(() => {
     fixture = TestBed.createComponent(SettingsMenuComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    spyOn(dialog, 'custom').and.callThrough();
+    const confirmSpy = spyOn(dialog, 'custom').and.returnValue({ show() { return Promise.resolve(true); } });
     const mepAuthenticateFacadeStub = TestBed.inject(MepAuthenticateFacade);
-    spyOn(mepAuthenticateFacadeStub, 'logout');
+    const logoutSpy = spyOn(mepAuthenticateFacadeStub, 'logout');
 
     component.logout();
-  });
+    flush();
+
+    expect(confirmSpy).toHaveBeenCalled();
+    expect(logoutSpy).toHaveBeenCalled();
+  }));
+
+  it('should not call log out', fakeAsync(() => {
+    fixture = TestBed.createComponent(SettingsMenuComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const confirmSpy = spyOn(dialog, 'custom').and.returnValue({ show() { return Promise.resolve(undefined); } });
+    const mepAuthenticateFacadeStub = TestBed.inject(MepAuthenticateFacade);
+    const logoutSpy = spyOn(mepAuthenticateFacadeStub, 'logout');
+
+    component.logout();
+    flush();
+
+    expect(confirmSpy).toHaveBeenCalled();
+    expect(logoutSpy).not.toHaveBeenCalled();
+  }));
 
   it('should invert popupvisible', () => {
     fixture = TestBed.createComponent(SettingsMenuComponent);
@@ -432,13 +452,12 @@ describe('SettingsMenuComponent', () => {
 
       component.addMcaaToken();
 
-      expect(routerSpy).toHaveBeenCalledWith(['/mcaaauthentication'])
+      expect(routerSpy).toHaveBeenCalledWith(['/mcaaauthentication']);
     });
 
     it('should set is popupvisible to false when  "addMcaaToken()" is called', () => {
-
       const routerStub = TestBed.inject(Router);
-      spyOn(routerStub, 'navigate');
+      const navigateSpy = spyOn(routerStub, 'navigate');
       fixture = TestBed.createComponent(SettingsMenuComponent);
       component = fixture.componentInstance;
       component.userSettingsPopupVisible = true;
@@ -447,6 +466,7 @@ describe('SettingsMenuComponent', () => {
       component.addMcaaToken();
 
       expect(component.userSettingsPopupVisible).toEqual(false);
+      expect(navigateSpy).toHaveBeenCalled();
     });
 
     it('should display "Add MCAA Token" when no MCAA token is set', () => {

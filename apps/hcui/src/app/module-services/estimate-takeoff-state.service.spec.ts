@@ -66,7 +66,8 @@ describe('EstimateTakeoffStateService', () => {
     setLastUsedNode() {},
     isManageWbsSliderOpened$: of(),
     toggleManageWbsSlider() {},
-    getWbsReferenceDataByTreeId() {}
+    getWbsReferenceDataByTreeId() {},
+    loadNodes() {}
   };
 
   beforeEach(() =>
@@ -210,6 +211,22 @@ describe('EstimateTakeoffStateService', () => {
     subject.isManageWbsSliderOpened$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
+  });
+
+  it('should call loadNodes on the WbsFacade', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const loadNodesSpy = spyOn(wbsFacade, 'loadNodes');
+
+    const treesInformation = <any> {
+      forestId: 'forestId',
+      treeId: 'treeId',
+      deletedNodes: false
+    };
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.loadNodes(treesInformation);
+
+    expect(loadNodesSpy).toHaveBeenCalledWith(treesInformation);
   });
 
   it('should call toggleManageWbsSlider on the WbsFacade', () => {
