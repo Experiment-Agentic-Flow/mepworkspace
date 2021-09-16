@@ -1,5 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { Observable, combineLatest } from 'rxjs';
+import {Observable, combineLatest, BehaviorSubject} from 'rxjs';
+import {of} from 'rxjs/internal/observable/of';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -23,13 +24,14 @@ export class NewDrawingListComponent implements OnInit {
   newDrawingName: string;
   oldDrawingName: string;
   scalesData: Array<Scale> = [];
+  scalesMenuData;
   scaleMultiplier = null;
   selectAll = false;
-
+  disableScaleMenu$ = new BehaviorSubject(true);
   constructor(
     private drawingsFacade: DrawingsFacade,
     private newDrawingsListGridConfig: NewDrawingListGridConfig,
-    private scalesService:ScalesService,
+    private scalesService: ScalesService,
     private translocoService: TranslocoService,
     private stateService: StateService,
     private router: Router) {
@@ -75,9 +77,16 @@ export class NewDrawingListComponent implements OnInit {
           drawing.hasAnnotations = drawingIds.includes(drawing.id);
       });
     });
-    
+
     this.scalesService.scales$.subscribe(scaleData => {
       this.scalesData = scaleData;
+      this.scalesMenuData = this.scalesData.map(scale => {
+        return {
+          id: scale.id,
+          text: scale.name,
+          itemClicked: (e) => console.log('Scales MenuClicked:', e)
+        };
+      })
     }
     );
   }
@@ -120,15 +129,33 @@ export class NewDrawingListComponent implements OnInit {
   }
 
   onToolbarPreparing(e) {
-    const items: [{ location: string; template: string; text?: string; name?: string }] = e.toolbarOptions.items;
+//    const items: [{ location: string; template: string; text?: string; name?: string }] = e.toolbarOptions.items;
+    const items = e.toolbarOptions.items;
+
     const index = items.findIndex(item => item.name === 'searchPanel');
     items[index].location = 'before';
     items.unshift(
-      {
+        {
+          id: 'setScaleOnDrawingsMenuButton',
+          location: 'after',
+          template: 'commonButtonAction',
+          disableItem$: this.disableScaleMenu$,
+          tooltipText: 'Set scale for multiple drawings',
+          templateCssClass: 't-input-icon t-input-icon-new ticons ticons-scale action-icon',
+          itemClicked: (e) => console.log(e),
+        },
+        {
+          location: 'after',
+          template: 'deleteAction',
+          tooltipText: this.translocoService.translate('deleteButton'),
+          itemClicked: (_) => console.log('delete action clicked')
+        },
+        {
         location: 'after',
         template: 'createAction',
         text: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing')
-      });
+      },
+    );
   }
 
   onRowUpdating = (event) => {
@@ -248,11 +275,16 @@ export class NewDrawingListComponent implements OnInit {
   onRowSelectionChanged({selectedRowKeys, component}: any) {
     if (selectedRowKeys.length === component.totalCount()) {
       this.selectAll = true; //sets the header checkbox in a checked mode
+      this.disableScaleMenu$.next(false);
     } else if (selectedRowKeys.length === 0) {
       this.selectAll = false; //sets the header checkbox in a unchecked mode
+      this.disableScaleMenu$.next(true);
     } else {
       this.selectAll = undefined; //sets the header checkbox in a 'mixed' mode.
+      this.disableScaleMenu$.next(false);
     }
+
+    this.disableScaleMenu$.next(this.selectAll === false)
 
 // I personally don't like this but Angular change detection does not kick in
 // when you simply change a property of a complex object bound to the grid's 'gridOptions' property.
@@ -263,6 +295,17 @@ export class NewDrawingListComponent implements OnInit {
         selectAll: this.selectAll
       }
     }
+
+  }
+
+  setScaleOnSelectedDrawings({itemData:{id: scaleId}}){
+    if(this.mepGrid === undefined || this.mepGrid.dxGrid === undefined){
+      return;
+    }
+
+    const grid = this.mepGrid.dxGrid.instance;
+    const selectedDrawingIds = grid.getSelectedRowKeys();
+    console.log(scaleId, selectedDrawingIds);
 
   }
 }
