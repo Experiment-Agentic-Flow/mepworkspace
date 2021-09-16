@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FileUploadServerlessComponent } from './file-upload-serverless.component';
 import { TRANSLOCO_CONFIG } from '@ngneat/transloco';

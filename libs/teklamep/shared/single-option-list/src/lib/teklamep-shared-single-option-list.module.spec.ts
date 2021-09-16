@@ -2,11 +2,11 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { TeklamepSharedSingleOptionListModule } from './teklamep-shared-single-option-list.module';
 
 describe('TeklamepSharedSingleOptionListModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [TeklamepSharedSingleOptionListModule]
     }).compileComponents();

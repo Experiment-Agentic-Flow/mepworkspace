@@ -2,11 +2,11 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { TeklamepSharedButtonModule } from './teklamep-shared-button.module';
 
 describe('TeklamepSharedButtonModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [TeklamepSharedButtonModule]
     }).compileComponents();

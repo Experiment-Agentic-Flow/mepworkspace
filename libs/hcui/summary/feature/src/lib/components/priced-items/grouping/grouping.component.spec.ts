@@ -1,4 +1,4 @@
-import { async, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { waitForAsync, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { GroupingComponent} from './grouping.component';
 import { By } from '@angular/platform-browser';
@@ -21,7 +21,7 @@ export function ngSelectValue(fixture: ComponentFixture<any>, selector: string, 
 }
 
 describe('GroupingComponent', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
       imports: [FormsModule, NgSelectModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
