@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { StateService } from '@hcworkspace/shared/user-settings/feature';
 import { Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -18,10 +19,14 @@ export class SharedUserSettingsStateService extends StateService {
   enablePolarModeSettingsfeature$: Observable<boolean>;
   enableSymbolPointsFeature$: Observable<boolean>;
   enableStylesFeature$: Observable<boolean>;
+  isUkLicense$: Observable<boolean>;
+  isCHLicense$: Observable<boolean>;
+  defaultMeasurementUnits$: Observable<string>;
 
   constructor(
     private symbolPointsFacade: SymbolPointsFacade,
     private licenseFacade: LicenseFacade,
+    private applicationSettingsFacade: ApplicationSettingsFacade
   ) {
     super();
     const environmentFeatures = environment.features;
@@ -34,6 +39,11 @@ export class SharedUserSettingsStateService extends StateService {
     this.enablePolarModeSettingsfeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings));
     this.enableSymbolPointsFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SymbolPoints || environmentFeatures.symbolPoints));
     this.enableStylesFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles || environmentFeatures.styles));
+    this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
+    this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
+    this.defaultMeasurementUnits$ = this.applicationSettingsFacade.companySettings$.pipe(
+      pluck('estimationSettings','defaultMeasurementUnits')
+    );
   }
   public loadAllSymbolPoints() {
     this.symbolPointsFacade.loadSymbolPoints();
@@ -45,5 +55,9 @@ export class SharedUserSettingsStateService extends StateService {
 
   public updateSelectedSymbolPointIds(selectedSymbolPointIDs: string[]) {
     this.symbolPointsFacade.saveSelectedSymbolPointIds(selectedSymbolPointIDs);
+  }
+
+  public setDefaultMeasurementUnits(measurementUnits:string){
+    this.applicationSettingsFacade.setDefaultMeasurementUnits(measurementUnits);
   }
 }
