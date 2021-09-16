@@ -944,6 +944,7 @@
       "pan": "Vue panoramique",
       "zoomIn": "Zoomer",
       "zoomOut": "Dézoomer",
+      "actualSize": "Taille réelle",
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite"
     },
