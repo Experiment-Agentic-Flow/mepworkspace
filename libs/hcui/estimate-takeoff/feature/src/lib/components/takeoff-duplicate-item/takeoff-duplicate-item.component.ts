@@ -1,8 +1,11 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffItemBasicDetail } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 import { Observable, of } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -37,7 +40,14 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     return this.duplicateAuditTrailForm.invalid || this.quantity.value === null;
   }
 
-  constructor(private stateService: StateService, private formBuilder: FormBuilder) {
+  constructor(
+    private stateService: StateService,
+    private formBuilder: FormBuilder,
+    private estimateLineItemService: EstimateLineItemService,
+    private cd: ChangeDetectorRef,
+    private translocoService: TranslocoService,
+    private toastService: ToastService
+  ) {
     this.duplicateAuditTrailForm = this.formBuilder.group({});
   }
 
@@ -49,6 +59,9 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (this.duplicateItem.isAssembly) {
+      this.getAssemblyContents();
+    }
     this.currencySymbol$ = this.stateService.currencySymbol$;
     this.duplicateAuditTrailForm.addControl(
       'quantity',
@@ -68,6 +81,18 @@ export class TakeoffDuplicateItemComponent implements OnInit {
         this.isSelectedWbsNodeSet = true;
       }
     });
+  }
+
+  getAssemblyContents() {
+    this.estimateLineItemService
+      .getAssemblyContents(this.duplicateItem.estimateId, this.duplicateItem.id)
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe(
+        (assemblyComponents) => {
+          this.duplicateItem.children = assemblyComponents as EstimateLineItem[];
+          this.getAssemblyPriceLabor(this.duplicateItem);
+        }
+      );
   }
 
   zeroQuantityValidator(control: AbstractControl) {
@@ -100,20 +125,14 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     };
   }
 
-  private mapItemPriceLabor(item: EstimateLineItem) {
-    this.priceLabor = {
-      price: {
-        price: item.unitPrice,
-        totalPrice: this.priceLabor?.price.totalPrice,
-      },
-      labor: {
-        labor: item.labor,
-        totalLabor: this.priceLabor?.labor.totalLabor,
-      },
-      quantity: item.quantity,
-      priceLaborUnit: item.priceLaborUnit,
-      priceLaborUnitDisplayValue: item.priceLaborUnitDisplayValue,
-    };
+   mapItemPriceLabor(item: EstimateLineItem) {
+    item.priceLaborUnit = item.priceLaborUnit || 1;
+    item.quantity = item.quantity || 0;
+    if (item.isAssembly && item.children?.length > 0) {
+      this.getAssemblyPriceLabor(item);
+    } else {
+      this.setPriceLabor(item);
+    }
   }
 
   onQuantityChanged(e: { value: number }) {
@@ -121,14 +140,56 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     this.duplicateItem.quantity = e.value;
     this.mapItemPriceLabor(this.duplicateItem);
   }
+
   onManageWbsClicked() {
     this.toggleManageWbsSlider(true);
   }
+
   toggleManageWbsSlider(isOpened: boolean) {
     this.stateService.toggleManageWbsSlider(isOpened);
   }
+
   ngOnDestroy() {
     this.isAlive = false;
     this.toggleManageWbsSlider(false);
+  }
+
+  getAssemblyPriceLabor(item: EstimateLineItem) {
+    this.estimateLineItemService
+      .calculateAssemblyPriceLabor(item.quantity, item)
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe(
+        (totals) => {
+          item.unitPrice = totals.unitPrice;
+          item.priceTotal = totals.totalPrice;
+          item.labor = totals.unitLabor;
+          item.laborTotal = totals.totalLabor;
+          this.setPriceLabor(item);
+          //As the parent component change detection stratergy is on push,
+          //it requires an intimation  or an event to check for data change
+          this.cd.markForCheck();
+        },
+        (error) => {
+          this.toastService.error(
+            this.translocoService.translate('estimateTakeoff.addItem.assemblyPriceLaborCalculationError')
+          );
+        }
+      );
+  }
+
+  private setPriceLabor(item: EstimateLineItem) {
+    this.priceLabor = {
+      price: {
+        price: item.unitPrice,
+        totalPrice: item.priceTotal,
+      },
+      labor: {
+        labor: item.labor,
+        totalLabor: item.laborTotal,
+      },
+      quantity: item.quantity,
+      priceLaborUnit: item.priceLaborUnit,
+      priceLaborUnitDisplayValue: item.priceLaborUnitDisplayValue,
+    };
   }
 }
