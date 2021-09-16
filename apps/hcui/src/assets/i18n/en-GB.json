@@ -944,6 +944,7 @@
       "pan": "Pan",
       "zoomIn": "Zoom In",
       "zoomOut": "Zoom Out",
+      "actualSize": "Actual Size",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right"
     },
