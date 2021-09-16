@@ -9,6 +9,10 @@ export abstract class StateService {
     abstract enablePolarModeSettingsfeature$: Observable<boolean>;
     abstract enableSymbolPointsFeature$ : Observable<boolean>;
     abstract enableStylesFeature$ : Observable<boolean>;
+    abstract isUkLicense$: Observable<boolean>;
+    abstract isCHLicense$: Observable<boolean>;
+    abstract setDefaultMeasurementUnits(units);
+    abstract defaultMeasurementUnits$: Observable<string>
     abstract loadAllSymbolPoints();
     abstract loadSelectedSymbolPointIds();
     abstract updateSelectedSymbolPointIds(selectedSymbolPointIds);

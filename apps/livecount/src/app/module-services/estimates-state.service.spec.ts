@@ -4,11 +4,12 @@ import { EstimatesStateService } from './estimates-state.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { of } from 'rxjs';
 
 describe('SharedDrawingsStateService', () => {
   const licenseFacade = {} as LicenseFacade;
   const mepAuthenticateFacade = {} as MepAuthenticateFacade;
-  const applicationSettingsFacade = {} as ApplicationSettingsFacade;
+  const applicationSettingsFacade = {companySettings$: of()} as ApplicationSettingsFacade;
   const drawingsFacade = {} as DrawingsFacade;
 
   let subject;

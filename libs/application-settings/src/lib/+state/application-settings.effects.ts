@@ -20,6 +20,7 @@ import {
   CompanySettingsSaved,
   SaveCompanyWbsForestSuccess,
   SaveCompanyWbsForest,
+  SaveDefaultMeasurementUnitsSuccess,
 } from './application-settings.actions';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { DataPersistence } from '@nrwl/angular';
@@ -95,6 +96,24 @@ export class ApplicationSettingsEffects {
     map((action: SetDefaultIndustrySetting) => {
       action.payload.industry = 'Mechanical';
       return new SaveCompanySettings(action.payload);
+    })
+  );
+
+  @Effect()
+  UpdateDefaultMeasurementUnits$ = this.actions$.pipe(
+    ofType(AppSettingsActionTypes.SetDefaultMeasurementUnits),
+    withLatestFrom(this.applicationSettingsFacade.companySettings$),
+    switchMap(([action, companySettings]) => {
+      companySettings.estimationSettings.defaultMeasurementUnits = action['payload'];
+      return this.companySettingsService.saveCompanySettings(companySettings).pipe(
+        map((settings) => {
+          return new SaveDefaultMeasurementUnitsSuccess(settings);
+        }),
+        catchError((error) => {
+          this.handleError('Set Wbs Forest Success', error);
+          return of(new ApplicationSettingsError(error));
+        })
+      );
     })
   );
 

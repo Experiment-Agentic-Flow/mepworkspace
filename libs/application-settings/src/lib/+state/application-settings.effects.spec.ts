@@ -15,7 +15,9 @@ import {
   SaveCompanySettings,
   CompanySettingsSaved,
   SaveCompanyWbsForest,
-  SaveCompanyWbsForestSuccess
+  SaveCompanyWbsForestSuccess,
+  SetDefaultMeasurementUnits,
+  SaveDefaultMeasurementUnitsSuccess
 } from './application-settings.actions';
 import { CompanySettingsService } from '../services/company-settings.service';
 import { CompanySettings, EUSettings } from '@hcworkspace/data-models/estimate-models';
@@ -388,6 +390,50 @@ describe('ApplicationSettings Effects', () => {
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
       expect(subject.updateWbsForest$).toBeObservable(hot('a', { a: new ApplicationSettingsError(error) }));
+    });
+  });
+
+  describe('UpdateDefaultMeasurementUnits$', () => {
+    const euSettings: EUSettings = {
+      luckinsIdentifier: '1222222222222'
+    };
+    const companySettings: CompanySettings = <any>{
+      estimationSettings: {defaultMeasurementUnits: ''},
+      region: 'UK',
+      industry: 'Mechanical',
+      tenant: 'customer accountId',
+      regionSettings: euSettings,
+      isEditMode: false
+    };
+    it('should return SaveDefaultMeasurementUnitsSuccess action', () => {
+      actions$ = of(new SetDefaultMeasurementUnits('US customary units (feet, inches)'));
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.companySettings$ = of(companySettings)
+
+      const companySettingsService = TestBed.inject(CompanySettingsService);
+      spyOn(companySettingsService, 'saveCompanySettings').and.returnValue(of(companySettings));
+
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
+
+      const resultData: any = [];
+      subject.UpdateDefaultMeasurementUnits$.subscribe(result => resultData.push(result));
+      expect(resultData.length).toEqual(1);
+      expect(resultData[0]).toEqual(new SaveDefaultMeasurementUnitsSuccess(companySettings));
+    });
+  
+    it('should catchError when an error happens', () => {
+      actions$ = of(new SetDefaultMeasurementUnits('US customary units (feet, inches)'));
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.companySettings$ = of(companySettings)
+
+      const companySettingsService = TestBed.inject(CompanySettingsService);
+      const error = 'error happened!';
+      spyOn(companySettingsService, 'saveCompanySettings').and.returnValue(throwError(error));
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
+
+      const resultData: any = [];
+      subject.UpdateDefaultMeasurementUnits$.subscribe(result => resultData.push(result));
+      expect(resultData[0]).toEqual(new ApplicationSettingsError(error));
     });
   });
 });

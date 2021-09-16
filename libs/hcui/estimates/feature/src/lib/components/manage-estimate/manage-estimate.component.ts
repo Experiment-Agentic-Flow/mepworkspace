@@ -58,6 +58,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   currentContentLanguageName: string;
   isMCAAValid: boolean;
   isAlive: boolean;
+  defaultMeasurementUnits: string;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -157,15 +158,17 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.isPopUpVisible = false;
   }
 
-  getEnumKeyAsString(scale: MeasurementSystem) {
+  getEnumKeyAsString(scale) {
     return this.MeasurementSystemKeys.filter((key) => MeasurementSystem[key] === scale)[0];
   }
 
   setDefaultValues() {
+    this.estimateStateService.defaultMeasurementUnits$.pipe(take(1)).subscribe(measuringUnit =>
+      this.defaultMeasurementUnits = measuringUnit);
     this.currentMeasuringUnit =
       this.isUkLicense || this.isCHLicense
         ? this.getEnumKeyAsString(MeasurementSystem.MetricScale)
-        : this.getEnumKeyAsString(MeasurementSystem.UsScale);
+        : this.getEnumKeyAsString(this.defaultMeasurementUnits ?? MeasurementSystem.UsScale);
     this.currentStatus = this.statuses.filter(
       (status) => status.type.localeCompare(draft, undefined, { sensitivity: 'accent' }) === 0
     )[0];

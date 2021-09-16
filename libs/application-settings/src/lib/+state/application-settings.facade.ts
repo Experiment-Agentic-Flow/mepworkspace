@@ -5,7 +5,8 @@ import { applicationSettingsQuery } from './application-settings.selector';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import {
   LoadCompanySettings,
-  BuildCompanySettings
+  BuildCompanySettings,
+  SetDefaultMeasurementUnits
 } from './application-settings.actions';
 
 @Injectable({
@@ -28,6 +29,10 @@ export class ApplicationSettingsFacade {
 
   buildCompanySettingsByRegion(companySettings: CompanySettings) {
     this.store.dispatch(new BuildCompanySettings(companySettings));
+  }
+
+  setDefaultMeasurementUnits(measurementUnits: string){
+    this.store.dispatch(new SetDefaultMeasurementUnits(measurementUnits));
   }
 
 }

@@ -1,0 +1,18 @@
+@import "trimbleThemes/hcui/theme";
+
+.defaultMeasurementUnits {
+    margin-bottom: 20px;
+    form label {
+        color: #363545;
+        font-size: 12px;
+        margin-left: 10px;
+    }
+    .units {
+        vertical-align: middle;
+        width: 20px;
+        height: 20px;
+    }
+    .input-label {
+        margin-bottom: 3px;
+    }
+}

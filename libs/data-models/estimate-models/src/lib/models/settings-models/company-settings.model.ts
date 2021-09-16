@@ -16,6 +16,7 @@ export type RegionRecord = Record<Region, string>;
 export class RegionalSettings {}
 export class EstimationSettings {
   wbsForestId: string;
+  defaultMeasurementUnits?: string;
 }
 
 export class EUSettings extends RegionalSettings {

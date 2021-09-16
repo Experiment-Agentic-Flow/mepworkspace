@@ -7,7 +7,8 @@ import { CompanySettings, RegionalSettings, EUSettings } from '@hcworkspace/data
 import { of, EMPTY } from 'rxjs';
 import {
   LoadCompanySettings,
-  BuildCompanySettings
+  BuildCompanySettings,
+  SetDefaultMeasurementUnits
 } from './application-settings.actions';
 import { applicationSettingsQuery } from './application-settings.selector';
 
@@ -209,5 +210,15 @@ describe('ApplicationSettings Facade', () => {
 
     expect(emits[0]).not.toBeNull();
     expect(emits[0]).toEqual(settings.industry);
+  });
+
+  it('setDefaultMeasurementUnits() should dispatch a setDefaultMeasurementUnits action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    facade = new ApplicationSettingsFacade(store);
+    facade.setDefaultMeasurementUnits(<any>{});
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(SetDefaultMeasurementUnits));
   });
 });
