@@ -1,4 +1,4 @@
-import { async, TestBed, ComponentFixture } from '@angular/core/testing';
+import { waitForAsync, TestBed, ComponentFixture } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -34,7 +34,7 @@ class BusyStubDirective {
 describe('DrawingSelectComponent', () => {
 
   //let simpleDrawingSelect;
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [
         FeatureToggleModule,

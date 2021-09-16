@@ -1,4 +1,4 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { GetabComponent } from './getab.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
@@ -10,7 +10,7 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
 
 describe('GetabComponent', () => {
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const featureToggleData: any = {
       TruEst_UKLicense: true
     };
