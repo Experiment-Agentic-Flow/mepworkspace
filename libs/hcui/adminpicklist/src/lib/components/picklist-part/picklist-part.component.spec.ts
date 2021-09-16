@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { PicklistPartComponent } from './picklist-part.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -22,7 +22,7 @@ describe('PicklistPartsComponent', () => {
   let fixture: ComponentFixture<PicklistPartComponent>;
   let storeStub: Store<any>;
   let adminPicklistServiceStub: AdminPicklistService;
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     storeStub = <any>{
       select() {
         return of();

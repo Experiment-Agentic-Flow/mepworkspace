@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FinallabordetailComponent } from './finallabordetail.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { of, BehaviorSubject } from 'rxjs';
@@ -12,7 +12,7 @@ describe('FinallabordetailComponent', () => {
   let closeoutFacadeStub: CloseoutFacade;
   let closeoutStateServiceStub: CloseoutStateService;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     closeoutFacadeStub = <any>{
       closeoutNavModel$: new BehaviorSubject({ startTab: 'labor', subSection: null }),
       setCloseoutNavModel(arg: any) {

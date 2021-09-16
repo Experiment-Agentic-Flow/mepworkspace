@@ -10,7 +10,7 @@ import { ManageExtendedGroupingCellTemplateComponent } from '../templates/manage
 export class ManageExtendedWbsGridColumnDefinition {
 
   wbsTreeList: WorkBreakdownTree[];
-  
+
   constructor(private translocoService: TranslocoService, private wbsStateService: WbsStateService) {
     this.wbsStateService.estimateWbsTreeList$.pipe(take(1)).subscribe((wbsTreeList) => {
       this.wbsTreeList = wbsTreeList;
@@ -41,6 +41,7 @@ export class ManageExtendedWbsGridColumnDefinition {
 
   getTreeName(value) {
     const tree = this.wbsTreeList.find((tree) => tree.id === value.treeId);
-    return tree?.name;
+    const treeName = tree?.name ? tree.name : 'Work Breakdown';
+    return this.translocoService.translate('workBreakdownStructure.workBreakdownSelection.' + treeName);
   }
 }
