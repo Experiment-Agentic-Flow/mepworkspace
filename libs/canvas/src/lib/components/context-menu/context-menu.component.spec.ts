@@ -5,10 +5,10 @@ import {
   ContextInfo,
   ContextProcessor,
   CursorEventsProcessor,
+  KeyboardEventsHandler,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
 
 import { ContextMenuComponent } from './context-menu.component';
 
@@ -19,6 +19,7 @@ describe('ContextMenuComponent', () => {
   let canvasManager: CanvasManager;
   let contextProcessor: ContextProcessor;
   let cursorProcessor: CursorEventsProcessor;
+  let keyboardEventsHandler: KeyboardEventsHandler;
   let toolsService: ToolsService;
 
   beforeEach(() => {
@@ -28,6 +29,8 @@ describe('ContextMenuComponent', () => {
     spyOnAllFunctions(contextProcessor);
     cursorProcessor = MockService(CursorEventsProcessor);
     spyOnAllFunctions(cursorProcessor);
+    keyboardEventsHandler = MockService(KeyboardEventsHandler);
+    spyOnAllFunctions(keyboardEventsHandler);
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
 
@@ -46,6 +49,10 @@ describe('ContextMenuComponent', () => {
         {
           provide: CursorEventsProcessor,
           useValue: cursorProcessor,
+        },
+        {
+          provide: KeyboardEventsHandler,
+          useValue: keyboardEventsHandler,
         },
         {
           provide: ToolsService,
@@ -98,6 +105,19 @@ describe('ContextMenuComponent', () => {
           (cursorProcessor.onContextMenu as any).and.returnValue(contextInfo);
         });
 
+        it('should show undo item if run supports undo', () => {
+          (contextProcessor.canUndoInRun as any).and.returnValue(true);
+
+          component.onShowing(e);
+
+          const item = component.items.find((x) => x.id === 'undoInRunMenuItem');
+          expect(item).toBeDefined();
+          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.undoInRun');
+
+          item.callback();
+          expect(canvasManager.undoInRun).toHaveBeenCalledWith();
+        });
+
         it('should show commit item if run can be ended', () => {
           (contextProcessor.canEndRun as any).and.returnValue(true);
 
@@ -111,7 +131,7 @@ describe('ContextMenuComponent', () => {
           expect(canvasManager.endRun).toHaveBeenCalledWith(false);
         });
 
-        it('should show cancel item if run can be ended', () => {
+        it('should show cancel item if run can be canceled', () => {
           (contextProcessor.canCancelRun as any).and.returnValue(true);
 
           component.onShowing(e);
@@ -268,6 +288,18 @@ describe('ContextMenuComponent', () => {
         },
       });
       expect(callback).toHaveBeenCalled();
+    });
+
+    it('should enable listening to canvas keyboard events', () => {
+      component.onItemClick({
+        itemData: {
+          id: '',
+          cssStyle: '',
+          text: '',
+          callback: () => {},
+        },
+      });
+      expect(keyboardEventsHandler.toggleListeningToKeyboardEvents).toHaveBeenCalledWith(true);
     });
   });
 });

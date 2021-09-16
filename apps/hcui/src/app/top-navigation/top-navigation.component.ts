@@ -32,6 +32,9 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
   @Output()
   hamburgerButtonIsClicked: EventEmitter<any> = new EventEmitter();
 
+  @Output()
+  homeButtonClicked: EventEmitter<any> = new EventEmitter();
+
   constructor(
     private router: Router,
     private productSetup: ProductSetupService,
@@ -48,6 +51,10 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
 
   toggleSidebar() {
     this.hamburgerButtonIsClicked.emit();
+  }
+
+  goToHome() {
+    this.homeButtonClicked.emit();
   }
 
   ngOnDestroy() {

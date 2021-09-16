@@ -1,24 +1,28 @@
-import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { ProjectModel } from '@hcworkspace/hcui/projects/model';
+import { ProjectModel, ProjectUserRole } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
-import { filter } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
+import { EmailInputComponent } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-manage-project',
   templateUrl: './manage-project.component.html',
   styleUrls: ['./manage-project.component.scss'],
 })
-export class ManageProjectComponent implements OnInit {
+export class ManageProjectComponent implements OnInit, OnDestroy {
+  @ViewChild(EmailInputComponent) emailInput: EmailInputComponent;
+  @ViewChild('projectName') projectNameInput: ElementRef;
+
   @Input() isPopUpVisible: boolean;
   @Input() isNewProject: boolean;
   @Input() projectData: ProjectModel;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
 
-  @ViewChild('projectName') projectNameInput: ElementRef;
-
+  alive = true;
   projectForm: FormGroup;
   isFormSubmitted: boolean = false;
+  showSpinner = false;
 
   constructor(private formBuilder: FormBuilder, private projectsFacade: ProjectsFacade) {}
 
@@ -29,6 +33,7 @@ export class ManageProjectComponent implements OnInit {
       projectDescription: [],
       startDate: [],
       endDate: [],
+      projectUsers: []
     });
   }
 
@@ -49,6 +54,8 @@ export class ManageProjectComponent implements OnInit {
       return;
     }
 
+    this.showSpinner = true;
+
     if (this.isNewProject) {
       this.projectsFacade.connectLicenseId$.subscribe((licenseId) => {
         const project = this.getProject(licenseId);
@@ -59,11 +66,17 @@ export class ManageProjectComponent implements OnInit {
       this.projectsFacade.editProject(project);
     }
 
-    this.projectsFacade.projectStatus$
-    .pipe(filter((status) => status === ProjectStatus.CreateProjectSuccess || status === ProjectStatus.EditProjectSuccess ))
-    .subscribe((_) => {
-      this.isFormSubmitted = false;
-      this.closePopUp();
+    this.projectsFacade.projectStatus$.pipe(takeWhile(() => this.alive))
+      .subscribe((status)  => {
+      if (status === ProjectStatus.CreateProjectSuccess || status === ProjectStatus.EditProjectSuccess){
+        this.isFormSubmitted = false;
+        this.closePopUp();
+        this.showSpinner = false;
+      }
+      else if (status === ProjectStatus.CreateProjectFailed || status === ProjectStatus.EditProjectFailed){
+        this.showSpinner = false;
+      }
+      
     });
   }
 
@@ -77,13 +90,24 @@ export class ManageProjectComponent implements OnInit {
           ? this.projectForm.value.startDate
           : undefined,
       endDate: this.projectForm.value.endDate,
+      users: this.getUsers(this.projectForm.value.projectUsers?.emails),
       licenseId: licenseId,
     };
+  }
+
+  getUsers(userList){
+    const users = [];
+    for (let index = 0; index < userList?.length; index++) {
+      users[index] = {email: userList[index],role: ProjectUserRole.ADMIN};
+    }
+
+    return users;
   }
 
   closePopUp() {
     this.close.emit(false);
     this.projectForm.reset();
+    this.emailInput.reset();
   }
 
   setEditValues() {
@@ -93,6 +117,7 @@ export class ManageProjectComponent implements OnInit {
       projectDescription: [this.projectData?.description],
       startDate: [this.projectData?.startDate],
       endDate: [this.projectData?.endDate],
+      projectUsers: [this.projectData?.users],
     });
   }
 
@@ -105,5 +130,9 @@ export class ManageProjectComponent implements OnInit {
   onShown() {
     this.isFormSubmitted = false;
     this.projectNameInput.nativeElement.focus();
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }

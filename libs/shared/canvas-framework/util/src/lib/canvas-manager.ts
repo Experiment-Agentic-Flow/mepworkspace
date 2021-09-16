@@ -17,7 +17,6 @@ import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
 import CursorEventsHandler from './events/cursor-events.handler';
-import KeyboardEvents from './events/keyboard';
 import ObjectEvents from './events/object';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import CrosshairMode from './modes/crosshair';
@@ -46,6 +45,7 @@ import { Canvas } from 'fabric/fabric-impl';
 import { PolygonWorkspaceTool } from './tools/polygon-workspace';
 import { Injectable } from '@angular/core';
 import { CursorEventsProcessor } from './events/cursor-events.processor';
+import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 
 /** Core Annotation Manager functions including "public" API
  *  DOES WAY TOO MUCH!!!
@@ -67,7 +67,11 @@ import { CursorEventsProcessor } from './events/cursor-events.processor';
   providedIn: 'root',
 })
 export class CanvasManager {
-  constructor(private cursorEventsHandler: CursorEventsHandler, private cursorEventProcesor: CursorEventsProcessor) {
+  constructor(
+    private cursorEventsHandler: CursorEventsHandler,
+    private cursorEventsProcessor: CursorEventsProcessor,
+    private keyboardEventsHandler: KeyboardEventsHandler
+  ) {
     // TODO: extensions only need to be initialized once; investigate if we can leverage angular di and use FabricExtensionsService as a singleton
     FabricExtensionsService.initialize();
   }
@@ -297,7 +301,7 @@ export class CanvasManager {
 
     //events
     ObjectEvents.bindObjectEvents();
-    KeyboardEvents.bindKeyboardEvents();
+    this.keyboardEventsHandler.bindKeyboardEvents();
     this.cursorEventsHandler.bindCursorEvents();
 
     //tools
@@ -317,7 +321,7 @@ export class CanvasManager {
       new HighlighterLineTool(),
       new RectangleWorkspaceTool(),
       new PointGroupTool(),
-      new ConnectedLineTool(this.cursorEventProcesor),
+      new ConnectedLineTool(this.cursorEventsProcessor),
       new PolygonWorkspaceTool(),
       new HighlighterTool(),
     ]);
@@ -1264,8 +1268,13 @@ export class CanvasManager {
 
   endRun(continueRun: boolean) {
     this.changeMode({ name: 'Select' });
-    ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true});
+    ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true });
+  }
+
+  undoInRun() {
+    ActiveCanvas.canvas.fire(Constants.EVENTS.undoInRun);
+    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.undoInRun);
   }
 
   sendElevationChange(elevation: number) {

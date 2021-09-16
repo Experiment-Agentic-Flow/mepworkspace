@@ -251,7 +251,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
 
     it('verify able to add an Item Library - Custom Item with WBS and add it to audit trail', async () => {
       await browser.sleep(2000);
-      await _itemManagerHelper.NavigateToMyContent();
+      await _navigationHelper.NavigateToMyContent();
       await _itemManagerHelper.DeleteAllItemListsDisplayed();
       await _itemManagerHelper.CreateItemList(CustomItemListsResources.CustomItemList2);
       await _itemManagerHelper.CreateCustomItem(
@@ -273,7 +273,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await browser.sleep(1000);
       await _navigationHelper.DirectlyTo(PagesResources.Estimates);
       await browser.sleep(3000);
-      await _estimatesHelper.ClickOnEstimate(testEstimate.estimateName);
+      await _estimatesHelper.OpenEstimate();
       await browser.sleep(2000);
 
       await _estimateTakeoffPage.clickSearchButton();
@@ -356,7 +356,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
 
     afterAll(async () => {
       await _itemManagerHelper.DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
-      await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
+      await _estimatesHelper.DeleteEstimate();
     });
   }); // End of Swiss describe
 
@@ -528,7 +528,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
 
     it('verify able to add an Item Library - Custom Item with WBS and add it to audit trail', async () => {
       await browser.sleep(2000);
-      await _itemManagerHelper.NavigateToMyContent();
+      await _navigationHelper.NavigateToMyContent();
       await _itemManagerHelper.DeleteAllItemListsDisplayed();
       await _itemManagerHelper.CreateItemList(CustomItemListsResources.CustomItemList2);
       await _itemManagerHelper.CreateCustomItem(
@@ -551,7 +551,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await browser.sleep(1000);
       await _navigationHelper.DirectlyTo(PagesResources.Estimates);
       await browser.sleep(3000);
-      await _estimatesHelper.ClickOnEstimate(testEstimate.estimateName);
+      await _estimatesHelper.OpenEstimate();
       await browser.sleep(2000);
 
       await _estimateTakeoffPage.clickSearchButton();
@@ -635,7 +635,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
 
     afterAll(async () => {
       await _itemManagerHelper.DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
-      await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
+      await _estimatesHelper.DeleteEstimate();
     });
   }); // End of UK describe
 
@@ -812,7 +812,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
 
     it('verify able to add an Item Library - Custom Item with WBS and add it to audit trail', async () => {
       await browser.sleep(2000);
-      await _itemManagerHelper.NavigateToMyContent();
+      await _navigationHelper.NavigateToMyContent();
       await _itemManagerHelper.DeleteAllItemListsDisplayed();
       await _itemManagerHelper.CreateItemList(CustomItemListsResources.CustomItemList2);
       await _itemManagerHelper.CreateCustomItem(
@@ -834,7 +834,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await browser.sleep(1000);
       await _navigationHelper.DirectlyTo(PagesResources.Estimates);
       await browser.sleep(3000);
-      await _estimatesHelper.ClickOnEstimate(testEstimate.estimateName);
+      await _estimatesHelper.OpenEstimate();
       await browser.sleep(2000);
 
       await _estimateTakeoffPage.clickSearchButton();
@@ -980,7 +980,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
 
     afterAll(async () => {
       await _itemManagerHelper.DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
-      await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
+      await _estimatesHelper.DeleteEstimate();
     });
   }); // End of US - Electrical describe
 
@@ -1159,7 +1159,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
 
     it('verify able to add an Item Library - Custom Item with WBS and add it to audit trail', async () => {
       await browser.sleep(2000);
-      await _itemManagerHelper.NavigateToMyContent();
+      await _navigationHelper.NavigateToMyContent();
       await _itemManagerHelper.DeleteAllItemListsDisplayed();
       await _itemManagerHelper.CreateItemList(CustomItemListsResources.CustomItemList2);
       await _itemManagerHelper.CreateCustomItem(
@@ -1181,7 +1181,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await browser.sleep(1000);
       await _navigationHelper.DirectlyTo(PagesResources.Estimates);
       await browser.sleep(3000);
-      await _estimatesHelper.ClickOnEstimate(testEstimate.estimateName);
+      await _estimatesHelper.OpenEstimate();
       await browser.sleep(2000);
 
       await _estimateTakeoffPage.clickSearchButton();
@@ -1265,7 +1265,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
 
     afterAll(async () => {
       await _itemManagerHelper.DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
-      await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
+      await _estimatesHelper.DeleteEstimate();
     });
   }); // End of US - Mechanical describe
 }); // End of Spec
