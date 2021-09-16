@@ -9,6 +9,7 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { Currency } from '@ngneat/transloco-locale';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{};
@@ -68,7 +69,8 @@ describe('EstimateTakeoffStateService', () => {
     getWbsReferenceData() {},
     setLastUsedNode() {},
     isManageWbsSliderOpened$: of(),
-    toggleManageWbsSlider() {}
+    toggleManageWbsSlider() {},
+    loadNodes() {}
   };
 
   beforeEach(() =>
@@ -207,6 +209,19 @@ describe('EstimateTakeoffStateService', () => {
     expect(result[0]).toEqual(expected);
   });
 
+  it('should set currencySymbol$ with the currency from EstimatesFacade', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    const expected: Currency = "narrow";
+    spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of(expected));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.alive = true;
+    const result = [];
+    service.currencySymbol$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expected);
+  });
+
   it('should return isManageWbsSliderOpened$ from WbsFacade', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     wbsFacade.isManageWbsSliderOpened$ = of(true);
@@ -217,6 +232,22 @@ describe('EstimateTakeoffStateService', () => {
     subject.isManageWbsSliderOpened$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
+  });
+
+  it('loadNodes() should call WbsFacade loadNodes', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const loadNodesSpy = spyOn(wbsFacade, 'loadNodes');
+
+    const treesInformation = <any> {
+      forestId: 'forestId',
+      treeId: 'treeId',
+      deletedNodes: false
+    };
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.loadNodes(treesInformation);
+
+    expect(loadNodesSpy).toHaveBeenCalledWith(treesInformation);
   });
 
   it('should call toggleManageWbsSlider on the WbsFacade', () => {
