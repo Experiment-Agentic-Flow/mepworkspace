@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EditTextComponent } from './edit-text.component';
 import { DxColorBoxModule } from 'devextreme-angular';
@@ -8,7 +8,7 @@ describe('EditTextComponent', () => {
   let component: EditTextComponent;
   let fixture: ComponentFixture<EditTextComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ EditTextComponent ],
       imports: [DxColorBoxModule, FormsModule]

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { NavigationBreadcrumbsComponent } from './navigation-breadcrumbs.component';
 import { Router } from '@angular/router';
@@ -10,7 +10,7 @@ describe('NavigationBreadcrumbsComponent', () => {
     navigate: () => { }
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       declarations: [NavigationBreadcrumbsComponent],
