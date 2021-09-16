@@ -11,12 +11,14 @@ import { DistributorsGridConfig } from './configuration/distributors-grid.config
 })
 export class DistributorsGridComponent implements OnInit {
   gridOptions: MEPGridOptions;
+  distributors: any[];
+  hasDistributors = false;
 
   constructor(private gridConfig: DistributorsGridConfig) {}
 
   ngOnInit() {
     this.gridOptions = this.setupGridOptions();
-    this.gridOptions.dataSource = <any>[
+    this.distributors =  <any>[
       {
         distributorId: '234235',
         distributorName: 'AMP',
@@ -34,14 +36,15 @@ export class DistributorsGridComponent implements OnInit {
         distributorName: 'Average Market Price - Canada',
         distributorAddress: '9979 E. Newbridge St., West Fargo, ND 58078',
         statusChangeDate: '04/11/2021 06:29pm',
-      },
+      }
     ];
+    this.gridOptions.dataSource = this.distributors;
+    this.hasDistributors = this.distributors?.length > 0;
   }
 
   private setupGridOptions(): MEPGridOptions {
     const options = this.gridConfig.getGridOptions();
     options.editing.allowUpdating = false;
-    options.noDataText = 'No data found.';
 
     return options;
   }

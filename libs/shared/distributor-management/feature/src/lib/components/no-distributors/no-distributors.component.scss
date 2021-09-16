@@ -1,0 +1,38 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+#noDistributorsContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 90vh;
+  user-select: none;
+}
+
+#noDistributors {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 400px;
+  height: 230px;
+  background-color: $col_gray_light;
+  border-radius: 32px;
+}
+
+#noDistributorsImg {
+  width: 500px;
+  height: 96px;
+}
+
+#noDistributorsText {
+  text-align: center;
+  padding-top: 7px;
+
+  #noDistributorsMessage {
+    font-weight: 550;
+    font-size: 14px;
+    line-height: 21px;
+    min-width: 192px;
+    max-width: 345px;
+  }
+}

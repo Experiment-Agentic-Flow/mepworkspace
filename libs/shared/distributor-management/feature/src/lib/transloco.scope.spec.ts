@@ -18,6 +18,10 @@ describe('Distributor management transloco scope', () => {
             statusChangeDate: 'Status Change Date',
             status: 'Status',
           },
+          "noDistributorConnections": {
+            "title": "No Distributor Connections",
+            "message": "Please add a new distributor connection to get started"
+          }
         })
       );
     });
@@ -33,6 +37,10 @@ describe('Distributor management transloco scope', () => {
             statusChangeDate: 'Status Change Date',
             status: 'Status',
           },
+          "noDistributorConnections": {
+            "title": "No Distributor Connections",
+            "message": "Please add a new distributor connection to get started"
+          }
         })
       );
     });
@@ -48,6 +56,10 @@ describe('Distributor management transloco scope', () => {
             statusChangeDate: '[Status Change Date]',
             status: 'Status',
           },
+          "noDistributorConnections": {
+            "title": "Keine Lieferantenbeziehungen",
+            "message": "Bitte eine neue Lieferantenbeziehung hinzufügen, um zu beginnen"
+          }
         })
       );
     });
@@ -63,6 +75,10 @@ describe('Distributor management transloco scope', () => {
             statusChangeDate: '[Status Change Date]',
             status: 'Statut',
           },
+          "noDistributorConnections": {
+            "title": "Aucune connexion avec le distributeur",
+            "message": "Veuillez ajouter une connexion pour démarrer"
+          }
         })
       );
     });

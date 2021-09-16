@@ -5,10 +5,11 @@ import { DistributorsGridComponent } from './components/distributors-grid/distri
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { NoDistributorsComponent } from './components/no-distributors/no-distributors.component';
 
 @NgModule({
   imports: [CommonModule, SharedUserInterfaceMepGridModule, TranslocoModule],
-  declarations: [DistributorManagementComponent, DistributorsGridComponent],
+  declarations: [DistributorManagementComponent, DistributorsGridComponent, NoDistributorsComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

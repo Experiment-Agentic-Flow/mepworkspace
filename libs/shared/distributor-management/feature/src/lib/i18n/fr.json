@@ -5,5 +5,9 @@
     "distributorAddress": "[Distributor Address]",
     "statusChangeDate": "[Status Change Date]",
     "status": "Statut"
+  },
+  "noDistributorConnections": {
+    "title": "Aucune connexion avec le distributeur",
+    "message": "Veuillez ajouter une connexion pour démarrer"
   }
 }

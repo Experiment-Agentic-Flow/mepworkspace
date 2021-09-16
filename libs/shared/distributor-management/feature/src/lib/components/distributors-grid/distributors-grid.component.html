@@ -1,3 +1,10 @@
 <div class="distributors-grid-container mep-grid mep-grid-list">
-  <mep-grid #distributorsGrid id="distributorsGrid" [gridOptions]="gridOptions"></mep-grid>
+  <mep-grid #distributorsGrid *ngIf="hasDistributors; else showNoDistributors" id="distributorsGrid" [gridOptions]="gridOptions"></mep-grid>
 </div>
+<ng-template #showNoDistributors>
+  <mep-no-distributors
+      *ngIf="!hasDistributors"
+      [title]="'distributorManagement.noDistributorConnections.title' | transloco"
+      [message]="'distributorManagement.noDistributorConnections.message' | transloco"
+  ></mep-no-distributors>
+</ng-template>
