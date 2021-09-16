@@ -1,4 +1,4 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { ScheduleItemsListComponent } from './schedule-items-list.component';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
@@ -10,7 +10,7 @@ import { QuantityType } from '../../models/schedule-item.model';
 
 describe('ScheduleItemsListComponent', () => {
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const scheduleItemsFacadeStub = <any>{
       scheduleItems$: of([]),
       scheduleItemTypes$: of([]),

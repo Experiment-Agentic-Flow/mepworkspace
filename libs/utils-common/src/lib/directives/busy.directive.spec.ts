@@ -1,6 +1,6 @@
 import { BusyDirective } from './busy.directive';
 import { Component } from '@angular/core';
-import { async, TestBed, ComponentFixture } from '@angular/core/testing';
+import { waitForAsync, TestBed, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
 @Component({
@@ -16,7 +16,7 @@ describe('BusyDirective', () => {
   let component: TestBusyComponent;
   let fixture: ComponentFixture<TestBusyComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [TestBusyComponent, BusyDirective]
     }).compileComponents();

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { SubContractor } from '@hcworkspace/hcui/closeout/data-access';
 import { SubquotelistComponent } from './subquotelist.component';
@@ -40,7 +40,7 @@ describe('SubquotelistComponent', () => {
     updateQuote() {}
   }
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ SubquotelistComponent, SubquoteMockComponent ],
       providers: [

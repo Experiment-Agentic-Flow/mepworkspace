@@ -1,4 +1,4 @@
-import { async, TestBed, waitForAsync } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { SharedDistributorManagementFeatureModule } from './shared-distributor-management-feature.module';
 
 describe('SharedDistributorManagementFeatureModule', () => {
