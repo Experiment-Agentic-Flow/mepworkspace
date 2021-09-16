@@ -51,11 +51,6 @@ export const initialState: OrchestrationState = {
       isExecuted: false,
     },
     {
-      flag: 'TruEst_NewTakeoff',
-      action: annotationsActions.loadAnnotationsTemplate(),
-      isExecuted: false,
-    },
-    {
       flag: 'TruEst_LC_Settings',
       action: UserSettingsActions.LoadUserSettings(),
       isExecuted: false,
