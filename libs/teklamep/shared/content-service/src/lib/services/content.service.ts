@@ -47,46 +47,43 @@ export class ContentService implements IContentService {
       property: PropertyConstants.ProductClass,
       values: fittings.map((fitting) => PropertyMapping.ProductClassNameMap.get(fitting)),
     };
-    const bodyParameters = this.createViewBodyParameters([disciplineFilter, fittingsFilter]);
     let manufacturersList = [];
-    return this.httpClient
-      .post(this.getProductClassificationUrl(PropertyConstants.ManufacturerName), bodyParameters)
-      .pipe(
-        map((data) => (data as any).classifications.items),
-        mergeMap((manufacturers) => {
-          const requests = [];
-          manufacturersList = manufacturers;
-          manufacturers.forEach((manufacturer) => {
-            requests.push(
-              this.httpClient.post(
-                this.getProductClassificationUrl(PropertyConstants.ProductLine),
-                this.createViewBodyParameters([
-                  disciplineFilter,
-                  fittingsFilter,
-                  { property: PropertyConstants.ManufacturerName, values: [manufacturer] },
-                ])
-              )
-            );
+    return this.getProductClassifications(PropertyConstants.ManufacturerName, [disciplineFilter, fittingsFilter]).pipe(
+      map((data) => (data as any).classifications.items),
+      mergeMap((manufacturers) => {
+        const requests = [];
+        manufacturersList = manufacturers;
+        manufacturers.forEach((manufacturer) => {
+          requests.push(
+            this.httpClient.post(
+              this.getProductClassificationUrl(PropertyConstants.ProductLine),
+              this.createViewBodyParameters([
+                disciplineFilter,
+                fittingsFilter,
+                { property: PropertyConstants.ManufacturerName, values: [manufacturer] },
+              ])
+            )
+          );
+        });
+        return forkJoin(requests);
+      }),
+      map((productLines): Manufacturer[] => {
+        const list: Manufacturer[] = [];
+        productLines.forEach((productLine, index) => {
+          const productLineNames = (productLine as any).classifications.items;
+          list.push({
+            id: manufacturersList[index],
+            name: manufacturersList[index],
+            categories: new Set<string>(),
+            disabled: false,
+            productLineList: productLineNames.map(
+              (name): ProductLine => ({ id: name, name, manufacturerId: manufacturersList[index] })
+            ),
           });
-          return forkJoin(requests);
-        }),
-        map((productLines): Manufacturer[] => {
-          const list: Manufacturer[] = [];
-          productLines.forEach((productLine, index) => {
-            const productLineNames = (productLine as any).classifications.items;
-            list.push({
-              id: manufacturersList[index],
-              name: manufacturersList[index],
-              categories: new Set<string>(),
-              disabled: false,
-              productLineList: productLineNames.map(
-                (name): ProductLine => ({ id: name, name, manufacturerId: manufacturersList[index] })
-              ),
-            });
-          });
-          return list;
-        })
-      );
+        });
+        return list;
+      })
+    );
   }
 
   getCollectionList(fitting: string, discipline: string, shape: string, productLine: string): Observable<any> {
@@ -119,6 +116,11 @@ export class ContentService implements IContentService {
       }),
       map((result) => result)
     );
+  }
+
+  getProductClassifications(classifyBy: string, bodyFilters: ViewBodyFilter[] = []): Observable<any> {
+    const bodyParameters = this.createViewBodyParameters(bodyFilters);
+    return this.httpClient.post(this.getProductClassificationUrl(classifyBy), bodyParameters);
   }
 
   getProductById(id: string): Observable<any> {

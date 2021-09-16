@@ -9,7 +9,7 @@ export enum EstimateLaborUnits {
 };
 
 export enum EstimateMeasurementUnits {
-  USCustomaryUnit = "US customary units (feet, inches)",
+  ImperialUnit = "Imperial (feet, inches)",
   MetricUnit = "Metric (centimeters, meters)",
 };
 
@@ -35,26 +35,25 @@ export class CreateEstimatePage {
   BrowserWaitHelper: BrowserWaitHelper;
   EventHandler: EventHandler;
 
-  ErrorMessages = element.all(by.css('.dx-validationsummary-item-content'));
+  ErrorMessages = element.all(by.css('.theme-input-error-message'));
 
-  BidDateCombobox = element(by.css('.dx-datebox'))
-    .element(by.css('.dx-texteditor-input-container'))
-    .element(by.tagName('input'));
-  CancelButton = element(by.id('btnCancelNewEstimate')).element(by.css('.dx-button-text'));
-  ContentLanguageDropdown = element.all(by.css('[class="dx-dropdowneditor-icon"]')).get(0);
-  CreateEstimateButton = element(by.id('btnCreateNewEstimate'));
+  BidDateCombobox = element(by.id('submitDate'));
+//  CancelButton = element(by.id('btnCancelNewEstimate')).element(by.css('.dx-button-text'));
+  CancelButton = element(by.id('btnCancelNewEstimate'));
+  ContentLanguageDropdown = element(by.id('estimateContentLanguage'));
+  CreateButton = element(by.id('btnCreateNewEstimate'));
   CreateEstimatePopup = element(by.id('popupCreateEstimate'));
-  DropDownArrowForLaborUnits = element.all(by.css('[aria-label="Select"]')).get(1);
-  EstimateIdTextbox = element(by.css('[name="estimateid"]'));
-  EstimateNameTextbox = element(by.css('[name="name"]'));
-  GermanContentLanguage = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(1);
-  FrenchContentLanguage = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(0);
+  DropDownArrowForLaborUnits = element(by.id('laborUnits'));
+  EstimateIdTextbox = element(by.css('[name="estimateId"]'));
+  EstimateNameTextbox = element(by.css('[name="estimateName"]'));
+  GermanContentLanguage = element.all(by.css("div[class^='ng-option']")).get(0);
+  FrenchContentLanguage = element.all(by.css("div[class^='ng-option']")).get(1);
   Labels = element.all(by.css('dx-field-item-label-text'));
-  LaborUnitsCombobox = element.all(by.css('[class="dx-item-content dx-list-item-content"]'));
-  MeasurementUnitsRadioButtons = element.all(by.css('.dx-radiobutton'));
+  LaborUnitsCombobox = element.all(by.css("div[class^='ng-option']"));
+  MeasurementUnitsRadioButtons = element.all(by.css('.theme-radio-label'));
   Title = element(by.css('.dx-popup-title'));
   laborUnitsComboBox = browser.element(by.css("div[class^='dx-show-invalid-badge dx-selectbox dx-textbox dx-texteditor']"));
-  getAllLaborUnitsOptions(): ElementArrayFinder { return browser.element.all(by.css("div[class^='dx-item dx-list-item']")) };
+  getAllLaborUnitsOptions(): ElementArrayFinder { return browser.element.all(by.css("div[class^='ng-option']")) };
 
   public async ClickCancelButton() {
     // need to set focus on window before click Cancel
@@ -66,9 +65,9 @@ export class CreateEstimatePage {
     await this.EventHandler.Click(this.ContentLanguageDropdown);
   }
 
-  public async ClickCreateEstimateButton() {
-    await this.EventHandler.Click(this.CreateEstimateButton);
-    await browser.sleep(1000);
+  public async ClickCreateButton() {
+    await this.EventHandler.Click(this.CreateButton);
+    await browser.sleep(5000);
   }
 
   public async ClickDropDownArrowForLaborUnits() {
