@@ -211,6 +211,7 @@ export class EstimatesEffects {
     },
   });
 
+  @Effect()
   deleteAllEstimatesForProject$ = this.dataPersistence.fetch(EstimatesActionTypes.DeleteAllEstimatesForProject, {
     run: (action: DeleteAllEstimatesForProject) => {
       return this.estimateDataService.deleteAllEstimatesForProject(action.projectId).pipe(

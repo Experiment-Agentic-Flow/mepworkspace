@@ -3,7 +3,7 @@ import { cloneDeep } from 'lodash';
 
 import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
 import { Estimate } from '../models';
-import { filter } from 'rxjs/operators';
+import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 
 /**
  * Interface for the 'Estimates' data used in
@@ -12,12 +12,6 @@ import { filter } from 'rxjs/operators';
  *
  *  Note: replace if already defined in another module
  */
-
-export enum EstimatesStatus {
-  DeleteAllEstimatesForProjectPending,
-  DeleteAllEstimatesForProjectSuccess,
-  DeleteAllEstimatesForProjectFailed
-}
 
 export const ESTIMATE_FEATURE_KEY = 'estimates';
 export interface EstimatePartialState {
@@ -35,7 +29,7 @@ export interface EstimatesState {
   estimatesNavigationList: { [estimateId: string]: string };
   isSpinnerVisible: boolean;
   isActionResultSuccessfull: boolean;
-  estimateStatus?: EstimatesStatus;
+  estimatesForProjectStatus?: ProjectStatus;
 }
 
 export const initialStateEst: EstimatesState = {
@@ -48,7 +42,7 @@ export const initialStateEst: EstimatesState = {
   estimatesNavigationList: {},
   isSpinnerVisible: false,
   isActionResultSuccessfull: false,
-  estimateStatus: null
+  estimatesForProjectStatus: null
 };
 
 export function estimatesReducer(
@@ -166,7 +160,7 @@ export function estimatesReducer(
     case EstimatesActionTypes.DeleteAllEstimatesForProject: {
       state = {
         ...state,        
-        estimateStatus: EstimatesStatus.DeleteAllEstimatesForProjectPending
+        estimatesForProjectStatus: ProjectStatus.DeleteAllEstimatesForProjectPending
       };
       break;
     }
@@ -175,7 +169,7 @@ export function estimatesReducer(
       state = {
         ...state,        
         estimateList: [...state.estimateList.filter((estimate) => estimate.projectId !== action.projectId)],
-        estimateStatus: EstimatesStatus.DeleteAllEstimatesForProjectSuccess
+        estimatesForProjectStatus: ProjectStatus.DeleteAllEstimatesForProjectSuccess
       };
       break;
     }
@@ -183,7 +177,7 @@ export function estimatesReducer(
     case EstimatesActionTypes.DeleteAllEstimatesForProjectError: {
       state = {
         ...state,        
-        estimateStatus: EstimatesStatus.DeleteAllEstimatesForProjectFailed
+        estimatesForProjectStatus: ProjectStatus.DeleteAllEstimatesForProjectFailed
       };
       break;
     }

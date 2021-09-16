@@ -25,7 +25,7 @@ export class EstimateDataService {
   }
 
   deleteAllEstimatesForProject(projectId: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(this.env.estimateDataURI + '/projects/' + projectId, this.headers);
+    return this.httpClient.delete<boolean>(this.env.estimateDataURI + '/project/' + projectId, this.headers);
   }
 
   updateEstimate(estimate: Estimate): Observable<Estimate> {
