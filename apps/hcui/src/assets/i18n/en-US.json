@@ -149,7 +149,8 @@
     "inviteOthersToProject": "Invite Others To This Project",
     "addPeopleByEmail": "Add people by email address",
     "invalidEmailValidationError": "One or more email addresses are invalid",
-    "failedToInvitePeopleToProject": "Failed to invite people to project: "
+    "failedToInvitePeopleToProject": "Failed to invite people to project: ",
+    "createDisabledTooltip": "Create unlimited projects. Buy a Trimble Metrics subscription now!"
   },
   "menu": {
     "drawings": "Drawings",

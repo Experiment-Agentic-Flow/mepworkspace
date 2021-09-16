@@ -10,11 +10,11 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import { ProjectModel } from '@hcworkspace/hcui/projects/model';
 import { StateService } from '../../application-services/state.service';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
-import { filter } from 'rxjs/operators';
+import { filter, take } from 'rxjs/operators';
 import { Router } from '@angular/router';
 
 @Component({
@@ -32,6 +32,7 @@ export class ProjectsComponent implements OnInit {
   isDataLoaded = false;
   isNewEstimatesFeatureEnabled = false;
   isNewProject: boolean;
+  isTrialUser$: Observable<boolean>;
   selectedProject: ProjectModel;
   toolbarItems = [];
   toolbarItemDisabled$ = new BehaviorSubject(true);
@@ -44,6 +45,8 @@ export class ProjectsComponent implements OnInit {
     private router: Router,
     private confirmationDialog: ConfirmationDialog
   ) {
+    this.isTrialUser$ = stateService.isTrialUser$;
+
     this.configureGridOptions();
 
     this.isDataLoaded = true;
@@ -106,6 +109,8 @@ export class ProjectsComponent implements OnInit {
         ...defaultCreateToolbarItem,
         text: this.getCreateText(),
         id: 'createButton',
+        disableItem$: this.isTrialUser$,
+        tooltipText: this.getCreateTooltip(),
         itemClicked: (e) => {
           this.createProject();
         },
@@ -165,6 +170,16 @@ export class ProjectsComponent implements OnInit {
 
   getCreateText(): string {
     return this.translocoService.translate('projects.createProject');
+  }
+
+  getCreateTooltip(): string {
+    let tooltipText: string;
+    this.isTrialUser$.pipe(take(1)).subscribe(data => {
+      if(data){
+        tooltipText = this.translocoService.translate('projects.createDisabledTooltip');
+      }
+    });
+    return tooltipText;
   }
 
   onCloseManageProjectPopup() {
