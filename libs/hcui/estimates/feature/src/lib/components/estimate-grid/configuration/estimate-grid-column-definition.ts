@@ -25,21 +25,26 @@ export class EstimateGridColumnDefinition {
       return this.dateFns.isValid(date) ? this.dateFns.toDate(date) : '';
     },
   };
+
   name = createColumnOptions({
     dataField: 'name',
     caption: this.translocoService.translate('estimates.grid.name'),
     cssClass: 'read-only-cell',
     allowSorting: false,
+    allowSearch: true,
     allowFiltering: false,
     width: 400,
   });
+
   estimateId = createColumnOptions({
     dataField: 'estimateid',
     caption: this.translocoService.translate('estimates.grid.estimateId'),
     cssClass: 'read-only-cell',
     allowSorting: false,
+    allowSearch: true,
     allowFiltering: false,
   });
+
   status = createColumnOptions({
     dataField: 'status',
     caption: this.translocoService.translate('estimates.grid.status'),
@@ -49,8 +54,10 @@ export class EstimateGridColumnDefinition {
     },
     cssClass: 'read-only-cell',
     allowSorting: false,
+    allowSearch: true,
     allowFiltering: false,
   });
+
   submitByDate = createColumnOptions({
     dataField: 'dueDate',
     caption: this.translocoService.translate('estimates.grid.submitByDate'),
@@ -60,6 +67,7 @@ export class EstimateGridColumnDefinition {
     allowSorting: false,
     allowFiltering: false,
   });
+
   industry = createColumnOptions({
     dataField: 'industry',
     caption: this.translocoService.translate('estimates.grid.industry'),
@@ -69,8 +77,10 @@ export class EstimateGridColumnDefinition {
     },
     cssClass: 'read-only-cell',
     allowSorting: false,
+    allowSearch: true,
     allowFiltering: false,
   });
+
   createdDate = createColumnOptions({
     dataField: 'createdDate',
     caption: this.translocoService.translate('estimates.grid.createdDate'),
@@ -81,11 +91,13 @@ export class EstimateGridColumnDefinition {
     allowFiltering: false,
     sortOrder: 'desc',
   });
+
   createdBy = createColumnOptions({
     dataField: 'estimatorName',
     caption: this.translocoService.translate('estimates.grid.createdBy'),
     cssClass: 'read-only-cell',
     allowSorting: false,
+    allowSearch: true,
     allowFiltering: false,
   });
 }
