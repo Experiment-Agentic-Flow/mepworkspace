@@ -795,7 +795,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTakeoffAddItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
-    //Need to rename when all aign takeoff stuff finished 
     this.takeoffAddItemPanelLineItemId = e.estimateLineItem.id;
     this.takeoffAddItemPanelApi = e.api;
     this.createAnnotationGroup(e.estimateLineItem.id, e.estimateLineItem.measureType);
