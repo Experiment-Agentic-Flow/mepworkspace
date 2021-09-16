@@ -58,6 +58,7 @@
       "all": "Alle",
       "hasAnnotations": "Hat Anmerkungen"
     },
-    "hasAnnotationsTitle": "Diese Zeichnung enthält Stücklisten-Anmerkungen"
+    "hasAnnotationsTitle": "Diese Zeichnung enthält Stücklisten-Anmerkungen",
+    "setScale": "Massstab einstellen"
   }
 }
