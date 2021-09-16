@@ -126,16 +126,16 @@ export class EstimatesHelper {
   public async EditEstimate(estimate: Estimate) {
     await this.CreateEstimatePage.EnterValueInEstimateNameTextbox(estimate.EstimateName, true);
     await this.CreateEstimatePage.EnterValueInEstimateIdTextbox(estimate.EstimateId, true);
-    await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.BidDate, true);
+    await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.BidDate);
     await this.CreateEstimatePage.ClickDropDownArrowForLaborUnits();
-    await this.CreateEstimatePage.SelectValueFromLaborUnitsCombobox(estimate.LaborUnits);
+    await this.CreateEstimatePage.SelectValueFromLaborUnitsCombobox(estimate.LaborUnits);  
     await this.CreateEstimatePage.SelectMeasurementUnitsRadioButton(estimate.MeasurementUnits);
     await this.CreateEstimatePage.ClickCreateButton();
   }
 
   public async EditEstimateTest(estimate: Estimate, resultType: ResultType, field?: string, value?: string) {
-    await this.EditEstimate(estimate);
-    await this.ValidateEstimateTest(estimate, resultType, field, value);
+    await this.EditEstimate(estimate);  
+    await this.ValidateEstimateTest(estimate, resultType, field, value);  
   }
 
   public async InitializeEstimate() {

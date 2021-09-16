@@ -35,10 +35,11 @@ export class CreateEstimatePage {
   BrowserWaitHelper: BrowserWaitHelper;
   EventHandler: EventHandler;
 
-  ErrorMessages = element.all(by.css('.dx-validationsummary-item-content'));
+  ErrorMessages = element.all(by.css('.theme-input-error-message'));
 
   BidDateCombobox = element(by.id('submitDate'));
-  CancelButton = element(by.id('btnCancelNewEstimate')).element(by.css('.dx-button-text'));
+//  CancelButton = element(by.id('btnCancelNewEstimate')).element(by.css('.dx-button-text'));
+  CancelButton = element(by.id('btnCancelNewEstimate'));
   ContentLanguageDropdown = element(by.id('estimateContentLanguage'));
   CreateButton = element(by.id('btnCreateNewEstimate'));
   CreateEstimatePopup = element(by.id('popupCreateEstimate'));
@@ -66,7 +67,7 @@ export class CreateEstimatePage {
 
   public async ClickCreateButton() {
     await this.EventHandler.Click(this.CreateButton);
-    await browser.sleep(1000);
+    await browser.sleep(5000);
   }
 
   public async ClickDropDownArrowForLaborUnits() {
