@@ -68,20 +68,30 @@ describe('WbsSelectionGridColumnDefinition', () => {
         color: 'red',
       };
 
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'caption';
+      };
+
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
       spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of([workBreakdownTree]));
 
       const definitions = TestBed.inject(WbsSelectionGridColumnDefinition);
       const result = definitions.getTreeName({ treeId: 'treeId' });
 
-      expect(result).toEqual(workBreakdownTree.name);
+      expect(result).toEqual('caption');
     });
 
-    it('should return undefined when getTreeName is called with an non-existent treeId', () => {
+    it('should return default text when getTreeName is called with an non-existent treeId', () => {
       const workBreakdownTree: WorkBreakdownTree = {
         id: 'treeId',
         name: 'treeName',
         color: 'red',
+      };
+
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'Work Breakdown';
       };
 
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
@@ -90,7 +100,7 @@ describe('WbsSelectionGridColumnDefinition', () => {
       const definitions = TestBed.inject(WbsSelectionGridColumnDefinition);
       const result = definitions.getTreeName({ treeId: 'treeId2' });
 
-      expect(result).toEqual(undefined);
+      expect(result).toEqual('Work Breakdown');
     });
   });
 });

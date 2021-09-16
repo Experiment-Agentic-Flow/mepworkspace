@@ -5,11 +5,12 @@ import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid
 import { take } from 'rxjs/operators';
 import { WbsExtendedCellTemplateComponent } from '../templates/wbs-extended-cell-template/wbs-extended-cell-template.component';
 import { WbsExtendedGroupingCellTemplateComponent } from '../templates/wbs-extended-grouping-cell-template/wbs-extended-grouping-cell-template.component';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class WbsSelectionGridColumnDefinition {
   wbsTreeList: WorkBreakdownTree[];
-  constructor(private wbsStateService: WbsStateService) {
+  constructor(private wbsStateService: WbsStateService, private translocoService: TranslocoService) {
     this.wbsStateService.estimateWbsTreeList$.pipe(take(1)).subscribe((wbsTreeList) => {
       this.wbsTreeList = wbsTreeList;
     });
@@ -40,6 +41,7 @@ export class WbsSelectionGridColumnDefinition {
 
   getTreeName(value) {
     const tree = this.wbsTreeList.find((tree) => tree.id === value.treeId);
-    return tree?.name;
+    const treeName = tree?.name ? tree.name : 'Work Breakdown';
+    return this.translocoService.translate('workBreakdownStructure.workBreakdownSelection.' + treeName);
   }
 }

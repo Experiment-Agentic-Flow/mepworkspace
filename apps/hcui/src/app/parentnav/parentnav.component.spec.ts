@@ -1,5 +1,5 @@
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { Location } from '@angular/common';
 import { ParentnavComponent } from './parentnav.component';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -14,7 +14,7 @@ describe('ParentnavComponent', () => {
   let subject: ParentnavComponent;
   let fixture: ComponentFixture<ParentnavComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
 
     const routes: Routes = [
       { path: 'takeoff', component: FakeComponent },

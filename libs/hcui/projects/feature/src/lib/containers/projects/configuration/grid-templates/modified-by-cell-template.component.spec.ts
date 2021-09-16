@@ -1,8 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { ModifiedByCellTemplateComponent } from './modified-by-cell-template.component';
 
 describe('ModifiedByCellTemplateComponent', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ModifiedByCellTemplateComponent],
     }).compileComponents();

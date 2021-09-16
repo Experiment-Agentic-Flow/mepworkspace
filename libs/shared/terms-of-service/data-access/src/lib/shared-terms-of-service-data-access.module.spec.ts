@@ -1,9 +1,9 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { SharedTermsOfServiceDataAccessModule } from './shared-terms-of-service-data-access.module';
 import { TermsConfig } from './config/termsConfig';
 
 describe('SharedTermsOfServiceDataAccessModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [SharedTermsOfServiceDataAccessModule]
     }).compileComponents();
