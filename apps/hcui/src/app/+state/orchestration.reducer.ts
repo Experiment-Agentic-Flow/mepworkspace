@@ -36,7 +36,7 @@ export const initialState: OrchestrationState = {
       isExecuted: false,
     },
     {
-      flag: 'TruEst_LC_Settings',
+      flag: 'TruEst_LC_SymbolPoints',
       action: SymbolPointsAction.loadSelectedSymbolPointIds(),
       isExecuted: false,
     },
