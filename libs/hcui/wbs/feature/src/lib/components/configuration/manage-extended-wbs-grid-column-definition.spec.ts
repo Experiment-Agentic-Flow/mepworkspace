@@ -1,6 +1,6 @@
 import { WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { ManageExtendedWbsGridColumnDefinition } from './manage-extended-wbs-grid-column-definition';
@@ -24,7 +24,7 @@ describe('ManageExtendedWbsGridColumnDefinition', () => {
     });
   });
 
-  it('should return the name of tree when getTreeName() is called', () => {
+  it('should return the translated name of tree when getTreeName() is called', () => {
     const wbsTreeList = [
       <WorkBreakdownTree>{
         color: 'red',
@@ -41,31 +41,9 @@ describe('ManageExtendedWbsGridColumnDefinition', () => {
         deleted: false,
     };
 
-    const stateServiceStub = TestBed.inject(WbsStateService);
-    spyOnProperty(stateServiceStub, 'estimateWbsTreeList$').and.returnValue(of(wbsTreeList));
-    const definitions = TestBed.inject(ManageExtendedWbsGridColumnDefinition);
-
-    const result = definitions.getTreeName(wbsNode)
-
-    expect(definitions.wbsTreeList).toEqual(wbsTreeList);
-    expect(result).toEqual(wbsTreeList[0].name);
-  });
-
-  it('should return empty tree name when getTreeName() is called with an non-existent treeId', () => {
-    const wbsTreeList = [
-      <WorkBreakdownTree>{
-        color: 'red',
-        id: 'treeId2',
-        name: 'WorkBreakdown'
-      }
-    ];
-
-    const wbsNode: WbsNode = {
-        id: 'id',
-        nodeName: 'nodeName',
-        treeId: 'treeId',
-        forestId: 'customerForestId',
-        deleted: false,
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
     };
 
     const stateServiceStub = TestBed.inject(WbsStateService);
@@ -75,6 +53,38 @@ describe('ManageExtendedWbsGridColumnDefinition', () => {
     const result = definitions.getTreeName(wbsNode)
 
     expect(definitions.wbsTreeList).toEqual(wbsTreeList);
-    expect(result).toEqual(undefined);
+    expect(result).toEqual('caption');
+  });
+
+  it('should return default text name when getTreeName() is called with an non-existent treeId', () => {
+    const wbsTreeList = [
+      <WorkBreakdownTree>{
+        color: 'red',
+        id: 'treeId2',
+        name: 'WorkBreakdown',
+      },
+    ];
+
+    const wbsNode: WbsNode = {
+      id: 'id',
+      nodeName: 'nodeName',
+      treeId: 'treeId',
+      forestId: 'customerForestId',
+      deleted: false,
+    };
+
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'Work Breakdown';
+    };
+
+    const stateServiceStub = TestBed.inject(WbsStateService);
+    spyOnProperty(stateServiceStub, 'estimateWbsTreeList$').and.returnValue(of(wbsTreeList));
+    const definitions = TestBed.inject(ManageExtendedWbsGridColumnDefinition);
+
+    const result = definitions.getTreeName(wbsNode);
+
+    expect(definitions.wbsTreeList).toEqual(wbsTreeList);
+    expect(result).toEqual('Work Breakdown');
   });
 });
