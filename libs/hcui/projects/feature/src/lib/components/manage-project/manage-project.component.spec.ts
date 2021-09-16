@@ -42,6 +42,7 @@ describe('ManageProjectComponent', () => {
     fixture = TestBed.createComponent(ManageProjectComponent);
     component = fixture.componentInstance;
     component.projectForm = <any>{reset: function(){}};
+    component.isTrialUser = true;
     fixture.detectChanges();
   });
 
@@ -49,7 +50,7 @@ describe('ManageProjectComponent', () => {
     expect(component).toBeTruthy();
   });
 
- 
+
 
   describe('onShown()', () => {
     it('should (re)set project form submitted status to false', () => {
@@ -406,16 +407,29 @@ describe('ManageProjectComponent', () => {
     it('closePopup should emit and reset form', () => {
       component.projectForm = <any>{reset: function(){}};
       component.emailInput = <any>{reset(){}};
-  
+
       spyOn(component.emailInput,'reset');
       spyOn(component.close, 'emit');
       spyOn(component.projectForm, 'reset');
-  
+
       component.closePopUp();
-  
+
       expect(component.close.emit).toHaveBeenCalled();
       expect(component.projectForm.reset).toHaveBeenCalled();
       expect(component.emailInput.reset).toHaveBeenCalled();
+    });
+
+    it('closePopup should emit and reset form even if emailInput is undefined', () => {
+      component.projectForm = <any>{reset: function(){}};
+      component.emailInput = undefined;
+
+      spyOn(component.close, 'emit');
+      spyOn(component.projectForm, 'reset');
+
+      component.closePopUp();
+
+      expect(component.close.emit).toHaveBeenCalled();
+      expect(component.projectForm.reset).toHaveBeenCalled();
     });
   });
 
@@ -464,7 +478,7 @@ describe('ManageProjectComponent', () => {
       const getUsersSpy = spyOn(component, 'getUsers');
 
       const project = component.getProject("LIC_1234")
-      
+
       expect(getUsersSpy).toHaveBeenCalledWith(undefined);
     });
   });

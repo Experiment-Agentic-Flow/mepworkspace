@@ -16,6 +16,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
 
   @Input() isPopUpVisible: boolean;
   @Input() isNewProject: boolean;
+  @Input() isTrialUser: boolean;
   @Input() projectData: ProjectModel;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
 
@@ -76,7 +77,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       else if (status === ProjectStatus.CreateProjectFailed || status === ProjectStatus.EditProjectFailed){
         this.showSpinner = false;
       }
-      
+
     });
   }
 
@@ -107,7 +108,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
   closePopUp() {
     this.close.emit(false);
     this.projectForm.reset();
-    this.emailInput.reset();
+    this.emailInput?.reset();
   }
 
   setEditValues() {

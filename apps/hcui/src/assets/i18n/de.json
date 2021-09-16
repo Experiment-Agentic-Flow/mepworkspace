@@ -149,7 +149,8 @@
     "inviteOthersToProject": "Andere zu diesem Projekt einladen",
     "addPeopleByEmail": "Personen nach E-Mail-Adresse hinzufügen",
     "invalidEmailValidationError": "Eine oder mehrere E-Mail-Adressen sind ungültig",
-    "failedToInvitePeopleToProject": "Fehler beim Einladen von Personen zum Projekt: "
+    "failedToInvitePeopleToProject": "Fehler beim Einladen von Personen zum Projekt: ",
+    "createDisabledTooltip": "Erstellen Sie unbegrenzt Projekte. Holen Sie sich ein Jahresabonnement für Trimble Metrics!"
   },
   "menu": {
     "drawings": "Zeichnungen",
