@@ -1,19 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { ProjectsState } from './projects.reducer';
 
-export enum ProjectStatus {
-  CreateProjectPending,
-  CreateProjectSuccess,
-  CreateProjectFailed,
-  EditProjectPending,
-  EditProjectSuccess,
-  EditProjectFailed,
-  DeleteProjectPending,
-  DeleteProjectSuccess,
-  DeleteProjectFailed,
-  Undefined
-}
-
 const PROJECTS_FEATURE_KEY = 'projects';
 
 const getProjectsState = createFeatureSelector<ProjectsState>(PROJECTS_FEATURE_KEY);

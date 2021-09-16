@@ -12,6 +12,7 @@ import {
   EditEstimateStatus,
   ClearSelectedEstimate,
   ChangeLaborSavingStatus,
+  DeleteAllEstimatesForProject,
 } from './estimates.actions';
 import { BehaviorSubject } from 'rxjs';
 import { Estimate, DuplicateEstimateViewModel } from '../models';
@@ -58,7 +59,7 @@ export class EstimatesFacade {
 
   isActionResultSuccessfull$ = this.store.select(estimatesQuery.getActionResultState);
 
-  estimatesStatus$ = this.store.select(estimatesQuery.getEstimatesStatus);
+  estimatesForProjectStatus$ = this.store.select(estimatesQuery.getEstimatesForProjectStatus);
 
   private EstimateCreatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
   estimateCreatePopupVisibleStatus$ = this.EstimateCreatePopupVisible.asObservable();
@@ -157,6 +158,6 @@ export class EstimatesFacade {
   }
 
   deleteAllEstimatesForProject(projectId: string){
-    this.store.dispatch(new this.deleteAllEstimatesForProject(projectId));
+    this.store.dispatch(new DeleteAllEstimatesForProject(projectId));
   }
 }

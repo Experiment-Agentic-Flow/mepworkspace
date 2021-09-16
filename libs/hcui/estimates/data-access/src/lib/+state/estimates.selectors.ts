@@ -112,7 +112,7 @@ const getSpinnerState = createSelector(getEstimatesState, (state) => state.isSpi
 
 const getActionResultState = createSelector(getEstimatesState, (state) => state.isActionResultSuccessfull);
 
-const getEstimatesStatus = createSelector(getEstimatesState, (state) => state.estimateStatus);
+const getEstimatesForProjectStatus = createSelector(getEstimatesState, (state) => state.estimatesForProjectStatus);
 
 export const estimatesQuery = {
   getLoaded,
@@ -137,5 +137,5 @@ export const estimatesQuery = {
   getWbsTreeList,
   getSpinnerState,
   getActionResultState,
-  getEstimatesStatus
+  getEstimatesForProjectStatus
 };

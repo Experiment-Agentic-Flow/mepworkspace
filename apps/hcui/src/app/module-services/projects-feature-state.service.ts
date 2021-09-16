@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/projects/feature';
+import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -9,7 +10,7 @@ import { map } from 'rxjs/operators';
 export class ProjectsFeatureStateService extends StateService {
  
   accountId$: Observable<string>;
-  estimatesStatus$: Observable<any>
+  estimatesForProjectStatus$: Observable<ProjectStatus>
 
   constructor(    
     private licenseFacade: LicenseFacade,
@@ -23,7 +24,7 @@ export class ProjectsFeatureStateService extends StateService {
       })
     );
 
-    this.estimatesStatus$ = this.estimateFacade.estimatesStatus$
+    this.estimatesForProjectStatus$ = this.estimateFacade.estimatesForProjectStatus$
 
    
   }
