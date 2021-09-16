@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
 
 import { ApierrorComponent } from './apierror.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
 import { Routes, Router } from '@angular/router';
@@ -24,6 +24,7 @@ describe('ApierrorComponent', () => {
       providers: [
         { provide: Store, useFactory: () => ({ select() {} }) },
         { provide: MepAuthenticateFacade, useFactory: () => ({ logout() {} }) },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   }));
