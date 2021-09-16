@@ -158,7 +158,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.isPopUpVisible = false;
   }
 
-  getEnumKeyAsString(scale) {
+  getEnumKeyAsString(scale: MeasurementSystem) {
     return this.MeasurementSystemKeys.filter((key) => MeasurementSystem[key] === scale)[0];
   }
 
@@ -168,7 +168,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.currentMeasuringUnit =
       this.isUkLicense || this.isCHLicense
         ? this.getEnumKeyAsString(MeasurementSystem.MetricScale)
-        : this.getEnumKeyAsString(this.defaultMeasurementUnits ?? MeasurementSystem.UsScale);
+        : this.getEnumKeyAsString(MeasurementSystem[this.defaultMeasurementUnits === 'Metric (centimeters, meters)' 
+        ? 'MetricScale' : 'UsScale']);
     this.currentStatus = this.statuses.filter(
       (status) => status.type.localeCompare(draft, undefined, { sensitivity: 'accent' }) === 0
     )[0];

@@ -416,7 +416,7 @@ describe('ApplicationSettings Effects', () => {
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
       const resultData: any = [];
-      subject.UpdateDefaultMeasurementUnits$.subscribe(result => resultData.push(result));
+      subject.updateDefaultMeasurementUnits$.subscribe(result => resultData.push(result));
       expect(resultData.length).toEqual(1);
       expect(resultData[0]).toEqual(new SaveDefaultMeasurementUnitsSuccess(companySettings));
     });
@@ -432,7 +432,7 @@ describe('ApplicationSettings Effects', () => {
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
       const resultData: any = [];
-      subject.UpdateDefaultMeasurementUnits$.subscribe(result => resultData.push(result));
+      subject.updateDefaultMeasurementUnits$.subscribe(result => resultData.push(result));
       expect(resultData[0]).toEqual(new ApplicationSettingsError(error));
     });
   });

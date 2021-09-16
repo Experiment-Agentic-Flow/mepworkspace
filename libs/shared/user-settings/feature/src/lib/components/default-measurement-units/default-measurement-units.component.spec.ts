@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
+import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DefaultMeasurementUnitsComponent } from './default-measurement-units.component';
@@ -84,12 +85,12 @@ describe('defaultMeasurementUnitsComponent', () => {
   describe('should call getTranslationString()', () => {
     it('should call getTranslationString when scale is Metric (centimeters, meters)', () => {
       component.getTranslationString('Metric (centimeters, meters)');
-      expect(component.getEnumKeyAsString('Metric (centimeters, meters)')).toBe('MetricScale')
+      expect(component.getEnumKeyAsString(MeasurementSystem.MetricScale)).toBe('MetricScale')
     });
 
     it('should call getTranslationString when scale isUS customary units (feet, inches)', () => {
       component.getTranslationString('US customary units (feet, inches)');
-      expect(component.getEnumKeyAsString('US customary units (feet, inches)')).toBe('UsScale')
+      expect(component.getEnumKeyAsString(MeasurementSystem.UsScale)).toBe('UsScale')
     });
   });
 

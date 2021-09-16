@@ -6,6 +6,7 @@ import {
   CompanySettings,
   DiscriminatorIndustry,
   FeatureToggleData,
+  MeasurementUnits,
   Region,
   Tier,
   WbsTreeFilter,
@@ -45,7 +46,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
   selectedProjectId$: Observable<string>;
-  defaultMeasurementUnits$: Observable<string>;
+  defaultMeasurementUnits$: Observable<MeasurementUnits>;
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,

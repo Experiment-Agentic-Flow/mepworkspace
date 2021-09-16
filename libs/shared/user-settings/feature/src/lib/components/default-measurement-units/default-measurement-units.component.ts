@@ -28,13 +28,14 @@ export class DefaultMeasurementUnitsComponent implements OnInit {
 
   ngOnInit() {
     this.stateService.defaultMeasurementUnits$.pipe(takeWhile(() => this.alive)).subscribe(measuringUnit =>
-      this.selectedMeasuringUnit = this.getEnumKeyAsString(measuringUnit));
+      this.selectedMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem[measuringUnit === 'Metric (centimeters, meters)'
+        ? 'MetricScale' : 'UsScale']));
     this.measurementsUnitsForm = this.formBuilder.group({
       measurementUnits: [this.selectedMeasuringUnit],
     });
   }
 
-  getEnumKeyAsString(scale) {
+  getEnumKeyAsString(scale: MeasurementSystem) {
     return this.MeasurementSystemKeys.filter((key) => MeasurementSystem[key] === scale)[0];
   }
 
