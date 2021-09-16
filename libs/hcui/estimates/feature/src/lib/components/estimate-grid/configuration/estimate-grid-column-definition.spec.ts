@@ -1,4 +1,3 @@
-/* tslint:disable:no-unused-variable */
 import { TestBed, inject } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { IndustryCellTemplateComponent } from '../templates/industry-cell-template.component';
@@ -19,6 +18,7 @@ describe('EstimateGridColumnDefinition', () => {
   it('should create', inject([EstimateGridColumnDefinition], (service: EstimateGridColumnDefinition) => {
     expect(service).toBeTruthy();
   }));
+
   it('should format date', () => {
     const component = TestBed.inject(EstimateGridColumnDefinition);
 
@@ -28,6 +28,7 @@ describe('EstimateGridColumnDefinition', () => {
     const result = component.dateFormatter.formatter(date);
     expect(result).toEqual(expectedDate);
   });
+
   it('should return date if date is valid while parsing it', () => {
     const component = TestBed.inject(EstimateGridColumnDefinition);
 
@@ -61,6 +62,7 @@ describe('EstimateGridColumnDefinition', () => {
         dataField: 'name',
         cssClass: 'read-only-cell',
         allowSorting: false,
+        allowSearch: true,
         allowFiltering: false,
       },
     },
@@ -70,6 +72,7 @@ describe('EstimateGridColumnDefinition', () => {
         dataField: 'estimateid',
         cssClass: 'read-only-cell',
         allowSorting: false,
+        allowSearch: true,
         allowFiltering: false,
       },
     },
@@ -83,6 +86,7 @@ describe('EstimateGridColumnDefinition', () => {
         },
         cssClass: 'read-only-cell',
         allowSorting: false,
+        allowSearch: true,
         allowFiltering: false,
       },
     },
@@ -105,6 +109,7 @@ describe('EstimateGridColumnDefinition', () => {
         },
         cssClass: 'read-only-cell',
         allowSorting: false,
+        allowSearch: true,
         allowFiltering: false,
       },
     },
@@ -123,6 +128,7 @@ describe('EstimateGridColumnDefinition', () => {
         dataField: 'estimatorName',
         cssClass: 'read-only-cell',
         allowSorting: false,
+        allowSearch: true,
         allowFiltering: false,
       },
     },
