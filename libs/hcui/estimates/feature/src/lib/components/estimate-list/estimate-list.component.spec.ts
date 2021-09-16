@@ -1,6 +1,6 @@
 import { Store } from 'node_modules/@ngrx/store';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { EstimateListComponent } from './estimate-list.component';
 import { of } from 'rxjs';
@@ -51,7 +51,7 @@ describe('ViewComponent', () => {
   let component: EstimateListComponent;
   let fixture: ComponentFixture<EstimateListComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
 
     const logsFacade: LogsFacade = <any>{
       get allLogs$() { return; },

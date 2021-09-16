@@ -50,6 +50,7 @@ export default class Constants {
     startRun: 'custom:startRun',
     endRun: 'custom:endRun',
     cancelRun: 'custom:cancelRun',
+    undoInRun: 'custom:undoInRun',
     toggleCrosshair: 'custom:toggleCrosshair',
     setElevation: 'custom:setElevation',
     calculateCalibration: 'custom:calculateCalibration',

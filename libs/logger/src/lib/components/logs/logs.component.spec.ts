@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { LogsComponent } from './logs.component';
 import { DxListModule, DxPopupModule, DxTemplateModule } from 'devextreme-angular';
 import { Store } from '@ngrx/store';
@@ -12,7 +12,7 @@ describe('LogsComponent', () => {
   let fixture: ComponentFixture<LogsComponent>;
   let storeStub: Store<LogsPartialState>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
 
   const logsFacade: LogsFacade = <any> {

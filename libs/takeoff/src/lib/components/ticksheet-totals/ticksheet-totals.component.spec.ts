@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, EMPTY } from 'rxjs';
 import { TicksheetTotalsComponent } from './ticksheet-totals.component';
 import { Store } from '@ngrx/store';
@@ -16,7 +16,7 @@ describe('TicksheetTotalsComponent', () => {
     }
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const storeStub = <any>{
       select() {
         return EMPTY;

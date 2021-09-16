@@ -16,7 +16,7 @@ import Selector from './core/selector';
 import Utilities from './core/utilities';
 import CursorEventsHandler from './events/cursor-events.handler';
 import { CursorEventsProcessor } from './events/cursor-events.processor';
-import KeyboardEvents from './events/keyboard';
+import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import ObjectEvents from './events/object';
 import { FabricExtensionsAnnotationCanvas } from './extensions/fabric.extensions.annotation-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
@@ -41,23 +41,24 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 
-describe('Canvas Manager', () => {
+describe('CanvasManager', () => {
   let canvasManager: CanvasManager;
   let cursorEventsHandler: CursorEventsHandler;
-  let cursorEventProcesor: CursorEventsProcessor;
+  let cursorEventsProcessor: CursorEventsProcessor;
+  let keyboardEventsHandler: KeyboardEventsHandler;
   let activeCanvasService: ActiveCanvasService;
 
   beforeEach(() => {
-    cursorEventsHandler = {
-      bindCursorEvents: jasmine.createSpy() as any,
-    } as CursorEventsHandler;
-
-    cursorEventProcesor = MockService(CursorEventsProcessor);
-    spyOnAllFunctions(cursorEventProcesor);
-
+    cursorEventsHandler = MockService(CursorEventsHandler);
+    spyOnAllFunctions(cursorEventsHandler);
+    cursorEventsProcessor = MockService(CursorEventsProcessor);
+    spyOnAllFunctions(cursorEventsProcessor);
+    keyboardEventsHandler = MockService(KeyboardEventsHandler);
+    spyOnAllFunctions(keyboardEventsHandler);
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
-    canvasManager = new CanvasManager(cursorEventsHandler, cursorEventProcesor, activeCanvasService);
+
+    canvasManager = new CanvasManager(cursorEventsHandler, cursorEventsProcessor, keyboardEventsHandler, activeCanvasService);
 
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = new fabric.AnnotationCanvas('');
@@ -96,7 +97,6 @@ describe('Canvas Manager', () => {
 
     spyOn(FabricExtensionsService, 'initialize');
 
-    spyOn(KeyboardEvents, 'bindKeyboardEvents');
     spyOn(LinkedViewTool, 'bindToolLinkedView');
     spyOn(ObjectEvents, 'bindObjectEvents');
     spyOn(PaintBrushTool, 'bindToolBrush');
@@ -164,7 +164,7 @@ describe('Canvas Manager', () => {
   describe('constructor', () => {
     it('should initialize fabric extensions', () => {
       (FabricExtensionsService.initialize as jasmine.Spy).calls.reset();
-      canvasManager = new CanvasManager(cursorEventsHandler, cursorEventProcesor, activeCanvasService);
+      canvasManager = new CanvasManager(cursorEventsHandler, cursorEventsProcessor, keyboardEventsHandler, activeCanvasService);
       expect(FabricExtensionsService.initialize).toHaveBeenCalledWith();
     });
   });
@@ -516,7 +516,7 @@ describe('Canvas Manager', () => {
     });
   });
 
-  describe('cancel run', () => {
+  describe('cancelRun()', () => {
     [true, false].forEach((value) =>
       it(`it should fire cancel run for each canvas with isExternal ${value}`, () => {
         canvasManager.cancelRun(value);
@@ -527,19 +527,28 @@ describe('Canvas Manager', () => {
     );
   });
 
-  describe('end run', () => {
-    [true, false].forEach((value) =>
-      it(`it should fire end run for each canvas with continueRun ${value}`, () => {
-        canvasManager.endRun(value);
+  describe('endRun()', () => {
+    [true, false].forEach((continueRun) =>
+      it(`it should fire end run for each canvas with continueRun ${continueRun}`, () => {
+        canvasManager.endRun(continueRun);
 
-        const lastEventAnnotationCanvas = (ActiveCanvas.canvas.fire as jasmine.Spy).calls.mostRecent().args[0];
-        const lastEventForegroundCanvas = (ActiveCanvas.foregroundCanvas.fire as jasmine.Spy).calls.mostRecent()
-          .args[0];
-
-        expect(lastEventAnnotationCanvas).toBe(Constants.EVENTS.endRun, value);
-        expect(lastEventForegroundCanvas).toBe(Constants.EVENTS.endRun, value);
+        const args = {
+          continueRun,
+          runEndedFromCanvas: true,
+        };
+        expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.endRun, args);
+        expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.endRun, args);
       })
     );
+  });
+
+  describe('undoInRun()', () => {
+    it(`it should fire undo in run for each canvas`, () => {
+      canvasManager.undoInRun();
+
+      expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.undoInRun);
+      expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.undoInRun);
+    });
   });
 
   describe('toggleAnnotationLock()', () => {

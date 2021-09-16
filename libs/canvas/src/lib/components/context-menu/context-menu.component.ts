@@ -5,6 +5,7 @@ import {
   ContextInfo,
   ContextProcessor,
   CursorEventsProcessor,
+  KeyboardEventsHandler,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -21,6 +22,7 @@ export class ContextMenuComponent {
     private canvasManager: CanvasManager,
     private contextProcessor: ContextProcessor,
     private cursorProcessor: CursorEventsProcessor,
+    private keyboardEventsHandler: KeyboardEventsHandler,
     private translocoService: TranslocoService,
     private toolsService: ToolsService
   ) {}
@@ -71,6 +73,15 @@ export class ContextMenuComponent {
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.commit'),
         cssStyle: '',
         callback: () => this.canvasManager.endRun(false),
+      });
+    }
+
+    if (this.contextProcessor.canUndoInRun(contextInfo)) {
+      this.items.push({
+        id: 'undoInRunMenuItem',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.undoInRun'),
+        cssStyle: this.items.length > 0 ? 'border-top: 1px solid #C4C4C4;' : '',
+        callback: () => this.canvasManager.undoInRun(),
       });
     }
 
@@ -152,6 +163,7 @@ export class ContextMenuComponent {
 
   onItemClick(e: { itemData: ContextMenuItem }) {
     e.itemData.callback();
+    this.keyboardEventsHandler.toggleListeningToKeyboardEvents(true);
   }
 }
 

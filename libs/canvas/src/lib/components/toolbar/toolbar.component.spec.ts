@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ToolbarComponent } from './toolbar.component';
 import { DxTooltipModule } from 'devextreme-angular';
 import { HotkeyModule, HotkeysService } from 'angular2-hotkeys';
@@ -22,7 +22,7 @@ describe('ToolbarComponent', () => {
   let panTool;
   let annotationTool;
 
-  beforeEach(() => {
+  beforeEach(waitForAsync(() => {
     activeCanvasService = MockService(ActiveCanvasService);
     activeCanvasService.annotationMode = new BehaviorSubject('select');
     TestBed.configureTestingModule({
@@ -33,7 +33,7 @@ describe('ToolbarComponent', () => {
         { provide: ActiveCanvasService, useValue: activeCanvasService },
       ],
     }).compileComponents();
-  });
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ToolbarComponent);
