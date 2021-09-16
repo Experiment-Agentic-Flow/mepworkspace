@@ -1,0 +1,11 @@
+<div
+  id="wbsExtendedDisplaytemplate"
+  *dxTemplate="let cell of 'wbsExtendedCellTemplate'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+>
+  <div>
+    {{ cell.data.nodeName }}
+    <i *ngIf="cell.data.isSelected" class="ticons ticons-check checkmark-icon"></i>
+  </div>
+</div>

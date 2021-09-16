@@ -1,4 +1,4 @@
-import { map } from 'rxjs/operators';
+import { map, take } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest } from 'rxjs';
 import { Component, Renderer2, OnInit, OnDestroy, Inject, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
@@ -31,6 +31,7 @@ import { AppState, Storage } from '../+state/app.reducer';
 import { DxLoadMessages } from '../dx-load-message.model';
 import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Component({
   selector: 'mep-new-layout',
@@ -45,6 +46,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
   @Input() isSidebarShown: boolean;
   @Input() activeMenu: string;
   @Input() isMarginTopShown: boolean;
+  userHome: string;
   @Input('menuType') set menuType(value: MenuType) {
     this.currentMenuType = value;
     this.menuType$.next(value);
@@ -69,7 +71,8 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
     private appSettingsFacade: ApplicationSettingsFacade,
     @Inject(ApplicationSettingsConfigService) private appSettingsConfig: ApplicationSettingsConfig,
     private aptrinsicService: AptrinsicService,
-    private estimatesFacade: EstimatesFacade
+    private estimatesFacade: EstimatesFacade,
+    private licenseFacade: LicenseFacade,
   ) {
     this.ipAddressFacade.loadIpAddress();
 
@@ -100,6 +103,10 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.licenseFacade.featureProjects$.pipe(take(1)).subscribe(featureProjects => {
+      this.userHome = featureProjects ? 'projects' : 'estimates';
+    });
+
     this.mepAuthenticateFacade.sessionToken$
       .pipe(
         takeWhile(() => this.alive),
@@ -163,6 +170,10 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
+  }
+
+  onHomeButtonClicked() {
+    this.router.navigate([this.userHome]);
   }
 
   hamburgerClickEventHandler() {

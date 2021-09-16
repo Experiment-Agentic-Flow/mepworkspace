@@ -1,0 +1,10 @@
+<div
+  id="wbsExtendedGroupingCellTemplate"
+  *dxTemplate="let cell of 'wbsExtendedGroupingCellTemplate'"
+  [attr.data-test-group-header]="cell.column.dataField"
+  [attr.data-test-group-value]="cell.key"
+>
+  <div class="vertical-center">
+    {{ getTreeName(cell) }}
+  </div>
+</div>

@@ -12,7 +12,9 @@
   <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
     <mep-takeoff-toolbar
       #takeofftoolbar
-      [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isSliderOpened$ | async)"
+      [isAddTakeoffDisabled]="
+        (!isNoDrawing && !isScaleSet) || (isSliderOpened$ | async) || (showAddTakeoffPanel$ | async)
+      "
       [(activeToolbarItem)]="activeToolbarItem"
       [showNextButton]="!(isNewApplicationNavigationEnabled$ | async)"
       [nextButtonText]="t('nextSummary')"
@@ -62,6 +64,7 @@
 </div>
 
 <mep-takeoff-add-item
+  *ngIf="takeoffMode !== takeoffModeEnum.ContentSearch"
   id="takeoffAddItem"
   [forceQuantityReadonly]="isActiveTakeoff"
   [estimateLineItem]="estimateLineItem"
@@ -89,28 +92,44 @@
   (sizeChanged)="onSizeChanged($event)"
   (assemblyItemChanged)="onAssemblyItemChanged($event)"
   (addAssemblyItemClicked)="onAddAssemblyItemClicked()"
-  [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ |async"
+  [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ | async"
   (deleteAssemblyItemClicked)="onDeleteAssemblyItemClicked($event)"
   [isAssemblyDescriptionUniqueError]="isAssemblyDescriptionUniqueError$ | async"
 ></mep-takeoff-add-item>
 
+<mep-takeoff-item
+  *ngIf="takeoffMode === takeoffModeEnum.ContentSearch && showAddTakeoffPanel$ | async"
+  id="takeoffAddItem"
+  [annotationGroupId]="annotationGroupId"
+  [alwaysShowClearButtonOnQuantity]="true"
+  [isOpen]="showAddTakeoffPanel$ | async"
+  [panelHeight]="'calc(100% - 86px)'"
+  [panelTopPosition]="'39px'"
+  (componentReady)="onTakeoffAddItemComponentReady($event)"
+  (isOpenChange)="onTakeoffAddItemOpenChange($event)"
+  (measureTypeChanged)="onTakeoffAddItemMeasureTypeChanged($event)"
+  (quantityCleared)="onTakeoffAddItemQuantityCleared($event)"
+  (takeoffCommitted)="onTakeoffAddItemCommitted()"
+  (takeoffCancelled)="onTakeoffAddItemCancelled()"
+></mep-takeoff-item>
+
 <mep-manage-work-breakdowns
-  *ngIf="!(isFeatureProWbsEnabled$ | async )"
+  *ngIf="!(isFeatureProWbsEnabled$ | async)"
   class="manage-work-breakdowns"
-  [isSliderOpened]="isManageWbsSliderOpened$ | async"
+  [isSliderOpened]="(isManageWbsSliderOpened$ | async) && takeoffMode !== takeoffModeEnum.ContentSearch"
   [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"
   [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 40px)' : 'calc(100% - 48px)'"
 ></mep-manage-work-breakdowns>
 
 <mep-takeoff-assembly-item-search
-*ngIf="isAssemblyItemSearchActive"
-(closeAssemblyItemSearch)="closeAssemblyItemSearch()"
+  *ngIf="isAssemblyItemSearchActive && takeoffMode !== takeoffModeEnum.ContentSearch"
+  (closeAssemblyItemSearch)="closeAssemblyItemSearch()"
 ></mep-takeoff-assembly-item-search>
 
 <mep-manage-extended-wbs
-  *ngIf="(isFeatureProWbsEnabled$ | async )"
+  *ngIf="isFeatureProWbsEnabled$ | async"
   class="manage-extended-wbs"
-  [isSliderOpened]="isManageWbsSliderOpened$ | async"
+  [isSliderOpened]="(isManageWbsSliderOpened$ | async) && takeoffMode !== takeoffModeEnum.ContentSearch"
   [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"
   [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 40px)' : 'calc(100% - 48px)'"
 ></mep-manage-extended-wbs>

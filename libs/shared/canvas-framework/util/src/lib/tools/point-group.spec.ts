@@ -373,13 +373,13 @@ describe('PointGroupTool', () => {
     beforeEach(() => {
       spyOn(pointGroupTool, 'cancelRun');
       spyOn(pointGroupTool, 'endRun');
-      spyOn(pointGroupTool, 'undo');
+      spyOn(pointGroupTool, 'undoInRun');
     });
 
     it('should cancel run if key is escape', () => {
       pointGroupTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
       expect(pointGroupTool.cancelRun).toHaveBeenCalledWith(false);
-      expect(pointGroupTool.undo).not.toHaveBeenCalled();
+      expect(pointGroupTool.undoInRun).not.toHaveBeenCalled();
     });
 
     it('should undo if key is escape and exist objects to save', () => {
@@ -388,7 +388,7 @@ describe('PointGroupTool', () => {
 
       pointGroupTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
 
-      expect(pointGroupTool.undo).toHaveBeenCalled();
+      expect(pointGroupTool.undoInRun).toHaveBeenCalled();
       expect(pointGroupTool.cancelRun).not.toHaveBeenCalled();
     });
 
@@ -500,7 +500,7 @@ describe('PointGroupTool', () => {
 
       (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
 
-      pointGroupTool.undo();
+      pointGroupTool.undoInRun();
 
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledTimes(1);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
@@ -525,8 +525,8 @@ describe('PointGroupTool', () => {
 
         pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
 
-        pointGroupTool.undo();
-        pointGroupTool.undo();
+        pointGroupTool.undoInRun();
+        pointGroupTool.undoInRun();
 
         expect(pointGroupTool.cancelRun).toHaveBeenCalled();
       });

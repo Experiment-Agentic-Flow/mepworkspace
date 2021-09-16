@@ -48,18 +48,16 @@ export class NavigationHelper {
 
   public async CreateEstimate(email?: string, password?: string, region?: string, industry?: string) {
     region == null ? await this.Estimates() : await this.EstimatesViaRegion(email, password, region, industry);
-    await this.EstimatesPage.ClickCreateYourFirstEstimateButton();
+    await this.EstimatesPage.ClickCreateEstimateButton();
   }
 
   public async EditEstimate(estimateName: string) {
     await this.DirectlyTo(PagesResources.Estimates);
     await browser.sleep(500);
-    await this.EstimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
-    await browser.sleep(500);
-    await this.EstimatesPage.ClickElipsisIcon();
-    await browser.sleep(500);
-    await this.EstimatesPage.ClickEditButton();
-    await browser.sleep(500);
+    // await this.EstimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
+    // await browser.sleep(500);
+    await this.EstimatesPage.ClickEstimateRow();  
+    await this.EstimatesPage.ClickEditButton();  
   }
 
   public async Estimates() {
