@@ -5,5 +5,9 @@
     "distributorAddress": "[Distributor Address]",
     "statusChangeDate": "[Status Change Date]",
     "status": "Status"
+  },
+  "noDistributorConnections": {
+    "title": "Keine Lieferantenbeziehungen",
+    "message": "Bitte eine neue Lieferantenbeziehung hinzufügen, um zu beginnen"
   }
 }
