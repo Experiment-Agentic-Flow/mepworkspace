@@ -7,7 +7,7 @@ export const estimateUK: CreateEstimateDataModel = {
 export const estimateUS: CreateEstimateDataModel = {
     bidDateTime: new Date().toLocaleDateString(),
     laborUnits: EstimateLaborUnits.TrimbleLabor,
-    measurementUnits: EstimateMeasurementUnits.USCustomaryUnit,
+    measurementUnits: EstimateMeasurementUnits.ImperialUnit,
 }
 
 export const estimateSwissFrench: CreateEstimateDataModel = {
