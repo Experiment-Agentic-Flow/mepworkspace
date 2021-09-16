@@ -23,7 +23,7 @@ export class PriceAndLaborComponent implements OnInit, OnDestroy {
   @Input() currencySymbol: string;
   @Input() isTotalsCalculationsEnabled = true;
   @Input() isEditable = false;
-  @Output() priceLaborQuantityChange = new EventEmitter<PriceLaborQuantity>();
+  @Output() priceLaborQuantityEvent = new EventEmitter<PriceLaborQuantity>();
 
   priceAndLaborForm: FormGroup;
   isAlive = true;
@@ -176,7 +176,7 @@ export class PriceAndLaborComponent implements OnInit, OnDestroy {
         .subscribe((totals) => {
           this.priceLaborQuantity.price.totalPrice = totals.totalPrice;
           this.priceLaborQuantity.labor.totalLabor = totals.totalLabor;
-          this.priceLaborQuantityChange.emit(this.priceLaborQuantity);
+          this.priceLaborQuantityEvent.emit(this.priceLaborQuantity);
         });
     }
   }

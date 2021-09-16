@@ -65,12 +65,13 @@
           >
           </mep-work-breakdown-selection>
         </div>
-        <mep-price-and-labor
-          [(priceLaborQuantity)]="priceLabor"
-          [isPriceLaborUnitColumnVisible]="!duplicateItem?.isAssembly"
+        <mep-pricing-labor
           [currencySymbol]="currencySymbol$ | async"
-          [isEditable]="false"
-        ></mep-price-and-labor>
+          [editable]="false"
+          [isTotalsCalculationsEnabled]="!duplicateItem?.isAssembly"
+          [(priceLaborQuantity)]="priceLabor"
+          [showPriceLaborUnitColumn]="!duplicateItem?.isAssembly"
+        ></mep-pricing-labor>
       </form>
     </ng-template>
     <ng-template #panelFooter>
