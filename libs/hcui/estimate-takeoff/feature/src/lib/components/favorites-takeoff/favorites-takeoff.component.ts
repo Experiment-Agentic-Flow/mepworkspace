@@ -6,6 +6,7 @@ import { BehaviorSubject } from 'rxjs';
 import { take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
+
 @Component({
   selector: 'mep-favorites-takeoff',
   templateUrl: './favorites-takeoff.component.html',
@@ -55,7 +56,6 @@ export class FavoritesTakeoffComponent implements OnInit {
   }
 
   private getContentProviderKey(addedItem: any, contentProviders: ContentProvider[]): string {
-    if (addedItem.providerKey === this.FAVORITES_PROVIDER_KEY) {
       switch (addedItem.data.source) {
         case Catalog.Assemblies:
           return 'assemblies';
@@ -73,9 +73,6 @@ export class FavoritesTakeoffComponent implements OnInit {
               provider.providerKey === 'topaz-electrical-us' || provider.providerKey === 'topaz-electrical-ca'
           ).providerKey;
       }
-    } else {
-      return addedItem.providerKey;
-    }
   }
 
   onTakeoffAddItemOpenChange(isOpen: boolean) {
