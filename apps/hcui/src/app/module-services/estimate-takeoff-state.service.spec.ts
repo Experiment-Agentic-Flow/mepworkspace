@@ -209,7 +209,7 @@ describe('EstimateTakeoffStateService', () => {
     expect(result[0]).toEqual(expected);
   });
 
-  it('should set currencySymbol$ with thecurrency from EstimatesFacade', () => {
+  it('should set currencySymbol$ with the currency from EstimatesFacade', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     const expected: Currency = "narrow";
     spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of(expected));
@@ -234,7 +234,7 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(true);
   });
 
-  it('should call loadNodes on the WbsFacade', () => {
+  it('loadNodes() should call WbsFacade loadNodes', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const loadNodesSpy = spyOn(wbsFacade, 'loadNodes');
 
