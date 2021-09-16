@@ -25,8 +25,6 @@ export class ProjectsFeatureStateService extends StateService {
     );
 
     this.estimatesForProjectStatus$ = this.estimateFacade.estimatesForProjectStatus$
-
-   
   }
   
   deleteAllEstimatesForProject(projectId: string) {
