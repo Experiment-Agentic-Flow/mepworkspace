@@ -12,6 +12,8 @@
     [isFooterHidden]="false"
     [isHeaderHidden]="false"
     (close)="onSliderPanelClosed()"
+    [showMepBusy]="showBusy"
+    mepBusySize="medium"
   >
     <ng-template #headerTitleTemplate>
       <h2 id="duplicateTakeoffTitle" class="panel-title">{{ t('duplicateItem') }}</h2>
