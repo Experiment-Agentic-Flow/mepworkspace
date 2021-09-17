@@ -2,12 +2,12 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { AptrinsicService } from '@hcworkspace/teklamep/productselector/gainsight';
 
 describe('AptrinsicService', () => {
   let aptrinsicService: AptrinsicService;
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       providers: [AptrinsicService]
     });

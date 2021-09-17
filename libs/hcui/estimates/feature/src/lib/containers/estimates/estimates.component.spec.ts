@@ -1,6 +1,6 @@
 import { Store, StoreModule } from 'node_modules/@ngrx/store';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimatesComponent } from './estimates.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ActivatedRoute, Router } from "@angular/router";
@@ -22,7 +22,7 @@ class CreateEstimateStubComponent { }
 class ViewEstimatesStubComponent { @Input() allEstimatesCopy: Estimate[]; }
 
 describe('EstimatesComponent', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const estimateFacadeStub = <any>{
       get allEstimates$() { return of(); },
       get loaded$() { return of(); },

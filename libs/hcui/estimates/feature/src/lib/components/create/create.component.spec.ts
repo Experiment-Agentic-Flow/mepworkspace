@@ -1,5 +1,5 @@
 import { NewestimateComponent } from '../newestimate/newestimate.component';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { CreateComponent } from './create.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { UiCommonModule } from '@hcworkspace/ui-common';
@@ -19,7 +19,7 @@ describe('CreateComponent', () => {
         setEstimateCreatePopupVisibleStatus: () => {}
       };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, RouterTestingModule, UiCommonModule, TranslocoTestingModule],
       declarations: [CreateComponent, MockComponent(NewestimateComponent)],

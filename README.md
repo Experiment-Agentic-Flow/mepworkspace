@@ -18,6 +18,8 @@ Monorepo Structure: [https://docs.google.com/document/d/10D1QD0OVvZvykaT-9w0bgOl
 
 Monorepo discussions, literature, and tooling from the Nrwl team: [Getting Started with Angular](https://confluence.trimble.tools/display/MEPG/Getting+Started+with+Angular)
 
+Setting up a new application - adding it in the monorepo, creating the build plan in Bamboo Specs, creating the deployment pipeline: [Steps for setting up a new application](https://docs.google.com/document/d/1Ta0n7FnEXEkaUnPZbHgNnPd2FUuXwZPNJG1ZsfObta0/edit).
+
 ## Creating Project From Scratch
 
 When starting a Monorepo project from scratch, follow the steps in the Bitbucket URL above.
