@@ -18,6 +18,7 @@ import {
   ConvertDrawingSuccess,
   DeleteDrawing,
   DeleteDrawingSuccess,
+  DeleteDrawingsSuccess,
   EditDrawingOrder,
   EditDrawingOrderError,
   LoadDrawingScales,
@@ -39,7 +40,8 @@ import {
   RefreshDrawingsSuccess,
   GetDrawingsWithAnnotations,
   GetDrawingsWithAnnotationsSuccess,
-  GetDrawingsWithAnnotationsError
+  GetDrawingsWithAnnotationsError,
+  DeleteDrawings
 } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 import { ScalesService } from '../services/scales.service';
@@ -79,6 +81,7 @@ describe('DrawingsEffects', () => {
       getDrawingsForEstimate(id: string) { },
       convertDrawing() { },
       deleteDrawing(drawingId: string) { },
+      deleteDrawings(drawingIds: string[]){},
       updateDrawingName() { },
       updateDrawingOrder() { },
       updateDrawingScale() { },
@@ -359,6 +362,73 @@ describe('DrawingsEffects', () => {
 
       expect(emits[0]).toEqual(new LoadDrawings('estimate-id'));
     });
+  });
+  describe('deleteDrawings', () => {
+    it('should call the service to delete the drawings', () => {
+      actions$ = hot('a', { a: new DeleteDrawings(['drawing-id']) });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      const drawingServiceSpy = spyOn(drawingsServiceStub, 'deleteDrawings').and.returnValue(of(['drawing-id']));
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.deleteDrawings$.subscribe();
+      getTestScheduler().flush();
+
+      expect(drawingServiceSpy).toHaveBeenCalledWith(['drawing-id']);
+    });
+
+    it('should emit a DeleteDrawingsSuccess action on success', () => {
+      actions$ = hot('a', { a: new DeleteDrawings(['drawing-id']) });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'deleteDrawings').and.returnValue(of(['drawing-id']));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.deleteDrawings$).toBeObservable(hot('a', { a: new DeleteDrawingsSuccess(['drawing-id']) }));
+    });
+   
+    it('should call the toast service on failure', () => {
+      const store = TestBed.inject(MockStore);
+      store.setState({ drawings: { activeEstimateId: 'estimate-id' } });
+
+      actions$ = of(new DeleteDrawings(['drawing-id']));
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'deleteDrawings').and.returnValue(throwError('error'));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceSpy = spyOn(toastServiceStub, 'error').and.callThrough();
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.deleteDrawings$.subscribe(
+        () => { },
+        () => { }
+      );
+      getTestScheduler().flush();
+
+      expect(toastServiceSpy).toHaveBeenCalled();
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+    it('should reload drawings for the active estimate on failure', () => {
+      const store = TestBed.inject(MockStore);
+      store.setState({ drawings: { activeEstimateId: 'estimate-id' } });
+
+      actions$ = of(new DeleteDrawings(['drawing-id']));
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'deleteDrawings').and.returnValue(throwError('error'));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      const emits = [];
+      subject.deleteDrawings$.subscribe(
+        (result) => emits.push(result),
+        () => { }
+      );
+
+      expect(emits[0]).toEqual(new LoadDrawings('estimate-id'));
+    });
+   
   });
 
   describe('editDrawingName$', () => {

@@ -31,7 +31,8 @@ import {
   EditDrawingStatus,
   EditDrawingStatusError,
   RefreshDrawingsSuccess,
-  GetDrawingsWithAnnotationsSuccess
+  GetDrawingsWithAnnotationsSuccess,
+  DeleteDrawingsSuccess
 } from './drawings.actions';
 import {
   DrawingsState,
@@ -131,6 +132,20 @@ describe('Drawings Reducer', () => {
 
       const state: DrawingsState = <DrawingsState>{ drawingsList: drawings };
       const action = new DeleteDrawingSuccess('drawing-2');
+      const result: DrawingsState = drawingsReducer(state, action);
+      expect(result.drawingsList.filter(d => d.id === 'drawing-2')).toEqual([]);
+    });
+
+    it('DeleteDrawingsSuccess - should delete the drawings from state', () => {
+
+      const drawings = [
+        createDrawings('drawing-1'),
+        createDrawings('drawing-2'),
+        createDrawings('drawing-3')
+      ];
+
+      const state: DrawingsState = <DrawingsState>{ drawingsList: drawings };
+      const action = new DeleteDrawingsSuccess(['drawing-2']);
       const result: DrawingsState = drawingsReducer(state, action);
       expect(result.drawingsList.filter(d => d.id === 'drawing-2')).toEqual([]);
     });

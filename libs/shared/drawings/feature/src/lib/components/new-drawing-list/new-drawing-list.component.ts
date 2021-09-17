@@ -17,12 +17,12 @@ import { custom } from 'devextreme/ui/dialog';
   styleUrls: ['./new-drawing-list.component.scss']
 })
 export class NewDrawingListComponent implements OnInit {
-  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
   alive = true;
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
-  disableDeleteScale$:Observable<any>;
+  disableDeleteDrawing$:Observable<any>;
   newDrawingName: string;
   oldDrawingName: string;
   scalesData: Array<Scale> = [];
@@ -48,10 +48,10 @@ export class NewDrawingListComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.drawingsFacade.selectedDrawingIds$.pipe(takeWhile(() => this.alive)).subscribe(selectedIds=>{       
-      this.selectedDrawingIds = selectedIds
+    this.drawingsFacade.selectedDrawingIds$.pipe(takeWhile(() => this.alive)).subscribe(drawingIds=>{       
+      this.selectedDrawingIds = drawingIds
      }) 
-    this.disableDeleteScale$ = this.drawingsFacade.disableDeleteDrawing$;
+    this.disableDeleteDrawing$ = this.drawingsFacade.disableDeleteDrawing$;
     this.drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
       map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting,])
     );
@@ -71,6 +71,7 @@ export class NewDrawingListComponent implements OnInit {
         this.drawingsFacade.getDrawingsWithAnnotations(allDrawings[0].estimateId);
       }
       this.gridOptions.dataSource = allDrawings;
+      this.mepGrid.dxGrid?.instance.repaint();
        allDrawings.find((item) =>{
         if(!item.scale){
           item.scaleId = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
@@ -137,7 +138,7 @@ export class NewDrawingListComponent implements OnInit {
       {
         location: 'after',
         template: 'deleteAction',
-        disableItem$: this.disableDeleteScale$,
+        disableItem$: this.disableDeleteDrawing$,
         tooltipText: this.translocoService.translate('deleteButton'),
         itemClicked: (_) => this.deleteDrawings()
       },
