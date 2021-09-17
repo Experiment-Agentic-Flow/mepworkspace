@@ -10,12 +10,13 @@
       placeholder="{{ t('selectPlaceholder') }}"
       [showClearButton]="true"
       (onOpened)="onDropDownBoxOpened($event)"
+      [(opened)]="isDropDownOpened"
     >
       <mep-grid id="wbsExtendedGrid" [gridOptions]="gridOptions"> </mep-grid>
+      <div id="manageWbsButton" (click)="onManageWbsClicked()">
+        <i class="ticons ticons-add_circle_outline"></i>
+        {{ t('manageWorkBreakdownOption') }}
+      </div>
     </dx-drop-down-box>
-  </div>
-  <div id="manageWbsButton" (click)="onManageWbsClicked()">
-    <i class="ticons ticons-solid_plus"></i>
-    Manage WorkBreakdowns
   </div>
 </div>
