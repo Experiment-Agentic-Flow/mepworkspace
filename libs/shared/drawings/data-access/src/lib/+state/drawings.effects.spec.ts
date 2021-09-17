@@ -385,7 +385,7 @@ describe('DrawingsEffects', () => {
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.deleteDrawings$).toBeObservable(hot('a', { a: new DeleteDrawingsSuccess(['drawing-id']) }));
     });
-   
+
     it('should call the toast service on failure', () => {
       const store = TestBed.inject(MockStore);
       store.setState({ drawings: { activeEstimateId: 'estimate-id' } });
@@ -428,7 +428,6 @@ describe('DrawingsEffects', () => {
 
       expect(emits[0]).toEqual(new LoadDrawings('estimate-id'));
     });
-   
   });
 
   describe('editDrawingName$', () => {
