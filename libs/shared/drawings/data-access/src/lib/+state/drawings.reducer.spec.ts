@@ -24,8 +24,8 @@ import {
   SelectDrawingIds,
   ClearSelectedDrawingIds,
   DeleteDrawingSuccess,
-  RequestUploadDrawingBatch, 
-  UploadDrawing, 
+  RequestUploadDrawingBatch,
+  UploadDrawing,
   UploadDrawingSuccess,
   QueryUploadedDrawingsSuccess,
   EditDrawingStatus,
@@ -37,7 +37,7 @@ import {
   DrawingsState,
   initialState,
   drawingsReducer,
-  getFirstDrawingId
+  getFirstOrPreferedDrawingId
 } from './drawings.reducer';
 import { Drawing } from '../models/drawing-model';
 import { StateService } from '../application-services/state.service';
@@ -115,10 +115,13 @@ describe('Drawings Reducer', () => {
         createDrawings('drawing-2')
       ];
       const action = new RefreshDrawingsSuccess(drawings);
-      const result: DrawingsState = drawingsReducer(initialState, action);
+      const state = { ...initialState };
+      state.selectedId = drawings[0].id;
+      const result: DrawingsState = drawingsReducer(state, action);
 
       expect(result.drawingsList.length).toBe(2);
       expect(result.loaded).toBe(true);
+      expect(result.selectedId).toBe(drawings[0].id);
     });
 
     it('DeleteDrawingSuccess - should delete the drawing from state', () => {
@@ -200,7 +203,7 @@ describe('Drawings Reducer', () => {
         { id: 'drawing-3', status: 2 }
       ]));
     });
-    
+
     it('EditDrawingOrder - should set drawing order to the specified new order, for the correct drawing', () => {
       const drawings = [
         { id: 'drawing-1', order: 1 },
@@ -677,22 +680,22 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('getFirstDrawingId()',() => {
+  describe('getFirstOrPreferedDrawingId()',() => {
     it('should return the drawing Id of the first digital drawing', () => {
       const mockDrawingList = [
           { id:'No-drawingId', order: 1000000 },
           { id: 'drawing-1', order: 1 },
           { id: 'drawing-2', order: 2 },
-        ];
-      const result = getFirstDrawingId(mockDrawingList);
+        ] as Drawing[];
+      const result = getFirstOrPreferedDrawingId(mockDrawingList);
       expect(result).toEqual('drawing-1');
     });
 
     it('should return the drawing Id of \'No Drawing\' if no digital drawing is present', () => {
       const mockDrawingList = [
         { id:'No-drawingId', order: 1000000 }
-      ];
-      const result = getFirstDrawingId(mockDrawingList);
+      ] as Drawing[];
+      const result = getFirstOrPreferedDrawingId(mockDrawingList);
       expect(result).toEqual('No-drawingId');
     });
   });
