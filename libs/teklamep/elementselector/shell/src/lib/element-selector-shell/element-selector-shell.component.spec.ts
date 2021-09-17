@@ -425,7 +425,7 @@ describe('ElementSelectorShellComponent', () => {
 
         (component as any).currentError = undefined;
 
-        // when error is changed in state, the subscribe from setError will be triggerd
+        // when error is changed in state, the subscribe from setError will be triggered
         store.setState({
           ...mockedState,
           Error: { ...mockedState.Error, error: mockedError },
