@@ -119,7 +119,7 @@ describe('WbsExtendedSelectionComponent', () => {
     const onManageWbsClickedSpy = spyOn(component, 'onManageWbsClicked').and.callThrough();
     fixture.detectChanges();
     const selectedElement = fixture.debugElement.query(By.css('#manageWbsButton')).nativeElement;
-    
+
     expect(selectedElement).toBeDefined();
 
     selectedElement.click();
@@ -142,12 +142,8 @@ describe('WbsExtendedSelectionComponent', () => {
     expect(component.isDropDownOpened).toEqual(true);
   });
 
-  it('The placeholder value for manage work breakdown should be "Add or Remove Tags"', () => {
-    let expectedPlaceholder = 'Add or Remove Tags';
-
-    const translation = TestBed.inject(TranslocoService);
-    const translationSpy = spyOn(translation, 'translate');
-    translationSpy.and.returnValue(expectedPlaceholder);
+  it('the placeholder for manage work breakdown button should be translated', () => {
+    let expectedPlaceholder = 'en.workBreakdownStructure.workBreakdownSelection.manageWbsExtendedOption';
 
     fixture.detectChanges();
 
@@ -160,12 +156,8 @@ describe('WbsExtendedSelectionComponent', () => {
     expect(actualPlaceholder).toEqual(expectedPlaceholder);
   });
 
-  it('The header text from "work breakdown section" should be "Work Breakdown"', () => {
-    const expectedHeader = 'Work Breakdown';
-
-    const translation = TestBed.inject(TranslocoService);
-    const translationSpy = spyOn(translation, 'translate');
-    translationSpy.and.returnValue(expectedHeader);
+  it('the header name should be translated', () => {
+    const expectedHeader = 'en.workBreakdownStructure.workBreakdownSelection.workBreakdownSection';
 
     fixture.detectChanges();
 
