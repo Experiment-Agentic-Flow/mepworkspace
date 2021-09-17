@@ -1,9 +1,8 @@
-import { combineLatest } from 'rxjs';
 import { ActivatedRouteSnapshot, Resolve, RouterStateSnapshot } from '@angular/router';
 import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { filter, switchMap, take, switchMapTo } from 'rxjs/operators';
-import { Observable, merge, throwError, of } from 'rxjs';
+import { Observable, merge, throwError, combineLatest } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { DiscriminatorIndustry, Tier } from '@hcworkspace/data-models/estimate-models';

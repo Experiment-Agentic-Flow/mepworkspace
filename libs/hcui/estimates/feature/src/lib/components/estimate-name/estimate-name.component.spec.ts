@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EstimateNameComponent } from './estimate-name.component';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -6,7 +6,7 @@ import { of, EMPTY } from 'rxjs';
 
 describe('EstimateNameComponent', () => {
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const estimateFacadeStub = {
       get selectedEstimate$() { return; }
     };

@@ -96,7 +96,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       .pipe(
         takeWhile(() => this.isAlive),
         map(([isFeatureMCAALabour, mcaaAuthDetails]) => {
-          if (isFeatureMCAALabour && !mcaaAuthDetails.mcaaTokenExpired && !this.isUkLicense && !this.isCHLicense) {
+          if (isFeatureMCAALabour && (mcaaAuthDetails.mcaaTokenExpired === false) && !this.isUkLicense && !this.isCHLicense) {
             return true;
           }
           return false;
@@ -291,6 +291,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.mapFormFieldsToViewModel();
     if (this.isNewEstimate) {
       this.estimateFacade.createEstimate(this.estimateViewModel);
+      this.estimateStateService.resetLastUserWbsNode();
     } else {
       this.estimateFacade.editEstimate(this.estimateViewModel);
     }

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { hangersReducer, HangersState } from '../../+state/hangers.reducer';
@@ -53,7 +53,7 @@ describe('OptionsComponent', () => {
   let fixture: ComponentFixture<OptionsComponent>;
   let store: MockStore<HangersState>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       providers: [Store, provideMockStore({ initialState: mockedState })],
       declarations: [OptionsComponent],
