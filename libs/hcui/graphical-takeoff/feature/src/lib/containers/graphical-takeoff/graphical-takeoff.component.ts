@@ -118,6 +118,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   showAddTakeoffPanel$ = new BehaviorSubject(false);
   private takeoffAddItemPanelApi;
+  private takeoffAddItemPanelLineItemId: string;
 
   emptyNewCustomItemObject = () => ({
     id: Guid.create().toString(),
@@ -470,8 +471,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
+  //Need rethink how to assign item id to base drawing canvas
   getItemId(): string {
     switch (this.takeoffMode) {
+      case TakeoffMode.ContentSearch:
+        return this.takeoffAddItemPanelLineItemId;
       case TakeoffMode.ExistingCustomItem:
       case TakeoffMode.Favorites:
         return this.estimateLineItem?.id;
@@ -791,6 +795,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTakeoffAddItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
+    this.takeoffAddItemPanelLineItemId = e.estimateLineItem.id;
     this.takeoffAddItemPanelApi = e.api;
     this.createAnnotationGroup(e.estimateLineItem.id, e.estimateLineItem.measureType);
 
