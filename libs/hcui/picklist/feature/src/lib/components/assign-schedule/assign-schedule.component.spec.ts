@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssignScheduleComponent } from './assign-schedule.component';
 import { DxDataGridModule } from 'devextreme-angular';
 import { of } from 'rxjs';
@@ -13,7 +13,7 @@ describe('AssignScheduleComponent', () => {
   let component: AssignScheduleComponent;
   let fixture: ComponentFixture<AssignScheduleComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const scheduleItemsFacadeStub = <any>{
       unassignedScheduleItems$: of([]),
       loadUnassignedScheduleItems() {},

@@ -1,8 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { HcuiPicklistFeatureModule } from './hcui-picklist-feature.module';
 
 describe('HcuiPicklistFeatureModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [HcuiPicklistFeatureModule]
     }).compileComponents();

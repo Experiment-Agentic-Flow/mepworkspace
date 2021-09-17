@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
 import { DrawingListItemComponent} from './drawing-list-item.component';
 import { Input, Directive, forwardRef } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
@@ -30,7 +30,7 @@ describe('DrawingListItemComponent', () => {
   let component: DrawingListItemComponent;
   let fixture: ComponentFixture<DrawingListItemComponent>;
   let drawingsFacadeStub: DrawingsFacade;
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
 
     drawingsFacadeStub = <any>{
       deleteDrawing(drawingId: string) { },
