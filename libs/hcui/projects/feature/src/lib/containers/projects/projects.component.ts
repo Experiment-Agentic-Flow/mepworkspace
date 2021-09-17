@@ -35,7 +35,7 @@ export class ProjectsComponent implements OnInit {
   selectedProject: ProjectModel;
   toolbarItems = [];
   toolbarItemDisabled$ = new BehaviorSubject(true);
-  private projectIdDeleting = null
+  projectIdDeleting = null
 
   constructor(
     private translocoService: TranslocoService,
@@ -77,7 +77,7 @@ export class ProjectsComponent implements OnInit {
           this.projectIdDeleting = null;
         }
       }
-      else if (status === ProjectStatus.DeleteProjectFailed){
+      else {
         this.isDataLoaded = true;
         this.projectIdDeleting = null;
       }
