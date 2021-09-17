@@ -16,7 +16,7 @@ export class DefaultMeasurementUnitsComponent implements OnInit {
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   isUkLicense: boolean;
   isCHLicense: boolean;
-  selectedMeasuringUnit: string;
+  measurementUnit: string;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -27,11 +27,11 @@ export class DefaultMeasurementUnitsComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.stateService.defaultMeasurementUnits$.pipe(takeWhile(() => this.alive)).subscribe(measuringUnit =>
-      this.selectedMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem[measuringUnit === 'Metric (centimeters, meters)'
+    this.stateService.defaultMeasurementUnits$.pipe(takeWhile(() => this.alive)).subscribe(measurementUnit =>
+      this.measurementUnit  = this.getEnumKeyAsString(MeasurementSystem[measurementUnit === 'Metric (centimeters, meters)'
         ? 'MetricScale' : 'UsScale']));
     this.measurementsUnitsForm = this.formBuilder.group({
-      measurementUnits: [this.selectedMeasuringUnit],
+      measurementUnits: [this.measurementUnit],
     });
   }
 
