@@ -18,7 +18,6 @@ describe('Perform ADD TO RUN for existing Manual Count Annotation and verify pro
 
   beforeAll(async () => {
     await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
-    await browser.sleep(15000);
     await new AnnotationDrawHelper().DrawAnyBasicAnnotation(
       'manualCount',
       'click',
@@ -36,12 +35,8 @@ describe('Perform ADD TO RUN for existing Manual Count Annotation and verify pro
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord100, CoordinatesResources.XCoord150];
       const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85];
-    
-      await new ContextMenuHelper().LaunchContextMenuAtLocationClickMenuOption(
-        CoordinatesResources.XCoord85,
-        CoordinatesResources.YCoord85,
-        'addToRun'
-      );
+
+      await new ContextMenuHelper().LaunchContextMenuAtLocationClickMenuOption(85, 85, 'addToRun');
       await new AnnotationHelper().moveMouseToXYCoordsLeftClick(xArray, yArray);
       await browser.sleep(500);
     });
