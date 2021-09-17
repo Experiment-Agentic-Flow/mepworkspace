@@ -140,13 +140,11 @@ describe('Drawings Reducer', () => {
     });
 
     it('DeleteDrawingsSuccess - should delete the drawings from state', () => {
-
       const drawings = [
         createDrawings('drawing-1'),
         createDrawings('drawing-2'),
         createDrawings('drawing-3')
       ];
-
       const state: DrawingsState = <DrawingsState>{ drawingsList: drawings };
       const action = new DeleteDrawingsSuccess(['drawing-2']);
       const result: DrawingsState = drawingsReducer(state, action);

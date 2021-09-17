@@ -635,11 +635,11 @@ describe('NewDrawingListComponent', () => {
     });
   });
 
-  describe('deleteDrawing', () => {
+  describe('deleteDrawings', () => {
     it('should display an info dialog informing the user when the drawings can\'t be deleted', () => {
       fixture = TestBed.createComponent(NewDrawingListComponent);
       component = fixture.componentInstance;
-      
+
       component.selectedDrawingsList = <any>[{ id: "drawing-id", hasAnnotations: true }, { id: "drawing-id2", hasAnnotations: true }]
       fixture.detectChanges()
       const alertSpy = spyOn(dialog, "custom").and.callThrough();
@@ -702,12 +702,12 @@ describe('NewDrawingListComponent', () => {
 
     it('should  call selectedDrawingIds', () => {
       const DrawingFacadeStub = TestBed.inject(DrawingsFacade);
-      DrawingFacadeStub.selectedDrawingIds$ = of(["drawing-id" ]);
+      DrawingFacadeStub.selectedDrawingIds$ = of(["drawing-id"]);
       fixture = TestBed.createComponent(NewDrawingListComponent);
       component = fixture.componentInstance;
       component.selectedDrawingIds = ["drawing-id"];
-      fixture.detectChanges();  
-      expect(component.selectedDrawingIds).toEqual(["drawing-id" ]);
+      fixture.detectChanges();
+      expect(component.selectedDrawingIds).toEqual(["drawing-id"]);
     });
   });
 

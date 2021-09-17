@@ -17,8 +17,7 @@ import { custom } from 'devextreme/ui/dialog';
   styleUrls: ['./new-drawing-list.component.scss']
 })
 export class NewDrawingListComponent implements OnInit {
-  @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
-
+ @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   alive = true;
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
@@ -71,7 +70,6 @@ export class NewDrawingListComponent implements OnInit {
         this.drawingsFacade.getDrawingsWithAnnotations(allDrawings[0].estimateId);
       }
       this.gridOptions.dataSource = allDrawings;
-      this.mepGrid.dxGrid?.instance.repaint();
        allDrawings.find((item) =>{
         if(!item.scale){
           item.scaleId = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
@@ -81,6 +79,7 @@ export class NewDrawingListComponent implements OnInit {
 
     this.drawingsFacade.drawingsWithAnnotations$.pipe(takeWhile(() => this.alive)).subscribe((drawingIds) => {
       const allDrawings = this.gridOptions.dataSource as Drawing[];
+      this.mepGrid.dxGrid?.instance?.repaint();
       allDrawings.forEach((drawing) => {
           drawing.hasAnnotations = drawingIds.includes(drawing.id);
       });
@@ -92,6 +91,7 @@ export class NewDrawingListComponent implements OnInit {
     );
   }
 
+ 
   private configureGridOptions() {
     this.gridOptions = this.newDrawingsListGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
@@ -289,7 +289,7 @@ export class NewDrawingListComponent implements OnInit {
       const confirmDelete: Promise<boolean> = custom({
         messageHtml: this.translocoService.translate('drawingsFeature.newDrawingList.deleteDrawing.cannotDeleteDrawing'),
         buttons: [
-          { text: this.translocoService.translate('drawingsFeature.newDrawingList.deleteDrawing.ok'), elementAttr: { id:'okButton',class: 'modal-blue-button'}, onClick: () => true }
+          { text: this.translocoService.translate('drawingsFeature.newDrawingList.deleteDrawing.ok'), elementAttr: { id: 'okButton', class: 'modal-blue-button' }, onClick: () => true }
         ],
         showTitle: false
       }).show();
@@ -300,7 +300,6 @@ export class NewDrawingListComponent implements OnInit {
         if (deleteConfirmed) {
           this.drawingsFacade.deleteDrawings(this.selectedDrawingIds);
           this.mepGrid.dxGrid?.instance?.deselectAll();
-          this.mepGrid.dxGrid.instance.refresh();
         }
       });
     }
@@ -311,9 +310,13 @@ export class NewDrawingListComponent implements OnInit {
       this.drawingsFacade.setSelectedDrawingIds(selectedRowKeys);
     } else {
       this.selectedDrawingsList = [];
-      
+
       this.drawingsFacade.clearSelectedDrawingIds();
-      
+
     }
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }

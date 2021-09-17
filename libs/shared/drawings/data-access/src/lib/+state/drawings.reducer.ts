@@ -132,7 +132,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         drawingsList:drawingList,
-        selectedId: getFirstDrawingId(drawingList)
+        selectedId: getFirstOrPreferedDrawingId(drawingList)
       };
       break;
     }
