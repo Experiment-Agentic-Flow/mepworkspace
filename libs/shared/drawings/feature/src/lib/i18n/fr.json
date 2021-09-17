@@ -57,6 +57,7 @@
     "selectContextMenu": {
       "all": "Tout",
       "hasAnnotations": "Inclut des annotations"
-    }
+    },
+    "hasAnnotationsTitle": "Ce dessin contient des annotations"
   }
 }

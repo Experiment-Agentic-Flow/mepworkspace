@@ -109,6 +109,7 @@ describe('LoginOrchestrationEffects', () => {
       get featureFlagData$() {
         return EMPTY;
       },
+      featureProjects$: EMPTY
     };
 
     TestBed.configureTestingModule({
@@ -242,14 +243,16 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
-  it('should redirect to estimates page on SameCustomerSelection action', () => {
+  it('should navigate to the correct home path on SameCustomerSelection action', () => {
+    const licenseFacadeStub = TestBed.inject(LicenseFacade);
+    licenseFacadeStub.featureProjects$ = of(false);
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: new SameCustomerSelection() });
 
-    expect(subject.sameCustomerSelection$).toBeObservable(actions$);
+    expect(subject.sameCustomerSelection$).toBeObservable(hot('a', { a: [new SameCustomerSelection(), false] }));
     expect(routerSpy).toHaveBeenCalledWith(['estimates']);
   });
 
@@ -355,15 +358,17 @@ describe('LoginOrchestrationEffects', () => {
     );
   });
 
-  it('should redirect to estimates page on navigateToEstimates action', () => {
+  it('should navigate to the correct home path on navigateToHome action', () => {
+    const licenseFacadeStub = TestBed.inject(LicenseFacade);
+    licenseFacadeStub.featureProjects$ = of(true);
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: OrchestrationActions.navigateToEstimates() });
+    actions$ = hot('a', { a: OrchestrationActions.navigateToHome() });
 
-    expect(subject.navigateToEstimates$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
-    expect(routerSpy).toHaveBeenCalledWith(['estimates']);
+    expect(subject.navigateToHome$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
+    expect(routerSpy).toHaveBeenCalledWith(['projects']);
   });
 
   describe('loadAnnotationsTemplateSuccess$', () => {
@@ -714,7 +719,7 @@ describe('LoginOrchestrationEffects', () => {
     it('should dispatch an action to redirect to estimates if the user is authenticated', () => {
       actions$ = hot('a', { a: new LoginIsValid() });
       const subject = TestBed.inject(LoginOrchestrationEffects);
-      expect(subject.loginIsValid$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
+      expect(subject.loginIsValid$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToHome() }));
     });
   });
 
@@ -871,7 +876,7 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('loginAndCustomerSetupDone$', () => {
-    it('should dispatch navigateToEstimates on loginAndCustomerSetupDone action', () => {
+    it('should dispatch navigateToHome on loginAndCustomerSetupDone action', () => {
       actions$ = hot('a', {
         a: OrchestrationActions.loginAndCustomerSetupDone(),
       });
@@ -880,7 +885,7 @@ describe('LoginOrchestrationEffects', () => {
 
       expect(subject.loginAndCustomerSetupDone$).toBeObservable(
         hot('a', {
-          a: OrchestrationActions.navigateToEstimates(),
+          a: OrchestrationActions.navigateToHome(),
         })
       );
     });

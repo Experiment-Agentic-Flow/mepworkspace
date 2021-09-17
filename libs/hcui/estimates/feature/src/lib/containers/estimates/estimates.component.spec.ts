@@ -22,9 +22,6 @@ class CreateEstimateStubComponent { }
 class ViewEstimatesStubComponent { @Input() allEstimatesCopy: Estimate[]; }
 
 describe('EstimatesComponent', () => {
-  let subject: EstimatesComponent;
-  let fixture: ComponentFixture<EstimatesComponent>;
-
   beforeEach(async(() => {
     const estimateFacadeStub = <any>{
       get allEstimates$() { return of(); },
@@ -42,7 +39,8 @@ describe('EstimatesComponent', () => {
       get isAuthenticated$() { return of(); },
       selectedProjectId$: of(),
       featureFlagData$: EMPTY,
-      setProjectId(){}
+      setProjectId(){},
+      get featureProjects$() { return of(); },
     };
 
     TestBed.configureTestingModule({
@@ -60,14 +58,11 @@ describe('EstimatesComponent', () => {
       .compileComponents();
   }));
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(EstimatesComponent);
-    subject = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
   it('should create', () => {
-    expect(subject).toBeTruthy();
+    const testfixture = TestBed.createComponent(EstimatesComponent);
+    const component = testfixture.componentInstance;
+    testfixture.detectChanges();
+    expect(component).toBeTruthy();
   });
 
   it('should display the create estimate view when there are no existing estimates', () => {
@@ -135,6 +130,8 @@ describe('EstimatesComponent', () => {
 
     const stateServiceStub = TestBed.inject(StateService);
     spyOnProperty(stateServiceStub, 'isAuthenticated$').and.returnValue(hot('-a--', { a: true }));
+    spyOnProperty(stateServiceStub, 'featureProjects$').and.returnValue(of(false));
+
     stateServiceStub.featureFlagData$ = of(<any>{TruEst_NewEstimates: false});
     const testfixture = TestBed.createComponent(EstimatesComponent);
     testfixture.detectChanges();
@@ -153,6 +150,7 @@ describe('EstimatesComponent', () => {
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([]));
     const stateServiceStub = TestBed.inject(StateService);
     stateServiceStub.featureFlagData$ = of(<any>{TruEst_NewEstimates: false});
+    spyOnProperty(stateServiceStub, 'featureProjects$').and.returnValue(of(false));
 
     const testfixture = TestBed.createComponent(EstimatesComponent);
     testfixture.detectChanges();
@@ -196,6 +194,7 @@ describe('EstimatesComponent', () => {
 
     stateServiceStub.setProjectId = jasmine.createSpy('setProjectId');
     stateServiceStub.selectedProjectId$ = of('test');
+    spyOnProperty(stateServiceStub, 'featureProjects$').and.returnValue(of(false));
 
     const fixture = TestBed.createComponent(EstimatesComponent);
     const component = fixture.componentInstance;
@@ -203,5 +202,32 @@ describe('EstimatesComponent', () => {
     fixture.detectChanges();
     expect(component.projectId).toBe('test');
     expect(stateServiceStub.setProjectId).not.toHaveBeenCalled();
+  });
+
+  it('should filter the estimates list with projectId when featureProjects is set', () => {
+
+    const stateServiceStub = TestBed.inject(StateService);
+    const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
+    activatedRouteSub.paramMap = <any>of(
+      {
+        get(param) {
+          return null;
+        }
+      });
+
+    stateServiceStub.setProjectId = jasmine.createSpy('setProjectId');
+    stateServiceStub.selectedProjectId$ = of('test');
+    spyOnProperty(stateServiceStub, 'isAuthenticated$').and.returnValue(hot('-a--', { a: true }));
+    spyOnProperty(stateServiceStub, 'featureProjects$').and.returnValue(of(true));
+
+    const estimateFacadeStub = TestBed.inject(EstimatesFacade);
+    spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id', projectId:'test' }]));
+    spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
+
+    const fixture = TestBed.createComponent(EstimatesComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    expect(component.projectId).toBe('test');
+    expect(component.estimatesExist).toBeTruthy();
   });
 });

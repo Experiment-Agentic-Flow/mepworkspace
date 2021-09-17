@@ -400,8 +400,8 @@ export class SystemsPicklistPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.USCustomaryUnitsFeetInchesRadioButton);
        
-        let USCustomary = 0;
-        await this.USCustomaryUnitsFeetInchesRadioButton.get(USCustomary).click();
+        let Imperial = 0;
+        await this.USCustomaryUnitsFeetInchesRadioButton.get(Imperial).click();
 
     };
 

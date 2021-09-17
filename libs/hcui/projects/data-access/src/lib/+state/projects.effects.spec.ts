@@ -3,10 +3,12 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import {  of, ReplaySubject, throwError } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import * as ProjectsActions from './projects.actions';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ProjectsConfig } from '@hcworkspace/hcui/projects/data-access';
 import { ProjectsEffects } from './projects.effects';
 import { ProjectsService } from '../services/projects.service';
+import { ToastService } from '@hcworkspace/utils-common';
+import { MockService } from 'ng-mocks';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -26,6 +28,7 @@ describe('ProjectsEffects', () => {
         ProjectsEffects,
         { provide: ProjectsService, useFactory: () => projectsServiceStub },
         { provide: ProjectsConfig, useFactory: () => projectsConfig },
+        { provide: ToastService, useFactory: () => MockService(ToastService) },
         provideMockActions(() => actions$),
         {
           provide: TRANSLOCO_CONFIG,
@@ -188,6 +191,50 @@ describe('ProjectsEffects', () => {
       //Assert
       expect(service.createProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.createProjectSuccess(<any>projectCreated));
+    });
+
+    it('should call addUsersToProject on the service if the project has users and dispatch createProjectSuccess action with the created project when service responds', () => {
+      const service = TestBed.inject(ProjectsService);
+      const projectCreated = {id: "123456", name: "Project 1" };
+      service.createProject = jasmine.createSpy('createProject').and.returnValue(of(projectCreated));
+      service.addUsersToProject = jasmine.createSpy('addUsersToProject').and.returnValue(of("user created"));
+      let result;
+      effects.createProject$.subscribe(action => result = action);
+
+      //Act
+      actions$.next(ProjectsActions.createProject(<any>{name: "Project 1", users: [{email: "test@com", role: "ADMIN"}] }));
+
+      //Assert
+      expect(service.createProject).toHaveBeenCalledTimes(1);
+      expect(service.addUsersToProject).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.createProjectSuccess(<any>projectCreated));
+    });
+
+    it('should show a toast error for 5 seconds with the user if the user failed to be invited to the project and error to the console but still return project created success', () => {
+      const service = TestBed.inject(ProjectsService);
+      const projectCreated = {id: "123456", name: "Project 1" };
+      service.createProject = jasmine.createSpy('createProject').and.returnValue(of(projectCreated));
+      service.addUsersToProject = jasmine.createSpy('addUsersToProject').and.returnValue(throwError("error"));
+
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('projects.failedToInvitePeopleToProject')
+        .and.returnValue('Failed to invite people to project: ');
+      
+      let result;
+      effects.createProject$.subscribe(action => result = action);
+
+      //Act
+      actions$.next(ProjectsActions.createProject(<any>{name: "Project 1", users: [{email: "test@com", role: "ADMIN"}] }));
+
+      //Assert
+      expect(service.createProject).toHaveBeenCalledTimes(1);
+      expect(service.addUsersToProject).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.createProjectSuccess(<any>projectCreated));
+      expect(toastService.error).toHaveBeenCalledWith('Failed to invite people to project: test@com',"",5000)
     });
 
     it('should dispatch createProjectError action when error is thrown from service ', () => {

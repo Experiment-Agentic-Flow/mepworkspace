@@ -1,0 +1,70 @@
+import { SharedDistributorManagementFeatureModule } from './shared-distributor-management-feature.module';
+import { scopeLoader } from './transloco.scope';
+
+describe('Distributor management transloco scope', () => {
+  beforeEach(() => {
+    SharedDistributorManagementFeatureModule.overrideTranslations({});
+  });
+
+  describe('Each Language Translation strings', () => {
+    it('Should check translation strings for US', async () => {
+      const result = await scopeLoader['en-US']();
+      expect(result).toEqual(
+        jasmine.objectContaining({
+          distributorsGrid: {
+            distributorId: 'Distributor ID',
+            distributorName: 'Distributor Name',
+            distributorAddress: 'Distributor Address',
+            statusChangeDate: 'Status Change Date',
+            status: 'Status',
+          },
+        })
+      );
+    });
+
+    it('Should check translation strings for UK', async () => {
+      const result = await scopeLoader['en-GB']();
+      expect(result).toEqual(
+        jasmine.objectContaining({
+          distributorsGrid: {
+            distributorId: 'Distributor ID',
+            distributorName: 'Distributor Name',
+            distributorAddress: 'Distributor Address',
+            statusChangeDate: 'Status Change Date',
+            status: 'Status',
+          },
+        })
+      );
+    });
+
+    it('Should check translation strings for Swiss German', async () => {
+      const result = await scopeLoader['de']();
+      expect(result).toEqual(
+        jasmine.objectContaining({
+          distributorsGrid: {
+            distributorId: '[Distributor ID]',
+            distributorName: '[Distributor Name]',
+            distributorAddress: '[Distributor Address]',
+            statusChangeDate: '[Status Change Date]',
+            status: 'Status',
+          },
+        })
+      );
+    });
+
+    it('Should check translation strings for Swiss French', async () => {
+      const result = await scopeLoader['fr']();
+      expect(result).toEqual(
+        jasmine.objectContaining({
+          distributorsGrid: {
+            distributorId: '[Distributor ID]',
+            distributorName: '[Distributor Name]',
+            distributorAddress: '[Distributor Address]',
+            statusChangeDate: '[Status Change Date]',
+            status: 'Statut',
+          },
+        })
+      );
+    });
+  });
+});

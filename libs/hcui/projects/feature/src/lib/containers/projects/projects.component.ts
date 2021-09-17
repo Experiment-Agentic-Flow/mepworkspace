@@ -202,6 +202,7 @@ export class ProjectsComponent implements OnInit {
   clearSelectedItem() {
     this.mepGrid?.dxGrid?.instance?.deselectAll();
     this.selectedProject = undefined;
+    this.projectsFacade.selectProject(undefined);
     this.toolbarItemDisabled$.next(true);
   }
 
