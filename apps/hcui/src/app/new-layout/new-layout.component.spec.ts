@@ -20,9 +20,9 @@ import { DataPersistence } from '@nrwl/angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { of, EMPTY } from 'rxjs';
 import * as specLocalization from 'devextreme/localization';
-
 import { NewLayoutComponent } from './new-layout.component';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Component({ selector: 'mep-settings-menu', template: '' })
 class SettingsMenuStubComponent {
@@ -95,6 +95,10 @@ describe('NewLayoutComponent', () => {
       { path: 'apiError', component: StubComponent },
     ];
 
+    const licenseFacadeStub = {
+      featureProjects$: EMPTY
+    }
+
     const storeStub = {
       select: () => of(),
       dispatch: () => {},
@@ -155,6 +159,7 @@ describe('NewLayoutComponent', () => {
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }, 
       ],
     }).compileComponents();
   });
@@ -307,5 +312,37 @@ describe('NewLayoutComponent', () => {
     window.dispatchEvent(new Event('storage'));
 
     expect(dispatchSpy).toHaveBeenCalled()
+  });
+
+  it('onHomeButtonClicked() should navigate to /projects when projects feature flag is true', () => {
+    const licenseFacadeStub = TestBed.inject(LicenseFacade);
+    licenseFacadeStub.featureProjects$ = of(true);
+
+    fixture = TestBed.createComponent(NewLayoutComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    subject.onHomeButtonClicked();
+
+    expect(routerSpy).toHaveBeenCalledWith(['projects']);
+  });
+
+  it('onHomeButtonClicked() should navigate to /estimates when projects feature flag is false', () => {
+    const licenseFacadeStub = TestBed.inject(LicenseFacade);
+    licenseFacadeStub.featureProjects$ = of(false);
+
+    fixture = TestBed.createComponent(NewLayoutComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    subject.onHomeButtonClicked();
+
+    expect(routerSpy).toHaveBeenCalledWith(['estimates']);
   });
 });

@@ -21,7 +21,9 @@ describe('NewDrawingListComponent', () => {
     convertingDrawings$: of(),
     editDrawingName: () => { },
     editDrawingScale: () => { },
-    editDrawingStatus: () => { }
+    editDrawingStatus: () => { },
+    drawingsWithAnnotations$: of(),
+    getDrawingsWithAnnotations(estimateId: string) {},
   };
 
   const router: Router = <any>{
@@ -562,6 +564,27 @@ describe('NewDrawingListComponent', () => {
     });
   });
 
+  describe('getDrawingsWithAnnotations & drawingsWithAnnotations', () => {
+    it('should provide drawing Ids which has annotations and assign value to hasAnnotations', () => {
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true }]);
+      drawingsFacade.convertingDrawings$ = <any>(
+        of([{ id: 'drawing-id-2', isConverting: true, isDigitalDrawing: true }])
+      );
+
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+
+    
+    
+      drawingsFacade.drawingsWithAnnotations$ = of(['drawing-id-1']);
+
+      component.ngOnInit();
+      expect(component.gridOptions.dataSource[0].hasAnnotations).toBe(true);
+      expect(component.gridOptions.dataSource[1].hasAnnotations).toBe(false);
+    });
+  });
+
   describe('onCellClick', () => {
     it('should call onCellClick event when click on thumbnailPath dataField ', () => {
       const fixture = TestBed.createComponent(NewDrawingListComponent);
@@ -593,3 +616,4 @@ describe('NewDrawingListComponent', () => {
   });
 
 });
+

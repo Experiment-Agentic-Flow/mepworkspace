@@ -2,14 +2,15 @@ import { Component, Input, Output, EventEmitter, OnInit, ViewChild, OnDestroy } 
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
-import {
-  ContentViewType,
-  ItemQuantityComponent,
-  PriceLaborQuantity,
-} from '@hcworkspace/hcui/shared/ui';
+import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '../../application-services/state.service';
 import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
+import {
+  TakeoffAddItemComponentReadyEventArgs,
+  TakeoffAddItemMeasureTypeEventArgs,
+  TakeoffAddItemQuantityClearedEventArgs,
+} from './takeoff-add-item-event-args.model';
 
 @Component({
   selector: 'mep-takeoff-item',
@@ -19,18 +20,20 @@ import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
 export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   @ViewChild(ItemQuantityComponent) itemQuantity: ItemQuantityComponent;
 
+  @Input() alwaysShowClearButtonOnQuantity = false;
+  @Input() annotationGroupId: string;
   @Input() isQuantityReadonly: boolean;
   @Input() isOpen: boolean;
-  @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() showBusy = true;
 
+  @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
+  @Output() isOpenChange = new EventEmitter<boolean>();
+  @Output() measureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
+  @Output() quantityCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
   @Output() takeoffCommitted = new EventEmitter();
   @Output() takeoffCancelled = new EventEmitter();
-  @Output() quantityCleared = new EventEmitter();
-  @Output() measureTypeChanged = new EventEmitter();
-  @Output() isOpenChange = new EventEmitter<boolean>();
 
   estimateLineItem: EstimateLineItem;
   viewType: ContentViewType;
@@ -157,6 +160,22 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         this.updateLaborAndPriceModel(lineItem);
       });
 
+    this.estimateTakeoffFacade.selectedLineItem$
+      .pipe(
+        filter((item) => !!item),
+        take(1)
+      )
+      .subscribe((lineItem) => {
+        this.componentReady.emit({
+          estimateLineItem: lineItem,
+          api: {
+            commit: this.onCommitButtonClicked.bind(this),
+            cancel: this.onCancelButtonClicked.bind(this),
+            clearItemQuantity: this.clearItemQuantity.bind(this)
+          },
+        });
+      });
+
     // Replace with async-validator: https://jira.trimble.tools/browse/HON-11304
     this.estimateTakeoffFacade.isAssemblyDescriptionUniqueError$
       .pipe(takeUntil(this.unsubscribe))
@@ -230,6 +249,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       forestId: null,
     };
 
+    this.estimateLineItem.annotationGroupId = this.annotationGroupId;
+
     this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false); // Replace with async-validator
     this.estimateTakeoffFacade.saveLineItem(this.estimateLineItem, selectedNode);
     this.takeoffCommitted.emit({ estimateItem: this.estimateLineItem, node: selectedNode });
@@ -247,6 +268,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
   onMeasureTypeChanged(measureType) {
     this.estimateTakeoffFacade.setSelectedLineItemMeasureType(measureType);
+    this.measureTypeChanged.emit({ measureType, estimateLineItem: this.estimateLineItem });
   }
 
   onPanelClosed() {
@@ -254,7 +276,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   }
 
   onQuantityCleared() {
-    this.quantityCleared.emit();
+    this.quantityCleared.emit({ estimateLineItem: this.estimateLineItem });
   }
 
   onQuantityEdited(quantity: number) {
@@ -272,7 +294,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   cancelForm() {
     this.resetForm();
     this.isOpen = false;
-    this.isOpenChange.next(this.isOpen);
+    this.isOpenChange.emit(this.isOpen);
     this.estimateTakeoffFacade.clearSelectedLineItem();
     this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false); // Replace with async-validator
     this.takeoffCancelled.emit();
@@ -287,8 +309,12 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
   private resetForm() {
     this.addTakeoffForm.reset();
-    this.itemQuantity?.resetForm();
+    this.clearItemQuantity();
     this.isFormSubmitted = false;
+  }
+
+  private clearItemQuantity() {
+    this.itemQuantity?.resetForm();
   }
 
   private updateLaborAndPriceModel(estimateLineItem: EstimateLineItem) {
