@@ -25,7 +25,7 @@ import {
 import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/utils-common';
 import { BehaviorSubject } from 'rxjs';
-import { CatalogTranslated, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { CatalogTranslated, EstimateLineItem, WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-trail-grid-swiss.config';
@@ -59,6 +59,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   deletedWbsNodes: WbsNode[];
   isDuplicateRowAuditTrail: boolean;
   isLineItemAttachmentsEnabled: boolean;
+  estimateWbsTrees: WorkBreakdownTree[];
 
   @Input() dataSource: DataSource;
   @Input() hasGraphicalTakeoff: boolean;
@@ -93,6 +94,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         map((userId) => `audit-trail-grid-user-state-${userId}`)
       )
       .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
+
+      this.stateService.estimateWbsReferenceTrees$.pipe(takeWhile(() => this.isAlive)).subscribe(
+        estimateTrees => {
+            this.estimateWbsTrees = estimateTrees;
+        }
+      )
   }
 
   private createGridOptions() {
@@ -315,9 +322,19 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   loadCellLookupData = (cell) => {
+    let treeCategoryInfo : WorkBreakdownTree = this.estimateWbsTrees.find(t => t.name === this.formatWbsDatafield(cell.column.dataField));
+    let activefilteredNodes =  this.wbsNodes.filter(n => n.treeId === treeCategoryInfo.id);
+    let deletedFilteredNodes = this.deletedWbsNodes.filter(n => n.treeId === treeCategoryInfo.id);
+
     switch (cell.column.dataField) {
       case 'workBreakdown1':
-        return { wbsNodes: this.wbsNodes, deletedWbsNodes: this.deletedWbsNodes };
+        treeCategoryInfo = this.estimateWbsTrees['Work Breakdown'];
+        activefilteredNodes = this.wbsNodes.filter(n => n.treeId === treeCategoryInfo.id);
+        deletedFilteredNodes = this.deletedWbsNodes.filter(n => n.treeId === treeCategoryInfo.id);
+
+        return { wbsNodes: this.wbsNodes, deletedWbsNodes: deletedFilteredNodes };
+      default:
+          return { wbsNodes:activefilteredNodes, deletedWbsNodes: deletedFilteredNodes };
     }
   };
 
@@ -328,4 +345,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
     return rowData.drawingName;
   };
+  
+  formatWbsDatafield(dataField: string) {
+    const fieldName = dataField.charAt(0).toUpperCase() + dataField.slice(1);
+    return fieldName;
+  }
 }
