@@ -54,6 +54,11 @@ describe('WbsExtendedSelectionComponent', () => {
       component.onManageWbsClicked();
       expect(component.onManageWbsOptionClicked.emit).toHaveBeenCalledWith();
     });
+    
+    it('should close the wbs extended selection dropdown', () => {
+      component.onManageWbsClicked();
+      expect(component.isDropDownOpened).toEqual(false);
+    });
   });
 
   describe('set grid configuration', () => {
@@ -103,5 +108,19 @@ describe('WbsExtendedSelectionComponent', () => {
 
     expect(contentElement.style.padding).toEqual('0');
     expect(contentElement.parentElement.style.padding).toEqual(0);
+  });
+
+  it('onDropDownBoxOpened() should close the wbs extended selection dropdown', () => {
+    const contentElement = {
+      style: { padding: undefined },
+      parentElement: {
+        style: { padding: undefined },
+      },
+    };
+    const event = { component: { content: () => contentElement } };
+
+    component.onDropDownBoxOpened(event);
+
+    expect(component.isDropDownOpened).toEqual(true);
   });
 });
