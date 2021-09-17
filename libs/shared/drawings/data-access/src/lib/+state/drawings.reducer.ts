@@ -127,7 +127,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.DeleteDrawingsSuccess: {
-    const drawingList=  state.drawingsList.filter(v=>!(action.drawingIds.some(e=>e === v.id)))
+    const drawingList=  state.drawingsList.filter(drawing=>!(action.drawingIds.some(id=>id === drawing.id)))
       state = {
         ...state,
         drawingsList:drawingList,
