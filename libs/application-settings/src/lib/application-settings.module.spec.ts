@@ -1,8 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { ApplicationSettingsModule } from './application-settings.module';
 
 describe('ApplicationSettingsModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [ApplicationSettingsModule.forRoot(<any>{})]
     }).compileComponents();

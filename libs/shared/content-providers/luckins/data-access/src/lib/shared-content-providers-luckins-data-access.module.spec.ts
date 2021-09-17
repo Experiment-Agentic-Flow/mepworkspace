@@ -1,9 +1,9 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { SharedContentProvidersLuckinsDataAccessModule } from './shared-content-providers-luckins-data-access.module';
 import { LuckinsDataAccessConfig } from './config/luckins-data-access.config';
 
 describe('SharedContentProvidersLuckinsDataAccessModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [SharedContentProvidersLuckinsDataAccessModule.forRoot(<any>{})]
     }).compileComponents();

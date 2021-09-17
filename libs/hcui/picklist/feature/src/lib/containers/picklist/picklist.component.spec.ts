@@ -1,4 +1,4 @@
-import { async, TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { waitForAsync, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { PicklistComponent, } from './picklist.component';
 import { Input, Component, Directive, HostListener } from '@angular/core';
@@ -104,7 +104,7 @@ describe('PicklistComponent', () => {
     { path: 'takeoff', component: FakeComponent }
   ];
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule, RouterTestingModule.withRoutes(routes)],
       providers: [

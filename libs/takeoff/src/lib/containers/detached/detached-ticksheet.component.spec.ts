@@ -1,4 +1,4 @@
-import { async, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { waitForAsync, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { DetachedTicksheetComponent } from './detached-ticksheet.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
@@ -151,7 +151,7 @@ describe('DetachedTicksheetComponent', () => {
     featureNewApplicationNavigation$: EMPTY
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const routes: Routes = [{ path: 'summary', component: FakeComponent }];
 
     const estimatesFacadeStub = <any>{

@@ -77,7 +77,7 @@ describe('Full screen takeoff, Edit assemblies tests', () => {
         })
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
+            await new EstimatesHelper().DeleteEstimate();
         })
     })
 })
