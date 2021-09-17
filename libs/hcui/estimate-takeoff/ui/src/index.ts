@@ -12,3 +12,4 @@ export * from './lib/components/templates/size-edit-cell-template/size-edit-cell
 export * from './lib/components/takeoff-item-basic-detail/takeoff-item-basic-detail.component';
 export * from './lib/components/takeoff-item-basic-detail/takeoff-item-basic-detail.model';
 export * from './lib/components/templates/wbs-extended-edit-cell-template/wbs-extended-edit-cell-template.component'
+export * from './lib/components/templates/wbs-extended-cell-template/wbs-extended-cell-template.component'

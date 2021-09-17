@@ -1,0 +1,11 @@
+<div
+  id="wbsDisplayTemplate"
+  *dxTemplate="let cell of 'wbsExtendedCellTemplate'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+>
+  <span *ngIf="cell.data.workBreakdown1">
+    <!-- TODO: read value from the selected column (workBreakdown2, 3, 4?) -->
+    {{ cell.data.workBreakdown1 }}
+  </span> 
+</div>

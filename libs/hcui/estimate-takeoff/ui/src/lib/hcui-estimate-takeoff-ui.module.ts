@@ -20,6 +20,7 @@ import { SizeEditCellTemplateComponent } from './components/templates/size-edit-
 import { SizeCellTemplateComponent } from './components/templates/size-cell-template/size-cell-template.component';
 import { TakeoffItemBasicDetailComponent } from './components/takeoff-item-basic-detail/takeoff-item-basic-detail.component';
 import { WbsExtendedEditCellTemplateComponent } from './components/templates/wbs-extended-edit-cell-template/wbs-extended-edit-cell-template.component';
+import { WbsExtendedCellTemplateComponent } from './components/templates/wbs-extended-cell-template/wbs-extended-cell-template.component';
 
 @NgModule({
   imports: [
@@ -47,6 +48,7 @@ import { WbsExtendedEditCellTemplateComponent } from './components/templates/wbs
     SizeEditCellTemplateComponent,
     SizeCellTemplateComponent,
     TakeoffItemBasicDetailComponent,
+    WbsExtendedCellTemplateComponent,
     WbsExtendedEditCellTemplateComponent
   ],
   exports: [
