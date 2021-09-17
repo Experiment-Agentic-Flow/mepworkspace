@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
+import { takeWhile } from 'rxjs/operators';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
 import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-management/data-access';
-import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-distributors-grid',

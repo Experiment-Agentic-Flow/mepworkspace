@@ -1,41 +1,29 @@
 import { Injectable } from '@angular/core';
+import { take } from 'rxjs/operators';
+
 import { InMemoryDbService } from 'angular-in-memory-web-api';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
+
+import * as mockData from './mock-data.json';
+import * as mockData_1593037024311155 from './mock-data-1593037024311155.json';
 
 @Injectable({
   providedIn: 'root',
 })
 export class MockDataService implements InMemoryDbService {
-  constructor() {}
+  tenantId = undefined;
 
-  // Note that each record must have an "id" property - this is required by Angular In-memory Web API
+  constructor(customerFacade: CustomerFacade) {
+    customerFacade.customer$.pipe(take(1)).subscribe((customer) => (this.tenantId = customer.accountId));
+  }
+
+  // See https://www.npmjs.com/package/angular-in-memory-web-api for documentation.
+  // Note: Special mock-data-{tenantId}.json files can contain data specific to particular customers (defaults to mock-data.json)
   createDb() {
-    return {
-      distributors: [
-        {
-          id: 1,
-          distributorId: '234235',
-          distributorName: 'AMP',
-          distributorAddress: '206 Tanglewood Rd., Jamestown, NY 14701',
-          statusChangeDate: '03/11/2021 06:29pm',
-          status: 'Approved',
-        },
-        {
-          id: 2,
-          distributorId: '23798',
-          distributorName: 'Associated of Los Angeles',
-          distributorAddress: '68 Edgefield St., Danville, VA 24540',
-          statusChangeDate: '04/11/2021 06:29pm',
-          status: 'Submitted',
-        },
-        {
-          id: 3,
-          distributorId: '345345',
-          distributorName: 'Average Market Price - Canada',
-          distributorAddress: '9979 E. Newbridge St., West Fargo, ND 58078',
-          statusChangeDate: '04/11/2021 06:29pm',
-          status: 'Rejected',
-        },
-      ],
-    };
+    if (this.tenantId === '1593037024311155') {
+      return (<any>mockData_1593037024311155).mockData;
+    }
+
+    return (<any>mockData).mockData;
   }
 }

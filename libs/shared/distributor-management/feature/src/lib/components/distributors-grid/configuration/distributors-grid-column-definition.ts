@@ -34,10 +34,10 @@ export class DistributorsGridColumnDefinition {
     });
   }
 
-  get status(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: 'status',
-      caption: this.translocoService.translate('distributorManagement.distributorsGrid.status'),
-    });
-  }
+  // get status(): MEPColumnOptions {
+  //   return createColumnOptions({
+  //     dataField: 'status',
+  //     caption: this.translocoService.translate('distributorManagement.distributorsGrid.status'),
+  //   });
+  // }
 }

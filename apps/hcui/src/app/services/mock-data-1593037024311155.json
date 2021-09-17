@@ -1,0 +1,27 @@
+{
+  "mockData": {
+    "distributors": [
+      {
+        "distributorId": "234235",
+        "distributorName": "AMP",
+        "distributorAddress": "206 Tanglewood Rd., Jamestown, NY 14701",
+        "statusChangeDate": "03/11/2021 06:29pm",
+        "status": "rejected"
+      },
+      {
+        "distributorId": "23798",
+        "distributorName": "Associated of Los Angeles",
+        "distributorAddress": "68 Edgefield St., Danville, VA 24540",
+        "statusChangeDate": "04/11/2021 06:29pm",
+        "status": "submitted"
+      },
+      {
+        "distributorId": "345345",
+        "distributorName": "Average Market Price - Canada",
+        "distributorAddress": "9979 E. Newbridge St., West Fargo, ND 58078",
+        "statusChangeDate": "04/11/2021 06:29pm",
+        "status": "approved"
+      }
+    ]
+  }
+}
