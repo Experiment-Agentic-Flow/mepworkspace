@@ -294,7 +294,7 @@ describe('TakeoffDuplicateItemComponent', () => {
         .and.returnValue(throwError(errorMessage));
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoff.addItem.assemblyPriceLaborCalculationError')
+        .withArgs('estimateTakeoff.duplicateItem.assemblyPriceLaborCalculationError')
         .and.returnValue('Assembly Price Labor Calculation Error');
 
       const toastService = TestBed.inject(ToastService);
