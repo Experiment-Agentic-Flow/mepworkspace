@@ -96,7 +96,12 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       .pipe(
         takeWhile(() => this.isAlive),
         map(([isFeatureMCAALabour, mcaaAuthDetails]) => {
-          if (isFeatureMCAALabour && (mcaaAuthDetails.mcaaTokenExpired === false) && !this.isUkLicense && !this.isCHLicense) {
+          if (
+            isFeatureMCAALabour &&
+            mcaaAuthDetails.mcaaTokenExpired === false &&
+            !this.isUkLicense &&
+            !this.isCHLicense
+          ) {
             return true;
           }
           return false;
@@ -203,7 +208,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   public get showWarningForInvalidMCAAToken() {
     return !this.isNewEstimate && this.estimateViewModel.laborUnits === LaborUnits.MCAALabor
       ? false
-      : (this.currentLaborUnit === LaborUnits.MCAALabor) && !this.isMCAAValid && this.isOnSubmit;
+      : this.currentLaborUnit === LaborUnits.MCAALabor && !this.isMCAAValid && this.isOnSubmit;
   }
 
   whitespaceValidator(control: AbstractControl) {
@@ -305,7 +310,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     } else {
       if (
         this.estimateViewModel.laborUnits === LaborUnits.TrimbleLabor &&
-        this.currentLaborUnit === LaborUnits.MCAALabor && !this.isMCAAValid
+        this.currentLaborUnit === LaborUnits.MCAALabor &&
+        !this.isMCAAValid
       ) {
         return true;
       }
@@ -335,5 +341,14 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       }
       return true;
     });
+  }
+
+  getTranslatedLabor(laborItem: LaborUnits) {
+    switch (laborItem) {
+      case LaborUnits.MCAALabor:
+        return this.translocoService.translate('estimates.mcaaLaborTranslationKey');
+      case LaborUnits.TrimbleLabor:
+        return this.translocoService.translate('estimates.trimbleLaborTranslationKey');
+    }
   }
 }
