@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { MEPGridOptionsDirective } from './mep-grid-options.directive';
@@ -11,7 +11,7 @@ class WrapperComponent {
   gridOptions;
 }
 describe('MEPGridOptionsDirective', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule],
       declarations: [WrapperComponent, MEPGridOptionsDirective],

@@ -10,7 +10,7 @@ export class CreateEstimatePage {
     bidDateTimeCalendarIcon = element(by.css('[class="dx-dropdowneditor-icon"]'));
     todayButton = element(by.css('[aria-label="Today"]'));
     doneButton = element(by.css('[aria-label="Done"]'));
-    usCustomaryUnitsRadioButton = element(by.cssContainingText('[class="dx-item-content"]','US customary units (feet, inches)'));
+    usCustomaryUnitsRadioButton = element(by.cssContainingText('[class="dx-item-content"]','Imperial (feet, inches)'));
     metricUnitsRadioButton = element(by.cssContainingText('[class="dx-item-content"]','Metric (centimeters, meters)'));
     createEstimateButtonOnPopup = element(by.id('btnCreateNewEstimate'));
     dateTimeValue = element(by.css('[class="dx-texteditor-container"]'));

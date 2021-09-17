@@ -57,7 +57,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissWBSCustomItem2);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.IGH, SearchItemCH_WithWBS.CatalogNumber, SearchItemCH_WithWBS.Quantity, SearchItemCH_WithWBS.WorkBreakdown);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.IGH, SearchItemCH_WithWBS1.CatalogNumber, SearchItemCH_WithWBS1.Quantity, SearchItemCH_WithWBS1.WorkBreakdown);
-            await new ItemManagerHelper().NavigateToMyContent();
+            await new NavigationHelper().NavigateToMyContent();
             await new ItemManagerHelper().DeleteAllItemListsDisplayed();
             await new ItemManagerHelper().CreateItemList(CustomItemListsResources.CustomItemList2);
             await new ItemManagerHelper().CreateCustomItem(
@@ -79,7 +79,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await browser.sleep(1000);
             await new NavigationHelper().DirectlyTo(PagesResources.Estimates);
             await browser.sleep(3000);
-            await new EstimatesHelper().ClickOnEstimate(testEstimate.estimateName);
+            await new EstimatesHelper().OpenEstimate();
             await browser.sleep(2000);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.ItemLibray, CustomItemListsResources.CustomItemDescription1, SearchItemCH_WithWBS.Quantity, SearchItemCH_WithWBS.WorkBreakdown);
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);
@@ -153,7 +153,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new ManageWbsPage().clickManageWorkBreakdown();
             await new ManageWbsPage().deleteSelectedNodes([SwissWBSCustomItem1.WorkBreakdown, SwissWBSCustomItem2.WorkBreakdown]);
             await new ItemManagerHelper().DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
-            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
+            await new EstimatesHelper().DeleteEstimate();
         });
     });
 
@@ -171,7 +171,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKWBSCustomItem2);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Luckins, SearchItemUK_WithWBS.CatalogNumber, SearchItemUK_WithWBS.Quantity, SearchItemUK_WithWBS.WorkBreakdown);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Luckins, SearchItemUK_WithWBS1.CatalogNumber, SearchItemUK_WithWBS1.Quantity, SearchItemUK_WithWBS1.WorkBreakdown);
-            await new ItemManagerHelper().NavigateToMyContent();
+            await new NavigationHelper().NavigateToMyContent();
             await new ItemManagerHelper().DeleteAllItemListsDisplayed();
             await new ItemManagerHelper().CreateItemList(CustomItemListsResources.CustomItemList2);
             await new ItemManagerHelper().CreateCustomItem(
@@ -193,7 +193,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await browser.sleep(1000);
             await new NavigationHelper().DirectlyTo(PagesResources.Estimates);
             await browser.sleep(3000);
-            await new EstimatesHelper().ClickOnEstimate(testEstimate.estimateName);
+            await new EstimatesHelper().OpenEstimate();
             await browser.sleep(2000);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.ItemLibray, CustomItemListsResources.CustomItemDescription1, SearchItemUK_WithWBS.Quantity, SearchItemUK_WithWBS.WorkBreakdown);
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);
@@ -267,7 +267,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new ManageWbsPage().clickManageWorkBreakdown();
             await new ManageWbsPage().deleteSelectedNodes([UKWBSCustomItem1.WorkBreakdown, UKWBSCustomItem2.WorkBreakdown]);
             await new ItemManagerHelper().DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
-            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
+            await new EstimatesHelper().DeleteEstimate();
         });
     });
 
@@ -289,7 +289,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, SearchItemUSElectrical_WithWBS.CatalogNumber, SearchItemUSElectrical_WithWBS.Quantity, SearchItemUSElectrical_WithWBS.WorkBreakdown);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, SearchItemUSElectrical_WithWBS1.CatalogNumber, SearchItemUSElectrical_WithWBS1.Quantity, SearchItemUSElectrical_WithWBS1.WorkBreakdown);
             await browser.sleep(2000);
-            await new ItemManagerHelper().NavigateToMyContent();
+            await new NavigationHelper().NavigateToMyContent();
             await new ItemManagerHelper().DeleteAllItemListsDisplayed();
             await new ItemManagerHelper().CreateItemList(CustomItemListsResources.CustomItemList2);
             await new ItemManagerHelper().CreateCustomItem(
@@ -311,7 +311,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await browser.sleep(1000);
             await new NavigationHelper().DirectlyTo(PagesResources.Estimates);
             await browser.sleep(3000);
-            await new EstimatesHelper().ClickOnEstimate(testEstimate.estimateName);
+            await new EstimatesHelper().OpenEstimate();
             await browser.sleep(2000);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.ItemLibray, CustomItemListsResources.CustomItemDescription1, SearchItemUSElectrical_WithWBS.Quantity, SearchItemUSElectrical_WithWBS.WorkBreakdown);
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);
@@ -387,7 +387,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new ManageWbsPage().clickManageWorkBreakdown();
             await new ManageWbsPage().deleteSelectedNodes([USWBSCustomItem1.WorkBreakdown, USWBSCustomItem2.WorkBreakdown]);
             await new ItemManagerHelper().DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
-            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
+            await new EstimatesHelper().DeleteEstimate();
         });
     });
 
@@ -409,7 +409,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, SearchItemUSMechanical_WithWBS.ItemDescription, SearchItemUSMechanical_WithWBS.Quantity, SearchItemUSMechanical_WithWBS.WorkBreakdown, SearchItemUSMechanical_WithWBS.Size);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, SearchItemUSMechanical_WithWBS1.ItemDescription, SearchItemUSMechanical_WithWBS1.Quantity, SearchItemUSMechanical_WithWBS1.WorkBreakdown, SearchItemUSMechanical_WithWBS1.Size);
             await browser.sleep(2000);
-            await new ItemManagerHelper().NavigateToMyContent();
+            await new NavigationHelper().NavigateToMyContent();
             await new ItemManagerHelper().DeleteAllItemListsDisplayed();
             await new ItemManagerHelper().CreateItemList(CustomItemListsResources.CustomItemList2);
             await new ItemManagerHelper().CreateCustomItem(
@@ -431,7 +431,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await browser.sleep(1000);
             await new NavigationHelper().DirectlyTo(PagesResources.Estimates);
             await browser.sleep(3000);
-            await new EstimatesHelper().ClickOnEstimate(testEstimate.estimateName);
+            await new EstimatesHelper().OpenEstimate();
             await browser.sleep(2000);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.ItemLibray, CustomItemListsResources.CustomItemDescription1, SearchItemUSMechanical_WithWBS.Quantity, SearchItemUSMechanical_WithWBS.WorkBreakdown);
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);
@@ -507,7 +507,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new ManageWbsPage().clickManageWorkBreakdown();
             await new ManageWbsPage().deleteSelectedNodes([USWBSCustomItem1.WorkBreakdown, USWBSCustomItem2.WorkBreakdown]);
             await new ItemManagerHelper().DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
-            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
+            await new EstimatesHelper().DeleteEstimate();
         });
     });
 });
