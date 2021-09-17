@@ -28,6 +28,15 @@ describe('EstimateGridColumnDefinition', () => {
     const result = component.getDateFormatter(false).formatter(date);
     expect(result).toEqual(expectedDate);
   });
+  it('should format date with time', () => {
+    const component = TestBed.inject(EstimateGridColumnDefinition);
+
+    const expectedDate = '09/24/2020, 08:20 AM';
+    const date = new Date(2020, 8, 24,8,20,30);
+
+    const result = component.getDateFormatter(true).formatter(date);
+    expect(result).toEqual(expectedDate);
+  });
   it('should return date if date is valid while parsing it', () => {
     const component = TestBed.inject(EstimateGridColumnDefinition);
 
