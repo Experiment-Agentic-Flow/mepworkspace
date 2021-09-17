@@ -20,8 +20,7 @@ export class SharedUserSettingsStateService extends StateService {
   enablePolarModeSettingsfeature$: Observable<boolean>;
   enableSymbolPointsFeature$: Observable<boolean>;
   enableStylesFeature$: Observable<boolean>;
-  isUkLicense$: Observable<boolean>;
-  isCHLicense$: Observable<boolean>;
+  isEUContent$: Observable<boolean>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
 
   constructor(
@@ -40,8 +39,7 @@ export class SharedUserSettingsStateService extends StateService {
     this.enablePolarModeSettingsfeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings));
     this.enableSymbolPointsFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SymbolPoints || environmentFeatures.symbolPoints));
     this.enableStylesFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles || environmentFeatures.styles));
-    this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
-    this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
+    this.isEUContent$ = licenseFacade.isEUContent$;
     this.defaultMeasurementUnits$ = this.applicationSettingsFacade.companySettings$.pipe(
       pluck('estimationSettings','defaultMeasurementUnits')
     );
