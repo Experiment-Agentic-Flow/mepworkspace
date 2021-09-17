@@ -1,7 +1,5 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { IndustryCellTemplateComponent } from '../templates/industry-cell-template.component';
-import { StatusCellTemplateComponent } from '../templates/status-cell-template.component';
 import { EstimateGridColumnDefinition } from './estimate-grid-column-definition';
 
 describe('EstimateGridColumnDefinition', () => {
@@ -80,14 +78,11 @@ describe('EstimateGridColumnDefinition', () => {
       propertyName: 'status',
       expected: {
         dataField: 'status',
-        customCellTemplate: {
-          templateName: 'statusTemplate',
-          component: StatusCellTemplateComponent,
-        },
         cssClass: 'read-only-cell',
         allowSorting: false,
         allowSearch: true,
         allowFiltering: false,
+        calculateCellValue: () => 'calculateCellValue',
       },
     },
     {
@@ -103,14 +98,11 @@ describe('EstimateGridColumnDefinition', () => {
       propertyName: 'industry',
       expected: {
         dataField: 'industry',
-        customCellTemplate: {
-          templateName: 'industryTemplate',
-          component: IndustryCellTemplateComponent,
-        },
         cssClass: 'read-only-cell',
         allowSorting: false,
         allowSearch: true,
         allowFiltering: false,
+        calculateCellValue: () => 'calculateCellValue',
       },
     },
     {
@@ -136,15 +128,31 @@ describe('EstimateGridColumnDefinition', () => {
   cases.forEach((testData) => {
     it(`should provide the ${testData.propertyName} column`, () => {
       const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = <T>() => {
+      transloco.translate = () => {
         return <any>'caption';
       };
 
       const definitions = TestBed.inject(EstimateGridColumnDefinition);
 
       Object.keys(testData.expected).forEach((key) => {
-        expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
+        if (key !== 'calculateCellValue') {
+          expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
+        }
       });
     });
+  });
+
+  it(`should return the right value for calculateCellValue`, () => {
+    const expectedText = 'calculateCellValue';
+
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = () => {
+      return <any>'calculateCellValue';
+    };
+
+    const definitions = TestBed.inject(EstimateGridColumnDefinition);
+
+    expect(definitions['status'].calculateCellValue({ status: '' })).toEqual(expectedText);
+    expect(definitions['industry'].calculateCellValue({ industry: '' })).toEqual(expectedText);
   });
 });
