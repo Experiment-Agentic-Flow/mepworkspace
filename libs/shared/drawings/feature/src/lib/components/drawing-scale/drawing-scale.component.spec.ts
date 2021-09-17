@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingScaleComponent } from './drawing-scale.component';
 import { DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
@@ -74,7 +74,7 @@ describe('DrawingScaleComponent', () => {
     scaleType:1
   }
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
 
     const logsFacade: LogsFacade = <any> {
       get allLogs$() {return;},

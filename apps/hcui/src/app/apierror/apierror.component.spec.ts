@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
 
 import { ApierrorComponent } from './apierror.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -15,7 +15,7 @@ describe('ApierrorComponent', () => {
   let subject: ApierrorComponent;
   let fixture: ComponentFixture<ApierrorComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const routes: Routes = [{ path: 'estimates', component: FakeComponent }];
 
     TestBed.configureTestingModule({

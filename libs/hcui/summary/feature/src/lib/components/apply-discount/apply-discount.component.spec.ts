@@ -1,4 +1,4 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { ApplyDiscountComponent } from './apply-discount.component';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -30,7 +30,7 @@ describe('ApplyDiscountComponent', () => {
     @Input() selectedPricedItemsList: PricedItem[];
   }
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const summaryFacade = <any>{
       get selectedPricedItemIds$() { return of([]); },
       bulkUpdatePricedItemDiscountMultiplier(discountValue) { },

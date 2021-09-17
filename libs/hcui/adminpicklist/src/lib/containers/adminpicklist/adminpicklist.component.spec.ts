@@ -1,4 +1,4 @@
-import { async, ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AdminpicklistComponent } from './adminpicklist.component';
 import * as dialog from 'devextreme/ui/dialog';
@@ -35,7 +35,7 @@ describe('AdminpicklistComponent', () => {
   let picklistServiceStub: PicklistService;
   let adminPicklistServiceStub: AdminPicklistService;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const logsFacade: LogsFacade = <any>{
       get allLogs$() {
         return;

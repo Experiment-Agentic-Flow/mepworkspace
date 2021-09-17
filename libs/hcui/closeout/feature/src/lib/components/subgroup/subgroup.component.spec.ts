@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SubgroupComponent } from './subgroup.component';
 import { SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
@@ -23,7 +23,7 @@ describe('SubgroupComponent', () => {
     deleted: false
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports:[ DevextremeTestDoublesModule, HcuiSharedUiModule, FormsModule, TranslocoTestingModule ],
       declarations: [ SubgroupComponent ]
