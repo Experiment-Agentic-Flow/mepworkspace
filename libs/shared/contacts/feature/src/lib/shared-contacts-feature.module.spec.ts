@@ -1,8 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { SharedContactsFeatureModule } from './shared-contacts-feature.module';
 
 describe('SharedContactsFeatureModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [SharedContactsFeatureModule]
     }).compileComponents();

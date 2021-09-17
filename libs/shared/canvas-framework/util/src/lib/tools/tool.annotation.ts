@@ -16,6 +16,7 @@ export abstract class AnnotationTool {
   onKeyDown?(ev: IEvent): void;
   endRun?(args?: { continueRun?: boolean; notify?: boolean; runEndedFromCanvas?: boolean }): void;
   cancelRun?(external?: boolean): void;
+  undoInRun?(): void;
   onObjectModified?(): void;
   setElevation?(args: { elevation: number }): void;
   onPathCreated?(args: { path: fabric.Path }): void;

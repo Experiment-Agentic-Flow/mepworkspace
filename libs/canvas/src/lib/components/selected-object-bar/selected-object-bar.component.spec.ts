@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SelectedObjectBarComponent } from './selected-object-bar.component';
 import { EditObjectComponent } from '../edit-object/edit-object.component';
@@ -57,7 +57,7 @@ describe('SelectedObjectComponent', () => {
       }
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [
         SelectedObjectBarComponent,

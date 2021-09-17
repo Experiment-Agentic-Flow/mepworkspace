@@ -1,4 +1,4 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { ItemListQuantityIsCellTemplateComponent } from './item-list-quantity-is-cell-template.component';
 
@@ -6,7 +6,7 @@ describe('ItemListQuantityIsCellTemplateComponent', () => {
   const translocoLocaleServiceStub = <any>{
     localizeNumber() {},
   };
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ItemListQuantityIsCellTemplateComponent],
       providers: [

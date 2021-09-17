@@ -9,7 +9,7 @@ export enum EstimateLaborUnits {
 };
 
 export enum EstimateMeasurementUnits {
-    USCustomaryUnit = "US customary units (feet, inches)",
+    USCustomaryUnit = "Imperial (feet, inches)",
     MetricUnit = "Metric (centimeters, meters)",
     NoMeasurementUnitRequired = "No Measurement Unit Required"
 };
@@ -28,7 +28,7 @@ export class CreateEstimatePopUpPage {
     createEstimatePopup = browser.element(by.xpath('//div[@class="dx-toolbar dx-widget dx-visibility-change-handler dx-collection dx-popup-title"][@role="toolbar"]'));
     createEstimateForm = browser.element(by.id('formEstimate'));
     selectedLaborUnit = this.createEstimateForm.element(by.css('div[class^="dx-show-invalid-badge dx-selectbox dx-textbox dx-texteditor dx-dropdowneditor-button-visible"]')).element(by.css('input[name="laborUnits"]'));
-    metricUnitRadioButton = browser.element.all(by.className('dx-radiobutton-icon')).last();
+    metricUnitRadioButton = browser.element.all(by.className('dx-radiobutton-icon')).last();    
     laborUnitsComboBox = browser.element(by.css("div[class^='dx-show-invalid-badge dx-selectbox dx-textbox dx-texteditor']"));
     cancelEstimateButton = browser.element(by.id('btnCancelNewEstimate'));
     cancelDuplicateEstimateButton = browser.element(by.css("[aria-label='Cancel']"));

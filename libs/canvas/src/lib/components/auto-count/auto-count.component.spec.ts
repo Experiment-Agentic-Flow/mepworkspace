@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { AutoCountComponent } from './auto-count.component';
 
@@ -6,7 +6,7 @@ describe('AutoCountComponent', () => {
   let component: AutoCountComponent;
   let fixture: ComponentFixture<AutoCountComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ AutoCountComponent ],
       imports: [FormsModule]

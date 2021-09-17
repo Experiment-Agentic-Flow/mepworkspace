@@ -29,7 +29,7 @@ describe('Visual Create Estimate Canada', () => {
 
   it('Create Estimate - Measurement Units (Region: Canada)', async () => {
     await _itemManagerHelper.Cleanup();
-    await new EstimatesPage().ClickCreateYourFirstEstimateButton();
+    await new EstimatesPage().ClickCreateEstimateButton();
     expect(await new CreateEstimatePage().GetMeasurementUnitsValue()).toBe(null);
   });
 });
