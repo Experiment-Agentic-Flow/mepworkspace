@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FinalmaterialdetailComponent } from './finalmaterialdetail.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
@@ -22,7 +22,7 @@ describe('FinalmaterialdetailComponent', () => {
     subGroups$: of(),
     updateSub() {}
   }
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [ RouterTestingModule,TranslocoTestingModule, TranslocoLocaleModule.init() ],
       declarations: [ FinalmaterialdetailComponent],

@@ -1,5 +1,5 @@
 import { SystemselectorComponent } from './../systemselector/systemselector.component';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemhostComponent } from './systemhost.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
@@ -16,7 +16,7 @@ describe('SystemhostComponent', () => {
   let component: SystemhostComponent;
   let fixture: ComponentFixture<SystemhostComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, HttpClientTestingModule, RouterTestingModule, TranslocoTestingModule],
       declarations: [

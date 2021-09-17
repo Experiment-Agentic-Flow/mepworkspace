@@ -1,8 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { SharedTermsOfServiceFeatureModule } from './shared-terms-of-service-feature.module';
 
 describe('SharedTermsOfServiceFeatureModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [SharedTermsOfServiceFeatureModule]
     }).compileComponents();

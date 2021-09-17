@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingListComponent } from './drawing-list.component';
 import { Input, Component, Directive, Output, EventEmitter } from '@angular/core';
@@ -54,7 +54,7 @@ describe('DrawingListComponent', () => {
     let fixture: ComponentFixture<DrawingListComponent>;
     let subject: DrawingListComponent;
 
-    beforeEach(async(() => {
+    beforeEach(waitForAsync(() => {
 
         const drawingsFacadeStub = <any>{
             deleteDrawing(drawingId: string) { },

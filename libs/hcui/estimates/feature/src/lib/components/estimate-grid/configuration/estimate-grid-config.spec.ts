@@ -1,6 +1,6 @@
 /* tslint:disable:no-unused-variable */
 
-import { TestBed, async, inject } from '@angular/core/testing';
+import { TestBed, waitForAsync, inject } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimateGridConfig } from './estimate-grid-config';
 
