@@ -234,6 +234,29 @@ describe('TakeoffDuplicateItemComponent', () => {
 
       expect(component.duplicateItem.children).toEqual(assemblyContents);
     });
+
+    it('Should close the duplicate slider if unable to fetch assembly contents', () => {
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      component = fixture.componentInstance;
+      component.duplicateItem = <any>{
+        itemDescription: 'description',
+        catalogNumber: 'catalog-number',
+        sizeString: 'size',
+        isAssembly: true,
+        estimateId: 'estimateId',
+        id: 'id',
+      };
+      component.isOpen = true;
+      const errorMessage = { message: 'Server error' };
+      estimateLineItemService.getAssemblyContents = jasmine
+        .createSpy('getAssemblyContents')
+        .and.returnValue(throwError(errorMessage));
+      component.isOpenChange.emit = jasmine.createSpy('emit');
+      fixture.detectChanges();
+
+      expect(component.isOpenChange.emit).toHaveBeenCalledWith(false);
+    });
   });
 
   describe('Assembly price labor calulation', () => {

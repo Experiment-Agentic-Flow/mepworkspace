@@ -31,6 +31,7 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   isSelectedWbsNodeSet = false;
   isAlive = true;
   isManageWbsSliderOpened$: Observable<boolean> = this.stateService.isManageWbsSliderOpened$;
+  showBusy = false;
 
   get quantity() {
     return this.duplicateAuditTrailForm.get('quantity');
@@ -60,6 +61,7 @@ export class TakeoffDuplicateItemComponent implements OnInit {
 
   ngOnInit(): void {
     if (this.duplicateItem.isAssembly) {
+      this.showBusy = true;
       this.getAssemblyContents();
     }
     this.currencySymbol$ = this.stateService.currencySymbol$;
@@ -91,6 +93,12 @@ export class TakeoffDuplicateItemComponent implements OnInit {
         (assemblyComponents) => {
           this.duplicateItem.children = assemblyComponents as EstimateLineItem[];
           this.getAssemblyPriceLabor(this.duplicateItem);
+          this.showBusy = false;
+        },
+        (error) => {
+          //We need to show end user a proper message says that Failed to fetch assembly contents
+          this.isOpen = false;
+          this.isOpenChange.emit(this.isOpen);
         }
       );
   }
@@ -125,7 +133,7 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     };
   }
 
-   mapItemPriceLabor(item: EstimateLineItem) {
+  mapItemPriceLabor(item: EstimateLineItem) {
     item.priceLaborUnit = item.priceLaborUnit || 1;
     item.quantity = item.quantity || 0;
     if (item.isAssembly && item.children?.length > 0) {
