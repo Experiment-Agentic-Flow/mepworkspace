@@ -61,33 +61,37 @@ describe('EmailInputComponent', () => {
 
 
   describe('onBlur()', () => {
-    it('should update the emails value on the form to include the current searchTerm', () => {
-      component.emailForm.value.emails = ['test@com', 'existingValue@com'];
-      component.emailSelect = <any>{ searchTerm: 'newemail@com' };
+    it('should call selectTag on the ngselect control if showAddTag is true', () => {
+      component.emailSelect = <any>{
+        showAddTag: true,
+        selectTag(){}
+      }
 
-      component.onBlur(null);
+      const event = <any>{preventDefault(){}};
+      const eventSpy = spyOn(event,'preventDefault');
+      const selectTagSpy = spyOn(component.emailSelect, "selectTag").and.returnValue();
+      
+      component.onBlur(event);
 
-      expect(component.emailForm.value.emails).toEqual(['test@com', 'existingValue@com', 'newemail@com']);
+      expect(selectTagSpy).toHaveBeenCalled();
+      expect(eventSpy).toHaveBeenCalled();
     });
 
-    it('should not update the emails value on the form to include the searchTerm if the search term is blank in the select control', () => {
-      component.emailForm.value.emails = ['test@com', 'existingValue@com'];
-      component.emailSelect = <any>{ searchTerm: '' };
+    it('should not call selectTag on the ngselect control if showAddTag is false', () => {
+      component.emailSelect = <any>{
+        showAddTag: false,
+        selectTag(){}
+      }
 
-      component.onBlur(null);
+      const event = <any>{preventDefault(){}};
+      const eventSpy = spyOn(event,'preventDefault');
+      const selectTagSpy = spyOn(component.emailSelect, "selectTag").and.returnValue();
+      
+      component.onBlur(event);
 
-      expect(component.emailForm.value.emails).toEqual(['test@com', 'existingValue@com']);
+      expect(selectTagSpy).not.toHaveBeenCalled();
+      expect(eventSpy).toHaveBeenCalled();
     });
-
-    it('should set the emails value to be teh search term if emails is null', () => {
-      component.emailForm.value.emails = null;
-      component.emailSelect = <any>{searchTerm: "newemail@com" }
-  
-      component.onBlur(null);
-    
-      expect(component.emailForm.value.emails).toEqual(["newemail@com"]);
-    });
-
   });
 
   describe('writeValue()', () => {

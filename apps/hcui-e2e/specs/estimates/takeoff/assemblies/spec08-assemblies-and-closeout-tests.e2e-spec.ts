@@ -88,7 +88,7 @@ describe('Full screen takeoff, Assemblies and closeout tests', () => {
         })
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
+            await new EstimatesHelper().DeleteEstimate();
         })
     })
 })

@@ -97,7 +97,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         })
 
         afterAll(async () => {
-             await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
+             await new EstimatesHelper().DeleteEstimate();
          })
  
 
@@ -169,7 +169,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         })
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
+            await new EstimatesHelper().DeleteEstimate();
         })
     })
 
@@ -215,7 +215,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         })
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
+            await new EstimatesHelper().DeleteEstimate();
         })
     })
 
@@ -260,7 +260,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         })
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
+            await new EstimatesHelper().DeleteEstimate();
         })
     })
 })

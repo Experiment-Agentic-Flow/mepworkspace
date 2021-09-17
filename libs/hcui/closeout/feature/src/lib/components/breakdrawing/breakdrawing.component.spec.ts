@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { BreakdrawingComponent } from './breakdrawing.component';
 import { of } from 'rxjs';
@@ -14,7 +14,7 @@ describe('BreakdrawingComponent', () => {
   let dummyBreakdown: Breakdown
   let dummyPayload: BreakdownPayloadModel;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     dummyBreakdown = {
       id: "7",
       name: "dummyBreak",
