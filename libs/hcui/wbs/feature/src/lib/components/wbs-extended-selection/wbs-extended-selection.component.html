@@ -4,15 +4,20 @@
   </div>
   <div id="wbsSelectionExtended" #wbsSelectionExtended>
     <dx-drop-down-box
+      class="workBreakdownSelectionPro"
       valueExpr="treeId"
       displayExpr="nodeName"
-      [dataSource]="dataSource"
+      [(opened)]="isDropDownOpened"
+      #workBreakdownSelectionPro
       placeholder="{{ t('selectPlaceholder') }}"
-      [showClearButton]="true"
       (onOpened)="onDropDownBoxOpened($event)"
     >
       <mep-grid id="wbsExtendedGrid" [gridOptions]="gridOptions"> </mep-grid>
     </dx-drop-down-box>
+  </div>
+  <div *ngIf="selectedNodes.length > 0" id="wbsselectedTagsView">
+    <mep-wbs-selected-tags-view [items]="selectedNodes">
+    </mep-wbs-selected-tags-view>
   </div>
   <div id="manageWbsButton" (click)="onManageWbsClicked()">
     <i class="ticons ticons-solid_plus"></i>
