@@ -40,16 +40,16 @@ describe('defaultMeasurementUnitsComponent', () => {
   });
 
   describe('ngOnInit()', () => {
-    it('should get selectedMeasuringUnit', () => {
+    it('should get measurementUnits', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isCHLicense$ = of(false);
       stateServiceStub.isUkLicense$ = of(false);
       stateServiceStub.defaultMeasurementUnits$ = of(<any>'US customary units (feet, inches)');
 
       component.ngOnInit()
-      expect(component.selectedMeasuringUnit).toBe('UsScale');
+      expect(component.measurementUnit).toBe('UsScale');
     });
-    it('should not get selectedMeasuringUnit', () => {
+    it('should not get measurementUnits', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isCHLicense$ = of(true);
       stateServiceStub.isUkLicense$ = of(true);

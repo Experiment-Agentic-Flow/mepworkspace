@@ -163,8 +163,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   setDefaultValues() {
-    this.estimateStateService.defaultMeasurementUnits$.pipe(take(1)).subscribe(measuringUnit =>
-      this.defaultMeasurementUnits = measuringUnit);
+    this.estimateStateService.defaultMeasurementUnits$.pipe(take(1)).subscribe(measurementUnit =>
+      this.defaultMeasurementUnits = measurementUnit);
     this.currentMeasuringUnit =
       this.isUkLicense || this.isCHLicense
         ? this.getEnumKeyAsString(MeasurementSystem.MetricScale)
