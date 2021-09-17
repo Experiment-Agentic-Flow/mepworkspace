@@ -714,7 +714,8 @@
       "sendToBack": "Nach hinten senden",
       "lock": "Sperren",
       "unlock": "Entriegeln",
-      "addToRun": "Zum Ausführen hinzufügen"
+      "addToRun": "Zum Ausführen hinzufügen",
+      "undoInRun": "Rückgängig machen"
     },
     "drawingScale": {
       "noScale": "Kein Masstab",
@@ -940,6 +941,7 @@
       "length": "Länge",
       "currentDrawing": "Aktuelle Zeichnung",
       "pan": "Schwenken",
+      "select": "[Select]",
       "zoomIn": "Vergrössern",
       "zoomOut": "Verkleinern",
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
@@ -1372,7 +1374,11 @@
       "workBreakdownPlaceholder": "Filtern oder neue Kennzeichnung hinzufügen",
       "selectPlaceholder": "Wählen Sie ein Kennzeichen aus",
       "manageWorkBreakdownOption": "Gliederungen verwalten",
-      "workBreakdownPlaceholderEditMode": "Wählen..."
+      "workBreakdownPlaceholderEditMode": "Wählen...",
+      "Work Breakdown": "Gliederung",
+      "WorkBreakdown2": "System",
+      "WorkBreakdown3": "Phase",
+      "WorkBreakdown4": "Bereich"
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Kunden-Arbeitsaufschlüsselungsarchiv konnte nicht erstellt werden",

@@ -342,7 +342,8 @@
       "sendToBack": "Send to Back",
       "lock": "Lock",
       "unlock": "Unlock",
-      "addToRun": "Add to Run"
+      "addToRun": "Add to Run",
+      "undoInRun": "Undo"
     },
     "upload": "Upload",
     "deleteTakeoff": {
@@ -386,6 +387,7 @@
       "circle": "Circle",
       "note": "Note",
       "pan": "Pan",
+      "select": "Select",
       "zoomIn": "Zoom In",
       "zoomOut": "Zoom Out",
       "polygon": "Polygon",

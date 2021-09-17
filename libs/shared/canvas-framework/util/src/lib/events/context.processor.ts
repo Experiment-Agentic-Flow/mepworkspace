@@ -88,6 +88,20 @@ export class ContextProcessor {
     }
   }
 
+  canUndoInRun(contextInfo: ContextInfo) {
+    if (!contextInfo.activeRun) {
+      return false;
+    }
+
+    switch (contextInfo.runType) {
+      case GROUP_TYPE.connectedLine:
+      case GROUP_TYPE.pointGroup:
+        return true;
+      default:
+        return false;
+    }
+  }
+
   canChangeZOrder(contextInfo: ContextInfo) {
     const { selectedObject } = contextInfo;
     return Boolean(selectedObject && selectedObject.groupType !== GROUP_TYPE.legend);

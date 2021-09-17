@@ -714,7 +714,8 @@
       "sendToBack": "Mettre en arrière-plan",
       "lock": "Verrouiller",
       "unlock": "Déverrouiller",
-      "addToRun": "Ajouter à l'exécution"
+      "addToRun": "Ajouter à l'exécution",
+      "undoInRun": "Annuler"
     },
     "drawingScale": {
       "noScale": "Aucune échelle",
@@ -941,6 +942,7 @@
       "length": "Longueur",
       "currentDrawing": "Dessin actuel",
       "pan": "Vue panoramique",
+      "select": "[Select]",
       "zoomIn": "Zoomer",
       "zoomOut": "Dézoomer",
       "rotateLeft": "Rotation à gauche",
@@ -1372,7 +1374,11 @@
       "workBreakdownPlaceholder": "Filtrer ou ajouter un nouvelle étiquette",
       "selectPlaceholder": "Sélectionner une étiquette",
       "manageWorkBreakdownOption": "Gérer les groupes de subdivision",
-      "workBreakdownPlaceholderEditMode": "Sélectionner..."
+      "workBreakdownPlaceholderEditMode": "Sélectionner...",
+      "Work Breakdown": "Subdivision",
+      "WorkBreakdown2": "Système",
+      "WorkBreakdown3": "Phase",
+      "WorkBreakdown4": "Zone"
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Erreur lors de la création du répertoire de répartition du travail du client",
