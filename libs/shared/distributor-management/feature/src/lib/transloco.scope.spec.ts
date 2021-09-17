@@ -83,4 +83,31 @@ describe('Distributor management transloco scope', () => {
       );
     });
   });
+
+  
+  describe('Translation override', () => {
+    it('should override value when US translation called', async () => {
+      SharedDistributorManagementFeatureModule.overrideTranslations({
+        'en-US': {
+          distributorsGrid: {
+            status: 'sts'
+          }
+        }
+      });
+      const result = await scopeLoader['en-US']();
+      expect(result.distributorsGrid.status).toEqual('sts');
+    });
+
+    it('should not override value when UK translation called', async () => {
+      SharedDistributorManagementFeatureModule.overrideTranslations({
+        'en-US': {
+          distributorsGrid: {
+            status: 'sts'
+          }
+        }
+      });
+      const result = await scopeLoader['en-GB']();
+      expect(result.distributorsGrid.status).not.toEqual('sts');
+    });
+  })
 });

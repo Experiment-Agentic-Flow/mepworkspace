@@ -39,7 +39,7 @@ export class DistributorsGridComponent implements OnInit {
       }
     ];
     this.gridOptions.dataSource = this.distributors;
-    this.hasDistributors = this.distributors?.length > 0;
+    this.hasDistributors = this.distributors.length > 0;
   }
 
   private setupGridOptions(): MEPGridOptions {
