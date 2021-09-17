@@ -7,7 +7,7 @@
     "status": "Status"
   },
   "noDistributorConnections": {
-    "title": "Keine Lieferantenbeziehungen",
-    "message": "Bitte eine neue Lieferantenbeziehung hinzufügen, um zu beginnen"
+    "title": "[No Distributor Connections Title]",
+    "message": "[No Distributor Connections Message]"
   }
 }
