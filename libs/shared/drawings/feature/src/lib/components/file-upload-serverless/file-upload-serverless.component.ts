@@ -104,6 +104,13 @@ export class FileUploadServerlessComponent implements OnDestroy {
           return;
         }
 
+        if (page.expectedPages === -1) {
+          conversionResult.converted = false;
+          this._pendingConversions.find(x => x.conversionId === conversionResult.conversionId).converted = false;
+
+          return;
+        }
+
         conversionResult.pages.push(page);
         conversionResult.pages = this.sortBy("pageNumber", conversionResult.pages);
 
@@ -114,8 +121,10 @@ export class FileUploadServerlessComponent implements OnDestroy {
         }
 
         if (conversionResult.pages.length === conversionResult.expectedPageCount) {
-          this._pendingConversions.find(x => x.conversionId === conversionResult.conversionId).converted = true;
-          conversionResult.converted = true;
+          const convertedPagesCount = conversionResult.pages.map(x => x.converted === false).length;
+          const converted = convertedPagesCount > 0;
+          this._pendingConversions.find(x => x.conversionId === conversionResult.conversionId).converted = converted;
+          conversionResult.converted = converted;
 
           const lastModified = conversionResult.pages.map(x => x.modified).sort((m1, m2) => m1 < m2 ? 1 : -1)[0];
           conversionResult.modified = new Date(lastModified);
