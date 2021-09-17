@@ -661,7 +661,7 @@ describe('ManageEstimateComponent', () => {
       it('should call editEstimate from EstimatesFacade if the form is valid and is not a new estimate', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
-       
+
         fixture.detectChanges();
         component.estimateViewModel = new EstimateViewModel('estimator');
         component.estimateViewModel.name = 'EstimatorName';
@@ -1622,6 +1622,40 @@ describe('ManageEstimateComponent', () => {
       const result = component.showWarningForInvalidMCAAToken;
 
       expect(result).toEqual(expectedResult);
+    });
+  });
+
+  describe('getTranslatedLabor', () => {
+    it('should translate MCAA Labor', () => {
+      const expectedTranslation = 'MCAA Labour';
+      const testLaborUnit = LaborUnits.MCAALabor;
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate')
+        .withArgs('estimates.mcaaLaborTranslationKey')
+        .and.returnValue(expectedTranslation);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+
+      const result = component.getTranslatedLabor(testLaborUnit);
+
+      expect(translateSpy).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(expectedTranslation);
+    });
+
+    it('should translate Trimble Labor', () => {
+      const expectedTranslation = 'Trimble Labour';
+      const testLaborUnit = LaborUnits.TrimbleLabor;
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate')
+        .withArgs('estimates.trimbleLaborTranslationKey')
+        .and.returnValue(expectedTranslation);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+
+      const result = component.getTranslatedLabor(testLaborUnit);
+
+      expect(translateSpy).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(expectedTranslation);
     });
   });
 });
