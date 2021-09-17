@@ -25,7 +25,7 @@ export class DistributorsGridConfig {
       this.columnDefinitions.distributorName,
       this.columnDefinitions.distributorAddress,
       this.columnDefinitions.statusChangeDate,
-      this.columnDefinitions.status,
+      //this.columnDefinitions.status,
     ];
   }
 }
