@@ -9,8 +9,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 describe('SharedSettingsStateService', () => {
   const licenseFacadeStub = <any>{
     featureFlagData$: of(),
-    isUkLicense$: of(),
-    isCHLicense$: of(),
+    isEUContent$: of(),
     defaultMeasurementUnits$: of()
   }
   const symbolpointsFacadeStub = {

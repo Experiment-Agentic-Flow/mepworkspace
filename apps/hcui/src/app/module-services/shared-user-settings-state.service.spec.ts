@@ -9,8 +9,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 describe('SharedUserSettingsStateService', () => {
   const licenseFacadeStub = <any>{
     featureFlagData$: of(),
-    isUkLicense$: of(),
-    isCHLicense$: of(),
+    isEUContent$: of(),
     defaultMeasurementUnits$: of()
   }
 
@@ -154,6 +153,7 @@ describe('SharedUserSettingsStateService', () => {
     const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService)
     spyOn(applicationSettingsFacadeStub, 'setDefaultMeasurementUnits').and.callThrough();
     service.setDefaultMeasurementUnits('US customary units (feet, inches)');
+    
     expect(applicationSettingsFacadeStub.setDefaultMeasurementUnits).toHaveBeenCalled();
   });
 

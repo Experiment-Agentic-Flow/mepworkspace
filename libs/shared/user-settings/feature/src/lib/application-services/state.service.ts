@@ -13,8 +13,7 @@ export abstract class StateService {
     abstract loadAllSymbolPoints();
     abstract loadSelectedSymbolPointIds();
     abstract updateSelectedSymbolPointIds(selectedSymbolPointIds);
-    abstract isUkLicense$: Observable<boolean>;
-    abstract isCHLicense$: Observable<boolean>;
+    abstract isEUContent$: Observable<boolean>;
     abstract setDefaultMeasurementUnits(units);
     abstract defaultMeasurementUnits$: Observable<MeasurementUnits>
 }

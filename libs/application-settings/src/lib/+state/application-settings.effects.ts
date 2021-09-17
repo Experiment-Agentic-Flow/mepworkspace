@@ -126,7 +126,7 @@ export class ApplicationSettingsEffects {
           return new SaveDefaultMeasurementUnitsSuccess(settings);
         }),
         catchError((error) => {
-          this.handleError('Set Default Measurement Units Success', error);
+          this.handleError('Set Default Measurement Units', error);
           return of(new ApplicationSettingsError(error));
         })
       );

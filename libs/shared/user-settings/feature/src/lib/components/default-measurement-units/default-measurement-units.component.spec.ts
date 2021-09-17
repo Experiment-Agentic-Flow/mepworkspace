@@ -11,8 +11,7 @@ describe('defaultMeasurementUnitsComponent', () => {
 
   const formBuilder: FormBuilder = new FormBuilder();
   const stateServiceStub = {
-    isUkLicense$: EMPTY,
-    isCHLicense$: EMPTY,
+    isEUContent$: EMPTY,
     defaultMeasurementUnits$: of('US customary units (feet, inches)'),
     setDefaultMeasurementUnits() { }
   };
@@ -42,8 +41,7 @@ describe('defaultMeasurementUnitsComponent', () => {
   describe('ngOnInit()', () => {
     it('should get measurementUnits', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.isCHLicense$ = of(false);
-      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isEUContent$ = of(false);
       stateServiceStub.defaultMeasurementUnits$ = of(<any>'US customary units (feet, inches)');
 
       component.ngOnInit()
@@ -51,8 +49,7 @@ describe('defaultMeasurementUnitsComponent', () => {
     });
     it('should not get measurementUnits', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.isCHLicense$ = of(true);
-      stateServiceStub.isUkLicense$ = of(true);
+      stateServiceStub.isEUContent$ = of(true);
       stateServiceStub.defaultMeasurementUnits$ = of(null);
       const getEnumKeyAsStringSpy = spyOn(component, 'getEnumKeyAsString');
 
@@ -64,8 +61,7 @@ describe('defaultMeasurementUnitsComponent', () => {
   describe('Measurements Units', () => {
     it('should not show Measurements Units for UK license', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.isUkLicense$ = of(true);
-      stateServiceStub.isCHLicense$ = of(false);
+      stateServiceStub.isEUContent$ = of(true);
       const fixture = TestBed.createComponent(DefaultMeasurementUnitsComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();

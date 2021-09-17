@@ -1,8 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
-import { take, takeWhile } from 'rxjs/operators';
+import { combineLatest, Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { FormBuilder, FormGroup } from '@angular/forms';
+import { map, take, takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-default-measurement-units',
@@ -15,15 +16,14 @@ export class DefaultMeasurementUnitsComponent implements OnInit {
   measurementsUnitsForm: FormGroup;
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   isUkLicense: boolean;
-  isCHLicense: boolean;
+  isEURegion: boolean;
   measurementUnit: string;
 
   constructor(
     private formBuilder: FormBuilder,
     private stateService: StateService
-    ) {
-    this.stateService.isUkLicense$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
-    this.stateService.isCHLicense$.pipe(take(1)).subscribe((result) => (this.isCHLicense = result));
+  ) {
+    this.stateService.isEUContent$.pipe(take(1)).subscribe((isEUContent) => (this.isEURegion = isEUContent));
   }
 
   ngOnInit() {
