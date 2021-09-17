@@ -1,3 +1,4 @@
+import { HcuiWbsFeatureModule } from './../../../../wbs/feature/src/lib/hcui-wbs-feature.module';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -35,7 +36,8 @@ import { WbsExtendedCellTemplateComponent } from './components/templates/wbs-ext
     AngularSvgIconModule,
     NgbTooltipModule,
     FormsModule,
-    HcuiSharedUiModule
+    HcuiSharedUiModule,
+    HcuiWbsFeatureModule // TODO?
   ],
   declarations: [
     TakeoffToolbarComponent,
