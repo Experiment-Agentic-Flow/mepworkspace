@@ -867,7 +867,8 @@
       "quantityPlaceholder": "Saisir la quantité",
       "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
       "quantityZeroValidationMessage": "Quantité ne peut pas être égale à 0",
-      "drawing": "Dessin"
+      "drawing": "Dessin",
+      "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",

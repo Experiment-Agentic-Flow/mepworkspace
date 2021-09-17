@@ -123,7 +123,7 @@ export const estimateTakeoffRoutes: Route[] = [
     SharedUserInterfaceMepToolbarModule,
     DxNumberBoxModule,
     SharedUiModule,
-    SharedDrawingsFeatureModule,
+    SharedDrawingsFeatureModule
   ],
   declarations: [
     EstimateTakeoffComponent,

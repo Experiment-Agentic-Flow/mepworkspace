@@ -166,12 +166,12 @@ export class TakeoffDuplicateItemComponent implements OnInit {
           item.laborTotal = totals.totalLabor;
           this.setPriceLabor(item);
           //As the parent component change detection stratergy is on push,
-          //it requires an intimation  or an event to check for data change
+          //it requires an intimation or an event to check for data change
           this.cd.markForCheck();
         },
         (error) => {
           this.toastService.error(
-            this.translocoService.translate('estimateTakeoff.addItem.assemblyPriceLaborCalculationError')
+            this.translocoService.translate('estimateTakeoff.duplicateItem.assemblyPriceLaborCalculationError')
           );
         }
       );
