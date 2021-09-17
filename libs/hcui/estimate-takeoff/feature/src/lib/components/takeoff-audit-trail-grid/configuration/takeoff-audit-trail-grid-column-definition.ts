@@ -7,6 +7,7 @@ import {
   SourceCellTemplateComponent,
   WorkBreakdownCellTemplateComponent,
   WorkBreakdownEditCellTemplateComponent,
+  WbsExtendedCellTemplateComponent,
   WbsExtendedEditCellTemplateComponent
 } from '@hcworkspace/hcui/estimate-takeoff/ui'
 import { createColumnOptions, createCustomRule, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid'
@@ -31,11 +32,15 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy{
           return createColumnOptions({
             dataField: this.formatWbsField(tree.name),
             caption: tree.name,
+            customCellTemplate: {
+              templateName: 'wbsExtendedCellTemplate',
+              component: WbsExtendedCellTemplateComponent,
+            },
             customEditCellTemplate: {
               templateName: 'wbsExtendedEditCellTemplate',
               component: WbsExtendedEditCellTemplateComponent,
             },
-            allowEditing: true
+            allowEditing: true,
           });
         });
       });

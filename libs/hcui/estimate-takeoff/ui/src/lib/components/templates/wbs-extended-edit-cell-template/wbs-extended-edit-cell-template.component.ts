@@ -4,7 +4,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
 @Component({
   selector: 'mep-wbs-extended-edit-cell-template',
   templateUrl: './wbs-extended-edit-cell-template.component.html',
-  styleUrls: ['./wbs-extended-edit-cell-template.component.css'],
+  styleUrls: ['./wbs-extended-edit-cell-template.component.scss'],
 })
 export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateComponent implements OnInit, OnDestroy {
   extensionMethods: MEPExtensionMethods;
