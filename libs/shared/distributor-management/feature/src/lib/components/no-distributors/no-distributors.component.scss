@@ -15,7 +15,7 @@
   justify-content: center;
   width: 400px;
   height: 230px;
-  background-color: $col_gray_light;
+  background-color: $col_blue_pale_2;
   border-radius: 32px;
 }
 
@@ -26,12 +26,12 @@
 
 #noDistributorsText {
   text-align: center;
-  padding-top: 7px;
+  padding-top: 17px;
+  line-height: 2 !important;
 
   #noDistributorsMessage {
-    font-weight: 550;
+    font-weight: normal;
     font-size: 14px;
-    line-height: 21px;
     min-width: 192px;
     max-width: 345px;
   }

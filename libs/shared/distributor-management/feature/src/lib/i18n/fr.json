@@ -7,7 +7,7 @@
     "status": "Statut"
   },
   "noDistributorConnections": {
-    "title": "Aucune connexion avec le distributeur",
-    "message": "Veuillez ajouter une connexion pour démarrer"
+    "title": "[No Distributor Connections Title]",
+    "message": "[No Distributor Connections Message]"
   }
 }

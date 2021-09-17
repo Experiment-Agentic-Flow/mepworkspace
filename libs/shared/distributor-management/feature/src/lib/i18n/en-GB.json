@@ -7,7 +7,7 @@
     "status": "Status"
   },
   "noDistributorConnections": {
-    "title": "No Distributor Connections",
-    "message": "Please add a new distributor connection to get started"
+    "title": "Let's get started!",
+    "message": "Click \"Add Distributor\" to find & add distributors."
   }
 }
