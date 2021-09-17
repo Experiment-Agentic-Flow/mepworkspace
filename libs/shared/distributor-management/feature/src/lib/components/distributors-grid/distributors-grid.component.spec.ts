@@ -48,10 +48,5 @@ describe('DistributorsGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.editing.allowUpdating).toBeFalsy();
     });
-
-    it('should show no data text if grid is empty', () => {
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataText).toEqual('No data found.');
-    });
   });
 });
