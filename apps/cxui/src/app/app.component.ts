@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 
 @Component({
   selector: 'mep-root',
