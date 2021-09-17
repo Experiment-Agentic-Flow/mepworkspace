@@ -205,6 +205,8 @@ import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-ac
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { SharedDistributorManagementFeatureModule } from '@hcworkspace/shared/distributor-management/feature';
 import { SharedDistributorManagementDataAccessModule } from '@hcworkspace/shared/distributor-management/data-access';
+import { HttpClientInMemoryWebApiModule } from 'angular-in-memory-web-api';
+import { MockDataService } from './services/mock-data.service';
 
 @NgModule({
   declarations: [
@@ -307,6 +309,9 @@ import { SharedDistributorManagementDataAccessModule } from '@hcworkspace/shared
     UtilsCommonModule,
     BrowserModule,
     HttpClientModule,
+    env.environment.production
+      ? []
+      : HttpClientInMemoryWebApiModule.forRoot(MockDataService, { passThruUnknownUrl: true }),
     DxPopoverModule,
     DxTooltipModule,
     DxMenuModule,

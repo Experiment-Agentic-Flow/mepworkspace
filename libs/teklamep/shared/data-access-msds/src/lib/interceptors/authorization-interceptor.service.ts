@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthorizationInterceptor implements HttpInterceptor {
   constructor() {}

@@ -3,6 +3,7 @@ import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
 import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-management/data-access';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-distributors-grid',
@@ -11,6 +12,7 @@ import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-man
   providers: [DistributorsGridConfig, DistributorsGridColumnDefinition],
 })
 export class DistributorsGridComponent implements OnInit {
+  alive = true;
   gridOptions: MEPGridOptions;
 
   constructor(
@@ -19,11 +21,15 @@ export class DistributorsGridComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.distributorManagementFacade.loadMyDistributors();
     this.gridOptions = this.setupGridOptions();
-    this.distributorManagementFacade.myDistributors$.subscribe(
-      (myDistributors) => (this.gridOptions.dataSource = myDistributors)
-    );
+    this.distributorManagementFacade.loadMyDistributors();
+    this.distributorManagementFacade.myDistributors$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((myDistributors) => (this.gridOptions.dataSource = myDistributors));
+  }
+
+  ngOnDestroy(): void {
+    this.alive = false;
   }
 
   private setupGridOptions(): MEPGridOptions {
