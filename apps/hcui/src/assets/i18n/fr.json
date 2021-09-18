@@ -93,6 +93,9 @@
     "mcaaExpiredWarningPart1": "Le token MCAA est expiré. Cliquez",
     "mcaaExpiredWarningPart2": "ici",
     "mcaaExpiredWarningPart3": "pour mettre à jour la solution.",
+    "mcaaNotSetOrExpiredPart1": "Le token MCAA n'est pas défini ou a expiré. Cliquez",
+    "mcaaNotSetOrExpiredPart2": "ici",
+    "mcaaNotSetOrExpiredPart3": "pour définir un token",
     "createFirstEstimate": "Créer votre première offre",
     "txtGuide": "Nous vous accompagnerons du début à la fin du processus de création de votre première offre.",
     "txtDefine": "Tout d'abord, nous téléchargerons vos dessins et ensuite nous commencerons la saisie.",
@@ -110,7 +113,7 @@
     "estimateNamePlaceholder": "Entrer un nom",
     "estimateIdPlaceholder": "Entrer un ID d'offre",
     "grid": {
-      "noDataText": "Il n'y a aucune offre! Cliquez sur «Créer» pour créer une offre",
+      "noDataText": "Il n'y a aucune offre! Cliquez sur «Créer une offre» pour créer une offre",
       "name": "Nom",
       "estimateId": "Numéro de l'offre",
       "status": "Statut",
@@ -142,7 +145,11 @@
     "datePlaceholder": "jj/mm/aaaa",
     "saveProjectFailed": "Erreur lors de l'enregistrement du projet",
     "deleteProjectFailed": "Erreur lors de la suppression du projet",
-    "noProjects": "Il n'y a pas encore de projets! Cliquez sur «Créer un projet» pour créer votre premier projet"
+    "noProjects": "Il n'y a pas encore de projets! Cliquez sur «Créer un projet» pour créer votre premier projet",
+    "inviteOthersToProject": "Invitez d'autres personnes dans ce projet",
+    "addPeopleByEmail": "Ajoutez des adresses mail",
+    "invalidEmailValidationError": "Une ou plusieurs adresses mail ne sont pas valides",
+    "failedToInvitePeopleToProject": "Erreur lors de l'invitation de personnes dans le projet: "
   },
   "menu": {
     "drawings": "Dessins",
@@ -707,7 +714,8 @@
       "sendToBack": "Mettre en arrière-plan",
       "lock": "Verrouiller",
       "unlock": "Déverrouiller",
-      "addToRun": "Ajouter à l'exécution"
+      "addToRun": "Ajouter à l'exécution",
+      "undoInRun": "Annuler"
     },
     "drawingScale": {
       "noScale": "Aucune échelle",
@@ -757,7 +765,7 @@
     "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
     "laborGreater": "La main d'œuvre doit être une valeur égale à 0.000 ou plus",
     "quantityMessage": "La quantité doit être un nombre compris entre -9999999999,999 et 9999999999,999",
-    "assemblyQuantityMessage": "Quantité ne peut pas être égale à 0",
+    "assemblyQuantityMessage": "La quantité ne peut pas être 0",
     "itemDescriptionRequired": "La description est requise",
     "itemDescriptionMustBeUnique": "Veuillez entrer une description de l'article unique",
     "priceValidationMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
@@ -934,6 +942,7 @@
       "length": "Longueur",
       "currentDrawing": "Dessin actuel",
       "pan": "Vue panoramique",
+      "select": "[Select]",
       "zoomIn": "Zoomer",
       "zoomOut": "Dézoomer",
       "rotateLeft": "Rotation à gauche",
@@ -1363,8 +1372,13 @@
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",
       "workBreakdownPlaceholder": "Filtrer ou ajouter un nouvelle étiquette",
+      "selectPlaceholder": "Sélectionner une étiquette",
       "manageWorkBreakdownOption": "Gérer les groupes de subdivision",
-      "workBreakdownPlaceholderEditMode": "Sélectionner..."
+      "workBreakdownPlaceholderEditMode": "Sélectionner...",
+      "Work Breakdown": "Subdivision",
+      "WorkBreakdown2": "Système",
+      "WorkBreakdown3": "Phase",
+      "WorkBreakdown4": "Zone"
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Erreur lors de la création du répertoire de répartition du travail du client",
@@ -1642,7 +1656,7 @@
     "quantity": "Quantité",
     "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
     "quantityPlaceholder": "Saisir la quantité",
-    "quantityZeroValidationMessage": "Quantité ne peut pas être égale à 0"
+    "quantityZeroValidationMessage": "La quantité ne peut pas être 0"
   },
   "pricingLabor": {
     "pricingAndLabor": "Prix et Main-d'œuvre",

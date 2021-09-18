@@ -41,7 +41,7 @@ describe('Create Subsequent Estimate', () => {
   });
 
   afterAll(async () => {
-    await _estimatesHelper.DeleteEstimate(_firstEstimate.EstimateName);
+    await _estimatesHelper.DeleteEstimate();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
@@ -321,7 +321,7 @@ describe('Create Subsequent Estimate', () => {
   describe('Measurement Units', () => {
     it('US customary units', async () => {
       const estimate = new Estimate(_estimate);
-      estimate.MeasurementUnits = CommonResources.USCustomaryUnits;
+      estimate.MeasurementUnits = CommonResources.Imperial;
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
 
@@ -335,7 +335,7 @@ describe('Create Subsequent Estimate', () => {
       await _estimatesPage.ClickCreateEstimateButton();
       await _createEstimatePage.ClickCancelButton();
       await _estimatesPage.ClickCreateEstimateButton();
-      expect(await _createEstimatePage.GetMeasurementUnitsValue()).toBe(CommonResources.USCustomaryUnits);
+      expect(await _createEstimatePage.GetMeasurementUnitsValue()).toBe(CommonResources.Imperial);
     });
   });
 

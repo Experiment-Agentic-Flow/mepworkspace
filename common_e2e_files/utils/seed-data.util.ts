@@ -87,7 +87,7 @@ export class SeedDataUtils {
         dueDate: '2019-05-01T09:54:00.000Z',
         estimateid: estimateId,
         laborUnits: 'Trimble Labor',
-        measurementSystem: 'US customary units (feet, inches)',
+        measurementSystem: 'Imperial (feet, inches)',
         name
       });
   }

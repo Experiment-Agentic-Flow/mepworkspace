@@ -160,6 +160,10 @@ describe('ElementSelectorEffects', () => {
           useValue: '',
         },
         {
+          provide: 'topazV3ApiUrl',
+          useValue: '',
+        },
+        {
           provide: TRANSLOCO_CONFIG,
           useValue: {
             prodMode: true,

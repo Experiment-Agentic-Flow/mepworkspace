@@ -53,12 +53,14 @@ export class NewDrawingListComponent implements OnInit {
       map(allDrawings => {
         return allDrawings.map(drawing => {
           return {
-            ...drawing,
-            hasAnnotation: Math.random() < 0.5
+            ...drawing
           }
         })
       }),
     ).subscribe(allDrawings => {
+      if (allDrawings.length > 0) {
+        this.drawingsFacade.getDrawingsWithAnnotations(allDrawings[0].estimateId);
+      }
       this.gridOptions.dataSource = allDrawings;
        allDrawings.find((item) =>{
         if(!item.scale){
@@ -67,6 +69,13 @@ export class NewDrawingListComponent implements OnInit {
       });
     });
 
+    this.drawingsFacade.drawingsWithAnnotations$.pipe(takeWhile(() => this.alive)).subscribe((drawingIds) => {
+      const allDrawings = this.gridOptions.dataSource as Drawing[];
+      allDrawings.forEach((drawing) => {
+          drawing.hasAnnotations = drawingIds.includes(drawing.id);
+      });
+    });
+    
     this.scalesService.scales$.subscribe(scaleData => {
       this.scalesData = scaleData;
     }
@@ -129,12 +138,12 @@ export class NewDrawingListComponent implements OnInit {
       this.oldDrawingName = event.oldData[updatePropertyName];
     } else if (updatePropertyName === 'scaleId') {
       const selectedScale = this.scalesData.find((item) => item.id === event.newData[updatePropertyName]);
-      this.drawingsFacade.editDrawingScale(event.key['id'], selectedScale, event.oldData[updatePropertyName]);
+      this.drawingsFacade.editDrawingScale(event.key, selectedScale, event.oldData[updatePropertyName]);
       const previousValue = this.scalesData.find((item) => item.id === event.oldData[updatePropertyName]);
       const previousScale = event.key['scale'] == null ? selectedScale : previousValue;
       this.updateAnnotations(selectedScale, previousScale, event.key);
     } else if (updatePropertyName === 'status') {
-      this.drawingsFacade.editDrawingStatus(event.key['id'], event.newData[updatePropertyName], event.oldData[updatePropertyName]);
+      this.drawingsFacade.editDrawingStatus(event.key, event.newData[updatePropertyName], event.oldData[updatePropertyName]);
     }
   };
 
@@ -191,7 +200,7 @@ export class NewDrawingListComponent implements OnInit {
 
   onCellClick(e: any) {
     if (e.rowType === "data" && e.column.dataField === "thumbnailPath") {
-      this.router.navigate(['/graphical-takeoff'], { state: { selectedDrawingId: e.key['id'] } });
+      this.router.navigate(['/graphical-takeoff'], { state: { selectedDrawingId: e.key} });
     }
   }
 

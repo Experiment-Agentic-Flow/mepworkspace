@@ -20,7 +20,7 @@ import {
   noResults,
   noDataToDisplay,
   UtilsService,
-  SelectableProperties
+  SelectableProperties,
 } from '@hcworkspace/teklamep/elementselector/util';
 import { Property } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
@@ -34,7 +34,7 @@ import {
   SelectablePropertiesState,
   FiltersState,
   TrimbleIdState,
-  EditComponentState
+  EditComponentState,
 } from '../+state/elementselector-shell.reducer';
 
 describe('PropertiesTableComponent', () => {
@@ -60,8 +60,8 @@ describe('PropertiesTableComponent', () => {
       name: 'test_name',
       productLineList: [],
       categories: undefined,
-      disabled: false
-    }
+      disabled: false,
+    },
   ];
 
   const testSelectablePropContent: SelectableProperties = {
@@ -72,8 +72,8 @@ describe('PropertiesTableComponent', () => {
         measureUnit: MeasureUnit.none,
         sortingValue: 'sortingValue_Type',
         disabled: false,
-        softSelected: false
-      }
+        softSelected: false,
+      },
     ],
     d1: [
       {
@@ -82,32 +82,32 @@ describe('PropertiesTableComponent', () => {
         measureUnit: MeasureUnit.DN,
         sortingValue: 'sortingValue_D1',
         disabled: false,
-        softSelected: false
-      }
-    ]
+        softSelected: false,
+      },
+    ],
   };
 
   const testSelectablePropHeader: Property[] = [
     {
       propertyName: 'propertyName_1',
       sortingPropertyName: 'sortingPropertyName_1',
-      translationKey: 'translationKey_1'
+      translationKey: 'translationKey_1',
     },
     {
       propertyName: 'propertyName_2',
       sortingPropertyName: 'sortingPropertyName_2',
-      translationKey: 'translationKey_2'
-    }
+      translationKey: 'translationKey_2',
+    },
   ];
 
   const testEditComponent = {
-    editComponent: { id: '2ed9d27e-f4e1-4c5f-b7ed-495bcb45d344' }
+    editComponent: { id: '2ed9d27e-f4e1-4c5f-b7ed-495bcb45d344' },
   };
 
   const property: Property = {
     propertyName: 'Type',
     searchMode: 'contains',
-    translationKey: 'type'
+    translationKey: 'type',
   };
 
   const mockedState = {
@@ -147,7 +147,7 @@ describe('PropertiesTableComponent', () => {
   };
 
   const mockGetManufacturersAndProductLines = jasmine.createSpyObj('DataAccessMsdsService', [
-    'getManufacturersAndProductLines'
+    'getManufacturersAndProductLines',
   ]);
 
   mockGetManufacturersAndProductLines.getManufacturersAndProductLines.and.returnValue(of([]));
@@ -158,14 +158,18 @@ describe('PropertiesTableComponent', () => {
         TranslocoTestingModule,
         DevextremeTestDoublesModule,
         TeklamepSharedLoadingScreenModule,
-        HttpClientTestingModule
+        HttpClientTestingModule,
       ],
       declarations: [PropertiesTableComponent],
       providers: [
         provideMockStore({ initialState: mockedState }),
         {
           provide: 'msdsApiUrl',
-          useValue: ''
+          useValue: '',
+        },
+        {
+          provide: 'topazV3ApiUrl',
+          useValue: '',
         },
         UtilsService,
         ErrorHandlerService,
@@ -173,10 +177,10 @@ describe('PropertiesTableComponent', () => {
           provide: TRANSLOCO_CONFIG,
           useValue: {
             prodMode: true,
-            missingHandler: { logMissingKey: false }
-          }
-        }
-      ]
+            missingHandler: { logMissingKey: false },
+          },
+        },
+      ],
     }).compileComponents();
     store = TestBed.inject<
       Store<{
@@ -268,7 +272,7 @@ describe('PropertiesTableComponent', () => {
   it('test ngAfterViewInit in edit mode', () => {
     store.setState({
       ...mockedState,
-      EditComponent: testEditComponent
+      EditComponent: testEditComponent,
     });
 
     component.ngAfterViewInit();
@@ -300,7 +304,7 @@ describe('PropertiesTableComponent', () => {
       [[PropertiesTableComponentMocks.valuesForEditProperties[0]], []],
       [
         PropertiesTableComponentMocks.valuesForEditProperties,
-        [PropertiesTableComponentMocks.valuesForEditProperties[1]]
+        [PropertiesTableComponentMocks.valuesForEditProperties[1]],
       ],
       [PropertiesTableComponentMocks.valuesForEditProperties, PropertiesTableComponentMocks.valuesForEditProperties]
     )
@@ -349,7 +353,7 @@ describe('PropertiesTableComponent', () => {
       spyOn(component as any, 'selectDeselectElement');
       component.trySelectTimeout = trySelectTimeout;
       const event = {
-        itemData: PropertiesTableComponentMocks.itemMock
+        itemData: PropertiesTableComponentMocks.itemMock,
       };
       const propertyIndex = 1;
       spyOn(window, 'clearTimeout');
@@ -372,7 +376,7 @@ describe('PropertiesTableComponent', () => {
     expect(component.selectedItems).toEqual([]);
     expect(component.selectedProperties).toEqual([]);
     expect(component.unselectedProperties).toEqual([]);
-    component.properties.forEach(prop => {
+    component.properties.forEach((prop) => {
       expect(component.searchValuesMap[prop.propertyName]).toEqual('');
     });
   });
@@ -439,7 +443,7 @@ describe('PropertiesTableComponent', () => {
       const index = 0;
       spyOn(component as any, 'getListComponent').and.returnValue({
         selectedItems: undefined,
-        items: listItems
+        items: listItems,
       });
       spyOn(component as any, 'hasOneItemLeft').and.callThrough();
 
@@ -461,7 +465,7 @@ describe('PropertiesTableComponent', () => {
       expect(result).toEqual(expectedResult);
     });
 
-  using.cases([0], [1], [2]).it('test on enter press', itemsLeft => {
+  using.cases([0], [1], [2]).it('test on enter press', (itemsLeft) => {
     component.isDeselection = true;
     spyOn(component as any, 'hasOneItemLeft').and.returnValue(itemsLeft === 1);
     const elementMock = document.createElement('input');
@@ -487,7 +491,7 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases([PropertiesTableComponentMocks.keyUpEvent], [PropertiesTableComponentMocks.keyDownEvent])
-    .it('test if selection is removed', event => {
+    .it('test if selection is removed', (event) => {
       spyOn(component as any, 'selectDeselectElement');
       spyOn(component as any, 'passFocus');
       (component as any).selectedItems = PropertiesTableComponentMocks.selectedItemInList;
@@ -495,7 +499,7 @@ describe('PropertiesTableComponent', () => {
       component.onRemove(event, property.propertyName, 0);
 
       expect((component as any).selectDeselectElement).toHaveBeenCalledWith(
-        component.selectedItems.find(selectedItem => selectedItem.property === property.propertyName).selectedValue,
+        component.selectedItems.find((selectedItem) => selectedItem.property === property.propertyName).selectedValue,
         property.propertyName,
         0
       );
@@ -546,15 +550,15 @@ describe('PropertiesTableComponent', () => {
         {
           item() {
             return 1;
-          }
+          },
         },
         {
           getElementsByClassName(name: string) {
             return name;
-          }
+          },
         },
         0,
-        undefined
+        undefined,
       ],
       [
         true,
@@ -563,13 +567,13 @@ describe('PropertiesTableComponent', () => {
         {
           item() {
             return 1;
-          }
+          },
         },
         {
-          getElementsByClassName(name: string) {}
+          getElementsByClassName(name: string) {},
         },
         1,
-        document.createElement('div')
+        document.createElement('div'),
       ]
     )
     .it(
@@ -646,7 +650,7 @@ describe('PropertiesTableComponent', () => {
         if (methodsCalledTimes !== 0) {
           const item = {
             selectedValue: selectedItem,
-            property: property.propertyName
+            property: property.propertyName,
           };
           expect((component as any).selectedItemStore.dispatch).toHaveBeenCalledWith(
             fromESActions.changeSelectedItemProperties({ item })
@@ -687,21 +691,21 @@ describe('PropertiesTableComponent', () => {
         PropertiesTableComponentMocks.selectedDiameter12Item,
         false,
         ['Diameter1'],
-        ['Type', 'Diameter2']
+        ['Type', 'Diameter2'],
       ],
       [
         PropertiesTableComponentMocks.selectedItems,
         PropertiesTableComponentMocks.selectedTypeItem,
         true,
         ['Type'],
-        ['Diameter1', 'Diameter2']
+        ['Diameter1', 'Diameter2'],
       ],
       [
         PropertiesTableComponentMocks.selectedTypeItem,
         PropertiesTableComponentMocks.selectedItems,
         false,
         ['Type', 'Diameter1'],
-        ['Diameter2']
+        ['Diameter2'],
       ]
     )
     .it(
@@ -721,9 +725,9 @@ describe('PropertiesTableComponent', () => {
             displayValue: '12',
             disabled: false,
             softSelected: false,
-            measureUnit: MeasureUnit.mm
+            measureUnit: MeasureUnit.mm,
           },
-          property: 'Diameter1'
+          property: 'Diameter1',
         };
 
         (component as any).updateSelection();
@@ -758,12 +762,12 @@ describe('PropertiesTableComponent', () => {
 
         if (expectedCallTimes !== 0) {
           const softSelectedItem = selectableProperties[unselectedProperties[0]].find(
-            selectableProperty => selectableProperty.disabled === false
+            (selectableProperty) => selectableProperty.disabled === false
           );
           softSelectedItem.softSelected = true;
           const item = {
             property: unselectedProperties[0],
-            selectedValue: softSelectedItem
+            selectedValue: softSelectedItem,
           };
           expect((component as any).selectedItemStore.dispatch).toHaveBeenCalledWith(
             fromESActions.changeSelectedItemProperties({ item })
@@ -778,13 +782,13 @@ describe('PropertiesTableComponent', () => {
         PropertiesTableComponentMocks.softSelectedItem,
         PropertiesTableComponentMocks.selectedDiameterItem,
         PropertiesTableComponentMocks.componentsQueryResultWithCorrectTrimbleId,
-        '46365c0c-9c48-49c4-a3d2-6db6165399a9'
+        '46365c0c-9c48-49c4-a3d2-6db6165399a9',
       ],
       [
         PropertiesTableComponentMocks.softSelectedItem,
         PropertiesTableComponentMocks.selectedDiameterItem,
         PropertiesTableComponentMocks.componentsQueryResultWithoutTrimbleId,
-        ''
+        '',
       ]
     )
     .it('test findTrimbleIdBasedOnProperties', (softSelectedItems, selectedItems, dataList, expectedFoundTrimbleId) => {
@@ -839,7 +843,7 @@ describe('PropertiesTableComponent', () => {
         PropertiesTableComponentMocks.unselectedColumns,
         PropertiesTableComponentMocks.selectablePropertiesForFiltering,
         PropertiesTableComponentMocks.expectedSelectablePropertiesForFiltering,
-        PropertiesTableComponentMocks.dataQueryResultWithcCompletProperties
+        PropertiesTableComponentMocks.dataQueryResultWithcCompletProperties,
       ],
       [[], [], {}, {}, []],
       [
@@ -847,7 +851,7 @@ describe('PropertiesTableComponent', () => {
         PropertiesTableComponentMocks.unselectedColumns,
         PropertiesTableComponentMocks.selectablePropertiesForFiltering,
         PropertiesTableComponentMocks.expectedSelectablePropertiesWithDisableElement,
-        PropertiesTableComponentMocks.dataQueryResultWithoutDiam1Properties
+        PropertiesTableComponentMocks.dataQueryResultWithoutDiam1Properties,
       ]
     )
     .it(
@@ -872,7 +876,7 @@ describe('PropertiesTableComponent', () => {
         PropertiesTableComponentMocks.selectedColumns,
         PropertiesTableComponentMocks.expectedSelectablePropertiesForFiltering,
         PropertiesTableComponentMocks.selectablePropsForFilterColumns,
-        PropertiesTableComponentMocks.dataQueryResultWithcCompletProperties
+        PropertiesTableComponentMocks.dataQueryResultWithcCompletProperties,
       ],
       [[], [], {}, {}, []],
       [
@@ -880,7 +884,7 @@ describe('PropertiesTableComponent', () => {
         PropertiesTableComponentMocks.selectedColumns,
         PropertiesTableComponentMocks.expectedSelectablePropertiesForFiltering,
         PropertiesTableComponentMocks.selectablePropsForFilterColumns2,
-        PropertiesTableComponentMocks.dataQueryResultWithoutDiam2Properties
+        PropertiesTableComponentMocks.dataQueryResultWithoutDiam2Properties,
       ]
     )
     .it(
@@ -903,7 +907,7 @@ describe('PropertiesTableComponent', () => {
     spyOn(document, 'getElementById').and.returnValue(({
       getElementsByClassName: () => {
         return PropertiesTableComponentMocks.collectionMock;
-      }
+      },
     } as unknown) as HTMLElement);
 
     component.passFocus(0);
@@ -922,7 +926,7 @@ describe('PropertiesTableComponent', () => {
       spyOn(component as any, 'getAvailableItems').and.returnValue(selectionItems);
       spyOn(component as any, 'selectDeselectElement');
       spyOn(component as any, 'getListComponent').and.returnValue({
-        selectedItems: []
+        selectedItems: [],
       });
       component.isDeselection = isDeselection;
       const index = 0;

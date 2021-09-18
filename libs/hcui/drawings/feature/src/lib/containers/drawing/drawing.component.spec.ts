@@ -1,4 +1,4 @@
-import { async, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { waitForAsync, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { DrawingComponent } from './drawing.component';
 import { Component, Input, Directive, ChangeDetectionStrategy, HostListener } from '@angular/core';
 import { Store } from '@ngrx/store';
@@ -86,7 +86,7 @@ describe('DrawingComponent', () => {
     { path: 'takeoff', component: FakeComponent }
   ];
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const loggerConfig: LoggerConfig = <any>{};
     const logsFacade: LogsFacade = <any>{};
 

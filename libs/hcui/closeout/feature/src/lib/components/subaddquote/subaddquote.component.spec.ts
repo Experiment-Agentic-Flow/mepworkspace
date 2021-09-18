@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SubaddquoteComponent } from './subaddquote.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
@@ -34,7 +34,7 @@ describe('SubaddquoteComponent', () => {
     langChanges$: of()
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [ DevextremeTestDoublesModule, TranslocoTestingModule ],
       declarations: [ SubaddquoteComponent ],

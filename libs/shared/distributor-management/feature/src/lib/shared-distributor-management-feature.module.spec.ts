@@ -1,12 +1,14 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { SharedDistributorManagementFeatureModule } from './shared-distributor-management-feature.module';
 
 describe('SharedContactsFeatureModule', () => {
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      imports: [SharedDistributorManagementFeatureModule],
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [SharedDistributorManagementFeatureModule],
+      }).compileComponents();
+    })
+  );
 
   it('should create', () => {
     expect(SharedDistributorManagementFeatureModule).toBeDefined();

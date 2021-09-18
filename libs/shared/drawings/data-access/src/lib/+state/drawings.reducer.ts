@@ -26,6 +26,7 @@ export interface DrawingsState {
   pendingConversions: UploadRequestResponse[];
   conversionResults: ConversionResult[];
   selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
+  drawingsWithAnnotations: string[];
 }
 
 export const initialState: DrawingsState = {
@@ -40,7 +41,8 @@ export const initialState: DrawingsState = {
   // Conversion Serverless
   pendingConversions: [],
   conversionResults: [],
-  selectedDrawingIds: []
+  selectedDrawingIds: [],
+  drawingsWithAnnotations: []
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -75,9 +77,19 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.LoadDrawings: {
       state = {
         ...state,
+        drawingsList: [],
         selectedDrawingScaleId: null,
         selectedDrawingIds: [],
         loaded: false
+      };
+      break;
+    }
+    case DrawingsActionTypes.RefreshDrawingsSuccess: {
+      state = {
+        ...state,
+        drawingsList: action.payload,
+        selectedId: getFirstOrPreferedDrawingId(action.payload, state.selectedId),
+        loaded: true
       };
       break;
     }
@@ -85,7 +97,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         drawingsList: action.payload,
-        selectedId: getFirstDrawingId(action.payload),
+        selectedId: getFirstOrPreferedDrawingId(action.payload),
         loaded: true
       };
       break;
@@ -111,7 +123,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         drawingsList: drawingList,
-        selectedId: getFirstDrawingId(drawingList)
+        selectedId: getFirstOrPreferedDrawingId(drawingList)
       };
       break;
     }
@@ -241,7 +253,13 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-
+    case DrawingsActionTypes.GetDrawingsWithAnnotationsSuccess: {
+      state = {
+        ...state,
+        drawingsWithAnnotations: action.payload
+      };
+      break;
+    }
     // Conversion Serverless
     case DrawingsActionTypes.RequestUploadDrawingBatch: {
       state = {
@@ -349,8 +367,16 @@ function getTotalTimeSeconds(uploaded: Date, finished: Date) {
   return (finished.getTime() - uploaded.getTime()) / 1000;
 }
 
-export function getFirstDrawingId(drawingList){
-  const sortedFiltered = drawingList.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
+export function getFirstOrPreferedDrawingId(drawingList: Drawing[], preferedDrawingId?: string): string {
+  const sortedFiltered = drawingList.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
+
+  // If preferedDrawingId is present, it is verified against 'No Drawing' and returned.
+  if (
+    preferedDrawingId &&
+    sortedFiltered.findIndex((drawing) => drawing.id === preferedDrawingId && drawing.order !== 1000000) > -1
+  ) {
+    return preferedDrawingId;
+  }
 
   // Now manually reorder "No Drawing" to the head/top of the list - This is purely temporary and doesn't affect state
   const ndIndex = sortedFiltered.findIndex(drawing => drawing.order === 1000000);

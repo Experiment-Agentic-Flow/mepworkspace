@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from "@hcworkspace/devextreme-test-doubles";
 import { of } from 'rxjs';
 import { CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
@@ -11,7 +11,7 @@ describe('BreakglobalComponent', () => {
   let component: BreakglobalComponent;
   let fixture: ComponentFixture<BreakglobalComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
 
     const closeoutFacade = <any>{
       get breakdown$() {

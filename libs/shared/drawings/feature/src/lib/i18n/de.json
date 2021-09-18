@@ -57,7 +57,7 @@
     "selectContextMenu": {
       "all": "Alle",
       "hasAnnotations": "Hat Anmerkungen"
-    }
-
+    },
+    "hasAnnotationsTitle": "Diese Zeichnung enthält Stücklisten-Anmerkungen"
   }
 }

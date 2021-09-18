@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingRotationComponent } from './drawing-rotation.component';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { of } from 'rxjs';
@@ -35,7 +35,7 @@ describe('DrawingRotationComponent', () => {
 
 
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [FormsModule, DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [ DrawingRotationComponent, DxTemplateStubDirective ],

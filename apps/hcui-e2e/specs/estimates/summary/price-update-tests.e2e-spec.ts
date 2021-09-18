@@ -33,10 +33,10 @@ describe('Full screen takeoff , Price Update Tests', () => {
     describe('UK Company - Price updae tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUK, 'PriceUpdateTests', 'PriceUpdateTestsId');
         beforeAll(async () => {
-            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKCompany);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKMech);
             await browser.sleep(2500);
             await new SeedDataHelper().createEUEstimateWithNoDrawingUploadTakeoff(testEstimate.estimateName, dataArray);
-            await new EstimatesPage().clickOnEstimate(testEstimate.estimateName);
+            await new EstimatesHelper().OpenEstimate();
             await new NavigationHelper().NavigateToSummary();
         })
 
@@ -50,7 +50,7 @@ describe('Full screen takeoff , Price Update Tests', () => {
         })
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
+            await new EstimatesHelper().DeleteEstimate();
         })
     })
 })

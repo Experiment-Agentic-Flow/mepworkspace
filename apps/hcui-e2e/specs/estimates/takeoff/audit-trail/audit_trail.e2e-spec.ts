@@ -129,7 +129,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             expect(await _estimateTakeoffPage.gridSwiss.getNumberOfAllDataRows()).toEqual(0);
         });
         afterAll(async () => {
-            await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
+            await _estimatesHelper.DeleteEstimate();
         });
     });
 
@@ -215,7 +215,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             expect(await _estimateTakeoffPage.gridUK.getNumberOfAllDataRows()).toEqual(0);
         });
         afterAll(async () => {
-            await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
+            await _estimatesHelper.DeleteEstimate();
         });
     });
 
@@ -301,7 +301,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             expect(await _estimateTakeoffPage.gridUSElectrical.getNumberOfAllDataRows()).toEqual(0);
         });
         afterAll(async () => {
-            await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
+            await _estimatesHelper.DeleteEstimate();
         });
     }); 
 
@@ -387,7 +387,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             expect(await _estimateTakeoffPage.gridUSMechanical.getNumberOfAllDataRows()).toEqual(0);
         });
         afterAll(async () => {
-            await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
+            await _estimatesHelper.DeleteEstimate();
         });
     });
 });

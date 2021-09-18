@@ -51,7 +51,7 @@ import * as SettingsActions from '@hcworkspace/shared/user-settings/data-access'
 import * as ScalesActions from '@hcworkspace/shared/scales/data-access';
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process
-// The action that marks the completion of this process is the action OrchestrationActions.loginAndCustomerSetupDone. This action should always do the redirection to the estimates page!
+// The action that marks the completion of this process is the action OrchestrationActions.loginAndCustomerSetupDone. This action should always do the redirection to the user home path!
 
 // --> Mechanism for actions dispatched when a feature flag is set <-- :
 // For new actions which have to be added in the process behind a feature flag, a generic mechanism was created which uses orchestration initialState with an actionsWithFeatureFlag array as a starting point (see details in orchestration.reducer.ts).
@@ -70,7 +70,7 @@ import * as ScalesActions from '@hcworkspace/shared/scales/data-access';
 // 5.1. By dispatching OrchestrationActions.checkNextActionWithFeatureFlag after the process for an action is done, all the "actions with feature flag" will be executed without based on the information from the orchestration state
 // 6. Steps 3 and 4 will be executed until all the "actions with feature flag" from state are executed
 // 7. The "actions with feature flag" process is considered complete when OrchestrationActions.workBehindFeatureFlagDone is dispatched.
-// 8. On OrchestrationActions.workBehindFeatureFlagDone the login+customer selection process is considered complete so the navigation to estimate can be done using the loginAndCustomerSetupDone$ effect
+// 8. On OrchestrationActions.workBehindFeatureFlagDone the login+customer selection process is considered complete so the navigation to user home path can be done using the loginAndCustomerSetupDone$ effect
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -138,7 +138,11 @@ export class LoginOrchestrationEffects {
   @Effect({ dispatch: false })
   sameCustomerSelection$ = this.actions$.pipe(
     ofType(LicenseActionTypes.SameCustomerSelection),
-    tap(() => this.router.navigate(['estimates']))
+    withLatestFrom(this.licenseFacade.featureProjects$),
+    tap(([_,featureProjects]) => {
+      const home = featureProjects ? 'projects' : 'estimates';
+      this.router.navigate([home]);
+    })
   );
 
   @Effect()
@@ -222,10 +226,14 @@ export class LoginOrchestrationEffects {
   );
 
   @Effect()
-  navigateToEstimates$ = this.actions$.pipe(
-    ofType(OrchestrationActions.navigateToEstimates),
-    switchMap(() => of(new UpdateCompanySettingsLoading(false))),
-    tap(() => this.router.navigate(['estimates']))
+  navigateToHome$ = this.actions$.pipe(
+    ofType(OrchestrationActions.navigateToHome),
+    withLatestFrom(this.licenseFacade.featureProjects$),
+    tap(([_,featureProjects]) => {
+      const home = featureProjects ? 'projects' : 'estimates';
+      this.router.navigate([home]);
+    }),
+    switchMap(() => of(new UpdateCompanySettingsLoading(false)))
   );
 
   @Effect()
@@ -331,7 +339,7 @@ export class LoginOrchestrationEffects {
   @Effect()
   loginAndCustomerSetupDone$ = this.actions$.pipe(
     ofType(OrchestrationActions.loginAndCustomerSetupDone),
-    map(() => OrchestrationActions.navigateToEstimates())
+    map(() => OrchestrationActions.navigateToHome())
   );
 
   @Effect()
@@ -438,7 +446,7 @@ export class LoginOrchestrationEffects {
   @Effect()
   loginIsValid$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.LoginIsValid),
-    map(() => OrchestrationActions.navigateToEstimates())
+    map(() => OrchestrationActions.navigateToHome())
   );
 
   @Effect({ dispatch: false })
