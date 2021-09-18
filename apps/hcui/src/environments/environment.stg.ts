@@ -58,6 +58,7 @@ export const environment: IEnvironment = {
     polygonWorkspaceTool: false,
     manualCountTool: false,
     lengthTool: false,
+    styles: false
   },
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
@@ -97,7 +98,7 @@ export const environment: IEnvironment = {
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
   scheduleItemsURI: 'https://stg-services.trimbleplatform.ninja/estimates/scheduleitem',
   sitesURI: 'https://stg-services.trimbleplatform.ninja/sites/site',
-  symbolPointsURI: 'https://stg-services.trimbleplatform.ninja/symbolpoint',
+  symbolPointsURI: 'https://stg-portal.mepdevelopment.com/symbolpoint',
   summaryV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2/summary',
   systemURI: 'https://stg-services.trimbleplatform.ninja/estimates/system',
   takeoffV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2',

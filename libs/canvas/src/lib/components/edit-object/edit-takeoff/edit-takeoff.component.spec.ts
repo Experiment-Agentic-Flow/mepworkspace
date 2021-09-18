@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EditTakeoffComponent } from './edit-takeoff.component';
 import { DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
@@ -8,7 +8,7 @@ describe('EditTakeoffComponent', () => {
   let component: EditTakeoffComponent;
   let fixture: ComponentFixture<EditTakeoffComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ EditTakeoffComponent ],
       imports: [

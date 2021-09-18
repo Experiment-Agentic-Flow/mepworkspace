@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemselectorComponent } from './systemselector.component';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { MockComponent } from 'ng-mocks';
@@ -22,7 +22,7 @@ describe('SystemselectorComponent', () => {
   let contentDataStateServiceStub: StateService;
   let picklistServiceStub: PicklistService;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const logsFacade: LogsFacade = <any>{
       get allLogs$() {
         return;

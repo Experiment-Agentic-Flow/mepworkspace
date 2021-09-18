@@ -1,9 +1,9 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { Component, Input, Directive } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { McaaAuthenticationComponent } from './mcaa-authentication.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { StateService } from '../../application-services/state.service';
@@ -43,9 +43,14 @@ class NgBusyStubDirective {
 }
 describe('McaaAuthenticationComponent', () => {
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const store: Store<any> = <any>{
       select: () => { }
+    };
+
+    const stateServiceStub: StateService = <any>{
+      featureFlagData$: of({ TruEst_MCAA_Labor: true }),
+      featureProjects$: EMPTY
     };
 
     const mcaaFacadeStub = {
@@ -64,14 +69,10 @@ describe('McaaAuthenticationComponent', () => {
         DxTextBoxStubComponent
       ],
       providers: [
-        {
-          provide: StateService, useValue: {
-            featureFlagData$: of({ TruEst_MCAA_Labor: true })
-          }
-        },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Store, useFactory: () => store },
         { provide: McaaFacade, useFactory: () => mcaaFacadeStub },
-        { provide: Router, useFactory: () => router }
+        { provide: Router, useFactory: () => router },
       ]
     })
       .compileComponents();
@@ -210,16 +211,36 @@ describe('McaaAuthenticationComponent', () => {
     });
   });
 
-  it('should navigate to /estimates when onNavigateToEstimates() is called', () => {
+  it('should navigate to /projects when onNavigateToHome() is called and projects feature flag is true', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureProjects$ = of(true);
+
     const fixture = TestBed.createComponent(McaaAuthenticationComponent)
     const component = fixture.componentInstance;
+    fixture.detectChanges();
 
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, "navigate");
+    const routerSpy = spyOn(router, 'navigate');
 
-    component.onNavigateToEstimates();
+    component.onNavigateToHome();
 
-    expect(routerSpy).toHaveBeenCalledWith(['/estimates']);
+    expect(routerSpy).toHaveBeenCalledWith(['projects']);
+  });
+
+  it('should navigate to /estimates when onNavigateToHome() is called and projects feature flag is false', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureProjects$ = of(false);
+
+    const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    component.onNavigateToHome();
+
+    expect(routerSpy).toHaveBeenCalledWith(['estimates']);
   });
 
   describe('Wizard State', () => {

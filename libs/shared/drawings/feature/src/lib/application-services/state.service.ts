@@ -9,3 +9,4 @@ export abstract class StateService {
     abstract updateAnnotationsScale(drawingId: string, scaleMultiplier: number);
     abstract updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number);
 }
+

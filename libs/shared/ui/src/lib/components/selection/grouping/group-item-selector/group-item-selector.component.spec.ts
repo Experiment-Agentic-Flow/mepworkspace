@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxSelectBoxComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { GroupItemSelectorComponent } from './group-item-selector.component';
@@ -7,7 +7,7 @@ describe('GroupItemSelectorComponent', () => {
   let fixture: ComponentFixture<GroupItemSelectorComponent>;
   let component: GroupItemSelectorComponent;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [GroupItemSelectorComponent, MockComponent(DxSelectBoxComponent)],
     }).compileComponents();

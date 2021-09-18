@@ -93,6 +93,9 @@
     "mcaaExpiredWarningPart1": "MCAA Token expired. Click",
     "mcaaExpiredWarningPart2": "here",
     "mcaaExpiredWarningPart3": "to update token.",
+    "mcaaNotSetOrExpiredPart1": "MCAA token not set or expired. Click",
+    "mcaaNotSetOrExpiredPart2": "here",
+    "mcaaNotSetOrExpiredPart3": "to set token",
     "createFirstEstimate": "Create your first estimate",
     "txtGuide": "We'll guide you through the process of creating your first estimate, from takeoff to closeout.",
     "txtDefine": "First, we'll upload your drawings and then we'll begin takeoff.",
@@ -110,7 +113,7 @@
     "estimateNamePlaceholder": "Enter name",
     "estimateIdPlaceholder": "Enter estimate ID",
     "grid": {
-      "noDataText": "There are no Estimates! Click \"Create\" to create an Estimate.",
+      "noDataText": "There are no Estimates! Click \"Create Estimate\" to create an Estimate.",
       "name": "Name",
       "estimateId": "Estimate ID",
       "status": "Status",
@@ -142,7 +145,11 @@
     "datePlaceholder": "mm/dd/yyyy",
     "saveProjectFailed": "Failed to save project",
     "deleteProjectFailed": "Failed to delete project",
-    "noProjects": "There are no Projects yet! Click \"Create Project\" to create your first Project."
+    "noProjects": "There are no Projects yet! Click \"Create Project\" to create your first Project.",
+    "inviteOthersToProject": "Invite Others To This Project",
+    "addPeopleByEmail": "Add people by email address",
+    "invalidEmailValidationError": "One or more email addresses are invalid",
+    "failedToInvitePeopleToProject": "Failed to invite people to project: "
   },
   "menu": {
     "drawings": "Drawings",
@@ -707,7 +714,8 @@
       "sendToBack": "Send to Back",
       "lock": "Lock",
       "unlock": "Unlock",
-      "addToRun": "Add to Run"
+      "addToRun": "Add to Run",
+      "undoInRun": "Undo"
     },
     "drawingScale": {
       "noScale": "No Scale",
@@ -934,6 +942,7 @@
       "length": "Length",
       "currentDrawing": "Current Drawing",
       "pan": "Pan",
+      "select": "Select",
       "zoomIn": "Zoom In",
       "zoomOut": "Zoom Out",
       "rotateLeft": "Rotate Left",
@@ -1363,8 +1372,13 @@
     "workBreakdownSelection": {
       "workBreakdownSection": "Work Breakdown",
       "workBreakdownPlaceholder": "Filter or add new tag",
+      "selectPlaceholder": "Select a tag",
       "manageWorkBreakdownOption": "Manage Work Breakdowns",
-      "workBreakdownPlaceholderEditMode": "Select..."
+      "workBreakdownPlaceholderEditMode": "Select...",
+      "Work Breakdown": "Work Breakdown",
+      "WorkBreakdown2": "System",
+      "WorkBreakdown3": "Phase",
+      "WorkBreakdown4": "Area"
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Failed to create customer Work Breakdown repository",
