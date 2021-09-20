@@ -1,6 +1,6 @@
 {
   "distributorsGrid" : {
-    "distributorId": " Lieferant-ID",
+    "distributorId": "Lieferant-ID",
     "distributorName": "Name des Lieferanten",
     "distributorAddress": "Adresse des Lieferanten",
     "statusChangeDate": "Datum der Statusänderung",
