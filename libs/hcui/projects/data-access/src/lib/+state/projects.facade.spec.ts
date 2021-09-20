@@ -4,7 +4,8 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsPartialState, ProjectsState } from './projects.reducer';
 import { ProjectsFacade } from './projects.facade';
-import { projectsQuery, ProjectStatus } from './projects.selectors';
+import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { projectsQuery } from './projects.selectors';
 import { of } from 'rxjs';
 
 describe('ProjectsFacade', () => {

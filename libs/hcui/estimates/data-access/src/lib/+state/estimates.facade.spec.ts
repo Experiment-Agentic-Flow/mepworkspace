@@ -12,6 +12,7 @@ import {
   ApiErrorEstimates,
   ClearSelectedEstimate,
   ChangeLaborSavingStatus,
+  DeleteAllEstimatesForProject,
 } from './estimates.actions';
 import { Currency } from '@hcworkspace/utils-common';
 import { Estimate, draft, LaborUnits, DuplicateEstimateViewModel } from '../models';
@@ -23,6 +24,7 @@ import { TestBed } from '@angular/core/testing';
 import { estimatesQuery } from './estimates.selectors';
 import { of, EMPTY } from 'rxjs';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 
 describe('EstimatesFacade', () => {
   let facade: EstimatesFacade;
@@ -295,6 +297,25 @@ describe('EstimatesFacade', () => {
     expect(emits[0]).toEqual('Draft');
   });
 
+  it('estimatesForProjectStatus$ should return the status for the the estimates in a project', () => {
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === estimatesQuery.getEstimatesForProjectStatus) {
+        return of(ProjectStatus.DeleteAllEstimatesForProjectFailed);
+      }
+      return EMPTY;
+    });
+
+    const subject = new EstimatesFacade(store);
+    const emits = [];
+
+    subject.estimatesForProjectStatus$.subscribe((result) => {
+      emits.push(result);
+    });
+
+    expect(emits[0]).toEqual(ProjectStatus.DeleteAllEstimatesForProjectFailed);
+  });
+
+
   it('editEstimateStatus should dispatch a EditEstimateStatus action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
@@ -549,5 +570,15 @@ describe('EstimatesFacade', () => {
 
     const action = dispatchSpy.calls.first().args[0];
     expect(action).toEqual(new ClearSelectedEstimate());
+  });
+
+  it('deleteAllEstimatesForProject should dispatch a DeleteAllEstimatesForProject action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();    
+
+    facade.deleteAllEstimatesForProject('proj_123');
+
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(new DeleteAllEstimatesForProject('proj_123'));
   });
 });
