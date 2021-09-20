@@ -7,7 +7,7 @@ import { Subject } from 'rxjs';
 import { HubConnection } from '@aspnet/signalr';
 import { Page } from '@hcworkspace/shared/drawings/data-access';
 
-fdescribe('UploadServerlessComponent', () => {
+describe('UploadServerlessComponent', () => {
   let subject: FileUploadServerlessComponent;
   let fixture: ComponentFixture<FileUploadServerlessComponent>;
 

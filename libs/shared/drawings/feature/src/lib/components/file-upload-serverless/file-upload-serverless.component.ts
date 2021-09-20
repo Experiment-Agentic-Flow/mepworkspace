@@ -96,11 +96,7 @@ export class FileUploadServerlessComponent implements OnDestroy {
         page.expectedPages = Number(data.ExpectedPages);
         const conversionResult = this.conversionResults.find(x => x.conversionId === page.conversionId);
 
-        if (!conversionResult) {
-          return;
-        }
-
-        if (conversionResult.pages.findIndex(x => x.pageNumber === page.pageNumber) !== -1) {
+        if (conversionResult?.pages.findIndex(x => x.pageNumber === page.pageNumber) !== -1) {
           return;
         }
 
