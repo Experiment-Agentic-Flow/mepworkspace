@@ -551,6 +551,7 @@ describe('ProjectsComponent', () => {
 
       expect(spinner.mepSpinner).toBeTruthy();
       expect(spinner.mepSpinnerSize).toEqual('large');
+      expect(spinner.mepSpinnerPosition).toEqual('centre');
     }));
 
     it('should not show a spinner when data is loaded', fakeAsync(() => {
