@@ -48,6 +48,7 @@ import { PolygonWorkspaceTool } from './tools/polygon-workspace';
 import { Injectable } from '@angular/core';
 import { CursorEventsProcessor } from './events/cursor-events.processor';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
+import { ActiveCanvasService } from './+state/active.canvas.service';
 
 @Injectable({
   providedIn: 'root',
@@ -56,7 +57,8 @@ export class CanvasManager {
   constructor(
     private cursorEventsHandler: CursorEventsHandler,
     private cursorEventsProcessor: CursorEventsProcessor,
-    private keyboardEventsHandler: KeyboardEventsHandler
+    private keyboardEventsHandler: KeyboardEventsHandler,
+    private activeCanvasService: ActiveCanvasService
   ) {
     // TODO: extensions only need to be initialized once; investigate if we can leverage angular di and use FabricExtensionsService as a singleton
     FabricExtensionsService.initialize();
@@ -725,6 +727,8 @@ export class CanvasManager {
     } else {
       this.enableAll();
     }
+
+    this.activeCanvasService.setAnnotationMode(ActiveMode.mode.name);
   }
 
   changeToolProperties(properties: any) {

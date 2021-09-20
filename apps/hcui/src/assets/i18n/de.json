@@ -941,6 +941,7 @@
       "length": "Länge",
       "currentDrawing": "Aktuelle Zeichnung",
       "pan": "Schwenken",
+      "select": "[Select]",
       "zoomIn": "Vergrössern",
       "zoomOut": "Verkleinern",
       "actualSize": "Tatsächliche Grösse",

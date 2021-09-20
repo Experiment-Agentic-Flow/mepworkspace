@@ -1,8 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { HcuiAdminpicklistModule } from './hcui-adminpicklist.module';
 
 describe('HcuiAdminpicklistModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [HcuiAdminpicklistModule]
     }).compileComponents();

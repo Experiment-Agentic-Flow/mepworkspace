@@ -387,6 +387,7 @@
       "circle": "Circle",
       "note": "Note",
       "pan": "Pan",
+      "select": "Select",
       "zoomIn": "Zoom In",
       "zoomOut": "Zoom Out",
       "actualSize": "Actual Size",

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SwitchRateComponent } from './switch-rate.component';
 
@@ -6,7 +6,7 @@ describe('SwitchRateComponent', () => {
   let component: SwitchRateComponent;
   let fixture: ComponentFixture<SwitchRateComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ SwitchRateComponent ]
     })

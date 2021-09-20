@@ -3,8 +3,10 @@ import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from './+state/active-canvas';
+import ActiveMode from './+state/active-mode';
 import ActiveRun from './+state/active-run';
 import ActiveTool from './+state/active-tool';
+import { ActiveCanvasService } from './+state/active.canvas.service';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
 import Constants from './config/constants';
@@ -44,6 +46,7 @@ describe('CanvasManager', () => {
   let cursorEventsHandler: CursorEventsHandler;
   let cursorEventsProcessor: CursorEventsProcessor;
   let keyboardEventsHandler: KeyboardEventsHandler;
+  let activeCanvasService: ActiveCanvasService;
 
   beforeEach(() => {
     cursorEventsHandler = MockService(CursorEventsHandler);
@@ -52,8 +55,10 @@ describe('CanvasManager', () => {
     spyOnAllFunctions(cursorEventsProcessor);
     keyboardEventsHandler = MockService(KeyboardEventsHandler);
     spyOnAllFunctions(keyboardEventsHandler);
+    activeCanvasService = MockService(ActiveCanvasService);
+    spyOnAllFunctions(activeCanvasService);
 
-    canvasManager = new CanvasManager(cursorEventsHandler, cursorEventsProcessor, keyboardEventsHandler);
+    canvasManager = new CanvasManager(cursorEventsHandler, cursorEventsProcessor, keyboardEventsHandler, activeCanvasService);
 
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = new fabric.AnnotationCanvas('');
@@ -157,7 +162,7 @@ describe('CanvasManager', () => {
   describe('constructor', () => {
     it('should initialize fabric extensions', () => {
       (FabricExtensionsService.initialize as jasmine.Spy).calls.reset();
-      canvasManager = new CanvasManager(cursorEventsHandler, cursorEventsProcessor, keyboardEventsHandler);
+      canvasManager = new CanvasManager(cursorEventsHandler, cursorEventsProcessor, keyboardEventsHandler, activeCanvasService);
       expect(FabricExtensionsService.initialize).toHaveBeenCalledWith();
     });
   });
@@ -190,6 +195,59 @@ describe('CanvasManager', () => {
       canvasManager.bindConnectedObjects();
 
       expect(Connection.bindConnectedObjects).toHaveBeenCalledWith(objects);
+    });
+  });
+
+  describe('changeMode', () => {
+    beforeEach(() => {
+      spyOn(canvasManager, 'filterSearchResults');
+      spyOn(canvasManager, 'showAnnotations');
+      spyOn(canvasManager, 'enableAll');
+      spyOn(canvasManager, 'disableAll');
+    });
+
+    it('should change active mode with new value', () => {
+      const mode = { name: 'select' };
+      ActiveMode.mode.name = 'pan';
+
+      canvasManager.changeMode(mode);
+      expect(canvasManager.showAnnotations).toHaveBeenCalled();
+      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith('select');
+      expect(ActiveMode.mode.name).toEqual('select');
+    });
+
+    it('should change active mode to select when the same mode is called', () => {
+      const mode = { name: 'pan' };
+      ActiveMode.mode.name = 'pan';
+
+      canvasManager.changeMode(mode);
+      expect(canvasManager.showAnnotations).toHaveBeenCalled();
+      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(Constants.MODES.select);
+      expect(ActiveMode.mode.name).toEqual(Constants.MODES.select);
+    });
+
+    it('should set cursor to active tool when active run is in progress', () => {
+      const mode = { name: 'select' };
+      ActiveMode.mode.name = 'pan';
+      ActiveRun.inProgress = true;
+
+      canvasManager.changeMode(mode);
+      expect(canvasManager.showAnnotations).toHaveBeenCalled();
+      expect(Utilities.setCursors).toHaveBeenCalledWith(Constants.CURSORS.activeTool, Constants.CURSORS.activeTool);
+      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(Constants.MODES.select);
+      expect(ActiveMode.mode.name).toEqual(Constants.MODES.select);
+    });
+
+    it('should call filter search results when mode is Auto Count', () => {
+      const mode = { name: 'Auto Count' };
+      ActiveMode.mode.name = 'select';
+
+      canvasManager.changeMode(mode);
+      expect(canvasManager.filterSearchResults).toHaveBeenCalled();
+      expect(canvasManager.disableAll).toHaveBeenCalled();
+      expect(Utilities.setCursors).toHaveBeenCalledWith(Constants.CURSORS.default, Constants.CURSORS.default);
+      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(ActiveMode.mode.name);
+      expect(ActiveMode.mode.name).toEqual('Auto Count');
     });
   });
 
