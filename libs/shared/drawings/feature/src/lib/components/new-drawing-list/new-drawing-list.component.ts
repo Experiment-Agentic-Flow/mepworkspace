@@ -59,7 +59,7 @@ export class NewDrawingListComponent implements OnInit {
     this.drawingsFacade.drawingsWithAnnotations$.pipe(takeWhile(() => this.alive)).subscribe((drawingIds) => {
       const allDrawings = this.gridOptions.dataSource as Drawing[];
       allDrawings.forEach((drawing) => {
-          drawing.hasAnnotations = drawingIds.includes(drawing.id);
+          drawing.hasAnnotations = drawingIds?.includes(drawing.id);
       });
     });
 
@@ -210,7 +210,7 @@ export class NewDrawingListComponent implements OnInit {
         grid.getDataSource().store()
           .load()
           .then((result) => {
-            const keys = result.filter(x => x.hasAnnotation === true).map((data) => data.id);
+            const keys = result.filter(x => x.hasAnnotations).map((data) => data.id);
             grid.selectRows(keys, false);
           });
         break;
