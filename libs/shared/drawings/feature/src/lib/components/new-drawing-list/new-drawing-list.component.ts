@@ -29,7 +29,7 @@ export class NewDrawingListComponent implements OnInit {
   constructor(
     private drawingsFacade: DrawingsFacade,
     private newDrawingsListGridConfig: NewDrawingListGridConfig,
-    private scalesService:ScalesService,
+    private scalesService: ScalesService,
     private translocoService: TranslocoService,
     private stateService: StateService,
     private router: Router) {
@@ -47,26 +47,13 @@ export class NewDrawingListComponent implements OnInit {
       map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting,])
     );
 
-    this.drawings$.pipe(
-      takeWhile(() => this.alive),
-    //Todo: We wouldn't need this map() when has 'hasAnnotation' and 'scale' has been implemented.
-      map(allDrawings => {
-        return allDrawings.map(drawing => {
-          return {
-            ...drawing
-          }
-        })
-      }),
-    ).subscribe(allDrawings => {
-      if (allDrawings.length > 0) {
-        this.drawingsFacade.getDrawingsWithAnnotations(allDrawings[0].estimateId);
-      }
-      this.gridOptions.dataSource = allDrawings;
-       allDrawings.find((item) =>{
-        if(!item.scale){
+    this.drawings$.pipe(takeWhile(() => this.alive)).subscribe((allDrawings) => {
+      allDrawings.find((item) => {
+        if (!item.scale) {
           item.scaleId = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
         }
       });
+      this.gridOptions.dataSource = allDrawings;
     });
 
     this.drawingsFacade.drawingsWithAnnotations$.pipe(takeWhile(() => this.alive)).subscribe((drawingIds) => {
@@ -75,7 +62,7 @@ export class NewDrawingListComponent implements OnInit {
           drawing.hasAnnotations = drawingIds.includes(drawing.id);
       });
     });
-    
+
     this.scalesService.scales$.subscribe(scaleData => {
       this.scalesData = scaleData;
     }
