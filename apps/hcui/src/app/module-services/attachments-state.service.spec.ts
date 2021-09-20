@@ -1,3 +1,4 @@
+import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { AttachmentsStateService } from './attachments-state.service';
 import { TestBed } from '@angular/core/testing';
@@ -12,6 +13,7 @@ describe('AttachmentsStateService', () => {
         AttachmentsStateService,
         { provide: MepAuthenticateFacade, useFactory: () => MockService(MepAuthenticateFacade) },
         { provide: EstimatesFacade, useFactory: () => MockService(EstimatesFacade) },
+        { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade) },
       ],
     });
   });
@@ -25,6 +27,19 @@ describe('AttachmentsStateService', () => {
 
     const result = [];
     subject.accessToken$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expected);
+  });
+
+  it(`should set the connect project`, () => {
+    const projectsFacade: ProjectsFacade = TestBed.inject(ProjectsFacade);
+    const expected = { id: 'testProject', name: 'testProject', rootId: 'testProjectRoot' };
+    projectsFacade.selectedProject$ = of(expected);
+
+    const subject = TestBed.inject(AttachmentsStateService);
+
+    const result = [];
+    subject.connectProject$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expected);
   });
