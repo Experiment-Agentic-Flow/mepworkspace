@@ -27,9 +27,9 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.customers$ = this.licenseService.getCustomers(this.coreFeature, this.licenseType)
-      .pipe(
-        takeWhile(() => this.isAlive));
+    // this.customers$ = this.licenseService.getCustomers(this.coreFeature, this.licenseType)
+    //   .pipe(
+    //     takeWhile(() => this.isAlive));
   }
 
   onCustomerSelected(customer: Customer): void {
