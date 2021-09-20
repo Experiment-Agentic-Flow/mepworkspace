@@ -14,6 +14,7 @@ export class DrawingSelectComponent implements OnInit {
   @Input() selectedDrawingId: string;
   @Input() isDisabled;
   @Output() selectedDrawingIdChange = new EventEmitter<string>();
+  @Output() selectedDrawingChange = new EventEmitter<any>();
   drawingSearchText = '';
   selectedDrawing: any;
   allDrawings: any[];
@@ -51,6 +52,7 @@ export class DrawingSelectComponent implements OnInit {
   onSelectedDrawingChanged(newSelection) {
     this.selectedDrawingId = newSelection.id;
     this.selectedDrawingIdChange.emit(this.selectedDrawingId);
+    this.selectedDrawingChange.emit(newSelection);
   }
 
   handleDrawingSearch(searchText) {

@@ -6,6 +6,7 @@ import { TakeoffItemBasicDetail } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { Guid } from 'guid-typescript';
 import { Observable, of } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -114,7 +115,38 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     this.closePanel();
   }
 
-  onDuplicateButtonClicked() {}
+  onDuplicateButtonClicked() {
+    if (!this.duplicateAuditTrailForm?.valid || this.quantity.value === null) {
+      return;
+    }
+    this.showBusy = true;
+    const selectedNode: WbsNode = this.duplicateAuditTrailForm.value?.workBreakdown ?? {
+      id: null,
+      treeId: null,
+      nodeName: null,
+      forestId: null,
+    };
+    this.updateDuplicateLineItem(this.duplicateItem, selectedNode);
+    const itemDescription = this.duplicateItem.itemDescription;
+    this.estimateLineItemService.createEstimateLineItem(this.duplicateItem).subscribe(
+      (success) => {
+        this.showBusy = false;
+        this.toastService.success(
+          this.translocoService.translate('estimateTakeoff.duplicateItem.successDuplicate', { itemDescription })
+        );
+        this.isOpen = false;
+        this.isOpenChange.emit(this.isOpen);
+        this.estimateLineItemService.reloadItems();
+      },
+      (error) => {
+        this.showBusy = false;
+        this.toastService.error(
+          this.translocoService.translate('estimateTakeoff.duplicateItem.failureDuplicate', { itemDescription })
+        );
+        this.cd.markForCheck();
+      }
+    );
+  }
 
   onSliderPanelClosed() {
     this.closePanel();
@@ -185,6 +217,11 @@ export class TakeoffDuplicateItemComponent implements OnInit {
       );
   }
 
+  onSelectedDrawingChange(selectedDrawing) {
+    this.duplicateItem.drawingId = selectedDrawing.id;
+    this.duplicateItem.drawingName = selectedDrawing.name;
+  }
+
   private setPriceLabor(item: EstimateLineItem) {
     this.priceLabor = {
       price: {
@@ -198,6 +235,34 @@ export class TakeoffDuplicateItemComponent implements OnInit {
       quantity: item.quantity,
       priceLaborUnit: item.priceLaborUnit,
       priceLaborUnitDisplayValue: item.priceLaborUnitDisplayValue,
+    };
+  }
+
+  private updateDuplicateLineItem(estimateLineItem: EstimateLineItem, node: WbsNode) {
+    estimateLineItem.id = Guid.create().toString();
+    estimateLineItem.annotationGroupId = null;
+    estimateLineItem.labor = this.priceLabor.labor.labor;
+    estimateLineItem.unitPrice = this.priceLabor.price.price;
+    estimateLineItem.priceTotal = this.priceLabor.price.totalPrice;
+    estimateLineItem.laborTotal = this.priceLabor.labor.totalLabor;
+    estimateLineItem.priceLaborUnit = this.priceLabor.priceLaborUnit;
+    estimateLineItem.priceLaborUnitDisplayValue = this.priceLabor.priceLaborUnitDisplayValue;
+    this.buildWbsMetadata(estimateLineItem, node);
+    if (estimateLineItem.isAssembly) {
+      estimateLineItem.children?.forEach((item) => {
+        item.id = Guid.create().toString();
+        this.buildWbsMetadata(item, node);
+      });
+    }
+  }
+
+  private buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNode) {
+    estimateLineItem.workBreakdown1 = node.nodeName;
+    estimateLineItem.wbsMetadata = {};
+    estimateLineItem.wbsMetadata['workBreakdown1'] = {
+      nodeId: node.id,
+      forestId: node.forestId,
+      treeId: node.treeId,
     };
   }
 }

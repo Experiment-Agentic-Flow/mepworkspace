@@ -52,8 +52,9 @@
         <div class="form-group">
           <label id="duplicateItemDrawingLabel" class="theme-input-label">{{ t('drawing') }} </label>
           <mep-drawing-selection
-            [(selectedDrawingId)]="duplicateItem.drawingId"
+            [selectedDrawingId]="duplicateItem.drawingId"
             [isDisabled]="!isDrawingSelectionEnabled"
+            (selectedDrawingChange)="onSelectedDrawingChange($event)"
           >
           </mep-drawing-selection>
         </div>
