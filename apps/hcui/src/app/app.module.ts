@@ -311,7 +311,10 @@ import { MockDataService } from './services/mock-data.service';
     HttpClientModule,
     env.environment.production
       ? []
-      : HttpClientInMemoryWebApiModule.forRoot(MockDataService, { passThruUnknownUrl: true }),
+      : HttpClientInMemoryWebApiModule.forFeature(MockDataService, {
+          passThruUnknownUrl: true,
+          delay: 0,
+        }),
     DxPopoverModule,
     DxTooltipModule,
     DxMenuModule,
