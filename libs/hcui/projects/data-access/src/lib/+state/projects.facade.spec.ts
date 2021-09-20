@@ -5,14 +5,15 @@ import * as ProjectsActions from './projects.actions';
 import { ProjectsPartialState, ProjectsState } from './projects.reducer';
 import { ProjectsFacade } from './projects.facade';
 import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
-
+import { projectsQuery } from './projects.selectors';
+import { of } from 'rxjs';
 
 describe('ProjectsFacade', () => {
   const initialState: ProjectsState = {
     projects: [],
     projectStatus: ProjectStatus.Undefined,
     selectedProjectId: undefined,
-    connectLicenseId: ""
+    connectLicenseId: '',
   };
 
   let store: MockStore<ProjectsPartialState>;
@@ -37,7 +38,7 @@ describe('ProjectsFacade', () => {
 
     subject.loadCustomerProjects('asdf');
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadUserProjects({accountId: 'asdf'}));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadUserProjects({ accountId: 'asdf' }));
   });
 
   it('setCustomersConnectLicenseId should dispatch a setCustomersConnectLicenseId action', () => {
@@ -45,9 +46,11 @@ describe('ProjectsFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(ProjectsFacade);
 
-    subject.setCustomersConnectLicenseId("ACC_123");
+    subject.setCustomersConnectLicenseId('ACC_123');
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.setCustomersConnectLicenseId({accountId: "ACC_123"}));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123' })
+    );
   });
 
   it('createProject should dispatch a createProject action', () => {
@@ -55,9 +58,9 @@ describe('ProjectsFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(ProjectsFacade);
 
-    subject.createProject({name: "New Project"});
+    subject.createProject({ name: 'New Project' });
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.createProject(<any>{name: "New Project"}));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.createProject(<any>{ name: 'New Project' }));
   });
 
   it('editProject should dispatch an editProject action', () => {
@@ -65,9 +68,9 @@ describe('ProjectsFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(ProjectsFacade);
 
-    subject.editProject({name: "New Project"});
+    subject.editProject({ name: 'New Project' });
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.editProject(<any>{name: "New Project"}));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.editProject(<any>{ name: 'New Project' }));
   });
 
   it('deleteProject should dispatch a deleteProject action', () => {
@@ -75,9 +78,9 @@ describe('ProjectsFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(ProjectsFacade);
 
-    subject.deleteProject("123456");
+    subject.deleteProject('123456');
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.deleteProject("123456"));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.deleteProject('123456'));
   });
 
   it('selectProject should dispatch a selectProject action', () => {
@@ -85,8 +88,25 @@ describe('ProjectsFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(ProjectsFacade);
 
-    subject.selectProject("123456");
+    subject.selectProject('123456');
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.selectProject("123456"));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.selectProject('123456'));
+  });
+
+  describe('ProjectsFacade Observables', () => {
+    it('selectProject$ should return the selected projected', () => {
+      const expectedProject = { id: 'expectedProject', rootId: 'expectedProjectRoot', name: 'expectedProjectName' };
+      const storeMock = TestBed.inject(Store);
+      spyOn(storeMock, 'select').and.callFake((selector) => {
+        if (selector === projectsQuery.getSelectedProject) {
+          return of(expectedProject);
+        }
+      });
+      const subject = TestBed.inject(ProjectsFacade);
+
+      const emits = [];
+      subject.selectedProject$.subscribe((project) => emits.push(project));
+      expect(emits[0]).toEqual(expectedProject);
+    });
   });
 });

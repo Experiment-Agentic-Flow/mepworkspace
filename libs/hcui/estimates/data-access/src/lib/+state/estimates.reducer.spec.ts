@@ -466,18 +466,6 @@ describe('Estimates Reducer', () => {
     expect(result.selectedId).toBe(estimate.id);
   });
 
-  it('should set loaded to false and isSpinnerVisible to false on LoadEstimates', () => {
-    const state = {
-      estimateList: [{ id: 'id1', name: 'estimate1', laborUnits: LaborUnits.UKLabour }],
-    };
-
-    const isNewEstimatesFeatureEnabled = false;
-    const result = estimatesReducer(<any>state, new LoadEstimates(isNewEstimatesFeatureEnabled));
-
-    expect(result.loaded).toBeFalsy();
-    expect(result.isSpinnerVisible).toBeFalsy();
-  });
-
   it('should set estimateLaborChangeSaving to false on LoadEstimates', () => {
     const state = {
       estimateLaborChangeSaving: true,
