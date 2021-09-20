@@ -1,12 +1,10 @@
+import { Customer } from './customer.model';
+import { LicenseType } from './../license/license-type.enum';
 
 import { createAction, props } from '@ngrx/store';
-import { CustomerFacade } from './customer.facade';
 
-export const LoadCustomer = createAction('[Customer] Load Customer');
+export const LoadCustomer = createAction('[Customer] Load Customer', props<{coreFeature: string, licenseType: LicenseType}>());
 
-export const loadCustomerSuccess = createAction(
-  '[Customer] Load Customer Success',
-  props<{ customer: CustomerFacade[] }>()
-);
+export const LoadCustomerSuccess = createAction('[Customer] Load Customer Success');
 
-export const loadCustomerFailure = createAction('[Customer] Load Customer Failure', props<{ error: any }>());
+export const LoadCustomerFailure = createAction('[Customer] Load Customer Failure', props<{ error: any }>());

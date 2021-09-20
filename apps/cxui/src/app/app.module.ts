@@ -1,3 +1,4 @@
+import { AppRoutingModule } from './app-routing.module';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
@@ -22,6 +23,7 @@ import { EffectsModule } from '@ngrx/effects';
     BrowserModule,
     CommonModule,
     HttpClientModule,
+    AppRoutingModule,
     // initilize DevTools -> Redux
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     RouterModule.forRoot([]),

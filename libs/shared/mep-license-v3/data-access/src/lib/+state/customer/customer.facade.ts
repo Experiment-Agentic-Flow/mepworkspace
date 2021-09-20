@@ -1,3 +1,4 @@
+import { LicenseType } from './../license/license-type.enum';
 import { Injectable } from '@angular/core';
 
 import { select, Store, Action } from '@ngrx/store';
@@ -15,6 +16,6 @@ export class CustomerFacade {
   constructor(private store: Store<fromCustomer.CustomerPartialState>) {}
 
   loadAll() {
-    this.store.dispatch(CustomerActions.LoadCustomer());
+    this.store.dispatch(CustomerActions.LoadCustomer({ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }));
   }
 }

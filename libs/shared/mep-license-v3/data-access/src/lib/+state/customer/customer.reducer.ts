@@ -29,7 +29,7 @@ const customerReducer = createReducer(
   // on(CustomerActions.loadCustomerSuccess, (state, { customer }) =>
   //   customerAdapter.setAll({ customer }, { ...state, loaded: true })
   // ),
-  on(CustomerActions.loadCustomerFailure, (state, { error }) => ({ ...state, error }))
+  on(CustomerActions.LoadCustomerFailure, (state, { error }) => ({ ...state, error }))
 );
 
 export function reducer(state: State | undefined, action: Action) {
