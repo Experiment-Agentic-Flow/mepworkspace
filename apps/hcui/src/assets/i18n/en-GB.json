@@ -122,7 +122,8 @@
       "createdDate": "Created On",
       "createdBy": "Created By",
       "mechanical": "Mechanical",
-      "electrical": "Electrical"
+      "electrical": "Electrical",
+      "search": "Search"
     },
     "saveEstimateError": "Failed to save estimate",
     "deleteEstimateError": "Failed to delete estimate"
