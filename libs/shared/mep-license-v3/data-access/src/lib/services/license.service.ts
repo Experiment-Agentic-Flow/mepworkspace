@@ -1,12 +1,12 @@
 
-import { LicenseType } from './../models/license-type.enum';
+import { LicenseType } from '../+state/license/license-type.enum';
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { MepLicenseConfig } from '../config/mep-license.config';
-import { Customer } from '../models/customer.model';
-import { License } from '../models/license.model';
-import { TrimbleLicense } from '../models/trimble-license.model';
+import { Customer } from '../+state/customer/customer.model';
+import { License } from '../+state/license/license.model';
+import { TrimbleLicense } from '../+state/license/trimble-license.model';
 
 @Injectable({
   providedIn: 'root'
