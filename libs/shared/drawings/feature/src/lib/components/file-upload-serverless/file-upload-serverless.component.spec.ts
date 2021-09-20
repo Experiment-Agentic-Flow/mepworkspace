@@ -30,8 +30,7 @@ describe('UploadServerlessComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(FileUploadServerlessComponent);
     subject = fixture.componentInstance;
-
-    jasmine.DEFAULT_TIMEOUT_INTERVAL = 20000;
+    
     fixture.detectChanges();
   });
 
@@ -617,8 +616,6 @@ describe('UploadServerlessComponent', () => {
 
 
       messageReceivedSubject.next(message);
-      await new Promise(resolve => setTimeout(resolve, 3000)); // 3 sec
-      
       messageReceivedSubject.next(message2);
       await new Promise(resolve => setTimeout(resolve, 3000)); // 3 sec
 
