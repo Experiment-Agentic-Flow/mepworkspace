@@ -1,38 +1,48 @@
-import { DistributorManagementEntity } from './distributor-management.models';
-import * as DistributorManagementActions from './distributor-management.actions';
-import { State, initialState, reducer } from './distributor-management.reducer';
+import { createAction, props } from '@ngrx/store';
+import { MyDistributorsState, distributorManagementReducer } from './distributor-management.reducer';
+import { Distributor } from '../models/distributor';
+import { MyDistributorsActionTypes } from './distributor-management.actions';
 
 describe('DistributorManagement Reducer', () => {
-  const createDistributorManagementEntity = (id: string, name = '') =>
-    ({
-      id,
-      name: name || `name-${id}`,
-    } as DistributorManagementEntity);
+  let initialState: MyDistributorsState;
 
-  beforeEach(() => {});
-
-  describe('valid DistributorManagement actions', () => {
-    it('loadDistributorManagementSuccess should return set the list of known DistributorManagement', () => {
-      const distributorManagement = [
-        createDistributorManagementEntity('PRODUCT-AAA'),
-        createDistributorManagementEntity('PRODUCT-zzz'),
-      ];
-      const action = DistributorManagementActions.loadDistributorManagementSuccess({ distributorManagement });
-
-      const result: State = reducer(initialState, action);
-
-      expect(result.loaded).toBe(true);
-      expect(result.ids.length).toBe(2);
+  describe('DistributorManagement Reducer', () => {
+    beforeEach(() => {
+      initialState = {
+        loaded: false,
+        myDistributors: [],
+      };
     });
-  });
 
-  describe('unknown action', () => {
-    it('should return the previous state', () => {
-      const action = {} as any;
+    it('loadMyDistributorsSuccess - should load MyDistributors successfully', () => {
+      const dummyDistributors: Distributor[] = <any>[
+        {
+          distributorId: '1',
+          distributorName: 'Distributor one',
+        },
+        {
+          distributorId: '2',
+          distributorName: 'Distributor two',
+        },
+      ];
+      const loadMyDistributorsSuccessAction = createAction(
+        MyDistributorsActionTypes.LoadMyDistributorsSuccess,
+        props<{ payload: Distributor[] }>()
+      );
 
-      const result = reducer(initialState, action);
+      const newState = distributorManagementReducer(
+        initialState,
+        loadMyDistributorsSuccessAction({ payload: dummyDistributors })
+      );
 
-      expect(result).toBe(initialState);
+      expect(newState).toEqual({ ...initialState, loaded: true, myDistributors: dummyDistributors });
+    });
+
+    it('loadMyDistributorsFailure - should fail the load of MyDistributors', () => {
+      const loadMyDistributorsFailureAction = createAction(MyDistributorsActionTypes.LoadMyDistributorsFailure);
+
+      const newState = distributorManagementReducer(initialState, loadMyDistributorsFailureAction());
+      expect(newState).toEqual({ ...initialState, loaded: false });
     });
   });
 });
