@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { SubquoteComponent } from './subquote.component';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
@@ -22,7 +22,7 @@ describe('SubquoteComponent', () => {
     active: false
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [ HcuiSharedUiModule, FormsModule, DxNumberBoxModule, TranslocoTestingModule ],
 

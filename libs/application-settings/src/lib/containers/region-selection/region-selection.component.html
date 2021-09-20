@@ -52,7 +52,7 @@
           </div>
 
           <div class="button-container">
-            <button *ngIf="isEditOrReset" id="company-settings-cancel" type="button" class="btn btn-secondary" (click) ="goToEstimates()">
+            <button *ngIf="isEditOrReset" id="company-settings-cancel" type="button" class="btn btn-secondary" (click) ="goToHome()">
               {{ t('cancel') }}
             </button>
             <button id="company-settings-save" type="submit" class="btn btn-primary submitButton"  [disabled]="!isSubmitEnabled">

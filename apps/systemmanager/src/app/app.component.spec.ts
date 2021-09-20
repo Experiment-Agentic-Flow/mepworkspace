@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { TestBed, async, ComponentFixture } from '@angular/core/testing';
+import { TestBed, waitForAsync, ComponentFixture } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { TeklamepSystemmanagerShellModule } from '@hcworkspace/teklamep/systemmanager/shell';
 
@@ -10,7 +10,7 @@ describe('AppComponent', () => {
   let app: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [TeklamepSystemmanagerShellModule],
       declarations: [AppComponent]

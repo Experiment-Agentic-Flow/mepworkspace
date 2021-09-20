@@ -1,5 +1,5 @@
 import * as dialog from 'devextreme/ui/dialog';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemUpdateComponent } from './system-update.component';
 import { DomSanitizer, By } from '@angular/platform-browser';
 import { Component, Input } from '@angular/core';
@@ -51,7 +51,7 @@ describe('SystemUpdateComponent', () => {
     aptrinsicTrack(event, params) {}
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
       declarations: [
