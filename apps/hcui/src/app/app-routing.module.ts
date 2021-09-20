@@ -56,7 +56,7 @@ import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feat
 import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
-import { DistributorManagementComponent } from '@hcworkspace/shared/distributor-management/feature';
+import { distributorsFeatureRoutes } from '@hcworkspace/shared/distributor-management/feature';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -209,7 +209,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'mydistributors',
-    component: DistributorManagementComponent,
+    children: [...distributorsFeatureRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
       featureFlagGuard: { name: 'CX_Distributor_Management', redirectTo: '', useDefaultRedirect: true },

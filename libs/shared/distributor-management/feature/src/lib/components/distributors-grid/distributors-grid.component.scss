@@ -1,5 +1,6 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'libs/ui-common/src/lib/styles/colors.scss';
 
 .distributors-grid-container {
-  padding: 20px 14px;
+  margin: 0px 14px 20px 14px;
+  border-bottom: 1px solid $col_gray_2;
 }

@@ -5,10 +5,40 @@ import { DistributorsGridComponent } from './components/distributors-grid/distri
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { Route, RouterModule } from '@angular/router';
+import { AddDistributorComponent } from './components/add-distributor/add-distributor.component';
+import { MenuType } from '@hcworkspace/data-models/estimate-models';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
+
+export const distributorsFeatureRoutes: Route[] = [
+  {
+    path: '',
+    component: DistributorManagementComponent,
+    data: {
+      menuType: MenuType.Home,
+    },
+    children: [
+      {
+        path: '',
+        component: DistributorsGridComponent,
+        data: {
+          menuType: MenuType.Home,
+        },
+      },
+      {
+        path: 'add',
+        component: AddDistributorComponent,
+        data: {
+          menuType: MenuType.Home,
+        },
+      },
+    ],
+  },
+];
 
 @NgModule({
-  imports: [CommonModule, SharedUserInterfaceMepGridModule, TranslocoModule],
-  declarations: [DistributorManagementComponent, DistributorsGridComponent],
+  imports: [CommonModule, SharedUserInterfaceMepGridModule, TranslocoModule, RouterModule, SharedUiModule],
+  declarations: [DistributorManagementComponent, DistributorsGridComponent, AddDistributorComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

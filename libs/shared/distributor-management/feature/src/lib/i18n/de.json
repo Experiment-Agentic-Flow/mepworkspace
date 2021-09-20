@@ -1,9 +1,18 @@
 {
+  "addDistributor": "Lieferant hinzufügen",
+  "myDistributors": "[My Distributors]",
   "distributorsGrid" : {
     "distributorId": "[Distributor ID]",
     "distributorName": "[Distributor Name]",
     "distributorAddress": "[Distributor Address]",
     "statusChangeDate": "[Status Change Date]",
     "status": "Status"
+  },
+  "addDistributors": {
+    "searchCriteria": "Suchkriterien",
+    "search": "[Suchen]",
+    "postalCode": "[Postleitzahl]",
+    "industry": "[Branche]",
+    "distance": "[Distance]"
   }
 }
