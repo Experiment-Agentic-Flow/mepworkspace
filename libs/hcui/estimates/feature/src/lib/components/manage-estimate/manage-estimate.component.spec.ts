@@ -661,7 +661,7 @@ describe('ManageEstimateComponent', () => {
       it('should call editEstimate from EstimatesFacade if the form is valid and is not a new estimate', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
-       
+
         fixture.detectChanges();
         component.estimateViewModel = new EstimateViewModel('estimator');
         component.estimateViewModel.name = 'EstimatorName';
@@ -708,6 +708,7 @@ describe('ManageEstimateComponent', () => {
           component.estimateViewModel = new EstimateViewModel('estimator');
           component.currentStatus = { type: 'draft', name: 'Draft' };
           component.isNewEstimate = testData.isNewEstimate;
+          component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
           spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
 
           const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');

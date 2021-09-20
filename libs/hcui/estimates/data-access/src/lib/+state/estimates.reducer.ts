@@ -64,7 +64,6 @@ export function estimatesReducer(
         ...state,
         loaded: false,
         estimateLaborChangeSaving: false,
-        isSpinnerVisible: false,
       };
       break;
     }
