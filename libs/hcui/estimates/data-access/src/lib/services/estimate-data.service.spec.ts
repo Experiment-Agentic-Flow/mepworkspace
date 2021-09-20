@@ -163,6 +163,40 @@ describe('EstimateDataService', () => {
     });
   });
 
+  describe('deleteAllEstimatesForProject()', () => {
+    it('should call deleteAllEstimatesForProject() and httpClient delete with correct URL.', () => {
+      const service: EstimateDataService = TestBed.inject(EstimateDataService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const projectId: string = 'proj_id';
+      config.estimateDataURI = 'http://service/estimatedata/estimate';
+
+      const result = service.deleteAllEstimatesForProject(projectId);
+      expect(result).toBeTruthy();
+
+      result.subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.estimateDataURI + '/project/' + projectId, null);
+      expect(testRequest.request.method).toEqual('DELETE');
+      expect(testRequest.request.url).toEqual(config.estimateDataURI + '/project/' + projectId, null);
+      expect(testRequest.request.headers.get('No-Toast-On-Error')).toEqual('true');
+    });
+
+    it('should return an observable that emits the result.', () => {
+      const service: EstimateDataService = TestBed.inject(EstimateDataService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const projectId: string = 'proj_id';
+      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      let deleteStatus: boolean;
+
+      service.deleteAllEstimatesForProject(projectId).subscribe((result) => (deleteStatus = result));
+
+      const testRequest = httpTestingController.expectOne(config.estimateDataURI + '/project/' + projectId, null);
+      testRequest.flush(projectId);
+
+      expect(deleteStatus).toBeTruthy();
+    });
+  });
+
   describe('updateEstimates()', () => {
     it('should call updateEstimates() and httpClient put with correct URL and with "No-Toast-On-Error" in headers.', () => {
       const service: EstimateDataService = TestBed.inject(EstimateDataService);
