@@ -8,7 +8,7 @@ import { EstimatesFacade, EstimateViewModel } from '@hcworkspace/hcui/estimates/
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
-import { map, take, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { map, takeWhile, withLatestFrom } from 'rxjs/operators';
 import {
   createToolbarItem,
   defaultCreateToolbarItem,
@@ -50,8 +50,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private confirmationDialog: ConfirmationDialog
   ) {
-    this.gridOptions = this.gridConfig.options;
-    this.createGridOptions();
+    this.configureGridOptions();
     this.setToolbarItems();
 
     this.stateService.featureProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((flagSet) => {
@@ -68,8 +67,8 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       .subscribe(([allEstimates, loaded, projectId]) => {
         this.projectId = projectId;
         if (loaded) {
-          if(this.isProjectsFeatureEnabled && this.projectId) {
-            allEstimates = allEstimates.filter(e => e.projectId == this.projectId);
+          if (this.isProjectsFeatureEnabled && this.projectId) {
+            allEstimates = allEstimates.filter((e) => e.projectId === this.projectId);
           }
 
           this.hasEstimates = allEstimates.length !== 0 ? true : false;
@@ -84,8 +83,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       });
 
     this.user = this.route.snapshot.data['user'];
-
-    this.prepareGridToolBar();
   }
 
   onRowDblClick = (e) => {
@@ -94,16 +91,21 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.stateService.resetLastUserWbsNode();
   };
 
-  private createGridOptions() {
+  private configureGridOptions() {
+    this.gridOptions = this.gridConfig.options;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = false;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.paging.pageSize = 100;
-    this.gridOptions.onRowDblClick = this.onRowDblClick;
+    this.gridOptions.searchPanel = {
+      visible: true,
+      width: 240,
+      placeholder: this.translocoService.translate('estimates.grid.search'),
+    };
 
+    this.gridOptions.onRowDblClick = this.onRowDblClick;
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
-    this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'estimateGridToolbar' });
-    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
   }
 
   createEstimate() {
@@ -125,8 +127,14 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.selectedRows.next(e.selectedRowsData || []);
   }
 
-  prepareGridToolBar() {
-    this.gridOptions.toolbarOptions.items = [
+  onToolbarPreparing(event) {
+    event.toolbarOptions.elementAttr = { id: 'estimateGridToolbar' };
+
+    const { items } = event.toolbarOptions;
+    const searchPanel = items.find((item) => item.name === 'searchPanel');
+    searchPanel.location = 'before';
+
+    items.unshift(
       {
         ...defaultEditToolbarItem,
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
@@ -148,8 +156,8 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         itemClicked: (action: MEPToolbarItem) => {
           this.createEstimate();
         },
-      },
-    ];
+      }
+    );
   }
 
   deleteSelectedEstimate(estimate: EstimateViewModel) {
