@@ -7,15 +7,11 @@ export enum MyDistributorsActionTypes {
   LoadMyDistributorsFailure = '[DistributorManagement] Load MyDistributors Failure',
 }
 
-export const loadMyDistributors = createAction(
-  MyDistributorsActionTypes.LoadMyDistributors
-);
+export const loadMyDistributors = createAction(MyDistributorsActionTypes.LoadMyDistributors);
 
 export const loadMyDistributorsSuccess = createAction(
   MyDistributorsActionTypes.LoadMyDistributorsSuccess,
   props<{ payload: Distributor[] }>()
 );
 
-export const loadMyDistributorsFailure = createAction(
-  MyDistributorsActionTypes.LoadMyDistributorsFailure,
-);
+export const loadMyDistributorsFailure = createAction(MyDistributorsActionTypes.LoadMyDistributorsFailure);

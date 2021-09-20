@@ -16,10 +16,10 @@ export interface DistributorManagementPartialState {
 
 export const initialState: MyDistributorsState = {
   loaded: false,
-  myDistributors: []
+  myDistributors: [],
 };
 
-const distributorManagementReducer = createReducer(
+const reducer = createReducer(
   initialState,
   on(DistributorManagementActions.loadMyDistributorsSuccess, (state, action) => ({
     ...state,
@@ -29,9 +29,9 @@ const distributorManagementReducer = createReducer(
   on(DistributorManagementActions.loadMyDistributorsFailure, (state, action) => ({
     ...state,
     loaded: false,
-  })),
+  }))
 );
 
-export function reducer(state: MyDistributorsState | undefined, action: Action) {
-  return distributorManagementReducer(state, action);
+export function distributorManagementReducer(state: MyDistributorsState | undefined, action: Action) {
+  return reducer(state, action);
 }

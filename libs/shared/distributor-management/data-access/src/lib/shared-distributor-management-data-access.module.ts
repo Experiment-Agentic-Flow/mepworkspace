@@ -13,7 +13,7 @@ import { DistributorManagementConfig } from './config/distributorManagementConfi
     CommonModule,
     StoreModule.forFeature(
       fromDistributorManagement.DISTRIBUTOR_MANAGEMENT_FEATURE_KEY,
-      fromDistributorManagement.reducer
+      fromDistributorManagement.distributorManagementReducer
     ),
     EffectsModule.forFeature([DistributorManagementEffects]),
   ],
