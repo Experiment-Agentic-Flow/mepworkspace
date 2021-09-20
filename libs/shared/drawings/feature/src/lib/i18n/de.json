@@ -59,6 +59,10 @@
       "hasAnnotations": "Hat Anmerkungen"
     },
     "hasAnnotationsTitle": "Diese Zeichnung enthält Stücklisten-Anmerkungen",
-    "setScale": "Massstab einstellen"
+    "setScale": "Massstab einstellen",
+    "cannotSetScaleMultipleDrawings": {
+      "message": "You cannot set the scale for the selected drawing(s) because there are takeoffs or annotations already associated with one or more of the selected drawings. Please unselect the drawings that contain annotations in order to set the scale for multiple drawings",
+      "OkButtonText": "Ok"
+    }
   }
 }
