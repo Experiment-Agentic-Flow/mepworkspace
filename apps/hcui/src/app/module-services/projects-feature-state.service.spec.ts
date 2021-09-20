@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { ProjectsFeatureStateService } from './projects-feature-state.service';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { ProjectsFeatureStateService} from './projects-feature-state.service';
 import { of, EMPTY } from 'rxjs';
+import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('ProjectsFeatureStateService', () => {
   const LicenseFacadeStub = <any>{
@@ -20,6 +22,7 @@ describe('ProjectsFeatureStateService', () => {
         ProjectsFeatureStateService,
         { provide: LicenseFacade, useFactory: () => LicenseFacadeStub },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+        { provide: EstimatesFacade,  useFactory: () => estimatesFacadeStub  },
       ],
     });
   });
@@ -50,6 +53,28 @@ describe('ProjectsFeatureStateService', () => {
       const emits = [];
       subject.isTrialUser$.subscribe((e) => emits.push(e));
       expect(emits[0]).toBeFalsy();
+    });
+  });
+
+  describe('deleteAllEstimatesForProject', () => {
+    it('Should call estimatesFacade.deleteAllEstimatesForProject', () => {
+      const estimatesFacade = TestBed.inject(EstimatesFacade) as EstimatesFacade;
+      
+      const deleteAllEstimatesSpy = spyOn(estimatesFacade, 'deleteAllEstimatesForProject');
+      const subject = TestBed.inject(ProjectsFeatureStateService);
+
+      subject.deleteAllEstimatesForProject("PROJECT_123");
+
+      expect(deleteAllEstimatesSpy).toHaveBeenCalledWith("PROJECT_123");
+    });
+  });
+
+  describe('estimatesForProjectStatus$', () => {
+    it('should return the status of deleting all estimates for a project', () => {
+      const subject = TestBed.inject(ProjectsFeatureStateService);
+      const emits = [];
+      subject.estimatesForProjectStatus$.subscribe(e => emits.push(e));
+      expect(emits[0]).toEqual(ProjectStatus.DeleteAllEstimatesForProjectSuccess);
     });
   });
 });

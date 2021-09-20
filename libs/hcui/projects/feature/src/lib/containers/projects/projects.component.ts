@@ -9,9 +9,9 @@ import {
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { BehaviorSubject, Observable, of } from 'rxjs';
-import { ProjectModel } from '@hcworkspace/hcui/projects/model';
+import { ProjectModel, ProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { StateService } from '../../application-services/state.service';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { filter, take } from 'rxjs/operators';
@@ -36,6 +36,7 @@ export class ProjectsComponent implements OnInit {
   selectedProject: ProjectModel;
   toolbarItems = [];
   toolbarItemDisabled$ = new BehaviorSubject(true);
+  projectIdDeleting = null
 
   constructor(
     private translocoService: TranslocoService,
@@ -67,10 +68,31 @@ export class ProjectsComponent implements OnInit {
     });
 
     this.projectsFacade.projectStatus$
-    .pipe(filter((status) => status === ProjectStatus.DeleteProjectFailed))
-    .subscribe((_) => {
-      this.isDataLoaded = true;
+    .pipe(filter((status) => status === ProjectStatus.DeleteProjectFailed || status === ProjectStatus.DeleteProjectSuccess))
+    .subscribe((status) => {
+      if (status === ProjectStatus.DeleteProjectSuccess){
+        //delete all estimates associated with the project
+        if (this.projectIdDeleting){
+          this.stateService.deleteAllEstimatesForProject(this.projectIdDeleting);
+        }
+        else{
+          this.isDataLoaded = true;
+          this.projectIdDeleting = null;
+        }
+      }
+      else {
+        this.isDataLoaded = true;
+        this.projectIdDeleting = null;
+      }
+      
     });
+
+    this.stateService.estimatesForProjectStatus$
+      .pipe(filter((status) => status && (status ===  ProjectStatus.DeleteAllEstimatesForProjectSuccess || status === ProjectStatus.DeleteAllEstimatesForProjectFailed)))
+      .subscribe(_ => {
+        this.isDataLoaded = true;
+        this.projectIdDeleting = null;
+      });
   }
 
   ngOnDestroy() {
@@ -201,6 +223,7 @@ export class ProjectsComponent implements OnInit {
 
       deleteDialog.afterClosed$.subscribe(dialogResult => {
         if (dialogResult) {
+          this.projectIdDeleting = project.id;
           this.projectsFacade.deleteProject(project.id);
           this.isDataLoaded = false;
         }

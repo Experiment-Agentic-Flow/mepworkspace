@@ -4,9 +4,13 @@ import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-acces
 import { of } from 'rxjs';
 import { hot } from '@nrwl/angular/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+
 describe('SharedSettingsStateService', () => {
   const licenseFacadeStub = <any>{
-    featureFlagData$: of()
+    featureFlagData$: of(),
+    isEUContent$: of(),
+    defaultMeasurementUnits$: of()
   }
   const symbolpointsFacadeStub = {
     allSymbolPoints$: of(),
@@ -16,12 +20,18 @@ describe('SharedSettingsStateService', () => {
     saveSelectedSymbolPointIds() { }
   }
 
+  const applicationSettingsFacadeStub = {
+    companySettings$: of(),
+    setDefaultMeasurementUnits() {}
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         SharedUserSettingsStateService,
         { provide: SymbolPointsFacade, useFactory: () => symbolpointsFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }, 
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub }   
       ]
     });
   });
@@ -135,5 +145,14 @@ describe('SharedSettingsStateService', () => {
         expect(subject.enableStylesFeature$).toBeObservable(hot('a', { a: value }));
       })
     );
+  });
+
+  it('should call setDefaultMeasurementUnits', () => {
+    const applicationSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
+    const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService)
+    spyOn(applicationSettingsFacadeStub, 'setDefaultMeasurementUnits').and.callThrough();
+    service.setDefaultMeasurementUnits('US customary units (feet, inches)');
+    
+    expect(applicationSettingsFacadeStub.setDefaultMeasurementUnits).toHaveBeenCalled();
   });
 });

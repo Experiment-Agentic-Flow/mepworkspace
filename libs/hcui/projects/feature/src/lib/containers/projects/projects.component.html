@@ -1,4 +1,4 @@
-<div class="projects-view-container mep-grid mep-grid-list" [mepBusy]="!isDataLoaded" mepBusySize="large" mepBusyPosition="centre">
+<div class="projects-view-container mep-grid mep-grid-list" [mepSpinner]="!isDataLoaded" mepSpinnerSize="large" mepSpinnerPosition="centre">
   <mep-grid
     *ngIf="hasProjects; else showNoItems"
     id="projectsListsGrid"
