@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
@@ -12,7 +13,7 @@ import { DistributorsGridConfig } from './configuration/distributors-grid.config
 export class DistributorsGridComponent implements OnInit {
   gridOptions: MEPGridOptions;
 
-  constructor(private gridConfig: DistributorsGridConfig) {}
+  constructor(private router: Router, private gridConfig: DistributorsGridConfig) {}
 
   ngOnInit() {
     this.gridOptions = this.setupGridOptions();
@@ -44,5 +45,9 @@ export class DistributorsGridComponent implements OnInit {
     options.noDataText = 'No data found.';
 
     return options;
+  }
+
+  onAddDistributor() {
+    this.router.navigate(['mydistributors/add']);
   }
 }

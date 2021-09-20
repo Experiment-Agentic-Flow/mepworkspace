@@ -1,4 +1,14 @@
-.distributor-management-container { 
+@import 'libs/ui-common/src/lib/styles/colors.scss';
+@import 'trimbleThemes/hcui/theme.scss';
+
+.distributor-management-container {
   height: 100%;
   margin: 0 -24px 0 -24px;
+}
+
+.distributor-management-breadcrumbs {
+  height: 49px;
+  border-bottom: 1px solid $col_gray_2;
+  padding: 12px;
+  font-size: 16px;
 }

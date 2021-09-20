@@ -1,3 +1,7 @@
-<div class="distributor-management-container bg-white">
-    <mep-distributors-grid></mep-distributors-grid>
+<div class="distributor-management-container bg-white" *transloco="let t; read: 'distributorManagement'">    
+    <div class="distributor-management-breadcrumbs">
+        <mep-navigation-breadcrumbs [breadcrumbList]="breadcrumbList">
+        </mep-navigation-breadcrumbs>
+    </div>
+    <router-outlet ></router-outlet>
 </div>

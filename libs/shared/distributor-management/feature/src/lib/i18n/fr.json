@@ -1,9 +1,18 @@
 {
+  "myDistributors": "[My Distributors]",
   "distributorsGrid" : {
     "distributorId": "[Distributor ID]",
     "distributorName": "[Distributor Name]",
     "distributorAddress": "[Distributor Address]",
     "statusChangeDate": "[Status Change Date]",
-    "status": "Statut"
+    "status": "Statut",
+    "addDistributor": "Ajouter un distributeur"
+  },
+  "addDistributors": {    
+    "searchCriteria": "Critère de recherche",
+    "search": "[Rechercher]",
+    "postalCode": "[Code postal]",
+    "industry": "[Secteur]",
+    "distance": "[Distance]"
   }
 }
