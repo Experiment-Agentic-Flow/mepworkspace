@@ -122,7 +122,8 @@
       "createdDate": "Créé le",
       "createdBy": "Créé par",
       "mechanical": "CVS",
-      "electrical": "Électricité"
+      "electrical": "Électricité",
+      "search": "Rechercher"
     },
     "saveEstimateError": "Erreur lors de l'enregistrement de l'offre",
     "deleteEstimateError": "Erreur lors de la suppression de l'offre"
@@ -945,6 +946,7 @@
       "select": "[Select]",
       "zoomIn": "Zoomer",
       "zoomOut": "Dézoomer",
+      "actualSize": "Taille réelle",
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite"
     },
