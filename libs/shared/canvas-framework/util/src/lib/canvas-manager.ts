@@ -237,6 +237,7 @@ export class CanvasManager {
       defaultCursor: 'default',
       centeredRotation: true,
       fireRightClick: true,
+      fireMiddleClick: true,
     };
 
     ActiveCanvas.canvas = new fabric.AnnotationCanvas(options.canvasId, canvasOptions);
@@ -328,7 +329,6 @@ export class CanvasManager {
     CrosshairMode.bindCrosshairMode();
 
     Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.hover);
-    ActiveCanvas.canvas.fireMiddleClick = true;
     this.endRun(false);
 
     return true;
