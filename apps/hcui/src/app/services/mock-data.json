@@ -5,22 +5,67 @@
         "distributorId": "234235",
         "distributorName": "AMP",
         "distributorAddress": "206 Tanglewood Rd., Jamestown, NY 14701",
+        "industry": "Electrical",
         "statusChangeDate": "03/11/2021 06:29pm",
-        "status": "approved"
+        "status": "approved",
+        "zipCodeDistances": [
+          {
+            "zipCode": "12345",
+            "distance": 10
+          },
+          {
+            "zipCode": "23456",
+            "distance": 20
+          },
+          {
+            "zipCode": "34567",
+            "distance": 30
+          }
+        ]
       },
       {
         "distributorId": "23798",
         "distributorName": "Associated of Los Angeles",
         "distributorAddress": "68 Edgefield St., Danville, VA 24540",
+        "industry": "Mechanical",
         "statusChangeDate": "04/11/2021 06:29pm",
-        "status": "submitted"
+        "status": "submitted",
+        "zipCodeDistances": [
+          {
+            "zipCode": "12345",
+            "distance": 300
+          },
+          {
+            "zipCode": "23456",
+            "distance": 200
+          },
+          {
+            "zipCode": "34567",
+            "distance": 100
+          }
+        ]
       },
       {
         "distributorId": "345345",
         "distributorName": "Average Market Price - Canada",
         "distributorAddress": "9979 E. Newbridge St., West Fargo, ND 58078",
+        "industry": "Plumbing",
         "statusChangeDate": "04/11/2021 06:29pm",
-        "status": "rejected"
+        "status": "rejected",
+        "zipCodeDistances": [
+          {
+            "zipCode": "12345",
+            "distance": 1
+          },
+          {
+            "zipCode": "23456",
+            "distance": 2
+          },
+          {
+            "zipCode": "34567",
+            "distance": 3
+          }
+        ]
       }
     ]
   }
