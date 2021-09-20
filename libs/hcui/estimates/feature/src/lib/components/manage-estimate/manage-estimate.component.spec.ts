@@ -29,6 +29,7 @@ describe('ManageEstimateComponent', () => {
     featureMCAALabor$: EMPTY,
     mcaaAuthDetails$: of({}),
     resetLastUserWbsNode() {},
+    defaultMeasurementUnits$: of()
   };
 
   const estimatesFacadeStub = {
@@ -228,6 +229,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(true);
+        stateServiceStub.defaultMeasurementUnits$ = of('Metric (centimeters, meters)');
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -258,6 +260,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
+        stateServiceStub.defaultMeasurementUnits$ = of('US customary units (feet, inches)');
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -661,7 +664,7 @@ describe('ManageEstimateComponent', () => {
       it('should call editEstimate from EstimatesFacade if the form is valid and is not a new estimate', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
-       
+
         fixture.detectChanges();
         component.estimateViewModel = new EstimateViewModel('estimator');
         component.estimateViewModel.name = 'EstimatorName';
@@ -704,9 +707,11 @@ describe('ManageEstimateComponent', () => {
           const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
           fixture.detectChanges();
 
+          component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
           component.estimateViewModel = new EstimateViewModel('estimator');
           component.currentStatus = { type: 'draft', name: 'Draft' };
           component.isNewEstimate = testData.isNewEstimate;
+          component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
           spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
 
           const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');

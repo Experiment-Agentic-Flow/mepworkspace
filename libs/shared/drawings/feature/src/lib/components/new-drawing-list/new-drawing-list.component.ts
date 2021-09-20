@@ -1,6 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import {Observable, combineLatest, BehaviorSubject} from 'rxjs';
-import {of} from 'rxjs/internal/observable/of';
+import { Observable, combineLatest } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -50,33 +49,20 @@ export class NewDrawingListComponent implements OnInit {
       map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting,])
     );
 
-    this.drawings$.pipe(
-      takeWhile(() => this.alive),
-    //Todo: We wouldn't need this map() when has 'hasAnnotation' and 'scale' has been implemented.
-      map(allDrawings => {
-        return allDrawings.map(drawing => {
-          return {
-            ...drawing
-          }
-        })
-      }),
-    ).subscribe(allDrawings => {
-      if (allDrawings.length > 0) {
-        this.drawingsFacade.getDrawingsWithAnnotations(allDrawings[0].estimateId);
-      }
-      this.gridOptions.dataSource = allDrawings;
-      this.drawings = allDrawings;
-       allDrawings.find((item) =>{
-        if(!item.scale){
+    this.drawings$.pipe(takeWhile(() => this.alive)).subscribe((allDrawings) => {
+      allDrawings.find((item) => {
+        if (!item.scale) {
           item.scaleId = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
         }
       });
+      this.gridOptions.dataSource = allDrawings;
+      this.drawings = allDrawings;
     });
 
     this.drawingsFacade.drawingsWithAnnotations$.pipe(takeWhile(() => this.alive)).subscribe((drawingIds) => {
       const allDrawings = this.gridOptions.dataSource as Drawing[];
       allDrawings.forEach((drawing) => {
-          drawing.hasAnnotations = drawingIds.includes(drawing.id);
+          drawing.hasAnnotations = drawingIds?.includes(drawing.id);
       });
     });
 
@@ -86,7 +72,6 @@ export class NewDrawingListComponent implements OnInit {
         return {
           id: scale.id,
           text: scale.name,
-          itemClicked: (e) => console.log('Scales MenuClicked:', e)
         };
       })
     }
@@ -252,7 +237,7 @@ export class NewDrawingListComponent implements OnInit {
         grid.getDataSource().store()
           .load()
           .then((result) => {
-            const keys = result.filter(x => x.hasAnnotation === true).map((data) => data.id);
+            const keys = result.filter(x => x.hasAnnotations).map((data) => data.id);
             grid.selectRows(keys, false);
           });
         break;

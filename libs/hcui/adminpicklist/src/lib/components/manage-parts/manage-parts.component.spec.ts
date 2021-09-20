@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManagePartsComponent } from './manage-parts.component';
 import { Component, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
@@ -24,7 +24,7 @@ describe('ManagePartsComponent', () => {
   let subject: ManagePartsComponent;
   let adminPickListItemServiceStub: AdminPicklistService;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const logsFacade: LogsFacade = <any>{
       get allLogs$() {
         return;

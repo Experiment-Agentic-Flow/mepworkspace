@@ -1,4 +1,4 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of, BehaviorSubject } from 'rxjs';
 import { PriceUpdateInformationBoxComponent } from './price-update-information-box.component';
@@ -33,7 +33,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
     isLuckinsPriceUpdateFailed$: of(false)
   }
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
       declarations: [PriceUpdateInformationBoxComponent, InfoBoxTestDoubleComponent],
