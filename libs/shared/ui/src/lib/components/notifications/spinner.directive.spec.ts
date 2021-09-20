@@ -1,5 +1,5 @@
 import { Component, DebugElement } from '@angular/core';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { using } from 'jasmine-test-cases';
 import { SpinnerDirective } from './spinner.directive';
@@ -18,7 +18,7 @@ describe('SpinnerDirective', () => {
   let component: TestSpinnerComponent;
   let fixture: ComponentFixture<TestSpinnerComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [TestSpinnerComponent, SpinnerDirective]
     }).compileComponents();

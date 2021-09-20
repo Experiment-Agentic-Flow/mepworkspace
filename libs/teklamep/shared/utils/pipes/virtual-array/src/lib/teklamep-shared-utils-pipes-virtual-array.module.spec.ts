@@ -2,11 +2,11 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { TeklamepSharedUtilsPipesVirtualArrayModule } from './teklamep-shared-utils-pipes-virtual-array.module';
 
 describe('TeklamepSharedUtilsPipesVirtualArrayModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [TeklamepSharedUtilsPipesVirtualArrayModule]
     }).compileComponents();

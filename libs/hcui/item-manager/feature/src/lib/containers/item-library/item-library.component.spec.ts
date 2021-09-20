@@ -1,4 +1,4 @@
-import { async, TestBed, tick, fakeAsync } from '@angular/core/testing';
+import { waitForAsync, TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
 import { ItemManagerFacade, initFolderInfo, AreaType } from '@hcworkspace/hcui/item-manager/data-access';
@@ -38,7 +38,7 @@ describe('ItemLibraryComponent', () => {
     @Input() mepBusyPosition;
   }
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     mockFolderInfo = <ItemManagerObject>{
       id: "mock",
       name: "Mock Folder",

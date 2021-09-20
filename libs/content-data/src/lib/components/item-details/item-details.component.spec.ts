@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemDetailsComponent } from './item-details.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { BusyDirective } from '@hcworkspace/utils-common';
@@ -20,7 +20,7 @@ describe('ItemDetailsComponent', () => {
     }
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [DevExtremeModule],
       declarations: [ItemDetailsComponent, BusyDirective],

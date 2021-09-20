@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DropdownLoadingScreenComponent } from './dropdown-loading-screen.component';
 
@@ -10,7 +10,7 @@ describe('DropdownLoadingScreenComponent', () => {
   let component: DropdownLoadingScreenComponent;
   let fixture: ComponentFixture<DropdownLoadingScreenComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [DropdownLoadingScreenComponent]
     }).compileComponents();
