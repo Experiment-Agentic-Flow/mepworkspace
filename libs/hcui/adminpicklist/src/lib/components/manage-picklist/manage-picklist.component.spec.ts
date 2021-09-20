@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManagePicklistComponent } from './manage-picklist.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
@@ -20,7 +20,7 @@ describe('ManagePicklistComponent', () => {
   let storeStub: Store<any>;
   let adminPicklistServiceStub;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const logsFacade: LogsFacade = <any>{
       get allLogs$() {
         return;

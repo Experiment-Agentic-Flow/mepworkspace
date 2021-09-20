@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { EditObjectComponent } from './edit-object.component';
 import { EditStyleComponent } from './edit-style/edit-style.component';
 import { EditTextComponent } from './edit-text/edit-text.component';
@@ -78,7 +78,7 @@ describe('EditObjectComponent', () => {
     getTextEditableObjectTypes: () => [],
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [
         EditObjectComponent,

@@ -57,19 +57,33 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.views,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.pan'),
-      onName: this.translocoService.translate('takeoff.footer.pan'),
       tool: { name: 'pan' },
       state: false,
       cssIcon: 'ticons ticons-hand',
-      onCssIcon: 'ticons ticons-hand',
-      offName: this.translocoService.translate('takeoff.footer.pan'),
-      offCssIcon: 'ticons ticons-hand',
-      offEnableTools: true,
       enabled: true,
       default: false,
       active: false,
       allowAnnotations: false,
       hotkey: KEY_BINDING_ACTION.pan,
+    };
+  }
+
+  get select() {
+    return {
+      id: 'canvasToolSelect',
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.toggleMode,
+      category: TOOL_CATEGORY.views,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.select'),
+      tool: { name: 'select' },
+      state: false,
+      cssIcon: 'ticons ticons-select_single',
+      enabled: true,
+      default: true,
+      active: true,
+      allowAnnotations: true,
+      hotkey: KEY_BINDING_ACTION.select,
     };
   }
 
