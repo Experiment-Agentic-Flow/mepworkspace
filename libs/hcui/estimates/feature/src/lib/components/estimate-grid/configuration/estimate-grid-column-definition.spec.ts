@@ -152,7 +152,16 @@ describe('EstimateGridColumnDefinition', () => {
 
     const definitions = TestBed.inject(EstimateGridColumnDefinition);
 
-    expect(definitions['status'].calculateCellValue({ status: '' })).toEqual(expectedText);
-    expect(definitions['industry'].calculateCellValue({ industry: '' })).toEqual(expectedText);
+    expect(definitions['status'].calculateCellValue({ status: 'foo' })).toEqual(expectedText);
+    expect(definitions['industry'].calculateCellValue({ industry: 'bar' })).toEqual(expectedText);
+  });
+
+  it(`calculateCellValue should not throw for undefined rowData property value`, () => {
+    const definition = TestBed.inject(EstimateGridColumnDefinition);
+
+    expect(() => {
+      definition.status.calculateCellValue({});
+      definition.industry.calculateCellValue({});
+    }).not.toThrow();
   });
 });
