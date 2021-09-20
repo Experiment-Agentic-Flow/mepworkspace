@@ -12,10 +12,12 @@ export class CompanySettings {
 export type Region = 'UK' | 'US' | 'CA' | 'CH';
 export type RegionLanguage = 'DECH' | 'FRCH';
 export type RegionRecord = Record<Region, string>;
+export type MeasurementUnits = 'US customary units (feet, inches)' | 'Metric (centimeters, meters)';
 
 export class RegionalSettings {}
 export class EstimationSettings {
   wbsForestId: string;
+  defaultMeasurementUnits?: MeasurementUnits;
 }
 
 export class EUSettings extends RegionalSettings {

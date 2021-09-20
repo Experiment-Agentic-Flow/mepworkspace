@@ -29,5 +29,10 @@
     "noDataFound": "Aucune donnée trouvée",
     "symbolPointsUpdated": "Symboles mis à jour",
     "symbolPointsCouldNotBeUpdated": "Les Symboles n'ont pas pu être mis à jour"
+  },
+  "measurementUnits": {
+    "defaultMeasurementUnits": "Unités de mesure par défaut",
+    "metricMeasurementUnits": "Métrique (centimètres, mètres)",
+    "imperialMeasurementUnits": "Impériale (pieds, pouces)"
   }
 }
