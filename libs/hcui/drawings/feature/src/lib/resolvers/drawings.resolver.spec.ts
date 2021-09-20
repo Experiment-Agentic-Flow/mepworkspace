@@ -16,6 +16,7 @@ describe('DrawingsResolverService', () => {
     const drawingsFacade: DrawingsFacade = <any>{
       loadAll() { },
       loadAllScales() { },
+      getDrawingsWithAnnotations() { },
       get allDrawings$() { return; },
       get loaded$() { return; },
       get scalesLoaded$() { return; }
