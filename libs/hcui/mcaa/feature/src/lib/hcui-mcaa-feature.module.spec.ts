@@ -1,8 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { HcuiMcaaFeatureModule } from './hcui-mcaa-feature.module';
 
 describe('HcuiMcaaFeatureModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [HcuiMcaaFeatureModule]
     }).compileComponents();

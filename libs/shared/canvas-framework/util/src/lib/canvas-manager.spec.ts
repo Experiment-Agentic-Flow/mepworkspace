@@ -3,8 +3,10 @@ import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from './+state/active-canvas';
+import ActiveMode from './+state/active-mode';
 import ActiveRun from './+state/active-run';
 import ActiveTool from './+state/active-tool';
+import { ActiveCanvasService } from './+state/active.canvas.service';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
 import Constants from './config/constants';
@@ -16,7 +18,7 @@ import CursorEventsHandler from './events/cursor-events.handler';
 import { CursorEventsProcessor } from './events/cursor-events.processor';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import ObjectEvents from './events/object';
-import { FabricExtensionsAnnotationCanvas } from './extensions/fabric.extensions.annotation-canvas';
+import { FabricExtensionsAnnotationCanvas, PositionSettings } from './extensions/fabric.extensions.annotation-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import CrosshairMode from './modes/crosshair';
 import PanMode from './modes/pan';
@@ -44,6 +46,7 @@ describe('CanvasManager', () => {
   let cursorEventsHandler: CursorEventsHandler;
   let cursorEventsProcessor: CursorEventsProcessor;
   let keyboardEventsHandler: KeyboardEventsHandler;
+  let activeCanvasService: ActiveCanvasService;
 
   beforeEach(() => {
     cursorEventsHandler = MockService(CursorEventsHandler);
@@ -52,15 +55,14 @@ describe('CanvasManager', () => {
     spyOnAllFunctions(cursorEventsProcessor);
     keyboardEventsHandler = MockService(KeyboardEventsHandler);
     spyOnAllFunctions(keyboardEventsHandler);
+    activeCanvasService = MockService(ActiveCanvasService);
+    spyOnAllFunctions(activeCanvasService);
 
-    canvasManager = new CanvasManager(cursorEventsHandler, cursorEventsProcessor, keyboardEventsHandler);
+    canvasManager = new CanvasManager(cursorEventsHandler, cursorEventsProcessor, keyboardEventsHandler, activeCanvasService);
 
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = new fabric.AnnotationCanvas('');
     ActiveCanvas.foregroundCanvas = new fabric.AnnotationCanvas('');
-    ActiveCanvas.canvasSettings = {
-      scale: 0,
-    };
     spyOn(ActiveCanvas.canvas, 'bringForward');
     spyOn(ActiveCanvas.canvas, 'bringToFront');
     spyOn(ActiveCanvas.canvas, 'sendBackwards');
@@ -73,6 +75,7 @@ describe('CanvasManager', () => {
       spyOn(canvas, 'clear');
       spyOn(canvas, 'zoomToPoint');
       spyOn(canvas, 'setPosition');
+      spyOn(canvas, 'requestSetPosition');
       spyOn(canvas, 'fire');
       spyOn(canvas, 'calcOffset');
       spyOn(canvas, 'requestRenderAll');
@@ -159,7 +162,7 @@ describe('CanvasManager', () => {
   describe('constructor', () => {
     it('should initialize fabric extensions', () => {
       (FabricExtensionsService.initialize as jasmine.Spy).calls.reset();
-      canvasManager = new CanvasManager(cursorEventsHandler, cursorEventsProcessor, keyboardEventsHandler);
+      canvasManager = new CanvasManager(cursorEventsHandler, cursorEventsProcessor, keyboardEventsHandler, activeCanvasService);
       expect(FabricExtensionsService.initialize).toHaveBeenCalledWith();
     });
   });
@@ -192,6 +195,59 @@ describe('CanvasManager', () => {
       canvasManager.bindConnectedObjects();
 
       expect(Connection.bindConnectedObjects).toHaveBeenCalledWith(objects);
+    });
+  });
+
+  describe('changeMode', () => {
+    beforeEach(() => {
+      spyOn(canvasManager, 'filterSearchResults');
+      spyOn(canvasManager, 'showAnnotations');
+      spyOn(canvasManager, 'enableAll');
+      spyOn(canvasManager, 'disableAll');
+    });
+
+    it('should change active mode with new value', () => {
+      const mode = { name: 'select' };
+      ActiveMode.mode.name = 'pan';
+
+      canvasManager.changeMode(mode);
+      expect(canvasManager.showAnnotations).toHaveBeenCalled();
+      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith('select');
+      expect(ActiveMode.mode.name).toEqual('select');
+    });
+
+    it('should change active mode to select when the same mode is called', () => {
+      const mode = { name: 'pan' };
+      ActiveMode.mode.name = 'pan';
+
+      canvasManager.changeMode(mode);
+      expect(canvasManager.showAnnotations).toHaveBeenCalled();
+      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(Constants.MODES.select);
+      expect(ActiveMode.mode.name).toEqual(Constants.MODES.select);
+    });
+
+    it('should set cursor to active tool when active run is in progress', () => {
+      const mode = { name: 'select' };
+      ActiveMode.mode.name = 'pan';
+      ActiveRun.inProgress = true;
+
+      canvasManager.changeMode(mode);
+      expect(canvasManager.showAnnotations).toHaveBeenCalled();
+      expect(Utilities.setCursors).toHaveBeenCalledWith(Constants.CURSORS.activeTool, Constants.CURSORS.activeTool);
+      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(Constants.MODES.select);
+      expect(ActiveMode.mode.name).toEqual(Constants.MODES.select);
+    });
+
+    it('should call filter search results when mode is Auto Count', () => {
+      const mode = { name: 'Auto Count' };
+      ActiveMode.mode.name = 'select';
+
+      canvasManager.changeMode(mode);
+      expect(canvasManager.filterSearchResults).toHaveBeenCalled();
+      expect(canvasManager.disableAll).toHaveBeenCalled();
+      expect(Utilities.setCursors).toHaveBeenCalledWith(Constants.CURSORS.default, Constants.CURSORS.default);
+      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(ActiveMode.mode.name);
+      expect(ActiveMode.mode.name).toEqual('Auto Count');
     });
   });
 
@@ -403,39 +459,49 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('setActualSize', () => {
+    beforeEach(() => {
+      spyOn(canvasManager, 'setPosition');
+    });
+
+    it('if background image is set, it should position to top left', () => {
+      ActiveCanvas.canvas.backgroundImage = {
+        width: 4032,
+        height: 2880,
+        top: 75,
+        left: 150,
+      } as fabric.Image;
+
+      canvasManager.setActualSize();
+
+      const expectedPosition: PositionSettings = { scale: 1, x: 1866, y: 1365 };
+      expect(canvasManager.setPosition).toHaveBeenCalledWith(expectedPosition);
+    });
+
+    it('if background image is NOT set, it should position to origin (0,0)', () => {
+      ActiveCanvas.canvas.backgroundImage = null;
+
+      canvasManager.setActualSize();
+
+      const expectedPosition: PositionSettings = { scale: 1, x: 0, y: 0 };
+      expect(canvasManager.setPosition).toHaveBeenCalledWith(expectedPosition);
+    });
+  });
+
   describe('setPosition', () => {
     it('it should setPosition for each canvas', () => {
-      const settings = {
+      const settings: PositionSettings = {
         x: 100,
         y: 150,
         scale: 1 / 16,
-        width: 150,
-        height: 200,
-        xr: 456,
-        yr: 123,
       };
-
-      const canvasSettings = {
-        x: 150,
-        y: 200,
-        scale: 1 / 8,
-        width: 300,
-        height: 350,
-        xr: 789,
-        yr: 678,
-      };
-
-      spyOn(ActiveCanvas, 'canvasSettings').and.returnValue(canvasSettings);
 
       canvasManager.setPosition(settings);
 
-      const delta = new fabric.Point(-settings.x, -settings.y);
-
-      expect(ActiveCanvas.canvas.setZoom).toHaveBeenCalledWith(settings.scale);
-      expect(ActiveCanvas.foregroundCanvas.setZoom).toHaveBeenCalledWith(settings.scale);
-      expect(ActiveCanvas.canvas.absolutePan).toHaveBeenCalledWith(delta);
-      expect(ActiveCanvas.foregroundCanvas.absolutePan).toHaveBeenCalledWith(delta);
-      expect(ActiveCanvas.canvasSettings).toEqual(settings);
+      expect(ActiveCanvas.canvas.requestSetPosition).toHaveBeenCalledWith(settings);
+      expect(ActiveCanvas.canvas.setPosition).not.toHaveBeenCalled();
+      expect(ActiveCanvas.foregroundCanvas.requestSetPosition).not.toHaveBeenCalled();
+      expect(ActiveCanvas.foregroundCanvas.setPosition).toHaveBeenCalledWith(settings);
     });
   });
 

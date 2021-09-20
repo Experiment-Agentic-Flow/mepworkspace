@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { CrewrateComponent } from './crewrate.component';
 import { MockComponent } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
@@ -52,7 +52,7 @@ describe('CrewrateComponent', () => {
     }
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [CrewrateComponent, MockComponent(SwitchRateComponent)],
       providers: [

@@ -1,8 +1,7 @@
-import { By } from '@angular/platform-browser';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { Currency } from '@hcworkspace/utils-common';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Estimate, EstimatesFacade, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { EstimateGridComponent } from './estimate-grid.component';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -16,101 +15,103 @@ import { of } from 'rxjs';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 describe('EstimateGridComponent', () => {
-  const gridConfigFactoryStub = {
-    options: <any>{
-      editing: {
-        mode: undefined,
-      },
-      scrolling: {
-        showScrollbar: undefined,
-      },
-      paging: {
-        pageSize: undefined,
-      },
-      onContentReady: undefined,
-      columns: [
-        {
-          dataField: 'name',
-        },
-      ],
-      stateStoring: { storageKey: '' },
-      toolbarOptions: {
-        elementAttr: '',
-        visible: false,
-      },
+  const estimates = [
+    {
+      id: 'abc',
+      name: 'ekp',
+      isDeleted: false,
+      projectId: '',
+      estimateid: 'id1',
+      estimatorName: 'string',
+      dueDate: null,
+      createdDate: null,
+      firstDrawingThumbUri: 'string',
+      measurementSystem: null,
+      laborUnits: null,
+      priceUpdateAvailable: false,
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: [],
+      currency: Currency.USD,
+      mcaaLaborChosen: true,
+      region: 'US',
+      industry: DiscriminatorIndustry.Mechanical,
+      status: 'Draft',
+      contentLanguage: 'en',
     },
-  };
+    {
+      id: 'abcd',
+      name: 'ekp1',
+      isDeleted: false,
+      projectId: '',
+      estimateid: 'id1',
+      estimatorName: 'string',
+      dueDate: null,
+      createdDate: null,
+      firstDrawingThumbUri: 'string',
+      measurementSystem: null,
+      laborUnits: null,
+      priceUpdateAvailable: false,
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: [],
+      currency: Currency.USD,
+      mcaaLaborChosen: true,
+      region: 'US',
+      industry: DiscriminatorIndustry.Mechanical,
+      status: 'Draft',
+      contentLanguage: 'en',
+    },
+  ];
 
-  let estimates: Estimate[];
-
-  let stateServiceStub: StateService;
-  let estimatesFacadeStub: EstimatesFacade;
-  estimatesFacadeStub = <any>{
-    get allEstimates$() {
-      return of(estimates);
-    },
-    get loaded$() {
-      return of();
-    },
-    selectEstimate() { },
-    deleteEstimate() { },
-  };
   beforeEach(() => {
-    stateServiceStub = <any>{
-      get featureScheduleItems$() { return of(true) },
-      get featureNewEstimates$() {return of(false)},
-      featureProjects$: of(false),
-      selectedProjectId$: of(""),
-      resetUnassignedScheduleItems: () => { },
-      resetLastUserWbsNode: () => { }
-    }
+    const gridConfigFactoryStub = {
+      options: <any>{
+        editing: {
+          mode: undefined,
+        },
+        scrolling: {
+          showScrollbar: undefined,
+        },
+        paging: {
+          pageSize: undefined,
+        },
+        onContentReady: undefined,
+        columns: [
+          {
+            dataField: 'name',
+          },
+        ],
+        stateStoring: { storageKey: '' },
+        toolbarOptions: {
+          elementAttr: '',
+          visible: false,
+          items: [],
+        },
+      },
+    };
 
-    estimates = [
-      {
-        id: 'abc',
-        name: 'ekp',
-        isDeleted: false,
-        projectId: '',
-        estimateid: 'id1',
-        estimatorName: 'string',
-        dueDate: null,
-        createdDate: null,
-        firstDrawingThumbUri: 'string',
-        measurementSystem: null,
-        laborUnits: null,
-        priceUpdateAvailable: false,
-        datePriceUpdateAvailable: new Date(),
-        physicalDrawings: [],
-        currency: Currency.USD,
-        mcaaLaborChosen: true,
-        region: 'US',
-        industry: DiscriminatorIndustry.Mechanical,
-        status: 'Draft',
-        contentLanguage: 'en',
+    const stateServiceStub = <any>{
+      get featureScheduleItems$() {
+        return of(true);
       },
-      {
-        id: 'abcd',
-        name: 'ekp1',
-        isDeleted: false,
-        projectId: '',
-        estimateid: 'id1',
-        estimatorName: 'string',
-        dueDate: null,
-        createdDate: null,
-        firstDrawingThumbUri: 'string',
-        measurementSystem: null,
-        laborUnits: null,
-        priceUpdateAvailable: false,
-        datePriceUpdateAvailable: new Date(),
-        physicalDrawings: [],
-        currency: Currency.USD,
-        mcaaLaborChosen: true,
-        region: 'US',
-        industry: DiscriminatorIndustry.Mechanical,
-        status: 'Draft',
-        contentLanguage: 'en',
+      get featureNewEstimates$() {
+        return of(false);
       },
-    ];
+      featureProjects$: of(false),
+      selectedProjectId$: of(''),
+      resetUnassignedScheduleItems: () => {},
+      resetLastUserWbsNode: () => {},
+    };
+
+    const estimatesFacadeStub: EstimatesFacade = <any>{
+      get allEstimates$() {
+        return of(estimates);
+      },
+      get loaded$() {
+        return of();
+      },
+      selectEstimate() {},
+      deleteEstimate() {},
+    };
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, RouterTestingModule],
@@ -125,7 +126,7 @@ describe('EstimateGridComponent', () => {
         { provide: EstimateGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() { } }) },
+        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
       ],
     }).compileComponents();
   });
@@ -142,15 +143,19 @@ describe('EstimateGridComponent', () => {
     spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
 
     const stateService: StateService = TestBed.inject(StateService);
-    spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => { });
-    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => { });
+    spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
+    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => {});
 
     const fixture = TestBed.createComponent(EstimateGridComponent);
     const component = fixture.componentInstance;
+    component.onSelectionChanged(of([]));
+
+    const args = <any>{ toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }] } };
+    component.onToolbarPreparing(args);
     fixture.detectChanges();
 
     let expected: boolean;
-    component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
+    args.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
     component.gridOptions.onSelectionChanged({});
 
     expect(expected).toBeTruthy();
@@ -162,15 +167,19 @@ describe('EstimateGridComponent', () => {
     spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
 
     const stateService: StateService = TestBed.inject(StateService);
-    spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => { });
-    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => { });
+    spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
+    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => {});
 
     const fixture = TestBed.createComponent(EstimateGridComponent);
     const component = fixture.componentInstance;
+    component.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+
+    const args = <any>{ toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }] } };
+    component.onToolbarPreparing(args);
     fixture.detectChanges();
 
     let expected: boolean;
-    component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
+    args.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
     component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
 
     expect(expected).toBeFalsy();
@@ -180,11 +189,11 @@ describe('EstimateGridComponent', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
     spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
-    const deleteEstimateSpy = spyOn(estimatesFacade, 'deleteEstimate').and.callFake(() => { });
+    const deleteEstimateSpy = spyOn(estimatesFacade, 'deleteEstimate').and.callFake(() => {});
 
     const stateService: StateService = TestBed.inject(StateService);
-    spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => { });
-    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => { });
+    spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
+    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => {});
 
     const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
     spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
@@ -204,11 +213,11 @@ describe('EstimateGridComponent', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
     spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
-    const deleteEstimateSpy = spyOn(estimatesFacade, 'deleteEstimate').and.callFake(() => { });
+    const deleteEstimateSpy = spyOn(estimatesFacade, 'deleteEstimate').and.callFake(() => {});
 
     const stateService: StateService = TestBed.inject(StateService);
-    spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => { });
-    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => { });
+    spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
+    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => {});
 
     const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
     spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
@@ -217,7 +226,7 @@ describe('EstimateGridComponent', () => {
     const component = fixture.componentInstance;
     component.mepGrid = <any>{
       dxGrid: {
-        instance: { deselectAll() { } },
+        instance: { deselectAll() {} },
       },
     };
     const deselectAllSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
@@ -251,13 +260,13 @@ describe('EstimateGridComponent', () => {
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([<any>{ id: 'test', name: 'test' }]));
-      stateService.selectedProjectId$ = of("test");
+      stateService.selectedProjectId$ = of('test');
 
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.projectId).toBe("test");
+      expect(component.projectId).toBe('test');
     });
 
     it('should filter allEstimates if projects feature is enabled and projectId is set and selectedProjectId matches', () => {
@@ -340,10 +349,10 @@ describe('EstimateGridComponent', () => {
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
-      const selectEstimateSpy = spyOn(estimatesFacade, 'selectEstimate').and.callFake(() => { });
+      const selectEstimateSpy = spyOn(estimatesFacade, 'selectEstimate').and.callFake(() => {});
       const stateService: StateService = TestBed.inject(StateService);
-      spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => { });
-      spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => { });
+      spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
+      spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => {});
 
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
@@ -358,7 +367,7 @@ describe('EstimateGridComponent', () => {
   });
 
   describe('onToolbarPreparing', () => {
-    it('should add id for grid toolbar', () => {
+    it('should add id for grid toolbar and set search panel position', () => {
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
@@ -367,15 +376,15 @@ describe('EstimateGridComponent', () => {
       stateService.featureProjects$ = of(false);
 
       const fixture = TestBed.createComponent(EstimateGridComponent);
-      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
 
-      const args = <any>{ toolbarOptions: {} };
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      mepGrid.gridOptions.onToolbarPreparing(args);
+      const args = <any>{ toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }] } };
+      component.onToolbarPreparing(args);
       fixture.detectChanges();
 
       expect(args.toolbarOptions.elementAttr.id).toEqual('estimateGridToolbar');
+      expect(args.toolbarOptions.items.find((item) => item.name === 'searchPanel').location).toEqual('before');
     });
 
     [{ selectedRowsData: [{ id: '123456' }] }, { selectedRowsData: undefined }].forEach((selectedRows) => {
@@ -383,8 +392,6 @@ describe('EstimateGridComponent', () => {
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
         spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
         spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
-
-        const stateService: StateService = TestBed.inject(StateService);
 
         const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
         const deleteSpy = spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
@@ -398,7 +405,7 @@ describe('EstimateGridComponent', () => {
             instance: {
               repaint: jasmine.createSpy('repaint'),
               refresh: jasmine.createSpy('refresh'),
-              deselectAll: jasmine.createSpy('deselectAll')
+              deselectAll: jasmine.createSpy('deselectAll'),
             },
           },
         };
@@ -408,8 +415,13 @@ describe('EstimateGridComponent', () => {
             getRowIndexByKey: (key: string) => 1,
           },
         };
-        component.gridOptions.onSelectionChanged(selectedRows);
-        const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+
+        const args = <any>{ toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }] } };
+        component.onToolbarPreparing(args);
+        component.onSelectionChanged(selectedRows);
+        fixture.detectChanges();
+
+        const item = args.toolbarOptions.items.find((x) => x.template === 'deleteAction');
         item.itemClicked(undefined);
         fixture.detectChanges();
 
@@ -434,7 +446,7 @@ describe('EstimateGridComponent', () => {
             instance: {
               repaint: jasmine.createSpy('repaint'),
               refresh: jasmine.createSpy('refresh'),
-              deselectAll: jasmine.createSpy('deselectAll')
+              deselectAll: jasmine.createSpy('deselectAll'),
             },
           },
         };
@@ -444,13 +456,67 @@ describe('EstimateGridComponent', () => {
             getRowIndexByKey: (key: string) => 1,
           },
         };
-        component.gridOptions.onSelectionChanged(selectedRows);
-        const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'editAction');
+
+        const args = <any>{ toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }] } };
+        component.onToolbarPreparing(args);
+        component.onSelectionChanged(selectedRows);
+        fixture.detectChanges();
+
+        const item = args.toolbarOptions.items.find((x) => x.template === 'editAction');
         item.itemClicked(undefined);
         fixture.detectChanges();
 
         expect(editSpy).toHaveBeenCalled();
       });
+    });
+
+    it('editEstimate should set isCreateEstimatePopUpVisible to true, isNewEstimate to false and bind estimateViewModel to selected grid row', () => {
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
+      const testFixture = TestBed.createComponent(EstimateGridComponent);
+      const component = testFixture.componentInstance;
+      component.user = 'EstimatorName';
+      component.isNewEstimate = true;
+      let expectedViewModel = new EstimateViewModel(component.user);
+      expectedViewModel = {
+        ...expectedViewModel,
+        id: 'abcd',
+        name: 'ekp1',
+        isDeleted: false,
+        projectId: '',
+        estimateid: 'id1',
+        dueDate: null,
+        createdDate: null,
+        firstDrawingThumbUri: 'string',
+        measurementSystem: null,
+        priceUpdateAvailable: false,
+        datePriceUpdateAvailable: new Date(),
+        physicalDrawings: [],
+        currency: Currency.USD,
+        mcaaLaborChosen: false,
+        region: 'US',
+        industry: DiscriminatorIndustry.Mechanical,
+        status: 'Draft',
+      };
+
+      testFixture.detectChanges();
+
+      const selectedRows = { selectedRowsData: [expectedViewModel] };
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getRowIndexByKey: (key: string) => 1,
+          getSelectedRowsData: () => [expectedViewModel],
+        },
+      };
+      component.gridOptions.onSelectionChanged(selectedRows);
+
+      component.editEstimate();
+
+      expect(component.isCreateEstimatePopUpVisible).toBeTruthy();
+      expect(component.isNewEstimate).toBeFalsy();
+      expect(component.estimateViewModel).toEqual(expectedViewModel);
     });
 
     it('should call createEstimate when create button is clicked', () => {
@@ -464,7 +530,12 @@ describe('EstimateGridComponent', () => {
 
       const createSpy = spyOn(component, 'createEstimate');
 
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'createAction');
+      const args = <any>{ toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }] } };
+      component.onToolbarPreparing(args);
+      component.onSelectionChanged({});
+      fixture.detectChanges();
+
+      const item = args.toolbarOptions.items.find((x) => x.template === 'createAction');
       item.itemClicked(undefined);
       fixture.detectChanges();
 
@@ -499,7 +570,7 @@ describe('EstimateGridComponent', () => {
 
     it('should not set hasEstimates to true if allEstimates does not have a length greater than 0', () => {
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      spyOnProperty(estimatesFacade, "allEstimates$").and.returnValue(of([]));
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       const stateService: StateService = TestBed.inject(StateService);
       stateService.featureProjects$ = of(false);

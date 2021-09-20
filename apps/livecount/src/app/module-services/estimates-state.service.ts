@@ -2,12 +2,13 @@ import { Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
-import { CompanySettings, FeatureToggleData, Region } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, FeatureToggleData, MeasurementUnits, Region } from '@hcworkspace/data-models/estimate-models';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { pluck } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService {
@@ -28,6 +29,7 @@ export class EstimatesStateService extends StateService {
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   estimateWbsReferenceTrees$?: Observable<WbsReferenceData[]>;
   selectedProjectId$: Observable<string>;
+  defaultMeasurementUnits$: Observable<MeasurementUnits>;
 
   constructor(
     licenseFacade: LicenseFacade,
@@ -48,6 +50,9 @@ export class EstimatesStateService extends StateService {
     this.userName$ = mepAuthenticateFacade.userName$;
     this.companySettings$ = appSettingsFacade.companySettings$;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
+    this.defaultMeasurementUnits$ = appSettingsFacade.companySettings$.pipe(
+      pluck('estimationSettings','defaultMeasurementUnits')
+    );
   }
 
   resetUnassignedScheduleItems() {}

@@ -1,7 +1,6 @@
-import { ProjectResponse } from '@hcworkspace/hcui/projects/model';
+import { ProjectResponse, ProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as ProjectsActions from './projects.actions';
-import { ProjectStatus } from './projects.selectors';
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ListLoadingScreenComponent } from './list-loading-screen.component';
 
@@ -10,7 +10,7 @@ describe('ListLoadingScreenComponent', () => {
   let component: ListLoadingScreenComponent;
   let fixture: ComponentFixture<ListLoadingScreenComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ListLoadingScreenComponent]
     }).compileComponents();
