@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { FileUploadComponent } from './components/file-upload/file-upload.component';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import {
@@ -59,6 +60,7 @@ import { DrawingSelectComponent } from './components/drawing-select/drawing-sele
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     SharedDrawingsUiModule,
+    SharedUiModule,
     DxContextMenuModule,
   ],
   declarations: [

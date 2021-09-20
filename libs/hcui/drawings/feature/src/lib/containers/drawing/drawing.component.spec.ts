@@ -173,8 +173,8 @@ describe('DrawingComponent', () => {
 
       expect(emissions).toEqual([
         [
-          { id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-2', isConverting: true, isDigitalDrawing: true }
+          { id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, scaleId: 'en.drawingsFeature.newDrawingList.noScaleSelected', hasAnnotations: true },
+          { id: 'drawing-id-2', isConverting: true, isDigitalDrawing: true, scaleId: 'en.drawingsFeature.newDrawingList.noScaleSelected', hasAnnotations: true }
         ]
       ]);
     });
