@@ -1,5 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { Observable, combineLatest } from 'rxjs';
+import {Observable, combineLatest, BehaviorSubject} from 'rxjs';
+import {of} from 'rxjs/internal/observable/of';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -28,6 +29,9 @@ export class NewDrawingListComponent implements OnInit {
   scaleMultiplier = null;
   selectAll = false;
   disableScaleMenu$ = new BehaviorSubject(true);
+  isBusy$: Observable<boolean>;
+  isDialogVisible: boolean = false;
+
   constructor(
     private drawingsFacade: DrawingsFacade,
     private newDrawingsListGridConfig: NewDrawingListGridConfig,
@@ -42,6 +46,8 @@ export class NewDrawingListComponent implements OnInit {
       map((userId) => `new-drawing-grid-user-state-${userId}`)
     )
     .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
+
+    this.isBusy$ = this.drawingsFacade.busy$;
   }
 
   ngOnInit(): void {
@@ -55,8 +61,8 @@ export class NewDrawingListComponent implements OnInit {
           item.scaleId = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
         }
       });
-      this.gridOptions.dataSource = allDrawings;
       this.drawings = allDrawings;
+      this.gridOptions.dataSource = allDrawings;
     });
 
     this.drawingsFacade.drawingsWithAnnotations$.pipe(takeWhile(() => this.alive)).subscribe((drawingIds) => {
@@ -68,10 +74,11 @@ export class NewDrawingListComponent implements OnInit {
 
     this.scalesService.scales$.subscribe(scaleData => {
       this.scalesData = scaleData;
-      this.scalesMenuData = this.scalesData.map(scale => {
+      this.scalesMenuData = scaleData.map(scale => {
         return {
           id: scale.id,
           text: scale.name,
+          scale
         };
       })
     }
@@ -123,24 +130,17 @@ export class NewDrawingListComponent implements OnInit {
     items[index].location = 'before';
     items.unshift(
         {
-          id: 'setScaleOnDrawingsMenuButton',
           location: 'after',
+          id: 'setScaleOnDrawingsMenuButton',
           template: 'commonButtonAction',
           disableItem$: this.disableScaleMenu$,
           tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.setScale'),
           templateCssClass: 't-input-icon t-input-icon-new ticons ticons-scale action-icon',
-          itemClicked: (e) => console.log(e),
         },
         {
           location: 'after',
-          template: 'deleteAction',
-          tooltipText: this.translocoService.translate('deleteButton'),
-          itemClicked: (_) => console.log('delete action clicked')
-        },
-        {
-        location: 'after',
-        template: 'createAction',
-        text: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing')
+          template: 'createAction',
+          text: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing')
       },
     );
   }
@@ -237,7 +237,7 @@ export class NewDrawingListComponent implements OnInit {
         grid.getDataSource().store()
           .load()
           .then((result) => {
-            const keys = result.filter(x => x.hasAnnotations).map((data) => data.id);
+            const keys = result.filter(x => x.hasAnnotation === true).map((data) => data.id);
             grid.selectRows(keys, false);
           });
         break;
@@ -282,28 +282,24 @@ export class NewDrawingListComponent implements OnInit {
         selectAll: this.selectAll
       }
     }
-
   }
 
-  setScaleOnSelectedDrawings({itemData:{id: scaleId}}){
-    if(this.mepGrid === undefined || this.mepGrid.dxGrid === undefined){
+  setScaleOnSelectedDrawings({ itemData: { scale } }, selectedDrawingIds = []){
+    if(!selectedDrawingIds.length || !scale){
       return;
     }
 
-    const grid = this.mepGrid.dxGrid.instance;
-    const selectedDrawingIds = grid.getSelectedRowKeys();
-    const selectedScaleObj = this.scalesData.find(x => x.id === scaleId);
+    const drawingContainsAnnotations = this.drawings.filter(x => selectedDrawingIds.includes(x.id)).some(x => x.hasAnnotations);
 
-    if(selectedDrawingIds.length && selectedScaleObj){
-      selectedDrawingIds.map(drawingId => {
-        const oldScale = this.drawings.find(d => d.id === drawingId)?.scale
-        this.drawingsFacade.editDrawingScale(drawingId, selectedScaleObj,null);
-        this.updateAnnotations(selectedScaleObj, oldScale, drawingId);
-      })
+    if(drawingContainsAnnotations){
+      this.toggleDialog(true);
+      return;
     }
 
+    this.drawingsFacade.editMultipleDrawingsScale(selectedDrawingIds, scale);
+  }
 
-    console.log(scaleId, selectedDrawingIds);
-
+  public toggleDialog(visible: boolean){
+    this.isDialogVisible = visible;
   }
 }

@@ -127,3 +127,16 @@
   }
 }
 
+
+::ng-deep {
+  .dialog-message {
+    padding-bottom: 10px;
+    font-size: 14px;
+  }
+
+  .dialog-buttons {
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+

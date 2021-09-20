@@ -1,4 +1,5 @@
 import {ComponentFixture, fakeAsync, flush, TestBed} from '@angular/core/testing';
+import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { of } from 'rxjs/internal/observable/of';
 import { NewDrawingListComponent } from './new-drawing-list.component';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
@@ -22,7 +23,9 @@ describe('NewDrawingListComponent', () => {
     editDrawingName: () => { },
     editDrawingScale: () => { },
     editDrawingStatus: () => { },
-    drawingsWithAnnotations$: of()
+    drawingsWithAnnotations$: of(),
+    getDrawingsWithAnnotations(estimateId: string) {},
+    editMultipleDrawingsScale:()=>{},
   };
 
   const router: Router = <any>{
@@ -107,7 +110,7 @@ describe('NewDrawingListComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, RouterTestingModule],
-      declarations: [NewDrawingListComponent, MockComponent(MEPGridComponent)],
+      declarations: [NewDrawingListComponent, MockComponent(MEPGridComponent), DxPopupTestDoubleComponent],
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: NewDrawingListGridConfig, useFactory: () => scalesGridConfigMock },
@@ -362,7 +365,7 @@ describe('NewDrawingListComponent', () => {
 
       mepGrid.gridOptions.onToolbarPreparing(args);
       fixture.detectChanges();
-      expect(args.toolbarOptions.items[1]).toEqual({ location: 'before', name: 'searchPanel' });
+      expect(args.toolbarOptions.items[2]).toEqual({ location: 'before', name: 'searchPanel' });
     });
   });
 
@@ -576,8 +579,6 @@ describe('NewDrawingListComponent', () => {
       const fixture = TestBed.createComponent(NewDrawingListComponent);
       const component = fixture.componentInstance;
 
-
-
       drawingsFacade.drawingsWithAnnotations$ = of(['drawing-id-1']);
 
       component.ngOnInit();
@@ -616,5 +617,44 @@ describe('NewDrawingListComponent', () => {
     });
   });
 
+  it('toggleDialog should toggle the isDialogVisible', () =>{
+
+  });
+
+  describe('setScaleOnSelectedDrawings', () =>{
+    it('does nothing when the parameters are invalid', () =>{
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade,'editMultipleDrawingsScale');
+      component.setScaleOnSelectedDrawings({ itemData: {scale: null} }, []);
+      expect(drawingsFacade.editMultipleDrawingsScale).not.toHaveBeenCalled();
+    });
+
+    it('toggles the dialog when selected drawings contain annotations', () => {
+      spyOn(component,'toggleDialog');
+      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true }];
+      component.setScaleOnSelectedDrawings({itemData: { scale: {}}}, ['drawing-id-1']);
+      fixture.detectChanges();
+      expect(component.toggleDialog).toHaveBeenCalledWith(true)
+    });
+
+    it('calls editMultipleDrawingsScale on the drawingsFacade', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade,'editMultipleDrawingsScale');
+      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: false }];
+      component.setScaleOnSelectedDrawings({itemData: { scale: <any>{id:'scale-id'}}}, ['drawing-id-1']);
+      fixture.detectChanges();
+      expect(drawingsFacade.editMultipleDrawingsScale).toHaveBeenCalled();
+    });
+  });
+  describe('toggleDialog', () => {
+    [true, false].forEach((value) =>
+        it(`toggleDialog should set isDialogVisible to ${value}`, () => {
+          component.isDialogVisible = undefined;
+          component.toggleDialog(value);
+          fixture.detectChanges();
+          expect(component.isDialogVisible).toBe(value);
+        })
+    );
+  });
 });
 
