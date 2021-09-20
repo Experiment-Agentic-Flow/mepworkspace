@@ -13,6 +13,8 @@ import { NgModule } from '@angular/core';
 import { AppComponent } from './app.component';
 import { RouterModule } from '@angular/router';
 import * as env from '../environments/environment';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
 
 @NgModule({
   declarations: [AppComponent],
@@ -23,6 +25,8 @@ import * as env from '../environments/environment';
     // initilize DevTools -> Redux
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     RouterModule.forRoot([]),
+    EffectsModule.forRoot([]),
+    StoreModule.forRoot({}),
     SharedMepLicenseV3FeatureModule,
     SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
   ],

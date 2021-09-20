@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
+import { LicenseType } from '@hcworkspace/shared/mep-license-v3/data-access';
 
 @Component({
   selector: 'mep-root',
@@ -8,4 +8,10 @@ import { MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature
 })
 export class AppComponent {
   title = 'ConstructionXchange';
+  coreFeature = 'FEA-MEP-CORE';
+  licenseType = LicenseType.EmsNamed
+
+  constructor() {
+  }
+
 }
