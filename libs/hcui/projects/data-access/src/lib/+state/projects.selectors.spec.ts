@@ -4,10 +4,13 @@ import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 
 describe('Projects Selectors', () => {
   let storeState: {
-    projects: ProjectsState
+    projects: ProjectsState;
   };
 
-  const projectsArray = <any>[{name: 'Project 1'}, {name: 'Project 2'}];
+  const projectsArray = <any>[
+    { id: 'test1', name: 'Project 1' },
+    { id: 'test2', name: 'Project 2' },
+  ];
 
   beforeEach(() => {
     storeState = {
@@ -15,8 +18,8 @@ describe('Projects Selectors', () => {
         projects: projectsArray,
         projectStatus: ProjectStatus.Undefined,
         selectedProjectId: undefined,
-        connectLicenseId: ""
-      }
+        connectLicenseId: '',
+      },
     };
   });
 
@@ -26,20 +29,39 @@ describe('Projects Selectors', () => {
   });
 
   it('getProjectStatus should return the current Project status', () => {
-    storeState.projects.projectStatus = ProjectStatus.CreateProjectSuccess
+    storeState.projects.projectStatus = ProjectStatus.CreateProjectSuccess;
     const result = projectsQuery.getProjectStatus(storeState);
     expect(result).toEqual(ProjectStatus.CreateProjectSuccess);
-  });  
+  });
 
   it('getSelectedProjectId should return the selected project id', () => {
-    storeState.projects.selectedProjectId = "test";
+    storeState.projects.selectedProjectId = 'test';
     const result = projectsQuery.getSelectedProjectId(storeState);
-    expect(result).toEqual("test");
+    expect(result).toEqual('test');
   });
 
   it('getConnectLicenseId should return the current connect License Id', () => {
-    storeState.projects.connectLicenseId = "123456"
+    storeState.projects.connectLicenseId = '123456';
     const result = projectsQuery.getConnectLicenseId(storeState);
-    expect(result).toEqual("123456");
+    expect(result).toEqual('123456');
+  });
+
+  it('getSelectedProject should return the current selected project', () => {
+    storeState.projects.selectedProjectId = 'test';
+    const result = projectsQuery.getSelectedProject(storeState);
+    expect(result).toEqual(projectsArray.find((project) => project.id === 'test'));
+  });
+
+  it('getSelectedProject should return undefined if no projects are found with given id', () => {
+    storeState.projects.selectedProjectId = 'testNotFound';
+    const result = projectsQuery.getSelectedProject(storeState);
+    expect(result).toEqual(undefined);
+  });
+
+  it('getSelectedProject should return undefined if no projects are loaded', () => {
+    storeState.projects.selectedProjectId = 'test';
+    storeState.projects.projects = undefined;
+    const result = projectsQuery.getSelectedProject(storeState);
+    expect(result).toEqual(undefined);
   });
 });
