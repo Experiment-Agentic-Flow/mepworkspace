@@ -945,6 +945,7 @@
       "select": "[Select]",
       "zoomIn": "Vergrössern",
       "zoomOut": "Verkleinern",
+      "actualSize": "Tatsächliche Grösse",
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen"
