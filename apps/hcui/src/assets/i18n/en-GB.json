@@ -122,7 +122,8 @@
       "createdDate": "Created On",
       "createdBy": "Created By",
       "mechanical": "Mechanical",
-      "electrical": "Electrical"
+      "electrical": "Electrical",
+      "search": "Search"
     },
     "saveEstimateError": "Failed to save estimate",
     "deleteEstimateError": "Failed to delete estimate"
@@ -942,8 +943,10 @@
       "length": "Length",
       "currentDrawing": "Current Drawing",
       "pan": "Pan",
+      "select": "Select",
       "zoomIn": "Zoom In",
       "zoomOut": "Zoom Out",
+      "actualSize": "Actual Size",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right"
     },
@@ -1373,6 +1376,7 @@
       "workBreakdownPlaceholder": "Filter or add new tag",
       "selectPlaceholder": "Select a tag",
       "manageWorkBreakdownOption": "Manage Work Breakdowns",
+      "manageWbsExtendedOption": "Add or Remove Tags",
       "workBreakdownPlaceholderEditMode": "Select...",
       "Work Breakdown": "Work Breakdown",
       "WorkBreakdown2": "System",
