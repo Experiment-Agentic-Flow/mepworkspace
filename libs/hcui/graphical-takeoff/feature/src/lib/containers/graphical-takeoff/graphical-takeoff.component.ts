@@ -1,31 +1,18 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import {
   EstimateLineItem,
-  EstimateLineItemCreationConfig,
   WbsNode,
   TakeoffMode,
-  ContentProvider,
-  Catalog,
   CANVAS_CALLBACK,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
-import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Observable } from 'rxjs';
-import {
-  distinctUntilChanged,
-  filter,
-  take,
-  takeWhile,
-  pairwise,
-  withLatestFrom,
-  skipWhile,
-  takeUntil,
-} from 'rxjs/operators';
+import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent, CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
@@ -38,7 +25,6 @@ import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
-  TakeoffContentService,
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 
 @Component({
@@ -111,12 +97,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   sizes$ = this.stateService.sizes$;
   FAVORITES_PROVIDER_KEY = 'favorites';
   contentSearchOptions = new ContentSearchOptions();
-  isCustomizeAssemblyFeatureFlagEnabled$: Observable<boolean>;
-  isAssemblyItemSearchActive = false;
-  isAssemblyDescriptionUniqueError$ = this.stateService.isAssemblyDescriptionUniqueError$;
   isFeatureProWbsEnabled$: Observable<boolean>;
 
-  showAddTakeoffPanel$ = new BehaviorSubject(false);
+  isTakeoffItemOpen$ = new BehaviorSubject(false);
   private takeoffAddItemPanelApi;
   private takeoffAddItemPanelLineItemId: string;
 
@@ -127,12 +110,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     quantity: null,
   });
 
-  constructor(
-    public stateService: StateService,
-    private translocoService: TranslocoService,
-    private graphicalTakeoffFacade: GraphicalTakeoffFacade,
-    private takeoffContentService: TakeoffContentService
-  ) {
+  constructor(public stateService: StateService, private graphicalTakeoffFacade: GraphicalTakeoffFacade) {
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
 
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
@@ -160,7 +138,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.selectedLineItem$
       .pipe(
         takeWhile(() => this.alive),
-        filter((selectedItem) => !!selectedItem && this.takeoffMode !== TakeoffMode.ContentSearch)
+        filter(
+          (selectedItem) =>
+            !!selectedItem &&
+            !(this.takeoffMode === TakeoffMode.ContentSearch || this.takeoffMode === TakeoffMode.Favorites)
+        )
       )
       .subscribe((selectedItem) => {
         // Data coming from state should be treated as an immutable object, meaning we will have a new reference when
@@ -197,7 +179,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.annotationQuantity$
       .pipe(
         takeWhile(() => this.alive),
-        filter((quantity) => this.takeoffMode !== TakeoffMode.ContentSearch && Boolean(quantity || quantity === 0)),
+        filter(
+          (quantity) =>
+            !(this.takeoffMode === TakeoffMode.ContentSearch || this.takeoffMode === TakeoffMode.Favorites) &&
+            Boolean(quantity || quantity === 0)
+        ),
         distinctUntilChanged()
       )
       .subscribe((quantity) => {
@@ -211,79 +197,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.wbsNodes$ = this.stateService.customerWbsNodes$;
     this.selectedWbsNode$ = this.stateService.lastUsedNode$;
 
-    this.isCustomizeAssemblyFeatureFlagEnabled$ = this.stateService.isCustomizeAssemblyEnabled$;
     this.setupSaveAnnotations();
 
-    this.isSliderOpened$
-      .pipe(
-        takeWhile(() => this.alive),
-        pairwise(),
-        filter((wasOpen, isOpen) => wasOpen && !isOpen)
-      )
-      .subscribe(() => {
-        this.contentSearchOptions.api?.clearSelectedResults();
-      });
-
     this.isFeatureProWbsEnabled$ = this.stateService.isFeatureProWbsEnabled$;
-  }
-
-  onSearchReady(options) {
-    if (this.takeoffMode === TakeoffMode.ContentSearch) {
-      options.api.events.searchItemAdded$.subscribe((item) => {
-        this.takeoffContentService.prepareContentForTakeoff(item.data.id, item.providerKey);
-        this.showAddTakeoffPanel$.next(true);
-        this.closeActiveBottomPanel();
-      });
-    } else {
-      options.api.events.searchItemAdded$
-        .pipe(withLatestFrom(this.stateService.selectedEstimateId$, this.stateService.contentProviders$))
-        .subscribe(([addedItem, selectedEstimateId, contentProviders]) => {
-          const addedItemCasted = addedItem as any;
-          this.isAddTakeoffBusy = true;
-          this.stateService.toggleAddTakeoffItemSlider(true);
-          this.closeActiveBottomPanel();
-          const creationConfig: EstimateLineItemCreationConfig = {
-            itemId:
-              addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
-            estimateId: selectedEstimateId,
-            contentProvider: this.getContentProvider(addedItem, contentProviders),
-            drawingId: this.activeDrawing?.id,
-            drawingName: this.activeDrawing?.name,
-          };
-          this.stateService.createEstimateLineItem(creationConfig);
-          // Once duplicate custom assembly/item description error occured in takeoff slider. dont close the slider
-          // Navigate to estimates. Click another estimate and takeoff assembly
-          // Duplicate description error show as default.
-          // Need to reset description error on opening add takeoff slider.
-          // Will create tech debt to remove this
-          this.stateService.setIsAssemblyDescriptionUniqueError(false);
-          this.stateService.setIsLineItemDescriptionUniqueError(false);
-        });
-    }
-  }
-
-  getContentProvider(addedItem: any, contentProviders: ContentProvider[]): ContentProvider {
-    if (addedItem.providerKey === this.FAVORITES_PROVIDER_KEY) {
-      switch (addedItem.data.source) {
-        case Catalog.Assemblies:
-          return contentProviders.find((provider) => provider.providerKey === 'assemblies');
-        case Catalog.BuildingData:
-          return contentProviders.find((provider) => provider.providerKey === 'building-data');
-        case Catalog.ItemLibrary:
-          return contentProviders.find((provider) => provider.providerKey === 'item-library');
-        case Catalog.Luckins:
-          return contentProviders.find((provider) => provider.providerKey === 'luckins-uk');
-        case Catalog.LuckinsIGH:
-          return contentProviders.find((provider) => provider.providerKey === 'luckins-igh');
-        case Catalog.TopazNaElectrical:
-          return contentProviders.find(
-            (provider) =>
-              provider.providerKey === 'topaz-electrical-us' || provider.providerKey === 'topaz-electrical-ca'
-          );
-      }
-    } else {
-      return contentProviders.find((provider) => provider.providerKey === addedItem.providerKey);
-    }
   }
 
   updateAnnotationGroup({ annotationGroup, quantity }) {
@@ -314,7 +230,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.toggleManageWbsSlider(false);
     this.takeoffMode = TakeoffMode.ContentSearch;
     this.contentSearchOptions.breadcrumbsEnabled = true;
-    this.initializeContentSearch();
   }
 
   onTakeOffToolbarFavoritesTakeoff() {
@@ -322,23 +237,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.toggleManageWbsSlider(false);
     this.takeoffMode = TakeoffMode.Favorites;
     this.contentSearchOptions.breadcrumbsEnabled = false;
-    this.initializeContentSearch();
-  }
-
-  initializeContentSearch() {
-    this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
-      'takeoff.addTakeoffButton'
-    );
-
-    if (this.takeoffMode === TakeoffMode.ContentSearch) {
-      this.stateService.contentProviders$.pipe(take(1)).subscribe((providers) => {
-        this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
-      });
-    } else if (this.takeoffMode === TakeoffMode.Favorites) {
-      this.stateService.favoritesContentProviders$.pipe(take(1)).subscribe((providers) => {
-        this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
-      });
-    }
   }
 
   //When you click the custom item button on the takeoff toolbar.
@@ -419,10 +317,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.newCustomItem = this.emptyNewCustomItemObject();
         this.shouldDeselectCustomItemRow.next(true);
         break;
-      case TakeoffMode.Favorites:
-        this.stateService.toggleAddTakeoffItemSlider(false);
-        this.activeToolbarItem = ToolbarOptions.Favorites;
-        break;
       case TakeoffMode.ExistingCustomItem:
         this.stateService.toggleAddTakeoffItemSlider(false);
         this.newCustomItem = this.emptyNewCustomItemObject();
@@ -469,7 +363,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   getMeasureType(): string {
     switch (this.takeoffMode) {
       case TakeoffMode.ExistingCustomItem:
-      case TakeoffMode.Favorites:
         return this.estimateLineItem.measureType;
       case TakeoffMode.NewCustomItem:
         return this.newCustomItem.measureType;
@@ -480,9 +373,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   getItemId(): string {
     switch (this.takeoffMode) {
       case TakeoffMode.ContentSearch:
+      case TakeoffMode.Favorites:
         return this.takeoffAddItemPanelLineItemId;
       case TakeoffMode.ExistingCustomItem:
-      case TakeoffMode.Favorites:
         return this.estimateLineItem?.id;
       case TakeoffMode.NewCustomItem:
         return this.newCustomItem?.id;
@@ -492,7 +385,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   onCanvasCallback(e: { name: CANVAS_CALLBACK }) {
     switch (e.name) {
       case CANVAS_CALLBACK.endRunCallBack:
-        if (this.takeoffMode === TakeoffMode.ContentSearch) {
+        if (this.takeoffMode === TakeoffMode.ContentSearch || this.takeoffMode === TakeoffMode.Favorites) {
           this.takeoffAddItemPanelApi.commit();
         } else {
           this.endRun();
@@ -517,8 +410,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     // A recent change (HON-11170) means this function will now invoke on both an explicit cancel from the canvas and also when the run is cancelled by
     // changing the measureType or clearing the quantity. In the later case we are also starting a new run and do not want to close the panel.
     // The current workaround is to clear the quantity and leave the panel open. The panel will have to to be closed manually until this issue is resolved.
-    if (this.takeoffMode === TakeoffMode.ContentSearch) {
-      this.takeoffAddItemPanelApi?.clearItemQuantity();
+    if (this.takeoffMode === TakeoffMode.ContentSearch || this.takeoffMode === TakeoffMode.Favorites) {
+      this.takeoffAddItemPanelApi.clearItemQuantity();
       //this.takeoffAddItemPanelApi.cancel();
     } else if (this.takeoffMode === TakeoffMode.NewCustomItem) {
       this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.quantityControl.reset();
@@ -553,7 +446,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         filter((success) => !!success) // Only listen to when emits true
       )
       .subscribe((_) => {
-        if (this.takeoffMode === TakeoffMode.ContentSearch) {
+        if (this.takeoffMode === TakeoffMode.ContentSearch || this.takeoffMode === TakeoffMode.Favorites) {
           // New takeoff feature component
           this.stateService.cancelCurrentTakeoff();
           this.openBottomPanel();
@@ -564,13 +457,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.isCustomItemSpinnerVisible = false;
 
           switch (this.takeoffMode) {
-            case TakeoffMode.Favorites:
-              this.activeToolbarItem = ToolbarOptions.Favorites;
-              this.estimateLineItem = <any>{};
-              this.isAddTakeoffBusy = false;
-              this.stateService.toggleAddTakeoffItemSlider(false);
-              this.formCancelled = true;
-              break;
             case TakeoffMode.NewCustomItem: //If you submitted from within the custom item mode, then re-init the takeoff for new custom item
               this.formSubmitted = false;
               this.newCustomItem = this.emptyNewCustomItemObject();
@@ -590,7 +476,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.graphicalTakeoffFacade.saveAnnotationsFailure$
       .pipe(
         takeWhile((x) => this.alive),
-        filter((success) => !!success && this.takeoffMode !== TakeoffMode.ContentSearch) // Only listen to when emits true
+        filter(
+          (success) =>
+            !!success && !(this.takeoffMode === TakeoffMode.ContentSearch || this.takeoffMode === TakeoffMode.Favorites)
+        ) // Only listen to when emits true
       )
       .subscribe((_) => {
         this.isAddTakeoffBusy = false;
@@ -688,7 +577,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.shouldDeselectCustomItemRow.next(true);
   }
 
-  //Only when you click the Commit button inside the assembly takeoff form
   handleEstimateLineItemFormSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     if (this.currentAnnotation?.annotations.length > 0) {
       eventObject.estimateItem.annotationGroupId = this.currentAnnotation.id;
@@ -762,51 +650,37 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
-    this.stateService.updateAssemblyItem(assemblyItem);
-  }
-
-  onAddAssemblyItemClicked() {
-    this.isAssemblyItemSearchActive = true;
-  }
-
-  closeAssemblyItemSearch() {
-    this.isAssemblyItemSearchActive = false;
-  }
-
-  onDeleteAssemblyItemClicked(assemblyItem: EstimateLineItem) {
-    this.stateService.deleteAssemblyItem(assemblyItem);
-  }
-
   //This getter needs to remove when new takeoff feature component fully replaced
   get takeoffModeEnum() {
     return TakeoffMode;
   }
 
-  onTakeoffAddItemOpenChange(isOpen) {
+  onTakeoffItemOpenChange(isOpen) {
     if (!isOpen) {
-      this.contentSearchOptions.api?.clearSelectedResults();
+      this.takeoffAddItemPanelLineItemId = undefined;
     }
-    this.showAddTakeoffPanel$.next(isOpen);
+
+    this.isTakeoffItemOpen$.next(isOpen);
   }
 
-  onTakeoffAddItemCommitted() {
+  onTakeoffItemCommitted() {
     this.graphicalTakeoffFacade.saveAnnotations();
   }
 
-  onTakeoffAddItemCancelled() {
+  onTakeoffItemCancelled() {
     this.stateService.cancelCurrentTakeoff();
     this.openBottomPanel();
   }
 
-  onTakeoffAddItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
+  onTakeoffItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
     this.takeoffAddItemPanelLineItemId = e.estimateLineItem.id;
     this.takeoffAddItemPanelApi = e.api;
+    this.closeActiveBottomPanel();
     this.createAnnotationGroup(e.estimateLineItem.id, e.estimateLineItem.measureType);
 
     this.annotationQuantity$
       .pipe(
-        takeUntil(this.showAddTakeoffPanel$.pipe(filter((isOpen) => !isOpen))),
+        takeUntil(this.isTakeoffItemOpen$.pipe(filter((isOpen) => !isOpen))),
         skipWhile((quantity) => !quantity)
       )
       .subscribe((quantity) => {
@@ -814,11 +688,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
   }
 
-  onTakeoffAddItemMeasureTypeChanged(e: TakeoffAddItemMeasureTypeEventArgs) {
+  onTakeoffItemMeasureTypeChanged(e: TakeoffAddItemMeasureTypeEventArgs) {
     this.createAnnotationGroup(e.estimateLineItem.id, e.measureType);
   }
 
-  onTakeoffAddItemQuantityCleared(e: TakeoffAddItemQuantityClearedEventArgs) {
+  onTakeoffItemQuantityCleared(e: TakeoffAddItemQuantityClearedEventArgs) {
     this.stateService.resetCurrentTakeoff();
     setTimeout(() => {
       this.createAnnotationGroup(e.estimateLineItem.id, e.estimateLineItem.measureType);
@@ -833,6 +707,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     switch (this.takeoffMode) {
       case TakeoffMode.ContentSearch:
         this.activeToolbarItem = ToolbarOptions.Search;
+        break;
+      case TakeoffMode.Favorites:
+        this.activeToolbarItem = ToolbarOptions.Favorites;
         break;
     }
   }
@@ -850,7 +727,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   get annotationGroupId() {
-    if (this.currentAnnotation?.annotations.length > 0) {
+    if (this.currentAnnotation?.annotations?.length > 0) {
       return this.currentAnnotation.id;
     }
 

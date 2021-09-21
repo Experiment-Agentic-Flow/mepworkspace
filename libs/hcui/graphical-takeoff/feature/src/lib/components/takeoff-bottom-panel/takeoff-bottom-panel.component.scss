@@ -1,31 +1,32 @@
-#contentSearchContainer {
-    height: 100%;
-}
-
 :host ::ng-deep #graphical-takeoff-bottom-panel-search > #sidePanel > .panel-content {
-    height: 100%;
+  height: 100%;
 }
 
 :host ::ng-deep #searchPanelView {
-    padding: 8px;
+  padding: 8px;
 }
 
 #auditTrailContainer {
-    height: 100%;
+  height: 100%;
 }
 
-#customItemGridContainer{
-    height: 100%;
+#customItemGridContainer {
+  height: 100%;
 }
 
 .hidden {
-    display: none;
+  display: none;
 }
 
-::ng-deep .takeoff-audit-trail-container{
-    height:100% !important;
+::ng-deep .takeoff-audit-trail-container {
+  height: 100% !important;
 }
 
-#favoritesTakeoffContainer{
-    height: 100%;
+#contentSearchContainer,
+#favoritesTakeoffContainer {
+  height: 100%;
+
+  :host ::ng-deep {
+      
+  }
 }
