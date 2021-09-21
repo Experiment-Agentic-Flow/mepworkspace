@@ -23,27 +23,20 @@ export class HttpinterceptService implements HttpInterceptor {
   }
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    let finalRequest;
+    let finalRequest = request;
+    const skipIntercept = request.headers?.has('skipIntercept');
+    const currentLang = this.translocoService.getActiveLang();
+    const authToken = `Bearer ${this.token}`;
 
-    if (request.url.indexOf('dev-topaz.mepdevelopment.net/distributors') >= 0) {
-      // Replace with URL to Angular In-memory Web API - remove once real endpoint is available
-      finalRequest = request.clone({ url: 'api/distributors/' });
-    } else {
-      finalRequest = request;
-      const skipIntercept = request.headers?.has('skipIntercept');
-      const currentLang = this.translocoService.getActiveLang();
-      const authToken = `Bearer ${this.token}`;
-
-      if (skipIntercept) {
-        finalRequest = request.clone({ headers: request.headers.delete('skipIntercept', 'true') });
-      } else if (this.token) {
-        finalRequest = request.clone({
-          setHeaders: {
-            Authorization: authToken,
-            'Accept-Language': currentLang,
-          },
-        });
-      }
+    if (skipIntercept) {
+      finalRequest = request.clone({ headers: request.headers.delete('skipIntercept', 'true') });
+    } else if (this.token) {
+      finalRequest = request.clone({
+        setHeaders: {
+          Authorization: authToken,
+          'Accept-Language': currentLang,
+        },
+      });
     }
 
     return next.handle(finalRequest).pipe(

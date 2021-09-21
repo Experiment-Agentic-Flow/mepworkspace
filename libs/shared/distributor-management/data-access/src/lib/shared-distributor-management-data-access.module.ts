@@ -3,6 +3,11 @@ import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 
+import { HTTP_INTERCEPTORS } from '@angular/common/http';
+import { MockDataInterceptService } from './services/mock-data-interceptor.service';
+import { HttpClientInMemoryWebApiModule } from 'angular-in-memory-web-api';
+import { MockDataService } from './services/mock-data.service';
+
 import * as fromDistributorManagement from './+state/distributor-management.reducer';
 import { DistributorManagementEffects } from './+state/distributor-management.effects';
 import { DistributorManagementFacade } from './+state/distributor-management.facade';
@@ -16,14 +21,27 @@ import { DistributorManagementConfig } from './config/distributorManagementConfi
       fromDistributorManagement.distributorManagementReducer
     ),
     EffectsModule.forFeature([DistributorManagementEffects]),
+    HttpClientInMemoryWebApiModule.forFeature(MockDataService, {
+      passThruUnknownUrl: true,
+      delay: 0,
+    }),
   ],
-  providers: [DistributorManagementFacade],
+  providers: [
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: MockDataInterceptService,
+      multi: true,
+    },
+    DistributorManagementFacade,
+  ],
 })
 export class SharedDistributorManagementDataAccessModule {
-  static forRoot(config: DistributorManagementConfig): ModuleWithProviders<SharedDistributorManagementDataAccessModule> {
+  static forRoot(
+    config: DistributorManagementConfig
+  ): ModuleWithProviders<SharedDistributorManagementDataAccessModule> {
     return {
       ngModule: SharedDistributorManagementDataAccessModule,
-      providers: [{ provide: DistributorManagementConfig, useValue: config }]
+      providers: [{ provide: DistributorManagementConfig, useValue: config }],
     };
   }
 }
