@@ -5,7 +5,6 @@
         "distributorId": "234235",
         "distributorName": "AMP",
         "distributorAddress": "206 Tanglewood Rd., Jamestown, NY 14701",
-        "industry": "Electrical",
         "statusChangeDate": "03/11/2021 06:29pm",
         "status": "approved",
         "zipCodeDistances": [
@@ -27,7 +26,6 @@
         "distributorId": "23798",
         "distributorName": "Associated of Los Angeles",
         "distributorAddress": "68 Edgefield St., Danville, VA 24540",
-        "industry": "Mechanical",
         "statusChangeDate": "04/11/2021 06:29pm",
         "status": "submitted",
         "zipCodeDistances": [
@@ -49,7 +47,6 @@
         "distributorId": "345345",
         "distributorName": "Average Market Price - Canada",
         "distributorAddress": "9979 E. Newbridge St., West Fargo, ND 58078",
-        "industry": "Plumbing",
         "statusChangeDate": "04/11/2021 06:29pm",
         "status": "rejected",
         "zipCodeDistances": [

@@ -35,7 +35,7 @@ export class DistributorsGridComponent implements OnInit {
   private setupGridOptions(): MEPGridOptions {
     const options = this.gridConfig.getGridOptions();
     options.editing.allowUpdating = false;
-    options.noDataText = 'No data found.'; //!MW!: Need translation
+    options.noDataText = 'No data found.'; // Needs translation!!!
     return options;
   }
 }

@@ -28,7 +28,7 @@ export class DistributorManagementEffects {
             DistributorManagementActions.loadMyDistributorsSuccess({ payload: myDistributors })
           ),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('distributorManangement.failedLoadMyDistributors')); //!MW!: Need translation
+            this.toastService.error(this.translocoService.translate('distributorManangement.failedLoadMyDistributors')); // Needs translation!!!
             return of(DistributorManagementActions.loadMyDistributorsFailure());
           })
         )
