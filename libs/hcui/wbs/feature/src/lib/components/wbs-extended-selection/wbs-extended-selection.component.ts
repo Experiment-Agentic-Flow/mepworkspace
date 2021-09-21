@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
@@ -16,6 +16,9 @@ import { WbsNode } from '@hcworkspace/data-models/estimate-models';
   providers: [WbsSelectionGridColumnDefinition],
 })
 export class WbsExtendedSelectionComponent implements OnInit {
+  @Input() items: WbsNode[];
+  @Input() isEditMode = false;
+
   @Output() onManageWbsOptionClicked = new EventEmitter();
 
   gridOptions: MEPGridOptions = createGridOptions({
@@ -68,10 +71,14 @@ export class WbsExtendedSelectionComponent implements OnInit {
       this.activeWbsNodes = cloneDeep(customerWbsNodes);
     });
 
+    let itemsToDisplay = this.activeWbsNodes;
+    if (this.items) {
+      itemsToDisplay = this.items;
+    }
     this.dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
-        data: [...this.activeWbsNodes],
+        data: [...itemsToDisplay],
       }),
     });
     this.gridOptions.dataSource = this.dataSource;
