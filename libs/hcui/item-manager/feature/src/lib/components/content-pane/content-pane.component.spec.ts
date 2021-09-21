@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed, tick, fakeAsync } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContentPaneComponent } from './content-pane.component';
 
@@ -6,7 +6,7 @@ describe('ContentPaneComponent', () => {
   let component: ContentPaneComponent;
   let fixture: ComponentFixture<ContentPaneComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports:[TranslocoTestingModule],
       declarations: [ ContentPaneComponent ],

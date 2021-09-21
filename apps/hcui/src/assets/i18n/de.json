@@ -714,7 +714,8 @@
       "sendToBack": "Nach hinten senden",
       "lock": "Sperren",
       "unlock": "Entriegeln",
-      "addToRun": "Zum Ausführen hinzufügen"
+      "addToRun": "Zum Ausführen hinzufügen",
+      "undoInRun": "Rückgängig machen"
     },
     "drawingScale": {
       "noScale": "Kein Masstab",
@@ -940,6 +941,7 @@
       "length": "Länge",
       "currentDrawing": "Aktuelle Zeichnung",
       "pan": "Schwenken",
+      "select": "[Select]",
       "zoomIn": "Vergrössern",
       "zoomOut": "Verkleinern",
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",

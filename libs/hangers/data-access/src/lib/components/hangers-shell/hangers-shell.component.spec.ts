@@ -2,14 +2,14 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HangersShellComponent } from './hangers-shell.component';
 
 describe('HangersShellComponent', () => {
   let component: HangersShellComponent;
   let fixture: ComponentFixture<HangersShellComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [HangersShellComponent]
     }).compileComponents();

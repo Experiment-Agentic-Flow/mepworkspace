@@ -1,4 +1,4 @@
-import { async, TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
+import { waitForAsync, TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 import { getValue, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
