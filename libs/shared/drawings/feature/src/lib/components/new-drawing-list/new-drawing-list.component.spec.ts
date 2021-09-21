@@ -299,8 +299,8 @@ describe('NewDrawingListComponent', () => {
 
       expect(emissions).toEqual([
         [
-          { id: 'drawing-id-1', scaleId : scaleId, isConverting: false, isDigitalDrawing: true, scaleId: 'en.drawingsFeature.newDrawingList.noScaleSelected', hasAnnotations: true },
-          { id: 'drawing-id-2', scaleId : scaleId, isConverting: true, isDigitalDrawing: true, scaleId: 'en.drawingsFeature.newDrawingList.noScaleSelected', hasAnnotations: true }
+          { id: 'drawing-id-1', scaleId : scaleId, isConverting: false, isDigitalDrawing: true},
+          { id: 'drawing-id-2', scaleId : scaleId, isConverting: true, isDigitalDrawing: true}
         ]
       ]);
     });
