@@ -26,7 +26,6 @@ export interface DrawingsState {
   pendingConversions: UploadRequestResponse[];
   conversionResults: ConversionResult[];
   selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
-  drawingsWithAnnotations: string[];
 }
 
 export const initialState: DrawingsState = {
@@ -42,7 +41,6 @@ export const initialState: DrawingsState = {
   pendingConversions: [],
   conversionResults: [],
   selectedDrawingIds: [],
-  drawingsWithAnnotations: [],
   busy: false
 };
 
@@ -284,9 +282,16 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.GetDrawingsWithAnnotationsSuccess: {
+      const changes = action.payload.map( drawingId => {
+        return {
+          key: drawingId,
+          changes: [{ property: <keyof Drawing>'hasAnnotations', value: true}]
+        }
+      });
+
       state = {
         ...state,
-        drawingsWithAnnotations: action.payload
+        drawingsList: setProperties(state.drawingsList, changes),
       };
       break;
     }

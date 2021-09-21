@@ -1,6 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import {Observable, combineLatest, BehaviorSubject} from 'rxjs';
-import {of} from 'rxjs/internal/observable/of';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -63,13 +62,6 @@ export class NewDrawingListComponent implements OnInit {
       });
       this.drawings = allDrawings;
       this.gridOptions = { ...this.gridOptions, dataSource: this.drawings};
-    });
-
-    this.drawingsFacade.drawingsWithAnnotations$.pipe(takeWhile(() => this.alive)).subscribe((drawingIds) => {
-      const allDrawings = this.gridOptions.dataSource as Drawing[];
-      allDrawings.forEach((drawing) => {
-          drawing.hasAnnotations = drawingIds?.includes(drawing.id);
-      });
     });
 
     this.scalesService.scales$.subscribe(scaleData => {
