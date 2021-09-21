@@ -1,7 +1,8 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDropDownBoxComponent, DxDropDownBoxModule } from 'devextreme-angular';
 import { EMPTY, of } from 'rxjs';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
@@ -23,41 +24,49 @@ describe('WbsExtendedSelectionComponent', () => {
     },
   };
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxDropDownBoxModule],
-      providers: [
-        WbsSelectionGridColumnDefinition,
-        {
-          provide: WbsFacade,
-          useFactory: () => wbsFacadeStub,
-        },
-        { provide: WbsStateService, useFactory: () => wbsStateService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ],
-    }).compileComponents();
-  });
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), DxDropDownBoxModule],
+        providers: [
+          WbsSelectionGridColumnDefinition,
+          {
+            provide: WbsFacade,
+            useFactory: () => wbsFacadeStub,
+          },
+          { provide: WbsStateService, useFactory: () => wbsStateService },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        ],
+      }).compileComponents();
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(WbsExtendedSelectionComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+      fixture = TestBed.createComponent(WbsExtendedSelectionComponent);
+      component = fixture.componentInstance;
+    })
+  );
 
   it('should create', () => {
+    fixture.detectChanges();
     expect(component).toBeTruthy();
   });
 
   describe('onManageWbsClicked', () => {
     it('should emit onManageWbsOptionClicked', () => {
+      fixture.detectChanges();
       spyOn(component.onManageWbsOptionClicked, 'emit');
       component.onManageWbsClicked();
       expect(component.onManageWbsOptionClicked.emit).toHaveBeenCalledWith();
+    });
+
+    it('should close the dropdown', () => {
+      fixture.detectChanges();
+      component.onManageWbsClicked();
+      expect(component.isDropDownOpened).toEqual(false);
     });
   });
 
   describe('set grid configuration', () => {
     it('should set specific configuration to the grid', () => {
+      fixture.detectChanges();
       const updateDataSourceSpy = spyOn(component, 'updateDataSource');
       component.dataSource = <any>{};
 
@@ -90,6 +99,7 @@ describe('WbsExtendedSelectionComponent', () => {
   });
 
   it('should remove all padding from the dropdown', () => {
+    fixture.detectChanges();
     const dropdown = fixture.debugElement.query(By.directive(DxDropDownBoxComponent))
       .componentInstance as DxDropDownBoxComponent;
     const contentElement = {
@@ -103,5 +113,64 @@ describe('WbsExtendedSelectionComponent', () => {
 
     expect(contentElement.style.padding).toEqual('0');
     expect(contentElement.parentElement.style.padding).toEqual(0);
+  });
+
+  it('should close the dropdown on "Add or Remove Tags" click', () => {
+    const onManageWbsClickedSpy = spyOn(component, 'onManageWbsClicked').and.callThrough();
+    fixture.detectChanges();
+    const selectedElement = fixture.debugElement.query(By.css('#manageWbsButton')).nativeElement;
+
+    expect(selectedElement).toBeDefined();
+
+    selectedElement.click();
+
+    expect(component.isDropDownOpened).toEqual(false);
+    expect(onManageWbsClickedSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('onDropDownBoxOpened() should open the dropdown', () => {
+    const contentElement = {
+      style: { padding: undefined },
+      parentElement: {
+        style: { padding: undefined },
+      },
+    };
+    const event = { component: { content: () => contentElement } };
+
+    component.onDropDownBoxOpened(event);
+
+    expect(component.isDropDownOpened).toEqual(true);
+  });
+
+  it('the placeholder for manage work breakdown button should be translated', () => {
+    let expectedPlaceholder = 'en.workBreakdownStructure.workBreakdownSelection.manageWbsExtendedOption';
+
+    fixture.detectChanges();
+
+    const selectedElement = fixture.debugElement.query(By.css('#manageWbsButton')).nativeElement;
+    const actualPlaceholder = selectedElement.innerText;
+
+    // this is needed because when we take the div text from html, it will come with an extra space at the beginning of the text and with an extra space at the end of the text
+    expectedPlaceholder = ' ' + expectedPlaceholder + ' ';
+
+    expect(actualPlaceholder).toEqual(expectedPlaceholder);
+  });
+
+  it('the header name should be translated', () => {
+    const expectedHeader = 'en.workBreakdownStructure.workBreakdownSelection.workBreakdownSection';
+
+    fixture.detectChanges();
+
+    const selectedElement = fixture.debugElement.query(By.css('.wbs-title')).nativeElement;
+    const actualheader = selectedElement.innerText;
+
+    expect(actualheader).toEqual(expectedHeader);
+  });
+
+  it('The add icon should be visible', () => {
+    fixture.detectChanges();
+    const selectedElement = fixture.debugElement.query(By.css('.ticons-add_circle_outline')).nativeElement;
+
+    expect(selectedElement).toBeDefined();
   });
 });
