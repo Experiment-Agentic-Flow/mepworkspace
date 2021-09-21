@@ -24,7 +24,7 @@ import {
 
 import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/utils-common';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { CatalogTranslated, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
@@ -62,6 +62,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   @Input() dataSource: DataSource;
   @Input() hasGraphicalTakeoff: boolean;
+  @Input() deselectRow: Observable<boolean>;
 
   @Output() removeRow = new EventEmitter<any>();
   @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
@@ -221,6 +222,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     });
     this.stateService.featureLineItemAttachments$.pipe(take(1)).subscribe((enabled) => {
       this.isLineItemAttachmentsEnabled = enabled;
+    });
+    this.deselectRow?.pipe(takeWhile(() => this.isAlive)).subscribe((deselectRow) => {
+      if (deselectRow) {
+        this.mepGrid.dxGrid?.instance.deselectAll();
+      }
     });
     this.prepareGridToolBar();
   }
