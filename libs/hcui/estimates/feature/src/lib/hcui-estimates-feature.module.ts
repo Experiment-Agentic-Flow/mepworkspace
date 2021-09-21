@@ -62,7 +62,7 @@ export const estimatesRoutes: Route[] = [
     },
     data: {
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
-      menuType: MenuType.Home,
+      menuType: MenuType.Projects,
     },
     canActivate: [FeatureFlagGuard],
     canActivateChild: [FeatureFlagGuard],
