@@ -143,6 +143,8 @@ export const estimateTakeoffRoutes: Route[] = [
     CustomItemGridComponent,
     TakeoffAssemblyItemSearchComponent,
     TakeoffAddItemComponent,
+    FavoritesTakeoffComponent,
+    TakeoffSearchComponent
   ],
 })
 export class HcuiEstimateTakeoffFeatureModule {
