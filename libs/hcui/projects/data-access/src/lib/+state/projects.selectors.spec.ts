@@ -1,5 +1,6 @@
-import { projectsQuery, ProjectStatus } from './projects.selectors';
+import { projectsQuery } from './projects.selectors';
 import { ProjectsState } from './projects.reducer';
+import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 
 describe('Projects Selectors', () => {
   let storeState: {

@@ -30,6 +30,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
 
   dataSource: DataSource;
   activeWbsNodes: WbsNode[];
+  isDropDownOpened = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -81,9 +82,11 @@ export class WbsExtendedSelectionComponent implements OnInit {
     const contentElement = e.component.content();
     contentElement.style.padding = '0';
     contentElement.parentElement.style.padding = 0;
+    this.isDropDownOpened = true;
   }
 
   onManageWbsClicked() {
+    this.isDropDownOpened = false;
     this.onManageWbsOptionClicked.emit();
   }
 }
