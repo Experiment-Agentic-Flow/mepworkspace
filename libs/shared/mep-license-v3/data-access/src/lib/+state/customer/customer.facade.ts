@@ -5,13 +5,12 @@ import { select, Store, Action } from '@ngrx/store';
 
 import * as fromCustomer from './customer.reducer';
 import * as CustomerActions from './customer.actions';
-import * as CustomerSelectors from './customer.selectors';
+import { customerQuery } from './customer.selectors';
 
 @Injectable()
 export class CustomerFacade {
-  loaded$ = this.store.pipe(select(CustomerSelectors.getCustomerLoaded));
-  allCustomer$ = this.store.pipe(select(CustomerSelectors.getAllCustomer));
-  selectedCustomer$ = this.store.pipe(select(CustomerSelectors.getSelected));
+  loaded$ = this.store.pipe(select(customerQuery.getLoaded));
+  allCustomer$ = this.store.pipe(select(customerQuery.getAllCustomer));
 
   constructor(private store: Store<fromCustomer.CustomerPartialState>) {}
 
