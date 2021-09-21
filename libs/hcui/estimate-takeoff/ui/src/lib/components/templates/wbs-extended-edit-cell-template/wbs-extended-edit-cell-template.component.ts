@@ -12,8 +12,6 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
   extensionMethods: MEPExtensionMethods;
   isGroupingApplied: boolean;
   isAlive = true;
-  activeNodes: WbsNode[];
-  deletedWbsNodes: WbsNode[]; //needed?
 
   constructor() {
     super();
@@ -26,10 +24,7 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
   ngOnInit(): void {}
 
   loadItems(cell: { column: any; data?: any; component?: dxDataGrid }) {
-    const { wbsNodes, deletedWbsNodes } = super.loadCellLookupData(cell);
-    this.activeNodes = wbsNodes;
-    this.deletedWbsNodes = deletedWbsNodes;
-
-    return this.activeNodes;
+    const categoryActiveNodes = super.loadCellLookupData(cell);
+    return categoryActiveNodes;
   }
 }

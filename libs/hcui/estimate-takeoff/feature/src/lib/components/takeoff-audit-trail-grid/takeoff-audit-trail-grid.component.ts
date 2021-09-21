@@ -319,23 +319,21 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.isAlive = false;
   }
 
-  loadCellLookupData = (cell) => {
+  loadCellLookupData = (cell: { column: { dataField: string; }; }) => {
     let treeCategoryInfo: WorkBreakdownTree = this.estimateWbsTrees.find(
       (t) => t.name === this.formatWbsDatafield(cell.column.dataField)
     );
-    let activefilteredNodes = this.wbsNodes.filter((n) => n.treeId === treeCategoryInfo.id);
-    let deletedFilteredNodes = this.deletedWbsNodes.filter((n) => n.treeId === treeCategoryInfo.id);
+    let activeCategoryNodes = this.wbsNodes.filter((n) => n.treeId === treeCategoryInfo.id);
 
     switch (cell.column.dataField) {
       case 'workBreakdown1':
-        //todo: fflag?
         treeCategoryInfo = this.estimateWbsTrees['Work Breakdown'];
-        activefilteredNodes = this.wbsNodes.filter((n) => n.treeId === treeCategoryInfo.id);
-        deletedFilteredNodes = this.deletedWbsNodes.filter((n) => n.treeId === treeCategoryInfo.id);
+        activeCategoryNodes = this.wbsNodes.filter((n) => n.treeId === treeCategoryInfo.id);
+        const deletedCategoryNodes = this.deletedWbsNodes.filter((n) => n.treeId === treeCategoryInfo.id);
 
-        return { wbsNodes: this.wbsNodes, deletedWbsNodes: deletedFilteredNodes };
+        return { wbsNodes: activeCategoryNodes, deletedWbsNodes: deletedCategoryNodes };
       default:
-        return { wbsNodes: activefilteredNodes, deletedWbsNodes: deletedFilteredNodes };
+        return activeCategoryNodes;
     }
   };
 
