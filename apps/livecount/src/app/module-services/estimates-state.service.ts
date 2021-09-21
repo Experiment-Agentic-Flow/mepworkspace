@@ -29,6 +29,7 @@ export class EstimatesStateService extends StateService {
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   estimateWbsReferenceTrees$?: Observable<WbsReferenceData[]>;
   selectedProjectId$: Observable<string>;
+  allUserProjects$: Observable<any>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
 
   constructor(
