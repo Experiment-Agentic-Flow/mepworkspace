@@ -80,6 +80,8 @@
       "MetricScale": "Metrisch (Zentimeter, Meter)",
       "UsScale": "Imperial (Fuss, Zoll)"
     },
+    "mcaaLaborTranslationKey":"MCAA Arbeit",
+    "trimbleLaborTranslationKey":"Trimble Arbeit",
     "nameRequired": "Name ist erforderlich",
     "createEstimateButton": "Offerte erstellen",
     "saveEstimateButton": "Offerte speichern",
@@ -1748,7 +1750,7 @@
     "subContractors": "Subunternehmer",
     "finalPricing": "Endgültige Preisgestaltung",
     "myContent": "Meine Kataloge",
-    "myDistributors": "[My Distributors]",
+    "myDistributors": "Meine Lieferanten",
     "contacts": "Kontakte",
     "sites": "Standorte",
     "attachments": "Anhänge",
