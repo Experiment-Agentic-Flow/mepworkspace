@@ -9,6 +9,7 @@ import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordi
 
 describe('Perform ADD TO RUN for existing Manual Count Annotation and verify properties', () => {
   const _stateHandler = new StateHandler();
+  const _annotationHelper = new AnnotationHelper();
   const drawingId = _stateHandler.GetDrawingPropertyValue('id', 1);
   const groupId = _stateHandler.GetAnnotationPropertyValue('groupId', 0, 0);
   const existingPointId = _stateHandler.GetAnnotationPropertyValue('id', 0, 0);
@@ -17,13 +18,10 @@ describe('Perform ADD TO RUN for existing Manual Count Annotation and verify pro
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
+    const xArray = [CoordinatesResources.XCoord85];
+    const yArray = [CoordinatesResources.YCoord85];
     await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
-    await new AnnotationDrawHelper().DrawAnyBasicAnnotation(
-      'manualCount',
-      'click',
-      CoordinatesResources.XCoord85,
-      CoordinatesResources.YCoord85
-    );
+    await new AnnotationDrawHelper().DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray);
     await browser.sleep(500);
   });
 
@@ -37,7 +35,8 @@ describe('Perform ADD TO RUN for existing Manual Count Annotation and verify pro
       const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85];
 
       await new ContextMenuHelper().LaunchContextMenuAtLocationClickMenuOption(85, 85, 'addToRun');
-      await new AnnotationHelper().moveMouseToXYCoordsLeftClick(xArray, yArray);
+      await _annotationHelper.moveMouseToXYCoordsLeftClick(xArray, yArray);
+      await _annotationHelper.endRun();
       await browser.sleep(500);
     });
 
