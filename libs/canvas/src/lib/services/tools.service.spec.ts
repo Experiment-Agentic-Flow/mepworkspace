@@ -212,7 +212,13 @@ describe('ToolsService', () => {
     it('should return all navigation tools', () => {
       const tools = TestBed.inject(ToolsService).getNavigationTools();
 
-      expect(tools).toEqual([toolsProvider.select, toolsProvider.pan, toolsProvider.zoomIn, toolsProvider.zoomOut]);
+      expect(tools).toEqual([
+        toolsProvider.select,
+        toolsProvider.pan,
+        toolsProvider.zoomIn,
+        toolsProvider.zoomOut,
+        toolsProvider.actualSize,
+      ]);
     });
   });
 
@@ -318,17 +324,6 @@ describe('ToolsService', () => {
       });
     });
 
-    it('should NOT return connectedLine tool if NOT enabled', () => {
-      stateService.enableLengthTool$ = of(false);
-
-      const tool = TestBed.inject(ToolsService).getAdditionTool({
-        groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
-        groupId: 'gid',
-      });
-
-      expect(tool).toBeFalsy();
-    });
-
     it('should return pointGroup tool if enabled', () => {
       stateService.enableManualCountTool$ = of(true);
 
@@ -345,17 +340,6 @@ describe('ToolsService', () => {
           groupId: 'gid',
         },
       });
-    });
-
-    it('should NOT return pointGroup tool if NOT enabled', () => {
-      stateService.enableManualCountTool$ = of(false);
-
-      const tool = TestBed.inject(ToolsService).getAdditionTool({
-        groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
-        groupId: 'gid',
-      });
-
-      expect(tool).toBeFalsy();
     });
   });
 });

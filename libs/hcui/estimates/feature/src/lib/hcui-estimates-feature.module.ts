@@ -41,9 +41,8 @@ import { EstimateGridComponent } from './components/estimate-grid/estimate-grid.
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ManageEstimateComponent } from './components/manage-estimate/manage-estimate.component';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { IndustryCellTemplateComponent } from './components/estimate-grid/templates/industry-cell-template.component';
-import { StatusCellTemplateComponent } from './components/estimate-grid/templates/status-cell-template.component';
 import { MenuType } from '@hcworkspace/data-models/estimate-models';
+import { EstimatesProjectGuard } from './services/estimates-project.guard';
 
 export const estimatesRoutes: Route[] = [
   {
@@ -64,10 +63,10 @@ export const estimatesRoutes: Route[] = [
     },
     data: {
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
-      menuType: MenuType.Home,
+      menuType: MenuType.Projects,
     },
-    canActivate: [FeatureFlagGuard],
-    canActivateChild: [FeatureFlagGuard]
+    canActivate: [FeatureFlagGuard, EstimatesProjectGuard],
+    canActivateChild: [FeatureFlagGuard],
   },
 ];
 
@@ -99,7 +98,7 @@ export const estimatesRoutes: Route[] = [
     HcuiSharedUiModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
-    FlexLayoutModule
+    FlexLayoutModule,
   ],
   declarations: [
     EstimatesComponent,
@@ -112,9 +111,7 @@ export const estimatesRoutes: Route[] = [
     DupestimateComponent,
     ManageEstimateComponent,
     EstimateGridComponent,
-    IndustryCellTemplateComponent,
-    StatusCellTemplateComponent,
   ],
-  providers: [EstimatesResolverService, UserResolverService],
+  providers: [EstimatesResolverService, UserResolverService, EstimatesProjectGuard],
 })
 export class HcuiEstimatesFeatureModule {}

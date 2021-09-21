@@ -18,6 +18,7 @@ import Selector from './core/selector';
 import Utilities from './core/utilities';
 import CursorEventsHandler from './events/cursor-events.handler';
 import ObjectEvents from './events/object';
+import { PositionSettings } from './extensions/fabric.extensions.annotation-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import CrosshairMode from './modes/crosshair';
 import PanMode from './modes/pan';
@@ -41,28 +42,13 @@ import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationToolsHandler } from './tools/tools.handler';
-import { Canvas } from 'fabric/fabric-impl';
+import { fabric } from 'fabric';
+import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
 import { PolygonWorkspaceTool } from './tools/polygon-workspace';
 import { Injectable } from '@angular/core';
 import { CursorEventsProcessor } from './events/cursor-events.processor';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import { ActiveCanvasService } from './+state/active.canvas.service';
-
-/** Core Annotation Manager functions including "public" API
- *  DOES WAY TOO MUCH!!!
- *  CORE API IS HERE and all the tool and mode bindings
- * Angular interacts with this file directly to control the canvas
- *  Over the years we've just dumped everything in here and it's in need of a major refactor
- *
- * Call Init with a canvas html element reference to instantiate
- * loads annotations
- * Sets background images
- * cooks dinner
- * walks the dog
- * you could probably fly to the moon with the functions in here
- * this file is scary
- *
- */
 
 @Injectable({
   providedIn: 'root',
@@ -243,6 +229,7 @@ export class CanvasManager {
       defaultCursor: 'default',
       centeredRotation: true,
       fireRightClick: true,
+      fireMiddleClick: true,
     };
 
     ActiveCanvas.canvas = new fabric.AnnotationCanvas(options.canvasId, canvasOptions);
@@ -334,7 +321,6 @@ export class CanvasManager {
     CrosshairMode.bindCrosshairMode();
 
     Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.hover);
-    ActiveCanvas.canvas.fireMiddleClick = true;
     this.endRun(false);
 
     return true;
@@ -495,7 +481,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  forEachCanvas(func) {
+  forEachCanvas(func: (canvas: AnnotationCanvas) => void) {
     func(ActiveCanvas.canvas);
     func(ActiveCanvas.foregroundCanvas);
   }
@@ -1230,32 +1216,25 @@ export class CanvasManager {
     });
   }
 
-  setPosition(settings: any) {
-    if (settings.scale !== ActiveCanvas.canvasSettings.scale || !settings.loaded)
-      this.forEachCanvas((canvas) => {
-        canvas.setZoom(settings.scale);
-      });
-
-    var delta = new fabric.Point(-settings.x, -settings.y);
-    this.forEachCanvas((canvas) => {
-      canvas.absolutePan(delta);
-    });
-
-    ActiveCanvas.canvasSettings = {
-      width: settings.width,
-      height: settings.height,
-      scale: settings.scale,
-      x: settings.x,
-      y: settings.y,
-      xr: settings.xr,
-      yr: settings.yr,
+  setActualSize() {
+    const position: PositionSettings = {
+      scale: 1,
+      x: 0,
+      y: 0,
     };
 
-    ActiveCanvas.canvas.requestRenderAll();
+    const image = ActiveCanvas.canvas.backgroundImage as fabric.Image;
+    if (image) {
+      position.x = image.width / 2 - image.left;
+      position.y = image.height / 2 - image.top;
+    }
+
+    this.setPosition(position);
   }
-  //what do?
-  setCrosshairMode(active: boolean) {
-    //  self.crosshairMode = active;
+
+  setPosition(settings: PositionSettings) {
+    ActiveCanvas.canvas.requestSetPosition(settings);
+    ActiveCanvas.foregroundCanvas.setPosition(settings);
   }
 
   setIsoMode(isIsoMode: boolean) {
