@@ -1,3 +1,4 @@
+import { MeasurementUnits } from "@hcworkspace/data-models/estimate-models";
 import { Observable } from "rxjs";
 
 export abstract class StateService {
@@ -12,4 +13,7 @@ export abstract class StateService {
     abstract loadAllSymbolPoints();
     abstract loadSelectedSymbolPointIds();
     abstract updateSelectedSymbolPointIds(selectedSymbolPointIds);
+    abstract isEUContent$: Observable<boolean>;
+    abstract setDefaultMeasurementUnits(units);
+    abstract defaultMeasurementUnits$: Observable<MeasurementUnits>
 }

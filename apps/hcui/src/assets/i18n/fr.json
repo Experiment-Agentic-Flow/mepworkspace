@@ -80,6 +80,8 @@
       "MetricScale": "Métrique (centimètres, mètres)",
       "UsScale": "Impériale (pieds, pouces)"
     },
+    "mcaaLaborTranslationKey":"Main d'oeuvre MCAA",
+    "trimbleLaborTranslationKey":"Main d'oeuvre Trimble",
     "createEstimateButton": "Créer une offre",
     "nameRequired": "Le nom est requis",
     "saveEstimateButton": "Enregistrer l'offre",
@@ -122,7 +124,8 @@
       "createdDate": "Créé le",
       "createdBy": "Créé par",
       "mechanical": "CVS",
-      "electrical": "Électricité"
+      "electrical": "Électricité",
+      "search": "Rechercher"
     },
     "saveEstimateError": "Erreur lors de l'enregistrement de l'offre",
     "deleteEstimateError": "Erreur lors de la suppression de l'offre"
@@ -945,6 +948,7 @@
       "select": "[Select]",
       "zoomIn": "Zoomer",
       "zoomOut": "Dézoomer",
+      "actualSize": "Taille réelle",
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite"
     },
@@ -1374,6 +1378,7 @@
       "workBreakdownPlaceholder": "Filtrer ou ajouter un nouvelle étiquette",
       "selectPlaceholder": "Sélectionner une étiquette",
       "manageWorkBreakdownOption": "Gérer les groupes de subdivision",
+      "manageWbsExtendedOption": "Ajouter ou supprimer des étiquettes",
       "workBreakdownPlaceholderEditMode": "Sélectionner...",
       "Work Breakdown": "Subdivision",
       "WorkBreakdown2": "Système",
@@ -1745,7 +1750,7 @@
     "subContractors": "Sous-traitants",
     "finalPricing": "Prix final",
     "myContent": "Mes catalogues",
-    "myDistributors": "[My Distributors]",
+    "myDistributors": "Mes distributeurs",
     "contacts": "Contacts",
     "sites": "Sites",
     "attachments": "Pièces jointes",
