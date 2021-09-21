@@ -130,6 +130,7 @@ describe('ToolbarTemplatesComponent', () => {
       const emits = [];
       component.toolbarItems = [
         {
+          id:'test-button-id',
           location: 'after',
           template: 'commonButtonAction',
           itemClicked: (_) => {
@@ -141,7 +142,7 @@ describe('ToolbarTemplatesComponent', () => {
       fixture.detectChanges();
       tick(100);
 
-      const actionButton = fixture.debugElement.nativeElement.querySelector('.action-button') as HTMLElement;
+      const actionButton = fixture.debugElement.nativeElement.querySelector('#test-button-id') as HTMLElement;
       actionButton.click();
 
       expect(emits[0]).toEqual('Common button clicked.');
