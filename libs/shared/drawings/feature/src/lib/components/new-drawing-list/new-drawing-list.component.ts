@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Observable, combineLatest } from 'rxjs';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { map, take, takeWhile, tap } from 'rxjs/operators';
 import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsFacade, Drawing, Scale  } from '@hcworkspace/shared/drawings/data-access';
@@ -8,6 +8,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { Router } from '@angular/router';
+import { Guid } from 'guid-typescript';
+import { FileUploadErrorEvent } from '../file-upload/file-upload.component';
 
 @Component({
   selector: 'mep-new-drawing-list',
@@ -25,6 +27,9 @@ export class NewDrawingListComponent implements OnInit {
   scalesData: Array<Scale> = [];
   scaleMultiplier = null;
   selectAll = false;
+  userId: string = undefined;
+  selectedEstimateId: string;
+  uploadButtonId = `uploadButton-${Guid.create().toString()}`;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -37,6 +42,7 @@ export class NewDrawingListComponent implements OnInit {
     this.stateService.userId$
     .pipe(
       take(1),
+      tap((userId) => this.userId = userId),
       map((userId) => `new-drawing-grid-user-state-${userId}`)
     )
     .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
@@ -53,7 +59,9 @@ export class NewDrawingListComponent implements OnInit {
           item.scaleId = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
         }
       });
+
       this.gridOptions.dataSource = allDrawings;
+      this.mepGrid?.dxGrid?.instance.option("dataSource", allDrawings);
     });
 
     this.drawingsFacade.drawingsWithAnnotations$.pipe(takeWhile(() => this.alive)).subscribe((drawingIds) => {
@@ -63,10 +71,13 @@ export class NewDrawingListComponent implements OnInit {
       });
     });
 
-    this.scalesService.scales$.subscribe(scaleData => {
+    this.scalesService.scales$.subscribe((scaleData) => {
       this.scalesData = scaleData;
-    }
-    );
+    });
+
+    this.stateService.selectedEstimateId$
+      .pipe(take(1))
+      .subscribe((selectedEstimateId) => (this.selectedEstimateId = selectedEstimateId));
   }
 
   private configureGridOptions() {
@@ -107,11 +118,12 @@ export class NewDrawingListComponent implements OnInit {
   }
 
   onToolbarPreparing(e) {
-    const items: [{ location: string; template: string; text?: string; name?: string }] = e.toolbarOptions.items;
+    const items: [{ id: string; location: string; template: string; text?: string; name?: string }] = e.toolbarOptions.items;
     const index = items.findIndex(item => item.name === 'searchPanel');
     items[index].location = 'before';
     items.unshift(
       {
+        id: this.uploadButtonId,
         location: 'after',
         template: 'createAction',
         text: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing')
@@ -251,5 +263,32 @@ export class NewDrawingListComponent implements OnInit {
       }
     }
 
+  }
+
+  get uploadHeaders$(): Observable<{ Authorization: string }> {
+    return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
+  }
+  get uploadUrl() {
+    return `${this.stateService.drawingsConvertURI}/convert`;
+  }
+
+  onUploaded(event: {
+    component: { _files: any[]; _options: any; reset: () => void };
+    request: XMLHttpRequest;
+    file: File;
+  }) {
+    let responseObj;
+    try {
+      responseObj = JSON.parse(event.request.response);
+    } catch (e) {
+      responseObj = e;
+    }
+    this.drawingsFacade.convertDrawing(responseObj.convertId, event.file.name, this.selectedEstimateId, this.userId);
+  }
+
+  onUploadError(event: FileUploadErrorEvent) {
+    if (event.httpStatus === 401) {
+      this.stateService.clearSession();
+    }
   }
 }

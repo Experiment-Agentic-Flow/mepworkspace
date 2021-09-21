@@ -1,7 +1,7 @@
 import {ComponentFixture, fakeAsync, flush, TestBed} from '@angular/core/testing';
 import { of } from 'rxjs/internal/observable/of';
 import { NewDrawingListComponent } from './new-drawing-list.component';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -63,13 +63,21 @@ describe('NewDrawingListComponent', () => {
 
   const stateServiceStub = {
     userId$: of(),
+    selectedEstimateId$: of(),
+    accessToken$: of(),
     updateAnnotationsScale() { },
-    updateEstimateItemsScale() { }
+    updateEstimateItemsScale() { },
+    clearSession() { }
+  };
+
+  const mockDrawingConfig = <any>{
+    drawingsConvertURI: 'test-url',
   };
 
   const scalesServiceStub = {
     scales$: of([]),
   };
+
   const mockGridOptions = {
     keyExpr: 'id',
     sorting: {
@@ -111,6 +119,7 @@ describe('NewDrawingListComponent', () => {
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: NewDrawingListGridConfig, useFactory: () => scalesGridConfigMock },
+        { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: TranslocoService },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ScalesService, useFactory: () => scalesServiceStub },
@@ -125,7 +134,7 @@ describe('NewDrawingListComponent', () => {
     component = fixture.componentInstance;
     component.mepGrid = <any>{
       dxGrid: {
-        instance: { deselectAll() { }, selectAll() { } },
+        instance: { deselectAll() { }, selectAll() { }, option() { } },
       },
     };
 
@@ -283,35 +292,41 @@ describe('NewDrawingListComponent', () => {
 
     it('should provide an observable that contains a list of drawings and currently converting drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', scaleId : scaleId, isConverting: false, isDigitalDrawing: true }]);
+      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', scaleId : scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true }]);
       drawingsFacade.convertingDrawings$ = <any>(
-        of([{ id: 'drawing-id-2', scaleId : scaleId, isConverting: true, isDigitalDrawing: true }])
+        of([{ id: 'drawing-id-2', scaleId : scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true }])
       );
 
       const fixture = TestBed.createComponent(NewDrawingListComponent);
       const component = fixture.componentInstance;
+
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimateId$ = of('estimate-id');
+      component.selectedEstimateId = null;
+
       component.ngOnInit();
       const emissions = [];
       component.drawings$.subscribe(v => emissions.push(v));
 
       expect(emissions).toEqual([
         [
-          { id: 'drawing-id-1', scaleId : scaleId, isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-2', scaleId : scaleId, isConverting: true, isDigitalDrawing: true }
+          { id: 'drawing-id-1', scaleId : scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
+          { id: 'drawing-id-2', scaleId : scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true }
         ]
       ]);
+      expect(component.selectedEstimateId).toEqual('estimate-id');
     });
 
     it('should filter out non physical drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>(
         of([
-          { id: 'drawing-id-1', scaleId : scaleId, isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-3', scaleId : scaleId, isConverting: false, isDigitalDrawing: false }
+          { id: 'drawing-id-1', scaleId : scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
+          { id: 'drawing-id-3', scaleId : scaleId, hasAnnotations: false, isConverting: false, isDigitalDrawing: false }
         ])
       );
       drawingsFacade.convertingDrawings$ = <any>(
-        of([{ id: 'drawing-id-2', scaleId : scaleId, isConverting: true, isDigitalDrawing: true }])
+        of([{ id: 'drawing-id-2', scaleId : scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true }])
       );
 
       const fixture = TestBed.createComponent(NewDrawingListComponent);
@@ -322,8 +337,8 @@ describe('NewDrawingListComponent', () => {
 
       expect(emissions).toEqual([
         [
-          { id: 'drawing-id-1', scaleId : scaleId, isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-2', scaleId : scaleId, isConverting: true, isDigitalDrawing: true }
+          { id: 'drawing-id-1', scaleId : scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
+          { id: 'drawing-id-2', scaleId : scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true }
         ]
       ]);
     });
@@ -342,6 +357,16 @@ describe('NewDrawingListComponent', () => {
       expect(drawingsA === drawingsB).toBeTruthy();
     });
 
+    it('should set values to mepGrid datasource option', () => {
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ option() {} } } };
+      const optionSpy = spyOn(component.mepGrid.dxGrid.instance, 'option');
+      fixture.detectChanges();
+
+      expect(optionSpy).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('onToolbarPreparing', () => {
@@ -616,5 +641,55 @@ describe('NewDrawingListComponent', () => {
     });
   });
 
+  describe('uploadDrawings', () => {
+    it('uploadHeaders$ should return accessToken with Bearer', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const accessToken = 'testAccessToken';
+      stateService.accessToken$ = of(accessToken);
+
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const result = [];
+      component.uploadHeaders$.subscribe(uploadHeader => result.push(uploadHeader.Authorization));
+
+      expect(result[0]).toBe(`Bearer ${accessToken}`);
+    });
+
+    it('uploadUrl should return drawingsConvertURI', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const drawingsConvertURI = 'www.convert.com';
+      stateService.drawingsConvertURI = drawingsConvertURI;
+
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.uploadUrl).toBe(`${drawingsConvertURI}/convert`);
+    });
+
+    it('onUploaded should have the uploaded file call convertDrawing to convert the file', done => {
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.convertDrawing = jasmine.createSpy('convertDrawing');
+
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const uploadFiles = [ { value:  { id: 'file-id-to-keep'} }, { value: { id: undefined } }]
+      const file = { name: 'filename.pdf' };
+      const uploadedEventArgs = {
+        file: file,
+        component: {
+          _files: uploadFiles
+        },
+        request: { response: '{}' }
+      };
+
+      component.onUploaded(<any>uploadedEventArgs);
+      expect(drawingsFacade.convertDrawing).toHaveBeenCalled();
+    });
+  });
 });
 
