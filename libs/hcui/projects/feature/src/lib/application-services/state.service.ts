@@ -5,4 +5,5 @@ export abstract class StateService {
     abstract accountId$: Observable<string>;
     abstract estimatesForProjectStatus$: Observable<ProjectStatus>;
     abstract deleteAllEstimatesForProject(projectId: string);
+    abstract clearSelectedEstimate();
 }
