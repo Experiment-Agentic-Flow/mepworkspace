@@ -41,6 +41,9 @@ import {
   EstimatesLoaded,
   LoadEstimate,
   LoadEstimateSuccess,
+  DeleteAllEstimatesForProject,
+  DeleteAllEstimatesForProjectError,
+  DeleteAllEstimatesForProjectSuccess,
 } from './estimates.actions';
 
 describe('EstimatesEffects', () => {
@@ -59,6 +62,7 @@ describe('EstimatesEffects', () => {
       },
       duplicateEstimate(estimateViewModel: DuplicateEstimateViewModel) {},
       deleteEstimate(estimateId: string) {},
+     
     };
 
     const estimatesFacade: EstimatesFacade = <any>{
@@ -858,6 +862,36 @@ describe('EstimatesEffects', () => {
       });
     });
   });
+
+  describe('deleteAllEstimatesForProject$', () => {
+    it('should emit an error action when there has been error deleting an estimate', () => {
+      const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
+
+      const deleteAllEstimatesResponse = cold('#', null, 'error');
+      spyOn(serviceStub, 'deleteAllEstimatesForProject').and.returnValue(deleteAllEstimatesResponse);
+
+      actions$ = hot('-a', { a: new DeleteAllEstimatesForProject('proj_123') });
+
+      expect(subject.deleteAllEstimatesForProject$).toBeObservable(hot('-a', { a: new DeleteAllEstimatesForProjectError('error') }));
+    });
+  
+    it('should call estimate data service and return the project id if successful', () => {
+      const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
+      const subject = TestBed.inject(EstimatesEffects);
+      const deleteAllEstimatesResponse = cold('a', { a: true });
+      const serviceSpy = spyOn(serviceStub, 'deleteAllEstimatesForProject').and.returnValue(deleteAllEstimatesResponse);
+      
+      actions$ = hot('-a', { a: new DeleteAllEstimatesForProject('proj_123')});
+
+      subject.deleteAllEstimatesForProject$.subscribe((res) => {
+        const response = res;
+      });
+
+      expect(subject.deleteAllEstimatesForProject$).toBeObservable(hot('-a', { a: new DeleteAllEstimatesForProjectSuccess('proj_123') }));
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+  });
+ 
 
   describe('duplicateEstimate$', () => {
     [
