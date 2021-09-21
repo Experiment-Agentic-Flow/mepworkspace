@@ -30,6 +30,7 @@ describe('UploadServerlessComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(FileUploadServerlessComponent);
     subject = fixture.componentInstance;
+    jasmine.DEFAULT_TIMEOUT_INTERVAL = 10000;
 
     fixture.detectChanges();
   });
@@ -274,6 +275,54 @@ describe('UploadServerlessComponent', () => {
       expect(messageReceivedSubjectSubscribeSpy).toHaveBeenCalledTimes(1);
     });
 
+    it(`should iterate through all pending conversion results and check if result already exists`, () => {
+      const selectedConversionIdNextSpy = spyOn(subject.selectedConversionId, "next").and.callFake((_) => { });
+      const expectedConversionResults = [
+        {
+          conversionId: metadata.conversionId,
+          converted: false,
+          drawingId: metadata.drawingId,
+          estimateId: metadata.estimateId,
+          expectedPageCount: -1,
+          fileName: metadata.fileName,
+          id: metadata.conversionId,
+          modified: undefined,
+          pageCount: 0,
+          pages: [],
+          started: undefined,
+          storageName: metadata.storageName,
+          totalConversionSeconds: -1,
+          userId: metadata.userId
+        }
+      ];
+
+      const pendingConversions = [conversion];
+
+      const azureSignalRService = TestBed.inject(AzureSignalRService);
+      subject.isHubConnectionInitialized = true;
+      const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => conversion.conversionId);
+
+      const messageReceivedSubject = new Subject<any>();
+
+      const messageReceivedSubjectSubscribeSpy = spyOn(messageReceivedSubject, "subscribe").and.callThrough();
+      const azureSignalRServiceMessageReceivedSpy = spyOn(azureSignalRService.messagesReceived, "get").and.callFake((_) => messageReceivedSubject);
+
+      subject.conversionResults = null;
+      subject.pendingConversions = pendingConversions;
+      subject.pendingConversions = pendingConversions;
+
+      expect(selectedConversionIdNextSpy).toHaveBeenCalledTimes(2);
+      expect(selectedConversionIdNextSpy).toHaveBeenCalledWith(pendingConversions[0].conversionId);
+
+      expect(subject.conversionResults).toEqual(expectedConversionResults);
+
+      expect(azureSignalRServiceConnectSpy).toHaveBeenCalledTimes(2);
+      expect(azureSignalRServiceConnectSpy).toHaveBeenCalledWith(pendingConversions[0].conversionId);
+      expect(azureSignalRServiceMessageReceivedSpy).toHaveBeenCalledTimes(2);
+      expect(azureSignalRServiceMessageReceivedSpy).toHaveBeenCalledWith(pendingConversions[0].conversionId);
+      expect(messageReceivedSubjectSubscribeSpy).toHaveBeenCalledTimes(2);
+    });
+
     it(`should connect to signalR hub and subscribe to data`, () => {
       const pendingConversions = [conversion];
 
@@ -287,6 +336,32 @@ describe('UploadServerlessComponent', () => {
       const azureSignalRServiceMessageReceivedSpy = spyOn(azureSignalRService.messagesReceived, "get").and.callFake((_) => messageReceivedSubject);
 
       subject.pendingConversions = [conversion];
+
+      expect(azureSignalRServiceConnectSpy).toHaveBeenCalledTimes(1);
+      expect(azureSignalRServiceConnectSpy).toHaveBeenCalledWith(pendingConversions[0].conversionId);
+      expect(azureSignalRServiceMessageReceivedSpy).toHaveBeenCalledTimes(1);
+      expect(azureSignalRServiceMessageReceivedSpy).toHaveBeenCalledWith(pendingConversions[0].conversionId);
+      expect(messageReceivedSubjectSubscribeSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it(`should wait for signalR hub connection, connect to it and subscribe to data `, async () => {
+      const pendingConversions = [conversion];
+
+      const azureSignalRService = TestBed.inject(AzureSignalRService);
+      subject.isHubConnectionInitialized = false;
+
+      const azureSignalRServiceInitializeSpy = spyOn(azureSignalRService, "initializeHubConnection").and.callFake(() => new Promise<HubConnection>((resolve, _) => {
+        resolve(null);
+      }));
+      const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => conversion.conversionId);
+
+      const messageReceivedSubject = new Subject<any>();
+
+      const messageReceivedSubjectSubscribeSpy = spyOn(messageReceivedSubject, "subscribe").and.callThrough();
+      const azureSignalRServiceMessageReceivedSpy = spyOn(azureSignalRService.messagesReceived, "get").and.callFake((_) => messageReceivedSubject);
+
+      subject.pendingConversions = [conversion];
+      await new Promise(resolve => setTimeout(resolve, 3000));
 
       expect(azureSignalRServiceConnectSpy).toHaveBeenCalledTimes(1);
       expect(azureSignalRServiceConnectSpy).toHaveBeenCalledWith(pendingConversions[0].conversionId);
@@ -345,7 +420,303 @@ describe('UploadServerlessComponent', () => {
       expect(subject.conversionResults[0].pageCount).toEqual(1);
       expect(subject.conversionResults[0].started).toEqual(new Date(page.uploaded));
     });
-    
+
+    it(`should handle new signalR message received - exit if conversion id not present in list`, async () => {
+      const azureSignalRService = TestBed.inject(AzureSignalRService);
+      subject.isHubConnectionInitialized = true;
+      const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => conversion.conversionId);
+
+      const messageReceivedSubject = new Subject<any>();
+
+      const messageReceivedSubjectSubscribeSpy = spyOn(messageReceivedSubject, "subscribe").and.callThrough();
+      const azureSignalRServiceMessageReceivedSpy = spyOn(azureSignalRService.messagesReceived, "get").and.callFake((_) => messageReceivedSubject);
+
+      subject.pendingConversions = [conversion];
+
+      const message = {
+        ConversionId: "dummy-another-conversion-id",
+        Converted: true,
+        DrawingId: metadata.drawingId,
+        EstimateId: metadata.estimateId,
+        ExpectedPages: metadata.expectedPages.toString(),
+        Id: "dummy-another-conversion-id",
+        Uploaded: new Date(),
+        Modified: new Date(),
+        PageNumber: "1",
+        StorageName: metadata.storageName,
+        UserId: metadata.userId,
+        FileName: metadata.fileName
+      };
+
+      messageReceivedSubject.next(message);
+
+      await new Promise(resolve => setTimeout(resolve, 3000)); // 3 sec
+
+      expect(subject.conversionResults[0].pages).toEqual([]);
+    });
+
+    it(`should handle new signalR message received - exit if page received is already present in list`, async () => {
+      const azureSignalRService = TestBed.inject(AzureSignalRService);
+      subject.isHubConnectionInitialized = true;
+      const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => conversion.conversionId);
+
+      const messageReceivedSubject = new Subject<any>();
+
+      const messageReceivedSubjectSubscribeSpy = spyOn(messageReceivedSubject, "subscribe").and.callThrough();
+      const azureSignalRServiceMessageReceivedSpy = spyOn(azureSignalRService.messagesReceived, "get").and.callFake((_) => messageReceivedSubject);
+
+      const message = {
+        ConversionId: metadata.conversionId,
+        Converted: true,
+        DrawingId: metadata.drawingId,
+        EstimateId: metadata.estimateId,
+        ExpectedPages: metadata.expectedPages.toString(),
+        Id: metadata.conversionId,
+        Uploaded: new Date(),
+        Modified: new Date(),
+        PageNumber: "1",
+        StorageName: metadata.storageName,
+        UserId: metadata.userId,
+        FileName: metadata.fileName
+      };
+
+      const page: Page = {
+        conversionId: message.ConversionId,
+        converted: message.Converted,
+        drawingId: message.DrawingId,
+        estimateId: message.EstimateId,
+        expectedPages: 2,
+        id: message.ConversionId,
+        uploaded: message.Uploaded,
+        modified: message.Modified,
+        pageNumber: 1,
+        storageName: message.StorageName,
+        userId: message.UserId,
+        fileName: message.FileName
+      };
+
+      subject.pendingConversions = [conversion];
+      subject.conversionResults.find(x => x.conversionId === metadata.conversionId).pages.push(page);
+
+      messageReceivedSubject.next(message);
+
+      await new Promise(resolve => setTimeout(resolve, 3000)); // 3 sec
+
+      expect(subject.conversionResults[0].pages.length).toEqual(1);
+      expect(subject.conversionResults[0].pages).toEqual([page]);
+    });
+
+    it(`should handle new signalR message received - exit if message received doesn't define the expected pages count correctly - conversion failed`, async () => {
+      const azureSignalRService = TestBed.inject(AzureSignalRService);
+      subject.isHubConnectionInitialized = true;
+      const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => conversion.conversionId);
+
+      const messageReceivedSubject = new Subject<any>();
+
+      const messageReceivedSubjectSubscribeSpy = spyOn(messageReceivedSubject, "subscribe").and.callThrough();
+      const azureSignalRServiceMessageReceivedSpy = spyOn(azureSignalRService.messagesReceived, "get").and.callFake((_) => messageReceivedSubject);
+
+      subject.pendingConversions = [conversion];
+
+      const message = {
+        ConversionId: metadata.conversionId,
+        Converted: true,
+        DrawingId: metadata.drawingId,
+        EstimateId: metadata.estimateId,
+        ExpectedPages: -1,
+        Id: metadata.conversionId,
+        Uploaded: new Date(),
+        Modified: new Date(),
+        PageNumber: "1",
+        StorageName: metadata.storageName,
+        UserId: metadata.userId,
+        FileName: metadata.fileName
+      };
+
+      messageReceivedSubject.next(message);
+
+      await new Promise(resolve => setTimeout(resolve, 3000)); // 3 sec
+
+      expect(subject.conversionResults[0].pages.length).toEqual(0);
+      expect(subject.conversionResults[0].pages).toEqual([]);
+      expect(subject.conversionResults[0].converted).toEqual(false);
+    });
+
+    it(`should finalize conversion when all pages are received`, async () => {
+      const azureSignalRService = TestBed.inject(AzureSignalRService);
+      subject.isHubConnectionInitialized = true;
+      const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => conversion.conversionId);
+      const azureSignalRServiceDisconnectSpy = spyOn(azureSignalRService, "disconnectFrom").and.callFake((() => new Promise((resolve, _) => { })))
+
+      const messageReceivedSubject = new Subject<any>();
+
+      const messageReceivedSubjectSubscribeSpy = spyOn(messageReceivedSubject, "subscribe").and.callThrough();
+      const azureSignalRServiceMessageReceivedSpy = spyOn(azureSignalRService.messagesReceived, "get").and.callFake((_) => messageReceivedSubject);
+
+      subject.pendingConversions = [conversion];
+
+      const message = {
+        ConversionId: metadata.conversionId,
+        Converted: true,
+        DrawingId: metadata.drawingId,
+        EstimateId: metadata.estimateId,
+        ExpectedPages: 2,
+        Id: metadata.conversionId,
+        Uploaded: new Date(),
+        Modified: new Date(),
+        PageNumber: "1",
+        StorageName: metadata.storageName,
+        UserId: metadata.userId,
+        FileName: metadata.fileName
+      };
+
+      const message2 = {
+        ConversionId: metadata.conversionId,
+        Converted: true,
+        DrawingId: metadata.drawingId,
+        EstimateId: metadata.estimateId,
+        ExpectedPages: 2,
+        Id: metadata.conversionId,
+        Uploaded: new Date(),
+        Modified: new Date(),
+        PageNumber: "2",
+        StorageName: metadata.storageName,
+        UserId: metadata.userId,
+        FileName: metadata.fileName
+      };
+
+      const page1: Page = {
+        conversionId: message.ConversionId,
+        converted: message.Converted,
+        drawingId: message.DrawingId,
+        estimateId: message.EstimateId,
+        expectedPages: 2,
+        id: message.ConversionId,
+        uploaded: message.Uploaded,
+        modified: message.Modified,
+        pageNumber: 1,
+        storageName: message.StorageName,
+        userId: message.UserId,
+        fileName: message.FileName
+      };
+
+      const page2: Page = {
+        conversionId: message2.ConversionId,
+        converted: message2.Converted,
+        drawingId: message2.DrawingId,
+        estimateId: message2.EstimateId,
+        expectedPages: 2,
+        id: message2.ConversionId,
+        uploaded: message2.Uploaded,
+        modified: message2.Modified,
+        pageNumber: 2,
+        storageName: message2.StorageName,
+        userId: message2.UserId,
+        fileName: message2.FileName
+      };
+
+
+      messageReceivedSubject.next(message);
+      messageReceivedSubject.next(message2);
+      await new Promise(resolve => setTimeout(resolve, 3000)); // 3 sec
+
+      expect(subject.conversionResults[0].pages.length).toEqual(2);
+      expect(subject.conversionResults[0].pages).toEqual([page1, page2]);
+      expect(subject.conversionResults[0].converted).toEqual(true);
+
+      expect(azureSignalRServiceDisconnectSpy).toHaveBeenCalledTimes(1);
+      expect(azureSignalRServiceDisconnectSpy).toHaveBeenCalledWith(conversion.conversionId);
+    });
+
+    it(`should finalize conversion when all pages are received - mark conversion failed if not all pages are converted`, async () => {
+      const azureSignalRService = TestBed.inject(AzureSignalRService);
+      subject.isHubConnectionInitialized = true;
+      const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => conversion.conversionId);
+      const azureSignalRServiceDisconnectSpy = spyOn(azureSignalRService, "disconnectFrom").and.callFake((() => new Promise((resolve, _) => { })))
+
+      const messageReceivedSubject = new Subject<any>();
+
+      const messageReceivedSubjectSubscribeSpy = spyOn(messageReceivedSubject, "subscribe").and.callThrough();
+      const azureSignalRServiceMessageReceivedSpy = spyOn(azureSignalRService.messagesReceived, "get").and.callFake((_) => messageReceivedSubject);
+
+      subject.pendingConversions = [conversion];
+
+      const message = {
+        ConversionId: metadata.conversionId,
+        Converted: true,
+        DrawingId: metadata.drawingId,
+        EstimateId: metadata.estimateId,
+        ExpectedPages: 2,
+        Id: metadata.conversionId,
+        Uploaded: new Date(),
+        Modified: new Date(),
+        PageNumber: "1",
+        StorageName: metadata.storageName,
+        UserId: metadata.userId,
+        FileName: metadata.fileName
+      };
+
+      const modifiedDate = new Date();
+      modifiedDate.setSeconds(-20);
+      const message2 = {
+        ConversionId: metadata.conversionId,
+        Converted: false,
+        DrawingId: metadata.drawingId,
+        EstimateId: metadata.estimateId,
+        ExpectedPages: 2,
+        Id: metadata.conversionId,
+        Uploaded: new Date(),
+        Modified: modifiedDate,
+        PageNumber: "2",
+        StorageName: metadata.storageName,
+        UserId: metadata.userId,
+        FileName: metadata.fileName
+      };
+
+      const page1: Page = {
+        conversionId: message.ConversionId,
+        converted: message.Converted,
+        drawingId: message.DrawingId,
+        estimateId: message.EstimateId,
+        expectedPages: 2,
+        id: message.ConversionId,
+        uploaded: message.Uploaded,
+        modified: message.Modified,
+        pageNumber: 1,
+        storageName: message.StorageName,
+        userId: message.UserId,
+        fileName: message.FileName
+      };
+
+      const page2: Page = {
+        conversionId: message2.ConversionId,
+        converted: message2.Converted,
+        drawingId: message2.DrawingId,
+        estimateId: message.EstimateId,
+        expectedPages: 2,
+        id: message2.ConversionId,
+        uploaded: message2.Uploaded,
+        modified: message2.Modified,
+        pageNumber: 2,
+        storageName: message2.StorageName,
+        userId: message2.UserId,
+        fileName: message2.FileName
+      };
+
+      messageReceivedSubject.next(message2);
+      await new Promise(resolve => setTimeout(resolve, 3000)); // 3 sec
+
+      messageReceivedSubject.next(message);
+      await new Promise(resolve => setTimeout(resolve, 3000)); // 3 sec
+
+      expect(subject.conversionResults[0].pages.length).toEqual(2);
+      expect(subject.conversionResults[0].pages).toEqual([page1, page2]);
+      expect(subject.conversionResults[0].converted).toEqual(false);
+
+      expect(azureSignalRServiceDisconnectSpy).toHaveBeenCalledTimes(1);
+      expect(azureSignalRServiceDisconnectSpy).toHaveBeenCalledWith(conversion.conversionId);
+    });
+
     it(`should disconnect all pending conversions signalR connections on destroy`, () => {
       const conversion2 = {
         conversionId: "dummy-conversion-id-2",
