@@ -161,7 +161,7 @@ export class ElementSelectorShellComponent implements OnInit {
       if (error.status !== UNAUTHORIZED && error.status !== FORBIDDEN) {
         return;
       }
-      // if an authorization error occurs, the selector will emit the error, which will be handled by error handling service
+      // if an authorization error occurs, the selector will emitt the error, which will be handled by error handling service
       this.currentError = JSON.stringify(error);
       const boundObjectSetErrorMethod = 'setErrorCode';
       if (window[this.boundObjectName]) {
