@@ -80,6 +80,8 @@
       "MetricScale": "Métrique (centimètres, mètres)",
       "UsScale": "Impériale (pieds, pouces)"
     },
+    "mcaaLaborTranslationKey":"Main d'oeuvre MCAA",
+    "trimbleLaborTranslationKey":"Main d'oeuvre Trimble",
     "createEstimateButton": "Créer une offre",
     "nameRequired": "Le nom est requis",
     "saveEstimateButton": "Enregistrer l'offre",

@@ -90,6 +90,8 @@ export class ProjectsComponent implements OnInit {
         this.isDataLoaded = true;
         this.projectIdDeleting = null;
       });
+
+    this.stateService.clearSelectedEstimate();
   }
 
   ngOnDestroy() {
