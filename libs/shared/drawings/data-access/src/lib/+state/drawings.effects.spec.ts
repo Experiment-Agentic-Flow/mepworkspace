@@ -41,7 +41,8 @@ import {
   GetDrawingsWithAnnotations,
   GetDrawingsWithAnnotationsSuccess,
   GetDrawingsWithAnnotationsError,
-  DeleteDrawings
+  DeleteDrawings,
+  DeleteDrawingsError
 } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 import { ScalesService } from '../services/scales.service';
@@ -410,23 +411,6 @@ describe('DrawingsEffects', () => {
 
       expect(toastServiceSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
-    });
-    it('should reload drawings for the active estimate on failure', () => {
-      const store = TestBed.inject(MockStore);
-      store.setState({ drawings: { activeEstimateId: 'estimate-id' } });
-
-      actions$ = of(new DeleteDrawings(['drawing-id']));
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      spyOn(drawingsServiceStub, 'deleteDrawings').and.returnValue(throwError('error'));
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      const emits = [];
-      subject.deleteDrawings$.subscribe(
-        (result) => emits.push(result),
-        () => { }
-      );
-
-      expect(emits[0]).toEqual(new LoadDrawings('estimate-id'));
     });
   });
 
