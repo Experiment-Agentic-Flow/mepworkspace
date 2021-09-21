@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { SummaryDiscountMultiplierCellTemplateComponent } from '../templates/summary-discount-multiplier-cell-template.component';
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
 import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -6,14 +6,18 @@ import { TranslocoService } from '@ngneat/transloco';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { StateService } from '../../../application-services/state.service';
-import { take } from 'rxjs/operators';
+import { filter, take, takeWhile } from 'rxjs/operators';
 import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-drawing-grouping-template.component';
+import { combineLatest } from 'rxjs';
+import { SummaryWorkBreakdownGroupingTemplateComponent } from '../templates/summary-workbreakdown-grouping-template.component';
+import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 
-@Injectable({
-  providedIn: 'root',
-})
-export class SummaryGridColumnDefinition {
+@Injectable()
+export class SummaryGridColumnDefinition implements OnDestroy {
   private currencySymbol: string;
+  isAlive = true;
+  workBreakdownExtendedColumns: MEPColumnOptions[] = [];
+  wbsTreeList: WorkBreakdownTree[] = [];
 
   constructor(
     private translocoService: TranslocoService,
@@ -23,6 +27,32 @@ export class SummaryGridColumnDefinition {
     this.stateService.currencySymbol$.pipe(take(1)).subscribe((currencySymbol) => {
       this.currencySymbol = currencySymbol;
     });
+
+    combineLatest([this.stateService.isFeatureProWbsEnabled$, this.stateService.estimateWbsReferenceTrees$])
+      .pipe(
+        filter(([isFeatureProWbsEnabled, wbsTrees]) => isFeatureProWbsEnabled && wbsTrees && wbsTrees.length > 0),
+        takeWhile(() => this.isAlive)
+      )
+      .subscribe(([_, wbsTrees]) => {
+        this.wbsTreeList = wbsTrees;
+        this.workBreakdownExtendedColumns = wbsTrees.map((tree) => {
+          return createColumnOptions({
+            dataField: this.formatWbsField(tree.name),
+            caption: tree.name,
+            allowGrouping: true,
+            visible: false,
+            sortOrder: 'asc',
+            customGroupCellTemplate: {
+              templateName: 'customGroupCellTemplate',
+              component: SummaryWorkBreakdownGroupingTemplateComponent,
+            },
+          });
+        });
+      });
+
+    this.stateService.isFeatureProWbsEnabled$
+      .pipe(take(1))
+      .subscribe((isFeatureProWbsEnabled) => (this.workBreakdown.allowGrouping = !isFeatureProWbsEnabled));
   }
 
   get itemId(): MEPColumnOptions {
@@ -251,7 +281,6 @@ export class SummaryGridColumnDefinition {
       caption: this.translocoService.translate('summary.grouping.workBreakdown'),
       visible: false,
       allowFiltering: true,
-      allowGrouping: true,
     });
   }
 
@@ -260,4 +289,12 @@ export class SummaryGridColumnDefinition {
       minimumFractionDigits,
       maximumFractionDigits,
     });
+
+  formatWbsField(defaultTreeName: string) {
+    return defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
+  }
+
+  ngOnDestroy(): void {
+    this.isAlive = false;
+  }
 }
