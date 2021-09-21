@@ -300,11 +300,13 @@ describe('NewDrawingListComponent', () => {
   });
 
   describe('drawings$', () => {
+    const scaleId = "en.drawingsFeature.newDrawingList.noScaleSelected";
+
     it('should provide an observable that contains a list of drawings and currently converting drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true }]);
+      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', scaleId : scaleId, isConverting: false, isDigitalDrawing: true }]);
       drawingsFacade.convertingDrawings$ = <any>(
-        of([{ id: 'drawing-id-2', isConverting: true, isDigitalDrawing: true }])
+        of([{ id: 'drawing-id-2', scaleId : scaleId, isConverting: true, isDigitalDrawing: true }])
       );
 
       const fixture = TestBed.createComponent(NewDrawingListComponent);
@@ -315,8 +317,8 @@ describe('NewDrawingListComponent', () => {
 
       expect(emissions).toEqual([
         [
-          { id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-2', isConverting: true, isDigitalDrawing: true }
+          { id: 'drawing-id-1', scaleId : scaleId, isConverting: false, isDigitalDrawing: true },
+          { id: 'drawing-id-2', scaleId : scaleId, isConverting: true, isDigitalDrawing: true }
         ]
       ]);
     });
@@ -325,12 +327,12 @@ describe('NewDrawingListComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>(
         of([
-          { id: 'drawing-id-1', scale : "123", isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-3', scale : "123", isConverting: false, isDigitalDrawing: false }
+          { id: 'drawing-id-1', scaleId : scaleId, isConverting: false, isDigitalDrawing: true },
+          { id: 'drawing-id-3', scaleId : scaleId, isConverting: false, isDigitalDrawing: false }
         ])
       );
       drawingsFacade.convertingDrawings$ = <any>(
-        of([{ id: 'drawing-id-2', scale : "123", isConverting: true, isDigitalDrawing: true }])
+        of([{ id: 'drawing-id-2', scaleId : scaleId, isConverting: true, isDigitalDrawing: true }])
       );
 
       const fixture = TestBed.createComponent(NewDrawingListComponent);
@@ -341,8 +343,8 @@ describe('NewDrawingListComponent', () => {
 
       expect(emissions).toEqual([
         [
-          { id: 'drawing-id-1', scale : "123", isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-2', scale : "123", isConverting: true, isDigitalDrawing: true }
+          { id: 'drawing-id-1', scaleId : scaleId, isConverting: false, isDigitalDrawing: true },
+          { id: 'drawing-id-2', scaleId : scaleId, isConverting: true, isDigitalDrawing: true }
         ]
       ]);
     });
@@ -584,7 +586,7 @@ describe('NewDrawingListComponent', () => {
     });
   });
 
-  describe('getDrawingsWithAnnotations & drawingsWithAnnotations', () => {
+  describe('drawingsWithAnnotations', () => {
     it('should provide drawing Ids which has annotations and assign value to hasAnnotations', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true }]);
@@ -595,8 +597,8 @@ describe('NewDrawingListComponent', () => {
       const fixture = TestBed.createComponent(NewDrawingListComponent);
       const component = fixture.componentInstance;
 
-    
-    
+
+
       drawingsFacade.drawingsWithAnnotations$ = of(['drawing-id-1']);
 
       component.ngOnInit();
