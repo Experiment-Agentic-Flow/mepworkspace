@@ -77,9 +77,11 @@
     "select": "Select",
     "measurementUnits": "Measurement Units",
     "measurementUnitTypes":{
-      "MetricScale":"Metric (centimeters, meters)",
+      "MetricScale":"Metric (centimetres, metres)",
       "UsScale":"Imperial (feet, inches)"
     },
+    "mcaaLaborTranslationKey":"MCAA Labour",
+    "trimbleLaborTranslationKey":"Trimble Labour",
     "createEstimateButton": "Create estimate",
     "nameRequired": "Name is required",
     "saveEstimateButton": "Save estimate",
@@ -1376,6 +1378,7 @@
       "workBreakdownPlaceholder": "Filter or add new tag",
       "selectPlaceholder": "Select a tag",
       "manageWorkBreakdownOption": "Manage Work Breakdowns",
+      "manageWbsExtendedOption": "Add or Remove Tags",
       "workBreakdownPlaceholderEditMode": "Select...",
       "Work Breakdown": "Work Breakdown",
       "WorkBreakdown2": "System",
