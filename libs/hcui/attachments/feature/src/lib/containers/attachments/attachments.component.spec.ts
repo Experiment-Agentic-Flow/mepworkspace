@@ -16,16 +16,23 @@ describe('AttachmentsComponent', () => {
       providers: [
         {
           provide: StateService,
-          useFactory: () => MockService(StateService, { accessToken$: of('testToken'), clearSelectedEstimate() {} }),
+          useFactory: () =>
+            MockService(StateService, {
+              accessToken$: of('testToken'),
+              connectProject$: of({ id: 'connectProjectId', name: 'connectProjectName', rootId: 'connectProjectRoot' }),
+              clearSelectedEstimate() {},
+            }),
         },
         { provide: AttachmentsConfig, useFactory: () => attachmentsConfigStub },
       ],
     }).compileComponents();
   });
 
+  //we need to find a way to mock the EmbedConnect function so that we can better test the functionality it provides when we need to
+  // also to increase coverage for callback methods
   it('should create', () => {
     const config = TestBed.inject(AttachmentsConfig);
-    config.trimbleConnectEnvironment = 'prod'
+    config.trimbleConnectEnvironment = 'prod';
 
     const fixture = TestBed.createComponent(AttachmentsComponent);
     const component = fixture.componentInstance;
@@ -45,7 +52,7 @@ describe('AttachmentsComponent', () => {
     expect(clearSelectedEstimateSpy).toHaveBeenCalled();
   });
 
-  it('OnDestroy should call destroyListeners for embedded FMS', () => {
+  it('OnDestroy should call destroyListeners for embedded FMS and set', () => {
     const fixture = TestBed.createComponent(AttachmentsComponent);
     const component = fixture.componentInstance;
     const removeSpy = spyOn(window, 'removeEventListener');
