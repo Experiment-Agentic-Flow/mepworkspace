@@ -124,7 +124,8 @@ describe('ProjectsComponent', () => {
     const stateServiceStub = <any>{
       accountId$: of("ACC_123456"),
       estimatesForProjectStatus$: of(ProjectStatus.Undefined),
-      deleteAllEstimatesForProject(projectId){}
+      deleteAllEstimatesForProject(projectId){},
+      clearSelectedEstimate() {}
      }
 
     const projectsFacadeStub = <any>{
@@ -539,6 +540,16 @@ describe('ProjectsComponent', () => {
 
       expect(component.isDataLoaded).toEqual(true);
       expect(component.projectIdDeleting).toBeNull();
+    });
+
+    it('should clear the selected estimate', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'clearSelectedEstimate')
+
+      fixture.detectChanges();
+      component.ngOnInit();
+
+      expect(stateService.clearSelectedEstimate).toHaveBeenCalled();
     });
   });
 
