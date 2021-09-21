@@ -1,5 +1,26 @@
 import { DrawingsFacade } from './drawings.facade';
-import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing, EditDrawingOrder, LoadDrawingScales, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingScale, SelectDrawingScale, SetCalibratedDrawingScale, SaveCalibratedDrawingScale, SelectDrawingIds, ClearSelectedDrawingIds, RequestUploadDrawingBatch, QueryUploadedDrawings, EditDrawingStatus, GetDrawingsWithAnnotations } from './drawings.actions';
+import {
+  LoadDrawings,
+  ConvertDrawing,
+  EditDrawingName,
+  DeleteDrawing,
+  EditDrawingOrder,
+  LoadDrawingScales,
+  SelectDrawing,
+  ClearSelectedDrawing,
+  EditDrawingRotation,
+  EditDrawingScale,
+  SelectDrawingScale,
+  SetCalibratedDrawingScale,
+  SaveCalibratedDrawingScale,
+  SelectDrawingIds,
+  ClearSelectedDrawingIds,
+  RequestUploadDrawingBatch,
+  QueryUploadedDrawings,
+  EditDrawingStatus,
+  GetDrawingsWithAnnotations,
+  EditMultipleDrawingsScale
+} from './drawings.actions';
 import { Drawing } from '../models/drawing-model';
 import { of, EMPTY } from 'rxjs';
 import { Store, StoreModule } from '@ngrx/store';
@@ -257,7 +278,7 @@ describe('DrawingsFacade', () => {
   });
 
   describe('editDrawingScale', () => {
-    it('should dispatch a EditDrawingScale action', () => {
+    it('should dispatch a EditMultipleDrawingsScale action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
@@ -265,6 +286,18 @@ describe('DrawingsFacade', () => {
       subject.editDrawingScale('drawing-id', { id: 'new-scale' }, 'old-scale');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingScale('drawing-id', { id: 'new-scale' }, 'old-scale'));
+    });
+  });
+
+  describe('editMultipleDrawingsScale', () => {
+    it('should dispatch a EditDrawingScale action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.editMultipleDrawingsScale(['d-1', 'd-2'], { id: 'new-scale' });
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditMultipleDrawingsScale(['d-1', 'd-2'], { id: 'new-scale' }));
     });
   });
 
@@ -387,7 +420,7 @@ describe('DrawingsFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(new QueryUploadedDrawings(conversionId, estimateId));
     });
   });
- 
+
   describe('getDrawingsWithAnnotations', () => {
     it('should dispatch an action to load drawing Ids which has annotations', () => {
       const storeStub = TestBed.inject(Store);

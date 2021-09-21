@@ -31,7 +31,10 @@ import {
   EditDrawingStatus,
   EditDrawingStatusError,
   RefreshDrawingsSuccess,
-  GetDrawingsWithAnnotationsSuccess
+  GetDrawingsWithAnnotationsSuccess,
+  EditMultipleDrawingsScale,
+  EditMultipleDrawingsScaleSuccess,
+  EditMultipleDrawingsScaleError
 } from './drawings.actions';
 import {
   DrawingsState,
@@ -299,6 +302,40 @@ describe('Drawings Reducer', () => {
       const state = { drawingsList: drawings };
       const result = drawingsReducer(<any>state, new EditDrawingScaleError('drawing-1', 'a'));
       expect(result.drawingsList[0].scaleId).toBe('a');
+    });
+
+    it('EditMultipleDrawingsScale - should set the scale on multiple drawings', () => {
+      const drawings = [
+        { id: 'drawing-1', order: 1, rotation: 0, scaleId: 'a' },
+        { id: 'drawing-2', order: 2, rotation: 0 },
+        { id: 'drawing-3', order: 3, rotation: 0, scaleId: 'a' }
+      ];
+
+      const state = { drawingsList: drawings, busy: false};
+
+      const expected = <any>{ drawingsList:[
+        { id: 'drawing-1', order: 1, rotation: 0, scaleId: 'a', scale: {id: 'a', name: 'a'} },
+        { id: 'drawing-2', order: 2, rotation: 0 },
+        { id: 'drawing-3', order: 3, rotation: 0, scaleId: 'a', scale: {id: 'a', name: 'a'} }
+      ], busy: true};
+
+      const result = drawingsReducer(<any> state, new EditMultipleDrawingsScale(['drawing-1','drawing-3'], {id: 'a', name: 'a'}))
+
+      expect(result).toEqual(expected);
+    });
+
+    it('EditMultipleDrawingsScaleSuccess - should set the busy flag to false', () => {
+      const state = { busy: true };
+      const result = drawingsReducer(<any> state, new EditMultipleDrawingsScaleSuccess())
+
+      expect(result).toEqual(<any>{ busy: false });
+    });
+
+    it('EditMultipleDrawingsScaleError - should set the busy flag to false', () => {
+      const state = { busy: true };
+      const result = drawingsReducer(<any> state, new EditMultipleDrawingsScaleError())
+
+      expect(result).toEqual(<any>{ busy: false });
     });
 
     it('RevertDrawingOrder - should set the drawing order to the specified previous value, for the correct drawing', () => {

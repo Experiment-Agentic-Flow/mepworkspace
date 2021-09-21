@@ -42,7 +42,6 @@ import {
   GetDrawingsWithAnnotations,
   GetDrawingsWithAnnotationsSuccess,
   GetDrawingsWithAnnotationsError,
-  EditDrawingScaleSuccess,
   EditMultipleDrawingsScale,
   EditMultipleDrawingsScaleError,
   EditMultipleDrawingsScaleSuccess
@@ -231,10 +230,7 @@ export class DrawingsEffects {
       concatMap((action) => {
         return this.drawingService.updateMultipleDrawingsFullScale(action.drawingIds, action.newScale).pipe(
           map(() => new EditMultipleDrawingsScaleSuccess()),
-          catchError((_) => {
-            this.toastService.error(this.translocoService.translate('drawings.editDrawingScale') + action.newScale.name);
-            return of(new EditMultipleDrawingsScaleError());
-          })
+          catchError((_) => of(new EditMultipleDrawingsScaleError()))
         );
       })
   );
