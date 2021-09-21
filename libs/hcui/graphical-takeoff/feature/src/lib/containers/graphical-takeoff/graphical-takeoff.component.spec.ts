@@ -2555,6 +2555,23 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('onActiveToolbarItemChange', () => {
+    it('should clear selected line item on active toolbar item change', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'clearSelectedLineItem');
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      fixture.detectChanges();
+
+      const takeoffToolbar = fixture.debugElement
+        .query(By.directive(TakeoffToolbarComponent))
+        .injector.get(TakeoffToolbarComponent);
+      takeoffToolbar.activeToolbarItemChange.emit();
+      fixture.detectChanges();
+      tick();
+
+      expect(stateService.clearSelectedLineItem).toHaveBeenCalled();
+    }));
+
     it('should cancel current takeoff on active toolbar item change', fakeAsync(() => {
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'cancelCurrentTakeoff');
@@ -3016,6 +3033,31 @@ describe('GraphicalTakeoffComponent', () => {
           .query(By.directive(TakeoffBottomPanelComponent))
           .injector.get(TakeoffBottomPanelComponent);
         expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
+      });
+    });
+
+    describe('Drawing Canvas LineItemId', () => {
+      it('should assign canvas line item id while takeoff library item', () => {
+        const takeoffAddItemComponentReadyEventArgs = {
+          estimateLineItem: <EstimateLineItem>{ id: '1' },
+          api: {
+            commit: () => {},
+            cancel: () => {},
+            clearItemQuantity: () => {},
+          },
+        };
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        component.showAddTakeoffPanel$ = new BehaviorSubject(true);
+        fixture.detectChanges();
+
+        component.onTakeoffAddItemComponentReady(takeoffAddItemComponentReadyEventArgs);
+        fixture.detectChanges();
+
+        const drawingCanvasBaseComponent = fixture.debugElement
+          .query(By.directive(DrawingsCanvasBaseComponent))
+          .injector.get(DrawingsCanvasBaseComponent);
+        expect(drawingCanvasBaseComponent.selectedItemId).toEqual('1');
       });
     });
   });
