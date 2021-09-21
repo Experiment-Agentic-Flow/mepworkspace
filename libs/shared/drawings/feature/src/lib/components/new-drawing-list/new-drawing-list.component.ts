@@ -62,7 +62,7 @@ export class NewDrawingListComponent implements OnInit {
         }
       });
       this.drawings = allDrawings;
-      this.gridOptions.dataSource = allDrawings;
+      this.gridOptions = { ...this.gridOptions, dataSource: this.drawings};
     });
 
     this.drawingsFacade.drawingsWithAnnotations$.pipe(takeWhile(() => this.alive)).subscribe((drawingIds) => {
@@ -134,7 +134,7 @@ export class NewDrawingListComponent implements OnInit {
           template: 'commonButtonAction',
           disableItem$: this.disableScaleMenu$,
           tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.setScale'),
-          templateCssClass: 't-input-icon t-input-icon-new ticons ticons-scale action-icon',
+          templateCssClass: 'ticons-scale',
         },
         {
           location: 'after',
