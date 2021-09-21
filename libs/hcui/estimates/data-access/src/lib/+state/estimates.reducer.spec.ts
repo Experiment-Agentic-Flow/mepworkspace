@@ -18,6 +18,9 @@ import {
   CreateEstimate,
   EstimateCreateError,
   EditEstimate,
+  DeleteAllEstimatesForProject,
+  DeleteAllEstimatesForProjectSuccess,
+  DeleteAllEstimatesForProjectError,
 } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, draft } from '../models';
@@ -25,6 +28,7 @@ import { LaborUnits, DuplicateEstimateViewModel } from './../models/estimate';
 import { Currency } from '@hcworkspace/utils-common';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 
 describe('Estimates Reducer', () => {
   const getEstimatesId = (it) => it['id'];
@@ -573,4 +577,45 @@ describe('Estimates Reducer', () => {
     expect(result.isSpinnerVisible).toBeFalsy();
     expect(result.isActionResultSuccessfull).toBeFalsy();
   });
+
+  it('should set estimatesForProjectStatus to success and remove all estimates where the project id is the same as passed in on DeleteAllEstimatesForProjectSuccess', () => {
+    const state = {
+      estimateList: [
+        { id: 'id1', name: 'estimate1', projectId: null, laborUnits: LaborUnits.UKLabour },
+        { id: 'id2', name: 'estimate2', projectId: "Proj_2", laborUnits: LaborUnits.CHLabour },
+        { id: 'id1', name: 'estimate1', projectId: "proj_1", laborUnits: LaborUnits.UKLabour },
+        { id: 'id2', name: 'estimate2', projectId: "proj_1", laborUnits: LaborUnits.CHLabour },
+      ],
+      estimatesForProjectStatus: undefined
+    };
+
+    const result = estimatesReducer(<any>state, new DeleteAllEstimatesForProjectSuccess('proj_1'));
+
+    expect(result.estimateList).toEqual(<any>[
+      { id: 'id1', name: 'estimate1', projectId: null, laborUnits: LaborUnits.UKLabour },
+      { id: 'id2', name: 'estimate2', projectId: "Proj_2", laborUnits: LaborUnits.CHLabour }])
+    expect(result.estimatesForProjectStatus).toEqual(ProjectStatus.DeleteAllEstimatesForProjectSuccess);
+  });
+
+  it('should set estimatesForProjectStatus to fail on DeleteAllEstimatesForProjectError', () => {
+    const state = {
+      estimatesForProjectStatus: undefined
+    };
+
+    const result = estimatesReducer(<any>state, new DeleteAllEstimatesForProjectError(null));
+
+    expect(result.estimatesForProjectStatus).toEqual(ProjectStatus.DeleteAllEstimatesForProjectFailed);
+  });
+
+  it('should set estimatesForProjectStatus to pending on DeleteAllEstimatesForProject', () => {
+    const state = {
+      estimatesForProjectStatus: undefined
+    };
+
+    const result = estimatesReducer(<any>state, new DeleteAllEstimatesForProject("proj_123"));
+
+    expect(result.estimatesForProjectStatus).toEqual(ProjectStatus.DeleteAllEstimatesForProjectPending);
+  });
+
+  
 });

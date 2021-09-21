@@ -3,6 +3,7 @@ import { cloneDeep } from 'lodash';
 
 import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
 import { Estimate } from '../models';
+import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 
 /**
  * Interface for the 'Estimates' data used in
@@ -28,6 +29,7 @@ export interface EstimatesState {
   estimatesNavigationList: { [estimateId: string]: string };
   isSpinnerVisible: boolean;
   isActionResultSuccessfull: boolean;
+  estimatesForProjectStatus?: ProjectStatus;
 }
 
 export const initialStateEst: EstimatesState = {
@@ -40,6 +42,7 @@ export const initialStateEst: EstimatesState = {
   estimatesNavigationList: {},
   isSpinnerVisible: false,
   isActionResultSuccessfull: false,
+  estimatesForProjectStatus: null
 };
 
 export function estimatesReducer(
@@ -149,6 +152,31 @@ export function estimatesReducer(
         ...state,
         selectedId: null,
         estimateList: oldEstimates,
+      };
+      break;
+    }
+
+    case EstimatesActionTypes.DeleteAllEstimatesForProject: {
+      state = {
+        ...state,        
+        estimatesForProjectStatus: ProjectStatus.DeleteAllEstimatesForProjectPending
+      };
+      break;
+    }
+
+    case EstimatesActionTypes.DeleteAllEstimatesForProjectSuccess: {
+      state = {
+        ...state,        
+        estimateList: [...state.estimateList.filter((estimate) => estimate.projectId !== action.projectId)],
+        estimatesForProjectStatus: ProjectStatus.DeleteAllEstimatesForProjectSuccess
+      };
+      break;
+    }
+
+    case EstimatesActionTypes.DeleteAllEstimatesForProjectError: {
+      state = {
+        ...state,        
+        estimatesForProjectStatus: ProjectStatus.DeleteAllEstimatesForProjectFailed
       };
       break;
     }
