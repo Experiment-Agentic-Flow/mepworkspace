@@ -180,13 +180,9 @@ export class FabricExtensionsAnnotationCanvas {
 
     function setPositionSettings(settings: PositionSettings) {
       this.positionSettings = {
-        width: settings.width,
-        height: settings.height,
         scale: settings.scale,
         x: settings.x,
         y: settings.y,
-        xr: settings.xr,
-        xy: settings.yr,
       };
     }
 
@@ -219,7 +215,7 @@ declare global {
        * @return true if target contains pointer, false otherwise
        */
       searchPossibleTarget(this: AnnotationCanvas, possibleTarget: fabric.Object, pointer: { x: number; y: number });
-      cancelRequestedRender(this: AnnotationCanvas, force: boolean);
+      cancelRequestedRender(this: AnnotationCanvas, force?: boolean);
       /**
        * Updates canvas' viewport transform with given zoom value and absolute pan coords.
        * @param absolutePanX x coord to move to
@@ -243,12 +239,8 @@ declare global {
   }
 }
 
-type PositionSettings = {
-  width: number;
-  height: number;
+export type PositionSettings = {
   scale: number;
   x: number;
   y: number;
-  xr: number;
-  yr: number;
 };

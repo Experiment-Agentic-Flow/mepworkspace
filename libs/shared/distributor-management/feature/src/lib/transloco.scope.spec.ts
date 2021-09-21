@@ -42,10 +42,10 @@ describe('Distributor management transloco scope', () => {
       expect(result).toEqual(
         jasmine.objectContaining({
           distributorsGrid: {
-            distributorId: '[Distributor ID]',
-            distributorName: '[Distributor Name]',
-            distributorAddress: '[Distributor Address]',
-            statusChangeDate: '[Status Change Date]',
+            distributorId: 'Lieferant-ID',
+            distributorName: 'Name des Lieferanten',
+            distributorAddress: 'Adresse des Lieferanten',
+            statusChangeDate: 'Datum der Statusänderung',
             status: 'Status',
           },
         })
@@ -57,10 +57,10 @@ describe('Distributor management transloco scope', () => {
       expect(result).toEqual(
         jasmine.objectContaining({
           distributorsGrid: {
-            distributorId: '[Distributor ID]',
-            distributorName: '[Distributor Name]',
-            distributorAddress: '[Distributor Address]',
-            statusChangeDate: '[Status Change Date]',
+            distributorId: 'ID du distributeur',
+            distributorName: 'Nom du distributeur',
+            distributorAddress: 'Adresse du distributeur',
+            statusChangeDate: 'Date de changement du statut',
             status: 'Statut',
           },
         })
