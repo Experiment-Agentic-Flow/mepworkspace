@@ -320,7 +320,7 @@ describe('ElementSelectorShellComponent', () => {
 
   using
     .cases([null, false], ['46365c0c-9c48-49c4-a3d2-6db6165399a9', true])
-    .it('setTrimbleId', (returnedTrimbleId, buttonEnabledState) => {
+    .it('setTrimbleId', (returnedTrimbleId, buttonEnableState) => {
       store.setState({
         ...mockedState,
         TrimbleId: { trimbleId: returnedTrimbleId },
@@ -330,7 +330,7 @@ describe('ElementSelectorShellComponent', () => {
       (component as any).setTrimbleId();
 
       expect(component.foundTrimbleId).toEqual(returnedTrimbleId);
-      expect(component.enablePrimaryButton).toEqual(buttonEnabledState);
+      expect(component.enablePrimaryButton).toEqual(buttonEnableState);
       expect(component.parsedValue).toEqual(JSON.stringify({ trimble_id: returnedTrimbleId }));
     });
 
@@ -429,7 +429,7 @@ describe('ElementSelectorShellComponent', () => {
 
         (component as any).currentError = undefined;
 
-        // when error is changed in state, the subscribe from setError will be triggerd
+        // when error is changed in state, the subscribe from setError will be triggered
         store.setState({
           ...mockedState,
           Error: { ...mockedState.Error, error: mockedError },

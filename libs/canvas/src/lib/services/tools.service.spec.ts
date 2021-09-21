@@ -212,7 +212,13 @@ describe('ToolsService', () => {
     it('should return all navigation tools', () => {
       const tools = TestBed.inject(ToolsService).getNavigationTools();
 
-      expect(tools).toEqual([toolsProvider.pan, toolsProvider.zoomIn, toolsProvider.zoomOut]);
+      expect(tools).toEqual([
+        toolsProvider.select,
+        toolsProvider.pan,
+        toolsProvider.zoomIn,
+        toolsProvider.zoomOut,
+        toolsProvider.actualSize,
+      ]);
     });
   });
 
