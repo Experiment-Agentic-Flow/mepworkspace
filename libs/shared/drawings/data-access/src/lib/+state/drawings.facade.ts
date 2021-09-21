@@ -80,7 +80,6 @@ export class DrawingsFacade {
   // Conversion Serverless
   pendingConversions$ = this.store.select(drawingsQuery.getPendingConversions);
   conversionResults$ = this.store.select(drawingsQuery.getConversionResults);
-  drawingsWithAnnotations$ = this.store.select(drawingsQuery.getDrawingsWithAnnotations);
 
   busy$ = this.store.select(drawingsQuery.getBusy);
 
