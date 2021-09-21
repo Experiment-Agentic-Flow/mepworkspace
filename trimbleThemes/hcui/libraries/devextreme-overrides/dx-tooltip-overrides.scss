@@ -41,5 +41,15 @@
 }
 
 ::ng-deep .dx-position-right .dx-popover-arrow {
-  inset: 37% auto auto -10px !important;
+  inset: 0px auto auto -10px !important;
+  width: 10px;
+  height: 100% !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  &:after {
+    position: unset;
+    align-self: flex-end;
+  }
 }
