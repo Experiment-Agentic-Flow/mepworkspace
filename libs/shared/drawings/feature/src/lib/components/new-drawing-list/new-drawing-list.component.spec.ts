@@ -1,4 +1,4 @@
-import {ComponentFixture, fakeAsync, flush, TestBed} from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { of } from 'rxjs/internal/observable/of';
 import { NewDrawingListComponent } from './new-drawing-list.component';
@@ -23,7 +23,6 @@ describe('NewDrawingListComponent', () => {
     editDrawingName: () => { },
     editDrawingScale: () => { },
     editDrawingStatus: () => { },
-    drawingsWithAnnotations$: of(),
     getDrawingsWithAnnotations(estimateId: string) {},
     editMultipleDrawingsScale:()=>{},
   };
@@ -287,7 +286,6 @@ describe('NewDrawingListComponent', () => {
     it('should provide an observable that contains a list of drawings and currently converting drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', scaleId : scaleId, isConverting: false, isDigitalDrawing: true }]);
-      drawingsFacade.drawingsWithAnnotations$ = of([]);
       drawingsFacade.convertingDrawings$ = <any>(
         of([{ id: 'drawing-id-2', scaleId : scaleId, isConverting: true, isDigitalDrawing: true }])
       );
@@ -300,8 +298,8 @@ describe('NewDrawingListComponent', () => {
 
       expect(emissions).toEqual([
         [
-          { id: 'drawing-id-1', scaleId : scaleId, isConverting: false, isDigitalDrawing: true, hasAnnotations: false },
-          { id: 'drawing-id-2', scaleId : scaleId, isConverting: true, isDigitalDrawing: true, hasAnnotations: false }
+          { id: 'drawing-id-1', scaleId : scaleId, isConverting: false, isDigitalDrawing: true },
+          { id: 'drawing-id-2', scaleId : scaleId, isConverting: true, isDigitalDrawing: true }
         ]
       ]);
     });
@@ -569,37 +567,16 @@ describe('NewDrawingListComponent', () => {
     });
   });
 
-  describe('drawingsWithAnnotations', () => {
-    it('should provide drawing Ids which has annotations and assign value to hasAnnotations', () => {
-      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true }]);
-      drawingsFacade.convertingDrawings$ = <any>(
-        of([{ id: 'drawing-id-2', isConverting: true, isDigitalDrawing: true }])
-      );
-
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
-      const component = fixture.componentInstance;
-
-      drawingsFacade.drawingsWithAnnotations$ = of(['drawing-id-1']);
-
-      component.ngOnInit();
-      expect(component.gridOptions.dataSource[0].hasAnnotations).toBe(true);
-      expect(component.gridOptions.dataSource[1].hasAnnotations).toBe(false);
-    });
-  });
-
   describe('onCellClick', () => {
     it('should call onCellClick event when click on thumbnailPath dataField ', () => {
       const fixture = TestBed.createComponent(NewDrawingListComponent);
       fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const event = <any>{
         rowType: 'data',
         key: { id: 'test123' },
         column: { dataField: 'thumbnailPath' }
       };
-      mepGrid.gridOptions.onCellClick;
       component.onCellClick(event);
 
       expect(event.column.dataField).toBe('thumbnailPath');
