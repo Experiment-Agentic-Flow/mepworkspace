@@ -127,25 +127,29 @@ export class TakeoffDuplicateItemComponent implements OnInit {
       forestId: null,
     };
     this.updateDuplicateLineItem(this.duplicateItem, selectedNode);
+    
     const itemDescription = this.duplicateItem.itemDescription;
-    this.estimateLineItemService.createEstimateLineItem(this.duplicateItem).subscribe(
-      (success) => {
-        this.showBusy = false;
-        this.toastService.success(
-          this.translocoService.translate('estimateTakeoff.duplicateItem.successDuplicate', { itemDescription })
-        );
-        this.isOpen = false;
-        this.isOpenChange.emit(this.isOpen);
-        this.estimateLineItemService.reloadItems();
-      },
-      (error) => {
-        this.showBusy = false;
-        this.toastService.error(
-          this.translocoService.translate('estimateTakeoff.duplicateItem.failureDuplicate', { itemDescription })
-        );
-        this.cd.markForCheck();
-      }
-    );
+    this.estimateLineItemService
+      .duplicateEstimateLineItem(this.duplicateItem)
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe(
+        () => {
+          this.showBusy = false;
+          this.toastService.success(
+            this.translocoService.translate('estimateTakeoff.duplicateItem.successDuplicate', { itemDescription })
+          );
+          this.isOpen = false;
+          this.isOpenChange.emit(this.isOpen);
+          this.estimateLineItemService.reloadItems();
+        },
+        () => {
+          this.showBusy = false;
+          this.toastService.error(
+            this.translocoService.translate('estimateTakeoff.duplicateItem.failureDuplicate', { itemDescription })
+          );
+          this.cd.markForCheck();
+        }
+      );
   }
 
   onSliderPanelClosed() {
