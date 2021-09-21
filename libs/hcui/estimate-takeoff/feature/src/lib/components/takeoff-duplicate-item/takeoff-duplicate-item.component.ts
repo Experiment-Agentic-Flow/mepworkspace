@@ -22,6 +22,7 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   @Input() duplicateItem: EstimateLineItem;
   @Input() topPosition: string;
   @Input() isDrawingSelectionEnabled = false;
+  @Output() duplicationSuccess = new EventEmitter();
 
   itemDetails: TakeoffItemBasicDetail;
   priceLabor: PriceLaborQuantity;
@@ -127,20 +128,20 @@ export class TakeoffDuplicateItemComponent implements OnInit {
       forestId: null,
     };
     this.updateDuplicateLineItem(this.duplicateItem, selectedNode);
-    
+
     const itemDescription = this.duplicateItem.itemDescription;
     this.estimateLineItemService
       .duplicateEstimateLineItem(this.duplicateItem)
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(
         () => {
-          this.showBusy = false;
           this.toastService.success(
             this.translocoService.translate('estimateTakeoff.duplicateItem.successDuplicate', { itemDescription })
           );
           this.isOpen = false;
           this.isOpenChange.emit(this.isOpen);
           this.estimateLineItemService.reloadItems();
+          this.duplicationSuccess.emit();
         },
         () => {
           this.showBusy = false;
@@ -221,7 +222,7 @@ export class TakeoffDuplicateItemComponent implements OnInit {
       );
   }
 
-  onSelectedDrawingChange(selectedDrawing) {
+  onDrawingSelectionChanged(selectedDrawing) {
     this.duplicateItem.drawingId = selectedDrawing.id;
     this.duplicateItem.drawingName = selectedDrawing.name;
   }
@@ -252,12 +253,6 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     estimateLineItem.priceLaborUnit = this.priceLabor.priceLaborUnit;
     estimateLineItem.priceLaborUnitDisplayValue = this.priceLabor.priceLaborUnitDisplayValue;
     this.buildWbsMetadata(estimateLineItem, node);
-    if (estimateLineItem.isAssembly) {
-      estimateLineItem.children?.forEach((item) => {
-        item.id = Guid.create().toString();
-        this.buildWbsMetadata(item, node);
-      });
-    }
   }
 
   private buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNode) {

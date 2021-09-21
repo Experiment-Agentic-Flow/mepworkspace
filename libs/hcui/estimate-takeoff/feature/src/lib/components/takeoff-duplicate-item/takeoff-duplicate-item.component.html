@@ -54,7 +54,7 @@
           <mep-drawing-selection
             [selectedDrawingId]="duplicateItem.drawingId"
             [isDisabled]="!isDrawingSelectionEnabled"
-            (selectedDrawingChange)="onSelectedDrawingChange($event)"
+            (onDrawingSelectionChanged)="onDrawingSelectionChanged($event)"
           >
           </mep-drawing-selection>
         </div>

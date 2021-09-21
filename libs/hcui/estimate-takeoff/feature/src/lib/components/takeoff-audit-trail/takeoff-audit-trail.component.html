@@ -5,6 +5,7 @@
     (showAttachments)="onShowAttachments($event)"
     [hasGraphicalTakeoff]="hasGraphicalTakeoff"
     (duplicateSelectedRowClicked)="onAuditTrailGridDuplicateRowClicked($event)"
+    [deselectRow]="shouldDeselectRow"
   >
   </mep-takeoff-audit-trail-grid>
 
@@ -15,6 +16,7 @@
     [topPosition]="duplicatePanelTopPosition"
     (isOpenChange)="onDuplicateItemPanelOpenChange($event)"
     [isDrawingSelectionEnabled]="hasGraphicalTakeoff"
+    (duplicationSuccess)="onDuplicationSuccess()"
   >
   </mep-takeoff-duplicate-item>
 

@@ -272,5 +272,23 @@ describe('TakeoffAuditTrailComponent', () => {
 
       expect(duplicatePanel.isDrawingSelectionEnabled).toBeTruthy();
     });
+
+    it('should clear audit trail grid selection once duplication is success', () => {
+      const auditTrailGrid = fixture.debugElement
+        .query(By.directive(TakeoffAuditTrailGridComponent))
+        .injector.get(TakeoffAuditTrailGridComponent);
+
+      // Act
+      auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ description: 'item-description' });
+      fixture.detectChanges();
+
+      const duplicatePanel = fixture.debugElement
+        .query(By.directive(TakeoffDuplicateItemComponent))
+        .injector.get(TakeoffDuplicateItemComponent);
+      const deselectSpy = spyOn(component.shouldDeselectRow, 'next');
+      duplicatePanel.duplicationSuccess.emit(true);
+
+      expect(deselectSpy).toHaveBeenCalledWith(true);
+    });
   });
 });
