@@ -1,8 +1,10 @@
+
 import { createAction, props } from '@ngrx/store';
-import { LicenseEntity } from './license.models';
+import { License } from './license.model';
+import { TrimbleLicense } from './trimble-license.model';
 
-export const loadLicense = createAction('[License] Load License');
+export const CheckoutLicense = createAction('[License] Checkout License', props<{ customerId: string }>());
 
-export const loadLicenseSuccess = createAction('[License] Load License Success', props<{ license: LicenseEntity[] }>());
+export const CheckoutLicenseSuccess = createAction('[License] Load License Success', props<{ license: TrimbleLicense }>());
 
-export const loadLicenseFailure = createAction('[License] Load License Failure', props<{ error: any }>());
+export const CheckoutLicenseFailure = createAction('[License] Load License Failure', props<{ error: any }>());
