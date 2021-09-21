@@ -124,7 +124,8 @@
       "createdDate": "Erstellt am",
       "createdBy": "Erstellt von",
       "mechanical": "Gebäudetechnik",
-      "electrical": "Elektro"
+      "electrical": "Elektro",
+      "search": "Suchen"
     },
     "saveEstimateError": "Voranschlag konnte nicht gespeichert werden",
     "deleteEstimateError": "Offerte konnte nicht gelöscht werden"
@@ -943,8 +944,10 @@
       "length": "Länge",
       "currentDrawing": "Aktuelle Zeichnung",
       "pan": "Schwenken",
+      "select": "[Select]",
       "zoomIn": "Vergrössern",
       "zoomOut": "Verkleinern",
+      "actualSize": "Tatsächliche Grösse",
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen"
@@ -1375,6 +1378,7 @@
       "workBreakdownPlaceholder": "Filtern oder neue Kennzeichnung hinzufügen",
       "selectPlaceholder": "Wählen Sie ein Kennzeichen aus",
       "manageWorkBreakdownOption": "Gliederungen verwalten",
+      "manageWbsExtendedOption": "Kennzeichen hinzufügen oder löschen",
       "workBreakdownPlaceholderEditMode": "Wählen...",
       "Work Breakdown": "Gliederung",
       "WorkBreakdown2": "System",
@@ -1746,7 +1750,7 @@
     "subContractors": "Subunternehmer",
     "finalPricing": "Endgültige Preisgestaltung",
     "myContent": "Meine Kataloge",
-    "myDistributors": "[My Distributors]",
+    "myDistributors": "Meine Lieferanten",
     "contacts": "Kontakte",
     "sites": "Standorte",
     "attachments": "Anhänge",
