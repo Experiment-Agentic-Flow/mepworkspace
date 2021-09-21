@@ -21,7 +21,7 @@ export class CustomerEffects {
       concatMap((action) =>
         this.licenseService.getCustomers(action.coreFeature, action.licenseType).pipe(
           map((customers) => {
-            return CustomerActions.LoadCustomerSuccess();
+            return CustomerActions.LoadCustomerSuccess({ customers });
           }),
           catchError((error) => {
             return of(CustomerActions.LoadCustomerFailure(error));

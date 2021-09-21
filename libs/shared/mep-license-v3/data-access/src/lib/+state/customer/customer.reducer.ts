@@ -1,37 +1,43 @@
-import { createReducer, on, Action } from '@ngrx/store';
-import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
-
-import * as CustomerActions from './customer.actions';
+import { Action, createReducer, on, State } from '@ngrx/store';
 import { Customer } from './customer.model';
+import { LoadCustomer, LoadCustomerFailure, LoadCustomerSuccess } from './customer.actions';
 
 export const CUSTOMER_FEATURE_KEY = 'customer';
 
-export interface State extends EntityState<Customer> {
-  selectedId?: string | number; // which Customer record has been selected
+export interface CustomerState {
+  list: Customer[]; // list of Customer; analogous to a sql normalized table
+  selectedId?: string; // which Customer record has been selected
   loaded: boolean; // has the Customer list been loaded
-  error?: string | null; // last known error (if any)
+  error?: any; // last none error (if any)
+  deletedUserIndex: -1;
+  customer: Customer;
+  showCustomerSelection: boolean;
 }
+
+export const initialState: CustomerState = {
+  list: [],
+  loaded: false,
+  deletedUserIndex: -1,
+  selectedId: null,
+  customer: null,
+  showCustomerSelection: false,
+};
 
 export interface CustomerPartialState {
-  readonly [CUSTOMER_FEATURE_KEY]: State;
+  readonly [CUSTOMER_FEATURE_KEY]: CustomerState;
 }
-
-export const customerAdapter: EntityAdapter<Customer> = createEntityAdapter<Customer>();
-
-export const initialState: State = customerAdapter.getInitialState({
-  // set initial required properties
-  loaded: false,
-});
 
 const customerReducer = createReducer(
   initialState,
-  on(CustomerActions.LoadCustomer, (state) => ({ ...state, loaded: false, error: null })),
-  // on(CustomerActions.loadCustomerSuccess, (state, { customer }) =>
-  //   customerAdapter.setAll({ customer }, { ...state, loaded: true })
-  // ),
-  on(CustomerActions.LoadCustomerFailure, (state, { error }) => ({ ...state, error }))
+  on(LoadCustomer, (state) => ({ ...state, loaded: false, error: null })),
+  on(LoadCustomerSuccess, (state, action) => ({
+    ...state,
+    list: action.customers,
+    loaded: true
+  })),
+  on(LoadCustomerFailure, (state, { error }) => ({ ...state, error }))
 );
 
-export function reducer(state: State | undefined, action: Action) {
+export function reducer(state: CustomerState | undefined, action: Action) {
   return customerReducer(state, action);
 }
