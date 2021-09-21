@@ -123,7 +123,6 @@ export class NewDrawingListComponent implements OnInit {
   }
 
   onToolbarPreparing(e) {
-//    const items: [{ location: string; template: string; text?: string; name?: string }] = e.toolbarOptions.items;
     const items = e.toolbarOptions.items;
 
     const index = items.findIndex(item => item.name === 'searchPanel');
