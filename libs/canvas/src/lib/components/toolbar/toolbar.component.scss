@@ -20,8 +20,18 @@ button.btn.btn-light {
   }
 }
 
+::ng-deep .btnactive .canvas-toolbar-svg-icon {
+  .fill-primary {
+    fill: #005F9E;
+  }
+  .stroke-primary {
+    stroke: #005F9E;
+  }
+}
+
 .btnactive {
   background-color: #CFE1EE !important;
+  color: #005F9E !important;
   border-radius: 4px;
 }
 
