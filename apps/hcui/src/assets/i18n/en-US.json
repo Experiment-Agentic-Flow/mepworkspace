@@ -80,6 +80,8 @@
       "MetricScale":"Metric (centimeters, meters)",
       "UsScale":"Imperial (feet, inches)"
     },
+    "mcaaLaborTranslationKey":"MCAA Labor",
+    "trimbleLaborTranslationKey":"Trimble Labor",
     "createEstimateButton": "Create estimate",
     "nameRequired": "Name is required",
     "saveEstimateButton": "Save estimate",
