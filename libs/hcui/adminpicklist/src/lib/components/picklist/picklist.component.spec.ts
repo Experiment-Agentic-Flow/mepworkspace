@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { PicklistComponent } from './picklist.component';
 import { Input, Component } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -41,7 +41,7 @@ describe('PicklistComponent', () => {
   let adminPicklistServiceStub: AdminPicklistService;
   let contentDataStateServiceStub: StateService;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     storeStub = <any>{
       select() {
         return of();

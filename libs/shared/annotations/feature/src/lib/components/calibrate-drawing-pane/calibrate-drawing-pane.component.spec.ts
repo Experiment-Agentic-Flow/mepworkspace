@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 
 import { CalibrateDrawingPaneComponent } from './calibrate-drawing-pane.component';
@@ -8,7 +8,7 @@ describe('CalibrateDrawingPaneComponent', () => {
   let fixture: ComponentFixture<CalibrateDrawingPaneComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ CalibrateDrawingPaneComponent ],
       providers: [FormBuilder]

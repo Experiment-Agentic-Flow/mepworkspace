@@ -713,7 +713,8 @@
       "sendToBack": "Send to Back",
       "lock": "Lock",
       "unlock": "Unlock",
-      "addToRun": "Add to Run"
+      "addToRun": "Add to Run",
+      "undoInRun": "Undo"
     },
     "drawingScale": {
       "noScale": "No Scale",
@@ -941,6 +942,7 @@
       "length": "Length",
       "currentDrawing": "Current Drawing",
       "pan": "Pan",
+      "select": "Select",
       "zoomIn": "Zoom In",
       "zoomOut": "Zoom Out",
       "rotateLeft": "Rotate Left",

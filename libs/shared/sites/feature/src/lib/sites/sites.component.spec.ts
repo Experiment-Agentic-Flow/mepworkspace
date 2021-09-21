@@ -1,5 +1,5 @@
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
-import { async, ComponentFixture, TestBed, tick, fakeAsync } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { SitesFacade } from '@hcworkspace/shared/sites/data-access';
 import { Site } from '@hcworkspace/data-models/estimate-models';
@@ -111,7 +111,7 @@ describe('SitesComponent', () => {
     },
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [DxDataGridModule, UiCommonTestDoublesModule, TranslocoTestingModule, RouterTestingModule],
       declarations: [SitesComponent],
@@ -151,7 +151,7 @@ describe('SitesComponent', () => {
     expect(newNavigationValues[0]).toEqual(true);
   });
   
-  it('should load all sites', async(() => {
+  it('should load all sites', waitForAsync(() => {
     fixture.whenStable().then(() => {
       let emits: Site[];
       component.sites$.subscribe((data) => {
