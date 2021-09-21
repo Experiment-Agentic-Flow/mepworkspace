@@ -545,6 +545,7 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.zoomIn);
     tools.push(this.toolsProvider.zoomOut);
     tools.push(this.toolsProvider.actualSize);
+    tools.push(this.toolsProvider.fitToWindow);
 
     return tools;
   }

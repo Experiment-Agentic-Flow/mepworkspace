@@ -946,6 +946,7 @@
       "zoomIn": "Vergrössern",
       "zoomOut": "Verkleinern",
       "actualSize": "Tatsächliche Grösse",
+      "fitToWindow": "An das Fenster anpassen",
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen"
