@@ -598,15 +598,11 @@ export class ToolsService implements OnDestroy {
 
     switch (obj.groupType) {
       case CANVAS_OBJECT_GROUP_TYPE.connectedLine: {
-        if (this.enableLengthTool) {
-          tool = this.toolsProvider.connectedLine;
-        }
+        tool = this.toolsProvider.connectedLine;
         break;
       }
       case CANVAS_OBJECT_GROUP_TYPE.pointGroup: {
-        if (this.enableManualCountTool) {
-          tool = this.toolsProvider.pointGroup;
-        }
+        tool = this.toolsProvider.pointGroup;
         break;
       }
     }
