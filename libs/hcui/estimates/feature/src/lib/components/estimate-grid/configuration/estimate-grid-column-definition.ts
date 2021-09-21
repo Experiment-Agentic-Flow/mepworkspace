@@ -51,7 +51,7 @@ export class EstimateGridColumnDefinition {
     allowSearch: true,
     allowFiltering: false,
     calculateCellValue: (rowData) =>
-      `${this.translocoService.translate(`status.${rowData.status.toLowerCase()}`) ?? ''}`,
+      rowData.status ? this.translocoService.translate(`status.${rowData.status.toLowerCase()}`) : '',
   });
 
   submitByDate = createColumnOptions({
@@ -72,7 +72,7 @@ export class EstimateGridColumnDefinition {
     allowSearch: true,
     allowFiltering: false,
     calculateCellValue: (rowData) =>
-      `${this.translocoService.translate(`estimates.grid.${rowData.industry.toLowerCase()}`) ?? ''}`,
+      rowData.industry ? this.translocoService.translate(`estimates.grid.${rowData.industry.toLowerCase()}`) : '',
   });
 
   createdDate = createColumnOptions({

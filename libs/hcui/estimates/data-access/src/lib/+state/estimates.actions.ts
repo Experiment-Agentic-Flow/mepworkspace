@@ -40,7 +40,10 @@ export enum EstimatesActionTypes {
   ClearSelectedEstimate = '[Estimates] Clear Selected Estimate',
   ChangeLaborSavingStatus = '[Estimates] Change Labor Saving Status',
   LaborUnitsChanged = '[Estimates] Labor Units Changed',
-  RevertEditedEstimateLaborUnits = '[Estimates] Revert Edited Estimate Labor Units'
+  RevertEditedEstimateLaborUnits = '[Estimates] Revert Edited Estimate Labor Units',
+  DeleteAllEstimatesForProject = '[Estimates] Delete All Estimates for Project',
+  DeleteAllEstimatesForProjectSuccess = '[Estimates] Delete All Estimates for Project Success',
+  DeleteAllEstimatesForProjectError = '[Estimates] Delete All Estimates for Project Error'
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;
@@ -208,6 +211,21 @@ export class RevertEditedEstimateLaborUnits implements Action {
   constructor(public payload: Estimate, public featureScheduleItems: boolean, public isNewEstimatesFeatureEnabled: boolean) {}
 }
 
+export class DeleteAllEstimatesForProject implements Action {
+  readonly type = EstimatesActionTypes.DeleteAllEstimatesForProject;
+  constructor(public projectId: string) {}
+}
+
+export class DeleteAllEstimatesForProjectSuccess implements Action {
+  readonly type = EstimatesActionTypes.DeleteAllEstimatesForProjectSuccess;
+  constructor(public projectId: string) {}
+}
+
+export class DeleteAllEstimatesForProjectError implements Action {
+  readonly type = EstimatesActionTypes.DeleteAllEstimatesForProjectError;
+  constructor(public payload: any) {}
+}
+
 export type EstimatesAction =
   | ApiErrorEstimates
   | LoadEstimates
@@ -239,7 +257,10 @@ export type EstimatesAction =
   | ClearSelectedEstimate
   | ChangeLaborSavingStatus
   | LaborUnitsChanged
-  | RevertEditedEstimateLaborUnits;
+  | RevertEditedEstimateLaborUnits
+  | DeleteAllEstimatesForProject
+  | DeleteAllEstimatesForProjectSuccess
+  | DeleteAllEstimatesForProjectError;
 
 export const fromEstimatesActions = {
   ApiErrorEstimates,
@@ -271,5 +292,8 @@ export const fromEstimatesActions = {
   ClearSelectedEstimate,
   ChangeLaborSavingStatus,
   LaborUnitsChanged,
-  RevertEditedEstimateLaborUnits
+  RevertEditedEstimateLaborUnits,
+  DeleteAllEstimatesForProject,
+  DeleteAllEstimatesForProjectSuccess,
+  DeleteAllEstimatesForProjectError
 };

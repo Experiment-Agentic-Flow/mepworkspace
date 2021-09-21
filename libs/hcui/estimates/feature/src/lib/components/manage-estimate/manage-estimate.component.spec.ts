@@ -29,6 +29,7 @@ describe('ManageEstimateComponent', () => {
     featureMCAALabor$: EMPTY,
     mcaaAuthDetails$: of({}),
     resetLastUserWbsNode() {},
+    defaultMeasurementUnits$: of()
   };
 
   const estimatesFacadeStub = {
@@ -228,6 +229,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(true);
+        stateServiceStub.defaultMeasurementUnits$ = of('Metric (centimeters, meters)');
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -258,6 +260,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
+        stateServiceStub.defaultMeasurementUnits$ = of('US customary units (feet, inches)');
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
