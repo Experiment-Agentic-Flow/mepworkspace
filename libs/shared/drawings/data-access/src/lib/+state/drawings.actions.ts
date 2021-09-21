@@ -151,6 +151,10 @@ export class DeleteDrawings implements Action {
   readonly type = DrawingsActionTypes.DeleteDrawings;
   constructor(public drawingIds: string[]) { }
 }
+export class DeleteDrawingsError implements Action {
+  readonly type = DrawingsActionTypes.DeleteDrawingsError;
+  constructor() { }
+}
 
 export class DeleteDrawingsSuccess implements Action {
   readonly type= DrawingsActionTypes.DeleteDrawingsSuccess;
@@ -339,7 +343,7 @@ export type DrawingsAction =
   | ConvertDrawing | ConvertDrawingError | ConvertDrawingSuccess
   | SelectDrawing | ClearSelectedDrawing
   | DeleteDrawing | DeleteDrawingSuccess
-  | DeleteDrawings | DeleteDrawingsSuccess
+  | DeleteDrawings | DeleteDrawingsSuccess | DeleteDrawingsError
   | EditDrawingName | EditDrawingNameError
   | EditDrawingStatus | EditDrawingStatusError
   | EditDrawingOrder | EditDrawingOrderError

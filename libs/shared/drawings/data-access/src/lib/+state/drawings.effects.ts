@@ -43,7 +43,8 @@ import {
   GetDrawingsWithAnnotationsSuccess,
   GetDrawingsWithAnnotationsError,
   DeleteDrawings,
-  DeleteDrawingsSuccess
+  DeleteDrawingsSuccess,
+  DeleteDrawingsError
 } from './drawings.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingsService } from '../services/drawings.service';
@@ -148,11 +149,7 @@ export class DrawingsEffects {
     ),
     catchError((err) => {
       this.toastService.error(this.translocoService.translate('drawings.deleteDrawingError'));
-      return this.stateService.selectedEstimateId$.pipe(
-        switchMap((selectedEstimateId) => {
-          return of(new LoadDrawings(selectedEstimateId));
-        })
-      );
+      return of(new DeleteDrawingsError());
     })
   );
 
