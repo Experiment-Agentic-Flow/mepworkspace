@@ -5,7 +5,8 @@
   [attr.data-test-field]="cell.column.dataField"
 >
 <mep-wbs-extended-selection
-  
+[items]="loadItems(cell)"
+[isEditMode]="true"
 >
 </mep-wbs-extended-selection>
 </div>

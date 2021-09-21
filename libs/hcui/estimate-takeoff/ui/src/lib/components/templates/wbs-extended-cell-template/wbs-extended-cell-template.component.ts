@@ -9,4 +9,9 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
 export class WbsExtendedCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
+
+  displayTagBasedOnCategory(cell: { column: { dataField: any }; data: { [x: string]: any } }) {
+    const dataFieldName = cell.column.dataField;
+    return cell.data[dataFieldName];
+  }
 }

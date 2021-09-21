@@ -95,11 +95,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       )
       .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
 
-      this.stateService.estimateWbsReferenceTrees$.pipe(takeWhile(() => this.isAlive)).subscribe(
-        estimateTrees => {
-            this.estimateWbsTrees = estimateTrees;
-        }
-      )
+    this.stateService.estimateWbsReferenceTrees$.pipe(takeWhile(() => this.isAlive)).subscribe((estimateTrees) => {
+      this.estimateWbsTrees = estimateTrees;
+    });
   }
 
   private createGridOptions() {
@@ -322,19 +320,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   loadCellLookupData = (cell) => {
-    let treeCategoryInfo : WorkBreakdownTree = this.estimateWbsTrees.find(t => t.name === this.formatWbsDatafield(cell.column.dataField));
-    let activefilteredNodes =  this.wbsNodes.filter(n => n.treeId === treeCategoryInfo.id);
-    let deletedFilteredNodes = this.deletedWbsNodes.filter(n => n.treeId === treeCategoryInfo.id);
+    let treeCategoryInfo: WorkBreakdownTree = this.estimateWbsTrees.find(
+      (t) => t.name === this.formatWbsDatafield(cell.column.dataField)
+    );
+    let activefilteredNodes = this.wbsNodes.filter((n) => n.treeId === treeCategoryInfo.id);
+    let deletedFilteredNodes = this.deletedWbsNodes.filter((n) => n.treeId === treeCategoryInfo.id);
 
     switch (cell.column.dataField) {
       case 'workBreakdown1':
+        //todo: fflag?
         treeCategoryInfo = this.estimateWbsTrees['Work Breakdown'];
-        activefilteredNodes = this.wbsNodes.filter(n => n.treeId === treeCategoryInfo.id);
-        deletedFilteredNodes = this.deletedWbsNodes.filter(n => n.treeId === treeCategoryInfo.id);
+        activefilteredNodes = this.wbsNodes.filter((n) => n.treeId === treeCategoryInfo.id);
+        deletedFilteredNodes = this.deletedWbsNodes.filter((n) => n.treeId === treeCategoryInfo.id);
 
         return { wbsNodes: this.wbsNodes, deletedWbsNodes: deletedFilteredNodes };
       default:
-          return { wbsNodes:activefilteredNodes, deletedWbsNodes: deletedFilteredNodes };
+        return { wbsNodes: activefilteredNodes, deletedWbsNodes: deletedFilteredNodes };
     }
   };
 
@@ -345,7 +346,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
     return rowData.drawingName;
   };
-  
+
   formatWbsDatafield(dataField: string) {
     const fieldName = dataField.charAt(0).toUpperCase() + dataField.slice(1);
     return fieldName;
