@@ -77,9 +77,11 @@
     "select": "Select",
     "measurementUnits": "Measurement Units",
     "measurementUnitTypes":{
-      "MetricScale":"Metric (centimeters, meters)",
+      "MetricScale":"Metric (centimetres, metres)",
       "UsScale":"Imperial (feet, inches)"
     },
+    "mcaaLaborTranslationKey":"MCAA Labour",
+    "trimbleLaborTranslationKey":"Trimble Labour",
     "createEstimateButton": "Create estimate",
     "nameRequired": "Name is required",
     "saveEstimateButton": "Save estimate",
