@@ -30,12 +30,24 @@ import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 import { GroupingService } from '../../services/grouping.service';
 import { FilteringService } from '../../services/filtering.service';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { SummaryGridNaElectricalConfig } from './configuration/summary-grid-na-electrical.config';
+import { SummaryGridNaMechanicalConfig } from './configuration/summary-grid-na-mechanical.config';
+import { SummaryGridUkConfig } from './configuration/summary-grid-uk.config';
+import { SummaryGridSwissConfig } from './configuration/summary-grid-swiss.config';
 
 @Component({
   selector: 'mep-summary-grid',
   templateUrl: './summary-grid.component.html',
   styleUrls: ['./summary-grid.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [
+    SummaryGridConfigFactory,
+    SummaryGridNaElectricalConfig,
+    SummaryGridNaMechanicalConfig,
+    SummaryGridUkConfig,
+    SummaryGridSwissConfig,
+    SummaryGridColumnDefinition,
+  ]
 })
 export class SummaryGridComponent implements OnDestroy, OnInit {
   @Output() emptyValueChanged = new EventEmitter<keyof EstimateLineItem>();
