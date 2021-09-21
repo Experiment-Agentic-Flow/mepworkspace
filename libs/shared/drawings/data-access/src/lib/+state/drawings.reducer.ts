@@ -89,6 +89,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         drawingsList: action.payload,
+        selectedId: getFirstOrPreferedDrawingId(action.payload, state.selectedId),
         loaded: true
       };
       break;
@@ -97,7 +98,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         drawingsList: action.payload,
-        selectedId: getFirstDrawingId(action.payload),
+        selectedId: getFirstOrPreferedDrawingId(action.payload),
         loaded: true
       };
       break;
@@ -123,7 +124,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         drawingsList: drawingList,
-        selectedId: getFirstDrawingId(drawingList)
+        selectedId: getFirstOrPreferedDrawingId(drawingList)
       };
       break;
     }
@@ -396,8 +397,16 @@ function getTotalTimeSeconds(uploaded: Date, finished: Date) {
   return (finished.getTime() - uploaded.getTime()) / 1000;
 }
 
-function getFirstDrawingId(drawingList){
-  const sortedFiltered = drawingList.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
+export function getFirstOrPreferedDrawingId(drawingList: Drawing[], preferedDrawingId?: string): string {
+  const sortedFiltered = drawingList.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
+
+  // If preferedDrawingId is present, it is verified against 'No Drawing' and returned.
+  if (
+    preferedDrawingId &&
+    sortedFiltered.findIndex((drawing) => drawing.id === preferedDrawingId && drawing.order !== 1000000) > -1
+  ) {
+    return preferedDrawingId;
+  }
 
   // Now manually reorder "No Drawing" to the head/top of the list - This is purely temporary and doesn't affect state
   const ndIndex = sortedFiltered.findIndex(drawing => drawing.order === 1000000);

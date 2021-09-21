@@ -195,11 +195,6 @@ export class EditDrawingScale implements Action {
   constructor(public drawingId: string, public newScale: Scale, public oldScaleId: string) { }
 }
 
-export class EditDrawingScaleSuccess implements Action {
-  readonly type = DrawingsActionTypes.EditDrawingScaleSuccess;
-  constructor() { }
-}
-
 export class EditDrawingScaleError implements Action {
   readonly type = DrawingsActionTypes.EditDrawingScaleError;
   constructor(public drawingId: string, public oldScaleId: string) { }
@@ -353,7 +348,7 @@ export type DrawingsAction =
   | EditDrawingName | EditDrawingNameError
   | EditDrawingStatus | EditDrawingStatusError
   | EditDrawingOrder | EditDrawingOrderError
-  | EditDrawingScale| EditDrawingScaleSuccess | EditDrawingScaleError
+  | EditDrawingScale| EditDrawingScaleError
   | EditMultipleDrawingsScale| EditMultipleDrawingsScaleSuccess | EditMultipleDrawingsScaleError
   | EditDrawingRotation | EditDrawingRotationError
   | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
@@ -394,7 +389,6 @@ export const fromDrawingsActions = {
   EditDrawingRotationError,
 
   EditDrawingScale,
-  EditDrawingScaleSuccess,
   EditDrawingScaleError,
   EditMultipleDrawingsScale,
   EditMultipleDrawingsScaleSuccess,
