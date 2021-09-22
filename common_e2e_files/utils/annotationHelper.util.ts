@@ -117,8 +117,9 @@ export class AnnotationHelper {
                 x: xCoord,
                 y: yCoord
             })
+        .perform().then(() => browser.actions()
         .click(protractor.Button.RIGHT)
-        .perform();       
+        .perform());       
 
     };
 
