@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { takeWhile } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
@@ -12,7 +13,7 @@ import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-man
   providers: [DistributorsGridConfig, DistributorsGridColumnDefinition],
 })
 export class DistributorsGridComponent implements OnInit {
-  alive = true;
+  private unsubscribe = new Subject();
   gridOptions: MEPGridOptions;
 
   constructor(
@@ -24,18 +25,18 @@ export class DistributorsGridComponent implements OnInit {
     this.gridOptions = this.setupGridOptions();
     this.distributorManagementFacade.loadMyDistributors();
     this.distributorManagementFacade.myDistributors$
-      .pipe(takeWhile(() => this.alive))
+      .pipe(takeUntil(this.unsubscribe))
       .subscribe((myDistributors) => (this.gridOptions.dataSource = myDistributors));
   }
 
   ngOnDestroy(): void {
-    this.alive = false;
+    this.unsubscribe.next();
   }
 
   private setupGridOptions(): MEPGridOptions {
     const options = this.gridConfig.getGridOptions();
     options.editing.allowUpdating = false;
-    options.noDataText = 'No data found.'; // Needs translation!!!
+    options.noDataText = 'No data found.';
     return options;
   }
 }

@@ -4,7 +4,7 @@ import { of } from 'rxjs';
 
 import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 
-import { DistributorManagementConfig } from './config/distributorManagementConfig';
+import { DistributorManagementConfig } from './config/distributor-management.config';
 import { DistributorManagementService } from './distributor-management.service';
 import { Distributor } from './models/distributor';
 
