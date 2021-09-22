@@ -2,6 +2,7 @@ import { estimatesQuery } from './estimates.selectors';
 import { Currency } from '@hcworkspace/utils-common';
 import { DiscriminatorIndustry, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem, Estimate, draft, LaborUnits } from '../models';
+import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -101,6 +102,7 @@ describe('Estimates Selectors', () => {
         errorOnEstimateTransfer: false,
         isSpinnerVisible: false,
         isActionResultSuccessfull: false,
+        estimatesForProjectStatus: ProjectStatus.DeleteAllEstimatesForProjectSuccess
       },
     };
   });
@@ -382,6 +384,12 @@ describe('Estimates Selectors', () => {
       const result = estimatesQuery.getActionResultState(storeState);
 
       expect(result).toBe(false);
+    });
+
+    it('getEstimatesForProjectStatus() should return the action estimates for project status', () => {
+      const result = estimatesQuery.getEstimatesForProjectStatus(storeState);
+
+      expect(result).toBe(ProjectStatus.DeleteAllEstimatesForProjectSuccess);
     });
   });
 
