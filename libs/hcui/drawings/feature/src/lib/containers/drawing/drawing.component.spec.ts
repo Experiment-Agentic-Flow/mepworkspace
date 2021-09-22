@@ -99,7 +99,7 @@ describe('DrawingComponent', () => {
       enableReordering: of(true),
       userId$: of("dummyUserId"),
       featureServerlessConversion$: of(false),
-      enableNewDrawingList: of(true),
+      enableNewDrawingList$: of(false),
       featureNewApplicationNavigation$: EMPTY
     };
 
@@ -302,7 +302,7 @@ describe('DrawingComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.accessToken$ = of('-accessToken-');
       stateService.featureServerlessConversion$ = of(true);
-      stateService.enableNewDrawingList$ = of(true);
+      stateService.enableNewDrawingList$ = of(false);
 
       const testfixture = TestBed.createComponent(DrawingComponent);
       testfixture.detectChanges();

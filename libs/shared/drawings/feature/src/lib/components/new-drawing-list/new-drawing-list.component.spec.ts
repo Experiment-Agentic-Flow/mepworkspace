@@ -125,7 +125,7 @@ describe('NewDrawingListComponent', () => {
     component = fixture.componentInstance;
     component.mepGrid = <any>{
       dxGrid: {
-        instance: { deselectAll() { }, selectAll() { } },
+        instance: { deselectAll() { }, selectAll() { }, repaint() {} },
       },
     };
 
@@ -184,9 +184,6 @@ describe('NewDrawingListComponent', () => {
 
       const mockEventData = <any>{itemData: { menuType: 'all' }};
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      expect(mepGrid).toBeTruthy();
-
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
           selectAll: jasmine.createSpy('selectAll'),
@@ -195,32 +192,29 @@ describe('NewDrawingListComponent', () => {
       component.onMenuItemClick(mockEventData);
       fixture.detectChanges();
 
-      expect(mepGrid.dxGrid.instance.selectAll).toHaveBeenCalled();
+      expect(component.mepGrid.dxGrid.instance.selectAll).toHaveBeenCalled();
     });
 
     it('menu type \'has annotations\' should call grid\'s selectRows method', fakeAsync(() => {
       const mockEventData = <any>{itemData: { menuType: 'hasAnnotations' }};
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      expect(mepGrid).toBeTruthy();
-
-      mepGrid.dxGrid = <any>{
+      component.mepGrid.dxGrid = <any>{
         instance: <any>{
           selectRows: jasmine.createSpy('selectRows'),
-          getDataSource:() => <any> {
-            store:() => <any> {
-                load: () => new Promise<any[]>((resolve, reject) => {
-                  resolve(<any>[{id:'1', hasAnnotation: true}]);
-                })
-              },
-            }
+          getDataSource: () => <any>{
+            store: () => <any>{
+              load: () => new Promise<any[]>((resolve, reject) => {
+                resolve(<any>[{ id: '1', hasAnnotation: true }]);
+              })
+            },
+          }
         }
       };
 
       component.onMenuItemClick(mockEventData);
       fixture.detectChanges();
       flush();
-      expect(mepGrid.dxGrid.instance.selectRows).toHaveBeenCalled();
+      expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalled();
     }));
   });
 
@@ -228,31 +222,29 @@ describe('NewDrawingListComponent', () => {
     it('should call grid\'s selectAll when checkbox is checked', () => {
       const mockEventData = <any>{value: true};
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      expect(mepGrid).toBeTruthy();
-      mepGrid.dxGrid = <any>{
+      component.mepGrid.dxGrid = <any>{
         instance: <any>{
           selectAll: jasmine.createSpy('selectAll'),
+          repaint: jasmine.createSpy('repaint')
         }
       };
 
       component.onHeaderCheckboxSelectionValueChanged(mockEventData);
-      expect(mepGrid.dxGrid.instance.selectAll).toHaveBeenCalled();
+      expect(component.mepGrid.dxGrid.instance.selectAll).toHaveBeenCalled();
     });
 
     it('should call grid\'s deselectAll when checkbox is unchecked', () => {
       const mockEventData = <any>{value: false};
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      expect(mepGrid).toBeTruthy();
-      mepGrid.dxGrid = <any>{
+      component.mepGrid.dxGrid = <any>{
         instance: <any>{
           deselectAll: jasmine.createSpy('deselectAll'),
+          repaint: jasmine.createSpy('repaint')
         }
       };
 
       component.onHeaderCheckboxSelectionValueChanged(mockEventData);
-      expect(mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
+      expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
     });
   });
 

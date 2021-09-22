@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, OnDestroy, ViewChild } from '@angular/core';
 import { map, switchMap, take, takeWhile } from 'rxjs/operators';
 import { Observable, combineLatest, BehaviorSubject, of } from 'rxjs';
 import {
@@ -11,6 +11,7 @@ import { DrawingsDataAccessConfig, DrawingsFacade, Drawing, UploadRequest } from
 import { StateService } from '../../application-services/state.service';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { Router } from '@angular/router';
+import { NewDrawingListComponent } from 'libs/shared/drawings/feature/src/lib/components/new-drawing-list/new-drawing-list.component';
 
 @Component({
   selector: 'mep-drawing',
@@ -29,7 +30,7 @@ export class DrawingComponent implements OnInit, OnDestroy {
   takeoffLink: string;
   //it will be removed when we no longer need the FF
   drawingFeatureSwitch: boolean;
-  enableNewDrawingList$: Observable<boolean>;
+  enableNewDrawingList: boolean;
   canShowDrawingActionPanel$ = this.drawingsFacade.selectedDrawingIds$.pipe(switchMap( ids => of ( ids.length >0 )));
   get headers$(): Observable<{ Authorization: string }> {
     return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
@@ -78,7 +79,10 @@ export class DrawingComponent implements OnInit, OnDestroy {
     );
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
-    this.enableNewDrawingList$ = this.stateService.enableNewDrawingList$;
+    this.stateService.enableNewDrawingList$.pipe(takeWhile(() => this.alive)).subscribe(enableDrawingList => {
+      this.enableNewDrawingList = enableDrawingList;
+      this.drawingFeatureSwitch = this.enableNewDrawingList ? true : false;
+    });
   }
 
   // Conversion Serverless

@@ -1,4 +1,4 @@
-<div class="row" *ngIf="enableNewDrawingList$ | async">
+<div class="row" *ngIf="enableNewDrawingList">
   <div class="col">
     <dx-switch [value]="drawingFeatureSwitch " class="switch-position" (onValueChanged)="onSwitchDrawingPage($event)">
     </dx-switch>

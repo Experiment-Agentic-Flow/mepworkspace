@@ -15,7 +15,7 @@ import { Router } from '@angular/router';
   styleUrls: ['./new-drawing-list.component.scss']
 })
 export class NewDrawingListComponent implements OnInit {
-  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
   alive = true;
   gridOptions: MEPGridOptions;
@@ -54,6 +54,7 @@ export class NewDrawingListComponent implements OnInit {
         }
       });
       this.gridOptions.dataSource = allDrawings;
+      this.mepGrid.dxGrid?.instance?.repaint();
     });
 
     this.drawingsFacade.drawingsWithAnnotations$.pipe(takeWhile(() => this.alive)).subscribe((drawingIds) => {

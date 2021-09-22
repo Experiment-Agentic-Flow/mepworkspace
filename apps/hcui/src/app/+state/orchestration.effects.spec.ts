@@ -77,7 +77,8 @@ describe('Orchestration effects', () => {
       featureScheduleItems$: of(false),
       featureNewEstimates$: of(false),
       license$: EMPTY,
-      loaded$: EMPTY
+      loaded$: EMPTY,
+      featureDrawingList$: of(false)
     };
 
     const priceLaborServiceStub = <any>{
@@ -210,6 +211,23 @@ describe('Orchestration effects', () => {
       getTestScheduler().flush();
 
       expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: false } });
+    });
+
+    it('should redirect to takeoff-options when the EstimateCreated action is dispatched and the drawingList feature flag is true', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDrawingList$ = of(true);
+
+      const estimateSelected: EstimateCreated = new EstimateCreated(<any>{});
+      actions$ = hot('--a', { a: estimateSelected });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+      subject.navigateToEstimateSetup$.subscribe();
+      getTestScheduler().flush();
+
+      expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
     });
   });
 
