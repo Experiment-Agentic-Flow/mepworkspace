@@ -80,6 +80,8 @@
       "MetricScale": "Metrisch (Zentimeter, Meter)",
       "UsScale": "Imperial (Fuss, Zoll)"
     },
+    "mcaaLaborTranslationKey":"MCAA Arbeit",
+    "trimbleLaborTranslationKey":"Trimble Arbeit",
     "nameRequired": "Name ist erforderlich",
     "createEstimateButton": "Offerte erstellen",
     "saveEstimateButton": "Offerte speichern",

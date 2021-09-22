@@ -46,6 +46,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
   selectedProjectId$: Observable<string>;
+  allUserProjects$: Observable<any>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
 
   constructor(
@@ -78,6 +79,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.regionLocales = appSettingsConfig.regionLocales;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
     this.selectedProjectId$ = this.projectsFacade.selectedProjectId$;
+    this.allUserProjects$ = this.projectsFacade.allUserProjects$;
 
     this.estimateWbsReferenceTrees$ = combineLatest([
       this.region$,
