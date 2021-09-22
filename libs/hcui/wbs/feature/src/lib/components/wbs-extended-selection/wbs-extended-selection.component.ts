@@ -35,6 +35,8 @@ export class WbsExtendedSelectionComponent implements OnInit {
   dataSource: DataSource;
   activeWbsNodes: WbsNode[];
   isDropDownOpened = false;
+  selectedNodes: WbsNode[] = [];
+  selectedNodesKeys: string[] = [];
 
   constructor(
     private translocoService: TranslocoService,
@@ -47,6 +49,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.selection.showRowSelector = false;
+    this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.filterRow = {
       visible: true,
       resetOperationText: this.translocoService.translate('estimateTakeoff.grid.options.reset'),
@@ -97,4 +100,26 @@ export class WbsExtendedSelectionComponent implements OnInit {
     this.isDropDownOpened = false;
     this.onManageWbsOptionClicked.emit();
   }
+
+  onRowClick = (event) => {
+    if (event?.data && event?.rowType === 'data') {
+      const selectedWbsNode: WbsNode = event.data as WbsNode;
+
+      selectedWbsNode.isSelected = !selectedWbsNode.isSelected;
+
+      const nodeFromSameTree = this.selectedNodes.find((node) => node.treeId === selectedWbsNode.treeId);
+
+      if (nodeFromSameTree !== undefined) {
+        nodeFromSameTree.isSelected = false;
+        const check = this.selectedNodes.indexOf(nodeFromSameTree);
+        this.selectedNodes.splice(check, 1);
+      }
+
+      if (selectedWbsNode.isSelected) {
+        this.selectedNodes.push(selectedWbsNode);
+      }
+      this.selectedNodesKeys = this.selectedNodes.map((element) => element.id);
+    }
+    this.isDropDownOpened = false;
+  };
 }

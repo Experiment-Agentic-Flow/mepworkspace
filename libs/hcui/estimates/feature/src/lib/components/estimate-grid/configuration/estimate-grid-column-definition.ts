@@ -11,19 +11,26 @@ export class EstimateGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
   dateFns: DateFnsType = { isValid, parse, toDate };
-  dateOptions = { year: 'numeric', month: '2-digit', day: '2-digit' } as const;
+  getDateFormatter(includeTime) {
+    let dateOptions = {};
+    if (includeTime) {
+      dateOptions = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' };
+    } else {
+      dateOptions = { year: 'numeric', month: '2-digit', day: '2-digit' };
+    }
 
-  dateFormatter = {
-    formatter: (date) => {
-      const value = new Intl.DateTimeFormat(this.translocoService.getActiveLang(), this.dateOptions).format(date);
-      return value;
-    },
-    parser: (value) => {
-      const date = this.dateFns.parse(value, 's', new Date());
-      return this.dateFns.isValid(date) ? this.dateFns.toDate(date) : '';
-    },
-  };
-
+    const dateFormatter = {
+      formatter: (date) => {
+        const value = new Intl.DateTimeFormat(this.translocoService.getActiveLang(), dateOptions).format(date);
+        return value;
+      },
+      parser: (value) => {
+        const date = this.dateFns.parse(value, 's', new Date());
+        return this.dateFns.isValid(date) ? this.dateFns.toDate(date) : '';
+      },
+    };
+    return dateFormatter;
+  }
   name = createColumnOptions({
     dataField: 'name',
     caption: this.translocoService.translate('estimates.grid.name'),
@@ -59,7 +66,7 @@ export class EstimateGridColumnDefinition {
     caption: this.translocoService.translate('estimates.grid.submitByDate'),
     cssClass: 'read-only-cell',
     dataType: 'date',
-    format: this.dateFormatter,
+    format: this.getDateFormatter(false),
     allowSorting: false,
     allowFiltering: false,
   });
@@ -80,7 +87,7 @@ export class EstimateGridColumnDefinition {
     caption: this.translocoService.translate('estimates.grid.createdDate'),
     cssClass: 'read-only-cell',
     dataType: 'date',
-    format: this.dateFormatter,
+    format: this.getDateFormatter(true),
     allowSorting: false,
     allowFiltering: false,
     sortOrder: 'desc',

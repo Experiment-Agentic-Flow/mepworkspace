@@ -4,13 +4,14 @@
   </div>
   <div id="wbsSelectionExtended" #wbsSelectionExtended>
     <dx-drop-down-box
-      valueExpr="treeId"
+      valueExpr="id"
       displayExpr="nodeName"
       [dataSource]="dataSource"
       placeholder="{{ t('selectPlaceholder') }}"
       [showClearButton]="true"
       (onOpened)="onDropDownBoxOpened($event)"
       [(opened)]="isDropDownOpened"
+      [(value)]="selectedNodesKeys"
     >
       <mep-grid id="wbsExtendedGrid" [gridOptions]="gridOptions"> </mep-grid>
       <div id="manageWbsButton" (click)="onManageWbsClicked()" *ngIf="!isEditMode">
