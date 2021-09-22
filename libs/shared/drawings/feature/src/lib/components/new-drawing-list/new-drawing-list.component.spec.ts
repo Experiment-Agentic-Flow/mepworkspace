@@ -125,7 +125,7 @@ describe('NewDrawingListComponent', () => {
     component = fixture.componentInstance;
     component.mepGrid = <any>{
       dxGrid: {
-        instance: { deselectAll() { }, selectAll() { }, repaint() {} },
+        instance: { deselectAll() { }, selectAll() { }, option() {} },
       },
     };
 
@@ -273,11 +273,11 @@ describe('NewDrawingListComponent', () => {
   describe('drawings$', () => {
     const scaleId = "en.drawingsFeature.newDrawingList.noScaleSelected";
 
-    it('should provide an observable that contains a list of drawings and currently converting drawings', () => {
+    it('should provide an observable that contains a list of drawings and currently converting drawings', fakeAsync(() => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', scaleId : scaleId, isConverting: false, isDigitalDrawing: true }]);
+      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', scaleId: scaleId, isConverting: false, isDigitalDrawing: true, hasAnnotations: true }]);
       drawingsFacade.convertingDrawings$ = <any>(
-        of([{ id: 'drawing-id-2', scaleId : scaleId, isConverting: true, isDigitalDrawing: true }])
+        of([{ id: 'drawing-id-2', scaleId: scaleId, isConverting: true, isDigitalDrawing: true, hasAnnotations: false }])
       );
 
       const fixture = TestBed.createComponent(NewDrawingListComponent);
@@ -285,25 +285,26 @@ describe('NewDrawingListComponent', () => {
       component.ngOnInit();
       const emissions = [];
       component.drawings$.subscribe(v => emissions.push(v));
-
+      flush();
+      fixture.detectChanges();
       expect(emissions).toEqual([
         [
-          { id: 'drawing-id-1', scaleId : scaleId, isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-2', scaleId : scaleId, isConverting: true, isDigitalDrawing: true }
+          { id: 'drawing-id-1', scaleId: scaleId, isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
+          { id: 'drawing-id-2', scaleId: scaleId, isConverting: true, isDigitalDrawing: true, hasAnnotations: false }
         ]
       ]);
-    });
+    }));
 
-    it('should filter out non physical drawings', () => {
+    it('should filter out non physical drawings', fakeAsync(() => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>(
         of([
-          { id: 'drawing-id-1', scaleId : scaleId, isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-3', scaleId : scaleId, isConverting: false, isDigitalDrawing: false }
+          { id: 'drawing-id-1', scaleId: scaleId, isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
+          { id: 'drawing-id-3', scaleId: scaleId, isConverting: false, isDigitalDrawing: false, hasAnnotations: false }
         ])
       );
       drawingsFacade.convertingDrawings$ = <any>(
-        of([{ id: 'drawing-id-2', scaleId : scaleId, isConverting: true, isDigitalDrawing: true }])
+        of([{ id: 'drawing-id-2', scaleId: scaleId, isConverting: true, isDigitalDrawing: true, hasAnnotations: false }])
       );
 
       const fixture = TestBed.createComponent(NewDrawingListComponent);
@@ -311,14 +312,15 @@ describe('NewDrawingListComponent', () => {
 
       const emissions = [];
       fixture.componentInstance.drawings$.subscribe(v => emissions.push(v));
-
+      flush();
+      fixture.detectChanges();
       expect(emissions).toEqual([
         [
-          { id: 'drawing-id-1', scaleId : scaleId, isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-2', scaleId : scaleId, isConverting: true, isDigitalDrawing: true }
+          { id: 'drawing-id-1', scaleId: scaleId, isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
+          { id: 'drawing-id-2', scaleId: scaleId, isConverting: true, isDigitalDrawing: true, hasAnnotations: false }
         ]
       ]);
-    });
+    }));
 
     it('should always provide the same drawings observable', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);

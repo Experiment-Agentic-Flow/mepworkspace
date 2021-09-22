@@ -1,6 +1,6 @@
 @import "trimbleThemes/hcui/theme";
 
-#select-drawings-row {
+#takeoff {
     margin-top: 24px;
 }
 .card-body {
@@ -8,49 +8,35 @@
     height: 100%;
 }
 
-.upload-card {
+.takeoff-options-card {
     box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.2);
 }
 
-.upload-title {
+.takeoff-title {
     font-size: 20px;
     font-weight: 600;
 }
 
-.uploader-holder {
+.takeoff-holder {
     margin: -7px;
     padding: 20px 0 24px 0;
 }
 
-.row.no-drawings .col {
-    padding-bottom: 24px;
-}
-
-.row.no-drawings .col #systems-link {
-    color: $col_blue_light;
-    font-weight: bold;
-}
-
-.card.upload-card .card-body {
+.card.takeoff-options .card-body {
     padding: 24px;
     padding-bottom: 0;
-}
-
-#no-drawings-systems-link {
-    color: $col_trimble_blue_mid;
-    margin-top: 16px;
 }
 
 .continueLink {
     height: 0px;
 }
 
-.takeoff-uploader-wrapper {
+.takeoff-continue-wrapper {
     padding: 20px;
     margin: 1px;
     flex-direction: column;
 
-    .takeoff-uploader-container {
+    .takeoff-continue-container {
         order: 0;
         text-align: center;
         height: 200px;
@@ -62,23 +48,12 @@
     }
 }
 
-.pdf-uploader-holder {
-    display: flex;
-    flex-direction: column;
-    border: 1px dashed $col_gray_6;
-    border-radius: 3px;
-    border-color: $col_gray_2;
-    padding: 20px;
-    background-color: $col_gray_half;
-    margin: 20px 0 24px;
-}
-
-.no-fileuploader-wrapper {
+.takeoff-without-wrapper {
     padding: 20px;
     margin: 1px;
     flex-direction: column;
 
-    .no-fileuploader-container {
+    .takeoff-without-container {
         order: 0;
         text-align: center;
         height: 200px;
@@ -90,11 +65,7 @@
     }
 }
 
-#no-drawings-card {
-    height: 100%;
-}
-
-.drawing-large {
+.takeoff-large {
     text-align: center;
     max-width: 1000px;
     margin: auto;
