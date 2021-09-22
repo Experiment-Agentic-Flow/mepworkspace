@@ -29,6 +29,7 @@ describe('ManageEstimateComponent', () => {
     featureMCAALabor$: EMPTY,
     mcaaAuthDetails$: of({}),
     resetLastUserWbsNode() {},
+    defaultMeasurementUnits$: of()
   };
 
   const estimatesFacadeStub = {
@@ -228,6 +229,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(true);
+        stateServiceStub.defaultMeasurementUnits$ = of('Metric (centimeters, meters)');
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -258,6 +260,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
+        stateServiceStub.defaultMeasurementUnits$ = of('US customary units (feet, inches)');
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -661,7 +664,7 @@ describe('ManageEstimateComponent', () => {
       it('should call editEstimate from EstimatesFacade if the form is valid and is not a new estimate', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
-       
+
         fixture.detectChanges();
         component.estimateViewModel = new EstimateViewModel('estimator');
         component.estimateViewModel.name = 'EstimatorName';
@@ -708,6 +711,7 @@ describe('ManageEstimateComponent', () => {
           component.estimateViewModel = new EstimateViewModel('estimator');
           component.currentStatus = { type: 'draft', name: 'Draft' };
           component.isNewEstimate = testData.isNewEstimate;
+          component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
           spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
 
           const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
@@ -1622,6 +1626,40 @@ describe('ManageEstimateComponent', () => {
       const result = component.showWarningForInvalidMCAAToken;
 
       expect(result).toEqual(expectedResult);
+    });
+  });
+
+  describe('getTranslatedLabor', () => {
+    it('should translate MCAA Labor', () => {
+      const expectedTranslation = 'MCAA Labour';
+      const testLaborUnit = LaborUnits.MCAALabor;
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate')
+        .withArgs('estimates.mcaaLaborTranslationKey')
+        .and.returnValue(expectedTranslation);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+
+      const result = component.getTranslatedLabor(testLaborUnit);
+
+      expect(translateSpy).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(expectedTranslation);
+    });
+
+    it('should translate Trimble Labor', () => {
+      const expectedTranslation = 'Trimble Labour';
+      const testLaborUnit = LaborUnits.TrimbleLabor;
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate')
+        .withArgs('estimates.trimbleLaborTranslationKey')
+        .and.returnValue(expectedTranslation);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+
+      const result = component.getTranslatedLabor(testLaborUnit);
+
+      expect(translateSpy).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(expectedTranslation);
     });
   });
 });

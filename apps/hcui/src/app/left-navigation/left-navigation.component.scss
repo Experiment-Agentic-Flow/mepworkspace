@@ -14,10 +14,3 @@
     height: 100%;
   }
 }
-::ng-deep .dx-tooltip-wrapper .dx-overlay-content .dx-popup-content {
-  padding: 10px !important;
-  font-size: 12px;
-}
-::ng-deep .dx-tooltip-wrapper .dx-overlay-content[role=tooltip]{
-  height: 45px!important;
-}
