@@ -1,58 +1,49 @@
-<div class="row" id="select-drawings-row" [ngClass]="{ 'drawing-large': !(showSelectSystems$ | async) }">
+<div class="row" id="takeoff" [ngClass]="{ 'takeoff-large': !(showSelectSystems$ | async) }">
     <div class="col">
-        <div class="card mx-auto upload-card">
+        <div class="card mx-auto takeoff-options-card">
             <div class="card-body">
                 <div class="row">
-                    <div class="col text-center upload-title">
+                    <div class="col text-center takeoff-title">
                         {{ 'drawings.takeOffWithDrawings' | transloco }}
                     </div>
                 </div>
-                <div class="uploader-holder">
-                    <div class="dx-fileuploader-wrapper">
-                        <div class="takeoff-uploader-wrapper text-center">
-                            <div class="takeoff-uploader-container"></div>
-                            <div>
-                                <dx-button id="btnNavigateScheduledItems" class="btn btn-primary"
-                                    routerLink="/drawings">
-                                    {{ 'drawings.continue' | transloco }}
-                                </dx-button>
-
-                            </div>
-                        </div>
+                <div class="takeoff-holder">
+                    <div class="takeoff-continue-wrapper text-center">
+                        <div class="takeoff-continue-container"></div>
+                        <dx-button id="btnNavigateScheduledItems" class="btn btn-primary" routerLink="/drawings">
+                            {{ 'drawings.continue' | transloco }}
+                        </dx-button>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="col" *ngIf="showContinueWithoutDrawings$ | async">
-        <div class="card mx-auto upload-card" id="no-drawings-card">
+    <div class="col">
+        <div class="card mx-auto takeoff-options-card">
             <div class="card-body">
                 <div class="row">
-                    <div class="col text-center upload-title">
+                    <div class="col text-center takeoff-title">
                         {{ 'drawings.takeOffWithoutDrawings' | transloco }}
                     </div>
                 </div>
-                <div class="uploader-holder">
-                    <div class="dx-fileuploader-wrapper">
-                        <div class="no-fileuploader-wrapper text-center">
-                            <div class="no-fileuploader-container"></div>
-                            <div>
-                                <dx-button id="btnNavigateScheduledItems" class="btn btn-primary"
-                                    *ngIf="scheduleItemsFeatureFlag$ | async"
-                                    routerLink="/estimate-setup/scheduleitems">
-                                    {{ 'drawings.continue' | transloco }}
-                                </dx-button>
-                                <dx-button id="btnNavigateSystems" class="btn btn-primary"
-                                    *ngIf="!(scheduleItemsFeatureFlag$ | async) && !(hideSystems$ | async)"
-                                    routerLink="/systems">
-                                    {{ 'drawings.continue' | transloco }}
-                                </dx-button>
-                                <dx-button id="btnNavigateTicksheet" class="btn btn-primary"
-                                    *ngIf="!(scheduleItemsFeatureFlag$ | async) && (hideSystems$ | async)"
-                                    routerLink="/ticksheet">
-                                    {{ 'drawings.continue' | transloco }}
-                                </dx-button>
-                            </div>
+                <div class="takeoff-holder">
+                    <div class="takeoff-without-wrapper text-center">
+                        <div class="takeoff-without-container"></div>
+                        <div>
+                            <dx-button id="btnNavigateScheduledItems" class="btn btn-primary"
+                                *ngIf="scheduleItemsFeatureFlag$ | async" routerLink="/estimate-setup/scheduleitems">
+                                {{ 'drawings.continue' | transloco }}
+                            </dx-button>
+                            <dx-button id="btnNavigateSystems" class="btn btn-primary"
+                                *ngIf="!(scheduleItemsFeatureFlag$ | async) && !(hideSystems$ | async)"
+                                routerLink="/systems">
+                                {{ 'drawings.continue' | transloco }}
+                            </dx-button>
+                            <dx-button id="btnNavigateTicksheet" class="btn btn-primary"
+                                *ngIf="!(scheduleItemsFeatureFlag$ | async) && (hideSystems$ | async)"
+                                routerLink="/ticksheet">
+                                {{ 'drawings.continue' | transloco }}
+                            </dx-button>
                         </div>
                     </div>
                 </div>
