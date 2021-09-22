@@ -12,6 +12,7 @@ import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
+import { DxFileUploaderModule } from 'devextreme-angular';
 
 describe('NewDrawingListComponent', () => {
   let component: NewDrawingListComponent;
@@ -114,7 +115,7 @@ describe('NewDrawingListComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, RouterTestingModule],
+      imports: [TranslocoTestingModule, RouterTestingModule, DxFileUploaderModule],
       declarations: [NewDrawingListComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
@@ -355,17 +356,6 @@ describe('NewDrawingListComponent', () => {
       const drawingsB = fixture.componentInstance.drawings$;
 
       expect(drawingsA === drawingsB).toBeTruthy();
-    });
-
-    it('should set values to mepGrid datasource option', () => {
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
-      const component = fixture.componentInstance;
-
-      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ option() {} } } };
-      const optionSpy = spyOn(component.mepGrid.dxGrid.instance, 'option');
-      fixture.detectChanges();
-
-      expect(optionSpy).toHaveBeenCalledTimes(1);
     });
   });
 
