@@ -409,76 +409,71 @@ export class CanvasManager {
   }
 
   setViewport(viewport: any, isListExpanded: boolean, centerDrawing: boolean) {
-    let zoom = 1;
+    this.forEachCanvas((canvas) => {
+      canvas.setDimensions({ width: viewport.width, height: viewport.height });
+    });
+
+    // for X value, might need to calculate an offset to account for the old takeoff list (approx 448px wide)
+    const offsetX = isListExpanded ? 448 : 0;
+    this.fitToViewport(centerDrawing, offsetX);
+  }
+
+  fitToViewport(centerDrawing = true, absoluteOffsetX = 0) {
+    const backgroundImage = ActiveCanvas.canvas.backgroundImage as fabric.Image;
+    if (!backgroundImage) {
+      return;
+    }
+
+    const viewport = { width: ActiveCanvas.canvas.getWidth(), height: ActiveCanvas.canvas.getHeight() };
 
     // important: each time we setViewport ensure we start out with zoom (re)set to 1
     // otherwise the ActiveCanvas.canvas.calcViewportBoundaries() will use the zoom value that was previously set
     this.forEachCanvas((canvas) => {
-      canvas.setZoom(zoom);
+      canvas.setZoom(1);
     });
 
-    let derivedImgWidth = 0;
-    let derivedImgHeight = 0;
-    let imgRotation = 0;
-    let imgAbsRotation = 0;
+    const imgRotation = backgroundImage.angle;
+    const imgAbsRotation = Math.abs(imgRotation);
 
-    const backgroundImage = ActiveCanvas.canvas.backgroundImage as fabric.Image;
+    // use derived values for img width and height in case image has rotation value
+    let derivedImgWidth = backgroundImage.width;
+    let derivedImgHeight = backgroundImage.height;
+    // looking for values like 90, 270, 450, 630, etc
+    if (imgAbsRotation % 360 !== 0 && imgAbsRotation % 180 !== 0 && imgAbsRotation % 90 === 0) {
+      // transpose width and height
+      derivedImgWidth = backgroundImage.height;
+      derivedImgHeight = backgroundImage.width;
+    }
+    const zoom = this.determineZoom(derivedImgHeight, derivedImgWidth, viewport, 1);
 
-    if (backgroundImage) {
-      imgRotation = backgroundImage.angle;
-      imgAbsRotation = Math.abs(imgRotation);
+    if (centerDrawing) {
+      // get coordinates of top-left corner of background image (drawing) on the canvas then pan the viewport to there
+      // https://stackoverflow.com/questions/32207966/how-to-zoom-in-and-center-on-an-object-with-fabricjs
 
-      // use derived values for img width and height in case image has rotation value
-      derivedImgWidth = backgroundImage.width;
-      derivedImgHeight = backgroundImage.height;
-      // looking for values like 90, 270, 450, 630, etc
-      if (imgAbsRotation % 360 !== 0 && imgAbsRotation % 180 !== 0 && imgAbsRotation % 90 === 0) {
-        // transpose width and height
-        derivedImgWidth = backgroundImage.height;
-        derivedImgHeight = backgroundImage.width;
-      }
-      const isPortraitOrientation = derivedImgHeight > derivedImgWidth;
-      zoom = this.determineZoom(isPortraitOrientation, derivedImgHeight, derivedImgWidth, viewport, zoom);
+      // passing true argument returns absolute coordinates (aCoords)
+      const imgCoordinates = backgroundImage.calcCoords(true);
 
+      // top-left of the drawing is actually found in different location names depending on rotation
+      const imgTopLeftPosition = this.determineTopLeft(imgCoordinates, imgRotation, imgAbsRotation);
+
+      const zoomedViewPortWidth = viewport.width / zoom;
+      const zoomedTakeoffListWidth = absoluteOffsetX / zoom;
+      const offsetX = (zoomedViewPortWidth - zoomedTakeoffListWidth - derivedImgWidth) / 2 + zoomedTakeoffListWidth;
+      let panToLocationX = imgTopLeftPosition.x - offsetX;
+      let panToLocationY = imgTopLeftPosition.y;
+
+      const panToLocation = new fabric.Point(panToLocationX, panToLocationY);
+
+      // move the viewport so that top-left of viewport matches the given canvas coordinates
       this.forEachCanvas((canvas) => {
-        canvas.setDimensions({ width: viewport.width, height: viewport.height });
-      });
-
-      this.forEachCanvas((canvas) => {
-        canvas.calcOffset();
-      });
-
-      if (centerDrawing) {
-        // get coordinates of top-left corner of background image (drawing) on the canvas then pan the viewport to there
-        // https://stackoverflow.com/questions/32207966/how-to-zoom-in-and-center-on-an-object-with-fabricjs
-
-        // passing true argument returns absolute coordinates (aCoords)
-        const imgCoordinates = backgroundImage.calcCoords(true);
-
-        // top-left of the drawing is actually found in different location names depending on rotation
-        const imgTopLeftPosition = this.determineTopLeft(imgCoordinates, imgRotation, imgAbsRotation);
-
-        // for X value, might need to calculate an offset to account for the takeoff list (approx 448px wide)
-        const zoomedViewPortWidth = viewport.width / zoom;
-        const zoomedTakeoffListWidth = isListExpanded ? 448 / zoom : 0;
-        const offsetX = (zoomedViewPortWidth - zoomedTakeoffListWidth - derivedImgWidth) / 2 + zoomedTakeoffListWidth;
-        let panToLocationX = imgTopLeftPosition.x - offsetX;
-        let panToLocationY = imgTopLeftPosition.y;
-
-        const panToLocation = new fabric.Point(panToLocationX, panToLocationY);
-
-        // move the viewport so that top-left of viewport matches the given canvas coordinates
-        this.forEachCanvas((canvas) => {
-          canvas.absolutePan(panToLocation);
-        });
-      }
-
-      this.forEachCanvas((canvas) => {
-        canvas.setZoom(zoom);
+        canvas.absolutePan(panToLocation);
       });
     }
 
-    ActiveCanvas.canvas.requestRenderAll();
+    this.forEachCanvas((canvas) => {
+      canvas.setZoom(zoom);
+      canvas.requestRenderAll();
+    });
   }
 
   forEachCanvas(func: (canvas: AnnotationCanvas) => void) {
@@ -486,13 +481,8 @@ export class CanvasManager {
     func(ActiveCanvas.foregroundCanvas);
   }
 
-  determineZoom(
-    isPortraitOrientation: boolean,
-    derivedImgHeight: number,
-    derivedImgWidth: number,
-    viewport: any,
-    zoom: number
-  ) {
+  private determineZoom(derivedImgHeight: number, derivedImgWidth: number, viewport: any, zoom: number) {
+    const isPortraitOrientation = derivedImgHeight > derivedImgWidth;
     if (isPortraitOrientation) {
       // portrait image, using height comparison should result in safe reduction/enlargement to display on monitor
       zoom = viewport.height / derivedImgHeight;
@@ -507,7 +497,7 @@ export class CanvasManager {
     return zoom;
   }
 
-  determineTopLeft(imgCoordinates: any, imgRotation: number, imgAbsRotation: number) {
+  private determineTopLeft(imgCoordinates: any, imgRotation: number, imgAbsRotation: number) {
     // if rotated 0 or 360, top left is top left
     if (imgRotation === 0 || imgAbsRotation % 360 === 0) {
       return { x: imgCoordinates.tl.x, y: imgCoordinates.tl.y };

@@ -102,6 +102,21 @@ export class ToolsProvider {
     };
   }
 
+  get fitToWindow() {
+    return {
+      id: 'canvasToolFitToWindow',
+      type: TOOL_TYPE.simple,
+      command: COMMAND.fitToViewport,
+      category: TOOL_CATEGORY.views,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.fitToWindow'),
+      svgIcon: this.assetPath('fitToWindow.svg'),
+      enabled: true,
+      active: false,
+      hotkey: null,
+    };
+  }
+
   get rectangle() {
     return {
       id: 'canvasToolRectangle',
