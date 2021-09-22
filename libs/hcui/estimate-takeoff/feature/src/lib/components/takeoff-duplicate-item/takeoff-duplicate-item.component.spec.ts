@@ -941,7 +941,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const drawingSelection = fixture.debugElement
         .query(By.directive(DrawingSelectComponent))
         .injector.get(DrawingSelectComponent);
-      drawingSelection.onDrawingSelectionChanged.emit({ id: 'drawingId', name: 'drawingName' });
+      drawingSelection.drawingSelectionChanged.emit({ id: 'drawingId', name: 'drawingName' });
 
       expect(component.duplicateItem.drawingId).toEqual('drawingId');
       expect(component.duplicateItem.drawingName).toEqual('drawingName');
