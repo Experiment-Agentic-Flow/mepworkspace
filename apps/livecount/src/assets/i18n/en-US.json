@@ -390,6 +390,7 @@
       "select": "Select",
       "zoomIn": "Zoom In",
       "zoomOut": "Zoom Out",
+      "actualSize": "Actual Size",
       "polygon": "Polygon",
       "dimension": "Dimension",
       "rectangleWorkspace": "Rectangular Workspace",

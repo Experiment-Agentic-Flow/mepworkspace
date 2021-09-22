@@ -2,19 +2,28 @@ import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ProjectsFeatureStateService} from './projects-feature-state.service';
 import { of } from 'rxjs';
+import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('ProjectsFeatureStateService', () => {
   const LicenseFacadeStub=  <any>{
        license$: of({
          accountId: "123456"
        }),
-};
+  };
+
+  const estimatesFacadeStub =  <any>{
+    estimatesForProjectStatus$: of(ProjectStatus.DeleteAllEstimatesForProjectSuccess),
+    deleteAllEstimatesForProject(){},
+    clearSelectedEstimate() {}
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         ProjectsFeatureStateService,
         { provide: LicenseFacade,  useFactory: () => LicenseFacadeStub  },
+        { provide: EstimatesFacade,  useFactory: () => estimatesFacadeStub  },
       ],
     });
   });
@@ -26,5 +35,40 @@ describe('ProjectsFeatureStateService', () => {
       subject.accountId$.subscribe(e => emits.push(e));
       expect(emits[0]).toEqual("123456");
     });
- });
+  });
+
+  describe('deleteAllEstimatesForProject', () => {
+    it('Should call estimatesFacade.deleteAllEstimatesForProject', () => {
+      const estimatesFacade = TestBed.inject(EstimatesFacade) as EstimatesFacade;
+      
+      const deleteAllEstimatesSpy = spyOn(estimatesFacade, 'deleteAllEstimatesForProject');
+      const subject = TestBed.inject(ProjectsFeatureStateService);
+
+      subject.deleteAllEstimatesForProject("PROJECT_123");
+
+      expect(deleteAllEstimatesSpy).toHaveBeenCalledWith("PROJECT_123");
+    });
+  });
+
+  describe('estimatesForProjectStatus$', () => {
+    it('should return the status of deleting all estimates for a project', () => {
+      const subject = TestBed.inject(ProjectsFeatureStateService);
+      const emits = [];
+      subject.estimatesForProjectStatus$.subscribe(e => emits.push(e));
+      expect(emits[0]).toEqual(ProjectStatus.DeleteAllEstimatesForProjectSuccess);
+    });
+  });
+
+  describe('clearSelectedEstimate()', () => {
+    it('Should call estimatesFacade.clearSelectedEstimate', () => {
+      const estimatesFacade = TestBed.inject(EstimatesFacade) as EstimatesFacade;
+      
+      const clearEstimateSpy = spyOn(estimatesFacade, 'clearSelectedEstimate');
+      const subject = TestBed.inject(ProjectsFeatureStateService);
+
+      subject.clearSelectedEstimate();
+
+      expect(clearEstimateSpy).toHaveBeenCalled();
+    });
+  });
 });
