@@ -1,13 +1,11 @@
 import { Injectable } from '@angular/core';
+import { of } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 
 import { InMemoryDbService, RequestInfo } from 'angular-in-memory-web-api';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 import * as mockData from './mock-data.json';
-// Add any tenant Ids required for testing here...
-import * as mockData_1593037024311155 from './mock-data-1593037024311155.json';
-import { EMPTY, of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -25,12 +23,9 @@ export class MockDataService implements InMemoryDbService {
     return this.customerFacade.customer$.pipe(
       take(1),
       map((customer) => {
-        // Add any tenant Ids required here...
-        if (customer?.accountId === '1593037024311155') {
-          return (<any>mockData_1593037024311155).mockData;
-        }
-
-        return (<any>mockData).mockData;
+        const allMockData = (<any>mockData).mockData;
+        const customerMockData = customer?.accountId && allMockData[customer.accountId];
+        return customerMockData ?? allMockData['default'];
       })
     );
   }
