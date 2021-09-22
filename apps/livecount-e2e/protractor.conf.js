@@ -59,6 +59,7 @@ exports.config = {
     // './specs/freehandHighlighter/drawFreehandHighlighter.e2e-spec.ts',
     // './specs/copyPaste/copyPastePolygonAnnotationShortcutKey.e2e-spec.ts',
     // './specs/manualCount/addToRunManualCount.e2e-spec.ts',
+    // './specs/length/addToRunLength.e2e-spec.ts',
 
     //  PERFORMANCE TESTS
     // './performance/drawingUpload/upload50Drawings.e2e-spec.ts',
