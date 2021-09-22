@@ -4,10 +4,10 @@
   [attr.data-test-row]="cell.rowIndex"
   [attr.data-test-field]="cell.column.dataField"
 >
-<mep-wbs-extended-selection
-[items]="loadItems(cell)"
-[isEditMode]="true"
-(itemSelected)="onItemSelected($event, cell)"
->
-</mep-wbs-extended-selection>
+  <mep-wbs-extended-selection
+    [items]="loadItems(cell)"
+    [isEditMode]="true"
+    (itemSelected)="onItemSelected($event, cell)"
+  >
+  </mep-wbs-extended-selection>
 </div>

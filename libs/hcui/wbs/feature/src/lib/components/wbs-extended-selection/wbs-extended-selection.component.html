@@ -12,6 +12,7 @@
       (onOpened)="onDropDownBoxOpened($event)"
       [(opened)]="isDropDownOpened"
       [(value)]="selectedNodesKeys"
+      (onValueChanged)="onValueChanged($event)"
     >
       <mep-grid id="wbsExtendedGrid" [gridOptions]="gridOptions"> </mep-grid>
       <div id="manageWbsButton" (click)="onManageWbsClicked()" *ngIf="!isEditMode">

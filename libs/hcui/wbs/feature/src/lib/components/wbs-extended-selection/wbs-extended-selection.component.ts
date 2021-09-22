@@ -122,4 +122,10 @@ export class WbsExtendedSelectionComponent implements OnInit {
     }
     this.isDropDownOpened = false;
   };
+
+  onValueChanged($event: any) {
+    if (this.isEditMode) {
+      this.itemSelected.emit($event);
+    }
+  }
 }
