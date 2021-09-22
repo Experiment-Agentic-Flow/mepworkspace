@@ -1,4 +1,3 @@
-import { LicenseType } from './../license/license-type.enum';
 import { Injectable } from '@angular/core';
 
 import { select, Store } from '@ngrx/store';
@@ -6,8 +5,7 @@ import { select, Store } from '@ngrx/store';
 import * as fromCustomer from './customer.reducer';
 import * as CustomerActions from './customer.actions';
 import { customerQuery } from './customer.selectors';
-import { Customer } from './customer.model';
-
+import { LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import * as LicenseActions from './../license/license.actions';
 
 @Injectable()

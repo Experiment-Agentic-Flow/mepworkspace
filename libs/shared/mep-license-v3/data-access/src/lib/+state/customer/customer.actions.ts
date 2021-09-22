@@ -1,7 +1,5 @@
-import { Customer } from './customer.model';
-import { LicenseType } from './../license/license-type.enum';
-
 import { createAction, props } from '@ngrx/store';
+import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 
 export const LoadCustomer = createAction('[Customer] Load Customer', props<{coreFeature: string, licenseType: LicenseType}>());
 
