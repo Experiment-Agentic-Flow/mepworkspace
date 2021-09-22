@@ -11,7 +11,7 @@ import { MockDataService } from './services/mock-data.service';
 import * as fromDistributorManagement from './+state/distributor-management.reducer';
 import { DistributorManagementEffects } from './+state/distributor-management.effects';
 import { DistributorManagementFacade } from './+state/distributor-management.facade';
-import { DistributorManagementConfig } from './config/distributorManagementConfig';
+import { DistributorManagementConfig } from './config/distributor-management.config';
 
 @NgModule({
   imports: [

@@ -17,6 +17,8 @@ export class DistributorsGridColumnDefinition {
     return createColumnOptions({
       dataField: 'distributorName',
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorName'),
+      sortIndex: 0,
+      sortOrder: 'asc',
     });
   }
 
@@ -30,14 +32,16 @@ export class DistributorsGridColumnDefinition {
   get statusChangeDate(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'statusChangeDate',
+      dataType: 'datetime',
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.statusChangeDate'),
+      format: this.translocoService.translate('dateFormat'),
     });
   }
 
-  // get status(): MEPColumnOptions {
-  //   return createColumnOptions({
-  //     dataField: 'status',
-  //     caption: this.translocoService.translate('distributorManagement.distributorsGrid.status'),
-  //   });
-  // }
+  get status(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'status',
+      caption: this.translocoService.translate('distributorManagement.distributorsGrid.status'),
+    });
+  }
 }

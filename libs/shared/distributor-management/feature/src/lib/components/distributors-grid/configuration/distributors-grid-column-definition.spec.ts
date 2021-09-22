@@ -39,12 +39,12 @@ describe('DistributorsGridColumnDefinition', () => {
           dataField: 'statusChangeDate',
         },
       },
-      // {
-      //   propertyName: 'status',
-      //   expected: {
-      //     dataField: 'status',
-      //   },
-      // },
+      {
+        propertyName: 'status',
+        expected: {
+          dataField: 'status',
+        },
+      },
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
