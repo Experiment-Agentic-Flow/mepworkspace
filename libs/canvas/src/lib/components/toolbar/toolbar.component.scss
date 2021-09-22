@@ -23,8 +23,15 @@ button.btn.btn-light {
   --stroke: gray !important;
 }
 
+::ng-deep .btnactive .canvas-toolbar-svg-icon {
+  --fill: #005F9E;
+  --stroke: #005F9E;
+}
+
 .btnactive {
-  background-color: #e2e6ea !important;
+  background-color: #CFE1EE !important;
+  color: #005F9E !important;
+  border-radius: 4px;
 }
 
 .btn-light:not(:disabled):not(.disabled).active,
