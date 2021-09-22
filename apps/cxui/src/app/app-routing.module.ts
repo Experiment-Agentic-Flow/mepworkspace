@@ -1,3 +1,4 @@
+import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
@@ -9,6 +10,11 @@ const routes: Routes = [
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: '', component: AppComponent, canActivate: [MepAuthenticateGuard] },
+  {
+    path: 'customers',
+    component: MepCustomerComponent,
+    resolve: { CustomerResolverService },
+  },
 ];
 
 @NgModule({
