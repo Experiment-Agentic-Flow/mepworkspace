@@ -253,10 +253,6 @@ describe('Drawings Selectors', () => {
       });
     });
 
-    it("disableDeleteDrawing() should return the true when selectedDrawingIds length zero", () => {
-      const result = drawingsQuery.disableDeleteDrawing(storeState);
-      expect(result).toEqual(true);
-    });
     
     describe('getSelectedDrawingScale()', () => {
       it('should return the selected drawing scale', () => {
