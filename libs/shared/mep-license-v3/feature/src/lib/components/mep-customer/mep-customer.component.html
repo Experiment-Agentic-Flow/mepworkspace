@@ -1,0 +1,12 @@
+<li *ngFor="let customer of customers$ | async ">
+  <span><button (click)="onCustomerSelected(customer)">{{customer.name}}</button></span>
+</li>
+
+<div *ngIf="trimbleLicense !== undefined">
+  <hr />
+  <h3>License aquired for account: {{trimbleLicense.accountName}}</h3>
+  <h4>List of available features</h4>
+  <li *ngFor="let feature of trimbleLicense.features ">
+    <span>{{feature}}</span>
+  </li>
+</div>
