@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { Observable, combineLatest } from 'rxjs';
+import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -21,14 +21,13 @@ export class NewDrawingListComponent implements OnInit {
   alive = true;
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
-  disableDeleteDrawing$:Observable<any>;
+  drawings: Drawing[];
+  disableDeleteDrawing$ = new BehaviorSubject(true);
   newDrawingName: string;
   oldDrawingName: string;
   scalesData: Array<Scale> = [];
   scaleMultiplier = null;
   selectAll = false;
-  selectedDrawingsList:Array<Drawing>;
-  selectedDrawingIds:Array<string>;
   constructor(
     private drawingsFacade: DrawingsFacade,
     private newDrawingsListGridConfig: NewDrawingListGridConfig,
@@ -47,10 +46,6 @@ export class NewDrawingListComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.drawingsFacade.selectedDrawingIds$.pipe(takeWhile(() => this.alive)).subscribe(drawingIds=>{       
-      this.selectedDrawingIds = drawingIds
-     }) 
-    this.disableDeleteDrawing$ = this.drawingsFacade.disableDeleteDrawing$;
     this.drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
       map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting,])
     );
@@ -61,6 +56,7 @@ export class NewDrawingListComponent implements OnInit {
           item.scaleId = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
         }
       });
+      this.drawings = allDrawings;
       this.gridOptions.dataSource = allDrawings;
       this.mepGrid.dxGrid?.instance?.repaint();
     });
@@ -250,16 +246,18 @@ export class NewDrawingListComponent implements OnInit {
   }
 
   //Emits when a checkbox on a row is checked/unchecked
-  onRowSelectionChanged({selectedRowKeys, component,selectedRowsData}: any) {
-    this.setSelectedDrawings(selectedRowKeys, selectedRowsData) 
+  onRowSelectionChanged({selectedRowKeys, component}: any) {
     if (selectedRowKeys.length === component.totalCount()) {
-      this.selectAll = true; //sets the header checkbox in a checked mode
+      this.selectAll = true; //sets the header checkbox in a checked mode;
+      this.disableDeleteDrawing$.next(false);
     } else if (selectedRowKeys.length === 0) {
       this.selectAll = false; //sets the header checkbox in a unchecked mode
+      this.disableDeleteDrawing$.next(true);
     } else {
       this.selectAll = undefined; //sets the header checkbox in a 'mixed' mode.
+      this.disableDeleteDrawing$.next(false);
     }
-
+    this.disableDeleteDrawing$.next(this.selectAll === false)
 // I personally don't like this but Angular change detection does not kick in
 // when you simply change a property of a complex object bound to the grid's 'gridOptions' property.
     this.gridOptions = {
@@ -267,12 +265,15 @@ export class NewDrawingListComponent implements OnInit {
       selection: {
         ...this.gridOptions.selection,
         selectAll: this.selectAll
-      }
+      },
+    
     }
 
   }
   deleteDrawings() {
-    if (this.selectedDrawingsList.filter(e => e.hasAnnotations === true).length > 0) {
+    const selectedDrawingIds = this.mepGrid.dxGrid.selectedRowKeys;
+    const drawingContainsAnnotations = this.drawings.filter(x => selectedDrawingIds.includes(x.id)).some(x => x.hasAnnotations);
+    if (drawingContainsAnnotations) {
       const confirmDelete: Promise<boolean> = custom({
         messageHtml: this.translocoService.translate('drawingsFeature.newDrawingList.deleteDrawing.cannotDeleteDrawing'),
         buttons: [
@@ -285,21 +286,10 @@ export class NewDrawingListComponent implements OnInit {
       const deleteDialog = this.confirmationDialog.deleteConfirmation();
       deleteDialog.afterClosed$.subscribe(deleteConfirmed => {
         if (deleteConfirmed) {
-          this.drawingsFacade.deleteDrawings(this.selectedDrawingIds);
+          this.drawingsFacade.deleteDrawings(selectedDrawingIds);
           this.mepGrid.dxGrid?.instance?.deselectAll();
         }
       });
-    }
-  }
-  setSelectedDrawings(selectedRowKeys, selectedRowsData) {
-    if (selectedRowKeys.length) {
-      this.selectedDrawingsList = selectedRowsData;
-      this.drawingsFacade.setSelectedDrawingIds(selectedRowKeys);
-    } else {
-      this.selectedDrawingsList = [];
-
-      this.drawingsFacade.clearSelectedDrawingIds();
-
     }
   }
 
