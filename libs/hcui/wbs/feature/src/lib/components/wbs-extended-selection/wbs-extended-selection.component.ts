@@ -16,8 +16,8 @@ import { WbsNode } from '@hcworkspace/data-models/estimate-models';
   providers: [WbsSelectionGridColumnDefinition],
 })
 export class WbsExtendedSelectionComponent implements OnInit {
-  @Input() items: WbsNode[];
-  @Input() isEditMode = false;
+  @Input() items: WbsNode[]; //comm to explain usage
+  @Input() isSimpleMode = false;
 
   @Output() onManageWbsOptionClicked = new EventEmitter();
   @Output() itemSelected = new EventEmitter();
@@ -45,6 +45,14 @@ export class WbsExtendedSelectionComponent implements OnInit {
   ) {}
 
   ngOnInit() {
+    const categoryColumn = this.gridOptions.columns.find((col) => {
+      return col.dataField === this.columnDefinitions.categoryName.dataField;
+    });
+    if (this.isSimpleMode) {
+      categoryColumn.allowGrouping = !this.isSimpleMode;
+      categoryColumn.groupIndex = -1;
+    }
+
     this.updateDataSource();
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.editing.allowUpdating = false;
@@ -124,7 +132,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
   };
 
   onValueChanged($event: any) {
-    if (this.isEditMode) {
+    if (this.isSimpleMode) {
       this.itemSelected.emit($event);
     }
   }

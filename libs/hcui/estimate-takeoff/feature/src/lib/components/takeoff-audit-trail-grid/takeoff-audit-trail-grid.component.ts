@@ -134,7 +134,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     };
 
     this.gridOptions.extensionMethods = createExtensionMethods({
-      loadCellLookupData: this.loadCellLookupData,
+      loadCellLookupData: this.loadWbsCellLookupData,
     });
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
@@ -319,7 +319,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.isAlive = false;
   }
 
-  loadCellLookupData = (cell: { column: { dataField: string } }) => {
+  loadWbsCellLookupData = (cell: { column: { dataField: string } }) => {
     const treeCategoryInfo: WorkBreakdownTree = this.estimateWbsTrees.find(
       (t) => t.name === this.getWbsTreeName(cell.column.dataField)
     );
