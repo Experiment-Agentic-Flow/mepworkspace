@@ -25,6 +25,7 @@ describe('ToolbarComponent', () => {
   beforeEach(waitForAsync(() => {
     activeCanvasService = MockService(ActiveCanvasService);
     activeCanvasService.annotationMode = new BehaviorSubject('select');
+    activeCanvasService.activeTool = new BehaviorSubject('');
     TestBed.configureTestingModule({
       declarations: [ToolbarComponent],
       imports: [DxTooltipModule, HotkeyModule],
@@ -91,12 +92,17 @@ describe('ToolbarComponent', () => {
       {
         id: '3',
         type: TOOL_TYPE.annotation,
-        command: COMMAND.changeTool,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
         commandArgs: 'args',
-        category: TOOL_CATEGORY.commands,
         name: 'drawLine',
+        tool: {
+          name: 'drawLine'
+        },
         cssIcon: 'far fa-meh',
-        state: true
+        state: false,
+        enabled: true,
+        active: false,
       },
     ];
 
@@ -135,7 +141,7 @@ describe('ToolbarComponent', () => {
 
       expect(selectTool.state).toBeFalsy();
       expect(panTool.state).toBeTruthy();
-      expect(annotationTool.state).toBeTruthy();
+      expect(annotationTool.state).toBeFalsy();
     });
 
     it('should set tool state value depending on active annotation mode (select)', () => {
@@ -143,7 +149,19 @@ describe('ToolbarComponent', () => {
 
       expect(selectTool.state).toBeTruthy();
       expect(panTool.state).toBeFalsy();
+      expect(annotationTool.state).toBeFalsy();
+    });
+
+    it('should set tool state value depending on active annotation tool (drawLine)', () => {
+      activeCanvasService.activeTool.next('drawLine');
+
+      expect(selectTool.state).toBeTruthy();
       expect(annotationTool.state).toBeTruthy();
+
+      activeCanvasService.activeTool.next('select');
+
+      expect(selectTool.state).toBeTruthy();
+      expect(annotationTool.state).toBeFalsy();
     });
   });
 
