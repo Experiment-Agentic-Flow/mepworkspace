@@ -77,9 +77,11 @@
     "select": "Select",
     "measurementUnits": "Measurement Units",
     "measurementUnitTypes":{
-      "MetricScale":"Metric (centimeters, meters)",
+      "MetricScale":"Metric (centimetres, metres)",
       "UsScale":"Imperial (feet, inches)"
     },
+    "mcaaLaborTranslationKey":"MCAA Labour",
+    "trimbleLaborTranslationKey":"Trimble Labour",
     "createEstimateButton": "Create estimate",
     "nameRequired": "Name is required",
     "saveEstimateButton": "Save estimate",
@@ -866,7 +868,9 @@
       "quantity": "Quantity",
       "quantityPlaceholder": "Enter Quantity",
       "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
-      "drawing": "Drawing"
+      "quantityZeroValidationMessage": "Quantity cannot be 0",
+      "drawing": "Drawing",
+      "assemblyPriceLaborCalculationError": "Assembly price and labour information could not be calculated"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",

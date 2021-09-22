@@ -80,6 +80,8 @@
       "MetricScale": "Metrisch (Zentimeter, Meter)",
       "UsScale": "Imperial (Fuss, Zoll)"
     },
+    "mcaaLaborTranslationKey":"MCAA Arbeit",
+    "trimbleLaborTranslationKey":"Trimble Arbeit",
     "nameRequired": "Name ist erforderlich",
     "createEstimateButton": "Offerte erstellen",
     "saveEstimateButton": "Offerte speichern",
@@ -868,7 +870,9 @@
       "quantity": "Menge",
       "quantityPlaceholder": "Menge eingeben",
       "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
-      "drawing": "Zeichnung"
+      "quantityZeroValidationMessage": "Die Menge kan niet 0 zijn",
+      "drawing": "Zeichnung",
+      "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",

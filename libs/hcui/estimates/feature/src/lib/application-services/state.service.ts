@@ -26,4 +26,5 @@ export abstract class StateService {
   abstract resetLastUserWbsNode();
   abstract setProjectId(projectId: string);
   abstract selectedProjectId$: Observable<string>;
+  abstract allUserProjects$: Observable<any>;
 }
