@@ -12,6 +12,7 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
   extensionMethods: MEPExtensionMethods;
   isGroupingApplied: boolean;
   isAlive = true;
+  categoryActiveNodes: WbsNode[];
 
   constructor() {
     super();
@@ -24,27 +25,26 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
   ngOnInit(): void {}
 
   loadItems(cell: { column: any; data?: any; component?: dxDataGrid }) {
-    const categoryActiveNodes = super.loadCellLookupData(cell);
-    return categoryActiveNodes;
+    this.categoryActiveNodes = super.loadCellLookupData(cell);
+    return this.categoryActiveNodes;
   }
 
-  onItemSelected(nodeEvent: WbsNode, cellInfo) {
+  onItemSelected($event, cellInfo) {
+    const nodesKeys = $event.value;
+    const selectedNode = this.categoryActiveNodes.find((n) => n.id === nodesKeys[0]);
+
     const nodeMetadata = <any>{
       isUpdated: true,
-      key: cellInfo.column.dataField,
     };
-    debugger;
 
-    if (nodeEvent) {
-      (nodeMetadata.nodeId = nodeEvent.id),
-        (nodeMetadata.value = nodeEvent.nodeName),
-        (nodeMetadata.forestId = nodeEvent.forestId),
-        (nodeMetadata.treeId = nodeEvent.treeId);
+    if (selectedNode) {
+      nodeMetadata.nodeId = selectedNode.id;
+      nodeMetadata.value = selectedNode.nodeName;
+      nodeMetadata.forestId = selectedNode.forestId;
+      nodeMetadata.treeId = selectedNode.treeId;
+      nodeMetadata.key = cellInfo.column.dataField;
     }
 
     cellInfo.setValue(nodeMetadata);
-    //if (this.isEditMode) {
-    //this.itemChanged.emit(nodeEvent);
-    //}
   }
 }
