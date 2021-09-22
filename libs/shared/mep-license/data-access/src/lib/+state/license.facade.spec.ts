@@ -26,7 +26,6 @@ describe('LicenseFacade', () => {
         'TruEst_TakeoffListMgmt',
         'TruEst_IndustrySetting',
         'TruEst_CompanySetting',
-        'TruEst_NewTakeoff',
         'TruEst_ProjectAttachments',
         'TruEst_Dev_SetCountLength',
         'TruEst_Assemblies',
@@ -218,21 +217,6 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.isUkLicenseFlag$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
-
-    it('featureNewTakeoff$ should return whether the current user has the TruEst_NewTakeoff feature flag', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>{ TruEst_NewTakeoff: true });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureNewTakeoff$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([true]);
     });

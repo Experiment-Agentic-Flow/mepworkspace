@@ -1,6 +1,15 @@
-import ActiveTool from './active-tool';
+import { MockService } from 'ng-mocks';
+import ActiveTool, { CanvasTool } from './active-tool';
+import { ActiveCanvasService } from './active.canvas.service';
 
 describe('ActiveTool', () => {
+  let activeCanvasService: ActiveCanvasService;
+
+  beforeEach(() => {
+    activeCanvasService = MockService(ActiveCanvasService);
+    spyOnAllFunctions(activeCanvasService);
+  });
+
   afterEach(() => {
     ActiveTool.properties.fill = '#084a91';
     ActiveTool.properties.baseFill = '#084a91';
@@ -86,6 +95,24 @@ describe('ActiveTool', () => {
       ActiveTool.changeProperties({});
 
       expect(ActiveTool.properties.label).toBe('existing');
+    });
+  });
+
+  describe('setTool()', () => {
+    it('should set active tool and call the tool callback when it is defined', () => {
+      const tool: CanvasTool = {
+        name: 'tool',
+        selectMode: false,
+        groupMode: true,
+        groupId: 'gid1',
+        takeoffId: 'tid1',
+        takeoffItem: null,
+      };
+      ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool.name);
+      ActiveTool.setTool(tool);
+
+      expect(ActiveTool.tool).toEqual(tool);
+      expect(activeCanvasService.setActiveTool).toHaveBeenCalledWith(tool.name);
     });
   });
 });

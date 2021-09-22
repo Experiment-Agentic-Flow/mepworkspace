@@ -269,7 +269,7 @@ describe('ObjectEvents', () => {
       it(`should${testCase.expected ? ' ' : ' not'} call selectObjectsByGroup for groupType: ${
         testCase.groupType
       } and type: ${testCase.type}`, () => {
-        ActiveTool.tool = { name: '' } as any;
+        ActiveTool.setTool({ name: '' });
         ActiveCanvas.groupMode = true;
 
         const object = {
@@ -374,7 +374,7 @@ describe('ObjectEvents', () => {
   describe('object:moving events', () => {
     beforeEach(() => {
       ActiveCanvas.processEvent = { moving: true } as any;
-      ActiveTool.tool = { name: '' } as any;
+      ActiveTool.setTool({ name: '' });
     });
 
     it('should call Utilities.clearCanvasTextObjects()', () => {
@@ -448,7 +448,7 @@ describe('ObjectEvents', () => {
     let connectedPolygon;
 
     beforeEach(() => {
-      ActiveTool.tool = { name: '' } as any;
+      ActiveTool.setTool({ name: '' });
 
       connectedPolygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon();
     });
