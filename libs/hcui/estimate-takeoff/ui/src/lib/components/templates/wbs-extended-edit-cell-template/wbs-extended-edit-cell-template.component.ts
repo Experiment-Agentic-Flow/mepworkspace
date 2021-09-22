@@ -27,4 +27,24 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
     const categoryActiveNodes = super.loadCellLookupData(cell);
     return categoryActiveNodes;
   }
+
+  onItemSelected(nodeEvent: WbsNode, cellInfo) {
+    const nodeMetadata = <any>{
+      isUpdated: true,
+      key: cellInfo.column.dataField,
+    };
+    debugger;
+
+    if (nodeEvent) {
+      (nodeMetadata.nodeId = nodeEvent.id),
+        (nodeMetadata.value = nodeEvent.nodeName),
+        (nodeMetadata.forestId = nodeEvent.forestId),
+        (nodeMetadata.treeId = nodeEvent.treeId);
+    }
+
+    cellInfo.setValue(nodeMetadata);
+    //if (this.isEditMode) {
+    //this.itemChanged.emit(nodeEvent);
+    //}
+  }
 }

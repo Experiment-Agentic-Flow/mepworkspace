@@ -319,18 +319,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.isAlive = false;
   }
 
-  loadCellLookupData = (cell: { column: { dataField: string; }; }) => {
-    let treeCategoryInfo: WorkBreakdownTree = this.estimateWbsTrees.find(
-      (t) => t.name === this.formatWbsDatafield(cell.column.dataField)
+  loadCellLookupData = (cell: { column: { dataField: string } }) => {
+    const treeCategoryInfo: WorkBreakdownTree = this.estimateWbsTrees.find(
+      (t) => t.name === this.getWbsTreeName(cell.column.dataField)
     );
-    let activeCategoryNodes = this.wbsNodes.filter((n) => n.treeId === treeCategoryInfo.id);
+    const activeCategoryNodes = this.wbsNodes.filter((n) => n.treeId === treeCategoryInfo.id);
 
     switch (cell.column.dataField) {
       case 'workBreakdown1':
-        treeCategoryInfo = this.estimateWbsTrees['Work Breakdown'];
-        activeCategoryNodes = this.wbsNodes.filter((n) => n.treeId === treeCategoryInfo.id);
         const deletedCategoryNodes = this.deletedWbsNodes.filter((n) => n.treeId === treeCategoryInfo.id);
-
         return { wbsNodes: activeCategoryNodes, deletedWbsNodes: deletedCategoryNodes };
       default:
         return activeCategoryNodes;
@@ -345,8 +342,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     return rowData.drawingName;
   };
 
-  formatWbsDatafield(dataField: string) {
-    const fieldName = dataField.charAt(0).toUpperCase() + dataField.slice(1);
-    return fieldName;
+  getWbsTreeName(dataField: string) {
+    if (dataField == 'workBreakdown1') {
+      return 'Work Breakdown';
+    } else {
+      const fieldName = dataField.charAt(0).toUpperCase() + dataField.slice(1);
+      return fieldName;
+    }
   }
 }
