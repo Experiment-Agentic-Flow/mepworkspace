@@ -1,19 +1,29 @@
 import { TestBed, getTestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { of } from 'rxjs';
+
+import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 import { DistributorManagementConfig } from './config/distributorManagementConfig';
 import { DistributorManagementService } from './distributor-management.service';
-import { Distributor } from '..';
+import { Distributor } from './models/distributor';
 
 describe('DistributorManagementService', () => {
   let injector: TestBed;
   const config: DistributorManagementConfig = <any>{};
   const uri = 'http://distributorsUri';
+  const resetDbUri = 'commands/resetdb';
 
   beforeEach(() => {
+    const customerFacade = { customer$: of({ accountId: '1' }) };
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [DistributorManagementService, { provide: DistributorManagementConfig, useFactory: () => config }],
+      providers: [
+        DistributorManagementService,
+        { provide: DistributorManagementConfig, useFactory: () => config },
+        { provide: CustomerFacade, useFactory: () => customerFacade },
+      ],
     });
     config.distributorManagementURI = uri;
     injector = getTestBed();
@@ -45,6 +55,9 @@ describe('DistributorManagementService', () => {
         emits = data;
       });
 
+      const resetDbreq = httpTestingController.expectOne(resetDbUri);
+      expect(resetDbreq.request.method).toEqual('POST');
+
       const req = httpTestingController.expectOne(uri);
       req.flush(dummyDistributors);
       expect(emits.length).toBe(2);
@@ -58,9 +71,13 @@ describe('DistributorManagementService', () => {
 
       distributorManagementService.getMyDistributors().subscribe();
 
+      const resetDbreq = httpTestingController.expectOne(resetDbUri);
+      expect(resetDbreq.request.method).toEqual('POST');
+
       const req = httpTestingController.expectOne(uri);
       expect(req.request.method).toEqual('GET');
       expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
+
       httpTestingController.verify();
     });
 
@@ -74,6 +91,9 @@ describe('DistributorManagementService', () => {
           errors.push(result);
         },
       });
+
+      const resetDbreq = httpTestingController.expectOne(resetDbUri);
+      expect(resetDbreq.request.method).toEqual('POST');
 
       const req = httpTestingController.expectOne(uri);
       const message = 'Server Error';
