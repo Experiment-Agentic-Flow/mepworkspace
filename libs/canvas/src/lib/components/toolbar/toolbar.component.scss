@@ -12,12 +12,15 @@ button.btn.btn-light {
 }
 
 ::ng-deep .canvas-toolbar-svg-icon {
-  .fill-primary {
-    fill: #363545;
-  }
-  .stroke-primary {
-    stroke: #363545;
-  }
+  --fill: #363545;
+  --stroke: #363545;
+}
+
+::ng-deep .canvas-toolbar-controls.toolbar-disabled .canvas-toolbar-svg-icon {
+  pointer-events: none !important;
+
+  --fill: gray !important;
+  --stroke: gray !important;
 }
 
 ::ng-deep .btnactive .canvas-toolbar-svg-icon {
