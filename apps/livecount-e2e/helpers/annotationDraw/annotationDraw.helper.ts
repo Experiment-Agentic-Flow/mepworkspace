@@ -1,4 +1,4 @@
-import { browser } from 'protractor/built';
+import { browser, protractor } from 'protractor/built';
 import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
 import { CanvasAnnotationToolbarPage } from '../../page-models/canvasAnnotationToolbar.page';
 
@@ -15,7 +15,7 @@ export class AnnotationDrawHelper {
     switch (drawType) {
       case 'click':
         await this.AnnotationHelper.moveMouseToXYCoordsLeftClick(xArray, yArray);
-        await this.AnnotationHelper.endRun();
+        //await this.AnnotationHelper.endRun();
         break;
       case 'clickAndDrag':
         await this.AnnotationHelper.clickAndDragMouseFromOneLocationToAnother(
@@ -32,6 +32,12 @@ export class AnnotationDrawHelper {
       await this.AnnotationHelper.endRun();
     } else {
       await console.log('endRun value not defined');
+    }
+  }
+
+  public async UndoAnnotationDrawEscapeKey(EscapeUndoCount) {
+    for (let i = 0; i < EscapeUndoCount; i++) {
+      await browser.actions().sendKeys(protractor.Key.ESCAPE).perform();
     }
   }
 } // end AnnotationDrawHelper
