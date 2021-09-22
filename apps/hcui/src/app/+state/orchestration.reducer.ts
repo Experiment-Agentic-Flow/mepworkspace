@@ -31,12 +31,12 @@ export interface OrchestrationPartialState {
 export const initialState: OrchestrationState = {
   actionsWithFeatureFlag: [
     {
-      flag: 'TruEst_LC_Settings',
+      flag: 'TruEst_LC_SymbolPoints',
       action: SymbolPointsAction.loadSymbolPoints(),
       isExecuted: false,
     },
     {
-      flag: 'TruEst_LC_Settings',
+      flag: 'TruEst_LC_SymbolPoints',
       action: SymbolPointsAction.loadSelectedSymbolPointIds(),
       isExecuted: false,
     },

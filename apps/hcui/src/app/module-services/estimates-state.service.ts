@@ -6,6 +6,7 @@ import {
   CompanySettings,
   DiscriminatorIndustry,
   FeatureToggleData,
+  MeasurementUnits,
   Region,
   Tier,
   WbsTreeFilter,
@@ -20,7 +21,7 @@ import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { filter, switchMap, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { filter, pluck, switchMap, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { combineLatest } from 'rxjs';
 
@@ -45,7 +46,8 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
   selectedProjectId$: Observable<string>;
-
+  allUserProjects$: Observable<any>;
+  defaultMeasurementUnits$: Observable<MeasurementUnits>;
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
@@ -77,6 +79,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.regionLocales = appSettingsConfig.regionLocales;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
     this.selectedProjectId$ = this.projectsFacade.selectedProjectId$;
+    this.allUserProjects$ = this.projectsFacade.allUserProjects$;
 
     this.estimateWbsReferenceTrees$ = combineLatest([
       this.region$,
@@ -101,6 +104,9 @@ export class EstimatesStateService extends StateService implements OnDestroy {
 
         return this.wbsFacade.getRegionalWbsReferenceDataByTierAndIndustry(wbsFilter);
       })
+    );
+    this.defaultMeasurementUnits$ = applicationSettingsFacade.companySettings$.pipe(
+      pluck('estimationSettings','defaultMeasurementUnits')
     );
   }
 
