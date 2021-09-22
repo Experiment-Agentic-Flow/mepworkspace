@@ -3,7 +3,7 @@ import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
 import ActiveMode from './+state/active-mode';
 import ActiveRun from './+state/active-run';
-import ActiveTool from './+state/active-tool';
+import ActiveTool, { CanvasTool } from './+state/active-tool';
 import ActiveUser from './+state/active-user';
 import Config from './config/config';
 import Constants from './config/constants';
@@ -62,6 +62,7 @@ export class CanvasManager {
   ) {
     // TODO: extensions only need to be initialized once; investigate if we can leverage angular di and use FabricExtensionsService as a singleton
     FabricExtensionsService.initialize();
+    ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool.name);
   }
 
   bindConnectedObjects() {
@@ -655,7 +656,7 @@ export class CanvasManager {
 
   changeTool(command: CanvasCommand) {
     const tool = command.tool;
-    this.changeMode({ name: 'Select' });
+    this.changeMode({ name: Constants.MODES.select });
     if (tool.style) {
       this.changeToolProperties(tool.style);
     }
@@ -668,7 +669,7 @@ export class CanvasManager {
 
     CallbackHandler.invokeToggleForegroundCanvasCallback(shouldEnableForegroundCanvas);
 
-    ActiveTool.tool = { ...tool };
+    ActiveTool.setTool({ ...tool });
     if (tool.name === 'connectedLine' || tool.name === 'pointGroup' || tool.name === 'linkedView') {
       ActiveRun.inProgress = true;
     }
@@ -686,6 +687,8 @@ export class CanvasManager {
     if (ActiveRun.inProgress) {
       ActiveCanvas.canvas.fire(Constants.EVENTS.startRun, { tool: tool });
     }
+
+    this.activeCanvasService.setActiveTool(tool.name);
   }
 
   changeMode(mode: any) {

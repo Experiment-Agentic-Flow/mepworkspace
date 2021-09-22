@@ -177,6 +177,17 @@ describe('CanvasManager', () => {
       );
       expect(FabricExtensionsService.initialize).toHaveBeenCalledWith();
     });
+
+    it('should initialize ActiveTool.setToolCallback', () => {
+     ActiveTool.setToolCallback = undefined;
+      canvasManager = new CanvasManager(
+        cursorEventsHandler,
+        cursorEventsProcessor,
+        keyboardEventsHandler,
+        activeCanvasService
+      );
+      expect(ActiveTool.setToolCallback).toBeDefined();
+    });
   });
 
   describe('init', () => {
@@ -267,6 +278,12 @@ describe('CanvasManager', () => {
     beforeEach(() => {
       spyOn(canvasManager, 'changeToolProperties');
       spyOn(canvasManager, 'cancelRun');
+    });
+
+    it('should set active tool on activeCanvasService when tool is changed', () => {
+      const command  = { tool: { name: 'connectedLine' }, command: COMMAND.drawAnnotation }
+      canvasManager.changeTool(command as CanvasCommand);
+      expect(activeCanvasService.setActiveTool).toHaveBeenCalledWith(command.tool.name);
     });
 
     it('should change tool properties if given a style', () => {
