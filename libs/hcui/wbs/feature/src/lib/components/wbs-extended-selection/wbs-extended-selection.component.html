@@ -1,5 +1,5 @@
 <div class="workBreakdown-section" *transloco="let t; read: 'workBreakdownStructure.workBreakdownSelection'">
-  <div class="wbs-section" *ngIf="!isEditMode">
+  <div class="wbs-section" *ngIf="!isSimpleMode">
     <h3 class="wbs-title">{{ t('workBreakdownSection') }}</h3>
   </div>
   <div id="wbsSelectionExtended" #wbsSelectionExtended>
@@ -15,7 +15,7 @@
       (onValueChanged)="onValueChanged($event)"
     >
       <mep-grid id="wbsExtendedGrid" [gridOptions]="gridOptions"> </mep-grid>
-      <div id="manageWbsButton" (click)="onManageWbsClicked()" *ngIf="!isEditMode">
+      <div id="manageWbsButton" (click)="onManageWbsClicked()" *ngIf="!isSimpleMode">
         <i class="ticons ticons-add_circle_outline"></i>
         {{ t('manageWbsExtendedOption') }}
       </div>
