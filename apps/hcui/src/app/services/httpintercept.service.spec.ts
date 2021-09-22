@@ -243,28 +243,6 @@ describe('HttpinterceptService', () => {
     expect(logSpy).toHaveBeenCalled();
   });
 
-  it('should redirect Topaz distributor requests to the Angular In-memory Web API', () => {
-    const nextHandlerStub = { handle: () => {} };
-    nextHandlerStub.handle = jasmine
-      .createSpy('handle')
-      .and.returnValue(throwError(new HttpErrorResponse({ status: 500 })));
-
-    const fakeRequest = <any>{
-      clone(request) {
-        return { ...request };
-      },
-      url: 'dev-topaz.mepdevelopment.net/distributors',
-    };
-
-    const subject = TestBed.inject(HttpinterceptService);
-    subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
-      () => {},
-      () => {}
-    );
-
-    expect(nextHandlerStub.handle).toHaveBeenCalledWith(jasmine.objectContaining({ url: 'api/distributors/' }));
-  });
-
   using
     .cases(['ecom.connect'], ['org.connect'])
     .it('should not include license credentials for http requests that have organizer or ecom connect URI ', (url) => {

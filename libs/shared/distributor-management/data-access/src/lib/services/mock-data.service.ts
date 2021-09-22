@@ -13,8 +13,7 @@ import * as mockData from './mock-data.json';
 export class MockDataService implements InMemoryDbService {
   constructor(private customerFacade: CustomerFacade) {}
 
-  // See https://www.npmjs.com/package/angular-in-memory-web-api for documentation.
-  // Note: Special mock-data-{tenantId}.json files can contain data specific to particular customers (defaults to mock-data.json)
+  // See https://www.npmjs.com/package/angular-in-memory-web-api for documentation
   createDb(reqInfo?: RequestInfo) {
     if (!reqInfo) {
       return of([]); // Wait for resetdb command - return empty database
