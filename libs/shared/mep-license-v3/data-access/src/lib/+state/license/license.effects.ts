@@ -3,9 +3,8 @@ import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 
 import * as LicenseActions from './license.actions';
-import { License } from './license.model';
 import { catchError, concatMap, map } from 'rxjs/operators';
-import { LicenseType } from './license-type.enum';
+import { License, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import { of } from 'rxjs';
 
 @Injectable()

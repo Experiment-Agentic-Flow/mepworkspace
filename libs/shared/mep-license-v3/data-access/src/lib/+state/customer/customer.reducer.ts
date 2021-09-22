@@ -1,5 +1,5 @@
 import { Action, createReducer, on, State } from '@ngrx/store';
-import { Customer } from './customer.model';
+import { Customer } from '../../../../../model/src/lib/customer.model';
 import { LoadCustomer, LoadCustomerFailure, LoadCustomerSuccess } from './customer.actions';
 
 export const CUSTOMER_FEATURE_KEY = 'customer';

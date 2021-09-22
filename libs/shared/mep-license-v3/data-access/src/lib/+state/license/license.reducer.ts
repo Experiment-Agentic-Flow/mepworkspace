@@ -1,5 +1,6 @@
 import { Action, createReducer, on } from "@ngrx/store";
-import { TrimbleLicense } from "./trimble-license.model";
+import { TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+
 import * as LicenseActions from "./license.actions";
 
 export const LICENSE_FEATURE_KEY = 'license';

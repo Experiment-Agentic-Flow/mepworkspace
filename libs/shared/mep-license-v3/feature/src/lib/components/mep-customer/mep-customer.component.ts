@@ -1,11 +1,8 @@
 
-import { takeWhile } from 'rxjs/operators';
 import { Component, Input, OnInit, OnDestroy } from '@angular/core';
-import { LicenseType } from 'libs/shared/mep-license-v3/data-access/src/lib/+state/license/license-type.enum';
 import { Observable } from 'rxjs';
-import { Customer, CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { License } from 'libs/shared/mep-license-v3/data-access/src/lib/+state/license/license.model';
-import { TrimbleLicense } from 'libs/shared/mep-license-v3/data-access/src/lib/+state/license/trimble-license.model';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 
 @Component({
   selector: 'mep-customer',
