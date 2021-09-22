@@ -177,7 +177,7 @@ describe('CanvasManager', () => {
     });
 
     it('should initialize ActiveTool.setToolCallback', () => {
-     ActiveTool.setToolCallback = undefined;
+      ActiveTool.setToolCallback = undefined;
       canvasManager = new CanvasManager(
         cursorEventsHandler,
         cursorEventsProcessor,
@@ -276,10 +276,11 @@ describe('CanvasManager', () => {
     beforeEach(() => {
       spyOn(canvasManager, 'changeToolProperties');
       spyOn(canvasManager, 'cancelRun');
+      spyOn(ActiveTool, 'setDefaultTool');
     });
 
     it('should set active tool on activeCanvasService when tool is changed', () => {
-      const command  = { tool: { name: 'connectedLine' }, command: COMMAND.drawAnnotation }
+      const command = { tool: { name: 'connectedLine' }, command: COMMAND.drawAnnotation };
       canvasManager.changeTool(command as CanvasCommand);
       expect(activeCanvasService.setActiveTool).toHaveBeenCalledWith(command.tool.name);
     });
@@ -313,6 +314,17 @@ describe('CanvasManager', () => {
     it('should not enable/disable foreground canvas if tool is not draw tool ', () => {
       canvasManager.changeTool({ tool: {}, command: COMMAND.toggleCrosshair } as CanvasCommand);
       expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
+    });
+
+    it('should call cancelRun and reset the tool on de-active tool from toolbar', () => {
+      ActiveTool.setTool({ name: 'something' });
+      canvasManager.changeTool({ tool: {}, state: true } as CanvasCommand);
+
+      expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
+      expect(ActiveTool.setDefaultTool).toHaveBeenCalled();
+      expect(ActiveTool.setDefaultTool).toHaveBeenCalled();
+      expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
+      expect(activeCanvasService.setActiveTool).toHaveBeenCalledWith('something');
     });
   });
 
