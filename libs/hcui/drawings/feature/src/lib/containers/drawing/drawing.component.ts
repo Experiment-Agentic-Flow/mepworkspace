@@ -11,7 +11,6 @@ import { DrawingsDataAccessConfig, DrawingsFacade, Drawing, UploadRequest } from
 import { StateService } from '../../application-services/state.service';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { Router } from '@angular/router';
-import { NewDrawingListComponent } from 'libs/shared/drawings/feature/src/lib/components/new-drawing-list/new-drawing-list.component';
 
 @Component({
   selector: 'mep-drawing',
