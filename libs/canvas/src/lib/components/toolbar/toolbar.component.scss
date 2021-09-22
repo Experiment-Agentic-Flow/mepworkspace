@@ -24,12 +24,8 @@ button.btn.btn-light {
 }
 
 ::ng-deep .btnactive .canvas-toolbar-svg-icon {
-  .fill-primary {
-    --fill: #005F9E;
-  }
-  .stroke-primary {
-    --stroke: #005F9E;
-  }
+  --fill: #005F9E;
+  --stroke: #005F9E;
 }
 
 .btnactive {
