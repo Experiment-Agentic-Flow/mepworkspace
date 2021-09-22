@@ -48,6 +48,7 @@ export class WorkspaceHelper {
   };
 
   public async LockWorkspaceVerifyLockRetained(xArray, yArray) {
+    await browser.sleep(500);
 
     await this.AnnotationHelper.moveMouseToSpecificXYCoordRightClick(xArray, yArray);
     await this.WorkspacePage.ClickLockWorkspaceButtonRightClickMenu();

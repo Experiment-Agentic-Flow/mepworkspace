@@ -47,5 +47,9 @@ export class WorkspacePage {
   public async ClickLockWorkspaceButtonRightClickMenu() {
     await this.EventHandler.Click(this.lockWorkspaceButtonRightClickMenu);
   };
+
+  public async getTextLockWorkspaceButtonRightClickMenu() {
+    await this.EventHandler.GetElementText(this.lockWorkspaceButtonRightClickMenu);
+  };
   
 } // end WorkspacePage
