@@ -391,6 +391,7 @@
       "zoomIn": "Zoom In",
       "zoomOut": "Zoom Out",
       "actualSize": "Actual Size",
+      "fitToWindow": "Fit to Window",
       "polygon": "Polygon",
       "dimension": "Dimension",
       "rectangleWorkspace": "Rectangular Workspace",
