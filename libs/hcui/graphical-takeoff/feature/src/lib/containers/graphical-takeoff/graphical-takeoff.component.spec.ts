@@ -2555,6 +2555,23 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('onActiveToolbarItemChange', () => {
+    it('should clear selected line item on active toolbar item change', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'clearSelectedLineItem');
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      fixture.detectChanges();
+
+      const takeoffToolbar = fixture.debugElement
+        .query(By.directive(TakeoffToolbarComponent))
+        .injector.get(TakeoffToolbarComponent);
+      takeoffToolbar.activeToolbarItemChange.emit();
+      fixture.detectChanges();
+      tick();
+
+      expect(stateService.clearSelectedLineItem).toHaveBeenCalled();
+    }));
+
     it('should cancel current takeoff on active toolbar item change', fakeAsync(() => {
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'cancelCurrentTakeoff');

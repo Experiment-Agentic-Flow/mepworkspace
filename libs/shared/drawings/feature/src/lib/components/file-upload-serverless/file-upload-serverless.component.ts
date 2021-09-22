@@ -96,11 +96,14 @@ export class FileUploadServerlessComponent implements OnDestroy {
         page.expectedPages = Number(data.ExpectedPages);
         const conversionResult = this.conversionResults.find(x => x.conversionId === page.conversionId);
 
-        if (!conversionResult && !conversionResult.pages) {
+        if (conversionResult?.pages.findIndex(x => x.pageNumber === page.pageNumber) !== -1) {
           return;
         }
 
-        if (conversionResult?.pages?.findIndex(x => x.pageNumber === page.pageNumber) !== -1) {
+        if (page.expectedPages === -1) {
+          conversionResult.converted = false;
+          this._pendingConversions.find(x => x.conversionId === conversionResult.conversionId).converted = false;
+
           return;
         }
 
@@ -114,8 +117,10 @@ export class FileUploadServerlessComponent implements OnDestroy {
         }
 
         if (conversionResult.pages.length === conversionResult.expectedPageCount) {
-          this._pendingConversions.find(x => x.conversionId === conversionResult.conversionId).converted = true;
-          conversionResult.converted = true;
+          const failedConversions = conversionResult.pages.find(x => x.converted === false);
+          const converted = !failedConversions;
+          this._pendingConversions.find(x => x.conversionId === conversionResult.conversionId).converted = converted;
+          conversionResult.converted = converted;
 
           const lastModified = conversionResult.pages.map(x => x.modified).sort((m1, m2) => m1 < m2 ? 1 : -1)[0];
           conversionResult.modified = new Date(lastModified);
@@ -161,7 +166,7 @@ export class FileUploadServerlessComponent implements OnDestroy {
   }
 
   sortBy(prop: string, pagesArray: Page[]) {
-    return pagesArray.sort((a, b) => a[prop] > b[prop] ? 1 : a[prop] === b[prop] ? 0 : -1);
+    return pagesArray.sort((a, b) => a[prop] > b[prop] ? 1 : -1);
   }
 }
 

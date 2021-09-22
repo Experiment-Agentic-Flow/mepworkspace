@@ -24,6 +24,7 @@ export function applicationSettingsReducer(
   switch (action.type) {
     case AppSettingsActionTypes.CompanySettingsSaved:
     case AppSettingsActionTypes.CompanySettingsLoaded:
+    case AppSettingsActionTypes.SaveDefaultMeasurementUnitsSuccess:
     case AppSettingsActionTypes.SaveCompanyWbsForestSuccess: {
       state = {
         ...state,

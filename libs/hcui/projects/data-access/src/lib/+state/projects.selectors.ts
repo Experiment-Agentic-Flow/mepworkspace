@@ -1,19 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { ProjectsState } from './projects.reducer';
 
-export enum ProjectStatus {
-  CreateProjectPending,
-  CreateProjectSuccess,
-  CreateProjectFailed,
-  EditProjectPending,
-  EditProjectSuccess,
-  EditProjectFailed,
-  DeleteProjectPending,
-  DeleteProjectSuccess,
-  DeleteProjectFailed,
-  Undefined
-}
-
 const PROJECTS_FEATURE_KEY = 'projects';
 
 const getProjectsState = createFeatureSelector<ProjectsState>(PROJECTS_FEATURE_KEY);
@@ -36,9 +23,16 @@ const getSelectedProjectId = createSelector(
   (state: ProjectsState) => state.selectedProjectId
 );
 
+const getSelectedProject = createSelector(
+  getProjectsState,
+  getSelectedProjectId,
+  (state: ProjectsState, projectId: string) => state.projects?.find(project => project.id === projectId)
+);
+
 export const projectsQuery = {
   getAllProjects,
   getProjectStatus,
   getSelectedProjectId,
-  getConnectLicenseId
+  getConnectLicenseId,
+  getSelectedProject
 };

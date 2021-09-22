@@ -1,5 +1,4 @@
 <div *transloco="let t">
-  <!-- <div id="spinner" [mepSpinner]="isSpinnerVisible$ | async" mepSpinnerSize="medium" mepSpinnerPosition="center"></div> -->
   <dx-popup
     [width]="415"
     [height]="'auto'"
@@ -20,7 +19,7 @@
       </button>
     </dxi-toolbar-item>
 
-    <div id="estimatePopupContent" *dxTemplate="let data of 'content'">
+    <div id="estimatePopupContent" *dxTemplate="let data of 'content'" [mepSpinner]="isSpinnerVisible$ | async" mepSpinnerSize="medium">
       <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
         <input type="hidden" name="id" formControlName="id" />
         <div class="form-group">
@@ -98,6 +97,16 @@
             [clearable]="false"
             [searchable]="false"
           >
+            <ng-template ng-option-tmp let-item="item">
+              <div class="ng-option-label">
+                {{ getTranslatedLabor(item) }}
+              </div>
+            </ng-template>
+            <ng-template ng-label-tmp let-item="item">
+              <div class="estimate-laborUnits-select">
+                {{ getTranslatedLabor(item) }}
+              </div>
+            </ng-template>
           </ng-select>
           <div>
             <label *ngIf="showWarningForInvalidMCAAToken" class="theme-input-error-message">
