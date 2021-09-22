@@ -39,7 +39,7 @@ import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard
 import { RedirectGuard } from './services/guards/redirect.guard';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
-import { contactsFeatureRoutes, newContactPopupRoute } from '@hcworkspace/shared/contacts/feature';
+import { contactsFeatureRoutes } from '@hcworkspace/shared/contacts/feature';
 import { sharedSitesFeatureRoutes } from '@hcworkspace/shared/sites/feature';
 import {
   picklistRoutes,
@@ -316,7 +316,6 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard],
     data: { estimatesGuard: { redirectTo: 'estimates' }, menuType: MenuType.Estimates },
   },
-  newContactPopupRoute,
   {
     path: 'drawings',
     children: [...drawingRoutes, estimateNameRoute],
