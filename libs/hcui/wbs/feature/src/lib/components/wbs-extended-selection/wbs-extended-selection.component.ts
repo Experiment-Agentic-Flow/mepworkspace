@@ -20,6 +20,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
   @Input() isEditMode = false;
 
   @Output() onManageWbsOptionClicked = new EventEmitter();
+  @Output() itemSelected = new EventEmitter();
 
   gridOptions: MEPGridOptions = createGridOptions({
     columns: [this.columnDefinitions.nodeName, this.columnDefinitions.categoryName],
@@ -71,7 +72,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
       this.activeWbsNodes = cloneDeep(customerWbsNodes);
     });
 
-    let itemsToDisplay = this.activeWbsNodes;
+    let itemsToDisplay = this.activeWbsNodes; //change to isLoadByCategory?
     if (this.items) {
       itemsToDisplay = this.items;
     }
