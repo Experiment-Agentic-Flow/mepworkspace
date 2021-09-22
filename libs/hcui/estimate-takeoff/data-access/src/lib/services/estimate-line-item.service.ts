@@ -39,7 +39,7 @@ export class EstimateLineItemService {
     private httpClient: HttpClient,
     private toastService: ToastService,
     private translocoService: TranslocoService
-  ) { }
+  ) {}
 
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
     const formData = new FormData();
@@ -192,28 +192,35 @@ export class EstimateLineItemService {
     const encodedDescription = encodeURIComponent(itemDescription);
     return this.httpClient.get(
       `${this.takeoffConfig.estimateLineItemURI}/customlineitem/records/exists` +
-      `?itemId=${itemId}` +
-      `&estimateId=${estimateId}` +
-      `&itemDescription=${encodedDescription}`);
+        `?itemId=${itemId}` +
+        `&estimateId=${estimateId}` +
+        `&itemDescription=${encodedDescription}`
+    );
   }
 
   addAssemblyItem(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {
-    return estimateLineItemCreationConfig.contentProvider
-      .getContentDetails(estimateLineItemCreationConfig.itemId)
-      .pipe(
-        map((contentItem) => {
-          const estimateLineItem = this.mapToEstimateLine(
-            estimateLineItemCreationConfig.estimateId, 
-            { ...contentItem, quantity: 1 },
-            estimateLineItemCreationConfig.drawingId,
-            estimateLineItemCreationConfig.drawingName
-          );
-          return estimateLineItem;
-        }),
-        tap((estimateLineItem) => {
-          this.estimateTakeoffFacade.addAssemblyItem(estimateLineItem);
-        })
-      );
+    return estimateLineItemCreationConfig.contentProvider.getContentDetails(estimateLineItemCreationConfig.itemId).pipe(
+      map((contentItem) => {
+        const estimateLineItem = this.mapToEstimateLine(
+          estimateLineItemCreationConfig.estimateId,
+          { ...contentItem, quantity: 1 },
+          estimateLineItemCreationConfig.drawingId,
+          estimateLineItemCreationConfig.drawingName
+        );
+        return estimateLineItem;
+      }),
+      tap((estimateLineItem) => {
+        this.estimateTakeoffFacade.addAssemblyItem(estimateLineItem);
+      })
+    );
+  }
+
+  getAssemblyContents(estimateId: string, assemblyLineItemId: string) {
+    return this.httpClient.get(
+      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/get-assembly-contents` +
+        `?estimateId=${estimateId}` +
+        `&assemblyLineItemId=${assemblyLineItemId}`
+    );
   }
 
   private mapToEstimateLine(estimateId, contentItem: ContentItem, drawingId = null, drawingName = null) {
