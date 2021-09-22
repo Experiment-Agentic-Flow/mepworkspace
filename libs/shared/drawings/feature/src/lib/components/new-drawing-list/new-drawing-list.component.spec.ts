@@ -1,4 +1,4 @@
-import {ComponentFixture, fakeAsync, flush, TestBed} from '@angular/core/testing';
+import {ComponentFixture, fakeAsync, flush, TestBed, waitForAsync} from '@angular/core/testing';
 import { of } from 'rxjs/internal/observable/of';
 import { NewDrawingListComponent } from './new-drawing-list.component';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
@@ -112,8 +112,8 @@ describe('NewDrawingListComponent', () => {
     onSelectionChanged: (e) => {}
   };
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, RouterTestingModule],
       declarations: [NewDrawingListComponent, MockComponent(MEPGridComponent)],
       providers: [
@@ -127,7 +127,7 @@ describe('NewDrawingListComponent', () => {
       ]
     })
       .compileComponents();
-  });
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(NewDrawingListComponent);
@@ -669,7 +669,20 @@ describe('NewDrawingListComponent', () => {
       expect(component.uploadUrl).toBe(`${drawingsConvertURI}/convert`);
     });
 
-    it('onUploaded should have the uploaded file call convertDrawing to convert the file', done => {
+    it('onUploaded should have the uploaded file and call convertDrawing to convert the file',() => {
+      const estimateId = 'estimate-1';
+      const userId = 'user-1';
+      const file = { name: 'filename.pdf' };
+      const request = { response: { convertId: 'convert Id' } };
+      const uploadedEventArgs = {
+        file: file,
+        request: request
+      };
+
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.selectedEstimateId$ = of(estimateId);
+      stateService.userId$ = of(userId);
+
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.convertDrawing = jasmine.createSpy('convertDrawing');
 
@@ -677,18 +690,24 @@ describe('NewDrawingListComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const uploadFiles = [ { value:  { id: 'file-id-to-keep'} }, { value: { id: undefined } }]
-      const file = { name: 'filename.pdf' };
-      const uploadedEventArgs = {
-        file: file,
-        component: {
-          _files: uploadFiles
-        },
-        request: { response: '{}' }
-      };
-
       component.onUploaded(<any>uploadedEventArgs);
       expect(drawingsFacade.convertDrawing).toHaveBeenCalled();
+    });
+
+    it('should call clearSession on onUploadError when http status is 401', () => {
+      const stateService = TestBed.inject(StateService);
+      const clearSessionSpy = spyOn(stateService, 'clearSession').and.callThrough();
+      component.onUploadError(<any>{ httpStatus: 401 });
+      fixture.detectChanges();
+      expect(clearSessionSpy).toHaveBeenCalled();
+    });
+
+    it('should NOT call clearSession on onUploadError when http status is NOT 401', () => {
+      const stateService = TestBed.inject(StateService);
+      const clearSessionSpy = spyOn(stateService, 'clearSession').and.callThrough();
+      component.onUploadError(<any>{ httpStatus: 200 });
+      fixture.detectChanges();
+      expect(clearSessionSpy).not.toHaveBeenCalled();
     });
   });
 });

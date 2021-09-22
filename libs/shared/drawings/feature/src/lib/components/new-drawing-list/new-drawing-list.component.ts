@@ -8,7 +8,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { Router } from '@angular/router';
-import { Guid } from 'guid-typescript';
 import { FileUploadErrorEvent } from '../file-upload/file-upload.component';
 
 @Component({
@@ -29,7 +28,7 @@ export class NewDrawingListComponent implements OnInit {
   selectAll = false;
   userId: string = undefined;
   selectedEstimateId: string;
-  uploadButtonId = `uploadButton-${Guid.create().toString()}`;
+  uploadButtonId = 'new-drawing-list-upload-button';
 
   constructor(
     private drawingsFacade: DrawingsFacade,
