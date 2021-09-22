@@ -58,7 +58,8 @@ export class NewDrawingListComponent implements OnInit {
       });
       this.drawings = allDrawings;
       this.gridOptions.dataSource = allDrawings;
-      this.mepGrid.dxGrid?.instance?.repaint();
+      this.mepGrid.dxGrid?.instance?.option('dataSource', allDrawings);
+
     });
 
     this.drawingsFacade.drawingsWithAnnotations$.pipe(takeWhile(() => this.alive)).subscribe((drawingIds) => {
