@@ -48,7 +48,7 @@ export default class StickyNoteTool {
           sticky.setCoords();
           ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.newObjectAdded, sticky);
           Utilities.resetActiveTool();
-          ActiveCanvas.foregroundCanvas.setActiveObject(sticky);
+          sticky.canvas?.setActiveObject(sticky);
           sticky.enterEditing();
           sticky.selectAll();
         }
