@@ -62,7 +62,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   @Input() dataSource: DataSource;
   @Input() hasGraphicalTakeoff: boolean;
-  @Input() deselectRow: Observable<boolean>;
 
   @Output() removeRow = new EventEmitter<any>();
   @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
@@ -223,11 +222,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.stateService.featureLineItemAttachments$.pipe(take(1)).subscribe((enabled) => {
       this.isLineItemAttachmentsEnabled = enabled;
     });
-    this.deselectRow?.pipe(takeWhile(() => this.isAlive)).subscribe((deselectRow) => {
-      if (deselectRow) {
-        this.mepGrid.dxGrid?.instance.deselectAll();
-      }
-    });
     this.prepareGridToolBar();
   }
 
@@ -293,8 +287,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.showAttachments.emit(selectedRowsData[0]);
   }
 
-  duplicateEstimate() {}
-
   onEditorPreparing(e) {
     if (e.dataField === 'discountMultiplier' && e.row?.data.unitPrice === 0) {
       e.component.cancelEditData();
@@ -334,4 +326,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
     return rowData.drawingName;
   };
+
+  clearRowSelection()
+  {
+    this.mepGrid.dxGrid?.instance.deselectAll();
+  }
+
+  refreshGrid()
+  {
+    this.mepGrid.dxGrid?.instance.refresh();
+  }
 }

@@ -249,7 +249,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(result).toEqual(undefined);
   });
 
-  it('should clear the selection while deselectRow is true', () => {
+  it('should clear the selection while clearRowSelection is called', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     component.isAlive = true;
@@ -260,12 +260,35 @@ describe('TakeoffAuditTrailGridComponent', () => {
         data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
       },
     });
-    component.deselectRow = of(true);
+    fixture.detectChanges();
+
     component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
     const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+    component.clearRowSelection();
 
     fixture.detectChanges();
     expect(deselectSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should refresh the grid when refreshGrid is called', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    component.isAlive = true;
+    component.dataSource = new DataSource({
+      store: {
+        type: 'array',
+        key: 'id',
+        data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
+      },
+    });
+    fixture.detectChanges();
+
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+    const refreshSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+    component.refreshGrid();
+
+    fixture.detectChanges();
+    expect(refreshSpy).toHaveBeenCalledTimes(1);
   });
   describe('set grid configuration', () => {
     it('should set specific configuration to the grid', () => {
