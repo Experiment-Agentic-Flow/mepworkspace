@@ -9,7 +9,7 @@
   target="#setScaleOnDrawingsMenuButton"
   showEvent="click"
   (onItemClick)="setScaleOnSelectedDrawings($event, mepGrid.dxGrid.selectedRowKeys)"
->
+  (onItemRendered)="onItemRendered($event)">
   <div *dxTemplate="let item of 'item'">
     <div class="menu-item" [style] = "item.cssStyle">
       <span id="{{ item.id }}">{{ item.text }}</span>

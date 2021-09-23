@@ -382,7 +382,7 @@ describe('NewDrawingListComponent', () => {
 
       mepGrid.gridOptions.onToolbarPreparing(args);
       fixture.detectChanges();
-      expect(args.toolbarOptions.items[2]).toEqual({ location: 'before', name: 'searchPanel' });
+      expect(args.toolbarOptions.items[3]).toEqual({ location: 'before', name: 'searchPanel' });
     });
   });
 
@@ -692,10 +692,6 @@ describe('NewDrawingListComponent', () => {
       component.deleteDrawings();
       expect(deleteDrawingSpy).not.toHaveBeenCalled();
     });
-  });
-
-  it('toggleDialog should toggle the isDialogVisible', () =>{
-
   });
 
   describe('setScaleOnSelectedDrawings', () =>{
