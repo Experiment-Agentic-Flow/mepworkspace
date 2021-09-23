@@ -10,7 +10,7 @@ module.exports = function (config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/shared/mep-license-v3/model'),
+      dir: join(__dirname, '../../../../testreports/shared-mep-license-v3-model/coverage'),
     },
   });
 };
