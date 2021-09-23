@@ -7,7 +7,6 @@ export default class ActiveCanvas {
   static foregroundCanvas: AnnotationCanvas;
 
   static viewport: any;
-  static canvasSettings: any;
 
   static locked = false;
 

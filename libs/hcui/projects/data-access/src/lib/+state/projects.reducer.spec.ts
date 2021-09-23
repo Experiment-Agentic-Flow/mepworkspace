@@ -1,6 +1,6 @@
 import { initialState, projectsReducer, ProjectsState } from './projects.reducer';
 import * as ProjectsActions from './projects.actions';
-import { ProjectStatus } from './projects.selectors';
+import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 
 describe('Projects Reducer', () => {
   it('should set projects with projects result on loadUserProjectsSuccess', () => {

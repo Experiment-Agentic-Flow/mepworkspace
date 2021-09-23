@@ -1,4 +1,4 @@
-import { async, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { waitForAsync, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 import { ScheduleItemsComponent} from './schedule-items.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -44,7 +44,7 @@ describe('ScheduleItemsComponent', () => {
     { path: 'estimate-setup/systems', component: FakeComponent }
   ];
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const scheduleItemsFacadeStub = <any>{
       scheduleItems$: of(),
       scheduleItemTypes$: of(),

@@ -540,9 +540,12 @@ export class ToolsService implements OnDestroy {
   getNavigationTools() {
     const tools: CanvasCommand[] = [];
 
+    tools.push(this.toolsProvider.select);
     tools.push(this.toolsProvider.pan);
     tools.push(this.toolsProvider.zoomIn);
     tools.push(this.toolsProvider.zoomOut);
+    tools.push(this.toolsProvider.actualSize);
+    tools.push(this.toolsProvider.fitToWindow);
 
     return tools;
   }
@@ -596,15 +599,11 @@ export class ToolsService implements OnDestroy {
 
     switch (obj.groupType) {
       case CANVAS_OBJECT_GROUP_TYPE.connectedLine: {
-        if (this.enableLengthTool) {
-          tool = this.toolsProvider.connectedLine;
-        }
+        tool = this.toolsProvider.connectedLine;
         break;
       }
       case CANVAS_OBJECT_GROUP_TYPE.pointGroup: {
-        if (this.enableManualCountTool) {
-          tool = this.toolsProvider.pointGroup;
-        }
+        tool = this.toolsProvider.pointGroup;
         break;
       }
     }
