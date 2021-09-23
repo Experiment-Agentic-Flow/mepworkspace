@@ -15,7 +15,18 @@
 
   <div class="search-container ">
     <div class="search-box">
-      <button id="btnSearch" class="t-input-icon t-input-icon-new ticons ticons-search" (click)="onSearch()" placement="top" ngbTooltip="{{ t('search') }}"></button>
+      <button id="btnSearch" class="t-input-icon t-input-icon-new ticons ticons-search" (click)="onSearch()"></button>
+      <dx-tooltip
+            target="#btnSearch"
+            position="bottom"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+            (onShowing)="onShowing($event)"
+          >
+            <div *dxTemplate="let data of 'content'">
+              <p>{{ t('search') }}</p>
+            </div>
+          </dx-tooltip>
       <input
               name="searchText"
               type="text"
@@ -34,8 +45,19 @@
               *ngIf="!!searchText"
               class="t-input-icon clear ticons ticons-clear"
               (click)="onClear()"
-              placement="top" ngbTooltip="{{ t('clear') }}"
       ></button>
+      <dx-tooltip
+            target="#btnClear"
+            *ngIf="!!searchText"
+            position="bottom"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+            (onShowing)="onShowing($event)"
+          >
+            <div *dxTemplate="let data of 'content'">
+              <p>{{ t('clear') }}</p>
+            </div>
+          </dx-tooltip>
     </div>
   </div>
 </div>
