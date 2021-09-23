@@ -115,11 +115,10 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   onDuplicateButtonClicked() {
     this.showBusy = true;
     this.updateDuplicateLineItem(this.duplicateItem);
-    const itemDescription = this.duplicateItem.itemDescription;
     this.estimateLineItemService.duplicateEstimateLineItem(this.duplicateItem).subscribe(
       () => {
         this.toastService.success(
-          this.translocoService.translate('estimateTakeoff.duplicateItem.successDuplicate', { itemDescription })
+          this.translocoService.translate('estimateTakeoff.duplicateItem.successDuplicate', { itemDescription :this.duplicateItem.itemDescription })
         );
         this.closePanel();
         this.duplicationSuccess.emit();
@@ -127,7 +126,7 @@ export class TakeoffDuplicateItemComponent implements OnInit {
       () => {
         this.showBusy = false;
         this.toastService.error(
-          this.translocoService.translate('estimateTakeoff.duplicateItem.failureDuplicate', { itemDescription })
+          this.translocoService.translate('estimateTakeoff.duplicateItem.failureDuplicate', { itemDescription : this.duplicateItem.itemDescription })
         );
         this.cd.markForCheck();
       }
@@ -244,7 +243,7 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   }
 
   ngOnDestroy() {
-    this.isAlive = false;
     this.toggleManageWbsSlider(false);
+    this.isAlive = false;
   }
 }
