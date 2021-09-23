@@ -99,7 +99,7 @@ describe('NewestimateComponent', () => {
   it('should set selectedProjectId to the one in the estimateStateService', () => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
-    
+
     expect(component.selectedProjectId).toBe("123456");
   });
 
@@ -1387,14 +1387,14 @@ describe('NewestimateComponent', () => {
 
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.featureFlagData$ = of(<any>{TruEst_Schedule_Items: false});
-        
+
         component.selectedProjectId = "new id";
         component.estimateViewModel = new EstimateViewModel('smokey');
         component.estimateViewModel.name = 'testName';
         component.estimateViewModel.estimateid = 'testEstimateId';
         component.estimateViewModel.id = '124';
         component.estimateViewModel.projectId = "already set";
-       
+
         component.onFormSubmit({ preventDefault: function () { } });
 
         expect(component.estimateViewModel.projectId).toBe("already set");
@@ -1484,45 +1484,28 @@ describe('NewestimateComponent', () => {
       describe('Estimate Versioning For New Features', ()=>{
 
         using.cases(
-          ['UK', 'Electrical', true, true, 2],
-          ['UK', 'Electrical', true, false, 2],
-          ['UK', 'Electrical', false, true, undefined],
-          ['UK', 'Electrical', false, false, undefined],
-          ['UK', 'Mechanical', true, true, 2],
-          ['UK', 'Mechanical', true, false, 2],
-          ['UK', 'Mechanical', false, true, undefined],
-          ['UK', 'Mechanical', false, false, undefined],
-          ['CH', 'Electrical', true, true, 2],
-          ['CH', 'Electrical', true, false, 2],
-          ['CH', 'Electrical', false, true, undefined],
-          ['CH', 'Electrical', false, false, undefined],
-          ['CH', 'Mechanical', true, true, 2],
-          ['CH', 'Mechanical', true, false, 2],
-          ['CH', 'Mechanical', false, true, undefined],
-          ['CH', 'Mechanical', false, false, undefined],
-          ['US', 'Electrical', true, true, 2],
-          ['US', 'Electrical', true, false, 2],
-          ['US', 'Electrical', false, true, undefined],
-          ['US', 'Electrical', false, false, undefined],
-          ['US', 'Mechanical', true, true, 2],
-          ['US', 'Mechanical', true, false, undefined],
-          ['US', 'Mechanical', false, true, 2],
-          ['US', 'Mechanical', false, false, undefined],
-          ['CA', 'Electrical', true, true, 2],
-          ['CA', 'Electrical', true, false, 2],
-          ['CA', 'Electrical', false, true, undefined],
-          ['CA', 'Electrical', false, false, undefined],
-          ['CA', 'Mechanical', true, true, 2],
-          ['CA', 'Mechanical', true, false, undefined],
-          ['CA', 'Mechanical', false, true, 2],
-          ['CA', 'Mechanical', false, false, undefined]
+            ['UK', 'Electrical', true, 2],
+            ['UK', 'Electrical', false, 2],
+            ['UK', 'Mechanical', true, 2],
+            ['UK', 'Mechanical', false, 2],
+            ['CH', 'Electrical', true, 2],
+            ['CH', 'Electrical', false, 2],
+            ['CH', 'Mechanical', true, 2],
+            ['CH', 'Mechanical', false, 2],
+            ['US', 'Electrical', true, 2],
+            ['US', 'Electrical', false, 2],
+            ['US', 'Mechanical', true, 2],
+            ['US', 'Mechanical', false, undefined],
+            ['CA', 'Electrical', true, 2],
+            ['CA', 'Electrical', false, 2],
+            ['CA', 'Mechanical', true, 2],
+            ['CA', 'Mechanical', false, undefined]
         )
-        .it('should create a V2 estimate if user is NA Mechanical with TruEst_Dev_NewTakeoffNAMech flag, or user is not NA Mechanical with TruEst_NewTakeoff flag',
-          (region: Region, industry: string, featureNewTakeoff: boolean, featureNewTakeoffNAMech: boolean, result: number)=>{
+        .it('should create a V2 estimate if user is NA Mechanical with TruEst_Dev_NewTakeoffNAMech flag, or user is not NA Mechanical',
+          (region: Region, industry: string, featureNewTakeoffNAMech: boolean, result: number)=>{
 
             const stateServiceStub: StateService = TestBed.inject(StateService);
             stateServiceStub.featureFlagData$ = of(<any>{
-              TruEst_NewTakeoff: featureNewTakeoff,
               TruEst_Dev_NewTakeoffNAMech: featureNewTakeoffNAMech,
               TruEst_Schedule_Items: false
             });
@@ -1549,7 +1532,7 @@ describe('NewestimateComponent', () => {
             component.onFormSubmit({ preventDefault: function () { } });
 
             if (component.estimateViewModel.version !== result) {
-              const err = `Estimate version '${component.estimateViewModel.version}' does not match expected value '${result}' when region is '${region}' industry is '${industry}' featureNewTakeoffNAMech is '${featureNewTakeoffNAMech}' and featureNewTakeoff is '${featureNewTakeoff}'`;
+              const err = `Estimate version '${component.estimateViewModel.version}' does not match expected value '${result}' when region is '${region}' industry is '${industry}' featureNewTakeoffNAMech is '${featureNewTakeoffNAMech}'`;
               fail(err);
             }
             expect(newEstimateSpy).toHaveBeenCalled();

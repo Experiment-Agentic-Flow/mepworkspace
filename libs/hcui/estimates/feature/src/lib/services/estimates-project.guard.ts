@@ -1,13 +1,12 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
-import { StateService } from '../..';
+import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class EstimatesProjectGuard implements CanActivate {
-  constructor(private estimatesFacade: EstimatesFacade, private router: Router, private stateService: StateService) {}
+  constructor(private router: Router, private stateService: StateService) {}
 
   buildTree(url: string): Observable<UrlTree> {
     const tree: UrlTree = this.router.parseUrl(url);
