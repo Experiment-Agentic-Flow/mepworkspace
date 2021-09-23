@@ -4,7 +4,6 @@ import { CompanySettings, ContentProvider } from '@hcworkspace/data-models/estim
 export abstract class StateService {
   abstract userId$: Observable<string>;
   abstract favoriteItemsContentProviders$: Observable<ContentProvider[]>;
-  abstract featureFavoriteListMgmt$: Observable<boolean>;
   abstract companySettings$: Observable<CompanySettings>;
   abstract importFavourites$: Observable<boolean>;
   abstract featureNewApplicationNavigation$: Observable<boolean>;
