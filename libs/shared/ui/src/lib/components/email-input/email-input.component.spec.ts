@@ -100,7 +100,7 @@ describe('EmailInputComponent', () => {
 
       component.writeValue(['test@com', 'existingValue@com']);
 
-      expect(setValueSpy).toHaveBeenCalledWith({ emails: ['test@com', 'existingValue@com'] }, { emitEvent: false });
+      expect(setValueSpy).toHaveBeenCalledWith({ emails: ['test@com', 'existingValue@com'] });
     });
   });
 

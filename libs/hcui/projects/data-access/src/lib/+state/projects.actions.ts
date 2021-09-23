@@ -93,8 +93,8 @@ export const loadUsersForProjectFailure = createAction(
   props<{ errorMessage: any }>()
 );
 
-export const clearSelectedProjectData = createAction (
-  '[Projects] Clear Selected Project Data'
+export const clearSelectedProjectUsers = createAction (
+  '[Projects] Clear Selected Project Users'
 );
 
 const projectsActions = union({
@@ -109,7 +109,7 @@ const projectsActions = union({
   loadUsersForProject,
   loadUsersForProjectSuccess,
   loadUsersForProjectFailure,
-  clearSelectedProjectData
+  clearSelectedProjectUsers
 });
 
 export type ProjectsActionsUnion = typeof projectsActions;

@@ -139,7 +139,7 @@ describe('ProjectsComponent', () => {
      deleteProject(){},
      selectProject(){},
      loadUsersForProject(){},
-     clearSelectedProjectData(){},
+     clearSelectedProjectUsers(){},
     }
 
     await TestBed.configureTestingModule({
@@ -604,7 +604,8 @@ describe('ProjectsComponent', () => {
   describe('clearSelectedItem', () => {
     it('should deselect on the grid, clear selected project values, and set toolbarItemDisabled to true', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      const projectsFacadeSpy = spyOn(projectsFacade, 'clearSelectedProjectData');
+      const deselectProjSpy = spyOn(projectsFacade, 'selectProject');
+      const clearProjUsersSpy = spyOn(projectsFacade, 'clearSelectedProjectUsers');
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
@@ -621,7 +622,8 @@ describe('ProjectsComponent', () => {
       expect(component.toolbarItemDisabled$.value).toEqual(true);
       expect(gridSpy).toHaveBeenCalled();
       expect(component.selectedProject).toBeUndefined();
-      expect(projectsFacadeSpy).toHaveBeenCalled();
+      expect(deselectProjSpy).toHaveBeenCalledWith(undefined);
+      expect(clearProjUsersSpy).toHaveBeenCalled();
     });
   });
 

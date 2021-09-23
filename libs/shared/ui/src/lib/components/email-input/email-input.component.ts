@@ -48,7 +48,7 @@ export class EmailInputComponent implements OnInit, ControlValueAccessor, Valida
   ngOnInit() {}
 
   writeValue(val: any): void {
-    this.emailForm.setValue({ emails: val }, { emitEvent: false });
+    this.emailForm.setValue({ emails: val });
   }
 
   registerOnChange(fn: any): void {

@@ -1,5 +1,5 @@
-import { map, switchMap, catchError, concatMap, mapTo } from 'rxjs/operators';
-import { combineLatest, concat, EMPTY, forkJoin, Observable, of } from 'rxjs';
+import { map, switchMap, catchError, concatMap } from 'rxjs/operators';
+import { forkJoin, Observable, of } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ProjectsActions from './projects.actions';

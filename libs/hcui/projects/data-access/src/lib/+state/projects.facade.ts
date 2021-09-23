@@ -47,7 +47,7 @@ export class ProjectsFacade {
     this.store.dispatch(ProjectsActions.selectProject(projectId));
   }
 
-  clearSelectedProjectData() {
-    this.store.dispatch(ProjectsActions.clearSelectedProjectData());
+  clearSelectedProjectUsers() {
+    this.store.dispatch(ProjectsActions.clearSelectedProjectUsers());
   }
 }

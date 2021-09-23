@@ -107,14 +107,14 @@ describe('ProjectsFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadUsersForProject({projectId: "123456"}));
   });
 
-  it('clearSelectedProjectData should dispatch a clearSelectedProjectData action', () => {
+  it('clearSelectedProjectUsers should dispatch a clearSelectedProjectUsers action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(ProjectsFacade);
 
-    subject.clearSelectedProjectData();
+    subject.clearSelectedProjectUsers();
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.clearSelectedProjectData());
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.clearSelectedProjectUsers());
   });
 
   describe('ProjectsFacade Observables', () => {

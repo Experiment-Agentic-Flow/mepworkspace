@@ -123,9 +123,9 @@ describe('Projects Actions', () => {
     );
   });
 
-  it('should return clearSelectedProjectData action', () => {
-    expect(fromProjects.clearSelectedProjectData().type).toBe(
-      '[Projects] Clear Selected Project Data'
+  it('should return clearSelectedProjectUsers action', () => {
+    expect(fromProjects.clearSelectedProjectUsers().type).toBe(
+      '[Projects] Clear Selected Project Users'
     );
   });
 });

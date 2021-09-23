@@ -2,7 +2,7 @@ import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, 
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { ProjectModel, ProjectUser, ProjectUserRole, ProjectStatus, ProjectUserStatus, SaveProjectConfig, UserDetailsResponse } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
-import { take, takeUntil, takeWhile } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 import { EmailInputComponent } from '@hcworkspace/shared/ui';
 import { Subject } from 'rxjs';
 
@@ -106,6 +106,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
     this.close.emit(false);
     this.projectForm.reset();
     this.emailInput.reset();
+    this.selectedProjectUsers = [];
   }
 
   setEditValues() {
@@ -114,13 +115,13 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       this.selectedProjectUsers = projectUsers;
       const userEmails = this.getUsersForView(projectUsers);
 
-      this.projectForm = this.formBuilder.group({
-        id: [this.projectData?.id],
-        projectName: [this.projectData?.name ?? '', [this.whitespaceValidator]],
-        projectDescription: [this.projectData?.description],
-        startDate: [this.projectData?.startDate],
-        endDate: [this.projectData?.endDate],
-        projectUsers: [userEmails]
+      this.projectForm.setValue({
+        id: this.projectData?.id,
+        projectName: this.projectData?.name ?? '',
+        projectDescription: this.projectData?.description ?? '',
+        startDate: this.projectData?.startDate ?? null,
+        endDate: this.projectData?.endDate ?? null,
+        projectUsers: userEmails
       });
     });
   }
