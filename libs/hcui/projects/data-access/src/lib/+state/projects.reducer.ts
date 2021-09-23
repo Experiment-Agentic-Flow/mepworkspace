@@ -1,4 +1,4 @@
-import { ProjectResponse, ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { ProjectResponse, ProjectStatus, UserDetailsResponse } from '@hcworkspace/hcui/projects/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as ProjectsActions from './projects.actions';
 
@@ -8,7 +8,8 @@ export interface ProjectsState {
   projects: ProjectResponse[];
   projectStatus: ProjectStatus,
   selectedProjectId: string,
-  connectLicenseId: string
+  connectLicenseId: string,
+  selectedProjectUsers: UserDetailsResponse[]
 }
 
 export interface ProjectsPartialState {
@@ -19,12 +20,13 @@ export const initialState: ProjectsState = {
   projects: undefined,
   projectStatus: ProjectStatus.Undefined,
   selectedProjectId: undefined,
-  connectLicenseId: ""
+  connectLicenseId: "",
+  selectedProjectUsers: undefined
 };
 
 export const reducer = createReducer(
   initialState,
-  on(ProjectsActions.loadUserProjectsSuccess, (state, action) => ({
+  on(ProjectsActions.loadProjectsSuccess, (state, action) => ({
     ...state,
     projects: action.projects
   })),
@@ -75,6 +77,15 @@ export const reducer = createReducer(
   on(ProjectsActions.selectProject, (state, action) => ({
     ...state,
     selectedProjectId: action.projectId
+  })),
+  on(ProjectsActions.loadUsersForProjectSuccess, (state, action) => ({
+    ...state,
+    selectedProjectUsers: action.users
+  })),
+  on(ProjectsActions.clearSelectedProjectData, (state) => ({
+    ...state,
+    selectedProjectUsers: undefined,
+    selectedProjectId: undefined
   }))
 );
 

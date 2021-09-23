@@ -3,11 +3,11 @@ import * as ProjectsActions from './projects.actions';
 import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 
 describe('Projects Reducer', () => {
-  it('should set projects with projects result on loadUserProjectsSuccess', () => {
+  it('should set projects with projects result on loadProjectsSuccess', () => {
     const projectsResponse = [{
       name: 'Project 1'
     }];
-    const action = ProjectsActions.loadUserProjectsSuccess({
+    const action = ProjectsActions.loadProjectsSuccess({
       projects: projectsResponse,
     });
 
@@ -154,4 +154,33 @@ describe('Projects Reducer', () => {
       expect(newState.selectedProjectId).toEqual("123456");
     });
   });
+
+  describe('loadUsersForProjectSuccess', () => {
+    it('should set the selectedProjectUsers', () => {
+      initialState.selectedProjectUsers = undefined;
+
+      // Act
+      const action = ProjectsActions.loadUsersForProjectSuccess({users: <any>['asdf']});
+      const newState = projectsReducer(initialState, action);
+
+      // Assert
+      expect(newState.selectedProjectUsers).toEqual(['asdf']);
+    });
+  });
+
+  describe('clearSelectedProjectData', () => {
+    it('should clear selected project id and users', () => {
+      initialState.selectedProjectUsers = [];
+      initialState.selectedProjectId = 'qwerty';
+
+      // Act
+      const action = ProjectsActions.clearSelectedProjectData();
+      const newState = projectsReducer(initialState, action);
+
+      // Assert
+      expect(newState.selectedProjectId).toBeUndefined();
+      expect(newState.selectedProjectUsers).toBeUndefined();
+    });
+  });
+
 });

@@ -98,7 +98,7 @@ describe('EmailInputComponent', () => {
     it('should call setValue on the emailForm to the val passed in as an argument', () => {
       const setValueSpy = spyOn(component.emailForm, 'setValue').and.returnValue();
 
-      component.writeValue({ emails: ['test@com', 'existingValue@com'] });
+      component.writeValue(['test@com', 'existingValue@com']);
 
       expect(setValueSpy).toHaveBeenCalledWith({ emails: ['test@com', 'existingValue@com'] }, { emitEvent: false });
     });
