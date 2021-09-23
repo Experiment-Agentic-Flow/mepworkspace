@@ -4,7 +4,7 @@ export const environment: IEnvironment = {
   production: true,
   applicationId:'construction-xchange',
   tpassUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_dev&response_type=code&redirect_uri=',
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_stg&response_type=code&redirect_uri=',
   redirectUrl: 'https://stg-cxui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
   consumerKey: '1aab3b24-be8b-4239-b600-6695993e1d64',
