@@ -1,6 +1,7 @@
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
   readonly production: boolean;
+  applicationId:string;
   tpassUrl: string;
   redirectUrl: string;
   clientIdQ: string;
@@ -16,6 +17,7 @@ export interface IEnvironment {
 // If you add a new field on IEnvironment, you need to add it here (null value is OK) in order for the tests to work
 export class IEnvironmentTest implements IEnvironment {
   production = null;
+  applicationId=null;
   tpassUrl = null;
   redirectUrl = null;
   clientIdQ = null;
