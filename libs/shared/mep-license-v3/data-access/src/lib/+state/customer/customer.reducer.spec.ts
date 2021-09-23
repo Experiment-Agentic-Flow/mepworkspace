@@ -27,7 +27,7 @@ describe('Customer Reducer', () => {
     });
 
 
-    it('should return set the list of known Customer', () => {
+    it('should return set the list of known Customer when there are customers found', () => {
       const customers = [
         createCustomer('123', LicenseType.EmsNamed, 'Company A'),
         createCustomer('xyz', LicenseType.EmsPooled, 'Company B')
@@ -41,7 +41,7 @@ describe('Customer Reducer', () => {
       expect(selId).toBe('xyz');
     });
 
-    it('should return an empty list of Customer', () => {
+    it('should return an empty list of Customer if the customers are not found ot undefined', () => {
       const customers = undefined;
       const action = CustomerActions.LoadCustomerSuccess({ customers });
       const result: CustomerState = reducer(initialState, action);
@@ -52,7 +52,7 @@ describe('Customer Reducer', () => {
   });
 
   describe('CustomerLoadError action', () => {
-    it('should return loaded false', () => {
+    it('should return loaded false when the LoadCustomerFailure action is triggered', () => {
       const action = CustomerActions.LoadCustomerFailure({ error: '123' });
       const result = reducer(initialState, action);
 

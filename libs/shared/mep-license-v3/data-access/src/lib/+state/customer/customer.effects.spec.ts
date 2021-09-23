@@ -1,6 +1,7 @@
+import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
 
-import { Observable } from 'rxjs';
+import { EMPTY, Observable } from 'rxjs';
 
 import { provideMockActions } from '@ngrx/effects/testing';
 
@@ -13,7 +14,11 @@ import { cold, hot } from 'jasmine-marbles';
 describe('CustomerEffects', () => {
   let actions$: Observable<any>;
   let effects$: CustomerEffects;
-  let licenseService: jasmine.SpyObj<LicenseService>;
+  const licenseServiceStub = MockService(LicenseService, {
+    getCustomers() {
+      return EMPTY;
+    },
+  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -21,10 +26,7 @@ describe('CustomerEffects', () => {
         CustomerEffects,
         provideMockActions(() => actions$),
         {
-          provide: LicenseService,
-          useValue: {
-            getCustomers: jasmine.createSpy(),
-          },
+          provide: LicenseService,  useFactory: () => licenseServiceStub
         },
       ],
     });
@@ -38,7 +40,7 @@ describe('CustomerEffects', () => {
   describe('loadCustomers$', () => {
     it('should dispatch an LoadCustomerSuccess action which contains a list of customers as payload when the service returns an observable of customers', () => {
       effects$ = TestBed.inject(CustomerEffects);
-      licenseService = TestBed.inject(LicenseService) as jasmine.SpyObj<LicenseService>;
+      const licenseService = TestBed.inject(LicenseService) as LicenseService;
       const moqCustomers: Customer[] = [
         {
           id: '1111111111111',
@@ -59,7 +61,7 @@ describe('CustomerEffects', () => {
 
       actions$ = hot('-a', { a: action });
       const response = cold('-a|', { a: moqCustomers });
-      licenseService.getCustomers.and.returnValue(response);
+      licenseService.getCustomers = () => response;
 
       const expected = cold('--b', { b: outcome });
       expect(effects$.loadCustomers$).toBeObservable(expected);
@@ -67,7 +69,7 @@ describe('CustomerEffects', () => {
 
     it('should dispatch an LoadCustomerFailure action which contains the actual error when the service returns error', () => {
       effects$ = TestBed.inject(CustomerEffects);
-      licenseService = TestBed.inject(LicenseService) as jasmine.SpyObj<LicenseService>;
+      const licenseService = TestBed.inject(LicenseService) as LicenseService;
 
       const error = new Error('Network Error');
       const action = CustomerActions.LoadCustomer;
@@ -77,7 +79,7 @@ describe('CustomerEffects', () => {
       actions$ = hot('-a', { a: action });
       const response = cold('-#', {}, error);
       const expected = cold('--b', { b: outcome });
-      licenseService.getCustomers.and.returnValue(response);
+      licenseService.getCustomers = () => response;
 
       expect(effects$.loadCustomers$).toBeObservable(expected);
     });

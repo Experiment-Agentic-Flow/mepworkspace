@@ -43,7 +43,7 @@ describe('Customer Selectors', () => {
   });
 
   describe('getAllCustomer()', () => {
-    it('getAllCustomer() should return the list of Customer', () => {
+    it('getAllCustomer() should return the list of Customer when customers are found in the store', () => {
 
       const results = customerQuery.getAllCustomer(storeState);
       const selId = getCustomerId(results[1]);

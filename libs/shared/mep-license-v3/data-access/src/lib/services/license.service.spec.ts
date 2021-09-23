@@ -1,7 +1,6 @@
-import { License } from './../../../../model/src/lib/license.model';
-import { LicenseType } from './../../../../model/src/lib/license-type.enum';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
+import { License, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { MepLicenseConfig } from '../config/mep-license.config';
