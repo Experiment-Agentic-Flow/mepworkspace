@@ -6546,7 +6546,8 @@
             "main": "libs/shared/distributor-management/data-access/src/test.ts",
             "tsConfig": "libs/shared/distributor-management/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/shared/distributor-management/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-distributor-management-data-access"]
         }
       },
       "schematics": {
