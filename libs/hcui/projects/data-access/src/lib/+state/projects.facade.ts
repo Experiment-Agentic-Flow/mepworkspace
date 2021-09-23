@@ -3,6 +3,7 @@ import { Store } from '@ngrx/store';
 import { ProjectsPartialState } from './projects.reducer';
 import * as ProjectsActions from './projects.actions';
 import { projectsQuery } from './projects.selectors';
+import { SaveProjectConfig } from '@hcworkspace/hcui/projects/model';
 
 @Injectable({
   providedIn: 'root',
@@ -16,21 +17,26 @@ export class ProjectsFacade {
   projectStatus$ = this.store.select(projectsQuery.getProjectStatus);
   selectedProjectId$ = this.store.select(projectsQuery.getSelectedProjectId);
   selectedProject$ = this.store.select(projectsQuery.getSelectedProject);
+  selectedProjectUsers$ = this.store.select(projectsQuery.getSelectedProjectUsers);
 
   loadCustomerProjects(accountId: string) {
-    this.store.dispatch(ProjectsActions.loadUserProjects({accountId}));
+    this.store.dispatch(ProjectsActions.loadProjects({accountId}));
+  }
+
+  loadUsersForProject(projectId: string) {
+    this.store.dispatch(ProjectsActions.loadUsersForProject({projectId}))
   }
 
   setCustomersConnectLicenseId(accountId: string) {
     this.store.dispatch(ProjectsActions.setCustomersConnectLicenseId({accountId}));
   }
 
-  createProject(project){
-    this.store.dispatch(ProjectsActions.createProject(project));
+  createProject(config: SaveProjectConfig){
+    this.store.dispatch(ProjectsActions.createProject(config));
   }
 
-  editProject(project){
-    this.store.dispatch(ProjectsActions.editProject(project));
+  editProject(config: SaveProjectConfig){
+    this.store.dispatch(ProjectsActions.editProject(config));
   }
 
   deleteProject(projectId){
@@ -38,6 +44,10 @@ export class ProjectsFacade {
   }
 
   selectProject(projectId){
-    this.store.dispatch(ProjectsActions.selectProject(projectId))
+    this.store.dispatch(ProjectsActions.selectProject(projectId));
+  }
+
+  clearSelectedProjectData() {
+    this.store.dispatch(ProjectsActions.clearSelectedProjectData());
   }
 }

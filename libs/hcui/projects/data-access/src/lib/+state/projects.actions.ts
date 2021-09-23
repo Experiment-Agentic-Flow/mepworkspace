@@ -1,17 +1,17 @@
-import { ProjectModel, ProjectResponse } from '@hcworkspace/hcui/projects/model';
+import { ProjectModel, ProjectResponse, SaveProjectConfig, UserDetailsResponse } from '@hcworkspace/hcui/projects/model';
 import { createAction, props, union } from '@ngrx/store';
 
-export const loadUserProjects = createAction(
+export const loadProjects = createAction(
   '[Projects] Load Customer Projects',
   props<{ accountId: string }>()
 );
 
-export const loadUserProjectsSuccess = createAction(
+export const loadProjectsSuccess = createAction(
   '[Projects] Load Customer Projects Success',
   props<{ projects: any }>()
 );
 
-export const loadUserProjectsFailure = createAction(
+export const loadProjectsFailure = createAction(
   '[Projects] Load Customer Projects Failure',
   props<{ errorMessage: any }>()
 );
@@ -33,7 +33,7 @@ export const setCustomersConnectLicenseIdFailure = createAction(
 
 export const createProject = createAction (
   '[Projects] Create Project',
-  (payload: ProjectModel) => ({payload})
+  (payload: SaveProjectConfig) => ({payload})
 );
 
 export const createProjectSuccess = createAction (
@@ -47,7 +47,7 @@ export const createProjectError = createAction (
 
 export const editProject = createAction (
   '[Projects] Edit Project',
-  (payload: ProjectModel) => ({payload})
+  (payload: SaveProjectConfig) => ({payload})
 );
 
 export const editProjectSuccess = createAction (
@@ -78,16 +78,38 @@ export const selectProject = createAction (
   (projectId: string) => ({projectId})
 );
 
+export const loadUsersForProject = createAction(
+  '[Projects] Load Users For Project',
+  props<{ projectId: string }>()
+);
+
+export const loadUsersForProjectSuccess = createAction(
+  '[Projects] Load Users For Project Success',
+  props<{ users: UserDetailsResponse[] }>()
+);
+
+export const loadUsersForProjectFailure = createAction(
+  '[Projects] Load Users For Project Failure',
+  props<{ errorMessage: any }>()
+);
+
+export const clearSelectedProjectData = createAction (
+  '[Projects] Clear Selected Project Data'
+);
 
 const projectsActions = union({
-  loadUserProjects,
-  loadUserProjectsSuccess,
-  loadUserProjectsFailure,
+  loadProjects,
+  loadProjectsSuccess,
+  loadProjectsFailure,
   createProject,
   editProject,
   setCustomersConnectLicenseId,
   setCustomersConnectLicenseIdSuccess,
-  setCustomersConnectLicenseIdFailure
+  setCustomersConnectLicenseIdFailure,
+  loadUsersForProject,
+  loadUsersForProjectSuccess,
+  loadUsersForProjectFailure,
+  clearSelectedProjectData
 });
 
 export type ProjectsActionsUnion = typeof projectsActions;

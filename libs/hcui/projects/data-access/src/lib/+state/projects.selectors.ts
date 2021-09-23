@@ -29,10 +29,16 @@ const getSelectedProject = createSelector(
   (state: ProjectsState, projectId: string) => state.projects?.find(project => project.id === projectId)
 );
 
+const getSelectedProjectUsers = createSelector(
+  getProjectsState,
+  (state: ProjectsState) => state.selectedProjectUsers
+);
+
 export const projectsQuery = {
   getAllProjects,
   getProjectStatus,
   getSelectedProjectId,
   getConnectLicenseId,
-  getSelectedProject
+  getSelectedProject,
+  getSelectedProjectUsers,
 };
