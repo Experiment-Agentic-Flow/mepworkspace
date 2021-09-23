@@ -16,7 +16,7 @@ export interface CanvasTool {
 }
 
 export default class ActiveTool {
-  static tool: CanvasTool = {
+  private static canvasTool: CanvasTool = {
     name: '',
     selectMode: false,
     groupMode: true,
@@ -24,6 +24,10 @@ export default class ActiveTool {
     takeoffId: '',
     takeoffItem: null,
   };
+
+  static get tool(): CanvasTool {
+    return ActiveTool.canvasTool;
+  }
 
   static properties = {
     id: null,
@@ -68,14 +72,23 @@ export default class ActiveTool {
     }
   }
 
+  static setTool(tool: any) {
+    this.canvasTool = tool;
+    if (this.setToolCallback) {
+      this.setToolCallback(tool);
+    }
+  }
+
+  static setToolCallback: (tool) => void;
+
   static setDefaultTool() {
-    this.tool = {
+    this.setTool({
       name: '',
       selectMode: false,
       groupMode: true,
       groupId: '',
       takeoffId: '',
       takeoffItem: null,
-    };
+    });
   }
 }

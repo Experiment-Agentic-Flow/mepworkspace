@@ -12,16 +12,26 @@ button.btn.btn-light {
 }
 
 ::ng-deep .canvas-toolbar-svg-icon {
-  .fill-primary {
-    fill: #363545;
-  }
-  .stroke-primary {
-    stroke: #363545;
-  }
+  --fill: #363545;
+  --stroke: #363545;
+}
+
+::ng-deep .canvas-toolbar-controls.toolbar-disabled .canvas-toolbar-svg-icon {
+  pointer-events: none !important;
+
+  --fill: gray !important;
+  --stroke: gray !important;
+}
+
+::ng-deep .btnactive .canvas-toolbar-svg-icon {
+  --fill: #005F9E;
+  --stroke: #005F9E;
 }
 
 .btnactive {
-  background-color: #e2e6ea !important;
+  background-color: #CFE1EE !important;
+  color: #005F9E !important;
+  border-radius: 4px;
 }
 
 .btn-light:not(:disabled):not(.disabled).active,
