@@ -42,6 +42,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { ManageEstimateComponent } from './components/manage-estimate/manage-estimate.component';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MenuType } from '@hcworkspace/data-models/estimate-models';
+import { EstimatesProjectGuard } from './services/estimates-project.guard';
 
 export const estimatesRoutes: Route[] = [
   {
@@ -64,7 +65,7 @@ export const estimatesRoutes: Route[] = [
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
       menuType: MenuType.Projects,
     },
-    canActivate: [FeatureFlagGuard],
+    canActivate: [FeatureFlagGuard, EstimatesProjectGuard],
     canActivateChild: [FeatureFlagGuard],
   },
 ];
@@ -111,6 +112,6 @@ export const estimatesRoutes: Route[] = [
     ManageEstimateComponent,
     EstimateGridComponent,
   ],
-  providers: [EstimatesResolverService, UserResolverService],
+  providers: [EstimatesResolverService, UserResolverService, EstimatesProjectGuard],
 })
 export class HcuiEstimatesFeatureModule {}
