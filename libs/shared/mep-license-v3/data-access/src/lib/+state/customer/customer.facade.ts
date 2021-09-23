@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-import { select, Store } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 
 import * as fromCustomer from './customer.reducer';
 import * as CustomerActions from './customer.actions';
@@ -10,8 +10,8 @@ import * as LicenseActions from './../license/license.actions';
 
 @Injectable()
 export class CustomerFacade {
-  loaded$ = this.store.pipe(select(customerQuery.getLoaded));
-  allCustomer$ = this.store.pipe(select(customerQuery.getAllCustomer));
+  loaded$ = this.store.select(customerQuery.getLoaded);
+  allCustomer$ = this.store.select(customerQuery.getAllCustomer);
 
   constructor(private store: Store<fromCustomer.CustomerPartialState>) {}
 

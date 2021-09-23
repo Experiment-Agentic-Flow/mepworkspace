@@ -1,105 +1,97 @@
-import { NgModule } from '@angular/core';
+
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/angular/testing';
 
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store } from '@ngrx/store';
-
-import { NxModule } from '@nrwl/angular';
-
-import { CustomerEntity } from './customer.models';
-import { CustomerEffects } from './customer.effects';
 import { CustomerFacade } from './customer.facade';
-
-import * as CustomerSelectors from './customer.selectors';
+import { customerQuery }  from './customer.selectors';
 import * as CustomerActions from './customer.actions';
-import { CUSTOMER_FEATURE_KEY, State, initialState, reducer } from './customer.reducer';
-
-interface TestSchema {
-  customer: State;
-}
+import * as LicenseActions from './../license/license.actions';
+import { CustomerState, CustomerPartialState } from './customer.reducer';
+import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { EMPTY, of } from 'rxjs';
+import { Store } from '@ngrx/store';
 
 describe('CustomerFacade', () => {
+  const initialState: CustomerState = {
+    list: [],
+    loaded: false,
+    selectedId: null,
+    showCustomerSelection: false
+  };
+
+  let store: MockStore<CustomerPartialState>;
   let facade: CustomerFacade;
-  let store: Store<TestSchema>;
-  const createCustomerEntity = (id: string, name = '') =>
-    ({
+  let createCustomer: any;
+
+  beforeEach(() => {
+    createCustomer = (id: string, name = '', licenseType: LicenseType = LicenseType.EmsNamed): Customer => ({
       id,
       name: name || `name-${id}`,
-    } as CustomerEntity);
-
-  beforeEach(() => {});
-
-  describe('used in NgModule', () => {
-    beforeEach(() => {
-      @NgModule({
-        imports: [StoreModule.forFeature(CUSTOMER_FEATURE_KEY, reducer), EffectsModule.forFeature([CustomerEffects])],
-        providers: [CustomerFacade],
-      })
-      class CustomFeatureModule {}
-
-      @NgModule({
-        imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
-      })
-      class RootModule {}
-      TestBed.configureTestingModule({ imports: [RootModule] });
-
-      store = TestBed.get(Store);
-      facade = TestBed.get(CustomerFacade);
+      licenseType: licenseType,
+      ebsAccountNumber: ''
     });
 
-    /**
-     * The initially generated facade::loadAll() returns empty array
-     */
-    it('loadAll() should return empty list with loaded == true', async (done) => {
-      try {
-        let list = await readFirst(facade.allCustomer$);
-        let isLoaded = await readFirst(facade.loaded$);
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [
+        CustomerFacade,
+        provideMockStore({
+          initialState
+        })
+      ]
+    });
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
+    store = TestBed.inject(Store) as MockStore<CustomerPartialState>;
+  });
 
-        facade.dispatch(CustomerActions.loadCustomer());
-
-        list = await readFirst(facade.allCustomer$);
-        isLoaded = await readFirst(facade.loaded$);
-
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
+  it('allCustomer$ should return the loaded list', () => {
+    spyOn(store, 'select').and.callFake(selector => {
+      if (selector === customerQuery.getAllCustomer) {
+        return of([createCustomer('AAA')]);
       }
+      return EMPTY;
     });
 
-    /**
-     * Use `loadCustomerSuccess` to manually update list
-     */
-    it('allCustomer$ should return the loaded list; and loaded flag == true', async (done) => {
-      try {
-        let list = await readFirst(facade.allCustomer$);
-        let isLoaded = await readFirst(facade.loaded$);
+    facade = new CustomerFacade(store);
+    expect(facade.allCustomer$).toBeDefined();
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
-
-        facade.dispatch(
-          CustomerActions.loadCustomerSuccess({
-            customer: [createCustomerEntity('AAA'), createCustomerEntity('BBB')],
-          })
-        );
-
-        list = await readFirst(facade.allCustomer$);
-        isLoaded = await readFirst(facade.loaded$);
-
-        expect(list.length).toBe(2);
-        expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
+    const emits = [];
+    facade.allCustomer$.subscribe(customers => {
+      emits.push(customers);
     });
+
+    expect(emits).not.toBeNull();
+    expect(emits.length).toEqual(1);
+  });
+
+  it('loadAll() should dispatch a LoadCustomer action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    facade = new CustomerFacade(store);
+    facade.loadAll();
+
+    const expectedLicenseProperties = {
+      coreFeature: 'FEA-MEP-CORE',
+      licenseType: LicenseType.EmsNamed
+    }
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(CustomerActions.LoadCustomer(expectedLicenseProperties));
+  });
+
+  it('selectCustomer() should dispatch a CheckoutLicense action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const customerId = 'CUSTOMER_ID_1';
+
+    facade = new CustomerFacade(store);
+    facade.selectCustomer(customerId);
+
+    const expectedLicenseProperties = {
+      coreFeature: 'FEA-MEP-CORE',
+      licenseType: LicenseType.EmsNamed
+    }
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(LicenseActions.CheckoutLicense({ customerId }));
   });
 });
