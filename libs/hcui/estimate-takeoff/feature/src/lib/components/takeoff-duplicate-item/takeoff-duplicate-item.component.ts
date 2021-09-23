@@ -88,20 +88,17 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   }
 
   getAssemblyContents() {
-    this.estimateLineItemService
-      .getAssemblyContents(this.duplicateItem.estimateId, this.duplicateItem.id)
-      .subscribe(
-        (assemblyComponents) => {
-          this.duplicateItem.children = assemblyComponents as EstimateLineItem[];
-          this.getAssemblyPriceLabor(this.duplicateItem);
-          this.showBusy = false;
-        },
-        (error) => {
-          //We need to show end user a proper message says that Failed to fetch assembly contents
-          this.isOpen = false;
-          this.isOpenChange.emit(this.isOpen);
-        }
-      );
+    this.estimateLineItemService.getAssemblyContents(this.duplicateItem.estimateId, this.duplicateItem.id).subscribe(
+      (assemblyComponents) => {
+        this.duplicateItem.children = assemblyComponents as EstimateLineItem[];
+        this.getAssemblyPriceLabor(this.duplicateItem);
+        this.showBusy = false;
+      },
+      (error) => {
+        //We need to show end user a proper message says that Failed to fetch assembly contents
+        //https://jira.trimble.tools/browse/HON-11989
+      }
+    );
   }
 
   zeroQuantityValidator(control: AbstractControl) {
@@ -116,38 +113,25 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   }
 
   onDuplicateButtonClicked() {
-    if (!this.duplicateAuditTrailForm?.valid || this.quantity.value === null) {
-      return;
-    }
     this.showBusy = true;
-    const selectedNode: WbsNode = this.duplicateAuditTrailForm.value?.workBreakdown ?? {
-      id: null,
-      treeId: null,
-      nodeName: null,
-      forestId: null,
-    };
-    this.updateDuplicateLineItem(this.duplicateItem, selectedNode);
-
+    this.updateDuplicateLineItem(this.duplicateItem);
     const itemDescription = this.duplicateItem.itemDescription;
-    this.estimateLineItemService
-      .duplicateEstimateLineItem(this.duplicateItem)
-      .subscribe(
-        () => {
-          this.toastService.success(
-            this.translocoService.translate('estimateTakeoff.duplicateItem.successDuplicate', { itemDescription })
-          );
-          this.isOpen = false;
-          this.isOpenChange.emit(this.isOpen);
-          this.duplicationSuccess.emit();
-        },
-        () => {
-          this.showBusy = false;
-          this.toastService.error(
-            this.translocoService.translate('estimateTakeoff.duplicateItem.failureDuplicate', { itemDescription })
-          );
-          this.cd.markForCheck();
-        }
-      );
+    this.estimateLineItemService.duplicateEstimateLineItem(this.duplicateItem).subscribe(
+      () => {
+        this.toastService.success(
+          this.translocoService.translate('estimateTakeoff.duplicateItem.successDuplicate', { itemDescription })
+        );
+        this.closePanel();
+        this.duplicationSuccess.emit();
+      },
+      () => {
+        this.showBusy = false;
+        this.toastService.error(
+          this.translocoService.translate('estimateTakeoff.duplicateItem.failureDuplicate', { itemDescription })
+        );
+        this.cd.markForCheck();
+      }
+    );
   }
 
   onSliderPanelClosed() {
@@ -191,27 +175,24 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     this.stateService.toggleManageWbsSlider(isOpened);
   }
 
-
   getAssemblyPriceLabor(item: EstimateLineItem) {
-    this.estimateLineItemService
-      .calculateAssemblyPriceLabor(item.quantity, item)
-      .subscribe(
-        (totals) => {
-          item.unitPrice = totals.unitPrice;
-          item.priceTotal = totals.totalPrice;
-          item.labor = totals.unitLabor;
-          item.laborTotal = totals.totalLabor;
-          this.setPriceLabor(item);
-          //As the parent component change detection stratergy is on push,
-          //it requires an intimation or an event to check for data change
-          this.cd.markForCheck();
-        },
-        (error) => {
-          this.toastService.error(
-            this.translocoService.translate('estimateTakeoff.duplicateItem.assemblyPriceLaborCalculationError')
-          );
-        }
-      );
+    this.estimateLineItemService.calculateAssemblyPriceLabor(item.quantity, item).subscribe(
+      (totals) => {
+        item.unitPrice = totals.unitPrice;
+        item.priceTotal = totals.totalPrice;
+        item.labor = totals.unitLabor;
+        item.laborTotal = totals.totalLabor;
+        this.setPriceLabor(item);
+        //As the parent component change detection stratergy is on push,
+        //it requires an intimation or an event to check for data change
+        this.cd.markForCheck();
+      },
+      (error) => {
+        this.toastService.error(
+          this.translocoService.translate('estimateTakeoff.duplicateItem.assemblyPriceLaborCalculationError')
+        );
+      }
+    );
   }
 
   onDrawingSelectionChanged(selectedDrawing) {
@@ -235,7 +216,7 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     };
   }
 
-  private updateDuplicateLineItem(estimateLineItem: EstimateLineItem, node: WbsNode) {
+  private updateDuplicateLineItem(estimateLineItem: EstimateLineItem) {
     estimateLineItem.id = Guid.create().toString();
     estimateLineItem.annotationGroupId = null;
     estimateLineItem.labor = this.priceLabor.labor.labor;
@@ -243,8 +224,13 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     estimateLineItem.priceTotal = this.priceLabor.price.totalPrice;
     estimateLineItem.laborTotal = this.priceLabor.labor.totalLabor;
     estimateLineItem.priceLaborUnit = this.priceLabor.priceLaborUnit;
-    estimateLineItem.priceLaborUnitDisplayValue = this.priceLabor.priceLaborUnitDisplayValue;
-    this.buildWbsMetadata(estimateLineItem, node);
+    const selectedNode: WbsNode = this.duplicateAuditTrailForm.value?.workBreakdown ?? {
+      id: null,
+      treeId: null,
+      nodeName: null,
+      forestId: null,
+    };
+    this.buildWbsMetadata(estimateLineItem, selectedNode);
   }
 
   private buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNode) {

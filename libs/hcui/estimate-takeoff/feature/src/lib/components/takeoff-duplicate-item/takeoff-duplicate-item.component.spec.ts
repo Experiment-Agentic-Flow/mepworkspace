@@ -236,29 +236,6 @@ describe('TakeoffDuplicateItemComponent', () => {
 
       expect(component.duplicateItem.children).toEqual(assemblyContents);
     });
-
-    it('Should close the duplicate slider if unable to fetch assembly contents', () => {
-      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      component = fixture.componentInstance;
-      component.duplicateItem = <any>{
-        itemDescription: 'description',
-        catalogNumber: 'catalog-number',
-        sizeString: 'size',
-        isAssembly: true,
-        estimateId: 'estimateId',
-        id: 'id',
-      };
-      component.isOpen = true;
-      const errorMessage = { message: 'Server error' };
-      estimateLineItemService.getAssemblyContents = jasmine
-        .createSpy('getAssemblyContents')
-        .and.returnValue(throwError(errorMessage));
-      component.isOpenChange.emit = jasmine.createSpy('emit');
-      fixture.detectChanges();
-
-      expect(component.isOpenChange.emit).toHaveBeenCalledWith(false);
-    });
   });
 
   describe('Assembly price labor calulation', () => {
@@ -472,16 +449,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(component.duplicateDisabled).toBeFalsy();
     });
 
-    it('should not duplicate if the form is invalid', () => {
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      estimateItemService.duplicateEstimateLineItem = jasmine.createSpy('duplicateEstimateLineItem');
-      component.onDuplicateButtonClicked();
-      fixture.detectChanges();
-
-      expect(estimateItemService.duplicateEstimateLineItem).not.toHaveBeenCalled();
-    });
-
-    it('should duplicate if the form is valid', () => {
+    it('should duplicate estimate on duplicate button click', () => {
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
@@ -563,7 +531,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(duplicationSuccessSpy).toHaveBeenCalled();
     });
 
-    it('should close duplicate slider an item duplication is success', () => {
+    it('should close duplicate slider when item duplication is success', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       component.duplicateItem = <any>{
         itemDescription: 'description',
@@ -591,7 +559,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(sliderOpenSpy).toHaveBeenCalledWith(false);
     });
 
-    it('should NOT close duplicate slider when an item duplication fails', () => {
+    it('should NOT close duplicate slider when item duplication fails', () => {
       component.isOpen = true;
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       component.duplicateItem = <any>{
@@ -622,7 +590,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(component.isOpen).toBeTruthy();
     });
 
-    it('should show a translated error message when an item duplication fails', () => {
+    it('should show a translated error message when item duplication fails', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       const translocoService = TestBed.inject(TranslocoService);
       const toastService = TestBed.inject(ToastService);
@@ -788,7 +756,6 @@ describe('TakeoffDuplicateItemComponent', () => {
         })
       );
     });
-
   });
 
   describe('Cancel button', () => {
