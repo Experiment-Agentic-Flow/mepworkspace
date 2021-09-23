@@ -659,6 +659,7 @@ describe('NewDrawingListComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowKeys: () => ['drawing-id-1'],
+            deselectAll: jasmine.createSpy('deselectAll')
           },
         },
       };
@@ -677,6 +678,7 @@ describe('NewDrawingListComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowKeys: () => ['drawing-id-1'],
+            deselectAll: jasmine.createSpy('deselectAll')
           },
         },
       };
@@ -696,6 +698,7 @@ describe('NewDrawingListComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowKeys: () => ['drawing-id-1'],
+            deselectAll: jasmine.createSpy('deselectAll')
           },
         },
       };
@@ -716,6 +719,7 @@ describe('NewDrawingListComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowKeys: () => ['drawing-id-1'],
+            deselectAll: jasmine.createSpy('deselectAll')
           },
         },
       };
@@ -764,6 +768,7 @@ describe('NewDrawingListComponent', () => {
       const file = { name: 'filename.pdf' };
       const request = { response: { convertId: 'convert Id' } };
       const uploadedEventArgs = {
+        component: { _files: [], reset: jasmine.createSpy('reset') },
         file: file,
         request: request
       };
@@ -781,6 +786,71 @@ describe('NewDrawingListComponent', () => {
 
       component.onUploaded(<any>uploadedEventArgs);
       expect(drawingsFacade.convertDrawing).toHaveBeenCalled();
+    });
+
+    it('should reset the upload event component after all files uploaded', () => {
+      const uploadCompletedFile1 = {
+        value: { id: 'uploadCompleteFile-1' },
+        $file: [{ parentNode: { hidden: false } }],
+        _isLoaded: true
+      };
+
+      const uploadCompletedFile2 = {
+        value: { id: 'uploadCompleteFile-2' },
+        $file: [{ parentNode: { hidden: false } }],
+        _isLoaded: true
+      };
+
+      const uploadedEventArgs = {
+        file: { id: 'uploadCompleteFile-1' },
+        component: {
+          _files: [uploadCompletedFile1, uploadCompletedFile2],
+          reset: jasmine.createSpy('reset')
+        }
+      };
+
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.convertDrawing = jasmine.createSpy('convertDrawing');
+
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onUploaded(<any>uploadedEventArgs);
+
+      expect(uploadedEventArgs.component.reset).toHaveBeenCalled();
+    });
+
+    it('should not reset the upload event component files when uploading in progress', () => {
+      const uploadCompletedFile = {
+        value: { id: 'uploadCompleteFile-1' },
+        $file: [{ parentNode: { hidden: false } }],
+        _isLoaded: true
+      };
+
+      const uploadInprogressFile = {
+        value: { id: 'uploadCompleteFile-2' },
+        $file: [{ parentNode: { hidden: false } }]
+      };
+
+      const uploadedEventArgs = {
+        file: { id: 'uploadCompleteFile-1' },
+        component: {
+          _files: [uploadCompletedFile, uploadInprogressFile],
+          reset: jasmine.createSpy('reset')
+        }
+      };
+
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.convertDrawing = jasmine.createSpy('convertDrawing');
+
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onUploaded(<any>uploadedEventArgs);
+
+      expect(uploadedEventArgs.component.reset).not.toHaveBeenCalled();
     });
 
     it('should call clearSession on onUploadError when http status is 401', () => {
