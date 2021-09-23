@@ -1,11 +1,21 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+} from '@angular/core';
 import { RequestOptions, EstimateLineItemService, FilterOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { combineLatest, Observable, BehaviorSubject } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { filter, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { StateService } from '../../application-services/state.service';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { cloneDeep } from 'lodash';
+import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 
 @Component({
   selector: 'mep-takeoff-audit-trail',
@@ -22,12 +32,12 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isDuplicateTakeoffPanelOpen = false;
   duplicateItem: EstimateLineItem;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
-  shouldDeselectRow = new BehaviorSubject<boolean>(false);
 
   @Input() hasGraphicalTakeoff: boolean;
   @Input() duplicatePanelTopPosition: string = '39px'; // Position below application menu bar.
 
   @Output() removeRow = new EventEmitter<any>();
+  @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
   constructor(private stateService: StateService, private estimateLineItemService: EstimateLineItemService) {}
 
@@ -85,6 +95,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   }
 
   onDuplicationSuccess() {
-    this.shouldDeselectRow.next(true);
+    this.auditTrailGrid.clearRowSelection();
+    this.auditTrailGrid.refreshGrid();
   }
 }

@@ -273,7 +273,7 @@ describe('TakeoffAuditTrailComponent', () => {
       expect(duplicatePanel.isDrawingSelectionEnabled).toBeTruthy();
     });
 
-    it('should clear audit trail grid selection once duplication is success', () => {
+    it('should clear selection and refresh audit trail grid when duplication is success', () => {
       const auditTrailGrid = fixture.debugElement
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);
@@ -285,10 +285,12 @@ describe('TakeoffAuditTrailComponent', () => {
       const duplicatePanel = fixture.debugElement
         .query(By.directive(TakeoffDuplicateItemComponent))
         .injector.get(TakeoffDuplicateItemComponent);
-      const deselectSpy = spyOn(component.shouldDeselectRow, 'next');
+      const deselectSpy = spyOn(auditTrailGrid, 'clearRowSelection');
+      const gridRefreshSpy = spyOn(auditTrailGrid, 'refreshGrid');
       duplicatePanel.duplicationSuccess.emit(true);
 
-      expect(deselectSpy).toHaveBeenCalledWith(true);
+      expect(deselectSpy).toHaveBeenCalled();
+      expect(gridRefreshSpy).toHaveBeenCalled();
     });
   });
 });

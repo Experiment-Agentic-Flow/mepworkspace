@@ -90,7 +90,6 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   getAssemblyContents() {
     this.estimateLineItemService
       .getAssemblyContents(this.duplicateItem.estimateId, this.duplicateItem.id)
-      .pipe(takeWhile(() => this.isAlive))
       .subscribe(
         (assemblyComponents) => {
           this.duplicateItem.children = assemblyComponents as EstimateLineItem[];
@@ -132,7 +131,6 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     const itemDescription = this.duplicateItem.itemDescription;
     this.estimateLineItemService
       .duplicateEstimateLineItem(this.duplicateItem)
-      .pipe(takeWhile(() => this.isAlive))
       .subscribe(
         () => {
           this.toastService.success(
@@ -140,7 +138,6 @@ export class TakeoffDuplicateItemComponent implements OnInit {
           );
           this.isOpen = false;
           this.isOpenChange.emit(this.isOpen);
-          this.estimateLineItemService.reloadItems();
           this.duplicationSuccess.emit();
         },
         () => {
@@ -194,15 +191,10 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     this.stateService.toggleManageWbsSlider(isOpened);
   }
 
-  ngOnDestroy() {
-    this.isAlive = false;
-    this.toggleManageWbsSlider(false);
-  }
 
   getAssemblyPriceLabor(item: EstimateLineItem) {
     this.estimateLineItemService
       .calculateAssemblyPriceLabor(item.quantity, item)
-      .pipe(takeWhile(() => this.isAlive))
       .subscribe(
         (totals) => {
           item.unitPrice = totals.unitPrice;
@@ -263,5 +255,10 @@ export class TakeoffDuplicateItemComponent implements OnInit {
       forestId: node.forestId,
       treeId: node.treeId,
     };
+  }
+
+  ngOnDestroy() {
+    this.isAlive = false;
+    this.toggleManageWbsSlider(false);
   }
 }
