@@ -868,7 +868,9 @@
       "quantity": "Quantity",
       "quantityPlaceholder": "Enter Quantity",
       "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
-      "drawing": "Drawing"
+      "quantityZeroValidationMessage": "Quantity cannot be 0",
+      "drawing": "Drawing",
+      "assemblyPriceLaborCalculationError": "Assembly price and labour information could not be calculated"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
@@ -949,6 +951,7 @@
       "zoomIn": "Zoom In",
       "zoomOut": "Zoom Out",
       "actualSize": "Actual Size",
+      "fitToWindow": "Fit to Window",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right"
     },
