@@ -1,7 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
-import { map, take, takeWhile } from 'rxjs/operators';
-import { Observable, combineLatest } from 'rxjs';
 import { map, take, takeWhile, tap } from 'rxjs/operators';
 import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -65,12 +63,8 @@ export class NewDrawingListComponent implements OnInit {
         }
       });
       this.drawings = allDrawings;
-
       this.gridOptions.dataSource = allDrawings;
       this.mepGrid?.dxGrid?.instance?.option("dataSource", allDrawings);
-      this.mepGrid.dxGrid?.instance?.option('dataSource', allDrawings);
-
-      this.mepGrid?.dxGrid?.instance.option("dataSource", allDrawings);
     });
 
     this.drawingsFacade.drawingsWithAnnotations$.pipe(takeWhile(() => this.alive)).subscribe((drawingIds) => {
@@ -89,7 +83,7 @@ export class NewDrawingListComponent implements OnInit {
       .subscribe((selectedEstimateId) => (this.selectedEstimateId = selectedEstimateId));
   }
 
- 
+
   private configureGridOptions() {
     this.gridOptions = this.newDrawingsListGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
@@ -125,17 +119,15 @@ export class NewDrawingListComponent implements OnInit {
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onCellClick =(event) => this.onCellClick(event);
-    
+
   }
 
   onToolbarPreparing(e) {
     const { items } = e.toolbarOptions;
-    const items: [{ id: string; location: string; template: string; text?: string; name?: string }] = e.toolbarOptions.items;
     const index = items.findIndex(item => item.name === 'searchPanel');
     items[index].location = 'before';
     items.unshift(
       {
-        id: this.uploadButtonId,
         location: 'after',
         template: 'deleteAction',
         disableItem$: this.disableDeleteDrawing$,
@@ -143,6 +135,7 @@ export class NewDrawingListComponent implements OnInit {
         itemClicked: (_) => this.deleteDrawings()
       },
       {
+        id: this.uploadButtonId,
         location: 'after',
         template: 'createAction',
         text: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing')
@@ -283,11 +276,11 @@ export class NewDrawingListComponent implements OnInit {
         ...this.gridOptions.selection,
         selectAll: this.selectAll
       },
-    
+
     }
 
   }
-  
+
   deleteDrawings() {
     const selectedDrawingIds = this.mepGrid.dxGrid.selectedRowKeys;
     const drawingContainsAnnotations = this.drawings.filter(x => selectedDrawingIds.includes(x.id)).some(x => x.hasAnnotations);
@@ -334,6 +327,10 @@ export class NewDrawingListComponent implements OnInit {
       responseObj = e;
     }
     this.drawingsFacade.convertDrawing(responseObj.convertId, event.file.name, this.selectedEstimateId, this.userId);
+
+    if (event.component._files.every(file => file._isLoaded)) {
+      event.component.reset();
+    }
   }
 
   onUploadError(event: FileUploadErrorEvent) {

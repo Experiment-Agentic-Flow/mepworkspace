@@ -34,7 +34,7 @@ describe('NewDrawingListComponent', () => {
   const router: Router = <any>{
     navigate() { }
   };
- 
+
   const confirmationDialogStub: ConfirmationDialog = <any>{
     deleteConfirmation() { }
   };
@@ -124,11 +124,6 @@ describe('NewDrawingListComponent', () => {
     onSelectionChanged: (e) => {}
   };
 
-  
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, RouterTestingModule],
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, RouterTestingModule, DxFileUploaderModule],
@@ -152,10 +147,9 @@ describe('NewDrawingListComponent', () => {
     component = fixture.componentInstance;
     component.mepGrid = <any>{
       dxGrid: {
-        instance: { 
+        instance: {
              deselectAll() { }, selectAll() { }, option() {}
         },
-        instance: { deselectAll() { }, selectAll() { }, option() { } },
       },
     };
 
@@ -218,7 +212,7 @@ describe('NewDrawingListComponent', () => {
 
       const mockEventData = <any>{itemData: { menuType: 'all' }};
 
-  
+
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
@@ -288,7 +282,7 @@ describe('NewDrawingListComponent', () => {
       expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
     });
   });
- 
+
 
   describe('onRowSelectionChanged', () => {
   it('should check the header checkbox if all rows are selected',()=>{
