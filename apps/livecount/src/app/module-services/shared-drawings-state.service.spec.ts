@@ -73,6 +73,16 @@ describe('SharedDrawingsStateService', () => {
     });
   })
 
+  describe('enableNewDrawingList$', () => {
+    it('should return true by default', () => {
+      const result = [];
+      const subject = TestBed.inject(SharedDrawingsStateService);
+      subject.enableReordering$.subscribe((res) => result.push(res));
+
+      expect(result[0]).toEqual(true);
+    });
+  });
+
   it('Should call annotationsFacade.updateAnnotationsScale ', () => {
     const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
     annotationsFacadeStub.updateAnnotationsScale = () => { };
@@ -96,6 +106,5 @@ describe('SharedDrawingsStateService', () => {
 
     expect(updateEstimateItmesSpy).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
   });
-  
+
 });
-  

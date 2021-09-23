@@ -30,7 +30,7 @@ export class SharedDrawingsStateService extends StateService {
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.enableNewScales$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales));
-
+    this.enableNewDrawingList$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingList || environmentFeatures.drawingList));
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
