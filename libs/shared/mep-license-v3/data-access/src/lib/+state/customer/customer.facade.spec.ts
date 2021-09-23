@@ -2,7 +2,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { CustomerFacade } from './customer.facade';
-import { customerQuery }  from './customer.selectors';
+import { customerQuery } from './customer.selectors';
 import * as CustomerActions from './customer.actions';
 import * as LicenseActions from './../license/license.actions';
 import { CustomerState, CustomerPartialState } from './customer.reducer';
@@ -44,7 +44,7 @@ describe('CustomerFacade', () => {
     store = TestBed.inject(Store) as MockStore<CustomerPartialState>;
   });
 
-  it('allCustomer$ should return the loaded list', () => {
+  it('allCustomer$ should return the loaded list when there are customers in the store', () => {
     spyOn(store, 'select').and.callFake(selector => {
       if (selector === customerQuery.getAllCustomer) {
         return of([createCustomer('AAA')]);
@@ -64,7 +64,7 @@ describe('CustomerFacade', () => {
     expect(emits.length).toEqual(1);
   });
 
-  it('loadAll() should dispatch a LoadCustomer action', () => {
+  it('loadAll() should dispatch a LoadCustomer action when the loadAll method is called', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     facade = new CustomerFacade(store);
