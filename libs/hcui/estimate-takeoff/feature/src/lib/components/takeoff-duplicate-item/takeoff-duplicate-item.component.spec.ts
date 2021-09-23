@@ -31,7 +31,7 @@ describe('TakeoffDuplicateItemComponent', () => {
         currencySymbol$: of(undefined),
         isManageWbsSliderOpened$: of(undefined),
         customerWbsNodes$: of([]),
-        toggleManageWbsSlider: null,
+        toggleManageWbsSlider: ()=>{},
       });
       const estimateItemServiceStub = MockService(EstimateLineItemService, {
         calculateAssemblyPriceLabor() {

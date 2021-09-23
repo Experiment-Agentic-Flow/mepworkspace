@@ -26,7 +26,7 @@ describe('OrchestrationFacade', () => {
   it('actionsWithFeatureFlag$ should return the actionsWithFeatureFlag provided by selector from store', () => {
     const expectedActionsWithFeatureFlag: ActionWithFeatureFlag[] = [
       {
-        flag: 'TruEst_NewTakeoff',
+        flag: 'TruEst_TestFeatureFlag',
         action: OrchestrationActions.navigateToHome(),
         isExecuted: false,
       },
