@@ -18,6 +18,7 @@ export class WorkspacePage {
   createWorkspaceSaveButton= element(by.id('createWorkspaceForm')).element(by.id('createWorkspaceSaveButton'));
   createWorkspaceDistanceField= element(by.id('paneForm')).element(by.id('paneInput'));
   createWorkspaceSetScaleButton= element(by.id('paneButtonContainer')).element(by.id('pane-button-primary'));
+  lockWorkspaceButtonRightClickMenu = element(by.id('annotationWorkspaceLock'));
   
   public async SendKeysCreateWorkspaceNameField(workspaceName) {
     await this.EventHandler.sendKeys(workspaceName, this.createWorkspaceNameField);
@@ -42,4 +43,13 @@ export class WorkspacePage {
   public async ClickCalibrateWorkspaceSetScaleButton() {
     await this.EventHandler.Click(this.createWorkspaceSetScaleButton);
   };
+
+  public async ClickLockWorkspaceButtonRightClickMenu() {
+    await this.EventHandler.Click(this.lockWorkspaceButtonRightClickMenu);
+  };
+
+  public async getTextLockWorkspaceButtonRightClickMenu() {
+    await this.EventHandler.GetElementText(this.lockWorkspaceButtonRightClickMenu);
+  };
+  
 } // end WorkspacePage
