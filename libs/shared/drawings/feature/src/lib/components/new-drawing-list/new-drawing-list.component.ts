@@ -10,6 +10,7 @@ import { ScalesService } from '../../services/scales.service';
 import { Router } from '@angular/router';
 import { ConfirmationDialog,  } from '@hcworkspace/shared/ui';
 import { custom } from 'devextreme/ui/dialog';
+import ScrollView from "devextreme/ui/scroll_view"
 
 @Component({
   selector: 'mep-new-drawing-list',
@@ -328,4 +329,18 @@ export class NewDrawingListComponent implements OnInit {
   public toggleDialog(visible: boolean){
     this.isDialogVisible = visible;
   }
+
+  onItemRendered(e) {
+    //Ref: https://supportcenter.devexpress.com/ticket/details/t964992/contextmenu-unable-to-add-scrollbar-for-a-long-context-menu
+    const el = e.itemElement.closest(".dx-submenu");
+
+    // check if instance already exists
+    if (!(ScrollView.getInstance(el) as ScrollView === undefined)) {
+      return;
+    }
+      // define height
+      el.style.height = "250px";
+      // create scroll view
+      return new ScrollView(el, { });
+  };
 }
