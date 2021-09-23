@@ -28,9 +28,6 @@ export const graphicalTakeoffRoutes: Route[] = [
   {
     path: '',
     component: GraphicalTakeoffComponent,
-    canActivate: [FeatureFlagGuard],
-    canActivateChild: [FeatureFlagGuard],
-    data: { featureFlagGuard: { name: 'TruEst_NewTakeoff' } },
   },
 ];
 
@@ -57,7 +54,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     HcuiTakeoffUiModule,
     SharedDrawingsFeatureModule,
     SharedAnnotationsFeatureModule,
-    SharedUserInterfaceMepGridModule
+    SharedUserInterfaceMepGridModule,
   ],
   declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent, GraphicalTakeoffCustomItemsOverviewComponent],
 })

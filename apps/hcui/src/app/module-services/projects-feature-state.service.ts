@@ -30,4 +30,8 @@ export class ProjectsFeatureStateService extends StateService {
   deleteAllEstimatesForProject(projectId: string) {
     this.estimateFacade.deleteAllEstimatesForProject(projectId);
   }
+
+  clearSelectedEstimate() {
+    this.estimateFacade.clearSelectedEstimate();
+  }
 }
