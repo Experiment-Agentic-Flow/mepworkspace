@@ -7,8 +7,6 @@ import { DistributorsGridComponent } from './distributors-grid.component';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
 import { By } from '@angular/platform-browser';
 import { NoDistributorsComponent } from '../no-distributors/no-distributors.component';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
-
 describe('DistributorsGridComponent', () => {
   let component: DistributorsGridComponent;
   let fixture: ComponentFixture<DistributorsGridComponent>;
@@ -37,7 +35,6 @@ describe('DistributorsGridComponent', () => {
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: DistributorsGridConfig, useFactory: () => gridConfigStub },
         ],
-        schemas: [NO_ERRORS_SCHEMA]
       }).compileComponents();
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
