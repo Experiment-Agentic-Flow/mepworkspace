@@ -273,7 +273,7 @@ describe('TakeoffAuditTrailComponent', () => {
       expect(duplicatePanel.isDrawingSelectionEnabled).toBeTruthy();
     });
 
-    it('should clear selection and refresh audit trail grid when duplication is success', () => {
+    it('should clear selection audit trail grid when duplication is success', () => {
       const auditTrailGrid = fixture.debugElement
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);
@@ -287,9 +287,27 @@ describe('TakeoffAuditTrailComponent', () => {
         .injector.get(TakeoffDuplicateItemComponent);
       const deselectSpy = spyOn(auditTrailGrid, 'clearRowSelection');
       const gridRefreshSpy = spyOn(auditTrailGrid, 'refreshGrid');
-      duplicatePanel.duplicationSuccess.emit(true);
+      duplicatePanel.duplicationSuccess.emit();
 
       expect(deselectSpy).toHaveBeenCalled();
+      expect(gridRefreshSpy).toHaveBeenCalled();
+    });
+
+    it('should refresh audit trail grid when duplication is success', () => {
+      const auditTrailGrid = fixture.debugElement
+        .query(By.directive(TakeoffAuditTrailGridComponent))
+        .injector.get(TakeoffAuditTrailGridComponent);
+
+      // Act
+      auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ description: 'item-description' });
+      fixture.detectChanges();
+
+      const duplicatePanel = fixture.debugElement
+        .query(By.directive(TakeoffDuplicateItemComponent))
+        .injector.get(TakeoffDuplicateItemComponent);
+      const gridRefreshSpy = spyOn(auditTrailGrid, 'refreshGrid');
+      duplicatePanel.duplicationSuccess.emit();
+
       expect(gridRefreshSpy).toHaveBeenCalled();
     });
   });

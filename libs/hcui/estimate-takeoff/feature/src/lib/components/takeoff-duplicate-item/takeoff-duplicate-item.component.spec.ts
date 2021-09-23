@@ -20,6 +20,7 @@ import { ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
 import { DrawingSelectComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
+import { Guid } from 'guid-typescript';
 
 describe('TakeoffDuplicateItemComponent', () => {
   let component: TakeoffDuplicateItemComponent;
@@ -31,7 +32,7 @@ describe('TakeoffDuplicateItemComponent', () => {
         currencySymbol$: of(undefined),
         isManageWbsSliderOpened$: of(undefined),
         customerWbsNodes$: of([]),
-        toggleManageWbsSlider: ()=>{},
+        toggleManageWbsSlider: () => {},
       });
       const estimateItemServiceStub = MockService(EstimateLineItemService, {
         calculateAssemblyPriceLabor() {
@@ -495,7 +496,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(estimateItemService.duplicateEstimateLineItem).toHaveBeenCalled();
     });
 
-    it('should show translated message when a non-assembly item duplication is success', () => {
+    it('should show translated message when an item duplication is success', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       const translocoService = TestBed.inject(TranslocoService);
       const toastService = TestBed.inject(ToastService);
@@ -534,7 +535,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(toastService.success).toHaveBeenCalledWith('Duplicated successfully');
     });
 
-    it('should emit duplicationSuccess when a non-assembly item duplication is success', () => {
+    it('should emit duplicationSuccess an item duplication is success', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       component.duplicateItem = <any>{
         itemDescription: 'description',
@@ -562,7 +563,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(duplicationSuccessSpy).toHaveBeenCalled();
     });
 
-    it('should close duplicate slider when a non-assembly item duplication is success', () => {
+    it('should close duplicate slider an item duplication is success', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       component.duplicateItem = <any>{
         itemDescription: 'description',
@@ -590,7 +591,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(sliderOpenSpy).toHaveBeenCalledWith(false);
     });
 
-    it('should NOT close duplicate slider when a non-assembly item duplication fails', () => {
+    it('should NOT close duplicate slider when an item duplication fails', () => {
       component.isOpen = true;
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       component.duplicateItem = <any>{
@@ -621,7 +622,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(component.isOpen).toBeTruthy();
     });
 
-    it('should show a translated error message when a non-assembly item duplication fails', () => {
+    it('should show a translated error message when an item duplication fails', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       const translocoService = TestBed.inject(TranslocoService);
       const toastService = TestBed.inject(ToastService);
@@ -662,7 +663,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(toastService.error).toHaveBeenCalledWith('Duplication failed');
     });
 
-    it('should hide spinner when a non-assembly item duplication fails', () => {
+    it('should hide spinner when an item duplication fails', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       component.duplicateItem = <any>{
         itemDescription: 'description',
@@ -690,6 +691,104 @@ describe('TakeoffDuplicateItemComponent', () => {
 
       expect(component.showBusy).toBeFalsy();
     });
+
+    it('should update the id,AnnotationGroup and Price of duplicating item before duplicating', () => {
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      component.duplicateItem = <any>{
+        itemDescription: 'description',
+        catalogNumber: 'catalog-number',
+        sizeString: 'size',
+        isAssembly: false,
+        estimateId: 'estimateId',
+        id: 'id',
+        labor: 1,
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: 1,
+      };
+      const quantityNumberBox = fixture.debugElement
+        .query(By.directive(DxNumberBoxComponent))
+        .injector.get(DxNumberBoxComponent);
+      quantityNumberBox.onValueChanged.emit({ value: 123 });
+
+      estimateLineItemService.duplicateEstimateLineItem = jasmine
+        .createSpy('duplicateEstimateLineItem')
+        .and.returnValue(of({}));
+      Guid.create = jasmine.createSpy('create').and.returnValue('1');
+      component.priceLabor = {
+        price: {
+          price: 10,
+          totalPrice: 50,
+        },
+        labor: {
+          labor: 2,
+          totalLabor: 10,
+        },
+        quantity: 5,
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: 1,
+      } as any;
+      component.onDuplicateButtonClicked();
+      fixture.detectChanges();
+
+      expect(estimateLineItemService.duplicateEstimateLineItem).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          annotationGroupId: null,
+          id: '1',
+          labor: 2,
+          unitPrice: 10,
+          laborTotal: 10,
+          priceTotal: 50,
+          priceLaborUnit: 1,
+          priceLaborUnitDisplayValue: 1,
+        })
+      );
+    });
+
+    it('should set selected WBS to duplicating object before duplicating', () => {
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      component.duplicateItem = <any>{
+        itemDescription: 'description',
+        catalogNumber: 'catalog-number',
+        sizeString: 'size',
+        isAssembly: false,
+        estimateId: 'estimateId',
+        id: 'id',
+        labor: 1,
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: 1,
+      };
+      const quantityNumberBox = fixture.debugElement
+        .query(By.directive(DxNumberBoxComponent))
+        .injector.get(DxNumberBoxComponent);
+      quantityNumberBox.onValueChanged.emit({ value: 123 });
+
+      estimateLineItemService.duplicateEstimateLineItem = jasmine
+        .createSpy('duplicateEstimateLineItem')
+        .and.returnValue(of({}));
+      component.showBusy = true;
+      component.duplicateAuditTrailForm.controls['workBreakdown'].setValue({
+        id: '1',
+        treeId: '2',
+        nodeName: 'nodeName',
+        forestId: '4',
+      });
+      component.onDuplicateButtonClicked();
+      fixture.detectChanges();
+
+      expect(estimateLineItemService.duplicateEstimateLineItem).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          workBreakdown1: 'nodeName',
+          wbsMetadata: {
+            workBreakdown1: {
+              nodeId: '1',
+              forestId: '4',
+              treeId: '2',
+            },
+          },
+        })
+      );
+    });
+
   });
 
   describe('Cancel button', () => {
