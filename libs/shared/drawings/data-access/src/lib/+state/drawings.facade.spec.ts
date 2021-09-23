@@ -19,6 +19,7 @@ import {
   QueryUploadedDrawings,
   EditDrawingStatus,
   GetDrawingsWithAnnotations,
+  DeleteDrawings,
   EditMultipleDrawingsScale
 } from './drawings.actions';
 import { Drawing } from '../models/drawing-model';
@@ -204,6 +205,17 @@ describe('DrawingsFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(new DeleteDrawing('drawing-id'));
     });
   });
+  describe('deleteDrawings', () => {
+    it('should dispatch a DeleteDrawings action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.deleteDrawings(['drawing-id']);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new DeleteDrawings(['drawing-id']));
+    });
+  });
 
   describe('editDrawingName', () => {
     it('should dispatch an EditDrawingName action', () => {
@@ -278,7 +290,7 @@ describe('DrawingsFacade', () => {
   });
 
   describe('editDrawingScale', () => {
-    it('should dispatch a EditMultipleDrawingsScale action', () => {
+    it('should dispatch a EditDrawingScale action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
@@ -290,7 +302,7 @@ describe('DrawingsFacade', () => {
   });
 
   describe('editMultipleDrawingsScale', () => {
-    it('should dispatch a EditDrawingScale action', () => {
+    it('should dispatch a EditMultipleDrawingsScale action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);

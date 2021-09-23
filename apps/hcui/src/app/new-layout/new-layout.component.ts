@@ -32,6 +32,7 @@ import { DxLoadMessages } from '../dx-load-message.model';
 import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 
 @Component({
   selector: 'mep-new-layout',
@@ -73,6 +74,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
     private aptrinsicService: AptrinsicService,
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
+    private projectsFacade: ProjectsFacade
   ) {
     this.ipAddressFacade.loadIpAddress();
 
@@ -156,11 +158,14 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
       this.store.dispatch(new Storage(event.key));
     });
 
-    combineLatest([this.estimatesFacade.selectedEstimate$, this.menuType$])
+    combineLatest([this.estimatesFacade.selectedEstimate$, this.menuType$, this.projectsFacade.selectedProject$])
       .pipe(
         takeWhile(() => this.alive)
-    ).subscribe(([selectedEstimate, menuType]) => {
-        if (selectedEstimate && menuType === MenuType.Estimates) {
+    ).subscribe(([selectedEstimate, menuType, selectedProject]) => {
+        if (menuType === MenuType.Projects && selectedProject) {
+          this.title = selectedProject.name;
+        }
+        else if (selectedEstimate && menuType === MenuType.Estimates) {
           this.title = selectedEstimate.name;
         } else {
           this.title = '';

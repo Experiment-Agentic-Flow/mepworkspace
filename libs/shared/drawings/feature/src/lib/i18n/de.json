@@ -59,6 +59,10 @@
       "hasAnnotations": "Hat Anmerkungen"
     },
     "hasAnnotationsTitle": "Diese Zeichnung enthält Stücklisten-Anmerkungen",
+    "deleteDrawing": {
+      "ok": "OK",
+      "cannotDeleteDrawing": "Sie können die ausgewählte( n) Zeichnung(en) nicht löschen, weil es bereits Abnahmen oder Anmerkungen gibt, die eine oder mehreren der ausgewählten Zeichnungen zugeordnet sind. Bitte löschen Sie alle Anmerkungen in der Zeichnung, um die Zeichnung zu löschen"
+    },
     "setScale": "Massstab einstellen",
     "cannotSetScaleMultipleDrawings": {
       "message": "You cannot set the scale for the selected drawing(s) because there are takeoffs or annotations already associated with one or more of the selected drawings. Please unselect the drawings that contain annotations in order to set the scale for multiple drawings",

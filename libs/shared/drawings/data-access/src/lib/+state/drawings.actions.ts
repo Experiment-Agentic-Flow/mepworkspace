@@ -24,6 +24,10 @@ export enum DrawingsActionTypes {
   DrawingDeleted = '[Drawings] Drawing Deleted',
   DeleteDrawingError = '[Drawings] Delete Drawing Error',
   DeleteDrawingSuccess = '[Drawings] Delete Drawing Success',
+  DeleteDrawings = '[Drawings] Delete Drawings',
+  DeleteDrawingsError = '[Drawings] Delete Drawings Error',
+  DeleteDrawingsSuccess = '[Drawings] Delete Drawings Success',
+
   EditDrawingName = '[Drawings] Edit Drawing Name',
   EditDrawingNameError = '[Drawings] Edit Drawing Name Error',
   EditDrawingScale = '[Drawings] Edit Drawing Scale',
@@ -146,6 +150,19 @@ export class DeleteDrawing implements Action {
 export class DeleteDrawingSuccess implements Action {
   readonly type= DrawingsActionTypes.DeleteDrawingSuccess;
   constructor(public drawingId: string) {}
+}
+export class DeleteDrawings implements Action {
+  readonly type = DrawingsActionTypes.DeleteDrawings;
+  constructor(public drawingIds: string[]) { }
+}
+export class DeleteDrawingsError implements Action {
+  readonly type = DrawingsActionTypes.DeleteDrawingsError;
+  constructor() { }
+}
+
+export class DeleteDrawingsSuccess implements Action {
+  readonly type= DrawingsActionTypes.DeleteDrawingsSuccess;
+  constructor(public drawingIds: string[]) {}
 }
 
 export class EditDrawingName implements Action {
@@ -345,6 +362,7 @@ export type DrawingsAction =
   | ConvertDrawing | ConvertDrawingError | ConvertDrawingSuccess
   | SelectDrawing | ClearSelectedDrawing
   | DeleteDrawing | DeleteDrawingSuccess
+  | DeleteDrawings | DeleteDrawingsSuccess | DeleteDrawingsError
   | EditDrawingName | EditDrawingNameError
   | EditDrawingStatus | EditDrawingStatusError
   | EditDrawingOrder | EditDrawingOrderError
