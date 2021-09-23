@@ -69,8 +69,6 @@ describe('DistributorsGridComponent', () => {
     });
 
     it('should not show info graphic when data exists in the grid', () => {
-      DistributorsGridComponent.prototype.ngOnInit = () => {};
-
       component.hasDistributors = true;
       fixture.detectChanges();
 
