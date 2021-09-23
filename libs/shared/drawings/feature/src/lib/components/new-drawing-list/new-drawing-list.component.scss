@@ -112,6 +112,9 @@
 ::ng-deep .dx-scrollview-content{
   max-height: 240px !important;
 }
+::ng-deep #okButton{
+width: auto;
+}
 
 :host ::ng-deep {
  .ticons-scale {

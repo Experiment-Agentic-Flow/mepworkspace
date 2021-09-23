@@ -55,6 +55,14 @@ export class DrawingsService {
       (`${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`);
   }
 
+  deleteDrawings(drawingIds: string[]) {
+    const httpOptions = {
+      headers: new HttpHeaders(),
+      body: drawingIds,
+    };
+    return this.httpClient.delete(this.drawingsConfig.drawingsURI+ '/drawing', httpOptions);
+  }
+
   updateDrawingName(drawingId: string, newName: string) {
     return this.httpClient.patch(
       `${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`,

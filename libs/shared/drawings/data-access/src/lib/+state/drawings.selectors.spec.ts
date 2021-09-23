@@ -239,6 +239,7 @@ describe('Drawings Selectors', () => {
       });
     });
 
+    
     describe('getSelectedDrawingScale()', () => {
       it('should return the selected drawing scale', () => {
         const result = drawingsQuery.getSelectedDrawingScale(storeState);

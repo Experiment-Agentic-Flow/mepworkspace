@@ -42,6 +42,9 @@ import {
   GetDrawingsWithAnnotations,
   GetDrawingsWithAnnotationsSuccess,
   GetDrawingsWithAnnotationsError,
+  DeleteDrawings,
+  DeleteDrawingsSuccess,
+  DeleteDrawingsError,
   EditMultipleDrawingsScale,
   EditMultipleDrawingsScaleError,
   EditMultipleDrawingsScaleSuccess
@@ -138,6 +141,18 @@ export class DrawingsEffects {
           return of(new LoadDrawings(selectedEstimateId));
         })
       );
+    })
+  );
+
+  @Effect()
+  deleteDrawings$ = this.actions$.pipe(
+    ofType<DeleteDrawings>(DrawingsActionTypes.DeleteDrawings),
+    concatMap((action) =>
+      this.drawingService.deleteDrawings(action.drawingIds).pipe(mapTo(new DeleteDrawingsSuccess(action.drawingIds)))
+    ),
+    catchError((err) => {
+      this.toastService.error(this.translocoService.translate('drawings.deleteDrawingError'));
+      return of(new DeleteDrawingsError());
     })
   );
 
