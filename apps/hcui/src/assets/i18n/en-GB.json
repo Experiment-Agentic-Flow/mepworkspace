@@ -77,9 +77,11 @@
     "select": "Select",
     "measurementUnits": "Measurement Units",
     "measurementUnitTypes":{
-      "MetricScale":"Metric (centimeters, meters)",
+      "MetricScale":"Metric (centimetres, metres)",
       "UsScale":"Imperial (feet, inches)"
     },
+    "mcaaLaborTranslationKey":"MCAA Labour",
+    "trimbleLaborTranslationKey":"Trimble Labour",
     "createEstimateButton": "Create estimate",
     "nameRequired": "Name is required",
     "saveEstimateButton": "Save estimate",
@@ -866,7 +868,9 @@
       "quantity": "Quantity",
       "quantityPlaceholder": "Enter Quantity",
       "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
-      "drawing": "Drawing"
+      "quantityZeroValidationMessage": "Quantity cannot be 0",
+      "drawing": "Drawing",
+      "assemblyPriceLaborCalculationError": "Assembly price and labour information could not be calculated"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
@@ -946,6 +950,8 @@
       "select": "Select",
       "zoomIn": "Zoom In",
       "zoomOut": "Zoom Out",
+      "actualSize": "Actual Size",
+      "fitToWindow": "Fit to Window",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right"
     },
@@ -1375,6 +1381,7 @@
       "workBreakdownPlaceholder": "Filter or add new tag",
       "selectPlaceholder": "Select a tag",
       "manageWorkBreakdownOption": "Manage Work Breakdowns",
+      "manageWbsExtendedOption": "Add or Remove Tags",
       "workBreakdownPlaceholderEditMode": "Select...",
       "Work Breakdown": "Work Breakdown",
       "WorkBreakdown2": "System",

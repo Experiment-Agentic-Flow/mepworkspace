@@ -16,6 +16,9 @@ export enum AppSettingsActionTypes {
 
   UpdateCompanySettingsLoading = '[ApplicationSettings] Update Company Settings Loading',
 
+  SetDefaultMeasurementUnits = '[ApplicationSettings] Set Default Measurement Units',
+  SaveDefaultMeasurementUnitsSuccess = '[ApplicationSettings] Save Default Measurement Units Success'
+
 }
 
 export class CompanySettingsLoaded implements Action {
@@ -75,6 +78,16 @@ export class UpdateCompanySettingsLoading implements Action {
   constructor(public payload: boolean) {}
 }
 
+export class SetDefaultMeasurementUnits implements Action {
+  readonly type = AppSettingsActionTypes.SetDefaultMeasurementUnits;
+  constructor(public payload: string) {}
+}
+
+export class SaveDefaultMeasurementUnitsSuccess implements Action {
+  readonly type = AppSettingsActionTypes.SaveDefaultMeasurementUnitsSuccess;
+  constructor(public payload: CompanySettings) {}
+}
+
 export type ApplicationSettingsAction =
   | LoadCompanySettings
   | SaveCompanySettings
@@ -87,4 +100,6 @@ export type ApplicationSettingsAction =
   | SaveCompanyWbsForest
   | SaveCompanyWbsForestSuccess
   | CompanySettingsSaved
-  | UpdateCompanySettingsLoading;
+  | UpdateCompanySettingsLoading
+  | SetDefaultMeasurementUnits
+  | SaveDefaultMeasurementUnitsSuccess;

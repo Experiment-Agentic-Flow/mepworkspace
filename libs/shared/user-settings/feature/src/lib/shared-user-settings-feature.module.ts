@@ -13,6 +13,7 @@ import { SharedScalesFeatureModule } from '@hcworkspace/shared/scales/feature';
 import { SymbolPointsManagementComponent } from './components/symbol-points-management/symbol-points-management.component';
 import { DxListModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxTooltipModule, DxCheckBoxModule } from 'devextreme-angular';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { DefaultMeasurementUnitsComponent } from './components/default-measurement-units/default-measurement-units.component';
 
 export const userSettingsRoutes: Route[] = [
   {
@@ -41,7 +42,7 @@ export const userSettingsRoutes: Route[] = [
     RouterModule.forChild(userSettingsRoutes),
     SharedScalesFeatureModule,
   ],
-  declarations: [SettingsManagementComponent, CanvasSettingsComponent, PolarSettingsComponent, SymbolPointsManagementComponent],
+  declarations: [SettingsManagementComponent, CanvasSettingsComponent, PolarSettingsComponent, SymbolPointsManagementComponent, DefaultMeasurementUnitsComponent],
   exports: [SettingsManagementComponent, RouterModule],
   providers: [
     {

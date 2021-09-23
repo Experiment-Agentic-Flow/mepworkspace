@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { Observable, combineLatest } from 'rxjs';
+import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -8,6 +8,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { Router } from '@angular/router';
+import { ConfirmationDialog,  } from '@hcworkspace/shared/ui';
+import { custom } from 'devextreme/ui/dialog';
 
 @Component({
   selector: 'mep-new-drawing-list',
@@ -15,23 +17,24 @@ import { Router } from '@angular/router';
   styleUrls: ['./new-drawing-list.component.scss']
 })
 export class NewDrawingListComponent implements OnInit {
-  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-
+ @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   alive = true;
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
+  drawings: Drawing[];
+  disableDeleteDrawing$ = new BehaviorSubject(true);
   newDrawingName: string;
   oldDrawingName: string;
   scalesData: Array<Scale> = [];
   scaleMultiplier = null;
   selectAll = false;
-
   constructor(
     private drawingsFacade: DrawingsFacade,
     private newDrawingsListGridConfig: NewDrawingListGridConfig,
-    private scalesService:ScalesService,
+    private scalesService: ScalesService,
     private translocoService: TranslocoService,
     private stateService: StateService,
+    private confirmationDialog: ConfirmationDialog,
     private router: Router) {
     this.configureGridOptions();
     this.stateService.userId$
@@ -47,41 +50,32 @@ export class NewDrawingListComponent implements OnInit {
       map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting,])
     );
 
-    this.drawings$.pipe(
-      takeWhile(() => this.alive),
-    //Todo: We wouldn't need this map() when has 'hasAnnotation' and 'scale' has been implemented.
-      map(allDrawings => {
-        return allDrawings.map(drawing => {
-          return {
-            ...drawing
-          }
-        })
-      }),
-    ).subscribe(allDrawings => {
-      if (allDrawings.length > 0) {
-        this.drawingsFacade.getDrawingsWithAnnotations(allDrawings[0].estimateId);
-      }
-      this.gridOptions.dataSource = allDrawings;
-       allDrawings.find((item) =>{
-        if(!item.scale){
+    this.drawings$.pipe(takeWhile(() => this.alive)).subscribe((allDrawings) => {
+      allDrawings.find((item) => {
+        if (!item.scale) {
           item.scaleId = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
         }
       });
+      this.drawings = allDrawings;
+      this.gridOptions.dataSource = allDrawings;
+      this.mepGrid.dxGrid?.instance?.option('dataSource', allDrawings);
+
     });
 
     this.drawingsFacade.drawingsWithAnnotations$.pipe(takeWhile(() => this.alive)).subscribe((drawingIds) => {
       const allDrawings = this.gridOptions.dataSource as Drawing[];
       allDrawings.forEach((drawing) => {
-          drawing.hasAnnotations = drawingIds.includes(drawing.id);
+          drawing.hasAnnotations = drawingIds?.includes(drawing.id);
       });
     });
-    
+
     this.scalesService.scales$.subscribe(scaleData => {
       this.scalesData = scaleData;
     }
     );
   }
 
+ 
   private configureGridOptions() {
     this.gridOptions = this.newDrawingsListGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
@@ -117,13 +111,21 @@ export class NewDrawingListComponent implements OnInit {
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onCellClick =(event) => this.onCellClick(event);
+    
   }
 
   onToolbarPreparing(e) {
-    const items: [{ location: string; template: string; text?: string; name?: string }] = e.toolbarOptions.items;
+    const { items } = e.toolbarOptions;
     const index = items.findIndex(item => item.name === 'searchPanel');
     items[index].location = 'before';
     items.unshift(
+      {
+        location: 'after',
+        template: 'deleteAction',
+        disableItem$: this.disableDeleteDrawing$,
+        tooltipText: this.translocoService.translate('deleteButton'),
+        itemClicked: (_) => this.deleteDrawings()
+      },
       {
         location: 'after',
         template: 'createAction',
@@ -223,7 +225,7 @@ export class NewDrawingListComponent implements OnInit {
         grid.getDataSource().store()
           .load()
           .then((result) => {
-            const keys = result.filter(x => x.hasAnnotation === true).map((data) => data.id);
+            const keys = result.filter(x => x.hasAnnotations).map((data) => data.id);
             grid.selectRows(keys, false);
           });
         break;
@@ -247,13 +249,16 @@ export class NewDrawingListComponent implements OnInit {
   //Emits when a checkbox on a row is checked/unchecked
   onRowSelectionChanged({selectedRowKeys, component}: any) {
     if (selectedRowKeys.length === component.totalCount()) {
-      this.selectAll = true; //sets the header checkbox in a checked mode
+      this.selectAll = true; //sets the header checkbox in a checked mode;
+      this.disableDeleteDrawing$.next(false);
     } else if (selectedRowKeys.length === 0) {
       this.selectAll = false; //sets the header checkbox in a unchecked mode
+      this.disableDeleteDrawing$.next(true);
     } else {
       this.selectAll = undefined; //sets the header checkbox in a 'mixed' mode.
+      this.disableDeleteDrawing$.next(false);
     }
-
+    this.disableDeleteDrawing$.next(this.selectAll === false)
 // I personally don't like this but Angular change detection does not kick in
 // when you simply change a property of a complex object bound to the grid's 'gridOptions' property.
     this.gridOptions = {
@@ -261,8 +266,35 @@ export class NewDrawingListComponent implements OnInit {
       selection: {
         ...this.gridOptions.selection,
         selectAll: this.selectAll
-      }
+      },
+    
     }
 
+  }
+  deleteDrawings() {
+    const selectedDrawingIds = this.mepGrid.dxGrid.selectedRowKeys;
+    const drawingContainsAnnotations = this.drawings.filter(x => selectedDrawingIds.includes(x.id)).some(x => x.hasAnnotations);
+    if (drawingContainsAnnotations) {
+      const confirmDelete: Promise<boolean> = custom({
+        messageHtml: this.translocoService.translate('drawingsFeature.newDrawingList.deleteDrawing.cannotDeleteDrawing'),
+        buttons: [
+          { text: this.translocoService.translate('drawingsFeature.newDrawingList.deleteDrawing.ok'), elementAttr: { id: 'okButton', class: 'modal-blue-button' }, onClick: () => true }
+        ],
+        showTitle: false
+      }).show();
+    }
+    else {
+      const deleteDialog = this.confirmationDialog.deleteConfirmation();
+      deleteDialog.afterClosed$.subscribe(deleteConfirmed => {
+        if (deleteConfirmed) {
+          this.drawingsFacade.deleteDrawings(selectedDrawingIds);
+          this.mepGrid.dxGrid?.instance?.deselectAll();
+        }
+      });
+    }
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }
