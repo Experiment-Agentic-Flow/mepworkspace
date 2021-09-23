@@ -40,6 +40,8 @@ import { SummaryGridSwissConfig } from './configuration/summary-grid-swiss.confi
   templateUrl: './summary-grid.component.html',
   styleUrls: ['./summary-grid.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  //imported all configs as providers in order to create a new instance of each of them so the grid options (and columns)
+  //will get updated when the component is initialized
   providers: [
     SummaryGridConfigFactory,
     SummaryGridNaElectricalConfig,
