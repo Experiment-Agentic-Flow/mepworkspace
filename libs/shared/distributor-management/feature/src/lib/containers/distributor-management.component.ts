@@ -14,6 +14,7 @@ export class DistributorManagementComponent {
     name: this.translocoService.translateObject('distributorManagement.myDistributors'),
     path: '/mydistributors',
   });
+  showBreadcrumbs: boolean = false;
 
   constructor(private router: Router, private translocoService: TranslocoService) {
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((navEnd: NavigationEnd) => {
@@ -22,12 +23,15 @@ export class DistributorManagementComponent {
           name: this.translocoService.translateObject('distributorManagement.addDistributor'),
           path: '/mydistributors/add',
         });
+        this.showBreadcrumbs = true;
       } else {
+        this.showBreadcrumbs = false;
         let removeFromIndex = this.breadcrumbList.findIndex((breadcrumb) => breadcrumb.path === navEnd.url) + 1;
         if (removeFromIndex > 0) {
           this.breadcrumbList.splice(removeFromIndex, this.breadcrumbList.length - removeFromIndex);
         }
       }
+
     });
   }
 }

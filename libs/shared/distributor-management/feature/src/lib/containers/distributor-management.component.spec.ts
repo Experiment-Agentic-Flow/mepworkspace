@@ -4,18 +4,18 @@ import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { scopeName } from 'libs/shared/content-search/feature/src/lib/transloco.scope';
-import { of } from 'rxjs';
 import { Location } from '@angular/common';
 
 import { DistributorManagementComponent } from './distributor-management.component';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
+import { of } from 'rxjs';
 
 @Component({ template: '' })
 class StubComponent {}
 
 describe('DistributorManagementComponent', () => {
   let router: Router;
+  let location: Location;
   const routes: Routes = [
     { path: 'takeoff', component: StubComponent },
     { path: 'mydistributors', component: StubComponent },
@@ -47,8 +47,9 @@ describe('DistributorManagementComponent', () => {
           { provide: TranslocoService, useFactory: () => translocoServiceStub },
         ],
       }).compileComponents();
-
+      
       router = TestBed.inject(Router);
+      location = TestBed.inject(Location);
       router.initialNavigation();
     })
   );
@@ -81,7 +82,7 @@ describe('DistributorManagementComponent', () => {
       const fixture = TestBed.createComponent(DistributorManagementComponent);
       const component = fixture.componentInstance;
       const translocoServiceStub = TestBed.inject(TranslocoService);
-
+      
       const breadcrumbs: Breadcrumb[] = [
         {
           name: translocoServiceStub.translateObject('distributorManagement.myDistributors', {

@@ -1,5 +1,5 @@
 <div class="distributor-management-container bg-white" *transloco="let t; read: 'distributorManagement'">    
-    <div class="distributor-management-breadcrumbs">
+    <div class="distributor-management-breadcrumbs" *ngIf="showBreadcrumbs">
         <mep-navigation-breadcrumbs [breadcrumbList]="breadcrumbList">
         </mep-navigation-breadcrumbs>
     </div>
