@@ -6546,7 +6546,8 @@
             "main": "libs/shared/mep-license-v3/data-access/src/test.ts",
             "tsConfig": "libs/shared/mep-license-v3/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/shared/mep-license-v3/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-mep-license-v3-data-access"]
         }
       },
       "schematics": {
@@ -6577,7 +6578,8 @@
             "main": "libs/shared/mep-license-v3/feature/src/test.ts",
             "tsConfig": "libs/shared/mep-license-v3/feature/tsconfig.spec.json",
             "karmaConfig": "libs/shared/mep-license-v3/feature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-mep-license-v3-feature"]
         }
       },
       "schematics": {
@@ -6608,7 +6610,8 @@
             "main": "libs/shared/mep-license-v3/model/src/test.ts",
             "tsConfig": "libs/shared/mep-license-v3/model/tsconfig.spec.json",
             "karmaConfig": "libs/shared/mep-license-v3/model/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-mep-license-v3-model"]
         }
       },
       "schematics": {
