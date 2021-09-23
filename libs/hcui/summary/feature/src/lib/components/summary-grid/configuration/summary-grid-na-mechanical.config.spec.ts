@@ -16,6 +16,8 @@ describe('SummaryGridNaMechanicalConfig', () => {
     const stateServiceStub = <any>{
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
+      isFeatureProWbsEnabled$: of(),
+      estimateWbsReferenceTrees$: of()
     };
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
@@ -28,7 +30,7 @@ describe('SummaryGridNaMechanicalConfig', () => {
     });
   });
 
-  it('should provide currency to summary grid for NA Electrical', () => {
+  it('should provide currency to summary grid for NA Mechanical', () => {
     currencySymbolSubject.next('$m');
 
     const config = TestBed.inject(SummaryGridNaMechanicalConfig);
@@ -36,7 +38,7 @@ describe('SummaryGridNaMechanicalConfig', () => {
     expect(config.options.currencySymbol).toEqual('$m');
   });
 
-  it('should provide the right columns to summary grid for NA Electrical', () => {
+  it('should provide the right columns to summary grid for NA Mechanical', () => {
     const dataFields = [
       'itemId',
       'itemType',

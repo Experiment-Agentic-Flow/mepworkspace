@@ -10,7 +10,6 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       [attr.data-test-group-value]="cell.key"
       style="margin-left:8px"
     >
-      {{ getWorkBreakdown(cell) }}
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,13 +18,4 @@ export class SummaryWorkBreakdownGroupingTemplateComponent extends BaseCellTempl
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
-  constructor() {
-    super();
-  }
-
-  getWorkBreakdown = (rowData) => {
-    if(rowData.displayValue) {
-        return rowData.column.caption;
-    }
-  };
 }

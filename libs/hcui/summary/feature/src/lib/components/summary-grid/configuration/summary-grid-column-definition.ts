@@ -9,15 +9,13 @@ import { StateService } from '../../../application-services/state.service';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-drawing-grouping-template.component';
 import { combineLatest } from 'rxjs';
-import { SummaryWorkBreakdownGroupingTemplateComponent } from '../templates/summary-workbreakdown-grouping-template.component';
-import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class SummaryGridColumnDefinition implements OnDestroy {
   private currencySymbol: string;
   isAlive = true;
   workBreakdownExtendedColumns: MEPColumnOptions[] = [];
-  wbsTreeList: WorkBreakdownTree[] = [];
+  isFeatureProWbsEnabled: boolean;
 
   constructor(
     private translocoService: TranslocoService,
@@ -34,7 +32,6 @@ export class SummaryGridColumnDefinition implements OnDestroy {
         takeWhile(() => this.isAlive)
       )
       .subscribe(([_, wbsTrees]) => {
-        this.wbsTreeList = wbsTrees;
         this.workBreakdownExtendedColumns = wbsTrees.map((tree) => {
           return createColumnOptions({
             dataField: this.formatWbsField(tree.name),
@@ -42,17 +39,13 @@ export class SummaryGridColumnDefinition implements OnDestroy {
             allowGrouping: true,
             visible: false,
             sortOrder: 'asc',
-            customGroupCellTemplate: {
-              templateName: 'customGroupCellTemplate',
-              component: SummaryWorkBreakdownGroupingTemplateComponent,
-            },
           });
         });
       });
 
     this.stateService.isFeatureProWbsEnabled$
       .pipe(take(1))
-      .subscribe((isFeatureProWbsEnabled) => (this.workBreakdown.allowGrouping = !isFeatureProWbsEnabled));
+      .subscribe((isFeatureProWbsEnabled) => this.isFeatureProWbsEnabled = isFeatureProWbsEnabled);
   }
 
   get itemId(): MEPColumnOptions {
@@ -281,6 +274,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       caption: this.translocoService.translate('summary.grouping.workBreakdown'),
       visible: false,
       allowFiltering: true,
+      allowGrouping: !this.isFeatureProWbsEnabled
     });
   }
 
@@ -291,7 +285,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
     });
 
   formatWbsField(defaultTreeName: string) {
-    return defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
+    return defaultTreeName === 'Work Breakdown' ? 'workBreakdown1' : defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
   }
 
   ngOnDestroy(): void {
