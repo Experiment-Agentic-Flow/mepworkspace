@@ -1376,7 +1376,7 @@
     "addTag": "Ajouter une étiquette",
     "deleteTag": "Supprimer une étiquette",
     "tagName": "Nom de l'étiquette",
-    "threename": {
+    "treeNames": {
       "Work Breakdown": "Subdivision",
       "WorkBreakdown2": "Système",
       "WorkBreakdown3": "Phase",

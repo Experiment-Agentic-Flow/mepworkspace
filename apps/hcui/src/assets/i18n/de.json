@@ -1376,7 +1376,7 @@
     "addTag": "Kennzeichen hinzufügen",
     "deleteTag": "Kennzeichen löschen",
     "tagName": "Kennzeichnen-Name",
-    "threename": {
+    "treeNames": {
       "Work Breakdown": "Gliederung",
       "WorkBreakdown2": "System",
       "WorkBreakdown3": "Phase",
