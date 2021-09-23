@@ -1,4 +1,4 @@
-import { TestBed, async, flush, fakeAsync } from '@angular/core/testing';
+import { TestBed, waitForAsync, flush, fakeAsync } from '@angular/core/testing';
 
 import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 

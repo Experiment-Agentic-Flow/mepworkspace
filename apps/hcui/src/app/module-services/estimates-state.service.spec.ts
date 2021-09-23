@@ -37,7 +37,8 @@ describe('EstimatesStateService', () => {
       },
       get industry$(){
         return EMPTY;
-      }
+      },
+      companySettings$: of()
     };
 
     const projectsFacadeStub: ProjectsFacade = <any>{

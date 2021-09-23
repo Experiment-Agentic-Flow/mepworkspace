@@ -93,7 +93,7 @@ export class EstimatesHelper {
         await this.CreateEstimatePage.SelectMeasurementUnitsRadioButton(estimate.MeasurementUnits);
         break;
     }
-
+    await browser.sleep(500);
     await this.CreateEstimatePage.ClickCreateButton();
     await browser.sleep(500);
   }

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { ContractPayloadModel, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access'
 import { SubaddgroupComponent } from './subaddgroup.component'
@@ -45,7 +45,7 @@ describe('SubaddgroupComponent', () => {
     langChanges$: of()
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [SubaddgroupComponent],
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule],

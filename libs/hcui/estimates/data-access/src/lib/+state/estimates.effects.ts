@@ -38,6 +38,9 @@ import {
   LaborUnitsChanged,
   RevertEditedEstimateLaborUnits,
   EstimatesAction,
+  DeleteAllEstimatesForProject,
+  DeleteAllEstimatesForProjectSuccess,
+  DeleteAllEstimatesForProjectError,
 } from './estimates.actions';
 
 @Injectable()
@@ -207,6 +210,22 @@ export class EstimatesEffects {
       return new EstimateDeleteError(error);
     },
   });
+
+  @Effect()
+  deleteAllEstimatesForProject$ = this.dataPersistence.fetch(EstimatesActionTypes.DeleteAllEstimatesForProject, {
+    run: (action: DeleteAllEstimatesForProject) => {
+      return this.estimateDataService.deleteAllEstimatesForProject(action.projectId).pipe(
+        mapTo(new DeleteAllEstimatesForProjectSuccess(action.projectId)));
+    },
+    onError: (action: DeleteAllEstimatesForProject, error) => {
+      console.error('Error', error);
+      
+      this.toastService.error(this.translocoService.translate('estimates.deleteEstimateError'));
+     
+      return new DeleteAllEstimatesForProjectError(error);
+    },
+  });
+
 
   @Effect()
   duplicateEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.DuplicateEstimate, {

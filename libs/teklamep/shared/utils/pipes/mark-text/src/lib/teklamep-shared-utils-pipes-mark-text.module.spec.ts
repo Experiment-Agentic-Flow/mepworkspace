@@ -2,11 +2,11 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { TeklamepSharedUtilsPipesMarkTextModule } from './teklamep-shared-utils-pipes-mark-text.module';
 
 describe('SharedUtilsPipesMarkTextModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [TeklamepSharedUtilsPipesMarkTextModule]
     }).compileComponents();

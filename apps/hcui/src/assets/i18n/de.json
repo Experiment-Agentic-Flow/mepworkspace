@@ -80,6 +80,8 @@
       "MetricScale": "Metrisch (Zentimeter, Meter)",
       "UsScale": "Imperial (Fuss, Zoll)"
     },
+    "mcaaLaborTranslationKey":"MCAA Arbeit",
+    "trimbleLaborTranslationKey":"Trimble Arbeit",
     "nameRequired": "Name ist erforderlich",
     "createEstimateButton": "Offerte erstellen",
     "saveEstimateButton": "Offerte speichern",
@@ -122,7 +124,8 @@
       "createdDate": "Erstellt am",
       "createdBy": "Erstellt von",
       "mechanical": "Gebäudetechnik",
-      "electrical": "Elektro"
+      "electrical": "Elektro",
+      "search": "Suchen"
     },
     "saveEstimateError": "Voranschlag konnte nicht gespeichert werden",
     "deleteEstimateError": "Offerte konnte nicht gelöscht werden"
@@ -867,7 +870,9 @@
       "quantity": "Menge",
       "quantityPlaceholder": "Menge eingeben",
       "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
-      "drawing": "Zeichnung"
+      "quantityZeroValidationMessage": "Die Menge kan niet 0 zijn",
+      "drawing": "Zeichnung",
+      "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
@@ -941,8 +946,11 @@
       "length": "Länge",
       "currentDrawing": "Aktuelle Zeichnung",
       "pan": "Schwenken",
+      "select": "[Select]",
       "zoomIn": "Vergrössern",
       "zoomOut": "Verkleinern",
+      "actualSize": "Tatsächliche Grösse",
+      "fitToWindow": "An das Fenster anpassen",
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen"
@@ -1373,6 +1381,7 @@
       "workBreakdownPlaceholder": "Filtern oder neue Kennzeichnung hinzufügen",
       "selectPlaceholder": "Wählen Sie ein Kennzeichen aus",
       "manageWorkBreakdownOption": "Gliederungen verwalten",
+      "manageWbsExtendedOption": "Kennzeichen hinzufügen oder löschen",
       "workBreakdownPlaceholderEditMode": "Wählen...",
       "Work Breakdown": "Gliederung",
       "WorkBreakdown2": "System",
@@ -1744,7 +1753,7 @@
     "subContractors": "Subunternehmer",
     "finalPricing": "Endgültige Preisgestaltung",
     "myContent": "Meine Kataloge",
-    "myDistributors": "[My Distributors]",
+    "myDistributors": "Meine Lieferanten",
     "contacts": "Kontakte",
     "sites": "Standorte",
     "attachments": "Anhänge",
