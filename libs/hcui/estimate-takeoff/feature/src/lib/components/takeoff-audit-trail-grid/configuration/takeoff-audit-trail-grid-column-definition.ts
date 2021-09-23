@@ -29,7 +29,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy{
         this.workBreakdownExtendedColumns = wbsTrees.map((tree) => {
           return createColumnOptions({
             dataField: this.formatWbsField(tree.name),
-            caption: tree.name,
+            caption: this.translocoService.translate('workBreakdownStructure.threename.' + tree.name),
           });
         });
       });

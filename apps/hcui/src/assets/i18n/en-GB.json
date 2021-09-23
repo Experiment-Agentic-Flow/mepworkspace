@@ -1376,17 +1376,19 @@
     "addTag": "Add Tag",
     "deleteTag": "Delete Tag",
     "tagName": "Tag Name",
+    "threename": {
+      "Work Breakdown": "Work Breakdown",
+      "WorkBreakdown2": "System",
+      "WorkBreakdown3": "Phase",
+      "WorkBreakdown4": "Area"
+    },
     "workBreakdownSelection": {
       "workBreakdownSection": "Work Breakdown",
       "workBreakdownPlaceholder": "Filter or add new tag",
       "selectPlaceholder": "Select a tag",
       "manageWorkBreakdownOption": "Manage Work Breakdowns",
       "manageWbsExtendedOption": "Add or Remove Tags",
-      "workBreakdownPlaceholderEditMode": "Select...",
-      "Work Breakdown": "Work Breakdown",
-      "WorkBreakdown2": "System",
-      "WorkBreakdown3": "Phase",
-      "WorkBreakdown4": "Area"
+      "workBreakdownPlaceholderEditMode": "Select..."
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Failed to create customer Work Breakdown repository",

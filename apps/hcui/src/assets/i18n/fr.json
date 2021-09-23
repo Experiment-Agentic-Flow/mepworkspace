@@ -1376,17 +1376,19 @@
     "addTag": "Ajouter une étiquette",
     "deleteTag": "Supprimer une étiquette",
     "tagName": "Nom de l'étiquette",
+    "threename": {
+      "Work Breakdown": "Subdivision",
+      "WorkBreakdown2": "Système",
+      "WorkBreakdown3": "Phase",
+      "WorkBreakdown4": "Zone"
+    },
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",
       "workBreakdownPlaceholder": "Filtrer ou ajouter un nouvelle étiquette",
       "selectPlaceholder": "Sélectionner une étiquette",
       "manageWorkBreakdownOption": "Gérer les groupes de subdivision",
       "manageWbsExtendedOption": "Ajouter ou supprimer des étiquettes",
-      "workBreakdownPlaceholderEditMode": "Sélectionner...",
-      "Work Breakdown": "Subdivision",
-      "WorkBreakdown2": "Système",
-      "WorkBreakdown3": "Phase",
-      "WorkBreakdown4": "Zone"
+      "workBreakdownPlaceholderEditMode": "Sélectionner..."
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Erreur lors de la création du répertoire de répartition du travail du client",
