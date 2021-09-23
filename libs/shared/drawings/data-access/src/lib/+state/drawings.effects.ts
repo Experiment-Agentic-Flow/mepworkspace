@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { DrawingsState } from './drawings.reducer';
-import { concatMap, skip, catchError, mergeMap, mapTo, map, switchMap, withLatestFrom, take } from 'rxjs/operators';
+import { concatMap, catchError, mergeMap, mapTo, map, switchMap, withLatestFrom, take } from 'rxjs/operators';
 import { combineLatest, of } from 'rxjs';
 import {
   LoadDrawings,
@@ -44,7 +44,12 @@ import {
   GetDrawingsWithAnnotationsError,
   DeleteDrawings,
   DeleteDrawingsSuccess,
-  DeleteDrawingsError
+  DeleteDrawingsError,
+  EditDrawingNameSuccess,
+  EditDrawingScaleSuccess,
+  EditDrawingOrderSuccess,
+  EditDrawingRotationSuccess,
+  EditDrawingStatusSuccess
 } from './drawings.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingsService } from '../services/drawings.service';
@@ -158,7 +163,7 @@ export class DrawingsEffects {
     ofType<EditDrawingName>(DrawingsActionTypes.EditDrawingName),
     concatMap((action) => {
       return this.drawingService.updateDrawingName(action.drawingId, action.newName).pipe(
-        skip(1),
+        mapTo(new EditDrawingNameSuccess()),
         catchError((err) => {
           this.toastService.error(this.translocoService.translate('drawings.editDrawingName') + action.newName);
           return of(new EditDrawingNameError(action.drawingId, action.oldName));
@@ -166,6 +171,7 @@ export class DrawingsEffects {
       );
     })
   );
+
   @Effect()
   getDrawingsWithAnnotations$ =  this.actions$.pipe(
     ofType<GetDrawingsWithAnnotations>(DrawingsActionTypes.GetDrawingsWithAnnotations),
@@ -188,7 +194,7 @@ export class DrawingsEffects {
     ofType<EditDrawingStatus>(DrawingsActionTypes.EditDrawingStatus),
     concatMap((action) => {
       return this.drawingService.updateDrawingStatus(action.drawingId, action.newStatus).pipe(
-        skip(1),
+        mapTo(new EditDrawingStatusSuccess()),
         catchError((err) => {
           this.toastService.error(this.translocoService.translate('drawingsFeature.newDrawingList.editDrawingStatusError') + action.newStatus);
           return of(new EditDrawingStatusError(action.drawingId, action.oldStatus));
@@ -202,7 +208,7 @@ export class DrawingsEffects {
     ofType<EditDrawingOrder>(DrawingsActionTypes.EditDrawingOrder),
     concatMap((action) => {
       return this.drawingService.updateDrawingOrder(action.id, action.newValue).pipe(
-        skip(1),
+        mapTo(new EditDrawingOrderSuccess()),
         catchError((err) => {
           this.toastService.error(this.translocoService.translate('drawings.editDrawingOrder'));
           return of(new EditDrawingOrderError(action.id, action.oldValue));
@@ -218,7 +224,7 @@ export class DrawingsEffects {
     concatMap(([action, enableNewDrwingList]) => {
       if (enableNewDrwingList) {
         return this.drawingService.updateDrawingFullScale(action.drawingId, action.newScale).pipe(
-          skip(1), // ignore the OK response but still return an error observable if necessary.
+          mapTo(new EditDrawingScaleSuccess()),
           catchError((err) => {
             this.toastService.error(this.translocoService.translate('drawings.editDrawingScale') + action.newScale.name);
             return of(new EditDrawingScaleError(action.drawingId, action.oldScaleId));
@@ -226,7 +232,7 @@ export class DrawingsEffects {
         );
       } else {
         return this.drawingService.updateDrawingScale(action.drawingId, action.newScale.id).pipe(
-          skip(1), // ignore the OK response but still return an error observable if necessary.
+          mapTo(new EditDrawingScaleSuccess()),
           catchError((err) => {
             this.toastService.error(this.translocoService.translate('drawings.editDrawingScale') + action.newScale.name);
             return of(new EditDrawingScaleError(action.drawingId, action.oldScaleId));
@@ -240,8 +246,8 @@ export class DrawingsEffects {
   editDrawingRotation$ = this.actions$.pipe(
     ofType<EditDrawingRotation>(DrawingsActionTypes.EditDrawingRotation),
     concatMap((action) => {
-      return this.drawingService.updateDrawingRotation(action.drawingId, action.newRotation).pipe(
-        skip(1), // ignore the OK response but still return an error observable if necessary.
+      return this.drawingService.updateDrawingRotation(action.drawingId, action.newRotation).pipe(        
+        mapTo(new EditDrawingRotationSuccess()),
         catchError((err) => {
           this.toastService.error(this.translocoService.translate('drawings.editDrawingRotation') + action.newRotation);
           return of(new EditDrawingRotationError(action.drawingId, action.oldRotation));
