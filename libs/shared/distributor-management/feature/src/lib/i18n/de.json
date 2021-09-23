@@ -1,6 +1,6 @@
 {
-  "addDistributor": "Lieferant hinzufügen",
   "myDistributors": "[My Distributors]",
+  "addDistributor": "Lieferant hinzufügen",
   "distributorsGrid" : {
     "distributorId": "Lieferant-ID",
     "distributorName": "Name des Lieferanten",

@@ -25,9 +25,7 @@ describe('DistributorsGridComponent', () => {
         },
       });
 
-      const router: Router = <any>{
-        navigate() {},
-      };
+      const routerStub = MockService(Router);
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule],
@@ -35,7 +33,7 @@ describe('DistributorsGridComponent', () => {
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: DistributorsGridConfig, useFactory: () => gridConfigStub },
-          { provide: Router, useFactory: () => router },
+          { provide: Router, useFactory: () => routerStub },
         ],
       }).compileComponents();
 
@@ -60,7 +58,7 @@ describe('DistributorsGridComponent', () => {
       expect(mepGrid.gridOptions.noDataText).toEqual('No data found.');
     });
   });
-
+  
   it('should navigate to add distributor page when the add distributor button is pressed', () => {
     const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
