@@ -28,7 +28,7 @@ import { FavoriteListsComponent } from './containers/favorite-lists/favorite-lis
 import { ItemManagerListComponent } from './components/item-list/item-list.component';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { NoItemsComponent } from './components/no-items/no-items.component';
-import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component';
 import { MyContentGuard } from './my-content.guard';
@@ -56,19 +56,17 @@ export const itemManagerRoutes: Routes = [
         path: 'favorites/:id',
         pathMatch: 'full',
         component: FavoriteItemsComponent,
-        canActivate: [FeatureFlagGuard, MepAuthenticateGuard],
+        canActivate: [MepAuthenticateGuard],
         data: {
-          featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: '', useDefaultRedirect: true },
           menuType: MenuType.Home,
         },
       },
       {
         path: 'favorites',
         component: FavoriteListsComponent,
-        canActivate: [FeatureFlagGuard, MepAuthenticateGuard],
+        canActivate: [MepAuthenticateGuard],
         data: {
           itemSelected: 'false',
-          featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: '', useDefaultRedirect: true },
           menuType: MenuType.Home,
         },
       },
