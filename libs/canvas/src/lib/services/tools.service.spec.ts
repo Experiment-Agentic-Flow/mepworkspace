@@ -218,6 +218,7 @@ describe('ToolsService', () => {
         toolsProvider.zoomIn,
         toolsProvider.zoomOut,
         toolsProvider.actualSize,
+        toolsProvider.fitToWindow,
       ]);
     });
   });

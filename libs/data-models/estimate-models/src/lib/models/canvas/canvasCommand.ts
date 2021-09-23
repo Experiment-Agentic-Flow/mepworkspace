@@ -84,6 +84,7 @@ export enum COMMAND {
   updateObjectText = 'updateObjectText',
   updateObjectTakeoff = 'updateObjectTakeoff',
   setActualSize = 'setActualSize',
+  fitToViewport = 'fitToViewport',
   setDrawingScale = 'setDrawingScale',
   setElevation = 'setElevation',
   deleteAnnotationById = 'deleteAnnotationById',
