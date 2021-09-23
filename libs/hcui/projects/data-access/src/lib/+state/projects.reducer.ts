@@ -82,10 +82,9 @@ export const reducer = createReducer(
     ...state,
     selectedProjectUsers: action.users
   })),
-  on(ProjectsActions.clearSelectedProjectData, (state) => ({
+  on(ProjectsActions.clearSelectedProjectUsers, (state) => ({
     ...state,
-    selectedProjectUsers: undefined,
-    selectedProjectId: undefined
+    selectedProjectUsers: undefined
   }))
 );
 

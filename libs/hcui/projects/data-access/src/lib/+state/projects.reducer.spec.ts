@@ -168,17 +168,15 @@ describe('Projects Reducer', () => {
     });
   });
 
-  describe('clearSelectedProjectData', () => {
-    it('should clear selected project id and users', () => {
+  describe('clearSelectedProjectUsers', () => {
+    it('should clear selected project users', () => {
       initialState.selectedProjectUsers = [];
-      initialState.selectedProjectId = 'qwerty';
 
       // Act
-      const action = ProjectsActions.clearSelectedProjectData();
+      const action = ProjectsActions.clearSelectedProjectUsers();
       const newState = projectsReducer(initialState, action);
 
       // Assert
-      expect(newState.selectedProjectId).toBeUndefined();
       expect(newState.selectedProjectUsers).toBeUndefined();
     });
   });

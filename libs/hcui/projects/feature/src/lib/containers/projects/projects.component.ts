@@ -198,6 +198,7 @@ export class ProjectsComponent implements OnInit {
 
   onCloseManageProjectPopup() {
     this.isManageProjectPopUpVisible = false;
+    this.projectsFacade.clearSelectedProjectUsers();
   }
 
   createProject() {
@@ -232,7 +233,8 @@ export class ProjectsComponent implements OnInit {
   clearSelectedItem() {
     this.mepGrid?.dxGrid?.instance?.deselectAll();
     this.selectedProject = undefined;
-    this.projectsFacade.clearSelectedProjectData();
+    this.projectsFacade.clearSelectedProjectUsers();
+    this.projectsFacade.selectProject(undefined);
     this.toolbarItemDisabled$.next(true);
   }
 

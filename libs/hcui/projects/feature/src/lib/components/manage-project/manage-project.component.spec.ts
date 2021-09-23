@@ -111,10 +111,19 @@ describe('ManageProjectComponent', () => {
   describe('setEditValues', () => {
     it('should set relevant form fields with projectData', () => {
       const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-      projectsFacadeStub.selectedProjectUsers$ = of([]);
+      projectsFacadeStub.selectedProjectUsers$ = of(<any>[{}]);
       fixture.detectChanges();
 
-      spyOn(component, 'getUsersForView');
+      const initFormValue = {
+        id: "",
+        projectName: "",
+        projectDescription: "",
+        startDate: "",
+        endDate: "",
+        projectUsers: []
+      }
+      component.projectForm.setValue(initFormValue);
+
       component.projectData = {
         id: 'testId',
         name: 'testName',
@@ -123,10 +132,16 @@ describe('ManageProjectComponent', () => {
         endDate: 'testEndDate'
       } as ProjectModel;
 
+      spyOn(component, 'getUsersForView').and.returnValue(<any>[{}]);
+
       component.setEditValues();
       fixture.detectChanges();
 
       expect(component.projectForm.value.id).toEqual('testId');
+      expect(component.projectForm.value.projectName).toEqual('testName');
+      expect(component.projectForm.value.projectDescription).toEqual('testDescription');
+      expect(component.projectForm.value.startDate).toEqual('testStartDate');
+      expect(component.projectForm.value.endDate).toEqual('testEndDate');
     });
 
     it('should use the connect project users to set selectedProjectUsers and projectUsers in the form data', () => {
@@ -139,8 +154,24 @@ describe('ManageProjectComponent', () => {
       projectsFacadeStub.selectedProjectUsers$ = of(expectedProjectUsers);
       fixture.detectChanges();
 
+      const initFormValue = {
+        id: "",
+        projectName: "",
+        projectDescription: "",
+        startDate: "",
+        endDate: "",
+        projectUsers: []
+      }
+      component.projectForm.setValue(initFormValue);
+
       const getSpy = spyOn(component, 'getUsersForView').and.returnValue(expectedEmails);
-      component.projectData = <any>{};
+      component.projectData = {
+        id: 'testId',
+        name: 'testName',
+        description: 'testDescription',
+        startDate: 'testStartDate',
+        endDate: 'testEndDate'
+      } as ProjectModel;
 
       component.setEditValues();
       fixture.detectChanges();
@@ -152,18 +183,34 @@ describe('ManageProjectComponent', () => {
 
     it('should use empty array if the connect project users value is falsy', () => {
       const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-      projectsFacadeStub.selectedProjectUsers$ = of(null);
+      projectsFacadeStub.selectedProjectUsers$ = of(undefined);
       fixture.detectChanges();
 
+      const initFormValue = {
+        id: "",
+        projectName: "",
+        projectDescription: "",
+        startDate: "",
+        endDate: "",
+        projectUsers: []
+      }
+      component.projectForm.setValue(initFormValue);
+
       const getSpy = spyOn(component, 'getUsersForView').and.returnValue([]);
-      component.projectData = <any>{};
+      component.projectData = {
+        id: 'testId',
+        name: 'testName',
+        description: 'testDescription',
+        startDate: 'testStartDate',
+        endDate: 'testEndDate'
+      } as ProjectModel;
 
       component.setEditValues();
       fixture.detectChanges();
 
       expect(getSpy).toHaveBeenCalledWith([]);
-      expect(component.selectedProjectUsers).toEqual([]);
-      expect(component.projectForm.value.projectUsers).toEqual([]);
+      expect(component.selectedProjectUsers.length).toBe(0);
+      expect(component.projectForm.value.projectUsers.length).toBe(0);
     });
   });
 
@@ -419,6 +466,7 @@ describe('ManageProjectComponent', () => {
     it('closePopup should emit and reset form', () => {
       component.projectForm = <any>{reset: function(){}};
       component.emailInput = <any>{reset(){}};
+      component.selectedProjectUsers = <any>['blah@aol.com'];
   
       spyOn(component.emailInput,'reset');
       spyOn(component.close, 'emit');
@@ -429,6 +477,7 @@ describe('ManageProjectComponent', () => {
       expect(component.close.emit).toHaveBeenCalled();
       expect(component.projectForm.reset).toHaveBeenCalled();
       expect(component.emailInput.reset).toHaveBeenCalled();
+      expect(component.selectedProjectUsers).toEqual([]);
     });
   });
 
