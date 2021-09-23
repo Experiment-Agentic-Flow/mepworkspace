@@ -1,5 +1,10 @@
-import { FabricExtensionsAnnotationCanvas, renderSettings } from '../extensions/fabric.extensions.annotation-canvas';
+import {
+  FabricExtensionsAnnotationCanvas,
+  PositionSettings,
+  renderSettings,
+} from '../extensions/fabric.extensions.annotation-canvas';
 import { fabric } from 'fabric';
+import { AnnotationCanvas } from 'fabric/fabric-impl';
 
 describe('ANNOTATION CANVAS', function () {
   beforeEach(() => {
@@ -63,7 +68,7 @@ describe('ANNOTATION CANVAS', function () {
   });
 
   let htmlCanvasElement: HTMLCanvasElement;
-  let canvas;
+  let canvas: AnnotationCanvas;
   beforeEach(function () {
     htmlCanvasElement = document.createElement('canvas');
     htmlCanvasElement.id = 'test-canvas-for-fabric';
@@ -166,7 +171,7 @@ describe('ANNOTATION CANVAS', function () {
 
       canvas.setCanvasPanZoom(100, 200, 0.5);
 
-      expect(canvas.setViewportTransform.calls.count()).toBe(1);
+      expect((canvas.setViewportTransform as jasmine.Spy).calls.count()).toBe(1);
       expect(canvas.setViewportTransform).toHaveBeenCalledWith([0.5, 0, 0, 0.5, 100, 200]);
     });
   });
@@ -202,36 +207,28 @@ describe('ANNOTATION CANVAS', function () {
     it('should set canvas.positionSettings', function () {
       delete canvas.positionSettings;
 
-      const requestSettings = {
-        width: 1,
-        height: 2,
+      const requestSettings: PositionSettings = {
         scale: 3,
         x: 4,
         y: 5,
-        xr: 6,
-        yr: 7,
       };
       canvas.setPosition(requestSettings);
 
       expect(canvas.positionSettings).not.toBe(requestSettings);
       expect(canvas.positionSettings).toEqual({
-        width: requestSettings.width,
-        height: requestSettings.height,
         scale: requestSettings.scale,
         x: requestSettings.x,
         y: requestSettings.y,
-        xr: requestSettings.xr,
-        xy: requestSettings.yr,
       });
     });
 
     it('should request update of pan zoom and renderAll cache', function () {
-      canvas.setPosition({});
-      expect(canvas.setCanvasPanZoom).toHaveBeenCalledBefore(canvas.requestRenderAll);
+      canvas.setPosition({} as PositionSettings);
+      expect(canvas.setCanvasPanZoom).toHaveBeenCalledBefore(canvas.requestRenderAll as jasmine.Spy);
     });
 
     it('should request rendering all', function () {
-      canvas.setPosition({});
+      canvas.setPosition({} as PositionSettings);
       expect(canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
@@ -249,7 +246,7 @@ describe('ANNOTATION CANVAS', function () {
       });
 
       it('should revert to using canvas.setPosition', function () {
-        const settings = { foo: 'bar' };
+        const settings = { scale: 1 } as PositionSettings;
 
         canvas.requestSetPosition(settings);
 
@@ -267,36 +264,28 @@ describe('ANNOTATION CANVAS', function () {
       it('should set canvas.positionSettings', function () {
         delete canvas.positionSettings;
 
-        const requestSettings = {
-          width: 1,
-          height: 2,
+        const requestSettings: PositionSettings = {
           scale: 3,
           x: 4,
           y: 5,
-          xr: 6,
-          yr: 7,
         };
         canvas.requestSetPosition(requestSettings);
 
         expect(canvas.positionSettings).not.toBe(requestSettings);
         expect(canvas.positionSettings).toEqual({
-          width: requestSettings.width,
-          height: requestSettings.height,
           scale: requestSettings.scale,
           x: requestSettings.x,
           y: requestSettings.y,
-          xr: requestSettings.xr,
-          xy: requestSettings.yr,
         });
       });
 
       it('should request update of pan zoom and renderAll cache', function () {
-        canvas.requestSetPosition({});
+        canvas.requestSetPosition({} as PositionSettings);
         expect(canvas.requestUpdatePanZoomAndRenderAllCache).toHaveBeenCalled();
       });
 
       it('should request rendering of allCache', function () {
-        canvas.requestSetPosition({});
+        canvas.requestSetPosition({} as PositionSettings);
         expect(canvas.requestRenderAllFromCache).toHaveBeenCalled();
       });
     });
@@ -312,13 +301,9 @@ describe('ANNOTATION CANVAS', function () {
       spyOn(canvas.contextContainer, 'putImageData');
 
       canvas.positionSettings = {
-        width: 1,
-        height: 2,
         scale: 3,
         x: 4,
         y: 5,
-        xr: 6,
-        yr: 7,
       };
     });
 
@@ -333,14 +318,14 @@ describe('ANNOTATION CANVAS', function () {
     });
 
     it('should build allCache if it is dirty', function () {
-      canvas.allCache = { dirty: true };
+      canvas.allCache = { dirty: true } as any;
       canvas.renderAllFromCache();
       expect(canvas.buildAllCache).toHaveBeenCalled();
     });
 
     it('should NOT build cache if it exists and it is NOT dirty', function () {
       canvas.buildAllCache();
-      canvas.buildAllCache.calls.reset();
+      (canvas.buildAllCache as jasmine.Spy).calls.reset();
 
       canvas.renderAllFromCache();
 
@@ -353,8 +338,10 @@ describe('ANNOTATION CANVAS', function () {
 
       canvas.renderAllFromCache();
 
-      expect(canvas.contextContainer.clearRect).toHaveBeenCalledBefore(canvas.contextContainer.putImageData);
-      expect(canvas.contextContainer.clearRect.calls.count()).toBe(1);
+      expect(canvas.contextContainer.clearRect).toHaveBeenCalledBefore(
+        canvas.contextContainer.putImageData as jasmine.Spy
+      );
+      expect((canvas.contextContainer.clearRect as jasmine.Spy).calls.count()).toBe(1);
       expect(canvas.contextContainer.clearRect).toHaveBeenCalledWith(
         0,
         0,
@@ -402,7 +389,7 @@ describe('ANNOTATION CANVAS', function () {
     });
 
     it('should build allCache if it does not exist', function () {
-      spyOn(canvas.contextContainer, 'getImageData').and.returnValue('test-imageData');
+      spyOn(canvas.contextContainer, 'getImageData').and.returnValue('test-imageData' as any);
       spyOn(canvas, 'getCanvasPanZoom').and.returnValue({
         zoomValue: 1,
         absolutePanX: 2,
@@ -414,7 +401,7 @@ describe('ANNOTATION CANVAS', function () {
 
       expect(canvas.allCache).toEqual({
         dirty: false,
-        imageData: 'test-imageData',
+        imageData: 'test-imageData' as any,
         scale: 1,
         x: 2,
         y: 3,
@@ -561,7 +548,7 @@ describe('ANNOTATION CANVAS', function () {
       });
 
       it('should set cache as dirty if it exists', function () {
-        canvas.allCache = { dirty: false };
+        canvas.allCache = { dirty: false } as any;
         spyTimeouts.flush();
         expect(canvas.allCache.dirty).toBe(true);
       });
@@ -578,13 +565,9 @@ describe('ANNOTATION CANVAS', function () {
           spyTimeouts.flush();
 
           canvas.positionSettings = {
-            width: 1,
-            height: 2,
             scale: 3,
             x: 4,
             y: 5,
-            xr: 6,
-            yr: 7,
           };
         });
 
@@ -602,7 +585,7 @@ describe('ANNOTATION CANVAS', function () {
 
           spyAnimFrames.flush();
 
-          expect(canvas.setCanvasPanZoom).toHaveBeenCalledBefore(canvas.renderAll);
+          expect(canvas.setCanvasPanZoom).toHaveBeenCalledBefore(canvas.renderAll as jasmine.Spy);
           expect(canvas.setCanvasPanZoom).toHaveBeenCalledWith(
             // canvas.positionSettings
             111,

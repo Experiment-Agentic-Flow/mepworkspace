@@ -23,6 +23,7 @@ import * as specLocalization from 'devextreme/localization';
 import { NewLayoutComponent } from './new-layout.component';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 
 @Component({ selector: 'mep-settings-menu', template: '' })
 class SettingsMenuStubComponent {
@@ -120,6 +121,12 @@ describe('NewLayoutComponent', () => {
       },
     };
 
+    const projectsFacadeStub: ProjectsFacade = <any>{
+      get selectedProject$() {
+        return of(<any>{ name: 'test project' });
+      },
+    };
+
     const appSettingsFacadeStub = {
       region$: EMPTY,
       get companySettings$() {
@@ -155,6 +162,7 @@ describe('NewLayoutComponent', () => {
         { provide: Store, useFactory: () => storeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: LoggerConfigService, useValue: {} },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
@@ -294,6 +302,24 @@ describe('NewLayoutComponent', () => {
   });
 
   it('should set the title to empty when menuType is not Estimates', () => {
+    fixture = TestBed.createComponent(NewLayoutComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    subject.menuType = MenuType.Home;
+    expect(subject.title).toEqual('');
+  });
+
+  it('should set the title to project name when menuType is Projects and there is a selected project', () => {
+    fixture = TestBed.createComponent(NewLayoutComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    subject.menuType = MenuType.Projects;
+    expect(subject.title).toEqual('test project');
+  });
+
+  it('should set the title to empty when menuType is Home and there is a selected project', () => {
     fixture = TestBed.createComponent(NewLayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();

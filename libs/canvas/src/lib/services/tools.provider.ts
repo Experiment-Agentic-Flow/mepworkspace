@@ -6,6 +6,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/data-models/estimate-models';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
@@ -90,13 +91,26 @@ export class ToolsProvider {
     return {
       id: 'canvasToolZoomActualSize',
       type: TOOL_TYPE.simple,
-      command: COMMAND.changeZoom,
-      category: TOOL_CATEGORY.modes,
+      command: COMMAND.setActualSize,
+      category: TOOL_CATEGORY.views,
       executeImmediately: true,
-      commandArgs: 0,
-      name: 'Actual Size',
-      tool: { step: null, scalePage: false, scaleFull: true },
+      name: this.translocoService.translate('takeoff.footer.actualSize'),
       cssIcon: 'ticons ticons-crop_original',
+      enabled: true,
+      active: false,
+      hotkey: null,
+    };
+  }
+
+  get fitToWindow() {
+    return {
+      id: 'canvasToolFitToWindow',
+      type: TOOL_TYPE.simple,
+      command: COMMAND.fitToViewport,
+      category: TOOL_CATEGORY.views,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.fitToWindow'),
+      svgIcon: this.assetPath('fitToWindow.svg'),
       enabled: true,
       active: false,
       hotkey: null,

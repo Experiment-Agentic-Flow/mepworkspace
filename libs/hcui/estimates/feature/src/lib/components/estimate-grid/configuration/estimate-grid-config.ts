@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createGridOptions, createToolbarOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateGridColumnDefinition } from './estimate-grid-column-definition';
 
 @Injectable({
@@ -7,11 +7,14 @@ import { EstimateGridColumnDefinition } from './estimate-grid-column-definition'
 })
 export class EstimateGridConfig {
   options: MEPGridOptions;
+
   constructor(private columnDefinitions: EstimateGridColumnDefinition) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
+      toolbarOptions: createToolbarOptions(),
     });
   }
+
   private getGridColumns() {
     return [
       this.columnDefinitions.name,

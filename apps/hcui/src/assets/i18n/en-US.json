@@ -80,6 +80,8 @@
       "MetricScale":"Metric (centimeters, meters)",
       "UsScale":"Imperial (feet, inches)"
     },
+    "mcaaLaborTranslationKey":"MCAA Labor",
+    "trimbleLaborTranslationKey":"Trimble Labor",
     "createEstimateButton": "Create estimate",
     "nameRequired": "Name is required",
     "saveEstimateButton": "Save estimate",
@@ -122,7 +124,8 @@
       "createdDate": "Created On",
       "createdBy": "Created By",
       "mechanical": "Mechanical",
-      "electrical": "Electrical"
+      "electrical": "Electrical",
+      "search": "Search"
     },
     "saveEstimateError": "Failed to save estimate",
     "deleteEstimateError": "Failed to delete estimate"
@@ -949,6 +952,8 @@
       "select": "Select",
       "zoomIn": "Zoom In",
       "zoomOut": "Zoom Out",
+      "actualSize": "Actual Size",
+      "fitToWindow": "Fit to Window",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right"
     },
@@ -1378,6 +1383,7 @@
       "workBreakdownPlaceholder": "Filter or add new tag",
       "selectPlaceholder": "Select a tag",
       "manageWorkBreakdownOption": "Manage Work Breakdowns",
+      "manageWbsExtendedOption": "Add or Remove Tags",
       "workBreakdownPlaceholderEditMode": "Select...",
       "Work Breakdown": "Work Breakdown",
       "WorkBreakdown2": "System",
