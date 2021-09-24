@@ -1,8 +1,8 @@
-import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { of } from 'rxjs/internal/observable/of';
 import { NewDrawingListComponent } from './new-drawing-list.component';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
 import { TranslocoModule, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -15,6 +15,7 @@ import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import * as dialog from 'devextreme/ui/dialog';
+import { DxFileUploaderModule } from 'devextreme-angular';
 
 describe('NewDrawingListComponent', () => {
   let component: NewDrawingListComponent;
@@ -73,13 +74,21 @@ describe('NewDrawingListComponent', () => {
 
   const stateServiceStub = {
     userId$: of(),
+    selectedEstimateId$: of(),
+    accessToken$: of(),
     updateAnnotationsScale() { },
-    updateEstimateItemsScale() { }
+    updateEstimateItemsScale() { },
+    clearSession() { }
+  };
+
+  const mockDrawingConfig = <any>{
+    drawingsConvertURI: 'test-url',
   };
 
   const scalesServiceStub = {
     scales$: of([]),
   };
+
   const mockGridOptions = {
     keyExpr: 'id',
     sorting: {
@@ -115,15 +124,14 @@ describe('NewDrawingListComponent', () => {
     onSelectionChanged: (e) => {}
   };
 
-
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, RouterTestingModule],
-      declarations: [NewDrawingListComponent, MockComponent(MEPGridComponent), DxPopupTestDoubleComponent],
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, RouterTestingModule, DxFileUploaderModule],
+      declarations: [NewDrawingListComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: NewDrawingListGridConfig, useFactory: () => scalesGridConfigMock },
+        { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: TranslocoService },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ScalesService, useFactory: () => scalesServiceStub },
@@ -132,7 +140,7 @@ describe('NewDrawingListComponent', () => {
       ]
     })
       .compileComponents();
-  });
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(NewDrawingListComponent);
@@ -310,6 +318,11 @@ describe('NewDrawingListComponent', () => {
 
       const fixture = TestBed.createComponent(NewDrawingListComponent);
       const component = fixture.componentInstance;
+
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimateId$ = of('estimate-id');
+      component.selectedEstimateId = null;
+
       component.ngOnInit();
       const emissions = [];
       component.drawings$.subscribe(v => emissions.push(v));
@@ -320,6 +333,7 @@ describe('NewDrawingListComponent', () => {
           { id: 'drawing-id-2', scaleId : scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true }
         ]
       ]);
+      expect(component.selectedEstimateId).toEqual('estimate-id');
     });
 
     it('should filter out non physical drawings', () => {
@@ -361,7 +375,6 @@ describe('NewDrawingListComponent', () => {
 
       expect(drawingsA === drawingsB).toBeTruthy();
     });
-
   });
 
   describe('onToolbarPreparing', () => {
@@ -623,6 +636,7 @@ describe('NewDrawingListComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowKeys: () => ['drawing-id-1'],
+            deselectAll: jasmine.createSpy('deselectAll')
           },
         },
       };
@@ -641,6 +655,7 @@ describe('NewDrawingListComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowKeys: () => ['drawing-id-1'],
+            deselectAll: jasmine.createSpy('deselectAll')
           },
         },
       };
@@ -660,6 +675,7 @@ describe('NewDrawingListComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowKeys: () => ['drawing-id-1'],
+            deselectAll: jasmine.createSpy('deselectAll')
           },
         },
       };
@@ -680,6 +696,7 @@ describe('NewDrawingListComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowKeys: () => ['drawing-id-1'],
+            deselectAll: jasmine.createSpy('deselectAll')
           },
         },
       };
@@ -728,6 +745,141 @@ describe('NewDrawingListComponent', () => {
           expect(component.isDialogVisible).toBe(value);
         })
     );
+  });
+  describe('uploadDrawings', () => {
+    it('uploadHeaders$ should return accessToken with Bearer', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const accessToken = 'testAccessToken';
+      stateService.accessToken$ = of(accessToken);
+
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const result = [];
+      component.uploadHeaders$.subscribe(uploadHeader => result.push(uploadHeader.Authorization));
+
+      expect(result[0]).toBe(`Bearer ${accessToken}`);
+    });
+
+    it('uploadUrl should return drawingsConvertURI', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const drawingsConvertURI = 'www.convert.com';
+      stateService.drawingsConvertURI = drawingsConvertURI;
+
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.uploadUrl).toBe(`${drawingsConvertURI}/convert`);
+    });
+
+    it('onUploaded should have the uploaded file and call convertDrawing to convert the file',() => {
+      const estimateId = 'estimate-1';
+      const userId = 'user-1';
+      const file = { name: 'filename.pdf' };
+      const request = { response: { convertId: 'convert Id' } };
+      const uploadedEventArgs = {
+        component: { _files: [], reset: jasmine.createSpy('reset') },
+        file: file,
+        request: request
+      };
+
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.selectedEstimateId$ = of(estimateId);
+      stateService.userId$ = of(userId);
+
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.convertDrawing = jasmine.createSpy('convertDrawing');
+
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onUploaded(<any>uploadedEventArgs);
+      expect(drawingsFacade.convertDrawing).toHaveBeenCalled();
+    });
+
+    it('should reset the upload event component after all files uploaded', () => {
+      const uploadCompletedFile1 = {
+        value: { id: 'uploadCompleteFile-1' },
+        $file: [{ parentNode: { hidden: false } }],
+        _isLoaded: true
+      };
+
+      const uploadCompletedFile2 = {
+        value: { id: 'uploadCompleteFile-2' },
+        $file: [{ parentNode: { hidden: false } }],
+        _isLoaded: true
+      };
+
+      const uploadedEventArgs = {
+        file: { id: 'uploadCompleteFile-1' },
+        component: {
+          _files: [uploadCompletedFile1, uploadCompletedFile2],
+          reset: jasmine.createSpy('reset')
+        }
+      };
+
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.convertDrawing = jasmine.createSpy('convertDrawing');
+
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onUploaded(<any>uploadedEventArgs);
+
+      expect(uploadedEventArgs.component.reset).toHaveBeenCalled();
+    });
+
+    it('should not reset the upload event component files when uploading in progress', () => {
+      const uploadCompletedFile = {
+        value: { id: 'uploadCompleteFile-1' },
+        $file: [{ parentNode: { hidden: false } }],
+        _isLoaded: true
+      };
+
+      const uploadInprogressFile = {
+        value: { id: 'uploadCompleteFile-2' },
+        $file: [{ parentNode: { hidden: false } }]
+      };
+
+      const uploadedEventArgs = {
+        file: { id: 'uploadCompleteFile-1' },
+        component: {
+          _files: [uploadCompletedFile, uploadInprogressFile],
+          reset: jasmine.createSpy('reset')
+        }
+      };
+
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.convertDrawing = jasmine.createSpy('convertDrawing');
+
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onUploaded(<any>uploadedEventArgs);
+
+      expect(uploadedEventArgs.component.reset).not.toHaveBeenCalled();
+    });
+
+    it('should call clearSession on onUploadError when http status is 401', () => {
+      const stateService = TestBed.inject(StateService);
+      const clearSessionSpy = spyOn(stateService, 'clearSession').and.callThrough();
+      component.onUploadError(<any>{ httpStatus: 401 });
+      fixture.detectChanges();
+      expect(clearSessionSpy).toHaveBeenCalled();
+    });
+
+    it('should NOT call clearSession on onUploadError when http status is NOT 401', () => {
+      const stateService = TestBed.inject(StateService);
+      const clearSessionSpy = spyOn(stateService, 'clearSession').and.callThrough();
+      component.onUploadError(<any>{ httpStatus: 200 });
+      fixture.detectChanges();
+      expect(clearSessionSpy).not.toHaveBeenCalled();
+    });
   });
 });
 

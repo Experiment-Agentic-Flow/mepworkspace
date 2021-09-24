@@ -1,7 +1,21 @@
-<div id ="drawings-container"
-   [mepSpinner] = "isBusy$ | async"
-   mepSpinnerSize="large">
-    <mep-grid id="newDrawingsListGrid" [gridOptions]="gridOptions"></mep-grid>
+<div id="drawings-container">
+  <dx-file-uploader
+    hidden
+    id="upload-drawing"
+    dialogTrigger="{{ '#' + uploadButtonId }}"
+    [uploadUrl]="uploadUrl"
+    multiple="true"
+    accept="*"
+    uploadMode="instantly"
+    uploadMethod="PUT"
+    [allowedFileExtensions]="['.pdf']"
+    [uploadHeaders]="uploadHeaders$ | async"
+    maxFileSize="524288000"
+    (onUploaded)="onUploaded($event)"
+    (onUploadError)="onUploadError($event)"
+  >
+  </dx-file-uploader>
+  <mep-grid id="newDrawingsListGrid" [gridOptions]="gridOptions"></mep-grid>
 </div>
 <dx-context-menu
   [dataSource]="scalesMenuData"

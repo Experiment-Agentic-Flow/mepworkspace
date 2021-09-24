@@ -69,7 +69,7 @@
 
 <div *dxTemplate="let action of 'createAction'" id="createContainer" #createContainer>
   <button
-    id="createButton"
+    id="{{ action.id ? action.id : 'createButton' }}"
     [disabled]="action.disableItem$ | async"
     class="btn btn-primary action-button"
     type="button"

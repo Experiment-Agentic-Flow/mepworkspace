@@ -25,7 +25,6 @@ describe('EstimateTakeoffComponent', () => {
     };
 
     const stateStub = <any>{
-      featureFavoriteListMgmt$: of(true),
       featureNewApplicationNavigation$: of(false),
       isSwissRegion$: of(false),
     };
@@ -71,24 +70,6 @@ describe('EstimateTakeoffComponent', () => {
     });
     expect(newNavigationValues.length).toBe(1);
     expect(newNavigationValues[0]).toEqual(true);
-  });
-
-  describe('showFavoritesTakeoff$', () => {
-    [
-      { hasFeature: true, expected: true },
-      { hasFeature: false, expected: false },
-    ].forEach(({ hasFeature, expected }) => {
-      it(`should be ${expected} when featureFavoriteListMgmt$ is ${hasFeature}`, () => {
-        const stateServiceStub = <StateService>TestBed.inject(StateService);
-        stateServiceStub.featureFavoriteListMgmt$ = of(hasFeature);
-
-        const fixture = TestBed.createComponent(EstimateTakeoffComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        component.showFavoritesTakeoff$.subscribe((val) => expect(val).toBe(expected));
-      });
-    });
   });
 
   describe('custom item side panel', () => {
