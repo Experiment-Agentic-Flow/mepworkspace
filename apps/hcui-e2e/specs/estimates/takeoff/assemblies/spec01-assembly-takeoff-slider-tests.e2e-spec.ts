@@ -104,7 +104,7 @@ describe('Full screen takeoff, Assembly takeoff slider tests', () => {
         })
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate();
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         })
     })
 })

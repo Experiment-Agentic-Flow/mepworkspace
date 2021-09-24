@@ -324,7 +324,7 @@ describe('Edit Estimate', () => {
 
     it('US customary units', async () => {
       const estimate = new Estimate(_estimate);
-      estimate.MeasurementUnits = CommonResources.Imperial;
+      estimate.MeasurementUnits = CommonResources.USCustomaryUnits;
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
   });
