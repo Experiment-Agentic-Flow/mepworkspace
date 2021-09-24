@@ -5,11 +5,13 @@ import { ThumbnailCellTemplateComponent } from './components/templates/thumbnail
 import { HasAnnotationsCellTemplateComponent } from './components/templates/has-annotations-cell-template/has-annotations-cell-template.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 @NgModule({
   imports: [
     CommonModule,
     DxTemplateModule,
+    SharedUiModule,
     TranslocoModule,
     TranslocoLocaleModule.init()
   ],

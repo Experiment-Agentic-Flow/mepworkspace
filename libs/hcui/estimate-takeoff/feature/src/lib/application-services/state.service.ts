@@ -15,7 +15,6 @@ export abstract class StateService {
   abstract isEUContent$: Observable<boolean>;
   abstract featureNewApplicationNavigation$: Observable<boolean>;
   abstract estimateIndustry$: Observable<DiscriminatorIndustry>;
-  abstract featureFavoriteListMgmt$: Observable<boolean>;
   abstract isSwissRegion$: Observable<boolean>;
   abstract featureLineItemAttachments$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
