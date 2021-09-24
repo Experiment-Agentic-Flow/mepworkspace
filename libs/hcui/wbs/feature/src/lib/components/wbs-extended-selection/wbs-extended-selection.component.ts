@@ -5,9 +5,9 @@ import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { take } from 'rxjs/operators';
-import { cloneDeep } from 'lodash';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
-import { WbsNode, WbsNodeTreeInfo, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { combineLatest } from 'rxjs';
 
 @Component({
   selector: 'mep-wbs-extended-selection',
@@ -29,11 +29,11 @@ export class WbsExtendedSelectionComponent implements OnInit {
   });
 
   dataSource: DataSource;
-  activeWbsNodes: WbsNode[];
-  selectedNodes: WbsNodeTreeInfo[] = [];
-  isDropDownOpened = false;
+  activeWbsNodesExtended: WbsNodeExtended[];
+  selectedNodesExtended: WbsNodeExtended[] = [];
   wbsTreeList: WorkBreakdownTree[];
   selectedNodesKeys: string[] = [];
+  isDropDownOpened = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -66,21 +66,34 @@ export class WbsExtendedSelectionComponent implements OnInit {
       },
       showAllText: '(' + this.translocoService.translate('allText') + ')',
     };
-
-    this.wbsStateService.estimateWbsTreeList$.pipe(take(1)).subscribe((wbsTreeList) => {
-      this.wbsTreeList = wbsTreeList;
-    });
   }
 
   updateDataSource() {
-    this.wbsFacade.customerWbsNodes$.pipe(take(1)).subscribe((customerWbsNodes) => {
-      this.activeWbsNodes = cloneDeep(customerWbsNodes);
-    });
+    combineLatest([this.wbsStateService.estimateWbsTreeList$, this.wbsFacade.customerWbsNodes$])
+      .pipe(take(1))
+      .subscribe(([wbsTreeList, customerWbsNodes]) => {
+        this.wbsTreeList = wbsTreeList;
+        this.activeWbsNodesExtended = customerWbsNodes.map((node) => {
+          const treeInfo = this.wbsTreeList.find((tree) => tree.id === node.treeId);
+
+          const nodeExtended: WbsNodeExtended = {
+            id: node.id,
+            nodeName: node.nodeName,
+            treeId: node.treeId,
+            forestId: node.forestId,
+            treeName: treeInfo?.name,
+            color: treeInfo?.color,
+            isSelected: false,
+          };
+
+          return nodeExtended;
+        });
+      });
 
     this.dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
-        data: [...this.activeWbsNodes],
+        data: [...this.activeWbsNodesExtended],
       }),
     });
     this.gridOptions.dataSource = this.dataSource;
@@ -96,64 +109,39 @@ export class WbsExtendedSelectionComponent implements OnInit {
 
   onRowClick = (event) => {
     if (event?.data && event?.rowType === 'data') {
-      const selectedWbsNode: WbsNode = event.data as WbsNode;
-      const treeInfo = this.wbsTreeList.find((tree) => tree.id === selectedWbsNode.treeId);
+      const selectedWbsNode: WbsNodeExtended = event.data as WbsNodeExtended;
 
-      selectedWbsNode.isSelected = !selectedWbsNode.isSelected;
+      //same node selection
+      const sameNodeSelectionIndex = this.selectedNodesExtended.findIndex(
+        (node: WbsNodeExtended) => node.treeId === selectedWbsNode.treeId && node.id === selectedWbsNode.id
+      );
+      //keep the same node selected and close the dropdown
+      if (sameNodeSelectionIndex > 0) {
+        this.isDropDownOpened = false;
+        return;
+      }
 
-      const selectedNode: WbsNodeTreeInfo = {
-        id: selectedWbsNode.id,
-        nodeName: selectedWbsNode.nodeName,
-        treeId: selectedWbsNode.treeId,
-        forestId: selectedWbsNode.forestId,
-        isSelected: selectedWbsNode.isSelected,
-        treeName: treeInfo?.name,
-        color: treeInfo?.color,
-      };
-
-      const nodeFromSameTree = this.selectedNodes.find((node: WbsNodeTreeInfo) => node.treeId === selectedNode.treeId);
-
+      //node selected in the same tree
+      const nodeFromSameTree = this.selectedNodesExtended.find(
+        (node: WbsNodeExtended) => node.treeId === selectedWbsNode.treeId
+      );
+      //uncheck node selected in the same tree
       if (nodeFromSameTree !== undefined) {
         nodeFromSameTree.isSelected = false;
-        const check = this.selectedNodes.indexOf(nodeFromSameTree);
-        this.selectedNodes.splice(check, 1);
+        const check = this.selectedNodesExtended.indexOf(nodeFromSameTree);
+        this.selectedNodesExtended.splice(check, 1);
       }
 
-      if (selectedNode.isSelected) {
-        this.selectedNodes.push(selectedNode);
-      }
+      //new node selection
+      selectedWbsNode.isSelected = true;
+      this.selectedNodesExtended.push(selectedWbsNode);
 
-      this.selectedNodes = this.selectedNodes.sort((a, b) =>
+      this.selectedNodesExtended = this.selectedNodesExtended.sort((a, b) =>
         a.treeName < b.treeName ? -1 : a.treeName > b.treeName ? 1 : 0
       );
+
+      this.selectedNodesKeys = this.selectedNodesExtended.map((element) => element.id);
     }
     this.isDropDownOpened = false;
   };
-
-  onManageWbsClicked() {
-    this.isDropDownOpened = false;
-    this.onManageWbsOptionClicked.emit();
-  }
-
-  // onRowClick = (event) => {
-  //   if (event?.data && event?.rowType === 'data') {
-  //     const selectedWbsNode: WbsNode = event.data as WbsNode;
-
-  //     selectedWbsNode.isSelected = !selectedWbsNode.isSelected;
-
-  //     const nodeFromSameTree = this.selectedNodes.find((node) => node.treeId === selectedWbsNode.treeId);
-
-  //     if (nodeFromSameTree !== undefined) {
-  //       nodeFromSameTree.isSelected = false;
-  //       const check = this.selectedNodes.indexOf(nodeFromSameTree);
-  //       this.selectedNodes.splice(check, 1);
-  //     }
-
-  //     if (selectedWbsNode.isSelected) {
-  //       this.selectedNodes.push(selectedWbsNode);
-  //     }
-  //     this.selectedNodesKeys = this.selectedNodes.map((element) => element.id);
-  //   }
-  //   this.isDropDownOpened = false;
-  // };
 }
