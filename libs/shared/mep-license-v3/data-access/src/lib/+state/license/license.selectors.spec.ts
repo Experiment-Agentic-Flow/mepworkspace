@@ -1,58 +1,38 @@
-import { LicenseEntity } from './license.models';
-import { State, licenseAdapter, initialState } from './license.reducer';
-import * as LicenseSelectors from './license.selectors';
+import { licenseQuery } from './license.selectors';
 
 describe('License Selectors', () => {
-  const ERROR_MSG = 'No Error Available';
-  const getLicenseId = (it) => it['id'];
-  const createLicenseEntity = (id: string, name = '') =>
-    ({
-      id,
-      name: name || `name-${id}`,
-    } as LicenseEntity);
-
-  let state;
+  let storeState;
 
   beforeEach(() => {
-    state = {
-      license: licenseAdapter.setAll(
-        [createLicenseEntity('PRODUCT-AAA'), createLicenseEntity('PRODUCT-BBB'), createLicenseEntity('PRODUCT-CCC')],
-        {
-          ...initialState,
-          selectedId: 'PRODUCT-BBB',
-          error: ERROR_MSG,
-          loaded: true,
-        }
-      ),
+    const ERROR_MSG = 'No Error Available';
+    storeState = {
+      license: {
+        loaded: true,
+        error: ERROR_MSG,
+        license: null,
+      },
     };
   });
 
-  describe('License Selectors', () => {
-    it('getAllLicense() should return the list of License', () => {
-      const results = LicenseSelectors.getAllLicense(state);
-      const selId = getLicenseId(results[1]);
+  describe('License Loaded', () => {
+    it("getLicenseLoaded() should return the curent 'loaded' status", () => {
+      storeState.license.loaded = false;
+      const expectedLoaded = false;
 
-      expect(results.length).toBe(3);
-      expect(selId).toBe('PRODUCT-BBB');
+      const result = licenseQuery.getLicenseLoaded(storeState);
+
+      expect(result).toEqual(expectedLoaded);
     });
+  });
 
-    it('getSelected() should return the selected Entity', () => {
-      const result = LicenseSelectors.getSelected(state);
-      const selId = getLicenseId(result);
+  describe('License Error', () => {
+    it("getLicenseError() should get the current 'error' state", () => {
+      storeState.license.error = 'Error text';
+      const expectedError = 'Error text';
 
-      expect(selId).toBe('PRODUCT-BBB');
-    });
+      const result = licenseQuery.getLicenseError(storeState);
 
-    it("getLicenseLoaded() should return the current 'loaded' status", () => {
-      const result = LicenseSelectors.getLicenseLoaded(state);
-
-      expect(result).toBe(true);
-    });
-
-    it("getLicenseError() should return the current 'error' state", () => {
-      const result = LicenseSelectors.getLicenseError(state);
-
-      expect(result).toBe(ERROR_MSG);
+      expect(result).toEqual(expectedError);
     });
   });
 });
