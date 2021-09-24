@@ -99,7 +99,6 @@ const getAllUoMs = createSelector(getDrawingsState, getLoadedUoMs, (state: Drawi
 
 const getSelectedDrawingIds = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedDrawingIds);
 
-
 // Conversion Serverless
 const getPendingConversions = createSelector(getDrawingsState, (state: DrawingsState) =>
   state.pendingConversions
@@ -135,5 +134,5 @@ export const drawingsQuery = {
 
   getSelectedDrawingIds,
   getAllCalibratedDrawingScales,
-  getDrawingsWithAnnotations
+  getDrawingsWithAnnotations,
 };

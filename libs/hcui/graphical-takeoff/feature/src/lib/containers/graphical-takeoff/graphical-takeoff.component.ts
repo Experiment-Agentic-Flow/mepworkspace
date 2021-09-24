@@ -78,7 +78,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedEstimateId = null;
   selectedObject = null;
   shouldDeselectCustomItemRow = new BehaviorSubject(false);
-  showFavoritesTakeoff$ = this.stateService.featureFavoriteListMgmt$;
   styles = null;
   summaryRouterLink = '/summary';
   systems;
@@ -296,7 +295,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.alive = false;
     this.toggleManageWbsSlider(false);
-    /* 
+    /*
         -- When you on mid of canvas changes and refresh page
         -- Current canvas change persist in the state because rehydrate
         -- To resolve that cancel annotation on destroy
