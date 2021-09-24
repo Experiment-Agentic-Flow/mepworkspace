@@ -7,6 +7,7 @@
       class="workBreakdownSelectionPro"
       valueExpr="id"
       displayExpr="nodeName"
+      [dataSource]="dataSource"
       [(opened)]="isDropDownOpened"
       #workBreakdownSelectionPro
       placeholder="{{ t('selectPlaceholder') }}"
@@ -21,12 +22,8 @@
       </div>
     </dx-drop-down-box>
   </div>
-  <div *ngIf="selectedNodes.length > 0" id="wbsselectedTagsView">
-    <mep-wbs-selected-tags-view [items]="selectedNodes">
+  <div *ngIf="selectedNodesExtended.length > 0" id="wbsselectedTagsView">
+    <mep-wbs-selected-tags-view [items]="selectedNodesExtended">
     </mep-wbs-selected-tags-view>
-  </div>
-  <div id="manageWbsButton" (click)="onManageWbsClicked()">
-    <i class="ticons ticons-solid_plus"></i>
-    Manage WorkBreakdowns
   </div>
 </div>
