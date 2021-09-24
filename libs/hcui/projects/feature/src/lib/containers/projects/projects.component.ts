@@ -7,14 +7,15 @@ import {
   createToolbarItem,
   defaultEditToolbarItem,
   MEPToolbarItem,
+  defaultLinkToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { ProjectModel, ProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { StateService } from '../../application-services/state.service';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
-import { filter } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 import { Router } from '@angular/router';
 
 @Component({
@@ -25,7 +26,7 @@ import { Router } from '@angular/router';
 export class ProjectsComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
-  alive = true;
+  unsubscribe = new Subject();
   gridOptions: MEPGridOptions;
   hasProjects = false;
   isManageProjectPopUpVisible: boolean;
@@ -36,6 +37,7 @@ export class ProjectsComponent implements OnInit {
   toolbarItems = [];
   toolbarItemDisabled$ = new BehaviorSubject(true);
   projectIdDeleting = null
+  hasEstimatesWithoutProjects = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -48,21 +50,25 @@ export class ProjectsComponent implements OnInit {
     this.configureGridOptions();
 
     this.isDataLoaded = true;
-    this.stateService.accountId$.subscribe((accountId) => {
-      this.projectsFacade.setCustomersConnectLicenseId(accountId);
-      this.projectsFacade.loadCustomerProjects(accountId);
-    });
+    // this.stateService.accountId$.subscribe((accountId) => {
+    //   this.projectsFacade.setCustomersConnectLicenseId(accountId);
+    //   this.projectsFacade.loadCustomerProjects(accountId);
+    // });
 
     this.setToolbarItems();
   }
 
   ngOnInit(): void {
-    this.projectsFacade.allUserProjects$.subscribe((projects) => {
-      this.gridOptions.dataSource = projects;
-      this.hasProjects = projects?.length > 0;
-      this.isDataLoaded = true;
-      this.clearSelectedItem();
-    });
+    combineLatest([this.projectsFacade.allUserProjects$, this.stateService.hasEstimatesWithoutAProject$]).pipe(
+      takeUntil(this.unsubscribe))
+      .subscribe(([projects,hasEstimatesWithoutAProject]) => {
+        this.hasEstimatesWithoutProjects = hasEstimatesWithoutAProject;
+        this.configureGridOptions();
+        this.gridOptions.dataSource = projects;
+        this.hasProjects = projects?.length > 0;
+        this.isDataLoaded = true;
+        this.clearSelectedItem();
+      });
 
     this.projectsFacade.projectStatus$
     .pipe(filter((status) => status === ProjectStatus.DeleteProjectFailed || status === ProjectStatus.DeleteProjectSuccess))
@@ -95,7 +101,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   ngOnDestroy() {
-    this.alive = false;
+    this.unsubscribe.next();
   }
 
   private configureGridOptions() {
@@ -112,6 +118,15 @@ export class ProjectsComponent implements OnInit {
     this.gridOptions.columnResizingMode = 'nextColumn';
     this.gridOptions.onRowDblClick = this.onRowDblClick;
     this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultLinkToolbarItem,
+        text: this.translocoService.translate('projects.estimatesWithoutProject'),
+        id: 'estimatesWithoutProjectsLink',
+        url: '/estimates/noproject',
+        location: 'after',
+        visible: this.hasEstimatesWithoutProjects,
+        disabled: !this.hasEstimatesWithoutProjects
+      },
       {
         ...defaultDeleteToolbarItem,
         disableItem$: this.toolbarItemDisabled$,

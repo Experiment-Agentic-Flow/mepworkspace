@@ -114,6 +114,11 @@ const getActionResultState = createSelector(getEstimatesState, (state) => state.
 
 const getEstimatesForProjectStatus = createSelector(getEstimatesState, (state) => state.estimatesForProjectStatus);
 
+const gethasEstimatesWithoutAProject = createSelector(getAllEstimates, (estimates) => {
+  const result = estimates.some((x) => !x.projectId);
+  return result;
+});
+
 export const estimatesQuery = {
   getLoaded,
   getError,
@@ -137,5 +142,6 @@ export const estimatesQuery = {
   getWbsTreeList,
   getSpinnerState,
   getActionResultState,
-  getEstimatesForProjectStatus
+  getEstimatesForProjectStatus,
+  gethasEstimatesWithoutAProject
 };

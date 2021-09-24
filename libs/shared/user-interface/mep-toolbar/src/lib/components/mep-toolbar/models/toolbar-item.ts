@@ -15,6 +15,7 @@ export interface MEPToolbarItem extends dxToolbarItem {
   templateCssClass?: string;
   items?: DropDownButtonItem[];
   id?: string;
+  url?: string;
 }
 
 export const defaultToolbarItem: MEPToolbarItem = {
@@ -67,4 +68,8 @@ export const defaultSecondaryButtonToolbarItem: MEPToolbarItem = createToolbarIt
 
 export const defaultDropDownButtonItem: MEPToolbarItem = createToolbarItem({
   template: 'dropDownButtonAction',
+});
+
+export const defaultLinkToolbarItem: MEPToolbarItem = createToolbarItem({
+  template: 'linkAction',
 });
