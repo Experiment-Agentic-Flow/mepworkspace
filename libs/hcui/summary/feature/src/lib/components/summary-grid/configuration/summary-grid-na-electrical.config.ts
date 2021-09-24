@@ -7,9 +7,7 @@ import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 /**
  * Wrapper class to inject the underlying grid view configuration
  **/
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class SummaryGridNaElectricalConfig {
   options: MEPGridOptions;
 
@@ -48,6 +46,7 @@ export class SummaryGridNaElectricalConfig {
       this.columnDefinitions.priceTotal,
       this.columnDefinitions.laborTotal,
       this.columnDefinitions.workBreakdown,
+      ...this.columnDefinitions.workBreakdownExtendedColumns,
     ];
   }
 }
