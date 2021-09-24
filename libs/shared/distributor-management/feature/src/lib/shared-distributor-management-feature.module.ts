@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DistributorManagementComponent } from './containers/distributor-management.component';
-import { DistributorsGridComponent } from './components/distributors-grid/distributors-grid.component';
+import { DxDataGridModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
@@ -9,6 +8,9 @@ import { Route, RouterModule } from '@angular/router';
 import { AddDistributorComponent } from './components/add-distributor/add-distributor.component';
 import { MenuType } from '@hcworkspace/data-models/estimate-models';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { DistributorManagementComponent } from './containers/distributor-management.component';
+import { DistributorsGridComponent } from './components/distributors-grid/distributors-grid.component';
+import { DistributorStatusCellTemplateComponent } from './components/distributors-grid/templates/distributor-status-cell-template.component';
 
 export const distributorsFeatureRoutes: Route[] = [
   {
@@ -37,8 +39,8 @@ export const distributorsFeatureRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, SharedUserInterfaceMepGridModule, TranslocoModule, RouterModule, SharedUiModule],
-  declarations: [DistributorManagementComponent, DistributorsGridComponent, AddDistributorComponent],
+  imports: [CommonModule, SharedUserInterfaceMepGridModule, TranslocoModule, DxDataGridModule, RouterModule, SharedUiModule],
+  declarations: [DistributorManagementComponent, DistributorsGridComponent, DistributorStatusCellTemplateComponent, AddDistributorComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

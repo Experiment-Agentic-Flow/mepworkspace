@@ -10,5 +10,10 @@
   },
   "addDistributors": {
     "searchCriteria": "Search Criteria"
+  },
+  "status": {
+    "submitted": "Submitted",
+    "approved": "Approved",
+    "rejected": "Rejected"
   }
 }

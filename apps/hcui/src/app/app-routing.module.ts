@@ -220,8 +220,7 @@ const appRoutes: Routes = [
     path: 'favorites',
     redirectTo: 'mycontent/favorites',
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
-    data: { featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: '', useDefaultRedirect: true } },
+    canActivate: [MepAuthenticateGuard, AccessGuard],
   },
   {
     path: 'estimate-setup',
