@@ -158,8 +158,8 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         .injector.get(TakeoffToolbarComponent);
     });
 
-    it('should show the favorites tab', () => {
-      expect(takeoffToolbarComponent.showFavoritesTakeoff).toBeTruthy();
+    it('should not show the favorites tab', () => {
+      expect(takeoffToolbarComponent.showFavoritesTakeoff).toBeFalsy();
     });
 
     it('should not show the audit trail tab', () => {
