@@ -36,7 +36,9 @@ export default class Utilities {
     object.hasControls = object.hasBorders = true;
     object.selectable = !Boolean(object.locked);
 
-    if (object.specialType === 'crossPoint' || object.specialType) object.selectable = false;
+    if (object.specialType) {
+      object.selectable = false;
+    }
 
     var selectStyle = StyleConstants.SELECT_STYLE.unlinked;
 
@@ -62,17 +64,17 @@ export default class Utilities {
       case 'amorphousVertex':
       case 'rect':
         if (
-          object.groupType !== 'connectedLine' &&
-          object.groupType !== 'dimensionLine' &&
-          object.groupType !== 'pointGroup' &&
-          object.groupType !== 'searchResults' &&
+          object.groupType !== AnnotationsConstants.GROUP_TYPE.connectedLine &&
+          object.groupType !== AnnotationsConstants.GROUP_TYPE.dimensionLine &&
+          object.groupType !== AnnotationsConstants.GROUP_TYPE.pointGroup &&
+          object.groupType !== AnnotationsConstants.GROUP_TYPE.searchResults &&
           object.groupType !== AnnotationsConstants.GROUP_TYPE.highlighterLine
         ) {
           object.hasControls = object.hasBorders = true;
           object.lockScalingX = false;
           object.lockScalingY = false;
         } else {
-          object.hasControls = object.hasBorders = false;
+          object.hasControls = false;
           object.lockRotation = true;
           object.lockScalingX = true;
           object.lockScalingY = true;
@@ -140,11 +142,7 @@ export default class Utilities {
       object.selectable = false;
     }
 
-    if (object.type === 'polygon') {
-      object.objectCaching = false;
-    }
-
-    if (object.type === 'circle' && object.groupType === 'arrow') {
+    if (object.type === 'circle' && object.groupType === AnnotationsConstants.GROUP_TYPE.arrow) {
       object.lockRotation = true;
       object.lockScalingX = true;
       object.lockScalingY = true;

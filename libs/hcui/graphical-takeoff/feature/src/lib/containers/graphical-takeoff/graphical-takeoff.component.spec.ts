@@ -197,7 +197,6 @@ describe('GraphicalTakeoffComponent', () => {
         selectedLineItem$: of(),
         userId$: of(),
         lastUsedNode$: EMPTY,
-        featureFavoriteListMgmt$: of(),
         isSwissRegion$: of(false),
         featureNewApplicationNavigation$: of(false),
 
@@ -309,7 +308,6 @@ describe('GraphicalTakeoffComponent', () => {
       const mockLicenseFacade = <any>{
         featureTakeoffListMgmt$: of(true),
         featureServerSideCalculations$: of(true),
-        featureFavoriteListMgmt$: of(true),
       };
 
       const activatedRouteStub: ActivatedRoute = <any>{
@@ -368,24 +366,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should create', () => {
       expect(component).toBeTruthy();
-    });
-
-    describe('showFavoritesTakeoff$', () => {
-      [
-        { hasFeature: true, expected: true },
-        { hasFeature: false, expected: false },
-      ].forEach(({ hasFeature, expected }) => {
-        it(`should be ${expected} when featureFavoriteListMgmt$ is ${hasFeature}`, () => {
-          const stateServiceStub = <StateService>TestBed.inject(StateService);
-          stateServiceStub.featureFavoriteListMgmt$ = of(hasFeature);
-
-          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-          const component = fixture.componentInstance;
-          fixture.detectChanges();
-
-          component.showFavoritesTakeoff$.subscribe((val) => expect(val).toBe(expected));
-        });
-      });
     });
 
     it('should set new application navigation observable based on new application feature from state service', (done: DoneFn) => {
