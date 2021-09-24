@@ -442,6 +442,12 @@
     "cxui-e2e": {
       "tags": [],
       "implicitDependencies": ["cxui"]
+    },
+    "shared-styles-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-styles-feature": {
+      "tags": ["scope:shared", "type:feature"]
     }
   }
 }
