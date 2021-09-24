@@ -218,11 +218,6 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   private updateDuplicateLineItem(estimateLineItem: EstimateLineItem) {
     estimateLineItem.id = Guid.create().toString();
     estimateLineItem.annotationGroupId = null;
-    estimateLineItem.labor = this.priceLabor.labor.labor;
-    estimateLineItem.unitPrice = this.priceLabor.price.price;
-    estimateLineItem.priceTotal = this.priceLabor.price.totalPrice;
-    estimateLineItem.laborTotal = this.priceLabor.labor.totalLabor;
-    estimateLineItem.priceLaborUnit = this.priceLabor.priceLaborUnit;
     const selectedNode: WbsNode = this.duplicateAuditTrailForm.value?.workBreakdown ?? {
       id: null,
       treeId: null,
