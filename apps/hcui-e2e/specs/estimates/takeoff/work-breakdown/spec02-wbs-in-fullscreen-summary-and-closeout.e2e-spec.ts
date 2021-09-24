@@ -79,7 +79,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await browser.sleep(1000);
             await new NavigationHelper().DirectlyTo(PagesResources.Estimates);
             await browser.sleep(3000);
-            await new EstimatesHelper().OpenEstimate();
+            await new EstimatesHelper().OpenEstimate(testEstimate.estimateName);
             await browser.sleep(2000);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.ItemLibray, CustomItemListsResources.CustomItemDescription1, SearchItemCH_WithWBS.Quantity, SearchItemCH_WithWBS.WorkBreakdown);
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);
@@ -153,7 +153,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new ManageWbsPage().clickManageWorkBreakdown();
             await new ManageWbsPage().deleteSelectedNodes([SwissWBSCustomItem1.WorkBreakdown, SwissWBSCustomItem2.WorkBreakdown]);
             await new ItemManagerHelper().DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
-            await new EstimatesHelper().DeleteEstimate();
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         });
     });
 
@@ -193,7 +193,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await browser.sleep(1000);
             await new NavigationHelper().DirectlyTo(PagesResources.Estimates);
             await browser.sleep(3000);
-            await new EstimatesHelper().OpenEstimate();
+            await new EstimatesHelper().OpenEstimate(testEstimate.estimateName);
             await browser.sleep(2000);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.ItemLibray, CustomItemListsResources.CustomItemDescription1, SearchItemUK_WithWBS.Quantity, SearchItemUK_WithWBS.WorkBreakdown);
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);
@@ -267,7 +267,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new ManageWbsPage().clickManageWorkBreakdown();
             await new ManageWbsPage().deleteSelectedNodes([UKWBSCustomItem1.WorkBreakdown, UKWBSCustomItem2.WorkBreakdown]);
             await new ItemManagerHelper().DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
-            await new EstimatesHelper().DeleteEstimate();
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         });
     });
 
@@ -311,7 +311,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await browser.sleep(1000);
             await new NavigationHelper().DirectlyTo(PagesResources.Estimates);
             await browser.sleep(3000);
-            await new EstimatesHelper().OpenEstimate();
+            await new EstimatesHelper().OpenEstimate(testEstimate.estimateName);
             await browser.sleep(2000);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.ItemLibray, CustomItemListsResources.CustomItemDescription1, SearchItemUSElectrical_WithWBS.Quantity, SearchItemUSElectrical_WithWBS.WorkBreakdown);
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);
@@ -387,7 +387,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new ManageWbsPage().clickManageWorkBreakdown();
             await new ManageWbsPage().deleteSelectedNodes([USWBSCustomItem1.WorkBreakdown, USWBSCustomItem2.WorkBreakdown]);
             await new ItemManagerHelper().DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
-            await new EstimatesHelper().DeleteEstimate();
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         });
     });
 
@@ -431,7 +431,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await browser.sleep(1000);
             await new NavigationHelper().DirectlyTo(PagesResources.Estimates);
             await browser.sleep(3000);
-            await new EstimatesHelper().OpenEstimate();
+            await new EstimatesHelper().OpenEstimate(testEstimate.estimateName);
             await browser.sleep(2000);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.ItemLibray, CustomItemListsResources.CustomItemDescription1, SearchItemUSMechanical_WithWBS.Quantity, SearchItemUSMechanical_WithWBS.WorkBreakdown);
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);
@@ -507,7 +507,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new ManageWbsPage().clickManageWorkBreakdown();
             await new ManageWbsPage().deleteSelectedNodes([USWBSCustomItem1.WorkBreakdown, USWBSCustomItem2.WorkBreakdown]);
             await new ItemManagerHelper().DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
-            await new EstimatesHelper().DeleteEstimate();
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         });
     });
 });
