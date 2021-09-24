@@ -124,6 +124,7 @@ describe('ProjectsComponent', () => {
     const stateServiceStub = <any>{
       accountId$: of("ACC_123456"),
       estimatesForProjectStatus$: of(ProjectStatus.Undefined),
+      userId$: of('asdf42'),
       deleteAllEstimatesForProject(projectId){},
       clearSelectedEstimate() {}
      }
@@ -136,7 +137,9 @@ describe('ProjectsComponent', () => {
      },
      projectStatus$: of(ProjectStatus.Undefined),
      deleteProject(){},
-     selectProject(){}
+     selectProject(){},
+     loadUsersForProject(){},
+     clearSelectedProjectUsers(){},
     }
 
     await TestBed.configureTestingModule({
@@ -413,6 +416,18 @@ describe('ProjectsComponent', () => {
     });
   });
 
+  describe('NgOnDestroy', () => {
+    it('should call next on unsubscribe to terminate subscriptions', () => {
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      const subSpy = spyOn(component.unsubscribe, 'next');
+
+      component.ngOnDestroy();
+
+      expect(subSpy).toHaveBeenCalled();
+    });
+  });
+
   describe('NgOninit', () => {
     it('should get the AccountId from the users license and the call setCustomersConnectLicenseId on the projects facade', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
@@ -433,6 +448,15 @@ describe('ProjectsComponent', () => {
 
       expect(projectsFacadeSpy).toHaveBeenCalledWith('ACC_123456');
     });
+
+    it('should get the current user\'s userId (uuid) from the users license', () => {
+      const fixture = TestBed.createComponent(ProjectsComponent);
+
+      fixture.detectChanges();
+
+      expect(component.currentUserId).toBe('asdf42');
+    });
+
 
     it('should set hasProjects to true if projects has a length greater than 0 and set isDataLoaded to true', () => {
       component.hasProjects = false;
@@ -578,9 +602,10 @@ describe('ProjectsComponent', () => {
 
 
   describe('clearSelectedItem', () => {
-    it('should deselect on the grid, reset values for selected project, and set toolbarItemDisabled to true', () => {
+    it('should deselect on the grid, clear selected project values, and set toolbarItemDisabled to true', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      const projectsFacadeSpy = spyOn(projectsFacade, 'selectProject');
+      const deselectProjSpy = spyOn(projectsFacade, 'selectProject');
+      const clearProjUsersSpy = spyOn(projectsFacade, 'clearSelectedProjectUsers');
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
@@ -597,7 +622,8 @@ describe('ProjectsComponent', () => {
       expect(component.toolbarItemDisabled$.value).toEqual(true);
       expect(gridSpy).toHaveBeenCalled();
       expect(component.selectedProject).toBeUndefined();
-      expect(projectsFacadeSpy).toHaveBeenCalledWith(undefined);
+      expect(deselectProjSpy).toHaveBeenCalledWith(undefined);
+      expect(clearProjUsersSpy).toHaveBeenCalled();
     });
   });
 
