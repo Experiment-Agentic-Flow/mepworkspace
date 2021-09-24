@@ -37,7 +37,8 @@ export class WorkBreakdownEditCellTemplateComponent extends BaseCellTemplateComp
       (nodeMetadata.nodeId = nodeEvent.id),
       (nodeMetadata.value = nodeEvent.nodeName),
       (nodeMetadata.forestId = nodeEvent.forestId),
-      (nodeMetadata.treeId = nodeEvent.treeId);
+      (nodeMetadata.treeId = nodeEvent.treeId),
+      (nodeMetadata.key = cellInfo.column.dataField);
     }
 
     cellInfo.setValue(nodeMetadata);

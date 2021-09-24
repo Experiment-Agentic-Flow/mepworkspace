@@ -323,6 +323,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const treeCategoryInfo: WorkBreakdownTree = this.estimateWbsTrees.find(
       (t) => t.name === this.getWbsTreeName(cell.column.dataField)
     );
+    //todo open Base estimate
     const activeCategoryNodes = this.wbsNodes.filter((n) => n.treeId === treeCategoryInfo.id);
 
     switch (cell.column.dataField) {
