@@ -47,14 +47,7 @@ export class ProjectsComponent implements OnInit {
     private router: Router,
     private confirmationDialog: ConfirmationDialog
   ) {
-    this.configureGridOptions();
-
     this.isDataLoaded = true;
-    // this.stateService.accountId$.subscribe((accountId) => {
-    //   this.projectsFacade.setCustomersConnectLicenseId(accountId);
-    //   this.projectsFacade.loadCustomerProjects(accountId);
-    // });
-
     this.setToolbarItems();
   }
 
@@ -71,7 +64,9 @@ export class ProjectsComponent implements OnInit {
       });
 
     this.projectsFacade.projectStatus$
-    .pipe(filter((status) => status === ProjectStatus.DeleteProjectFailed || status === ProjectStatus.DeleteProjectSuccess))
+    .pipe(
+      filter((status) => status === ProjectStatus.DeleteProjectFailed || status === ProjectStatus.DeleteProjectSuccess),
+      takeUntil(this.unsubscribe))      
     .subscribe((status) => {
       if (status === ProjectStatus.DeleteProjectSuccess){
         //delete all estimates associated with the project
@@ -91,7 +86,8 @@ export class ProjectsComponent implements OnInit {
     });
 
     this.stateService.estimatesForProjectStatus$
-      .pipe(filter((status) => status && (status ===  ProjectStatus.DeleteAllEstimatesForProjectSuccess || status === ProjectStatus.DeleteAllEstimatesForProjectFailed)))
+      .pipe(filter((status) => status && (status ===  ProjectStatus.DeleteAllEstimatesForProjectSuccess || status === ProjectStatus.DeleteAllEstimatesForProjectFailed)),
+      takeUntil(this.unsubscribe))      
       .subscribe(_ => {
         this.isDataLoaded = true;
         this.projectIdDeleting = null;
