@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDropDownBoxComponent, DxDropDownBoxModule } from 'devextreme-angular';
 import { EMPTY, of } from 'rxjs';
@@ -47,21 +47,6 @@ describe('WbsExtendedSelectionComponent', () => {
   it('should create', () => {
     fixture.detectChanges();
     expect(component).toBeTruthy();
-  });
-
-  describe('onManageWbsClicked', () => {
-    it('should emit onManageWbsOptionClicked', () => {
-      fixture.detectChanges();
-      spyOn(component.onManageWbsOptionClicked, 'emit');
-      component.onManageWbsClicked();
-      expect(component.onManageWbsOptionClicked.emit).toHaveBeenCalledWith();
-    });
-
-    it('should close the dropdown', () => {
-      fixture.detectChanges();
-      component.onManageWbsClicked();
-      expect(component.isDropDownOpened).toEqual(false);
-    });
   });
 
   describe('set grid configuration', () => {
@@ -113,19 +98,6 @@ describe('WbsExtendedSelectionComponent', () => {
 
     expect(contentElement.style.padding).toEqual('0');
     expect(contentElement.parentElement.style.padding).toEqual(0);
-  });
-
-  it('should close the dropdown on "Add or Remove Tags" click', () => {
-    const onManageWbsClickedSpy = spyOn(component, 'onManageWbsClicked').and.callThrough();
-    fixture.detectChanges();
-    const selectedElement = fixture.debugElement.query(By.css('#manageWbsButton')).nativeElement;
-
-    expect(selectedElement).toBeDefined();
-
-    selectedElement.click();
-
-    expect(component.isDropDownOpened).toEqual(false);
-    expect(onManageWbsClickedSpy).toHaveBeenCalledTimes(1);
   });
 
   it('onDropDownBoxOpened() should open the dropdown', () => {
