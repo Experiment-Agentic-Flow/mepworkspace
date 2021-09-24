@@ -16,7 +16,6 @@ export class ItemManagerStateService extends StateService {
   alive = true;
   userId$: Observable<string>;
   favoriteItemsContentProviders$: Observable<ContentProvider[]>;
-  featureFavoriteListMgmt$: Observable<boolean>;
   companySettings$: Observable<CompanySettings>;
   importFavourites$: Observable<boolean>;
   featureNewApplicationNavigation$: Observable<boolean>;
@@ -31,7 +30,6 @@ export class ItemManagerStateService extends StateService {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
     this.favoriteItemsContentProviders$ = this.contentProviderFactory.favoriteItemsContentProviders$;
-    this.featureFavoriteListMgmt$ = this.licenseFacade.featureFavoriteListMgmt$;
     this.companySettings$ = this.applicationSettingsFacade.companySettings$;
     this.importFavourites$ = featureFlagData$.pipe(map((data) => data.TruEst_ImportFavourites));
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
