@@ -57,7 +57,7 @@ import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-mode
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
 import { DistributorManagementComponent } from '@hcworkspace/shared/distributor-management/feature';
-import { EstimatesProjectGuard } from 'libs/hcui/estimates/feature/src/lib/services/estimates-project.guard';
+import { EstimatesProjectGuard } from '@hcworkspace/hcui/estimates/feature'
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
