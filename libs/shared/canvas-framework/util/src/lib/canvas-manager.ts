@@ -39,7 +39,7 @@ import PointGroupTool from './tools/point-group';
 import PolygonTool from './tools/polygon';
 import HighlighterLineTool from './tools/highlighter-line';
 import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { fabric } from 'fabric';
@@ -657,6 +657,7 @@ export class CanvasManager {
   changeTool(command: CanvasCommand) {
     const tool = command.tool;
     this.changeMode({ name: Constants.MODES.select });
+
     if (tool.style) {
       this.changeToolProperties(tool.style);
     }
@@ -665,15 +666,27 @@ export class CanvasManager {
       this.cancelRun(true);
     }
 
-    const shouldEnableForegroundCanvas = command.command === COMMAND.drawAnnotation;
+    if (command.state) {
+      this.cancelRun(false);
+      ActiveTool.setDefaultTool();
 
-    CallbackHandler.invokeToggleForegroundCanvasCallback(shouldEnableForegroundCanvas);
+      CallbackHandler.invokeToggleForegroundCanvasCallback(false);
+    } else {
+      ActiveTool.setTool({ ...tool });
 
-    ActiveTool.setTool({ ...tool });
-    if (tool.name === 'connectedLine' || tool.name === 'pointGroup' || tool.name === 'linkedView') {
+      const shouldEnableForegroundCanvas = command.command === COMMAND.drawAnnotation;
+
+      CallbackHandler.invokeToggleForegroundCanvasCallback(shouldEnableForegroundCanvas);
+    }
+
+    if (
+      ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.connectedLine ||
+      ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroup ||
+      ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.linkedView
+    ) {
       ActiveRun.inProgress = true;
     }
-    if (tool !== '') {
+    if (ActiveTool.tool.name !== '') {
       ActiveCanvas.canvas.isDrawingMode = false;
       Utilities.setCursors(Constants.CURSORS.activeTool, Constants.CURSORS.activeTool);
       ActiveRun.inProgress = true;
@@ -688,7 +701,7 @@ export class CanvasManager {
       ActiveCanvas.canvas.fire(Constants.EVENTS.startRun, { tool: tool });
     }
 
-    this.activeCanvasService.setActiveTool(tool.name);
+    this.activeCanvasService.setActiveTool(ActiveTool.tool.name);
   }
 
   changeMode(mode: any) {

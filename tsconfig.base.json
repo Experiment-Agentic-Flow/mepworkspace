@@ -155,6 +155,9 @@
       "@hcworkspace/shared/distributor-management/feature": ["libs/shared/distributor-management/feature/src/index.ts"],
       "@hcworkspace/teklamep/shared/content-service": ["libs/teklamep/shared/content-service/src/index.ts"],
       "@hcworkspace/hcui/adminpicklist": ["libs/hcui/adminpicklist/src/index.ts"],
+      "@hcworkspace/shared/distributor-management/data-access": [
+        "libs/shared/distributor-management/data-access/src/index.ts"
+      ],
       "@hcworkspace/hcui/wbs/ui": ["libs/hcui/wbs/ui/src/index.ts"]
     }
   },

@@ -21,6 +21,7 @@ import {
   ClearSelectedDrawingIds,
   EditDrawingStatus,
   GetDrawingsWithAnnotations,
+  DeleteDrawings,
 } from './drawings.actions';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
@@ -76,7 +77,6 @@ export class DrawingsFacade {
   );
 
   selectedDrawingIds$ = this.store.select(drawingsQuery.getSelectedDrawingIds);
-
   // Conversion Serverless
   pendingConversions$ = this.store.select(drawingsQuery.getPendingConversions);
   conversionResults$ = this.store.select(drawingsQuery.getConversionResults);
@@ -104,6 +104,10 @@ export class DrawingsFacade {
 
   deleteDrawing(drawingId: string) {
     this.store.dispatch(new DeleteDrawing(drawingId));
+  }
+
+  deleteDrawings(drawingIds: string[]) {
+    this.store.dispatch(new DeleteDrawings(drawingIds));
   }
 
   editDrawingName(drawingId: string, newName: string, oldName: string) {

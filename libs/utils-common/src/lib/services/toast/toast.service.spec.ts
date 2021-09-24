@@ -109,6 +109,19 @@ describe('ToastService', () => {
     expect(window.console.warn).toHaveBeenCalled();
 
   }));
+
+  describe('multiLineToastTemplate()', ()=>{
+    it('should generate HTML for a multi-line toast message using the provided array of strings', () => {
+      const service = TestBed.inject(ToastService);
+      service.messageOptions = <any>{
+        messageArray: ['Error Number 1', 'Error Number 2']
+      }
+
+      const result = service.multiLineToastTemplate();
+
+      const expected = '<span>Error Number 1</span><br><span>Error Number 2</span>';
+
+      expect(result.innerHTML).toEqual(expected);
+    });
+  });
 });
-
-
