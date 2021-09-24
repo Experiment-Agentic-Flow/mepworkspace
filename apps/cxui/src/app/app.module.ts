@@ -24,6 +24,8 @@ import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 @NgModule({
   declarations: [AppComponent],
@@ -41,6 +43,8 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
     SharedMepLicenseV3FeatureModule,
     SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
+    TranslocoModule,
+    TranslocoLocaleModule.init(),
   ],
   providers: [
     {

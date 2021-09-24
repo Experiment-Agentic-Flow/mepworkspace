@@ -6,7 +6,6 @@ import * as fromOrchestration from './orchestration.reducer';
 
 @Injectable()
 export class OrchestrationFacade {
-
   constructor(private store: Store<fromOrchestration.OrchestrationPartialState>) {}
 
   dispatch(action: Action) {
