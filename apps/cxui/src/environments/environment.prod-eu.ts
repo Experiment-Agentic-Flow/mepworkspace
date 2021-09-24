@@ -11,7 +11,7 @@ export const environment: IEnvironment = {
   authorizationURI: '',
   productId: '',
   logoutUrl: '',
-  licenseURI: ''
+  licenseURI: '',
   loggerURI: '',
   showToasts: true,
 };
