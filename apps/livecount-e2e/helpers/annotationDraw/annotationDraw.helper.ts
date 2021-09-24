@@ -15,7 +15,6 @@ export class AnnotationDrawHelper {
     switch (drawType) {
       case 'click':
         await this.AnnotationHelper.moveMouseToXYCoordsLeftClick(xArray, yArray);
-        //await this.AnnotationHelper.endRun();
         break;
       case 'clickAndDrag':
         await this.AnnotationHelper.clickAndDragMouseFromOneLocationToAnother(
