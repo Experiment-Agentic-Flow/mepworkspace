@@ -19,7 +19,6 @@
       [showNextButton]="!(isNewApplicationNavigationEnabled$ | async)"
       [nextButtonText]="t('nextSummary')"
       [nextButtonRouterLink]="summaryRouterLink"
-      [showFavoritesTakeoff]="showFavoritesTakeoff$ | async"
       (searchClicked)="onTakeOffToolbarSearch()"
       (favoritesTakeoffClicked)="onTakeOffToolbarFavoritesTakeoff()"
       (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
