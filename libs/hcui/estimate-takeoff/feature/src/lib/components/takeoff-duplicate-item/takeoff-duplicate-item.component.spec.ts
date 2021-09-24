@@ -660,7 +660,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(component.showBusy).toBeFalsy();
     });
 
-    it('should update the id,AnnotationGroup and Price of duplicating item before duplicating', () => {
+    it('should update the id,AnnotationGroup of duplicating object before duplicating', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       component.duplicateItem = <any>{
         itemDescription: 'description',
@@ -681,33 +681,14 @@ describe('TakeoffDuplicateItemComponent', () => {
       estimateLineItemService.duplicateEstimateLineItem = jasmine
         .createSpy('duplicateEstimateLineItem')
         .and.returnValue(of({}));
-      Guid.create = jasmine.createSpy('create').and.returnValue('1');
-      component.priceLabor = {
-        price: {
-          price: 10,
-          totalPrice: 50,
-        },
-        labor: {
-          labor: 2,
-          totalLabor: 10,
-        },
-        quantity: 5,
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: 1,
-      } as any;
+      Guid.create = jasmine.createSpy('create').and.returnValue('new id');
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
 
       expect(estimateLineItemService.duplicateEstimateLineItem).toHaveBeenCalledWith(
         jasmine.objectContaining({
           annotationGroupId: null,
-          id: '1',
-          labor: 2,
-          unitPrice: 10,
-          laborTotal: 10,
-          priceTotal: 50,
-          priceLaborUnit: 1,
-          priceLaborUnitDisplayValue: 1,
+          id: 'new id',
         })
       );
     });
@@ -733,7 +714,6 @@ describe('TakeoffDuplicateItemComponent', () => {
       estimateLineItemService.duplicateEstimateLineItem = jasmine
         .createSpy('duplicateEstimateLineItem')
         .and.returnValue(of({}));
-      component.showBusy = true;
       component.duplicateAuditTrailForm.controls['workBreakdown'].setValue({
         id: '1',
         treeId: '2',
