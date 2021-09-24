@@ -1,0 +1,11 @@
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { STYLES_FEATURE_KEY, StylesState, StylesPartialState } from './styles.reducer';
+
+const getStylesState = createFeatureSelector<StylesPartialState, StylesState>(STYLES_FEATURE_KEY);
+const getStyles = createSelector(getStylesState, (state: StylesState) => state.styles);
+const isStylesLoaded = createSelector(getStylesState, (state: StylesState) => state.stylesLoaded);
+
+export const stylesQuery = {
+    getStyles,
+    isStylesLoaded
+};
