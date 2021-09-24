@@ -14,7 +14,8 @@ export class HttpInterceptService implements HttpInterceptor {
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private logsFacade: LogsFacade,
   ) {
     this.mepAuthenticateFacade.token$.pipe().subscribe((data) => {
       this.token = data;
@@ -43,7 +44,7 @@ export class HttpInterceptService implements HttpInterceptor {
       catchError((err) => {
         if (!(err instanceof HttpErrorResponse && err.status === 401)) {
           if (!request.headers || !request.headers.has('No-Toast-On-Error')) {
-            //this.logsFacade.saveLog(err.message, 'error');
+            this.logsFacade.saveLog(err.message, 'error');
           }
         }
         return throwError(err);
