@@ -1,10 +1,11 @@
 import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { FileUploadComponent } from '@hcworkspace/shared/drawings/feature';
 import { of } from 'rxjs/internal/observable/of';
 import { NewDrawingListComponent } from './new-drawing-list.component';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
-import { TranslocoModule, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -15,7 +16,6 @@ import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import * as dialog from 'devextreme/ui/dialog';
-import { DxFileUploaderModule } from 'devextreme-angular';
 
 describe('NewDrawingListComponent', () => {
   let component: NewDrawingListComponent;
@@ -126,8 +126,8 @@ describe('NewDrawingListComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, RouterTestingModule, DxFileUploaderModule],
-      declarations: [NewDrawingListComponent, MockComponent(MEPGridComponent)],
+      imports: [TranslocoTestingModule, RouterTestingModule],
+      declarations: [NewDrawingListComponent, MockComponent(MEPGridComponent), MockComponent(FileUploadComponent), DxPopupTestDoubleComponent],
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: NewDrawingListGridConfig, useFactory: () => scalesGridConfigMock },
