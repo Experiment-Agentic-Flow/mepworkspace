@@ -152,7 +152,8 @@
     "inviteOthersToProject": "Invitez d'autres personnes dans ce projet",
     "addPeopleByEmail": "Ajoutez des adresses mail",
     "invalidEmailValidationError": "Une ou plusieurs adresses mail ne sont pas valides",
-    "failedToInvitePeopleToProject": "Erreur lors de l'invitation de personnes dans le projet: "
+    "failedToInvitePeopleToProject": "Erreur lors de l'invitation de personnes dans le projet: ",
+    "estimatesWithoutProject": "Offres sans projet"
   },
   "menu": {
     "drawings": "Dessins",

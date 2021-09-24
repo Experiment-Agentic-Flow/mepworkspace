@@ -18,6 +18,10 @@ export class EstimatesProjectGuard implements CanActivate {
       switchMap((allProjects) => {
         const projectId = next.params?.projectId;
 
+        if (projectId === "noproject"){
+          return of(true);
+        }
+
         // Cannot access projects if user hasn't loaded projects
         if (!allProjects) {
           return this.buildTree('projects');

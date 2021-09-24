@@ -8,9 +8,10 @@ import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectsFeatureStateService extends StateService {
- 
+
   accountId$: Observable<string>;
-  estimatesForProjectStatus$: Observable<ProjectStatus>
+  estimatesForProjectStatus$: Observable<ProjectStatus>;
+  hasEstimatesWithoutAProject$: Observable<boolean>;
 
   constructor(    
     private licenseFacade: LicenseFacade,
@@ -24,7 +25,8 @@ export class ProjectsFeatureStateService extends StateService {
       })
     );
 
-    this.estimatesForProjectStatus$ = this.estimateFacade.estimatesForProjectStatus$
+    this.estimatesForProjectStatus$ = this.estimateFacade.estimatesForProjectStatus$;
+    this.hasEstimatesWithoutAProject$ = this.estimateFacade.hasEstimatesWithoutAProject$;
   }
   
   deleteAllEstimatesForProject(projectId: string) {
