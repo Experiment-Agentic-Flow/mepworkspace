@@ -46,7 +46,7 @@ export class DistributorsGridComponent implements OnInit {
     options.toolbarOptions.items = [
       {
         ...defaultPrimaryButtonToolbarItem,
-        text: this.translocoService.translateObject('distributorsManagement.addDistributor'),
+        text: this.translocoService.translateObject('distributorManagement.addDistributor'),
         id: 'addDistributor',
         itemClicked: (e) => {
           this.router.navigate(['mydistributors/add']);
