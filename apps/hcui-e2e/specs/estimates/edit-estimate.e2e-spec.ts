@@ -113,12 +113,11 @@ describe('Edit Estimate', () => {
     it('Exceeds max length', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.OneHundredAndOneCharacters;
-      await _estimatesHelper.EditEstimateTest(
-        estimate,
-        ResultType.ExceedsMaxLength,
-        EstimatesResources.EstimateName,
-        '100'
-      );
+      try {
+      await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters, EstimatesResources.EstimateName);
+      } finally{
+        await _estimatesHelper.ResetEstimate(estimate, _estimate);
+      }      
     });
 
     it('Duplicate', async () => {
@@ -127,7 +126,7 @@ describe('Edit Estimate', () => {
       await _estimatesHelper.CreateSubsequentEstimate(estimate);
       try {
         await _navigationHelper.EditEstimate(_estimate.EstimateName);
-        await _estimatesHelper.EditEstimateTest(estimate, ResultType.DuplicateValue, EstimatesResources.EstimateName);
+        await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters, EstimatesResources.EstimateName);
       } finally {
         await _estimatesHelper.DeleteEstimate();
       }
@@ -138,7 +137,7 @@ describe('Edit Estimate', () => {
     it('Empty string', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateId = '';
-      await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
+      await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters, EstimatesResources.EstimateId);
     });
 
     it('Special characters', async () => {
@@ -189,7 +188,7 @@ describe('Edit Estimate', () => {
       await _estimatesHelper.CreateSubsequentEstimate(estimate);
       try {
         await _navigationHelper.EditEstimate(_estimate.EstimateName);
-        await _estimatesHelper.EditEstimateTest(estimate, ResultType.DuplicateValue, EstimatesResources.EstimateId);
+        await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters, EstimatesResources.EstimateId);
       } finally {
         await _estimatesHelper.DeleteEstimate();
       }

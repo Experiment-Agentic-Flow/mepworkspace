@@ -54,7 +54,7 @@ export class NavigationHelper {
   public async EditEstimate(estimateName: string) {
     await this.DirectlyTo(PagesResources.Estimates);
     await browser.sleep(500);
-    // await this.EstimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
+    await this.EstimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
     // await browser.sleep(500);
     await this.EstimatesPage.ClickEstimateRow();  
     await this.EstimatesPage.ClickEditButton();  
