@@ -6,7 +6,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { take } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
-import { WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest } from 'rxjs';
 
 @Component({
@@ -16,8 +16,9 @@ import { combineLatest } from 'rxjs';
   providers: [WbsSelectionGridColumnDefinition],
 })
 export class WbsExtendedSelectionComponent implements OnInit {
-  @Input() items: WbsNodeExtended[]; //used to provide display a specific list of items
+  @Input() items: WbsNode[]; //used to provide display a specific list of items
   @Input() isSimpleMode = false;
+  @Input() selectedItem: WbsNodeExtended;
 
   @Output() onManageWbsOptionClicked = new EventEmitter();
   @Output() itemSelected = new EventEmitter();
@@ -35,7 +36,6 @@ export class WbsExtendedSelectionComponent implements OnInit {
   dataSource: DataSource;
   activeWbsNodesExtended: WbsNodeExtended[];
   selectedNodesExtended: WbsNodeExtended[] = [];
-  wbsTreeList: WorkBreakdownTree[];
   selectedNodesKeys: string[] = [];
   isDropDownOpened = false;
 
@@ -84,35 +84,35 @@ export class WbsExtendedSelectionComponent implements OnInit {
     combineLatest([this.wbsStateService.estimateWbsTreeList$, this.wbsFacade.customerWbsNodes$])
       .pipe(take(1))
       .subscribe(([wbsTreeList, customerWbsNodes]) => {
-        this.wbsTreeList = wbsTreeList;
-        this.activeWbsNodesExtended = customerWbsNodes.map((node) => {
-          const treeInfo = this.wbsTreeList.find((tree) => tree.id === node.treeId);
-
-          const nodeExtended: WbsNodeExtended = {
-            id: node.id,
-            nodeName: node.nodeName,
-            treeId: node.treeId,
-            forestId: node.forestId,
-            treeName: treeInfo?.name,
-            color: treeInfo?.color,
-            isSelected: false,
-          };
-
-          return nodeExtended;
-        });
+        this.activeWbsNodesExtended = this.items
+          ? this.mapExtendedNodes(wbsTreeList, this.items)
+          : this.mapExtendedNodes(wbsTreeList, customerWbsNodes);
       });
 
-    let itemsToDisplay = this.activeWbsNodesExtended;
-    if (this.items) {
-      itemsToDisplay = this.items;
-    }
     this.dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
-        data: [...itemsToDisplay],
+        data: [...this.activeWbsNodesExtended],
       }),
     });
     this.gridOptions.dataSource = this.dataSource;
+  }
+
+  private mapExtendedNodes(estimateTrees: WorkBreakdownTree[], nodes: WbsNode[]) {
+    return nodes.map((node) => {
+      const treeInfo = estimateTrees.find((tree) => tree.id === node.treeId);
+      const nodeExtended: WbsNodeExtended = {
+        id: node.id,
+        nodeName: node.nodeName,
+        treeId: node.treeId,
+        forestId: node.forestId,
+        treeName: treeInfo?.name,
+        color: treeInfo?.color,
+        isSelected: false,
+      };
+
+      return nodeExtended;
+    });
   }
 
   onDropDownBoxOpened(e) {
