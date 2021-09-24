@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { map, take, takeWhile, tap } from 'rxjs/operators';
 import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsFacade, Drawing, Scale  } from '@hcworkspace/shared/drawings/data-access';
@@ -11,6 +11,7 @@ import { Router } from '@angular/router';
 import { ConfirmationDialog,  } from '@hcworkspace/shared/ui';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from "devextreme/ui/scroll_view"
+import { FileUploadErrorEvent } from '../file-upload/file-upload.component';
 
 @Component({
   selector: 'mep-new-drawing-list',
@@ -30,6 +31,9 @@ export class NewDrawingListComponent implements OnInit {
   scalesMenuData;
   scaleMultiplier = null;
   selectAll = false;
+  userId: string = undefined;
+  selectedEstimateId: string;
+  uploadButtonId = 'new-drawing-list-upload-button';
   disableScaleMenu$ = new BehaviorSubject(true);
   isBusy$: Observable<boolean>;
   isDialogVisible: boolean = false;
@@ -46,6 +50,7 @@ export class NewDrawingListComponent implements OnInit {
     this.stateService.userId$
     .pipe(
       take(1),
+      tap((userId) => this.userId = userId),
       map((userId) => `new-drawing-grid-user-state-${userId}`)
     )
     .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
@@ -69,7 +74,7 @@ export class NewDrawingListComponent implements OnInit {
       this.mepGrid.dxGrid?.instance?.option('dataSource', allDrawings);
     });
 
-    this.scalesService.scales$.subscribe(scaleData => {
+    this.scalesService.scales$.subscribe((scaleData) => {
       this.scalesData = scaleData;
       this.scalesMenuData = scaleData.map(scale => {
         return {
@@ -78,9 +83,13 @@ export class NewDrawingListComponent implements OnInit {
           scale
         };
       })
-    }
-    );
+    });
+
+    this.stateService.selectedEstimateId$
+        .pipe(take(1))
+        .subscribe((selectedEstimateId) => (this.selectedEstimateId = selectedEstimateId));
   }
+
 
   private configureGridOptions() {
     this.gridOptions = this.newDrawingsListGridConfig.getGridOptions();
@@ -117,6 +126,7 @@ export class NewDrawingListComponent implements OnInit {
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onCellClick =(event) => this.onCellClick(event);
+
   }
 
   onToolbarPreparing(e) {
@@ -124,22 +134,23 @@ export class NewDrawingListComponent implements OnInit {
     const index = items.findIndex(item => item.name === 'searchPanel');
     items[index].location = 'before';
     items.unshift(
-        {
-          location: 'after',
-          id: 'setScaleOnDrawingsMenuButton',
-          template: 'commonButtonAction',
-          disableItem$: this.disableScaleMenu$,
-          tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.setScale'),
-          templateCssClass: 'ticons-scale',
-        },
-        {
+      {
+        location: 'after',
+        id: 'setScaleOnDrawingsMenuButton',
+        template: 'commonButtonAction',
+        disableItem$: this.disableScaleMenu$,
+        tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.setScale'),
+        templateCssClass: 'ticons-scale',
+      },
+      {
         location: 'after',
         template: 'deleteAction',
         disableItem$: this.disableDeleteDrawing$,
         tooltipText: this.translocoService.translate('deleteButton'),
         itemClicked: (_) => this.deleteDrawings()
       },
-        {
+      {
+        id: this.uploadButtonId,
         location: 'after',
         template: 'createAction',
         text: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing')
@@ -274,7 +285,6 @@ export class NewDrawingListComponent implements OnInit {
       this.disableScaleMenu$.next(false);
       this.disableDeleteDrawing$.next(false);
     }
-
     this.disableScaleMenu$.next(this.selectAll === false)
     this.disableDeleteDrawing$.next(this.selectAll === false)
 // I personally don't like this but Angular change detection does not kick in
@@ -284,8 +294,8 @@ export class NewDrawingListComponent implements OnInit {
       selection: {
         ...this.gridOptions.selection,
         selectAll: this.selectAll
-      }
-    };
+      },
+    }
   }
 
   deleteDrawings() {
@@ -343,4 +353,39 @@ export class NewDrawingListComponent implements OnInit {
       // create scroll view
       return new ScrollView(el, { });
   };
+
+  ngOnDestroy() {
+    this.alive = false;
+  }
+
+  get uploadHeaders$(): Observable<{ Authorization: string }> {
+    return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
+  }
+  get uploadUrl() {
+    return `${this.stateService.drawingsConvertURI}/convert`;
+  }
+
+  onUploaded(event: {
+    component: { _files: any[]; _options: any; reset: () => void };
+    request: XMLHttpRequest;
+    file: File;
+  }) {
+    let responseObj;
+    try {
+      responseObj = JSON.parse(event.request.response);
+    } catch (e) {
+      responseObj = e;
+    }
+    this.drawingsFacade.convertDrawing(responseObj.convertId, event.file.name, this.selectedEstimateId, this.userId);
+
+    if (event.component._files.every(file => file._isLoaded)) {
+      event.component.reset();
+    }
+  }
+
+  onUploadError(event: FileUploadErrorEvent) {
+    if (event.httpStatus === 401) {
+      this.stateService.clearSession();
+    }
+  }
 }

@@ -99,6 +99,27 @@ describe('ToolbarTemplatesComponent', () => {
       expect(component.actionResult).toBe('create');
     }));
 
+    it('should give preference to action id if it has one', fakeAsync(() => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      component.toolbarItems = [
+        {
+          id: 'customButtonId',
+          location: 'after',
+          template: 'createAction',
+          disableItem$: of(false),
+        },
+      ];
+
+      fixture.detectChanges();
+      tick(100);
+
+      const createButton = fixture.debugElement.nativeElement.querySelector('#customButtonId') as HTMLElement;
+      createButton.click();
+
+      expect(component.actionResult).toBe('create');
+    }));
+
     [
       { actionButtonId: 'deleteButton', actionKey: 'deleteAction' },
       { actionButtonId: 'editButton', actionKey: 'editAction' },
