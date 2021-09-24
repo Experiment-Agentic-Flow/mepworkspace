@@ -717,7 +717,8 @@
       "lock": "Lock",
       "unlock": "Unlock",
       "addToRun": "Add to Run",
-      "undoInRun": "Undo"
+      "undoInRun": "Undo",
+      "deleteAnnotation": "Delete"
     },
     "drawingScale": {
       "noScale": "No Scale",
