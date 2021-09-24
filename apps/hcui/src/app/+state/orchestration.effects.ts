@@ -78,7 +78,7 @@ export class OrchestrationEffects {
         const oldAccessToken = (action as TokenRefreshSuccess).payload.expiredToken.accessToken;
         return this.licenseService.updateAccessToken(oldAccessToken);
       })
-    ), 
+    ),
     { dispatch: false}
   )
 
@@ -116,8 +116,8 @@ export class OrchestrationEffects {
     filter(
       (action) => action.type === createProjectSuccess.type
     ),
-    tap(() => {
-      this.router.navigate(['./estimates'], { state: { waitForResolver: false } });
+    tap((action: any) => {
+      this.router.navigate([`./estimates/${action.payload.id}`], { state: { waitForResolver: false } });
     })
   );
 
@@ -331,7 +331,7 @@ export class OrchestrationEffects {
     const errorStringText = JSON.stringify(errorString);
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
   }
-  
+
   //after all estimates are loaded: set the workBreakdownTreeList in state
   private updateEstimateWbsTreeList(estimate: Estimate) {
     const wbsFilter: WbsTreeFilter = {
