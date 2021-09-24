@@ -442,6 +442,9 @@
     "cxui-e2e": {
       "tags": [],
       "implicitDependencies": ["cxui"]
+    },
+    "hcui-wbs-ui": {
+      "tags": ["scope:hcui", "type:ui"]
     }
   }
 }
