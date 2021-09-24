@@ -153,6 +153,7 @@
     "@types/request-promise-native": "1.0.16",
     "@types/signalr": "2.2.36",
     "@types/webpack": "4.32.1",
+    "angular-in-memory-web-api": "^0.11.0",
     "codelyzer": "6.0.1",
     "dotenv": "8.0.0",
     "jasmine-core": "3.4.0",
