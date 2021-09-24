@@ -1,8 +1,16 @@
 <div *dxTemplate="let cell of 'drawingThumbnailTemplate'" id="thumbnail-container" class="container">
-  <div class="thumbnail-body">
-    <img class="thumbnail-path" [src]="cell.data.thumbnailPath"
-      [ngStyle]="{ 'transform' : 'rotate(' + cell.data.rotation + 'deg)' }"
-      [ngClass]="cell.data.rotation % 180 == 0 ? 'img-fluid':'h-100'"/>
-    <i class="ticons ticons-launch thumbnail-expand" ></i>
+  <div
+    class="thumbnail-body"
+    data-test="upload-spinner"
+    [mepSpinner]="cell.data.isConverting"
+  >
+    <img
+      *ngIf="!cell.data.isConverting"
+      class="thumbnail-path"
+      [src]="cell.data.thumbnailPath"
+      [ngStyle]="{ transform: 'rotate(' + cell.data.rotation + 'deg)' }"
+      [ngClass]="cell.data.rotation % 180 == 0 ? 'img-fluid' : 'h-100'"
+    />
+    <i *ngIf="!cell.data.isConverting" class="ticons ticons-launch thumbnail-expand"></i>
   </div>
 </div>
