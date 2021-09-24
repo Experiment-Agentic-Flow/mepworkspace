@@ -59,15 +59,14 @@ describe('DistributorsGridComponent', () => {
 
   it('should load all MyDistributors', (done) => {
     const dummyDistributors: Distributor[] = <any>[
-      // to be uncommented after https://jira.trimble.tools/browse/HON-11543 is done
-      // {
-      //   distributorId: '1',
-      //   distributorName: 'Distributor one',
-      // },
-      // {
-      //   distributorId: '2',
-      //   distributorName: 'Distributor two',
-      // },
+      {
+        distributorId: '1',
+        distributorName: 'Distributor one',
+      },
+      {
+        distributorId: '2',
+        distributorName: 'Distributor two',
+      },
     ];
     distributorManagementFacadeStub.myDistributors$ = of(<any>dummyDistributors);
 
