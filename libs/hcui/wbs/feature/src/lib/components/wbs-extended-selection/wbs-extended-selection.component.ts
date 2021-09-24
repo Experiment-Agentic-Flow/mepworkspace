@@ -16,7 +16,7 @@ import { combineLatest } from 'rxjs';
   providers: [WbsSelectionGridColumnDefinition],
 })
 export class WbsExtendedSelectionComponent implements OnInit {
-  @Output() onManageWbsOptionClicked = new EventEmitter();
+  @Output() manageWbsOptionClicked = new EventEmitter();
 
   gridOptions: MEPGridOptions = createGridOptions({
     columns: [this.columnDefinitions.nodeName, this.columnDefinitions.categoryName],
@@ -31,7 +31,6 @@ export class WbsExtendedSelectionComponent implements OnInit {
   dataSource: DataSource;
   activeWbsNodesExtended: WbsNodeExtended[];
   selectedNodesExtended: WbsNodeExtended[] = [];
-  wbsTreeList: WorkBreakdownTree[];
   selectedNodesKeys: string[] = [];
   isDropDownOpened = false;
 
@@ -72,17 +71,16 @@ export class WbsExtendedSelectionComponent implements OnInit {
     combineLatest([this.wbsStateService.estimateWbsTreeList$, this.wbsFacade.customerWbsNodes$])
       .pipe(take(1))
       .subscribe(([wbsTreeList, customerWbsNodes]) => {
-        this.wbsTreeList = wbsTreeList;
         this.activeWbsNodesExtended = customerWbsNodes.map((node) => {
-          const treeInfo = this.wbsTreeList.find((tree) => tree.id === node.treeId);
+          const treeInfo: WorkBreakdownTree = wbsTreeList.find((tree) => tree.id === node.treeId);
 
           const nodeExtended: WbsNodeExtended = {
             id: node.id,
             nodeName: node.nodeName,
             treeId: node.treeId,
             forestId: node.forestId,
-            treeName: treeInfo?.name,
-            color: treeInfo?.color,
+            treeName: treeInfo.name,
+            color: treeInfo.color,
             isSelected: false,
           };
 
@@ -108,7 +106,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
   }
 
   onRowClick = (event) => {
-    if (event?.data && event?.rowType === 'data') {
+    if (event && event.data && event.rowType === 'data') {
       const selectedWbsNode: WbsNodeExtended = event.data as WbsNodeExtended;
 
       //same node selection
@@ -116,7 +114,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
         (node: WbsNodeExtended) => node.treeId === selectedWbsNode.treeId && node.id === selectedWbsNode.id
       );
       //keep the same node selected and close the dropdown
-      if (sameNodeSelectionIndex > 0) {
+      if (sameNodeSelectionIndex >= 0) {
         this.isDropDownOpened = false;
         return;
       }
@@ -136,12 +134,10 @@ export class WbsExtendedSelectionComponent implements OnInit {
       selectedWbsNode.isSelected = true;
       this.selectedNodesExtended.push(selectedWbsNode);
 
-      this.selectedNodesExtended = this.selectedNodesExtended.sort((a, b) =>
-        a.treeName < b.treeName ? -1 : a.treeName > b.treeName ? 1 : 0
-      );
+      this.selectedNodesExtended = this.selectedNodesExtended.sort((a, b) => a.treeName.localeCompare(b.treeName));
 
       this.selectedNodesKeys = this.selectedNodesExtended.map((element) => element.id);
+      this.isDropDownOpened = false;
     }
-    this.isDropDownOpened = false;
   };
 }
