@@ -214,18 +214,19 @@ describe('Orchestration effects', () => {
   });
 
   describe('navigateToProjectEstimates$', () => {
-    it('should redirect to ./estimates when the createProjectSuccess action is dispatched', () => {
+    it('should redirect to ./estimates/{id} when the createProjectSuccess action is dispatched', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
 
       const projectCreated: any = createProjectSuccess;
+      projectCreated.payload = {id: "test"};
       actions$ = hot('--a', { a: projectCreated });
 
       const subject = TestBed.inject(OrchestrationEffects);
       subject.navigateToProjectEstimates$.subscribe();
       getTestScheduler().flush();
 
-      expect(router.navigate).toHaveBeenCalledWith(['./estimates'], { state: { waitForResolver: false } });
+      expect(router.navigate).toHaveBeenCalledWith(['./estimates/test'], { state: { waitForResolver: false } });
     });
   });
 
@@ -915,5 +916,5 @@ describe('Orchestration effects', () => {
       expect(getRegionalWbsReferenceSpy).not.toHaveBeenCalled();
     });
   });
-  
+
 });
