@@ -1,7 +1,7 @@
 import { ProjectsConfig } from './../config/projectsConfig';
 import { Inject, Injectable, OnDestroy } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { ProjectUser } from '@hcworkspace/hcui/projects/model';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -32,10 +32,17 @@ export class ProjectsService implements OnDestroy {
     return this.httpClient.post<any>(`${this.projectConfig.connectURI}/projects/${projectId}/users`, user);
   }
 
+  getUsersForProject(projectId: string) {
+    return this.httpClient.get<any>(`${this.projectConfig.connectURI}/projects/${projectId}/users`);
+  }
+
+  removeUserFromProject(projectId: string, userId: string) {
+    return this.httpClient.delete<any>(`${this.projectConfig.connectURI}/projects/${projectId}/users/${userId}`);
+  }
+
   deleteProject(projectId: string) {
     return this.httpClient.delete<any>(`${this.projectConfig.connectURI}/projects/${projectId}`);
   }
-
 
   getUsersConnectLicenses(){
     return this.httpClient.get<any>(`${this.projectConfig.connectURI}/users/licenses`);
