@@ -26,12 +26,11 @@ export class DistributorManagementComponent {
         this.showBreadcrumbs = true;
       } else {
         this.showBreadcrumbs = false;
-        let removeFromIndex = this.breadcrumbList.findIndex((breadcrumb) => breadcrumb.path === navEnd.url) + 1;
+        const removeFromIndex = this.breadcrumbList.findIndex((breadcrumb) => breadcrumb.path === navEnd.url) + 1;
         if (removeFromIndex > 0) {
           this.breadcrumbList.splice(removeFromIndex, this.breadcrumbList.length - removeFromIndex);
         }
       }
-
     });
   }
 }

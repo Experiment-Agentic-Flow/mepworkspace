@@ -7,6 +7,7 @@ import { DistributorsGridComponent } from './distributors-grid.component';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
+import { defaultPrimaryButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 describe('DistributorsGridComponent', () => {
   let component: DistributorsGridComponent;
@@ -58,11 +59,33 @@ describe('DistributorsGridComponent', () => {
       expect(mepGrid.gridOptions.noDataText).toEqual('No data found.');
     });
   });
-  
-  it('should navigate to add distributor page when the add distributor button is pressed', () => {
-    const router = TestBed.inject(Router);
-    spyOn(router, 'navigate');
-    component.onAddDistributor();
-    expect(router.navigate).toHaveBeenCalledWith(['mydistributors/add']);
+
+  // it('should navigate to add distributor page when the add distributor button is pressed', () => {
+  //   const router = TestBed.inject(Router);
+  //   spyOn(router, 'navigate');
+  //   expect(router.navigate).toHaveBeenCalledWith(['mydistributors/add']);
+  // });
+
+  describe('add distributor', () => {
+    it('should display the add distributor button in the toolbar', () => {
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.items).toEqual(
+        jasmine.arrayContaining([jasmine.objectContaining({ ...defaultPrimaryButtonToolbarItem })])
+      );
+    });
+
+    it('should route to the add distributor page when the add distributor button is clicked', () => {
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      component.gridOptions.toolbarOptions.items[0].itemClicked(null);
+
+      expect(router.navigate).toHaveBeenCalledWith(['mydistributors/add']);
+    });
   });
 });

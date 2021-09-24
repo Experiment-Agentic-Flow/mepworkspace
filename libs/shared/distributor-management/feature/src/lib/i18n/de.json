@@ -9,10 +9,6 @@
     "status": "Status"
   },
   "addDistributors": {
-    "searchCriteria": "Suchkriterien",
-    "search": "[Suchen]",
-    "postalCode": "[Postleitzahl]",
-    "industry": "[Branche]",
-    "distance": "[Distance]"
+    "searchCriteria": "Suchkriterien"
   }
 }
