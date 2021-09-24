@@ -13,14 +13,18 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
   isGroupingApplied: boolean;
   isAlive = true;
   categoryActiveNodes: WbsNode[];
+  currentTag: WbsNode;
 
   constructor() {
     super();
   }
+
   ngOnInit(): void {}
 
-  loadItems(cell: { column: any; data?: any; component?: dxDataGrid }) {
+  loadItems(cell) {
     this.categoryActiveNodes = super.loadCellLookupData(cell);
+    this.currentTag = this.categoryActiveNodes.find(node => node.nodeName === cell.value); // by Id
+    //todo: run eli with local for speed?
     return this.categoryActiveNodes;
   }
 
