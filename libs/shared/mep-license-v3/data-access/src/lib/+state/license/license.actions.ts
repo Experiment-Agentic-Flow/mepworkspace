@@ -1,7 +1,6 @@
 
 import { createAction, props } from '@ngrx/store';
-import { License } from './license.model';
-import { TrimbleLicense } from './trimble-license.model';
+import { TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 
 export const CheckoutLicense = createAction('[License] Checkout License', props<{ customerId: string }>());
 
