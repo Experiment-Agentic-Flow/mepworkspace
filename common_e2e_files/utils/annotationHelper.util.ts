@@ -112,13 +112,17 @@ export class AnnotationHelper {
 
     public async moveMouseToSpecificXYCoordRightClick(xCoord, yCoord): Promise<any> {
         
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(AnnotationHelper.timeout, this.annotationCanvas);
+
         await browser.actions()
             .mouseMove(this.annotationCanvas, {
                 x: xCoord,
                 y: yCoord
             })
+        .perform().then(() => browser.actions()
         .click(protractor.Button.RIGHT)
-        .perform();       
+        .perform());       
 
     };
 

@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { DxDataGridModule, DxScrollViewModule } from 'devextreme-angular';
+import { DxDataGridModule, DxScrollViewModule, DxTooltipModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SearchBarComponent } from './default-components/search-bar/search-bar.component';
@@ -19,6 +19,7 @@ import { BeginYourSearchComponent } from './default-components/begin-your-search
     CommonModule,
     DxDataGridModule,
     DxScrollViewModule,
+    DxTooltipModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     FormsModule,

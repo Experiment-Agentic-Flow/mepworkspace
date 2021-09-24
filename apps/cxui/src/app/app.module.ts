@@ -1,3 +1,4 @@
+import { TranslocoRootModule } from './transloco-root.module';
 import { loggerConfig } from './module-configs/logger.config';
 import { AppRoutingModule } from './app-routing.module';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
@@ -43,7 +44,8 @@ import { LoggerModule } from '@hcworkspace/logger';
     SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
     TranslocoModule,
     TranslocoLocaleModule.init(),
-     LoggerModule.forRoot(loggerConfig),
+    LoggerModule.forRoot(loggerConfig),
+    TranslocoRootModule,
   ],
   providers: [
     {
