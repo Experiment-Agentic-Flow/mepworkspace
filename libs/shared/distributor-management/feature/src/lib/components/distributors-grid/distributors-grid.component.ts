@@ -28,7 +28,6 @@ export class DistributorsGridComponent implements OnInit {
     this.distributorManagementFacade.myDistributors$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((myDistributors) => {
-        myDistributors = []; // to be removed after https://jira.trimble.tools/browse/HON-11543 is done
         this.gridOptions.dataSource = myDistributors;
         this.hasDistributors = myDistributors?.length > 0;
       });
