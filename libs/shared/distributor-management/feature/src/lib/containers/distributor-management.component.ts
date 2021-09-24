@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { Component } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { filter } from 'rxjs/operators';
@@ -14,7 +14,7 @@ export class DistributorManagementComponent {
     name: this.translocoService.translateObject('distributorManagement.myDistributors'),
     path: '/mydistributors',
   });
-  showBreadcrumbs: boolean = false;
+  showBreadcrumbs = false;
 
   constructor(private router: Router, private translocoService: TranslocoService) {
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((navEnd: NavigationEnd) => {
