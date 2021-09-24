@@ -16,9 +16,9 @@ import { combineLatest } from 'rxjs';
   providers: [WbsSelectionGridColumnDefinition],
 })
 export class WbsExtendedSelectionComponent implements OnInit {
-  @Input() items: WbsNode[]; //used to provide display a specific list of items
+  @Input() items: WbsNodeExtended[]; //used to provide display a specific list of items
   @Input() isSimpleMode = false;
-  @Input() selectedItem: WbsNodeExtended;
+  @Input() selectedItem: WbsNode;
 
   @Output() onManageWbsOptionClicked = new EventEmitter();
   @Output() itemSelected = new EventEmitter();
@@ -110,6 +110,9 @@ export class WbsExtendedSelectionComponent implements OnInit {
         color: treeInfo?.color,
         isSelected: false,
       };
+
+      //mark selected tag in simpleMode
+      nodeExtended.isSelected = this.isSimpleMode && this.selectedItem?.id === node.id ? true : false;
 
       return nodeExtended;
     });
