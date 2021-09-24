@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FinalmaterialcalculatorComponent } from './finalmaterialcalculator.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -30,7 +30,7 @@ describe('FinalmaterialcalculatorComponent', () => {
     @Input() currencySymbol$: Observable<string>;
   }
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [ DevextremeTestDoublesModule, HttpClientTestingModule, FeatureToggleModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       declarations: [FinalmaterialcalculatorComponent, FinalmaterialdetailMockComponent],

@@ -92,7 +92,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedEstimateId = null;
   selectedObject = null;
   shouldDeselectCustomItemRow = new BehaviorSubject(false);
-  showFavoritesTakeoff$ = this.stateService.featureFavoriteListMgmt$;
   styles = null;
   summaryRouterLink = '/summary';
   systems;
@@ -118,6 +117,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   showAddTakeoffPanel$ = new BehaviorSubject(false);
   private takeoffAddItemPanelApi;
+  private takeoffAddItemPanelLineItemId: string;
 
   emptyNewCustomItemObject = () => ({
     id: Guid.create().toString(),
@@ -384,6 +384,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   //If i didn't put setTimeout when i move to custom item we can draw line/dot graphical. To avoid that added setTimeout
   //Previously its worked some way. Maybe in delay on takeoff toolbar now its refactored(HON-10429) little bit.
   onActiveToolbarItemChange() {
+    //Added to resolve HON-11987
+    //On click custom item tab set selected item without open side panel
+    //Eventhough moved from custom item to library selected item in state
+    //To remove added below function to clear
+    this.stateService.clearSelectedLineItem();
     setTimeout(() => {
       this.stateService.cancelCurrentTakeoff();
     });
@@ -392,7 +397,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.alive = false;
     this.toggleManageWbsSlider(false);
-    /* 
+    /*
         -- When you on mid of canvas changes and refresh page
         -- Current canvas change persist in the state because rehydrate
         -- To resolve that cancel annotation on destroy
@@ -470,8 +475,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
+  //Need rethink how to assign item id to base drawing canvas
   getItemId(): string {
     switch (this.takeoffMode) {
+      case TakeoffMode.ContentSearch:
+        return this.takeoffAddItemPanelLineItemId;
       case TakeoffMode.ExistingCustomItem:
       case TakeoffMode.Favorites:
         return this.estimateLineItem?.id;
@@ -509,7 +517,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     // changing the measureType or clearing the quantity. In the later case we are also starting a new run and do not want to close the panel.
     // The current workaround is to clear the quantity and leave the panel open. The panel will have to to be closed manually until this issue is resolved.
     if (this.takeoffMode === TakeoffMode.ContentSearch) {
-      this.takeoffAddItemPanelApi.clearItemQuantity();
+      this.takeoffAddItemPanelApi?.clearItemQuantity();
       //this.takeoffAddItemPanelApi.cancel();
     } else if (this.takeoffMode === TakeoffMode.NewCustomItem) {
       this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.quantityControl.reset();
@@ -791,6 +799,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTakeoffAddItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
+    this.takeoffAddItemPanelLineItemId = e.estimateLineItem.id;
     this.takeoffAddItemPanelApi = e.api;
     this.createAnnotationGroup(e.estimateLineItem.id, e.estimateLineItem.measureType);
 

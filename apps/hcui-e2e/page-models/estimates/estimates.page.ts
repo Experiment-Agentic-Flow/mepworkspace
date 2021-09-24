@@ -45,7 +45,7 @@ get gridSwiss(): EstimatesGrid {
   CreateEstimateButton = element(by.id('createButton'));
   CreateYourFirstEstimateButton = element(by.id('createButton'));
   DeleteButton = element(by.id('deleteButton'));
-  EditButton = element(by.css('[data-test="estimate-edit"]'));
+  EditButton = element(by.id('editButton'));
   EstimateRow = element.all(by.css('tr[class^="dx-row dx-data-row"]'));
   EstimateName = element(by.id('estimate-name-header'));
   FilterEstimatesTextbox = element(by.id('estimate-filter-box')).element(by.css('[class="dx-texteditor-input"]'));

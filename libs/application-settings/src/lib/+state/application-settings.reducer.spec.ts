@@ -16,6 +16,7 @@ import {
   UpdateCompanySettingsLoading,
   SaveCompanyWbsForest,
   SaveCompanyWbsForestSuccess,
+  SaveDefaultMeasurementUnitsSuccess,
 } from './application-settings.actions';
 
 describe('ApplicationSettings Reducer', () => {
@@ -33,6 +34,7 @@ describe('ApplicationSettings Reducer', () => {
         luckinsIdentifier: '123444444'
       };
       const settings: CompanySettings = <any>{
+        estimationSettings: { wbsForestId: 'testId', defaultMeasurementUnits: 'US customary units (feet, inches)'},
         region: 'UK',
         regionSettings: euSettings,
         tenant: '123',
@@ -106,6 +108,7 @@ describe('ApplicationSettings Reducer', () => {
 
     it('should return the companySettings and set isCompanySettingsPending to false on CompanySettingsSaved', () => {
       const settings: CompanySettings = <any>{
+        estimationSettings: { wbsForestId: 'testId', defaultMeasurementUnits: 'US customary units (feet, inches)'},
         region: 'US',
         industry: 'Mechanical',
         regionSettings: <any>{},
@@ -188,6 +191,20 @@ describe('ApplicationSettings Reducer', () => {
     it('should set companySettings and isCompanySettingsPending to false on SaveCompanyWbsForestSuccess', () => {
       const expectedCompanySettings = <any>{ region: 'UK', estimationSettings: { wbsForestId: 'testId' } };
       const action = new SaveCompanyWbsForestSuccess(expectedCompanySettings);
+      const state = <any>{
+        companySettings: <any>{ region: 'UK' },
+        isCompanySettingsPending: true,
+      };
+
+      const result: ApplicationSettingsState = applicationSettingsReducer(state, action);
+
+      expect(result.isCompanySettingsPending).toEqual(false);
+      expect(result.companySettings).toEqual(expectedCompanySettings);
+    });
+
+    it('should set companySettings and isCompanySettingsPending to false on SaveDefaultMeasurementUnitsSuccess', () => {
+      const expectedCompanySettings = <any>{ region: 'UK', estimationSettings: { wbsForestId: 'testId', defaultMeasurementUnits: 'US customary units (feet, inches)'} };
+      const action = new SaveDefaultMeasurementUnitsSuccess(expectedCompanySettings);
       const state = <any>{
         companySettings: <any>{ region: 'UK' },
         isCompanySettingsPending: true,

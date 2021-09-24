@@ -11,6 +11,7 @@ import { ContextProcessor } from './context.processor';
   providedIn: 'root',
 })
 export class CursorEventsProcessor {
+  private mostRecentMouseEvent: MouseEvent;
   private lastCanvasMouseEvent: MouseEvent;
 
   constructor(private contextProcessor: ContextProcessor) {}
@@ -104,7 +105,17 @@ export class CursorEventsProcessor {
     }
   }
 
+  getMostRecentPointer() {
+    const fabricPointer = ActiveCanvas.canvas.getPointer(window.event);
+    if (fabricPointer && !isNaN(fabricPointer.x) && !isNaN(fabricPointer.y)) {
+      return fabricPointer;
+    } else {
+      return ActiveCanvas.canvas.getPointer(this.mostRecentMouseEvent);
+    }
+  }
+
   private registerMostRecentMouseEvent(e: MouseEvent) {
+    this.mostRecentMouseEvent = e;
     this.lastCanvasMouseEvent = e;
   }
 }

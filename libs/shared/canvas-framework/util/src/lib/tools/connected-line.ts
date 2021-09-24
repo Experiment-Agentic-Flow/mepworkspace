@@ -47,7 +47,7 @@ export default class ConnectedLineTool extends AnnotationTool {
   private readonly objectsToSave: any[] = [];
   private runStarted = false;
 
-  constructor(private cursorEventProcesor: CursorEventsProcessor) {
+  constructor(private cursorEventsProcessor: CursorEventsProcessor) {
     super();
   }
 
@@ -233,7 +233,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       }
     } else if (e.which === Constants.KEY_CODES.Escape) {
       if (this.objectsToSave.length > 1) {
-        this.undo();
+        this.undoInRun();
       } else {
         this.cancelRun(Boolean(ActiveTool.tool.takeoffId));
       }
@@ -480,16 +480,14 @@ export default class ConnectedLineTool extends AnnotationTool {
     this.resetToolState();
   }
 
-  undo() {
+  undoInRun() {
     if (this.lines.length < 2) {
       this.cancelRun(Boolean(ActiveTool.tool.takeoffId));
       return;
     }
 
-    //remove working line
     this.removeLineInProgress();
 
-    //remove last circle
     const lastCircle = this.objectsToSave.pop();
     ObjectUtils.destroy(lastCircle);
 
@@ -497,7 +495,6 @@ export default class ConnectedLineTool extends AnnotationTool {
 
     this.options.ordinal = this.options.ordinal - 2;
 
-    this.canvas.requestRenderAll();
     ActiveRun.run = this.objectsToSave;
 
     CallbackHandler.invoke({
@@ -509,7 +506,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     const newLastCircle = this.objectsToSave[this.objectsToSave.length - 1];
     this.options.elevation = newLastCircle.elevation;
 
-    this.moveToPointer(this.cursorEventProcesor.getLastCanvasPointer());
+    this.moveToPointer(this.cursorEventsProcessor.getMostRecentPointer());
   }
 
   resetToolState() {

@@ -2,12 +2,12 @@ import { getDebugNode } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ManageProjectComponent } from './manage-project.component';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
-import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
-import { ProjectModel } from '@hcworkspace/hcui/projects/model';
+import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectModel, ProjectStatus, SaveProjectConfig } from '@hcworkspace/hcui/projects/model';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MockDirective, MockComponent } from 'ng-mocks';
 import { EmailInputComponent } from 'libs/shared/ui/src/lib/components/email-input/email-input.component';
@@ -16,14 +16,17 @@ describe('ManageProjectComponent', () => {
   let component: ManageProjectComponent;
   let fixture: ComponentFixture<ManageProjectComponent>;
 
-  const projectsFacadeStub = <any>{
-    connectLicenseId$: of("LIC_123456"),
-    projectStatus$: of(),
-    createProject(){},
-    editProject(){}
-  };
-
+  const formBuilder: FormBuilder = new FormBuilder();
   beforeEach(async () => {
+    const projectsFacadeStub = <any>{
+      connectLicenseId$: of("LIC_123456"),
+      projectStatus$: of(),
+      selectedProjectUsers$: of([]),
+      createProject(){},
+      editProject(){},
+      loadUsersForProject(){}
+    };
+
     await TestBed.configureTestingModule({
       imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
       declarations: [ ManageProjectComponent, MockDirective(SpinnerDirective), MockComponent(EmailInputComponent)],
@@ -33,6 +36,7 @@ describe('ManageProjectComponent', () => {
           useValue: { missingHandler: { logMissingKey: false } },
         },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: FormBuilder, useFactory: () => formBuilder }
       ],
     })
     .compileComponents();
@@ -41,15 +45,14 @@ describe('ManageProjectComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(ManageProjectComponent);
     component = fixture.componentInstance;
-    component.projectForm = <any>{reset: function(){}};
+    component.projectData = <any>{ id: 'asdf1' };
+    component.projectForm = <any>{reset(){}};
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
- 
 
   describe('onShown()', () => {
     it('should (re)set project form submitted status to false', () => {
@@ -78,29 +81,90 @@ describe('ManageProjectComponent', () => {
   });
 
   describe('onShowing()', () => {
-    it('should set edit values if isNewProject is false', () => {
+    it('should load user data for project and set edit values if isNewProject is false', () => {
       component.isNewProject = false;
       const editSpy = spyOn(component, 'setEditValues');
+      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
+      const loadSpy = spyOn(projectsFacadeStub, 'loadUsersForProject');
 
       component.onShowing();
       fixture.detectChanges();
 
       expect(editSpy).toHaveBeenCalled();
+      expect(loadSpy).toHaveBeenCalledWith('asdf1');
     });
 
-    it('should not set edit values if isNewProject is true', () => {
+    it('should not load user data or set edit values if isNewProject is true', () => {
       component.isNewProject = true;
       const editSpy = spyOn(component, 'setEditValues');
+      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
+      const loadSpy = spyOn(projectsFacadeStub, 'loadUsersForProject');
 
       component.onShowing();
       fixture.detectChanges();
 
       expect(editSpy).not.toHaveBeenCalled();
+      expect(loadSpy).not.toHaveBeenCalled();
     });
   });
 
   describe('setEditValues', () => {
     it('should set relevant form fields with projectData', () => {
+      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
+      projectsFacadeStub.selectedProjectUsers$ = of(<any>[{}]);
+      fixture.detectChanges();
+
+      const initFormValue = {
+        id: "",
+        projectName: "",
+        projectDescription: "",
+        startDate: "",
+        endDate: "",
+        projectUsers: []
+      }
+      component.projectForm.setValue(initFormValue);
+
+      component.projectData = {
+        id: 'testId',
+        name: 'testName',
+        description: 'testDescription',
+        startDate: 'testStartDate',
+        endDate: 'testEndDate'
+      } as ProjectModel;
+
+      spyOn(component, 'getUsersForView').and.returnValue(<any>[{}]);
+
+      component.setEditValues();
+      fixture.detectChanges();
+
+      expect(component.projectForm.value.id).toEqual('testId');
+      expect(component.projectForm.value.projectName).toEqual('testName');
+      expect(component.projectForm.value.projectDescription).toEqual('testDescription');
+      expect(component.projectForm.value.startDate).toEqual('testStartDate');
+      expect(component.projectForm.value.endDate).toEqual('testEndDate');
+    });
+
+    it('should use the connect project users to set selectedProjectUsers and projectUsers in the form data', () => {
+      const expectedProjectUsers = <any>[
+        { email: 'scoobydoo@aol.com', tiduuid: 'asdf1' }, 
+        { email: 'willywonka@gmail.com', tiduuid: 'qwerty1' }
+      ];
+      const expectedEmails = ['scoobydoo@gmail.com','willywonka@gmail.com'];
+      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
+      projectsFacadeStub.selectedProjectUsers$ = of(expectedProjectUsers);
+      fixture.detectChanges();
+
+      const initFormValue = {
+        id: "",
+        projectName: "",
+        projectDescription: "",
+        startDate: "",
+        endDate: "",
+        projectUsers: []
+      }
+      component.projectForm.setValue(initFormValue);
+
+      const getSpy = spyOn(component, 'getUsersForView').and.returnValue(expectedEmails);
       component.projectData = {
         id: 'testId',
         name: 'testName',
@@ -110,8 +174,43 @@ describe('ManageProjectComponent', () => {
       } as ProjectModel;
 
       component.setEditValues();
+      fixture.detectChanges();
 
-      expect(component.projectForm.value.id).toEqual('testId');
+      expect(getSpy).toHaveBeenCalledWith(expectedProjectUsers);
+      expect(component.selectedProjectUsers).toEqual(expectedProjectUsers);
+      expect(component.projectForm.value.projectUsers).toEqual(expectedEmails);
+    });
+
+    it('should use empty array if the connect project users value is falsy', () => {
+      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
+      projectsFacadeStub.selectedProjectUsers$ = of(undefined);
+      fixture.detectChanges();
+
+      const initFormValue = {
+        id: "",
+        projectName: "",
+        projectDescription: "",
+        startDate: "",
+        endDate: "",
+        projectUsers: []
+      }
+      component.projectForm.setValue(initFormValue);
+
+      const getSpy = spyOn(component, 'getUsersForView').and.returnValue([]);
+      component.projectData = {
+        id: 'testId',
+        name: 'testName',
+        description: 'testDescription',
+        startDate: 'testStartDate',
+        endDate: 'testEndDate'
+      } as ProjectModel;
+
+      component.setEditValues();
+      fixture.detectChanges();
+
+      expect(getSpy).toHaveBeenCalledWith([]);
+      expect(component.selectedProjectUsers.length).toBe(0);
+      expect(component.projectForm.value.projectUsers.length).toBe(0);
     });
   });
 
@@ -204,200 +303,161 @@ describe('ManageProjectComponent', () => {
     });
 
     describe('isNewProject is true', () => {
-
-      beforeEach(() => {
-        component.isNewProject = true;
-        component.emailInput = <any>{reset(){}}
-      });
-
-      it('should set the license id on the project to create, to the connectLicenseId and the other values from the project form and then call createProject', () => {
-        const projectsFacade = TestBed.inject(ProjectsFacade);
-        const createProjectSpy = spyOn(projectsFacade, "createProject");
-
-        component.projectForm = <any>{
-          invalid: false,
-          value: {
-            id: "id",
-            projectName: "new project",
-            projectDescription: "test description",
-            endDate: "12/02/2021",
-            startDate: "1/02/2021",
-            projectUsers: {emails:["test@com"]}
-          },
-          reset(){}
-        };
-        component.isFormSubmitted = true;
-        spyOn(component, "closePopUp").and.returnValue();
-
-        component.onSubmit({});
-
-        expect(createProjectSpy).toHaveBeenCalledWith({
+      it('should combine the project form data with the trimble connect license id and and then call createProject', () => {
+        const mockProject = {
           id: "id",
           name: "new project",
-          licenseId: "LIC_123456",
           description: "test description",
           endDate: "12/02/2021",
           startDate: "1/02/2021",
-          users: [{email:"test@com", role: "ADMIN" }]
-        });
-      });
+          licenseId: "LIC_123456",
+        };
+        const mockUsersToAdd = <any>[{email:"test@com", role: "ADMIN" }];
+        component.isNewProject = true;
+        component.emailInput = <any>{reset(){}}
 
-      it('should set the startDate to undefined if the endDate is before the start date on the project to create, to the connectLicenseId and the other values from the project form and then call createProject', () => {
+        const getProjectSpy = spyOn(component, 'getProject').and.returnValue(mockProject);
+        const addUserSpy = spyOn(component, 'getUsersToAdd').and.returnValue(mockUsersToAdd);
+        spyOn(component, "closePopUp").and.returnValue();
+
         const projectsFacade = TestBed.inject(ProjectsFacade);
-        const createProjectSpy = spyOn(projectsFacade, "createProject");
+        const createProjectSpy = spyOn(projectsFacade, 'createProject');
+        projectsFacade.connectLicenseId$ = of("LIC_123456");
+        fixture.detectChanges();
 
-        const startDate = new Date(2021,8,12);
-        const endDate = new Date(2021,6,12);
+        const expectedSaveConfig: SaveProjectConfig = {
+          project: mockProject,
+          usersToAdd: mockUsersToAdd
+        };
 
         component.projectForm = <any>{
           invalid: false,
-          value: {
-            id: "id",
-            projectName: "new project",
-            projectDescription: "test description",
-            endDate: endDate,
-            startDate: startDate,
-            projectUsers: {emails:["test@com"]}
-          },
           reset(){}
         };
-        component.isFormSubmitted = true;
 
         component.onSubmit({});
 
-        expect(createProjectSpy).toHaveBeenCalledWith({
-          id: "id",
-          name: "new project",
-          licenseId: "LIC_123456",
-          description: "test description",
-          endDate: endDate,
-          startDate: undefined,
-          users: [{email:"test@com", role: "ADMIN" }]
-        });
-      });
-
-
-      it('should set showSpinner to false and set form submitted status to false and call closePopup if the form is valid and projectStatus is returned as CreateProjectSuccess', () => {
-        const projectsFacade = TestBed.inject(ProjectsFacade);
-        spyOn(component, "getProject");
-        projectsFacade.projectStatus$ = of(ProjectStatus.CreateProjectSuccess);
-
-        component.projectForm = <any>{ invalid: false,reset(){} };
-        component.isFormSubmitted = true;
-        spyOn(component, "closePopUp").and.returnValue();
-        component.showSpinner = true;
-
-        component.onSubmit({});
-
-        expect(component.showSpinner).toEqual(false);
-        expect(component.isFormSubmitted).toEqual(false);
-        expect(component.closePopUp).toHaveBeenCalled();
-      });
-
-      it('should not set showSpinner to false and set form submitted status to false and call closePopup if the form is valid and projectStatus is returned as undefined', () => {
-        const projectsFacade = TestBed.inject(ProjectsFacade);
-        spyOn(component, "getProject");
-        projectsFacade.projectStatus$ = of(undefined);
-
-        component.projectForm = <any>{ invalid: false,reset(){} };
-        component.isFormSubmitted = true;
-        spyOn(component, "closePopUp").and.returnValue();
-        component.showSpinner = true;
-
-        component.onSubmit({});
-
-        expect(component.showSpinner).toEqual(true);
-        expect(component.isFormSubmitted).toEqual(true);
-        expect(component.closePopUp).not.toHaveBeenCalled();
-      });
-
-      it('should set showSpinner to false but not set form submitted status to false and call closePopup if the form is valid and projectStatus is returned as CreateProjectFailed', () => {
-        const projectsFacade = TestBed.inject(ProjectsFacade);
-        spyOn(component, "getProject");
-        projectsFacade.projectStatus$ = of(ProjectStatus.CreateProjectFailed);
-
-        component.projectForm = <any>{ invalid: false ,reset(){}};
-        component.isFormSubmitted = true;
-        spyOn(component, "closePopUp").and.returnValue();
-        component.showSpinner = true;
-
-        component.onSubmit({});
-
-        expect(component.showSpinner).toEqual(false);
-        expect(component.isFormSubmitted).toEqual(true);
-        expect(component.closePopUp).not.toHaveBeenCalled();
+        expect(getProjectSpy).toHaveBeenCalledWith("LIC_123456");
+        expect(addUserSpy).toHaveBeenCalledWith(true);
+        expect(createProjectSpy).toHaveBeenCalledWith(expectedSaveConfig);
       });
     });
 
     describe('isNewProject is false', () => {
-      beforeEach(() => {
-        component.isNewProject = false;
-      });
-
       it('should get the data from the project form then call editProject', () => {
-        const projectsFacade = TestBed.inject(ProjectsFacade);
-        const editProjectSpy = spyOn(projectsFacade, "editProject");
-        spyOn(component, "closePopUp").and.returnValue();
-        component.projectForm = <any>{
-          invalid: false,
-          value: {
-            id: "id",
-            projectName: "new project",
-            projectDescription: "test description",
-            endDate: "12/02/2021",
-            startDate: "1/02/2021",
-            projectUsers: {emails:["test@com"]}
-          },
-          reset(){}
-        };
-        component.isFormSubmitted = true;
-
-        component.onSubmit({});
-
-        expect(editProjectSpy).toHaveBeenCalledWith({
+        const mockProject = {
           id: "id",
           name: "new project",
           description: "test description",
           endDate: "12/02/2021",
           startDate: "1/02/2021",
           licenseId: null,
-          users: [{email:"test@com", role: "ADMIN" }]
+        };
+        const mockUsersToAdd = <any>[{email:"test@com", role: "ADMIN" }];
+        const mockUsersToRemove = <any>[{email:"test2@com", role: "ADMIN" }];
+        component.isNewProject = false;
+
+        const getProjectSpy = spyOn(component, 'getProject').and.returnValue(mockProject);
+        const addUserSpy = spyOn(component, 'getUsersToAdd').and.returnValue(mockUsersToAdd);
+        const removeUserSpy = spyOn(component, 'getUsersToRemove').and.returnValue(mockUsersToRemove);
+        spyOn(component, "closePopUp").and.returnValue();
+
+
+        const projectsFacade = TestBed.inject(ProjectsFacade);
+        const editProjectSpy = spyOn(projectsFacade, 'editProject');
+
+        const expectedSaveConfig: SaveProjectConfig = {
+          project: mockProject,
+          usersToAdd: mockUsersToAdd,
+          usersToRemove: mockUsersToRemove
+        };
+
+        component.projectForm = <any>{
+          invalid: false,
+          reset(){}
+        };
+
+        component.onSubmit({});
+
+        expect(getProjectSpy).toHaveBeenCalledWith(null);
+        expect(addUserSpy).toHaveBeenCalledWith(false);
+        expect(removeUserSpy).toHaveBeenCalled();
+        expect(editProjectSpy).toHaveBeenCalledWith(expectedSaveConfig);
+      });
+    });
+
+    describe('handle submit result: project status success or error', () => {
+      [ProjectStatus.CreateProjectSuccess, ProjectStatus.EditProjectSuccess].forEach(projStatus => {
+        it(`should hide spinner, close popup, and set form submitted to true if project status is ${ProjectStatus[projStatus]}`, () => {
+          spyOn(component, 'getProject');
+          spyOn(component, 'getUsersToAdd');
+          spyOn(component, 'getUsersToRemove')
+          const closeSpy = spyOn(component, 'closePopUp');
+          component.isNewProject = false;
+  
+          const projectsFacade = TestBed.inject(ProjectsFacade);
+          spyOn(projectsFacade, 'editProject');
+          projectsFacade.projectStatus$ = of(projStatus);
+          fixture.detectChanges();
+  
+          component.projectForm = <any>{ invalid: false, reset(){} };
+          component.isFormSubmitted = true;
+          component.showSpinner = true;
+
+          component.onSubmit({});
+  
+          expect(component.showSpinner).toEqual(false);
+          expect(component.isFormSubmitted).toEqual(false);
+          expect(closeSpy).toHaveBeenCalled();
         });
       });
 
-      it('should set showSpinner to false and set form submitted status to false and call closePopup if the form is valid and editProjectStatus is returned as EditProjectSuccess', () => {
-        const projectsFacade = TestBed.inject(ProjectsFacade);
-        spyOn(component, "getProject");
-        projectsFacade.projectStatus$ = of(ProjectStatus.EditProjectSuccess);
+      [ProjectStatus.CreateProjectFailed, ProjectStatus.EditProjectFailed].forEach(projStatus => {
+        it(`should hide spinner but leave popup open and form status unsubmitted if project status is ${ProjectStatus[projStatus]}`, () => {
+          spyOn(component, 'getProject');
+          spyOn(component, 'getUsersToAdd');
+          spyOn(component, 'getUsersToRemove')
+          const closeSpy = spyOn(component, 'closePopUp');
+          component.isNewProject = false;
+  
+          const projectsFacade = TestBed.inject(ProjectsFacade);
+          spyOn(projectsFacade, 'editProject');
+          projectsFacade.projectStatus$ = of(projStatus);
+          fixture.detectChanges();
+  
+          component.projectForm = <any>{ invalid: false, reset(){} };
+          component.isFormSubmitted = true;
+          component.showSpinner = true;
 
-        component.projectForm = <any>{ invalid: false, reset(){} };
-        component.isFormSubmitted = true;
-        component.showSpinner = true;
-        spyOn(component, "closePopUp").and.returnValue();
-
-        component.onSubmit({});
-
-        expect(component.showSpinner).toEqual(false);
-        expect(component.isFormSubmitted).toEqual(false);
-        expect(component.closePopUp).toHaveBeenCalled();
+          component.onSubmit({});
+  
+          expect(component.showSpinner).toEqual(false);
+          expect(component.isFormSubmitted).toEqual(true);
+          expect(closeSpy).not.toHaveBeenCalled();
+        });
       });
 
-      it('should set showSpinner to false but not set form submitted status to false and call closePopup if the form is valid and editProjectStatus is returned as EditProjectFailed', () => {
+      it(`should NOT hide spinner or close popup or set form submitted value if project status is not a sucess or failed status`, () => {
+        spyOn(component, 'getProject');
+        spyOn(component, 'getUsersToAdd');
+        spyOn(component, 'getUsersToRemove')
+        const closeSpy = spyOn(component, 'closePopUp');
+        component.isNewProject = false;
+
         const projectsFacade = TestBed.inject(ProjectsFacade);
-        spyOn(component, "getProject");
-        projectsFacade.projectStatus$ = of(ProjectStatus.EditProjectFailed);
+        spyOn(projectsFacade, 'editProject');
+        projectsFacade.projectStatus$ = of(null);
+        fixture.detectChanges();
 
         component.projectForm = <any>{ invalid: false, reset(){} };
         component.isFormSubmitted = true;
-
-        spyOn(component, "closePopUp").and.returnValue();
-
         component.showSpinner = true;
+
         component.onSubmit({});
 
-        expect(component.showSpinner).toEqual(false);
+        expect(component.showSpinner).toEqual(true);
         expect(component.isFormSubmitted).toEqual(true);
-        expect(component.closePopUp).not.toHaveBeenCalled();
+        expect(closeSpy).not.toHaveBeenCalled();
       });
     });
   });
@@ -406,6 +466,7 @@ describe('ManageProjectComponent', () => {
     it('closePopup should emit and reset form', () => {
       component.projectForm = <any>{reset: function(){}};
       component.emailInput = <any>{reset(){}};
+      component.selectedProjectUsers = <any>['blah@aol.com'];
   
       spyOn(component.emailInput,'reset');
       spyOn(component.close, 'emit');
@@ -416,6 +477,7 @@ describe('ManageProjectComponent', () => {
       expect(component.close.emit).toHaveBeenCalled();
       expect(component.projectForm.reset).toHaveBeenCalled();
       expect(component.emailInput.reset).toHaveBeenCalled();
+      expect(component.selectedProjectUsers).toEqual([]);
     });
   });
 
@@ -429,14 +491,10 @@ describe('ManageProjectComponent', () => {
           projectDescription: "Test Description",
           endDate: "12/02/2021",
           startDate: "1/02/2021",
-          projectUsers: {emails:["test@com"]}
         }
       }
-      const getUsersSpy = spyOn(component, 'getUsers').and.returnValue( [{email:"test@com", role: "ADMIN" }]);
 
       const project = component.getProject("LIC_1234")
-
-      expect(getUsersSpy).toHaveBeenCalled();
 
       expect(project).toEqual({
         id: "123456",
@@ -445,57 +503,175 @@ describe('ManageProjectComponent', () => {
         endDate: "12/02/2021",
         startDate: "1/02/2021",
         licenseId: "LIC_1234",
-        users: [{email:"test@com", role: "ADMIN" }]
       });
     });
 
-    it('should set users to undefined if projectUsers is null', () => {
+    it('should return a project with the startDate set to undefined if the end date is before the start date', () => {
+      const startDate = new Date(2021,8,12);
+      const endDate = new Date(2021,6,12);
+
       component.projectForm = <any>{
         reset(){},
         value: {
           id: "123456",
           projectName: "Test Project",
           projectDescription: "Test Description",
-          endDate: "12/02/2021",
-          startDate: "1/02/2021",
-          projectUsers: null
+          endDate: endDate,
+          startDate: startDate,
         }
       }
-      const getUsersSpy = spyOn(component, 'getUsers');
 
       const project = component.getProject("LIC_1234")
-      
-      expect(getUsersSpy).toHaveBeenCalledWith(undefined);
+
+      expect(project).toEqual({
+        id: "123456",
+        name: "Test Project",
+        description: "Test Description",
+        endDate: endDate,
+        startDate: undefined,
+        licenseId: "LIC_1234",
+      });
     });
   });
 
-  describe('getUsers', () => {
-    it('should return an empty array if users list is undefined', () => {
-      const users = component.getUsers(null);
-
-      expect(users).toEqual([]);
-    });
-
+  describe('getUsersForView()', () => {
     it('should return an empty array if users list is empty', () => {
-      const users = component.getUsers([]);
+      const users = component.getUsersForView([]);
 
       expect(users).toEqual([]);
     });
 
-    it('should return a list of user objects and set the role to Admin if an array of string emails is passed in ', () => {
-      const users = component.getUsers(["test@com", "test2@com"]);
+    it('should generate a list of emails using the provided project users, excluding the current user and deleted users', () => {
+      component.currentUserId = 'abc42';
+      const mockUsers = <any>[
+        { email: 'wallE@aol.com', tiduuid: 'abc42', status: 'ACTIVE' },
+        { email: 'hal9000@aol.com', tiduuid: 'asdf1', status: 'REMOVED' },
+        { email: 'bender@aol.com', tiduuid: 'asdf2', status: 'ACTIVE' },
+        { email: 'r2d2@aol.com', tiduuid: 'asdf3', status: 'ACTIVE' },
+      ]
+      const users = component.getUsersForView(mockUsers);
 
-      expect(users).toEqual([{email:"test@com", role: "ADMIN" }, {email:"test2@com", role: "ADMIN" }]);
+      expect(users.length).toEqual(2);
+      expect(users.includes('r2d2@aol.com')).toBeTruthy();
+      expect(users.includes('bender@aol.com')).toBeTruthy();
+    });
+  });
+
+  describe('getUsersToAdd()', () => {
+    [undefined, { emails: undefined }, { emails: [] }].forEach(formUsersValue => {
+      it(`should return an empty array if form user list is '${formUsersValue}'`, () => {
+        component.projectForm.value.projectUsers = formUsersValue;
+
+        const result = component.getUsersToAdd(true);
+  
+        expect(result).toEqual([]);
+      });
+    });
+
+    it('should return all users added in the form when creating a new project', () => {
+      const mockFormData = {
+        id: [],
+        projectName: [''],
+        projectDescription: [],
+        startDate: [],
+        endDate: [],
+        projectUsers: { emails: ['number5@aol.com','sonny@aol.com'] }
+      }
+      component.projectForm.setValue(mockFormData);
+
+      const expected = <any>[
+        { email: 'number5@aol.com', role: 'ADMIN' }, 
+        { email: 'sonny@aol.com', role: 'ADMIN' }
+      ];
+
+      const result = component.getUsersToAdd(true);
+
+      expect(result).toEqual(expected);
+    });
+
+    it('should return the newly added users, and the re-added users, when editing a new project', () => {
+      const mockSelectedProjectUsers = <any>[
+        { email: 'wallE@aol.com', tiduuid: 'abc42', status: 'ACTIVE' },
+        { email: 'hal9000@aol.com', tiduuid: 'asdf1', status: 'ACTIVE' },
+        { email: 'bender@aol.com', tiduuid: 'asdf2', status: 'PENDING' },
+        { email: 'r2d2@aol.com', tiduuid: 'asdf3', status: 'ACTIVE' },
+        { email: 'number5@aol.com', tiduuid: 'asdf4', status: 'ACTIVE' },
+        { email: 'GurenLagann@aol.com', tiduuid: 'asdf5', status: 'REMOVED' },
+      ];
+      component.selectedProjectUsers = mockSelectedProjectUsers;
+
+      const mockFormData = {
+        id: [],
+        projectName: [''],
+        projectDescription: [],
+        startDate: [],
+        endDate: [],
+        projectUsers: { emails: ['sonny@aol.com', 'gurenlagann@aol.com'] }
+      }
+      component.projectForm.setValue(mockFormData);
+
+      const expected = <any>[
+        { email: 'sonny@aol.com', role: 'ADMIN' }, // new 
+        { email: 'gurenlagann@aol.com', role: 'ADMIN' } // re-added
+      ];
+
+      const result = component.getUsersToAdd(false);
+
+      expect(result).toEqual(expected);
+    });
+  });
+
+  describe('getUsersToRemove()', () => {
+    [undefined, { emails: undefined }, { emails: [] }].forEach(formUsersValue => {
+      it(`should return an empty array if form user list is '${formUsersValue}'`, () => {
+        component.projectForm.value.projectUsers = formUsersValue;
+
+        const result = component.getUsersToRemove();
+  
+        expect(result).toEqual([]);
+      });
+    });
+
+    it('should return users that were removed during form edit, excluding the current user and previously removed users', () => {
+      const mockSelectedProjectUsers = <any>[
+        { email: 'wallE@aol.com', tiduuid: 'abc42', id: 'abc420', status: 'ACTIVE' }, // current user, should not attempt removal
+        { email: 'hal9000@aol.com', tiduuid: 'asdf1', id: 'asdf10', status: 'ACTIVE' }, // should remain
+        { email: 'bender@aol.com', tiduuid: 'asdf2', id: 'asdf20', status: 'PENDING' }, // should remain
+        { email: 'r2d2@aol.com', tiduuid: 'asdf3', id: 'asdf30', status: 'ACTIVE' }, // should be removed
+        { email: 'number5@aol.com', tiduuid: 'asdf4', id: 'asdf40', status: 'REMOVED' }, // already removed, should not attempt removal
+        { email: 'GurenLagann@aol.com', tiduuid: 'asdf5', id: 'asdf50', status: 'ACTIVE' }, // should be removed
+      ];
+      component.selectedProjectUsers = mockSelectedProjectUsers;
+
+      const mockFormData = {
+        id: [],
+        projectName: [''],
+        projectDescription: [],
+        startDate: [],
+        endDate: [],
+        projectUsers: { emails: ['hal9000@aol.com', 'bender@aol.com'] }
+      }
+      component.projectForm.setValue(mockFormData);
+      component.currentUserId = 'abc42';
+
+      const expected = <any>[
+        { id: 'asdf30', email: 'r2d2@aol.com' },
+        { id: 'asdf50', email: 'GurenLagann@aol.com' }
+      ];
+
+      const result = component.getUsersToRemove();
+
+      expect(result).toEqual(expected);
     });
   });
 
   describe('ngOnDestroy', () => {
-    it('should set alive to false', () => {
-     component.alive = true;
+    it('should call next on unsubscribe to terminate subscriptions', () => {
+      const subSpy = spyOn(component.unsubscribe, 'next');
 
-     component.ngOnDestroy()
+      component.ngOnDestroy();
 
-     expect(component.alive).toEqual(false);
+      expect(subSpy).toHaveBeenCalled();
     });
   });
 

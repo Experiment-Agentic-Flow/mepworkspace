@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchButtonsComponent } from './search-buttons.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { ContentDataFacade } from '@hcworkspace/content-data';
@@ -56,7 +56,7 @@ describe('SearchButtonsComponent', () => {
     resetPageOnSearch() {}
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule],
       declarations: [SearchButtonsComponent],
