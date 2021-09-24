@@ -1,4 +1,4 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { IndirectlaborComponent } from './indirectlabor.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { of, ReplaySubject } from 'rxjs';
@@ -11,7 +11,7 @@ import { By } from '@angular/platform-browser';
 
 describe('IndirectlaborComponent', () => {
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const closeoutFacadeStub = <any>{
       LaborLandingShow(x: boolean) { },
       DirectLaborTotalsShow(x: boolean) { }

@@ -1,10 +1,10 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { GainsightModule } from './gainsight.module';
 import { GainsightConfigService } from './services/GainsightConfigService';
 import { GainsightConfig } from '..';
 
 describe('GainsightModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [GainsightModule]
     }).compileComponents();

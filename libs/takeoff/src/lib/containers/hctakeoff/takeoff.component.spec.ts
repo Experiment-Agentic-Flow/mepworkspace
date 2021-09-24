@@ -1,5 +1,5 @@
 import { MockComponent } from 'ng-mocks';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffComponent } from './takeoff.component';
 import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
 import {
@@ -360,7 +360,7 @@ describe('TakeoffComponent', () => {
     lcFeatures$: of(true),
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const logsFacade: LogsFacade = <any>{
       get allLogs$() {
         return;

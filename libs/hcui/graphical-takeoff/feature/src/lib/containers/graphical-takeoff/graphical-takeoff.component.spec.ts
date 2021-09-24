@@ -207,7 +207,6 @@ describe('GraphicalTakeoffComponent', () => {
         selectedLineItem$: of(),
         userId$: of(),
         lastUsedNode$: EMPTY,
-        featureFavoriteListMgmt$: of(),
         isSwissRegion$: of(false),
         featureNewApplicationNavigation$: of(false),
 
@@ -321,7 +320,6 @@ describe('GraphicalTakeoffComponent', () => {
       const mockLicenseFacade = <any>{
         featureTakeoffListMgmt$: of(true),
         featureServerSideCalculations$: of(true),
-        featureFavoriteListMgmt$: of(true),
       };
 
       const activatedRouteStub: ActivatedRoute = <any>{
@@ -387,24 +385,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should create', () => {
       expect(component).toBeTruthy();
-    });
-
-    describe('showFavoritesTakeoff$', () => {
-      [
-        { hasFeature: true, expected: true },
-        { hasFeature: false, expected: false },
-      ].forEach(({ hasFeature, expected }) => {
-        it(`should be ${expected} when featureFavoriteListMgmt$ is ${hasFeature}`, () => {
-          const stateServiceStub = <StateService>TestBed.inject(StateService);
-          stateServiceStub.featureFavoriteListMgmt$ = of(hasFeature);
-
-          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-          const component = fixture.componentInstance;
-          fixture.detectChanges();
-
-          component.showFavoritesTakeoff$.subscribe((val) => expect(val).toBe(expected));
-        });
-      });
     });
 
     it('should set new application navigation observable based on new application feature from state service', (done: DoneFn) => {
@@ -2555,6 +2535,23 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('onActiveToolbarItemChange', () => {
+    it('should clear selected line item on active toolbar item change', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'clearSelectedLineItem');
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      fixture.detectChanges();
+
+      const takeoffToolbar = fixture.debugElement
+        .query(By.directive(TakeoffToolbarComponent))
+        .injector.get(TakeoffToolbarComponent);
+      takeoffToolbar.activeToolbarItemChange.emit();
+      fixture.detectChanges();
+      tick();
+
+      expect(stateService.clearSelectedLineItem).toHaveBeenCalled();
+    }));
+
     it('should cancel current takeoff on active toolbar item change', fakeAsync(() => {
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'cancelCurrentTakeoff');
@@ -3016,6 +3013,31 @@ describe('GraphicalTakeoffComponent', () => {
           .query(By.directive(TakeoffBottomPanelComponent))
           .injector.get(TakeoffBottomPanelComponent);
         expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
+      });
+    });
+
+    describe('Drawing Canvas LineItemId', () => {
+      it('should assign canvas line item id while takeoff library item', () => {
+        const takeoffAddItemComponentReadyEventArgs = {
+          estimateLineItem: <EstimateLineItem>{ id: '1' },
+          api: {
+            commit: () => {},
+            cancel: () => {},
+            clearItemQuantity: () => {},
+          },
+        };
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        component.showAddTakeoffPanel$ = new BehaviorSubject(true);
+        fixture.detectChanges();
+
+        component.onTakeoffAddItemComponentReady(takeoffAddItemComponentReadyEventArgs);
+        fixture.detectChanges();
+
+        const drawingCanvasBaseComponent = fixture.debugElement
+          .query(By.directive(DrawingsCanvasBaseComponent))
+          .injector.get(DrawingsCanvasBaseComponent);
+        expect(drawingCanvasBaseComponent.selectedItemId).toEqual('1');
       });
     });
   });

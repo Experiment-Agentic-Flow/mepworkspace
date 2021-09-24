@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FinalmasterComponent } from './finalmaster.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
@@ -108,7 +108,7 @@ describe('FinalmasterComponent', () => {
     selectedEstimate$:of(dummyEstimate)
   }
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
        providers: [
          {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},

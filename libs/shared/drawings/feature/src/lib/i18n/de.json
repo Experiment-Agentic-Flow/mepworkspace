@@ -58,6 +58,10 @@
       "all": "Alle",
       "hasAnnotations": "Hat Anmerkungen"
     },
-    "hasAnnotationsTitle": "Diese Zeichnung enthält Stücklisten-Anmerkungen"
+    "hasAnnotationsTitle": "Diese Zeichnung enthält Stücklisten-Anmerkungen",
+    "deleteDrawing": {
+      "ok": "OK",
+      "cannotDeleteDrawing": "Sie können die ausgewählte( n) Zeichnung(en) nicht löschen, weil es bereits Abnahmen oder Anmerkungen gibt, die eine oder mehreren der ausgewählten Zeichnungen zugeordnet sind. Bitte löschen Sie alle Anmerkungen in der Zeichnung, um die Zeichnung zu löschen"
+    }
   }
 }
