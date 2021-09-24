@@ -1,105 +1,53 @@
-import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/angular/testing';
-
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store } from '@ngrx/store';
-
-import { NxModule } from '@nrwl/angular';
-
-import { LicenseEntity } from './license.models';
-import { LicenseEffects } from './license.effects';
+import { Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { EMPTY, of } from 'rxjs';
 import { LicenseFacade } from './license.facade';
-
-import * as LicenseSelectors from './license.selectors';
-import * as LicenseActions from './license.actions';
-import { LICENSE_FEATURE_KEY, State, initialState, reducer } from './license.reducer';
-
-interface TestSchema {
-  license: State;
-}
+import { LicensePartialState, LicenseState } from './license.reducer';
+import { licenseQuery } from './license.selectors';
 
 describe('LicenseFacade', () => {
+  let store: MockStore<LicensePartialState>;
   let facade: LicenseFacade;
-  let store: Store<TestSchema>;
-  const createLicenseEntity = (id: string, name = '') =>
-    ({
-      id,
-      name: name || `name-${id}`,
-    } as LicenseEntity);
 
-  beforeEach(() => {});
+  beforeEach(() => {
+    const ERROR_MSG = 'No Error Available';
+    const initialState: LicenseState = {
+      loaded: true,
+      error: ERROR_MSG,
+      license: null,
+    };
 
-  describe('used in NgModule', () => {
-    beforeEach(() => {
-      @NgModule({
-        imports: [StoreModule.forFeature(LICENSE_FEATURE_KEY, reducer), EffectsModule.forFeature([LicenseEffects])],
-        providers: [LicenseFacade],
-      })
-      class CustomFeatureModule {}
-
-      @NgModule({
-        imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
-      })
-      class RootModule {}
-      TestBed.configureTestingModule({ imports: [RootModule] });
-
-      store = TestBed.get(Store);
-      facade = TestBed.get(LicenseFacade);
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [
+        LicenseFacade,
+        provideMockStore({
+          initialState,
+        }),
+      ],
     });
+    store = TestBed.inject(Store) as MockStore<LicensePartialState>;
+  });
 
-    /**
-     * The initially generated facade::loadAll() returns empty array
-     */
-    it('loadAll() should return empty list with loaded == true', async (done) => {
-      try {
-        let list = await readFirst(facade.allLicense$);
-        let isLoaded = await readFirst(facade.loaded$);
-
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
-
-        facade.dispatch(LicenseActions.loadLicense());
-
-        list = await readFirst(facade.allLicense$);
-        isLoaded = await readFirst(facade.loaded$);
-
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
+  it('loaded$ should return true if licenses are loaded', () => {
+    spyOn(store, 'select').and.callFake((selector) => {
+      console.log('hit');
+      if (selector === licenseQuery.getLicenseLoaded) {
+        return of(true);
       }
+      return EMPTY;
     });
 
-    /**
-     * Use `loadLicenseSuccess` to manually update list
-     */
-    it('allLicense$ should return the loaded list; and loaded flag == true', async (done) => {
-      try {
-        let list = await readFirst(facade.allLicense$);
-        let isLoaded = await readFirst(facade.loaded$);
+    facade = new LicenseFacade(store);
+    expect(facade.loaded$).toBeDefined();
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
-
-        facade.dispatch(
-          LicenseActions.loadLicenseSuccess({
-            license: [createLicenseEntity('AAA'), createLicenseEntity('BBB')],
-          })
-        );
-
-        list = await readFirst(facade.allLicense$);
-        isLoaded = await readFirst(facade.loaded$);
-
-        expect(list.length).toBe(2);
-        expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
+    const emits = [];
+    facade.loaded$.subscribe((loadStatus) => {
+      emits.push(loadStatus);
     });
+
+    expect(emits).not.toBeNull();
+    expect(emits.length).toEqual(1);
   });
 });
