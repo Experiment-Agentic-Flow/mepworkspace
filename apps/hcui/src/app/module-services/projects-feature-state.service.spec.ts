@@ -71,4 +71,17 @@ describe('ProjectsFeatureStateService', () => {
       expect(clearEstimateSpy).toHaveBeenCalled();
     });
   });
+
+  describe('hasEstimatesWithoutAProject$', () => {
+    it('should return the status of if there are any estimates without a projectId assigned', () => {
+      const estimatesFacade = TestBed.inject(EstimatesFacade) as EstimatesFacade;
+      estimatesFacade.hasEstimatesWithoutAProject$ = of(true);
+      const subject = TestBed.inject(ProjectsFeatureStateService);
+      const emits = [];
+      
+      subject.hasEstimatesWithoutAProject$.subscribe(e => emits.push(e));
+      
+      expect(emits[0]).toEqual(true);
+    });
+  });
 });

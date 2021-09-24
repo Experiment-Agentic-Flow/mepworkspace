@@ -18,6 +18,8 @@ import {
 } from '@hcworkspace/hcui/estimates/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { MockComponent } from 'ng-mocks';
 
 describe('ManageEstimateComponent', () => {
   const stateServiceStub = {
@@ -41,7 +43,7 @@ describe('ManageEstimateComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        declarations: [ManageEstimateComponent],
+        declarations: [ManageEstimateComponent, MockComponent(SpinnerDirective)],
         imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, NgSelectModule],
         providers: [
           {

@@ -4,8 +4,7 @@ import { Injectable } from '@angular/core';
 import { filter, map, switchMap, switchMapTo, take } from 'rxjs/operators';
 import { Actions, ofType } from '@ngrx/effects';
 import { StateService } from '../application-services/state.service';
-import { EstimatesActionTypes } from '@hcworkspace/hcui/estimates/data-access';
-import { ProjectsFacade , loadUserProjectsSuccess, loadUserProjectsFailure} from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsFacade , loadProjectsSuccess, loadProjectsFailure} from '@hcworkspace/hcui/projects/data-access';
 
 @Injectable({
   providedIn: 'root'
@@ -27,11 +26,11 @@ export class ProjectsResolverService implements Resolve<boolean> {
     });
 
     const success$ = this.actions$.pipe(
-      ofType(loadUserProjectsSuccess),
+      ofType(loadProjectsSuccess),
       map(_ => true)
     );
 
-    const error$ = this.actions$.pipe(ofType(loadUserProjectsFailure), switchMap((error) => throwError(error)));
+    const error$ = this.actions$.pipe(ofType(loadProjectsFailure), switchMap((error) => throwError(error)));
 
     return merge(success$, error$).pipe(take(1));
   }

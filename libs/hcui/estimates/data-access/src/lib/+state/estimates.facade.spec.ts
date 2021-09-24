@@ -208,6 +208,26 @@ describe('EstimatesFacade', () => {
     });
   });
 
+  describe('hasOrphanedEstimates$', () => {
+    it('should provide the the hasOrphanedEstimate status from state', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === estimatesQuery.gethasEstimatesWithoutAProject) {
+          return of(true);
+        }
+        return EMPTY;
+      });
+
+      const subject = new EstimatesFacade(store);
+
+      const emits = [];
+      subject.hasEstimatesWithoutAProject$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits[0]).toBe(true);
+    });
+  });
+
   it('loadAll() should dispatch a LoadEstimates', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const isNewEstimatesFeatureEnabled = false;
