@@ -159,6 +159,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         disabled: this.projectId === "noproject",
         visible: this.projectId !== "noproject",        
         disableItem$: of(false),
+        id: 'createEstimate',
         text: this.translocoService.translate('estimates.createEstimate'),
         itemClicked: (action: MEPToolbarItem) => {
           this.createEstimate();

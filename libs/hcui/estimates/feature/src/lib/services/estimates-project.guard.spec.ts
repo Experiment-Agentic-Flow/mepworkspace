@@ -1,10 +1,8 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { EstimatesProjectGuard } from './estimates-project.guard';
 import { of } from 'rxjs';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { readFirst, hot } from '@nrwl/angular/testing';
-import { using } from 'jasmine-test-cases';
 import { StateService } from '../..';
 
 describe('Estimates Project Guard', () => {
@@ -12,8 +10,6 @@ describe('Estimates Project Guard', () => {
 
     beforeEach(() => {
 
-        const estimatesFacadeStub = <any>{
-        };
         const routerStub: Router = <any>{
           parseUrl() {
             return of();
@@ -27,7 +23,6 @@ describe('Estimates Project Guard', () => {
 
             providers: [
                 EstimatesProjectGuard,
-                { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
                 { provide: Router, useFactory: () => routerStub },
                 { provide: StateService, useFactory: () => stateServiceStub }
             ]
@@ -61,6 +56,30 @@ describe('Estimates Project Guard', () => {
       const next: ActivatedRouteSnapshot = <any>{
         params: {
           projectId: 'test1'
+        }
+      };
+
+      subject.canActivate(next).subscribe(result => emits.push(result));
+
+      expect(emits).toEqual([true]);
+    });
+
+    it('should activate, when projectId in parameter is noproject', async () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.allUserProjects$ = of([
+        {
+          id: 'test1',
+          name: 'Test 1'
+        },
+        {
+          id: 'test2',
+          name: 'Test 2'
+        }
+      ]);
+      const emits = [];
+      const next: ActivatedRouteSnapshot = <any>{
+        params: {
+          projectId: 'noproject'
         }
       };
 
