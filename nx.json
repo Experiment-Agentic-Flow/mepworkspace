@@ -448,6 +448,9 @@
     },
     "shared-mep-license-v3-feature": {
       "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-mep-license-v3-model": {
+      "tags": ["scope:shared", "type:model"]
     }
   }
 }

@@ -16,7 +16,7 @@ import { LicenseFacade } from './+state/license/license.facade';
     StoreModule.forFeature(fromCustomer.CUSTOMER_FEATURE_KEY, fromCustomer.reducer),
     EffectsModule.forFeature([CustomerEffects]),
     StoreModule.forFeature(fromLicense.LICENSE_FEATURE_KEY, fromLicense.reducer),
-    EffectsModule.forFeature([LicenseEffects]),
+    EffectsModule.forFeature([LicenseEffects])
   ],
   providers: [CustomerFacade, LicenseFacade],
 })

@@ -21,8 +21,8 @@ export class CustomerEffects {
           map((customers) => {
             return CustomerActions.LoadCustomerSuccess({ customers });
           }),
-          catchError((error) => {
-            return of(CustomerActions.LoadCustomerFailure(error));
+          catchError(error => {
+            return of(CustomerActions.LoadCustomerFailure({ error }));
           })
         )
       )

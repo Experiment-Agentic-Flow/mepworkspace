@@ -1,4 +1,4 @@
-<h1>Welcome to {{ title }}!</h1>
+<h1 *transloco="let t">{{ t('welcome') }} {{ title }}!</h1>
 <button id="settingsLogout" class="settings-logout" (click)="logout()">
   <i class="ticons ticons-power"></i>{{ 'Log out' }}
 </button>
