@@ -41,7 +41,7 @@ describe('SummaryGridUkConfig', () => {
     expect(config.options.currencySymbol).toEqual('£');
   });
 
-  it('should provide the right columns to summary grid for UK when isFeatureProWbsEnabled$ is true', () => {
+  it('should provide the right columns to summary grid for UK when isFeatureProWbsEnabled$ is false', () => {
     const dataFields = [
       'itemId',
       'itemType',
