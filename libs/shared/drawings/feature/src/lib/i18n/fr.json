@@ -65,7 +65,7 @@
     },
     "setScale": "Définir l'échelle",
     "cannotSetScaleMultipleDrawings": {
-      "message": "You cannot set the scale for the selected drawing(s) because there are takeoffs or annotations already associated with one or more of the selected drawings. Please unselect the drawings that contain annotations in order to set the scale for multiple drawings",
+      "message": "Vous ne pouvez pas définir l'échelle pour le(s) dessin(s) sélectionné(s) car des annotations sont déjà associées à un ou plusieurs des dessins sélectionnés. Veuillez désélectionner les dessins qui contiennent des annotations afin de définir l'échelle pour plusieurs dessins",
       "OkButtonText": "Ok"
     }
   }
