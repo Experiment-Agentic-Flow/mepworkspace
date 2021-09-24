@@ -38,6 +38,7 @@ export class ProjectsComponent implements OnInit {
   toolbarItemDisabled$ = new BehaviorSubject(true);
   projectIdDeleting = null
   hasEstimatesWithoutProjects = false;
+  currentUserId: string;
 
   constructor(
     private translocoService: TranslocoService,
@@ -48,6 +49,11 @@ export class ProjectsComponent implements OnInit {
     private confirmationDialog: ConfirmationDialog
   ) {
     this.isDataLoaded = true;
+
+    this.stateService.userId$.pipe(takeUntil(this.unsubscribe)).subscribe(userId => {
+      this.currentUserId = userId;
+    });
+
     this.setToolbarItems();
   }
 
@@ -204,6 +210,7 @@ export class ProjectsComponent implements OnInit {
 
   onCloseManageProjectPopup() {
     this.isManageProjectPopUpVisible = false;
+    this.projectsFacade.clearSelectedProjectUsers();
   }
 
   createProject() {
@@ -238,6 +245,7 @@ export class ProjectsComponent implements OnInit {
   clearSelectedItem() {
     this.mepGrid?.dxGrid?.instance?.deselectAll();
     this.selectedProject = undefined;
+    this.projectsFacade.clearSelectedProjectUsers();
     this.projectsFacade.selectProject(undefined);
     this.toolbarItemDisabled$.next(true);
   }

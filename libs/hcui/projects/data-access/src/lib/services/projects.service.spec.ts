@@ -177,4 +177,55 @@ describe('ProjectsService', () => {
       expect(request.request.url).toEqual('http://projects.service/users/licenses');
     });
   });
+
+  describe('getUsersForProject', () => {
+    it('should return the users for the current project', () => {
+      const users = <any>[{id: 'abc1'}, {id: 'def2'}, {id: 'ghi3'}];
+
+      const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
+      config.connectURI = 'http://projects.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ProjectsService = TestBed.inject(ProjectsService);
+      const expectedProjectId = 'asdf42';
+      const expectedURI = `http://projects.service/projects/${expectedProjectId}/users`;
+
+      const results = [];
+      subject.getUsersForProject(expectedProjectId).subscribe(result => results.push(result));
+      
+      const request = httpTestingController.expectOne(expectedURI);
+      request.flush(users);
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(users);
+
+      expect(request.request.method).toEqual('GET');
+      expect(request.request.url).toEqual(expectedURI);
+    });
+  });
+
+  describe('removeUserFromProject', () => {
+    it('should remove specified user from specified project', () => {
+      const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
+      config.connectURI = 'http://projects.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ProjectsService = TestBed.inject(ProjectsService);
+      const expectedProjectId = 'asdf42';
+      const expectedUserId = 'qwerty43';
+      const expectedURI = `http://projects.service/projects/${expectedProjectId}/users/${expectedUserId}`;
+
+      const results = [];
+      subject.removeUserFromProject(expectedProjectId, expectedUserId).subscribe(result => results.push(result));
+
+      const request = httpTestingController.expectOne(expectedURI);
+      request.flush('');
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual('');
+
+      expect(request.request.method).toEqual('DELETE');
+      expect(request.request.url).toEqual(expectedURI);
+    });
+  });
 });
