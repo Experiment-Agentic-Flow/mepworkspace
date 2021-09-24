@@ -1,6 +1,11 @@
 :host ::ng-deep #graphical-takeoff-bottom-panel-search > #sidePanel > .panel-content {
   height: 100%;
 }
+:host ::ng-deep #graphical-takeoff-bottom-panel-search > #sidePanel.vertical-panel-bottom {
+  position: absolute;
+  top: 46px;
+  width: 100% !important;
+}
 
 :host ::ng-deep #searchPanelView {
   padding: 8px;
@@ -25,8 +30,4 @@
 #contentSearchContainer,
 #favoritesTakeoffContainer {
   height: 100%;
-
-  :host ::ng-deep {
-      
-  }
 }
