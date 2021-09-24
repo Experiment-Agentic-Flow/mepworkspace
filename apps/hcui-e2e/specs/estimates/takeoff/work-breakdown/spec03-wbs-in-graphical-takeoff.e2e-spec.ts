@@ -273,7 +273,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await browser.sleep(1000);
       await _navigationHelper.DirectlyTo(PagesResources.Estimates);
       await browser.sleep(3000);
-      await _estimatesHelper.OpenEstimate();
+      await _estimatesHelper.OpenEstimate(testEstimate.estimateName);
       await browser.sleep(2000);
 
       await _estimateTakeoffPage.clickSearchButton();
@@ -356,7 +356,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
 
     afterAll(async () => {
       await _itemManagerHelper.DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
-      await _estimatesHelper.DeleteEstimate();
+      await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
     });
   }); // End of Swiss describe
 
@@ -551,7 +551,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await browser.sleep(1000);
       await _navigationHelper.DirectlyTo(PagesResources.Estimates);
       await browser.sleep(3000);
-      await _estimatesHelper.OpenEstimate();
+      await _estimatesHelper.OpenEstimate(testEstimate.estimateName);
       await browser.sleep(2000);
 
       await _estimateTakeoffPage.clickSearchButton();
@@ -635,7 +635,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
 
     afterAll(async () => {
       await _itemManagerHelper.DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
-      await _estimatesHelper.DeleteEstimate();
+      await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
     });
   }); // End of UK describe
 
@@ -834,7 +834,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await browser.sleep(1000);
       await _navigationHelper.DirectlyTo(PagesResources.Estimates);
       await browser.sleep(3000);
-      await _estimatesHelper.OpenEstimate();
+      await _estimatesHelper.OpenEstimate(testEstimate.estimateName);
       await browser.sleep(2000);
 
       await _estimateTakeoffPage.clickSearchButton();
@@ -980,7 +980,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
 
     afterAll(async () => {
       await _itemManagerHelper.DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
-      await _estimatesHelper.DeleteEstimate();
+      await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
     });
   }); // End of US - Electrical describe
 
@@ -1181,7 +1181,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await browser.sleep(1000);
       await _navigationHelper.DirectlyTo(PagesResources.Estimates);
       await browser.sleep(3000);
-      await _estimatesHelper.OpenEstimate();
+      await _estimatesHelper.OpenEstimate(testEstimate.estimateName);
       await browser.sleep(2000);
 
       await _estimateTakeoffPage.clickSearchButton();
@@ -1265,7 +1265,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
 
     afterAll(async () => {
       await _itemManagerHelper.DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
-      await _estimatesHelper.DeleteEstimate();
+      await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
     });
   }); // End of US - Mechanical describe
 }); // End of Spec

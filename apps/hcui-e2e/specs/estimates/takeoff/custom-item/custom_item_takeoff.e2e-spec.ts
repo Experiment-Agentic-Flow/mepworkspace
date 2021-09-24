@@ -252,7 +252,7 @@ describe('Custom item in full screen takeoff', () => {
 
 
     afterAll(async () => {
-      await _estimatesHelper.DeleteEstimate();
+      await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
     });
   });
 
@@ -493,7 +493,7 @@ describe('Custom item in full screen takeoff', () => {
     });
 
     afterAll(async () => {
-      await _estimatesHelper.DeleteEstimate();
+      await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
     });
   }); 
 
@@ -734,7 +734,7 @@ describe('Custom item in full screen takeoff', () => {
     });
 
     afterAll(async () => {
-      await _estimatesHelper.DeleteEstimate();
+      await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
     });
   });
 
@@ -982,7 +982,7 @@ describe('Custom item in full screen takeoff', () => {
     });
 
     afterAll(async () => {
-      await _estimatesHelper.DeleteEstimate();
+      await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
     });
   });
 });
