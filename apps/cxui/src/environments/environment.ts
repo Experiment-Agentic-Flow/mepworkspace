@@ -13,4 +13,6 @@ export const environment: IEnvironment = {
   productId: '0e02177b-bae3-4303-979b-75eb23dd91d4',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
+  loggerURI: '',
+  showToasts: true,
 };

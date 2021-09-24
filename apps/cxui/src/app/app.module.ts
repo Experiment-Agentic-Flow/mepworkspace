@@ -1,3 +1,4 @@
+import { loggerConfig } from './module-configs/logger.config';
 import { AppRoutingModule } from './app-routing.module';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { CommonModule } from '@angular/common';
@@ -20,12 +21,10 @@ import * as env from '../environments/environment';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
-import * as fromOrchestration from './+state/orchestration.reducer';
-import { OrchestrationEffects } from './+state/orchestration.effects';
-import { OrchestrationFacade } from './+state/orchestration.facade';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { LoggerModule } from '@hcworkspace/logger';
 
 @NgModule({
   declarations: [AppComponent],
@@ -36,15 +35,15 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     AppRoutingModule,
     RouterModule.forRoot([]),
     StoreModule.forRoot({}, {}),
-    EffectsModule.forRoot([DataPersistence,OrchestrationEffects, LoginOrchestrationEffects]),
+    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     // initilize DevTools -> Redux
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     SharedMepLicenseV3FeatureModule,
     SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
-    StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     TranslocoModule,
     TranslocoLocaleModule.init(),
+     LoggerModule.forRoot(loggerConfig),
   ],
   providers: [
     {
@@ -52,7 +51,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       useClass: HttpInterceptService,
       multi: true,
     },
-    OrchestrationFacade,
   ],
   bootstrap: [AppComponent],
 })

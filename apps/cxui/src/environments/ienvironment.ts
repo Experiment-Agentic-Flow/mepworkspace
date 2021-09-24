@@ -11,6 +11,8 @@ export interface IEnvironment {
   authenticationURI: string;
   authorizationURI: string;
   readonly licenseURI: string;
+  readonly loggerURI: string;
+  readonly showToasts: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -27,4 +29,6 @@ export class IEnvironmentTest implements IEnvironment {
   authenticationURI = null;
   authorizationURI = null;
   licenseURI = null;
+  loggerURI = null;
+  showToasts = null;
 }
