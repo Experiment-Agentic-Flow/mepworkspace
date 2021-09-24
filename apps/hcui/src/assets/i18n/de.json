@@ -718,7 +718,8 @@
       "lock": "Sperren",
       "unlock": "Entriegeln",
       "addToRun": "Zum Ausführen hinzufügen",
-      "undoInRun": "Rückgängig machen"
+      "undoInRun": "Rückgängig machen",
+      "deleteAnnotation": "Löschen"
     },
     "drawingScale": {
       "noScale": "Kein Masstab",

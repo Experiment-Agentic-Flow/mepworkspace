@@ -8,6 +8,7 @@ import {
   KeyboardEventsHandler,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
+import { ObjectEventsProcessor } from 'libs/shared/canvas-framework/util/src/lib/events/object-events.processor';
 
 @Component({
   selector: 'mep-canvas-context-menu',
@@ -24,7 +25,8 @@ export class ContextMenuComponent {
     private cursorProcessor: CursorEventsProcessor,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private translocoService: TranslocoService,
-    private toolsService: ToolsService
+    private toolsService: ToolsService,
+    private objectEventsProcessor: ObjectEventsProcessor
   ) {}
 
   readonly items: ContextMenuItem[] = [];
@@ -63,6 +65,16 @@ export class ContextMenuComponent {
           },
         });
       }
+    }
+    if (this.contextProcessor.canDelete(contextInfo)) {
+      this.items.push({
+        id: 'deleteAnnotationMenuItem',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.deleteAnnotation'),
+        cssStyle: this.items.length > 0 ? 'border-top: 1px solid #C4C4C4;' : '',
+        callback: () => {
+          this.objectEventsProcessor.deleteActiveObjects(false);
+        },
+      });
     }
   }
 
