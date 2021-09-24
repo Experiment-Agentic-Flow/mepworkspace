@@ -1,7 +1,11 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-#wbsExtendedEditCellTemplate ::ng-deep {
+#wbsExtendedEditCellTemplate ::ng-deep .workBreakdown-section {
   #wbsSelectionExtended {
     margin: 0;
+
+    .dx-texteditor-input {
+      min-height: 31px !important;
+    }
   }
 }

@@ -17,11 +17,6 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
   constructor() {
     super();
   }
-
-  ngOnDestroy(): void {
-    this.isAlive = false;
-  }
-
   ngOnInit(): void {}
 
   loadItems(cell: { column: any; data?: any; component?: dxDataGrid }) {
@@ -30,8 +25,8 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
   }
 
   onItemSelected($event, cellInfo) {
-    const nodesKeys = $event.value;
-    const selectedNode = this.categoryActiveNodes.find((n) => n.id === nodesKeys[0]);
+    const selectedItemId = $event.value ? $event.value[0] : null;
+    const selectedNode = this.categoryActiveNodes.find((n) => n.id === selectedItemId);
 
     const nodeMetadata = <any>{
       isUpdated: true,
@@ -46,5 +41,9 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
     }
 
     cellInfo.setValue(nodeMetadata);
+  }
+
+  ngOnDestroy(): void {
+    this.isAlive = false;
   }
 }
