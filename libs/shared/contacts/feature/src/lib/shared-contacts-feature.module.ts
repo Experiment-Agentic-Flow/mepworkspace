@@ -12,34 +12,17 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 import { DxDataGridModule, DxPopupModule } from 'devextreme-angular';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { SharedCanDeactivateGuard } from '@hcworkspace/shared/ui';
-import { ContactDetailsComponent } from './contact-details/contact-details.component';
 import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
-import { ContactPopupComponent } from './contact-popup/contact-popup.component';
 import { ContactsPanelComponent } from './contacts-panel/contacts-panel.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 
-export const newContactPopupRoute: Route = {
-  path: 'contact',
-  outlet: 'create-contact-popup',
-  component: ContactPopupComponent,
-  resolve: [ContactsResolverService],
-  canDeactivate: [SharedCanDeactivateGuard],
-};
-
 export const contactsFeatureRoutes: Route[] = [
   {
     path: '',
     component: ContactsComponent,
-    resolve: [ContactsResolverService],
-    pathMatch: 'full',
-    canDeactivate: [SharedCanDeactivateGuard],
-  },
-  {
-    path: 'details',
-    component: ContactDetailsComponent,
     resolve: [ContactsResolverService],
     pathMatch: 'full',
     canDeactivate: [SharedCanDeactivateGuard],
@@ -63,8 +46,8 @@ export const contactsFeatureRoutes: Route[] = [
     FeatureToggleModule,
     SharedUiModule,
   ],
-  declarations: [ContactsComponent, ContactDetailsComponent, ContactPopupComponent, ContactsPanelComponent],
+  declarations: [ContactsComponent, ContactsPanelComponent],
   providers: [ContactsFacade, ContactsResolverService],
-  exports: [ContactPopupComponent, ContactsPanelComponent],
+  exports: [ContactsPanelComponent],
 })
 export class SharedContactsFeatureModule {}
