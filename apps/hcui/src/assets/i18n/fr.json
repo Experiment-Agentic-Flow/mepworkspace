@@ -720,6 +720,7 @@
       "unlock": "Déverrouiller",
       "addToRun": "Ajouter à l'exécution",
       "undoInRun": "Annuler",
+      "deleteAnnotation": "Supprimer",
       "copy": "Copier",
       "paste": "Coller"
     },

@@ -298,7 +298,21 @@ describe('ContextProcessor', () => {
     });
   });
 
-  describe('copy', () => {
+  describe('canDelete()', () => {
+    it('should return false if the context object is not defined', () => {
+      const result = contextProcessor.canDelete(null as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return true if not active run and the selected object support add to run', () => {
+      spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
+
+      const result = contextProcessor.canAddToRun({ selectedObject: {} } as ContextInfo);
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('copy()', () => {
     it('should return false if run is active', () => {
       const result = contextProcessor.canCopy({ activeRun: true } as ContextInfo);
       expect(result).toBe(false);

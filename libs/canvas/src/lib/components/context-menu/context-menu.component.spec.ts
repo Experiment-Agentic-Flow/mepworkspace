@@ -6,6 +6,7 @@ import {
   ContextProcessor,
   CursorEventsProcessor,
   KeyboardEventsHandler,
+  ObjectEventsProcessor,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -26,6 +27,7 @@ describe('ContextMenuComponent', () => {
   let cursorProcessor: CursorEventsProcessor;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let toolsService: ToolsService;
+  let objectEventsProcessor: ObjectEventsProcessor;
 
   beforeEach(() => {
     annotationClipboard = MockService(AnnotationClipboard);
@@ -40,6 +42,8 @@ describe('ContextMenuComponent', () => {
     spyOnAllFunctions(keyboardEventsHandler);
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
+    objectEventsProcessor = MockService(ObjectEventsProcessor);
+    spyOnAllFunctions(objectEventsProcessor);
 
     TestBed.configureTestingModule({
       declarations: [ContextMenuComponent],
@@ -64,6 +68,10 @@ describe('ContextMenuComponent', () => {
         {
           provide: ToolsService,
           useValue: toolsService,
+        },
+        {
+          provide: ObjectEventsProcessor,
+          useValue: objectEventsProcessor,
         },
         {
           provide: AnnotationClipboard,
@@ -318,6 +326,32 @@ describe('ContextMenuComponent', () => {
 
             expect(toolsService.getAdditionTool).not.toHaveBeenCalled();
             expect(canvasManager.changeTool).not.toHaveBeenCalled();
+          });
+
+          
+          it('should not show the "Delete" item if the activeRun is in progress', () => {
+            (contextProcessor.canDelete as any).and.returnValue(false);
+
+            component.onShowing(e);
+
+            const item = component.items.find((x) => x.id === 'deleteAnnotationMenuItem');
+            expect(item).toBeUndefined();
+
+            expect(objectEventsProcessor.deleteActiveObjects).not.toHaveBeenCalled();
+          });
+
+          it('should show the "Delete" item if the activeRun is not in progress', () => {
+            (contextProcessor.canDelete as any).and.returnValue(true);
+
+            component.onShowing(e);
+
+            const item = component.items.find((x) => x.id === 'deleteAnnotationMenuItem');
+            expect(item).toBeDefined();
+            expect(item.text).toBe('en.graphicalTakeoff.contextMenu.deleteAnnotation');
+
+            item.callback();
+
+            expect(objectEventsProcessor.deleteActiveObjects).toHaveBeenCalled();
           });
 
           it('should show the "Copy" item if the selected object can be copy', () => {

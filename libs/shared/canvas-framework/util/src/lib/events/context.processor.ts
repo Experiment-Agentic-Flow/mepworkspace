@@ -119,6 +119,16 @@ export class ContextProcessor {
     return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportAddToRun(selectedObject));
   }
 
+  canDelete(contextInfo: ContextInfo) {
+    if (!contextInfo) {
+      return false;
+    }
+    
+    const { selectedObject } = contextInfo;
+
+    return !contextInfo.activeRun && Boolean(selectedObject);
+  }
+
   canCopy(contextInfo: ContextInfo) {
     const { selectedObject } = contextInfo;
 

@@ -7,18 +7,30 @@
 >
   <ng-template #panelContent>
     <div id="favoritesTakeoffContainer" *ngIf="activePanel === 'favoritesTakeoff'">
-      <mep-content-search
-        data-test="favorites-content-search"
-        [options]="searchOptions"
-        (searchReady)="onContentSearchReady($event)"
-      ></mep-content-search>
+      <mep-favorites-takeoff
+        [alwaysShowClearButtonOnQuantity]="true"
+        [annotationGroupId]="annotationGroupId"
+        [panelHeight]="'100%'"
+        (takeoffItemComponentReady)="onTakeoffItemComponentReady($event)"
+        (takeoffItemOpenChange)="onTakeoffItemOpenChange($event)"
+        (takeoffItemMeasureTypeChanged)="onTakeoffItemMeasureTypeChanged($event)"
+        (takeoffItemQuantityCleared)="onTakeoffItemQuantityCleared($event)"
+        (takeoffItemCommitted)="onTakeoffItemCommitted()"
+        (takeoffItemCancelled)="onTakeoffItemCancelled()"
+      ></mep-favorites-takeoff>
     </div>
     <div id="contentSearchContainer" *ngIf="activePanel === 'search'">
-      <mep-content-search
-        data-test="new-content-search"
-        [options]="searchOptions"
-        (searchReady)="onContentSearchReady($event)"
-      ></mep-content-search>
+      <mep-takeoff-search
+        [alwaysShowClearButtonOnQuantity]="true"
+        [annotationGroupId]="annotationGroupId"
+        [panelHeight]="'100%'"
+        (takeoffItemComponentReady)="onTakeoffItemComponentReady($event)"
+        (takeoffItemOpenChange)="onTakeoffItemOpenChange($event)"
+        (takeoffItemMeasureTypeChanged)="onTakeoffItemMeasureTypeChanged($event)"
+        (takeoffItemQuantityCleared)="onTakeoffItemQuantityCleared($event)"
+        (takeoffItemCommitted)="onTakeoffItemCommitted()"
+        (takeoffItemCancelled)="onTakeoffItemCancelled()"
+      ></mep-takeoff-search>
     </div>
 
     <div id="customItemGridContainer" *ngIf="activePanel === 'addCustomItem'">
