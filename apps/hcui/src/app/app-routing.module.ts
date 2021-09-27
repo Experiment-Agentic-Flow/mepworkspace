@@ -39,7 +39,7 @@ import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard
 import { RedirectGuard } from './services/guards/redirect.guard';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
-import { contactsFeatureRoutes, newContactPopupRoute } from '@hcworkspace/shared/contacts/feature';
+import { contactsFeatureRoutes } from '@hcworkspace/shared/contacts/feature';
 import { sharedSitesFeatureRoutes } from '@hcworkspace/shared/sites/feature';
 import {
   picklistRoutes,
@@ -57,6 +57,7 @@ import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-mode
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
 import { DistributorManagementComponent } from '@hcworkspace/shared/distributor-management/feature';
+import { EstimatesProjectGuard } from '@hcworkspace/hcui/estimates/feature'
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -220,8 +221,7 @@ const appRoutes: Routes = [
     path: 'favorites',
     redirectTo: 'mycontent/favorites',
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
-    data: { featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: '', useDefaultRedirect: true } },
+    canActivate: [MepAuthenticateGuard, AccessGuard],
   },
   {
     path: 'estimate-setup',
@@ -279,9 +279,8 @@ const appRoutes: Routes = [
   {
     path: 'estimate-takeoff',
     children: [...estimateTakeoffRoutes, estimateNameRoute, estimateNameMenu],
-    canActivate: [FeatureFlagGuard, EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
+    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
-      featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: '', useDefaultRedirect: true },
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
         routeOldTicksheet: 'ticksheet',
@@ -296,9 +295,8 @@ const appRoutes: Routes = [
   {
     path: 'graphical-takeoff',
     children: [...graphicalTakeoffRoutes, estimateNameRoute, estimateNameMenu],
-    canActivate: [FeatureFlagGuard, EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
+    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
-      featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: '', useDefaultRedirect: true },
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
         routeOldTicksheet: 'ticksheet',
@@ -316,7 +314,6 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard],
     data: { estimatesGuard: { redirectTo: 'estimates' }, menuType: MenuType.Estimates },
   },
-  newContactPopupRoute,
   {
     path: 'drawings',
     children: [...drawingRoutes, estimateNameRoute],
@@ -415,7 +412,7 @@ const appRoutes: Routes = [
     path: 'attachments',
     component: AttachmentsComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, EstimatesProjectGuard],
     data: {
       featureFlagGuard: { name: 'TruEst_ProjectAttachments', redirectTo: '', useDefaultRedirect: true },
       menuType: MenuType.Projects,

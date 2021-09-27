@@ -73,7 +73,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   };
 
   featureScheduleItems = false;
-  featureNewTakeoff = false;
   featureNewTakeoffNAMech = false;
   isNewEstimatesFeatureEnabled = false;
   dateFns: DateFnsType = { isValid, parse, toDate };
@@ -219,7 +218,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
     this.estimateStateService.featureFlagData$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
       this.featureScheduleItems = data.TruEst_Schedule_Items;
-      this.featureNewTakeoff = data.TruEst_NewTakeoff;
       this.featureNewTakeoffNAMech = data.TruEst_Dev_NewTakeoffNAMech;
       this.isNewEstimatesFeatureEnabled = data.TruEst_NewEstimates;
     });
@@ -360,7 +358,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         const isMechanicalNA =
           ['US', 'CA'].includes(this.estimateViewModel.region) &&
           this.estimateViewModel.industry === DiscriminatorIndustry.Mechanical;
-        if ((isMechanicalNA && this.featureNewTakeoffNAMech) || (!isMechanicalNA && this.featureNewTakeoff)) {
+        if ((isMechanicalNA && this.featureNewTakeoffNAMech) || (!isMechanicalNA)) {
           this.estimateViewModel.version = 2;
         }
         this.estimateViewModel.workBreakdownTreeList = this.estimateWbsTreeList;

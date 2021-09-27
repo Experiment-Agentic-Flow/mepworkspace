@@ -1,9 +1,9 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { MyContentDataAccessConfig } from './config/my-content-access.config';
 import { HcuiContentProvidersMyContentDataAccessModule } from './hcui-content-providers-my-content-data-access.module';
 
 describe('SharedContentProvidersItemLibraryDataAccessModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [HcuiContentProvidersMyContentDataAccessModule.forRoot(<any>{})]
     }).compileComponents();

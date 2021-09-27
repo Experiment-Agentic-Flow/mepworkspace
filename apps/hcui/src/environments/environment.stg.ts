@@ -2,11 +2,12 @@ import { Product, LocalesRecord } from '@hcworkspace/data-models/estimate-models
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  applicationId: "mep",
+  applicationId: 'mep',
   production: true,
   type: 'stg',
   showToasts: true,
-  tpassUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_stg&response_type=code&redirect_uri=',
+  tpassUrl:
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_stg&response_type=code&redirect_uri=',
   redirectUrl: 'https://stg-hcui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
   consumerKey: '48af96a3-ad5a-46e7-89b2-268c66fccb08',
@@ -58,7 +59,7 @@ export const environment: IEnvironment = {
     polygonWorkspaceTool: false,
     manualCountTool: false,
     lengthTool: false,
-    styles: false
+    styles: false,
   },
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
@@ -66,13 +67,13 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
-  azureSignalRConnectionInfoURI: "", // no stg url yet
+  azureSignalRConnectionInfoURI: '', // no stg url yet
   closeoutURI: 'https://stg-services.trimbleplatform.ninja/closeouts',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://stg-services.trimbleplatform.ninja/estimates/consumer',
   contactsURI: 'https://stg-services.trimbleplatform.ninja/contacts/contact',
-  drawingConvertServerlessURI: "", // no stg url yet
+  drawingConvertServerlessURI: '', // no stg url yet
   drawingConvertURI: 'https://stg-services.trimbleplatform.ninja/conversions',
   drawingScalesURI: 'https://stg-services.trimbleplatform.ninja/canvasutilities',
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
@@ -98,7 +99,7 @@ export const environment: IEnvironment = {
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
   scheduleItemsURI: 'https://stg-services.trimbleplatform.ninja/estimates/scheduleitem',
   sitesURI: 'https://stg-services.trimbleplatform.ninja/sites/site',
-  symbolPointsURI: 'https://stg-services.trimbleplatform.ninja/symbolpoint',
+  symbolPointsURI: 'https://stg-portal.mepdevelopment.com/symbolpoint',
   summaryV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2/summary',
   systemURI: 'https://stg-services.trimbleplatform.ninja/estimates/system',
   takeoffV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2',
@@ -109,4 +110,5 @@ export const environment: IEnvironment = {
   trimbleEcom:
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja',
   wbsReferenceDataURI: 'https://stg-services.trimbleplatform.ninja/wbsreferencedata',
+  distributorManagementURI: 'http://stg-topaz.mepdevelopment.net/distributors',
 };

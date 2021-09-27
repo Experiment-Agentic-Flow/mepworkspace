@@ -9,12 +9,12 @@ import {
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { ProjectsFacade, ProjectStatus } from '@hcworkspace/hcui/projects/data-access';
-import { BehaviorSubject } from 'rxjs';
-import { ProjectModel } from '@hcworkspace/hcui/projects/model';
+import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { ProjectModel, ProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { StateService } from '../../application-services/state.service';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
-import { filter } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 import { Router } from '@angular/router';
 
 @Component({
@@ -25,7 +25,7 @@ import { Router } from '@angular/router';
 export class ProjectsComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
-  alive = true;
+  unsubscribe = new Subject();
   gridOptions: MEPGridOptions;
   hasProjects = false;
   isManageProjectPopUpVisible: boolean;
@@ -35,6 +35,8 @@ export class ProjectsComponent implements OnInit {
   selectedProject: ProjectModel;
   toolbarItems = [];
   toolbarItemDisabled$ = new BehaviorSubject(true);
+  projectIdDeleting = null
+  currentUserId: string;
 
   constructor(
     private translocoService: TranslocoService,
@@ -47,16 +49,20 @@ export class ProjectsComponent implements OnInit {
     this.configureGridOptions();
 
     this.isDataLoaded = true;
-    this.stateService.accountId$.subscribe((accountId) => {
+    this.stateService.accountId$.pipe(takeUntil(this.unsubscribe)).subscribe((accountId) => {
       this.projectsFacade.setCustomersConnectLicenseId(accountId);
       this.projectsFacade.loadCustomerProjects(accountId);
+    });
+
+    this.stateService.userId$.pipe(takeUntil(this.unsubscribe)).subscribe(userId => {
+      this.currentUserId = userId;
     });
 
     this.setToolbarItems();
   }
 
   ngOnInit(): void {
-    this.projectsFacade.allUserProjects$.subscribe((projects) => {
+    this.projectsFacade.allUserProjects$.pipe(takeUntil(this.unsubscribe)).subscribe((projects) => {
       this.gridOptions.dataSource = projects;
       this.hasProjects = projects?.length > 0;
       this.isDataLoaded = true;
@@ -64,14 +70,37 @@ export class ProjectsComponent implements OnInit {
     });
 
     this.projectsFacade.projectStatus$
-    .pipe(filter((status) => status === ProjectStatus.DeleteProjectFailed))
-    .subscribe((_) => {
-      this.isDataLoaded = true;
+    .pipe(filter((status) => status === ProjectStatus.DeleteProjectFailed || status === ProjectStatus.DeleteProjectSuccess))
+    .subscribe((status) => {
+      if (status === ProjectStatus.DeleteProjectSuccess){
+        //delete all estimates associated with the project
+        if (this.projectIdDeleting){
+          this.stateService.deleteAllEstimatesForProject(this.projectIdDeleting);
+        }
+        else{
+          this.isDataLoaded = true;
+          this.projectIdDeleting = null;
+        }
+      }
+      else {
+        this.isDataLoaded = true;
+        this.projectIdDeleting = null;
+      }
+      
     });
+
+    this.stateService.estimatesForProjectStatus$
+      .pipe(filter((status) => status && (status ===  ProjectStatus.DeleteAllEstimatesForProjectSuccess || status === ProjectStatus.DeleteAllEstimatesForProjectFailed)))
+      .subscribe(_ => {
+        this.isDataLoaded = true;
+        this.projectIdDeleting = null;
+      });
+
+    this.stateService.clearSelectedEstimate();
   }
 
   ngOnDestroy() {
-    this.alive = false;
+    this.unsubscribe.next();
   }
 
   private configureGridOptions() {
@@ -169,6 +198,7 @@ export class ProjectsComponent implements OnInit {
 
   onCloseManageProjectPopup() {
     this.isManageProjectPopUpVisible = false;
+    this.projectsFacade.clearSelectedProjectUsers();
   }
 
   createProject() {
@@ -186,6 +216,7 @@ export class ProjectsComponent implements OnInit {
 
       deleteDialog.afterClosed$.subscribe(dialogResult => {
         if (dialogResult) {
+          this.projectIdDeleting = project.id;
           this.projectsFacade.deleteProject(project.id);
           this.isDataLoaded = false;
         }
@@ -202,6 +233,7 @@ export class ProjectsComponent implements OnInit {
   clearSelectedItem() {
     this.mepGrid?.dxGrid?.instance?.deselectAll();
     this.selectedProject = undefined;
+    this.projectsFacade.clearSelectedProjectUsers();
     this.projectsFacade.selectProject(undefined);
     this.toolbarItemDisabled$.next(true);
   }
