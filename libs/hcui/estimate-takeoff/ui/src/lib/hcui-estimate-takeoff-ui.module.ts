@@ -28,7 +28,6 @@ import { WbsExtendedCellTemplateComponent } from './components/templates/wbs-ext
     CommonModule,
     DxDataGridModule,
     DxToolbarModule,
-    DxDataGridModule,
     DxNumberBoxModule,
     RouterModule,
     TranslocoModule,
