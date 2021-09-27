@@ -1,5 +1,5 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { HttpinterceptService } from './httpintercept.service';
+import { HttpInterceptService } from './httpintercept.service';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { LogsFacade } from '@hcworkspace/logger';
 import { of, throwError } from 'rxjs';
@@ -10,7 +10,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { using } from 'jasmine-test-cases';
 import { WbsConfig } from '@hcworkspace/hcui/wbs/data-access';
 
-describe('HttpinterceptService', () => {
+describe('HttpInterceptService', () => {
   const wbsConfig: WbsConfig = <any>{ organizerURI: 'org.connect', connectEcomURI: 'ecom.connect' };
 
   beforeEach(() => {
@@ -27,7 +27,7 @@ describe('HttpinterceptService', () => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
-        HttpinterceptService,
+        HttpInterceptService,
         { provide: WbsConfig, useFactory: () => wbsConfig },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
@@ -37,8 +37,8 @@ describe('HttpinterceptService', () => {
     });
   });
 
-  it('should be created', inject([HttpinterceptService], () => {
-    const subject = TestBed.inject(HttpinterceptService);
+  it('should be created', inject([HttpInterceptService], () => {
+    const subject = TestBed.inject(HttpInterceptService);
     expect(subject).toBeTruthy();
   }));
 
@@ -57,9 +57,9 @@ describe('HttpinterceptService', () => {
         return { ...request };
       },
       url: 'testURI',
-      headers: { 
+      headers: {
         has: value => (value === 'skipIntercept' ),
-        delete(){} 
+        delete(){}
       },
     };
 
@@ -70,7 +70,7 @@ describe('HttpinterceptService', () => {
     let activeLangSpyOn = spyOn(translation, 'getActiveLang');
     activeLangSpyOn.and.returnValue('fr-CH');
 
-    const subject = TestBed.inject(HttpinterceptService);
+    const subject = TestBed.inject(HttpInterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
       () => {},
       () => {}
@@ -101,7 +101,7 @@ describe('HttpinterceptService', () => {
     let activeLangSpyOn = spyOn(translation, 'getActiveLang');
     activeLangSpyOn.and.returnValue('fr-CH');
 
-    const subject = TestBed.inject(HttpinterceptService);
+    const subject = TestBed.inject(HttpInterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
       () => {},
       () => {}
@@ -140,7 +140,7 @@ describe('HttpinterceptService', () => {
         const activeLanguage = 'en-US';
         activeLangSpyOn.and.returnValue(activeLanguage);
 
-        const subject = TestBed.inject(HttpinterceptService);
+        const subject = TestBed.inject(HttpInterceptService);
         subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
           () => {},
           () => {}
@@ -178,7 +178,7 @@ describe('HttpinterceptService', () => {
     let activeLangSpyOn = spyOn(translation, 'getActiveLang');
     activeLangSpyOn.and.returnValue('de-CH');
 
-    const subject = TestBed.inject(HttpinterceptService);
+    const subject = TestBed.inject(HttpInterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
       () => {},
       () => {}
@@ -211,7 +211,7 @@ describe('HttpinterceptService', () => {
       url: 'testURI',
     };
 
-    const subject = TestBed.inject(HttpinterceptService);
+    const subject = TestBed.inject(HttpInterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
       () => {},
       () => {}
@@ -236,7 +236,7 @@ describe('HttpinterceptService', () => {
       url: 'testURI',
     };
 
-    const subject = TestBed.inject(HttpinterceptService);
+    const subject = TestBed.inject(HttpInterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
       () => {},
       () => {}
@@ -268,7 +268,7 @@ describe('HttpinterceptService', () => {
       const activeLanguage = 'de-CH';
       activeLangSpyOn.and.returnValue(activeLanguage);
 
-      const subject = TestBed.inject(HttpinterceptService);
+      const subject = TestBed.inject(HttpInterceptService);
       subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
         () => {},
         () => {}
