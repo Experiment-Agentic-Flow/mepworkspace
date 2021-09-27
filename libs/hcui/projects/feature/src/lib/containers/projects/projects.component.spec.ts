@@ -127,7 +127,8 @@ describe('ProjectsComponent', () => {
       estimatesForProjectStatus$: of(ProjectStatus.Undefined),
       userId$: of('asdf42'),
       deleteAllEstimatesForProject(projectId){},
-      clearSelectedEstimate() {}
+      clearSelectedEstimate() {},
+      hasEstimatesWithoutAProject$: of(true)
      }
 
     const projectsFacadeStub = <any>{
@@ -202,17 +203,25 @@ describe('ProjectsComponent', () => {
       expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
       expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
         jasmine.objectContaining({
+          template: 'linkAction',
+          location: 'after',
+          url: '/estimates/noproject',
+          id: 'estimatesWithoutProjectsLink'
+        })
+      );
+      expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
+        jasmine.objectContaining({
           template: 'deleteAction',
           location: 'after',
         })
       );
-      expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
+      expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
         jasmine.objectContaining({
           template: 'editAction',
           location: 'after',
         })
       );
-      expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
+      expect(component.gridOptions.toolbarOptions.items[3]).toEqual(
         jasmine.objectContaining({
           template: 'createAction',
           location: 'after',
@@ -248,7 +257,6 @@ describe('ProjectsComponent', () => {
       expect(component.gridOptions.dataSource[3].name).toEqual('Project 3');
       expect(component.gridOptions.dataSource[4].name).toEqual('Project 4');
     });
-  });
 
   //DO NOT DELETE - to be reinstated when creating estimates from the project page is implemented
   // describe('DropDownButton Toolbar Item', () => {
@@ -267,14 +275,12 @@ describe('ProjectsComponent', () => {
   //   });
   // });
 
-  describe('Create Toolbar Item', () => {
-    it('Create Project toolbar item should set isManageProjectPopUpVisible and isNewProject to true', () => {
-      component.isManageProjectPopUpVisible = false;
-      component.isNewProject = false;
-      component.gridOptions.toolbarOptions.items[2].itemClicked('test');
-      expect(component.isManageProjectPopUpVisible).toEqual(true);
-      expect(component.isNewProject).toEqual(true);
-    });
+  it('Create Project toolbar item should set isManageProjectPopUpVisible and isNewProject to true', () => {
+    component.isManageProjectPopUpVisible = false;
+    component.isNewProject = false;
+    component.gridOptions.toolbarOptions.items[3].itemClicked('test');
+    expect(component.isManageProjectPopUpVisible).toEqual(true);
+    expect(component.isNewProject).toEqual(true);
   });
 
   describe('Edit Toolbar Item', () => {
@@ -484,6 +490,11 @@ describe('ProjectsComponent', () => {
 
       expect(component.hasProjects).toBeTruthy();
     });
+
+    it('should set hasEstimatesWithoutProjects to the value of hasEstimatesWithoutAProject$', () => {
+      expect(component.hasEstimatesWithoutProjects).toEqual(true);
+    });
+  });
 
     it('should not set hasProjects to true if projects does not have a length greater than 0 and call clear selectedItem', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);

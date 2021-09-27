@@ -10,7 +10,8 @@ import { map } from 'rxjs/operators';
 export class ProjectsFeatureStateService extends StateService {
   isTrialUser$: Observable<boolean>;
   accountId$: Observable<string>;
-  estimatesForProjectStatus$: Observable<ProjectStatus>
+  estimatesForProjectStatus$: Observable<ProjectStatus>;
+  hasEstimatesWithoutAProject$: Observable<boolean>;
   userId$: Observable<string>;
 
   constructor(
@@ -20,6 +21,8 @@ export class ProjectsFeatureStateService extends StateService {
   ) {
     super();
 
+    this.estimatesForProjectStatus$ = this.estimateFacade.estimatesForProjectStatus$;
+    this.hasEstimatesWithoutAProject$ = this.estimateFacade.hasEstimatesWithoutAProject$;
     this.accountId$ = this.licenseFacade.license$.pipe(map(license => license.accountId));
     this.userId$ = this.licenseFacade.license$.pipe(map(license => license.uuid));
     this.isTrialUser$ = this.customerFacade.sku$.pipe(
@@ -27,7 +30,6 @@ export class ProjectsFeatureStateService extends StateService {
         return ['SOF-TRIMMET-BR-TRIAL', 'SOF-TRUEST-TRIAL'].includes(sku);
       })
     );
-    this.estimatesForProjectStatus$ = this.estimateFacade.estimatesForProjectStatus$
   }
   
   deleteAllEstimatesForProject(projectId: string) {

@@ -7,10 +7,11 @@ import {
   createToolbarItem,
   defaultEditToolbarItem,
   MEPToolbarItem,
+  defaultLinkToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
-import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
 import { ProjectModel, ProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { StateService } from '../../application-services/state.service';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
@@ -36,9 +37,10 @@ export class ProjectsComponent implements OnInit {
   selectedProject: ProjectModel;
   toolbarItems = [];
   toolbarItemDisabled$ = new BehaviorSubject(true);
-  projectIdDeleting = null;
+  projectIdDeleting = null
+  hasEstimatesWithoutProjects = false;
   currentUserId: string;
-  initialLoadDone: boolean = false;
+  initialLoadDone = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -50,13 +52,6 @@ export class ProjectsComponent implements OnInit {
   ) {
     this.isTrialUser$ = stateService.isTrialUser$;
 
-    this.configureGridOptions();
-
-    this.stateService.accountId$.pipe(takeUntil(this.unsubscribe)).subscribe((accountId) => {
-      this.projectsFacade.setCustomersConnectLicenseId(accountId);
-      this.projectsFacade.loadCustomerProjects(accountId);
-    });
-
     this.stateService.userId$.pipe(takeUntil(this.unsubscribe)).subscribe(userId => {
       this.currentUserId = userId;
     });
@@ -65,14 +60,20 @@ export class ProjectsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.projectsFacade.allUserProjects$.pipe(takeUntil(this.unsubscribe)).subscribe((projects) => {
-      this.gridOptions.dataSource = projects;
-      this.hasProjects = projects?.length > 0;
-      this.clearSelectedItem();
-    });
+    combineLatest([this.projectsFacade.allUserProjects$, this.stateService.hasEstimatesWithoutAProject$]).pipe(
+      takeUntil(this.unsubscribe))
+      .subscribe(([projects,hasEstimatesWithoutAProject]) => {
+        this.hasEstimatesWithoutProjects = hasEstimatesWithoutAProject;
+        this.configureGridOptions();
+        this.gridOptions.dataSource = projects;
+        this.hasProjects = projects?.length > 0;
+        this.clearSelectedItem();
+      });
 
     this.projectsFacade.projectStatus$
-    .pipe(filter((status) => status === ProjectStatus.DeleteProjectFailed || status === ProjectStatus.DeleteProjectSuccess))
+    .pipe(
+      filter((status) => status === ProjectStatus.DeleteProjectFailed || status === ProjectStatus.DeleteProjectSuccess),
+      takeUntil(this.unsubscribe))      
     .subscribe((status) => {
       if (status === ProjectStatus.DeleteProjectSuccess){
         //delete all estimates associated with the project
@@ -91,7 +92,8 @@ export class ProjectsComponent implements OnInit {
     });
 
     this.stateService.estimatesForProjectStatus$
-      .pipe(filter((status) => status && (status ===  ProjectStatus.DeleteAllEstimatesForProjectSuccess || status === ProjectStatus.DeleteAllEstimatesForProjectFailed)))
+      .pipe(filter((status) => status && (status ===  ProjectStatus.DeleteAllEstimatesForProjectSuccess || status === ProjectStatus.DeleteAllEstimatesForProjectFailed)),
+      takeUntil(this.unsubscribe))      
       .subscribe(_ => {
         if (this.initialLoadDone) {
           this.isDataLoaded = true;
@@ -128,6 +130,15 @@ export class ProjectsComponent implements OnInit {
     this.gridOptions.onRowDblClick = this.onRowDblClick;
     this.gridOptions.onContentReady = this.onGridContentReady;
     this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultLinkToolbarItem,
+        text: this.translocoService.translate('projects.estimatesWithoutProject'),
+        id: 'estimatesWithoutProjectsLink',
+        url: '/estimates/noproject',
+        location: 'after',
+        visible: this.hasEstimatesWithoutProjects,
+        disabled: !this.hasEstimatesWithoutProjects
+      },
       {
         ...defaultDeleteToolbarItem,
         disableItem$: this.toolbarItemDisabled$,
