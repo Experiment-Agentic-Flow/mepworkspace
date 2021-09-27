@@ -154,7 +154,7 @@
     "invalidEmailValidationError": "Eine oder mehrere E-Mail-Adressen sind ungültig",
     "failedToInvitePeopleToProject": "Fehler beim Einladen von Personen zum Projekt: ",
     "failedToRemovePeopleFromProject": "Fehler beim Entfernen von Personen aus dem Projekt: ",
-    "createDisabledTooltip": "Erstellen Sie unbegrenzt Projekte. Holen Sie sich ein Jahresabonnement für Trimble Metrics!"
+    "createDisabledTooltip": "Erstellen Sie unbegrenzt Projekte. Holen Sie sich ein Jahresabonnement für Estimation MEP!"
   },
   "menu": {
     "drawings": "Zeichnungen",
