@@ -28,7 +28,7 @@ export class EstimatesFacade {
 
   allEstimates$ = this.store.select(estimatesQuery.getAllEstimates);
 
-  hasEstimatesWithoutAProject$ = this.store.select(estimatesQuery.gethasEstimatesWithoutAProject);
+  hasEstimatesWithoutAProject$ = this.store.select(estimatesQuery.getHasEstimatesWithoutAProject);
 
   selectedEstimateLoaded$ = this.store.select(estimatesQuery.getSelectedEstimateLoaded);
 
