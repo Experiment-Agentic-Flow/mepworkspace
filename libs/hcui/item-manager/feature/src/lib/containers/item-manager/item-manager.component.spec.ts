@@ -71,7 +71,6 @@ describe('ItemManagerComponent', () => {
     };
 
     const stateServiceStub = <any>{
-      featureFavoriteListMgmt$: of(),
       clearSelectedEstimate(){}
     }
 
@@ -125,7 +124,7 @@ describe('ItemManagerComponent', () => {
     it('Should call clearSelectedEstimate', () => {
       const stateService = TestBed.inject(StateService);
       const stateServiceSpy = spyOn(stateService, 'clearSelectedEstimate');
-      
+
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
 
@@ -136,10 +135,7 @@ describe('ItemManagerComponent', () => {
 
   describe('ngOnInit', () => {
     describe('"Favorites" sidebar link', () => {
-      it('should be shown when featureFavoriteListMgmt$ is true', () => {
-        const stateServiceStub = <StateService>TestBed.inject(StateService);
-        stateServiceStub.featureFavoriteListMgmt$ = of(true);
-
+      it('should be shown', () => {
         const fixture = TestBed.createComponent(ItemManagerComponent);
         const component = fixture.componentInstance;
         component.header$ = of('');
@@ -148,20 +144,6 @@ describe('ItemManagerComponent', () => {
         expect(component.navDataItems.length).toEqual(2);
         expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
         expect(component.navDataItems.some(item=>item.path==="favorites")).toEqual(true);
-      });
-
-      it('should not be shown when featureFavoriteListMgmt$ is false', () => {
-        const stateServiceStub = <StateService>TestBed.inject(StateService);
-        stateServiceStub.featureFavoriteListMgmt$ = of(false);
-
-        const fixture = TestBed.createComponent(ItemManagerComponent);
-        const component = fixture.componentInstance;
-        component.header$ = of('');
-        fixture.detectChanges();
-
-        expect(component.navDataItems.length).toEqual(1);
-        expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
-        expect(component.navDataItems.some(item=>item.path==="favorites")).toEqual(false);
       });
     });
   });
@@ -220,12 +202,12 @@ describe('ItemManagerComponent', () => {
         const fixture = TestBed.createComponent(ItemManagerComponent);
         const component = fixture.componentInstance;
         component.activeComponent = <any>{ toolbarItems: [{id: "123456"}] };
-  
+
         let result;
         component.isFavoritesActive$.subscribe(isActive => result = isActive);
         fixture.detectChanges();
         await fixture.whenStable();
-  
+
         expect(result).toBe(true);
       });
     });
@@ -285,7 +267,7 @@ describe('ItemManagerComponent', () => {
 
       fixture.detectChanges();
       await fixture.whenStable();
-      
+
       const addNewDropDown = fixture.debugElement.nativeElement.querySelector('#itemMgrAddNewDropDown');
       expect(addNewDropDown).not.toBeNull();
     });
