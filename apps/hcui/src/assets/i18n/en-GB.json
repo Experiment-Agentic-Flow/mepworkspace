@@ -719,7 +719,9 @@
       "unlock": "Unlock",
       "addToRun": "Add to Run",
       "undoInRun": "Undo",
-      "deleteAnnotation": "Delete"
+      "deleteAnnotation": "Delete",
+      "copy": "Copy",
+      "paste": "Paste"
     },
     "drawingScale": {
       "noScale": "No Scale",
