@@ -20,7 +20,8 @@ describe('Estimates Project Guard', () => {
           }
         };
         const stateServiceStub = <any>{
-            allUserProjects$: of(undefined)
+            allUserProjects$: of(undefined),
+            selectedProjectId$: of(undefined)
         };
 
         TestBed.configureTestingModule({
@@ -62,6 +63,28 @@ describe('Estimates Project Guard', () => {
         params: {
           projectId: 'test1'
         }
+      };
+
+      subject.canActivate(next).subscribe(result => emits.push(result));
+
+      expect(emits).toEqual([true]);
+    });
+
+    it('should activate, when projectId in selectedProjectId$ matches a loaded project', async () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.allUserProjects$ = of([
+        {
+          id: 'test1',
+          name: 'Test 1'
+        },
+        {
+          id: 'test2',
+          name: 'Test 2'
+        }
+      ]);
+      const emits = [];
+      stateService.selectedProjectId$ = of('test1');
+      const next: ActivatedRouteSnapshot = <any>{
       };
 
       subject.canActivate(next).subscribe(result => emits.push(result));
@@ -116,7 +139,7 @@ describe('Estimates Project Guard', () => {
       expect(subject.buildTree).toHaveBeenCalledWith('projects');
     });
 
-    it('should not activate and redirect to projects, if no projectId in path', () => {
+    it('should not activate and redirect to projects, if no projectId in path or selectedProjectId$', () => {
       const stateService = TestBed.inject(StateService);
       stateService.allUserProjects$ = of([
         {
@@ -128,6 +151,7 @@ describe('Estimates Project Guard', () => {
           name: 'Test 2'
         }
       ]);
+      stateService.selectedProjectId$ = of('');
       const emits = [];
       const expected$ = hot('d|', { d: 'projects' });
       const next: ActivatedRouteSnapshot = <any>{
@@ -143,7 +167,7 @@ describe('Estimates Project Guard', () => {
       expect(subject.buildTree).toHaveBeenCalledWith('projects');
     });
 
-    it('should not activate and redirect to projects, path params do not exist', () => {
+    it('should not activate and redirect to projects, if path params and selectedProjectId$ do not exist', () => {
       const stateService = TestBed.inject(StateService);
       stateService.allUserProjects$ = of([
         {
@@ -155,6 +179,7 @@ describe('Estimates Project Guard', () => {
           name: 'Test 2'
         }
       ]);
+      stateService.selectedProjectId$ = of(null);
       const emits = [];
       const expected$ = hot('d|', { d: 'projects' });
       const next: ActivatedRouteSnapshot = <any>{

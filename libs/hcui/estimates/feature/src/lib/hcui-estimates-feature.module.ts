@@ -20,7 +20,7 @@ import {
 import { EstimateListComponent } from './components/estimate-list/estimate-list.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
+import { FeatureFlagGuard, AntiFeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { NewestimateComponent } from './components/newestimate/newestimate.component';
 import { StartsWithPipe, ContainsPipe } from './components/estimate-list/list-filters.pipe';
 import { EstimateNameComponent } from './components/estimate-name/estimate-name.component';
@@ -52,6 +52,10 @@ export const estimatesRoutes: Route[] = [
       EstimatesResolverService,
       user: UserResolverService,
     },
+    data: {
+      antiFeatureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true }
+    },
+    canActivate: [AntiFeatureFlagGuard],
   },
   {
     path: ':projectId',

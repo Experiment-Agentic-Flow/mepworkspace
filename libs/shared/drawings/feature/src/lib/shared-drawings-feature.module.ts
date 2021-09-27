@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { FileUploadComponent } from './components/file-upload/file-upload.component';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import {
@@ -13,7 +14,7 @@ import {
   DxButtonModule,
   DxTextBoxModule,
   DxTooltipModule,
-  DxCheckBoxModule,
+  DxCheckBoxModule, DxContextMenuModule,
 } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
@@ -59,6 +60,8 @@ import { DrawingSelectComponent } from './components/drawing-select/drawing-sele
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     SharedDrawingsUiModule,
+    SharedUiModule,
+    DxContextMenuModule,
   ],
   declarations: [
     DrawingScaleComponent,

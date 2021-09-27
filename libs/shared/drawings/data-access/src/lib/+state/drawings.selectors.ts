@@ -68,10 +68,6 @@ const getActiveDrawingScale = createSelector(
   }
 );
 
-const getDrawingsWithAnnotations  = createSelector(getDrawingsState, (state: DrawingsState) => {
-  return state.drawingsWithAnnotations;
-});
-
 const getAllCalibratedDrawingScales = createSelector(getAllScales, (state) => state.filter(x => x.scaleType === 0));
 
 const getSelectedDrawingScale = createSelector(getAllScales, getSelectedScaleId, (scales, id) => {
@@ -99,6 +95,7 @@ const getAllUoMs = createSelector(getDrawingsState, getLoadedUoMs, (state: Drawi
 
 const getSelectedDrawingIds = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedDrawingIds);
 
+
 // Conversion Serverless
 const getPendingConversions = createSelector(getDrawingsState, (state: DrawingsState) =>
   state.pendingConversions
@@ -108,6 +105,7 @@ const getConversionResults = createSelector(getDrawingsState, (state: DrawingsSt
   state.conversionResults
 );
 
+const getBusy = createSelector(getDrawingsState, (state) => state.busy);
 
 export const drawingsQuery = {
   getDrawingsLoaded,
@@ -134,5 +132,5 @@ export const drawingsQuery = {
 
   getSelectedDrawingIds,
   getAllCalibratedDrawingScales,
-  getDrawingsWithAnnotations,
+  getBusy
 };
