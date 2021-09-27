@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { map, take, takeWhile, tap } from 'rxjs/operators';
 import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsFacade, Drawing, Scale  } from '@hcworkspace/shared/drawings/data-access';
@@ -10,6 +10,8 @@ import { ScalesService } from '../../services/scales.service';
 import { Router } from '@angular/router';
 import { ConfirmationDialog,  } from '@hcworkspace/shared/ui';
 import { custom } from 'devextreme/ui/dialog';
+import ScrollView from "devextreme/ui/scroll_view"
+import { FileUploadErrorEvent } from '../file-upload/file-upload.component';
 
 @Component({
   selector: 'mep-new-drawing-list',
@@ -18,6 +20,7 @@ import { custom } from 'devextreme/ui/dialog';
 })
 export class NewDrawingListComponent implements OnInit {
  @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
+ 
   alive = true;
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
@@ -26,8 +29,16 @@ export class NewDrawingListComponent implements OnInit {
   newDrawingName: string;
   oldDrawingName: string;
   scalesData: Array<Scale> = [];
+  scalesMenuData;
   scaleMultiplier = null;
   selectAll = false;
+  userId: string = undefined;
+  selectedEstimateId: string;
+  uploadButtonId = 'new-drawing-list-upload-button';
+  disableScaleMenu$ = new BehaviorSubject(true);
+  isBusy$: Observable<boolean>;
+  isDialogVisible: boolean = false;
+
   constructor(
     private drawingsFacade: DrawingsFacade,
     private newDrawingsListGridConfig: NewDrawingListGridConfig,
@@ -40,9 +51,12 @@ export class NewDrawingListComponent implements OnInit {
     this.stateService.userId$
     .pipe(
       take(1),
+      tap((userId) => this.userId = userId),
       map((userId) => `new-drawing-grid-user-state-${userId}`)
     )
     .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
+
+    this.isBusy$ = this.drawingsFacade.busy$;
   }
 
   ngOnInit(): void {
@@ -59,23 +73,25 @@ export class NewDrawingListComponent implements OnInit {
       this.drawings = allDrawings;
       this.gridOptions.dataSource = allDrawings;
       this.mepGrid.dxGrid?.instance?.option('dataSource', allDrawings);
-
     });
 
-    this.drawingsFacade.drawingsWithAnnotations$.pipe(takeWhile(() => this.alive)).subscribe((drawingIds) => {
-      const allDrawings = this.gridOptions.dataSource as Drawing[];
-      allDrawings.forEach((drawing) => {
-          drawing.hasAnnotations = drawingIds?.includes(drawing.id);
-      });
-    });
-
-    this.scalesService.scales$.subscribe(scaleData => {
+    this.scalesService.scales$.subscribe((scaleData) => {
       this.scalesData = scaleData;
-    }
-    );
+      this.scalesMenuData = scaleData.map(scale => {
+        return {
+          id: scale.id,
+          text: scale.name,
+          scale
+        };
+      })
+    });
+
+    this.stateService.selectedEstimateId$
+        .pipe(take(1))
+        .subscribe((selectedEstimateId) => (this.selectedEstimateId = selectedEstimateId));
   }
 
- 
+
   private configureGridOptions() {
     this.gridOptions = this.newDrawingsListGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
@@ -111,7 +127,7 @@ export class NewDrawingListComponent implements OnInit {
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onCellClick =(event) => this.onCellClick(event);
-    
+
   }
 
   onToolbarPreparing(e) {
@@ -121,12 +137,21 @@ export class NewDrawingListComponent implements OnInit {
     items.unshift(
       {
         location: 'after',
+        id: 'setScaleOnDrawingsMenuButton',
+        template: 'commonButtonAction',
+        disableItem$: this.disableScaleMenu$,
+        tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.setScale'),
+        templateCssClass: 'ticons-scale',
+      },
+      {
+        location: 'after',
         template: 'deleteAction',
         disableItem$: this.disableDeleteDrawing$,
         tooltipText: this.translocoService.translate('deleteButton'),
         itemClicked: (_) => this.deleteDrawings()
       },
       {
+        id: this.uploadButtonId,
         location: 'after',
         template: 'createAction',
         text: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing')
@@ -142,7 +167,7 @@ export class NewDrawingListComponent implements OnInit {
       const selectedScale = this.scalesData.find((item) => item.id === event.newData[updatePropertyName]);
       this.drawingsFacade.editDrawingScale(event.key, selectedScale, event.oldData[updatePropertyName]);
       const previousValue = this.scalesData.find((item) => item.id === event.oldData[updatePropertyName]);
-      const previousScale = event.key['scale'] == null ? selectedScale : previousValue;
+      const previousScale = previousValue || selectedScale;
       this.updateAnnotations(selectedScale, previousScale, event.key);
     } else if (updatePropertyName === 'status') {
       this.drawingsFacade.editDrawingStatus(event.key, event.newData[updatePropertyName], event.oldData[updatePropertyName]);
@@ -157,10 +182,10 @@ export class NewDrawingListComponent implements OnInit {
     }
   };
 
-  updateAnnotations(newScale, oldScale, activeDrawing) {
+  updateAnnotations(newScale, oldScale, activeDrawingId) {
     const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
-    this.updateAnnotationsForScaleChange(activeDrawing?.id, scaleMultiplier);
-    this.updateEstimateItemsForScaleChange(activeDrawing?.id,scaleMultiplier);
+    this.updateAnnotationsForScaleChange(activeDrawingId, scaleMultiplier);
+    this.updateEstimateItemsForScaleChange(activeDrawingId, scaleMultiplier);
   }
 
   updateAnnotationsForScaleChange(drawingId, scaleMultiplier) {
@@ -249,15 +274,19 @@ export class NewDrawingListComponent implements OnInit {
   //Emits when a checkbox on a row is checked/unchecked
   onRowSelectionChanged({selectedRowKeys, component}: any) {
     if (selectedRowKeys.length === component.totalCount()) {
-      this.selectAll = true; //sets the header checkbox in a checked mode;
+      this.selectAll = true; //sets the header checkbox in a checked mode
+      this.disableScaleMenu$.next(false);
       this.disableDeleteDrawing$.next(false);
     } else if (selectedRowKeys.length === 0) {
       this.selectAll = false; //sets the header checkbox in a unchecked mode
+      this.disableScaleMenu$.next(true);
       this.disableDeleteDrawing$.next(true);
     } else {
       this.selectAll = undefined; //sets the header checkbox in a 'mixed' mode.
+      this.disableScaleMenu$.next(false);
       this.disableDeleteDrawing$.next(false);
     }
+    this.disableScaleMenu$.next(this.selectAll === false)
     this.disableDeleteDrawing$.next(this.selectAll === false)
 // I personally don't like this but Angular change detection does not kick in
 // when you simply change a property of a complex object bound to the grid's 'gridOptions' property.
@@ -267,10 +296,9 @@ export class NewDrawingListComponent implements OnInit {
         ...this.gridOptions.selection,
         selectAll: this.selectAll
       },
-    
     }
-
   }
+
   deleteDrawings() {
     const selectedDrawingIds = this.mepGrid.dxGrid.selectedRowKeys;
     const drawingContainsAnnotations = this.drawings.filter(x => selectedDrawingIds.includes(x.id)).some(x => x.hasAnnotations);
@@ -294,7 +322,71 @@ export class NewDrawingListComponent implements OnInit {
     }
   }
 
+  setScaleOnSelectedDrawings({ itemData: { scale } }, selectedDrawingIds = []){
+    if(!selectedDrawingIds.length || !scale){
+      return;
+    }
+
+    const drawingContainsAnnotations = this.drawings.filter(x => selectedDrawingIds.includes(x.id)).some(x => x.hasAnnotations);
+
+    if(drawingContainsAnnotations){
+      this.toggleDialog(true);
+      return;
+    }
+
+    this.drawingsFacade.editMultipleDrawingsScale(selectedDrawingIds, scale);
+  }
+
+  public toggleDialog(visible: boolean){
+    this.isDialogVisible = visible;
+  }
+
+  onItemRendered(e) {
+    //Ref: https://supportcenter.devexpress.com/ticket/details/t964992/contextmenu-unable-to-add-scrollbar-for-a-long-context-menu
+    const el = e.itemElement.closest(".dx-submenu");
+
+    // check if instance already exists
+    if (!(ScrollView.getInstance(el) as ScrollView === undefined)) {
+      return;
+    }
+      // define height
+      el.style.height = "250px";
+      // create scroll view
+      return new ScrollView(el, { });
+  };
+
   ngOnDestroy() {
     this.alive = false;
+  }
+
+  get uploadHeaders$(): Observable<{ Authorization: string }> {
+    return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
+  }
+  get uploadUrl() {
+    return `${this.stateService.drawingsConvertURI}/convert`;
+  }
+
+  onUploaded(event: {
+    component: { _files: any[]; _options: any; reset: () => void };
+    request: XMLHttpRequest;
+    file: File;
+  }) {
+    let responseObj;
+    try {
+      responseObj = JSON.parse(event.request.response);
+    } catch (e) {
+      responseObj = e;
+    }
+    this.drawingsFacade.convertDrawing(responseObj.convertId, event.file.name, this.selectedEstimateId, this.userId);
+
+    if (event.component._files.every(file => file._isLoaded)) {
+      event.component.reset();
+    }
+  }
+
+  onUploadError(event: FileUploadErrorEvent) {
+    if (event.httpStatus === 401) {
+      this.stateService.clearSession();
+    }
   }
 }

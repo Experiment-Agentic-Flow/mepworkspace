@@ -85,7 +85,7 @@ export class GraphicalTakeoffEffects {
   updateLineItemsForScaleChange$ = createEffect(() =>
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.updateScale),
-      switchMap((action) => {
+      concatMap((action) => {
         const drawingId = action.drawingId;
         const scaleMultiplierRatio = action.scaleMultiplierRatio;
         const inputs$ = of({ drawingId, scaleMultiplierRatio });
