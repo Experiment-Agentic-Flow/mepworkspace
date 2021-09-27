@@ -8,7 +8,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { Observable, of, ReplaySubject, Subject } from 'rxjs';
-import { distinctUntilChanged, map, switchMap, takeUntil, tap } from 'rxjs/operators';
+import { catchError, distinctUntilChanged, map, switchMap, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -63,24 +63,25 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.itemChange$.pipe(
-      tap((item) => this.showBusy = item.isAssembly && !item.children),
-      switchMap((item) => (item.isAssembly && !item.children ? this.loadAssemblyContents(item) : of(item))),
-      switchMap((item: EstimateLineItem) => item.isAssembly ? this.calculateAssemblyTotals(item) : of(item)),
-      map((item) => this.mapItemPriceLabor(item)),
-      tap(() => this.showBusy = false),
-      takeUntil(this.unsubscribe$),
-    )
-    .subscribe((priceLabor) => {
-      this.priceLabor = priceLabor;
-      this.cd.markForCheck();
-    });
+    this.itemChange$
+      .pipe(
+        tap((item) => (this.showBusy = item.isAssembly && !item.children)),
+        switchMap((item) => (item.isAssembly && !item.children ? this.loadAssemblyContents(item) : of(item))),
+        switchMap((item: EstimateLineItem) => (item.isAssembly ? this.calculateAssemblyTotals(item) : of(item))),
+        map((item) => this.mapItemPriceLabor(item)),
+        tap(() => (this.showBusy = false)),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((priceLabor) => {
+        this.priceLabor = priceLabor;
+        this.cd.markForCheck();
+      });
 
     this.itemBasicDetails$ = this.itemChange$.pipe(
       distinctUntilChanged(),
-      map((item) => this.mapItemDetails(item)),
+      map((item) => this.mapItemDetails(item))
     );
-    
+
     this.currencySymbol$ = this.stateService.currencySymbol$;
     this.duplicateAuditTrailForm.addControl(
       'quantity',
@@ -121,6 +122,12 @@ export class TakeoffDuplicateItemComponent implements OnInit {
           assembly.priceTotal = totals.totalPrice;
           assembly.unitPrice = totals.unitLabor;
           return assembly;
+        }),
+        catchError(() => {
+          this.toastService.error(
+            this.translocoService.translate('estimateTakeoff.duplicateItem.assemblyPriceLaborCalculationError')
+          );
+          return of(assembly);
         })
       );
 
@@ -144,7 +151,9 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     this.estimateLineItemService.duplicateEstimateLineItem(this.duplicateItem).subscribe(
       () => {
         this.toastService.success(
-          this.translocoService.translate('estimateTakeoff.duplicateItem.successDuplicate', { itemDescription :this.duplicateItem.itemDescription })
+          this.translocoService.translate('estimateTakeoff.duplicateItem.successDuplicate', {
+            itemDescription: this.duplicateItem.itemDescription,
+          })
         );
         this.closePanel();
         this.duplicationSuccess.emit();
@@ -152,7 +161,9 @@ export class TakeoffDuplicateItemComponent implements OnInit {
       () => {
         this.showBusy = false;
         this.toastService.error(
-          this.translocoService.translate('estimateTakeoff.duplicateItem.failureDuplicate', { itemDescription : this.duplicateItem.itemDescription })
+          this.translocoService.translate('estimateTakeoff.duplicateItem.failureDuplicate', {
+            itemDescription: this.duplicateItem.itemDescription,
+          })
         );
         this.cd.markForCheck();
       }
@@ -171,7 +182,6 @@ export class TakeoffDuplicateItemComponent implements OnInit {
 
   onManageWbsClicked() {
     this.toggleManageWbsSlider(true);
-    //this.itemChange$.next(this.duplicateItem);
   }
 
   toggleManageWbsSlider(isOpened: boolean) {
@@ -181,6 +191,10 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   onDrawingSelectionChanged(selectedDrawing) {
     this.duplicateItem.drawingId = selectedDrawing.id;
     this.duplicateItem.drawingName = selectedDrawing.name;
+    this.duplicateItem.children?.forEach((item) => {
+      item.drawingId = selectedDrawing.id;
+      item.drawingName = selectedDrawing.name;
+    });
   }
 
   private closePanel() {
@@ -199,7 +213,6 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   private mapItemPriceLabor(item: EstimateLineItem) {
     item.priceLaborUnit = item.priceLaborUnit || 1;
     item.quantity = item.quantity || 0;
-    
     return {
       price: {
         price: item.unitPrice,
@@ -219,9 +232,10 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     estimateLineItem.id = Guid.create().toString();
     estimateLineItem.annotationGroupId = null;
     this.buildWbsMetadata(estimateLineItem);
-    estimateLineItem.children?.forEach(item => {
+    estimateLineItem.children?.forEach((item) => {
       item.id = Guid.create().toString();
-      this.buildWbsMetadata(item)
+      item.annotationGroupId = null;
+      this.buildWbsMetadata(item);
     });
   }
 
