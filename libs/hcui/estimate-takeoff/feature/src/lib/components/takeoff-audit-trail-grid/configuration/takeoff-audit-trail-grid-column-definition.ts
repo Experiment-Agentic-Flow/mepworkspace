@@ -230,7 +230,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy{
 
   //returns the WorkBreakdown field with first letter lowercase: workBreakdownx
   formatWbsField(defaultTreeName: string) {
-    return defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
+    return defaultTreeName === 'Work Breakdown' ? 'workBreakdown1' : defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
   }
 
   ngOnDestroy(): void {

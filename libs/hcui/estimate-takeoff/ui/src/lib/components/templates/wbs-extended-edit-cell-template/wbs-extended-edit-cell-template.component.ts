@@ -21,9 +21,10 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
   ngOnInit(): void {}
 
   loadItems(cell) {
-    this.categoryActiveNodes = super.loadCellLookupData(cell);
-    this.currentTag = this.categoryActiveNodes.find(node => node.nodeName === cell.value); // by Id
-    //todo: run eli with local for speed?
+    const { wbsNodes } = super.loadCellLookupData(cell);
+    this.categoryActiveNodes = wbsNodes;
+    this.currentTag = this.categoryActiveNodes.find((node) => node.nodeName === cell.value);
+
     return this.categoryActiveNodes;
   }
 
@@ -33,7 +34,7 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
 
     const nodeMetadata = <any>{
       isUpdated: true,
-      key: cellInfo.column.dataField
+      key: cellInfo.column.dataField,
     };
 
     if (selectedNode) {
