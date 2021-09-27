@@ -24,14 +24,13 @@ export class HttpinterceptService implements HttpInterceptor {
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     let finalRequest = request;
-    const skipIntercept = request.headers?.has("skipIntercept");
+    const skipIntercept = request.headers?.has('skipIntercept');
     const currentLang = this.translocoService.getActiveLang();
     const authToken = `Bearer ${this.token}`;
 
-    if(skipIntercept){
-      finalRequest = request.clone({ headers: request.headers.delete('skipIntercept','true') });
-    }
-    else if (this.token) {
+    if (skipIntercept) {
+      finalRequest = request.clone({ headers: request.headers.delete('skipIntercept', 'true') });
+    } else if (this.token) {
       finalRequest = request.clone({
         setHeaders: {
           Authorization: authToken,
