@@ -69,7 +69,7 @@
 
 <div *dxTemplate="let action of 'createAction'" id="createContainer" #createContainer>
   <button
-    id="createButton"
+    id="{{ action.id ? action.id : 'createButton' }}"
     [disabled]="action.disableItem$ | async"
     class="btn btn-primary action-button"
     type="button"
@@ -105,15 +105,28 @@
   </button>
 </div>
 
-<div *dxTemplate="let action of 'commonButtonAction'" id="commonButtonContainer">
+<div *dxTemplate="let action of 'commonButtonAction'" id="commonButtonContainer" #commonButtonContainer>
   <button
-    class="{{ action.templateCssClass }} action-button"
+    id="{{ action.id }}"
+    class="{{ action.templateCssClass }}"
+    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     type="button"
     [disabled]="action.disableItem$ | async"
     (click)="onItemClicked(action.actionName, action)"
   >
     {{ action.text }}
   </button>
+  <dx-tooltip
+    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
+    [target]="commonButtonContainer"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend"
+    (onShowing)="onShowing($event)"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
+    </div>
+  </dx-tooltip>
 </div>
 
 <div *dxTemplate="let action of 'duplicateAction'" id="duplicateContainer" #duplicateContainer>

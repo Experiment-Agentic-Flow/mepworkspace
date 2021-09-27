@@ -49,7 +49,10 @@ import {
   EditDrawingScaleSuccess,
   EditDrawingOrderSuccess,
   EditDrawingRotationSuccess,
-  EditDrawingStatusSuccess
+  EditDrawingStatusSuccess,
+  EditMultipleDrawingsScale,
+  EditMultipleDrawingsScaleError,
+  EditMultipleDrawingsScaleSuccess
 } from './drawings.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingsService } from '../services/drawings.service';
@@ -240,6 +243,17 @@ export class DrawingsEffects {
         );
       }
     })
+  );
+
+  @Effect()
+  editMultipleDrawingsScale$ = this.actions$.pipe(
+      ofType<EditMultipleDrawingsScale>(DrawingsActionTypes.EditMultipleDrawingsScale),
+      concatMap((action) => {
+        return this.drawingService.updateMultipleDrawingsFullScale(action.drawingIds, action.newScale).pipe(
+          map(() => new EditMultipleDrawingsScaleSuccess()),
+          catchError((_) => of(new EditMultipleDrawingsScaleError()))
+        );
+      })
   );
 
   @Effect()

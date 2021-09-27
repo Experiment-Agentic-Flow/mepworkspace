@@ -35,7 +35,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   itemFilters: string[] = [];
   header: string;
   browserLang: string;
-  
+
   private activeArea$: Observable<{ id: string; isItemList: boolean; type: AreaType }>;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
 
@@ -46,7 +46,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
     private router: Router
   ) {
 
-    // NOTE: the code below including activeArea$ and observables that are based on activeArea$ is getting complicated. 
+    // NOTE: the code below including activeArea$ and observables that are based on activeArea$ is getting complicated.
     // Seems we could simplify this (along with the template code) by using activecomponent.activeArea, or if we need observalbes do one subscribe in the code
     // Also the use of delay() seems unessary and makes testing extra challenging would be good if we can remove those
     // https://jira.trimble.tools/browse/HON-11056
@@ -81,25 +81,21 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.stateService.featureFavoriteListMgmt$.pipe(takeWhile(() => this.alive)).subscribe((flag) => {
-      this.navDataItems = [
-        {
-          path: '/mycontent',
-          name: this.translocoService.translate('sidebar.itemLibrary'),
-          area: AreaType.ItemLibrary,
-          childElements: [],
-          identifier: 'item-library',
-        },
-      ];
-      if (flag) {
-        this.navDataItems.push({
-          path: 'favorites',
-          name: this.translocoService.translate('sidebar.favoriteLists'),
-          area: AreaType.FavoriteLists,
-          childElements: [],
-        });
+    this.navDataItems = [
+      {
+        path: '/mycontent',
+        name: this.translocoService.translate('sidebar.itemLibrary'),
+        area: AreaType.ItemLibrary,
+        childElements: [],
+        identifier: 'item-library',
+      },
+      {
+        path: 'favorites',
+        name: this.translocoService.translate('sidebar.favoriteLists'),
+        area: AreaType.FavoriteLists,
+        childElements: [],
       }
-    });
+    ];
 
     this.header$.pipe(takeWhile(() => this.alive)).subscribe((header) => (this.header = header));
     this.browserLang = getBrowserCultureLang();

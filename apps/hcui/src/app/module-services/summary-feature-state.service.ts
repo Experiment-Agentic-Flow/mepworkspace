@@ -10,7 +10,7 @@ import { StateService as SummaryStateServiceDataAccess } from '@hcworkspace/hcui
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { Currency } from '@hcworkspace/utils-common';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
-import { Contact } from '@hcworkspace/data-models/estimate-models';
+import { Contact, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { getCurrencySymbol } from '@angular/common';
@@ -27,7 +27,9 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
   currencySymbol$: Observable<string>;
   datePriceUpdateAvailable$: Observable<Date>;
   drawings$: Observable<Drawing>;
+  estimateWbsReferenceTrees$: Observable<WorkBreakdownTree[]>;
   featureNewApplicationNavigation$: Observable<boolean>;
+  isFeatureProWbsEnabled$: Observable<boolean>;
   hideSystems$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   isContactsPanelVisible$: Observable<boolean>;
@@ -70,6 +72,8 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
         return getCurrencySymbol(currency.toString(), 'narrow');
       })
     );
+    this.estimateWbsReferenceTrees$ = estimatesFacade.wbsTreeList$;
+    this.isFeatureProWbsEnabled$ = licenseFacade.featureProWBS$;
     this.isUKLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;

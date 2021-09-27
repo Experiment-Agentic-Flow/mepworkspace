@@ -1,4 +1,4 @@
-import { ProjectUser } from "./project-user";
+import { ProjectUser, UserDetailsResponse, UserResponse } from "./project-user";
 // NOTE: we decided to not use the tcps sdk (buggy and incomplete) however if you need a data model
 // you can probably copy one from here and modify as necessary: /node_modules/trimble-connect-sdk/tcps.d.ts
 
@@ -8,10 +8,15 @@ export class ProjectModel {
   description: string;
   startDate: string;
   endDate: string;
-  users: ProjectUser[] = [];
   licenseId: string;
   //crs ??
   //address ?? (see https://app.swaggerhub.com/apis/Trimble-Connect/tcps/2.0#/CreateaNewProjectRequest)
+}
+
+export class SaveProjectConfig {
+  project: ProjectModel;
+  usersToAdd: ProjectUser[];
+  usersToRemove?: ProjectUser[];
 }
 
 export interface ProjectResponse {
@@ -23,10 +28,10 @@ export interface ProjectResponse {
   lastVisitedOn?: string;
   modifiedOn?: string;
   createdOn?: string;
-  createdBy?: User;
-  modifiedBy?: User;
+  createdBy?: UserResponse;
+  modifiedBy?: UserResponse;
   updatedOn?: string;
-  updatedBy?: User;
+  updatedBy?: UserResponse;
   size?: number;
   filesCount?: number;
   foldersCount?: number;
@@ -61,14 +66,6 @@ export interface License {
   usedInvites?: number;
   usedProjects?: number;
   usedStorage?: number;
-}
-
-export interface User {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  status: 'ACTIVE' | 'PENDING' | 'REMOVED';
 }
 
 export interface Account {

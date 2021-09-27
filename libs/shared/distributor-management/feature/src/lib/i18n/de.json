@@ -5,5 +5,10 @@
     "distributorAddress": "Adresse des Lieferanten",
     "statusChangeDate": "Datum der Statusänderung",
     "status": "Status"
+  },
+  "status": {
+    "submitted": "Anstehend",
+    "approved": "Angenommen",
+    "rejected": "Abgelehnt"
   }
 }
