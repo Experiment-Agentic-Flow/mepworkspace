@@ -1,5 +1,6 @@
-<div class="col-12 content-search-container px-0" id="contentSearchContainer">
-  <mep-content-search id="estimateTakeoffLibrarySearch"
+<div class="px-0" id="contentSearchContainer" [style.height]="panelHeight">
+  <mep-content-search
+    id="estimateTakeoffLibrarySearch"
     data-test="new-content-search"
     [options]="contentSearchOptions"
     (searchReady)="onContentSearchReady($event)"
@@ -7,10 +8,17 @@
 
   <mep-takeoff-item
     *ngIf="showAddTakeoffPanel$ | async"
-    id="takeoffAddItem"
+    id="takeoffItem"
+    [alwaysShowClearButtonOnQuantity]="alwaysShowClearButtonOnQuantity"
+    [annotationGroupId]="annotationGroupId"
     [isOpen]="showAddTakeoffPanel$ | async"
     [panelHeight]="'calc(100% - 86px)'"
     [panelTopPosition]="'39px'"
-    (isOpenChange)="onTakeoffAddItemOpenChange($event)"
+    (componentReady)="onTakeoffItemComponentReady($event)"
+    (isOpenChange)="onTakeoffItemOpenChange($event)"
+    (measureTypeChanged)="onTakeoffItemMeasureTypeChanged($event)"
+    (quantityCleared)="onTakeoffItemQuantityCleared($event)"
+    (takeoffCommitted)="onTakeoffItemCommitted()"
+    (takeoffCancelled)="onTakeoffItemCancelled()"
   ></mep-takeoff-item>
 </div>
