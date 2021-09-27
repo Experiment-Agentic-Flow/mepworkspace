@@ -718,7 +718,9 @@
       "lock": "Sperren",
       "unlock": "Entriegeln",
       "addToRun": "Zum Ausführen hinzufügen",
-      "undoInRun": "Rückgängig machen"
+      "undoInRun": "Rückgängig machen",
+      "copy": "Kopieren",
+      "paste": "Einfügen"
     },
     "drawingScale": {
       "noScale": "Kein Masstab",
