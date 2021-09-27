@@ -57,6 +57,7 @@ import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-mode
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/distributor-management/feature';
+import { EstimatesProjectGuard } from '@hcworkspace/hcui/estimates/feature';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -85,7 +86,10 @@ const estimateSetupRoutes: Route[] = [
           systemsetuppicklisttenantestimate: PicklistSetupEstimateResolver,
         },
         canActivate: [FeatureFlagGuard, HideSystemsGuard],
-        data: { context: 'TENANT', featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: '', useDefaultRedirect: true } },
+        data: {
+          context: 'TENANT',
+          featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: '', useDefaultRedirect: true },
+        },
       },
       {
         path: 'scheduleitems',
@@ -395,23 +399,23 @@ const appRoutes: Routes = [
     path: 'settings',
     loadChildren: () =>
       import('@hcworkspace/shared/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
-      data: {
-        featureFlagGuard: { name: 'TruEst_LC_Settings', redirectTo: '', useDefaultRedirect: true },
-        topBarElements: <TopBarElements>{
-          isGainsightIconHidden: false,
-          isSettingsCogHidden: false,
-          isMenuIconAndEstimateNameHidden: true,
-          isUserSettingsHidden: false,
-          isEstimateIconLinkActive: true,
-        }
+    data: {
+      featureFlagGuard: { name: 'TruEst_LC_Settings', redirectTo: '', useDefaultRedirect: true },
+      topBarElements: <TopBarElements>{
+        isGainsightIconHidden: false,
+        isSettingsCogHidden: false,
+        isMenuIconAndEstimateNameHidden: true,
+        isUserSettingsHidden: false,
+        isEstimateIconLinkActive: true,
       },
+    },
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
   },
   {
     path: 'attachments',
     component: AttachmentsComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, EstimatesProjectGuard],
     data: {
       featureFlagGuard: { name: 'TruEst_ProjectAttachments', redirectTo: '', useDefaultRedirect: true },
       menuType: MenuType.Projects,
