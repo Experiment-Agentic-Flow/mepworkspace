@@ -1,7 +1,8 @@
-import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { DxTemplateTestDoubleDirective } from '@hcworkspace/devextreme-test-doubles';
 import { ThumbnailCellTemplateComponent } from './thumbnail-cell-template.component';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { MockComponent } from 'ng-mocks';
 
 describe('ThumbnailCellTemplateComponent', () => {
   let component: ThumbnailCellTemplateComponent;
@@ -9,9 +10,8 @@ describe('ThumbnailCellTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ThumbnailCellTemplateComponent]
-    })
-      .compileComponents();
+      declarations: [ThumbnailCellTemplateComponent, DxTemplateTestDoubleDirective, MockComponent(SpinnerDirective)],
+    }).compileComponents();
   });
 
   beforeEach(() => {
