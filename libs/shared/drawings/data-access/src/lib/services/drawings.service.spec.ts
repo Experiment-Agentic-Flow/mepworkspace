@@ -206,6 +206,31 @@ describe('DrawingService', () => {
       });
     });
 
+    describe('updateMultipleDrawingsFullScale', () => {
+      it('should send a post request to update scale on multiple drawings', () => {
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
+        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+
+        const scale = <Scale>{
+          id: "scale-id",
+          screenLength: 50,
+          drawingLength: 30,
+          name: "mock-scale"
+        };
+
+        const subject: DrawingsService = TestBed.inject(DrawingsService);
+        subject.updateMultipleDrawingsFullScale(['drawing-1', 'drawing-2'], scale).subscribe(drawings => { });
+
+        const req = httpTestingController.expectOne('http://service/drawings/drawing/scale');
+        expect(req.request.method).toEqual('POST');
+        expect(req.request.body).toEqual({scale, drawingIds: ['drawing-1', 'drawing-2']});
+
+        req.flush([]);
+      });
+    });
+
     describe('updateDrawingRotation', () => {
       it('should send a patch request to replace drawing rotation', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

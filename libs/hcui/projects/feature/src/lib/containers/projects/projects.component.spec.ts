@@ -446,15 +446,13 @@ describe('ProjectsComponent', () => {
     });
 
 
-    it('should set hasProjects to true if projects has a length greater than 0 and set isDataLoaded to true and set', () => {
+    it('should set hasProjects to true if projects has a length greater than 0', () => {
       component.hasProjects = false;
-      component.isDataLoaded = false;
 
       fixture.detectChanges();
       component.ngOnInit();
 
       expect(component.hasProjects).toBeTruthy();
-      expect(component.isDataLoaded).toEqual(true);
     });
 
     it('should set hasEstimatesWithoutProjects to the value of hasEstimatesWithoutAProject$', () => {
@@ -462,101 +460,141 @@ describe('ProjectsComponent', () => {
     });
   });
 
-    it('should not set hasProjects to true if projects does not have a length greater than 0 and set isDataLoaded to true and call clear selectedItem', () => {
+    it('should not set hasProjects to true if projects does not have a length greater than 0 and call clear selectedItem', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       spyOnProperty(projectsFacade, "allUserProjects$").and.returnValue(of([]));
       const clearSpy = spyOn(component, 'clearSelectedItem').and.returnValue();
       component.hasProjects = false;
-      component.isDataLoaded = false;
 
       fixture.detectChanges();
       component.ngOnInit();
 
       expect(clearSpy).toHaveBeenCalled();
       expect(component.hasProjects).toBeFalsy();
-      expect(component.isDataLoaded).toEqual(true);
     });
 
-    it('should not set hasProjects to true if projects is null and set isDataLoaded to true', () => {
+    it('should not set hasProjects to true if projects is null', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       spyOnProperty(projectsFacade, "allUserProjects$").and.returnValue(of(null));
       component.hasProjects = false;
-      component.isDataLoaded = false;
 
       fixture.detectChanges();
       component.ngOnInit();
 
       expect(component.hasProjects).toBeFalsy();
-      expect(component.isDataLoaded).toEqual(true);
     });
 
-    it('should set isDataLoaded to true if delete project failed and projectIdDeleting to null ', () => {
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectFailed);
-      component.projectIdDeleting = "56789"
-      component.isDataLoaded = false;
-
-      fixture.detectChanges();
-      component.ngOnInit();
-
-      expect(component.isDataLoaded).toEqual(true);
-      expect(component.projectIdDeleting).toBeNull();
+    describe('delete project is successful', ()=>{
+      it('should call deletAllEstimatesForProject if projectIdDeleting is truthy', () => {
+        const projectsFacade = TestBed.inject(ProjectsFacade);
+        projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
+        const stateService = TestBed.inject(StateService);
+        const deletAllEstimatesSpy =  spyOn(stateService, 'deleteAllEstimatesForProject');
+        component.projectIdDeleting = "56789";
+        component.isDataLoaded = false;
+  
+        fixture.detectChanges();
+        component.ngOnInit();
+        
+        expect(deletAllEstimatesSpy).toHaveBeenCalledWith("56789");
+      });
+  
+      it('should not call deletAllEstimatesForProject if projectIdDeleting is falsy', () => {
+        const projectsFacade = TestBed.inject(ProjectsFacade);
+        projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
+        const stateService = TestBed.inject(StateService);
+        const deletAllEstimatesSpy =  spyOn(stateService, 'deleteAllEstimatesForProject');
+        component.projectIdDeleting = undefined;
+        component.isDataLoaded = false;
+  
+        fixture.detectChanges();
+        component.ngOnInit();
+  
+        expect(deletAllEstimatesSpy).not.toHaveBeenCalled();
+        expect(component.isDataLoaded).toBe(true);
+        expect(component.projectIdDeleting).toBeNull();
+      });
     });
 
-    it('should call deletAllEstimatesForProject if deleting the project was succesfull and projectIdDeleteing is not null  ', () => {
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
-      const stateService = TestBed.inject(StateService);
-      const deletAllEstimatesSpy =  spyOn(stateService, 'deleteAllEstimatesForProject');
-      component.projectIdDeleting = "56789"
-      component.isDataLoaded = false;
-
-      fixture.detectChanges();
-      component.ngOnInit();
-      
-      expect(deletAllEstimatesSpy).toHaveBeenCalledWith("56789");
+    describe('delete project failed', ()=>{
+      it('should set isDataLoaded to true and projectIdDeleting to null ', () => {
+        const projectsFacade = TestBed.inject(ProjectsFacade);
+        projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectFailed);
+        component.projectIdDeleting = "56789"
+        component.isDataLoaded = false;
+  
+        fixture.detectChanges();
+        component.ngOnInit();
+  
+        expect(component.isDataLoaded).toBe(true);
+        expect(component.projectIdDeleting).toBeNull();
+      });
     });
 
-    it('should not call deletAllEstimatesForProject if deleting the project was succesfull but projectIdDeleteing is null  ', () => {
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
-      const stateService = TestBed.inject(StateService);
-      const deletAllEstimatesSpy =  spyOn(stateService, 'deleteAllEstimatesForProject');
-      component.projectIdDeleting = null;
-      component.isDataLoaded = false;
+    describe('delete estimates for project is successful', ()=>{
+      it('should set isDataLoaded to true if component is done loading, and setprojectIdDeleting to null', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.estimatesForProjectStatus$ = of(ProjectStatus.DeleteAllEstimatesForProjectSuccess)
+     
+        component.projectIdDeleting = "1234569";
+        component.initialLoadDone = true;
+        component.isDataLoaded = false;
+  
+        fixture.detectChanges();
+        component.ngOnInit();
+  
+        expect(component.isDataLoaded).toEqual(true);
+        expect(component.projectIdDeleting).toBeNull();
+      });
 
-      fixture.detectChanges();
-      component.ngOnInit();
+      it('should not modify isDataLoaded if component is NOT done loading, and setprojectIdDeleting to null', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.estimatesForProjectStatus$ = of(ProjectStatus.DeleteAllEstimatesForProjectSuccess)
+     
+        component.projectIdDeleting = "1234569";
+        component.initialLoadDone = false;
+        component.isDataLoaded = false;
+  
+        fixture.detectChanges();
+        component.ngOnInit();
+  
+        expect(component.isDataLoaded).toEqual(false);
+        expect(component.projectIdDeleting).toBeNull();
+      });
 
-      expect(deletAllEstimatesSpy).not.toHaveBeenCalled();
     });
 
-    it('should set isDataLoaded to true and projectIdDeleting to null if delete all estimates is successful', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.estimatesForProjectStatus$ = of(ProjectStatus.DeleteAllEstimatesForProjectSuccess)
-   
-      component.projectIdDeleting = "1234569";
-      component.isDataLoaded = false;
+    describe('delete estimates for project failed', ()=>{
+      it('should set isDataLoaded to true if component is done loading, and setprojectIdDeleting to null', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.estimatesForProjectStatus$ = of(ProjectStatus.DeleteAllEstimatesForProjectFailed)
+     
+        component.projectIdDeleting = "1234569";
+        component.initialLoadDone = true;
+        component.isDataLoaded = false;
+  
+        fixture.detectChanges();
+        component.ngOnInit();
+  
+        expect(component.isDataLoaded).toEqual(true);
+        expect(component.projectIdDeleting).toBeNull();
+      });
 
-      fixture.detectChanges();
-      component.ngOnInit();
+      it('should not modify isDataLoaded if component is NOT done loading, and setprojectIdDeleting to null', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.estimatesForProjectStatus$ = of(ProjectStatus.DeleteAllEstimatesForProjectFailed)
+     
+        component.projectIdDeleting = "1234569";
+        component.initialLoadDone = false;
+        component.isDataLoaded = false;
+  
+        fixture.detectChanges();
+        component.ngOnInit();
+  
+        expect(component.isDataLoaded).toEqual(false);
+        expect(component.projectIdDeleting).toBeNull();
+      });
 
-      expect(component.isDataLoaded).toEqual(true);
-      expect(component.projectIdDeleting).toBeNull();
-    });
-
-    it('should set isDataLoaded to true and projectIdDeleting to null if delete all estimates failed', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.estimatesForProjectStatus$ = of(ProjectStatus.DeleteAllEstimatesForProjectFailed)
-   
-      component.projectIdDeleting = "1234569";
-      component.isDataLoaded = false;
-
-      fixture.detectChanges();
-      component.ngOnInit();
-
-      expect(component.isDataLoaded).toEqual(true);
-      expect(component.projectIdDeleting).toBeNull();
     });
 
     it('should clear the selected estimate', () => {
@@ -636,6 +674,36 @@ describe('ProjectsComponent', () => {
 
       expect(projectsFacade.selectProject).toHaveBeenCalledWith(expected);
       expect(routeSpy).toHaveBeenCalledWith(`/estimates/${expected}`);
+    });
+  });
+
+  describe('onGridContentReady', () => {
+    it('should hide the spinner if component is not done with its initial load', () => {
+      component.isDataLoaded = false;
+      component.initialLoadDone = false;
+
+      component.onGridContentReady();
+      fixture.detectChanges();
+
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+
+      expect(component.isDataLoaded).toBe(true);
+      expect(component.initialLoadDone).toBe(true);
+      expect(spinner.mepSpinner).toBeFalsy();
+    });
+
+    it('should do nothing to spinner if the component has completed its initial load', () => {
+      component.isDataLoaded = true;
+      component.initialLoadDone = true;
+
+      component.onGridContentReady();
+      fixture.detectChanges();
+
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+
+      expect(component.isDataLoaded).toBe(true);
+      expect(component.initialLoadDone).toBe(true);
+      expect(spinner.mepSpinner).toBeFalsy();
     });
   });
 
