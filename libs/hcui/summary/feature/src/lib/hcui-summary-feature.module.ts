@@ -51,6 +51,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { SummaryNotficationCellTemplateComponent } from './components/summary-grid/templates/summary-notification-cell-template.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SummaryDrawingGroupingTemplateComponent } from './components/summary-grid/templates/summary-drawing-grouping-template.component';
+import { SummaryWorkBreakdownGroupingTemplateComponent } from './components/summary-grid/templates/summary-workbreakdown-grouping-template.component';
 
 export const summaryRoutes: Route[] = [
   {
@@ -109,7 +110,8 @@ export const summaryRoutes: Route[] = [
     SummaryDiscountMultiplierCellTemplateComponent,
     SummaryPricePerUnitCellTemplateComponent,
     SummaryNotficationCellTemplateComponent,
-    SummaryDrawingGroupingTemplateComponent
+    SummaryDrawingGroupingTemplateComponent,
+    SummaryWorkBreakdownGroupingTemplateComponent
   ],
   exports: [
     SummaryComponent,
@@ -119,7 +121,8 @@ export const summaryRoutes: Route[] = [
     SummaryDiscountMultiplierCellTemplateComponent,
     SummaryPricePerUnitCellTemplateComponent,
     SummaryNotficationCellTemplateComponent,
-    SummaryDrawingGroupingTemplateComponent
+    SummaryDrawingGroupingTemplateComponent,
+    SummaryWorkBreakdownGroupingTemplateComponent
   ],
   providers: [SummaryResolverService, PricedItemsOrderService, NotificationService],
 })

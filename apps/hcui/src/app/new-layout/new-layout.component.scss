@@ -33,7 +33,7 @@
   }
   .sidebar-collapsed ::ng-deep.ticons-chevron_up {
     &:before {
-      content: '\f178'; /* ticons-chevron_left */
+      content: '\f179'; /* ticons-chevron_left */
     }
   }
   .sidebar-collapsed ::ng-deep.menu-icon.menu-expanded {
@@ -80,9 +80,4 @@
 #mainContent {
   overflow: auto;
   min-height: 100px;
-  padding: 0 24px;
 }
-
-// #mainContainer ::ng-deep:nth-child(2) > div:first-child {
-//   margin: 0px !important;
-// }

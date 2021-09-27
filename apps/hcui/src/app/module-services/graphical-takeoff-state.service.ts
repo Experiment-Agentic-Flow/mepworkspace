@@ -46,7 +46,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
   currencySymbol$: Observable<string>;
   drawingsConvertURI = this.config.drawingsConvertURI;
-  featureFavoriteListMgmt$ = this.licenseFacade.featureFavoriteListMgmt$;
   featureNewApplicationNavigation$: Observable<boolean>;
   isAddTakeoffItemSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   isBusy$: Observable<boolean>;
