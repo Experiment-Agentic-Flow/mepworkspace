@@ -10,7 +10,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { using } from 'jasmine-test-cases';
 import { WbsConfig } from '@hcworkspace/hcui/wbs/data-access';
 
-describe('HttpInterceptService', () => {
+xdescribe('HttpInterceptService', () => {
   const wbsConfig: WbsConfig = <any>{ organizerURI: 'org.connect', connectEcomURI: 'ecom.connect' };
 
   beforeEach(() => {
