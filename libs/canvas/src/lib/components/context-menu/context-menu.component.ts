@@ -6,7 +6,7 @@ import {
   ContextProcessor,
   CursorEventsProcessor,
   KeyboardEventsHandler,
-  ObjectEventsProcessor
+  ObjectEventsProcessor,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
@@ -71,16 +71,6 @@ export class ContextMenuComponent {
         });
       }
     }
-    if (this.contextProcessor.canDelete(contextInfo)) {
-      this.items.push({
-        id: 'deleteAnnotationMenuItem',
-        text: this.translocoService.translate('graphicalTakeoff.contextMenu.deleteAnnotation'),
-        cssStyle: this.items.length > 0 ? 'border-top: 1px solid #C4C4C4;' : '',
-        callback: () => {
-          this.objectEventsProcessor.deleteActiveObjects(false);
-        },
-      });
-    }
 
     if (this.contextProcessor.canCopy(contextInfo)) {
       const copyMenuItem = {
@@ -110,6 +100,17 @@ export class ContextMenuComponent {
         cssStyle: '',
         callback: () => {
           this.annotationClipboard.paste();
+        },
+      });
+    }
+
+    if (this.contextProcessor.canDelete(contextInfo)) {
+      this.items.push({
+        id: 'deleteAnnotationMenuItem',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.deleteAnnotation'),
+        cssStyle: '',
+        callback: () => {
+          this.objectEventsProcessor.deleteActiveObjects(false);
         },
       });
     }
