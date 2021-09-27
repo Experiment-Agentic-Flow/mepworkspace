@@ -1,6 +1,10 @@
 import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { EstimateLineItem, WbsNode, TakeoffMode } from '@hcworkspace/data-models/estimate-models';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import {
+  TakeoffAddItemComponentReadyEventArgs,
+  TakeoffAddItemMeasureTypeEventArgs,
+  TakeoffAddItemQuantityClearedEventArgs,
+} from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Observable } from 'rxjs';
 import { GraphicalTakeoffCustomItemsOverviewComponent } from '../../containers/custom-items-overview/graphical-takeoff-custom-items-overview.component';
 
@@ -39,7 +43,6 @@ export class TakeoffBottomPanelComponent {
   @Input() isEUContent$;
   @Input() estimateIndustry$;
   @Input() shouldDeselectRow;
-  @Input() searchOptions: ContentSearchOptions;
 
   @Output() public close = new EventEmitter<boolean>();
   @Output() customItemFormUpdated = new EventEmitter<EstimateLineItem>();
@@ -49,8 +52,17 @@ export class TakeoffBottomPanelComponent {
   @Output() customItemChanged = new EventEmitter<{ itemDescription: string; measureType: string }>();
   @Output() customItemQuantityCleared = new EventEmitter<any>();
   @Output() customItemFormCancelled = new EventEmitter();
-  @Output() searchReady = new EventEmitter();
   @Output() createCustomItem = new EventEmitter();
+
+  //Align add takeoff item
+  @Input() annotationGroupId: string;
+
+  @Output() takeoffItemComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
+  @Output() takeoffItemOpenChange = new EventEmitter<boolean>();
+  @Output() takeoffItemMeasureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
+  @Output() takeoffItemQuantityCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
+  @Output() takeoffItemCommitted = new EventEmitter();
+  @Output() takeoffItemCancelled = new EventEmitter();
 
   customItem: { itemDescription: string; measureType: string } = {
     itemDescription: null,
@@ -110,11 +122,32 @@ export class TakeoffBottomPanelComponent {
     this.createCustomItem.emit();
   }
 
-  ngOnDestroy() {
-    this.alive = false;
+  //Align takeoff item
+  onTakeoffItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
+    this.takeoffItemComponentReady.emit(e);
   }
 
-  onContentSearchReady(options: ContentSearchOptions) {
-    this.searchReady.emit(options);
+  onTakeoffItemOpenChange(isOpen: boolean) {
+    this.takeoffItemOpenChange.emit(isOpen);
+  }
+
+  onTakeoffItemMeasureTypeChanged(e: TakeoffAddItemMeasureTypeEventArgs) {
+    this.takeoffItemMeasureTypeChanged.emit(e);
+  }
+
+  onTakeoffItemQuantityCleared(e: TakeoffAddItemQuantityClearedEventArgs) {
+    this.takeoffItemQuantityCleared.emit(e);
+  }
+
+  onTakeoffItemCommitted() {
+    this.takeoffItemCommitted.emit();
+  }
+
+  onTakeoffItemCancelled() {
+    this.takeoffItemCancelled.emit();
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }

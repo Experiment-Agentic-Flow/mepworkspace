@@ -31,7 +31,11 @@ export enum DrawingsActionTypes {
   EditDrawingName = '[Drawings] Edit Drawing Name',
   EditDrawingNameError = '[Drawings] Edit Drawing Name Error',
   EditDrawingScale = '[Drawings] Edit Drawing Scale',
-  EditDrawingScaleError = '[Drawings] Revert Drawing Scale Error',
+  EditDrawingScaleSuccess = '[Drawings] Edit Drawing Scale Success',
+  EditDrawingScaleError = '[Drawings] Edit Drawing Scale Error',
+  EditMultipleDrawingsScale = '[Drawings] Edit Multiple Drawings Scale',
+  EditMultipleDrawingsScaleSuccess = '[Drawings] Edit Multiple Drawings Scale Success',
+  EditMultipleDrawingsScaleError = '[Drawings] Edit Multiple Drawings Scale Error',
   EditDrawingOrder = '[Drawings] Edit Drawing Order',
   EditDrawingOrderError = '[Drawings] Edit Drawing Order Error',
   EditDrawingRotation = '[Drawings] Edit Drawing Rotation',
@@ -213,6 +217,21 @@ export class EditDrawingScaleError implements Action {
   constructor(public drawingId: string, public oldScaleId: string) { }
 }
 
+export class EditMultipleDrawingsScale implements Action {
+  readonly type = DrawingsActionTypes.EditMultipleDrawingsScale;
+  constructor(public drawingIds: string[], public newScale: Scale) { }
+}
+
+export class EditMultipleDrawingsScaleSuccess implements Action {
+  readonly type = DrawingsActionTypes.EditMultipleDrawingsScaleSuccess;
+  constructor() { }
+}
+
+export class EditMultipleDrawingsScaleError implements Action {
+  readonly type = DrawingsActionTypes.EditMultipleDrawingsScaleError;
+  constructor() { }
+}
+
 export class LoadDrawingScales implements Action {
   readonly type = DrawingsActionTypes.LoadDrawingScales;
   constructor() { }
@@ -347,7 +366,8 @@ export type DrawingsAction =
   | EditDrawingName | EditDrawingNameError
   | EditDrawingStatus | EditDrawingStatusError
   | EditDrawingOrder | EditDrawingOrderError
-  | EditDrawingScale | EditDrawingScaleError
+  | EditDrawingScale| EditDrawingScaleError
+  | EditMultipleDrawingsScale| EditMultipleDrawingsScaleSuccess | EditMultipleDrawingsScaleError
   | EditDrawingRotation | EditDrawingRotationError
   | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
   | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded
@@ -388,6 +408,9 @@ export const fromDrawingsActions = {
 
   EditDrawingScale,
   EditDrawingScaleError,
+  EditMultipleDrawingsScale,
+  EditMultipleDrawingsScaleSuccess,
+  EditMultipleDrawingsScaleError,
   LoadDrawingScales,
   DrawingScalesLoaded,
   DrawingScalesLoadError,
@@ -413,7 +436,7 @@ export const fromDrawingsActions = {
   QueryUploadedDrawings,
   QueryUploadedDrawingsError,
   QueryUploadedDrawingsSuccess,
-  
+
   RefreshDrawings,
   RefreshDrawingsSuccess
 };
