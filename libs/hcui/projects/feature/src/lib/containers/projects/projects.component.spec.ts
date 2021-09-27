@@ -453,26 +453,6 @@ describe('ProjectsComponent', () => {
       expect(stateSpy).toHaveBeenCalled();
     });
 
-    it('should get the AccountId from the users license and the call setCustomersConnectLicenseId on the projects facade', () => {
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      const projectsFacadeSpy = spyOn(projectsFacade, "setCustomersConnectLicenseId");
-      const fixture = TestBed.createComponent(ProjectsComponent);
-
-      fixture.detectChanges();
-
-      expect(projectsFacadeSpy).toHaveBeenCalledWith("ACC_123456");
-    });
-
-    it('should load connect projects for the user', () => {
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      const projectsFacadeSpy = spyOn(projectsFacade, 'loadCustomerProjects');
-      const fixture = TestBed.createComponent(ProjectsComponent);
-
-      fixture.detectChanges();
-
-      expect(projectsFacadeSpy).toHaveBeenCalledWith('ACC_123456');
-    });
-
     it('should get the current user\'s userId (uuid) from the users license', () => {
       const fixture = TestBed.createComponent(ProjectsComponent);
 
@@ -528,13 +508,13 @@ describe('ProjectsComponent', () => {
         const deletAllEstimatesSpy =  spyOn(stateService, 'deleteAllEstimatesForProject');
         component.projectIdDeleting = "56789";
         component.isDataLoaded = false;
-  
+
         fixture.detectChanges();
         component.ngOnInit();
-        
+
         expect(deletAllEstimatesSpy).toHaveBeenCalledWith("56789");
       });
-  
+
       it('should not call deletAllEstimatesForProject if projectIdDeleting is falsy', () => {
         const projectsFacade = TestBed.inject(ProjectsFacade);
         projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
@@ -542,10 +522,10 @@ describe('ProjectsComponent', () => {
         const deletAllEstimatesSpy =  spyOn(stateService, 'deleteAllEstimatesForProject');
         component.projectIdDeleting = undefined;
         component.isDataLoaded = false;
-  
+
         fixture.detectChanges();
         component.ngOnInit();
-  
+
         expect(deletAllEstimatesSpy).not.toHaveBeenCalled();
         expect(component.isDataLoaded).toBe(true);
         expect(component.projectIdDeleting).toBeNull();
@@ -558,10 +538,10 @@ describe('ProjectsComponent', () => {
         projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectFailed);
         component.projectIdDeleting = "56789"
         component.isDataLoaded = false;
-  
+
         fixture.detectChanges();
         component.ngOnInit();
-  
+
         expect(component.isDataLoaded).toBe(true);
         expect(component.projectIdDeleting).toBeNull();
       });
@@ -571,14 +551,14 @@ describe('ProjectsComponent', () => {
       it('should set isDataLoaded to true if component is done loading, and setprojectIdDeleting to null', () => {
         const stateService = TestBed.inject(StateService);
         stateService.estimatesForProjectStatus$ = of(ProjectStatus.DeleteAllEstimatesForProjectSuccess)
-     
+
         component.projectIdDeleting = "1234569";
         component.initialLoadDone = true;
         component.isDataLoaded = false;
-  
+
         fixture.detectChanges();
         component.ngOnInit();
-  
+
         expect(component.isDataLoaded).toEqual(true);
         expect(component.projectIdDeleting).toBeNull();
       });
@@ -586,14 +566,14 @@ describe('ProjectsComponent', () => {
       it('should not modify isDataLoaded if component is NOT done loading, and setprojectIdDeleting to null', () => {
         const stateService = TestBed.inject(StateService);
         stateService.estimatesForProjectStatus$ = of(ProjectStatus.DeleteAllEstimatesForProjectSuccess)
-     
+
         component.projectIdDeleting = "1234569";
         component.initialLoadDone = false;
         component.isDataLoaded = false;
-  
+
         fixture.detectChanges();
         component.ngOnInit();
-  
+
         expect(component.isDataLoaded).toEqual(false);
         expect(component.projectIdDeleting).toBeNull();
       });
@@ -604,14 +584,14 @@ describe('ProjectsComponent', () => {
       it('should set isDataLoaded to true if component is done loading, and setprojectIdDeleting to null', () => {
         const stateService = TestBed.inject(StateService);
         stateService.estimatesForProjectStatus$ = of(ProjectStatus.DeleteAllEstimatesForProjectFailed)
-     
+
         component.projectIdDeleting = "1234569";
         component.initialLoadDone = true;
         component.isDataLoaded = false;
-  
+
         fixture.detectChanges();
         component.ngOnInit();
-  
+
         expect(component.isDataLoaded).toEqual(true);
         expect(component.projectIdDeleting).toBeNull();
       });
@@ -619,14 +599,14 @@ describe('ProjectsComponent', () => {
       it('should not modify isDataLoaded if component is NOT done loading, and setprojectIdDeleting to null', () => {
         const stateService = TestBed.inject(StateService);
         stateService.estimatesForProjectStatus$ = of(ProjectStatus.DeleteAllEstimatesForProjectFailed)
-     
+
         component.projectIdDeleting = "1234569";
         component.initialLoadDone = false;
         component.isDataLoaded = false;
-  
+
         fixture.detectChanges();
         component.ngOnInit();
-  
+
         expect(component.isDataLoaded).toEqual(false);
         expect(component.projectIdDeleting).toBeNull();
       });
