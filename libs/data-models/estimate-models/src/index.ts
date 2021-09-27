@@ -52,4 +52,4 @@ export * from './lib/models/menu-type';
 export * from './lib/models/top-bar-elements';
 export * from './lib/models/tier.model';
 export * from './lib/models/wbs/wbs-tree-filter.model';
-export * from './lib/models/wbs/wbs-node-tree-info';
+export * from './lib/models/wbs/wbs-node-extended';
