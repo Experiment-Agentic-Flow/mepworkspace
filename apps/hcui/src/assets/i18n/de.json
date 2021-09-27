@@ -1,6 +1,6 @@
 {
   "dateFormat": "dd.MM.yyyy",
-  "dateTimeFormat": "dd.MM.yyyy HH:mm",
+  "dateTimeFormat": "dd.MM.yyyy, HH:mm",
   "save": "Speichern",
   "create": "Erstellen",
   "cancel": "Abbrechen",
