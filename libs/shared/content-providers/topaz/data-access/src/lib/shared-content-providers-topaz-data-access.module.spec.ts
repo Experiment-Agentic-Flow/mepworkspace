@@ -1,9 +1,9 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { SharedContentProvidersTopazDataAccessModule } from './shared-content-providers-topaz-data-access.module';
 import { TopazDataAccessConfig } from './config/topaz-data-access.config';
 
 describe('SharedContentProvidersTopazDataAccessModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [SharedContentProvidersTopazDataAccessModule.forRoot(<any>{})]
     }).compileComponents();

@@ -1,10 +1,14 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffItemBasicDetail } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
-import { Observable, of, Subject } from 'rxjs';
-import { takeUntil, take, takeWhile } from 'rxjs/operators';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+import { Guid } from 'guid-typescript';
+import { Observable, of } from 'rxjs';
+import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -18,6 +22,7 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   @Input() duplicateItem: EstimateLineItem;
   @Input() topPosition: string;
   @Input() isDrawingSelectionEnabled = false;
+  @Output() duplicationSuccess = new EventEmitter();
 
   itemDetails: TakeoffItemBasicDetail;
   priceLabor: PriceLaborQuantity;
@@ -28,14 +33,24 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   isSelectedWbsNodeSet = false;
   isAlive = true;
   isManageWbsSliderOpened$: Observable<boolean> = this.stateService.isManageWbsSliderOpened$;
+  showBusy = false;
 
   get quantity() {
     return this.duplicateAuditTrailForm.get('quantity');
   }
+
   get duplicateDisabled() {
     return this.duplicateAuditTrailForm.invalid || this.quantity.value === null;
   }
-  constructor(private stateService: StateService, private formBuilder: FormBuilder) {
+
+  constructor(
+    private stateService: StateService,
+    private formBuilder: FormBuilder,
+    private estimateLineItemService: EstimateLineItemService,
+    private cd: ChangeDetectorRef,
+    private translocoService: TranslocoService,
+    private toastService: ToastService
+  ) {
     this.duplicateAuditTrailForm = this.formBuilder.group({});
   }
 
@@ -47,10 +62,18 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (this.duplicateItem.isAssembly) {
+      this.showBusy = true;
+      this.getAssemblyContents();
+    }
     this.currencySymbol$ = this.stateService.currencySymbol$;
     this.duplicateAuditTrailForm.addControl(
       'quantity',
-      new FormControl(this.duplicateItem.quantity, [Validators.min(-9999999999.999), Validators.max(9999999999.999)])
+      new FormControl(this.duplicateItem.quantity, [
+        this.zeroQuantityValidator.bind(this),
+        Validators.min(-9999999999.999),
+        Validators.max(9999999999.999),
+      ])
     );
     this.duplicateAuditTrailForm.addControl('workBreakdown', new FormControl(null));
     this.stateService.customerWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((wbsNodes) => {
@@ -64,11 +87,51 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     });
   }
 
+  getAssemblyContents() {
+    this.estimateLineItemService.getAssemblyContents(this.duplicateItem.estimateId, this.duplicateItem.id).subscribe(
+      (assemblyComponents) => {
+        this.duplicateItem.children = assemblyComponents as EstimateLineItem[];
+        this.getAssemblyPriceLabor(this.duplicateItem);
+        this.showBusy = false;
+      },
+      (error) => {
+        //We need to show end user a proper message says that Failed to fetch assembly contents
+        //https://jira.trimble.tools/browse/HON-11989
+      }
+    );
+  }
+
+  zeroQuantityValidator(control: AbstractControl) {
+    if (this.duplicateItem.isAssembly && control.value === 0) {
+      return { equalsZero: true };
+    }
+    return null;
+  }
+
   onCancelButtonClicked() {
     this.closePanel();
   }
 
-  onDuplicateButtonClicked() {}
+  onDuplicateButtonClicked() {
+    this.showBusy = true;
+    this.updateDuplicateLineItem(this.duplicateItem);
+    this.estimateLineItemService.duplicateEstimateLineItem(this.duplicateItem).subscribe(
+      () => {
+        this.toastService.success(
+          this.translocoService.translate('estimateTakeoff.duplicateItem.successDuplicate', { itemDescription :this.duplicateItem.itemDescription })
+        );
+        this.closePanel();
+        this.duplicationSuccess.emit();
+      },
+      () => {
+        this.showBusy = false;
+        this.toastService.error(
+          this.translocoService.translate('estimateTakeoff.duplicateItem.failureDuplicate', { itemDescription : this.duplicateItem.itemDescription })
+        );
+        this.cd.markForCheck();
+      }
+    );
+  }
 
   onSliderPanelClosed() {
     this.closePanel();
@@ -87,7 +150,56 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     };
   }
 
-  private mapItemPriceLabor(item: EstimateLineItem) {
+  mapItemPriceLabor(item: EstimateLineItem) {
+    item.priceLaborUnit = item.priceLaborUnit || 1;
+    item.quantity = item.quantity || 0;
+    if (item.isAssembly && item.children?.length > 0) {
+      this.getAssemblyPriceLabor(item);
+    } else {
+      this.setPriceLabor(item);
+    }
+  }
+
+  onQuantityChanged(e: { value: number }) {
+    this.quantity.setValue(e.value);
+    this.duplicateItem.quantity = e.value;
+    this.mapItemPriceLabor(this.duplicateItem);
+  }
+
+  onManageWbsClicked() {
+    this.toggleManageWbsSlider(true);
+  }
+
+  toggleManageWbsSlider(isOpened: boolean) {
+    this.stateService.toggleManageWbsSlider(isOpened);
+  }
+
+  getAssemblyPriceLabor(item: EstimateLineItem) {
+    this.estimateLineItemService.calculateAssemblyPriceLabor(item.quantity, item).subscribe(
+      (totals) => {
+        item.unitPrice = totals.unitPrice;
+        item.priceTotal = totals.totalPrice;
+        item.labor = totals.unitLabor;
+        item.laborTotal = totals.totalLabor;
+        this.setPriceLabor(item);
+        //As the parent component change detection stratergy is on push,
+        //it requires an intimation or an event to check for data change
+        this.cd.markForCheck();
+      },
+      (error) => {
+        this.toastService.error(
+          this.translocoService.translate('estimateTakeoff.duplicateItem.assemblyPriceLaborCalculationError')
+        );
+      }
+    );
+  }
+
+  onDrawingSelectionChanged(selectedDrawing) {
+    this.duplicateItem.drawingId = selectedDrawing.id;
+    this.duplicateItem.drawingName = selectedDrawing.name;
+  }
+
+  private setPriceLabor(item: EstimateLineItem) {
     this.priceLabor = {
       price: {
         price: item.unitPrice,
@@ -103,19 +215,30 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     };
   }
 
-  onQuantityChanged(e: { value: number }) {
-    this.quantity.setValue(e.value);
-    this.duplicateItem.quantity = e.value;
-    this.mapItemPriceLabor(this.duplicateItem);
+  private updateDuplicateLineItem(estimateLineItem: EstimateLineItem) {
+    estimateLineItem.id = Guid.create().toString();
+    estimateLineItem.annotationGroupId = null;
+    const selectedNode: WbsNode = this.duplicateAuditTrailForm.value?.workBreakdown ?? {
+      id: null,
+      treeId: null,
+      nodeName: null,
+      forestId: null,
+    };
+    this.buildWbsMetadata(estimateLineItem, selectedNode);
   }
-  onManageWbsClicked() {
-    this.toggleManageWbsSlider(true);
+
+  private buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNode) {
+    estimateLineItem.workBreakdown1 = node.nodeName;
+    estimateLineItem.wbsMetadata = {};
+    estimateLineItem.wbsMetadata['workBreakdown1'] = {
+      nodeId: node.id,
+      forestId: node.forestId,
+      treeId: node.treeId,
+    };
   }
-  toggleManageWbsSlider(isOpened: boolean) {
-    this.stateService.toggleManageWbsSlider(isOpened);
-  }
+
   ngOnDestroy() {
-    this.isAlive = false;
     this.toggleManageWbsSlider(false);
+    this.isAlive = false;
   }
 }

@@ -1,8 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { HcuiPicklistDataAccessModule } from './hcui-picklist-data-access.module';
 
 describe('HcuiPicklistDataAccessModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [HcuiPicklistDataAccessModule.forRoot(<any>{})]
     }).compileComponents();

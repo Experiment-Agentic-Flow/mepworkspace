@@ -1,6 +1,6 @@
 import { PdfViewerConfig } from './../../models/pdf-viewer-config.model';
 import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TermsViewComponent } from './terms-view.component';
 import { defaultPdfViewerConfig } from '../../models/pdf-viewer-config.model';
@@ -9,7 +9,7 @@ describe('TermsViewComponent', () => {
   let component: TermsViewComponent;
   let fixture: ComponentFixture<TermsViewComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [TermsViewComponent],
       imports: [NgxExtendedPdfViewerModule]

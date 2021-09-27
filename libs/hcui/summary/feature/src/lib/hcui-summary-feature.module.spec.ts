@@ -1,8 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { HcuiSummaryFeatureModule } from './hcui-summary-feature.module';
 
 describe('HcuiSummaryFeatureModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       providers: [],
       imports: [HcuiSummaryFeatureModule]

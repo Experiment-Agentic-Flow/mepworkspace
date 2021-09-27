@@ -41,7 +41,10 @@ import {
   RefreshDrawingsSuccess,
   GetDrawingsWithAnnotations,
   GetDrawingsWithAnnotationsSuccess,
-  GetDrawingsWithAnnotationsError
+  GetDrawingsWithAnnotationsError,
+  DeleteDrawings,
+  DeleteDrawingsSuccess,
+  DeleteDrawingsError
 } from './drawings.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingsService } from '../services/drawings.service';
@@ -135,6 +138,18 @@ export class DrawingsEffects {
           return of(new LoadDrawings(selectedEstimateId));
         })
       );
+    })
+  );
+
+  @Effect()
+  deleteDrawings$ = this.actions$.pipe(
+    ofType<DeleteDrawings>(DrawingsActionTypes.DeleteDrawings),
+    concatMap((action) =>
+      this.drawingService.deleteDrawings(action.drawingIds).pipe(mapTo(new DeleteDrawingsSuccess(action.drawingIds)))
+    ),
+    catchError((err) => {
+      this.toastService.error(this.translocoService.translate('drawings.deleteDrawingError'));
+      return of(new DeleteDrawingsError());
     })
   );
 

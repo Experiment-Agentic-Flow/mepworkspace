@@ -58,7 +58,7 @@ export class TakeoffContentService {
       catalogNumber: contentItem.catalogNumber,
       material: contentItem.materialName,
       measureType: contentItem.measureType,
-      priceLaborUnit: contentItem.priceLaborUnit,
+      priceLaborUnit: contentItem.priceLaborUnit || 1,
       priceLaborUnitDisplayValue: !!contentItem.priceLaborUnit
         ? `${contentItem.priceLaborUnit} ${contentItem.priceLaborUnitMeasure}`
         : '',
