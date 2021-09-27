@@ -42,7 +42,10 @@ import {
   GetDrawingsWithAnnotationsSuccess,
   GetDrawingsWithAnnotationsError,
   DeleteDrawings,
-  DeleteDrawingsError
+  DeleteDrawingsError,
+  EditMultipleDrawingsScale,
+  EditMultipleDrawingsScaleSuccess,
+  EditMultipleDrawingsScaleError
 } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 import { ScalesService } from '../services/scales.service';
@@ -87,6 +90,7 @@ describe('DrawingsEffects', () => {
       updateDrawingOrder() { },
       updateDrawingScale() { },
       updateDrawingFullScale() { },
+      updateMultipleDrawingsFullScale(){},
       updateDrawingRotation() { },
       requestUploadDrawings(uploadRequest: UploadRequest) { },
       uploadDrawings(uploadRequestResponse: UploadRequestResponse[], files: File[]) { },
@@ -565,6 +569,26 @@ describe('DrawingsEffects', () => {
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleError('drawing-a', '1') }));
       expect(toastSpy).toHaveBeenCalledWith('drawings.editDrawingScalenew scale');
+    });
+  });
+
+  describe('editMultipleDrawingsScale$', () => {
+    it('should call the drawings service with drawing ids and scale and return success action', () =>{
+      actions$ = hot('a', { a: new EditMultipleDrawingsScale(['d1', 'd2'], { id: '2' }) });
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      const editScaleSpy = spyOn(drawingsServiceStub, 'updateMultipleDrawingsFullScale').and.returnValue(cold('a|', {}));
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.editMultipleDrawingsScale$).toBeObservable(hot('a', {a: new EditMultipleDrawingsScaleSuccess()}));
+      expect(editScaleSpy).toHaveBeenCalledWith(['d1', 'd2'], { id: '2' });
+    });
+
+    it('should call the drawings service with drawing ids and scale and return error action when the service fails', () =>{
+      actions$ = hot('a', { a: new EditMultipleDrawingsScale(['d1', 'd2'], { id: '2' }) });
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      const editScaleSpy = spyOn(drawingsServiceStub, 'updateMultipleDrawingsFullScale').and.returnValue(throwError(''));
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.editMultipleDrawingsScale$).toBeObservable(hot('a', {a: new EditMultipleDrawingsScaleError()}));
+      expect(editScaleSpy).toHaveBeenCalledWith(['d1', 'd2'], { id: '2' });
     });
   });
 

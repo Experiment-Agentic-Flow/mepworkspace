@@ -39,6 +39,7 @@ export class ProjectsComponent implements OnInit {
   projectIdDeleting = null
   hasEstimatesWithoutProjects = false;
   currentUserId: string;
+  initialLoadDone = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -48,7 +49,6 @@ export class ProjectsComponent implements OnInit {
     private router: Router,
     private confirmationDialog: ConfirmationDialog
   ) {
-    this.isDataLoaded = true;
 
     this.stateService.userId$.pipe(takeUntil(this.unsubscribe)).subscribe(userId => {
       this.currentUserId = userId;
@@ -65,7 +65,6 @@ export class ProjectsComponent implements OnInit {
         this.configureGridOptions();
         this.gridOptions.dataSource = projects;
         this.hasProjects = projects?.length > 0;
-        this.isDataLoaded = true;
         this.clearSelectedItem();
       });
 
@@ -88,14 +87,15 @@ export class ProjectsComponent implements OnInit {
         this.isDataLoaded = true;
         this.projectIdDeleting = null;
       }
-      
     });
 
     this.stateService.estimatesForProjectStatus$
       .pipe(filter((status) => status && (status ===  ProjectStatus.DeleteAllEstimatesForProjectSuccess || status === ProjectStatus.DeleteAllEstimatesForProjectFailed)),
       takeUntil(this.unsubscribe))      
       .subscribe(_ => {
-        this.isDataLoaded = true;
+        if (this.initialLoadDone) {
+          this.isDataLoaded = true;
+        }
         this.projectIdDeleting = null;
       });
 
@@ -104,6 +104,13 @@ export class ProjectsComponent implements OnInit {
 
   ngOnDestroy() {
     this.unsubscribe.next();
+  }
+
+  onGridContentReady = () => {
+    if (!this.initialLoadDone) {
+      this.isDataLoaded = true;
+    }
+    this.initialLoadDone = true;
   }
 
   private configureGridOptions() {
@@ -119,6 +126,7 @@ export class ProjectsComponent implements OnInit {
     this.gridOptions.width = '100%';
     this.gridOptions.columnResizingMode = 'nextColumn';
     this.gridOptions.onRowDblClick = this.onRowDblClick;
+    this.gridOptions.onContentReady = this.onGridContentReady;
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultLinkToolbarItem,
