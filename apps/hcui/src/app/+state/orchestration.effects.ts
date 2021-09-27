@@ -5,7 +5,7 @@ import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, take, skipUntil} from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
-import { of } from 'rxjs';
+import { combineLatest, of } from 'rxjs';
 
 import {
   ChangeLaborSavingStatus,
@@ -99,10 +99,12 @@ export class OrchestrationEffects {
       (action) =>
         action.type === EstimatesActionTypes.EstimateCreated || action.type === EstimatesActionTypes.EstimateDuplicated
     ),
-    switchMapTo(this.licenseFacade.featureScheduleItems$),
-    tap((scheduleItemsFeatureFlag) => {
+    switchMapTo(combineLatest([this.licenseFacade.featureScheduleItems$, this.licenseFacade.featureDrawingList$])),
+    tap(([scheduleItemsFeatureFlag, drawingListFeatureFlag]) => {
       if (scheduleItemsFeatureFlag) {
         this.router.navigate(['estimate-setup/drawings'], { state: { waitForResolver: false } });
+      } else if (drawingListFeatureFlag) {
+        this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
       } else {
         this.router.navigate(['drawings'], { state: { waitForResolver: false } });
       }

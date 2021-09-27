@@ -1,9 +1,10 @@
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { ProjectModel, ProjectUserRole, ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { ProjectModel, ProjectUser, ProjectUserRole, ProjectStatus, ProjectUserStatus, SaveProjectConfig, UserDetailsResponse } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
-import { takeWhile } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 import { EmailInputComponent } from '@hcworkspace/shared/ui';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-manage-project',
@@ -17,12 +18,14 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;
   @Input() isNewProject: boolean;
   @Input() projectData: ProjectModel;
+  @Input() currentUserId: string;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
 
-  alive = true;
+  unsubscribe = new Subject();
   projectForm: FormGroup;
   isFormSubmitted: boolean = false;
   showSpinner = false;
+  selectedProjectUsers: UserDetailsResponse[] = [];
 
   constructor(private formBuilder: FormBuilder, private projectsFacade: ProjectsFacade) {}
 
@@ -57,17 +60,23 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
     this.showSpinner = true;
 
     if (this.isNewProject) {
-      this.projectsFacade.connectLicenseId$.subscribe((licenseId) => {
-        const project = this.getProject(licenseId);
-        this.projectsFacade.createProject(project);
+      this.projectsFacade.connectLicenseId$.pipe(takeUntil(this.unsubscribe)).subscribe((licenseId) => {
+        const config: SaveProjectConfig = {
+          project: this.getProject(licenseId),
+          usersToAdd: this.getUsersToAdd(true)
+        }
+        this.projectsFacade.createProject(config);
       });
     } else {
-      const project = this.getProject(null);
-      this.projectsFacade.editProject(project);
+      const config: SaveProjectConfig = {
+        project: this.getProject(null),
+        usersToAdd: this.getUsersToAdd(false),
+        usersToRemove: this.getUsersToRemove()
+      }
+      this.projectsFacade.editProject(config);
     }
 
-    this.projectsFacade.projectStatus$.pipe(takeWhile(() => this.alive))
-      .subscribe((status)  => {
+    this.projectsFacade.projectStatus$.pipe(takeUntil(this.unsubscribe)).subscribe((status)  => {
       if (status === ProjectStatus.CreateProjectSuccess || status === ProjectStatus.EditProjectSuccess){
         this.isFormSubmitted = false;
         this.closePopUp();
@@ -76,7 +85,6 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       else if (status === ProjectStatus.CreateProjectFailed || status === ProjectStatus.EditProjectFailed){
         this.showSpinner = false;
       }
-      
     });
   }
 
@@ -90,39 +98,37 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
           ? this.projectForm.value.startDate
           : undefined,
       endDate: this.projectForm.value.endDate,
-      users: this.getUsers(this.projectForm.value.projectUsers?.emails),
       licenseId: licenseId,
     };
-  }
-
-  getUsers(userList){
-    const users = [];
-    for (let index = 0; index < userList?.length; index++) {
-      users[index] = {email: userList[index],role: ProjectUserRole.ADMIN};
-    }
-
-    return users;
   }
 
   closePopUp() {
     this.close.emit(false);
     this.projectForm.reset();
     this.emailInput.reset();
+    this.selectedProjectUsers = [];
   }
 
   setEditValues() {
-    this.projectForm = this.formBuilder.group({
-      id: [this.projectData?.id],
-      projectName: [this.projectData?.name ?? '', [this.whitespaceValidator]],
-      projectDescription: [this.projectData?.description],
-      startDate: [this.projectData?.startDate],
-      endDate: [this.projectData?.endDate],
-      projectUsers: [this.projectData?.users],
+    this.projectsFacade.selectedProjectUsers$.pipe(takeUntil(this.unsubscribe)).subscribe(projectUsers => {
+      projectUsers = projectUsers ?? [];
+      this.selectedProjectUsers = projectUsers;
+      const userEmails = this.getUsersForView(projectUsers);
+
+      this.projectForm.setValue({
+        id: this.projectData?.id,
+        projectName: this.projectData?.name ?? '',
+        projectDescription: this.projectData?.description ?? '',
+        startDate: this.projectData?.startDate ?? null,
+        endDate: this.projectData?.endDate ?? null,
+        projectUsers: userEmails
+      });
     });
   }
 
   onShowing() {
     if (!this.isNewProject) {
+      this.projectsFacade.loadUsersForProject(this.projectData.id);
       this.setEditValues();
     }
   }
@@ -132,7 +138,48 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
     this.projectNameInput.nativeElement.focus();
   }
 
+  getUsersToRemove() {
+    const formEmailList: string[] = this.projectForm.value.projectUsers?.emails ?? [];
+    const removedUserList: ProjectUser[] = [];
+
+    this.selectedProjectUsers.forEach(user => {
+      const isRemovedUser = !formEmailList.some(email => email.toLowerCase() === user.email.toLowerCase());
+      const isValidRemoval = user.tiduuid !== this.currentUserId && user.status !== ProjectUserStatus.REMOVED;
+      if (isRemovedUser && isValidRemoval) {
+        removedUserList.push({ id: user.id, email: user.email });
+      }
+    });
+
+    return removedUserList;
+  }
+
+  getUsersToAdd(isNewProject: boolean) {
+    const formEmailList: string[] = this.projectForm.value.projectUsers?.emails ?? [];
+    const formUserList = formEmailList.map(email => ({ email: email, role: ProjectUserRole.ADMIN }));
+    if (isNewProject) { 
+      return formUserList;
+    }
+
+    const addedUserList = formUserList.filter(formUser => {
+      const isNewProjectUser = !this.selectedProjectUsers.some(user => user.email.toLowerCase() === formUser.email.toLowerCase());
+      const isReAddedUser = this.selectedProjectUsers.some(user => {
+        return user.email.toLowerCase() === formUser.email.toLowerCase() && user.status === ProjectUserStatus.REMOVED;
+      });
+      return isNewProjectUser || isReAddedUser;
+    });
+
+    return addedUserList;
+  }
+
+  getUsersForView(projectUsers: UserDetailsResponse[]) {
+    const filteredUsers = projectUsers.filter(user => { 
+      // Ignore the current user and any deleted users
+      return user.tiduuid !== this.currentUserId && user.status !== ProjectUserStatus.REMOVED;
+    });
+    return filteredUsers.map(user => user.email);
+  }
+
   ngOnDestroy() {
-    this.alive = false;
+    this.unsubscribe.next();
   }
 }
