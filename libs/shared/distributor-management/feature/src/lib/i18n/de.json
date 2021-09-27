@@ -6,6 +6,10 @@
     "statusChangeDate": "Datum der Statusänderung",
     "status": "Status"
   },
+  "noDistributorConnections": {
+    "title": "[No Distributor Connections Title]",
+    "message": "[No Distributor Connections Message]"
+  },
   "status": {
     "submitted": "Anstehend",
     "approved": "Angenommen",
