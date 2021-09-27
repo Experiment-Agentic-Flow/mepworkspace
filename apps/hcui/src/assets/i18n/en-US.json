@@ -153,6 +153,7 @@
     "addPeopleByEmail": "Add people by email address",
     "invalidEmailValidationError": "One or more email addresses are invalid",
     "failedToInvitePeopleToProject": "Failed to invite people to project: ",
+    "estimatesWithoutProject": "Estimates Without A Project",
     "failedToRemovePeopleFromProject": "Failed to remove people from project: "
   },
   "menu": {
