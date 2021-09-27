@@ -16,7 +16,7 @@ describe('Draw Line Highlighter and verify annotation properties', () => {
 
   beforeAll(async () => {
     await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
-    await new AnnotationDrawHelper().DrawAnyBasicAnnotation('lineHighlighter', 'click', xArray, yArray);
+    await new AnnotationDrawHelper().DrawAnyBasicAnnotation('lineHighlighter', 'click', xArray, yArray, 'endRun');
     await browser.sleep(500);
   });
 
