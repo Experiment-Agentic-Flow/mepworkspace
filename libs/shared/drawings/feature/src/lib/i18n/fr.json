@@ -62,6 +62,11 @@
     "deleteDrawing": {
       "ok": "OK",
       "cannotDeleteDrawing": "Vous ne pouvez pas supprimer le(s) dessin(s) sélectionné(s) car des annotations sont déjà associées à un ou plusieurs des dessins sélectionnés. Veuillez supprimer toutes les annotations du dessin afin de pouvoir supprimer le dessin"
+    },
+    "setScale": "Définir l'échelle",
+    "cannotSetScaleMultipleDrawings": {
+      "message": "Vous ne pouvez pas définir l'échelle pour le(s) dessin(s) sélectionné(s) car des annotations sont déjà associées à un ou plusieurs des dessins sélectionnés. Veuillez désélectionner les dessins qui contiennent des annotations afin de définir l'échelle pour plusieurs dessins",
+      "OkButtonText": "Ok"
     }
   }
 }
