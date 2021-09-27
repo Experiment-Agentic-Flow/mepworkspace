@@ -114,18 +114,26 @@ export class ContextProcessor {
   }
 
   canAddToRun(contextInfo: ContextInfo) {
-    if (!contextInfo) {
-      return false;
-    }
-
     const { selectedObject } = contextInfo;
 
     return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportAddToRun(selectedObject));
   }
 
+  canCopy(contextInfo: ContextInfo) {
+    const { selectedObject } = contextInfo;
+
+    return !contextInfo.activeRun && Boolean(selectedObject);
+  }
+
+  canPaste(contextInfo: ContextInfo) {
+    const { selectedObject } = contextInfo;
+
+    return !contextInfo.activeRun && !Boolean(selectedObject);
+  }
+
   private findSelectionObj(pointer: { x: number; y: number }, canvas: AnnotationCanvas) {
     const objectsFound = [];
-    let object: any = {};
+    let object: any;
 
     canvas.forEachObject((obj: any) => {
       if (canvas.searchPossibleTarget(obj, pointer)) {
@@ -135,8 +143,6 @@ export class ContextProcessor {
           obj.clickPoint = pointer;
           objectsFound.push(obj);
         }
-      } else {
-        object.clickPoint = pointer;
       }
     });
 

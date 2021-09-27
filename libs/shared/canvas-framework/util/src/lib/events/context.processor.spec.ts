@@ -8,7 +8,6 @@ import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Constants from '../config/constants';
 import { ContextInfo, ContextProcessor } from './context.processor';
-import { CursorEventsProcessor } from './cursor-events.processor';
 
 describe('ContextProcessor', () => {
   let contextProcessor: ContextProcessor;
@@ -281,11 +280,6 @@ describe('ContextProcessor', () => {
   });
 
   describe('canAddToRun()', () => {
-    it('should return false if the context object is not defined', () => {
-      const result = contextProcessor.canAddToRun(null as ContextInfo);
-      expect(result).toBe(false);
-    });
-
     it('should return false if active run is in progress', () => {
       const result = contextProcessor.canAddToRun({ activeRun: true } as ContextInfo);
       expect(result).toBe(false);
@@ -300,6 +294,40 @@ describe('ContextProcessor', () => {
       spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
 
       const result = contextProcessor.canAddToRun({ selectedObject: {} } as ContextInfo);
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('copy', () => {
+    it('should return false if run is active', () => {
+      const result = contextProcessor.canCopy({ activeRun: true } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return false if the selected object is not defined', () => {
+      const result = contextProcessor.canCopy({} as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return true if run is not active and exist selected object', () => {
+      const result = contextProcessor.canCopy({ selectedObject: {} } as ContextInfo);
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('paste()', () => {
+    it('should return false if run is active', () => {
+      const result = contextProcessor.canPaste({ activeRun: true } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return false if the selected object is defined', () => {
+      const result = contextProcessor.canPaste({ selectedObject: {} } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return true if run is not active and not exist selected object', () => {
+      const result = contextProcessor.canPaste({} as ContextInfo);
       expect(result).toBe(true);
     });
   });
