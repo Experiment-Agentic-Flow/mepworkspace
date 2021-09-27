@@ -145,9 +145,38 @@ describe('ManageProjectComponent', () => {
       expect(component.projectForm.value.endDate).toEqual('testEndDate');
     });
 
+    it('should set relevant form fields with nothing if projectData is undefined', () => {
+      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
+      projectsFacadeStub.selectedProjectUsers$ = of(<any>[{}]);
+      fixture.detectChanges();
+
+      const initFormValue = {
+        id: "",
+        projectName: "",
+        projectDescription: "",
+        startDate: "",
+        endDate: "",
+        projectUsers: []
+      }
+      component.projectForm.setValue(initFormValue);
+
+      component.projectData = null;
+
+      spyOn(component, 'getUsersForView').and.returnValue(<any>[{}]);
+
+      component.setEditValues();
+      fixture.detectChanges();
+
+      expect(component.projectForm.value.id).toBeFalsy();
+      expect(component.projectForm.value.projectName).toBeFalsy();
+      expect(component.projectForm.value.projectDescription).toBeFalsy();
+      expect(component.projectForm.value.startDate).toBeFalsy();
+      expect(component.projectForm.value.endDate).toBeFalsy();
+    });
+
     it('should use the connect project users to set selectedProjectUsers and projectUsers in the form data', () => {
       const expectedProjectUsers = <any>[
-        { email: 'scoobydoo@aol.com', tiduuid: 'asdf1' }, 
+        { email: 'scoobydoo@aol.com', tiduuid: 'asdf1' },
         { email: 'willywonka@gmail.com', tiduuid: 'qwerty1' }
       ];
       const expectedEmails = ['scoobydoo@gmail.com','willywonka@gmail.com'];
@@ -395,18 +424,18 @@ describe('ManageProjectComponent', () => {
           spyOn(component, 'getUsersToRemove')
           const closeSpy = spyOn(component, 'closePopUp');
           component.isNewProject = false;
-  
+
           const projectsFacade = TestBed.inject(ProjectsFacade);
           spyOn(projectsFacade, 'editProject');
           projectsFacade.projectStatus$ = of(projStatus);
           fixture.detectChanges();
-  
+
           component.projectForm = <any>{ invalid: false, reset(){} };
           component.isFormSubmitted = true;
           component.showSpinner = true;
 
           component.onSubmit({});
-  
+
           expect(component.showSpinner).toEqual(false);
           expect(component.isFormSubmitted).toEqual(false);
           expect(closeSpy).toHaveBeenCalled();
@@ -420,18 +449,18 @@ describe('ManageProjectComponent', () => {
           spyOn(component, 'getUsersToRemove')
           const closeSpy = spyOn(component, 'closePopUp');
           component.isNewProject = false;
-  
+
           const projectsFacade = TestBed.inject(ProjectsFacade);
           spyOn(projectsFacade, 'editProject');
           projectsFacade.projectStatus$ = of(projStatus);
           fixture.detectChanges();
-  
+
           component.projectForm = <any>{ invalid: false, reset(){} };
           component.isFormSubmitted = true;
           component.showSpinner = true;
 
           component.onSubmit({});
-  
+
           expect(component.showSpinner).toEqual(false);
           expect(component.isFormSubmitted).toEqual(true);
           expect(closeSpy).not.toHaveBeenCalled();
@@ -468,7 +497,7 @@ describe('ManageProjectComponent', () => {
       component.projectForm = <any>{reset: function(){}};
       component.emailInput = <any>{reset(){}};
       component.selectedProjectUsers = <any>['blah@aol.com'];
-  
+
       spyOn(component.emailInput,'reset');
       spyOn(component.close, 'emit');
       spyOn(component.projectForm, 'reset');
@@ -479,19 +508,6 @@ describe('ManageProjectComponent', () => {
       expect(component.projectForm.reset).toHaveBeenCalled();
       expect(component.emailInput.reset).toHaveBeenCalled();
       expect(component.selectedProjectUsers).toEqual([]);
-    });
-
-    it('closePopup should emit and reset form even if emailInput is undefined', () => {
-      component.projectForm = <any>{reset: function(){}};
-      component.emailInput = undefined;
-
-      spyOn(component.close, 'emit');
-      spyOn(component.projectForm, 'reset');
-
-      component.closePopUp();
-
-      expect(component.close.emit).toHaveBeenCalled();
-      expect(component.projectForm.reset).toHaveBeenCalled();
     });
   });
 
@@ -577,7 +593,7 @@ describe('ManageProjectComponent', () => {
         component.projectForm.value.projectUsers = formUsersValue;
 
         const result = component.getUsersToAdd(true);
-  
+
         expect(result).toEqual([]);
       });
     });
@@ -594,7 +610,7 @@ describe('ManageProjectComponent', () => {
       component.projectForm.setValue(mockFormData);
 
       const expected = <any>[
-        { email: 'number5@aol.com', role: 'ADMIN' }, 
+        { email: 'number5@aol.com', role: 'ADMIN' },
         { email: 'sonny@aol.com', role: 'ADMIN' }
       ];
 
@@ -625,7 +641,7 @@ describe('ManageProjectComponent', () => {
       component.projectForm.setValue(mockFormData);
 
       const expected = <any>[
-        { email: 'sonny@aol.com', role: 'ADMIN' }, // new 
+        { email: 'sonny@aol.com', role: 'ADMIN' }, // new
         { email: 'gurenlagann@aol.com', role: 'ADMIN' } // re-added
       ];
 
@@ -641,7 +657,7 @@ describe('ManageProjectComponent', () => {
         component.projectForm.value.projectUsers = formUsersValue;
 
         const result = component.getUsersToRemove();
-  
+
         expect(result).toEqual([]);
       });
     });

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ProjectsFeatureStateService} from './projects-feature-state.service';
 import { of, EMPTY } from 'rxjs';
 import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
@@ -12,11 +12,14 @@ describe('ProjectsFeatureStateService', () => {
     }),
   };
 
-  const customerFacadeStub = <any>{
-    get sku$() {return EMPTY},
+  const estimatesFacadeStub =  <any>{
     estimatesForProjectStatus$: of(ProjectStatus.DeleteAllEstimatesForProjectSuccess),
     deleteAllEstimatesForProject(){},
     clearSelectedEstimate() {}
+  };
+
+  const customerFacadeStub = <any>{
+    get sku$() {return EMPTY}
   };
 
   beforeEach(() => {
@@ -62,7 +65,7 @@ describe('ProjectsFeatureStateService', () => {
   describe('deleteAllEstimatesForProject', () => {
     it('Should call estimatesFacade.deleteAllEstimatesForProject', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade) as EstimatesFacade;
-      
+
       const deleteAllEstimatesSpy = spyOn(estimatesFacade, 'deleteAllEstimatesForProject');
       const subject = TestBed.inject(ProjectsFeatureStateService);
 
@@ -84,7 +87,7 @@ describe('ProjectsFeatureStateService', () => {
   describe('clearSelectedEstimate()', () => {
     it('Should call estimatesFacade.clearSelectedEstimate', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade) as EstimatesFacade;
-      
+
       const clearEstimateSpy = spyOn(estimatesFacade, 'clearSelectedEstimate');
       const subject = TestBed.inject(ProjectsFeatureStateService);
 

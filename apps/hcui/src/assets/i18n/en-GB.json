@@ -154,7 +154,7 @@
     "invalidEmailValidationError": "One or more email addresses are invalid",
     "failedToInvitePeopleToProject": "Failed to invite people to project: ",
     "failedToRemovePeopleFromProject": "Failed to remove people from project: ",
-    "createDisabledTooltip": "Create unlimited projects. Buy a Trimble Metrics subscription now!"
+    "createDisabledTooltip": "Create unlimited projects. Buy a Estimation MEP subscription now!"
   },
   "menu": {
     "drawings": "Drawings",
