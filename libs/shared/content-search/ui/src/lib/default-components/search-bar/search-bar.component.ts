@@ -32,4 +32,8 @@ export class SearchBarComponent implements ISearchPanelComponent {
   onContentSourceChange(searchProviderId) {
     this.searchProviderChanged.emit(searchProviderId);
   }
+
+  onShowing(e) {
+    //Do not remove, added so the tooltip text appears first time its hovered over
+  }
 }

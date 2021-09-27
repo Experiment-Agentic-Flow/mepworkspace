@@ -8,6 +8,8 @@ import { hot } from 'jasmine-marbles/es6';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
 
 describe('SharedDrawingsStateService', () => {
   const licenseFacadeStub = <any>{
@@ -15,9 +17,17 @@ describe('SharedDrawingsStateService', () => {
   }
 
   const mepAuthenticateFacadeStub = <any>{
-    userId$: of()
+    userId$: of(),
+    token$: of()
   };
 
+  const estimatesFacadeStub = <any>{
+    selectedEstimateId$: of()
+  }
+
+  const mockDrawingConfig = <any>{
+    drawingsConvertURI: 'test-url',
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -28,6 +38,8 @@ describe('SharedDrawingsStateService', () => {
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: AnnotationsFacade, useValue: {} },
         { provide: GraphicalTakeoffFacade, useValue: {} },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
       ]
     });
   });
@@ -145,7 +157,7 @@ describe('SharedDrawingsStateService', () => {
       })
     );
   });
-  
+
   describe('enableNewScales$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -156,7 +168,18 @@ describe('SharedDrawingsStateService', () => {
       })
     );
   });
-  
+
+  describe('enableNewDrawingList$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingList: value } });
+        const subject = TestBed.inject(SharedDrawingsStateService);
+        expect(subject.enableNewDrawingList$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
   it('Should call annotationsFacade.updateAnnotationsScale ', () => {
     const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
     annotationsFacadeStub.updateAnnotationsScale = () => { };
@@ -181,6 +204,37 @@ describe('SharedDrawingsStateService', () => {
     expect(updateEstimateItmesSpy).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
   });
 
-});
- 
+  it('should clear auth session when we call clearSession()', () => {
+    const mepAuthenticateFacadeStub = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacadeStub.clearSession = () => {};
 
+    const clearSessionSpy = spyOn(mepAuthenticateFacadeStub, 'clearSession');
+    const subject = TestBed.inject(SharedDrawingsStateService);
+
+    subject.clearSession();
+
+    expect(clearSessionSpy).toHaveBeenCalled();
+  });
+
+  it('accessToken$ should return auth access token', () => {
+    const result = [];
+    const testToken = 'test-token';
+    const subject = TestBed.inject(SharedDrawingsStateService);
+    subject.accessToken$ = of(testToken);
+
+    subject.accessToken$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(testToken);
+  });
+
+  it('selectedEstimateId$ should return selected estimate id', () => {
+    const emits = [];
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimateId$ = of('Estimate Id 1');
+
+    const subject = TestBed.inject(SharedDrawingsStateService);
+    subject.selectedEstimateId$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual('Estimate Id 1');
+  });
+});

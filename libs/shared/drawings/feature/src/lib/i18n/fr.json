@@ -58,6 +58,10 @@
       "all": "Tout",
       "hasAnnotations": "Inclut des annotations"
     },
-    "hasAnnotationsTitle": "Ce dessin contient des annotations"
+    "hasAnnotationsTitle": "Ce dessin contient des annotations",
+    "deleteDrawing": {
+      "ok": "OK",
+      "cannotDeleteDrawing": "Vous ne pouvez pas supprimer le(s) dessin(s) sélectionné(s) car des annotations sont déjà associées à un ou plusieurs des dessins sélectionnés. Veuillez supprimer toutes les annotations du dessin afin de pouvoir supprimer le dessin"
+    }
   }
 }
