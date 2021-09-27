@@ -75,7 +75,8 @@ describe('Drawings Selectors', () => {
         selectedDrawingIds: [],
         pendingConversions: [],
         conversionResults: []
-      }
+      },
+      busy: false
     };
   });
 
@@ -89,20 +90,6 @@ describe('Drawings Selectors', () => {
         expect(results.length).toBe(3);
         expect(selId).toBe('DRAWING-BBB');
       });
-    });
-
-    it('getDrawingsWithAnnotations() should return drawingIds list which has annotations', () => {
-      const mockmockdrawingsWithAnnotations: string[] = ['1', '2'];
-  
-      storeState = {
-        drawings: {
-          ...storeState.annotations,
-          drawingsWithAnnotations: mockmockdrawingsWithAnnotations
-        }
-      };
-  
-      const result = drawingsQuery.getDrawingsWithAnnotations(storeState);
-      expect(result).toEqual(mockmockdrawingsWithAnnotations)
     });
 
     it('getSelectedDrawings() should return the selected Entity', () => {
@@ -146,7 +133,6 @@ describe('Drawings Selectors', () => {
 
     });
 
-
     it("getConvertingDrawings() should return the converting list", () => {
       const results = drawingsQuery.getConvertingDrawings(storeState);
       const selId = results[1].id;
@@ -173,10 +159,10 @@ describe('Drawings Selectors', () => {
         expect(results.length).toEqual(0);
       });
     });
-    
+
     describe('getIsDigitalDrawing()', () => {
       it("should return true", () => {
-        let selDrawing = storeState.drawings.drawingsList.find(d => d.id === storeState.drawings.selectedId);
+        const selDrawing = storeState.drawings.drawingsList.find(d => d.id === storeState.drawings.selectedId);
         selDrawing.isDigitalDrawing = true;
         const result = drawingsQuery.getIsDigitalDrawing(storeState);
 
@@ -184,7 +170,7 @@ describe('Drawings Selectors', () => {
       });
 
       it("should return false", () => {
-        let selDrawing = storeState.drawings.drawingsList.find(d => d.id === storeState.drawings.selectedId);
+        const selDrawing = storeState.drawings.drawingsList.find(d => d.id === storeState.drawings.selectedId);
         selDrawing.isDigitalDrawing = false;
         const result = drawingsQuery.getIsDigitalDrawing(storeState);
 
@@ -317,6 +303,12 @@ describe('Drawings Selectors', () => {
       const results = drawingsQuery.getConversionResults(storeState);
 
       expect(results.length).toEqual(0);
+    });
+
+    it('should return the busy status', () =>{
+      storeState.drawings.busy = true;
+      const result = drawingsQuery.getBusy(storeState);
+      expect(result).toBe(true);
     });
   });
 });
