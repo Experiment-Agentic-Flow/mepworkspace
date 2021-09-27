@@ -872,7 +872,9 @@
       "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
       "quantityZeroValidationMessage": "Quantité ne peut pas être égale à 0",
       "drawing": "Dessin",
-      "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées"
+      "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées",
+      "successDuplicate": "{{itemDescription}} a été dupliquée",
+      "failureDuplicate": "{{itemDescription}} n'a pas été dupliquée"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
