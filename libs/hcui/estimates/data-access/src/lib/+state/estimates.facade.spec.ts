@@ -211,7 +211,7 @@ describe('EstimatesFacade', () => {
   describe('hasOrphanedEstimates$', () => {
     it('should provide the the hasOrphanedEstimate status from state', () => {
       spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === estimatesQuery.gethasEstimatesWithoutAProject) {
+        if (selector === estimatesQuery.getHasEstimatesWithoutAProject) {
           return of(true);
         }
         return EMPTY;
