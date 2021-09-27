@@ -287,8 +287,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.showAttachments.emit(selectedRowsData[0]);
   }
 
-  duplicateEstimate() {}
-
   onEditorPreparing(e) {
     if (e.dataField === 'discountMultiplier' && e.row?.data.unitPrice === 0) {
       e.component.cancelEditData();
@@ -328,4 +326,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
     return rowData.drawingName;
   };
+
+  clearRowSelection()
+  {
+    this.mepGrid.dxGrid?.instance.deselectAll();
+  }
+
+  refreshGrid()
+  {
+    this.mepGrid.dxGrid?.instance.refresh();
+  }
 }

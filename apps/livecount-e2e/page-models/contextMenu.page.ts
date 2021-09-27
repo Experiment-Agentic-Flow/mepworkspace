@@ -9,12 +9,17 @@ export class ContextMenuPage {
 
   //element locators
   addToRunContextMenu = element(by.id('addToRunMenuItem'));
+  undoContextMenu = element(by.id('undoInRunMenuItem'));
 
   public async ClickContextMenuOption(MenuOption) {
     switch (MenuOption) {
       case 'addToRun':
         await this.EventHandler.Click(this.addToRunContextMenu);
         break;
+
+        case 'undo':
+          await this.EventHandler.Click(this.undoContextMenu);
+          break;
 
       default:
         console.log('MenuOption is invalid !!!' + MenuOption);

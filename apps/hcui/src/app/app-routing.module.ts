@@ -58,6 +58,7 @@ import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
 import { DistributorManagementComponent } from '@hcworkspace/shared/distributor-management/feature';
 import { TakeoffOptionsComponent } from '@hcworkspace/hcui/drawings/feature';
+import { EstimatesProjectGuard } from '@hcworkspace/hcui/estimates/feature'
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -421,7 +422,7 @@ const appRoutes: Routes = [
     path: 'attachments',
     component: AttachmentsComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, EstimatesProjectGuard],
     data: {
       featureFlagGuard: { name: 'TruEst_ProjectAttachments', redirectTo: '', useDefaultRedirect: true },
       menuType: MenuType.Projects,

@@ -42,6 +42,10 @@ describe('SummaryGridComponent', () => {
         selectedEstimateId$: EMPTY,
         sessionToken$: EMPTY,
         allDrawings$: EMPTY,
+        currencySymbol$: of('US'),
+        isFeatureProWbsEnabled$: of(false),
+        estimateWbsReferenceTrees$: of(<any>[]),
+        userId$: EMPTY,
       });
 
       const summaryFacadeStub = MockService(SummaryFacade, {
@@ -92,7 +96,14 @@ describe('SummaryGridComponent', () => {
           { provide: GroupingService, useFactory: () => groupingServiceStub },
           { provide: FilteringService, useFactory: () => filteringServiceStub },
         ],
-      }).compileComponents();
+      })
+        .overrideComponent(SummaryGridComponent, {
+          set: 
+          { providers: [
+            { provide: SummaryGridConfigFactory, useValue: gridConfigFactoryStub }
+          ]},
+        })
+        .compileComponents();
     })
   );
 
