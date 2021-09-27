@@ -100,6 +100,10 @@ export class DrawingsService {
       ]);
   }
 
+  updateMultipleDrawingsFullScale(drawingIds: string[], scale: Scale){
+    return this.httpClient.post(`${this.drawingsConfig.drawingsURI}/drawing/scale`,{ scale, drawingIds});
+  }
+
   updateDrawingRotation(drawingId: string, rotation: any) {
     return this.httpClient.patch(
       `${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`,
