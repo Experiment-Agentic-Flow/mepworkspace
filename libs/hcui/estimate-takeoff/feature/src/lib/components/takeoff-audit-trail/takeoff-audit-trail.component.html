@@ -15,6 +15,7 @@
     [topPosition]="duplicatePanelTopPosition"
     (isOpenChange)="onDuplicateItemPanelOpenChange($event)"
     [isDrawingSelectionEnabled]="hasGraphicalTakeoff"
+    (duplicationSuccess)="onDuplicationSuccess()"
   >
   </mep-takeoff-duplicate-item>
 

@@ -6,6 +6,7 @@ import { TakeoffItemBasicDetail } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { Guid } from 'guid-typescript';
 import { Observable, of } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -21,6 +22,7 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   @Input() duplicateItem: EstimateLineItem;
   @Input() topPosition: string;
   @Input() isDrawingSelectionEnabled = false;
+  @Output() duplicationSuccess = new EventEmitter();
 
   itemDetails: TakeoffItemBasicDetail;
   priceLabor: PriceLaborQuantity;
@@ -86,21 +88,17 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   }
 
   getAssemblyContents() {
-    this.estimateLineItemService
-      .getAssemblyContents(this.duplicateItem.estimateId, this.duplicateItem.id)
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe(
-        (assemblyComponents) => {
-          this.duplicateItem.children = assemblyComponents as EstimateLineItem[];
-          this.getAssemblyPriceLabor(this.duplicateItem);
-          this.showBusy = false;
-        },
-        (error) => {
-          //We need to show end user a proper message says that Failed to fetch assembly contents
-          this.isOpen = false;
-          this.isOpenChange.emit(this.isOpen);
-        }
-      );
+    this.estimateLineItemService.getAssemblyContents(this.duplicateItem.estimateId, this.duplicateItem.id).subscribe(
+      (assemblyComponents) => {
+        this.duplicateItem.children = assemblyComponents as EstimateLineItem[];
+        this.getAssemblyPriceLabor(this.duplicateItem);
+        this.showBusy = false;
+      },
+      (error) => {
+        //We need to show end user a proper message says that Failed to fetch assembly contents
+        //https://jira.trimble.tools/browse/HON-11989
+      }
+    );
   }
 
   zeroQuantityValidator(control: AbstractControl) {
@@ -114,7 +112,26 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     this.closePanel();
   }
 
-  onDuplicateButtonClicked() {}
+  onDuplicateButtonClicked() {
+    this.showBusy = true;
+    this.updateDuplicateLineItem(this.duplicateItem);
+    this.estimateLineItemService.duplicateEstimateLineItem(this.duplicateItem).subscribe(
+      () => {
+        this.toastService.success(
+          this.translocoService.translate('estimateTakeoff.duplicateItem.successDuplicate', { itemDescription :this.duplicateItem.itemDescription })
+        );
+        this.closePanel();
+        this.duplicationSuccess.emit();
+      },
+      () => {
+        this.showBusy = false;
+        this.toastService.error(
+          this.translocoService.translate('estimateTakeoff.duplicateItem.failureDuplicate', { itemDescription : this.duplicateItem.itemDescription })
+        );
+        this.cd.markForCheck();
+      }
+    );
+  }
 
   onSliderPanelClosed() {
     this.closePanel();
@@ -157,32 +174,29 @@ export class TakeoffDuplicateItemComponent implements OnInit {
     this.stateService.toggleManageWbsSlider(isOpened);
   }
 
-  ngOnDestroy() {
-    this.isAlive = false;
-    this.toggleManageWbsSlider(false);
+  getAssemblyPriceLabor(item: EstimateLineItem) {
+    this.estimateLineItemService.calculateAssemblyPriceLabor(item.quantity, item).subscribe(
+      (totals) => {
+        item.unitPrice = totals.unitPrice;
+        item.priceTotal = totals.totalPrice;
+        item.labor = totals.unitLabor;
+        item.laborTotal = totals.totalLabor;
+        this.setPriceLabor(item);
+        //As the parent component change detection stratergy is on push,
+        //it requires an intimation or an event to check for data change
+        this.cd.markForCheck();
+      },
+      (error) => {
+        this.toastService.error(
+          this.translocoService.translate('estimateTakeoff.duplicateItem.assemblyPriceLaborCalculationError')
+        );
+      }
+    );
   }
 
-  getAssemblyPriceLabor(item: EstimateLineItem) {
-    this.estimateLineItemService
-      .calculateAssemblyPriceLabor(item.quantity, item)
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe(
-        (totals) => {
-          item.unitPrice = totals.unitPrice;
-          item.priceTotal = totals.totalPrice;
-          item.labor = totals.unitLabor;
-          item.laborTotal = totals.totalLabor;
-          this.setPriceLabor(item);
-          //As the parent component change detection stratergy is on push,
-          //it requires an intimation or an event to check for data change
-          this.cd.markForCheck();
-        },
-        (error) => {
-          this.toastService.error(
-            this.translocoService.translate('estimateTakeoff.duplicateItem.assemblyPriceLaborCalculationError')
-          );
-        }
-      );
+  onDrawingSelectionChanged(selectedDrawing) {
+    this.duplicateItem.drawingId = selectedDrawing.id;
+    this.duplicateItem.drawingName = selectedDrawing.name;
   }
 
   private setPriceLabor(item: EstimateLineItem) {
@@ -199,5 +213,32 @@ export class TakeoffDuplicateItemComponent implements OnInit {
       priceLaborUnit: item.priceLaborUnit,
       priceLaborUnitDisplayValue: item.priceLaborUnitDisplayValue,
     };
+  }
+
+  private updateDuplicateLineItem(estimateLineItem: EstimateLineItem) {
+    estimateLineItem.id = Guid.create().toString();
+    estimateLineItem.annotationGroupId = null;
+    const selectedNode: WbsNode = this.duplicateAuditTrailForm.value?.workBreakdown ?? {
+      id: null,
+      treeId: null,
+      nodeName: null,
+      forestId: null,
+    };
+    this.buildWbsMetadata(estimateLineItem, selectedNode);
+  }
+
+  private buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNode) {
+    estimateLineItem.workBreakdown1 = node.nodeName;
+    estimateLineItem.wbsMetadata = {};
+    estimateLineItem.wbsMetadata['workBreakdown1'] = {
+      nodeId: node.id,
+      forestId: node.forestId,
+      treeId: node.treeId,
+    };
+  }
+
+  ngOnDestroy() {
+    this.toggleManageWbsSlider(false);
+    this.isAlive = false;
   }
 }

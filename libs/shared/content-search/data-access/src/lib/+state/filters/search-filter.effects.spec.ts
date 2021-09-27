@@ -140,7 +140,7 @@ describe('Search Filter Effects', () => {
   });
 
   describe('loadFilterCategories$', () => {
-    it('should load filter categories when a provider is selected that supports filter ctaegories', () => {
+    it('should load filter categories when a provider is selected that supports filter categories', () => {
       const { providerFacade, filterFacade } = getDependencies();
       const mockProvider = getMockProvider();
       mockProvider.searchAdapter.loadFilterCategories.and.returnValue(EMPTY);
