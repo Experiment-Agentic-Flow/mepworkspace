@@ -1,8 +1,5 @@
 @import '../../../../../../../../trimbleStyles/colors.scss';
 
-.content-search-container {
-  height: calc(100vh - 96px);
-}
 :host ::ng-deep #contentSearchContainer #estimateTakeoffLibrarySearch {
   #header-container {
     border-left: 1px solid $col_gray_2;

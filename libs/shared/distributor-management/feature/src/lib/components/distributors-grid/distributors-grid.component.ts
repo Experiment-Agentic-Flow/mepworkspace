@@ -1,6 +1,6 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultPrimaryButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
@@ -18,6 +18,7 @@ import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-man
 export class DistributorsGridComponent implements OnInit {
   gridOptions: MEPGridOptions;
   private unsubscribe = new Subject();
+  hasDistributors = false;
 
   constructor(
     private router: Router,
@@ -29,9 +30,10 @@ export class DistributorsGridComponent implements OnInit {
   ngOnInit() {
     this.gridOptions = this.setupGridOptions();
     this.distributorManagementFacade.loadMyDistributors();
-    this.distributorManagementFacade.myDistributors$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((myDistributors) => (this.gridOptions.dataSource = myDistributors));
+    this.distributorManagementFacade.myDistributors$.pipe(takeUntil(this.unsubscribe)).subscribe((myDistributors) => {
+      this.gridOptions.dataSource = myDistributors;
+      this.hasDistributors = myDistributors?.length > 0;
+    });
   }
 
   ngOnDestroy(): void {
@@ -55,7 +57,7 @@ export class DistributorsGridComponent implements OnInit {
     ];
 
     options.editing.allowUpdating = false;
-    options.noDataText = 'No data found.';
+
     return options;
   }
 }

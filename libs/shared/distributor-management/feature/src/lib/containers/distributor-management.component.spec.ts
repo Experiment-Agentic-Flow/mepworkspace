@@ -7,6 +7,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
 
+import { DistributorsGridComponent } from '../components/distributors-grid/distributors-grid.component';
 import { DistributorManagementComponent } from './distributor-management.component';
 import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
 
@@ -30,7 +31,12 @@ describe('DistributorManagementComponent', () => {
 
       TestBed.configureTestingModule({
         imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule, TranslocoLocaleModule.init()],
-        declarations: [DistributorManagementComponent, StubComponent, MockComponent(NavigationBreadcrumbsComponent)],
+        declarations: [
+          DistributorManagementComponent,
+          StubComponent,
+          MockComponent(NavigationBreadcrumbsComponent),
+          MockComponent(DistributorsGridComponent),
+        ],
         providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
       }).compileComponents();
 

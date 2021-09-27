@@ -1,7 +1,7 @@
 {
   "myDistributors": "Meine Lieferanten",
   "addDistributor": "Lieferant hinzufügen",
-  "distributorsGrid" : {
+  "distributorsGrid": {
     "distributorId": "Lieferant-ID",
     "distributorName": "Name des Lieferanten",
     "distributorAddress": "Adresse des Lieferanten",
@@ -10,6 +10,10 @@
   },
   "addDistributors": {
     "searchCriteria": "Suchkriterien"
+  },
+  "noDistributorConnections": {
+    "title": "[No Distributor Connections Title]",
+    "message": "[No Distributor Connections Message]"
   },
   "status": {
     "submitted": "Anstehend",

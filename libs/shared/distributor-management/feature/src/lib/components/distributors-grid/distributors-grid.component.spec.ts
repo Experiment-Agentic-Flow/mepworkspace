@@ -1,14 +1,16 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
+import { Router } from '@angular/router';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { EMPTY, of } from 'rxjs';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockComponent, MockService } from 'ng-mocks';
+import { defaultPrimaryButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DistributorsGridComponent } from './distributors-grid.component';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
-import { Router } from '@angular/router';
-import { defaultPrimaryButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { NoDistributorsComponent } from '../no-distributors/no-distributors.component';
 import { Distributor, DistributorManagementFacade } from '@hcworkspace/shared/distributor-management/data-access';
-import { EMPTY, of } from 'rxjs';
 
 describe('DistributorsGridComponent', () => {
   let component: DistributorsGridComponent;
@@ -29,7 +31,7 @@ describe('DistributorsGridComponent', () => {
       });
 
       const routerStub = MockService(Router);
-      
+
       distributorManagementFacadeStub = <any>{
         myDistributors$: EMPTY,
         loadMyDistributors() {},
@@ -37,7 +39,11 @@ describe('DistributorsGridComponent', () => {
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule],
-        declarations: [DistributorsGridComponent, MockComponent(MEPGridComponent)],
+        declarations: [
+          DistributorsGridComponent,
+          MockComponent(MEPGridComponent),
+          MockComponent(NoDistributorsComponent),
+        ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: DistributorsGridConfig, useFactory: () => gridConfigStub },
@@ -84,9 +90,27 @@ describe('DistributorsGridComponent', () => {
       expect(mepGrid.gridOptions.editing.allowUpdating).toBeFalsy();
     });
 
-    it('should show no data text if grid is empty', () => {
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataText).toEqual('No data found.');
+    it('should show info graphic when there is no data in the grid', () => {
+      const translation: TranslocoService = TestBed.inject(TranslocoService);
+      spyOn(translation, 'translate');
+
+      component.hasDistributors = false;
+      fixture.detectChanges();
+
+      const noDistributors = fixture.debugElement
+        .query(By.directive(NoDistributorsComponent))
+        .injector.get(NoDistributorsComponent);
+      expect(noDistributors).toBeDefined();
+      expect(noDistributors.title).toEqual('en.distributorManagement.noDistributorConnections.title');
+      expect(noDistributors.message).toEqual('en.distributorManagement.noDistributorConnections.message');
+    });
+
+    it('should not show info graphic when data exists in the grid', () => {
+      component.hasDistributors = true;
+      fixture.detectChanges();
+
+      const noDistributors = fixture.debugElement.query(By.directive(NoDistributorsComponent));
+      expect(noDistributors).toBeNull();
     });
   });
 

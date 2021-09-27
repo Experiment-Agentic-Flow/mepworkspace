@@ -11,6 +11,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { DistributorManagementComponent } from './containers/distributor-management.component';
 import { DistributorsGridComponent } from './components/distributors-grid/distributors-grid.component';
 import { DistributorStatusCellTemplateComponent } from './components/distributors-grid/templates/distributor-status-cell-template.component';
+import { NoDistributorsComponent } from './components/no-distributors/no-distributors.component';
 
 export const distributorsFeatureRoutes: Route[] = [
   {
@@ -39,8 +40,21 @@ export const distributorsFeatureRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, SharedUserInterfaceMepGridModule, TranslocoModule, DxDataGridModule, RouterModule, SharedUiModule],
-  declarations: [DistributorManagementComponent, DistributorsGridComponent, DistributorStatusCellTemplateComponent, AddDistributorComponent],
+  imports: [
+    CommonModule,
+    SharedUserInterfaceMepGridModule,
+    TranslocoModule,
+    DxDataGridModule,
+    RouterModule,
+    SharedUiModule,
+  ],
+  declarations: [
+    DistributorManagementComponent,
+    DistributorsGridComponent,
+    DistributorStatusCellTemplateComponent,
+    NoDistributorsComponent,
+    AddDistributorComponent,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

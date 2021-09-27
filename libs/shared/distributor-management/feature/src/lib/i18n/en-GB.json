@@ -1,7 +1,7 @@
 {
   "myDistributors": "My Distributors",
   "addDistributor": "Add Distributor",
-  "distributorsGrid" : {
+  "distributorsGrid": {
     "distributorId": "Distributor ID",
     "distributorName": "Distributor Name",
     "distributorAddress": "Distributor Address",
@@ -10,6 +10,10 @@
   },
   "addDistributors": {
     "searchCriteria": "Search Criteria"
+  },
+  "noDistributorConnections": {
+    "title": "Let's get started!",
+    "message": "Click \"Add Distributor\" to find & add distributors."
   },
   "status": {
     "submitted": "Submitted",
