@@ -12,57 +12,64 @@ export class StylesOverviewGridColumnDefinition {
     dataField: 'name',
     caption: this.translocoService.translate('stylesFeature.stylesList.name'),
     cssClass: 'read-only-cell',
-    width: "20%",
-    allowSorting: true,
+    width: '20%',
+    allowSorting: true
   });
 
   pointStyle = createColumnOptions({
     dataField: 'pointStyle',
     caption: this.translocoService.translate('stylesFeature.stylesList.pointStyle'),
     cssClass: 'read-only-cell',
-    width: "15%"
+    width: '15%',
+    allowSorting: false
   });
 
   strokeWidth = createColumnOptions({
     dataField: 'strokeWidth',
     caption: this.translocoService.translate('stylesFeature.stylesList.strokeWidth'),
     cssClass: 'read-only-cell',
-    width: "15%"
+    width: '15%',
+    allowSorting: true
   });
 
   highlighterWidth = createColumnOptions({
     dataField: 'highlighterWidth',
     caption: this.translocoService.translate('stylesFeature.stylesList.highlighterWidth'),
     cssClass: 'read-only-cell',
-    width: "10%"
+    width: '10%',
+    allowSorting: true
   });
 
   linePattern = createColumnOptions({
     dataField: 'linePattern',
     caption: this.translocoService.translate('stylesFeature.stylesList.linePattern'),
     cssClass: 'read-only-cell',
-    width: "10%"
+    width: '10%',
+    allowSorting: true
   });
 
   pointSize = createColumnOptions({
     dataField: 'pointSize',
     caption: this.translocoService.translate('stylesFeature.stylesList.pointSize'),
     cssClass: 'read-only-cell',
-    width: "10%"
+    width: '10%',
+    allowSorting: true
   });
 
   lineColor = createColumnOptions({
     dataField: 'lineColor',
     caption: this.translocoService.translate('stylesFeature.stylesList.lineColor'),
     cssClass: 'read-only-cell',
-    width: "10%"
+    width: '10%',
+    allowSorting: false
   });
 
   highlighterColor = createColumnOptions({
     dataField: 'highlighterColor',
     caption: this.translocoService.translate('stylesFeature.stylesList.highlighterColor'),
     cssClass: 'read-only-cell',
-    width: "10%"
+    width: '10%',
+    allowSorting: false
   });
 
 }

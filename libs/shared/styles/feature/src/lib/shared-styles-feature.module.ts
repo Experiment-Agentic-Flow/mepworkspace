@@ -7,6 +7,7 @@ import { StylesOverviewComponent } from './components/styles-overview/styles-ove
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 @NgModule({
   imports: [
@@ -15,7 +16,8 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
     TranslocoModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
-    DxDataGridModule
+    DxDataGridModule,
+    SharedUiModule,
   ],
   declarations: [StylesOverviewComponent],
   exports: [StylesOverviewComponent],

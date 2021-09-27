@@ -25,7 +25,7 @@ describe('Perform ADD TO RUN for existing Length Annotation and verify propertie
     const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85];
 
     await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
-    await new AnnotationDrawHelper().DrawAnyBasicAnnotation('length', 'click', xArray, yArray);
+    await new AnnotationDrawHelper().DrawAnyBasicAnnotation('length', 'click', xArray, yArray, 'endRun');
     await browser.sleep(500);
   });
 

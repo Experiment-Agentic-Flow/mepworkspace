@@ -91,7 +91,7 @@
             <label class="theme-input-label">{{ t('projects.inviteOthersToProject') }}</label>
             
             <mep-email-input 
-              formControlName="projectUsers" 
+              [formControl]="projectForm.controls['projectUsers']"
               placeholderText="{{ t('projects.addPeopleByEmail') }}"
               maxHeight="70px">
             </mep-email-input>

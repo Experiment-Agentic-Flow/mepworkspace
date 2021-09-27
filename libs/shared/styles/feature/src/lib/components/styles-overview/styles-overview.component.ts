@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -12,11 +13,13 @@ import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.c
 export class StylesOverviewComponent implements OnInit {
   alive = true;
   gridOptions: MEPGridOptions;
+  isStylesLoaded$: Observable<boolean>;
   constructor(private stylesFacade: StylesFacade, private stylesGridConfig: StylesOverviewGridConfig) {
     this.configureGridOptions();
   }
 
   ngOnInit(): void {
+    this.isStylesLoaded$ = this.stylesFacade.isStylesLoaded$;
     this.stylesFacade.loadStyles();
     this.stylesFacade.styles$.pipe(takeWhile(() => this.alive)).subscribe(allStyles => {
       this.gridOptions.dataSource = allStyles
