@@ -19,6 +19,7 @@ describe('SummaryFeatureStateService', () => {
       isEUContent$: EMPTY,
       isCHLicenseFlag$: EMPTY,
       featureNewApplicationNavigation$: EMPTY,
+      featureProWBS$: EMPTY,
     };
 
     const hideSystemsServiceStub = <any>{
@@ -36,6 +37,7 @@ describe('SummaryFeatureStateService', () => {
       selectedEstimateId$: EMPTY,
       selectedEstimate$: EMPTY,
       currency$: of('USD'),
+      wbsTreeList$: EMPTY,
     };
 
     const luckinsFacadeStub = <any>{
@@ -334,6 +336,30 @@ describe('SummaryFeatureStateService', () => {
     subject.selectedCustomer$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual({ accountId: 'Account Id' });
+  });
+
+  it('should set "estimateWbsReferenceTrees$" to value of "wbsTreeList$" from the estimates facade', () => {
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const wbsTreeList = <any>[{ id: 'treeId', name: 'treeName', color: 'red' }];
+
+    estimatesFacade.wbsTreeList$ = of(wbsTreeList);
+
+    const emits = [];
+    const subject = TestBed.inject(SummaryFeatureStateService);
+    subject.estimateWbsReferenceTrees$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(wbsTreeList);
+  });
+
+  it('should set "isFeatureProWbsEnabled$" to value of "featureProWBS$" from the license facade', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureProWBS$ = of(true);
+
+    const emits = [];
+    const subject = TestBed.inject(SummaryFeatureStateService);
+    subject.isFeatureProWbsEnabled$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
   });
 
   it('should call the checkForPriceUpdate within the luckins facade', () => {

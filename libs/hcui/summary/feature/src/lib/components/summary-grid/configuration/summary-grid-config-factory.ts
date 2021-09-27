@@ -6,12 +6,10 @@ import { SummaryGridNaMechanicalConfig } from './summary-grid-na-mechanical.conf
 import { SummaryGridSwissConfig } from './summary-grid-swiss.config';
 import { SummaryGridUkConfig } from './summary-grid-uk.config';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable()
 export class SummaryGridConfigFactory {
   constructor(
-    private gridConfigNAMechancial: SummaryGridNaMechanicalConfig,
+    private gridConfigNAMechanical: SummaryGridNaMechanicalConfig,
     private gridConfigNAElectrical: SummaryGridNaElectricalConfig,
     private gridConfigUK: SummaryGridUkConfig,
     private gridConfigSwiss: SummaryGridSwissConfig
@@ -20,7 +18,7 @@ export class SummaryGridConfigFactory {
   getGridOptions = (viewType: ContentViewType): MEPGridOptions => {
     switch (viewType) {
       case ContentViewType.NAMechanical:
-        return this.gridConfigNAMechancial.options;
+        return this.gridConfigNAMechanical.options;
       case ContentViewType.NAElectrical:
         return this.gridConfigNAElectrical.options;
       case ContentViewType.UK:
