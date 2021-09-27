@@ -63,13 +63,13 @@ describe('TakeoffToolbarComponent', () => {
         expect(estimateTakeoffCustomItem).toBeDefined();
       });
 
-      it('should not show favorites by default', () => {
+      it('should show favorites by default', () => {
         const fixture = TestBed.createComponent(TakeoffToolbarComponent);
         fixture.detectChanges();
 
         const favoritesTakeoff = fixture.debugElement.query(By.css('#favoritesTakeoff'));
 
-        expect(favoritesTakeoff).toBeNull();
+        expect(favoritesTakeoff).toBeDefined();
       });
 
       it('should not show next button by default', () => {

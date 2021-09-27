@@ -2,20 +2,20 @@ import * as fromProjects from './projects.actions';
 import { ProjectModel, ProjectResponse } from '@hcworkspace/hcui/projects/model';
 
 describe('Projects Actions', () => {
-  it('should return loadUserProjects action', () => {
-    expect(fromProjects.loadUserProjects({accountId: 'asdf'}).type).toBe(
+  it('should return loadProjects action', () => {
+    expect(fromProjects.loadProjects({accountId: 'asdf'}).type).toBe(
       '[Projects] Load Customer Projects'
     );
   });
 
-  it('should return loadUserProjectsSuccess action', () => {
-    expect(fromProjects.loadUserProjectsSuccess({projects: []}).type).toBe(
+  it('should return loadProjectsSuccess action', () => {
+    expect(fromProjects.loadProjectsSuccess({projects: []}).type).toBe(
       '[Projects] Load Customer Projects Success'
     );
   });
 
-  it('should return loadUserProjectsFailure action', () => {
-    expect(fromProjects.loadUserProjectsFailure({errorMessage: "failed"}).type).toBe(
+  it('should return loadProjectsFailure action', () => {
+    expect(fromProjects.loadProjectsFailure({errorMessage: "failed"}).type).toBe(
       '[Projects] Load Customer Projects Failure'
     );
   });
@@ -39,7 +39,7 @@ describe('Projects Actions', () => {
   });
 
   it('should return createProject action', () => {
-    const payload: ProjectModel = <any>{};
+    const payload = <any>{};
     expect(fromProjects.createProject(payload).type).toBe(
       '[Projects] Create Project'
     );
@@ -59,7 +59,7 @@ describe('Projects Actions', () => {
   });
 
   it('should return editProject action', () => {
-    const payload: ProjectModel = <any>{};
+    const payload = <any>{};
     expect(fromProjects.editProject(payload).type).toBe(
       '[Projects] Edit Project'
     );
@@ -105,4 +105,27 @@ describe('Projects Actions', () => {
     );
   });
 
+  it('should return loadUsersForProject action', () => {
+    expect(fromProjects.loadUsersForProject({projectId: 'asdf'}).type).toBe(
+      '[Projects] Load Users For Project'
+    );
+  });
+
+  it('should return loadUsersForProjectSuccess action', () => {
+    expect(fromProjects.loadUsersForProjectSuccess({users: []}).type).toBe(
+      '[Projects] Load Users For Project Success'
+    );
+  });
+
+  it('should return loadUsersForProjectFailure action', () => {
+    expect(fromProjects.loadUsersForProjectFailure({errorMessage: "failed"}).type).toBe(
+      '[Projects] Load Users For Project Failure'
+    );
+  });
+
+  it('should return clearSelectedProjectUsers action', () => {
+    expect(fromProjects.clearSelectedProjectUsers().type).toBe(
+      '[Projects] Clear Selected Project Users'
+    );
+  });
 });

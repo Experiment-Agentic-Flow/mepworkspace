@@ -295,4 +295,36 @@ describe('Utilities', () => {
       expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
     });
   });
+
+  describe('setObjectSelectionBehavior()', () => {
+    it(`should set behavior for circle`, () => {
+      const object = { type: 'circle', set: jasmine.createSpy('object.set') } as any;
+
+      Utilities.setObjectSelectionBehavior(object);
+
+      expect(object.hasControls).toBe(true);
+      expect(object.hasBorders).toBe(true);
+      expect(object.lockScalingX).toBe(false);
+      expect(object.lockScalingY).toBe(false);
+    });
+
+    [
+      AnnotationsConstants.GROUP_TYPE.connectedLine,
+      AnnotationsConstants.GROUP_TYPE.pointGroup,
+      AnnotationsConstants.GROUP_TYPE.searchResults,
+      AnnotationsConstants.GROUP_TYPE.highlighterLine,
+    ].forEach((groupType) => {
+      it(`should set behavior for circle from ${groupType}`, () => {
+        const object = { type: 'circle', groupType: groupType, set: jasmine.createSpy('object.set') } as any;
+
+        Utilities.setObjectSelectionBehavior(object);
+
+        expect(object.hasControls).toBe(false);
+        expect(object.lockRotation).toBe(true);
+        expect(object.lockScalingX).toBe(true);
+        expect(object.lockScalingY).toBe(true);
+        expect(object.hasRotatingPoint).toBe(false);
+      });
+    });
+  });
 });
