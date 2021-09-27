@@ -1,56 +1,40 @@
 import { Component } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { Location } from '@angular/common';
+import { MockComponent } from 'ng-mocks';
 
 import { DistributorManagementComponent } from './distributor-management.component';
-import { Breadcrumb } from '@hcworkspace/shared/ui';
-import { of } from 'rxjs';
+import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
 
 @Component({ template: '' })
 class StubComponent {}
 
 describe('DistributorManagementComponent', () => {
   let router: Router;
-  let location: Location;
-  const routes: Routes = [
-    { path: 'takeoff', component: StubComponent },
-    { path: 'mydistributors', component: StubComponent },
-    { path: 'mydistributors/add', component: StubComponent },
-  ];
-
-  const translocoServiceStub: TranslocoService = <any>{
-    translateObject() {
-      return {};
-    },
-    injectActiveLang() {
-      return '';
-    },
-    config: {
-      availableLangs: ['en-GB', 'en-US'],
-      defaultLang: 'en-US',
-      reRenderOnLangChange: false,
-    },
-    langChanges$: of(),
-  };
-
   beforeEach(
     waitForAsync(() => {
+      const routes: Routes = [
+        {
+          path: '',
+          component: DistributorManagementComponent,
+          children: [
+            { path: 'mydistributors', component: StubComponent },
+            { path: 'mydistributors/add', component: StubComponent },
+          ],
+        },
+      ];
+
       TestBed.configureTestingModule({
         imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule, TranslocoLocaleModule.init()],
-        declarations: [DistributorManagementComponent, StubComponent],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        ],
+        declarations: [DistributorManagementComponent, StubComponent, MockComponent(NavigationBreadcrumbsComponent)],
+        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
       }).compileComponents();
-      
+
       router = TestBed.inject(Router);
-      location = TestBed.inject(Location);
-      router.initialNavigation();
     })
   );
 
@@ -60,124 +44,56 @@ describe('DistributorManagementComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('breadcrumbs', () => {
-    it('should create the default breadcrumbs', () => {
+  describe('BreadCrumbs', () => {
+    it('should not show bread crumb if page is not an add distributor page', async () => {
       const fixture = TestBed.createComponent(DistributorManagementComponent);
-      const component = fixture.componentInstance;
-      const translocoServiceStub = TestBed.inject(TranslocoService);
+      fixture.detectChanges();
 
-      const breadcrumbs: Breadcrumb[] = [
-        {
-          name: translocoServiceStub.translateObject('distributorManagement.myDistributors', {
-            value: 'My Distributors',
-          }),
-          path: '/mydistributors',
-        },
-      ];
+      await fixture.ngZone.run(() => router.navigate(['mydistributors']));
+      fixture.detectChanges();
 
-      expect(component.breadcrumbList).toEqual(breadcrumbs);
+      const breadcrumbComponent = fixture.debugElement.query(By.directive(NavigationBreadcrumbsComponent));
+      expect(breadcrumbComponent).toBeNull();
     });
 
-    it('should add to the breadcrumbs when browsing to the add distributors page', fakeAsync(() => {
+    it('should show bread crumb if page is an add distributor page', async () => {
+      const translocoService = TestBed.inject(TranslocoService);
       const fixture = TestBed.createComponent(DistributorManagementComponent);
-      const component = fixture.componentInstance;
-      const translocoServiceStub = TestBed.inject(TranslocoService);
-      
-      const breadcrumbs: Breadcrumb[] = [
+      fixture.detectChanges();
+
+      await fixture.ngZone.run(() => router.navigate(['mydistributors/add']));
+      fixture.detectChanges();
+
+      const breadcrumbComponent = fixture.debugElement
+        .query(By.directive(NavigationBreadcrumbsComponent))
+        .injector.get(NavigationBreadcrumbsComponent);
+      expect(breadcrumbComponent.breadcrumbList).toEqual([
         {
-          name: translocoServiceStub.translateObject('distributorManagement.myDistributors', {
+          name: translocoService.translateObject('distributorManagement.myDistributors', {
             value: 'My Distributors',
           }),
           path: '/mydistributors',
         },
         {
-          name: translocoServiceStub.translateObject('distributorManagement.addDistributor', {
+          name: translocoService.translateObject('distributorManagement.addDistributor', {
             value: 'Add Distributor',
           }),
           path: '/mydistributors/add',
         },
-      ];
+      ]);
+    });
 
-      router.navigate(['mydistributors/add']);
-      flush();
-      fixture.detectChanges();
-
-      expect(component.breadcrumbList).toEqual(breadcrumbs);
-    }));
-
-    it('should remove to the "add distributor" breadcrumb when browsing from the add distributors page', fakeAsync(() => {
+    it('should stop the steam if the component is destroyed', async () => {
       const fixture = TestBed.createComponent(DistributorManagementComponent);
-      const component = fixture.componentInstance;
-      const translocoServiceStub = TestBed.inject(TranslocoService);
-
-      const breadcrumbs: Breadcrumb[] = [
-        {
-          name: translocoServiceStub.translateObject('distributorManagement.myDistributors', {
-            value: 'My Distributors',
-          }),
-          path: '/mydistributors',
-        },
-        {
-          name: translocoServiceStub.translateObject('distributorManagement.addDistributor', {
-            value: 'Add Distributor',
-          }),
-          path: '/mydistributors/add',
-        },
-      ];
-
-      router.navigate(['mydistributors/add']);
-      flush();
       fixture.detectChanges();
 
-      expect(component.breadcrumbList).toEqual(breadcrumbs);
+      let breadcrumbList = [];
+      fixture.componentInstance.breadcrumbList$.subscribe((result) => (breadcrumbList = result));
+      await fixture.ngZone.run(() => router.navigate(['mydistributors']));
+      fixture.destroy();
+      await fixture.ngZone.run(() => router.navigate(['mydistributors/add']));
 
-      router.navigate(['mydistributors']);
-      flush();
-      fixture.detectChanges();
-
-      const defaultBreadcrumbs: Breadcrumb[] = [
-        {
-          name: translocoServiceStub.translateObject('distributorManagement.myDistributors', {
-            value: 'My Distributors',
-          }),
-          path: '/mydistributors',
-        },
-      ];
-
-      expect(component.breadcrumbList).toEqual(defaultBreadcrumbs);
-    }));
-
-    it('should not remove the "add distributor" breadcrumb when browsing to a page other than the mydistributors page', fakeAsync(() => {
-      const fixture = TestBed.createComponent(DistributorManagementComponent);
-      const component = fixture.componentInstance;
-      const translocoServiceStub = TestBed.inject(TranslocoService);
-
-      const breadcrumbs: Breadcrumb[] = [
-        {
-          name: translocoServiceStub.translateObject('distributorManagement.myDistributors', {
-            value: 'My Distributors',
-          }),
-          path: '/mydistributors',
-        },
-        {
-          name: translocoServiceStub.translateObject('distributorManagement.addDistributor', {
-            value: 'Add Distributor',
-          }),
-          path: '/mydistributors/add',
-        },
-      ];
-
-      router.navigate(['mydistributors/add']);
-      flush();
-      fixture.detectChanges();
-
-      expect(component.breadcrumbList).toEqual(breadcrumbs);
-
-      router.navigate(['/takeoff']);
-      flush();
-      fixture.detectChanges();
-
-      expect(component.breadcrumbList).toEqual(breadcrumbs);
-    }));
+      expect(breadcrumbList.length).toEqual(0);
+    });
   });
 });
