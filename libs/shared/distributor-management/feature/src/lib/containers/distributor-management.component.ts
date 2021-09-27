@@ -1,36 +1,54 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter } from 'rxjs/operators';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { filter, map, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-distributor-management',
   templateUrl: './distributor-management.component.html',
   styleUrls: ['./distributor-management.component.scss'],
 })
-export class DistributorManagementComponent {
-  breadcrumbList: Breadcrumb[] = new Array<any>({
-    name: this.translocoService.translateObject('distributorManagement.myDistributors'),
-    path: '/mydistributors',
-  });
-  showBreadcrumbs = false;
+export class DistributorManagementComponent implements OnInit, OnDestroy {
+  private urlChange = new BehaviorSubject<string>('');
+  private unsubscribe = new Subject();
+
+  breadcrumbList$ = this.urlChange.pipe(map((url) => this.setupBreadCrumb(url)));
 
   constructor(private router: Router, private translocoService: TranslocoService) {
-    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((navEnd: NavigationEnd) => {
-      if (navEnd.url === '/mydistributors/add') {
-        this.breadcrumbList.push({
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((navEnd: NavigationEnd) => {
+        this.urlChange.next(navEnd.url);
+      });
+  }
+
+  ngOnInit() {
+    this.urlChange.next(this.router.url);
+  }
+
+  private setupBreadCrumb(url: string): Breadcrumb[] {
+    if (url === '/mydistributors/add') {
+      return [
+        {
+          name: this.translocoService.translateObject('distributorManagement.myDistributors'),
+          path: '/mydistributors',
+        },
+        {
           name: this.translocoService.translateObject('distributorManagement.addDistributor'),
           path: '/mydistributors/add',
-        });
-        this.showBreadcrumbs = true;
-      } else {
-        this.showBreadcrumbs = false;
-        const removeFromIndex = this.breadcrumbList.findIndex((breadcrumb) => breadcrumb.path === navEnd.url) + 1;
-        if (removeFromIndex > 0) {
-          this.breadcrumbList.splice(removeFromIndex, this.breadcrumbList.length - removeFromIndex);
-        }
-      }
-    });
+        },
+      ];
+    }
+
+    return [];
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
   }
 }

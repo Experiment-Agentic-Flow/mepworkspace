@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import { AddDistributorComponent } from './add-distributor.component';
 
@@ -8,9 +9,10 @@ describe('AddDistributorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AddDistributorComponent ]
-    })
-    .compileComponents();
+      imports: [TranslocoTestingModule],
+      declarations: [AddDistributorComponent],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+    }).compileComponents();
   });
 
   beforeEach(() => {
