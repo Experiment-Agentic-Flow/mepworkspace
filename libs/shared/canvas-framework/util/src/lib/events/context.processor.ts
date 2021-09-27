@@ -123,6 +123,16 @@ export class ContextProcessor {
     return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportAddToRun(selectedObject));
   }
 
+  canDelete(contextInfo: ContextInfo) {
+    if (!contextInfo) {
+      return false;
+    }
+    
+    const { selectedObject } = contextInfo;
+
+    return !contextInfo.activeRun && Boolean(selectedObject);
+  }
+
   private findSelectionObj(pointer: { x: number; y: number }, canvas: AnnotationCanvas) {
     const objectsFound = [];
     let object: any = {};
