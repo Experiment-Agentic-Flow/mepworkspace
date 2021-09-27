@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { switchMap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 @Injectable()
@@ -15,8 +15,9 @@ export class EstimatesProjectGuard implements CanActivate {
 
   canActivate(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
     return this.stateService.allUserProjects$.pipe(
-      switchMap((allProjects) => {
-        const projectId = next.params?.projectId;
+      withLatestFrom(this.stateService.selectedProjectId$),
+      switchMap(([allProjects, selectedProjectId]) => {
+        const projectId = next.params?.projectId ?? selectedProjectId;
 
         if (projectId === "noproject"){
           return of(true);
