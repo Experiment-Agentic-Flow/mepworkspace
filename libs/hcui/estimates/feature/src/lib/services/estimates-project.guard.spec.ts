@@ -41,6 +41,28 @@ describe('Estimates Project Guard', () => {
       expect(tree).toBeTruthy();
     });
 
+    it('should activate, when route params is null but projectId in selectedProjectId$ matches a loaded project', async () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.allUserProjects$ = of([
+        {
+          id: 'test1',
+          name: 'Test 1'
+        },
+        {
+          id: 'test2',
+          name: 'Test 2'
+        }
+      ]);
+      const emits = [];
+      stateService.selectedProjectId$ = of('test1');
+      const next: ActivatedRouteSnapshot = <any>{
+      };
+
+      subject.canActivate(next).subscribe(result => emits.push(result));
+
+      expect(emits).toEqual([true]);
+    });
+
     it('should activate, when projectId in parameter matches a loaded project', async () => {
       const stateService = TestBed.inject(StateService);
       stateService.allUserProjects$ = of([
