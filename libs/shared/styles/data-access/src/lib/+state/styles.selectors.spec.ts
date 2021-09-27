@@ -17,7 +17,7 @@ describe('Styles Selectors', () => {
       expect(result).toEqual(true);
     });
 
-    it("getStyles() should return the scales template", () => {
+    it("getStyles() should return the styles ", () => {
       const result = stylesQuery.getStyles(storeState);
       expect(result).toEqual({ test: "12345" });
     });

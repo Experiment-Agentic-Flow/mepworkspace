@@ -27,7 +27,7 @@ describe('Draw Length annotation and verify annotation properties', () => {
             const xArray = [CoordinatesResources.XCoord85, CoordinatesResources.XCoord100];
             const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85];
 
-            await new AnnotationDrawHelper().DrawAnyBasicAnnotation('length', 'click', xArray, yArray);
+            await new AnnotationDrawHelper().DrawAnyBasicAnnotation('length', 'click', xArray, yArray, 'endRun');
             await browser.sleep(500);
         });
 
@@ -135,7 +135,7 @@ describe('Draw Length annotation and verify annotation properties', () => {
             const xArray = [CoordinatesResources.XCoord100, CoordinatesResources.XCoord200, CoordinatesResources.XCoord350];
             const yArray = [CoordinatesResources.YCoord100, CoordinatesResources.YCoord100, CoordinatesResources.YCoord100];
 
-            await new AnnotationDrawHelper().DrawAnyBasicAnnotation('length', 'click', xArray, yArray);
+            await new AnnotationDrawHelper().DrawAnyBasicAnnotation('length', 'click', xArray, yArray, 'endRun');
             await browser.sleep(500);
         });
     

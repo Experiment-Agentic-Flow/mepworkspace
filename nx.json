@@ -448,6 +448,9 @@
     },
     "shared-styles-feature": {
       "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-distributor-management-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
     }
   }
 }

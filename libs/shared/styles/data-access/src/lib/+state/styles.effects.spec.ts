@@ -34,19 +34,19 @@ describe('StylesEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('loadScales$', () => {
+  describe('loadStyles$', () => {
     it('should call getStyless dispatch the action loadStylesSuccess()', () => {
       const stylesService = TestBed.inject(StylesService);
-      const mockScales = { data: <any>[{ "id": 132556, "name": "CUSTOM RANK", "pointStyle": "", "strokeWidth": 25, "highlighterWidth": 8, "linePattern": "Solid", "pointSize": 15, "lineColor": "", "highlighterColor": "" }] };
+      const mockStyles = { data: <any>[{ "id": 132556, "name": "CUSTOM RANK", "pointStyle": "", "strokeWidth": 25, "highlighterWidth": 8, "linePattern": "Solid", "pointSize": 15, "lineColor": "", "highlighterColor": "" }] };
       const getStylesSpy = spyOn(stylesService, 'getStyles').and
-        .returnValues(<any>of(mockScales.data));
+        .returnValues(<any>of(mockStyles.data));
 
       actions$ = hot('a', { a: StylesActions.loadStyles() });
 
       effects = TestBed.inject(StylesEffects);
       expect(effects.loadStyles$).toBeObservable(hot('a', {
         a: StylesActions.loadStylesSuccess({
-          payload: mockScales.data
+          payload: mockStyles.data
         })
       }));
       expect(getStylesSpy).toHaveBeenCalled();

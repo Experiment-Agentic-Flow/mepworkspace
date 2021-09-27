@@ -10,6 +10,7 @@ describe('StylesOverviewComponent', () => {
   const stylessFacadetub = {
     loadStyles: () => { },
     styles$: of(),
+    isStylesLoaded$: of()
   };
 
   const stylesGridConfigMock = {
@@ -74,6 +75,14 @@ describe('StylesOverviewComponent', () => {
       }));
 
     });
+  });
+  
+  it('should assign observables from the stylesFacade on ngOnInit()', () => {
+    const stylesFacade = TestBed.inject(StylesFacade);
+    stylesFacade.isStylesLoaded$ = of(false);
+    component.ngOnInit();
+    fixture.detectChanges();
+    expect(component.isStylesLoaded$).toEqual(stylesFacade.isStylesLoaded$);
   });
 
   it('should assign styles data to gridOptions dataSource', () => {
