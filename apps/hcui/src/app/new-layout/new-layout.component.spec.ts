@@ -24,17 +24,15 @@ import { NewLayoutComponent } from './new-layout.component';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { MockComponent } from 'ng-mocks';
+import { By } from '@angular/platform-browser';
+import { addFavoriteListSuccess } from '@hcworkspace/hcui/item-manager/data-access';
 
 @Component({ selector: 'mep-settings-menu', template: '' })
 class SettingsMenuStubComponent {
   @Input() isGainsightIconHidden;
   @Input() isSettingsCogHidden;
-}
-
-@Directive({ selector: '[mepBusy]' })
-class BusyStubDirective {
-  @Input() mepBusy;
-  @Input() mepBusySize;
 }
 
 @Component({ selector: 'hotkeys-cheatsheet', template: '' })
@@ -52,7 +50,7 @@ class TopNavigationStubComponent {
 @Component({ selector: 'mep-left-navigation', template: '' })
 class LeftNavigationStubComponent {}
 
-describe('NewLayoutComponent', () => {
+fdescribe('NewLayoutComponent', () => {
   let subject: NewLayoutComponent;
   let fixture: ComponentFixture<NewLayoutComponent>;
   let routes: Routes;
@@ -151,7 +149,7 @@ describe('NewLayoutComponent', () => {
         NewLayoutComponent,
         TopNavigationStubComponent,
         LeftNavigationStubComponent,
-        BusyStubDirective,
+        MockComponent(SpinnerDirective),
         SettingsMenuStubComponent,
         CheatSheetStubComponent,
         StubComponent,
@@ -370,5 +368,28 @@ describe('NewLayoutComponent', () => {
     subject.onHomeButtonClicked();
 
     expect(routerSpy).toHaveBeenCalledWith(['estimates']);
+  });
+
+  describe('busy spinner', () => {
+    it('should show a large spinner when showBusy$ is true', () => {
+      subject.showBusy$ = of(true);
+      fixture.detectChanges();
+
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+
+      expect(spinner.mepSpinner).toBeTruthy();
+      expect(spinner.mepSpinnerSize).toEqual('large');
+      expect(spinner.mepSpinnerPosition).toEqual('centre');
+    });
+
+    it('should not show a spinner when when showBusy$ is false', () => {
+      subject.showBusy$ = of(false);
+      fixture.detectChanges();
+
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+
+      expect(spinner.mepSpinner).toBeFalsy();
+    });
+
   });
 });
