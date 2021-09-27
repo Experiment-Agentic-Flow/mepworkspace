@@ -57,6 +57,7 @@ import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-mode
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
 import { DistributorManagementComponent } from '@hcworkspace/shared/distributor-management/feature';
+import { TakeoffOptionsComponent } from '@hcworkspace/hcui/drawings/feature';
 import { EstimatesProjectGuard } from '@hcworkspace/hcui/estimates/feature'
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
@@ -320,6 +321,15 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, PhysicalDrawingsGuard],
     resolve: [DrawingsResolver],
     data: {
+      estimatesGuard: { redirectTo: 'estimates' },
+      menuType: MenuType.Estimates,
+    },
+  },
+  {
+    path: 'takeoff-options', component: TakeoffOptionsComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, EstimatesGuard],
+    data: {
+      featureFlagGuard: { name: 'TruEst_LC_DrawingList', redirectTo: '', useDefaultRedirect: true },
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: MenuType.Estimates,
     },
