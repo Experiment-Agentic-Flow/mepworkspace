@@ -720,7 +720,9 @@
       "unlock": "Déverrouiller",
       "addToRun": "Ajouter à l'exécution",
       "undoInRun": "Annuler",
-      "deleteAnnotation": "Supprimer"
+      "deleteAnnotation": "Supprimer",
+      "copy": "Copier",
+      "paste": "Coller"
     },
     "drawingScale": {
       "noScale": "Aucune échelle",

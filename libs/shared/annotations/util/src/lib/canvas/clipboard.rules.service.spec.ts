@@ -94,6 +94,7 @@ describe('ClipboardRulesService', () => {
 
       [
         AnnotationsConstants.GROUP_TYPE.polygonCircle,
+        AnnotationsConstants.GROUP_TYPE.connectedPolygon,
         AnnotationsConstants.GROUP_TYPE.circle,
         AnnotationsConstants.GROUP_TYPE.rectangle,
         AnnotationsConstants.GROUP_TYPE.stickyNote,
