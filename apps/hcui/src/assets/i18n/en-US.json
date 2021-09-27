@@ -873,7 +873,9 @@
       "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
       "quantityZeroValidationMessage": "Quantity cannot be 0",
       "drawing": "Drawing",
-      "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated"
+      "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated",
+      "successDuplicate": "{{itemDescription}} has been duplicated",
+      "failureDuplicate": "{{itemDescription}} has not been duplicated"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
