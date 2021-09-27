@@ -191,7 +191,7 @@ describe('DrawingService', () => {
           drawingLength: 30,
           name: "mock-scale"
         };
-        
+
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject.updateDrawingFullScale('drawing-1', scale).subscribe(drawings => { });
 
@@ -237,6 +237,24 @@ describe('DrawingService', () => {
         const req = httpTestingController.expectOne('http://service/drawings/drawing/drawing-1');
         expect(req.request.method).toEqual('DELETE');
         expect(req.request.url).toEqual('http://service/drawings/drawing/drawing-1');
+      });
+    });
+
+    describe('deleteDrawings', () => {
+      it('should call the delete drawings endpoint using the DELETE request method', () => {
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
+        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+
+        const mockDrawingIds = ['drawing-1', 'drawing-2'];
+        const subject: DrawingsService = TestBed.inject(DrawingsService);
+        subject.deleteDrawings(mockDrawingIds).subscribe();
+
+        const req = httpTestingController.expectOne('http://service/drawings/drawing');
+        expect(req.request.method).toEqual('DELETE');
+        expect(req.request.url).toEqual('http://service/drawings/drawing');
+        expect(req.request.body).toEqual(mockDrawingIds);
       });
     });
   })
