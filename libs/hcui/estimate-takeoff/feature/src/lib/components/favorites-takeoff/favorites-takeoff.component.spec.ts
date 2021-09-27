@@ -2,31 +2,35 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FavoritesTakeoffComponent } from './favorites-takeoff.component';
 import { EMPTY, of, Subject } from 'rxjs';
 import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
-import { StateService, TakeoffContentService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { MockComponent, MockProvider, MockService } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TakeoffAddItemComponent } from '../takeoff-add-item/takeoff-add-item.component';
-import {
-  Catalog,
-} from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { By } from '@angular/platform-browser';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { using } from 'jasmine-test-cases';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 import { ManageExtendedWbsComponent, ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
+import { TakeoffContentService } from '../../services/takeoff-content.service';
+import { StateService } from '../../application-services/state.service';
+import {
+  TakeoffAddItemComponentReadyEventArgs,
+  TakeoffAddItemMeasureTypeEventArgs,
+  TakeoffAddItemQuantityClearedEventArgs,
+} from '../takeoff-add-item/takeoff-add-item-event-args.model';
 
 describe('FavoritesTakeoffComponent', () => {
   beforeEach(
     waitForAsync(() => {
       const takeoffContentServiceStub = MockProvider(TakeoffContentService, {
-        prepareContentForTakeoff() {}
+        prepareContentForTakeoff() {},
       });
       const stateServiceStub = MockService(StateService, {
         selectedEstimateId$: EMPTY,
         selectedDrawing$: EMPTY,
         featureNewApplicationNavigation$: EMPTY,
         contentProviders$: EMPTY,
-        favoritesContentProviders$: EMPTY
+        favoritesContentProviders$: EMPTY,
       });
 
       TestBed.configureTestingModule({
@@ -37,7 +41,7 @@ describe('FavoritesTakeoffComponent', () => {
           MockComponent(TakeoffAddItemComponent),
           MockComponent(TakeoffAssemblyItemSearchComponent),
           MockComponent(ManageWorkBreakdownsComponent),
-          MockComponent(ManageExtendedWbsComponent)
+          MockComponent(ManageExtendedWbsComponent),
         ],
         providers: [
           { provide: StateService, useFactory: () => stateServiceStub },
@@ -94,7 +98,7 @@ describe('FavoritesTakeoffComponent', () => {
     it('should turn off the breadcrumbs in content search', () => {
       const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
       fixture.detectChanges();
-  
+
       expect(fixture.componentInstance.contentSearchOptions.breadcrumbsEnabled).toBeFalsy();
     });
   });
@@ -152,7 +156,6 @@ describe('FavoritesTakeoffComponent', () => {
           });
           fixture.detectChanges();
 
-         
           expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('123456', providerName);
         }
       );
@@ -180,7 +183,7 @@ describe('FavoritesTakeoffComponent', () => {
             },
           ];
           stateService.contentProviders$ = of(<any>contentProviders);
-          
+
           const takeoffContentService = TestBed.inject(TakeoffContentService);
           takeoffContentService.prepareContentForTakeoff = jasmine.createSpy('prepareContentForTakeoff');
 
@@ -203,7 +206,6 @@ describe('FavoritesTakeoffComponent', () => {
           addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
           fixture.detectChanges();
 
-          
           expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('1', 'estimatelineprovider');
         }
       );
@@ -222,7 +224,7 @@ describe('FavoritesTakeoffComponent', () => {
       stateService.contentProviders$ = of(<any>contentProviders);
 
       const takeoffContentService = TestBed.inject(TakeoffContentService);
-          takeoffContentService.prepareContentForTakeoff = jasmine.createSpy('prepareContentForTakeoff');
+      takeoffContentService.prepareContentForTakeoff = jasmine.createSpy('prepareContentForTakeoff');
 
       const addItemSubject = new Subject();
       const options = new ContentSearchOptions();
@@ -248,7 +250,7 @@ describe('FavoritesTakeoffComponent', () => {
         },
       });
       fixture.detectChanges();
-      expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('123456','topaz-electrical-ca');
+      expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('123456', 'topaz-electrical-ca');
     });
   });
 
@@ -298,13 +300,40 @@ describe('FavoritesTakeoffComponent', () => {
       expect(takeoffAddItemComponent.isOpen).toBeTruthy();
     });
 
+    it('should emit panel open event when a search result is selected', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.contentProviders$ = of([<any>{}]);
+      const takeoffContentService = TestBed.inject(TakeoffContentService);
+      takeoffContentService.prepareContentForTakeoff = jasmine.createSpy('prepareContentForTakeoff');
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      const component = fixture.componentInstance;
+      const addItemSubject = new Subject();
+      const searchOptions = <any>{
+        api: {
+          events: {
+            searchItemAdded$: addItemSubject.asObservable(),
+          },
+        },
+      };
+      fixture.detectChanges();
+      const contentSearchComponent = fixture.debugElement
+        .query(By.directive(ContentSearchComponent))
+        .injector.get(ContentSearchComponent);
+      contentSearchComponent.searchReady.emit(searchOptions);
+      spyOn(component.takeoffItemOpenChange, 'emit');
+
+      addItemSubject.next({ data: {} });
+
+      expect(component.takeoffItemOpenChange.emit).toHaveBeenCalledWith(true);
+    });
+
     it('should prepare the selected content for takeoff when a search result is selected', () => {
       const stateService = TestBed.inject(StateService);
       stateService.contentProviders$ = of([<any>{}]);
 
       const takeoffContentService = TestBed.inject(TakeoffContentService);
       takeoffContentService.prepareContentForTakeoff = jasmine.createSpy('prepareContentForTakeoff');
-      
+
       const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
       const addItemSubject = new Subject();
       const searchOptions = <any>{
@@ -360,6 +389,111 @@ describe('FavoritesTakeoffComponent', () => {
       takeoffAddItemComponent.isOpenChange.emit(false);
 
       expect(options.api.clearSelectedResults).toHaveBeenCalled();
+    });
+
+    it('should emit an event when the takeoff item component open change', () => {
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
+      spyOn(component.takeoffItemOpenChange, 'emit');
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+      takeoffAddItemComponent.isOpenChange.emit(true);
+
+      expect(component.takeoffItemOpenChange.emit).toHaveBeenCalledWith(true);
+    });
+
+    it('should emit an event when the takeoff item component is ready', () => {
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
+      spyOn(component.takeoffItemComponentReady, 'emit');
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+      const takeoffAddItemComponentReadyEventArgs = <TakeoffAddItemComponentReadyEventArgs>{
+        estimateLineItem: { id: '1' },
+        api: {
+          commit: () => {},
+          cancel: () => {},
+          clearItemQuantity: () => {},
+        },
+      };
+      takeoffAddItemComponent.componentReady.emit(takeoffAddItemComponentReadyEventArgs);
+
+      expect(component.takeoffItemComponentReady.emit).toHaveBeenCalledWith(takeoffAddItemComponentReadyEventArgs);
+    });
+
+    it('should emit an event when the takeoff item measure type is changed', () => {
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
+      spyOn(component.takeoffItemMeasureTypeChanged, 'emit');
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+      const takeoffAddItemMeasureTypeEventArgs = <TakeoffAddItemMeasureTypeEventArgs>{
+        estimateLineItem: { id: '1' },
+        measureType: ItemMeasureType.Count,
+      };
+      takeoffAddItemComponent.measureTypeChanged.emit(takeoffAddItemMeasureTypeEventArgs);
+
+      expect(component.takeoffItemMeasureTypeChanged.emit).toHaveBeenCalledWith(takeoffAddItemMeasureTypeEventArgs);
+    });
+
+    it('should emit an event when the takeoff item quantity is cleared', () => {
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
+      spyOn(component.takeoffItemQuantityCleared, 'emit');
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+      const takeoffAddItemQuantityClearedEventArgs = <TakeoffAddItemQuantityClearedEventArgs>{
+        estimateLineItem: { id: '1' },
+      };
+      takeoffAddItemComponent.quantityCleared.emit(takeoffAddItemQuantityClearedEventArgs);
+
+      expect(component.takeoffItemQuantityCleared.emit).toHaveBeenCalledWith(takeoffAddItemQuantityClearedEventArgs);
+    });
+
+    it('should emit an event when the takeoff item is commited', () => {
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
+      spyOn(component.takeoffItemCommitted, 'emit');
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+      takeoffAddItemComponent.takeoffCommitted.emit();
+
+      expect(component.takeoffItemCommitted.emit).toHaveBeenCalled();
+    });
+
+    it('should emit an event when the takeoff item is cancelled', () => {
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
+      spyOn(component.takeoffItemCancelled, 'emit');
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+      takeoffAddItemComponent.takeoffCancelled.emit();
+
+      expect(component.takeoffItemCancelled.emit).toHaveBeenCalled();
     });
   });
 });
