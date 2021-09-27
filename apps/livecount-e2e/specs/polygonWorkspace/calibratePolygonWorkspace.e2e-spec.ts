@@ -28,7 +28,7 @@ describe('Draw Polygon Workspace annotation with CALIBRATE SCALE and verify anno
       const xArrayPolygonWS = [CoordinatesResources.XCoord1000, CoordinatesResources.XCoord1200, CoordinatesResources.XCoord1200, CoordinatesResources.XCoord1000];
       const yArrayPolygonWS = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85, CoordinatesResources.YCoord100, CoordinatesResources.YCoord100];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArrayPolygonWS, yArrayPolygonWS);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArrayPolygonWS, yArrayPolygonWS, 'endRun');
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customPolyWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayPolygonWS, yArrayPolygonWS);
       await browser.sleep(500);
@@ -54,10 +54,10 @@ describe('Draw Polygon Workspace annotation with CALIBRATE SCALE and verify anno
       const xArrayLength = [CoordinatesResources.XCoord950, CoordinatesResources.XCoord1000];
       const yArrayLength = [CoordinatesResources.YCoord200, CoordinatesResources.YCoord200];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArrayPolygonWS, yArrayPolygonWS);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArrayPolygonWS, yArrayPolygonWS, 'endRun');
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customPolyWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayPolygonWS, yArrayPolygonWS);
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('length', 'click', xArrayLength, yArrayLength);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('length', 'click', xArrayLength, yArrayLength, 'endRun');
 
       await browser.sleep(500);
     });
@@ -74,10 +74,10 @@ describe('Draw Polygon Workspace annotation with CALIBRATE SCALE and verify anno
       const xArrayRectangular = [CoordinatesResources.XCoord950, CoordinatesResources.XCoord1000];
       const yArrayRectangular = [CoordinatesResources.YCoord500, CoordinatesResources.YCoord595];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArrayPolygonWS, yArrayPolygonWS);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArrayPolygonWS, yArrayPolygonWS, 'endRun');
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customPolyWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayPolygonWS, yArrayPolygonWS);
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangle', 'clickAndDrag', xArrayRectangular, yArrayRectangular);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangle', 'clickAndDrag', xArrayRectangular, yArrayRectangular, 'endRun');
 
       await browser.sleep(500);
     });
@@ -98,10 +98,10 @@ describe('Draw Polygon Workspace annotation with CALIBRATE SCALE and verify anno
       const xArrayCircle = [CoordinatesResources.XCoord400, CoordinatesResources.XCoord450];
       const yArrayCircle = [CoordinatesResources.YCoord150, CoordinatesResources.YCoord150];
       
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArrayPolygonWS, yArrayPolygonWS);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArrayPolygonWS, yArrayPolygonWS, 'endRun');
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customPolyWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayPolygonWS, yArrayPolygonWS);
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('circle', 'clickAndDrag', xArrayCircle, yArrayCircle);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('circle', 'clickAndDrag', xArrayCircle, yArrayCircle, 'endRun');
 
       await browser.sleep(500);
     });
@@ -122,10 +122,10 @@ describe('Draw Polygon Workspace annotation with CALIBRATE SCALE and verify anno
       const xArrayDimension = [CoordinatesResources.XCoord350, CoordinatesResources.XCoord400];
       const yArrayDimension = [CoordinatesResources.YCoord400, CoordinatesResources.YCoord400];
       
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArrayPolygonWS, yArrayPolygonWS);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArrayPolygonWS, yArrayPolygonWS, 'endRun');
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customPolyWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayPolygonWS, yArrayPolygonWS);
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArrayDimension, yArrayDimension);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArrayDimension, yArrayDimension, 'endRun');
 
       await browser.sleep(1500);
     });
@@ -142,10 +142,10 @@ describe('Draw Polygon Workspace annotation with CALIBRATE SCALE and verify anno
       const xArrayPolygon = [CoordinatesResources.XCoord400, CoordinatesResources.XCoord450, CoordinatesResources.XCoord350];
       const yArrayPolygon = [CoordinatesResources.YCoord595, CoordinatesResources.YCoord595, CoordinatesResources.YCoord695];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArrayPolygonWS, yArrayPolygonWS);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArrayPolygonWS, yArrayPolygonWS, 'endRun');
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customPolyWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayPolygonWS, yArrayPolygonWS);
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArrayPolygon, yArrayPolygon);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArrayPolygon, yArrayPolygon, 'endRun');
 
       await browser.sleep(500);
     });

@@ -47,7 +47,6 @@ export const estimateTakeoffRoutes: Route[] = [
           },
         ],
         data: {
-          featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: MenuType.Estimates,
         },
@@ -61,7 +60,6 @@ export const estimateTakeoffRoutes: Route[] = [
           },
         ],
         data: {
-          featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: '', useDefaultRedirect: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: MenuType.Estimates,
         },
@@ -75,7 +73,6 @@ export const estimateTakeoffRoutes: Route[] = [
           },
         ],
         data: {
-          featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: '', useDefaultRedirect: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: MenuType.Estimates,
         },
@@ -89,15 +86,11 @@ export const estimateTakeoffRoutes: Route[] = [
           },
         ],
         data: {
-          featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: '', useDefaultRedirect: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: MenuType.Estimates,
         },
       },
     ],
-    canActivate: [FeatureFlagGuard],
-    canActivateChild: [FeatureFlagGuard],
-    data: { featureFlagGuard: { name: 'TruEst_NewTakeoff' } },
   },
 ];
 
@@ -123,7 +116,7 @@ export const estimateTakeoffRoutes: Route[] = [
     SharedUserInterfaceMepToolbarModule,
     DxNumberBoxModule,
     SharedUiModule,
-    SharedDrawingsFeatureModule
+    SharedDrawingsFeatureModule,
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -143,6 +136,8 @@ export const estimateTakeoffRoutes: Route[] = [
     CustomItemGridComponent,
     TakeoffAssemblyItemSearchComponent,
     TakeoffAddItemComponent,
+    FavoritesTakeoffComponent,
+    TakeoffSearchComponent
   ],
 })
 export class HcuiEstimateTakeoffFeatureModule {

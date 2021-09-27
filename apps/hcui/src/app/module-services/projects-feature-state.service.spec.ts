@@ -13,7 +13,10 @@ describe('ProjectsFeatureStateService', () => {
   };
 
   const customerFacadeStub = <any>{
-    get sku$() {return EMPTY}
+    get sku$() {return EMPTY},
+    estimatesForProjectStatus$: of(ProjectStatus.DeleteAllEstimatesForProjectSuccess),
+    deleteAllEstimatesForProject(){},
+    clearSelectedEstimate() {}
   };
 
   beforeEach(() => {
@@ -75,6 +78,19 @@ describe('ProjectsFeatureStateService', () => {
       const emits = [];
       subject.estimatesForProjectStatus$.subscribe(e => emits.push(e));
       expect(emits[0]).toEqual(ProjectStatus.DeleteAllEstimatesForProjectSuccess);
+    });
+  });
+
+  describe('clearSelectedEstimate()', () => {
+    it('Should call estimatesFacade.clearSelectedEstimate', () => {
+      const estimatesFacade = TestBed.inject(EstimatesFacade) as EstimatesFacade;
+      
+      const clearEstimateSpy = spyOn(estimatesFacade, 'clearSelectedEstimate');
+      const subject = TestBed.inject(ProjectsFeatureStateService);
+
+      subject.clearSelectedEstimate();
+
+      expect(clearEstimateSpy).toHaveBeenCalled();
     });
   });
 });

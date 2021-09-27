@@ -18,7 +18,7 @@
         ><img id="logo" class="appIcon" [src]="headerIcon"
       /></a>
       <ng-container *ngIf="!currentTopBarElements.isMenuIconAndEstimateNameHidden">
-        <div id="verticalLine"></div>
+        <div *ngIf="title" id="verticalLine"></div>
         <span id="title">{{ title }}</span>
       </ng-container>
 

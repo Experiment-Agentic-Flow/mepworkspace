@@ -80,6 +80,8 @@
       "MetricScale":"Metric (centimeters, meters)",
       "UsScale":"Imperial (feet, inches)"
     },
+    "mcaaLaborTranslationKey":"MCAA Labor",
+    "trimbleLaborTranslationKey":"Trimble Labor",
     "createEstimateButton": "Create estimate",
     "nameRequired": "Name is required",
     "saveEstimateButton": "Save estimate",
@@ -151,6 +153,7 @@
     "addPeopleByEmail": "Add people by email address",
     "invalidEmailValidationError": "One or more email addresses are invalid",
     "failedToInvitePeopleToProject": "Failed to invite people to project: ",
+    "failedToRemovePeopleFromProject": "Failed to remove people from project: ",
     "createDisabledTooltip": "Create unlimited projects. Buy a Trimble Metrics subscription now!"
   },
   "menu": {
@@ -717,7 +720,8 @@
       "lock": "Lock",
       "unlock": "Unlock",
       "addToRun": "Add to Run",
-      "undoInRun": "Undo"
+      "undoInRun": "Undo",
+      "deleteAnnotation": "Delete"
     },
     "drawingScale": {
       "noScale": "No Scale",
@@ -868,7 +872,11 @@
       "quantity": "Quantity",
       "quantityPlaceholder": "Enter Quantity",
       "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
-      "drawing": "Drawing"
+      "quantityZeroValidationMessage": "Quantity cannot be 0",
+      "drawing": "Drawing",
+      "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated",
+      "successDuplicate": "{{itemDescription}} has been duplicated",
+      "failureDuplicate": "{{itemDescription}} has not been duplicated"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
@@ -948,6 +956,7 @@
       "zoomIn": "Zoom In",
       "zoomOut": "Zoom Out",
       "actualSize": "Actual Size",
+      "fitToWindow": "Fit to Window",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right"
     },

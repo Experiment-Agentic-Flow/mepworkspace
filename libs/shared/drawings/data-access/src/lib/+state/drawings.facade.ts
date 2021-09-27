@@ -21,6 +21,8 @@ import {
   ClearSelectedDrawingIds,
   EditDrawingStatus,
   GetDrawingsWithAnnotations,
+  DeleteDrawings,
+  EditMultipleDrawingsScale,
 } from './drawings.actions';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
@@ -76,11 +78,11 @@ export class DrawingsFacade {
   );
 
   selectedDrawingIds$ = this.store.select(drawingsQuery.getSelectedDrawingIds);
-
   // Conversion Serverless
   pendingConversions$ = this.store.select(drawingsQuery.getPendingConversions);
   conversionResults$ = this.store.select(drawingsQuery.getConversionResults);
-  drawingsWithAnnotations$ = this.store.select(drawingsQuery.getDrawingsWithAnnotations);
+
+  busy$ = this.store.select(drawingsQuery.getBusy);
 
   loadAll(estimateId) {
     this.store.dispatch(new LoadDrawings(estimateId));
@@ -106,6 +108,10 @@ export class DrawingsFacade {
     this.store.dispatch(new DeleteDrawing(drawingId));
   }
 
+  deleteDrawings(drawingIds: string[]) {
+    this.store.dispatch(new DeleteDrawings(drawingIds));
+  }
+
   editDrawingName(drawingId: string, newName: string, oldName: string) {
     this.store.dispatch(new EditDrawingName(drawingId, newName, oldName));
   }
@@ -120,6 +126,10 @@ export class DrawingsFacade {
 
   editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string) {
     this.store.dispatch(new EditDrawingScale(drawingId, newScale, oldScaleId));
+  }
+
+  editMultipleDrawingsScale(drawingIds: string[], newScale: Scale) {
+    this.store.dispatch(new EditMultipleDrawingsScale(drawingIds, newScale));
   }
 
   editDrawingStatus(drawingId: string, newStatus: StatusType, oldStatus: StatusType) {

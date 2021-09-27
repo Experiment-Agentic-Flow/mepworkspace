@@ -41,7 +41,13 @@ import {
   RefreshDrawingsSuccess,
   GetDrawingsWithAnnotations,
   GetDrawingsWithAnnotationsSuccess,
-  GetDrawingsWithAnnotationsError
+  GetDrawingsWithAnnotationsError,
+  DeleteDrawings,
+  DeleteDrawingsSuccess,
+  DeleteDrawingsError,
+  EditMultipleDrawingsScale,
+  EditMultipleDrawingsScaleError,
+  EditMultipleDrawingsScaleSuccess
 } from './drawings.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingsService } from '../services/drawings.service';
@@ -139,6 +145,18 @@ export class DrawingsEffects {
   );
 
   @Effect()
+  deleteDrawings$ = this.actions$.pipe(
+    ofType<DeleteDrawings>(DrawingsActionTypes.DeleteDrawings),
+    concatMap((action) =>
+      this.drawingService.deleteDrawings(action.drawingIds).pipe(mapTo(new DeleteDrawingsSuccess(action.drawingIds)))
+    ),
+    catchError((err) => {
+      this.toastService.error(this.translocoService.translate('drawings.deleteDrawingError'));
+      return of(new DeleteDrawingsError());
+    })
+  );
+
+  @Effect()
   editDrawingName$ = this.actions$.pipe(
     ofType<EditDrawingName>(DrawingsActionTypes.EditDrawingName),
     concatMap((action) => {
@@ -219,6 +237,17 @@ export class DrawingsEffects {
         );
       }
     })
+  );
+
+  @Effect()
+  editMultipleDrawingsScale$ = this.actions$.pipe(
+      ofType<EditMultipleDrawingsScale>(DrawingsActionTypes.EditMultipleDrawingsScale),
+      concatMap((action) => {
+        return this.drawingService.updateMultipleDrawingsFullScale(action.drawingIds, action.newScale).pipe(
+          map(() => new EditMultipleDrawingsScaleSuccess()),
+          catchError((_) => of(new EditMultipleDrawingsScaleError()))
+        );
+      })
   );
 
   @Effect()

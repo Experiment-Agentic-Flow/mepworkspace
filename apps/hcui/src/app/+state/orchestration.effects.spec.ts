@@ -77,7 +77,8 @@ describe('Orchestration effects', () => {
       featureScheduleItems$: of(false),
       featureNewEstimates$: of(false),
       license$: EMPTY,
-      loaded$: EMPTY
+      loaded$: EMPTY,
+      featureDrawingList$: of(false)
     };
 
     const priceLaborServiceStub = <any>{
@@ -211,21 +212,39 @@ describe('Orchestration effects', () => {
 
       expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: false } });
     });
+
+    it('should redirect to takeoff-options when the EstimateCreated action is dispatched and the drawingList feature flag is true', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDrawingList$ = of(true);
+
+      const estimateSelected: EstimateCreated = new EstimateCreated(<any>{});
+      actions$ = hot('--a', { a: estimateSelected });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+      subject.navigateToEstimateSetup$.subscribe();
+      getTestScheduler().flush();
+
+      expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
+    });
   });
 
   describe('navigateToProjectEstimates$', () => {
-    it('should redirect to ./estimates when the createProjectSuccess action is dispatched', () => {
+    it('should redirect to ./estimates/{id} when the createProjectSuccess action is dispatched', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
 
       const projectCreated: any = createProjectSuccess;
+      projectCreated.payload = {id: "test"};
       actions$ = hot('--a', { a: projectCreated });
 
       const subject = TestBed.inject(OrchestrationEffects);
       subject.navigateToProjectEstimates$.subscribe();
       getTestScheduler().flush();
 
-      expect(router.navigate).toHaveBeenCalledWith(['./estimates'], { state: { waitForResolver: false } });
+      expect(router.navigate).toHaveBeenCalledWith(['./estimates/test'], { state: { waitForResolver: false } });
     });
   });
 
@@ -915,5 +934,5 @@ describe('Orchestration effects', () => {
       expect(getRegionalWbsReferenceSpy).not.toHaveBeenCalled();
     });
   });
-  
+
 });

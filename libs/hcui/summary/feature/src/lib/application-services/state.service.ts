@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
 import { Currency } from '@hcworkspace/utils-common';
-import { Contact } from '@hcworkspace/data-models/estimate-models';
+import { Contact, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';
@@ -15,6 +15,7 @@ export abstract class StateService {
   abstract currency$: Observable<Currency>;
   abstract currencySymbol$: Observable<string>;
   abstract datePriceUpdateAvailable$: Observable<Date>;
+  abstract estimateWbsReferenceTrees$: Observable<WorkBreakdownTree[]>;
   abstract featureNewApplicationNavigation$: Observable<boolean>;
   abstract hideSystems$: Observable<boolean>;
   abstract isCHLicense$: Observable<boolean>;
@@ -27,6 +28,7 @@ export abstract class StateService {
   abstract isLuckinsPriceUpdateSuccess$: Observable<boolean>;
   abstract isLuckinsPriceUpdateUndefined$: Observable<boolean>;
   abstract isPriceUpdateAvailable$: Observable<boolean>;
+  abstract isFeatureProWbsEnabled$: Observable<boolean>;
   abstract isUKLicense$: Observable<boolean>;
   abstract luckinsDatePriceUpdateAvailable$: Observable<Date>;
   abstract selectedCustomer$: Observable<Customer>;

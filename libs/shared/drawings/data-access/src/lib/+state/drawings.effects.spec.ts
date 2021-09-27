@@ -18,6 +18,7 @@ import {
   ConvertDrawingSuccess,
   DeleteDrawing,
   DeleteDrawingSuccess,
+  DeleteDrawingsSuccess,
   EditDrawingOrder,
   EditDrawingOrderError,
   LoadDrawingScales,
@@ -39,7 +40,12 @@ import {
   RefreshDrawingsSuccess,
   GetDrawingsWithAnnotations,
   GetDrawingsWithAnnotationsSuccess,
-  GetDrawingsWithAnnotationsError
+  GetDrawingsWithAnnotationsError,
+  DeleteDrawings,
+  DeleteDrawingsError,
+  EditMultipleDrawingsScale,
+  EditMultipleDrawingsScaleSuccess,
+  EditMultipleDrawingsScaleError
 } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 import { ScalesService } from '../services/scales.service';
@@ -79,10 +85,12 @@ describe('DrawingsEffects', () => {
       getDrawingsForEstimate(id: string) { },
       convertDrawing() { },
       deleteDrawing(drawingId: string) { },
+      deleteDrawings(drawingIds: string[]){},
       updateDrawingName() { },
       updateDrawingOrder() { },
       updateDrawingScale() { },
       updateDrawingFullScale() { },
+      updateMultipleDrawingsFullScale(){},
       updateDrawingRotation() { },
       requestUploadDrawings(uploadRequest: UploadRequest) { },
       uploadDrawings(uploadRequestResponse: UploadRequestResponse[], files: File[]) { },
@@ -360,6 +368,55 @@ describe('DrawingsEffects', () => {
       expect(emits[0]).toEqual(new LoadDrawings('estimate-id'));
     });
   });
+  describe('deleteDrawings', () => {
+    it('should call the service to delete the drawings', () => {
+      actions$ = hot('a', { a: new DeleteDrawings(['drawing-id']) });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      const drawingServiceSpy = spyOn(drawingsServiceStub, 'deleteDrawings').and.returnValue(of(['drawing-id']));
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.deleteDrawings$.subscribe();
+      getTestScheduler().flush();
+
+      expect(drawingServiceSpy).toHaveBeenCalledWith(['drawing-id']);
+    });
+
+    it('should emit a DeleteDrawingsSuccess action on success', () => {
+      actions$ = hot('a', { a: new DeleteDrawings(['drawing-id']) });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'deleteDrawings').and.returnValue(of(['drawing-id']));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.deleteDrawings$).toBeObservable(hot('a', { a: new DeleteDrawingsSuccess(['drawing-id']) }));
+    });
+
+    it('should call the toast service on failure', () => {
+      const store = TestBed.inject(MockStore);
+      store.setState({ drawings: { activeEstimateId: 'estimate-id' } });
+
+      actions$ = of(new DeleteDrawings(['drawing-id']));
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'deleteDrawings').and.returnValue(throwError('error'));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceSpy = spyOn(toastServiceStub, 'error').and.callThrough();
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.deleteDrawings$.subscribe(
+        () => { },
+        () => { }
+      );
+      getTestScheduler().flush();
+
+      expect(toastServiceSpy).toHaveBeenCalled();
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+  });
 
   describe('editDrawingName$', () => {
     it('should call updateDrawing with correct params', () => {
@@ -512,6 +569,26 @@ describe('DrawingsEffects', () => {
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleError('drawing-a', '1') }));
       expect(toastSpy).toHaveBeenCalledWith('drawings.editDrawingScalenew scale');
+    });
+  });
+
+  describe('editMultipleDrawingsScale$', () => {
+    it('should call the drawings service with drawing ids and scale and return success action', () =>{
+      actions$ = hot('a', { a: new EditMultipleDrawingsScale(['d1', 'd2'], { id: '2' }) });
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      const editScaleSpy = spyOn(drawingsServiceStub, 'updateMultipleDrawingsFullScale').and.returnValue(cold('a|', {}));
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.editMultipleDrawingsScale$).toBeObservable(hot('a', {a: new EditMultipleDrawingsScaleSuccess()}));
+      expect(editScaleSpy).toHaveBeenCalledWith(['d1', 'd2'], { id: '2' });
+    });
+
+    it('should call the drawings service with drawing ids and scale and return error action when the service fails', () =>{
+      actions$ = hot('a', { a: new EditMultipleDrawingsScale(['d1', 'd2'], { id: '2' }) });
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      const editScaleSpy = spyOn(drawingsServiceStub, 'updateMultipleDrawingsFullScale').and.returnValue(throwError(''));
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.editMultipleDrawingsScale$).toBeObservable(hot('a', {a: new EditMultipleDrawingsScaleError()}));
+      expect(editScaleSpy).toHaveBeenCalledWith(['d1', 'd2'], { id: '2' });
     });
   });
 
