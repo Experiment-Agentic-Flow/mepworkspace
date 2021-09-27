@@ -229,7 +229,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(true);
-        stateServiceStub.defaultMeasurementUnits$ = of('Metric (centimeters, meters)');
+        stateServiceStub.defaultMeasurementUnits$ = of('MetricScale');
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -260,7 +260,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.defaultMeasurementUnits$ = of('US customary units (feet, inches)');
+        stateServiceStub.defaultMeasurementUnits$ = of('UsScale');
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
