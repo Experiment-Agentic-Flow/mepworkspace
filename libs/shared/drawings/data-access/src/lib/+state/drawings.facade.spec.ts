@@ -1,5 +1,5 @@
 import { DrawingsFacade } from './drawings.facade';
-import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing, EditDrawingOrder, LoadDrawingScales, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingScale, SelectDrawingScale, SetCalibratedDrawingScale, SaveCalibratedDrawingScale, SelectDrawingIds, ClearSelectedDrawingIds, RequestUploadDrawingBatch, QueryUploadedDrawings, EditDrawingStatus, GetDrawingsWithAnnotations } from './drawings.actions';
+import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing, EditDrawingOrder, LoadDrawingScales, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingScale, SelectDrawingScale, SetCalibratedDrawingScale, SaveCalibratedDrawingScale, SelectDrawingIds, ClearSelectedDrawingIds, RequestUploadDrawingBatch, QueryUploadedDrawings, EditDrawingStatus, GetDrawingsWithAnnotations, DeleteDrawings } from './drawings.actions';
 import { Drawing } from '../models/drawing-model';
 import { of, EMPTY } from 'rxjs';
 import { Store, StoreModule } from '@ngrx/store';
@@ -181,6 +181,17 @@ describe('DrawingsFacade', () => {
       subject.deleteDrawing('drawing-id');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new DeleteDrawing('drawing-id'));
+    });
+  });
+  describe('deleteDrawings', () => {
+    it('should dispatch a DeleteDrawings action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.deleteDrawings(['drawing-id']);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new DeleteDrawings(['drawing-id']));
     });
   });
 

@@ -57,9 +57,9 @@ describe('HttpinterceptService', () => {
         return { ...request };
       },
       url: 'testURI',
-      headers: { 
-        has: value => (value === 'skipIntercept' ),
-        delete(){} 
+      headers: {
+        has: (value) => value === 'skipIntercept',
+        delete() {},
       },
     };
 
@@ -117,45 +117,43 @@ describe('HttpinterceptService', () => {
     );
   });
 
-  it('should include Bearer in the authentication credentials for all http requests',
-      () => {
-        const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-        mepAuthenticateFacade.token$ = of('test-token');
+  it('should include Bearer in the authentication credentials for all http requests', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.token$ = of('test-token');
 
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.license$ = of(null);
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.license$ = of(null);
 
-        const nextHandlerStub = { handle: () => {} };
-        nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
+    const nextHandlerStub = { handle: () => {} };
+    nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
 
-        const fakeRequest = <any>{
-          clone(request) {
-            return { ...request };
-          },
-          url: 'testURI',
-        };
+    const fakeRequest = <any>{
+      clone(request) {
+        return { ...request };
+      },
+      url: 'testURI',
+    };
 
-        let translation = TestBed.inject(TranslocoService);
-        let activeLangSpyOn = spyOn(translation, 'getActiveLang');
-        const activeLanguage = 'en-US';
-        activeLangSpyOn.and.returnValue(activeLanguage);
+    let translation = TestBed.inject(TranslocoService);
+    let activeLangSpyOn = spyOn(translation, 'getActiveLang');
+    const activeLanguage = 'en-US';
+    activeLangSpyOn.and.returnValue(activeLanguage);
 
-        const subject = TestBed.inject(HttpinterceptService);
-        subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
-          () => {},
-          () => {}
-        );
-
-        expect(nextHandlerStub.handle).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            setHeaders: {
-              Authorization: 'Bearer test-token',
-              'Accept-Language': activeLanguage,
-            },
-          })
-        );
-      }
+    const subject = TestBed.inject(HttpinterceptService);
+    subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
+      () => {},
+      () => {}
     );
+
+    expect(nextHandlerStub.handle).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        setHeaders: {
+          Authorization: 'Bearer test-token',
+          'Accept-Language': activeLanguage,
+        },
+      })
+    );
+  });
 
   // See note on licence in ts file for why this has been disabled.
   xit('should include license credentials for all http requests when present', () => {
