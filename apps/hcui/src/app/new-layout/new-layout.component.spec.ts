@@ -50,7 +50,7 @@ class TopNavigationStubComponent {
 @Component({ selector: 'mep-left-navigation', template: '' })
 class LeftNavigationStubComponent {}
 
-fdescribe('NewLayoutComponent', () => {
+describe('NewLayoutComponent', () => {
   let subject: NewLayoutComponent;
   let fixture: ComponentFixture<NewLayoutComponent>;
   let routes: Routes;
