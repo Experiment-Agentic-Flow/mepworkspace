@@ -1,7 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import dxDataGrid from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-wbs-extended-edit-cell-template',
@@ -34,6 +33,7 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
 
     const nodeMetadata = <any>{
       isUpdated: true,
+      key: cellInfo.column.dataField
     };
 
     if (selectedNode) {
@@ -41,7 +41,6 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
       nodeMetadata.value = selectedNode.nodeName;
       nodeMetadata.forestId = selectedNode.forestId;
       nodeMetadata.treeId = selectedNode.treeId;
-      nodeMetadata.key = cellInfo.column.dataField;
     }
 
     cellInfo.setValue(nodeMetadata);
