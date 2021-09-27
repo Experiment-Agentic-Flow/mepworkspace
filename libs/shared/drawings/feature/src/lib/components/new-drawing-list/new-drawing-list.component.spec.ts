@@ -234,13 +234,13 @@ describe('NewDrawingListComponent', () => {
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
           selectRows: jasmine.createSpy('selectRows'),
-          getDataSource:() => <any> {
-            store:() => <any> {
-                load: () => new Promise<any[]>((resolve, reject) => {
-                  resolve(<any>[{id:'1', hasAnnotation: true}]);
-                })
-              },
-            }
+          getDataSource: () => <any>{
+            store: () => <any>{
+              load: () => new Promise<any[]>((resolve, reject) => {
+                resolve(<any>[{ id: '1', hasAnnotation: true }]);
+              })
+            },
+          }
         }
       };
       component.onMenuItemClick(mockEventData);
@@ -260,6 +260,7 @@ describe('NewDrawingListComponent', () => {
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
           selectAll: jasmine.createSpy('selectAll'),
+          repaint: jasmine.createSpy('repaint')
         }
       };
 
@@ -275,6 +276,7 @@ describe('NewDrawingListComponent', () => {
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
           deselectAll: jasmine.createSpy('deselectAll'),
+          repaint: jasmine.createSpy('repaint')
         }
       };
 
