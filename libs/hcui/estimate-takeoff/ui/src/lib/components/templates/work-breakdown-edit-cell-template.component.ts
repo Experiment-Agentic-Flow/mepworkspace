@@ -31,14 +31,14 @@ export class WorkBreakdownEditCellTemplateComponent extends BaseCellTemplateComp
   onItemChanged(nodeEvent: WbsNode, cellInfo) {
     const nodeMetadata = <any>{
       isUpdated: true,
+      key: cellInfo.column.dataField
     };
 
     if (nodeEvent) {
       (nodeMetadata.nodeId = nodeEvent.id),
       (nodeMetadata.value = nodeEvent.nodeName),
       (nodeMetadata.forestId = nodeEvent.forestId),
-      (nodeMetadata.treeId = nodeEvent.treeId),
-      (nodeMetadata.key = cellInfo.column.dataField);
+      (nodeMetadata.treeId = nodeEvent.treeId)   
     }
 
     cellInfo.setValue(nodeMetadata);
