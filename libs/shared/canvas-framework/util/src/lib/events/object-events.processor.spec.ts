@@ -1,9 +1,9 @@
+import { TestBed } from '@angular/core/testing';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
-import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
@@ -12,13 +12,14 @@ import DataSerializer from '../core/data-serializer';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
-import ObjectEvents from './object';
+import { ObjectEventsProcessor } from './object-events.processor';
 
 describe('ObjectEvents', () => {
+  let objectEventsProcessor: ObjectEventsProcessor;
+
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
-    ObjectEvents.bindObjectEvents();
   });
 
   let spyResults;
@@ -51,9 +52,13 @@ describe('ObjectEvents', () => {
     spyOn(Utilities, 'displayAreaAndPerimeter');
     spyOn(Utilities, 'selectObjectsByGroup');
     spyOn(WorkspaceUtil, 'updateWorkspaceOnObjects').and.callFake((modifiedObjects) => new Set(modifiedObjects));
+
+    objectEventsProcessor = TestBed.configureTestingModule({
+      providers: [],
+    }).inject(ObjectEventsProcessor);
   });
 
-  describe('key:up events', () => {
+  describe('onKeyUp', () => {
     describe('Delete', () => {
       describe('if notifyOnDelete is true', () => {
         beforeEach(() => {
@@ -63,7 +68,8 @@ describe('ObjectEvents', () => {
         it('should do nothing if there are no active objects', () => {
           (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => []);
 
-          CanvasMocks.fireKeyUpDelete(ActiveCanvas.canvas);
+          const e = new KeyboardEvent('keyup', <any>{ keyCode: Constants.KEY_CODES.Delete });
+          objectEventsProcessor.onKeyUp(e);
 
           expect(CallbackHandler.invoke).not.toHaveBeenCalled();
           expect(DataSerializer.deleteObject).not.toHaveBeenCalled();
@@ -73,7 +79,8 @@ describe('ObjectEvents', () => {
           const obj = AnnotationsHelper.generateAnnotationObject();
           (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [obj]);
 
-          CanvasMocks.fireKeyUpDelete(ActiveCanvas.canvas);
+          const e = new KeyboardEvent('keyup', <any>{ keyCode: Constants.KEY_CODES.Delete });
+          objectEventsProcessor.onKeyUp(e);
 
           expect(CallbackHandler.invoke).toHaveBeenCalledWith({
             name: Constants.CALLBACK.deleteAnnotationCallBack,
@@ -92,7 +99,8 @@ describe('ObjectEvents', () => {
         it('should do nothing if there are no active objects', () => {
           (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => []);
 
-          CanvasMocks.fireKeyUpDelete(ActiveCanvas.canvas);
+          const e = new KeyboardEvent('keyup', <any>{ keyCode: Constants.KEY_CODES.Delete });
+          objectEventsProcessor.onKeyUp(e);
 
           expect(CallbackHandler.invoke).not.toHaveBeenCalled();
           expect(DataSerializer.deleteObject).not.toHaveBeenCalled();
@@ -102,7 +110,8 @@ describe('ObjectEvents', () => {
           const obj = AnnotationsHelper.generateAnnotationObject();
           (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [obj]);
 
-          CanvasMocks.fireKeyUpDelete(ActiveCanvas.canvas);
+          const e = new KeyboardEvent('keyup', <any>{ keyCode: Constants.KEY_CODES.Delete });
+          objectEventsProcessor.onKeyUp(e);
 
           expect(CallbackHandler.invoke).not.toHaveBeenCalled();
           expect(DataSerializer.deleteObject).toHaveBeenCalledWith(obj, jasmine.anything());
@@ -113,7 +122,8 @@ describe('ObjectEvents', () => {
           (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [
             { groupType: 'polygonWorkspaceCircle', type: 'polygonWorkspaceCircle', polygon },
           ]);
-          CanvasMocks.fireKeyUpDelete(ActiveCanvas.canvas);
+          const e = new KeyboardEvent('keyup', <any>{ keyCode: Constants.KEY_CODES.Delete });
+          objectEventsProcessor.onKeyUp(e);
 
           expect(DataSerializer.deleteObject).toHaveBeenCalledWith(polygon, {
             removeGroup: true,
@@ -126,7 +136,8 @@ describe('ObjectEvents', () => {
           (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [
             { groupType: 'polygonCircle', type: 'polygonCircle', polygon },
           ]);
-          CanvasMocks.fireKeyUpDelete(ActiveCanvas.canvas);
+          const e = new KeyboardEvent('keyup', <any>{ keyCode: Constants.KEY_CODES.Delete });
+          objectEventsProcessor.onKeyUp(e);
 
           expect(DataSerializer.deleteObject).toHaveBeenCalledWith(polygon, {
             removeGroup: true,
@@ -148,7 +159,9 @@ describe('ObjectEvents', () => {
         ].forEach((object) => {
           it(`should delete ${object.groupType} if Shift key is pressed`, () => {
             (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [object]);
-            CanvasMocks.fireKeyUpDelete(ActiveCanvas.canvas, { shiftKey: true });
+
+            const e = new KeyboardEvent('keyup', <any>{ keyCode: Constants.KEY_CODES.Delete, shiftKey: true });
+            objectEventsProcessor.onKeyUp(e);
 
             expect(DataSerializer.deleteObject).toHaveBeenCalledWith(object.polygon, {
               removeGroup: true,
@@ -160,7 +173,7 @@ describe('ObjectEvents', () => {
     });
   });
 
-  describe('object:modified events', () => {
+  describe('onObjectsModified events', () => {
     beforeEach(() => {
       ActiveMode.mode = {} as any;
       ActiveCanvas.processEvent = {} as any;
@@ -176,7 +189,9 @@ describe('ObjectEvents', () => {
             });
             spyResults.Selector.getObjectGroup['test-group-id'] = [eventTarget];
 
-            CanvasMocks.fireObjectModified(ActiveCanvas.canvas, eventTarget);
+            const args = { target: eventTarget };
+
+            objectEventsProcessor.onObjectsModified(args);
             expect(DataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { notify: false });
           });
         }
@@ -190,7 +205,9 @@ describe('ObjectEvents', () => {
           });
           spyResults.Selector.getObjectGroup['test-group-id'] = [eventTarget];
 
-          CanvasMocks.fireObjectModified(ActiveCanvas.canvas, eventTarget);
+          const args = { target: eventTarget };
+
+          objectEventsProcessor.onObjectsModified(args);
           expect(DataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { notify: true });
         });
       });
@@ -209,7 +226,9 @@ describe('ObjectEvents', () => {
           };
           spyResults.Selector.getObjectGroup['test-group-id'] = [eventTarget];
 
-          CanvasMocks.fireObjectModified(ActiveCanvas.canvas, eventTarget);
+          const args = { target: eventTarget };
+
+          objectEventsProcessor.onObjectsModified(args);
           expect(DataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], { notify: false });
         });
       });
@@ -218,7 +237,10 @@ describe('ObjectEvents', () => {
         const circle = AnnotationsHelper.generateAnnotationObjects_circles(1, {
           groupType: AnnotationsConstants.GROUP_TYPE.calibrationLine,
         })[0];
-        CanvasMocks.fireObjectModified(ActiveCanvas.canvas, circle);
+
+        const args = { target: circle };
+
+        objectEventsProcessor.onObjectsModified(args);
         expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
       });
 
@@ -226,13 +248,16 @@ describe('ObjectEvents', () => {
         const line = AnnotationsHelper.generateAnnotationObjects_lines(1, {
           groupType: AnnotationsConstants.GROUP_TYPE.calibrationLine,
         })[0];
-        CanvasMocks.fireObjectModified(ActiveCanvas.canvas, line);
+
+        const args = { target: line };
+
+        objectEventsProcessor.onObjectsModified(args);
         expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
       });
     });
   });
 
-  describe('selection:created events', () => {
+  describe('onSelectionCreated events', () => {
     beforeEach(() => {
       ActiveCanvas.processEvent = { select: true } as any;
     });
@@ -269,7 +294,7 @@ describe('ObjectEvents', () => {
       it(`should${testCase.expected ? ' ' : ' not'} call selectObjectsByGroup for groupType: ${
         testCase.groupType
       } and type: ${testCase.type}`, () => {
-        ActiveTool.tool = { name: '' } as any;
+        ActiveTool.setTool({ name: '' });
         ActiveCanvas.groupMode = true;
 
         const object = {
@@ -280,7 +305,15 @@ describe('ObjectEvents', () => {
           area: 45.785,
         };
 
-        CanvasMocks.fireSelectionCreated(ActiveCanvas.canvas, object);
+        const event = {
+          target: object,
+          e: {
+            offsetX: 10,
+            offsetY: 10,
+          },
+        };
+
+        objectEventsProcessor.onObjectSelected(event);
 
         if (testCase.expected) {
           expect(Utilities.selectObjectsByGroup).toHaveBeenCalled();
@@ -303,7 +336,9 @@ describe('ObjectEvents', () => {
     it('should create circles for each point of connectedPolygon and add its on canvas ', () => {
       const polygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon();
 
-      CanvasMocks.fireSelectionCreated(ActiveCanvas.canvas, polygon);
+      const event = { target: polygon };
+
+      objectEventsProcessor.onObjectSelected(event);
 
       expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
 
@@ -330,7 +365,7 @@ describe('ObjectEvents', () => {
     });
   });
 
-  describe('selection:cleared events', () => {
+  describe('onSelectionCleared events', () => {
     beforeEach(() => {
       ActiveCanvas.processEvent = { select: true } as any;
     });
@@ -339,12 +374,15 @@ describe('ObjectEvents', () => {
       // build circles of connectedPolygon
       const polygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon();
 
-      CanvasMocks.fireSelectionCreated(ActiveCanvas.canvas, polygon);
+      const event = { target: polygon };
+
+      objectEventsProcessor.onObjectSelected(event);
 
       expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
 
       const addedCirclesOnCanvas = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((obj) => obj.args[0]);
-      CanvasMocks.fireSelectionCleared(ActiveCanvas.canvas);
+
+      objectEventsProcessor.onSelectionCleared();
 
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalled();
 
@@ -365,20 +403,20 @@ describe('ObjectEvents', () => {
     });
 
     it('should call Utilities.clearCanvasTextObjects()', () => {
-      CanvasMocks.fireSelectionCleared(ActiveCanvas.canvas);
+      objectEventsProcessor.onSelectionCleared();
 
       expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
     });
   });
 
-  describe('object:moving events', () => {
+  describe('onObjectMoving events', () => {
     beforeEach(() => {
       ActiveCanvas.processEvent = { moving: true } as any;
-      ActiveTool.tool = { name: '' } as any;
+      ActiveTool.setTool({ name: '' });
     });
 
     it('should call Utilities.clearCanvasTextObjects()', () => {
-      CanvasMocks.fireObjectModified(ActiveCanvas.canvas, {});
+      objectEventsProcessor.onObjectsModified({});
 
       expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
     });
@@ -406,7 +444,9 @@ describe('ObjectEvents', () => {
       });
 
       it('should set coordonates of connectedPolygon when the last point is moved', () => {
-        CanvasMocks.fireObjectMoving(ActiveCanvas.canvas, connectedPolygonCircle);
+        const event = { target: connectedPolygonCircle };
+
+        objectEventsProcessor.onObjectMoving(event);
 
         expect(connectedPolygon.points[connectedPolygonCircle.name].x).toEqual(movePoint.x);
         expect(connectedPolygon.points[connectedPolygonCircle.name].y).toEqual(movePoint.y);
@@ -424,7 +464,8 @@ describe('ObjectEvents', () => {
         const initialLeft = connectedPolygon.left;
         const initialTop = connectedPolygon.top;
 
-        CanvasMocks.fireObjectMoving(ActiveCanvas.canvas, connectedPolygon);
+        const event = { target: connectedPolygon };
+        objectEventsProcessor.onObjectMoving(event);
         const diffX = initialLeft - movePoint.x;
         const diffY = initialTop - movePoint.y;
 
@@ -444,17 +485,17 @@ describe('ObjectEvents', () => {
     });
   });
 
-  describe('mouse:down events', () => {
+  describe('onMouseDown events', () => {
     let connectedPolygon;
 
     beforeEach(() => {
-      ActiveTool.tool = { name: '' } as any;
+      ActiveTool.setTool({ name: '' });
 
       connectedPolygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon();
     });
 
     it('should build circles for connectedPolygon', () => {
-      CanvasMocks.fireMouseDown(ActiveCanvas.canvas, {}, { target: connectedPolygon });
+      objectEventsProcessor.onMouseDown({ target: connectedPolygon });
 
       expect((ActiveCanvas.canvas.add as jasmine.Spy).calls.count()).toEqual(connectedPolygon.points.length);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
@@ -465,7 +506,8 @@ describe('ObjectEvents', () => {
 
     it('should NOT build circles for connectedPolygon', () => {
       connectedPolygon.selectable = false;
-      CanvasMocks.fireMouseDown(ActiveCanvas.canvas, {}, { target: connectedPolygon });
+
+      objectEventsProcessor.onMouseDown({ target: connectedPolygon });
 
       expect((ActiveCanvas.canvas.add as jasmine.Spy).calls.count()).toEqual(0);
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
@@ -474,10 +516,10 @@ describe('ObjectEvents', () => {
 
     it('should setActiveObject the first circle of connectedPolygon', () => {
       // build circles of connectedPolygon
-      CanvasMocks.fireMouseDown(ActiveCanvas.canvas, {}, { target: connectedPolygon });
+      objectEventsProcessor.onMouseDown({ target: connectedPolygon });
 
       // click again on connectedPolygon
-      CanvasMocks.fireMouseDown(ActiveCanvas.canvas, {}, { target: connectedPolygon });
+      objectEventsProcessor.onMouseDown({ target: connectedPolygon });
 
       expect((ActiveCanvas.canvas.add as jasmine.Spy).calls.count()).toEqual(connectedPolygon.points.length);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();

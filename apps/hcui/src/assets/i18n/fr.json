@@ -80,6 +80,8 @@
       "MetricScale": "Métrique (centimètres, mètres)",
       "UsScale": "Impériale (pieds, pouces)"
     },
+    "mcaaLaborTranslationKey":"Main d'oeuvre MCAA",
+    "trimbleLaborTranslationKey":"Main d'oeuvre Trimble",
     "createEstimateButton": "Créer une offre",
     "nameRequired": "Le nom est requis",
     "saveEstimateButton": "Enregistrer l'offre",
@@ -151,6 +153,7 @@
     "addPeopleByEmail": "Ajoutez des adresses mail",
     "invalidEmailValidationError": "Une ou plusieurs adresses mail ne sont pas valides",
     "failedToInvitePeopleToProject": "Erreur lors de l'invitation de personnes dans le projet: ",
+    "failedToRemovePeopleFromProject": "Erreur lors de la suppression de personnes du projet: ",
     "createDisabledTooltip": "Créez des projets illimitées. Obtenez un abonnement annuel à Trimble Metrics!"
   },
   "menu": {
@@ -717,7 +720,8 @@
       "lock": "Verrouiller",
       "unlock": "Déverrouiller",
       "addToRun": "Ajouter à l'exécution",
-      "undoInRun": "Annuler"
+      "undoInRun": "Annuler",
+      "deleteAnnotation": "Supprimer"
     },
     "drawingScale": {
       "noScale": "Aucune échelle",
@@ -868,7 +872,11 @@
       "quantity": "Quantité",
       "quantityPlaceholder": "Saisir la quantité",
       "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
-      "drawing": "Dessin"
+      "quantityZeroValidationMessage": "Quantité ne peut pas être égale à 0",
+      "drawing": "Dessin",
+      "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées",
+      "successDuplicate": "{{itemDescription}} a été dupliquée",
+      "failureDuplicate": "{{itemDescription}} n'a pas été dupliquée"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
@@ -948,6 +956,7 @@
       "zoomIn": "Zoomer",
       "zoomOut": "Dézoomer",
       "actualSize": "Taille réelle",
+      "fitToWindow": "Adapter à la fenêtre",
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite"
     },
@@ -1749,7 +1758,7 @@
     "subContractors": "Sous-traitants",
     "finalPricing": "Prix final",
     "myContent": "Mes catalogues",
-    "myDistributors": "[My Distributors]",
+    "myDistributors": "Mes distributeurs",
     "contacts": "Contacts",
     "sites": "Sites",
     "attachments": "Pièces jointes",

@@ -343,7 +343,8 @@
       "lock": "Lock",
       "unlock": "Unlock",
       "addToRun": "Add to Run",
-      "undoInRun": "Undo"
+      "undoInRun": "Undo",
+      "deleteAnnotation": "Delete"
     },
     "upload": "Upload",
     "deleteTakeoff": {
@@ -391,6 +392,7 @@
       "zoomIn": "Zoom In",
       "zoomOut": "Zoom Out",
       "actualSize": "Actual Size",
+      "fitToWindow": "Fit to Window",
       "polygon": "Polygon",
       "dimension": "Dimension",
       "rectangleWorkspace": "Rectangular Workspace",

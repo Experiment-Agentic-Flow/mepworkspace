@@ -1,0 +1,276 @@
+{
+  "mockData": {
+    "default": {
+      "distributors": [
+        {
+          "distributorId": "234235",
+          "distributorName": "AMP",
+          "distributorAddress": "206 Tanglewood Rd., Jamestown, NY 14701",
+          "statusChangeDate": "2021-11-03 18:29",
+          "status": "Approved",
+          "zipCodeDistances": [
+            {
+              "zipCode": "12345",
+              "distance": 10
+            },
+            {
+              "zipCode": "23456",
+              "distance": 20
+            },
+            {
+              "zipCode": "34567",
+              "distance": 30
+            }
+          ]
+        },
+        {
+          "distributorId": "23798",
+          "distributorName": "Associated of Los Angeles",
+          "distributorAddress": "68 Edgefield St., Danville, VA 24540",
+          "statusChangeDate": "2021-11-04 18:29",
+          "status": "Submitted to Distributor",
+          "zipCodeDistances": [
+            {
+              "zipCode": "12345",
+              "distance": 300
+            },
+            {
+              "zipCode": "23456",
+              "distance": 200
+            },
+            {
+              "zipCode": "34567",
+              "distance": 100
+            }
+          ]
+        },
+        {
+          "distributorId": "345345",
+          "distributorName": "Average Market Price - Canada",
+          "distributorAddress": "9979 E. Newbridge St., West Fargo, ND 58078",
+          "statusChangeDate": "2021-11-04 18:29",
+          "status": "Rejected",
+          "zipCodeDistances": [
+            {
+              "zipCode": "12345",
+              "distance": 1
+            },
+            {
+              "zipCode": "23456",
+              "distance": 2
+            },
+            {
+              "zipCode": "34567",
+              "distance": 3
+            }
+          ]
+        },
+        {
+          "distributorId": "1",
+          "distributorName": "One",
+          "distributorAddress": "111 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Approved"
+        },
+        {
+          "distributorId": "2",
+          "distributorName": "Two",
+          "distributorAddress": "222 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Approved"
+        },
+        {
+          "distributorId": "3",
+          "distributorName": "Three",
+          "distributorAddress": "333 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Approved"
+        },
+        {
+          "distributorId": "4",
+          "distributorName": "Four",
+          "distributorAddress": "444 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Approved"
+        },
+        {
+          "distributorId": "5",
+          "distributorName": "Five",
+          "distributorAddress": "555 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Approved"
+        },
+        {
+          "distributorId": "6",
+          "distributorName": "Six",
+          "distributorAddress": "666 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Approved"
+        },
+        {
+          "distributorId": "7",
+          "distributorName": "Seven",
+          "distributorAddress": "777 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Approved"
+        },
+        {
+          "distributorId": "8",
+          "distributorName": "Eight",
+          "distributorAddress": "888 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Approved"
+        },
+        {
+          "distributorId": "9",
+          "distributorName": "Nine",
+          "distributorAddress": "999 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Approved"
+        }
+      ]
+    },
+    "1593037024311155": {
+      "distributors": [
+        {
+          "distributorId": "111111",
+          "distributorName": "AMP",
+          "distributorAddress": "206 Tanglewood Rd., Jamestown, NY 14701",
+          "statusChangeDate": "2021-11-03 18:29",
+          "status": "Rejected",
+          "zipCodeDistances": [
+            {
+              "zipCode": "12345",
+              "distance": 10
+            },
+            {
+              "zipCode": "23456",
+              "distance": 20
+            },
+            {
+              "zipCode": "34567",
+              "distance": 30
+            }
+          ]
+        },
+        {
+          "distributorId": "222222",
+          "distributorName": "Associated of Los Angeles",
+          "distributorAddress": "68 Edgefield St., Danville, VA 24540",
+          "statusChangeDate": "2021-11-04 18:29",
+          "status": "Submitted to Distributor",
+          "zipCodeDistances": [
+            {
+              "zipCode": "12345",
+              "distance": 300
+            },
+            {
+              "zipCode": "23456",
+              "distance": 200
+            },
+            {
+              "zipCode": "34567",
+              "distance": 100
+            }
+          ]
+        },
+        {
+          "distributorId": "333333",
+          "distributorName": "Average Market Price - Canada",
+          "distributorAddress": "9979 E. Newbridge St., West Fargo, ND 58078",
+          "statusChangeDate": "2021-11-04 18:29",
+          "status": "Approved",
+          "zipCodeDistances": [
+            {
+              "zipCode": "12345",
+              "distance": 1
+            },
+            {
+              "zipCode": "23456",
+              "distance": 2
+            },
+            {
+              "zipCode": "34567",
+              "distance": 3
+            }
+          ]
+        },
+        {
+          "distributorId": "1",
+          "distributorName": "One",
+          "distributorAddress": "111 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Approved"
+        },
+        {
+          "distributorId": "2",
+          "distributorName": "Two",
+          "distributorAddress": "222 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Approved"
+        },
+        {
+          "distributorId": "3",
+          "distributorName": "Three",
+          "distributorAddress": "333 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Approved"
+        },
+        {
+          "distributorId": "4",
+          "distributorName": "Four",
+          "distributorAddress": "444 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Approved"
+        },
+        {
+          "distributorId": "5",
+          "distributorName": "Five",
+          "distributorAddress": "555 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Approved"
+        },
+        {
+          "distributorId": "6",
+          "distributorName": "Six",
+          "distributorAddress": "666 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Approved"
+        },
+        {
+          "distributorId": "7",
+          "distributorName": "Seven",
+          "distributorAddress": "777 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Approved"
+        },
+        {
+          "distributorId": "8",
+          "distributorName": "Eight",
+          "distributorAddress": "888 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Approved"
+        },
+        {
+          "distributorId": "9",
+          "distributorName": "Nine",
+          "distributorAddress": "999 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Approved"
+        }
+      ]
+    },
+    "1602865354111705": {
+      "distributors": [
+      ]
+    },
+    "1601885265882747": {
+      "distributors": [
+      ]
+    },
+    "1593023054384115": {
+      "distributors": [
+      ]
+    }
+  }
+}

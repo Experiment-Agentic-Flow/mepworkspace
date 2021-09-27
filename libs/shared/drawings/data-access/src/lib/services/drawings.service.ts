@@ -55,6 +55,14 @@ export class DrawingsService {
       (`${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`);
   }
 
+  deleteDrawings(drawingIds: string[]) {
+    const httpOptions = {
+      headers: new HttpHeaders(),
+      body: drawingIds,
+    };
+    return this.httpClient.delete(this.drawingsConfig.drawingsURI+ '/drawing', httpOptions);
+  }
+
   updateDrawingName(drawingId: string, newName: string) {
     return this.httpClient.patch(
       `${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`,
@@ -90,6 +98,10 @@ export class DrawingsService {
         { op: 'replace', path: '/scale', value: newScale },
         { op: 'replace', path: '/scaleId', value: newScale.id }
       ]);
+  }
+
+  updateMultipleDrawingsFullScale(drawingIds: string[], scale: Scale){
+    return this.httpClient.post(`${this.drawingsConfig.drawingsURI}/drawing/scale`,{ scale, drawingIds});
   }
 
   updateDrawingRotation(drawingId: string, rotation: any) {

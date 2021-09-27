@@ -31,7 +31,11 @@ import {
   EditDrawingStatus,
   EditDrawingStatusError,
   RefreshDrawingsSuccess,
-  GetDrawingsWithAnnotationsSuccess
+  GetDrawingsWithAnnotationsSuccess,
+  DeleteDrawingsSuccess,
+  EditMultipleDrawingsScale,
+  EditMultipleDrawingsScaleSuccess,
+  EditMultipleDrawingsScaleError
 } from './drawings.actions';
 import {
   DrawingsState,
@@ -134,6 +138,18 @@ describe('Drawings Reducer', () => {
 
       const state: DrawingsState = <DrawingsState>{ drawingsList: drawings };
       const action = new DeleteDrawingSuccess('drawing-2');
+      const result: DrawingsState = drawingsReducer(state, action);
+      expect(result.drawingsList.filter(d => d.id === 'drawing-2')).toEqual([]);
+    });
+
+    it('DeleteDrawingsSuccess - should delete the drawings from state', () => {
+      const drawings = [
+        createDrawings('drawing-1'),
+        createDrawings('drawing-2'),
+        createDrawings('drawing-3')
+      ];
+      const state: DrawingsState = <DrawingsState>{ drawingsList: drawings };
+      const action = new DeleteDrawingsSuccess(['drawing-2']);
       const result: DrawingsState = drawingsReducer(state, action);
       expect(result.drawingsList.filter(d => d.id === 'drawing-2')).toEqual([]);
     });
@@ -299,6 +315,40 @@ describe('Drawings Reducer', () => {
       const state = { drawingsList: drawings };
       const result = drawingsReducer(<any>state, new EditDrawingScaleError('drawing-1', 'a'));
       expect(result.drawingsList[0].scaleId).toBe('a');
+    });
+
+    it('EditMultipleDrawingsScale - should set the scale on multiple drawings', () => {
+      const drawings = [
+        { id: 'drawing-1', order: 1, rotation: 0, scaleId: 'a' },
+        { id: 'drawing-2', order: 2, rotation: 0 },
+        { id: 'drawing-3', order: 3, rotation: 0, scaleId: 'a' }
+      ];
+
+      const state = { drawingsList: drawings, busy: false};
+
+      const expected = <any>{ drawingsList:[
+        { id: 'drawing-1', order: 1, rotation: 0, scaleId: 'a', scale: {id: 'a', name: 'a'} },
+        { id: 'drawing-2', order: 2, rotation: 0 },
+        { id: 'drawing-3', order: 3, rotation: 0, scaleId: 'a', scale: {id: 'a', name: 'a'} }
+      ], busy: true};
+
+      const result = drawingsReducer(<any> state, new EditMultipleDrawingsScale(['drawing-1','drawing-3'], {id: 'a', name: 'a'}))
+
+      expect(result).toEqual(expected);
+    });
+
+    it('EditMultipleDrawingsScaleSuccess - should set the busy flag to false', () => {
+      const state = { busy: true };
+      const result = drawingsReducer(<any> state, new EditMultipleDrawingsScaleSuccess())
+
+      expect(result).toEqual(<any>{ busy: false });
+    });
+
+    it('EditMultipleDrawingsScaleError - should set the busy flag to false', () => {
+      const state = { busy: true };
+      const result = drawingsReducer(<any> state, new EditMultipleDrawingsScaleError())
+
+      expect(result).toEqual(<any>{ busy: false });
     });
 
     it('RevertDrawingOrder - should set the drawing order to the specified previous value, for the correct drawing', () => {
@@ -703,11 +753,11 @@ describe('Drawings Reducer', () => {
   describe('getDrawingsWithAnnotationsSuccess', () => {
     it('should set drawingsWithAnnotations in state if getDrawingsWithAnnotationsSuccess action is executed', () => {
       const mockdrawingsWithAnnotations: string[] = ['1', '2'];
-
+      initialState.drawingsList = [<any>{id:'1', hasAnnotations: false}, <any>{id:'2', hasAnnotations: false}];
       const action = new GetDrawingsWithAnnotationsSuccess(mockdrawingsWithAnnotations);
       const result: DrawingsState = drawingsReducer(initialState, action);
       expect(result).toBeDefined();
-      expect(result.drawingsWithAnnotations).toEqual(mockdrawingsWithAnnotations);
+      expect(result.drawingsList).toEqual(<any>[{id:'1', hasAnnotations: true}, {id:'2', hasAnnotations: true}]);
     });
   });
 });

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DistributorStatusCellTemplateComponent } from '../templates/distributor-status-cell-template.component';
 import { DistributorsGridColumnDefinition } from './distributors-grid-column-definition';
 
 describe('DistributorsGridColumnDefinition', () => {
@@ -25,6 +26,8 @@ describe('DistributorsGridColumnDefinition', () => {
         propertyName: 'distributorName',
         expected: {
           dataField: 'distributorName',
+          sortIndex: 0,
+          sortOrder: 'asc',
         },
       },
       {
@@ -36,13 +39,17 @@ describe('DistributorsGridColumnDefinition', () => {
       {
         propertyName: 'statusChangeDate',
         expected: {
-          dataField: 'statusChangeDate',
+          dataType: 'datetime',
         },
       },
       {
         propertyName: 'status',
         expected: {
           dataField: 'status',
+          customCellTemplate: {
+            templateName: 'statusTemplate',
+            component: DistributorStatusCellTemplateComponent,
+          },
         },
       },
     ];

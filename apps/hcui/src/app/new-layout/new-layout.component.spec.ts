@@ -23,17 +23,16 @@ import * as specLocalization from 'devextreme/localization';
 import { NewLayoutComponent } from './new-layout.component';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { MockComponent } from 'ng-mocks';
+import { By } from '@angular/platform-browser';
+import { addFavoriteListSuccess } from '@hcworkspace/hcui/item-manager/data-access';
 
 @Component({ selector: 'mep-settings-menu', template: '' })
 class SettingsMenuStubComponent {
   @Input() isGainsightIconHidden;
   @Input() isSettingsCogHidden;
-}
-
-@Directive({ selector: '[mepBusy]' })
-class BusyStubDirective {
-  @Input() mepBusy;
-  @Input() mepBusySize;
 }
 
 @Component({ selector: 'hotkeys-cheatsheet', template: '' })
@@ -120,6 +119,12 @@ describe('NewLayoutComponent', () => {
       },
     };
 
+    const projectsFacadeStub: ProjectsFacade = <any>{
+      get selectedProject$() {
+        return of(<any>{ name: 'test project' });
+      },
+    };
+
     const appSettingsFacadeStub = {
       region$: EMPTY,
       get companySettings$() {
@@ -144,7 +149,7 @@ describe('NewLayoutComponent', () => {
         NewLayoutComponent,
         TopNavigationStubComponent,
         LeftNavigationStubComponent,
-        BusyStubDirective,
+        MockComponent(SpinnerDirective),
         SettingsMenuStubComponent,
         CheatSheetStubComponent,
         StubComponent,
@@ -155,6 +160,7 @@ describe('NewLayoutComponent', () => {
         { provide: Store, useFactory: () => storeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: LoggerConfigService, useValue: {} },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
@@ -302,6 +308,24 @@ describe('NewLayoutComponent', () => {
     expect(subject.title).toEqual('');
   });
 
+  it('should set the title to project name when menuType is Projects and there is a selected project', () => {
+    fixture = TestBed.createComponent(NewLayoutComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    subject.menuType = MenuType.Projects;
+    expect(subject.title).toEqual('test project');
+  });
+
+  it('should set the title to empty when menuType is Home and there is a selected project', () => {
+    fixture = TestBed.createComponent(NewLayoutComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    subject.menuType = MenuType.Home;
+    expect(subject.title).toEqual('');
+  });
+
   it('should call store.dispatch() from renderer.listen()', () => {
     fixture = TestBed.createComponent(NewLayoutComponent)
     subject = fixture.componentInstance;
@@ -344,5 +368,28 @@ describe('NewLayoutComponent', () => {
     subject.onHomeButtonClicked();
 
     expect(routerSpy).toHaveBeenCalledWith(['estimates']);
+  });
+
+  describe('busy spinner', () => {
+    it('should show a large spinner when showBusy$ is true', () => {
+      subject.showBusy$ = of(true);
+      fixture.detectChanges();
+
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+
+      expect(spinner.mepSpinner).toBeTruthy();
+      expect(spinner.mepSpinnerSize).toEqual('large');
+      expect(spinner.mepSpinnerPosition).toEqual('centre');
+    });
+
+    it('should not show a spinner when when showBusy$ is false', () => {
+      subject.showBusy$ = of(false);
+      fixture.detectChanges();
+
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+
+      expect(spinner.mepSpinner).toBeFalsy();
+    });
+
   });
 });

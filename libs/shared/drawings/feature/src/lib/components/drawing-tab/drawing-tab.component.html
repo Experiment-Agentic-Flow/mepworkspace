@@ -67,14 +67,15 @@
                   </i>
                 </a>
               </div>
+              <!-- need to revisit this area again to implement delete drawing implementation as like in new drawing list
               <div class="drawing-option-delete" *ngIf="item.isDigitalDrawing">
                   <i class="ticons ticons-solid_trash" (click)="onDeleteClicked(item, $event)">
                   </i>
-              </div>
+              </div> -->
           </div>
       </ng-template>
       <ng-template ng-footer-tmp>
-          <div class="drawing-select-footer">
+          <div *ngIf="!(enableNewDrawingList$ | async)" class="drawing-select-footer">
             <div class="drawing-select-footer-upload">
               <button id="uploadDrawing" class="t-button ghost-button x-small" (click)="openUploadModal()">
                 <i class="ticons ticons-add_circle_outline"></i>{{ t('upload')}}
@@ -113,8 +114,8 @@
 
             <div class="row search-list-holder">
               <div class="col">
-                <mep-drawings-list 
-                  [drawings]="drawingsAndConversions" 
+                <mep-drawings-list
+                  [drawings]="drawingsAndConversions"
                   [isNewGraphicalTakeoff]="true">
                 </mep-drawings-list>
               </div>

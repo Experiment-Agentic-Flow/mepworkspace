@@ -80,6 +80,8 @@
       "MetricScale": "Metrisch (Zentimeter, Meter)",
       "UsScale": "Imperial (Fuss, Zoll)"
     },
+    "mcaaLaborTranslationKey":"MCAA Arbeit",
+    "trimbleLaborTranslationKey":"Trimble Arbeit",
     "nameRequired": "Name ist erforderlich",
     "createEstimateButton": "Offerte erstellen",
     "saveEstimateButton": "Offerte speichern",
@@ -151,6 +153,7 @@
     "addPeopleByEmail": "Personen nach E-Mail-Adresse hinzufügen",
     "invalidEmailValidationError": "Eine oder mehrere E-Mail-Adressen sind ungültig",
     "failedToInvitePeopleToProject": "Fehler beim Einladen von Personen zum Projekt: ",
+    "failedToRemovePeopleFromProject": "Fehler beim Entfernen von Personen aus dem Projekt: ",
     "createDisabledTooltip": "Erstellen Sie unbegrenzt Projekte. Holen Sie sich ein Jahresabonnement für Trimble Metrics!"
   },
   "menu": {
@@ -717,7 +720,8 @@
       "lock": "Sperren",
       "unlock": "Entriegeln",
       "addToRun": "Zum Ausführen hinzufügen",
-      "undoInRun": "Rückgängig machen"
+      "undoInRun": "Rückgängig machen",
+      "deleteAnnotation": "Löschen"
     },
     "drawingScale": {
       "noScale": "Kein Masstab",
@@ -869,7 +873,11 @@
       "quantity": "Menge",
       "quantityPlaceholder": "Menge eingeben",
       "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
-      "drawing": "Zeichnung"
+      "quantityZeroValidationMessage": "Die Menge kan niet 0 zijn",
+      "drawing": "Zeichnung",
+      "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden",
+      "successDuplicate": "{{itemDescription}} wurde dupliziert",
+      "failureDuplicate": "{{itemDescription}} wurde nicht dupliziert"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
@@ -947,6 +955,7 @@
       "zoomIn": "Vergrössern",
       "zoomOut": "Verkleinern",
       "actualSize": "Tatsächliche Grösse",
+      "fitToWindow": "An das Fenster anpassen",
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen"
@@ -1749,7 +1758,7 @@
     "subContractors": "Subunternehmer",
     "finalPricing": "Endgültige Preisgestaltung",
     "myContent": "Meine Kataloge",
-    "myDistributors": "[My Distributors]",
+    "myDistributors": "Meine Lieferanten",
     "contacts": "Kontakte",
     "sites": "Standorte",
     "attachments": "Anhänge",

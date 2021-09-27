@@ -21,12 +21,11 @@ export interface DrawingsState {
   scalesLoaded: boolean;
   uomsLoaded: boolean;
   error?: any; // last none error (if any)
-
+  busy?: boolean;
   // Conversion Serverless
   pendingConversions: UploadRequestResponse[];
   conversionResults: ConversionResult[];
   selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
-  drawingsWithAnnotations: string[];
 }
 
 export const initialState: DrawingsState = {
@@ -42,7 +41,7 @@ export const initialState: DrawingsState = {
   pendingConversions: [],
   conversionResults: [],
   selectedDrawingIds: [],
-  drawingsWithAnnotations: []
+  busy: false
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -127,6 +126,15 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
+    case DrawingsActionTypes.DeleteDrawingsSuccess: {
+      const drawingList = state.drawingsList.filter(d => !action.drawingIds.includes(d.id));
+      state = {
+        ...state,
+        drawingsList: drawingList,
+        selectedId: getFirstOrPreferedDrawingId(drawingList)
+      };
+      break;
+    }
     case DrawingsActionTypes.EditDrawingName: {
       state = {
         ...state,
@@ -184,12 +192,41 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.EditDrawingScale: {
+      const changes = [{
+        key: action.drawingId,
+        changes:[{ property: <keyof Drawing>'scale', value: action.newScale}, { property: <keyof Drawing>'scaleId', value: action.newScale.id}]
+      }];
       state = {
         ...state,
-        drawingsList: setProperties(state.drawingsList, action.drawingId, 'scaleId', action.newScale.id, 'scale', action.newScale)
+        drawingsList: setProperties(state.drawingsList, changes)
       }
       break;
     }
+
+    case DrawingsActionTypes.EditMultipleDrawingsScale: {
+      const changes = action.drawingIds.map( d => {
+        return {
+          key: d,
+          changes: [{ property: <keyof Drawing>'scale', value: action.newScale}, { property: <keyof Drawing>'scaleId', value: action.newScale.id}]
+        }
+      });
+      state = {
+        ...state,
+        drawingsList: setProperties(state.drawingsList, changes),
+        busy: true
+      }
+      break;
+    }
+
+    case DrawingsActionTypes.EditMultipleDrawingsScaleSuccess:
+    case DrawingsActionTypes.EditMultipleDrawingsScaleError:{
+      state = {
+        ...state,
+        busy: false
+      }
+      break;
+    }
+
     case DrawingsActionTypes.EditDrawingScaleError: {
       state = {
         ...state,
@@ -254,9 +291,16 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.GetDrawingsWithAnnotationsSuccess: {
+      const changes = action.payload.map( drawingId => {
+        return {
+          key: drawingId,
+          changes: [{ property: <keyof Drawing>'hasAnnotations', value: true}]
+        }
+      });
+
       state = {
         ...state,
-        drawingsWithAnnotations: action.payload
+        drawingsList: setProperties(state.drawingsList, changes),
       };
       break;
     }
@@ -391,6 +435,7 @@ export function getFirstOrPreferedDrawingId(drawingList: Drawing[], preferedDraw
   return drawingList[newSelection].id;
 }
 
+//Sets one property on one drawing and returns the updated list.
 function setProperty<k extends keyof Drawing>(items: Drawing[], id: string, property: k, value: Drawing[k]) {
   const i = items.findIndex(d => d.id === id);
   const newItem = { ...items[i] };
@@ -400,12 +445,16 @@ function setProperty<k extends keyof Drawing>(items: Drawing[], id: string, prop
   return [...items];
 }
 
-function setProperties<k extends keyof Drawing>(items: Drawing[], id: string, property1: k, value1: Drawing[k], property2: k, value2: Drawing[k]) {
-  const i = items.findIndex(d => d.id === id);
-  const newItem = { ...items[i] };
-  newItem[property1] = value1;
-  newItem[property2] = value2;
-  items[i] = newItem;
+//Sets one or more properties on one or more drawings and returns the updated list.
+function setProperties<k extends keyof Drawing>(items: Drawing[], changedItems: { key: string, changes: { property: k, value: Drawing[k] }[] }[] ) {
+  changedItems.forEach((changedDrawing) =>{
+    const i = items.findIndex(d => d.id === changedDrawing.key);
+    const newItem = { ...items[i] };
+    changedDrawing.changes.forEach(change => {
+      newItem[change.property] = change.value;
+    })
+    items[i] = newItem;
+  });
 
   return [...items];
 }

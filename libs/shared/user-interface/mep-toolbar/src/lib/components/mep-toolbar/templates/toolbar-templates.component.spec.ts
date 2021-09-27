@@ -99,6 +99,27 @@ describe('ToolbarTemplatesComponent', () => {
       expect(component.actionResult).toBe('create');
     }));
 
+    it('should give preference to action id if it has one', fakeAsync(() => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      component.toolbarItems = [
+        {
+          id: 'customButtonId',
+          location: 'after',
+          template: 'createAction',
+          disableItem$: of(false),
+        },
+      ];
+
+      fixture.detectChanges();
+      tick(100);
+
+      const createButton = fixture.debugElement.nativeElement.querySelector('#customButtonId') as HTMLElement;
+      createButton.click();
+
+      expect(component.actionResult).toBe('create');
+    }));
+
     [
       { actionButtonId: 'deleteButton', actionKey: 'deleteAction' },
       { actionButtonId: 'editButton', actionKey: 'editAction' },
@@ -130,6 +151,7 @@ describe('ToolbarTemplatesComponent', () => {
       const emits = [];
       component.toolbarItems = [
         {
+          id:'test-button-id',
           location: 'after',
           template: 'commonButtonAction',
           itemClicked: (_) => {
@@ -141,7 +163,7 @@ describe('ToolbarTemplatesComponent', () => {
       fixture.detectChanges();
       tick(100);
 
-      const actionButton = fixture.debugElement.nativeElement.querySelector('.action-button') as HTMLElement;
+      const actionButton = fixture.debugElement.nativeElement.querySelector('#test-button-id') as HTMLElement;
       actionButton.click();
 
       expect(emits[0]).toEqual('Common button clicked.');

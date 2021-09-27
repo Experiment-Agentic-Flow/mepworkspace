@@ -6,8 +6,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { MockDirective } from 'ng-mocks';
-import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
 describe('SearchBarComponent', () => {
   let component: SearchBarComponent;
@@ -15,10 +13,7 @@ describe('SearchBarComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [SearchBarComponent,
-        MockDirective(NgbTooltip)
-      ],
-
+      declarations: [SearchBarComponent],
       imports: [
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
@@ -78,18 +73,6 @@ describe('SearchBarComponent', () => {
       const validationMessage = fixture.debugElement.query(By.css('#search-term-validation-message'));
 
       expect(validationMessage).toBeFalsy();
-    });
-
-    it('should display a tooltip for the search icon', () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = () => 'search' as any;
-
-      const testfixture = TestBed.createComponent(SearchBarComponent);
-      testfixture.detectChanges();
-      const tooltip = testfixture.debugElement.query(By.directive(NgbTooltip)).injector.get(NgbTooltip);
-
-      expect(tooltip.placement).toEqual('top');
-      expect(tooltip.ngbTooltip).toEqual('search');
     });
   });
 
@@ -151,18 +134,6 @@ describe('SearchBarComponent', () => {
 
       expect(component.searchText).toBe('');
       expect(clearSearchSpy).toHaveBeenCalled();
-    });
-
-    it('should display a tooltip for the clear icon', () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = () => 'clear' as any;
-
-      const testfixture = TestBed.createComponent(SearchBarComponent);
-      testfixture.detectChanges();
-      const tooltip = testfixture.debugElement.query(By.directive(NgbTooltip)).injector.get(NgbTooltip);
-
-      expect(tooltip.placement).toEqual('top');
-      expect(tooltip.ngbTooltip).toEqual('clear')
     });
   });
 

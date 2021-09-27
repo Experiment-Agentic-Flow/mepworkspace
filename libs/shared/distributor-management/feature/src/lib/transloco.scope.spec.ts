@@ -18,6 +18,10 @@ describe('Distributor management transloco scope', () => {
             statusChangeDate: 'Status Change Date',
             status: 'Status',
           },
+          "noDistributorConnections": {
+            "title": "Let's get started!",
+            "message": "Click \"Add Distributor\" to find & add distributors."
+          }
         })
       );
     });
@@ -33,6 +37,10 @@ describe('Distributor management transloco scope', () => {
             statusChangeDate: 'Status Change Date',
             status: 'Status',
           },
+          "noDistributorConnections": {
+            "title": "Let's get started!",
+            "message": "Click \"Add Distributor\" to find & add distributors."
+          }
         })
       );
     });
@@ -42,12 +50,16 @@ describe('Distributor management transloco scope', () => {
       expect(result).toEqual(
         jasmine.objectContaining({
           distributorsGrid: {
-            distributorId: '[Distributor ID]',
-            distributorName: '[Distributor Name]',
-            distributorAddress: '[Distributor Address]',
-            statusChangeDate: '[Status Change Date]',
+            distributorId: 'Lieferant-ID',
+            distributorName: 'Name des Lieferanten',
+            distributorAddress: 'Adresse des Lieferanten',
+            statusChangeDate: 'Datum der Statusänderung',
             status: 'Status',
           },
+          "noDistributorConnections": {
+            "title": "[No Distributor Connections Title]",
+            "message": "[No Distributor Connections Message]"
+          }
         })
       );
     });
@@ -57,14 +69,45 @@ describe('Distributor management transloco scope', () => {
       expect(result).toEqual(
         jasmine.objectContaining({
           distributorsGrid: {
-            distributorId: '[Distributor ID]',
-            distributorName: '[Distributor Name]',
-            distributorAddress: '[Distributor Address]',
-            statusChangeDate: '[Status Change Date]',
+            distributorId: 'ID du distributeur',
+            distributorName: 'Nom du distributeur',
+            distributorAddress: 'Adresse du distributeur',
+            statusChangeDate: 'Date de changement du statut',
             status: 'Statut',
           },
+          "noDistributorConnections": {
+            "title": "[No Distributor Connections Title]",
+            "message": "[No Distributor Connections Message]"
+          }
         })
       );
     });
   });
+
+  
+  describe('Translation override', () => {
+    it('should override value when US translation called', async () => {
+      SharedDistributorManagementFeatureModule.overrideTranslations({
+        'en-US': {
+          distributorsGrid: {
+            status: 'sts'
+          }
+        }
+      });
+      const result = await scopeLoader['en-US']();
+      expect(result.distributorsGrid.status).toEqual('sts');
+    });
+
+    it('should not override value when UK translation called', async () => {
+      SharedDistributorManagementFeatureModule.overrideTranslations({
+        'en-US': {
+          distributorsGrid: {
+            status: 'sts'
+          }
+        }
+      });
+      const result = await scopeLoader['en-GB']();
+      expect(result.distributorsGrid.status).not.toEqual('sts');
+    });
+  })
 });

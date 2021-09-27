@@ -20,7 +20,7 @@ import {
 import { EstimateListComponent } from './components/estimate-list/estimate-list.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
+import { FeatureFlagGuard, AntiFeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { NewestimateComponent } from './components/newestimate/newestimate.component';
 import { StartsWithPipe, ContainsPipe } from './components/estimate-list/list-filters.pipe';
 import { EstimateNameComponent } from './components/estimate-name/estimate-name.component';
@@ -42,6 +42,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { ManageEstimateComponent } from './components/manage-estimate/manage-estimate.component';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MenuType } from '@hcworkspace/data-models/estimate-models';
+import { EstimatesProjectGuard } from './services/estimates-project.guard';
 
 export const estimatesRoutes: Route[] = [
   {
@@ -51,6 +52,10 @@ export const estimatesRoutes: Route[] = [
       EstimatesResolverService,
       user: UserResolverService,
     },
+    data: {
+      antiFeatureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true }
+    },
+    canActivate: [AntiFeatureFlagGuard],
   },
   {
     path: ':projectId',
@@ -62,9 +67,9 @@ export const estimatesRoutes: Route[] = [
     },
     data: {
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
-      menuType: MenuType.Home,
+      menuType: MenuType.Projects,
     },
-    canActivate: [FeatureFlagGuard],
+    canActivate: [FeatureFlagGuard, EstimatesProjectGuard],
     canActivateChild: [FeatureFlagGuard],
   },
 ];
@@ -111,6 +116,6 @@ export const estimatesRoutes: Route[] = [
     ManageEstimateComponent,
     EstimateGridComponent,
   ],
-  providers: [EstimatesResolverService, UserResolverService],
+  providers: [EstimatesResolverService, UserResolverService, EstimatesProjectGuard],
 })
 export class HcuiEstimatesFeatureModule {}

@@ -1,56 +1,23 @@
-<div class="col-12 favorites-takeoff-container px-0" id="favoritesTakeoffContainer">
+<div class="px-0" id="favoritesTakeoffContainer" [style.height]="panelHeight">
   <mep-content-search
     data-test="favorites-content-search"
     [options]="contentSearchOptions"
     (searchReady)="onContentSearchReady($event)"
   ></mep-content-search>
 
-  <mep-takeoff-add-item
-    id="takeoffAddItem"
-    [estimateLineItem]="estimateLineItem"
-    [viewType]="viewType$ | async"
-    [currencySymbol]="currencySymbol$ | async"
-    [isSliderOpened]="isSliderOpened$ | async"
-    [wbsNodes]="wbsNodes$ | async"
-    [selectedWbsNode]="selectedWbsNode$ | async"
-    [isFeatureProWbsEnabled]="isFeatureProWbsEnabled$ | async"
-    [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 133px)' : 'calc(100% - 143px)'"
-    [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
-    [isServerSideCalculationsEnabled]="isServerSideCalculationsFeatureFlagEnabled$ | async"
-    (estimateLineItemSubmitted)="onEstimateLineItemSubmitted($event)"
-    (formCanceled)="onCancelForm()"
-    [showBusy]="isAddTakeoffBusy"
-    (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
-    (estimateLineItemDescriptionChanged)="onEstimateLineItemDescriptionChanged($event)"
-    (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
-    [userId]="userId"
-    [sizes]="sizes$ | async"
-    (sizeChanged)="onSizeChanged($event)"
-    (assemblyItemChanged)="onAssemblyItemChanged($event)"
-    [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ | async"
-    (addAssemblyItemClicked)="onAddAssemblyItemClicked()"
-    (deleteAssemblyItemClicked)="onDeleteAssemblyItemClicked($event)"
-    [isAssemblyDescriptionUniqueError]="isAssemblyDescriptionUniqueError$ | async"
-  ></mep-takeoff-add-item>
-
-  <mep-manage-work-breakdowns
-    *ngIf="!(isFeatureProWbsEnabled$ | async)"
-    class="manage-work-breakdowns"
-    [isSliderOpened]="isManageWbsSliderOpened$ | async"
-    [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
-    [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 85px)' : 'calc(100% - 95px)'"
-  ></mep-manage-work-breakdowns>
-
-  <mep-takeoff-assembly-item-search
-    *ngIf="isAssemblyItemSearchActive"
-    (closeAssemblyItemSearch)="closeAssemblyItemSearch()"
-  ></mep-takeoff-assembly-item-search>
-
-  <mep-manage-extended-wbs
-    *ngIf="isFeatureProWbsEnabled$ | async"
-    class="manage-extended-wbs"
-    [isSliderOpened]="isManageWbsSliderOpened$ | async"
-    [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
-    [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 85px)' : 'calc(100% - 95px)'"
-  ></mep-manage-extended-wbs>
+  <mep-takeoff-item
+    *ngIf="showAddTakeoffPanel$ | async"
+    id="takeoffItem"
+    [alwaysShowClearButtonOnQuantity]="alwaysShowClearButtonOnQuantity"
+    [annotationGroupId]="annotationGroupId"
+    [isOpen]="showAddTakeoffPanel$ | async"
+    [panelHeight]="'calc(100% - 86px)'"
+    [panelTopPosition]="'39px'"
+    (componentReady)="onTakeoffItemComponentReady($event)"
+    (isOpenChange)="onTakeoffItemOpenChange($event)"
+    (measureTypeChanged)="onTakeoffItemMeasureTypeChanged($event)"
+    (quantityCleared)="onTakeoffItemQuantityCleared($event)"
+    (takeoffCommitted)="onTakeoffItemCommitted()"
+    (takeoffCancelled)="onTakeoffItemCancelled()"
+  ></mep-takeoff-item>
 </div>

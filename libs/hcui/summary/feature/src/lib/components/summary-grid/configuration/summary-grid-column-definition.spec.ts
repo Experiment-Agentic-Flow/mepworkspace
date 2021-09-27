@@ -8,11 +8,14 @@ import { SummaryNotficationCellTemplateComponent } from '../templates/summary-no
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-drawing-grouping-template.component';
+import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 
 describe('SummaryGridColumnDefinition', () => {
   beforeEach(() => {
     const stateServiceStub = {
       currencySymbol$: EMPTY,
+      isFeatureProWbsEnabled$: of(),
+      estimateWbsReferenceTrees$: of(),
     };
 
     TestBed.configureTestingModule({
@@ -260,7 +263,6 @@ describe('SummaryGridColumnDefinition', () => {
           dataField: 'workBreakdown1',
           visible: false,
           allowFiltering: true,
-          allowGrouping: true,
         },
       },
       {
@@ -290,17 +292,6 @@ describe('SummaryGridColumnDefinition', () => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
-    });
-
-    it('should allowGrouping for workBreakdown', () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = <T>() => {
-        return <any>'caption';
-      };
-
-      const definitions = TestBed.inject(SummaryGridColumnDefinition);
-
-      expect(definitions['workBreakdown'].allowGrouping).toBeTruthy();
     });
   });
 
@@ -339,4 +330,91 @@ describe('SummaryGridColumnDefinition', () => {
       })
     })
   });
+
+  describe('workBreakdown columns when isFeatureProWbsEnabled', () => {
+    it('workBreakdownExtendedColumns should contain workBreakdown columns based on estimateWbsReferenceTrees$', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isFeatureProWbsEnabled$ = of(true);
+      const wbsTreeList: WorkBreakdownTree[] = [
+        <WorkBreakdownTree>{
+          id: 'treeId 2',
+          name: 'WorkBreakdown2',
+        },
+        <WorkBreakdownTree>{
+          id: 'treeId 3',
+          name: 'WorkBreakdown3',
+        },
+        <WorkBreakdownTree>{
+          id: 'treeId 4',
+          name: 'WorkBreakdown4',
+        },
+      ];
+      stateService.estimateWbsReferenceTrees$ = of(wbsTreeList);
+
+      const definitions = TestBed.inject(SummaryGridColumnDefinition);
+
+      expect(definitions.workBreakdownExtendedColumns).toBeDefined();
+      expect(definitions.workBreakdownExtendedColumns.length).toEqual(wbsTreeList.length);
+      expect(definitions.workBreakdownExtendedColumns[0].dataField).toEqual('workBreakdown2');
+      expect(definitions.workBreakdownExtendedColumns[0].caption).toEqual(wbsTreeList[0].name);
+      expect(definitions.workBreakdownExtendedColumns[1].dataField).toEqual('workBreakdown3');
+      expect(definitions.workBreakdownExtendedColumns[1].caption).toEqual(wbsTreeList[1].name);
+      expect(definitions.workBreakdownExtendedColumns[2].dataField).toEqual('workBreakdown4');
+      expect(definitions.workBreakdownExtendedColumns[2].caption).toEqual(wbsTreeList[2].name);
+    });
+
+    it('workBreakdownExtendedColumns should be empty when estimateWbsReferenceTrees$ is empty', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isFeatureProWbsEnabled$ = of(true);
+      stateService.estimateWbsReferenceTrees$ = of([]);
+
+      const definitions = TestBed.inject(SummaryGridColumnDefinition);
+
+      expect(definitions.workBreakdownExtendedColumns).toBeDefined();
+      expect(definitions.workBreakdownExtendedColumns.length).toEqual(0);
+    });
+
+    it('workBreakdownExtendedColumns should be empty when isFeatureProWbsEnabled$ is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isFeatureProWbsEnabled$ = of(false);
+      const wbsTreeList: WorkBreakdownTree[] = [
+        <WorkBreakdownTree>{
+          id: '1232-1312-3123-4587',
+          name: 'Work Breakdown',
+        },
+      ];
+      stateService.estimateWbsReferenceTrees$ = of(wbsTreeList);
+
+      const definitions = TestBed.inject(SummaryGridColumnDefinition);
+
+      expect(definitions.workBreakdownExtendedColumns).toBeDefined();
+      expect(definitions.workBreakdownExtendedColumns.length).toEqual(0);
+    });
+
+    it('should set workBreakdown column allowGrouping:false when isFeatureProWbsEnabled$ is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isFeatureProWbsEnabled$ = of(true);
+
+      const definitions = TestBed.inject(SummaryGridColumnDefinition);
+
+      expect(definitions.workBreakdown.allowGrouping).toBeFalsy();
+    });
+
+    it('should set workBreakdown column allowGrouping:true when isFeatureProWbsEnabled$ is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isFeatureProWbsEnabled$ = of(false);
+
+      const definitions = TestBed.inject(SummaryGridColumnDefinition);
+
+      expect(definitions.workBreakdown.allowGrouping).toBeTruthy();
+    });
+  });
+
+  it('ngOnDestroy set isAlive false', () => {
+    const definitions = TestBed.inject(SummaryGridColumnDefinition);
+    expect(definitions.isAlive).toBeTruthy();
+    definitions.ngOnDestroy();
+
+    expect(definitions.isAlive).toBeFalsy();
+  }); 
 });

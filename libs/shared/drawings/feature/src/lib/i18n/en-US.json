@@ -58,6 +58,15 @@
       "all": "All",
       "hasAnnotations": "Has Annotations"
     },
-    "hasAnnotationsTitle": "This drawing contains takeoff annotations"
+    "hasAnnotationsTitle": "This drawing contains takeoff annotations",
+    "deleteDrawing": {
+      "ok": "Ok",
+      "cannotDeleteDrawing": "You cannot delete the selected drawing(s) because there are takeoffs or annotations already associated with one or more of the selected drawings. Please delete all annotations from the drawing in order to delete the drawing"
+    },
+    "setScale": "Set Scale",
+    "cannotSetScaleMultipleDrawings": {
+      "message": "You cannot set the scale for the selected drawing(s) because there are takeoffs or annotations already associated with one or more of the selected drawings. Please unselect the drawings that contain annotations in order to set the scale for multiple drawings",
+      "OkButtonText": "Ok"
+    }
   }
 }
