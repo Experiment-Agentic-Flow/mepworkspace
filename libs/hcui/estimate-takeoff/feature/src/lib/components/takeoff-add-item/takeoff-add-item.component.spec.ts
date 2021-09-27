@@ -946,7 +946,7 @@ describe('TakeoffAddItemComponent', () => {
 
       const componentReadyEventArgs = componentReadySpy.calls.first().args[0];
       expect(componentReadyEventArgs.estimateLineItem).toEqual(<EstimateLineItem>{ id: '1' });
-    })
+    });
 
     it('should provide an interface to the consumer that allows takeoff to be committed', () => {
       const takeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -961,8 +961,7 @@ describe('TakeoffAddItemComponent', () => {
       componentReadyEventArgs.api.commit();
 
       expect(component.isFormSubmitted).toBeTruthy();
-
-    })
+    });
 
     it('should provide an interface to the consumer that allows takeoff to be cancelled', () => {
       const takeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -976,12 +975,11 @@ describe('TakeoffAddItemComponent', () => {
       const componentReadyEventArgs = componentReadySpy.calls.first().args[0];
 
       let takeoffCancelled = false;
-      component.takeoffCancelled.subscribe(() => takeoffCancelled = true);
+      component.takeoffCancelled.subscribe(() => (takeoffCancelled = true));
       componentReadyEventArgs.api.cancel();
 
       expect(takeoffCancelled).toBeTruthy();
-
-    })
+    });
 
     it('should provide an interface to the consumer that allows takeoff quantity to be cleared', () => {
       const takeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -996,11 +994,10 @@ describe('TakeoffAddItemComponent', () => {
       const componentReadyEventArgs = componentReadySpy.calls.first().args[0];
 
       let quantityCleared = false;
-      component.quantityCleared.subscribe(() => quantityCleared = true);
+      component.quantityCleared.subscribe(() => (quantityCleared = true));
       componentReadyEventArgs.api.clearItemQuantity();
 
       expect(component.itemQuantity.resetForm).toHaveBeenCalled();
-
-    })
-  })
+    });
+  });
 });
