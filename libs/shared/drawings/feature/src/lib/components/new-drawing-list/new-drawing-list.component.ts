@@ -19,6 +19,7 @@ import { FileUploadErrorEvent } from '../file-upload/file-upload.component';
 })
 export class NewDrawingListComponent implements OnInit {
  @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
+ 
   alive = true;
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;

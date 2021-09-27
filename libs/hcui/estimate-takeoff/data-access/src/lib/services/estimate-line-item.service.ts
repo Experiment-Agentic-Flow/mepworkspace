@@ -223,6 +223,17 @@ export class EstimateLineItemService {
     );
   }
 
+  duplicateEstimateLineItem(estimateLineItem: EstimateLineItem) {
+    const formData = new FormData();
+    formData.append('values', JSON.stringify(estimateLineItem));
+
+    return this.httpClient.post<EstimateLineItem>(
+      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/duplicate`,
+      formData,
+      this.headers
+    );
+  }
+
   private mapToEstimateLine(estimateId, contentItem: ContentItem, drawingId = null, drawingName = null) {
     const priceLaborUnit = contentItem.priceLaborUnit === undefined ? '' : contentItem.priceLaborUnit.toString() + ' ';
     const estimateLineItem: EstimateLineItem = {

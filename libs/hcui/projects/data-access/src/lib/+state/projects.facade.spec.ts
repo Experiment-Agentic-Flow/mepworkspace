@@ -7,6 +7,7 @@ import { ProjectsFacade } from './projects.facade';
 import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { projectsQuery } from './projects.selectors';
 import { of } from 'rxjs';
+import { SaveProjectConfig } from '@hcworkspace/hcui/projects/model';
 
 describe('ProjectsFacade', () => {
   const initialState: ProjectsState = {
@@ -14,6 +15,7 @@ describe('ProjectsFacade', () => {
     projectStatus: ProjectStatus.Undefined,
     selectedProjectId: undefined,
     connectLicenseId: '',
+    selectedProjectUsers: undefined
   };
 
   let store: MockStore<ProjectsPartialState>;
@@ -31,14 +33,14 @@ describe('ProjectsFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('loadCustomerProjects should dispatch a loadUserProjects action', () => {
+  it('loadCustomerProjects should dispatch a loadProjects action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(ProjectsFacade);
 
     subject.loadCustomerProjects('asdf');
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadUserProjects({ accountId: 'asdf' }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadProjects({ accountId: 'asdf' }));
   });
 
   it('setCustomersConnectLicenseId should dispatch a setCustomersConnectLicenseId action', () => {
@@ -57,20 +59,22 @@ describe('ProjectsFacade', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(ProjectsFacade);
+    const mockPayload: SaveProjectConfig = { project: <any>{ name: 'New Project' }, usersToAdd: null };
 
-    subject.createProject({ name: 'New Project' });
+    subject.createProject(mockPayload);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.createProject(<any>{ name: 'New Project' }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.createProject(mockPayload));
   });
 
   it('editProject should dispatch an editProject action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(ProjectsFacade);
+    const mockPayload: SaveProjectConfig = { project: <any>{ name: 'Edit Project' }, usersToAdd: null, usersToRemove: null };
 
-    subject.editProject({ name: 'New Project' });
+    subject.editProject(mockPayload);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.editProject(<any>{ name: 'New Project' }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.editProject(mockPayload));
   });
 
   it('deleteProject should dispatch a deleteProject action', () => {
@@ -93,6 +97,26 @@ describe('ProjectsFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.selectProject('123456'));
   });
 
+  it('loadUsersForProject should dispatch a loadUsersForProject action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(ProjectsFacade);
+
+    subject.loadUsersForProject("123456");
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadUsersForProject({projectId: "123456"}));
+  });
+
+  it('clearSelectedProjectUsers should dispatch a clearSelectedProjectUsers action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(ProjectsFacade);
+
+    subject.clearSelectedProjectUsers();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.clearSelectedProjectUsers());
+  });
+
   describe('ProjectsFacade Observables', () => {
     it('selectProject$ should return the selected projected', () => {
       const expectedProject = { id: 'expectedProject', rootId: 'expectedProjectRoot', name: 'expectedProjectName' };
@@ -109,4 +133,5 @@ describe('ProjectsFacade', () => {
       expect(emits[0]).toEqual(expectedProject);
     });
   });
+
 });

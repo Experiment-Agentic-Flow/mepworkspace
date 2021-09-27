@@ -25,7 +25,6 @@ import { TakeoffItemBasicDetailComponent } from './components/takeoff-item-basic
     CommonModule,
     DxDataGridModule,
     DxToolbarModule,
-    DxDataGridModule,
     DxNumberBoxModule,
     RouterModule,
     TranslocoModule,

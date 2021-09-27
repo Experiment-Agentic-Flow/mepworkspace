@@ -231,4 +231,7 @@ export const environment: IEnvironment = {
     return "https://dev-services.trimbleplatform.ninja/wbsreferencedata"
     //return "http://localhost:50291/wbsreferencedata";
   },
+  get distributorManagementURI() {
+    return 'http://dev-topaz.mepdevelopment.net/distributors';
+  },
 };
