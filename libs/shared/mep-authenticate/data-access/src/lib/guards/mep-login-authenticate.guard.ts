@@ -22,7 +22,6 @@ export class MepLoginAuthenticateGuard implements CanActivate {
     const productId = this.mepCredentialService.productId;
 
     const { code, accesstoken: accessToken } = route.queryParams;
-
     if (accessToken) {
       this.mepAuthenticateFacade.authorize(accessToken);
     } else if (code === undefined) {

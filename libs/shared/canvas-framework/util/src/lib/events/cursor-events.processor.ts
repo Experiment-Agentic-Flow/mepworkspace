@@ -98,7 +98,11 @@ export class CursorEventsProcessor {
    * @returns last coords of mouse over canvas if available, otherwise coords of visual canvas center
    */
   getLastCanvasPointer() {
-    if (this.lastCanvasMouseEvent) {
+    const fabricPointer = ActiveCanvas.canvas.getPointer(window.event);
+
+    if (fabricPointer && !isNaN(fabricPointer.x) && !isNaN(fabricPointer.y)) {
+      return fabricPointer;
+    } else if (this.lastCanvasMouseEvent) {
       return ActiveCanvas.canvas.getPointer(this.lastCanvasMouseEvent);
     } else {
       return ActiveCanvas.canvas.getVpCenter();
