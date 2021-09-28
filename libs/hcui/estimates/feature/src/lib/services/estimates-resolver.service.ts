@@ -6,7 +6,9 @@ import { filter, switchMapTo, tap, switchMap, take } from 'rxjs/operators';
 import { Actions, ofType } from '@ngrx/effects';
 import { StateService } from '../application-services/state.service';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class EstimatesResolverService implements Resolve<boolean> {
   isNewEstimatesFeatureEnabled: boolean;
 

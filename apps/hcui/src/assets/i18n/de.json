@@ -153,6 +153,7 @@
     "addPeopleByEmail": "Personen nach E-Mail-Adresse hinzufügen",
     "invalidEmailValidationError": "Eine oder mehrere E-Mail-Adressen sind ungültig",
     "failedToInvitePeopleToProject": "Fehler beim Einladen von Personen zum Projekt: ",
+    "estimatesWithoutProject": "Offerten ohne Projekt",
     "failedToRemovePeopleFromProject": "Fehler beim Entfernen von Personen aus dem Projekt: "
   },
   "menu": {
@@ -1383,17 +1384,19 @@
     "addTag": "Kennzeichen hinzufügen",
     "deleteTag": "Kennzeichen löschen",
     "tagName": "Kennzeichnen-Name",
+    "treeNames": {
+      "Work Breakdown": "Gliederung",
+      "WorkBreakdown2": "System",
+      "WorkBreakdown3": "Phase",
+      "WorkBreakdown4": "Bereich"
+    },
     "workBreakdownSelection": {
       "workBreakdownSection": "Gliederung",
       "workBreakdownPlaceholder": "Filtern oder neue Kennzeichnung hinzufügen",
       "selectPlaceholder": "Wählen Sie ein Kennzeichen aus",
       "manageWorkBreakdownOption": "Gliederungen verwalten",
       "manageWbsExtendedOption": "Kennzeichen hinzufügen oder löschen",
-      "workBreakdownPlaceholderEditMode": "Wählen...",
-      "Work Breakdown": "Gliederung",
-      "WorkBreakdown2": "System",
-      "WorkBreakdown3": "Phase",
-      "WorkBreakdown4": "Bereich"
+      "workBreakdownPlaceholderEditMode": "Wählen..."
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Kunden-Arbeitsaufschlüsselungsarchiv konnte nicht erstellt werden",
