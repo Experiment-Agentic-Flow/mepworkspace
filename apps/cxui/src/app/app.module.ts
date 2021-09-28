@@ -38,7 +38,6 @@ import { LoggerModule } from '@hcworkspace/logger';
     StoreModule.forRoot({}, {}),
     EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
-    // initilize DevTools -> Redux
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     SharedMepLicenseV3FeatureModule,
     SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),

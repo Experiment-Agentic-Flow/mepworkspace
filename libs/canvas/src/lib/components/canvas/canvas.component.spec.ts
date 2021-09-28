@@ -773,7 +773,7 @@ describe('CanvasComponent', () => {
 
     component.callbackDelegate(callback);
 
-    expect(annotationClipboardStub.copy).toHaveBeenCalledWith(MEPCanvasStub);
+    expect(annotationClipboardStub.copy).toHaveBeenCalledWith();
     expect(annotationClipboardStub.paste).not.toHaveBeenCalled();
   });
 
@@ -786,7 +786,7 @@ describe('CanvasComponent', () => {
 
     component.callbackDelegate(callback);
 
-    expect(annotationClipboardStub.paste).toHaveBeenCalledWith(MEPCanvasStub);
+    expect(annotationClipboardStub.paste).toHaveBeenCalledWith();
     expect(annotationClipboardStub.copy).not.toHaveBeenCalled();
   });
 

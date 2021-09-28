@@ -17,6 +17,7 @@ import { DrawingSelectComponent } from './components/drawing-select/drawing-sele
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
+import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }
@@ -49,7 +50,8 @@ export const drawingRoutes: Route[] = [
   declarations: [
     DrawingComponent,
     DrawingSelectComponent,
-    ManageDrawingsComponent
+    ManageDrawingsComponent,
+    TakeoffOptionsComponent
   ],
   exports: [
     DrawingSelectComponent,

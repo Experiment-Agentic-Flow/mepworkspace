@@ -99,7 +99,7 @@ describe('DrawingComponent', () => {
       enableReordering: of(true),
       userId$: of("dummyUserId"),
       featureServerlessConversion$: of(false),
-      enableNewDrawingList: of(true),
+      enableNewDrawingList$: of(false),
       featureNewApplicationNavigation$: EMPTY
     };
 
@@ -302,7 +302,7 @@ describe('DrawingComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.accessToken$ = of('-accessToken-');
       stateService.featureServerlessConversion$ = of(true);
-      stateService.enableNewDrawingList$ = of(true);
+      stateService.enableNewDrawingList$ = of(false);
 
       const testfixture = TestBed.createComponent(DrawingComponent);
       testfixture.detectChanges();
@@ -322,7 +322,6 @@ describe('DrawingComponent', () => {
       drawingsFacade.convertingDrawings$ = <any>of([{ id: 'drawing-id-2', isDigitalDrawing: true }]);
 
       const testfixture = TestBed.createComponent(DrawingComponent);
-      testfixture.componentInstance.drawingFeatureSwitch = false;
       testfixture.detectChanges();
       const listComponentStub = testfixture.debugElement
         .queryAll(By.directive(DrawingListStubComponent))
@@ -342,7 +341,6 @@ describe('DrawingComponent', () => {
       stateService.featureServerlessConversion$ = of(false);
 
       const testfixture = TestBed.createComponent(DrawingComponent);
-      testfixture.componentInstance.drawingFeatureSwitch = false;
       testfixture.detectChanges();
       const uploadComponentStub = testfixture.debugElement
         .queryAll(By.directive(FileUploadStubComponent))
@@ -389,7 +387,6 @@ describe('DrawingComponent', () => {
       const testfixture = TestBed.createComponent(DrawingComponent);
       testfixture.detectChanges();
 
-      testfixture.componentInstance.drawingFeatureSwitch = false;
       testfixture.detectChanges();
       const uploadComponentStub = testfixture.debugElement
         .queryAll(By.directive(FileUploadStubComponent))
@@ -405,7 +402,6 @@ describe('DrawingComponent', () => {
 
       const testfixture = TestBed.createComponent(DrawingComponent);
       testfixture.detectChanges();
-      testfixture.componentInstance.drawingFeatureSwitch = false;
 
       const busyStub: NgBusyStubDirective = testfixture.debugElement
         .queryAll(By.directive(NgBusyStubDirective))
@@ -419,7 +415,6 @@ describe('DrawingComponent', () => {
       drawingsFacade.loaded$ = of(true);
       const testfixture = TestBed.createComponent(DrawingComponent);
       testfixture.detectChanges(); // Activates subscriptions.
-      testfixture.componentInstance.drawingFeatureSwitch = false;
       const busyStub: NgBusyStubDirective = testfixture.debugElement
         .queryAll(By.directive(NgBusyStubDirective))
         .map(e => e.injector.get(NgBusyStubDirective))[0];
@@ -431,7 +426,6 @@ describe('DrawingComponent', () => {
       const fixture = TestBed.createComponent(DrawingComponent);
       fixture.detectChanges();
       fixture.componentInstance.showContinueWithoutDrawings$ = of(true);
-      fixture.componentInstance.drawingFeatureSwitch = false;
       fixture.detectChanges();
       const nodrawings = fixture.debugElement.query(By.css('#no-drawings-card'));
       expect(nodrawings).not.toBeNull();
@@ -592,18 +586,6 @@ describe('DrawingComponent', () => {
       fixture.componentInstance.oncancelDrawingListPanel();
       expect(fixture.componentInstance.oncancelDrawingListPanel).toBeTruthy();
     });
-  });
-
-  it('should call onSwitchDrawingPage', () => {
-    const fixture = TestBed.createComponent(DrawingComponent);
-    const component = fixture.componentInstance;
-
-    const event = <any>{
-      value: true
-    };
-    component.onSwitchDrawingPage(event);
-    fixture.detectChanges();
-    expect(fixture.componentInstance.drawingFeatureSwitch).toBeTruthy();
   });
 
 });

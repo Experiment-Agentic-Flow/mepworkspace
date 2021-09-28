@@ -7,6 +7,7 @@ import {
   defaultDeleteToolbarItem,
   defaultDuplicateToolbarItem,
   defaultEditToolbarItem,
+  defaultLinkToolbarItem,
   defaultPrimaryButtonToolbarItem,
   defaultSecondaryButtonToolbarItem,
 } from './toolbar-item';
@@ -78,5 +79,11 @@ describe('MEPToolbarItem', () => {
     const item = defaultAttachmentsToolbarItem;
 
     expect(item.template).toEqual('attachmentsAction');
+  });
+
+  it('should provide default configuration for link toolbar item', () => {
+    const item = defaultLinkToolbarItem;
+
+    expect(item.template).toEqual('linkAction');
   });
 });

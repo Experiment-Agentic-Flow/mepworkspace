@@ -8,8 +8,6 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 })
 export class AppComponent {
   title = 'ConstructionXchange';
-  //coreFeature = 'FEA-MEP-CORE';
-  //licenseType = LicenseType.EmsNamed
 
   constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {
   }
