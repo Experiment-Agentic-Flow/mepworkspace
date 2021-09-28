@@ -15,7 +15,7 @@
     padding-right: 0;
   }
   .sidebar-collapsed ::ng-deep .menu-icon-children {
-    padding-left: 14px;
+    padding-left: 16px;
   }
   .sidebar-collapsed ::ng-deep .menu-item-content {
     padding-left: 0px;
@@ -69,11 +69,11 @@
   }
   .sidebar-collapsed ::ng-deep #left-sidebar {
     ::ng-deep .menu-toggle-arrow {
-      margin: 13px 0 0 0;
+      margin: -28px 0 0 0;
     }
   }
   .sidebar-collapsed ::ng-deep .menu-active .menu-icon-children {
-    padding-left: 11px;
+    padding-left: 16px;
   }
 }
 

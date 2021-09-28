@@ -43,6 +43,9 @@ import {
   GetDrawingsWithAnnotationsError,
   DeleteDrawings,
   DeleteDrawingsError,
+  EditDrawingScaleSuccess,
+  EditDrawingRotationSuccess,
+  EditDrawingOrderSuccess,
   EditMultipleDrawingsScale,
   EditMultipleDrawingsScaleSuccess,
   EditMultipleDrawingsScaleError
@@ -478,7 +481,7 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(subject.editDrawingOrder$).toBeObservable(hot('-'));
+      expect(subject.editDrawingOrder$).toBeObservable(hot('a', { a: new EditDrawingOrderSuccess() }));
       expect(updateSpy).toHaveBeenCalledWith('drawing-a', 2);
     });
 
@@ -512,7 +515,7 @@ describe('DrawingsEffects', () => {
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingScale').and.returnValue(cold('a|', {}));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(subject.editDrawingScale$).toBeObservable(hot('-'));
+      expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleSuccess() }));
       expect(updateSpy).toHaveBeenCalledWith('drawing-a', '2');
     });
 
@@ -535,7 +538,7 @@ describe('DrawingsEffects', () => {
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingFullScale').and.returnValue(cold('a|', {}));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(subject.editDrawingScale$).toBeObservable(hot('-'));
+      expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleSuccess() }));
       expect(updateSpy).toHaveBeenCalledWith('drawing-a', scaleInfo);
     });
 
@@ -600,7 +603,7 @@ describe('DrawingsEffects', () => {
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingRotation').and.returnValue(cold('a|', {}));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(subject.editDrawingRotation$).toBeObservable(hot('-'));
+      expect(subject.editDrawingRotation$).toBeObservable(hot('a', { a: new EditDrawingRotationSuccess() }));
       expect(updateSpy).toHaveBeenCalledWith('drawing-a', 2);
     });
 
