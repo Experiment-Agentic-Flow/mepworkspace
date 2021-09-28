@@ -5,6 +5,7 @@ import { ToolbarTemplatesComponent } from './components/mep-toolbar/templates/to
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxToolbarModule, DxTooltipModule } from 'devextreme-angular';
+import {RouterModule} from '@angular/router'
 
 @NgModule({
   imports: [
@@ -13,6 +14,7 @@ import { DxToolbarModule, DxTooltipModule } from 'devextreme-angular';
     DxTooltipModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
+    RouterModule
   ],
   declarations:[
     MepToolbarComponent,

@@ -61,25 +61,32 @@ describe('WbsSelectionGridColumnDefinition', () => {
   });
 
   describe('getTreeName', () => {
-    it('getTreeName should return the tree name for the given treeId', () => {
-      const workBreakdownTree: WorkBreakdownTree = {
-        id: 'treeId',
-        name: 'treeName',
-        color: 'red',
-      };
+    [
+      { name: 'Work Breakdown', translateValue: 'Work Breakdown' },
+      { name: 'WorkBreakdown2', translateValue: 'System' },
+      { name: 'WorkBreakdown3', translateValue: 'Phase' },
+      { name: 'WorkBreakdown4', translateValue: 'Area' },
+    ].forEach((testCase) => {
+      it(`getTreeName should return the tree name for the given treeId is called for ${testCase.name}`, () => {
+        const workBreakdownTree: WorkBreakdownTree = {
+          id: 'treeId',
+          name: testCase.name,
+          color: 'red',
+        };
 
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = <T>() => {
-        return <any>'caption';
-      };
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate')
+           .withArgs('workBreakdownStructure.treeNames.' + testCase.name)
+           .and.returnValue(testCase.translateValue);
 
-      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of([workBreakdownTree]));
+        const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+        spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of([workBreakdownTree]));
 
-      const definitions = TestBed.inject(WbsSelectionGridColumnDefinition);
-      const result = definitions.getTreeName({ treeId: 'treeId' });
+        const definitions = TestBed.inject(WbsSelectionGridColumnDefinition);
+        const result = definitions.getTreeName({ treeId: 'treeId' });
 
-      expect(result).toEqual('caption');
+        expect(result).toEqual(testCase.translateValue);
+      });
     });
 
     it('should return default text when getTreeName is called with an non-existent treeId', () => {

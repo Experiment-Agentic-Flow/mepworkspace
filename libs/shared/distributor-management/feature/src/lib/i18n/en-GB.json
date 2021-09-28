@@ -1,10 +1,15 @@
 {
-  "distributorsGrid" : {
+  "myDistributors": "My Distributors",
+  "addDistributor": "Add Distributor",
+  "distributorsGrid": {
     "distributorId": "Distributor ID",
     "distributorName": "Distributor Name",
     "distributorAddress": "Distributor Address",
     "statusChangeDate": "Status Change Date",
     "status": "Status"
+  },
+  "addDistributors": {
+    "searchCriteria": "Search Criteria"
   },
   "noDistributorConnections": {
     "title": "Let's get started!",
