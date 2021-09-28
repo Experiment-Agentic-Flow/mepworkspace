@@ -12,7 +12,7 @@ export class CompanySettings {
 export type Region = 'UK' | 'US' | 'CA' | 'CH';
 export type RegionLanguage = 'DECH' | 'FRCH';
 export type RegionRecord = Record<Region, string>;
-export type MeasurementUnits = 'US customary units (feet, inches)' | 'Metric (centimeters, meters)';
+export type MeasurementUnits = 'UsScale' | 'MetricScale';
 
 export class RegionalSettings {}
 export class EstimationSettings {
