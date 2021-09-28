@@ -349,6 +349,11 @@ describe('SummaryGridColumnDefinition', () => {
           name: 'WorkBreakdown4',
         },
       ];
+      const translocoService: TranslocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').withArgs('workBreakdownStructure.treeNames.WorkBreakdown2').and.returnValue('System')
+      .withArgs('workBreakdownStructure.treeNames.WorkBreakdown3').and.returnValue('Phase')
+      .withArgs('workBreakdownStructure.treeNames.WorkBreakdown4').and.returnValue('Area');
+
       stateService.estimateWbsReferenceTrees$ = of(wbsTreeList);
 
       const definitions = TestBed.inject(SummaryGridColumnDefinition);
@@ -356,11 +361,11 @@ describe('SummaryGridColumnDefinition', () => {
       expect(definitions.workBreakdownExtendedColumns).toBeDefined();
       expect(definitions.workBreakdownExtendedColumns.length).toEqual(wbsTreeList.length);
       expect(definitions.workBreakdownExtendedColumns[0].dataField).toEqual('workBreakdown2');
-      expect(definitions.workBreakdownExtendedColumns[0].caption).toEqual(wbsTreeList[0].name);
+      expect(definitions.workBreakdownExtendedColumns[0].caption).toEqual('System');
       expect(definitions.workBreakdownExtendedColumns[1].dataField).toEqual('workBreakdown3');
-      expect(definitions.workBreakdownExtendedColumns[1].caption).toEqual(wbsTreeList[1].name);
+      expect(definitions.workBreakdownExtendedColumns[1].caption).toEqual('Phase');
       expect(definitions.workBreakdownExtendedColumns[2].dataField).toEqual('workBreakdown4');
-      expect(definitions.workBreakdownExtendedColumns[2].caption).toEqual(wbsTreeList[2].name);
+      expect(definitions.workBreakdownExtendedColumns[2].caption).toEqual('Area');
     });
 
     it('workBreakdownExtendedColumns should be empty when estimateWbsReferenceTrees$ is empty', () => {
