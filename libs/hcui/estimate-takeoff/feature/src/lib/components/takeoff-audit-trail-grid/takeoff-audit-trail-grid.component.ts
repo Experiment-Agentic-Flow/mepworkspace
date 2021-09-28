@@ -220,7 +220,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     });
     this.stateService.estimateWbsReferenceTrees$.pipe(takeWhile(() => this.isAlive)).subscribe((estimateTrees) => {
       estimateTrees.forEach((tree) => {
-        const categoryNodes = this.wbsNodes.filter((node) => node.treeId === tree.id) ?? [];
+        const categoryNodes = this.wbsNodes.filter((node) => node.treeId === tree.id);
         this.wbsTreeActiveNodesDictionary[tree.name] = categoryNodes;
       });
     });

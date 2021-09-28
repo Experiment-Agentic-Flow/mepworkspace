@@ -293,8 +293,14 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       expect(definitions.workBreakdownExtendedColumns.length).toEqual(wbsTreeList.length);
       expect(definitions.workBreakdownExtendedColumns[0].dataField).toEqual('workBreakdown2');
       expect(definitions.workBreakdownExtendedColumns[0].caption).toEqual(wbsTreeList[0].name);
+      expect(definitions.workBreakdownExtendedColumns[0].customCellTemplate.templateName).toEqual('wbsExtendedCellTemplate');
+      expect(definitions.workBreakdownExtendedColumns[0].customEditCellTemplate.templateName).toEqual('wbsExtendedEditCellTemplate');
+      expect(definitions.workBreakdownExtendedColumns[0].allowEditing).toEqual(true);
       expect(definitions.workBreakdownExtendedColumns[1].dataField).toEqual('workBreakdown3');
       expect(definitions.workBreakdownExtendedColumns[1].caption).toEqual(wbsTreeList[1].name);
+      expect(definitions.workBreakdownExtendedColumns[1].customCellTemplate.templateName).toEqual('wbsExtendedCellTemplate');
+      expect(definitions.workBreakdownExtendedColumns[1].customEditCellTemplate.templateName).toEqual('wbsExtendedEditCellTemplate');
+      expect(definitions.workBreakdownExtendedColumns[1].allowEditing).toEqual(true);
     });
 
     it('workBreakdownExtendedColumns should be empty when estimateWbsReferenceTrees$ is empty', () => {
@@ -342,4 +348,16 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
     expect(definitions.isAlive).toBeFalsy();
   });  
+
+  it('formatWbsField should return workBreakdown1 if the default tree name is Work Breakdown', () => {
+    const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+    const result = definitions.formatWbsField("Work Breakdown");
+    expect(result).toEqual('workBreakdown1');
+  }); 
+
+  it('formatWbsField should return workBreakdown[x] with lowercase first letter if the default tree name is not Work Breakdown', () => {
+    const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+    const result = definitions.formatWbsField("WorkBreakdown2");
+    expect(result).toEqual('workBreakdown2');
+  });
 });
