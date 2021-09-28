@@ -443,6 +443,15 @@
       "tags": [],
       "implicitDependencies": ["cxui"]
     },
+    "shared-mep-license-v3-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-mep-license-v3-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-mep-license-v3-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
     "shared-distributor-management-data-access": {
       "tags": ["scope:shared", "type:data-access"]
     },

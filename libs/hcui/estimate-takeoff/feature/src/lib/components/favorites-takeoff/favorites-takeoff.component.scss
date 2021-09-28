@@ -1,9 +1,5 @@
 @import 'theme.scss';
 
-.favorites-takeoff-container {
-  height: calc(100vh - 96px);
-}
-
 #favoritesTakeoffContainer ::ng-deep {
   #header-container {
     border-left: 1px solid $col_gray_2;

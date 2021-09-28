@@ -18,11 +18,12 @@ export class AnnotationClipboard {
   constructor(
     private clipboardRulesService: ClipboardRulesService,
     private annotationObjectStyler: AnnotationObjectStyler,
-    private cursorEventsProcessor: CursorEventsProcessor
+    private cursorEventsProcessor: CursorEventsProcessor,
+    private canvasManager: CanvasManager
   ) {}
 
-  copy(canvasManager: CanvasManager) {
-    let activeObject = canvasManager.getActiveCanvas().getActiveObject();
+  copy() {
+    let activeObject = this.canvasManager.getActiveCanvas().getActiveObject();
 
     if (!activeObject) {
       return;
@@ -43,16 +44,36 @@ export class AnnotationClipboard {
     });
   }
 
-  paste(canvasManager: CanvasManager) {
+  canCopy(activeObject: any) {
+    if (!activeObject) {
+      return false;
+    }
+
+    if (!this.clipboardRulesService.groupTypeAllowsCopy(activeObject).passed) {
+      return false;
+    }
+
+    if (!this.clipboardRulesService.objectsAllowCopy(activeObject).passed) {
+      return false;
+    }
+
+    return true;
+  }
+
+  canPaste() {
+    return Boolean(this._clipboard);
+  }
+
+  paste() {
     if (!this._clipboard) {
       return;
     }
 
-    if (!this.clipboardRulesService.isValidScale(canvasManager.getActiveDrawingScale()).warn()) {
+    if (!this.clipboardRulesService.isValidScale(this.canvasManager.getActiveDrawingScale()).warn()) {
       return;
     }
 
-    const canvas = canvasManager.getActiveCanvas();
+    const canvas = this.canvasManager.getActiveCanvas();
 
     // clone again, so you can do multiple copies
     this._clipboard.clone((clonedObj) => {
@@ -63,7 +84,7 @@ export class AnnotationClipboard {
       }
       if (
         !this.clipboardRulesService
-          .scaleAllowsObjectsPasted(canvasManager.getActiveDrawingScale(), clonedObjects)
+          .scaleAllowsObjectsPasted(this.canvasManager.getActiveDrawingScale(), clonedObjects)
           .warn()
       ) {
         return;
@@ -124,7 +145,7 @@ export class AnnotationClipboard {
       this.updateValuesOnClonedObjects(clonedObjects);
 
       // e.g. adder/elevation decorations are not cloned
-      canvasManager.bindObjectDecorations(clonedObjects);
+      this.canvasManager.bindObjectDecorations(clonedObjects);
 
       canvas.setActiveObject(target);
 
@@ -134,7 +155,7 @@ export class AnnotationClipboard {
 
       canvas.requestRenderAll();
 
-      canvasManager.saveObjects(clonedObjects, { isNew: true });
+      this.canvasManager.saveObjects(clonedObjects, { isNew: true });
     });
   }
 
