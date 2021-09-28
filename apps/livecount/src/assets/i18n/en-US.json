@@ -343,7 +343,10 @@
       "lock": "Lock",
       "unlock": "Unlock",
       "addToRun": "Add to Run",
-      "undoInRun": "Undo"
+      "undoInRun": "Undo",
+      "deleteAnnotation": "Delete",
+      "copy": "Copy",
+      "paste": "Paste"
     },
     "upload": "Upload",
     "deleteTakeoff": {

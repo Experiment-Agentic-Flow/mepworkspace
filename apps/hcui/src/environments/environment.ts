@@ -59,7 +59,10 @@ export const environment: IEnvironment = {
     polygonWorkspaceTool: false,
     manualCountTool: false,
     lengthTool: false,
-    styles: false
+    styles: false,
+    annotationProperties: false,
+    drawingExport: false,
+    layers: false
   },
 
   get ampURI() {
@@ -230,5 +233,8 @@ export const environment: IEnvironment = {
   get wbsReferenceDataURI() {
     return "https://dev-services.trimbleplatform.ninja/wbsreferencedata"
     //return "http://localhost:50291/wbsreferencedata";
+  },
+  get distributorManagementURI() {
+    return 'http://dev-topaz.mepdevelopment.net/distributors';
   },
 };

@@ -1,19 +1,58 @@
 import { TranslocoRootModule } from './transloco-root.module';
+import { loggerConfig } from './module-configs/logger.config';
+import { AppRoutingModule } from './app-routing.module';
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { CommonModule } from '@angular/common';
+import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { HttpInterceptService } from './services/httpintercept.service';
+
+import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
+import { mepLicenseConfig } from './module-configs/mep-license.config';
+
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
-import { RouterModule } from '@angular/router';
-import { HttpClientModule } from '@angular/common/http';
+
+import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
+
 import { AppComponent } from './app.component';
+import { RouterModule } from '@angular/router';
+import * as env from '../environments/environment';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import { DataPersistence } from '@nrwl/angular';
+import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { LoggerModule } from '@hcworkspace/logger';
 
 @NgModule({
   declarations: [AppComponent],
   imports: [
     BrowserModule,
-    RouterModule.forRoot([], { initialNavigation: 'enabled' }),
+    CommonModule,
     HttpClientModule,
+    AppRoutingModule,
+    RouterModule.forRoot([]),
+    StoreModule.forRoot({}, {}),
+    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects]),
+    SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
+    !env.environment.production ? StoreDevtoolsModule.instrument() : [],
+    SharedMepLicenseV3FeatureModule,
+    SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
+    TranslocoModule,
+    TranslocoLocaleModule.init(),
+    LoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
   ],
-  providers: [],
+  providers: [
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: HttpInterceptService,
+      multi: true,
+    },
+  ],
   bootstrap: [AppComponent],
 })
 export class AppModule {}

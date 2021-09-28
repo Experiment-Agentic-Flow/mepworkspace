@@ -2,11 +2,11 @@ import { Product, LocalesRecord } from '@hcworkspace/data-models/estimate-models
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  applicationId: "mep",
+  applicationId: 'mep',
   production: true,
   type: 'prod',
   showToasts: true,
-  tpassUrl: "https://id.trimble.com/oauth/authorize?scope=openid%20mep_hcui_prod_eu&response_type=code&redirect_uri=",
+  tpassUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_hcui_prod_eu&response_type=code&redirect_uri=',
   redirectUrl: 'https://estimationmep-eu.trimble.com/login',
   clientIdQ: '&client_id=',
   consumerKey: '629ceee9-0906-4c02-a148-9753602f7a26',
@@ -41,28 +41,31 @@ export const environment: IEnvironment = {
     polygonWorkspaceTool: false,
     manualCountTool: false,
     lengthTool: false,
-    styles: false
+    styles: false,
+    annotationProperties: false,
+    drawingExport: false,
+    layers: false
   },
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
   annotationsURI: 'https://euservices.trimbleplatform.com/annotations',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
-  authorizationURI: "https://services.trimbleplatform.com/authorizations",
-  azureSignalRConnectionInfoURI: "", // no prod-eu url yet
+  authorizationURI: 'https://services.trimbleplatform.com/authorizations',
+  azureSignalRConnectionInfoURI: '', // no prod-eu url yet
   closeoutURI: 'https://euservices.trimbleplatform.com/closeouts',
   connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
   contactsURI: 'https://euservices.trimbleplatform.com/contacts/contact',
-  drawingConvertServerlessURI: "", // no prod-eu url yet
+  drawingConvertServerlessURI: '', // no prod-eu url yet
   drawingConvertURI: 'https://euservices.trimbleplatform.com/conversions',
   drawingScalesURI: 'https://euservices.trimbleplatform.com/canvasutilities',
   drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
   estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata/estimate',
   estimateLineItemURI: 'https://euservices.trimbleplatform.com/estimatelineitem',
   estimateURI: 'https://euservices.trimbleplatform.com/estimates/estimate',
-  favoriteURI: "https://euservices.trimbleplatform.com/inventories/favorite",
+  favoriteURI: 'https://euservices.trimbleplatform.com/inventories/favorite',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   ipServiceURI: 'https://api.ipify.org?format=json',
   itemManagerFolderURI: 'https://euservices.trimbleplatform.com/inventories/folder',
@@ -92,4 +95,5 @@ export const environment: IEnvironment = {
   trimbleEcom:
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com',
   wbsReferenceDataURI: 'https://euservices.trimbleplatform.com/wbsreferencedata',
+  distributorManagementURI: 'http://dev-topaz.mepdevelopment.net/distributors',
 };

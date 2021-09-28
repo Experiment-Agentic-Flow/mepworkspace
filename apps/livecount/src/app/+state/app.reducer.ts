@@ -13,6 +13,7 @@ import { ANNOTATIONS_FEATURE_KEY } from '@hcworkspace/shared/annotations/data-ac
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/symbol-points/data-access'
 import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/user-settings/data-access';
+import { STYLES_FEATURE_KEY} from '@hcworkspace/shared/styles/data-access';
 
 export interface AppState { }
 
@@ -40,7 +41,8 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       ANNOTATIONS_FEATURE_KEY,
       SCALES_FEATURE_KEY,
       SYMBOL_POINTS_FEATURE_KEY,
-      USER_SETTINGS_FEATURE_KEY
+      USER_SETTINGS_FEATURE_KEY,
+      STYLES_FEATURE_KEY
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

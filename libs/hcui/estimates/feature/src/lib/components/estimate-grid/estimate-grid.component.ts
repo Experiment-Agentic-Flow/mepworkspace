@@ -18,6 +18,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { StateService } from '../../application-services/state.service';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { NO_PROJECT } from '../../models/estimate-constants';
 
 @Component({
   selector: 'mep-estimate-grid',
@@ -37,6 +38,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   projectId: string;
   isProjectsFeatureEnabled = false;
   private selectedRows = new BehaviorSubject<EstimateViewModel[]>([]);
+  hideCreateEstimateButton$ = new BehaviorSubject(false);
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
@@ -68,7 +70,14 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         this.projectId = projectId;
         if (loaded) {
           if (this.isProjectsFeatureEnabled && this.projectId) {
-            allEstimates = allEstimates.filter((e) => e.projectId === this.projectId);
+            if (this.projectId === NO_PROJECT){
+              allEstimates = allEstimates.filter((e) => !e.projectId);
+              this.hideCreateEstimateButton$.next(true);
+            }
+            else{
+              allEstimates = allEstimates.filter((e) => e.projectId === this.projectId);
+              this.hideCreateEstimateButton$.next(false);
+            }
           }
 
           this.hasEstimates = allEstimates.length !== 0 ? true : false;
@@ -151,7 +160,9 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       },
       {
         ...defaultCreateToolbarItem,
+        hideItem$: this.hideCreateEstimateButton$,
         disableItem$: of(false),
+        id: 'createEstimate',
         text: this.translocoService.translate('estimates.createEstimate'),
         itemClicked: (action: MEPToolbarItem) => {
           this.createEstimate();
@@ -195,6 +206,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.toolbarItems = [
       createToolbarItem({
         ...defaultCreateToolbarItem,
+        id: 'createEstimate',
         disableItem$: of(false),
         text: this.translocoService.translate('estimates.createEstimate'),
       }),

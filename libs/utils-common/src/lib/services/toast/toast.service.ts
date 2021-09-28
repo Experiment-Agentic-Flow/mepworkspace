@@ -7,13 +7,29 @@ import notify from 'devextreme/ui/notify';
 })
 export class ToastService {
 
-  messageOptions ={
+  messageOptions = {
     message: '',
     type: '',
     displayTime: 2000,
-    elementAttr: {id: ''}
-}
+    elementAttr: {id: ''},
+    messageArray: null, 
+  }
+
   constructor() { }
+
+  // Create a multi-line toast message using an array of strings
+  multiLineToastTemplate = (): HTMLDivElement => {
+    const msgDiv = document.createElement('div');
+    this.messageOptions.messageArray.forEach((msgLine, i) => {
+      if (i > 0) {
+        msgDiv.appendChild(document.createElement('br'));
+      }
+      const msgSpan = document.createElement('span');
+      msgSpan.innerHTML = msgLine;
+      msgDiv.appendChild(msgSpan);
+    });
+    return msgDiv;
+  }
 
   createToast(msg: string, type: string) {
     switch (type) {
@@ -47,8 +63,15 @@ export class ToastService {
     console.log(msg);
   }
 
-  error(msg: string, id: string = 'toastInfo', duration: number = 2000) {
-    this.messageOptions.message = msg;
+  error(msg: string, id: string = 'toastError', duration: number = 2000, msgArray: string[] = null) {
+    if (!!msgArray) {
+      this.messageOptions.message = '';
+      this.messageOptions.messageArray = msgArray;
+      this.messageOptions['contentTemplate'] = this.multiLineToastTemplate;
+    }
+    else {
+      this.messageOptions.message = msg;
+    }
     this.messageOptions.type = 'error';
     this.messageOptions.elementAttr.id = id;
     this.messageOptions.displayTime = duration;

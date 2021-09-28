@@ -1,4 +1,6 @@
 import { Injectable } from '@angular/core';
+import { NO_PROJECT } from '@hcworkspace/hcui/estimates/feature';
+import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -11,14 +13,14 @@ import { MenuOptions } from './menu-options';
 })
 export class MenuProjectsConfig {
   menuOptions$: Observable<MenuOptions>;
-  constructor(private menuDefinition: MenuDefinition, private licenseFacade: LicenseFacade) {
+  constructor(private menuDefinition: MenuDefinition, private licenseFacade: LicenseFacade,  private projectsFacade: ProjectsFacade) {
     this.getMenuItems();
   }
 
   private getMenuItems() {
-    const attachmentsLink$ = this.licenseFacade.featureProjectAttachments$.pipe(
-      map((featureProjectAttachments) => {
-        return featureProjectAttachments ? [this.menuDefinition.attachments()] : [];
+    const attachmentsLink$ = combineLatest([this.licenseFacade.featureProjectAttachments$, this.projectsFacade.selectedProjectId$]).pipe(
+      map(([featureProjectAttachments, selectedProjectId]) => {
+        return featureProjectAttachments && !(selectedProjectId === NO_PROJECT) ? [this.menuDefinition.attachments()] : [];
       })
     );
 

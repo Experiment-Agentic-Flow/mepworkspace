@@ -1,6 +1,6 @@
 <header *transloco="let t; read: 'settingsMenu'">
   <div id="topNavigation" class="row nav fixed-top p-2">
-    <div class="col-10">
+    <div id="leftSideTopNavigation" class="col-10">
       <img
         *ngIf="!currentTopBarElements.isMenuIconAndEstimateNameHidden"
         id="topNavigationHamburger"
@@ -19,7 +19,7 @@
       /></a>
       <ng-container *ngIf="!currentTopBarElements.isMenuIconAndEstimateNameHidden">
         <div *ngIf="title" id="verticalLine"></div>
-        <span id="title">{{ title }}</span>
+        <div class="title text-truncate">{{ title }}</div>
       </ng-container>
 
       <dx-tooltip target="#topNavigationHamburger" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
