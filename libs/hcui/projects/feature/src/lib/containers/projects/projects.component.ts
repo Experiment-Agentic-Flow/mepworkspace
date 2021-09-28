@@ -36,10 +36,10 @@ export class ProjectsComponent implements OnInit {
   selectedProject: ProjectModel;
   toolbarItems = [];
   toolbarItemDisabled$ = new BehaviorSubject(true);
-  projectIdDeleting = null
-  hasEstimatesWithoutProjects = false;
+  projectIdDeleting = null;  
   currentUserId: string;
   initialLoadDone = false;
+  hideEstimatesWithoutAProjectLink$ = new BehaviorSubject(false);
 
   constructor(
     private translocoService: TranslocoService,
@@ -61,7 +61,7 @@ export class ProjectsComponent implements OnInit {
     combineLatest([this.projectsFacade.allUserProjects$, this.stateService.hasEstimatesWithoutAProject$]).pipe(
       takeUntil(this.unsubscribe))
       .subscribe(([projects,hasEstimatesWithoutAProject]) => {
-        this.hasEstimatesWithoutProjects = hasEstimatesWithoutAProject;
+        this.hideEstimatesWithoutAProjectLink$.next(!hasEstimatesWithoutAProject);
         this.configureGridOptions();
         this.gridOptions.dataSource = projects;
         this.hasProjects = projects?.length > 0;
@@ -140,8 +140,7 @@ export class ProjectsComponent implements OnInit {
         id: 'estimatesWithoutProjectsLink',
         url: '/estimates/noproject',
         location: 'after',
-        visible: this.hasEstimatesWithoutProjects,
-        disabled: !this.hasEstimatesWithoutProjects
+        hideItem$: this.hideEstimatesWithoutAProjectLink$
       },
       {
         ...defaultDeleteToolbarItem,
@@ -207,14 +206,22 @@ export class ProjectsComponent implements OnInit {
 
   setToolbarItems() {
     this.toolbarItems = [
-      createToolbarItem({
+      {
+        ...defaultLinkToolbarItem,
+        text: this.translocoService.translate('projects.estimatesWithoutProject'),
+        id: 'estimatesWithoutProjectsLink',
+        url: '/estimates/noproject',
+        location: 'after',
+        hideItem$: this.hideEstimatesWithoutAProjectLink$
+      },
+      {
         ...defaultCreateToolbarItem,
         text: this.getCreateText(),
         id: 'createButton',
         itemClicked: (e) => {
           this.createProject();
         },
-      }),
+      }
     ] as MEPToolbarItem[];
   }
 
