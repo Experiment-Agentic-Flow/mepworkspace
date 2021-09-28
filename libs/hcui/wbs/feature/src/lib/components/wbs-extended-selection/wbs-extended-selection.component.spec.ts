@@ -51,6 +51,21 @@ describe('WbsExtendedSelectionComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('onManageWbsClicked', () => {
+    it('should emit manageWbsOptionClicked', () => {
+      fixture.detectChanges();
+      spyOn(component.manageWbsOptionClicked, 'emit');
+      component.onManageWbsClicked();
+      expect(component.manageWbsOptionClicked.emit).toHaveBeenCalledWith();
+    });
+
+    it('should close the dropdown', () => {
+      fixture.detectChanges();
+      component.onManageWbsClicked();
+      expect(component.isDropDownOpened).toEqual(false);
+    });
+  });
+
   describe('set grid configuration', () => {
     it('should set specific configuration to the grid', () => {
       fixture.detectChanges();
@@ -101,6 +116,19 @@ describe('WbsExtendedSelectionComponent', () => {
 
     expect(contentElement.style.padding).toEqual('0');
     expect(contentElement.parentElement.style.padding).toEqual(0);
+  });
+
+  it('should close the dropdown on "Add or Remove Tags" click', () => {
+    const onManageWbsClickedSpy = spyOn(component, 'onManageWbsClicked').and.callThrough();
+    fixture.detectChanges();
+    const selectedElement = fixture.debugElement.query(By.css('#manageWbsButton')).nativeElement;
+
+    expect(selectedElement).toBeDefined();
+
+    selectedElement.click();
+
+    expect(component.isDropDownOpened).toEqual(false);
+    expect(onManageWbsClickedSpy).toHaveBeenCalledTimes(1);
   });
 
   it('onDropDownBoxOpened() should open the dropdown', () => {
