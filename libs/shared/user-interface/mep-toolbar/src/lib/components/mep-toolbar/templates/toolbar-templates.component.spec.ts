@@ -187,10 +187,7 @@ describe('ToolbarTemplatesComponent', () => {
       fixture.detectChanges();
 
       tick();
-
       const link = fixture.debugElement.nativeElement.querySelector('.link') as HTMLAnchorElement;
-
-      console.log(link.href);
 
       expect(link.href).toContain('/estimates/test');
     }));
