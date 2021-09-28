@@ -7,4 +7,10 @@ import { Component } from '@angular/core';
 })
 export class AppComponent {
   title = 'ConstructionXchange';
+  //coreFeature = 'FEA-MEP-CORE';
+  //licenseType = LicenseType.EmsNamed
+
+  constructor() {
+  }
+
 }

@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { combineLatest, Observable } from 'rxjs';
@@ -21,7 +22,8 @@ export class MenuEstimatesConfig {
     private estimateFacade: EstimatesFacade,
     private drawingsFacade: DrawingsFacade,
     private licenseFacade: LicenseFacade,
-    private hideSystemsService: HideSystemsService
+    private hideSystemsService: HideSystemsService,
+    private projectsFacade: ProjectsFacade
   ) {
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.getMenuItems();
@@ -72,9 +74,9 @@ export class MenuEstimatesConfig {
       })
     );
 
-    const attachmentsLink$ = this.licenseFacade.featureProjectAttachments$.pipe(
-      map((featureProjectAttachments) => {
-        return featureProjectAttachments ? [this.menuDefinition.attachments()] : [];
+    const attachmentsLink$ = combineLatest([this.licenseFacade.featureProjectAttachments$, this.projectsFacade.selectedProjectId$]).pipe(
+      map(([featureProjectAttachments, selectedProjectId]) => {
+        return featureProjectAttachments && !(selectedProjectId === "noproject") ? [this.menuDefinition.attachments()] : [];
       })
     );
 

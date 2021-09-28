@@ -21,7 +21,7 @@
 
     <ng-template #panelContent>
       <form autocomplete="off" [formGroup]="duplicateAuditTrailForm">
-        <mep-takeoff-item-basic-detail [itemDetails]="itemDetails"></mep-takeoff-item-basic-detail>
+        <mep-takeoff-item-basic-detail [itemDetails]="itemBasicDetails$ | async"></mep-takeoff-item-basic-detail>
         <div class="form-group" id="duplicateItemQuantity">
           <label id="duplicateItemQuantityLabel" class="theme-input-label theme-input-required-asterisk">
             {{ t('quantity') }}
