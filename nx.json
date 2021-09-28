@@ -454,6 +454,9 @@
     },
     "shared-distributor-management-data-access": {
       "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-login-orchestration-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
     }
   }
 }
