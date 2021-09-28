@@ -216,10 +216,21 @@ export class EstimateLineItemService {
   }
 
   getAssemblyContents(estimateId: string, assemblyLineItemId: string) {
-    return this.httpClient.get(
+    return this.httpClient.get<EstimateLineItem[]>(
       `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/get-assembly-contents` +
         `?estimateId=${estimateId}` +
         `&assemblyLineItemId=${assemblyLineItemId}`
+    );
+  }
+
+  duplicateEstimateLineItem(estimateLineItem: EstimateLineItem) {
+    const formData = new FormData();
+    formData.append('values', JSON.stringify(estimateLineItem));
+
+    return this.httpClient.post<EstimateLineItem>(
+      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/duplicate`,
+      formData,
+      this.headers
     );
   }
 

@@ -17,7 +17,6 @@ import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
 import CursorEventsHandler from './events/cursor-events.handler';
-import ObjectEvents from './events/object';
 import { PositionSettings } from './extensions/fabric.extensions.annotation-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import CrosshairMode from './modes/crosshair';
@@ -49,6 +48,7 @@ import { Injectable } from '@angular/core';
 import { CursorEventsProcessor } from './events/cursor-events.processor';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import { ActiveCanvasService } from './+state/active.canvas.service';
+import ObjectEventsHandler from './events/object-events.handler';
 
 @Injectable({
   providedIn: 'root',
@@ -58,7 +58,8 @@ export class CanvasManager {
     private cursorEventsHandler: CursorEventsHandler,
     private cursorEventsProcessor: CursorEventsProcessor,
     private keyboardEventsHandler: KeyboardEventsHandler,
-    private activeCanvasService: ActiveCanvasService
+    private activeCanvasService: ActiveCanvasService,
+    private objectEventsHandler: ObjectEventsHandler
   ) {
     // TODO: extensions only need to be initialized once; investigate if we can leverage angular di and use FabricExtensionsService as a singleton
     FabricExtensionsService.initialize();
@@ -290,7 +291,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.selection = false;
 
     //events
-    ObjectEvents.bindObjectEvents();
+    this.objectEventsHandler.bindObjectEvents();
     this.keyboardEventsHandler.bindKeyboardEvents();
     this.cursorEventsHandler.bindCursorEvents();
 
