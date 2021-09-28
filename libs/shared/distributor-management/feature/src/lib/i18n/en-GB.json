@@ -6,6 +6,10 @@
     "statusChangeDate": "Status Change Date",
     "status": "Status"
   },
+  "noDistributorConnections": {
+    "title": "Let's get started!",
+    "message": "Click \"Add Distributor\" to find & add distributors."
+  },
   "status": {
     "submitted": "Submitted",
     "approved": "Approved",

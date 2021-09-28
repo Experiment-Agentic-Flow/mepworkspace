@@ -153,6 +153,7 @@
     "addPeopleByEmail": "Add people by email address",
     "invalidEmailValidationError": "One or more email addresses are invalid",
     "failedToInvitePeopleToProject": "Failed to invite people to project: ",
+    "estimatesWithoutProject": "Estimates Without A Project",
     "failedToRemovePeopleFromProject": "Failed to remove people from project: "
   },
   "menu": {
@@ -719,7 +720,10 @@
       "lock": "Lock",
       "unlock": "Unlock",
       "addToRun": "Add to Run",
-      "undoInRun": "Undo"
+      "undoInRun": "Undo",
+      "deleteAnnotation": "Delete",
+      "copy": "Copy",
+      "paste": "Paste"
     },
     "drawingScale": {
       "noScale": "No Scale",
@@ -1379,17 +1383,19 @@
     "addTag": "Add Tag",
     "deleteTag": "Delete Tag",
     "tagName": "Tag Name",
+    "treeNames": {
+      "Work Breakdown": "Work Breakdown",
+      "WorkBreakdown2": "System",
+      "WorkBreakdown3": "Phase",
+      "WorkBreakdown4": "Area"
+    },
     "workBreakdownSelection": {
       "workBreakdownSection": "Work Breakdown",
       "workBreakdownPlaceholder": "Filter or add new tag",
       "selectPlaceholder": "Select a tag",
       "manageWorkBreakdownOption": "Manage Work Breakdowns",
       "manageWbsExtendedOption": "Add or Remove Tags",
-      "workBreakdownPlaceholderEditMode": "Select...",
-      "Work Breakdown": "Work Breakdown",
-      "WorkBreakdown2": "System",
-      "WorkBreakdown3": "Phase",
-      "WorkBreakdown4": "Area"
+      "workBreakdownPlaceholderEditMode": "Select..."
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Failed to create customer Work Breakdown repository",

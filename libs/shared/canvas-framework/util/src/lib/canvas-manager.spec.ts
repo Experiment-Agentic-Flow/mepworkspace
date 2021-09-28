@@ -17,7 +17,7 @@ import Utilities from './core/utilities';
 import CursorEventsHandler from './events/cursor-events.handler';
 import { CursorEventsProcessor } from './events/cursor-events.processor';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
-import ObjectEvents from './events/object';
+import ObjectEventsHandler from './events/object-events.handler';
 import { FabricExtensionsAnnotationCanvas, PositionSettings } from './extensions/fabric.extensions.annotation-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import CrosshairMode from './modes/crosshair';
@@ -47,6 +47,7 @@ describe('CanvasManager', () => {
   let cursorEventsProcessor: CursorEventsProcessor;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let activeCanvasService: ActiveCanvasService;
+  let objectEventsHandler: ObjectEventsHandler;
 
   beforeEach(() => {
     cursorEventsHandler = MockService(CursorEventsHandler);
@@ -57,12 +58,15 @@ describe('CanvasManager', () => {
     spyOnAllFunctions(keyboardEventsHandler);
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
+    objectEventsHandler = MockService(ObjectEventsHandler);
+    spyOnAllFunctions(objectEventsHandler);
 
     canvasManager = new CanvasManager(
       cursorEventsHandler,
       cursorEventsProcessor,
       keyboardEventsHandler,
-      activeCanvasService
+      activeCanvasService,
+      objectEventsHandler
     );
 
     FabricExtensionsAnnotationCanvas.initialize(true);
@@ -103,7 +107,6 @@ describe('CanvasManager', () => {
     spyOn(FabricExtensionsService, 'initialize');
 
     spyOn(LinkedViewTool, 'bindToolLinkedView');
-    spyOn(ObjectEvents, 'bindObjectEvents');
     spyOn(PaintBrushTool, 'bindToolBrush');
     spyOn(PanMode, 'bindPanMode');
     spyOn(PatternSearchMode, 'bindModePatternSearch');
@@ -173,7 +176,8 @@ describe('CanvasManager', () => {
         cursorEventsHandler,
         cursorEventsProcessor,
         keyboardEventsHandler,
-        activeCanvasService
+        activeCanvasService,
+        objectEventsHandler
       );
       expect(FabricExtensionsService.initialize).toHaveBeenCalledWith();
     });
@@ -184,7 +188,8 @@ describe('CanvasManager', () => {
         cursorEventsHandler,
         cursorEventsProcessor,
         keyboardEventsHandler,
-        activeCanvasService
+        activeCanvasService,
+        objectEventsHandler
       );
       expect(ActiveTool.setToolCallback).toBeDefined();
     });
