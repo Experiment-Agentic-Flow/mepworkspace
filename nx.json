@@ -460,6 +460,9 @@
     },
     "shared-distributor-management-data-access": {
       "tags": ["scope:shared", "type:data-access"]
+    },
+    "hcui-wbs-ui": {
+      "tags": ["scope:hcui", "type:ui"]
     }
   }
 }

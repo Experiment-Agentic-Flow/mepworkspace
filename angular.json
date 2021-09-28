@@ -6652,6 +6652,35 @@
         }
       }
     },
+    "hcui-wbs-ui": {
+      "projectType": "library",
+      "root": "libs/hcui/wbs/ui",
+      "sourceRoot": "libs/hcui/wbs/ui/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/hcui/wbs/ui/tsconfig.lib.json", "libs/hcui/wbs/ui/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/hcui/wbs/ui/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/wbs/ui/src/test.ts",
+            "tsConfig": "libs/hcui/wbs/ui/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/wbs/ui/karma.conf.js"
+          },
+          "outputs": ["testreports/hcui-wbs-ui"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
     "shared-styles-data-access": {
       "projectType": "library",
       "root": "libs/shared/styles/data-access",
@@ -6665,7 +6694,10 @@
               "libs/shared/styles/data-access/tsconfig.lib.json",
               "libs/shared/styles/data-access/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!libs/shared/styles/data-access/**/*"]
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/shared/styles/data-access/**/*"
+            ]
           }
         },
         "test": {
@@ -6675,7 +6707,9 @@
             "tsConfig": "libs/shared/styles/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/shared/styles/data-access/karma.conf.js"
           },
-          "outputs": ["testreports/shared-styles-data-access"]
+          "outputs": [
+            "testreports/shared-styles-data-access"
+          ]
         }
       },
       "schematics": {
