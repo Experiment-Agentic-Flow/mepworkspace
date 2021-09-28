@@ -151,7 +151,6 @@ import {
 import { McaaFeatureStateService } from './module-services/mcaa-feature-state.service';
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
-import { SharedContactsStateService } from './module-services/shared-contacts-state.service';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
 import { wbsConfig } from './module-configs/wbs.config';
@@ -186,8 +185,6 @@ import { SharedUserSettingsStateService } from './module-services/shared-user-se
 import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/user-settings/feature';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/user-settings/data-access';
 import { userSettingsConfig } from './module-configs/user-settings.config';
-import { StateService as SitesStateServiceInterface } from '@hcworkspace/shared/sites/feature';
-import { SitesStateService } from './module-services/sites-state.service';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-access';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
@@ -248,7 +245,6 @@ import { SharedDistributorManagementDataAccessModule } from '@hcworkspace/shared
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
-    { provide: SitesStateServiceInterface, useExisting: SitesStateService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     { provide: AttachmentsStateServiceInterface, useExisting: AttachmentsStateService },
     {
