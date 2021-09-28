@@ -1,35 +1,104 @@
-import { LicenseEntity } from './license.models';
+import { TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 import * as LicenseActions from './license.actions';
-import { State, initialState, reducer } from './license.reducer';
+import { LicenseState, reducer } from './license.reducer';
 
 describe('License Reducer', () => {
-  const createLicenseEntity = (id: string, name = '') =>
-    ({
-      id,
-      name: name || `name-${id}`,
-    } as LicenseEntity);
+  let storeState;
 
-  beforeEach(() => {});
+  beforeEach(() => {
+    const ERROR_MSG = 'No Error Available';
+    storeState = {
+      license: {
+        loaded: true,
+        error: ERROR_MSG,
+        license: null,
+      },
+    };
+  });
 
-  describe('valid License actions', () => {
-    it('loadLicenseSuccess should return set the list of known License', () => {
-      const license = [createLicenseEntity('PRODUCT-AAA'), createLicenseEntity('PRODUCT-zzz')];
-      const action = LicenseActions.loadLicenseSuccess({ license });
+  describe('license reducer', () => {
+    it('CheckoutLicense should set loaded to false', () => {
+      storeState.license.loaded = true;
+      const action = LicenseActions.CheckoutLicense({ customerId: 'test' });
 
-      const result: State = reducer(initialState, action);
+      const newState: LicenseState = reducer(storeState, action);
 
-      expect(result.loaded).toBe(true);
-      expect(result.ids.length).toBe(2);
+      expect(newState).toBeDefined();
+      expect(newState.loaded).toBeFalsy();
+    });
+
+    it('CheckoutLicense should set error to null', () => {
+      storeState.license.error = 'test';
+      const action = LicenseActions.CheckoutLicense({ customerId: 'test' });
+
+      const newState: LicenseState = reducer(storeState, action);
+
+      expect(newState).toBeDefined();
+      expect(newState.error).toBeNull();
+    });
+
+    it('CheckoutLicenseSuccess should return the license when it is found', () => {
+      const expectedLicense: TrimbleLicense = {
+        id: 'test',
+        acountName: 'test',
+        features: [],
+        accountId: 'test',
+        Uuid: 'test',
+        mepLicenseExpiry: new Date(),
+      };
+      const action = LicenseActions.CheckoutLicenseSuccess({ license: expectedLicense });
+
+      const newState: LicenseState = reducer(storeState, action);
+
+      expect(newState).toBeDefined();
+      expect(newState.license).toEqual(expectedLicense);
+    });
+
+    it('CheckoutLicenseSuccess should set loaded to true', () => {
+      storeState.license.loaded = false;
+      const testLicense: TrimbleLicense = {
+        id: 'test',
+        acountName: 'test',
+        features: [],
+        accountId: 'test',
+        Uuid: 'test',
+        mepLicenseExpiry: new Date(),
+      };
+      const action = LicenseActions.CheckoutLicenseSuccess({ license: testLicense });
+
+      const newState: LicenseState = reducer(storeState, action);
+
+      expect(newState).toBeDefined();
+      expect(newState.loaded).toBeTruthy();
+    });
+
+    it('CheckoutLicenseFailure should set error', () => {
+      const expectedError = 'test error';
+      const action = LicenseActions.CheckoutLicenseFailure({ error: expectedError });
+
+      const newState: LicenseState = reducer(storeState, action);
+
+      expect(newState).toBeDefined();
+      expect(newState.error).toEqual(expectedError);
+    });
+
+    it('CheckoutLicenseFailure should set loaded to false', () => {
+      const action = LicenseActions.CheckoutLicenseFailure({ error: 'test' });
+
+      const newState: LicenseState = reducer(storeState, action);
+
+      expect(newState).toBeDefined();
+      expect(newState.loaded).toBeFalsy();
     });
   });
 
   describe('unknown action', () => {
-    it('should return the previous state', () => {
+    it('should return the initial state', () => {
       const action = {} as any;
 
-      const result = reducer(initialState, action);
+      const result = reducer(storeState, action);
 
-      expect(result).toBe(initialState);
+      expect(result).toBe(storeState);
     });
   });
 });

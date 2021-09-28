@@ -152,7 +152,9 @@
     "inviteOthersToProject": "Invite Others To This Project",
     "addPeopleByEmail": "Add people by email address",
     "invalidEmailValidationError": "One or more email addresses are invalid",
-    "failedToInvitePeopleToProject": "Failed to invite people to project: "
+    "failedToInvitePeopleToProject": "Failed to invite people to project: ",
+    "estimatesWithoutProject": "Estimates Without A Project",
+    "failedToRemovePeopleFromProject": "Failed to remove people from project: "
   },
   "menu": {
     "drawings": "Drawings",
@@ -718,7 +720,10 @@
       "lock": "Lock",
       "unlock": "Unlock",
       "addToRun": "Add to Run",
-      "undoInRun": "Undo"
+      "undoInRun": "Undo",
+      "deleteAnnotation": "Delete",
+      "copy": "Copy",
+      "paste": "Paste"
     },
     "drawingScale": {
       "noScale": "No Scale",
@@ -871,7 +876,9 @@
       "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
       "quantityZeroValidationMessage": "Quantity cannot be 0",
       "drawing": "Drawing",
-      "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated"
+      "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated",
+      "successDuplicate": "{{itemDescription}} has been duplicated",
+      "failureDuplicate": "{{itemDescription}} has not been duplicated"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
@@ -1376,17 +1383,19 @@
     "addTag": "Add Tag",
     "deleteTag": "Delete Tag",
     "tagName": "Tag Name",
+    "treeNames": {
+      "Work Breakdown": "Work Breakdown",
+      "WorkBreakdown2": "System",
+      "WorkBreakdown3": "Phase",
+      "WorkBreakdown4": "Area"
+    },
     "workBreakdownSelection": {
       "workBreakdownSection": "Work Breakdown",
       "workBreakdownPlaceholder": "Filter or add new tag",
       "selectPlaceholder": "Select a tag",
       "manageWorkBreakdownOption": "Manage Work Breakdowns",
       "manageWbsExtendedOption": "Add or Remove Tags",
-      "workBreakdownPlaceholderEditMode": "Select...",
-      "Work Breakdown": "Work Breakdown",
-      "WorkBreakdown2": "System",
-      "WorkBreakdown3": "Phase",
-      "WorkBreakdown4": "Area"
+      "workBreakdownPlaceholderEditMode": "Select..."
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Failed to create customer Work Breakdown repository",
