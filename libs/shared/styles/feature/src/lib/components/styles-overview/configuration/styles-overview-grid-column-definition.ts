@@ -20,32 +20,8 @@ export class StylesOverviewGridColumnDefinition {
     dataField: 'pointStyle',
     caption: this.translocoService.translate('stylesFeature.stylesList.pointStyle'),
     cssClass: 'read-only-cell',
-    width: '15%',
+    width: '10%',
     allowSorting: false
-  });
-
-  strokeWidth = createColumnOptions({
-    dataField: 'strokeWidth',
-    caption: this.translocoService.translate('stylesFeature.stylesList.strokeWidth'),
-    cssClass: 'read-only-cell',
-    width: '15%',
-    allowSorting: true
-  });
-
-  highlighterWidth = createColumnOptions({
-    dataField: 'highlighterWidth',
-    caption: this.translocoService.translate('stylesFeature.stylesList.highlighterWidth'),
-    cssClass: 'read-only-cell',
-    width: '10%',
-    allowSorting: true
-  });
-
-  linePattern = createColumnOptions({
-    dataField: 'linePattern',
-    caption: this.translocoService.translate('stylesFeature.stylesList.linePattern'),
-    cssClass: 'read-only-cell',
-    width: '10%',
-    allowSorting: true
   });
 
   pointSize = createColumnOptions({
@@ -53,6 +29,14 @@ export class StylesOverviewGridColumnDefinition {
     caption: this.translocoService.translate('stylesFeature.stylesList.pointSize'),
     cssClass: 'read-only-cell',
     width: '10%',
+    allowSorting: true
+  });
+
+  strokeWidth = createColumnOptions({
+    dataField: 'strokeWidth',
+    caption: this.translocoService.translate('stylesFeature.stylesList.strokeWidth'),
+    cssClass: 'read-only-cell',
+    width: '15%',
     allowSorting: true
   });
 
@@ -64,12 +48,28 @@ export class StylesOverviewGridColumnDefinition {
     allowSorting: false
   });
 
+  linePattern = createColumnOptions({
+    dataField: 'linePattern',
+    caption: this.translocoService.translate('stylesFeature.stylesList.linePattern'),
+    cssClass: 'read-only-cell',
+    width: '10%',
+    allowSorting: true
+  });
+
   highlighterColor = createColumnOptions({
     dataField: 'highlighterColor',
     caption: this.translocoService.translate('stylesFeature.stylesList.highlighterColor'),
     cssClass: 'read-only-cell',
-    width: '10%',
+    width: '13%',
     allowSorting: false
+  });
+
+  highlighterWidth = createColumnOptions({
+    dataField: 'highlighterWidth',
+    caption: this.translocoService.translate('stylesFeature.stylesList.highlighterWidth'),
+    cssClass: 'read-only-cell',
+    width: '12%',
+    allowSorting: true
   });
 
 }

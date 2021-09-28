@@ -11,27 +11,24 @@ describe('StylesOverviewGridConfig', () => {
     pointStyle: {
       dataField: 'pointStyle',
     },
-    strokeWidth: {
-      dataField: 'strokeWidth',
-    },
-    drawingLength: {
-      dataField: 'drawingLength',
-    },
-    highlighterWidth: {
-      dataField: 'highlighterWidth',
-    },
-    linePattern: {
-      dataField: 'linePattern',
-    },
     pointSize: {
       dataField: 'pointSize',
+    },
+    strokeWidth: {
+      dataField: 'strokeWidth',
     },
     lineColor: {
       dataField: 'lineColor',
     },
+    linePattern: {
+      dataField: 'linePattern',
+    },
     highlighterColor: {
       dataField: 'highlighterColor',
-    }
+    },
+    highlighterWidth: {
+      dataField: 'highlighterWidth',
+    },
 
   };
 
@@ -51,7 +48,7 @@ describe('StylesOverviewGridConfig', () => {
 
   it('should provide the right columns ', () => {
     const dataFields = [
-      'name', 'pointStyle', 'strokeWidth', 'highlighterWidth', 'linePattern', 'pointSize', 'lineColor', 'highlighterColor'
+      'name', 'pointStyle', 'pointSize', 'strokeWidth', 'lineColor', 'linePattern', 'highlighterColor', 'highlighterWidth'
     ];
     const config = TestBed.inject(StylesOverviewGridConfig);
 

@@ -4,7 +4,7 @@
         "pointStyle": "Punkt-Stil",
         "pointSize": "Punktgrösse",
         "strokeWidth": "Strichstärke",
-        "lineColor": "Suchen",
+        "lineColor": "Linienfarbe",
         "linePattern": "Linienmuster",
         "highlighterColor": "Textmarker-Farbe",
         "highlighterWidth": "Textmarker-Breite"
