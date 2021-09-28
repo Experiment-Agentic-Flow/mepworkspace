@@ -12,48 +12,61 @@ import { HangersStartEffects } from './hangers-start.effects';
 import * as startActions from './hangers-start.actions';
 import { Observable, of } from 'rxjs';
 import { HangersPropertiesClientService } from '../services/hangers-properties-client.service';
-import { URLProvider } from '../services/url.provider';
 import { StoreModule } from '@ngrx/store';
 import { HangersModelChecksService } from '../services/hangers-model-checks.service';
 import { Ticket } from '../models/ticket.model';
 import { HangersUiClientService } from '../services/hangers-ui-client.service';
-import { initTestScheduler } from 'jasmine-marbles/es6';
 
 describe('Hangers Start Distribution Effects Tests', () => {
   let actions: Observable<any>;
 
-  const initialState = {
-    hangers: {
-      accessToken: '',
-      sessionId: '',
-      distributionKey: '',
-      progressStatus: '',
-      prepareStatus: '',
-      issues: [],
-      platformURL: '',
-      hangersOptions: {
-        TableName: '',
-        EqualDistances: false,
-        DistanceFromFitting: 0.0,
-      },
-      hangersOptionsLoaded: false,
-    },
-  };
-
   beforeEach(() => {
     jasmine.clock().uninstall();
     jasmine.clock().install();
-    initTestScheduler();
+
+    const initialState = {
+      hangers: {
+        accessToken: '',
+        sessionId: '',
+        distributionKey: '',
+        progressStatus: '',
+        prepareStatus: '',
+        issues: [],
+        platformURL: '',
+        hangersOptions: {
+          TableName: '',
+          EqualDistances: false,
+          DistanceFromFitting: 0.0,
+        },
+        hangersOptionsLoaded: false,
+      },
+    };
+
+    const hangersUIClientService: HangersUiClientService = <any>{
+      getDistributionStatus() {},
+      getTicketFromSession() {},
+      startDistribution() {}
+    }
+  
+    const hangersPropertiesClientService: HangersPropertiesClientService = <any>{
+      getProperties() {},
+    }
+  
+    const hangersModelChecksService: HangersModelChecksService = <any>{
+      runChecks() {},
+      getCheckIssues() {},
+      getCheckIssueDefinitions() {},
+    }
+  
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, StoreModule.forRoot({})],
       providers: [
         provideMockActions(() => actions),
         HangersStartEffects,
         provideMockStore({ initialState }),
-        HangersModelChecksService,
-        HangersUiClientService,
-        URLProvider,
-        HangersPropertiesClientService,
+        { provide: HangersModelChecksService, useFactory: () => hangersModelChecksService },
+        { provide: HangersUiClientService, useFactory: () => hangersUIClientService },
+        { provide: HangersPropertiesClientService, useFactory: () => hangersPropertiesClientService },
       ],
     });
   });

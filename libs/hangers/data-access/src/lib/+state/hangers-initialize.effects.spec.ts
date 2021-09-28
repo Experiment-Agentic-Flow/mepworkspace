@@ -6,7 +6,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Observable, of } from 'rxjs';
-import { hot, initTestScheduler } from 'jasmine-marbles/es6';
+import { hot } from 'jasmine-marbles/es6';
 import { TestBed } from '@angular/core/testing';
 import { HttpClient, HttpHandler } from '@angular/common/http';
 
@@ -15,26 +15,25 @@ import { HangersInitializeEffects } from './hangers-initialize.effects';
 
 let actions: Observable<any>;
 
-const initialState = {
-  hangers: {
-    accessToken: '',
-    sessionId: '',
-    distributionKey: '',
-    progressStatus: '',
-    prepareStatus: '',
-    issues: [],
-    platformURL: '',
-    hangersOptions: {
-      EqualDistances: false,
-      DistanceFromFitting: 0.0,
-    },
-    hangersOptionsLoaded: false,
-  },
-};
-
 describe('Initialize Distribution Effects Test', () => {
   beforeEach(() => {
-    initTestScheduler();
+    const initialState = {
+      hangers: {
+        accessToken: '',
+        sessionId: '',
+        distributionKey: '',
+        progressStatus: '',
+        prepareStatus: '',
+        issues: [],
+        platformURL: '',
+        hangersOptions: {
+          EqualDistances: false,
+          DistanceFromFitting: 0.0,
+        },
+        hangersOptionsLoaded: false,
+      },
+    };
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       providers: [

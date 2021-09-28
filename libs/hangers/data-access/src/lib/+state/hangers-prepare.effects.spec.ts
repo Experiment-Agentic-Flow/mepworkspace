@@ -9,14 +9,11 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { hot } from '@nrwl/angular/testing';
 
 import { HangersPrepareEffects } from './hangers-prepare.effects';
-import { HangersInitializeEffects } from './hangers-initialize.effects';
 import * as prepareActions from './hangers-prepare.actions';
 import * as startActions from './hangers-start.actions';
 import { Observable, of, throwError } from 'rxjs';
 import { HangersPropertiesClientService } from '../services/hangers-properties-client.service';
-import { URLProvider } from '../services/url.provider';
-import { Injectable } from '@angular/core';
-import { ReturnCodes, TransferStatus } from '../models/transfer-status.model';
+import { ReturnCodes } from '../models/transfer-status.model';
 import { ClientController } from '../services/client-controller';
 import { Store, StoreModule } from '@ngrx/store';
 import { HangersModelChecksService } from '../services/hangers-model-checks.service';
@@ -26,62 +23,64 @@ import { HangersUiClientService } from '../services/hangers-ui-client.service';
 import { Issue } from '../models/issue.model';
 import { IssueDefinition } from '../models/issue-definition.model';
 import { IssueTypes } from '../models/issue-types.model';
-import { initTestScheduler } from 'jasmine-marbles/es6';
 
 describe('Hangers Prepare Distribution Effects Tests', () => {
+
   let actions: Observable<any>;
-
-  const initialState = {
-    hangers: {
-      accessToken: '',
-      sessionId: '',
-      distributionKey: '',
-      progressStatus: '',
-      prepareStatus: '',
-      issues: [],
-      platformURL: '',
-      hangersOptions: {
-        TableName: '',
-        EqualDistances: false,
-        DistanceFromFitting: 0.0,
-      },
-      hangersOptionsLoaded: false,
-    },
-  };
-
-  const status: TransferStatus = { returnCode: '', status: '' };
-
-  @Injectable()
-  class ControllerMock extends ClientController {
-    public getTransferStatus(): TransferStatus {
-      return status;
-    }
-
-    public getSessionId(): string {
-      return '';
-    }
-
-    public isAvailable(): boolean {
-      return true;
-    }
-  }
 
   beforeEach(() => {
     jasmine.clock().uninstall();
     jasmine.clock().install();
-    initTestScheduler();
+    const initialState = {
+      hangers: {
+        accessToken: '',
+        sessionId: '',
+        distributionKey: '',
+        progressStatus: '',
+        prepareStatus: '',
+        issues: [],
+        platformURL: '',
+        hangersOptions: {
+          TableName: '',
+          EqualDistances: false,
+          DistanceFromFitting: 0.0,
+        },
+        hangersOptionsLoaded: false,
+      },
+    };
+
+    const hangersUIClientService: HangersUiClientService = <any>{
+      getDistributionStatus() {},
+      getTicketFromSession() {},
+      startDistribution() {}
+    }
+  
+    const hangersPropertiesClientService: HangersPropertiesClientService = <any>{
+      getProperties() {},
+    }
+  
+    const hangersModelChecksService: HangersModelChecksService = <any>{
+      runChecks() {},
+      getCheckIssues() {},
+      getCheckIssueDefinitions() {},
+    }
+  
+    const clientController: ClientController = <any>{
+      getTransferStatus() {},
+      getSessionId() {},
+      isAvailable() {},
+    }
+  
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, StoreModule.forRoot({})],
       providers: [
-        { provide: ClientController, useClass: ControllerMock },
         provideMockActions(() => actions),
-        HangersInitializeEffects,
         HangersPrepareEffects,
         provideMockStore({ initialState }),
-        HangersModelChecksService,
-        HangersUiClientService,
-        URLProvider,
-        HangersPropertiesClientService,
+        { provide: ClientController, useFactory: () => clientController  },
+        { provide: HangersModelChecksService, useFactory: () => hangersModelChecksService },
+        { provide: HangersUiClientService, useFactory: () => hangersUIClientService },
+        { provide: HangersPropertiesClientService, useFactory: () => hangersPropertiesClientService },
       ],
     });
   });
