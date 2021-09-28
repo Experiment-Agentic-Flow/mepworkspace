@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createGridOptions, createToolbarOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DistributorsGridColumnDefinition } from './distributors-grid-column-definition';
 
 /**
@@ -12,6 +12,7 @@ export class DistributorsGridConfig {
   constructor(private columnDefinitions: DistributorsGridColumnDefinition) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
+      toolbarOptions: createToolbarOptions(),
     });
   }
 
