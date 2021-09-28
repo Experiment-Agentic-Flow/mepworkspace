@@ -720,8 +720,11 @@
       "lock": "Sperren",
       "unlock": "Entriegeln",
       "addToRun": "Zum Ausführen hinzufügen",
+      "paste": "Einfügen",
       "undoInRun": "Rückgängig machen",
-      "deleteAnnotation": "Löschen"
+      "deleteAnnotation": "Löschen",
+      "copy": "Kopieren",
+      "paste": "Einfügen"
     },
     "drawingScale": {
       "noScale": "Kein Masstab",
