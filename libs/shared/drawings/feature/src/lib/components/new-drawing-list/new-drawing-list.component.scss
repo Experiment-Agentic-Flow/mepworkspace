@@ -100,6 +100,13 @@
       background-image: linear-gradient(-90deg, transparent 5%, $col_blue_light, transparent 95%);
     }
   }
+  ::ng-deep .dx-fileuploader-files-container::-webkit-scrollbar {
+    width: 4px; 
+    background-color: $col_white;
+  }
+  ::ng-deep .dx-fileuploader-files-container::-webkit-scrollbar-thumb {
+    background: $col_gray_2; 
+  }
   ::ng-deep .dx-fileuploader-input-container {
     display: none;
   }
@@ -117,6 +124,21 @@
     &:last-child {
       padding-bottom: 5px;
     }
+    .dx-button {
+      width: 25px;
+      height: 25px;
+    }
+  }
+  ::ng-deep .dx-button-normal {
+    background-color: $col_white;
+  }
+  ::ng-deep .dx-button-mode-contained {
+    border-radius:50%;
+    -moz-border-radius:50%;
+    -webkit-border-radius:50%;
+  }
+  ::ng-deep .dx-button-mode-contained {
+    border-color: $col_black;
   }
 }
 
