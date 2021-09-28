@@ -56,7 +56,7 @@ import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feat
 import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
 import { ProjectsComponent, ProjectsResolverService } from '@hcworkspace/hcui/projects/feature';
 import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
-import { DistributorManagementComponent } from '@hcworkspace/shared/distributor-management/feature';
+import { distributorsFeatureRoutes } from '@hcworkspace/shared/distributor-management/feature';
 import { TakeoffOptionsComponent } from '@hcworkspace/hcui/drawings/feature';
 import { EstimatesProjectGuard } from '@hcworkspace/hcui/estimates/feature'
 
@@ -87,7 +87,10 @@ const estimateSetupRoutes: Route[] = [
           systemsetuppicklisttenantestimate: PicklistSetupEstimateResolver,
         },
         canActivate: [FeatureFlagGuard, HideSystemsGuard],
-        data: { context: 'TENANT', featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: '', useDefaultRedirect: true } },
+        data: {
+          context: 'TENANT',
+          featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: '', useDefaultRedirect: true },
+        },
       },
       {
         path: 'scheduleitems',
@@ -212,7 +215,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'mydistributors',
-    component: DistributorManagementComponent,
+    children: [...distributorsFeatureRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
       featureFlagGuard: { name: 'CX_Distributor_Management', redirectTo: '', useDefaultRedirect: true },
@@ -407,16 +410,16 @@ const appRoutes: Routes = [
     path: 'settings',
     loadChildren: () =>
       import('@hcworkspace/shared/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
-      data: {
-        featureFlagGuard: { name: 'TruEst_LC_Settings', redirectTo: '', useDefaultRedirect: true },
-        topBarElements: <TopBarElements>{
-          isGainsightIconHidden: false,
-          isSettingsCogHidden: false,
-          isMenuIconAndEstimateNameHidden: true,
-          isUserSettingsHidden: false,
-          isEstimateIconLinkActive: true,
-        }
+    data: {
+      featureFlagGuard: { name: 'TruEst_LC_Settings', redirectTo: '', useDefaultRedirect: true },
+      topBarElements: <TopBarElements>{
+        isGainsightIconHidden: false,
+        isSettingsCogHidden: false,
+        isMenuIconAndEstimateNameHidden: true,
+        isUserSettingsHidden: false,
+        isEstimateIconLinkActive: true,
       },
+    },
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
   },
   {
