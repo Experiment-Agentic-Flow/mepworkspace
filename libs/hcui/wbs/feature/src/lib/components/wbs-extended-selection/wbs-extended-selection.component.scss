@@ -83,7 +83,8 @@ i {
 }
 
 ::ng-deep #wbsExtendedGrid #mepGrid {
-  height: 280px !important;
+  height: auto !important;
+  max-height: 280px !important;
 }
 
 .workBreakdown-section {
