@@ -8,10 +8,8 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngn
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { using } from 'jasmine-test-cases';
-import { WbsConfig } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('HttpInterceptService', () => {
-  const wbsConfig: WbsConfig = <any>{ organizerURI: 'org.connect', connectEcomURI: 'ecom.connect' };
 
   beforeEach(() => {
     const logsFacade: LogsFacade = <any>{
@@ -28,7 +26,6 @@ describe('HttpInterceptService', () => {
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         HttpInterceptService,
-        { provide: WbsConfig, useFactory: () => wbsConfig },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
