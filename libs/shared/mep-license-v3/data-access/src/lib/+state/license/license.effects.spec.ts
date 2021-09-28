@@ -15,11 +15,13 @@ import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CheckoutLicense } from './license.actions';
-import { TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+import { LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+import { MepLicenseConfig } from '../../config/mep-license.config';
 
 describe('LicenseEffects', () => {
   let actions$: Observable<any>;
   let effects: LicenseEffects;
+  let configStub: MepLicenseConfig;
 
   beforeEach(() => {
     const licenseServiceStub: LicenseService = <any>{
@@ -31,6 +33,15 @@ describe('LicenseEffects', () => {
       },
     };
 
+    configStub = <any>{
+      get coreFeature() {
+        return 'FEA-MEP-CORE';
+      },
+      get licenseType() {
+        return LicenseType.EmsNamed;
+      },
+    };
+
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
       providers: [
@@ -38,6 +49,10 @@ describe('LicenseEffects', () => {
         DataPersistence,
         { provide: LicenseService, useFactory: () => licenseServiceStub },
         provideMockActions(() => actions$),
+        {
+          provide: MepLicenseConfig,
+          useFactory: () => configStub,
+        },
       ],
     });
 
