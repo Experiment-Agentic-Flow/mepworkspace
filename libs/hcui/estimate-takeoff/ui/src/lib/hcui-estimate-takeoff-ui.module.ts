@@ -20,9 +20,6 @@ import { SourceCellTemplateComponent } from './components/templates/source-cell-
 import { SizeEditCellTemplateComponent } from './components/templates/size-edit-cell-template/size-edit-cell-template.component';
 import { SizeCellTemplateComponent } from './components/templates/size-cell-template/size-cell-template.component';
 import { TakeoffItemBasicDetailComponent } from './components/takeoff-item-basic-detail/takeoff-item-basic-detail.component';
-import { WbsExtendedEditCellTemplateComponent } from './components/templates/wbs-extended-edit-cell-template/wbs-extended-edit-cell-template.component';
-import { WbsAuditTrailExtendedCellTemplateComponent } from './components/templates/wbs-extended-cell-template/wbs-audit-trail-extended-cell-template.component';
-
 @NgModule({
   imports: [
     CommonModule,
@@ -47,9 +44,7 @@ import { WbsAuditTrailExtendedCellTemplateComponent } from './components/templat
     SourceCellTemplateComponent,
     SizeEditCellTemplateComponent,
     SizeCellTemplateComponent,
-    TakeoffItemBasicDetailComponent,
-    WbsAuditTrailExtendedCellTemplateComponent,
-    WbsExtendedEditCellTemplateComponent
+    TakeoffItemBasicDetailComponent
   ],
   exports: [
     TakeoffToolbarComponent,
