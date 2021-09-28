@@ -445,6 +445,27 @@ describe('ProjectsComponent', () => {
       expect(component.currentUserId).toBe('asdf42');
     });
 
+    it('should call setLoadingDone() if there are no projects', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      spyOnProperty(projectsFacade, "allUserProjects$").and.returnValue(of([]));
+      spyOn(component, 'clearSelectedItem');
+      const setSpy = spyOn(component, 'setLoadingDone');
+
+      fixture.detectChanges();
+      component.ngOnInit();
+
+      expect(setSpy).toHaveBeenCalled();
+    });
+
+    it('should NOT call setLoadingDone() if there are projects', () => {
+      spyOn(component, 'clearSelectedItem');
+      const setSpy = spyOn(component, 'setLoadingDone');
+
+      fixture.detectChanges();
+      component.ngOnInit();
+
+      expect(setSpy).not.toHaveBeenCalled();
+    });
 
     it('should set hasProjects to true if projects has a length greater than 0', () => {
       component.hasProjects = false;
@@ -677,12 +698,12 @@ describe('ProjectsComponent', () => {
     });
   });
 
-  describe('onGridContentReady', () => {
+  describe('setLoadingDone', () => {
     it('should hide the spinner if component is not done with its initial load', () => {
       component.isDataLoaded = false;
       component.initialLoadDone = false;
 
-      component.onGridContentReady();
+      component.setLoadingDone();
       fixture.detectChanges();
 
       const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
@@ -696,7 +717,7 @@ describe('ProjectsComponent', () => {
       component.isDataLoaded = true;
       component.initialLoadDone = true;
 
-      component.onGridContentReady();
+      component.setLoadingDone();
       fixture.detectChanges();
 
       const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
