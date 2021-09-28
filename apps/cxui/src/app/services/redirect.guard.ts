@@ -5,6 +5,7 @@ import { Injectable, Component } from "@angular/core";
 @Component({
   template: ''
 })
+// tslint:disable-next-line:component-class-suffix
 export class RedirectGuard implements CanActivate {
 
   constructor() { }
