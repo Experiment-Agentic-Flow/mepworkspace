@@ -158,7 +158,8 @@
       "@hcworkspace/shared/mep-license-v3/data-access": ["libs/shared/mep-license-v3/data-access/src/index.ts"],
       "@hcworkspace/shared/mep-license-v3/feature": ["libs/shared/mep-license-v3/feature/src/index.ts"],
       "@hcworkspace/shared/mep-license-v3/model": ["libs/shared/mep-license-v3/model/src/index.ts"],
-      "@hcworkspace/shared/distributor-management/data-access": ["libs/shared/distributor-management/data-access/src/index.ts"]
+      "@hcworkspace/shared/distributor-management/data-access": ["libs/shared/distributor-management/data-access/src/index.ts"],
+      "@hcworkspace/hcui/wbs/ui": ["libs/hcui/wbs/ui/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
