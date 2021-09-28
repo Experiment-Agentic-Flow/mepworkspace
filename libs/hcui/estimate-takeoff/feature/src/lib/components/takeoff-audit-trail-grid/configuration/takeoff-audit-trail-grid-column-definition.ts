@@ -7,14 +7,13 @@ import {
   SourceCellTemplateComponent,
   WorkBreakdownCellTemplateComponent,
   WorkBreakdownEditCellTemplateComponent,
-  WbsAuditTrailExtendedCellTemplateComponent,
-  WbsExtendedEditCellTemplateComponent
 } from '@hcworkspace/hcui/estimate-takeoff/ui'
 import { createColumnOptions, createCustomRule, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid'
 import { TranslocoService } from '@ngneat/transloco'
 import { filter, take, takeWhile } from 'rxjs/operators'
 import { StateService } from '../../../application-services/state.service'
 import { combineLatest } from 'rxjs'
+import { WbsAuditTrailExtendedCellTemplateComponent, WbsExtendedEditCellTemplateComponent } from '@hcworkspace/hcui/wbs/feature'
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy{
