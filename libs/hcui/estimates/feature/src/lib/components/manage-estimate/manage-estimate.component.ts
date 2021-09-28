@@ -4,6 +4,7 @@ import { Currency } from '@hcworkspace/utils-common';
 import {
   ContentLanguage,
   DiscriminatorIndustry,
+  MeasurementUnits,
   Region,
   WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
@@ -58,7 +59,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   currentContentLanguageName: string;
   isMCAAValid: boolean;
   isAlive: boolean;
-  defaultMeasurementUnits: string;
+  defaultMeasurementUnits: MeasurementUnits;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -173,8 +174,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.currentMeasuringUnit =
       this.isUkLicense || this.isCHLicense
         ? this.getEnumKeyAsString(MeasurementSystem.MetricScale)
-        : this.getEnumKeyAsString(MeasurementSystem[this.defaultMeasurementUnits === 'Metric (centimeters, meters)' 
-        ? 'MetricScale' : 'UsScale']);
+        : this.defaultMeasurementUnits;
     this.currentStatus = this.statuses.filter(
       (status) => status.type.localeCompare(draft, undefined, { sensitivity: 'accent' }) === 0
     )[0];
