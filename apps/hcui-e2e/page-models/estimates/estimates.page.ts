@@ -42,8 +42,8 @@ get gridSwiss(): EstimatesGrid {
 
   AllDrawingNames = element.all(by.css('[data-test="estimate-name"]'));
   AreYouSureDeleteButton = element(by.id('modalSubmit'));
-  CreateEstimateButton = element(by.id('createButton'));
-  CreateYourFirstEstimateButton = element(by.id('createButton'));
+  CreateEstimateButton = element(by.id('createEstimate'));
+  CreateYourFirstEstimateButton = element(by.id('createEstimate'));
   DeleteButton = element(by.id('deleteButton'));
   EditButton = element(by.id('editButton'));
   EstimateRow = element.all(by.css('tr[class^="dx-row dx-data-row"]'));
