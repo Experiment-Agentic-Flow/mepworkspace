@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, MeasurementUnits } from '@hcworkspace/data-models/estimate-models';
 
 export enum AppSettingsActionTypes {
   CompanySettingsLoaded = '[ApplicationSettings] Company Settings Loaded',
@@ -80,7 +80,7 @@ export class UpdateCompanySettingsLoading implements Action {
 
 export class SetDefaultMeasurementUnits implements Action {
   readonly type = AppSettingsActionTypes.SetDefaultMeasurementUnits;
-  constructor(public payload: string) {}
+  constructor(public payload: MeasurementUnits) {}
 }
 
 export class SaveDefaultMeasurementUnitsSuccess implements Action {

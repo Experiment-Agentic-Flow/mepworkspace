@@ -13,7 +13,6 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 
-
 @NgModule({
   imports: [
     CommonModule,
@@ -30,7 +29,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     NgSelectModule,
     SharedUiModule
   ],
-  declarations: [ProjectsComponent, ManageProjectComponent, ModifiedByCellTemplateComponent],
+  declarations: [ProjectsComponent, ManageProjectComponent, ModifiedByCellTemplateComponent], 
   exports: [
     ModifiedByCellTemplateComponent
   ]
