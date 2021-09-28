@@ -65,6 +65,9 @@ export class ProjectsComponent implements OnInit {
         this.configureGridOptions();
         this.gridOptions.dataSource = projects;
         this.hasProjects = projects?.length > 0;
+        if (!this.hasProjects) {
+          this.setLoadingDone();
+        }
         this.clearSelectedItem();
       });
 
@@ -106,7 +109,10 @@ export class ProjectsComponent implements OnInit {
     this.unsubscribe.next();
   }
 
-  onGridContentReady = () => {
+  // This is meant to run:
+  // 1. After initial load of projects and there are no projects
+  // 2. Or if there are projects, after the grid is done rendering
+  setLoadingDone = () => {
     if (!this.initialLoadDone) {
       this.isDataLoaded = true;
     }
@@ -126,7 +132,7 @@ export class ProjectsComponent implements OnInit {
     this.gridOptions.width = '100%';
     this.gridOptions.columnResizingMode = 'nextColumn';
     this.gridOptions.onRowDblClick = this.onRowDblClick;
-    this.gridOptions.onContentReady = this.onGridContentReady;
+    this.gridOptions.onContentReady = this.setLoadingDone;
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultLinkToolbarItem,
