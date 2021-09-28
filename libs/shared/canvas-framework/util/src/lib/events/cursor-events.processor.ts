@@ -65,7 +65,6 @@ export class CursorEventsProcessor {
     this.registerMostRecentMouseEvent(e);
 
     if (!ActiveRun.inProgress) {
-      ActiveCanvas.mouseTarget = Boolean(target?.selectable);
 
       let tooltipInfo = {};
       if (target?.selectable && target.supportHover) {
@@ -91,14 +90,17 @@ export class CursorEventsProcessor {
 
   onMouseOut() {
     this.lastCanvasMouseEvent = null;
-    ActiveCanvas.mouseTarget = false;
   }
 
   /**
    * @returns last coords of mouse over canvas if available, otherwise coords of visual canvas center
    */
   getLastCanvasPointer() {
-    if (this.lastCanvasMouseEvent) {
+    const fabricPointer = ActiveCanvas.canvas.getPointer(window.event);
+
+    if (fabricPointer && !isNaN(fabricPointer.x) && !isNaN(fabricPointer.y)) {
+      return fabricPointer;
+    } else if (this.lastCanvasMouseEvent) {
       return ActiveCanvas.canvas.getPointer(this.lastCanvasMouseEvent);
     } else {
       return ActiveCanvas.canvas.getVpCenter();

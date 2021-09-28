@@ -6,8 +6,10 @@ import {
   ContextProcessor,
   CursorEventsProcessor,
   KeyboardEventsHandler,
+  ObjectEventsProcessor,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
+import { AnnotationClipboard } from '../../services/annotation.clipboard';
 
 @Component({
   selector: 'mep-canvas-context-menu',
@@ -18,13 +20,18 @@ export class ContextMenuComponent {
   /** HTML selector for the target element where context menu event should be handled. */
   @Input() target: string;
 
+  private BORDER_TOP_STYLE = 'border-top: 1px solid #C4C4C4;';
+  private BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
+
   constructor(
     private canvasManager: CanvasManager,
     private contextProcessor: ContextProcessor,
     private cursorProcessor: CursorEventsProcessor,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private translocoService: TranslocoService,
-    private toolsService: ToolsService
+    private toolsService: ToolsService,
+    private objectEventsProcessor: ObjectEventsProcessor,
+    private annotationClipboard: AnnotationClipboard
   ) {}
 
   readonly items: ContextMenuItem[] = [];
@@ -64,6 +71,49 @@ export class ContextMenuComponent {
         });
       }
     }
+
+    if (this.contextProcessor.canCopy(contextInfo)) {
+      const copyMenuItem = {
+        id: 'copyMenuItem',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.copy'),
+        cssStyle: this.items.length > 0 ? this.BORDER_TOP_STYLE : '',
+        disabled: !this.annotationClipboard.canCopy(contextInfo.selectedObject),
+        callback: () => {
+          this.annotationClipboard.copy();
+        },
+      };
+
+      if (copyMenuItem.disabled) {
+        if (this.items.length > 0) {
+          this.items[this.items.length - 1].cssStyle = this.BORDER_BOTTOM_STYLE;
+          copyMenuItem.cssStyle = '';
+        }
+      }
+
+      this.items.push(copyMenuItem);
+    }
+
+    if (this.contextProcessor.canPaste(contextInfo) && this.annotationClipboard.canPaste()) {
+      this.items.push({
+        id: 'pasteMenuItem',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.paste'),
+        cssStyle: '',
+        callback: () => {
+          this.annotationClipboard.paste();
+        },
+      });
+    }
+
+    if (this.contextProcessor.canDelete(contextInfo)) {
+      this.items.push({
+        id: 'deleteAnnotationMenuItem',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.deleteAnnotation'),
+        cssStyle: '',
+        callback: () => {
+          this.objectEventsProcessor.deleteActiveObjects(false);
+        },
+      });
+    }
   }
 
   private addMenuItemsForActiveRun(contextInfo: ContextInfo) {
@@ -80,7 +130,7 @@ export class ContextMenuComponent {
       this.items.push({
         id: 'undoInRunMenuItem',
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.undoInRun'),
-        cssStyle: this.items.length > 0 ? 'border-top: 1px solid #C4C4C4;' : '',
+        cssStyle: this.items.length > 0 ? this.BORDER_TOP_STYLE : '',
         callback: () => this.canvasManager.undoInRun(),
       });
     }
@@ -105,7 +155,7 @@ export class ContextMenuComponent {
       {
         id: 'annotationBringToFront',
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.bringToFront'),
-        cssStyle: this.items.length > 0 ? 'border-top: 1px solid #C4C4C4;' : '',
+        cssStyle: this.items.length > 0 ? this.BORDER_TOP_STYLE : '',
         callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'front'),
       },
       {
@@ -140,7 +190,7 @@ export class ContextMenuComponent {
       this.items.push({
         id: 'annotationWorkspaceUnlock',
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.unlock'),
-        cssStyle: 'border-top: 1px solid #C4C4C4;',
+        cssStyle: this.BORDER_TOP_STYLE,
         callback: () => {
           const direction = selectedObject.selectable ? 'back' : 'front';
           this.canvasManager.changeAnnotationZOrder(selectedObject, direction);
@@ -151,7 +201,7 @@ export class ContextMenuComponent {
       this.items.push({
         id: 'annotationWorkspaceLock',
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.lock'),
-        cssStyle: 'border-top: 1px solid #C4C4C4;',
+        cssStyle: this.BORDER_TOP_STYLE,
         callback: () => {
           const direction = selectedObject.selectable ? 'back' : 'front';
           this.canvasManager.changeAnnotationZOrder(selectedObject, direction);
@@ -172,4 +222,5 @@ interface ContextMenuItem {
   text: string;
   cssStyle: string;
   callback: () => void;
+  disabled?: boolean;
 }

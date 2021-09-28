@@ -124,8 +124,10 @@ describe('ProjectsComponent', () => {
     const stateServiceStub = <any>{
       accountId$: of("ACC_123456"),
       estimatesForProjectStatus$: of(ProjectStatus.Undefined),
+      userId$: of('asdf42'),
       deleteAllEstimatesForProject(projectId){},
-      clearSelectedEstimate() {}
+      clearSelectedEstimate() {},
+      hasEstimatesWithoutAProject$: of(true)
      }
 
     const projectsFacadeStub = <any>{
@@ -136,7 +138,9 @@ describe('ProjectsComponent', () => {
      },
      projectStatus$: of(ProjectStatus.Undefined),
      deleteProject(){},
-     selectProject(){}
+     selectProject(){},
+     loadUsersForProject(){},
+     clearSelectedProjectUsers(){},
     }
 
     await TestBed.configureTestingModule({
@@ -198,17 +202,25 @@ describe('ProjectsComponent', () => {
       expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
       expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
         jasmine.objectContaining({
+          template: 'linkAction',
+          location: 'after',
+          url: '/estimates/noproject',
+          id: 'estimatesWithoutProjectsLink'
+        })
+      );
+      expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
+        jasmine.objectContaining({
           template: 'deleteAction',
           location: 'after',
         })
       );
-      expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
+      expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
         jasmine.objectContaining({
           template: 'editAction',
           location: 'after',
         })
       );
-      expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
+      expect(component.gridOptions.toolbarOptions.items[3]).toEqual(
         jasmine.objectContaining({
           template: 'createAction',
           location: 'after',
@@ -244,7 +256,6 @@ describe('ProjectsComponent', () => {
       expect(component.gridOptions.dataSource[3].name).toEqual('Project 3');
       expect(component.gridOptions.dataSource[4].name).toEqual('Project 4');
     });
-  });
 
   //DO NOT DELETE - to be reinstated when creating estimates from the project page is implemented
   // describe('DropDownButton Toolbar Item', () => {
@@ -266,7 +277,7 @@ describe('ProjectsComponent', () => {
   it('Create Project toolbar item should set isManageProjectPopUpVisible and isNewProject to true', () => {
     component.isManageProjectPopUpVisible = false;
     component.isNewProject = false;
-    component.gridOptions.toolbarOptions.items[2].itemClicked('test');
+    component.gridOptions.toolbarOptions.items[3].itemClicked('test');
     expect(component.isManageProjectPopUpVisible).toEqual(true);
     expect(component.isNewProject).toEqual(true);
   });
@@ -386,6 +397,26 @@ describe('ProjectsComponent', () => {
 
   describe('setToolbarItems', () => {
 
+    it('should configure the ToolBar', () => {
+
+      component.setToolbarItems();
+      expect(component.toolbarItems[0]).toEqual(
+        jasmine.objectContaining({
+          template: 'linkAction',
+          location: 'after',
+          url: '/estimates/noproject',
+          id: 'estimatesWithoutProjectsLink'
+        })
+      );
+     
+      expect(component.toolbarItems[1]).toEqual(
+        jasmine.objectContaining({
+          template: 'createAction',
+          location: 'after',
+        })
+      );
+    });
+
     it('should call translate for create', () => {
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
@@ -407,139 +438,244 @@ describe('ProjectsComponent', () => {
       const getSpy = spyOn(component, 'createProject');
 
       component.setToolbarItems();
-      component.toolbarItems[0].itemClicked('test');
+      component.toolbarItems[1].itemClicked('test');
 
       expect(getSpy).toHaveBeenCalledTimes(1);
+    });
+    
+    it('should set hideItem$ to true if hideEstimatesWithoutAProjectLink$ emits true', () => {
+      component.hideEstimatesWithoutAProjectLink$.next(false);
+      component.setToolbarItems();
+      fixture.detectChanges();
+      
+      let expected;
+      component.toolbarItems[0].hideItem$.subscribe((disabled) => (expected = disabled));
+      component.hideEstimatesWithoutAProjectLink$.next(true);
+     
+      expect(expected).toEqual(true);
+    });
+
+    it('should set hideItem$ to false if hideEstimatesWithoutAProjectLink$ emits false', () => {
+      component.hideEstimatesWithoutAProjectLink$.next(true);
+      component.setToolbarItems();
+      fixture.detectChanges();
+      
+      let expected;
+      component.toolbarItems[0].hideItem$.subscribe((disabled) => (expected = disabled));
+      component.hideEstimatesWithoutAProjectLink$.next(false);
+     
+      expect(expected).toEqual(false);
+    });
+  });
+
+  describe('NgOnDestroy', () => {
+    it('should call next on unsubscribe to terminate subscriptions', () => {
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      const subSpy = spyOn(component.unsubscribe, 'next');
+
+      component.ngOnDestroy();
+
+      expect(subSpy).toHaveBeenCalled();
     });
   });
 
   describe('NgOninit', () => {
-    it('should get the AccountId from the users license and the call setCustomersConnectLicenseId on the projects facade', () => {
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      const projectsFacadeSpy = spyOn(projectsFacade, "setCustomersConnectLicenseId");
+    it('should get the current user\'s userId (uuid) from the users license', () => {
       const fixture = TestBed.createComponent(ProjectsComponent);
 
       fixture.detectChanges();
 
-      expect(projectsFacadeSpy).toHaveBeenCalledWith("ACC_123456");
+      expect(component.currentUserId).toBe('asdf42');
     });
 
-    it('should load connect projects for the user', () => {
+    it('should call setLoadingDone() if there are no projects', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      const projectsFacadeSpy = spyOn(projectsFacade, 'loadCustomerProjects');
-      const fixture = TestBed.createComponent(ProjectsComponent);
+      spyOnProperty(projectsFacade, "allUserProjects$").and.returnValue(of([]));
+      spyOn(component, 'clearSelectedItem');
+      const setSpy = spyOn(component, 'setLoadingDone');
 
       fixture.detectChanges();
+      component.ngOnInit();
 
-      expect(projectsFacadeSpy).toHaveBeenCalledWith('ACC_123456');
+      expect(setSpy).toHaveBeenCalled();
     });
 
-    it('should set hasProjects to true if projects has a length greater than 0 and set isDataLoaded to true', () => {
+    it('should NOT call setLoadingDone() if there are projects', () => {
+      spyOn(component, 'clearSelectedItem');
+      const setSpy = spyOn(component, 'setLoadingDone');
+
+      fixture.detectChanges();
+      component.ngOnInit();
+
+      expect(setSpy).not.toHaveBeenCalled();
+    });
+
+    it('should set hasProjects to true if projects has a length greater than 0', () => {
       component.hasProjects = false;
-      component.isDataLoaded = false;
 
       fixture.detectChanges();
       component.ngOnInit();
 
       expect(component.hasProjects).toBeTruthy();
-      expect(component.isDataLoaded).toEqual(true);
     });
 
-    it('should not set hasProjects to true if projects does not have a length greater than 0 and set isDataLoaded to true and call clear selectedItem', () => {
+    it('should set hideEstimatesWithoutAProjectLink$ to true when stateService.hasEstimatesWithoutAProject$ emits false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.hasEstimatesWithoutAProject$ = of(false);
+      
+      fixture.detectChanges();
+      component.ngOnInit();
+
+      expect(component.hideEstimatesWithoutAProjectLink$.value).toEqual(true);
+    });
+
+    it('should set hideEstimatesWithoutAProjectLink$ to false when stateService.hasEstimatesWithoutAProject$ emits true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.hasEstimatesWithoutAProject$ = of(true);
+      
+      fixture.detectChanges();
+      component.ngOnInit();
+
+      expect(component.hideEstimatesWithoutAProjectLink$.value).toEqual(false);
+    });
+  });
+
+    it('should not set hasProjects to true if projects does not have a length greater than 0 and call clear selectedItem', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       spyOnProperty(projectsFacade, "allUserProjects$").and.returnValue(of([]));
       const clearSpy = spyOn(component, 'clearSelectedItem').and.returnValue();
       component.hasProjects = false;
-      component.isDataLoaded = false;
 
       fixture.detectChanges();
       component.ngOnInit();
 
       expect(clearSpy).toHaveBeenCalled();
       expect(component.hasProjects).toBeFalsy();
-      expect(component.isDataLoaded).toEqual(true);
     });
 
-    it('should not set hasProjects to true if projects is null and set isDataLoaded to true', () => {
+    it('should not set hasProjects to true if projects is null', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       spyOnProperty(projectsFacade, "allUserProjects$").and.returnValue(of(null));
       component.hasProjects = false;
-      component.isDataLoaded = false;
 
       fixture.detectChanges();
       component.ngOnInit();
 
       expect(component.hasProjects).toBeFalsy();
-      expect(component.isDataLoaded).toEqual(true);
     });
 
-    it('should set isDataLoaded to true if delete project failed and projectIdDeleting to null ', () => {
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectFailed);
-      component.projectIdDeleting = "56789"
-      component.isDataLoaded = false;
-
-      fixture.detectChanges();
-      component.ngOnInit();
-
-      expect(component.isDataLoaded).toEqual(true);
-      expect(component.projectIdDeleting).toBeNull();
+    describe('delete project is successful', ()=>{
+      it('should call deletAllEstimatesForProject if projectIdDeleting is truthy', () => {
+        const projectsFacade = TestBed.inject(ProjectsFacade);
+        projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
+        const stateService = TestBed.inject(StateService);
+        const deletAllEstimatesSpy =  spyOn(stateService, 'deleteAllEstimatesForProject');
+        component.projectIdDeleting = "56789";
+        component.isDataLoaded = false;
+  
+        fixture.detectChanges();
+        component.ngOnInit();
+        
+        expect(deletAllEstimatesSpy).toHaveBeenCalledWith("56789");
+      });
+  
+      it('should not call deletAllEstimatesForProject if projectIdDeleting is falsy', () => {
+        const projectsFacade = TestBed.inject(ProjectsFacade);
+        projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
+        const stateService = TestBed.inject(StateService);
+        const deletAllEstimatesSpy =  spyOn(stateService, 'deleteAllEstimatesForProject');
+        component.projectIdDeleting = undefined;
+        component.isDataLoaded = false;
+  
+        fixture.detectChanges();
+        component.ngOnInit();
+  
+        expect(deletAllEstimatesSpy).not.toHaveBeenCalled();
+        expect(component.isDataLoaded).toBe(true);
+        expect(component.projectIdDeleting).toBeNull();
+      });
     });
 
-    it('should call deletAllEstimatesForProject if deleting the project was succesfull and projectIdDeleteing is not null  ', () => {
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
-      const stateService = TestBed.inject(StateService);
-      const deletAllEstimatesSpy =  spyOn(stateService, 'deleteAllEstimatesForProject');
-      component.projectIdDeleting = "56789"
-      component.isDataLoaded = false;
-
-      fixture.detectChanges();
-      component.ngOnInit();
-      
-      expect(deletAllEstimatesSpy).toHaveBeenCalledWith("56789");
+    describe('delete project failed', ()=>{
+      it('should set isDataLoaded to true and projectIdDeleting to null ', () => {
+        const projectsFacade = TestBed.inject(ProjectsFacade);
+        projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectFailed);
+        component.projectIdDeleting = "56789"
+        component.isDataLoaded = false;
+  
+        fixture.detectChanges();
+        component.ngOnInit();
+  
+        expect(component.isDataLoaded).toBe(true);
+        expect(component.projectIdDeleting).toBeNull();
+      });
     });
 
-    it('should not call deletAllEstimatesForProject if deleting the project was succesfull but projectIdDeleteing is null  ', () => {
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
-      const stateService = TestBed.inject(StateService);
-      const deletAllEstimatesSpy =  spyOn(stateService, 'deleteAllEstimatesForProject');
-      component.projectIdDeleting = null;
-      component.isDataLoaded = false;
+    describe('delete estimates for project is successful', ()=>{
+      it('should set isDataLoaded to true if component is done loading, and setprojectIdDeleting to null', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.estimatesForProjectStatus$ = of(ProjectStatus.DeleteAllEstimatesForProjectSuccess)
+     
+        component.projectIdDeleting = "1234569";
+        component.initialLoadDone = true;
+        component.isDataLoaded = false;
+  
+        fixture.detectChanges();
+        component.ngOnInit();
+  
+        expect(component.isDataLoaded).toEqual(true);
+        expect(component.projectIdDeleting).toBeNull();
+      });
 
-      fixture.detectChanges();
-      component.ngOnInit();
+      it('should not modify isDataLoaded if component is NOT done loading, and setprojectIdDeleting to null', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.estimatesForProjectStatus$ = of(ProjectStatus.DeleteAllEstimatesForProjectSuccess)
+     
+        component.projectIdDeleting = "1234569";
+        component.initialLoadDone = false;
+        component.isDataLoaded = false;
+  
+        fixture.detectChanges();
+        component.ngOnInit();
+  
+        expect(component.isDataLoaded).toEqual(false);
+        expect(component.projectIdDeleting).toBeNull();
+      });
 
-      expect(deletAllEstimatesSpy).not.toHaveBeenCalled();
     });
 
-    it('should set isDataLoaded to true and projectIdDeleting to null if delete all estimates is successful', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.estimatesForProjectStatus$ = of(ProjectStatus.DeleteAllEstimatesForProjectSuccess)
-   
-      component.projectIdDeleting = "1234569";
-      component.isDataLoaded = false;
+    describe('delete estimates for project failed', ()=>{
+      it('should set isDataLoaded to true if component is done loading, and setprojectIdDeleting to null', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.estimatesForProjectStatus$ = of(ProjectStatus.DeleteAllEstimatesForProjectFailed)
+     
+        component.projectIdDeleting = "1234569";
+        component.initialLoadDone = true;
+        component.isDataLoaded = false;
+  
+        fixture.detectChanges();
+        component.ngOnInit();
+  
+        expect(component.isDataLoaded).toEqual(true);
+        expect(component.projectIdDeleting).toBeNull();
+      });
 
-      fixture.detectChanges();
-      component.ngOnInit();
+      it('should not modify isDataLoaded if component is NOT done loading, and setprojectIdDeleting to null', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.estimatesForProjectStatus$ = of(ProjectStatus.DeleteAllEstimatesForProjectFailed)
+     
+        component.projectIdDeleting = "1234569";
+        component.initialLoadDone = false;
+        component.isDataLoaded = false;
+  
+        fixture.detectChanges();
+        component.ngOnInit();
+  
+        expect(component.isDataLoaded).toEqual(false);
+        expect(component.projectIdDeleting).toBeNull();
+      });
 
-      expect(component.isDataLoaded).toEqual(true);
-      expect(component.projectIdDeleting).toBeNull();
-    });
-
-    it('should set isDataLoaded to true and projectIdDeleting to null if delete all estimates failed', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.estimatesForProjectStatus$ = of(ProjectStatus.DeleteAllEstimatesForProjectFailed)
-   
-      component.projectIdDeleting = "1234569";
-      component.isDataLoaded = false;
-
-      fixture.detectChanges();
-      component.ngOnInit();
-
-      expect(component.isDataLoaded).toEqual(true);
-      expect(component.projectIdDeleting).toBeNull();
     });
 
     it('should clear the selected estimate', () => {
@@ -578,9 +714,10 @@ describe('ProjectsComponent', () => {
 
 
   describe('clearSelectedItem', () => {
-    it('should deselect on the grid, reset values for selected project, and set toolbarItemDisabled to true', () => {
+    it('should deselect on the grid, clear selected project values, and set toolbarItemDisabled to true', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      const projectsFacadeSpy = spyOn(projectsFacade, 'selectProject');
+      const deselectProjSpy = spyOn(projectsFacade, 'selectProject');
+      const clearProjUsersSpy = spyOn(projectsFacade, 'clearSelectedProjectUsers');
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
@@ -597,7 +734,8 @@ describe('ProjectsComponent', () => {
       expect(component.toolbarItemDisabled$.value).toEqual(true);
       expect(gridSpy).toHaveBeenCalled();
       expect(component.selectedProject).toBeUndefined();
-      expect(projectsFacadeSpy).toHaveBeenCalledWith(undefined);
+      expect(deselectProjSpy).toHaveBeenCalledWith(undefined);
+      expect(clearProjUsersSpy).toHaveBeenCalled();
     });
   });
 
@@ -617,6 +755,36 @@ describe('ProjectsComponent', () => {
 
       expect(projectsFacade.selectProject).toHaveBeenCalledWith(expected);
       expect(routeSpy).toHaveBeenCalledWith(`/estimates/${expected}`);
+    });
+  });
+
+  describe('setLoadingDone', () => {
+    it('should hide the spinner if component is not done with its initial load', () => {
+      component.isDataLoaded = false;
+      component.initialLoadDone = false;
+
+      component.setLoadingDone();
+      fixture.detectChanges();
+
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+
+      expect(component.isDataLoaded).toBe(true);
+      expect(component.initialLoadDone).toBe(true);
+      expect(spinner.mepSpinner).toBeFalsy();
+    });
+
+    it('should do nothing to spinner if the component has completed its initial load', () => {
+      component.isDataLoaded = true;
+      component.initialLoadDone = true;
+
+      component.setLoadingDone();
+      fixture.detectChanges();
+
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+
+      expect(component.isDataLoaded).toBe(true);
+      expect(component.initialLoadDone).toBe(true);
+      expect(spinner.mepSpinner).toBeFalsy();
     });
   });
 

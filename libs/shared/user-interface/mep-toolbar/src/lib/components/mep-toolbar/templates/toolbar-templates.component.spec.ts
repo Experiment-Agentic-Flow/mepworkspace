@@ -3,6 +3,7 @@ import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxTemplateModule, DxToolbarModule, DxTooltipModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { ToolbarTemplatesComponent } from './toolbar-templates.component';
+import { RouterTestingModule } from '@angular/router/testing';
 
 @Component({
   template: `<dx-toolbar [hoverStateEnabled]="true" [items]="toolbarItems" [ngStyle]="{ height: '55px' }">
@@ -23,7 +24,8 @@ describe('ToolbarTemplatesComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [DxToolbarModule, DxTemplateModule, DxTooltipModule],
+        imports: [DxToolbarModule, DxTemplateModule, DxTooltipModule,
+        RouterTestingModule.withRoutes([ ])],
         declarations: [ToolbarTemplatesComponent, WrapperComponent],
       }).compileComponents();
     })
@@ -151,6 +153,7 @@ describe('ToolbarTemplatesComponent', () => {
       const emits = [];
       component.toolbarItems = [
         {
+          id:'test-button-id',
           location: 'after',
           template: 'commonButtonAction',
           itemClicked: (_) => {
@@ -162,10 +165,31 @@ describe('ToolbarTemplatesComponent', () => {
       fixture.detectChanges();
       tick(100);
 
-      const actionButton = fixture.debugElement.nativeElement.querySelector('.action-button') as HTMLElement;
+      const actionButton = fixture.debugElement.nativeElement.querySelector('#test-button-id') as HTMLElement;
       actionButton.click();
 
       expect(emits[0]).toEqual('Common button clicked.');
+    }));
+
+    it('should set the route on the anchor to the url', fakeAsync(() => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      component.toolbarItems = [
+        {
+          location: 'after',
+          template: 'linkAction',
+          url: '/estimates/test',
+          text: "Test link",
+          hideItem$: of(false)
+        },
+      ];
+     
+      fixture.detectChanges();
+
+      tick();
+      const link = fixture.debugElement.nativeElement.querySelector('.link') as HTMLAnchorElement;
+
+      expect(link.href).toContain('/estimates/test');
     }));
 
     it('should emit the toolbarItemClicked event when duplicate is clicked', fakeAsync(() => {
@@ -230,4 +254,7 @@ describe('ToolbarTemplatesComponent', () => {
       expect(toolbarItem.items[0].itemClicked).toHaveBeenCalledWith(toolbarItem.items[0]);
     });
   });
+
+ 
+
 });

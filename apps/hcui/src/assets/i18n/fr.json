@@ -1,5 +1,6 @@
 {
   "dateFormat": "dd/MM/yyyy",
+  "dateTimeFormat": "dd/MM/yyyy, HH:mm",
   "save": "Enregistrer",
   "create": "Créer",
   "cancel": "Annuler",
@@ -152,7 +153,9 @@
     "inviteOthersToProject": "Invitez d'autres personnes dans ce projet",
     "addPeopleByEmail": "Ajoutez des adresses mail",
     "invalidEmailValidationError": "Une ou plusieurs adresses mail ne sont pas valides",
-    "failedToInvitePeopleToProject": "Erreur lors de l'invitation de personnes dans le projet: "
+    "failedToInvitePeopleToProject": "Erreur lors de l'invitation de personnes dans le projet: ",
+    "estimatesWithoutProject": "Offres sans projet",
+    "failedToRemovePeopleFromProject": "Erreur lors de la suppression de personnes du projet: "
   },
   "menu": {
     "drawings": "Dessins",
@@ -718,7 +721,10 @@
       "lock": "Verrouiller",
       "unlock": "Déverrouiller",
       "addToRun": "Ajouter à l'exécution",
-      "undoInRun": "Annuler"
+      "undoInRun": "Annuler",
+      "deleteAnnotation": "Supprimer",
+      "copy": "Copier",
+      "paste": "Coller"
     },
     "drawingScale": {
       "noScale": "Aucune échelle",
@@ -871,7 +877,9 @@
       "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
       "quantityZeroValidationMessage": "Quantité ne peut pas être égale à 0",
       "drawing": "Dessin",
-      "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées"
+      "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées",
+      "successDuplicate": "{{itemDescription}} a été dupliquée",
+      "failureDuplicate": "{{itemDescription}} n'a pas été dupliquée"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
@@ -1376,17 +1384,19 @@
     "addTag": "Ajouter une étiquette",
     "deleteTag": "Supprimer une étiquette",
     "tagName": "Nom de l'étiquette",
+    "treeNames": {
+      "Work Breakdown": "Subdivision",
+      "WorkBreakdown2": "Système",
+      "WorkBreakdown3": "Phase",
+      "WorkBreakdown4": "Zone"
+    },
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",
       "workBreakdownPlaceholder": "Filtrer ou ajouter un nouvelle étiquette",
       "selectPlaceholder": "Sélectionner une étiquette",
       "manageWorkBreakdownOption": "Gérer les groupes de subdivision",
       "manageWbsExtendedOption": "Ajouter ou supprimer des étiquettes",
-      "workBreakdownPlaceholderEditMode": "Sélectionner...",
-      "Work Breakdown": "Subdivision",
-      "WorkBreakdown2": "Système",
-      "WorkBreakdown3": "Phase",
-      "WorkBreakdown4": "Zone"
+      "workBreakdownPlaceholderEditMode": "Sélectionner..."
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Erreur lors de la création du répertoire de répartition du travail du client",
