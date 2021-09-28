@@ -206,6 +206,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.toolbarItems = [
       createToolbarItem({
         ...defaultCreateToolbarItem,
+        id: 'createEstimate',
         disableItem$: of(false),
         text: this.translocoService.translate('estimates.createEstimate'),
       }),

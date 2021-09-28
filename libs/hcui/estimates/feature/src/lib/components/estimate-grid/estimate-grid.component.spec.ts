@@ -161,18 +161,37 @@ describe('EstimateGridComponent', () => {
     expect(expected).toBeTruthy();
   });
 
-  it('should disable and hide the create button when showing estimates without projects', () => {
+  it('should hide the create button when the projectId is noproject', () => {
     const fixture = TestBed.createComponent(EstimateGridComponent);
     const component = fixture.componentInstance;
-    component.onSelectionChanged(of([]));
-    component.projectId = "noproject"
 
     const args = <any>{ toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }] } };
     component.onToolbarPreparing(args);
     fixture.detectChanges();
 
-    expect(args.toolbarOptions.items[2].disabled).toBe(true);
-    expect(args.toolbarOptions.items[2].visible).toBe(false);
+    let expected: boolean;
+    args.toolbarOptions.items[2].hideItem$.subscribe((hidden) => (expected = hidden));
+
+    component.hideCreateEstimateButton$.next(true);
+
+    expect(expected).toEqual(true);
+    expect(args.toolbarOptions.items[2].id).toBe('createEstimate');
+  });
+
+  it('should show the create button when not showing estimates without projects', () => {
+    const fixture = TestBed.createComponent(EstimateGridComponent);
+    const component = fixture.componentInstance;
+
+    const args = <any>{ toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }] } };
+    component.onToolbarPreparing(args);
+    fixture.detectChanges();
+
+    let expected: boolean;
+    args.toolbarOptions.items[2].hideItem$.subscribe((hidden) => (expected = hidden));
+
+    component.hideCreateEstimateButton$.next(false);
+
+    expect(expected).toEqual(false);
     expect(args.toolbarOptions.items[2].id).toBe('createEstimate');
 
   });
@@ -285,7 +304,7 @@ describe('EstimateGridComponent', () => {
       expect(component.projectId).toBe('test');
     });
 
-    it('should filter allEstimates to ones without projectids if projects feature is enabled and projectId is set to noproject', () => {
+    it('should filter allEstimates to ones without projectids and set hideCreateEstimateButton$ to true if projects feature is enabled and projectId is set to noproject', () => {
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       estimates[0].projectId = 'test0';
       estimates[1].projectId = null;
@@ -305,10 +324,11 @@ describe('EstimateGridComponent', () => {
         expect(items[0].id).toBe('abcd');
       });
 
+      expect(component.hideCreateEstimateButton$.value).toEqual(true);
       expect(component.hasEstimates).toBeTruthy();
     });
 
-    it('should filter allEstimates if projects feature is enabled and projectId is set and selectedProjectId matches', () => {
+    it('should filter allEstimates and set hideCreateEstimateButton$ to false if projects feature is enabled and projectId is set and selectedProjectId matches', () => {
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       estimates[0].projectId = 'test0';
       estimates[1].projectId = 'test1';
@@ -322,7 +342,8 @@ describe('EstimateGridComponent', () => {
       component.hasEstimates = false;
 
       testFixture.detectChanges();
-
+      
+      expect(component.hideCreateEstimateButton$.value).toEqual(false);
       expect(component.hasEstimates).toBeTruthy();
     });
 
