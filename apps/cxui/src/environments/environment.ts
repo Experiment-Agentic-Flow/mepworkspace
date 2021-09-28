@@ -2,4 +2,17 @@ import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   production: false,
+  applicationId:'construction-xchange',
+  tpassUrl:
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_local&response_type=code&redirect_uri=',
+  redirectUrl: 'http://localhost:4200/login',
+  clientIdQ: '&client_id=',
+  consumerKey: '39ae41e4-03ef-45b0-bf58-367f9f69db1d',
+  authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
+  authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
+  productId: '0e02177b-bae3-4303-979b-75eb23dd91d4',
+  logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
+  licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
+  loggerURI: '',
+  showToasts: true,
 };

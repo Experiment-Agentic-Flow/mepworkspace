@@ -42,6 +42,6 @@ export class WbsSelectionGridColumnDefinition {
   getTreeName(value) {
     const tree = this.wbsTreeList.find((tree) => tree.id === value.treeId);
     const treeName = tree?.name ? tree.name : 'Work Breakdown';
-    return this.translocoService.translate('workBreakdownStructure.workBreakdownSelection.' + treeName);
+    return this.translocoService.translate('workBreakdownStructure.treeNames.' + treeName);
   }
 }

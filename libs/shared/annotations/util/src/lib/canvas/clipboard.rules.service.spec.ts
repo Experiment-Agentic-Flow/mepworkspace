@@ -69,7 +69,6 @@ describe('ClipboardRulesService', () => {
         AnnotationsConstants.GROUP_TYPE.legend,
         AnnotationsConstants.GROUP_TYPE.linkedView,
         AnnotationsConstants.GROUP_TYPE.pointGroup,
-        AnnotationsConstants.GROUP_TYPE.connectedPolygon,
         AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
         AnnotationsConstants.GROUP_TYPE.polygonWorkspaceCircle,
         AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
@@ -94,6 +93,7 @@ describe('ClipboardRulesService', () => {
 
       [
         AnnotationsConstants.GROUP_TYPE.polygonCircle,
+        AnnotationsConstants.GROUP_TYPE.connectedPolygon,
         AnnotationsConstants.GROUP_TYPE.circle,
         AnnotationsConstants.GROUP_TYPE.rectangle,
         AnnotationsConstants.GROUP_TYPE.stickyNote,

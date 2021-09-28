@@ -126,6 +126,11 @@ export class WbsExtendedSelectionComponent implements OnInit {
     this.isDropDownOpened = true;
   }
 
+  onManageWbsClicked() {
+    this.isDropDownOpened = false;
+    this.manageWbsOptionClicked.emit();
+  }
+
   onRowClick = (event) => {
     if (event && event.data && event.rowType === 'data') {
       const selectedWbsNode: WbsNodeExtended = event.data as WbsNodeExtended;

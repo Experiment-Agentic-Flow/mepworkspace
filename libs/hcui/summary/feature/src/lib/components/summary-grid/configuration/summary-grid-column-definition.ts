@@ -35,7 +35,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
         this.workBreakdownExtendedColumns = wbsTrees.map((tree) => {
           return createColumnOptions({
             dataField: this.formatWbsField(tree.name),
-            caption: tree.name,
+            caption: this.translocoService.translate('workBreakdownStructure.treeNames.' + tree.name),
             allowGrouping: true,
             visible: false,
             sortOrder: 'asc',

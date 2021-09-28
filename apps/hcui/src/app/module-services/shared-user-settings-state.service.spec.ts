@@ -32,7 +32,7 @@ describe('SharedUserSettingsStateService', () => {
         SharedUserSettingsStateService,
         { provide: SymbolPointsFacade, useFactory: () => symbolpointsFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub }  
+        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub }
       ]
     });
   });
@@ -125,7 +125,7 @@ describe('SharedUserSettingsStateService', () => {
       })
     );
   });
-  
+
   describe('enableSymbolPointsFeature$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -152,8 +152,8 @@ describe('SharedUserSettingsStateService', () => {
     const applicationSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
     const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService)
     spyOn(applicationSettingsFacadeStub, 'setDefaultMeasurementUnits').and.callThrough();
-    service.setDefaultMeasurementUnits('US customary units (feet, inches)');
-    
+    service.setDefaultMeasurementUnits('UsScale');
+
     expect(applicationSettingsFacadeStub.setDefaultMeasurementUnits).toHaveBeenCalled();
   });
 
