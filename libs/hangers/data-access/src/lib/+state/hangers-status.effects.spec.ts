@@ -17,50 +17,65 @@ import { StoreModule } from '@ngrx/store';
 import { HangersModelChecksService } from '../services/hangers-model-checks.service';
 import { HangersUiClientService } from '../services/hangers-ui-client.service';
 import { ClientController } from '../services/client-controller';
-import { Injectable } from '@angular/core';
-import { initTestScheduler } from 'jasmine-marbles/es6';
 
 describe('Hangers Distribution Status Effects Tests', () => {
   let actions: Observable<any>;
-
-  const initialState = {
-    hangers: {
-      accessToken: '',
-      sessionId: '',
-      distributionKey: '',
-      progressStatus: '',
-      prepareStatus: '',
-      issues: [],
-      platformURL: '',
-      hangersOptions: {
-        TableName: '',
-        EqualDistances: false,
-        DistanceFromFitting: 0.0,
-      },
-      hangersOptionsLoaded: false,
-    },
-  };
-
-  @Injectable()
-  class ControllerMock extends ClientController {
-    public applyModel() {}
-  }
-
+  
   beforeEach(() => {
     jasmine.clock().uninstall();
     jasmine.clock().install();
-    initTestScheduler();
+
+    const initialState = {
+      hangers: {
+        accessToken: '',
+        sessionId: '',
+        distributionKey: '',
+        progressStatus: '',
+        prepareStatus: '',
+        issues: [],
+        platformURL: '',
+        hangersOptions: {
+          TableName: '',
+          EqualDistances: false,
+          DistanceFromFitting: 0.0,
+        },
+        hangersOptionsLoaded: false,
+      },
+    };
+
+    const hangersUIClientService: HangersUiClientService = <any>{
+      getDistributionStatus() {},
+      getTicketFromSession() {},
+      startDistribution() {}
+    }
+  
+    const hangersPropertiesClientService: HangersPropertiesClientService = <any>{
+      getProperties() {},
+    }
+  
+    const hangersModelChecksService: HangersModelChecksService = <any>{
+      runChecks() {},
+      getCheckIssues() {},
+      getCheckIssueDefinitions() {},
+    }
+
+    const clientController: ClientController = <any>{
+      getTransferStatus() {},
+      getSessionId() {},
+      isAvailable() {},
+    }
+  
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, StoreModule.forRoot({})],
       providers: [
-        { provide: ClientController, useClass: ControllerMock },
         provideMockActions(() => actions),
         HangersStatusEffects,
         provideMockStore({ initialState }),
-        HangersModelChecksService,
-        HangersUiClientService,
+        { provide: ClientController, useFactory: () => clientController  },
+        { provide: HangersModelChecksService, useFactory: () => hangersModelChecksService },
+        { provide: HangersUiClientService, useFactory: () => hangersUIClientService },
+        { provide: HangersPropertiesClientService, useFactory: () => hangersPropertiesClientService },
         URLProvider,
-        HangersPropertiesClientService,
       ],
     });
   });
