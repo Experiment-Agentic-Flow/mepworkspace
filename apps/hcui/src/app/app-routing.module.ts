@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/hcui/closeout/feature';
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
-import { estimatesRoutes, EstimateNameComponent, EstimateV1Guard } from '@hcworkspace/hcui/estimates/feature';
+import { estimatesRoutes, EstimateNameComponent, EstimateV1Guard, EstimatesResolverService } from '@hcworkspace/hcui/estimates/feature';
 import { graphicalTakeoffRoutes } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
   MepCustomerComponent,
@@ -54,9 +54,11 @@ import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/sh
 import { AccessGuard } from './services/guards/access.guard';
 import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
-import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
+import { ProjectsComponent, ProjectsResolverService } from '@hcworkspace/hcui/projects/feature';
 import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
 import { DistributorManagementComponent } from '@hcworkspace/shared/distributor-management/feature';
+import { TakeoffOptionsComponent } from '@hcworkspace/hcui/drawings/feature';
+import { EstimatesProjectGuard } from '@hcworkspace/hcui/estimates/feature'
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -193,6 +195,7 @@ const appRoutes: Routes = [
     component: ProjectsComponent,
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    resolve: { ProjectsResolverService, EstimatesResolverService },
     data: {
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
       menuType: MenuType.Home,
@@ -323,6 +326,15 @@ const appRoutes: Routes = [
       menuType: MenuType.Estimates,
     },
   },
+  {
+    path: 'takeoff-options', component: TakeoffOptionsComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, EstimatesGuard],
+    data: {
+      featureFlagGuard: { name: 'TruEst_LC_DrawingList', redirectTo: '', useDefaultRedirect: true },
+      estimatesGuard: { redirectTo: 'estimates' },
+      menuType: MenuType.Estimates,
+    },
+  },
   { path: 'picklist', redirectTo: '/systems' },
   {
     path: 'systems',
@@ -411,7 +423,7 @@ const appRoutes: Routes = [
     path: 'attachments',
     component: AttachmentsComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, EstimatesProjectGuard],
     data: {
       featureFlagGuard: { name: 'TruEst_ProjectAttachments', redirectTo: '', useDefaultRedirect: true },
       menuType: MenuType.Projects,

@@ -1,0 +1,73 @@
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { inject, TestBed } from '@angular/core/testing';
+import { License, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
+import { MepLicenseConfig } from '../config/mep-license.config';
+
+import { LicenseService } from './license.service';
+
+describe('LicenseService', () => {
+  const configStub: MepLicenseConfig = <any>{
+    get licenseURI() {
+      return '';
+    }
+  };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        LicenseService,
+        {
+          provide: MepLicenseConfig,
+          useFactory: () => configStub
+        }
+      ]
+    });
+  });
+
+  it('should be created', inject([LicenseService], (service: LicenseService) => {
+    expect(service).toBeTruthy();
+  }));
+
+  describe('getCustomers', () => {
+    it('should get customers by giving core feature and license type', () => {
+      const service: LicenseService = TestBed.inject(LicenseService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const coreFeature = 'TEST-CORE-FEATURE';
+      const licenseType = LicenseType.EmsNamed;
+      service.getCustomers(coreFeature, licenseType).subscribe();
+
+      const testRequest = httpTestingController.expectOne(
+        configStub.licenseURI + `/account?feature=${coreFeature}&licenseType=${licenseType}`
+      );
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(
+        configStub.licenseURI + `/account?feature=${coreFeature}&licenseType=${licenseType}`
+      );
+    });
+  });
+
+  describe('saveCustomer', () => {
+    it('should save customer', () => {
+      const service: LicenseService = TestBed.inject(LicenseService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const license: License = {
+        licenseType: LicenseType.EmsNamed,
+        deviceId: '0',
+        accountId: 'CUSTOMER-1',
+        coreFeature: 'TEST-CORE-FEATURE'
+      };
+
+      service.checkoutLicense(license).subscribe();
+
+      const testRequest = httpTestingController.expectOne(configStub.licenseURI + `/license`);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(configStub.licenseURI + `/license`);
+      expect(testRequest.request.body).toEqual(license);
+    });
+  });
+});

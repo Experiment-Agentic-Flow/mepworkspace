@@ -64,10 +64,13 @@ import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
 import {
   StateService as TakeoffStateServiceInterface,
-  HcuiOldTakeoffDataAccessModule
+  HcuiOldTakeoffDataAccessModule,
 } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
-import { HcuiItemManagerDataAccessModule, StateService as ItemManagerDataAccessStateServiceInterface } from '@hcworkspace/hcui/item-manager/data-access';
+import {
+  HcuiItemManagerDataAccessModule,
+  StateService as ItemManagerDataAccessStateServiceInterface,
+} from '@hcworkspace/hcui/item-manager/data-access';
 import {
   HcuiItemManagerFeatureModule,
   StateService as ItemManagerStateServiceInterface,
@@ -148,8 +151,8 @@ import {
 } from '@hcworkspace/hcui/mcaa/feature';
 import { McaaFeatureStateService } from './module-services/mcaa-feature-state.service';
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
-import { SharedAnnotationStateService  } from './module-services/shared-annotations-state.service';
-import { SharedContactsStateService  } from './module-services/shared-contacts-state.service';
+import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
+import { SharedContactsStateService } from './module-services/shared-contacts-state.service';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
 import { wbsConfig } from './module-configs/wbs.config';
@@ -199,7 +202,10 @@ import {
 } from '@hcworkspace/hcui/attachments/feature';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
+import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { SharedDistributorManagementFeatureModule } from '@hcworkspace/shared/distributor-management/feature';
+import { SharedDistributorManagementDataAccessModule } from '@hcworkspace/shared/distributor-management/data-access';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 @NgModule({
   declarations: [
@@ -376,6 +382,8 @@ import { SharedDistributorManagementFeatureModule } from '@hcworkspace/shared/di
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
     HcuiAttachmentsFeatureModule.forRoot(attachmentsConfig),
     SharedDistributorManagementFeatureModule,
+    SharedDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
+    SharedUiModule
   ],
   bootstrap: [WrapperAppComponent],
 })

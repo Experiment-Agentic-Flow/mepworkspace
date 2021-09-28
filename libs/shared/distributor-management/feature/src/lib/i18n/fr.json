@@ -5,5 +5,14 @@
     "distributorAddress": "Adresse du distributeur",
     "statusChangeDate": "Date de changement du statut",
     "status": "Statut"
+  },
+  "noDistributorConnections": {
+    "title": "[No Distributor Connections Title]",
+    "message": "[No Distributor Connections Message]"
+  },
+  "status": {
+    "submitted": "En attente",
+    "approved": "Approuvé",
+    "rejected": "Rejetée"
   }
 }

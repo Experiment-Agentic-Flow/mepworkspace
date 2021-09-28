@@ -38,7 +38,7 @@ export class EmailInputComponent implements OnInit, ControlValueAccessor, Valida
 
   @Input() placeholderText: string;
   @Input() maxHeight: string;
-  emailItems:string[] = [];
+  emailItems: string[] = [];
 
   public emailForm: FormGroup = new FormGroup({
     emails: new FormControl('', [emailChipsValidator]),
@@ -48,7 +48,7 @@ export class EmailInputComponent implements OnInit, ControlValueAccessor, Valida
   ngOnInit() {}
 
   writeValue(val: any): void {
-    val && this.emailForm.setValue(val, { emitEvent: false });
+    this.emailForm.setValue({ emails: val });
   }
 
   registerOnChange(fn: any): void {

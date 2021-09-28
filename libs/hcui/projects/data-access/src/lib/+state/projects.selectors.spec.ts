@@ -19,7 +19,8 @@ describe('Projects Selectors', () => {
         projectStatus: ProjectStatus.Undefined,
         selectedProjectId: undefined,
         connectLicenseId: '',
-      },
+        selectedProjectUsers: undefined
+      }
     };
   });
 
@@ -64,4 +65,11 @@ describe('Projects Selectors', () => {
     const result = projectsQuery.getSelectedProject(storeState);
     expect(result).toEqual(undefined);
   });
+
+  it('getSelectedProjectUsers should return the selected project users', () => {
+    storeState.projects.selectedProjectUsers = <any>['asdf'];
+    const result = projectsQuery.getSelectedProjectUsers(storeState);
+    expect(result).toEqual(<any>['asdf']);
+  });
+
 });
