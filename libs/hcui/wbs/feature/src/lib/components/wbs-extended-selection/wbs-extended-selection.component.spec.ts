@@ -418,4 +418,84 @@ describe('WbsExtendedSelectionComponent', () => {
       expect(component.isDropDownOpened).toEqual(false);
     });
   });
+
+  it('updateDataSource should set activeWbsNodesExtended with the provided list of items', () => {
+    fixture.detectChanges();
+
+    const wbsNode: WbsNodeExtended = {
+      id: 'id',
+      nodeName: 'node1',
+      treeId: 'treeId1',
+      forestId: 'forestId',
+      treeName: 'Tree1',
+      color: 'blue',
+      isSelected: false,
+    };
+
+    component.items = [wbsNode];
+    component.selectedItem = wbsNode;
+    component.isSimpleMode = true;
+
+    const wbsTree: WorkBreakdownTree = { id: 'treeId1', name: 'Tree1', color: 'blue' };
+
+    const wbsTrees: WorkBreakdownTree[] = [wbsTree];
+    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+    spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+
+    const expectedNode: WbsNodeExtended = {
+      id: wbsNode.id,
+      nodeName: wbsNode.nodeName,
+      treeId: wbsNode.treeId,
+      forestId: wbsNode.forestId,
+      treeName: wbsTree.name,
+      color: wbsTree.color,
+      isSelected: true,
+    };
+
+    component.updateDataSource();
+
+    expect(component.activeWbsNodesExtended).toEqual([expectedNode]);
+  });
+
+  describe('onValueChanged', () => {
+    it('itemSelected should emit if isSimpleMode is true', () => {
+      fixture.detectChanges();
+
+      component.isSimpleMode = true;
+
+      spyOn(component.itemSelected, 'emit');
+
+      component.onValueChanged({});
+
+      expect(component.itemSelected.emit).toHaveBeenCalledTimes(1);
+    });
+
+    it('itemSelected should not emit if isSimpleMode is false', () => {
+      fixture.detectChanges();
+
+      component.isSimpleMode = false;
+
+      spyOn(component.itemSelected, 'emit');
+
+      component.onValueChanged({});
+
+      expect(component.itemSelected.emit).toHaveBeenCalledTimes(0);
+    });
+  });
+
+  it('ngOnInit should disable Category name column if isSimpleMode is true', () => {
+    fixture.detectChanges();
+
+    component.isSimpleMode = true;
+
+    component.ngOnInit();
+
+    const definitions = TestBed.inject(WbsSelectionGridColumnDefinition);
+    const categoryColumn = component.gridOptions.columns.find((col) => {
+      return col.dataField === definitions.categoryName.dataField;
+    });
+
+    expect(categoryColumn.groupIndex).toEqual(-1);
+    expect(categoryColumn.allowGrouping).toEqual(false);
+  });
 });

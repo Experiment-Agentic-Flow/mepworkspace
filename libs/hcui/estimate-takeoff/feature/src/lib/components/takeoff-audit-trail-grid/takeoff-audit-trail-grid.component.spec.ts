@@ -10,7 +10,7 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { ToastService } from '@hcworkspace/utils-common';
-import { WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -202,6 +202,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ];
 
+    const estimateReferenceTrees: WorkBreakdownTree[] = [
+      {
+        id: 'testTreeId',
+        name: 'Work Breakdown',
+        color: 'testColor',
+      },
+    ];
+
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     const cell = { column: { dataField: 'workBreakdown1' } };
@@ -209,6 +217,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     stateService.customerWbsNodes$ = of(wbsNodes);
     stateService.deletedWbsNodes$ = of(deletedWbsNodes);
+    spyOnProperty(stateService, 'estimateWbsReferenceTrees$').and.returnValue(of(estimateReferenceTrees));
 
     component.ngOnInit();
     const result = component.loadCellLookupData(cell);
@@ -216,7 +225,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(result).toEqual({ wbsNodes, deletedWbsNodes });
   });
 
-  it('loadCellLookupData() should not return wbsNodes and deletedWbsNodes if case is not "workBreakdown1"', () => {
+  it('loadCellLookupData() should return wbsNodes for the specified category on default case', () => {
     const wbsNodes: WbsNode[] = [
       <any>{
         forestId: 'testForestId',
@@ -235,6 +244,56 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ];
 
+    const estimateReferenceTrees: WorkBreakdownTree[] = [
+      {
+        id: 'testTreeId',
+        name: 'WorkBreakdown2',
+        color: 'testColor',
+      },
+    ];
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    const cell = { column: { dataField: 'workBreakdown2' } };
+    const stateService = TestBed.inject(StateService);
+
+    stateService.customerWbsNodes$ = of(wbsNodes);
+    stateService.deletedWbsNodes$ = of(deletedWbsNodes);
+    spyOnProperty(stateService, 'estimateWbsReferenceTrees$').and.returnValue(of(estimateReferenceTrees));
+
+    component.ngOnInit();
+    const result = component.loadCellLookupData(cell);
+
+    expect(result).toEqual({ wbsNodes });
+  });
+
+  it('loadCellLookupData() should return an empty list for wbsNodes if there are no active nodes for specified category', () => {
+    const wbsNodes: WbsNode[] = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 2',
+      },
+    ];
+
+    const deletedWbsNodes: WbsNode[] = [
+      {
+        id: 'id',
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 3',
+        deleted: true,
+      },
+    ];
+
+    const estimateReferenceTrees: WorkBreakdownTree[] = [
+      {
+        id: 'testTreeId2',
+        name: 'Work Breakdown',
+        color: 'testColor',
+      },
+    ];
+
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     const cell = { column: { dataField: 'notWorkBreakdown1' } };
@@ -242,11 +301,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     stateService.customerWbsNodes$ = of(wbsNodes);
     stateService.deletedWbsNodes$ = of(deletedWbsNodes);
+    spyOnProperty(stateService, 'estimateWbsReferenceTrees$').and.returnValue(of(estimateReferenceTrees));
 
     component.ngOnInit();
     const result = component.loadCellLookupData(cell);
 
-    expect(result).toEqual(undefined);
+    expect(result).toEqual({ wbsNodes: [] });
   });
 
   it('should clear the selection while clearRowSelection is called', () => {
@@ -1255,6 +1315,28 @@ describe('TakeoffAuditTrailGridComponent', () => {
       mepGrid.gridOptions.onOptionChanged(<any>optionChangeArgs);
 
       expect(optionChangeArgs.component.deselectRows).toHaveBeenCalledWith(['1']);
+    });
+  });
+
+  describe('getWbsTreeNameFromDatafield', () => {
+    [
+      {
+        dataField: 'workBreakdown1',
+        expected: 'Work Breakdown',
+      },
+      {
+        dataField: 'workBreakdown2',
+        expected: 'WorkBreakdown2',
+      },
+    ].forEach((testData) => {
+      it('should return the field name', () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
+
+        const treeName = component.getWbsTreeNameFromDatafield(testData.dataField);
+
+        expect(treeName).toEqual(testData.expected);
+      });
     });
   });
 });
