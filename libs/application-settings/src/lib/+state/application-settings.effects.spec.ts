@@ -315,7 +315,7 @@ describe('ApplicationSettings Effects', () => {
       expect(logsFacadeSpy).toHaveBeenCalledWith(`Building the Company settings failed: ${error.message}`, 'error');
     });
   });
- 
+
   describe('updateIndustrySettings$', () => {
     it('should return SaveCompanySettings action with industry default to Mechanical', () => {
       const settings: CompanySettings = <any>{
@@ -406,7 +406,7 @@ describe('ApplicationSettings Effects', () => {
       isEditMode: false
     };
     it('should return SaveDefaultMeasurementUnitsSuccess action', () => {
-      actions$ = of(new SetDefaultMeasurementUnits('US customary units (feet, inches)'));
+      actions$ = of(new SetDefaultMeasurementUnits('UsScale'));
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       applicationSettingsFacade.companySettings$ = of(companySettings)
 
@@ -420,9 +420,9 @@ describe('ApplicationSettings Effects', () => {
       expect(resultData.length).toEqual(1);
       expect(resultData[0]).toEqual(new SaveDefaultMeasurementUnitsSuccess(companySettings));
     });
-  
+
     it('should catchError when an error happens', () => {
-      actions$ = of(new SetDefaultMeasurementUnits('US customary units (feet, inches)'));
+      actions$ = of(new SetDefaultMeasurementUnits('UsScale'));
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       applicationSettingsFacade.companySettings$ = of(companySettings)
 
