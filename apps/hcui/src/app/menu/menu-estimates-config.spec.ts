@@ -1,5 +1,6 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { MockService } from 'ng-mocks';
@@ -8,6 +9,7 @@ import { HideSystemsService } from '../services/hide-systems.service';
 import { Menu } from './menu';
 import { MenuDefinition } from './menu-definition';
 import { MenuEstimatesConfig } from './menu-estimates-config';
+import { using } from 'jasmine-test-cases';
 
 describe('MenuEstimatesConfig', () => {
   const menuDefinitionStub = {
@@ -109,6 +111,10 @@ describe('MenuEstimatesConfig', () => {
     },
   };
 
+  const projectsFacadeStub = {
+    selectedProjectId$: of(undefined)
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -118,6 +124,7 @@ describe('MenuEstimatesConfig', () => {
         { provide: EstimatesFacade, useFactory: () => MockService(EstimatesFacade, estimateFacadeStub) },
         { provide: DrawingsFacade, useFactory: () => MockService(DrawingsFacade, drawingFacadeStub) },
         { provide: HideSystemsService, useFactory: () => MockService(HideSystemsService, hideSystemsServiceStub) },
+        { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade, projectsFacadeStub) }
       ],
     });
   });
@@ -280,32 +287,71 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[6].id).toEqual('menuCloseout');
   });
 
-  it('should include the attachments link when featureProjectAttachments$ is true', () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
+  describe('attachments link', () => {
+    using
+    .cases([true, '123456'],[true, undefined], [true, null], [true, ""])
+    .it('should include the attachments link in the following scenarios',
+    (hasProjectAttachmentsFeature, projectId) => { 
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
 
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureProjectAttachments$ = of(true);
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureProjectAttachments$ = of(hasProjectAttachmentsFeature);
 
-    const hideSystemsService = TestBed.inject(HideSystemsService);
-    spyOn(hideSystemsService, 'checkHideSystems').and.returnValue(of(false));
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectedProjectId$ = of(projectId);
 
-    const subject = TestBed.inject(MenuEstimatesConfig);
+      const hideSystemsService = TestBed.inject(HideSystemsService);
+      spyOn(hideSystemsService, 'checkHideSystems').and.returnValue(of(false));
 
-    const emissions = [];
-    subject.menuOptions$.subscribe((v) => {
-      emissions.push(v);
+      const subject = TestBed.inject(MenuEstimatesConfig);
+
+      const emissions = [];
+      subject.menuOptions$.subscribe((v) => {
+        emissions.push(v);
+      });
+      expect(emissions[0].menuTop[0].id).toEqual('menuEstimates');
+      expect(emissions[0].menuTop[1].id).toEqual('menuAttachments');
+      expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+      expect(emissions[0].menuTop[3].id).toEqual('menuDrawings');
+      expect(emissions[0].menuTop[4].id).toEqual('menuSystems');
+      expect(emissions[0].menuTop[5].id).toEqual('menuEstimateTakeoff');
+      expect(emissions[0].menuTop[6].id).toEqual('menuSummary');
+      expect(emissions[0].menuTop[7].id).toEqual('menuCloseout');
     });
 
-    expect(emissions[0].menuTop.length).toEqual(8);
-    expect(emissions[0].menuTop[0].id).toEqual('menuEstimates');
-    expect(emissions[0].menuTop[1].id).toEqual('menuAttachments');
-    expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[3].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[4].id).toEqual('menuSystems');
-    expect(emissions[0].menuTop[5].id).toEqual('menuEstimateTakeoff');
-    expect(emissions[0].menuTop[6].id).toEqual('menuSummary');
-    expect(emissions[0].menuTop[7].id).toEqual('menuCloseout');
+    using
+    .cases([true, 'noproject'],[false, "123456"], [false, null], [false, ""])
+    .it('should not include the attachments link in the following scenarios',
+    (hasProjectAttachmentsFeature, projectId) => { 
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureProjectAttachments$ = of(false);
+
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectedProjectId$ = of("123456");
+
+      const hideSystemsService = TestBed.inject(HideSystemsService);
+      spyOn(hideSystemsService, 'checkHideSystems').and.returnValue(of(false));
+
+      const subject = TestBed.inject(MenuEstimatesConfig);
+
+      const emissions = [];
+      subject.menuOptions$.subscribe((v) => {
+        emissions.push(v);
+      });
+
+      expect(emissions[0].menuTop.length).toEqual(7);
+      expect(emissions[0].menuTop[0].id).toEqual('menuEstimates');
+      expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
+      expect(emissions[0].menuTop[2].id).toEqual('menuDrawings');
+      expect(emissions[0].menuTop[3].id).toEqual('menuSystems');
+      expect(emissions[0].menuTop[4].id).toEqual('menuEstimateTakeoff');
+      expect(emissions[0].menuTop[5].id).toEqual('menuSummary');
+      expect(emissions[0].menuTop[6].id).toEqual('menuCloseout');
+    });
   });
 
   it('should include projects link when featureProject$ is true', () => {
