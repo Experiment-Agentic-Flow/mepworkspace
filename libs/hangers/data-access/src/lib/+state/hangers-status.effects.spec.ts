@@ -256,7 +256,6 @@ describe('Hangers Distribution Status Effects Tests', () => {
   it('PollDistributionStatusSuccess should dispatch PollDistributionFinished', () => {
     // Arrange
     const effects = TestBed.inject<HangersStatusEffects>(HangersStatusEffects);
-    const controller = TestBed.inject<ClientController>(ClientController);
 
     const store = TestBed.inject<MockStore>(MockStore);
     const spyDispatch = spyOn(store, 'dispatch');
