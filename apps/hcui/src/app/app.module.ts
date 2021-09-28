@@ -201,6 +201,7 @@ import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-ac
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { SharedDistributorManagementFeatureModule } from '@hcworkspace/shared/distributor-management/feature';
 import { SharedDistributorManagementDataAccessModule } from '@hcworkspace/shared/distributor-management/data-access';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 @NgModule({
   declarations: [
@@ -376,6 +377,7 @@ import { SharedDistributorManagementDataAccessModule } from '@hcworkspace/shared
     HcuiAttachmentsFeatureModule.forRoot(attachmentsConfig),
     SharedDistributorManagementFeatureModule,
     SharedDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
+    SharedUiModule
   ],
   bootstrap: [WrapperAppComponent],
 })

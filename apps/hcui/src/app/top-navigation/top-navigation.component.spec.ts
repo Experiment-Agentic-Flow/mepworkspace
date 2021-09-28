@@ -85,7 +85,7 @@ describe('TopNavigationComponent', () => {
       },
     };
     const productSetupStub: ProductSetupService = <any>{
-      getHeaderIcon() {}
+      getHeaderIcon() {},
     };
 
     const aptrinsicServiceStub = {
@@ -172,7 +172,7 @@ describe('TopNavigationComponent', () => {
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(productSetupServiceSpy).toHaveBeenCalledWith(false);
+    expect(productSetupServiceSpy).toHaveBeenCalled();
   });
 
   describe('toggleSidebar', () => {
@@ -196,7 +196,7 @@ describe('TopNavigationComponent', () => {
       subject = fixture.componentInstance;
       const homeSpy = spyOn(subject.homeButtonClicked, 'emit');
 
-      subject.goToHome()
+      subject.goToHome();
 
       expect(homeSpy).toHaveBeenCalled();
     });
