@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Component({
   selector: 'mep-root',
@@ -7,4 +8,11 @@ import { Component } from '@angular/core';
 })
 export class AppComponent {
   title = 'ConstructionXchange';
+
+  constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {
+  }
+
+  logout(){
+    this.mepAuthenticateFacade.logout();
+  }
 }

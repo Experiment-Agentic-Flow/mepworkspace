@@ -49,7 +49,6 @@ export default class ActiveCanvas {
   static adderMode = false;
 
   static groupMode = true;
-  static mouseTarget = false; // formally hasTarget active mouse over target
   static nextLinkedView: any = null;
   static activeSelectionGroupId: string;
 

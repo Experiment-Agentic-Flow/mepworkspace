@@ -30,7 +30,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy{
         this.workBreakdownExtendedColumns = wbsTrees.map((tree) => {
           return createColumnOptions({
             dataField: this.formatWbsField(tree.name),
-            caption: tree.name,
+            caption: this.translocoService.translate('workBreakdownStructure.treeNames.' + tree.name),
             customCellTemplate: {
               templateName: 'wbsAuditTrailExtendedCellTemplate',
               component: WbsAuditTrailExtendedCellTemplateComponent,
@@ -39,7 +39,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy{
               templateName: 'wbsExtendedEditCellTemplate',
               component: WbsExtendedEditCellTemplateComponent,
             },
-            allowEditing: true,
+            allowEditing: true,            
           });
         });
       });

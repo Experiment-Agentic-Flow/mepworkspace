@@ -1,10 +1,19 @@
 {
-  "distributorsGrid" : {
+  "myDistributors": "Mes distributeurs",
+  "addDistributor": "Ajouter un distributeur",
+  "distributorsGrid": {
     "distributorId": "ID du distributeur",
     "distributorName": "Nom du distributeur",
     "distributorAddress": "Adresse du distributeur",
     "statusChangeDate": "Date de changement du statut",
     "status": "Statut"
+  },
+  "addDistributors": {
+    "searchCriteria": "Critère de recherche"
+  },
+  "noDistributorConnections": {
+    "title": "[No Distributor Connections Title]",
+    "message": "[No Distributor Connections Message]"
   },
   "status": {
     "submitted": "En attente",
