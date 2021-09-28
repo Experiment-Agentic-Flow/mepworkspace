@@ -68,7 +68,12 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         this.projectId = projectId;
         if (loaded) {
           if (this.isProjectsFeatureEnabled && this.projectId) {
-            allEstimates = allEstimates.filter((e) => e.projectId === this.projectId);
+            if (this.projectId === "noproject"){
+              allEstimates = allEstimates.filter((e) => !e.projectId);
+            }
+            else{
+              allEstimates = allEstimates.filter((e) => e.projectId === this.projectId);
+            }
           }
 
           this.hasEstimates = allEstimates.length !== 0 ? true : false;
@@ -151,7 +156,10 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       },
       {
         ...defaultCreateToolbarItem,
+        disabled: this.projectId === "noproject",
+        visible: this.projectId !== "noproject",        
         disableItem$: of(false),
+        id: 'createEstimate',
         text: this.translocoService.translate('estimates.createEstimate'),
         itemClicked: (action: MEPToolbarItem) => {
           this.createEstimate();

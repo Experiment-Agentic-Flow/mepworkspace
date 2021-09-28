@@ -231,6 +231,23 @@ describe('Estimates Selectors', () => {
       expect(selId).toBe('PRODUCT-BBB');
     });
 
+
+    describe('getHasEstimatesWithoutAProject()',() =>{
+      it('should return false if all estimates have a project id', () => {
+        storeState.estimates.estimateList[0].projectId = "Proj1"
+        const result = estimatesQuery.getHasEstimatesWithoutAProject(storeState);
+  
+        expect(result).toBe(false);
+      });
+
+      it('should return true if any estimates dont have a project id', () => {
+        storeState.estimates.estimateList[0].projectId = ""
+        const result = estimatesQuery.getHasEstimatesWithoutAProject(storeState);
+  
+        expect(result).toBe(true);
+      });
+    });
+    
     it('getSelectedEstimatePhysicalDrawings should return the physical drawings of the selected estimate', () => {
       const result = estimatesQuery.getSelectedEstimatePhysicalDrawings(storeState);
       expect(result).toEqual(<any>[

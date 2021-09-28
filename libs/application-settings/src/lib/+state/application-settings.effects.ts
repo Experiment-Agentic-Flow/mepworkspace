@@ -21,6 +21,7 @@ import {
   SaveCompanyWbsForestSuccess,
   SaveCompanyWbsForest,
   SaveDefaultMeasurementUnitsSuccess,
+  SetDefaultMeasurementUnits,
 } from './application-settings.actions';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { DataPersistence } from '@nrwl/angular';
@@ -120,7 +121,8 @@ export class ApplicationSettingsEffects {
     ofType(AppSettingsActionTypes.SetDefaultMeasurementUnits),
     withLatestFrom(this.applicationSettingsFacade.companySettings$),
     switchMap(([action, companySettings]) => {
-      companySettings.estimationSettings.defaultMeasurementUnits = action['payload'];
+      const a: SetDefaultMeasurementUnits = <SetDefaultMeasurementUnits>action;
+      companySettings.estimationSettings.defaultMeasurementUnits = a.payload;
       return this.companySettingsService.saveCompanySettings(companySettings).pipe(
         map((settings) => {
           return new SaveDefaultMeasurementUnitsSuccess(settings);

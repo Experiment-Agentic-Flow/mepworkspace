@@ -194,3 +194,10 @@
     >
   </div>
 </div>
+
+<div *dxTemplate="let action of 'linkAction'" id="linkContainer" >
+  <a class="link action-icon"
+    id="{{ action.id }}"
+    routerLink="{{ action.url }}"
+    > {{ action.text }}</a>
+</div>
