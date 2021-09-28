@@ -13,11 +13,18 @@ describe('CursorEventsProcessor', () => {
   let contextProcessor: ContextProcessor;
 
   let mouseEvent: MouseEvent;
+  let windowEvent: MouseEvent;
   let target;
 
   beforeEach(() => {
     contextProcessor = MockService(ContextProcessor);
     spyOnAllFunctions(contextProcessor);
+
+    windowEvent = {
+      which: 2,
+      offsetX: 344,
+      offsetY: 455,
+    } as MouseEvent;
 
     mouseEvent = {
       which: 1,
@@ -127,6 +134,8 @@ describe('CursorEventsProcessor', () => {
     });
 
     it('should return the center canvas pointer after mouse out', () => {
+      spyOnProperty(window, 'event').and.returnValue(windowEvent);
+
       shouldGetCenterCanvasPointer(() => {
         subject.onMouseDown(mouseEvent, target);
         subject.onMouseOut();
@@ -147,15 +156,26 @@ describe('CursorEventsProcessor', () => {
         subject.onMouseOut();
       });
     });
+
+    it('should return fabric pointer from window.event if available', ()=>{
+      spyOnProperty(window, 'event').and.returnValue(windowEvent);
+      
+      (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake((e) => ({
+        x: 3000 + e.offsetX,
+        y: 4000 + e.offsetY,
+      }));
+
+      const result = subject.getLastCanvasPointer();
+      expect(result.x).toBe(3344);
+      expect(result.y).toBe(4455);
+
+      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(windowEvent);
+      expect(ActiveCanvas.canvas.getPointer).not.toHaveBeenCalledWith(mouseEvent);
+    })
   });
 
   describe('getMostRecentPointer()', () => {
     it('should return fabric pointer from window.event if available', () => {
-      const windowEvent = {
-        which: 2,
-        offsetX: 344,
-        offsetY: 455,
-      } as MouseEvent;
       spyOnProperty(window, 'event').and.returnValue(windowEvent);
       (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake((e) => ({
         x: 1000 + e.offsetX,
@@ -186,7 +206,7 @@ describe('CursorEventsProcessor', () => {
   }
 
   function shouldGetLastCanvasPointer(callback: Function) {
-    (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => ({ x: 56, y: 78 }));
+    (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValues(null, { x: 56, y: 78 });
 
     callback();
 
@@ -206,7 +226,7 @@ describe('CursorEventsProcessor', () => {
 
     const canvasPointer = subject.getLastCanvasPointer();
 
-    expect(ActiveCanvas.canvas.getPointer).not.toHaveBeenCalled();
+    expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(windowEvent);
     expect(ActiveCanvas.canvas.getVpCenter).toHaveBeenCalled();
     expect(canvasPointer.x).toEqual(12);
     expect(canvasPointer.y).toEqual(34);
