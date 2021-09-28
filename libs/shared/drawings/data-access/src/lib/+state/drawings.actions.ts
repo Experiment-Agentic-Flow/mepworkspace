@@ -29,6 +29,7 @@ export enum DrawingsActionTypes {
   DeleteDrawingsSuccess = '[Drawings] Delete Drawings Success',
 
   EditDrawingName = '[Drawings] Edit Drawing Name',
+  EditDrawingNameSuccess = '[Drawings] Edit Drawing Name Success',
   EditDrawingNameError = '[Drawings] Edit Drawing Name Error',
   EditDrawingScale = '[Drawings] Edit Drawing Scale',
   EditDrawingScaleSuccess = '[Drawings] Edit Drawing Scale Success',
@@ -37,8 +38,10 @@ export enum DrawingsActionTypes {
   EditMultipleDrawingsScaleSuccess = '[Drawings] Edit Multiple Drawings Scale Success',
   EditMultipleDrawingsScaleError = '[Drawings] Edit Multiple Drawings Scale Error',
   EditDrawingOrder = '[Drawings] Edit Drawing Order',
+  EditDrawingOrderSuccess = '[Drawings] Edit Drawing Order Success',
   EditDrawingOrderError = '[Drawings] Edit Drawing Order Error',
   EditDrawingRotation = '[Drawings] Edit Drawing Rotation',
+  EditDrawingRotationSuccess = '[Drawings] Edit Drawing Rotation Success',
   EditDrawingRotationError = '[Drawings] Revert Drawing Scale Rotation',
   SelectDrawingIds = '[Drawings] Select Multiple Drawing Ids',
   ClearSelectedDrawingIds = '[Drawings] Clear Selected Drawing Ids',
@@ -73,6 +76,7 @@ export enum DrawingsActionTypes {
   QueryUploadedDrawingsSuccess = '[Drawings] Query Uploaded Drawings Success',
 
   EditDrawingStatus = '[Drawings] Edit Drawing Status',
+  EditDrawingStatusSuccess = '[Drawings] Edit Drawing Status Success',
   EditDrawingStatusError = '[Drawings] Edit Drawing Status Error',
 
   RefreshDrawings = '[Drawings] Refresh Drawings',
@@ -170,6 +174,11 @@ export class EditDrawingName implements Action {
   constructor(public drawingId: string, public newName: string, public oldName: string) { }
 }
 
+export class EditDrawingNameSuccess implements Action {
+  readonly type = DrawingsActionTypes.EditDrawingNameSuccess;
+  constructor() { }
+}
+
 export class EditDrawingNameError implements Action {
   readonly type = DrawingsActionTypes.EditDrawingNameError;
   constructor(public drawingId: string, public oldName: string) { }
@@ -180,6 +189,10 @@ export class EditDrawingStatus implements Action {
   constructor(public drawingId: string, public newStatus: number, public oldStatus: number) { }
 }
 
+export class EditDrawingStatusSuccess implements Action {
+  readonly type = DrawingsActionTypes.EditDrawingStatusSuccess;
+  constructor() { }
+}
 export class EditDrawingStatusError implements Action {
   readonly type = DrawingsActionTypes.EditDrawingStatusError;
   constructor(public drawingId: string, public oldStatus: number) { }
@@ -188,6 +201,10 @@ export class EditDrawingStatusError implements Action {
 export class EditDrawingOrder implements Action {
   readonly type = DrawingsActionTypes.EditDrawingOrder;
   constructor(public id: string, public newValue: number, public oldValue: number) { }
+}
+export class EditDrawingOrderSuccess implements Action {
+  readonly type = DrawingsActionTypes.EditDrawingOrderSuccess;
+  constructor() { }
 }
 
 export class EditDrawingOrderError implements Action {
@@ -200,6 +217,11 @@ export class EditDrawingRotation implements Action {
   constructor(public drawingId: string, public newRotation: any, public oldRotation: any) { }
 }
 
+export class EditDrawingRotationSuccess implements Action {
+  readonly type = DrawingsActionTypes.EditDrawingRotationSuccess;
+  constructor() { }
+}
+
 export class EditDrawingRotationError implements Action {
   readonly type = DrawingsActionTypes.EditDrawingRotationError;
   constructor(public drawingId: string, public oldRotation: any) { }
@@ -210,6 +232,11 @@ export class EditDrawingRotationError implements Action {
 export class EditDrawingScale implements Action {
   readonly type = DrawingsActionTypes.EditDrawingScale;
   constructor(public drawingId: string, public newScale: Scale, public oldScaleId: string) { }
+}
+
+export class EditDrawingScaleSuccess implements Action {
+  readonly type = DrawingsActionTypes.EditDrawingScaleSuccess;
+  constructor() { }
 }
 
 export class EditDrawingScaleError implements Action {
@@ -363,12 +390,12 @@ export type DrawingsAction =
   | SelectDrawing | ClearSelectedDrawing
   | DeleteDrawing | DeleteDrawingSuccess
   | DeleteDrawings | DeleteDrawingsSuccess | DeleteDrawingsError
-  | EditDrawingName | EditDrawingNameError
-  | EditDrawingStatus | EditDrawingStatusError
-  | EditDrawingOrder | EditDrawingOrderError
-  | EditDrawingScale| EditDrawingScaleError
+  | EditDrawingName | EditDrawingNameSuccess | EditDrawingNameError
+  | EditDrawingStatus | EditDrawingStatusSuccess | EditDrawingStatusError
+  | EditDrawingOrder | EditDrawingOrderSuccess | EditDrawingOrderError
+  | EditDrawingScale | EditDrawingScaleSuccess | EditDrawingScaleError
+  | EditDrawingRotation | EditDrawingRotationSuccess | EditDrawingRotationError
   | EditMultipleDrawingsScale| EditMultipleDrawingsScaleSuccess | EditMultipleDrawingsScaleError
-  | EditDrawingRotation | EditDrawingRotationError
   | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
   | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded
   | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement
@@ -398,12 +425,19 @@ export const fromDrawingsActions = {
   DeleteDrawingSuccess,
 
   EditDrawingName,
+  EditDrawingNameSuccess,
   EditDrawingNameError,
 
+  EditDrawingStatus,
+  EditDrawingStatusSuccess,
+  EditDrawingStatusError,
+
   EditDrawingOrder,
+  EditDrawingOrderSuccess,
   EditDrawingOrderError,
 
   EditDrawingRotation,
+  EditDrawingRotationSuccess,
   EditDrawingRotationError,
 
   EditDrawingScale,
