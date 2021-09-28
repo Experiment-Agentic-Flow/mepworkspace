@@ -13,7 +13,8 @@ export class StylesOverviewGridColumnDefinition {
     caption: this.translocoService.translate('stylesFeature.stylesList.name'),
     cssClass: 'read-only-cell',
     width: '20%',
-    allowSorting: true
+    allowSorting: true,
+    sortOrder: 'asc',
   });
 
   pointStyle = createColumnOptions({
@@ -21,7 +22,7 @@ export class StylesOverviewGridColumnDefinition {
     caption: this.translocoService.translate('stylesFeature.stylesList.pointStyle'),
     cssClass: 'read-only-cell',
     width: '10%',
-    allowSorting: false
+    allowSorting: true
   });
 
   pointSize = createColumnOptions({
@@ -45,7 +46,7 @@ export class StylesOverviewGridColumnDefinition {
     caption: this.translocoService.translate('stylesFeature.stylesList.lineColor'),
     cssClass: 'read-only-cell',
     width: '10%',
-    allowSorting: false
+    allowSorting: true
   });
 
   linePattern = createColumnOptions({
@@ -61,7 +62,7 @@ export class StylesOverviewGridColumnDefinition {
     caption: this.translocoService.translate('stylesFeature.stylesList.highlighterColor'),
     cssClass: 'read-only-cell',
     width: '13%',
-    allowSorting: false
+    allowSorting: true
   });
 
   highlighterWidth = createColumnOptions({
