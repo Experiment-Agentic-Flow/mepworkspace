@@ -1,8 +1,10 @@
+import { By } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { EMPTY, of } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { By } from '@angular/platform-browser';
-import { EMPTY, of } from 'rxjs';
+import { defaultPrimaryButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DistributorsGridComponent } from './distributors-grid.component';
@@ -28,6 +30,8 @@ describe('DistributorsGridComponent', () => {
         },
       });
 
+      const routerStub = MockService(Router);
+
       distributorManagementFacadeStub = <any>{
         myDistributors$: EMPTY,
         loadMyDistributors() {},
@@ -43,6 +47,7 @@ describe('DistributorsGridComponent', () => {
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: DistributorsGridConfig, useFactory: () => gridConfigStub },
+          { provide: Router, useFactory: () => routerStub },
           { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
         ],
       }).compileComponents();
@@ -106,6 +111,29 @@ describe('DistributorsGridComponent', () => {
 
       const noDistributors = fixture.debugElement.query(By.directive(NoDistributorsComponent));
       expect(noDistributors).toBeNull();
+    });
+  });
+
+  describe('add distributor', () => {
+    it('should display the add distributor button in the toolbar', () => {
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.items).toEqual(
+        jasmine.arrayContaining([jasmine.objectContaining({ ...defaultPrimaryButtonToolbarItem })])
+      );
+    });
+
+    it('should route to the add distributor page when the add distributor button is clicked', () => {
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      component.gridOptions.toolbarOptions.items[0].itemClicked(null);
+
+      expect(router.navigate).toHaveBeenCalledWith(['mydistributors/add']);
     });
   });
 });
