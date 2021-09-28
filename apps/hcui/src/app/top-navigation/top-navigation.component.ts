@@ -38,7 +38,7 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
   constructor(
     private router: Router,
     private productSetup: ProductSetupService,
-    public navigationService: NavigationService,
+    public navigationService: NavigationService
   ) {
     this.topBarElements = this.defaultTopBarElements;
 
@@ -46,7 +46,7 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.headerIcon =  this.productSetup.getHeaderIcon(false);
+    this.headerIcon = this.productSetup.getHeaderIcon();
   }
 
   toggleSidebar() {

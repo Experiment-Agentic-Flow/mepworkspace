@@ -226,7 +226,7 @@ describe('AppComponent', () => {
     '/estimate-takeoff',
     '/graphical-takeoff'
   ].forEach(route => {
-    it(`should set isMenuHidden to false if route url is ${route} and call getHeaderIcon with false`, () => {
+    it(`should set isMenuHidden to false if route url is ${route} and call getHeaderIcon`, () => {
       const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
       const productSetupServiceSpy = spyOn(productSetupService, 'getHeaderIcon');
 
@@ -237,7 +237,7 @@ describe('AppComponent', () => {
       subject.onCurrentRouteChanged(route);
 
       expect(subject.isMenuHidden).toBe(false);
-      expect(productSetupServiceSpy).toHaveBeenCalledWith(false);
+      expect(productSetupServiceSpy).toHaveBeenCalled();
     });
   });
 
@@ -250,7 +250,7 @@ describe('AppComponent', () => {
     '/systems',
     '/scheduleitems'
   ].forEach(route => {
-    it(`should set isMenuHidden and showTopNav true when route url is ${route} and call getHeaderIcon with true`, () => {
+    it(`should set isMenuHidden and showTopNav true when route url is ${route} and call getHeaderIcon`, () => {
       const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
       const productSetupServiceSpy = spyOn(productSetupService, 'getHeaderIcon');
 
@@ -262,7 +262,7 @@ describe('AppComponent', () => {
 
       expect(subject.isMenuHidden).toBe(true);
       expect(subject.showTopNav).toBe(true);
-      expect(productSetupServiceSpy).toHaveBeenCalledWith(true);
+      expect(productSetupServiceSpy).toHaveBeenCalled();
     });
   });
 
