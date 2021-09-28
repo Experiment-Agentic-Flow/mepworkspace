@@ -2,20 +2,20 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxTemplateDirective } from 'devextreme-angular';
 import { MockDirective } from 'ng-mocks';
 
-import { WbsExtendedCellTemplateComponent } from './wbs-extended-cell-template.component';
+import { WbsAuditTrailExtendedCellTemplateComponent } from './wbs-audit-trail-extended-cell-template.component';
 
-describe('WbsExtendedCellTemplateComponent', () => {
-  let component: WbsExtendedCellTemplateComponent;
-  let fixture: ComponentFixture<WbsExtendedCellTemplateComponent>;
+describe('WbsAuditTrailExtendedCellTemplateComponent', () => {
+  let component: WbsAuditTrailExtendedCellTemplateComponent;
+  let fixture: ComponentFixture<WbsAuditTrailExtendedCellTemplateComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [WbsExtendedCellTemplateComponent, MockDirective(DxTemplateDirective)],
+      declarations: [WbsAuditTrailExtendedCellTemplateComponent, MockDirective(DxTemplateDirective)],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(WbsExtendedCellTemplateComponent);
+    fixture = TestBed.createComponent(WbsAuditTrailExtendedCellTemplateComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
