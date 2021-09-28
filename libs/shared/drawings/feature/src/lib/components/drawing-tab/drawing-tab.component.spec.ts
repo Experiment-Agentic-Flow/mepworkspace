@@ -224,4 +224,33 @@ describe('DrawingTabComponent', () => {
     expect(fixture.debugElement.query(By.css('.drawing-option-newTab'))).toBeFalsy();
   });
 
+  it('should show option to upload drawings if enableNewDrawingList feature flag is turned on', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.enableNewDrawingList$ = of(true);
+
+    fixture = TestBed.createComponent(DrawingTabComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const result = [];
+    component.enableNewDrawingList$.subscribe(res => result.push(res));
+
+    expect(result[0]).toBe(true);
+    expect(fixture.debugElement.query(By.css('.drawing-select-footer'))).toBeDefined();
+  });
+
+  it('should not show option to upload drawings if enableNewDrawingList feature flag is turned off', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.enableNewDrawingList$ = of(false);
+
+    fixture = TestBed.createComponent(DrawingTabComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const result = [];
+    component.enableNewDrawingList$.subscribe(res => result.push(res));
+
+    expect(result[0]).toBe(false);
+    expect(fixture.debugElement.query(By.css('.drawing-select-footer'))).toBeFalsy();
+  });
  });

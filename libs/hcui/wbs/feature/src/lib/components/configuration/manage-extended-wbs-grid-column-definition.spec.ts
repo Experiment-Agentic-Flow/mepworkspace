@@ -24,36 +24,45 @@ describe('ManageExtendedWbsGridColumnDefinition', () => {
     });
   });
 
-  it('should return the translated name of tree when getTreeName() is called', () => {
-    const wbsTreeList = [
-      <WorkBreakdownTree>{
-        color: 'red',
-        id: 'treeId',
-        name: 'WorkBreakdown'
-      }
-    ];
+  [
+    { name: 'Work Breakdown', translateValue: 'Work Breakdown' },
+    { name: 'WorkBreakdown2', translateValue: 'System' },
+    { name: 'WorkBreakdown3', translateValue: 'Phase' },
+    { name: 'WorkBreakdown4', translateValue: 'Area' },
+  ].forEach((testCase) => {
+    it(`should return the translated name of tree when getTreeName() is called for ${testCase.name}`, () => {
+      const wbsTreeList = [
+        <WorkBreakdownTree>{
+          color: 'red',
+          id: 'treeId',
+          name: testCase.name,
+        },
+      ];
 
-    const wbsNode: WbsNode = {
+      const wbsNode: WbsNode = {
         id: 'id',
         nodeName: 'nodeName',
         treeId: 'treeId',
         forestId: 'customerForestId',
         deleted: false,
-    };
+      };
 
-    const transloco = TestBed.inject(TranslocoService);
-    transloco.translate = <T>() => {
-      return <any>'caption';
-    };
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('workBreakdownStructure.tagName')
+        .and.returnValue('Tag Name')
+        .withArgs('workBreakdownStructure.treeNames.' + testCase.name)
+        .and.returnValue(testCase.translateValue);
 
-    const stateServiceStub = TestBed.inject(WbsStateService);
-    spyOnProperty(stateServiceStub, 'estimateWbsTreeList$').and.returnValue(of(wbsTreeList));
-    const definitions = TestBed.inject(ManageExtendedWbsGridColumnDefinition);
+      const stateServiceStub = TestBed.inject(WbsStateService);
+      spyOnProperty(stateServiceStub, 'estimateWbsTreeList$').and.returnValue(of(wbsTreeList));
+      const definitions = TestBed.inject(ManageExtendedWbsGridColumnDefinition);
 
-    const result = definitions.getTreeName(wbsNode)
+      const result = definitions.getTreeName(wbsNode);
 
-    expect(definitions.wbsTreeList).toEqual(wbsTreeList);
-    expect(result).toEqual('caption');
+      expect(definitions.wbsTreeList).toEqual(wbsTreeList);
+      expect(result).toEqual(testCase.translateValue);
+    });
   });
 
   it('should return default text name when getTreeName() is called with an non-existent treeId', () => {

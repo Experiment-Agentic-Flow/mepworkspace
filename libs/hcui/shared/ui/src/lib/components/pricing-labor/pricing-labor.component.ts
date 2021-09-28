@@ -13,7 +13,7 @@ import { PriceLaborQuantity } from './../../models/price-labor-quantity';
 export class PricingLaborComponent implements OnInit {
   @Input() currencySymbol: string;
   @Input() editable = false;
-  @Input() priceLaborQuantity: PriceLaborQuantity;
+  @Input() priceLaborQuantity: PriceLaborQuantity = this.initDefaultPriceLabor();
   @Input() showPriceLaborUnitColumn = true;
   @Input() isTotalsCalculationsEnabled = true;
 
@@ -32,7 +32,10 @@ export class PricingLaborComponent implements OnInit {
     this.updateDatasources();
   }
 
-  ngOnChanges() {
+  ngOnChanges(changes) {
+    if (changes.priceLaborQuantity && !changes.priceLaborQuantity.currentValue) {
+      this.priceLaborQuantity = this.initDefaultPriceLabor();
+    }
     this.updateDatasources();
   }
 
@@ -120,5 +123,21 @@ export class PricingLaborComponent implements OnInit {
       this.priceDataSource[0].priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
       this.laborDataSource[0].priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
     }
+  }
+
+  private initDefaultPriceLabor() {
+    return {
+      price: {
+        price: 0,
+        totalPrice: 0,
+      },
+      labor: {
+        labor: 0,
+        totalLabor: 0,
+      },
+      quantity: 0,
+      priceLaborUnit: 0,
+      priceLaborUnitDisplayValue: '',
+    };
   }
 }

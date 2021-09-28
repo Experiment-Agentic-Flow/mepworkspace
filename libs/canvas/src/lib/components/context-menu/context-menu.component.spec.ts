@@ -6,9 +6,11 @@ import {
   ContextProcessor,
   CursorEventsProcessor,
   KeyboardEventsHandler,
+  ObjectEventsProcessor,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
+import { AnnotationClipboard } from '../../services/annotation.clipboard';
 
 import { ContextMenuComponent } from './context-menu.component';
 
@@ -16,13 +18,20 @@ describe('ContextMenuComponent', () => {
   let component: ContextMenuComponent;
   let fixture: ComponentFixture<ContextMenuComponent>;
 
+  const BORDER_TOP_STYLE = 'border-top: 1px solid #C4C4C4;';
+  const BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
+
+  let annotationClipboard: AnnotationClipboard;
   let canvasManager: CanvasManager;
   let contextProcessor: ContextProcessor;
   let cursorProcessor: CursorEventsProcessor;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let toolsService: ToolsService;
+  let objectEventsProcessor: ObjectEventsProcessor;
 
   beforeEach(() => {
+    annotationClipboard = MockService(AnnotationClipboard);
+    spyOnAllFunctions(annotationClipboard);
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
     contextProcessor = MockService(ContextProcessor);
@@ -33,6 +42,8 @@ describe('ContextMenuComponent', () => {
     spyOnAllFunctions(keyboardEventsHandler);
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
+    objectEventsProcessor = MockService(ObjectEventsProcessor);
+    spyOnAllFunctions(objectEventsProcessor);
 
     TestBed.configureTestingModule({
       declarations: [ContextMenuComponent],
@@ -57,6 +68,14 @@ describe('ContextMenuComponent', () => {
         {
           provide: ToolsService,
           useValue: toolsService,
+        },
+        {
+          provide: ObjectEventsProcessor,
+          useValue: objectEventsProcessor,
+        },
+        {
+          provide: AnnotationClipboard,
+          useValue: annotationClipboard,
         },
       ],
     }).compileComponents();
@@ -144,6 +163,43 @@ describe('ContextMenuComponent', () => {
           expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
         });
 
+        it('should not show Copy item if is not selected object ', () => {
+          (contextProcessor.canCopy as any).and.returnValue(false);
+
+          component.onShowing(e);
+
+          const item = component.items.find((x) => x.id === 'copyMenuItem');
+          expect(item).toBeUndefined();
+
+          expect(annotationClipboard.copy).not.toHaveBeenCalled();
+        });
+
+        it('should show Paste item if is not selected object and exist clipboard', () => {
+          (contextProcessor.canPaste as any).and.returnValue(true);
+          (annotationClipboard.canPaste as any).and.returnValue(true);
+
+          component.onShowing(e);
+
+          const item = component.items.find((x) => x.id === 'pasteMenuItem');
+          expect(item).toBeDefined();
+          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.paste');
+
+          item.callback();
+          expect(annotationClipboard.paste).toHaveBeenCalledWith();
+        });
+
+        it('should not show the "Paste" item if not exist clipboard', () => {
+          (contextProcessor.canPaste as any).and.returnValue(true);
+          (annotationClipboard.canPaste as any).and.returnValue(false);
+
+          component.onShowing(e);
+
+          const item = component.items.find((x) => x.id === 'pasteMenuItem');
+          expect(item).toBeUndefined();
+
+          expect(annotationClipboard.paste).not.toHaveBeenCalled();
+        });
+
         describe('selectedObject', () => {
           let selectedObject;
           beforeEach(() => {
@@ -218,7 +274,7 @@ describe('ContextMenuComponent', () => {
                 const item = component.items.find((x) => x.id === 'annotationWorkspace' + (locked ? 'Unlock' : 'Lock'));
                 expect(item).toBeDefined();
                 expect(item.text).toBe('en.graphicalTakeoff.contextMenu.' + (locked ? 'unlock' : 'lock'));
-                expect(item.cssStyle).toEqual('border-top: 1px solid #C4C4C4;');
+                expect(item.cssStyle).toEqual(BORDER_TOP_STYLE);
 
                 item.callback();
 
@@ -270,6 +326,85 @@ describe('ContextMenuComponent', () => {
 
             expect(toolsService.getAdditionTool).not.toHaveBeenCalled();
             expect(canvasManager.changeTool).not.toHaveBeenCalled();
+          });
+
+          
+          it('should not show the "Delete" item if the activeRun is in progress', () => {
+            (contextProcessor.canDelete as any).and.returnValue(false);
+
+            component.onShowing(e);
+
+            const item = component.items.find((x) => x.id === 'deleteAnnotationMenuItem');
+            expect(item).toBeUndefined();
+
+            expect(objectEventsProcessor.deleteActiveObjects).not.toHaveBeenCalled();
+          });
+
+          it('should show the "Delete" item if the activeRun is not in progress', () => {
+            (contextProcessor.canDelete as any).and.returnValue(true);
+
+            component.onShowing(e);
+
+            const item = component.items.find((x) => x.id === 'deleteAnnotationMenuItem');
+            expect(item).toBeDefined();
+            expect(item.text).toBe('en.graphicalTakeoff.contextMenu.deleteAnnotation');
+
+            item.callback();
+
+            expect(objectEventsProcessor.deleteActiveObjects).toHaveBeenCalled();
+          });
+
+          it('should show the "Copy" item if the selected object can be copy', () => {
+            (contextProcessor.canCopy as jasmine.Spy).and.returnValue(true);
+            (annotationClipboard.canCopy as jasmine.Spy).and.returnValue(true);
+
+            component.onShowing(e);
+
+            const item = component.items.find((x) => x.id === 'copyMenuItem');
+            expect(item).toBeDefined();
+            expect(item.disabled).toBeFalsy();
+            expect(item.text).toBe('en.graphicalTakeoff.contextMenu.copy');
+
+            expect(annotationClipboard.canCopy).toHaveBeenCalledWith(contextInfo.selectedObject);
+
+            item.callback();
+            expect(annotationClipboard.copy).toHaveBeenCalledWith();
+          });
+
+          it('should show disabled "Copy" item if selected object can\'t copy', () => {
+            (contextProcessor.canAddToRun as jasmine.Spy).and.returnValue(true);
+            (contextProcessor.canCopy as jasmine.Spy).and.returnValue(true);
+            (annotationClipboard.canCopy as jasmine.Spy).and.returnValue(false);
+            (toolsService.getAdditionTool as jasmine.Spy).and.returnValue({});
+
+            component.onShowing(e);
+
+            const copyItem = component.items.find((x) => x.id === 'copyMenuItem');
+            expect(copyItem).toBeDefined();
+            expect(copyItem.disabled).toBeTruthy();
+            expect(copyItem.cssStyle).toEqual('');
+            expect(copyItem.text).toBe('en.graphicalTakeoff.contextMenu.copy');
+
+            expect(annotationClipboard.canCopy).toHaveBeenCalledWith(contextInfo.selectedObject);
+
+            copyItem.callback();
+            expect(annotationClipboard.copy).toHaveBeenCalledWith();
+
+            const addToRunItem = component.items.find((x) => x.id === 'addToRunMenuItem');
+            expect(addToRunItem).toBeDefined();
+            expect(addToRunItem.disabled).toBeFalsy();
+            expect(addToRunItem.cssStyle).toEqual(BORDER_BOTTOM_STYLE);
+          });
+
+          it('should not show the "Paste" item if is selected object', () => {
+            (contextProcessor.canPaste as any).and.returnValue(false);
+
+            component.onShowing(e);
+
+            const item = component.items.find((x) => x.id === 'pasteMenuItem');
+            expect(item).toBeUndefined();
+
+            expect(annotationClipboard.paste).not.toHaveBeenCalled();
           });
         });
       });
