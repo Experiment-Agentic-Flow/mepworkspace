@@ -17,11 +17,11 @@ export default class PanMode {
 
     var canPan = function (event: any) {
       let button = -1;
-      if (event && event.button) button = event.button;
+      if (event.e && event.e.button) button = event.e.button;
 
       let allowed =
         !isPatternSearch() &&
-        !ActiveCanvas.mouseTarget &&
+        !event.target?.selectable &&
         (!ActiveRun.inProgress ||
           ActiveKeys.keys.activeCode === Constants.KEY_CODES.spacebar ||
           button === 1 ||
@@ -36,7 +36,7 @@ export default class PanMode {
     };
 
     function onMouseDownBefore(event) {
-      if (canPan(event.e) && !mouseDown) {
+      if (canPan(event) && !mouseDown) {
         Utilities.setCursors(Constants.CURSORS.panning, Constants.CURSORS.panning);
         mouseDown = true;
         ActiveCanvas.canvas.selection = false;
