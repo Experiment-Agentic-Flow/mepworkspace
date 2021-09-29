@@ -32,7 +32,7 @@ describe('Move rectangular workspace then navigate to Drawings Page, verify move
       
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
-      await _workspaceHelper.MoveAnnotationVerifyMoveRetained(xArrayMove[0], xArrayMove[1], yArrayMove[0], yArrayMove[1]);
+      await _annotationDrawHelper.MoveAnnotationVerifyMoveRetained(xArrayMove[0], xArrayMove[1], yArrayMove[0], yArrayMove[1]);
       await browser.sleep(500);
     });
 
@@ -70,7 +70,7 @@ describe('Move rectangular workspace then navigate to Drawings Page, verify move
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', '1/16" = 1\'');
-      await _workspaceHelper.MoveAnnotationVerifyMoveRetained(xArrayMove[0], xArrayMove[1], yArrayMove[0], yArrayMove[1]);
+      await _annotationDrawHelper.MoveAnnotationVerifyMoveRetained(xArrayMove[0], xArrayMove[1], yArrayMove[0], yArrayMove[1]);
       await browser.sleep(500);
     });
 
@@ -109,7 +109,7 @@ describe('Move rectangular workspace then navigate to Drawings Page, verify move
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArray, yArray);
-      await _workspaceHelper.MoveAnnotationVerifyMoveRetained(xArrayMove[0], xArrayMove[1], yArrayMove[0], yArrayMove[1]);
+      await _annotationDrawHelper.MoveAnnotationVerifyMoveRetained(xArrayMove[0], xArrayMove[1], yArrayMove[0], yArrayMove[1]);
       await browser.sleep(500);
     });
 
