@@ -42,18 +42,18 @@ describe('defaultMeasurementUnitsComponent', () => {
     it('should get measurementUnits', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isEUContent$ = of(false);
-      stateServiceStub.defaultMeasurementUnits$ = of('UsScale');
+      stateServiceStub.defaultMeasurementUnits$ = of('MetricScale');
 
       component.ngOnInit()
-      expect(component.measurementUnit).toBe('UsScale');
+      expect(component.measurementUnit).toBe('MetricScale');
     });
-    it('should not get measurementUnits', () => {
+    it('should not get measurementUnits then assign default to UsScale', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isEUContent$ = of(true);
       stateServiceStub.defaultMeasurementUnits$ = of(null);
 
       component.ngOnInit();
-      expect(component.measurementUnit).toBeNull();
+      expect(component.measurementUnit).toBe('UsScale');
     });
   });
 
