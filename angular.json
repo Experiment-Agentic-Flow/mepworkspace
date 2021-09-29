@@ -6777,7 +6777,8 @@
             "main": "libs/shared/login-orchestration/data-access/src/test.ts",
             "tsConfig": "libs/shared/login-orchestration/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/shared/login-orchestration/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-login-orchestration-data-access"]
         }
       },
       "schematics": {
