@@ -443,6 +443,12 @@
       "tags": [],
       "implicitDependencies": ["cxui"]
     },
+    "shared-styles-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-styles-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
     "shared-mep-license-v3-data-access": {
       "tags": ["scope:shared", "type:data-access"]
     },
@@ -454,6 +460,9 @@
     },
     "shared-distributor-management-data-access": {
       "tags": ["scope:shared", "type:data-access"]
+    },
+    "hcui-wbs-ui": {
+      "tags": ["scope:hcui", "type:ui"]
     }
   }
 }

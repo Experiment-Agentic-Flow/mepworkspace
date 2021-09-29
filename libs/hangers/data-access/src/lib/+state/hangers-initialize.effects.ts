@@ -7,7 +7,7 @@ import { createEffect, Actions, ofType } from '@ngrx/effects';
 
 import * as HangersInitializeActions from './hangers-initialize.actions';
 import { Store } from '@ngrx/store';
-import { map, withLatestFrom, concatMap, mergeMap } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
 
 @Injectable()
 export class HangersInitializeEffects {

@@ -3,71 +3,56 @@
  */
 
 import { provideMockActions } from '@ngrx/effects/testing';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Observable, of } from 'rxjs';
-import { hot, initTestScheduler } from 'jasmine-marbles/es6';
+import { Observable } from 'rxjs';
+import { hot } from 'jasmine-marbles/es6';
 import { TestBed } from '@angular/core/testing';
-import { HttpClient, HttpHandler } from '@angular/common/http';
 
 import * as applyModelActions from './hangers-apply-model.actions';
 import { HangersApplyModelEffects } from './hangers-apply-model.effects';
-import { Injectable } from '@angular/core';
 import { ClientController } from '../services/client-controller';
-import { ReturnCodes, TransferStatus } from '../models/transfer-status.model';
+import { ReturnCodes } from '../models/transfer-status.model';
 import { HangersState } from './hangers.reducer';
 import { Store } from '@ngrx/store';
 
 describe('Apply Model Effects Test', () => {
   let actions: Observable<any>;
-
-  const initialState = {
-    hangers: {
-      accessToken: '',
-      sessionId: '',
-      distributionKey: '',
-      progressStatus: '',
-      prepareStatus: '',
-      issues: [],
-      platformURL: '',
-      hangersOptions: {
-        EqualDistances: false,
-        DistanceFromFitting: 0.0,
-      },
-      hangersOptionsLoaded: false,
-    },
-  };
-
-  const status: TransferStatus = { returnCode: '', status: '' };
-
-  @Injectable()
-  class ControllerMock extends ClientController {
-    public getTransferStatus(): TransferStatus {
-      return status;
-    }
-
-    public getSessionId(): string {
-      return '';
-    }
-
-    public isAvailable(): boolean {
-      return true;
-    }
-  }
-
+ 
   beforeEach(() => {
     jasmine.clock().uninstall();
     jasmine.clock().install();
-    initTestScheduler();
+    const initialState = {
+      hangers: {
+        accessToken: '',
+        sessionId: '',
+        distributionKey: '',
+        progressStatus: '',
+        prepareStatus: '',
+        issues: [],
+        platformURL: '',
+        hangersOptions: {
+          EqualDistances: false,
+          DistanceFromFitting: 0.0,
+        },
+        hangersOptionsLoaded: false,
+      },
+    };
+
+    const clientController: ClientController = <any>{
+      getTransferStatus() {},
+      getSessionId() {},
+      isAvailable() {},
+      applyModel() {}
+    }
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       providers: [
-        { provide: ClientController, useClass: ControllerMock },
         provideMockActions(() => actions),
+        { provide: ClientController, useFactory: () => clientController },
         HangersApplyModelEffects,
         provideMockStore({ initialState }),
-        HttpHandler,
-        HttpClient,
       ],
     }).compileComponents();
   });

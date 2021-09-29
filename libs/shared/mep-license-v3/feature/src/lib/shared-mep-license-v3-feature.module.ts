@@ -4,9 +4,7 @@ import { MepCustomerComponent } from './components/mep-customer/mep-customer.com
 
 @NgModule({
   declarations: [MepCustomerComponent],
-  imports: [
-    CommonModule,
-  ],
-  exports: [MepCustomerComponent,]
+  imports: [CommonModule],
+  exports: [MepCustomerComponent],
 })
 export class SharedMepLicenseV3FeatureModule {}
