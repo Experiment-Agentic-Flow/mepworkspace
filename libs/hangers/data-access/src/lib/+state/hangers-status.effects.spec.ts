@@ -11,10 +11,8 @@ import { hot } from '@nrwl/angular/testing';
 import { HangersStatusEffects } from './hangers-status.effects';
 import * as statusActions from './hangers-status.actions';
 import { Observable, of } from 'rxjs';
-import { HangersPropertiesClientService } from '../services/hangers-properties-client.service';
 import { URLProvider } from '../services/url.provider';
 import { StoreModule } from '@ngrx/store';
-import { HangersModelChecksService } from '../services/hangers-model-checks.service';
 import { HangersUiClientService } from '../services/hangers-ui-client.service';
 import { ClientController } from '../services/client-controller';
 
@@ -48,16 +46,6 @@ describe('Hangers Distribution Status Effects Tests', () => {
       getTicketFromSession() {},
       startDistribution() {}
     }
-  
-    const hangersPropertiesClientService: HangersPropertiesClientService = <any>{
-      getProperties() {},
-    }
-  
-    const hangersModelChecksService: HangersModelChecksService = <any>{
-      runChecks() {},
-      getCheckIssues() {},
-      getCheckIssueDefinitions() {},
-    }
 
     const clientController: ClientController = <any>{
       getTransferStatus() {},
@@ -72,9 +60,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
         HangersStatusEffects,
         provideMockStore({ initialState }),
         { provide: ClientController, useFactory: () => clientController  },
-        { provide: HangersModelChecksService, useFactory: () => hangersModelChecksService },
         { provide: HangersUiClientService, useFactory: () => hangersUIClientService },
-        { provide: HangersPropertiesClientService, useFactory: () => hangersPropertiesClientService },
         URLProvider,
       ],
     });

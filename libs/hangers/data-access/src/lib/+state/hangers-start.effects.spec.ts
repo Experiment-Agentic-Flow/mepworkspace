@@ -6,14 +6,12 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { hot } from '@nrwl/angular/testing';
+import { cold, hot } from '@nrwl/angular/testing';
 
 import { HangersStartEffects } from './hangers-start.effects';
 import * as startActions from './hangers-start.actions';
 import { Observable, of } from 'rxjs';
-import { HangersPropertiesClientService } from '../services/hangers-properties-client.service';
 import { StoreModule } from '@ngrx/store';
-import { HangersModelChecksService } from '../services/hangers-model-checks.service';
 import { Ticket } from '../models/ticket.model';
 import { HangersUiClientService } from '../services/hangers-ui-client.service';
 
@@ -45,28 +43,16 @@ describe('Hangers Start Distribution Effects Tests', () => {
     const hangersUIClientService: HangersUiClientService = <any>{
       getDistributionStatus() {},
       getTicketFromSession() {},
-      startDistribution() {}
-    }
-  
-    const hangersPropertiesClientService: HangersPropertiesClientService = <any>{
-      getProperties() {},
-    }
-  
-    const hangersModelChecksService: HangersModelChecksService = <any>{
-      runChecks() {},
-      getCheckIssues() {},
-      getCheckIssueDefinitions() {},
-    }
-  
+      startDistribution() {},
+    };
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, StoreModule.forRoot({})],
       providers: [
         provideMockActions(() => actions),
         HangersStartEffects,
         provideMockStore({ initialState }),
-        { provide: HangersModelChecksService, useFactory: () => hangersModelChecksService },
         { provide: HangersUiClientService, useFactory: () => hangersUIClientService },
-        { provide: HangersPropertiesClientService, useFactory: () => hangersPropertiesClientService },
       ],
     });
   });
@@ -141,34 +127,31 @@ describe('Hangers Start Distribution Effects Tests', () => {
     );
   });
 
-  //Temporarly disable this for stability
-  // it('startDistribution should call catchError', () => {
-  //   // Arrange
-  //   const effects = TestBed.inject<HangersStartEffects>(HangersStartEffects);
+  it('startDistribution should call catchError', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersStartEffects>(HangersStartEffects);
 
-  //   const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
+    const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
 
-  //   spyOn(service, 'startDistribution').and.callFake(() => {
-  //     throw new Error('Test error');
-  //   });
+    spyOn(service, 'startDistribution').and.returnValue(cold('#', {}, 'error'));
 
-  //   const action = startActions.StartDistribution({});
+    const action = startActions.StartDistribution({});
 
-  //   const store = TestBed.inject<MockStore>(MockStore);
-  //   store.setState({
-  //     hangers: {
-  //       progressStatus: '',
-  //     },
-  //   });
+    const store = TestBed.inject<MockStore>(MockStore);
+    store.setState({
+      hangers: {
+        progressStatus: '',
+      },
+    });
 
-  //   // Act
-  //   actions = hot('a', { a: action });
-    
-  //   // Assert
-  //   expect(effects.startDistribution).toBeObservable(
-  //     hot('-a', {
-  //       a: startActions.StartDistributionCanceled(),
-  //     })
-  //   );
-  // });
+    // Act
+    actions = hot('a', { a: action });
+
+    // Assert
+    expect(effects.startDistribution).toBeObservable(
+      hot('a', {
+        a: startActions.StartDistributionCanceled(),
+      })
+    );
+  });
 });

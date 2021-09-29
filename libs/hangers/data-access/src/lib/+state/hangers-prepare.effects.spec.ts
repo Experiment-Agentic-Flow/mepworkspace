@@ -6,7 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { hot } from '@nrwl/angular/testing';
+import { cold, hot } from '@nrwl/angular/testing';
 
 import { HangersPrepareEffects } from './hangers-prepare.effects';
 import * as prepareActions from './hangers-prepare.actions';
@@ -107,27 +107,22 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     );
   });
 
-  //Disable this for stability
-  // it('LoadUserPreferences should catch error', () => {
-  //   // Arrange
-  //   const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
-  //   const propertyClientService = TestBed.inject<HangersPropertiesClientService>(HangersPropertiesClientService);
-  //   spyOn(propertyClientService, 'getProperties').and.callFake(() => {
-  //     throw new Error('Test error');
-  //   });
+  it('LoadUserPreferences should catch error', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+    const propertyClientService = TestBed.inject<HangersPropertiesClientService>(HangersPropertiesClientService);
+    spyOn(propertyClientService, 'getProperties').and.returnValue(cold('#', {}, 'error'));
 
-  //   // Act
-  //   actions = hot('-a', { a: prepareActions.LoadUserPreferences() });
+    // Act
+    actions = hot('-a', { a: prepareActions.LoadUserPreferences() });
 
-  //   effects.loadUserPreferences.subscribe(() => {
-  //     // Assert
-  //     expect(effects.loadUserPreferences).toBeObservable(
-  //       hot('-a', {
-  //         a: prepareActions.LoadUserPreferencesFailure(),
-  //       })
-  //     );
-  //   });
-  // });
+      // Assert
+      expect(effects.loadUserPreferences).toBeObservable(
+        hot('-a', {
+          a: prepareActions.LoadUserPreferencesFailure(),
+        })
+      );
+  });
 
   it('LoadUserPreferencesFailure should log error and dispatch PrepareDistributionIgnore', () => {
     // Arrange
