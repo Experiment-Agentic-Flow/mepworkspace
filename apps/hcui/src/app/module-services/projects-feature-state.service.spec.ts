@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade, LicenseFacade, MepLicenseConfig, MepLicenseConfigService } from '@hcworkspace/shared/mep-license/data-access';
 import { ProjectsFeatureStateService} from './projects-feature-state.service';
 import { of, EMPTY } from 'rxjs';
 import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
@@ -10,6 +10,22 @@ describe('ProjectsFeatureStateService', () => {
     license$: of({
       accountId: '123456',
     }),
+  };
+
+  const licenseConfigStub: MepLicenseConfig = <any>{
+    get licenseURIv2() {
+      return '';
+    },
+    get productSKUs() {
+      return [{ sku: 'SUB-TRUEST-12M', product: 'TRUEST' }, { sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET' }];
+    },
+    get trialproductSKUs() {
+      return [
+        { sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST' },
+        { sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET' },
+        { product: 'TRIMMET1' }
+      ];
+    }
   };
 
   const estimatesFacadeStub =  <any>{
@@ -29,6 +45,7 @@ describe('ProjectsFeatureStateService', () => {
         { provide: LicenseFacade, useFactory: () => LicenseFacadeStub },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: EstimatesFacade,  useFactory: () => estimatesFacadeStub  },
+        { provide: MepLicenseConfigService, useFactory: () => licenseConfigStub}
       ],
     });
   });
@@ -103,9 +120,9 @@ describe('ProjectsFeatureStateService', () => {
       estimatesFacade.hasEstimatesWithoutAProject$ = of(true);
       const subject = TestBed.inject(ProjectsFeatureStateService);
       const emits = [];
-      
+
       subject.hasEstimatesWithoutAProject$.subscribe(e => emits.push(e));
-      
+
       expect(emits[0]).toEqual(true);
     });
   });
