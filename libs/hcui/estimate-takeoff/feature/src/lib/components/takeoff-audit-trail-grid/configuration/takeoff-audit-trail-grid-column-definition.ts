@@ -13,6 +13,7 @@ import { TranslocoService } from '@ngneat/transloco'
 import { filter, take, takeWhile } from 'rxjs/operators'
 import { StateService } from '../../../application-services/state.service'
 import { combineLatest } from 'rxjs'
+import { WbsAuditTrailExtendedCellTemplateComponent, WbsExtendedEditCellTemplateComponent } from '@hcworkspace/hcui/wbs/feature'
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy{
@@ -30,6 +31,16 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy{
           return createColumnOptions({
             dataField: this.formatWbsField(tree.name),
             caption: this.translocoService.translate('workBreakdownStructure.treeNames.' + tree.name),
+            customCellTemplate: {
+              templateName: 'wbsAuditTrailExtendedCellTemplate',
+              component: WbsAuditTrailExtendedCellTemplateComponent,
+            },
+            customEditCellTemplate: {
+              templateName: 'wbsExtendedEditCellTemplate',
+              component: WbsExtendedEditCellTemplateComponent,
+            },
+            allowEditing: true,
+            minWidth: 100            
           });
         });
       });
@@ -219,7 +230,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy{
 
   //returns the WorkBreakdown field with first letter lowercase: workBreakdownx
   formatWbsField(defaultTreeName: string) {
-    return defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
+    return defaultTreeName === 'Work Breakdown' ? 'workBreakdown1' : defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
   }
 
   ngOnDestroy(): void {

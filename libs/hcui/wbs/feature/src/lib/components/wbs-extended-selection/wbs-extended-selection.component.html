@@ -1,28 +1,28 @@
 <div class="workBreakdown-section" *transloco="let t; read: 'workBreakdownStructure.workBreakdownSelection'">
-  <div class="wbs-section">
+  <div class="wbs-section" *ngIf="!isSimpleMode">
     <h3 class="wbs-title">{{ t('workBreakdownSection') }}</h3>
   </div>
   <div id="wbsSelectionExtended" #wbsSelectionExtended>
     <dx-drop-down-box
+       #workBreakdownSelectionPro
       class="workBreakdownSelectionPro"
       valueExpr="id"
       displayExpr="nodeName"
-      [dataSource]="dataSource"
-      [(opened)]="isDropDownOpened"
-      #workBreakdownSelectionPro
       placeholder="{{ t('selectPlaceholder') }}"
+      [dataSource]="dataSource"
+      [(opened)]="isDropDownOpened"    
       (onOpened)="onDropDownBoxOpened($event)"
-      [(opened)]="isDropDownOpened"
       [(value)]="selectedNodesKeys"
+      (onValueChanged)="onValueChanged($event)"
     >
       <mep-grid id="wbsExtendedGrid" [gridOptions]="gridOptions"> </mep-grid>
-      <div id="manageWbsButton" (click)="onManageWbsClicked()">
+      <div id="manageWbsButton" (click)="onManageWbsClicked()" *ngIf="!isSimpleMode">
         <i class="ticons ticons-add_circle_outline"></i>
         {{ t('manageWbsExtendedOption') }}
       </div>
     </dx-drop-down-box>
   </div>
-  <div *ngIf="selectedNodesExtended.length > 0" id="wbsselectedTagsView">
+  <div *ngIf="!isSimpleMode && selectedNodesExtended.length > 0" id="wbsselectedTagsView">
     <mep-wbs-selected-tags-view [items]="selectedNodesExtended">
     </mep-wbs-selected-tags-view>
   </div>
