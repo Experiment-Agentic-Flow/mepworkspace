@@ -12,8 +12,8 @@
     "searchCriteria": "Critère de recherche"
   },
   "noDistributorConnections": {
-    "title": "[No Distributor Connections Title]",
-    "message": "[No Distributor Connections Message]"
+    "title": "C'est parti!",
+    "message": "Cliquez sur «Ajouter un distributeur» pour rechercher et ajouter des distributeurs."
   },
   "status": {
     "submitted": "En attente",

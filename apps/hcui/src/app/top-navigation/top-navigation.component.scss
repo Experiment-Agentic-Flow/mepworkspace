@@ -3,6 +3,12 @@
 #topNavigation{
   height: 40px;
   background-color: $col_trimble_blue;
+  align-items: flex-start;
+}
+
+#leftSideTopNavigation{
+  display: flex;
+  align-items: center;
 }
 
 #logo {

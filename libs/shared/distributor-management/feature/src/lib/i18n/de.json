@@ -12,8 +12,8 @@
     "searchCriteria": "Suchkriterien"
   },
   "noDistributorConnections": {
-    "title": "[No Distributor Connections Title]",
-    "message": "[No Distributor Connections Message]"
+    "title": "Los geht‘s!",
+    "message": "Klicken Sie auf „Lieferant hinzufügen“, um Lieferanten zu suchen und hinzuzufügen."
   },
   "status": {
     "submitted": "Anstehend",
