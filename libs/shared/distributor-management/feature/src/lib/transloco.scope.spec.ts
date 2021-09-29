@@ -57,8 +57,8 @@ describe('Distributor management transloco scope', () => {
             status: 'Status',
           },
           "noDistributorConnections": {
-            "title": "[No Distributor Connections Title]",
-            "message": "[No Distributor Connections Message]"
+            "title": "Los geht‘s!",
+            "message": "Klicken Sie auf „Lieferant hinzufügen“, um Lieferanten zu suchen und hinzuzufügen."
           }
         })
       );
@@ -76,8 +76,8 @@ describe('Distributor management transloco scope', () => {
             status: 'Statut',
           },
           "noDistributorConnections": {
-            "title": "[No Distributor Connections Title]",
-            "message": "[No Distributor Connections Message]"
+            "title": "C'est parti!",
+            "message": "Cliquez sur «Ajouter un distributeur» pour rechercher et ajouter des distributeurs."
           }
         })
       );
