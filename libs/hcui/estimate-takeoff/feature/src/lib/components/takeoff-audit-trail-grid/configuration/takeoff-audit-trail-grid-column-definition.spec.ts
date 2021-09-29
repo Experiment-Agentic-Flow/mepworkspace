@@ -8,6 +8,7 @@ import {
   WorkBreakdownCellTemplateComponent,
   WorkBreakdownEditCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { WbsAuditTrailExtendedCellTemplateComponent, WbsExtendedEditCellTemplateComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
@@ -287,20 +288,43 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       ];
       stateService.estimateWbsReferenceTrees$ = of(wbsTreeList);
 
+      const expectedColumns = [
+        {
+          dataField: 'workBreakdown2',
+          customCellTemplate: {
+            templateName: 'wbsAuditTrailExtendedCellTemplate',
+            component: WbsAuditTrailExtendedCellTemplateComponent,
+          },
+          customEditCellTemplate: {
+            templateName: 'wbsExtendedEditCellTemplate',
+            component: WbsExtendedEditCellTemplateComponent,
+          },
+          allowEditing: true,
+        },
+        {
+          dataField: 'workBreakdown3',
+          customCellTemplate: {
+            templateName: 'wbsAuditTrailExtendedCellTemplate',
+            component: WbsAuditTrailExtendedCellTemplateComponent,
+          },
+          customEditCellTemplate: {
+            templateName: 'wbsExtendedEditCellTemplate',
+            component: WbsExtendedEditCellTemplateComponent,
+          },
+          allowEditing: true,
+        },
+      ];
+
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
       expect(definitions.workBreakdownExtendedColumns).toBeDefined();
       expect(definitions.workBreakdownExtendedColumns.length).toEqual(wbsTreeList.length);
-      expect(definitions.workBreakdownExtendedColumns[0].dataField).toEqual('workBreakdown2');
-      expect(definitions.workBreakdownExtendedColumns[0].caption).toEqual('caption');
-      expect(definitions.workBreakdownExtendedColumns[0].customCellTemplate.templateName).toEqual('wbsExtendedCellTemplate');
-      expect(definitions.workBreakdownExtendedColumns[0].customEditCellTemplate.templateName).toEqual('wbsExtendedEditCellTemplate');
-      expect(definitions.workBreakdownExtendedColumns[0].allowEditing).toEqual(true);
-      expect(definitions.workBreakdownExtendedColumns[1].dataField).toEqual('workBreakdown3');
-      expect(definitions.workBreakdownExtendedColumns[1].caption).toEqual('caption');
-      expect(definitions.workBreakdownExtendedColumns[1].customCellTemplate.templateName).toEqual('wbsExtendedCellTemplate');
-      expect(definitions.workBreakdownExtendedColumns[1].customEditCellTemplate.templateName).toEqual('wbsExtendedEditCellTemplate');
-      expect(definitions.workBreakdownExtendedColumns[1].allowEditing).toEqual(true);      
+
+      expectedColumns.forEach((column, index) => {
+        Object.keys(column).forEach((key) => {
+          expect(definitions.workBreakdownExtendedColumns[index][key]).toEqual(expectedColumns[index][key]);
+        });
+      });
     });
 
     it('workBreakdownExtendedColumns should be empty when estimateWbsReferenceTrees$ is empty', () => {

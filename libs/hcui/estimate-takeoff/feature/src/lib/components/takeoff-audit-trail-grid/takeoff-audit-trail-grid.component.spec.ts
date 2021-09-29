@@ -1339,4 +1339,51 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
     });
   });
+
+  it('should set wbsTreeActiveNodesDictionary when ngOnInit is called', () => {
+    const wbsNodes: WbsNode[] = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 2',
+      },
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId2',
+        nodeName: 'Area 4',
+      },
+    ];
+
+    const estimateReferenceTrees: WorkBreakdownTree[] = [
+      {
+        id: 'testTreeId',
+        name: 'Work Breakdown',
+        color: 'testColor',
+      },
+      {
+        id: 'testTreeId2',
+        name: 'Work Breakdown2',
+        color: 'testColor2',
+      },
+    ];
+
+    const expectedResult: { [key: string]: WbsNode[] } = {};
+    estimateReferenceTrees.forEach((tree) => {
+      const categoryNodes = wbsNodes.filter((node) => node.treeId === tree.id);
+      expectedResult[tree.name] = categoryNodes;
+    });
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    const stateService = TestBed.inject(StateService);
+
+    stateService.customerWbsNodes$ = of(wbsNodes);
+
+    spyOnProperty(stateService, 'estimateWbsReferenceTrees$').and.returnValue(of(estimateReferenceTrees));
+
+    component.ngOnInit();
+
+    expect(component.wbsNodes).toEqual(wbsNodes);
+    expect(component.wbsTreeActiveNodesDictionary).toEqual(expectedResult);
+  });
 });
