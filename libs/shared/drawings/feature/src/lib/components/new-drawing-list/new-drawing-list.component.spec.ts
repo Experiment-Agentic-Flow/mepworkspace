@@ -287,25 +287,34 @@ describe('NewDrawingListComponent', () => {
 
 
   describe('onRowSelectionChanged', () => {
-  it('should check the header checkbox if all rows are selected',()=>{
-    const mockEvent = {selectedRowKeys:['1'], component: {totalCount: () => 1}};
-    component.onRowSelectionChanged(mockEvent);
-    fixture.detectChanges();
-    expect(component.selectAll).toBe(true);
-  });
-  it('should uncheck the header checkbox if all rows are unselected',()=>{
-    const mockEvent = {selectedRowKeys:[], component: {totalCount: () => 999}};
+    it('should disable toolbar actions while converting the drawings', () => {
+      const mockEvent = { selectedRowKeys: ['1'], component: { totalCount: () => 1 }, selectedRowsData: <any>[{ id: 'test', name: 'test', isConverting: true }] };
+      component.onRowSelectionChanged(mockEvent);
+      fixture.detectChanges();
+      expect(component.selectAll).toBe(false);
+    });
 
-    component.onRowSelectionChanged(mockEvent);
-    fixture.detectChanges();
-    expect(component.selectAll).toBe(false);
-  });
-  it('should set the header checkbox in a mixed mode if some rows are selected',()=>{
-    const mockEvent = {selectedRowKeys:[1,2], component: {totalCount: () => 5}};
-    component.onRowSelectionChanged(mockEvent);
-    fixture.detectChanges();
-    expect(component.selectAll).toBe(undefined);
-  });
+    it('should check the header checkbox if all rows are selected', () => {
+      const mockEvent = { selectedRowKeys: ['1'], component: { totalCount: () => 1 }, selectedRowsData: [] };
+      component.onRowSelectionChanged(mockEvent);
+      fixture.detectChanges();
+      expect(component.selectAll).toBe(true);
+    });
+
+    it('should uncheck the header checkbox if all rows are unselected', () => {
+      const mockEvent = { selectedRowKeys: [], component: { totalCount: () => 999 }, selectedRowsData: [] };
+
+      component.onRowSelectionChanged(mockEvent);
+      fixture.detectChanges();
+      expect(component.selectAll).toBe(false);
+    });
+    
+    it('should set the header checkbox in a mixed mode if some rows are selected', () => {
+      const mockEvent = { selectedRowKeys: [1, 2], component: { totalCount: () => 5 }, selectedRowsData: [] };
+      component.onRowSelectionChanged(mockEvent);
+      fixture.detectChanges();
+      expect(component.selectAll).toBe(undefined);
+    });
   });
 
   describe('drawings$', () => {
@@ -559,7 +568,8 @@ describe('NewDrawingListComponent', () => {
       const editingEvent = <any>{
         parentType: 'dataRow',
         dataField: 'status',
-        editorOptions: { searchEnabled: true }
+        editorOptions: { searchEnabled: true },
+        row: { data: {} }
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
@@ -575,7 +585,8 @@ describe('NewDrawingListComponent', () => {
       const editingEvent = <any>{
         parentType: 'dataRow',
         dataField: 'scaleId',
-        editorOptions: { searchEnabled: true }
+        editorOptions: { searchEnabled: true },
+        row: { data: {} }
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
@@ -591,7 +602,8 @@ describe('NewDrawingListComponent', () => {
       const editingEvent = <any>{
         parentType: 'dataRow',
         dataField: 'name',
-        editorOptions: { searchEnabled: true }
+        editorOptions: { searchEnabled: true },
+        row: { data: <any>{ id:'test123', name: 'test', isConverting: true} }
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
@@ -608,7 +620,8 @@ describe('NewDrawingListComponent', () => {
       const event = <any>{
         rowType: 'data',
         key: { id: 'test123' },
-        column: { dataField: 'thumbnailPath' }
+        column: { dataField: 'thumbnailPath' },
+        row: { data: {} }
       };
       component.onCellClick(event);
 
@@ -619,12 +632,26 @@ describe('NewDrawingListComponent', () => {
       const event = <any>{
         rowType: 'data',
         key: { id: 'test123' },
-        column: { dataField: 'name' }
+        column: { dataField: 'name' },
+        row: { data: {} }
       };
 
       component.onCellClick(event);
 
       expect(event.column.dataField).toBe('name');
+    });
+
+    it('should not redirect when click on thumbnailPath dataField while converting the drawing', () => {
+      const event = <any>{
+        rowType: 'data',
+        key: { id: 'test123' },
+        column: { dataField: 'thumbnailPath' },
+        row: { data: <any>{ id: 'test123', name: 'test', isConverting: true } }
+      };
+
+      component.onCellClick(event);
+
+      expect(event.column.dataField).toBe('thumbnailPath');
     });
   });
 

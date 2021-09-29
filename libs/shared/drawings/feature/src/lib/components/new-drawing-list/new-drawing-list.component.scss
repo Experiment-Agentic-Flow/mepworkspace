@@ -84,6 +84,62 @@
      }
 
   }
+
+  // css for file-upload progress bars
+  ::ng-deep .dx-progressbar-range-container .dx-progressbar-range {
+    background-color: $col_blue_light;
+    border-color: $col_blue_light;
+  }
+  ::ng-deep .dx-fileuploader-files-container {
+    background-color: $col_white;
+    height: auto;
+    max-height: 150px;
+    overflow: auto;
+    padding-top: 0;
+    .dx-progressbar-animating-container {
+      background-image: linear-gradient(-90deg, transparent 5%, $col_blue_light, transparent 95%);
+    }
+  }
+  ::ng-deep .dx-fileuploader-files-container::-webkit-scrollbar {
+    width: 4px; 
+    background-color: $col_white;
+  }
+  ::ng-deep .dx-fileuploader-files-container::-webkit-scrollbar-thumb {
+    background: $col_gray_2; 
+  }
+  ::ng-deep .dx-fileuploader-input-container {
+    display: none;
+  }
+  ::ng-deep .dx-fileuploader-input-wrapper {
+    display: none;
+  }
+  ::ng-deep .dx-fileuploader-wrapper {
+    padding: 0 0 10px 0;
+  }
+  ::ng-deep .dx-fileuploader-file-container {
+    padding: 0 10px;
+    &:first-child {
+      padding-top: 5px;
+    }
+    &:last-child {
+      padding-bottom: 5px;
+    }
+    .dx-button {
+      width: 25px;
+      height: 25px;
+    }
+  }
+  ::ng-deep .dx-button-normal {
+    background-color: $col_white;
+  }
+  ::ng-deep .dx-button-mode-contained {
+    border-radius:50%;
+    -moz-border-radius:50%;
+    -webkit-border-radius:50%;
+  }
+  ::ng-deep .dx-button-mode-contained {
+    border-color: $col_black;
+  }
 }
 
 ::ng-deep .dx-overlay-wrapper{
