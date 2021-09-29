@@ -291,7 +291,7 @@ describe('Create First Estimate', () => {
   describe('Measurement Units', () => {
     it('US customary units', async () => {
       const estimate = new Estimate(_estimate);
-      estimate.MeasurementUnits = CommonResources.Imperial;
+      estimate.MeasurementUnits = CommonResources.USCustomaryUnits;
       await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
@@ -305,7 +305,7 @@ describe('Create First Estimate', () => {
       await _estimatesPage.ClickCreateYourFirstEstimateButton();
       await _createEstimatePage.ClickCancelButton();
       await _estimatesPage.ClickCreateYourFirstEstimateButton();
-      expect(await _createEstimatePage.GetMeasurementUnitsValue()).toBe(CommonResources.Imperial);
+      expect(await _createEstimatePage.GetMeasurementUnitsValue()).toBe(CommonResources.USCustomaryUnits);
     });
   });
 
