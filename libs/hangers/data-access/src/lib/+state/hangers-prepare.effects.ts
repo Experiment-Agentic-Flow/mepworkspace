@@ -6,16 +6,19 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { catchError, concatMap, map, withLatestFrom } from 'rxjs/operators';
-import { HangersModelChecksService } from '../services/hangers-model-checks.service';
 import { Issue } from '../models/issue.model';
 import { IssueDefinition } from '../models/issue-definition.model';
 import { ReturnCodes } from '../models/transfer-status.model';
+
 import { ClientController } from '../services/client-controller';
+import { HangersModelChecksService } from '../services/hangers-model-checks.service';
 import { HangersPropertiesClientService } from '../services/hangers-properties-client.service';
 import { HangersUiClientService } from '../services/hangers-ui-client.service';
+
 import * as prepareActions from './hangers-prepare.actions';
 import * as startActions from './hangers-start.actions';
 import { IssueTypes } from '../models/issue-types.model';
+import { of } from 'rxjs';
 
 @Injectable()
 export class HangersPrepareEffects {
@@ -38,10 +41,10 @@ export class HangersPrepareEffects {
             return prepareActions.LoadUserPreferencesSuccess({
               distributionProperties: properties,
             });
-          })
+          }),
+          catchError(() => of(prepareActions.LoadUserPreferencesFailure()))
         );
-      }),
-      catchError(async () => prepareActions.LoadUserPreferencesFailure())
+      })
     )
   );
 
