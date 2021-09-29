@@ -27,6 +27,7 @@ describe('ToolsService', () => {
     enablePolygonWorkspaceTool$: of(true),
     enableManualCountTool$: of(true),
     enableLengthTool$: of(true),
+    enableAutoCountTool$: of(true),
   };
 
   let toolsProvider: ToolsProvider;
