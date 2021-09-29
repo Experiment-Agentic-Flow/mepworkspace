@@ -42,19 +42,18 @@ describe('defaultMeasurementUnitsComponent', () => {
     it('should get measurementUnits', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isEUContent$ = of(false);
-      stateServiceStub.defaultMeasurementUnits$ = of(<any>'US customary units (feet, inches)');
+      stateServiceStub.defaultMeasurementUnits$ = of('MetricScale');
 
       component.ngOnInit()
-      expect(component.measurementUnit).toBe('UsScale');
+      expect(component.measurementUnit).toBe('MetricScale');
     });
-    it('should not get measurementUnits', () => {
+    it('should not get measurementUnits then assign default to UsScale', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isEUContent$ = of(true);
       stateServiceStub.defaultMeasurementUnits$ = of(null);
-      const getEnumKeyAsStringSpy = spyOn(component, 'getEnumKeyAsString');
 
       component.ngOnInit();
-      expect(getEnumKeyAsStringSpy).toHaveBeenCalled();
+      expect(component.measurementUnit).toBe('UsScale');
     });
   });
 
@@ -77,17 +76,4 @@ describe('defaultMeasurementUnitsComponent', () => {
     component.onMeasurementUnitsChanged(null);
     expect(component.onMeasurementUnitsChanged).toBeTruthy();
   });
-
-  describe('should call getTranslationString()', () => {
-    it('should call getTranslationString when scale is Metric (centimeters, meters)', () => {
-      component.getTranslationString('Metric (centimeters, meters)');
-      expect(component.getEnumKeyAsString(MeasurementSystem.MetricScale)).toBe('MetricScale')
-    });
-
-    it('should call getTranslationString when scale isUS customary units (feet, inches)', () => {
-      component.getTranslationString('US customary units (feet, inches)');
-      expect(component.getEnumKeyAsString(MeasurementSystem.UsScale)).toBe('UsScale')
-    });
-  });
-
 });

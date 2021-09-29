@@ -85,7 +85,7 @@ describe('Full screen takeoff, Roll up common items from different assemblies te
         })
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate();
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         })
     })
 })

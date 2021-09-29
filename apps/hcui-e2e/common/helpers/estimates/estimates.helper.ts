@@ -42,7 +42,7 @@ export class EstimatesHelper {
     await this.ValidateEstimateTest(estimate, resultType, field, value);
     await browser.sleep(500);
     if (resultType === ResultType.ValidParameters) {
-      await this.DeleteEstimate();
+      await this.DeleteEstimate(estimate.EstimateName.trim());
       await browser.sleep(500);
     }
   }
@@ -113,10 +113,13 @@ export class EstimatesHelper {
     }
   }
 
-  public async DeleteEstimate() {
+  public async DeleteEstimate(estimateName: string) {
     await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
     await browser.sleep(500);
+    await this.EstimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
+    await browser.sleep(500);
     await this.EstimatesPage.grid.selectRow(1);
+    await browser.sleep(500);
     await this.EstimatesPage.ClickDeleteButton();
     await browser.sleep(500);
     await this.EstimatesPage.ClickAreYouSureDeleteButton();
@@ -204,12 +207,16 @@ export class EstimatesHelper {
     await browser.sleep(3500);
   }
 
-  async ClickOnEstimate() {
+  async ClickOnEstimate(estimateName: string) {
+    await this.EstimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
+    await browser.sleep(500);
     await this.EstimatesPage.grid.selectRow(1);
     await (new BrowserWaitHelper().BrowserWaitForElementToBeClickable(this.EstimateTakeoffPage.searchButton), 120000);
   }
 
-  async OpenEstimate() {
+  async OpenEstimate(estimateName: string) {
+    await this.EstimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
+    await browser.sleep(500);
     await this.EstimatesPage.grid.doubleClickRow(1);
     await (new BrowserWaitHelper().BrowserWaitForElementToBeClickable(this.EstimateTakeoffPage.searchButton), 120000);
   }

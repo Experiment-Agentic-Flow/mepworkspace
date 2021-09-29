@@ -292,9 +292,9 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       expect(definitions.workBreakdownExtendedColumns).toBeDefined();
       expect(definitions.workBreakdownExtendedColumns.length).toEqual(wbsTreeList.length);
       expect(definitions.workBreakdownExtendedColumns[0].dataField).toEqual('workBreakdown2');
-      expect(definitions.workBreakdownExtendedColumns[0].caption).toEqual(wbsTreeList[0].name);
+      expect(definitions.workBreakdownExtendedColumns[0].caption).toEqual('caption');
       expect(definitions.workBreakdownExtendedColumns[1].dataField).toEqual('workBreakdown3');
-      expect(definitions.workBreakdownExtendedColumns[1].caption).toEqual(wbsTreeList[1].name);
+      expect(definitions.workBreakdownExtendedColumns[1].caption).toEqual('caption');
     });
 
     it('workBreakdownExtendedColumns should be empty when estimateWbsReferenceTrees$ is empty', () => {
@@ -341,5 +341,5 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     definitions.ngOnDestroy();
 
     expect(definitions.isAlive).toBeFalsy();
-  });  
+  });
 });

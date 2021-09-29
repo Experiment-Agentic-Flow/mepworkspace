@@ -1,0 +1,12 @@
+{
+    "stylesList": {
+        "name": "Name",
+        "pointStyle": "Punkt-Stil",
+        "pointSize": "Punktgrösse",
+        "strokeWidth": "Strichstärke",
+        "lineColor": "Linienfarbe",
+        "linePattern": "Linienmuster",
+        "highlighterColor": "Textmarker-Farbe",
+        "highlighterWidth": "Textmarker-Breite"
+    }
+}

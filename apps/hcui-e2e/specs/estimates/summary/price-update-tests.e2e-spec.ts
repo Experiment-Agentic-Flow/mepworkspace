@@ -36,7 +36,7 @@ describe('Full screen takeoff , Price Update Tests', () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKMech);
             await browser.sleep(2500);
             await new SeedDataHelper().createEUEstimateWithNoDrawingUploadTakeoff(testEstimate.estimateName, dataArray);
-            await new EstimatesHelper().OpenEstimate();
+            await new EstimatesHelper().OpenEstimate(testEstimate.estimateName);
             await new NavigationHelper().NavigateToSummary();
         })
 
@@ -50,7 +50,7 @@ describe('Full screen takeoff , Price Update Tests', () => {
         })
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate();
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         })
     })
 })

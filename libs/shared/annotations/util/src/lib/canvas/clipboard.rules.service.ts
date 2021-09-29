@@ -55,9 +55,11 @@ export class ClipboardRulesService {
         obj.groupType &&
         [
           AnnotationsConstants.GROUP_TYPE.polygonCircle,
+          AnnotationsConstants.GROUP_TYPE.connectedPolygon,
           AnnotationsConstants.GROUP_TYPE.circle,
           AnnotationsConstants.GROUP_TYPE.rectangle,
           AnnotationsConstants.GROUP_TYPE.stickyNote,
+          AnnotationsConstants.GROUP_TYPE.highlighter
         ].includes(obj.groupType)
     );
 

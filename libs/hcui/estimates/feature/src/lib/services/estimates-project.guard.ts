@@ -3,6 +3,7 @@ import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/r
 import { Observable, of } from 'rxjs';
 import { switchMap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
+import { NO_PROJECT } from '../models/estimate-constants';
 
 @Injectable()
 export class EstimatesProjectGuard implements CanActivate {
@@ -18,6 +19,10 @@ export class EstimatesProjectGuard implements CanActivate {
       withLatestFrom(this.stateService.selectedProjectId$),
       switchMap(([allProjects, selectedProjectId]) => {
         const projectId = next.params?.projectId ?? selectedProjectId;
+
+        if (projectId === NO_PROJECT){
+          return of(true);
+        }
 
         // Cannot access projects if user hasn't loaded projects
         if (!allProjects) {

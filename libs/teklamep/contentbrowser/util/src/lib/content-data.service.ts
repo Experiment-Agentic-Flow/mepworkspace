@@ -8,12 +8,15 @@ import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { SearchFilterCategory } from './models/search-filter-category';
 import { FilterProperties } from './models/filter-properties';
 import { ContentService, PropertyConstants, ViewBodyFilter } from '@hcworkspace/teklamep/shared/content-service';
-import { EMPTY, Observable } from 'rxjs';
+import { forkJoin, Observable } from 'rxjs';
+import { ComponentBodyFilter } from 'libs/teklamep/shared/content-service/src/lib/models/component-filter-property';
+import { map } from 'rxjs/operators';
 
 @Injectable()
 export class ContentDataService {
   readonly discipline = 'Discipline';
   readonly manufacturer = 'Manufacturer';
+  readonly stabiContributorName = 'stabi';
   readonly httpOptions = {
     headers: new HttpHeaders({
       'Content-Type': 'application/json',
@@ -23,13 +26,17 @@ export class ContentDataService {
 
   constructor(private readonly contentService: ContentService) {}
 
-  getComponentFiles(componentId: string): Observable<any> {
-    // ------To be implemented
-    // const url = `Components/${componentId}/Files?Provider=stabi&api-version=3.1`;
-    // return this.httpClient.get(url);
-    return EMPTY;
+  /**
+   * Get file data based on the ids
+   * @param fileIds
+   */
+  getComponentFiles(fileIds: string[]): Observable<any> {
+    return this.contentService.getFiles(fileIds);
   }
 
+  /**
+   * Get the manufacturers and disciplines data
+   */
   async getInitialData() {
     const mockedFilterCategories: SearchFilterCategory[] = [
       {
@@ -52,6 +59,9 @@ export class ContentDataService {
     return mockedFilterCategories;
   }
 
+  /**
+   * Get all manufacturers
+   */
   async getAllManufacturers() {
     return this.convertToFilterCategory(
       await this.getProductClassificationsItems(PropertyConstants.ManufacturerName),
@@ -59,6 +69,9 @@ export class ContentDataService {
     );
   }
 
+  /**
+   * get all disciplines
+   */
   async getAllDisciplines() {
     return this.convertToFilterCategory(
       await this.getProductClassificationsItems(PropertyConstants.TradeDisciplines),
@@ -66,6 +79,10 @@ export class ContentDataService {
     );
   }
 
+  /**
+   * Get the component group based on the discipline of manufacturer
+   * @param headingsList
+   */
   async getManufacturerOrDisciplineFilteredList(headingsList: string[]): Promise<SearchFilterCategory[]> {
     const disciplineOrManufacturer = headingsList[0];
     const filterValue = headingsList[1];
@@ -80,6 +97,10 @@ export class ContentDataService {
     );
   }
 
+  /**
+   * Get the product type based on discipline or manufacturer and component group
+   * @param headingsList
+   */
   async getComponentGroupFilteredList(headingsList: string[]): Promise<SearchFilterCategory[]> {
     const disciplineOrManufacturer = headingsList[0];
     const manufacturerOrCategoryParam = headingsList[1];
@@ -99,77 +120,97 @@ export class ContentDataService {
     );
   }
 
+  /**
+   * Get data paginated based on filters
+   * @param filterProperties
+   * @param pageIndex
+   * @param numberOfItemsOnPage
+   */
   async getPaginatedDataByFilters(filterProperties: FilterProperties, pageIndex: number, numberOfItemsOnPage: number) {
     const filters = { ...filterProperties };
-    // -------To be implemented
-    // const results = await this.getData().then((data: any[]) =>
-    //   data.filter(
-    //     (item) =>
-    //       (filters.manufacturers.length === 0 ? true : filters.manufacturers.includes(item.product.manufacturerName)) &&
-    //       (!filters.discipline ? true : filters.discipline === item.product.tradeDisciplines) &&
-    //       filters.componentGroup === item.product.componentGroup &&
-    //       filters.productType === item.product.type &&
-    //       item.contributors.stabi &&
-    //       (!filters.diameter ? true : filters.diameter === item.contributors.stabi.data.templateAttributes.diameter1) &&
-    //       (!filters.productSeries
-    //         ? true
-    //         : filters.productSeries === item.contributors.stabi.data.templateAttributes.productSeries)
-    //   )
-    // );
-    // const dataResult =
-    //   pageIndex >= results.length
-    //     ? []
-    //     : pageIndex + numberOfItemsOnPage >= results.length
-    //     ? results.slice(pageIndex)
-    //     : results.slice(pageIndex, pageIndex + numberOfItemsOnPage);
-    // return { data: dataResult, usedFilters: filters };
-    return { data: [], usedFilters: filters };
+    const viewFilters = this.CreateViewFilters(filters);
+    const componentsFilters = this.CreateComponentFilters(filters);
+    const results = await this.contentService
+      .getPaginatedDataByFilters(viewFilters, componentsFilters, pageIndex, numberOfItemsOnPage)
+      .toPromise();
+    const requests = [];
+    results.items.forEach((element) => {
+      const stabiContributors = element.contributors.find(
+        (contributor) => contributor.provider === this.stabiContributorName
+      );
+      element.contributors = { stabi: stabiContributors };
+      requests.push(this.getComponentFiles(stabiContributors.files.map((item) => item.fileId)));
+    });
+    const files: any = await forkJoin(requests).toPromise();
+    const trimbimExtension = '.trb';
+    files.forEach((file) => {
+      const element = results.items.find((item) =>
+        item.contributors.stabi.files.find((itemFile) => itemFile.fileId === file.items[0].identifier)
+      );
+      element.image = file.items.find((item) => !item.item.filePath.endsWith(trimbimExtension)).item.downloadUrl;
+      element.trimbimUrl = file.items.find((item) => item.item.filePath.endsWith(trimbimExtension))?.item.downloadUrl;
+    });
+
+    return { data: results.items, usedFilters: filters };
   }
 
+  /**
+   * Get all manufacturers based on filters
+   * @param filters
+   */
   getAllManufacturersForFilters(filters: FilterProperties): Promise<any> {
     const bodyFilters = this.CreateViewFilters(filters);
     return this.getProductClassificationsItems(PropertyConstants.ManufacturerName, bodyFilters);
   }
 
-  getAllDiameters(filters: FilterProperties): Promise<any> {
-    // -----This implementation will be used when diameter will be added in TopazV3 product field
-    // const bodyFilters = filters.CreateViewFilters();
-    // return this.getProductClassificationsItems(PropertyConstants.Diameter, bodyFilters)
-    // return this.getData().then((data: any[]) =>
-    //   data
-    //     .filter(
-    //       (item) =>
-    //         (filters.manufacturers.length !== 0
-    //           ? filters.manufacturers.includes(item.product.manufacturerName)
-    //           : filters.discipline === item.product.tradeDisciplines) &&
-    //         filters.componentGroup === item.product.componentGroup &&
-    //         filters.productType === item.product.type &&
-    //         item.contributors.stabi
-    //     )
-    //     .map((item) => item.contributors.stabi.data.templateAttributes.diameter1)
-    // );
-    return EMPTY.toPromise();
+  /**
+   * Get all diameters based on filters
+   * @param filters
+   */
+  getAllDiameters(filters: FilterProperties): Observable<any> {
+    const bodyFilters = this.CreateViewFilters(filters);
+    return this.contentService
+      .getAllComponents(bodyFilters)
+      .pipe(
+        map((result) =>
+          result
+            .filter(
+              (item) =>
+                item.contributors.find((contributor) => contributor.provider === this.stabiContributorName)?.data
+                  .templateAttributes.diameter1Description
+            )
+            .map(
+              (item) =>
+                item.contributors.find((contributor) => contributor.provider === this.stabiContributorName).data
+                  .templateAttributes.diameter1Description
+            )
+        )
+      );
   }
 
-  getAllProductSeries(filters: FilterProperties): Promise<any> {
-    // -----This implementation will be used when productSeries will be added in TopazV3 product field
-    // const bodyFilters = filters.CreateViewFilters();
-    // return this.getProductClassificationsItems(PropertyConstants.ProductSeries, bodyFilters)
-    // return this.getData().then((data: any[]) =>
-    //   data
-    //     .filter(
-    //       (item) =>
-    //         (filters.manufacturers.length !== 0
-    //           ? filters.manufacturers.includes(item.product.manufacturerName)
-    //           : filters.discipline === item.product.tradeDisciplines) &&
-    //         filters.componentGroup === item.product.componentGroup &&
-    //         filters.productType === item.product.type &&
-    //         item.contributors.stabi &&
-    //         item.contributors.stabi.data.templateAttributes.productSeries
-    //     )
-    //     .map((item) => item.contributors.stabi.data.templateAttributes.productSeries)
-    // );
-    return EMPTY.toPromise();
+  /**
+   * Get all product series based on filters
+   * @param filters
+   */
+  getAllProductSeries(filters: FilterProperties): Observable<any> {
+    const bodyFilters = this.CreateViewFilters(filters);
+    return this.contentService
+      .getAllComponents(bodyFilters)
+      .pipe(
+        map((result) =>
+          result
+            .filter(
+              (item) =>
+                item.contributors.find((contributor) => contributor.provider === this.stabiContributorName)?.data
+                  .templateAttributes.productSeries
+            )
+            .map(
+              (item) =>
+                item.contributors.find((contributor) => contributor.provider === this.stabiContributorName).data
+                  .templateAttributes.productSeries
+            )
+        )
+      );
   }
 
   private async getProductClassificationsItems(classifyBy: string, bodyFilters: ViewBodyFilter[] = []): Promise<any> {
@@ -241,6 +282,11 @@ export class ContentDataService {
         values: [filterProperties.productType],
       });
     }
+    return filters;
+  }
+
+  private CreateComponentFilters(filterProperties: FilterProperties): ComponentBodyFilter[] {
+    const filters: ComponentBodyFilter[] = [];
     //TODO: add the rest of the properties when they are available in TopazV3
     return filters;
   }

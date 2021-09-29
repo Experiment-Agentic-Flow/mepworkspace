@@ -81,6 +81,7 @@ import { scalesConfig } from './module-configs/scales.config';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/scales/feature';
+import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -120,6 +121,7 @@ import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
+    SharedStylesDataAccessModule,
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
     SharedUiModule
   ],
