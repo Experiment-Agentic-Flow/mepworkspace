@@ -3,10 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
 import { hot, getTestScheduler } from 'jasmine-marbles';
-import {
-  ClearCustomerState,
-  ClearLicenseState,
-} from '@hcworkspace/shared/mep-license/data-access';
+import { ClearCustomerState, ClearLicenseState } from '@hcworkspace/shared/mep-license/data-access';
 
 import {
   LogoutSuccess,
