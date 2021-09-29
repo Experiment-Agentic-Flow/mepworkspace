@@ -25,7 +25,7 @@ export class DetailsComponent implements OnInit {
   currentError: any;
 
   filterProperties: FilterProperties;
-  currentIndex = 0;
+  currentIndex = 1;
   pageSize = 11;
 
   product: any = undefined;
@@ -36,7 +36,7 @@ export class DetailsComponent implements OnInit {
   disabledFilters = false;
   resetFiltersSubject = new Subject<any>();
   filterData = new FilterData();
-  representationFiles: { trimbimUrl: string; image: string };
+  representationFiles: { trimbimUrl: string; image: string } = { image: undefined, trimbimUrl: undefined };
 
   constructor(
     private readonly errorStore: Store<fromSharedState.ErrorState>,
@@ -83,23 +83,21 @@ export class DetailsComponent implements OnInit {
 
     this.dataService
       .getAllProductSeries(this.filterProperties)
-      .then(
+      .subscribe(
         (data) =>
           (productSeriesDropdownFilter.data = [...new Set(data)].map(
             (item: any) => new DropdownFilterItem(Guid.create().toString(), item)
           ))
-      )
-      .catch((error) => console.log(error));
+      );
 
     this.dataService
       .getAllDiameters(this.filterProperties)
-      .then(
+      .subscribe(
         (data) =>
           (diametersDropdownFilter.data = [...new Set(data)].map(
             (item: any) => new DropdownFilterItem(Guid.create().toString(), item)
           ))
-      )
-      .catch((error) => console.log(error));
+      );
     this.filterData.dataSource.push(productSeriesDropdownFilter);
     this.filterData.dataSource.push(diametersDropdownFilter);
     this.filterData = { ...this.filterData };
@@ -150,7 +148,7 @@ export class DetailsComponent implements OnInit {
     }
     const result = await this.dataService.getPaginatedDataByFilters(
       this.filterProperties,
-      this.currentIndex * this.pageSize,
+      this.currentIndex,
       this.pageSize
     );
     this.currentIndex++;
@@ -162,14 +160,10 @@ export class DetailsComponent implements OnInit {
   selectEntity(entity: any) {
     this.product = entity;
     if (entity) {
-      this.dataService.getComponentFiles(entity.componentId).subscribe((componentFiles: any) => {
-        if (this.product.componentId === componentFiles.componentId) {
-          this.representationFiles = {
-            trimbimUrl: componentFiles.files[0].downloadUrl,
-            image: componentFiles.files[1] ? componentFiles.files[1].downloadUrl : undefined,
-          };
-        }
-      });
+      this.representationFiles = {
+        trimbimUrl: entity.trimbimUrl ? entity.trimbimUrl : undefined,
+        image: entity.image ? entity.image : undefined,
+      };
 
       this.mapEntity(entity.product.type);
     }
@@ -182,7 +176,7 @@ export class DetailsComponent implements OnInit {
   }
 
   resetEntityList() {
-    this.currentIndex = 0;
+    this.currentIndex = 1;
     this.product = undefined;
     this.resetEntityListSubject.next();
   }

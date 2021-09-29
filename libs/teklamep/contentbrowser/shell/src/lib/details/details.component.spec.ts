@@ -15,7 +15,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 import { HttpClient } from '@angular/common/http';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
-import { of } from 'rxjs';
+import { EMPTY } from 'rxjs';
 
 describe('DetailsComponent', () => {
   let service: ContentDataService;
@@ -86,8 +86,8 @@ describe('DetailsComponent', () => {
     const expectedFiltersLength = 3;
     component.filterProperties = { ...mockedFilterProperties, manufacturers: [] };
     spyOn(service, 'getAllManufacturersForFilters').and.returnValue(Promise.resolve(['manufacturerMock']));
-    spyOn(service, 'getAllProductSeries').and.returnValue(Promise.resolve(['productSeriesMock']));
-    spyOn(service, 'getAllDiameters').and.returnValue(Promise.resolve(['diametersMock']));
+    spyOn(service, 'getAllProductSeries').and.returnValue(EMPTY);
+    spyOn(service, 'getAllDiameters').and.returnValue(EMPTY);
 
     component.initializeFilters();
 
@@ -101,8 +101,8 @@ describe('DetailsComponent', () => {
     const expectedFiltersLength = 2;
     component.filterProperties = mockedFilterProperties;
     spyOn(service, 'getAllManufacturersForFilters').and.returnValue(Promise.resolve(['manufacturerMock']));
-    spyOn(service, 'getAllProductSeries').and.returnValue(Promise.resolve(['productSeriesMock']));
-    spyOn(service, 'getAllDiameters').and.returnValue(Promise.resolve(['diametersMock']));
+    spyOn(service, 'getAllProductSeries').and.returnValue(EMPTY);
+    spyOn(service, 'getAllDiameters').and.returnValue(EMPTY);
 
     component.initializeFilters();
 
@@ -111,25 +111,6 @@ describe('DetailsComponent', () => {
     expect(service.getAllProductSeries).toHaveBeenCalledTimes(1);
     expect(service.getAllDiameters).toHaveBeenCalledTimes(1);
   });
-
-  using
-    .cases(
-      [Promise.reject(['manufacturerMock']), Promise.resolve(['productSeriesMock']), Promise.resolve(['diameters'])],
-      [Promise.resolve(['manufacturerMock']), Promise.reject(['productSeriesMock']), Promise.resolve(['diameters'])],
-      [Promise.resolve(['manufacturerMock']), Promise.resolve(['productSeriesMock']), Promise.reject(['diameters'])]
-    )
-    .it('initializeFilters with errors', (manufacturers, productSeries, diameters) => {
-      component.filterProperties = { ...mockedFilterProperties, manufacturers: [] };
-      spyOn(service, 'getAllManufacturersForFilters').and.returnValue(manufacturers);
-      spyOn(service, 'getAllProductSeries').and.returnValue(productSeries);
-      spyOn(service, 'getAllDiameters').and.returnValue(diameters);
-
-      component.initializeFilters();
-
-      expect(service.getAllManufacturersForFilters).toHaveBeenCalledTimes(1);
-      expect(service.getAllProductSeries).toHaveBeenCalledTimes(1);
-      expect(service.getAllDiameters).toHaveBeenCalledTimes(1);
-    });
 
   using
     .cases([{ error: 'errorMock' }, 2], [{ error: undefined }, 0])
@@ -209,31 +190,20 @@ describe('DetailsComponent', () => {
 
   using
     .cases(
-      [
-        { componentId: 0, product: { type: 'testType' } },
-        { componentId: 0, files: [{ downloadUrl: 'mockedTrimBimUrl' }, { downloadUrl: 'mockedImageUrl' }] },
-        1,
-      ],
-      [
-        { componentId: 1, product: { type: 'testType' } },
-        { componentId: 0, files: [{ downloadUrl: 'mockedTrimBimUrl' }, { downloadUrl: 'mockedImageUrl' }] },
-        1,
-      ],
-      [
-        { componentId: 0, product: { type: 'testType' } },
-        { componentId: 0, files: [{ downloadUrl: 'mockedTrimBimUrl' }, undefined] },
-        1,
-      ],
-      [undefined, undefined, 0]
+      [{ componentId: 0, image: 'mockedImageUrl', trimbimUrl: 'mockedTrimbimUrl', product: { type: 'type' } }, 1],
+      [{ componentId: 1, image: 'mockedImageUrl', product: { type: 'type' } }, 1],
+      [{ componentId: 1, trimbimUrl: 'mockedTrimbimUrl', product: { type: 'type' } }, 1],
+      [undefined, 0]
     )
-    .it('selectEntity', (entity, componentFileMock, expectedCalls) => {
-      spyOn((component as any).dataService, 'getComponentFiles').and.returnValue(of(componentFileMock));
+    .it('selectEntity', (entity, expectedCalls) => {
       spyOn((component as any).contentBrowserFacade, 'changeSelectedEntity').and.callFake(() => {});
       const spy = spyOn(component as any, 'mapEntity').and.callFake(() => {});
 
       component.selectEntity(entity);
 
       expect(spy).toHaveBeenCalledTimes(expectedCalls);
+      expect(component.representationFiles.image).toEqual(entity?.image);
+      expect(component.representationFiles.trimbimUrl).toEqual(entity?.trimbimUrl);
     });
 
   it('disableUiInteractions', () => {
@@ -251,7 +221,7 @@ describe('DetailsComponent', () => {
 
     expect(spy).toHaveBeenCalledTimes(1);
     expect(component.product).toEqual(undefined);
-    expect(component.currentIndex).toEqual(0);
+    expect(component.currentIndex).toEqual(1);
   });
 
   using
