@@ -5,8 +5,8 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { _concatMetaReducers } from '@ngrx/store/src/store_module';
-import { catchError, concatMap, map, take, withLatestFrom } from 'rxjs/operators';
+import { of } from 'rxjs';
+import { catchError, concatMap, map, withLatestFrom } from 'rxjs/operators';
 import { HangersUiClientService } from '../services/hangers-ui-client.service';
 import * as startActions from './hangers-start.actions';
 
@@ -33,10 +33,10 @@ export class HangersStartEffects {
               return storeState.progressStatus === 'Cancel'
                 ? startActions.StartDistributionCanceled()
                 : startActions.StartDistributionSuccess();
-            })
+            }),
+            catchError(() => of(startActions.StartDistributionCanceled()))
           );
-      }),
-      catchError(async () => startActions.StartDistributionCanceled())
+      })
     )
   );
 }

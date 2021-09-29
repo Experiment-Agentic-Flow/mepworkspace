@@ -27,7 +27,7 @@ describe('AuthorizationInterceptorService', () => {
     const req: HttpRequest<any> = new HttpRequest('GET', '');
     let next: HttpHandler;
     next = {
-      handle: () => of()
+      handle: () => of(),
     };
     const expectedResult = of(mockHttpEvent);
     const expectedCallParameter = req.clone({ headers: req.headers.set('Authorization', `Bearer ${mockToken}`) });
@@ -37,6 +37,23 @@ describe('AuthorizationInterceptorService', () => {
 
     const result = interceptor.intercept(req, next);
     expect(next.handle).toHaveBeenCalledWith(expectedCallParameter);
+    expect(result).toEqual(expectedResult);
+  });
+
+  it('should not add the authorization Bearer token', () => {
+    const mockHttpEvent: HttpEvent<any> = undefined;
+    const req: HttpRequest<any> = new HttpRequest('GET', '');
+    let next: HttpHandler;
+    next = {
+      handle: () => of(),
+    };
+    const expectedResult = of(mockHttpEvent);
+
+    (UserConfig as any).accessToken = undefined;
+    spyOn(next, 'handle').and.returnValue(expectedResult);
+
+    const result = interceptor.intercept(req, next);
+    expect(next.handle).toHaveBeenCalledWith(req);
     expect(result).toEqual(expectedResult);
   });
 });

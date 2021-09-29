@@ -397,6 +397,26 @@ describe('ProjectsComponent', () => {
 
   describe('setToolbarItems', () => {
 
+    it('should configure the ToolBar', () => {
+
+      component.setToolbarItems();
+      expect(component.toolbarItems[0]).toEqual(
+        jasmine.objectContaining({
+          template: 'linkAction',
+          location: 'after',
+          url: '/estimates/noproject',
+          id: 'estimatesWithoutProjectsLink'
+        })
+      );
+     
+      expect(component.toolbarItems[1]).toEqual(
+        jasmine.objectContaining({
+          template: 'createAction',
+          location: 'after',
+        })
+      );
+    });
+
     it('should call translate for create', () => {
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
@@ -418,9 +438,33 @@ describe('ProjectsComponent', () => {
       const getSpy = spyOn(component, 'createProject');
 
       component.setToolbarItems();
-      component.toolbarItems[0].itemClicked('test');
+      component.toolbarItems[1].itemClicked('test');
 
       expect(getSpy).toHaveBeenCalledTimes(1);
+    });
+    
+    it('should set hideItem$ to true if hideEstimatesWithoutAProjectLink$ emits true', () => {
+      component.hideEstimatesWithoutAProjectLink$.next(false);
+      component.setToolbarItems();
+      fixture.detectChanges();
+      
+      let expected;
+      component.toolbarItems[0].hideItem$.subscribe((disabled) => (expected = disabled));
+      component.hideEstimatesWithoutAProjectLink$.next(true);
+     
+      expect(expected).toEqual(true);
+    });
+
+    it('should set hideItem$ to false if hideEstimatesWithoutAProjectLink$ emits false', () => {
+      component.hideEstimatesWithoutAProjectLink$.next(true);
+      component.setToolbarItems();
+      fixture.detectChanges();
+      
+      let expected;
+      component.toolbarItems[0].hideItem$.subscribe((disabled) => (expected = disabled));
+      component.hideEstimatesWithoutAProjectLink$.next(false);
+     
+      expect(expected).toEqual(false);
     });
   });
 
@@ -476,8 +520,24 @@ describe('ProjectsComponent', () => {
       expect(component.hasProjects).toBeTruthy();
     });
 
-    it('should set hasEstimatesWithoutProjects to the value of hasEstimatesWithoutAProject$', () => {
-      expect(component.hasEstimatesWithoutProjects).toEqual(true);
+    it('should set hideEstimatesWithoutAProjectLink$ to true when stateService.hasEstimatesWithoutAProject$ emits false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.hasEstimatesWithoutAProject$ = of(false);
+      
+      fixture.detectChanges();
+      component.ngOnInit();
+
+      expect(component.hideEstimatesWithoutAProjectLink$.value).toEqual(true);
+    });
+
+    it('should set hideEstimatesWithoutAProjectLink$ to false when stateService.hasEstimatesWithoutAProject$ emits true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.hasEstimatesWithoutAProject$ = of(true);
+      
+      fixture.detectChanges();
+      component.ngOnInit();
+
+      expect(component.hideEstimatesWithoutAProjectLink$.value).toEqual(false);
     });
   });
 
