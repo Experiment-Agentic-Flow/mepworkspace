@@ -6681,6 +6681,80 @@
         }
       }
     },
+    "shared-styles-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/styles/data-access",
+      "sourceRoot": "libs/shared/styles/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/styles/data-access/tsconfig.lib.json",
+              "libs/shared/styles/data-access/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/shared/styles/data-access/**/*"
+            ]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/styles/data-access/src/test.ts",
+            "tsConfig": "libs/shared/styles/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/styles/data-access/karma.conf.js"
+          },
+          "outputs": [
+            "testreports/shared-styles-data-access"
+          ]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-styles-feature": {
+      "projectType": "library",
+      "root": "libs/shared/styles/feature",
+      "sourceRoot": "libs/shared/styles/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/styles/feature/tsconfig.lib.json",
+              "libs/shared/styles/feature/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/shared/styles/feature/**/*"
+            ]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/styles/feature/src/test.ts",
+            "tsConfig": "libs/shared/styles/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/styles/feature/karma.conf.js"
+          },
+          "outputs": [
+            "testreports/shared-styles-feature"
+          ]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
     "shared-login-orchestration-data-access": {
       "projectType": "library",
       "root": "libs/shared/login-orchestration/data-access",
@@ -6711,7 +6785,6 @@
           "style": "scss"
         }
       }
-    }
   },
   "cli": {
     "warnings": {
