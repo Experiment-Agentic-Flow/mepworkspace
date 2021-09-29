@@ -10,7 +10,13 @@ module.exports = function (config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/shared/login-orchestration/data-access'),
+      dir: join(__dirname, '../../../../testreports/shared-login-orchestration-data-access/coverage'),
     },
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      outputDir: '../../../../testreports/shared-login-orchestration-data-access',
+      outputFile: 'shared-login-orchestration-data-access.xml'
+    },
+
   });
 };

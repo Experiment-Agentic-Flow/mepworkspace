@@ -4,15 +4,9 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
 import { hot, getTestScheduler } from 'jasmine-marbles';
 import {
-  LicenseLoadError,
-  CustomerLoadError,
-  CustomerSelectedError,
-  TrialRequestError,
-  FeatureFlagError,
   ClearCustomerState,
   ClearLicenseState,
 } from '@hcworkspace/shared/mep-license/data-access';
-import { ApplicationSettingsError, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
 
 import {
   LogoutSuccess,

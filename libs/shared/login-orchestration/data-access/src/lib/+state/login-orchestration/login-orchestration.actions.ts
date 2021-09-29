@@ -1,5 +1,3 @@
 import { createAction } from '@ngrx/store';
 
-export const navigateToCustomers = createAction(
-  '[LoginOrchestration] Navigate to customers'
-);
+export const navigateToCustomers = createAction('[LoginOrchestration] Navigate to customers');
