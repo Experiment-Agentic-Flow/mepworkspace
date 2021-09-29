@@ -57,13 +57,4 @@ export class WorkspaceHelper {
     await this.AnnotationHelper.moveMouseToSpecificXYCoordRightClick(xArray, yArray);
   };
 
-  public async MoveAnnotationVerifyMoveRetained(xArrayMoveStart, xArrayMoveEnd, yArrayMoveStart, yArrayMoveEnd) {
-    await browser.sleep(500);
-
-    await this.AnnotationHelper.mouseMoveToXYCoordClick(xArrayMoveStart, yArrayMoveStart);
-    await this.AnnotationHelper.clickAndDragMouseFromOneLocationToAnother(xArrayMoveStart, xArrayMoveEnd, yArrayMoveStart, yArrayMoveEnd);
-    await this.MenuPage.ClickDrawingsMenu();
-    await this.LeftHandMenuPage.ClickTakeoffLink();
-  };
-
 }; // end WorkspaceHelper
