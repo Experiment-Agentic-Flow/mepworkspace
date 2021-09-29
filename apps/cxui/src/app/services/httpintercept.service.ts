@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
-//import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { catchError } from 'rxjs/operators';
 
 @Injectable({
@@ -13,20 +13,19 @@ export class HttpInterceptService implements HttpInterceptor {
   private token: string;
 
   constructor(
-    //private mepAuthenticateFacade: MepAuthenticateFacade,
-    //private logsFacade: LogsFacade,
-    //private translocoService: TranslocoService
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private translocoService: TranslocoService,
+    private logsFacade: LogsFacade,
   ) {
-    // this.mepAuthenticateFacade.token$.pipe().subscribe((data) => {
-    //   this.token = data;
-    // });
-    this.token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsImtpZCI6IjEifQ.eyJpc3MiOiJodHRwczovL3N0YWdlLmlkLnRyaW1ibGVjbG91ZC5jb20iLCJleHAiOjE2MzIzMDA0NTgsIm5iZiI6MTYzMjI5Njg1OCwiaWF0IjoxNjMyMjk2ODU4LCJqdGkiOiIyZDg2NWE1OGViMzE0ODZhYWVhNmQxMjFmODI0YzVjMyIsImp3dF92ZXIiOjIsInN1YiI6ImFiNTNiMmVlLTBjZTMtNGVmNS1iNDlhLTZjMjk5ODgzZTBmZCIsImlkZW50aXR5X3R5cGUiOiJ1c2VyIiwiYW1yIjpbImZlZGVyYXRlZCIsIm9rdGFfdHJpbWJsZSIsIm1mYSJdLCJhdXRoX3RpbWUiOjE2MzIyOTY4NTYsImF6cCI6IjE3NWQ2MDYwLWJkOWYtNGE2MC1hZTUxLWYwMGJhYTFjNzUzNyIsImF1ZCI6WyIxNzVkNjA2MC1iZDlmLTRhNjAtYWU1MS1mMDBiYWExYzc1MzciXSwic2NvcGUiOiJtZXBfaGN1aV9kZXYifQ.PxbOAHjRbSkIumct5tFIaeYbCRWKKmvY7KkfHvjgUhWEFTYidOcBiBwML8TyaSMYgbP9hOpvieTP6F92EVU1bHlHA6x39Ues6dyJkOmmRiGYaRS1a8v8YvxgPH_RZ1PJ9fx6fCawNHuDey8gIpXZQOLg0I6AJYk7bnMIurp48dKETybTUxmTBO7ff40zWBesAsDDwDZk_JTFWR7pyC3-zIkihvyknwzACGnAycX9Y8UNCWoOheuqJdAmNFKso_nxK1sD1rHuzt6LoTQr-d3eGgAzJBpRt-XH3B4-hIXeKJGSjhUPvAmHhBqB9FG9mHdq2D0GlDSFVyR4ZgM-KO2EzQ";
+    this.mepAuthenticateFacade.token$.pipe().subscribe((data) => {
+      this.token = data;
+    });
   }
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     let finalRequest = request;
     const skipIntercept = request.headers?.has("skipIntercept");
-    //const currentLang = this.translocoService.getActiveLang();
+    const currentLang = this.translocoService.getActiveLang();
     const authToken = `Bearer ${this.token}`;
 
     if(skipIntercept){
@@ -36,7 +35,7 @@ export class HttpInterceptService implements HttpInterceptor {
       finalRequest = request.clone({
         setHeaders: {
           Authorization: authToken,
-          //'Accept-Language': currentLang,
+          'Accept-Language': currentLang,
         },
       });
     }
@@ -45,7 +44,7 @@ export class HttpInterceptService implements HttpInterceptor {
       catchError((err) => {
         if (!(err instanceof HttpErrorResponse && err.status === 401)) {
           if (!request.headers || !request.headers.has('No-Toast-On-Error')) {
-            //this.logsFacade.saveLog(err.message, 'error');
+            this.logsFacade.saveLog(err.message, 'error');
           }
         }
         return throwError(err);

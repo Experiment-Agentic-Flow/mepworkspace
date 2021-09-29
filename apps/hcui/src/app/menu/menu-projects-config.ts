@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { NO_PROJECT } from '@hcworkspace/hcui/estimates/feature';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { combineLatest, Observable } from 'rxjs';
@@ -19,7 +20,7 @@ export class MenuProjectsConfig {
   private getMenuItems() {
     const attachmentsLink$ = combineLatest([this.licenseFacade.featureProjectAttachments$, this.projectsFacade.selectedProjectId$]).pipe(
       map(([featureProjectAttachments, selectedProjectId]) => {
-        return featureProjectAttachments && !(selectedProjectId === "noproject") ? [this.menuDefinition.attachments()] : [];
+        return featureProjectAttachments && !(selectedProjectId === NO_PROJECT) ? [this.menuDefinition.attachments()] : [];
       })
     );
 
