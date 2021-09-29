@@ -42,6 +42,9 @@ export const environment: IEnvironment = {
     manualCountTool: false,
     lengthTool: false,
     styles: false,
+    annotationProperties: false,
+    drawingExport: false,
+    layers: false
   },
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',

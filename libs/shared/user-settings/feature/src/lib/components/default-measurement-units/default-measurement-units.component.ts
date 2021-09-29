@@ -4,6 +4,7 @@ import { combineLatest, Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { map, take, takeWhile } from 'rxjs/operators';
+import { MeasurementUnits } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-default-measurement-units',
@@ -17,7 +18,7 @@ export class DefaultMeasurementUnitsComponent implements OnInit {
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   isUkLicense: boolean;
   isEURegion: boolean;
-  measurementUnit: string;
+  measurementUnit: MeasurementUnits;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -28,19 +29,14 @@ export class DefaultMeasurementUnitsComponent implements OnInit {
 
   ngOnInit() {
     this.stateService.defaultMeasurementUnits$.pipe(takeWhile(() => this.alive)).subscribe(measurementUnit =>
-      this.measurementUnit  = this.getEnumKeyAsString(MeasurementSystem[measurementUnit === 'Metric (centimeters, meters)'
-        ? 'MetricScale' : 'UsScale']));
+      this.measurementUnit  = measurementUnit ?? 'UsScale');
     this.measurementsUnitsForm = this.formBuilder.group({
       measurementUnits: [this.measurementUnit],
     });
   }
 
-  getEnumKeyAsString(scale: MeasurementSystem) {
-    return this.MeasurementSystemKeys.filter((key) => MeasurementSystem[key] === scale)[0];
-  }
-
   onMeasurementUnitsChanged(e) {
-    this.stateService.setDefaultMeasurementUnits(MeasurementSystem[this.measurementsUnitsForm.get('measurementUnits').value]);
+    this.stateService.setDefaultMeasurementUnits(this.measurementsUnitsForm.get('measurementUnits').value);
   }
 
   getTranslationString(choice) {

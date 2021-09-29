@@ -5,7 +5,7 @@
 -->
 
 <div *dxTemplate="let action of 'deleteAction'" id="deleteContainer" #deleteContainer>
-  <button
+  <button *ngIf="!(action.hideItem$ | async)"
     id="deleteButton"
     type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
@@ -26,7 +26,7 @@
 </div>
 
 <div *dxTemplate="let action of 'editAction'" id="editContainer" #editContainer>
-  <button
+  <button *ngIf="!(action.hideItem$ | async)"
     id="editButton"
     type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
@@ -47,7 +47,7 @@
 </div>
 
 <div *dxTemplate="let action of 'addAction'" id="addContainer" #addContainer>
-  <button
+  <button *ngIf="!(action.hideItem$ | async)"
     id="addButton"
     type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
@@ -68,7 +68,7 @@
 </div>
 
 <div *dxTemplate="let action of 'createAction'" id="createContainer" #createContainer>
-  <button
+  <button *ngIf="!(action.hideItem$ | async)"
     id="{{ action.id ? action.id : 'createButton' }}"
     [disabled]="action.disableItem$ | async"
     class="btn btn-primary action-button"
@@ -93,7 +93,7 @@
 </div>
 
 <div *dxTemplate="let action of 'secondaryButtonAction'" id="secondaryButtonContainer">
-  <button
+  <button *ngIf="!(action.hideItem$ | async)"
     id="{{ action.id }}"
     class="btn btn-secondary action-button"
     type="button"
@@ -105,19 +105,32 @@
   </button>
 </div>
 
-<div *dxTemplate="let action of 'commonButtonAction'" id="commonButtonContainer">
-  <button
-    class="{{ action.templateCssClass }} action-button"
+<div *dxTemplate="let action of 'commonButtonAction'" id="commonButtonContainer" #commonButtonContainer>
+  <button *ngIf="!(action.hideItem$ | async)"
+    id="{{ action.id }}"
+    class="{{ action.templateCssClass }}"
+    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     type="button"
     [disabled]="action.disableItem$ | async"
     (click)="onItemClicked(action.actionName, action)"
   >
     {{ action.text }}
   </button>
+  <dx-tooltip
+    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
+    [target]="commonButtonContainer"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend"
+    (onShowing)="onShowing($event)"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
+    </div>
+  </dx-tooltip>
 </div>
 
 <div *dxTemplate="let action of 'duplicateAction'" id="duplicateContainer" #duplicateContainer>
-  <button
+  <button *ngIf="!(action.hideItem$ | async)"
     id="duplicateButton"
     type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
@@ -138,7 +151,7 @@
 </div>
 
 <div *dxTemplate="let action of 'attachmentsAction'" id="attachmentsContainer" #attachmentsContainer>
-  <button
+  <button *ngIf="!(action.hideItem$ | async)"
     id="attachmentsButton"
     type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
@@ -159,7 +172,8 @@
 </div>
 
 <div *dxTemplate="let action of 'dropDownButtonAction'" id="dropDownButtonContainer">
-  <button
+  <button *ngIf="!(action.hideItem$ | async)"
+    [disabled]="action.disableItem$ | async"
     class="btn btn-primary dropdown-button"
     id="{{ action.id }}"
     type="button"
@@ -179,5 +193,14 @@
       (click)="onItemClicked(item.text, item)"
       >{{ item.text }}</a
     >
+  </div>
+</div>
+
+<div *dxTemplate="let action of 'linkAction'"  >
+  <div class="linkContainer" *ngIf="!(action.hideItem$ | async)">
+    <a class="link action-icon"
+      id="{{ action.id }}"
+      routerLink="{{ action.url }}"
+      > {{ action.text }}</a>
   </div>
 </div>

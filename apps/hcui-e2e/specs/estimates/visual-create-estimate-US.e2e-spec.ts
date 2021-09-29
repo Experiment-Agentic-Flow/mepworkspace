@@ -28,6 +28,6 @@ describe('Visual Create Estimate United States', () => {
   it('Create Estimate - Measurement Units (Region: United States)', async () => {
     await _itemManagerHelper.Cleanup();
     await new EstimatesPage().ClickCreateEstimateButton();
-    expect(await new CreateEstimatePage().GetMeasurementUnitsValue()).toBe(CommonResources.Imperial);
+    expect(await new CreateEstimatePage().GetMeasurementUnitsValue()).toBe(CommonResources.USCustomaryUnits);
   });
 });

@@ -18,6 +18,10 @@ describe('Distributor management transloco scope', () => {
             statusChangeDate: 'Status Change Date',
             status: 'Status',
           },
+          "noDistributorConnections": {
+            "title": "Let's get started!",
+            "message": "Click \"Add Distributor\" to find & add distributors."
+          }
         })
       );
     });
@@ -33,6 +37,10 @@ describe('Distributor management transloco scope', () => {
             statusChangeDate: 'Status Change Date',
             status: 'Status',
           },
+          "noDistributorConnections": {
+            "title": "Let's get started!",
+            "message": "Click \"Add Distributor\" to find & add distributors."
+          }
         })
       );
     });
@@ -48,6 +56,10 @@ describe('Distributor management transloco scope', () => {
             statusChangeDate: 'Datum der Statusänderung',
             status: 'Status',
           },
+          "noDistributorConnections": {
+            "title": "Los geht‘s!",
+            "message": "Klicken Sie auf „Lieferant hinzufügen“, um Lieferanten zu suchen und hinzuzufügen."
+          }
         })
       );
     });
@@ -63,8 +75,39 @@ describe('Distributor management transloco scope', () => {
             statusChangeDate: 'Date de changement du statut',
             status: 'Statut',
           },
+          "noDistributorConnections": {
+            "title": "C'est parti!",
+            "message": "Cliquez sur «Ajouter un distributeur» pour rechercher et ajouter des distributeurs."
+          }
         })
       );
     });
   });
+
+  
+  describe('Translation override', () => {
+    it('should override value when US translation called', async () => {
+      SharedDistributorManagementFeatureModule.overrideTranslations({
+        'en-US': {
+          distributorsGrid: {
+            status: 'sts'
+          }
+        }
+      });
+      const result = await scopeLoader['en-US']();
+      expect(result.distributorsGrid.status).toEqual('sts');
+    });
+
+    it('should not override value when UK translation called', async () => {
+      SharedDistributorManagementFeatureModule.overrideTranslations({
+        'en-US': {
+          distributorsGrid: {
+            status: 'sts'
+          }
+        }
+      });
+      const result = await scopeLoader['en-GB']();
+      expect(result.distributorsGrid.status).not.toEqual('sts');
+    });
+  })
 });

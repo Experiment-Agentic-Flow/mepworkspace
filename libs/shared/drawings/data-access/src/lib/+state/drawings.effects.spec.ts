@@ -42,7 +42,13 @@ import {
   GetDrawingsWithAnnotationsSuccess,
   GetDrawingsWithAnnotationsError,
   DeleteDrawings,
-  DeleteDrawingsError
+  DeleteDrawingsError,
+  EditDrawingScaleSuccess,
+  EditDrawingRotationSuccess,
+  EditDrawingOrderSuccess,
+  EditMultipleDrawingsScale,
+  EditMultipleDrawingsScaleSuccess,
+  EditMultipleDrawingsScaleError
 } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 import { ScalesService } from '../services/scales.service';
@@ -87,6 +93,7 @@ describe('DrawingsEffects', () => {
       updateDrawingOrder() { },
       updateDrawingScale() { },
       updateDrawingFullScale() { },
+      updateMultipleDrawingsFullScale(){},
       updateDrawingRotation() { },
       requestUploadDrawings(uploadRequest: UploadRequest) { },
       uploadDrawings(uploadRequestResponse: UploadRequestResponse[], files: File[]) { },
@@ -474,7 +481,7 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(subject.editDrawingOrder$).toBeObservable(hot('-'));
+      expect(subject.editDrawingOrder$).toBeObservable(hot('a', { a: new EditDrawingOrderSuccess() }));
       expect(updateSpy).toHaveBeenCalledWith('drawing-a', 2);
     });
 
@@ -508,7 +515,7 @@ describe('DrawingsEffects', () => {
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingScale').and.returnValue(cold('a|', {}));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(subject.editDrawingScale$).toBeObservable(hot('-'));
+      expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleSuccess() }));
       expect(updateSpy).toHaveBeenCalledWith('drawing-a', '2');
     });
 
@@ -531,7 +538,7 @@ describe('DrawingsEffects', () => {
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingFullScale').and.returnValue(cold('a|', {}));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(subject.editDrawingScale$).toBeObservable(hot('-'));
+      expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleSuccess() }));
       expect(updateSpy).toHaveBeenCalledWith('drawing-a', scaleInfo);
     });
 
@@ -568,6 +575,26 @@ describe('DrawingsEffects', () => {
     });
   });
 
+  describe('editMultipleDrawingsScale$', () => {
+    it('should call the drawings service with drawing ids and scale and return success action', () =>{
+      actions$ = hot('a', { a: new EditMultipleDrawingsScale(['d1', 'd2'], { id: '2' }) });
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      const editScaleSpy = spyOn(drawingsServiceStub, 'updateMultipleDrawingsFullScale').and.returnValue(cold('a|', {}));
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.editMultipleDrawingsScale$).toBeObservable(hot('a', {a: new EditMultipleDrawingsScaleSuccess()}));
+      expect(editScaleSpy).toHaveBeenCalledWith(['d1', 'd2'], { id: '2' });
+    });
+
+    it('should call the drawings service with drawing ids and scale and return error action when the service fails', () =>{
+      actions$ = hot('a', { a: new EditMultipleDrawingsScale(['d1', 'd2'], { id: '2' }) });
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      const editScaleSpy = spyOn(drawingsServiceStub, 'updateMultipleDrawingsFullScale').and.returnValue(throwError(''));
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.editMultipleDrawingsScale$).toBeObservable(hot('a', {a: new EditMultipleDrawingsScaleError()}));
+      expect(editScaleSpy).toHaveBeenCalledWith(['d1', 'd2'], { id: '2' });
+    });
+  });
+
   describe('editDrawingRotation$', () => {
     it('it should call the drawings service to update the rotation with the correct values', () => {
       actions$ = hot('a', { a: new EditDrawingRotation('drawing-a', 2, 1) });
@@ -576,7 +603,7 @@ describe('DrawingsEffects', () => {
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingRotation').and.returnValue(cold('a|', {}));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(subject.editDrawingRotation$).toBeObservable(hot('-'));
+      expect(subject.editDrawingRotation$).toBeObservable(hot('a', { a: new EditDrawingRotationSuccess() }));
       expect(updateSpy).toHaveBeenCalledWith('drawing-a', 2);
     });
 

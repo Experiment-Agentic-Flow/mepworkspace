@@ -1,24 +1,105 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { Component } from '@angular/core';
+import { TestBed, waitForAsync } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { Router, Routes } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockComponent } from 'ng-mocks';
 
+import { DistributorsGridComponent } from '../components/distributors-grid/distributors-grid.component';
 import { DistributorManagementComponent } from './distributor-management.component';
+import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
+
+@Component({ template: '' })
+class StubComponent {}
 
 describe('DistributorManagementComponent', () => {
-  let component: DistributorManagementComponent;
-  let fixture: ComponentFixture<DistributorManagementComponent>;
-
+  let router: Router;
   beforeEach(
     waitForAsync(() => {
+      const routes: Routes = [
+        {
+          path: '',
+          component: DistributorManagementComponent,
+          children: [
+            { path: 'mydistributors', component: StubComponent },
+            { path: 'mydistributors/add', component: StubComponent },
+          ],
+        },
+      ];
+
       TestBed.configureTestingModule({
-        declarations: [DistributorManagementComponent],
+        imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule, TranslocoLocaleModule.init()],
+        declarations: [
+          DistributorManagementComponent,
+          StubComponent,
+          MockComponent(NavigationBreadcrumbsComponent),
+          MockComponent(DistributorsGridComponent),
+        ],
+        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
       }).compileComponents();
 
-      fixture = TestBed.createComponent(DistributorManagementComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      router = TestBed.inject(Router);
     })
   );
 
   it('should create', () => {
+    const fixture = TestBed.createComponent(DistributorManagementComponent);
+    const component = fixture.componentInstance;
     expect(component).toBeTruthy();
+  });
+
+  describe('BreadCrumbs', () => {
+    it('should not show bread crumb if page is not an add distributor page', async () => {
+      const fixture = TestBed.createComponent(DistributorManagementComponent);
+      fixture.detectChanges();
+
+      await fixture.ngZone.run(() => router.navigate(['mydistributors']));
+      fixture.detectChanges();
+
+      const breadcrumbComponent = fixture.debugElement.query(By.directive(NavigationBreadcrumbsComponent));
+      expect(breadcrumbComponent).toBeNull();
+    });
+
+    it('should show bread crumb if page is an add distributor page', async () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const fixture = TestBed.createComponent(DistributorManagementComponent);
+      fixture.detectChanges();
+
+      await fixture.ngZone.run(() => router.navigate(['mydistributors/add']));
+      fixture.detectChanges();
+
+      const breadcrumbComponent = fixture.debugElement
+        .query(By.directive(NavigationBreadcrumbsComponent))
+        .injector.get(NavigationBreadcrumbsComponent);
+      expect(breadcrumbComponent.breadcrumbList).toEqual([
+        {
+          name: translocoService.translateObject('distributorManagement.myDistributors', {
+            value: 'My Distributors',
+          }),
+          path: '/mydistributors',
+        },
+        {
+          name: translocoService.translateObject('distributorManagement.addDistributor', {
+            value: 'Add Distributor',
+          }),
+          path: '/mydistributors/add',
+        },
+      ]);
+    });
+
+    it('should stop the steam if the component is destroyed', async () => {
+      const fixture = TestBed.createComponent(DistributorManagementComponent);
+      fixture.detectChanges();
+
+      let breadcrumbList = [];
+      fixture.componentInstance.breadcrumbList$.subscribe((result) => (breadcrumbList = result));
+      await fixture.ngZone.run(() => router.navigate(['mydistributors']));
+      fixture.destroy();
+      await fixture.ngZone.run(() => router.navigate(['mydistributors/add']));
+
+      expect(breadcrumbList.length).toEqual(0);
+    });
   });
 });

@@ -52,7 +52,9 @@ describe('PricingLaborComponent', () => {
 
     fixture.detectChanges();
 
-    component.ngOnChanges();
+    component.ngOnChanges({
+      priceLaborQuantity: { currentValue: fixture.componentInstance.priceLaborQuantity },
+    });
 
     expect(component.laborDataSource[0].priceLaborUnit).toEqual(priceLaborQuantity.priceLaborUnit);
     expect(component.laborDataSource[0].labor).toEqual(priceLaborQuantity.labor.labor);
@@ -64,6 +66,60 @@ describe('PricingLaborComponent', () => {
     expect(component.priceDataSource[0].priceLaborUnitDisplayValue).toEqual(
       priceLaborQuantity.priceLaborUnitDisplayValue
     );
+  });
+
+  it('ngOnChanges() should set priceLaborQuantity to default if current value is null', async () => {
+    const fixture = TestBed.createComponent(PricingLaborComponent);
+    const component = fixture.componentInstance;
+    const priceLaborQuantity = {
+      price: { price: 30, totalPrice: 20 },
+      labor: { labor: 40, totalLabor: 80 },
+      quantity: 10,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
+    };
+    component.priceLaborQuantity = priceLaborQuantity;
+
+    fixture.detectChanges();
+
+    component.ngOnChanges({
+      priceLaborQuantity: { currentValue: null },
+    });
+
+    expect(component.priceLaborQuantity).toEqual( {
+      price: {
+        price: 0,
+        totalPrice: 0,
+      },
+      labor: {
+        labor: 0,
+        totalLabor: 0,
+      },
+      quantity: 0,
+      priceLaborUnit: 0,
+      priceLaborUnitDisplayValue: '',
+    } as any);
+  });
+
+  it('By default priceLaborQuantity should set the default values', async () => {
+    const fixture = TestBed.createComponent(PricingLaborComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    expect(component.priceLaborQuantity).toEqual( {
+      price: {
+        price: 0,
+        totalPrice: 0,
+      },
+      labor: {
+        labor: 0,
+        totalLabor: 0,
+      },
+      quantity: 0,
+      priceLaborUnit: 0,
+      priceLaborUnitDisplayValue: '',
+    } as any);
   });
 
   it('onPriceChanged() should update the priceLaborQuantity, priceDatasource and close the edited cell', async () => {
