@@ -349,7 +349,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   getWbsTreeNameFromDatafield(dataField: string) {
-    if (dataField == 'workBreakdown1') {
+    if (dataField === 'workBreakdown1') {
       return 'Work Breakdown';
     } else {
       const fieldName = dataField.charAt(0).toUpperCase() + dataField.slice(1);
