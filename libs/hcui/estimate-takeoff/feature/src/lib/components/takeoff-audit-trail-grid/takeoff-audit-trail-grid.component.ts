@@ -24,8 +24,8 @@ import {
 
 import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/utils-common';
-import { BehaviorSubject } from 'rxjs';
-import { CatalogTranslated, EstimateLineItem, WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { BehaviorSubject, combineLatest } from 'rxjs';
+import { CatalogTranslated, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-trail-grid-swiss.config';
@@ -55,7 +55,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>([]);
   sourceFilterValues: CatalogTranslated[] = [];
 
-  wbsNodes: WbsNode[];
   deletedWbsNodes: WbsNode[];
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
 
@@ -212,17 +211,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   ngOnInit() {
     this.gridOptions.dataSource = this.dataSource;
-    this.stateService.customerWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((customerWbsNodes) => {
-      this.wbsNodes = customerWbsNodes;
-    });
+
+    combineLatest([this.stateService.customerWbsNodes$, this.stateService.estimateWbsReferenceTrees$])
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe(([customerWbsNodes, estimateTrees]) => {
+        estimateTrees.forEach((tree) => {
+          const categoryNodes = customerWbsNodes.filter((node) => node.treeId === tree.id);
+          this.wbsTreeActiveNodesDictionary[tree.name] = categoryNodes;
+        });
+      });
+
     this.stateService.deletedWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((deletedWbsNodes) => {
       this.deletedWbsNodes = deletedWbsNodes;
-    });
-    this.stateService.estimateWbsReferenceTrees$.pipe(takeWhile(() => this.isAlive)).subscribe((estimateTrees) => {
-      estimateTrees.forEach((tree) => {
-        const categoryNodes = this.wbsNodes.filter((node) => node.treeId === tree.id);
-        this.wbsTreeActiveNodesDictionary[tree.name] = categoryNodes;
-      });
     });
     this.stateService.isDuplicateRowAuditTrailEnabled$.pipe(take(1)).subscribe((enabled) => {
       this.isDuplicateRowAuditTrail = enabled;

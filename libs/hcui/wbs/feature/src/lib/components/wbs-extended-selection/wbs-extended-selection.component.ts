@@ -51,7 +51,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
       return col.dataField === this.columnDefinitions.categoryName.dataField;
     });
     if (this.isSimpleMode) {
-      categoryColumn.allowGrouping = !this.isSimpleMode;
+      categoryColumn.allowGrouping = false;
       categoryColumn.groupIndex = -1;
     }
 
