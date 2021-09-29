@@ -148,7 +148,7 @@ describe('Full screen takeoff, Search', () => {
             await browser.sleep(1000);
             await new NavigationHelper().NavigateToEstimates();
             await browser.sleep(3000);
-            await new EstimatesHelper().OpenEstimate();
+            await new EstimatesHelper().OpenEstimate(testEstimate.estimateName);
             await browser.sleep(2000);
 
             await new SearchPage().clickSearchButton();
@@ -180,7 +180,7 @@ describe('Full screen takeoff, Search', () => {
 
         afterAll(async () => {
             await new ItemManagerHelper().DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
-            await new EstimatesHelper().DeleteEstimate();
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         });
     });
 
@@ -303,7 +303,7 @@ describe('Full screen takeoff, Search', () => {
             await browser.sleep(1000);
             await new NavigationHelper().NavigateToEstimates();
             await browser.sleep(3000);
-            await new EstimatesHelper().OpenEstimate();
+            await new EstimatesHelper().OpenEstimate(testEstimate.estimateName);
             await browser.sleep(2000);
 
             await new SearchPage().clickSearchButton();
@@ -334,7 +334,7 @@ describe('Full screen takeoff, Search', () => {
 
         afterAll(async () => {
             await new ItemManagerHelper().DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
-            await new EstimatesHelper().DeleteEstimate();
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         });
     });
 
@@ -458,7 +458,7 @@ describe('Full screen takeoff, Search', () => {
             await browser.sleep(1000);
             await new NavigationHelper().NavigateToEstimates();
             await browser.sleep(3000);
-            await new EstimatesHelper().OpenEstimate();
+            await new EstimatesHelper().OpenEstimate(testEstimate.estimateName);
             await browser.sleep(2000);
 
             await new SearchPage().clickSearchButton();
@@ -490,7 +490,7 @@ describe('Full screen takeoff, Search', () => {
 
         afterAll(async () => {
             await new ItemManagerHelper().DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
-            await new EstimatesHelper().DeleteEstimate();
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         });
     });
 
@@ -614,7 +614,7 @@ describe('Full screen takeoff, Search', () => {
             await browser.sleep(1000);
             await new NavigationHelper().NavigateToEstimates();
             await browser.sleep(3000);
-            await new EstimatesHelper().OpenEstimate();
+            await new EstimatesHelper().OpenEstimate(testEstimate.estimateName);
             await browser.sleep(2000);
 
             await new SearchPage().clickSearchButton();
@@ -646,7 +646,7 @@ describe('Full screen takeoff, Search', () => {
 
         afterAll(async () => {
             await new ItemManagerHelper().DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
-            await new EstimatesHelper().DeleteEstimate();
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         });
     });
 });

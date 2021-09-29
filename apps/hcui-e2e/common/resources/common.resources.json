@@ -13,6 +13,6 @@
   "Placeholder": "placeholder",
   "SpecialCharacters": "!@#$%^&*()_",
   "TrimbleLabor": "Trimble Labor",
-  "Imperial": "Imperial (feet, inches)",
+  "USCustomaryUnits": "Imperial (feet, inches)",
   "Value": "value"
 }

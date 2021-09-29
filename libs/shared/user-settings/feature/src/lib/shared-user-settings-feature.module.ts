@@ -10,6 +10,7 @@ import { SettingsManagementComponent } from './containers/settings-management/se
 import { CanvasSettingsComponent } from './components/canvas-settings/canvas-settings.component';
 import { PolarSettingsComponent } from './components/polar-settings/polar-settings.component';
 import { SharedScalesFeatureModule } from '@hcworkspace/shared/scales/feature';
+import { SharedStylesFeatureModule } from '@hcworkspace/shared/styles/feature';
 import { SymbolPointsManagementComponent } from './components/symbol-points-management/symbol-points-management.component';
 import { DxListModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxTooltipModule, DxCheckBoxModule } from 'devextreme-angular';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
@@ -41,6 +42,7 @@ export const userSettingsRoutes: Route[] = [
     NgSelectModule,
     RouterModule.forChild(userSettingsRoutes),
     SharedScalesFeatureModule,
+    SharedStylesFeatureModule,
   ],
   declarations: [SettingsManagementComponent, CanvasSettingsComponent, PolarSettingsComponent, SymbolPointsManagementComponent, DefaultMeasurementUnitsComponent],
   exports: [SettingsManagementComponent, RouterModule],

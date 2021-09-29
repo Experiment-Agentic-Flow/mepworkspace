@@ -6,13 +6,12 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Discipline } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { forkJoin, Observable, of } from 'rxjs';
-import { concatMap, map, mergeMap, reduce, startWith, switchMap } from 'rxjs/operators';
+import { concatMap, map, mergeMap, reduce, startWith } from 'rxjs/operators';
 import { ProductLine } from '../..';
 import { EType } from '../enums/eType';
 import { ViewBodyFilter } from '../models/body-filter-property';
 import { ComponentBodyFilter } from '../models/component-filter-property';
 import { Manufacturer } from '../models/manufacturer';
-import { Value } from '../set-extend/value.entity';
 import { PropertyConstants } from '../util/property-constants';
 import { PropertyMapping } from '../util/property-mapping';
 import { IContentService } from './content-service.interface';
@@ -31,13 +30,22 @@ export class ContentService implements IContentService {
   private readonly firstPage = 1;
 
   private readonly viewServiceBaseUrl: string;
+  private readonly filesServiceBaseUrl: string;
   private readonly httpClient: HttpClient;
 
   constructor(httpClient: HttpClient, @Inject('topazV3ApiUrl') topazV3ApiUrl: string) {
     this.viewServiceBaseUrl = `${topazV3ApiUrl}views/`;
+    this.filesServiceBaseUrl = `${topazV3ApiUrl}files/`;
     this.httpClient = httpClient;
   }
 
+  /**
+   *
+   * Gets filtered manufacturers by discipline and fitting with their coresponding productlines
+   * @param discipline:string
+   * @param fittings:string
+   * @returns manufacturers
+   */
   getManufacturersAndProductLines(discipline: string, fittings: string[]): Observable<Manufacturer[]> {
     const disciplineFilter: ViewBodyFilter = {
       property: PropertyConstants.TradeDisciplines,
@@ -55,14 +63,11 @@ export class ContentService implements IContentService {
         manufacturersList = manufacturers;
         manufacturers.forEach((manufacturer) => {
           requests.push(
-            this.httpClient.post(
-              this.getProductClassificationUrl(PropertyConstants.ProductLine),
-              this.createViewBodyParameters([
-                disciplineFilter,
-                fittingsFilter,
-                { property: PropertyConstants.ManufacturerName, values: [manufacturer] },
-              ])
-            )
+            this.getProductClassifications(PropertyConstants.ProductLine, [
+              disciplineFilter,
+              fittingsFilter,
+              { property: PropertyConstants.ManufacturerName, values: [manufacturer] },
+            ])
           );
         });
         return forkJoin(requests);
@@ -86,6 +91,13 @@ export class ContentService implements IContentService {
     );
   }
 
+  /**
+   * Get the components for Es based on the filters
+   * @param fitting
+   * @param discipline
+   * @param shape
+   * @param productLine
+   */
   getCollectionList(fitting: string, discipline: string, shape: string, productLine: string): Observable<any> {
     const disciplineFilter: ViewBodyFilter = {
       property: PropertyConstants.TradeDisciplines,
@@ -104,20 +116,41 @@ export class ContentService implements IContentService {
       const shapeFilter: ViewBodyFilter = {
         property: '',
         values: [],
-      }; //add implementation
+      }; //add implementation for filtering based on shape
       bodyFilters = [...bodyFilters, shapeFilter];
     }
-    const bodyParameters = this.createViewBodyParameters(bodyFilters);
-    return this.httpClient.post<any>(this.getViewCreationUrl(PropertyConstants.ManufacturerName), bodyParameters).pipe(
+    return this.getAllComponents(bodyFilters);
+  }
+
+  /**
+   * Get all components based on the viewFilters
+   * @param viewBodyFilters
+   */
+  getAllComponents(viewBodyFilters: ViewBodyFilter[]) {
+    return this.getComponents(viewBodyFilters, []);
+  }
+
+  /**
+   * Get components based on view filters and components filters
+   * @param viewBodyFilters view filters
+   * @param componentsBodyFilters components filters
+   */
+  getComponents(viewBodyFilters: ViewBodyFilter[], componentsBodyFilters: ComponentBodyFilter[]) {
+    const bodyParameters = this.createViewBodyParameters(viewBodyFilters);
+    return this.httpClient.post<any>(this.getViewCreationUrl(), bodyParameters).pipe(
       concatMap((result) => {
         ContentService.viewId = result.viewId;
-        const bodyParameters = this.createComponentsBodyParameters([]);
+        const bodyParameters = this.createComponentsBodyParameters(componentsBodyFilters);
         return this.getBatchData(this.getComponentsUrl(result.viewId), bodyParameters);
-      }),
-      map((result) => result)
+      })
     );
   }
 
+  /**
+   * Get an unique set of classification property based on body filters
+   * @param classifyBy Property to get
+   * @param bodyFilters additional filters
+   */
   getProductClassifications(classifyBy: string, bodyFilters: ViewBodyFilter[] = []): Observable<any> {
     const bodyParameters = this.createViewBodyParameters(bodyFilters);
     return this.httpClient.post(this.getProductClassificationUrl(classifyBy), bodyParameters);
@@ -133,23 +166,39 @@ export class ContentService implements IContentService {
     return of(id);
   }
 
-  getProductListWithPagination(
-    categories: string[],
-    manufacturers: string[],
-    diameter: string,
-    searchedWord: string,
-    resetPage = false
+  /**
+   * Get components paginatated based on filters
+   * @param viewBodyFilters
+   * @param componentBodyFilers
+   * @param pageIndex
+   * @param numberOfItemsOnPage
+   */
+  getPaginatedDataByFilters(
+    viewBodyFilters: ViewBodyFilter[],
+    componentBodyFilers: ComponentBodyFilter[],
+    pageIndex: number,
+    numberOfItemsOnPage: number
   ): Observable<any> {
-    console.log('getProductListWithPagination');
-    throw new Error('Method not implemented.');
+    const viewBodyParameters = this.createViewBodyParameters(viewBodyFilters);
+    return this.httpClient.post<any>(this.getViewCreationUrl(), viewBodyParameters).pipe(
+      mergeMap((result) => {
+        ContentService.viewId = result.viewId;
+        const bodyParameters = this.createComponentsBodyParameters(componentBodyFilers);
+        return this.httpClient.post(
+          this.getComponentsUrl(result.viewId, numberOfItemsOnPage, pageIndex),
+          bodyParameters
+        );
+      })
+    );
   }
-  getDiameters(categories: string[], manufacturers: string[]): Observable<Value[]> {
-    console.log('getDiameters');
-    throw new Error('Method not implemented.');
-  }
-  getSuggestionsList(searchedWord: string): Observable<any> {
-    console.log('getSuggestionsList');
-    throw new Error('Method not implemented.');
+
+  /**
+   * Get the file data from topaz file service
+   * @param fileIds Id of the file
+   */
+  getFiles(fileIds: string[]): Observable<any> {
+    const filesurl = this.getFilesUrl(fileIds);
+    return this.httpClient.get(filesurl);
   }
 
   /**
@@ -182,6 +231,9 @@ export class ContentService implements IContentService {
     }
   }
 
+  /**
+   * Delete the current view
+   */
   deleteView() {
     this.httpClient.delete(this.getViewDeletionUrl(ContentService.viewId));
   }
@@ -195,22 +247,56 @@ export class ContentService implements IContentService {
     return this.noPropValue;
   }
 
+  /**
+   * Get the product classification Url
+   * @param classifyBy
+   */
   private getProductClassificationUrl(classifyBy: string) {
     return `${this.viewServiceBaseUrl}ProductClassifications?ClassifyBy=${classifyBy}&pagination.pageSize=1000`;
   }
 
+  /**
+   * Get the view creation url
+   * @param viewName
+   */
   private getViewCreationUrl(viewName = 'ContentUi') {
     return `${this.viewServiceBaseUrl}ComponentViews?viewName=${viewName}`;
   }
 
+  /**
+   * Get the view deletion url
+   * @param viewId
+   */
   private getViewDeletionUrl(viewId: string) {
     return `${this.viewServiceBaseUrl}ComponentViews/${viewId}`;
   }
 
-  private getComponentsUrl(viewId: string) {
-    return `${this.viewServiceBaseUrl}ComponentViews/${viewId}/Components?pagination.pageSize=100&pagination.pageNumber=${this.firstPage}`;
+  /**
+   * Get the components url
+   * @param viewId
+   * @param pageSize
+   * @param pageNumber
+   */
+  private getComponentsUrl(viewId: string, pageSize = 100, pageNumber = this.firstPage) {
+    return `${this.viewServiceBaseUrl}ComponentViews/${viewId}/Components?pagination.pageSize=${pageSize}&pagination.pageNumber=${pageNumber}`;
   }
 
+  /**
+   * Get the files url
+   * @param fileIds
+   */
+  private getFilesUrl(fileIds: string[]) {
+    let fileIdsString = this.stringEmpty;
+    fileIds.forEach((element) => {
+      fileIdsString = `${fileIdsString},${element}`;
+    });
+    return `${this.filesServiceBaseUrl}Files?FileIds=${fileIdsString}`;
+  }
+
+  /**
+   * Create the request body string based on the filters
+   * @param viewBodyFilters
+   */
   private createViewBodyParameters(viewBodyFilters: ViewBodyFilter[]): string {
     let body = `
     {
@@ -227,10 +313,8 @@ export class ContentService implements IContentService {
       body = `
       ${body}
       ,
-      ${jsonString}
-      `;
+      ${jsonString}`;
     });
-
     body = `${body}
         ]
       }`;
@@ -238,7 +322,15 @@ export class ContentService implements IContentService {
     return body;
   }
 
+  /**
+   * Create the request body string based on the filters
+   * @param componentBodyFilers
+   */
   private createComponentsBodyParameters(componentBodyFilers: ComponentBodyFilter[]): string {
+    if (!componentBodyFilers) {
+      return this.stringEmpty;
+    }
+
     if (componentBodyFilers.length === 0) {
       const getAllComponentsFilter: ComponentBodyFilter = {
         property: 'attributes',
@@ -259,10 +351,8 @@ export class ContentService implements IContentService {
       }
       body = `
       ${body}
-      ${jsonString}
-      `;
+      ${jsonString}`;
     });
-
     body = `${body}
         ]
       }`;
@@ -271,7 +361,7 @@ export class ContentService implements IContentService {
   }
 
   /**
-   * Get data from msds service - with pagination
+   * Get data topaz service with pagination
    * @param url :string
    * @returns Observable<any>
    */
@@ -288,7 +378,7 @@ export class ContentService implements IContentService {
         };
       }),
       reduce((accumulated, newBatch) => {
-        if (accumulated) {
+        if (accumulated && accumulated.data) {
           newBatch.data = accumulated.data.concat(newBatch.data);
         }
         return newBatch;
@@ -317,8 +407,8 @@ export class ContentService implements IContentService {
 
   /**
    * Http get
-   * @param url request
-   * @returns http response
+   * @param url
+   * @param bodyParameters
    */
   private httpGet(url: string, bodyParameters: any) {
     return this.httpClient.post(url, bodyParameters);
@@ -326,8 +416,10 @@ export class ContentService implements IContentService {
 
   /**
    * Gets one page
-   * @param url, http, pageToken, pageNumber
-   * @returns one page
+   * @param url
+   * @param http
+   * @param pageToken
+   * @param pageNumber
    */
   private getOnePage({ url, bodyParameters, pageToken, pageNumber }): Observable<any> {
     const regex = /pageNumber=(\w+)/gi;
