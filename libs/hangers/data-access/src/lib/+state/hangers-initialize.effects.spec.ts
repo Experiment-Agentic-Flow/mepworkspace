@@ -8,7 +8,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { Observable, of } from 'rxjs';
 import { hot } from 'jasmine-marbles/es6';
 import { TestBed } from '@angular/core/testing';
-import { HttpClient, HttpHandler } from '@angular/common/http';
 
 import * as initActions from './hangers-initialize.actions';
 import { HangersInitializeEffects } from './hangers-initialize.effects';
@@ -36,13 +35,7 @@ describe('Initialize Distribution Effects Test', () => {
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
-      providers: [
-        provideMockActions(() => actions),
-        HangersInitializeEffects,
-        provideMockStore({ initialState }),
-        HttpHandler,
-        HttpClient,
-      ],
+      providers: [provideMockActions(() => actions), HangersInitializeEffects, provideMockStore({ initialState })],
     }).compileComponents();
   });
 
@@ -92,10 +85,10 @@ describe('Initialize Distribution Effects Test', () => {
     });
 
     // Act
-    actions = hot('-a', { a: initActions.InitDistribution() });
+    actions = hot('a', { a: initActions.InitDistribution() });
 
     // Assert
-    const expected = hot('-a', {
+    const expected = hot('a', {
       a: initActions.InitDistributionNoAction(),
     });
 
