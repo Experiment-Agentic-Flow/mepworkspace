@@ -11,56 +11,57 @@ import { hot } from '@nrwl/angular/testing';
 import { HangersStatusEffects } from './hangers-status.effects';
 import * as statusActions from './hangers-status.actions';
 import { Observable, of } from 'rxjs';
-import { HangersPropertiesClientService } from '../services/hangers-properties-client.service';
 import { URLProvider } from '../services/url.provider';
 import { StoreModule } from '@ngrx/store';
-import { HangersModelChecksService } from '../services/hangers-model-checks.service';
 import { HangersUiClientService } from '../services/hangers-ui-client.service';
 import { ClientController } from '../services/client-controller';
-import { Injectable } from '@angular/core';
-import { initTestScheduler } from 'jasmine-marbles/es6';
 
 describe('Hangers Distribution Status Effects Tests', () => {
   let actions: Observable<any>;
-
-  const initialState = {
-    hangers: {
-      accessToken: '',
-      sessionId: '',
-      distributionKey: '',
-      progressStatus: '',
-      prepareStatus: '',
-      issues: [],
-      platformURL: '',
-      hangersOptions: {
-        TableName: '',
-        EqualDistances: false,
-        DistanceFromFitting: 0.0,
-      },
-      hangersOptionsLoaded: false,
-    },
-  };
-
-  @Injectable()
-  class ControllerMock extends ClientController {
-    public applyModel() {}
-  }
-
+  
   beforeEach(() => {
     jasmine.clock().uninstall();
     jasmine.clock().install();
-    initTestScheduler();
+
+    const initialState = {
+      hangers: {
+        accessToken: '',
+        sessionId: '',
+        distributionKey: '',
+        progressStatus: '',
+        prepareStatus: '',
+        issues: [],
+        platformURL: '',
+        hangersOptions: {
+          TableName: '',
+          EqualDistances: false,
+          DistanceFromFitting: 0.0,
+        },
+        hangersOptionsLoaded: false,
+      },
+    };
+
+    const hangersUIClientService: HangersUiClientService = <any>{
+      getDistributionStatus() {},
+      getTicketFromSession() {},
+      startDistribution() {}
+    }
+
+    const clientController: ClientController = <any>{
+      getTransferStatus() {},
+      getSessionId() {},
+      isAvailable() {},
+    }
+  
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, StoreModule.forRoot({})],
       providers: [
-        { provide: ClientController, useClass: ControllerMock },
         provideMockActions(() => actions),
         HangersStatusEffects,
         provideMockStore({ initialState }),
-        HangersModelChecksService,
-        HangersUiClientService,
+        { provide: ClientController, useFactory: () => clientController  },
+        { provide: HangersUiClientService, useFactory: () => hangersUIClientService },
         URLProvider,
-        HangersPropertiesClientService,
       ],
     });
   });
@@ -241,7 +242,6 @@ describe('Hangers Distribution Status Effects Tests', () => {
   it('PollDistributionStatusSuccess should dispatch PollDistributionFinished', () => {
     // Arrange
     const effects = TestBed.inject<HangersStatusEffects>(HangersStatusEffects);
-    const controller = TestBed.inject<ClientController>(ClientController);
 
     const store = TestBed.inject<MockStore>(MockStore);
     const spyDispatch = spyOn(store, 'dispatch');
