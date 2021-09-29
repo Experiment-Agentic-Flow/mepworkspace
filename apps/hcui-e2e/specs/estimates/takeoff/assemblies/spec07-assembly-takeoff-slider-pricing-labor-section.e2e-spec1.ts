@@ -55,7 +55,7 @@ describe('Full screen takeoff, Assembly takeoff slider - pricing and labor secti
         })
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate();
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         })
     })
 })

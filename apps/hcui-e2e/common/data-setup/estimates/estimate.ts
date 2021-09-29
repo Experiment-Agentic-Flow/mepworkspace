@@ -19,5 +19,5 @@ export class Estimate {
   EstimateName = Guid.create().toString();
   Industry: any;
   LaborUnits = CommonResources.TrimbleLabor;
-  MeasurementUnits = CommonResources.Imperial;
+  MeasurementUnits = CommonResources.USCustomaryUnits;
 }
