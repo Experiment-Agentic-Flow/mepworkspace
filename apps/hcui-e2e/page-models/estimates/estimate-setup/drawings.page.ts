@@ -29,6 +29,7 @@ export class DrawingsPage {
   TakeoffLink = element(by.id('takeoff-link'));
   SummaryLink = element(by.id('summary-link'));
   CloseoutLink = element(by.id('closeout-link'));
+  ContinueWithDrawingsLink = element(by.id('btnNavigateScheduledItems'));
 
   public async UploadFile(filePath: string): Promise<any> {
     await this.SelectFilesButton.sendKeys(await require('path').resolve('common_e2e_files/pdfs', filePath));
@@ -101,4 +102,15 @@ export class DrawingsPage {
   public async ClickCloseoutLink(): Promise<any> {
     await this.EventHandler.Click(this.CloseoutLink);
   }
+
+  // this method is used by the LCC team, because the Galaxi team has implemented a new feature for upload drawings. 
+  public async ClickContinueWithDrawingsLink(): Promise<any> {
+    await this.EventHandler.Click(this.ContinueWithDrawingsLink);
+  }
+
+  // this method is temporary and is used by the LCC team, because the Galaxi team has implemented a new feature for upload drawings. 
+  public async UploadFile2(filePath: string): Promise<any> {
+    await this.SelectFilesButton.sendKeys(await require('path').resolve('common_e2e_files/pdfs', filePath));
+  }
+
 } // end UploadDrawingsPage
