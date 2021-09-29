@@ -178,6 +178,7 @@ const appRoutes: Routes = [
         isUserSettingsHidden: false,
         isEstimateIconLinkActive: true,
       },
+      menuType: MenuType.Home,
     },
   },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
