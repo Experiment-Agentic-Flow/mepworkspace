@@ -13,14 +13,5 @@ export interface IContentService {
   getProductById(id: string): Observable<any>;
   getProductLineById(id: string): Observable<any>;
   getManufacturerById(id: string): Observable<any>;
-  getProductListWithPagination(
-    categories: string[],
-    manufacturers: string[],
-    diameter: string,
-    searchedWord: string,
-    resetPage: boolean
-  ): Observable<any>;
-  getDiameters(categories: string[], manufacturers: string[]): Observable<Array<Value>>;
-  getSuggestionsList(searchedWord: string): Observable<any>;
   getJsonProperty(source: any, element: any, type: EType);
 }

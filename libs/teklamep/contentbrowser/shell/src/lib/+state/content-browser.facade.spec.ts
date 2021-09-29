@@ -58,4 +58,50 @@ describe('ContentBrowserFacade', () => {
       ContentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren })
     );
   });
+
+  it('loadManufacturersAndDisciplines', () => {
+    spyOn(store as any, 'dispatch').and.callFake(() => {});
+    facade.loadManufacturersAndDisciplines();
+    expect((store as any).dispatch).toHaveBeenCalledWith(ContentBrowserActions.loadManufacturersAndDisciplines());
+  });
+
+  it('changeSelectedEntity', () => {
+    const selectedEntity = null;
+
+    spyOn(store as any, 'dispatch').and.callFake(() => {});
+    facade.changeSelectedEntity(selectedEntity);
+    expect((store as any).dispatch).toHaveBeenCalledWith(
+      ContentBrowserActions.changeSelectedEntity({ selectedEntity })
+    );
+  });
+
+  it('updateManufacturers', () => {
+    const changedValue: string[] = [];
+
+    spyOn(store as any, 'dispatch').and.callFake(() => {});
+    facade.updateManufacturers(changedValue);
+    expect((store as any).dispatch).toHaveBeenCalledWith(
+      ContentBrowserActions.changeSelectedManufacturer({ selected: changedValue })
+    );
+  });
+
+  it('updateProductSeries', () => {
+    const changedValue: string = null;
+
+    spyOn(store as any, 'dispatch').and.callFake(() => {});
+    facade.updateProductSeries(changedValue);
+    expect((store as any).dispatch).toHaveBeenCalledWith(
+      ContentBrowserActions.changeSelectedProductSeries({ selected: changedValue })
+    );
+  });
+
+  it('updateDiameter', () => {
+    const changedValue: string = null;
+
+    spyOn(store as any, 'dispatch').and.callFake(() => {});
+    facade.updateDiameter(changedValue);
+    expect((store as any).dispatch).toHaveBeenCalledWith(
+      ContentBrowserActions.changeSelectedDiameter({ selected: changedValue })
+    );
+  });
 });
