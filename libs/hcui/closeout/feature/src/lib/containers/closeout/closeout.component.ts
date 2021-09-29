@@ -14,14 +14,14 @@ import {
   EquipmentPayloadModel,
   GeneralExpensePayloadModel,
   LaborPayloadModel,
-  LaborRateType
+  LaborRateType,
 } from '@hcworkspace/hcui/closeout/data-access';
 import { watch } from 'rxjs-watcher';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 @Component({
   selector: 'mep-closeout',
   templateUrl: './closeout.component.html',
-  styleUrls: ['./closeout.component.scss']
+  styleUrls: ['./closeout.component.scss'],
 })
 export class CloseoutComponent implements OnInit, OnDestroy {
   alive = true;
@@ -57,7 +57,6 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   value: number;
   index: number;
   isBusy$: Observable<boolean>;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
@@ -85,7 +84,8 @@ export class CloseoutComponent implements OnInit, OnDestroy {
     private estimatesFacade: EstimatesFacade,
     private translocoService: TranslocoService,
     private aptrinsic: AptrinsicService,
-    private closeoutStateService: CloseoutStateService) {}
+    private closeoutStateService: CloseoutStateService
+  ) {}
 
   ngOnInit() {
     this.closeoutFacade.equipment$
@@ -93,23 +93,23 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive),
         watch('equipment', 900)
       )
-      .subscribe(x => {
+      .subscribe((x) => {
         this.updatedEquipmentPayload = _.cloneDeep(x);
         this.equipmentState = x;
       });
-    this.closeoutFacade.generalExpense$.pipe(takeWhile(() => this.alive)).subscribe(x => {
+    this.closeoutFacade.generalExpense$.pipe(takeWhile(() => this.alive)).subscribe((x) => {
       this.updatedGeneralExpensePayload = _.cloneDeep(x);
       this.expenseState = x;
     });
 
-    this.closeoutFacade.labor$.pipe(takeWhile(() => this.alive)).subscribe(x => {
+    this.closeoutFacade.labor$.pipe(takeWhile(() => this.alive)).subscribe((x) => {
       this.laborState = _.cloneDeep(x);
     });
 
     // Only intention of this subject in closeoutfacade is to provide a way to "route"
     // from a grandhild component (eg, mep-finallabordetail) into a tab or subsection of a closeout tab
     // Note: this.subSection used as @Input on child component (see labor.component for example)
-    this.closeoutFacade.closeoutNavModel$.pipe(takeWhile(() => this.alive)).subscribe(closeoutNavModel => {
+    this.closeoutFacade.closeoutNavModel$.pipe(takeWhile(() => this.alive)).subscribe((closeoutNavModel) => {
       this.showPanel(closeoutNavModel.startTab, closeoutNavModel.subSection);
     });
 
@@ -122,17 +122,17 @@ export class CloseoutComponent implements OnInit, OnDestroy {
 
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
-      map(data => {
+      map((data) => {
         return getCurrencySymbol(data.toString(), 'narrow');
       })
     );
 
     this.closeoutFacade.finalPricing$
       .pipe(
-        filter(data => !!data),
+        filter((data) => !!data),
         takeWhile(() => this.alive)
       )
-      .subscribe(data => {
+      .subscribe((data) => {
         this.finalPricingPayloadModel = _.cloneDeep(data);
         this.finalPricingState = data;
       });
@@ -147,11 +147,10 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         filter(([estimates, finalPricing]) => finalPricing != null)
       )
       .subscribe(([estimates, finalPricing]) => {
-        this.selectedEstimate = estimates.find(estimate => estimate.id === finalPricing.estimateId);
+        this.selectedEstimate = estimates.find((estimate) => estimate.id === finalPricing.estimateId);
       });
 
     this.isBusy$ = this.closeoutFacade.isBusy$;
-    this.isNewApplicationNavigationEnabled$ = this.closeoutStateService.featureNewApplicationNavigation$;
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {
@@ -355,7 +354,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         [this.aptrinsic.Activity]: 'Final Pricing',
         [this.aptrinsic.Level]: 'Estimate',
         [this.aptrinsic.IsChange]: changed,
-        [this.aptrinsic.Value]: e.value
+        [this.aptrinsic.Value]: e.value,
       });
     }
 
@@ -364,7 +363,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         [this.aptrinsic.Activity]: 'Final Pricing',
         [this.aptrinsic.Level]: 'Estimate',
         [this.aptrinsic.IsChange]: changed,
-        [this.aptrinsic.Value]: e.value
+        [this.aptrinsic.Value]: e.value,
       });
     }
 
@@ -373,7 +372,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         [this.aptrinsic.Activity]: 'Final Pricing',
         [this.aptrinsic.Level]: 'Estimate',
         [this.aptrinsic.IsChange]: changed,
-        [this.aptrinsic.Value]: e.value
+        [this.aptrinsic.Value]: e.value,
       });
     }
   }
@@ -397,7 +396,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
             [this.aptrinsic.Activity]: 'Rental Equipment',
             [this.aptrinsic.Level]: 'Item',
             [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value
+            [this.aptrinsic.Value]: this.value,
           });
         }
 
@@ -410,7 +409,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
             [this.aptrinsic.Activity]: 'Rental Equipment',
             [this.aptrinsic.Level]: 'Item',
             [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value
+            [this.aptrinsic.Value]: this.value,
           });
         }
 
@@ -423,7 +422,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
             [this.aptrinsic.Activity]: 'Rental Equipment',
             [this.aptrinsic.Level]: 'Item',
             [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value
+            [this.aptrinsic.Value]: this.value,
           });
         }
       }
@@ -451,7 +450,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
             [this.aptrinsic.Activity]: 'General Expenses',
             [this.aptrinsic.Level]: 'Item',
             [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value
+            [this.aptrinsic.Value]: this.value,
           });
         }
 
@@ -464,7 +463,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
             [this.aptrinsic.Activity]: 'General Expenses',
             [this.aptrinsic.Level]: 'Item',
             [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value
+            [this.aptrinsic.Value]: this.value,
           });
         }
 
@@ -477,7 +476,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
             [this.aptrinsic.Activity]: 'General Expenses',
             [this.aptrinsic.Level]: 'Item',
             [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value
+            [this.aptrinsic.Value]: this.value,
           });
         }
       }
@@ -488,7 +487,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
 
   iterate(obj) {
     if (obj) {
-      Object.keys(obj).forEach(key => {
+      Object.keys(obj).forEach((key) => {
         const parse = Number(key);
 
         if (!isNaN(parse)) {
@@ -537,7 +536,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
             [this.aptrinsic.TableType]: tableType,
             [this.aptrinsic.IsChange]: changed,
             [this.aptrinsic.Value]: this.value,
-            [this.aptrinsic.AreBothPopulated]: bothPopulated
+            [this.aptrinsic.AreBothPopulated]: bothPopulated,
           });
         }
 
@@ -558,14 +557,14 @@ export class CloseoutComponent implements OnInit, OnDestroy {
             [this.aptrinsic.TableType]: tableType,
             [this.aptrinsic.IsChange]: changed,
             [this.aptrinsic.Value]: this.value,
-            [this.aptrinsic.AreBothPopulated]: bothPopulated
+            [this.aptrinsic.AreBothPopulated]: bothPopulated,
           });
         }
 
         if (this.key === 'description') {
           this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeCalcLaborName, {
             [this.aptrinsic.RowNum]: this.index,
-            [this.aptrinsic.NewName]: this.value
+            [this.aptrinsic.NewName]: this.value,
           });
         }
       }
