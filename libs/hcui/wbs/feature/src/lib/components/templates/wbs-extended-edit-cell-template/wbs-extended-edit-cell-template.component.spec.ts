@@ -3,7 +3,6 @@ import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxTemplateDirective } from 'devextreme-angular';
 import { MockDirective } from 'ng-mocks';
-import { using } from 'jasmine-test-cases';
 
 import { WbsExtendedEditCellTemplateComponent } from './wbs-extended-edit-cell-template.component';
 
@@ -89,16 +88,14 @@ describe('WbsExtendedEditCellTemplateComponentComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const wbsNode: WbsNode = {
-        id: 'nodeId1',
-        forestId: 'testForestId',
-        treeId: 'testTreeId',
-        nodeName: 'Area 2',
-      };
-
-      const wbsNodes: WbsNode[] = [wbsNode];
-
-      component.categoryActiveNodes = wbsNodes;
+      component.categoryActiveNodes = [
+        {
+          id: 'nodeId1',
+          forestId: 'testForestId',
+          treeId: 'testTreeId',
+          nodeName: 'Area 2',
+        },
+      ];
 
       const cellInfo: any = {
         column: {
