@@ -177,7 +177,7 @@ export const pumpsListMap: DetailProperty[] = [
 export const flangeDetailsMap: DetailProperty[] = [
   {
     labelName: 'category',
-    objectPropertyName: 'componentGroup',
+    objectPropertyName: 'product.componentGroup',
   },
   {
     labelName: 'type',
@@ -211,15 +211,15 @@ export const flangeDetailsMap: DetailProperty[] = [
 export const flangeListMap: DetailProperty[] = [
   {
     labelName: 'category',
-    objectPropertyName: 'componentGroup',
+    objectPropertyName: 'product.componentGroup',
   },
   {
     labelName: 'type',
-    objectPropertyName: 'contributors.stabi.data.templateAttributes.type',
+    objectPropertyName: 'product.type',
   },
   {
     labelName: 'manufacturer',
-    objectPropertyName: 'manufacturerName',
+    objectPropertyName: 'product.manufacturerName',
   },
   {
     labelName: 'Diameter 1 Type',

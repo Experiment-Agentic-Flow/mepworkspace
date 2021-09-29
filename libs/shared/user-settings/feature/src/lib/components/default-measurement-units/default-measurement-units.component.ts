@@ -29,7 +29,7 @@ export class DefaultMeasurementUnitsComponent implements OnInit {
 
   ngOnInit() {
     this.stateService.defaultMeasurementUnits$.pipe(takeWhile(() => this.alive)).subscribe(measurementUnit =>
-      this.measurementUnit  = measurementUnit);
+      this.measurementUnit  = measurementUnit ?? 'UsScale');
     this.measurementsUnitsForm = this.formBuilder.group({
       measurementUnits: [this.measurementUnit],
     });
