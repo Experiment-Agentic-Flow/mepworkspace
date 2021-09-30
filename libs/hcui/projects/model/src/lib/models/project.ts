@@ -9,7 +9,7 @@ export class ProjectModel {
   startDate: string;
   endDate: string;
   licenseId: string;
-  currentUserRole: string;
+  currentUserRole?: string;
   //crs ??
   //address ?? (see https://app.swaggerhub.com/apis/Trimble-Connect/tcps/2.0#/CreateaNewProjectRequest)
 }
