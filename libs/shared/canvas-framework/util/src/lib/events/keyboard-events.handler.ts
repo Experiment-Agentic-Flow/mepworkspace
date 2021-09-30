@@ -23,21 +23,28 @@ export class KeyboardEventsHandler {
   }
 
   bindKeyboardEvents() {
-    $(document).mousedown((e) => {
+    $(document).on('mousedown', (e) => {
       const targetIsCanvas = this.isCanvasElement(e.target as any);
       this.toggleListeningToKeyboardEvents(targetIsCanvas);
-    });
+    })
 
-    $(document).keydown((e) => {
+    $(document).on('keydown', (e) => {
       if (this.listeningToKeyboardEvents && $(':focus').length === 0) {
         return this.processor.onKeyDown(e);
       }
     });
 
-    $(document).keyup((e) => {
+    $(document).on('keyup', (e) => {
       if (this.listeningToKeyboardEvents && $(':focus').length === 0) {
         return this.processor.onKeyUp(e);
       }
     });
+  }
+
+  unbindKeyboardEvents() {
+    this.listeningToKeyboardEvents = false;
+    $(document).off('mousedown');
+    $(document).off('keydown');
+    $(document).off('keyup');
   }
 }

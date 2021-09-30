@@ -183,6 +183,8 @@ export class CanvasManager {
     }
   }
 
+  unbindKeyboardEvents = () => this.keyboardEventsHandler.unbindKeyboardEvents();
+
   updateAnnotationVersion() {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     var objectsToUpdate = [];
