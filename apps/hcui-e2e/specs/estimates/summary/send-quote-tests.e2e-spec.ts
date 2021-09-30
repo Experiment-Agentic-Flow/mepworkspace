@@ -72,7 +72,7 @@ describe('Full screen takeoff and send quote tests', () => {
         })
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate();
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         })
     })
 
@@ -117,7 +117,7 @@ describe('Full screen takeoff and send quote tests', () => {
         })
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate();
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         })
     })
 
@@ -162,7 +162,7 @@ describe('Full screen takeoff and send quote tests', () => {
         })
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate();
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         })
     })
 
@@ -207,7 +207,7 @@ describe('Full screen takeoff and send quote tests', () => {
         })
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate();
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         })
     })
 }) 

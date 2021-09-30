@@ -19,7 +19,6 @@ import { SourceCellTemplateComponent } from './components/templates/source-cell-
 import { SizeEditCellTemplateComponent } from './components/templates/size-edit-cell-template/size-edit-cell-template.component';
 import { SizeCellTemplateComponent } from './components/templates/size-cell-template/size-cell-template.component';
 import { TakeoffItemBasicDetailComponent } from './components/takeoff-item-basic-detail/takeoff-item-basic-detail.component';
-
 @NgModule({
   imports: [
     CommonModule,

@@ -33,4 +33,7 @@ export interface EstimateLineItem {
   unitPrice: number;
   wbsMetadata: Record<string, WbsMetadata>;
   workBreakdown1?: string;
+  workBreakdown2?: string;
+  workBreakdown3?: string;
+  workBreakdown4?: string;
 }

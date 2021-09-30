@@ -42,13 +42,14 @@ get gridSwiss(): EstimatesGrid {
 
   AllDrawingNames = element.all(by.css('[data-test="estimate-name"]'));
   AreYouSureDeleteButton = element(by.id('modalSubmit'));
-  CreateEstimateButton = element(by.id('createButton'));
-  CreateYourFirstEstimateButton = element(by.id('createButton'));
+  CreateEstimateButton = element(by.id('createEstimate'));
+  CreateYourFirstEstimateButton = element(by.id('createEstimate'));
   DeleteButton = element(by.id('deleteButton'));
   EditButton = element(by.id('editButton'));
   EstimateRow = element.all(by.css('tr[class^="dx-row dx-data-row"]'));
   EstimateName = element(by.id('estimate-name-header'));
-  FilterEstimatesTextbox = element(by.id('estimate-filter-box')).element(by.css('[class="dx-texteditor-input"]'));
+//  FilterEstimatesTextbox = element(by.id('estimate-filter-box')).element(by.css('[class="dx-texteditor-input"]'));
+  FilterEstimatesTextbox = element(by.css('[class="dx-texteditor-input"]'));
   createEstimateTrimbleButton = element(by.id('main-content')).element(by.css('trimble-button[class="btn btn-primary"]'));
   getEstimateCardElement(estimateName): ElementFinder { return browser.element(by.css('[data-test="estimate-name:' + estimateName + '"]')); }
   
