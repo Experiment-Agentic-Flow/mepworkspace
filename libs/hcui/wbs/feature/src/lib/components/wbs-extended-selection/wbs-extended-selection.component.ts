@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
@@ -6,7 +6,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { take } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
-import { WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest } from 'rxjs';
 
 @Component({
@@ -16,7 +16,12 @@ import { combineLatest } from 'rxjs';
   providers: [WbsSelectionGridColumnDefinition],
 })
 export class WbsExtendedSelectionComponent implements OnInit {
+  @Input() items: WbsNodeExtended[]; //used to provide display a specific list of items
+  @Input() isSimpleMode = false;
+  @Input() selectedItem: WbsNode;
+
   @Output() manageWbsOptionClicked = new EventEmitter();
+  @Output() itemSelected = new EventEmitter();  
 
   gridOptions: MEPGridOptions = createGridOptions({
     columns: [this.columnDefinitions.nodeName, this.columnDefinitions.categoryName],
@@ -42,6 +47,14 @@ export class WbsExtendedSelectionComponent implements OnInit {
   ) {}
 
   ngOnInit() {
+    const categoryColumn = this.gridOptions.columns.find((col) => {
+      return col.dataField === this.columnDefinitions.categoryName.dataField;
+    });
+    if (this.isSimpleMode) {
+      categoryColumn.allowGrouping = false;
+      categoryColumn.groupIndex = -1;
+    }
+
     this.updateDataSource();
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.editing.allowUpdating = false;
@@ -71,21 +84,9 @@ export class WbsExtendedSelectionComponent implements OnInit {
     combineLatest([this.wbsStateService.estimateWbsTreeList$, this.wbsFacade.customerWbsNodes$])
       .pipe(take(1))
       .subscribe(([wbsTreeList, customerWbsNodes]) => {
-        this.activeWbsNodesExtended = customerWbsNodes.map((node) => {
-          const treeInfo: WorkBreakdownTree = wbsTreeList.find((tree) => tree.id === node.treeId);
-
-          const nodeExtended: WbsNodeExtended = {
-            id: node.id,
-            nodeName: node.nodeName,
-            treeId: node.treeId,
-            forestId: node.forestId,
-            treeName: treeInfo.name,
-            color: treeInfo.color,
-            isSelected: false,
-          };
-
-          return nodeExtended;
-        });
+        this.activeWbsNodesExtended = this.items
+          ? this.mapExtendedNodes(wbsTreeList, this.items)
+          : this.mapExtendedNodes(wbsTreeList, customerWbsNodes);
       });
 
     this.dataSource = new DataSource({
@@ -95,6 +96,26 @@ export class WbsExtendedSelectionComponent implements OnInit {
       }),
     });
     this.gridOptions.dataSource = this.dataSource;
+  }
+
+  private mapExtendedNodes(estimateTrees: WorkBreakdownTree[], nodes: WbsNode[]) {
+    return nodes.map((node) => {
+      const treeInfo = estimateTrees.find((tree) => tree.id === node.treeId);
+      const nodeExtended: WbsNodeExtended = {
+        id: node.id,
+        nodeName: node.nodeName,
+        treeId: node.treeId,
+        forestId: node.forestId,
+        treeName: treeInfo?.name,
+        color: treeInfo?.color,
+        isSelected: false,
+      };
+
+      //mark selected tag in simpleMode
+      nodeExtended.isSelected = this.isSimpleMode && this.selectedItem?.id === node.id ? true : false;
+
+      return nodeExtended;
+    });
   }
 
   onDropDownBoxOpened(e) {
@@ -145,4 +166,10 @@ export class WbsExtendedSelectionComponent implements OnInit {
       this.isDropDownOpened = false;
     }
   };
+
+  onValueChanged($event: any) {
+    if (this.isSimpleMode) {
+      this.itemSelected.emit($event);
+    }
+  }
 }

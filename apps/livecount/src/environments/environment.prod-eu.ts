@@ -55,7 +55,8 @@ export const environment: IEnvironment = {
     styles: false,
     annotationProperties: false,
     drawingExport: false,
-    layers: false
+    layers: false,
+    autoCountTool: false
   },
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
 };
