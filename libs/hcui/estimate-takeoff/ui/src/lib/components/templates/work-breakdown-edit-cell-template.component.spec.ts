@@ -94,17 +94,24 @@ describe('WorkBreakdownEditCellTemplateComponent', () => {
       treeId: 'testTreeId',
       nodeName: 'Area 2',
     };
-    const cellInfo: any = { value: undefined, setValue: () => {} };
+
+    const cellInfo: any = {
+      column: {
+        dataField: 'workBreakdown1',
+      },
+      setValue: () => {},
+    };
     const setValueSpy = spyOn(cellInfo, 'setValue');
 
     component.onItemChanged(node, cellInfo);
 
     const nodeMetadata = <any>{
       isUpdated: true,
-      nodeId: 'nodeId',
-      forestId: 'testForestId',
-      treeId: 'testTreeId',
-      value: 'Area 2',
+      nodeId: node.id,
+      value: node.nodeName,
+      forestId: node.forestId,
+      treeId: node.treeId,
+      key: cellInfo.column.dataField,
     };
 
     expect(setValueSpy).toHaveBeenCalledWith(nodeMetadata);
@@ -116,13 +123,19 @@ describe('WorkBreakdownEditCellTemplateComponent', () => {
     fixture.detectChanges();
 
     const node = undefined;
-    const cellInfo: any = { value: undefined, setValue: () => {} };
+    const cellInfo: any = {
+      column: {
+        dataField: 'workBreakdown1',
+      },
+      setValue: () => {},
+    };
     const setSpy = spyOn(cellInfo, 'setValue');
 
     component.onItemChanged(node, cellInfo);
 
     const nodeMetadata = <any>{
       isUpdated: true,
+      key: cellInfo.column.dataField,
     };
 
     expect(setSpy).toHaveBeenCalledWith(nodeMetadata);
