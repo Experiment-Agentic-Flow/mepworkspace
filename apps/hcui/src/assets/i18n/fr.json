@@ -961,7 +961,8 @@
       "actualSize": "Taille réelle",
       "fitToWindow": "Adapter à la fenêtre",
       "rotateLeft": "Rotation à gauche",
-      "rotateRight": "Rotation à droite"
+      "rotateRight": "Rotation à droite",
+      "autoCount":"[Auto Count]"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",

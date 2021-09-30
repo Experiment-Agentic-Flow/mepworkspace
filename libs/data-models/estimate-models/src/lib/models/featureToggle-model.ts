@@ -44,6 +44,7 @@ export interface IFeatureToggle {
   TruEst_LC_Layers: boolean;
   TruEst_Projects: boolean;
   CX_Distributor_Management: boolean;
+  TruEst_LC_AutoCount: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -96,6 +97,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Projects: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_Styles: boolean;
+  TruEst_LC_AutoCount:boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -147,5 +149,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_Layers: false,
   TruEst_Projects: false,
   CX_Distributor_Management: false,
-  TruEst_LC_Styles: false
+  TruEst_LC_Styles: false,
+  TruEst_LC_AutoCount: false
 };
