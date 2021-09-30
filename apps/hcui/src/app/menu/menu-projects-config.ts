@@ -30,15 +30,26 @@ export class MenuProjectsConfig {
       })
     );
 
+    const estimatesLink$ = combineLatest([this.licenseFacade.featureProjects$, this.projectsFacade.selectedProjectId$]).pipe(
+      map(([featureProjects, selectedProjectId]) => {
+        if(featureProjects) {
+          const estimatesMenu = this.menuDefinition.estimates();
+          estimatesMenu.link += `/${selectedProjectId}`;
+          return [estimatesMenu];
+        }
+        return [this.menuDefinition.estimates()];
+      })
+    );
+
     const distributorManagement$ = this.licenseFacade.featureDistributorManagement$.pipe(
       map((featureDistributorManagement) => {
         return featureDistributorManagement ? [this.menuDefinition.myDistributors()] : [];
       })
     );
 
-    this.menuOptions$ = combineLatest([projectsLink$, attachmentsLink$, distributorManagement$]).pipe(
-      map(([projects, attachments, distributorManagement]) => {
-        const menuTopItems: Menu[] = [].concat(projects, this.menuDefinition.estimates(), attachments);
+    this.menuOptions$ = combineLatest([projectsLink$, estimatesLink$, attachmentsLink$, distributorManagement$]).pipe(
+      map(([projects, estimates, attachments, distributorManagement]) => {
+        const menuTopItems: Menu[] = [].concat(projects, estimates, attachments);
 
         const menuButtomItems: Menu[] = [].concat(
           this.menuDefinition.myContent(),
