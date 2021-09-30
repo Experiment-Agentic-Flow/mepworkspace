@@ -155,7 +155,8 @@
     "invalidEmailValidationError": "Une ou plusieurs adresses mail ne sont pas valides",
     "failedToInvitePeopleToProject": "Erreur lors de l'invitation de personnes dans le projet: ",
     "estimatesWithoutProject": "Offres sans projet",
-    "failedToRemovePeopleFromProject": "Erreur lors de la suppression de personnes du projet: "
+    "failedToRemovePeopleFromProject": "Erreur lors de la suppression de personnes du projet: ",
+    "createDisabledTooltip": "Créez des projets illimitées. Obtenez un abonnement annuel à Estimation MEP!"
   },
   "menu": {
     "drawings": "Dessins",
