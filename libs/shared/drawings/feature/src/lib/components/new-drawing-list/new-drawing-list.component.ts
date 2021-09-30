@@ -215,6 +215,9 @@ export class NewDrawingListComponent implements OnInit {
   }
 
   private onEditorPreparing(e: any) {
+    if (e.parentType === "dataRow" && e.row.data?.isConverting) {
+      e.editorOptions.disabled = true;
+    }
     if (e.parentType === "dataRow" && e.dataField === "status") {
       e.editorOptions.searchEnabled = false;
       e.editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none')
@@ -226,6 +229,8 @@ export class NewDrawingListComponent implements OnInit {
   }
 
   onCellClick(e: any) {
+    if (e.rowType === "data" && e.row.data?.isConverting)
+      return;
     if (e.rowType === "data" && e.column.dataField === "thumbnailPath") {
       this.router.navigate(['/graphical-takeoff'], { state: { selectedDrawingId: e.key} });
     }
@@ -272,7 +277,9 @@ export class NewDrawingListComponent implements OnInit {
   }
 
   //Emits when a checkbox on a row is checked/unchecked
-  onRowSelectionChanged({selectedRowKeys, component}: any) {
+  onRowSelectionChanged({selectedRowKeys, component, selectedRowsData}: any) {
+    if (selectedRowsData.some(x => x.isConverting))
+      return;
     if (selectedRowKeys.length === component.totalCount()) {
       this.selectAll = true; //sets the header checkbox in a checked mode
       this.disableScaleMenu$.next(false);
