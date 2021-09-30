@@ -1,0 +1,14 @@
+<div
+  id="wbsExtendedEditCellTemplate"
+  *dxTemplate="let cell of 'wbsExtendedEditCellTemplate'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+>
+  <mep-wbs-extended-selection
+    [items]="loadItems(cell)"
+    [selectedItem]="currentTag"
+    [isSimpleMode]="true"
+    (itemSelected)="onItemSelected($event, cell)"
+  >
+  </mep-wbs-extended-selection>
+</div>
