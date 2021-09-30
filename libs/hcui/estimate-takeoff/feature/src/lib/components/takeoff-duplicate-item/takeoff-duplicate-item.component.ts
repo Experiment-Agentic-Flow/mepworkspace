@@ -36,13 +36,13 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   itemChange$ = new ReplaySubject<EstimateLineItem>(1);
   itemBasicDetails$: Observable<TakeoffItemBasicDetail>;
   unsubscribe$ = new Subject();
-
+  isFormDisabled = false;
   get quantity() {
     return this.duplicateAuditTrailForm.get('quantity');
   }
 
   get duplicateDisabled() {
-    return this.duplicateAuditTrailForm.invalid || this.quantity.value === null;
+    return this.duplicateAuditTrailForm.invalid || this.isFormDisabled || this.quantity.value === null;
   }
 
   constructor(
@@ -67,7 +67,9 @@ export class TakeoffDuplicateItemComponent implements OnInit {
       .pipe(
         tap((item) => (this.showBusy = item.isAssembly && !item.children)),
         switchMap((item) => (item.isAssembly && !item.children ? this.loadAssemblyContents(item) : of(item))),
-        switchMap((item: EstimateLineItem) => (item.isAssembly ? this.calculateAssemblyTotals(item) : of(item))),
+        switchMap((item: EstimateLineItem) =>
+          item.isAssembly && item.children ? this.calculateAssemblyTotals(item) : of(item)
+        ),
         map((item) => this.mapItemPriceLabor(item)),
         tap(() => (this.showBusy = false)),
         takeUntil(this.unsubscribe$)
@@ -108,6 +110,13 @@ export class TakeoffDuplicateItemComponent implements OnInit {
       map((components) => {
         assembly.children = components;
         return assembly;
+      }),
+      catchError(() => {
+        this.toastService.error(
+          this.translocoService.translate('estimateTakeoff.duplicateItem.assemblyDetailsRetrievalError')
+        );
+        this.isFormDisabled = true;
+        return of(assembly);
       })
     );
   }
