@@ -40,6 +40,9 @@ export class ProjectsComponent implements OnInit {
   currentUserId: string;
   initialLoadDone = false;
   hideEstimatesWithoutAProjectLink$ = new BehaviorSubject(false);
+  deleteTooltipText$ = new BehaviorSubject("");
+  editTooltipText$ = new BehaviorSubject("");
+
 
   constructor(
     private translocoService: TranslocoService,
@@ -148,6 +151,7 @@ export class ProjectsComponent implements OnInit {
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteProject(this.selectedProject);
         },
+        tooltipText$: this.deleteTooltipText$
       },
       {
         ...defaultEditToolbarItem,
@@ -155,6 +159,7 @@ export class ProjectsComponent implements OnInit {
         itemClicked: (e) => {
           this.editProject();
         },
+        tooltipText$: this.editTooltipText$
       },
       {
         ...defaultCreateToolbarItem,
@@ -259,7 +264,18 @@ export class ProjectsComponent implements OnInit {
   onProjectSelected(project: ProjectModel[]) {
     if (project?.length > 0) {
       this.selectedProject = project[0];
-      this.toolbarItemDisabled$.next(false);
+
+      if (this.selectedProject.currentUserRole === "ADMIN"){
+        this.toolbarItemDisabled$.next(false);
+        this.deleteTooltipText$.next("");
+        this.editTooltipText$.next("");
+      }
+      else{
+        this.toolbarItemDisabled$.next(true);
+        this.deleteTooltipText$.next(this.translocoService.translate('projects.dontHavePermissionToDeleteTheProject'));
+        this.editTooltipText$.next(this.translocoService.translate('projects.dontHavePermissionToEditTheProject'));
+      }
+      
     }
   }
 
