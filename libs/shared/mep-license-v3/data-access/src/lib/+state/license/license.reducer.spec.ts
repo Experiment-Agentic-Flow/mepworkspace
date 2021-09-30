@@ -1,6 +1,6 @@
 import { TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 import * as LicenseActions from './license.actions';
-import { LicenseState, reducer } from './license.reducer';
+import { LicenseState, reducer, initialState} from './license.reducer';
 
 describe('License Reducer', () => {
   let storeState;
@@ -89,6 +89,45 @@ describe('License Reducer', () => {
 
       expect(newState).toBeDefined();
       expect(newState.loaded).toBeFalsy();
+    });
+    it('should reset state on NewCustomerSelection action', () => {
+      const action = LicenseActions.NewCustomerSelection(<any>{});
+      const testLicense: TrimbleLicense = {
+        id: 'test',
+        acountName: 'test',
+        features: [],
+        accountId: 'test',
+        Uuid: 'test',
+        mepLicenseExpiry: new Date(),
+      };
+      const currentState = <any>{
+        loaded: true,
+        license :testLicense
+      };
+
+      const result: LicenseState = reducer(currentState, action);
+
+      expect(result).toEqual(initialState);
+    });
+
+    it('should reset state on ClearLicenseState action', () => {
+      const action = LicenseActions.ClearLicenseState();
+      const testLicense: TrimbleLicense = {
+        id: 'test',
+        acountName: 'test',
+        features: [],
+        accountId: 'test',
+        Uuid: 'test',
+        mepLicenseExpiry: new Date(),
+      };
+      const currentState = <any>{
+        loaded: true,
+        license :testLicense
+      };
+
+      const result: LicenseState = reducer(currentState, action);
+
+      expect(result).toEqual(initialState);
     });
   });
 

@@ -20,4 +20,3 @@ export const CustomerSelected = createAction(
   '[Customer] Customer Selected',
   props<{ customer: Customer }>()
 );
-
