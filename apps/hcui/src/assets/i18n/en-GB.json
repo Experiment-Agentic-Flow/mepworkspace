@@ -961,7 +961,8 @@
       "actualSize": "Actual Size",
       "fitToWindow": "Fit to Window",
       "rotateLeft": "Rotate Left",
-      "rotateRight": "Rotate Right"
+      "rotateRight": "Rotate Right",
+      "autoCount":"Auto Count"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",

@@ -594,6 +594,9 @@ export class ToolsService implements OnDestroy {
     if (this.enableLengthTool) {
       tools.push(this.toolsProvider.connectedLine);
     }
+    if (this.enableAutoCountTool) {
+      tools.push(this.toolsProvider.autoCount);
+    }
 
     return tools;
   }
