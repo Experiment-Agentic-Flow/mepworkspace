@@ -60,6 +60,53 @@ describe('Customer Selectors', () => {
     });
   });
 
+  describe('getSelectedCustomer()', () => {
+    it('should return the selected Entity', () => {
+      const result = customerQuery.getSelectedCustomer(storeState);
+      const selId = getCustomerId(result);
+
+      expect(selId).toBe('456');
+    });
+
+    it('should return undefined if the selected customer id is not in the customer list', () => {
+      storeState.customer.selectedId = "not correct"
+
+      const result = customerQuery.getSelectedCustomer(storeState);
+      expect(result).toEqual(undefined);
+    });
+
+  });
+  describe('getCustomerCount()', () => {
+    it('should return the customer count', () => {
+      const result = customerQuery.getCustomerCount(storeState);
+      expect(result).toEqual(3);
+    });
+  });
+
+
+  describe('customerSelected()', () => {
+    it('should return true if the selected id is not null', () => {
+      const result = customerQuery.customerSelected(storeState);
+      expect(result).toEqual(true);
+    });
+
+    it('should return false if the selected id is null', () => {
+      storeState.customer.selectedId = null;
+      const result = customerQuery.customerSelected(storeState);
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getCustomer()', () => {
+    it('should return the customer', () => {
+      const result = customerQuery.getCustomer(storeState);
+      const selId = getCustomerId(result);
+
+      expect(selId).toBe('156646');
+
+    });
+  });
+
   it("getLoaded() should return the current 'loaded' status", () => {
     const result = customerQuery.getLoaded(storeState);
 

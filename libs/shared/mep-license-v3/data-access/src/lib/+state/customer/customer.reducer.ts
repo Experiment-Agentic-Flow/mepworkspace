@@ -1,6 +1,6 @@
 import { Action, createReducer, on, State } from '@ngrx/store';
 import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
-import { LoadCustomer, LoadCustomerFailure, LoadCustomerSuccess } from './customer.actions';
+import { LoadCustomer, LoadCustomerFailure, LoadCustomerSuccess, CustomerSelected } from './customer.actions';
 
 export const CUSTOMER_FEATURE_KEY = 'customer';
 
@@ -10,6 +10,7 @@ export interface CustomerState {
   loaded: boolean; // has the Customer list been loaded
   error?: any; // last none error (if any)
   showCustomerSelection: boolean;
+  customer: Customer;
 }
 
 export const initialState: CustomerState = {
@@ -17,6 +18,8 @@ export const initialState: CustomerState = {
   loaded: false,
   selectedId: null,
   showCustomerSelection: false,
+  customer: null
+
 };
 
 export interface CustomerPartialState {
@@ -31,7 +34,13 @@ const customerReducer = createReducer(
     list: action.customers || [],
     loaded: true
   })),
-  on(LoadCustomerFailure, (state, { error }) => ({ ...state, error }))
+  on(LoadCustomerFailure, (state, { error }) => ({ ...state, error })),
+  on(CustomerSelected, (state, action) => ({
+    ...state,
+    loaded: true,
+    selectedId: action.customer.id,
+    customer: action.customer,
+  })),
 );
 
 export function reducer(state: CustomerState | undefined, action: Action) {

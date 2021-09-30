@@ -5,6 +5,7 @@ import { EMPTY, of } from 'rxjs';
 import { LicenseFacade } from './license.facade';
 import { LicensePartialState, LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
+import * as LicenseActions from './license.actions';
 
 describe('LicenseFacade', () => {
   let store: MockStore<LicensePartialState>;
@@ -49,5 +50,27 @@ describe('LicenseFacade', () => {
 
     expect(emits).not.toBeNull();
     expect(emits.length).toEqual(1);
+  });
+
+  it('newCustomerSelection() should dispatch a NewCustomerSelection action', () => {
+    const facade = TestBed.inject(LicenseFacade);
+    const store = TestBed.inject(Store);
+    spyOn(store, 'dispatch');
+
+    facade.newCustomerSelection(<any>{ accountId: '1' });
+
+    expect(store.dispatch).toHaveBeenCalledWith( LicenseActions.NewCustomerSelection(<any>{ accountId: '1' }));
+  });
+
+  it('sameCustomerSelection() should dispatch a SameCustomerSelection action', () => {
+    const facade = TestBed.inject(LicenseFacade);
+    const store = TestBed.inject(Store);
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    facade.sameCustomerSelection();
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(LicenseActions.SameCustomerSelection));
+
   });
 });
