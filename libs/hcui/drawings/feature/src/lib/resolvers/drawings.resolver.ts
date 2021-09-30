@@ -14,16 +14,20 @@ export class DrawingsResolver implements Resolve<boolean> {
   constructor(private drawingsFacade: DrawingsFacade, private actions$: Actions, private router: Router, private stateService: StateService) { }
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
+    let selectedEstimateId;
 
     this.stateService.selectedEstimateId$.pipe(take(1)).subscribe((estimateId) => {
+      selectedEstimateId = estimateId;
       this.drawingsFacade.loadAll(estimateId);
-      this.drawingsFacade.getDrawingsWithAnnotations(estimateId);
     });
 
     this.drawingsFacade.loaded$.pipe(
       filter(x => x === true),
       take(1)
-    ).subscribe(_ => this.drawingsFacade.loadAllScales());
+    ).subscribe(_ =>{
+      this.drawingsFacade.loadAllScales();
+      this.drawingsFacade.getDrawingsWithAnnotations(selectedEstimateId);
+    });
 
     const { extras: { state: { waitForResolver } = { waitForResolver: false } } = {} } = this.router.getCurrentNavigation();
 
