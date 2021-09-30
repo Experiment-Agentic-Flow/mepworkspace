@@ -57,4 +57,4 @@ export class WorkspaceHelper {
     await this.AnnotationHelper.moveMouseToSpecificXYCoordRightClick(xArray, yArray);
   };
 
-} // end WorkspaceHelper
+}; // end WorkspaceHelper

@@ -17,6 +17,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
 
   @Input() isPopUpVisible: boolean;
   @Input() isNewProject: boolean;
+  @Input() isTrialUser: boolean;
   @Input() projectData: ProjectModel;
   @Input() currentUserId: string;
   @Output() close: EventEmitter<boolean> = new EventEmitter();

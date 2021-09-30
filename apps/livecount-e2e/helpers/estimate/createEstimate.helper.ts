@@ -1,11 +1,11 @@
 import { browser } from 'protractor';
-import { DrawingsHelper } from '../../../hcui-e2e/common/helpers/estimates/estimate-setup/drawings.helper';
 import { Estimate } from '../../../hcui-e2e/common/data-setup/estimates/estimate';
 import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
 import { HeaderPage } from '../../../hcui-e2e/page-models/common/header.page';
 import { NavigationHelper } from '../../../hcui-e2e/common/helpers/common/navigation.helper';
 import { NewGraphicalTakeoffPage } from '../../../hcui-e2e/page-models/estimates/takeoff/new-graphical-takeoff.page';
 import { LeftHandMenuPage } from '../../../hcui-e2e/page-models/common/left-hand-menu.page';
+import { DrawingsPage } from '../../../hcui-e2e/page-models/estimates/estimate-setup/drawings.page';
 
 export class CreateEstimateHelper {
   constructor() {
@@ -25,7 +25,8 @@ export class CreateEstimateHelper {
     }
     await this.EstimatesHelper.DeleteAllEstimates();
     await this.EstimatesHelper.CreateFirstEstimate(this.Estimate);
-    await new DrawingsHelper().UploadAnyDrawingFile(drawingName);
+    await new DrawingsPage().ClickContinueWithDrawingsLink();
+    await new DrawingsPage().UploadFile2(drawingName);
   };
 
   public async CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale) {
