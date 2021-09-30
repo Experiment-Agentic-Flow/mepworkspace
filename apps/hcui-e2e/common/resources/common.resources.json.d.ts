@@ -13,7 +13,7 @@ interface Resource {
   Placeholder: string;
   SpecialCharacters: string;
   TrimbleLabor: string;
-  Imperial: string;
+  USCustomaryUnits: string;
   Value: string;
 }
 declare const value: Resource;

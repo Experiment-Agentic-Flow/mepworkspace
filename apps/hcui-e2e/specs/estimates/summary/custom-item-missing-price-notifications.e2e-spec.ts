@@ -69,7 +69,7 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
         })
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate();
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         })
     })
 
@@ -117,7 +117,7 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
         })
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate();
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         })
     })
 
@@ -164,7 +164,7 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
         })
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate();
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         })
     })
 
@@ -211,7 +211,7 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
         })
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate();
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         })
     })
 
