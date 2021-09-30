@@ -24,7 +24,6 @@ export class LoginOrchestrationEffects {
     private mepCredentialService: MepCredentialService
   ) {}
 
-  @Effect()
   setToken$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SetToken),
