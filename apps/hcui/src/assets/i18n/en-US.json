@@ -157,8 +157,8 @@
     "estimatesWithoutProject": "Estimates Without A Project",
     "failedToRemovePeopleFromProject": "Failed to remove people from project: ",
     "dontHavePermissionToDeleteTheProject": "You don't have the permission to delete the project",
-    "dontHavePermissionToEditTheProject": "You don't have the permission to edit the project"
-
+    "dontHavePermissionToEditTheProject": "You don't have the permission to edit the project",
+    "createDisabledTooltip": "Create unlimited projects. Buy a Estimation MEP subscription now!"
   },
   "menu": {
     "drawings": "Drawings",
@@ -964,7 +964,8 @@
       "actualSize": "Actual Size",
       "fitToWindow": "Fit to Window",
       "rotateLeft": "Rotate Left",
-      "rotateRight": "Rotate Right"
+      "rotateRight": "Rotate Right",
+      "autoCount":"Auto Count"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",

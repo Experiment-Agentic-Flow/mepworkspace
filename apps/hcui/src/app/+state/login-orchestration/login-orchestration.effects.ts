@@ -90,27 +90,6 @@ export class LoginOrchestrationEffects {
   ) {}
 
   @Effect({ dispatch: false })
-  loggedOut$ = this.actions$.pipe(
-    ofType(MepAuthenticateActionTypes.LOG_OUT_SUCCESS),
-    withLatestFrom(this.mepAuthenticateFacade.isAuthenticated$),
-    filter(([_, authenticated]) => !authenticated),
-    tap(([action, _]) => {
-      this.mcaaFacade.clearMcaaToken();
-      this.router.navigate([
-        'externalRedirect',
-        {
-          externalUrl:
-            this.mepCredentialService.logoutUrl +
-            '?id_token_hint=' +
-            (action as LogoutSuccess).payload.idToken +
-            '&post_logout_redirect_uri=' +
-            this.mepCredentialService.redirectUrl,
-        },
-      ]);
-    })
-  );
-
-  @Effect({ dispatch: false })
   userAccessError$ = this.actions$.pipe(
     ofType(
       LicenseActionTypes.LicenseLoadError,
@@ -384,18 +363,6 @@ export class LoginOrchestrationEffects {
     map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
   );
 
-  @Effect()
-  setToken$ = this.actions$.pipe(
-    ofType(MepAuthenticateActionTypes.SetToken),
-    mergeMap(() => [new ClearCustomerState(), new ClearLicenseState()])
-  );
-
-  @Effect()
-  clearCustomerState$ = this.actions$.pipe(
-    ofType(CustomerActionTypes.ClearCustomerState),
-    map(() => OrchestrationActions.navigateToCustomers())
-  );
-
   @Effect({ dispatch: false })
   sendGainSightInfo$ = this.actions$.pipe(
     ofType(OrchestrationActions.sendGainsightInfo),
@@ -447,11 +414,5 @@ export class LoginOrchestrationEffects {
   loginIsValid$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.LoginIsValid),
     map(() => OrchestrationActions.navigateToHome())
-  );
-
-  @Effect({ dispatch: false })
-  navigateToCustomers$ = this.actions$.pipe(
-    ofType(OrchestrationActions.navigateToCustomers),
-    tap(() => this.router.navigate(['customers']))
   );
 }

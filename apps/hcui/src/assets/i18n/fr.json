@@ -157,7 +157,8 @@
     "estimatesWithoutProject": "Offres sans projet",
     "failedToRemovePeopleFromProject": "Erreur lors de la suppression de personnes du projet: ",
     "dontHavePermissionToDeleteTheProject": "Vous n'êtes pas autorisé à supprimer le projet",
-    "dontHavePermissionToEditTheProject": "Vous n'êtes pas autorisé à modifier le projet"
+    "dontHavePermissionToEditTheProject": "Vous n'êtes pas autorisé à modifier le projet",
+    "createDisabledTooltip": "Créez des projets illimitées. Obtenez un abonnement annuel à Estimation MEP!"
   },
   "menu": {
     "drawings": "Dessins",
@@ -963,7 +964,8 @@
       "actualSize": "Taille réelle",
       "fitToWindow": "Adapter à la fenêtre",
       "rotateLeft": "Rotation à gauche",
-      "rotateRight": "Rotation à droite"
+      "rotateRight": "Rotation à droite",
+      "autoCount":"[Auto Count]"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",

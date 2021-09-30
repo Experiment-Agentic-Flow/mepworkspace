@@ -22,10 +22,10 @@ import * as env from '../environments/environment';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
-import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { LoggerModule } from '@hcworkspace/logger';
+import {SharedLoginOrchestrationDataAccessModule} from '@hcworkspace/shared/login-orchestration/data-access';
 
 @NgModule({
   declarations: [AppComponent],
@@ -36,7 +36,7 @@ import { LoggerModule } from '@hcworkspace/logger';
     AppRoutingModule,
     RouterModule.forRoot([]),
     StoreModule.forRoot({}, {}),
-    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects]),
+    EffectsModule.forRoot([DataPersistence]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     SharedMepLicenseV3FeatureModule,
@@ -45,6 +45,7 @@ import { LoggerModule } from '@hcworkspace/logger';
     TranslocoLocaleModule.init(),
     LoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
+    SharedLoginOrchestrationDataAccessModule,
   ],
   providers: [
     {
