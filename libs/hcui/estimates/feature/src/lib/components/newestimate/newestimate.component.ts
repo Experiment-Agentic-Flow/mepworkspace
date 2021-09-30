@@ -7,8 +7,20 @@ import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
-import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, ContentLanguage } from '@hcworkspace/hcui/estimates/data-access';
-import { Region, DiscriminatorIndustry, ContentLanguage as ContentLanguageEnum, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import {
+  Estimate,
+  draft,
+  EstimateViewModel,
+  LaborUnits,
+  MeasurementSystem,
+  ContentLanguage,
+} from '@hcworkspace/hcui/estimates/data-access';
+import {
+  Region,
+  DiscriminatorIndustry,
+  ContentLanguage as ContentLanguageEnum,
+  WorkBreakdownTree,
+} from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { locale } from 'devextreme/localization';
 import { StateService } from '../../application-services/state.service';
@@ -54,8 +66,14 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   translationEstimates: any;
   localizationLanguage = 'en-US';
 
-  frenchContentLanguage: ContentLanguage = { key: ContentLanguageEnum.FRCH, displayName: this.translocoService.translate('estimates.languageFrenchSwitzerland') };
-  germanContentLanguage: ContentLanguage = { key: ContentLanguageEnum.DECH, displayName: this.translocoService.translate('estimates.languageGermanSwitzerland') };
+  frenchContentLanguage: ContentLanguage = {
+    key: ContentLanguageEnum.FRCH,
+    displayName: this.translocoService.translate('estimates.languageFrenchSwitzerland'),
+  };
+  germanContentLanguage: ContentLanguage = {
+    key: ContentLanguageEnum.DECH,
+    displayName: this.translocoService.translate('estimates.languageGermanSwitzerland'),
+  };
   preselectedContentLanguage = 'en';
   contentLanguages: ContentLanguage[] = [this.frenchContentLanguage, this.germanContentLanguage];
   isContentLanguageSelectionDisabled = false;
@@ -73,7 +91,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   };
 
   featureScheduleItems = false;
-  featureNewTakeoffNAMech = false;
   isNewEstimatesFeatureEnabled = false;
   dateFns: DateFnsType = { isValid, parse, toDate };
 
@@ -198,9 +215,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     this.localizationLanguage = translocoService.getActiveLang();
     locale(this.localizationLanguage);
 
-    this.estimateStateService.selectedProjectId$.pipe(
-      takeWhile(() => this.alive))
-    .subscribe((projectId) => {
+    this.estimateStateService.selectedProjectId$.pipe(takeWhile(() => this.alive)).subscribe((projectId) => {
       this.selectedProjectId = projectId;
     });
   }
@@ -218,7 +233,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
     this.estimateStateService.featureFlagData$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
       this.featureScheduleItems = data.TruEst_Schedule_Items;
-      this.featureNewTakeoffNAMech = data.TruEst_Dev_NewTakeoffNAMech;
       this.isNewEstimatesFeatureEnabled = data.TruEst_NewEstimates;
     });
 
@@ -340,7 +354,11 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         this.estimateViewModel.name = this.estimateViewModel.name.trim();
       }
       if (this.estimateViewModel.id) {
-        this.estimateFacade.editEstimate(this.estimateViewModel, this.featureScheduleItems, this.isNewEstimatesFeatureEnabled);
+        this.estimateFacade.editEstimate(
+          this.estimateViewModel,
+          this.featureScheduleItems,
+          this.isNewEstimatesFeatureEnabled
+        );
         this.logsFacade.saveLog(this.translocoService.translate('estimates.estimateUpdated'), 'success');
       }
       // INSERT
@@ -350,17 +368,13 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         //console.log('Form Submit New Estimate created temp log:' + this.estimateViewModel.name);
         this.estimateViewModel.status = draft;
 
-        if (this.selectedProjectId){
+        if (this.selectedProjectId) {
           this.estimateViewModel.projectId = this.selectedProjectId;
         }
 
         // Flag new estimates as "Version 2" to allow access to new graphical-takeoff and new estimate-takeoff features
-        const isMechanicalNA =
-          ['US', 'CA'].includes(this.estimateViewModel.region) &&
-          this.estimateViewModel.industry === DiscriminatorIndustry.Mechanical;
-        if ((isMechanicalNA && this.featureNewTakeoffNAMech) || (!isMechanicalNA)) {
-          this.estimateViewModel.version = 2;
-        }
+        this.estimateViewModel.version = 2;
+
         this.estimateViewModel.workBreakdownTreeList = this.estimateWbsTreeList;
 
         this.estimateFacade.createEstimate(
