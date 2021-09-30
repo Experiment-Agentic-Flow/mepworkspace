@@ -42,7 +42,7 @@ export class KeyboardEventsHandler {
   }
 
   unbindKeyboardEvents() {
-    this.listeningToKeyboardEvents = false;
+    this.toggleListeningToKeyboardEvents(false);
     $(document).off('mousedown');
     $(document).off('keydown');
     $(document).off('keyup');
