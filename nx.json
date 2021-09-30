@@ -463,6 +463,9 @@
     },
     "hcui-wbs-ui": {
       "tags": ["scope:hcui", "type:ui"]
+    },
+    "shared-user-interface-mep-slider-panel": {
+      "tags": ["”scope:shared", "type:ui”"]
     }
   }
 }
