@@ -183,8 +183,6 @@ export class CanvasManager {
     }
   }
 
-  unbindKeyboardEvents = () => this.keyboardEventsHandler.unbindKeyboardEvents();
-
   updateAnnotationVersion() {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     var objectsToUpdate = [];
@@ -330,6 +328,10 @@ export class CanvasManager {
     return true;
   }
 
+  teardown() {
+    this.objectEventsHandler.unbindObjectEvents();
+    this.keyboardEventsHandler.unbindKeyboardEvents();
+  }
   setActiveRevisionId(revisionId: string) {
     ActiveCanvas.drawingId = revisionId;
   }
