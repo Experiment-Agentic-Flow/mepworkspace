@@ -30,7 +30,8 @@ export class ProjectsResolverService implements Resolve<boolean> {
       map(_ => true)
     );
 
-    const error$ = this.actions$.pipe(ofType(loadProjectsFailure), switchMap((error) => throwError(error)));
+    //Return false to stop the resolver getting into a continual loop
+    const error$ = this.actions$.pipe(ofType(loadProjectsFailure),  map(_ => false));
 
     return merge(success$, error$).pipe(take(1));
   }

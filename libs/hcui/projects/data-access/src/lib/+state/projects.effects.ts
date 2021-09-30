@@ -22,7 +22,7 @@ export class ProjectsEffects {
     this.actions$.pipe(
       ofType(ProjectsActions.loadProjects),
       switchMap((action) => {
-        return combineLatest([
+        return forkJoin([
           this.projectsService.getAllProjects(),
           this.projectsService.getCurrentUserRoleForAllProjects(),
         ]).pipe(
