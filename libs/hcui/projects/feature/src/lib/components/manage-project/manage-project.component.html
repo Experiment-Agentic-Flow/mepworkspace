@@ -18,7 +18,12 @@
       </button>
     </dxi-toolbar-item>
 
-    <div id="projectPopupContent" *dxTemplate="let data of 'content'" [mepSpinner]="showSpinner" mepSpinnerSize="medium">
+    <div
+      id="projectPopupContent"
+      *dxTemplate="let data of 'content'"
+      [mepSpinner]="showSpinner"
+      mepSpinnerSize="medium"
+    >
       <dx-scroll-view [height]="'auto'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
         <form [formGroup]="projectForm" id="projectForm" name="projectForm" (ngSubmit)="onSubmit($event)">
           <input type="hidden" name="id" formControlName="id" />
@@ -35,7 +40,7 @@
               clearButton
               maxlength="255"
             />
-             <div>
+            <div>
               <label class="theme-input-error-message" *ngIf="invalidProjectName()">
                 {{ t('projects.projectNameRequired') }}
               </label>
@@ -67,6 +72,7 @@
               pickerType="calendar"
               applyValueMode="useButtons"
               cancelButtonText="{{ t('cancel') }}"
+              [showClearButton]="true"
             >
             </dx-date-box>
           </div>
@@ -84,16 +90,18 @@
               pickerType="calendar"
               applyValueMode="useButtons"
               cancelButtonText="{{ t('cancel') }}"
+              [showClearButton]="true"
             >
             </dx-date-box>
           </div>
           <div class="form-group">
             <label class="theme-input-label">{{ t('projects.inviteOthersToProject') }}</label>
-            
-            <mep-email-input 
+
+            <mep-email-input
               [formControl]="projectForm.controls['projectUsers']"
               placeholderText="{{ t('projects.addPeopleByEmail') }}"
-              maxHeight="70px">
+              maxHeight="70px"
+            >
             </mep-email-input>
 
             <div>
