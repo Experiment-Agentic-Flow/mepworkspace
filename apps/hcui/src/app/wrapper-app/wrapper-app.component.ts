@@ -14,7 +14,7 @@ export class WrapperAppComponent implements OnDestroy {
   isNewLayout = false;
   isAlive = true;
   isSidebarShown = false;
-  routesWithoutSidebar = ['/customers', '/eula/download', '/eula', '/companysettings', '/region', '/settings'];
+  routesWithoutSidebar = ['/customers', '/eula/download', '/eula', '/companysettings', '/region', '/settings','/apiError'];
   isMarginTopShown: boolean;
   routesWithMarginTop = ['/drawings', '/systems'];
   activeMenu: string;
@@ -65,8 +65,8 @@ export class WrapperAppComponent implements OnDestroy {
             this.isNewLayout = newApplicationNavigation;
             document.body.style.height = document.body.style.height = '100%';
           }
-          this.isSidebarShown = !this.routesWithoutSidebar.includes(navEnd.url);
-          this.isMarginTopShown = this.routesWithMarginTop.includes(navEnd.url);
+          this.isSidebarShown = !this.routesWithoutSidebar.some(route => navEnd.url.includes(route));
+          this.isMarginTopShown = this.routesWithMarginTop.some(route => navEnd.url.includes(route));
           this.activeMenu = this.router.url.split('/').pop();
         }
       });
