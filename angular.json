@@ -6749,7 +6749,7 @@
       "projectType": "library",
       "root": "libs/shared/login-orchestration/data-access",
       "sourceRoot": "libs/shared/login-orchestration/data-access/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
