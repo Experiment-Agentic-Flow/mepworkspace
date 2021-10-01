@@ -1,6 +1,5 @@
 import { Currency } from '@hcworkspace/utils-common';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { DuplicateEstimateViewModel } from './../models/estimate';
 import { EstimateDataService } from './estimate-data.service';
 import { EstimatesConfig } from '../config/estimatesConfig';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
@@ -49,6 +48,28 @@ describe('EstimateDataService', () => {
     });
   });
 
+  describe('getEstimate', () => {
+    it('should return the specified from the server', () => {
+      const testId = 'testId'
+      config.estimateDataURI = 'http://service/estimatedata/estimate';
+
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(EstimateDataService);
+
+      const emissions = [];
+      subject.getEstimate(testId).subscribe((e) => emissions.push(e));
+
+      const req = httpTestController.expectOne({
+        url: `http://service/estimatedata/estimate/${testId}`,
+        method: 'GET',
+      });
+
+      req.flush([<any>{ id: testId }]);
+
+      expect(emissions[0]).toEqual([<any>{ id: testId }]);
+    });
+  });
+
   describe('createEstimate', () => {
     it('should create estimate and make a httpClient POST request with correct URL', () => {
       config.estimateDataURI = 'http://service/estimatedata/estimate';
@@ -86,46 +107,6 @@ describe('EstimateDataService', () => {
       httpTestController.verify();
       expect(req.request.method).toEqual('POST');
       expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
-    });
-  });
-
-  describe('duplicateEstimate()', () => {
-    it('should call duplicateEstimate() and httpClient POST with correct URL', () => {
-      const service: EstimateDataService = TestBed.inject(EstimateDataService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const est = new DuplicateEstimateViewModel('id1', 'estimator1', 'en');
-
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
-
-      const result = service.duplicateEstimate(est);
-      expect(result).toBeTruthy();
-
-      result.subscribe();
-
-      const testRequest = httpTestingController.expectOne(config.estimateDataURI + '/duplicate', null);
-      expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(config.estimateDataURI + '/duplicate', null);
-    });
-
-    it('should return an observable that emits the result.', () => {
-      const service: EstimateDataService = TestBed.inject(EstimateDataService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const duplicatedEstimate = new DuplicateEstimateViewModel('id1', 'estimator1', 'en');
-
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
-
-      let estimate: Estimate;
-
-      service.duplicateEstimate(duplicatedEstimate).subscribe((result) => (estimate = result));
-
-      const testRequest = httpTestingController.expectOne(config.estimateDataURI + '/duplicate', null);
-
-      const expected = <any>{ estimate: duplicatedEstimate };
-
-      testRequest.flush(expected);
-      expect(estimate).toEqual(expected);
     });
   });
 
