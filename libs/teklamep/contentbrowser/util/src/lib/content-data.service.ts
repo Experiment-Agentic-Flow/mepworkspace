@@ -66,7 +66,7 @@ export class ContentDataService {
   getDefaultBodyFilters() {
     const defaultBodyFilters = [
       {
-        property: 'componentGroup',
+        property: PropertyConstants.ComponentGroup,
         values: this.defaultComponentGroups,
       },
     ];
