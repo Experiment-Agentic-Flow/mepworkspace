@@ -94,7 +94,7 @@
             >
             </dx-date-box>
           </div>
-          <div class="form-group">
+          <div class="form-group" *ngIf="!isTrialUser">
             <label class="theme-input-label">{{ t('projects.inviteOthersToProject') }}</label>
 
             <mep-email-input
