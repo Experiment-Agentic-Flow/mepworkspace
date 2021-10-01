@@ -1,0 +1,19 @@
+dx-select-box.dx-selectbox.dx-textbox.dx-texteditor {
+  height:34px;
+  border-radius: 0px;
+
+
+  & .dx-dropdowneditor-input-wrapper.dx-selectbox-container {
+
+    & .dx-texteditor-container {
+      & .dx-texteditor-input-container {
+
+        & input.dx-texteditor-input {
+          border-radius: 0px;
+          background-color: transparent;
+        }
+      }
+    }
+
+  }
+}

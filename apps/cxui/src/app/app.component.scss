@@ -1,0 +1,26 @@
+@import '../../../../trimbleStyles/font.scss';
+@import '../../../../trimbleStyles/colors.scss';
+
+#top-navigation {
+    background-color: $col_trimble_blue;
+    color: $col-white;
+    line-height: 40px;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    text-align: center;
+}
+
+#left-navigation {
+    background-color: $col_trimble_blue_dark;
+    color: $col-white;
+    line-height: 40px;
+    height: 100%;
+    width: 100%;
+    padding: 0;
+    margin: 0
+}
+
+#mainContent {
+    text-align: center;
+}
