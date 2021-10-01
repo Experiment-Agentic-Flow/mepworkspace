@@ -33,7 +33,6 @@ export class ProjectsEffects {
 
             filteredProjects.map(p => p.currentUserRole = roles.find(r => r.id === p.id)?.role);
 
-
             return ProjectsActions.loadProjectsSuccess({
               projects: filteredProjects
             });
