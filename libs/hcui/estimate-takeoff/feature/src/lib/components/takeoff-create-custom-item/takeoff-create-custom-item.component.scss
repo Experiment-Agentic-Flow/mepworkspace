@@ -1,0 +1,39 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+:host ::ng-deep #customItemSidePanel {
+  #sidePanel .title {
+    font-size: 18px;
+    color: $col_gray_8;
+    padding: 8px;
+    margin: 4px 0 0 0;
+  }
+
+  .header {
+    background-color: $col_gray_light;
+    height: 48px;
+  }
+
+  #closePanel {
+    background-color: $col_gray_light;
+    padding: 8px;
+    margin: 4px 0 0 0;
+    font-size: 20px;
+  }
+  .panel-footer {
+    display: flex;
+    height: 48px;
+    min-height: 48px;
+    padding-right: 5px;
+    background-color: $col_white;
+    border-left: 1px solid $col_gray_2;
+    //border-top: 1px solid $col_gray_2;
+  }
+
+  .panel-bottom-spacing {
+    margin-bottom: 16px;
+  }
+
+  button {
+    margin: 4px;
+  }
+}

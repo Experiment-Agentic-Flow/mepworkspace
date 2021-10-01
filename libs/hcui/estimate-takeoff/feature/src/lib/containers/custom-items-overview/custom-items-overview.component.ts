@@ -1,5 +1,5 @@
-import { BehaviorSubject, EMPTY } from 'rxjs';
-import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { BehaviorSubject } from 'rxjs';
+import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import {
@@ -10,9 +10,8 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { combineLatest } from 'rxjs';
-import { filter, take, takeWhile } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-custom-items-overview',
@@ -24,24 +23,11 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   itemsDataSource: DataSource;
   isAlive = true;
   isCustomItemSubmitted: boolean;
-  isCustomItemSpinnerVisible: boolean;
-  isCreateCustomItemSliderOpened = false;
+  isTakeoffCreateCustomItemSliderOpened = false;
   isTakeoffItemSliderOpened = false;
   selectedEstimateId: string;
   shouldDeselectRow = new BehaviorSubject(false);
-
-  //Observables
-  currencySymbol$: Observable<string>;
-  estimateIndustry$: Observable<DiscriminatorIndustry>;
-  isEUContent$: Observable<boolean>;
-  isManageWbsSliderOpened$: Observable<boolean>;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
-  isLineItemDescriptionUniqueError$: Observable<boolean>;
-  isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
-  isSwissRegion$: Observable<boolean>;
-  selectedWbsNode$: Observable<WbsNode>;
-  wbsNodes$: Observable<WbsNode[]>;
-  isFeatureProWbsEnabled$: Observable<boolean>;
 
   constructor(
     private stateService: StateService,
@@ -68,63 +54,28 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
         this.selectedEstimateId = selectedEstimateId;
       });
 
-    this.wbsNodes$ = this.stateService.customerWbsNodes$;
-    this.selectedWbsNode$ = this.stateService.lastUsedNode$;
-
-    this.estimateTakeoffFacade.isLineItemCreated$
-      .pipe(
-        takeWhile(() => this.isAlive),
-        filter((isLineItemCreated) => isLineItemCreated)
-      )
-      .subscribe(() => {
-        //only when a custom item is created reload the grid, clear the form and stop the spinner
-        this.itemsDataSource.reload();
-        this.isCustomItemSubmitted = true;
-        this.isCustomItemSpinnerVisible = false;
-        this.isCreateCustomItemSliderOpened = false;
-        this.shouldDeselectRow.next(true);
-      });
-
-    this.estimateTakeoffFacade.isLineItemError$
-      .pipe(
-        takeWhile(() => this.isAlive),
-        filter((isLineItemError) => isLineItemError)
-      )
-      .subscribe(() => {
-        // only for a custom item, in case of error stop the spinner and do not clear the form
-        this.isCustomItemSubmitted = false;
-        this.isCustomItemSpinnerVisible = false;
-      });
-
-    this.isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
-    this.currencySymbol$ = this.stateService.currencySymbol$;
-    this.isSwissRegion$ = this.stateService.isSwissRegion$;
-    this.isEUContent$ = this.stateService.isEUContent$;
-    this.estimateIndustry$ = this.stateService.estimateIndustry$;
-    this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
-    this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
     this.stateService.selectedDrawing$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
+
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
-    this.isFeatureProWbsEnabled$ = this.stateService.isFeatureProWbsEnabled$;
   }
 
-  onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
-    this.isCustomItemSpinnerVisible = true;
-    const estimateLineItem: EstimateLineItem = eventObject.estimateItem as EstimateLineItem;
-    estimateLineItem.drawingId = this.activeDrawing?.id ?? this.selectedEstimateId;
-    estimateLineItem.drawingName = this.activeDrawing?.name;
-    this.estimateTakeoffFacade.saveLineItem(estimateLineItem, eventObject.node as WbsNode);
+  onBeforeTakeoffCreateItemCommitted(customItem: EstimateLineItem) {
+    customItem.drawingId = this.activeDrawing?.id ?? this.selectedEstimateId;
+    customItem.drawingName = this.activeDrawing?.name;
   }
 
-  onCreateCustomItemCancelled() {
-    this.isCreateCustomItemSliderOpened = false;
+  onTakeoffCustomItemCancelled() {
     this.shouldDeselectRow.next(true);
   }
 
-  onCreateCustomItem() {
-    this.isCreateCustomItemSliderOpened = true;
+  onTakeoffCreateItemCommitted() {
+    this.itemsDataSource.reload()
+  }
+
+  onCreateCustomItemClicked() {
+    this.isTakeoffCreateCustomItemSliderOpened = true;
     this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(false);
     this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false);
   }
@@ -143,8 +94,10 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     });
   }
 
-  onTakeoffCustomItemCancelled() {
-    this.shouldDeselectRow.next(true);
+  onTakeoffItemOpenChange(isOpen) {
+    if(!isOpen) {
+      this.shouldDeselectRow.next(true);
+    }
   }
 
   toggleManageWbsSlider(isOpened: boolean) {
@@ -154,5 +107,5 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.isAlive = false;
     this.toggleManageWbsSlider(false);
-  }
+  } 
 }

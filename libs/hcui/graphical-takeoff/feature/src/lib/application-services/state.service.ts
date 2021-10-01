@@ -61,7 +61,6 @@ export abstract class StateService {
   abstract clearSession();
   abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
   abstract createAnnotationGroup(payload: any);
-  abstract createEstimateLineItem(estimateLineItemCreationConfig: EstimateLineItemCreationConfig);
   abstract deleteAnnotationGroupById(id: string);
   abstract deleteDrawing(drawingId: string);
   abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
