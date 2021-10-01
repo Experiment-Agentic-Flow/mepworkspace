@@ -1,0 +1,110 @@
+<form [formGroup]="createStyleForm">
+  <div class="custom-style-container" *transloco="let t; read: 'stylesFeature.style'">
+    <dx-scroll-view height="400px">
+      <div class="custom-style-content">
+        <div class="row">
+          <div class="form-group col">
+            <label class="theme-input-label theme-input-required-asterisk">{{t('name')}}</label>
+            <input type="text" class="theme-input" placeholder="{{t('enterName')}}" formControlName="name"
+              maxlength="250">
+            <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.required">
+              {{t('nameRequired')}}
+            </label>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="form-group col-md-6">
+            <label class="theme-input-label theme-input-required-asterisk">{{t('pointStyle')}}</label>
+            <ng-select [items]="pointStyles" [addTag]="true" [selectOnTab]="true" formControlName="pointStyle"
+              [clearable]="false" placeholder="{{t('selectPointStyle')}}" [searchable]="false">
+            </ng-select>
+            <label class="theme-input-error-message"
+              *ngIf="this.submitted && this.formControls.pointStyle.errors?.required">
+              {{t('pointStyleRequired')}}
+            </label>
+          </div>
+          <div class="form-group col-md-6">
+            <label class="theme-input-label theme-input-required-asterisk">{{t('linePattern')}}</label>
+            <ng-select [items]="linePatterns" [addTag]="true" [selectOnTab]="true" formControlName="linePattern"
+              [clearable]="false" placeholder="{{t('selectLinePattern')}}" [searchable]="false">
+            </ng-select>
+            <label class="theme-input-error-message"
+              *ngIf="this.submitted && this.formControls.linePattern.errors?.required">
+              {{t('linePatternRequired')}}
+            </label>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="form-group col-md-6">
+            <label class="theme-input-label theme-input-required-asterisk">{{t('pointSize')}}</label>
+            <input type="number" class="theme-input" formControlName="pointSize" placeholder="{{t('enterPointSize')}}"
+              min="0">
+            <label class="theme-input-error-message"
+              *ngIf="this.submitted && this.formControls.pointSize.errors?.required">
+              {{t('pointSizeRequired')}}
+            </label>
+            <label class="theme-input-error-message"
+              *ngIf="this.submitted && this.formControls.pointSize.errors?.min || this.formControls.pointSize.errors?.max">
+              {{ t('pointSizeValidation') }}
+            </label>
+          </div>
+          <div class="form-group col-md-6">
+            <label class="theme-input-label theme-input-required-asterisk">{{t('strokeWidth')}}</label>
+            <input type="number" class="theme-input" formControlName="strokeWidth"
+              placeholder="{{t('enterStrokeWidth')}}" min="0">
+            <label class="theme-input-error-message"
+              *ngIf="this.submitted && this.formControls.strokeWidth.errors?.required">
+              {{t('strokeWidthRequired')}}
+            </label>
+            <label class="theme-input-error-message"
+              *ngIf="this.submitted && this.formControls.strokeWidth.errors?.min ||  this.formControls.strokeWidth.errors?.max">
+              {{ t('strokeWidthValidation') }}
+            </label>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="form-group col-md-6">
+            <label class="theme-input-label">{{t('pointText')}}</label>
+            <input type="text" class="theme-input" formControlName="pointText" placeholder="{{t('enterPointText')}}"
+              maxlength="26">
+          </div>
+          <div class="form-group col-md-6">
+            <label class="theme-input-label theme-input-required-asterisk">{{t('highlighterWidth')}}</label>
+            <input type="number" class="theme-input" formControlName="highlighterWidth"
+              placeholder="{{t('enterHighlighterWidth')}}" min="0">
+            <label class="theme-input-error-message"
+              *ngIf="this.submitted && this.formControls.highlighterWidth.errors?.required">
+              {{t('highlighterWidthRequired')}}
+            </label>
+            <label class="theme-input-error-message"
+              *ngIf="this.submitted && this.formControls.highlighterWidth.errors?.min ||  this.formControls.highlighterWidth.errors?.max">
+              {{ t('highlighterValidation') }}
+            </label>
+          </div>
+        </div>
+        
+        <div class="row">
+          <div class="form-group col-md-11">
+            <label class="theme-input-label">{{t('transparency')}}</label>
+            <input type="range" class="theme-input p-0" (change)="onTransparencyChange($event)"
+              formControlName="transparency" [(value)]="transparencyValue" min="0" max="80">
+          </div>
+          <div class="col-md-1 transparency-value">
+            <span>{{transparencyValue}}%</span>
+          </div>
+        </div>
+      </div>
+    </dx-scroll-view>
+    <div class="buttons-section">
+      <button class="btn btn-secondary" (click)="onClose()">
+        {{t('cancel')}}
+      </button>
+      <button class="btn btn-primary" (click)="onCreateStyle()">
+        {{t('create')}}
+      </button>
+    </div>
+  </div>
+</form>

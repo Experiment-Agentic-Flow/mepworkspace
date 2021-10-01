@@ -1,8 +1,14 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import "trimbleThemes/hcui/theme.scss";
 
 #styles-container {
   height: calc(100vh - 150px);
   width: 100%;
   background-color: $col_white;
-  padding: 25px;  
+  padding: 5px 25px 25px;
+}
+
+:host #styles-container {
+  ::ng-deep .dx-datagrid-header-panel {
+    padding-bottom: 5px;
+  }
 }
