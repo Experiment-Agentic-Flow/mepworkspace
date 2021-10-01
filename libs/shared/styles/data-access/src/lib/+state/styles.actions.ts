@@ -5,6 +5,9 @@ export enum StylesActionTypes {
   loadStyles = '[Styles] Load Styles',
   loadStylesSuccess = '[Styles] Load Styles Success',
   loadStylesError = '[Styles] Load Styles Failure',
+
+  openCreateStyleDialog = '[Styles] Open Create Style Dialog',
+  cancelCreateStyleDialog = '[Styles] Cancel Create Style Dialog',
 }
 
 export const loadStyles = createAction(
@@ -18,4 +21,12 @@ export const loadStylesSuccess = createAction(
 
 export const loadStylesError = createAction(
   StylesActionTypes.loadStylesError
+);
+
+export const openCreateStyleDialog = createAction(
+  StylesActionTypes.openCreateStyleDialog
+);
+
+export const cancelCreateStyleDialog = createAction(
+  StylesActionTypes.cancelCreateStyleDialog
 );

@@ -8,6 +8,9 @@ import { stylesQuery } from "./styles.selectors";
 export class StylesFacade {
   styles$ = this.store.select(stylesQuery.getStyles);
   isStylesLoaded$ = this.store.select(stylesQuery.isStylesLoaded);
+  isPopupVisible$ = this.store.select(stylesQuery.isPopupVisible);
+  openCreateStyleDialog = () => this.store.dispatch(StylesActions.openCreateStyleDialog());
+  cancelStyleDialog = () => this.store.dispatch(StylesActions.cancelCreateStyleDialog());
   constructor(private store: Store<StylesPartialState>) { }
 
   loadStyles() {

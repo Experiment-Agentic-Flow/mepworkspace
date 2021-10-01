@@ -1,0 +1,71 @@
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
+import { TranslocoService } from '@ngneat/transloco';
+
+@Component({
+  selector: 'mep-new-style',
+  templateUrl: './new-style.component.html',
+  styleUrls: ['./new-style.component.scss']
+})
+export class NewStyleComponent implements OnInit {
+
+  createStyleForm: FormGroup;
+  submitted = false;
+  transparencyValue = 0;
+
+  linePatterns = [
+    { label: this.transLoco.translate('stylesFeature.style.solid'), name: 'Solid' },
+    { label: this.transLoco.translate('stylesFeature.style.dashed'), name: 'Dashed' },
+    { label: this.transLoco.translate('stylesFeature.style.dotted'), name: 'Dotted' },
+    { label: this.transLoco.translate('stylesFeature.style.dashDot'), name: 'Dash Dot' }
+  ];
+  pointStyles = [
+    { label: this.transLoco.translate('stylesFeature.style.circle'), name: 'Circle' },
+    { label: this.transLoco.translate('stylesFeature.style.circleOutline'), name: 'Circle Outline' },
+    { label: this.transLoco.translate('stylesFeature.style.cross'), name: 'Cross' },
+    { label: this.transLoco.translate('stylesFeature.style.diagonalCross'), name: 'Diagonal Cross' },
+    { label: this.transLoco.translate('stylesFeature.style.square'), name: 'Square' },
+    { label: this.transLoco.translate('stylesFeature.style.squareOutline'), name: 'Square Outline' },
+    { label: this.transLoco.translate('stylesFeature.style.triangle'), name: 'Triangle' },
+    { label: this.transLoco.translate('stylesFeature.style.triangleOutline'), name: 'Triangle Outline' }
+  ];
+
+  @Output() createStyleCanceled: EventEmitter<any> = new EventEmitter();
+
+  constructor(
+    public formBuilder: FormBuilder,
+    private transLoco: TranslocoService) { }
+
+  ngOnInit(): void {
+    this.createStyleForm = this.formBuilder.group({
+      name: ['', Validators.required],
+      pointStyle: [null, Validators.required],
+      linePattern: [null, [Validators.required]],
+      pointSize: [10, [Validators.required, Validators.min(1), Validators.max(200)]],
+      strokeWidth: [7, [Validators.required, Validators.min(1), Validators.max(50)]],
+      pointText: [''],
+      highlighterWidth: [20, [Validators.required, Validators.min(1), Validators.max(50)]],
+      transparency: [0, [Validators.required, Validators.min(0), Validators.max(80)]]
+    });
+  }
+
+  get formControls(): { [key: string]: AbstractControl } {
+    return this.createStyleForm.controls;
+  }
+
+  onClose() {
+    this.submitted = false;
+    this.createStyleCanceled.emit();
+  }
+  onCreateStyle() {
+    this.submitted = true;
+    if (this.createStyleForm.invalid) {
+      return
+    };
+  }
+
+  onTransparencyChange(e) {
+    this.transparencyValue = e.target.value;
+  }
+
+}

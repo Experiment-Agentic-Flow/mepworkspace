@@ -5,13 +5,15 @@ export const STYLES_FEATURE_KEY = 'styles';
 export interface StylesState {
   styles: any;
   stylesLoaded: boolean;
-  error: boolean
+  error: boolean;
+  popupVisible: boolean
 }
 
 export const initialState: StylesState = {
   styles: [],
   stylesLoaded: false,
   error: false,
+  popupVisible: false
 };
 
 export interface StylesPartialState {
@@ -33,6 +35,20 @@ const stylesReducer = createReducer(
       ...state,
       error: true
     };
+  }),
+
+  on(stylesActions.openCreateStyleDialog, (state) => {
+    return {
+      ...state,
+      popupVisible: true
+    }
+  }),
+
+  on(stylesActions.cancelCreateStyleDialog, (state) => {
+    return {
+      ...state,
+      popupVisible: false
+    }
   }),
 );
 

@@ -3,6 +3,11 @@ import { of } from 'rxjs/internal/observable/of';
 import { StylesOverviewComponent } from './styles-overview.component';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import DataSource from 'devextreme/data/data_source';
+import { By } from '@angular/platform-browser';
+import { MockComponent } from 'ng-mocks';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 
 describe('StylesOverviewComponent', () => {
   let component: StylesOverviewComponent;
@@ -10,7 +15,11 @@ describe('StylesOverviewComponent', () => {
   const stylessFacadetub = {
     loadStyles: () => { },
     styles$: of(),
-    isStylesLoaded$: of()
+    isStylesLoaded$: of(),
+    isPopupVisible$: of(),
+    openCreateStyleDialog() { },
+    cancelStyleDialog() { }
+
   };
 
   const stylesGridConfigMock = {
@@ -37,9 +46,11 @@ describe('StylesOverviewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [StylesOverviewComponent],
+      imports: [TranslocoTestingModule],
+      declarations: [StylesOverviewComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: StylesFacade, useFactory: () => stylessFacadetub },
+        { provide: TranslocoService },
         { provide: StylesOverviewGridConfig, useFactory: () => stylesGridConfigMock }
       ]
     })
@@ -94,6 +105,57 @@ describe('StylesOverviewComponent', () => {
     fixture.detectChanges();
     stylesFacade.styles$.subscribe(data => {
       expect(component.gridOptions.dataSource).toEqual(data);
+    });
+  });
+  
+  describe('onToolbarPreparing', () => {
+    it('should call createStyle() on style facade', () => {
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [{ "id": 132556, "name": "Test", "pointStyle": "", "strokeWidth": 25, "highlighterWidth": 8, "linePattern": "Solid", "pointSize": 15, "lineColor": "", "highlighterColor": "" }],
+        },
+      });
+      fixture.detectChanges();
+
+      const args = { toolbarOptions: { items: [{ location: 'after', name: 'createAction' }] } };
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      mepGrid.gridOptions.onToolbarPreparing(args);
+
+      component.createStyle();
+      fixture.detectChanges();
+
+      expect(component.createStyle).toBeTruthy();
+    });
+  });
+
+  it('should call cancelStyleDialog() on style facade when onCreateStyleCanceled emits', () => {
+    const fixture = TestBed.createComponent(StylesOverviewComponent);
+    const component = fixture.componentInstance;
+    const stylesFacade = TestBed.inject(StylesFacade);
+    const expectedSpy = spyOn(stylesFacade, 'cancelStyleDialog');
+
+    component.onCreateStyleCanceled();
+    fixture.detectChanges();
+
+    expect(expectedSpy).toHaveBeenCalled();
+  });
+
+  describe('createStyle', () => {
+    it('should call openCreateStyleDialog on the styles facade', () => {
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      const stylesFacade = TestBed.inject(StylesFacade);
+      const expectedSpy = spyOn(stylesFacade, 'openCreateStyleDialog');
+
+      component.createStyle();
+      fixture.detectChanges();
+
+      expect(expectedSpy).toHaveBeenCalled();
     });
   });
 

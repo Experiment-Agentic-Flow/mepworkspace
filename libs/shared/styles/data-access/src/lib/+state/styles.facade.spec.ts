@@ -46,4 +46,27 @@ describe('StylesFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(StylesActions.loadStyles());
     });
   });
+
+  describe('openCreateStyleDialog', () => {
+    it('should dispatch the action openCreateStyleDialog', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+      const action = StylesActions.openCreateStyleDialog();
+      const subject = TestBed.inject(StylesFacade);
+      subject.openCreateStyleDialog();
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
+  describe('cancelStyleDialog', () => {
+    it('should dispatch the action cancelStyleDialog', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+      const action = StylesActions.cancelCreateStyleDialog();
+      const subject = TestBed.inject(StylesFacade);
+      subject.cancelStyleDialog();
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
 });
