@@ -16,7 +16,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() orientation: string;
   @Input() activeCommand: CanvasCommand;
   @Input() readOnly: boolean;
-  @Input() location: string
+  @Input() stackVertical: boolean
 
   @Output() toolSelectedEvent = new EventEmitter<CanvasCommand>();
   orientationClass = 'btn-group';
@@ -30,9 +30,8 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
       this.tools = this.filterTools(this.filter);
     }
 
-    if (this.location === 'side') {
-      this.orientationClass = 'side-bar';
-      this.tooltipPosition = 'right';
+    if (this.stackVertical) {
+      this.orientationClass = '';
     }
 
     if (this.keybindings) {

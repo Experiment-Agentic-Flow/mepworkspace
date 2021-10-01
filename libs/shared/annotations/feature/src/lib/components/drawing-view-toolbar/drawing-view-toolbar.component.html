@@ -3,7 +3,8 @@
         [tools]="navigationTools"
         [keybindings]="keybindings"
         [activeCommand]="activeCommand"
-        location="side"
+        (toolSelectedEvent)="onToolSelected($event)"
+        stackVertical="true"
         >
     </canvas-toolbar>
     <mep-drawing-rotation
