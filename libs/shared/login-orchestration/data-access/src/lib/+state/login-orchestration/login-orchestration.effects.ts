@@ -11,8 +11,9 @@ import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 import {
   ClearCustomerState,
   ClearLicenseState,
-  CustomerActionTypes,
-} from '@hcworkspace/shared/mep-license/data-access';
+  NewCustomerSelection,
+  CustomerSelected,
+} from '@hcworkspace/shared/mep-license-v3/data-access';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
 
 @Injectable()
@@ -27,13 +28,13 @@ export class LoginOrchestrationEffects {
   setToken$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SetToken),
-      mergeMap(() => [new ClearCustomerState(), new ClearLicenseState()])
+      mergeMap(() => [ClearCustomerState(), ClearLicenseState()])
     )
   );
 
   clearCustomerState$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomerActionTypes.ClearCustomerState),
+      ofType(ClearCustomerState),
       map(() => LoginOrchestrationActions.navigateToCustomers())
     )
   );
@@ -45,6 +46,13 @@ export class LoginOrchestrationEffects {
         tap(() => this.router.navigate(['customers']))
       ),
     { dispatch: false }
+  );
+
+  customerSelection$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(NewCustomerSelection),
+      map((action) => CustomerSelected({ customer: action.customer }))
+    )
   );
 
   loggedOut$ = createEffect(

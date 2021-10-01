@@ -124,11 +124,6 @@ export class LoginOrchestrationEffects {
     })
   );
 
-  @Effect()
-  customerSelection$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.NewCustomerSelection),
-    map((action: NewCustomerSelection) => new CustomerSelected(action.payload))
-  );
 
   @Effect()
   requestTrial$ = this.actions$.pipe(

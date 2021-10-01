@@ -243,14 +243,6 @@ describe('LoginOrchestrationEffects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['projects']);
   });
 
-  it('should dispatch CustomerSelected on NewCustomerSelection action', () => {
-    const customer = <any>{ accountId: '1234' };
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: new NewCustomerSelection(customer) });
-
-    expect(subject.customerSelection$).toBeObservable(hot('a', { a: new CustomerSelected(customer) }));
-  });
 
   it('should dispatch RequestTrial on NoCustomerAvailable action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);

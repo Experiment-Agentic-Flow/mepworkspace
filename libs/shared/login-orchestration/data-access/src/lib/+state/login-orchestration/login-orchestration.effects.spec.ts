@@ -11,6 +11,11 @@ import {
   MepCredentialService,
   SetToken,
 } from '@hcworkspace/shared/mep-authenticate/data-access';
+import {
+  NewCustomerSelection,
+  CustomerSelected,
+} from '@hcworkspace/shared/mep-license-v3/data-access';
+
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
 
@@ -100,5 +105,13 @@ describe('LoginOrchestrationEffects', () => {
       expect(subject.navigateToCustomers$).toBeObservable(actions$);
       expect(routerSpy).toHaveBeenCalledWith(['customers']);
     });
+  });
+  it('should dispatch CustomerSelected on NewCustomerSelection action', () => {
+    const customer = <any>{ accountId: '1234' };
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a:  NewCustomerSelection(customer) });
+
+    expect(subject.customerSelection$).toBeObservable(hot('a', { a:  CustomerSelected(customer) }));
   });
 });
