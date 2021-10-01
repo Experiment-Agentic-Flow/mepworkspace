@@ -6359,7 +6359,17 @@
             "tsConfig": "apps/cxui/tsconfig.app.json",
             "aot": true,
             "assets": ["apps/cxui/src/favicon.ico", "apps/cxui/src/assets"],
-            "styles": ["apps/cxui/src/styles.scss"],
+            "styles": [
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "node_modules/devextreme/dist/css/dx.common.css",
+              "node_modules/devextreme/dist/css/dx.light.css",
+              "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
+              "node_modules/@ng-select/ng-select/themes/default.theme.css",
+              "apps/cxui/src/styles.scss"
+            ],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/cxui/src/styles"]
+            },
             "scripts": []
           },
           "configurations": {
