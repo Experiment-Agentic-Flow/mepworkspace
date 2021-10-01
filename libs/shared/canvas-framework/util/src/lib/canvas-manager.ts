@@ -329,9 +329,12 @@ export class CanvasManager {
   }
 
   teardown() {
-    this.objectEventsHandler.unbindObjectEvents();
+    ActiveCanvas.canvas?.dispose();
+    ActiveCanvas.foregroundCanvas?.dispose();
+
     this.keyboardEventsHandler.unbindKeyboardEvents();
   }
+
   setActiveRevisionId(revisionId: string) {
     ActiveCanvas.drawingId = revisionId;
   }
