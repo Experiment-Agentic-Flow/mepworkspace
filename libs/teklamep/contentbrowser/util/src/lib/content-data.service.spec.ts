@@ -7,6 +7,7 @@ import { ContentDataService } from './content-data.service';
 import { PropertyConstants, ViewBodyFilter } from '@hcworkspace/teklamep/shared/content-service';
 import { of } from 'rxjs';
 import { FilterProperties } from './models/filter-properties';
+import { SearchFilterCategory } from './models/search-filter-category';
 
 describe('ContentDataService', () => {
   let service: ContentDataService;
@@ -113,7 +114,8 @@ describe('ContentDataService', () => {
     );
 
     const testGetFilteredList = await service.getManufacturerOrDisciplineFilteredList(['Manufacturer', 'Belimo']);
-    expect(testGetFilteredList.length).toBeGreaterThan(0);
+    expect(testGetFilteredList[0].filterValue).toEqual('Valves');
+    expect(testGetFilteredList.length).toBe(1);
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
