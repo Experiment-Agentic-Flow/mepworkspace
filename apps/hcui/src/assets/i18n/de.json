@@ -152,7 +152,8 @@
     "invalidEmailValidationError": "Eine oder mehrere E-Mail-Adressen sind ungültig",
     "failedToInvitePeopleToProject": "Fehler beim Einladen von Personen zum Projekt: ",
     "estimatesWithoutProject": "Offerten ohne Projekt",
-    "failedToRemovePeopleFromProject": "Fehler beim Entfernen von Personen aus dem Projekt: "
+    "failedToRemovePeopleFromProject": "Fehler beim Entfernen von Personen aus dem Projekt: ",
+    "createDisabledTooltip": "Erstellen Sie unbegrenzt Projekte. Holen Sie sich ein Jahresabonnement für Estimation MEP!"
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -959,7 +960,8 @@
       "fitToWindow": "An das Fenster anpassen",
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
-      "rotateRight": "Nach rechts drehen"
+      "rotateRight": "Nach rechts drehen",
+      "autoCount":"[Auto Count]"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",
