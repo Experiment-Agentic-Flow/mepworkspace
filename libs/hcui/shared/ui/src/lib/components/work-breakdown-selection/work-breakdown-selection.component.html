@@ -19,7 +19,6 @@
       (change)="onNodeChange($event)"
       [(ngModel)]="selectedItem"
       [searchable]="!isEditMode"
-      appendTo="body"
     >
       <div *ngIf="selectedItem && selectedItem.nodeName; else emptyNode">
         <ng-template ng-label-tmp let-item="item" let-clear="clear">
