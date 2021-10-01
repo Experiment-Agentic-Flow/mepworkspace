@@ -9,4 +9,5 @@ export abstract class StateService {
   abstract enablePolygonWorkspaceTool$: Observable<boolean>;
   abstract enableManualCountTool$: Observable<boolean>;
   abstract enableLengthTool$: Observable<boolean>;
+  abstract enableAutoCountTool$: Observable<boolean>;
 }
