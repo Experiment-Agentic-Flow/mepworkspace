@@ -47,18 +47,4 @@ export default class ObjectEventsHandler {
       processor.onMouseDown(e);
     });
   }
-
-  unbindObjectEvents() {
-    ActiveCanvas.canvas?.off(Constants.EVENTS.newObjectAdded);
-    ActiveCanvas.foregroundCanvas?.off(Constants.EVENTS.newObjectAdded);
-    ActiveCanvas.canvas?.off('object:moving');
-    ActiveCanvas.canvas?.off('object:modified');
-    ActiveCanvas.canvas?.off('key:up');
-    ActiveCanvas.canvas?.off('object:added');
-    ActiveCanvas.foregroundCanvas?.off('object:added');
-    ActiveCanvas.canvas?.off('selection:updated');
-    ActiveCanvas.canvas?.off('selection:cleared');
-    ActiveCanvas.canvas?.off('selection:created');
-    ActiveCanvas.canvas?.off('mouse:down');
-  }
 }
