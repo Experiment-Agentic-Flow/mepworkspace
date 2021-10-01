@@ -1,5 +1,12 @@
 <div #canvasContainer id="canvasContainer" (onResize)="handleResize()">
   <div id="annotation-canvas-container" style="position: absolute; left: 0px; top: 0px">
+    <canvas-toolbar
+    [tools]="navigationTools"
+    [keybindings]="keybindings"
+    [activeCommand]="activeCommand"
+    location="side"
+  >
+  </canvas-toolbar>
     <canvas id="annotationCanvas"></canvas>
   </div>
   <div id="foreground-canvas-container" style="position: absolute; left: 0px; top: 0px" [hidden]="!foregroundCanvasVisible">

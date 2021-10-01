@@ -48,3 +48,10 @@ button.btn.btn-light {
 .btn-light:focus {
   box-shadow: none;
 }
+
+.side-bar{
+  flex-direction: column;
+  /* margin: auto; */
+  position: absolute;
+  top: 30%;
+}

@@ -9,6 +9,7 @@ import {
   AfterViewInit,
   OnDestroy
 } from '@angular/core';
+import { ToolsService } from '@hcworkspace/canvas';
 import { CanvasCallback, CanvasCommand, CANVAS_CALLBACK, TOOL_TYPE, COMMAND, CANVAS_CALLBACK_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
@@ -24,6 +25,10 @@ import { AnnotationClipboard } from '../../services/annotation.clipboard';
 export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   private useCopyPasteAnnotationsFeature = false;
   private isAlive = true;
+  navigationTools: CanvasCommand[];
+  workspaceTools: CanvasCommand[];
+  takeoffTools: CanvasCommand[];
+  nonTakeoffTools: CanvasCommand[];
 
   // tslint:disable-next-line:no-shadowed-variable
   foregroundCanvasVisible: boolean;
@@ -31,11 +36,16 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     public MEPCanvas: CanvasManager,
     stateService: StateService,
     private translocoService: TranslocoService,
-    private annotationClipboard: AnnotationClipboard
+    private annotationClipboard: AnnotationClipboard,
+    toolsService: ToolsService
   ) {
     stateService.enableCopyPasteAnnotations$.pipe(takeWhile(() => this.isAlive)).subscribe((enableCopyPasteAnnotations) => {
       this.useCopyPasteAnnotationsFeature = enableCopyPasteAnnotations;
     });
+    this.navigationTools = toolsService.getNavigationTools();
+    this.workspaceTools = toolsService.getWorkspaceTools();
+    this.takeoffTools = toolsService.getTakeoffTools();
+    this.nonTakeoffTools = toolsService.getNonTakeoffTools();
   }
 
   @Input() userSettings: any;
