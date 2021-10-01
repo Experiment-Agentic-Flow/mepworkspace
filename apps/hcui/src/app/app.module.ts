@@ -62,6 +62,7 @@ import { ScheduleItemsStateService } from './module-services/schedule-items-stat
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
+import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
 import {
   StateService as TakeoffStateServiceInterface,
   HcuiOldTakeoffDataAccessModule,
@@ -379,7 +380,8 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     HcuiAttachmentsFeatureModule.forRoot(attachmentsConfig),
     SharedDistributorManagementFeatureModule,
     SharedDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
-    SharedUiModule
+    SharedUiModule,
+    SharedLoginOrchestrationDataAccessModule,
   ],
   bootstrap: [WrapperAppComponent],
 })
