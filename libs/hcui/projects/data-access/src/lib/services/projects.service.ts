@@ -1,6 +1,7 @@
 import { ProjectsConfig } from './../config/projectsConfig';
 import { Inject, Injectable, OnDestroy } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { ProjectResponse } from '@hcworkspace/hcui/projects/model';
 
 @Injectable({
   providedIn: 'root'
@@ -15,7 +16,11 @@ export class ProjectsService implements OnDestroy {
   }
 
   getAllProjects() {
-    return this.httpClient.get(`${this.projectConfig.connectURI}/projects`);
+    return this.httpClient.get<ProjectResponse[]>(`${this.projectConfig.connectURI}/projects`);
+  }
+
+  getCurrentUserRoleForAllProjects() {
+    return this.httpClient.get<any[]>(`${this.projectConfig.connectURI}/projects/me`);
   }
 
   createProject(project) {
