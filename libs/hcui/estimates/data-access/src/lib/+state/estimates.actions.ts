@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { Estimate, DuplicateEstimateViewModel } from '../models';
+import { Estimate } from '../models';
 import { DrawingView, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 
 export enum EstimatesActionTypes {
@@ -25,9 +25,6 @@ export enum EstimatesActionTypes {
   EditEstimateError = '[Estimates] Edit Estimate Error',
   EstimateEdited = '[Estimates] Estimate Edited',
   EstimateEditedError = '[Estimates] Estimate Edited Error',
-  DuplicateEstimate = '[Estimates] Duplicate Estimate',
-  DuplicateEstimateError = '[Estimates] Duplicate Estimate Error',
-  EstimateDuplicated = '[Estimates] Estimate Duplicated',
   LoadEstimate = '[Estimates] Load Estimate',
   LoadEstimateSuccess = '[Estimates] Load Estimate Success',
   LoadEstimateError = '[Estimates] Load Estimate Error',
@@ -36,14 +33,13 @@ export enum EstimatesActionTypes {
   SelectPhysicalDrawing = '[Estimates] Select Physical Drawing',
   FetchThumbNails = '[Estimates]  FetchThumbNails',
   ThumbNailsLoaded = '[Estimates] ThumbNailsLoaded',
-  EditEstimateStatus = '[Estimates] EditEstimateStatus',
   ClearSelectedEstimate = '[Estimates] Clear Selected Estimate',
   ChangeLaborSavingStatus = '[Estimates] Change Labor Saving Status',
   LaborUnitsChanged = '[Estimates] Labor Units Changed',
   RevertEditedEstimateLaborUnits = '[Estimates] Revert Edited Estimate Labor Units',
   DeleteAllEstimatesForProject = '[Estimates] Delete All Estimates for Project',
   DeleteAllEstimatesForProjectSuccess = '[Estimates] Delete All Estimates for Project Success',
-  DeleteAllEstimatesForProjectError = '[Estimates] Delete All Estimates for Project Error'
+  DeleteAllEstimatesForProjectError = '[Estimates] Delete All Estimates for Project Error',
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;
@@ -52,7 +48,6 @@ export class ApiErrorEstimates implements Action {
 
 export class LoadEstimates implements Action {
   readonly type = EstimatesActionTypes.LoadEstimates;
-  constructor(public isNewEstimatesFeatureEnabled: boolean) {}
 }
 
 export class FetchThumbNails implements Action {
@@ -82,11 +77,7 @@ export class EstimatesLoadError implements Action {
 
 export class CreateEstimate implements Action {
   readonly type = EstimatesActionTypes.CreateEstimate;
-  constructor(
-    public estimate: Estimate,
-    public featureScheduleItems: boolean,
-    public isNewEstimatesFeatureEnabled: boolean
-  ) {}
+  constructor(public estimate: Estimate, public featureScheduleItems: boolean) {}
 }
 
 export class EstimateCreateError implements Action {
@@ -106,7 +97,7 @@ export class EstimateSelected implements Action {
 
 export class EstimateDelete implements Action {
   readonly type = EstimatesActionTypes.EstimateDelete;
-  constructor(public id: string, public isNewEstimatesFeatureEnabled: boolean) {}
+  constructor(public id: string) {}
 }
 
 export class EstimateDeleted implements Action {
@@ -140,7 +131,7 @@ export class EstimatesUpdated implements Action {
 
 export class EditEstimate implements Action {
   readonly type = EstimatesActionTypes.EditEstimate;
-  constructor(public payload: Estimate, public featureScheduleItems: boolean, public isNewEstimatesFeatureEnabled: boolean) {}
+  constructor(public payload: Estimate, public featureScheduleItems: boolean) {}
 }
 
 export class EditEstimateError implements Action {
@@ -151,20 +142,6 @@ export class EditEstimateError implements Action {
 export class EstimateEdited implements Action {
   readonly type = EstimatesActionTypes.EstimateEdited;
   constructor(public payload: Estimate) {}
-}
-
-export class DuplicateEstimate implements Action {
-  readonly type = EstimatesActionTypes.DuplicateEstimate;
-  constructor(public payload: DuplicateEstimateViewModel, public isNewEstimatesFeatureEnabled: boolean) {}
-}
-
-export class EstimateDuplicated implements Action {
-  readonly type = EstimatesActionTypes.EstimateDuplicated;
-  constructor(public payload: DuplicateEstimateViewModel, public duplicateEstimate: Estimate) {}
-}
-export class DuplicateEstimateError implements Action {
-  readonly type = EstimatesActionTypes.DuplicateEstimateError;
-  constructor(public payload: any) {}
 }
 
 export class LoadEstimate implements Action {
@@ -187,11 +164,6 @@ export class SelectPhysicalDrawing implements Action {
   constructor(public drawingId: string) {}
 }
 
-export class EditEstimateStatus implements Action {
-  readonly type = EstimatesActionTypes.EditEstimateStatus;
-  constructor(public payload: Estimate, public featureScheduleItems: boolean, public isNewEstimatesFeatureEnabled: boolean) {}
-}
-
 export class ClearSelectedEstimate implements Action {
   readonly type = EstimatesActionTypes.ClearSelectedEstimate;
   constructor() {}
@@ -208,7 +180,7 @@ export class LaborUnitsChanged implements Action {
 
 export class RevertEditedEstimateLaborUnits implements Action {
   readonly type = EstimatesActionTypes.RevertEditedEstimateLaborUnits;
-  constructor(public payload: Estimate, public featureScheduleItems: boolean, public isNewEstimatesFeatureEnabled: boolean) {}
+  constructor(public payload: Estimate, public featureScheduleItems: boolean) {}
 }
 
 export class DeleteAllEstimatesForProject implements Action {
@@ -246,14 +218,10 @@ export type EstimatesAction =
   | EditEstimate
   | EditEstimateError
   | EstimateEdited
-  | DuplicateEstimate
-  | DuplicateEstimateError
-  | EstimateDuplicated
   | LoadEstimateSuccess
   | SelectPhysicalDrawing
   | FetchThumbNails
   | ThumbNailsLoaded
-  | EditEstimateStatus
   | ClearSelectedEstimate
   | ChangeLaborSavingStatus
   | LaborUnitsChanged
@@ -282,18 +250,14 @@ export const fromEstimatesActions = {
   EditEstimate,
   EditEstimateError,
   EstimateEdited,
-  DuplicateEstimate,
-  DuplicateEstimateError,
-  EstimateDuplicated,
   LoadEstimateSuccess,
   FetchThumbNails,
   ThumbNailsLoaded,
-  EditEstimateStatus,
   ClearSelectedEstimate,
   ChangeLaborSavingStatus,
   LaborUnitsChanged,
   RevertEditedEstimateLaborUnits,
   DeleteAllEstimatesForProject,
   DeleteAllEstimatesForProjectSuccess,
-  DeleteAllEstimatesForProjectError
+  DeleteAllEstimatesForProjectError,
 };

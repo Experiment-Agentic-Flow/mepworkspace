@@ -1,7 +1,7 @@
-import { ActivatedRouteSnapshot, Resolve, RouterStateSnapshot } from '@angular/router';
-import { of, Observable, throwError, merge } from 'rxjs';
+import { Resolve } from '@angular/router';
+import { throwError, merge } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { filter, map, switchMap, switchMapTo, take } from 'rxjs/operators';
+import { map, switchMap, take } from 'rxjs/operators';
 import { Actions, ofType } from '@ngrx/effects';
 import { StateService } from '../application-services/state.service';
 import { ProjectsFacade , loadProjectsSuccess, loadProjectsFailure} from '@hcworkspace/hcui/projects/data-access';
@@ -10,16 +10,13 @@ import { ProjectsFacade , loadProjectsSuccess, loadProjectsFailure} from '@hcwor
   providedIn: 'root'
 })
 export class ProjectsResolverService implements Resolve<boolean> {
-  
-  isNewEstimatesFeatureEnabled: boolean;
 
   constructor(
-    private actions$: Actions, 
-    private projectsFacade: ProjectsFacade, 
+    private actions$: Actions,
+    private projectsFacade: ProjectsFacade,
     private stateService: StateService) { }
 
   resolve() {
-
     this.stateService.accountId$.subscribe((accountId) => {
       this.projectsFacade.setCustomersConnectLicenseId(accountId);
       this.projectsFacade.loadCustomerProjects(accountId);
