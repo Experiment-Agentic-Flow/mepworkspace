@@ -6781,7 +6781,7 @@
       "projectType": "library",
       "root": "libs/shared/user-interface/mep-slider-panel",
       "sourceRoot": "libs/shared/user-interface/mep-slider-panel/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -6799,7 +6799,8 @@
             "main": "libs/shared/user-interface/mep-slider-panel/src/test.ts",
             "tsConfig": "libs/shared/user-interface/mep-slider-panel/tsconfig.spec.json",
             "karmaConfig": "libs/shared/user-interface/mep-slider-panel/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-user-interface-mep-slider-panel"]
         }
       },
       "schematics": {
