@@ -12,7 +12,7 @@ export class LicenseFacade {
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
   newCustomerSelection(customer: Customer) {
-    this.store.dispatch(LicenseActions.NewCustomerSelection({ payload: customer }));
+    this.store.dispatch(LicenseActions.NewCustomerSelection({ customer: customer }));
   }
   sameCustomerSelection() {
     this.store.dispatch(LicenseActions.SameCustomerSelection());

@@ -1,3 +1,4 @@
+import { WelcomeComponent } from './components/welcome/welcome.component';
 import {RedirectGuard} from "./services/redirect.guard";
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 import { NgModule } from '@angular/core';
@@ -16,6 +17,11 @@ const routes: Routes = [
     canActivate: [MepAuthenticateGuard],
     component: MepCustomerComponent,
     resolve: { CustomerResolverService },
+  },
+  {
+    path: 'welcome',
+    canActivate: [],
+    component: WelcomeComponent,
   },
 ];
 
