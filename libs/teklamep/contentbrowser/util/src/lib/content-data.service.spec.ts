@@ -113,7 +113,6 @@ describe('ContentDataService', () => {
     );
 
     const testGetFilteredList = await service.getManufacturerOrDisciplineFilteredList(['Manufacturer', 'Belimo']);
-    console.log(testGetFilteredList);
     expect(testGetFilteredList.length).toBeGreaterThan(0);
     expect(spy).toHaveBeenCalledTimes(1);
   });
