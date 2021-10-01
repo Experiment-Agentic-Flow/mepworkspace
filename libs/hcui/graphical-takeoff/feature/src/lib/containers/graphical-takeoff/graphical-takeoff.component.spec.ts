@@ -47,9 +47,9 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
-import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TakeoffAddItemComponentReadyEventArgs } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
