@@ -18,10 +18,10 @@ module.exports = function(config) {
       dir: join(__dirname, '../../../../testreports/shared-styles-feature/coverage'),
       thresholds: {
         global: {
-          statements: 98.7,
+          statements: 100,
           branches: 100,
-          functions: 96,
-          lines: 98.5
+          functions: 100,
+          lines: 100
         }
       }
     }

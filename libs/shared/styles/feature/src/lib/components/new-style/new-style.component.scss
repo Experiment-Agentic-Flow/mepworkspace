@@ -27,6 +27,10 @@
   padding: 0;
 }
 
+.label-font{
+  font-size: $font-size-regular;
+}
+
 .transparency-value {
   display: flex;
   align-items: center;
@@ -41,8 +45,4 @@ input::-webkit-inner-spin-button {
 
 input[type="number"] {
   -moz-appearance: textfield;
-}
-
-::ng-deep .dx-overlay-wrapper {
-  font-size: $font-size-regular;
 }
