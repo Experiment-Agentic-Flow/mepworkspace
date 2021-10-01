@@ -83,12 +83,11 @@ export class MenuEstimatesConfig {
 
     const estimatesLink$ = combineLatest([this.licenseFacade.featureProjects$, this.projectsFacade.selectedProjectId$]).pipe(
       map(([featureProjects, selectedProjectId]) => {
+        const estimatesMenu = this.menuDefinition.estimates();
         if(featureProjects) {
-          const estimatesMenu = this.menuDefinition.estimates();
           estimatesMenu.link += `/${selectedProjectId}`;
-          return [estimatesMenu];
         }
-        return [this.menuDefinition.estimates()];
+        return [estimatesMenu];
       })
     );
 
