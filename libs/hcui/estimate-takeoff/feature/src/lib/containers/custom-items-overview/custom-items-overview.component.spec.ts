@@ -33,7 +33,6 @@ describe('CustomItemsOverviewComponent', () => {
         isSwissRegion$: EMPTY,
         featureServerSideCalculations$: EMPTY,
         selectedDrawing$: EMPTY,
-        featureNewApplicationNavigation$: EMPTY,
         toggleManageWbsSlider: () => {},
       });
 
@@ -51,7 +50,7 @@ describe('CustomItemsOverviewComponent', () => {
           MockComponent(TakeoffAddItemComponent),
           MockComponent(CustomItemGridComponent),
           MockComponent(ManageWorkBreakdownsComponent),
-          MockComponent(ManageExtendedWbsComponent)
+          MockComponent(ManageExtendedWbsComponent),
         ],
         providers: [
           { provide: StateService, useFactory: () => stateServiceStub },
@@ -187,82 +186,39 @@ describe('CustomItemsOverviewComponent', () => {
       });
     });
 
-    describe('isNewApplicationNavigationEnabled$', () => {
-      describe('New navigation enabled', () => {
-        let fixture: ComponentFixture<CustomItemsOverviewComponent>;
+    describe('New navigation', () => {
+      let fixture: ComponentFixture<CustomItemsOverviewComponent>;
 
-        beforeEach(() => {
-          const stateService = TestBed.inject(StateService);
-          stateService.featureNewApplicationNavigation$ = of(true);
-
-          fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-          fixture.detectChanges();
-        });
-
-        it('should set panel height and top position for create custom item slider', () => {
-          const createCustomItemSlider = fixture.debugElement
-            .query(By.directive(TakeoffAddCustomItemComponent))
-            .injector.get(TakeoffAddCustomItemComponent);
-          expect(createCustomItemSlider.panelHeight).toEqual('calc(100% - 133px)');
-          expect(createCustomItemSlider.panelTopPosition).toEqual('85px');
-        });
-
-        it('should set panel height and top position for custom item takeoff slider', () => {
-          fixture.componentInstance.isTakeoffItemSliderOpened = true;
-          fixture.detectChanges();
-
-          const customItemTakeoffSlider = fixture.debugElement
-            .query(By.directive(TakeoffAddItemComponent))
-            .injector.get(TakeoffAddItemComponent);
-          expect(customItemTakeoffSlider.panelHeight).toEqual('calc(100% - 87px)');
-          expect(customItemTakeoffSlider.panelTopPosition).toEqual('39px');
-        });
-
-        it('should set panel height and top position for manage wbs slider', () => {
-          const manageWbsSlider = fixture.debugElement
-            .query(By.directive(ManageWorkBreakdownsComponent))
-            .injector.get(ManageWorkBreakdownsComponent);
-          expect(manageWbsSlider.panelHeight).toEqual('calc(100% - 133px)');
-          expect(manageWbsSlider.panelTopPosition).toEqual('85px');
-        });
+      beforeEach(() => {
+        fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+        fixture.detectChanges();
       });
-      describe('New navigation is not enabled', () => {
-        let fixture: ComponentFixture<CustomItemsOverviewComponent>;
 
-        beforeEach(() => {
-          const stateService = TestBed.inject(StateService);
-          stateService.featureNewApplicationNavigation$ = of(false);
+      it('should set panel height and top position for create custom item slider', () => {
+        const createCustomItemSlider = fixture.debugElement
+          .query(By.directive(TakeoffAddCustomItemComponent))
+          .injector.get(TakeoffAddCustomItemComponent);
+        expect(createCustomItemSlider.panelHeight).toEqual('calc(100% - 133px)');
+        expect(createCustomItemSlider.panelTopPosition).toEqual('85px');
+      });
 
-          fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-          fixture.detectChanges();
-        });
+      it('should set panel height and top position for custom item takeoff slider', () => {
+        fixture.componentInstance.isTakeoffItemSliderOpened = true;
+        fixture.detectChanges();
 
-        it('should set panel height and top position for create custom item slider', () => {
-          const createCustomItemSlider = fixture.debugElement
-            .query(By.directive(TakeoffAddCustomItemComponent))
-            .injector.get(TakeoffAddCustomItemComponent);
-          expect(createCustomItemSlider.panelHeight).toEqual('calc(100% - 143px)');
-          expect(createCustomItemSlider.panelTopPosition).toEqual('95px');
-        });
+        const customItemTakeoffSlider = fixture.debugElement
+          .query(By.directive(TakeoffAddItemComponent))
+          .injector.get(TakeoffAddItemComponent);
+        expect(customItemTakeoffSlider.panelHeight).toEqual('calc(100% - 87px)');
+        expect(customItemTakeoffSlider.panelTopPosition).toEqual('39px');
+      });
 
-        it('should set panel height and top position for custom item takeoff slider', () => {
-          fixture.componentInstance.isTakeoffItemSliderOpened = true;
-          fixture.detectChanges();
-
-          const customItemTakeoffSlider = fixture.debugElement
-            .query(By.directive(TakeoffAddItemComponent))
-            .injector.get(TakeoffAddItemComponent);
-          expect(customItemTakeoffSlider.panelHeight).toEqual('calc(100% - 143px)');
-          expect(customItemTakeoffSlider.panelTopPosition).toEqual('95px');
-        });
-
-        it('should set panel height and top position for manage wbs slider', () => {
-          const manageWbsSlider = fixture.debugElement
-            .query(By.directive(ManageWorkBreakdownsComponent))
-            .injector.get(ManageWorkBreakdownsComponent);
-          expect(manageWbsSlider.panelHeight).toEqual('calc(100% - 95px)');
-          expect(manageWbsSlider.panelTopPosition).toEqual('95px');
-        });
+      it('should set panel height and top position for manage wbs slider', () => {
+        const manageWbsSlider = fixture.debugElement
+          .query(By.directive(ManageWorkBreakdownsComponent))
+          .injector.get(ManageWorkBreakdownsComponent);
+        expect(manageWbsSlider.panelHeight).toEqual('calc(100% - 133px)');
+        expect(manageWbsSlider.panelTopPosition).toEqual('85px');
       });
     });
   });
