@@ -23,7 +23,6 @@ describe('TakeoffSearchComponent', () => {
   const stateServiceStub = MockService(StateService, {
     selectedEstimateId$: EMPTY,
     selectedDrawing$: EMPTY,
-    featureNewApplicationNavigation$: EMPTY,
     contentProviders$: EMPTY,
   });
 
@@ -102,8 +101,6 @@ describe('TakeoffSearchComponent', () => {
 
   describe('Add takeoff', () => {
     it('should set the top position of add takeoff item slider panel to adjust for the application top menu', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureNewApplicationNavigation$ = of(false);
 
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       fixture.componentInstance.showAddTakeoffPanel$.next(true);
@@ -117,8 +114,6 @@ describe('TakeoffSearchComponent', () => {
     });
 
     it('should open the panel when a search result is selected', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureNewApplicationNavigation$ = of(false);
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       const addItemSubject = new Subject();
       const searchOptions = <any>{
@@ -189,8 +184,6 @@ describe('TakeoffSearchComponent', () => {
     });
 
     it('should update the panel open status when the panel closes', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureNewApplicationNavigation$ = of(true);
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       fixture.componentInstance.showAddTakeoffPanel$.next(true);
       fixture.detectChanges();
