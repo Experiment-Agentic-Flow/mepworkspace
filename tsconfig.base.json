@@ -164,6 +164,9 @@
         "libs/shared/distributor-management/data-access/src/index.ts"
       ],
       "@hcworkspace/hcui/wbs/ui": ["libs/hcui/wbs/ui/src/index.ts"],
+      "@hcworkspace/shared/login-orchestration/data-access": [
+        "libs/shared/login-orchestration/data-access/src/index.ts"
+      ],
       "@hcworkspace/shared/user-interface/mep-slider-panel": [
         "libs/shared/user-interface/mep-slider-panel/src/index.ts"
       ]
