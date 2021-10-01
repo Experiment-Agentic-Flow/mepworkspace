@@ -149,7 +149,14 @@
   </div>
   <mep-create-workspace-popup></mep-create-workspace-popup>
 
-  <mep-drawing-view-toolbar></mep-drawing-view-toolbar>
+  <mep-drawing-view-toolbar
+    #canvasToolbar
+    [activeDrawing]="activeDrawing"   
+    [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
+    [disabled]="isNoDrawing"
+    (rotationChangedEvent)="onRotationChangedEvent($event)"
+    (toolSelected)="onToolSelected($event)"    
+  ></mep-drawing-view-toolbar>
 
   <mep-canvas
     id="canvas"
