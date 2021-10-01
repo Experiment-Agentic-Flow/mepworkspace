@@ -1,0 +1,16 @@
+<div class="side-bar">
+    <canvas-toolbar
+        [tools]="navigationTools"
+        [keybindings]="keybindings"
+        [activeCommand]="activeCommand"
+        location="side"
+        >
+    </canvas-toolbar>
+    <mep-drawing-rotation
+        iconStyle="trimble"
+        [activeDrawing]="activeDrawing"
+        (rotationChangedEvent)="onRotationChanged($event)"
+        [canRotate]="true"
+        stackVertical="true"
+    ></mep-drawing-rotation>
+</div>
