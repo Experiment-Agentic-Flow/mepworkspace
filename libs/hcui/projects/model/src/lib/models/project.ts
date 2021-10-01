@@ -41,7 +41,7 @@ export interface ProjectResponse {
   description?: string;
   license?: License;
   access?: 'FULL_ACCESS' | 'NO_ACCESS';
-  currentUserRole: string;
+  currentUserRole?: string;
 }
 
 export interface License {
