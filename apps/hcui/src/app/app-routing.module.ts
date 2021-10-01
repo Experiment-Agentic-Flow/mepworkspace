@@ -56,9 +56,10 @@ import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feat
 import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
 import { ProjectsComponent, ProjectsResolverService } from '@hcworkspace/hcui/projects/feature';
 import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
+import { EstimatesProjectGuard } from '@hcworkspace/hcui/estimates/feature';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/distributor-management/feature';
 import { TakeoffOptionsComponent } from '@hcworkspace/hcui/drawings/feature';
-import { EstimatesProjectGuard } from '@hcworkspace/hcui/estimates/feature'
+
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
