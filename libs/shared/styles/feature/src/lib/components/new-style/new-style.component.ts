@@ -1,5 +1,6 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
+import { LinePatternType, PointStyleType } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -14,20 +15,20 @@ export class NewStyleComponent implements OnInit {
   transparencyValue = 0;
 
   linePatterns = [
-    { label: this.transLoco.translate('stylesFeature.style.solid'), name: 'Solid' },
-    { label: this.transLoco.translate('stylesFeature.style.dashed'), name: 'Dashed' },
-    { label: this.transLoco.translate('stylesFeature.style.dotted'), name: 'Dotted' },
-    { label: this.transLoco.translate('stylesFeature.style.dashDot'), name: 'Dash Dot' }
+    { label: this.transLoco.translate('stylesFeature.style.solid'), name: LinePatternType.Solid },
+    { label: this.transLoco.translate('stylesFeature.style.dashed'), name: LinePatternType.Dashed },
+    { label: this.transLoco.translate('stylesFeature.style.dotted'), name: LinePatternType.Dotted },
+    { label: this.transLoco.translate('stylesFeature.style.dashDot'), name: LinePatternType.DashDot }
   ];
   pointStyles = [
-    { label: this.transLoco.translate('stylesFeature.style.circle'), name: 'Circle' },
-    { label: this.transLoco.translate('stylesFeature.style.circleOutline'), name: 'Circle Outline' },
-    { label: this.transLoco.translate('stylesFeature.style.cross'), name: 'Cross' },
-    { label: this.transLoco.translate('stylesFeature.style.diagonalCross'), name: 'Diagonal Cross' },
-    { label: this.transLoco.translate('stylesFeature.style.square'), name: 'Square' },
-    { label: this.transLoco.translate('stylesFeature.style.squareOutline'), name: 'Square Outline' },
-    { label: this.transLoco.translate('stylesFeature.style.triangle'), name: 'Triangle' },
-    { label: this.transLoco.translate('stylesFeature.style.triangleOutline'), name: 'Triangle Outline' }
+    { label: this.transLoco.translate('stylesFeature.style.circle'), name: PointStyleType.Circle },
+    { label: this.transLoco.translate('stylesFeature.style.circleOutline'), name: PointStyleType.CircleOutline },
+    { label: this.transLoco.translate('stylesFeature.style.cross'), name: PointStyleType.Cross },
+    { label: this.transLoco.translate('stylesFeature.style.diagonalCross'), name: PointStyleType.DiagonalCross },
+    { label: this.transLoco.translate('stylesFeature.style.square'), name: PointStyleType.Square },
+    { label: this.transLoco.translate('stylesFeature.style.squareOutline'), name: PointStyleType.SquareOutline },
+    { label: this.transLoco.translate('stylesFeature.style.triangle'), name: PointStyleType.Triangle },
+    { label: this.transLoco.translate('stylesFeature.style.triangleOutline'), name: PointStyleType.TriangleOutline }
   ];
 
   @Output() createStyleCanceled: EventEmitter<any> = new EventEmitter();

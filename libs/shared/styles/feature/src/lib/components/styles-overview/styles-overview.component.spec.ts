@@ -131,6 +131,26 @@ describe('StylesOverviewComponent', () => {
 
       expect(component.createStyle).toBeTruthy();
     });
+
+    it('should call createStyle when create button is clicked', () => {
+    
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const createSpy = spyOn(component, 'createStyle');
+
+      const args = <any>{ toolbarOptions: { items: [{ location: 'after', name: 'createAction' }] } };
+      component.onToolbarPreparing(args);
+      fixture.detectChanges();
+
+      const item = args.toolbarOptions.items.find((x) => x.template === 'createAction');
+      item.itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(createSpy).toHaveBeenCalled();
+    });
+
   });
 
   it('should call cancelStyleDialog() on style facade when onCreateStyleCanceled emits', () => {
