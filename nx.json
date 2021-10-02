@@ -468,7 +468,7 @@
       "tags": ["scope:shared", "type:data-access"]
     },
     "shared-user-interface-mep-slider-panel": {
-      "tags": ["scope:shared", "type:ui”"]
+      "tags": ["scope:shared", "type:ui"]
     }
   }
 }
