@@ -9,7 +9,7 @@ import { Observable } from 'rxjs';
 import { GraphicalTakeoffCustomItemsOverviewComponent } from '../../containers/custom-items-overview/graphical-takeoff-custom-items-overview.component';
 
 @Component({
-  selector: 'takeoff-bottom-panel',
+  selector: 'mep-takeoff-bottom-panel',
   templateUrl: './takeoff-bottom-panel.component.html',
   styleUrls: ['./takeoff-bottom-panel.component.scss'],
 })
