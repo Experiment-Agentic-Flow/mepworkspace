@@ -1,0 +1,10 @@
+<div
+  id="wbsDisplayTemplate"
+  *dxTemplate="let cell of 'wbsAuditTrailExtendedCellTemplate'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+>
+  <span *ngIf="cell.data[cell.column.dataField]">
+    {{ displayTagBasedOnCategory(cell)}}
+  </span> 
+</div>
