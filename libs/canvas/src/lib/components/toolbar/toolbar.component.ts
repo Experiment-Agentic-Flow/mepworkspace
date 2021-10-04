@@ -30,9 +30,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
       this.tools = this.filterTools(this.filter);
     }
 
-    if (this.stackVertical) {
-      this.orientationClass = '';
-    }
+    this.orientationClass = this.stackVertical ? 'btn-group-vertical' : 'btn-group';
 
     if (this.keybindings) {
       this.bindKeys(this.tools, this.keybindings);
