@@ -27,7 +27,6 @@ export class DrawingsStateService extends StateService {
   selectedPhysicalDrawingId$: Observable<string>;
   userId$: Observable<string>;
   featureNewApplicationNavigation$: Observable<boolean>;
-  featureNewEstimates$: Observable<boolean>;
   enableNewDrawingList$: Observable<boolean>;
 
   constructor(
@@ -51,7 +50,6 @@ export class DrawingsStateService extends StateService {
     this.featureScheduleItems$ = this.licenseFacade.featureScheduleItems$;
     this.featureServerlessConversion$ = licenseFacade.featureServerlessConversion$;
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
-    this.featureNewEstimates$ = this.licenseFacade.featureNewEstimates$;
     this.enableNewDrawingList$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingList || environmentFeatures.drawingList));
   }
 
@@ -68,8 +66,8 @@ export class DrawingsStateService extends StateService {
     return this.takeoffService.getAllTakeoffRecordsByDrawingId(id).pipe(map(takeoff => takeoff.auditList.length < 1));
   }
 
-  saveEstimate(estimate: Estimate, featureScheduleItems: boolean, isNewEstimatesFeatureEnabled: boolean) {
-    this.estimatesFacade.editEstimate(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled);
+  saveEstimate(estimate: Estimate, featureScheduleItems: boolean) {
+    this.estimatesFacade.editEstimate(estimate, featureScheduleItems);
   }
 
   loadEstimate(id: string) {
