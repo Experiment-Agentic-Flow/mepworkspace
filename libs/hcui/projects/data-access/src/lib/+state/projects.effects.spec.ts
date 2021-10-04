@@ -47,11 +47,20 @@ describe('ProjectsEffects', () => {
   });
 
   describe('loadProjects$', () => {
-    it('should fetch all projects for the user, filter the results to match user\'s company, and dispatch loadProjectsSuccess', () => {
+    const mockProject1 = { id: "proj1",name: "Project 1", license: { accounts: [ { accountId: 'abc42' } ] } };
+    const mockProject2 = { id: "proj2", name: "Project 2", license: { accounts: [ { accountId: 'abc43' } ] } };
+    const mockProject3 = { id: "proj3", name: "Project 3", license: { accounts: [ { accountId: 'abc42' } ] } };
+
+    it('should fetch all projects for the user and the users roles, filter the results to match user\'s company and map the user Roles into teh projects list and dispatch loadProjectsSuccess', () => {
       const service = TestBed.inject(ProjectsService);
-      const mockProject1 = { name: "Project 1", license: { accounts: [ { accountId: 'abc42' } ] } };
-      const mockProject2 = { name: "Project 2", license: { accounts: [ { accountId: 'abc43' } ] } };
-      service.getAllProjects = jasmine.createSpy('getAllProjects').and.returnValue(of([mockProject1, mockProject2]));
+     
+      const expectedResult = [
+        { id: "proj1",name: "Project 1", license: { accounts: [ { accountId: 'abc42' } ] }, currentUserRole: "ADMIN" },
+        { id: "proj3", name: "Project 3", license: { accounts: [ { accountId: 'abc42' } ] }, currentUserRole: "USER" }
+      ]
+      service.getAllProjects = jasmine.createSpy('getAllProjects').and.returnValue(of([mockProject1, mockProject2, mockProject3]));
+      service.getCurrentUserRoleForAllProjects = jasmine.createSpy('getCurrentUserRoleForAllProjects')
+      .and.returnValue(of([{id: "proj1",role: "ADMIN"}, {id: "proj2",role: "USER"}, {id: "proj3",role: "USER"}]));
       let result;
       effects.loadProjects$.subscribe(action => result = action);
 
@@ -60,13 +69,39 @@ describe('ProjectsEffects', () => {
 
       //Assert
       expect(service.getAllProjects).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.loadProjectsSuccess({projects: [mockProject1]}));
+      expect(service.getCurrentUserRoleForAllProjects).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.loadProjectsSuccess({projects: expectedResult}));
     });
 
-    it('should dispatch loadProjectsError action when error is thrown from service ', () => {
+    it('should set the currentUserRole to undefined if role is not found for the project', () => {
+      const service = TestBed.inject(ProjectsService);
+     
+      const expectedResult = [
+        { id: "proj1",name: "Project 1", license: { accounts: [ { accountId: 'abc42' } ] }, currentUserRole: "ADMIN" },
+        { id: "proj3", name: "Project 3", license: { accounts: [ { accountId: 'abc42' } ] }, currentUserRole: undefined }
+      ]
+      service.getAllProjects = jasmine.createSpy('getAllProjects').and.returnValue(of([mockProject1, mockProject2, mockProject3]));
+      service.getCurrentUserRoleForAllProjects = jasmine.createSpy('getCurrentUserRoleForAllProjects')
+      .and.returnValue(of([{id: "proj1",role: "ADMIN"}, {id: "proj2",role: "USER"}]));
+      let result;
+      effects.loadProjects$.subscribe(action => result = action);
+
+      //Act
+      actions$.next(ProjectsActions.loadProjects({accountId: 'abc42'}));
+
+      //Assert
+      expect(service.getAllProjects).toHaveBeenCalledTimes(1);
+      expect(service.getCurrentUserRoleForAllProjects).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.loadProjectsSuccess({projects: expectedResult}));
+    });
+
+    it('should dispatch loadProjectsError action when error is thrown from getAllProjects on the service ', () => {
       const service = TestBed.inject(ProjectsService);
       const projectsData = [{name: "Project 1" }];
       service.getAllProjects = jasmine.createSpy('getAllProjects').and.returnValue(throwError("error"));
+      service.getCurrentUserRoleForAllProjects = jasmine.createSpy('getCurrentUserRoleForAllProjects')
+      .and.returnValue(of([{id: "proj1",role: "ADMIN"}, {id: "proj2",role: "USER"}, {id: "proj3",role: "USER"}]));
+
       let result;
       effects.loadProjects$.subscribe(action => result = action);
 
@@ -75,6 +110,43 @@ describe('ProjectsEffects', () => {
 
       //Assert
       expect(service.getAllProjects).toHaveBeenCalledTimes(1);
+      expect(service.getCurrentUserRoleForAllProjects).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.loadProjectsFailure({ errorMessage: 'error' }));
+    });
+
+    it('should dispatch loadProjectsError action when error is thrown from getCurrentUserRoleForAllProjects on the service ', () => {
+      const service = TestBed.inject(ProjectsService);
+      const projectsData = [{name: "Project 1" }];
+      service.getAllProjects = jasmine.createSpy('getAllProjects').and.returnValue(of([mockProject1, mockProject2, mockProject3]));
+      service.getCurrentUserRoleForAllProjects = jasmine.createSpy('getCurrentUserRoleForAllProjects').and.returnValue(throwError("error"));
+      
+      let result;
+      effects.loadProjects$.subscribe(action => result = action);
+
+      //Act
+      actions$.next(ProjectsActions.loadProjects({accountId: 'abc42'}));
+
+      //Assert
+      expect(service.getAllProjects).toHaveBeenCalledTimes(1);
+      expect(service.getCurrentUserRoleForAllProjects).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.loadProjectsFailure({ errorMessage: 'error' }));
+    });
+
+    it('should dispatch loadProjectsError action when error is thrown from both service calls', () => {
+      const service = TestBed.inject(ProjectsService);
+      const projectsData = [{name: "Project 1" }];
+      service.getAllProjects = jasmine.createSpy('getAllProjects').and.returnValue(throwError("error"));
+      service.getCurrentUserRoleForAllProjects = jasmine.createSpy('getCurrentUserRoleForAllProjects').and.returnValue(throwError("error"));
+      
+      let result;
+      effects.loadProjects$.subscribe(action => result = action);
+
+      //Act
+      actions$.next(ProjectsActions.loadProjects({accountId: 'abc42'}));
+
+      //Assert
+      expect(service.getAllProjects).toHaveBeenCalledTimes(1);
+      expect(service.getCurrentUserRoleForAllProjects).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.loadProjectsFailure({ errorMessage: 'error' }));
     });
   });
