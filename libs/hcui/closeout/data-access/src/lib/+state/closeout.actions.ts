@@ -49,15 +49,21 @@ export enum CloseoutActionTypes {
   UpdateGeneralExpensePricingModel = '[Closeout] Update Final Pricing General Expense',
   UpdateSubContractorsPricingModel = '[Closeout] Update Final Pricing Subcontractors',
   LoadBreakdown = '[Closeout] Load Breakdown',
+  LoadBreakdownUsingLineItemData = '[Closeout] Load Breakdown Using Line Item Data',
   BreakdownLoaded = '[Closeout] Breakdown Loaded',
   BreakdownLoadError = '[Closeout] Breakdown Load Error',
   CreateBreakdownPayloadModel = '[Closeout] Save Breakdown',
+  CreateBreakdownPayloadModelUsingLineItemData = '[Closeout] Save Breakdown Using Line Item Data',
   CreateBreakdownPayloadModelSaved = '[Closeout] Breakdown Saved',
   CreateBreakdownPayloadModelSaveError = '[Closeout] Breakdown Save Error',
   UpdateGlobalFactorsModel = '[Closeout] Update Globla Factors Breakdown',
+  UpdateGlobalFactorsModelUsingLineItemData = '[Closeout] Update Global Factors Breakdown Using Line Item Data',
   UpdateSystemsBreakdownsModel = '[Closeout] Update Systems Breakdown',
+  UpdateSystemsBreakdownsModelUsingLineItemData = '[Closeout] Update Systems Breakdown Using Line Item Data',
   UpdateDrawingsBreakdownsModel = '[Closeout] Update Drawings Breakdown',
+  UpdateDrawingsBreakdownsModelUsingLineItemData = '[Closeout] Update Drawings Breakdown Using Line Item Data',
   UpdateWbsBreakdownsModel = '[Closeout] Update Wbs Breakdown',
+  UpdateWbsBreakdownsModelUsingLineItemData = '[Closeout] Update Wbs Breakdown Using Line Item Data',
   StartLabor = "[Closeout] StartLabor",
   LaborStarted = "[Closeout]  LaborStarted",
   LaborStartedError = "[Closeout] LaborStartedError",
@@ -371,6 +377,11 @@ export class LoadBreakdown implements Action {
   readonly type = CloseoutActionTypes.LoadBreakdown;
 }
 
+export class LoadBreakdownUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.LoadBreakdownUsingLineItemData;
+  constructor(public payload: BreakdownsPayload) {}
+}
+
 export class BreakdownLoaded implements Action {
   readonly type = CloseoutActionTypes.BreakdownLoaded;
   constructor(public payload: BreakdownPayloadModel) { }
@@ -384,6 +395,11 @@ export class BreakdownLoadError implements Action {
 export class CreateBreakdownPayloadModel implements Action {
   readonly type = CloseoutActionTypes.CreateBreakdownPayloadModel;
   constructor(public payload: BreakdownPayloadModel) { }
+}
+
+export class CreateBreakdownPayloadModelUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.CreateBreakdownPayloadModelUsingLineItemData;
+  constructor(public payload: BreakdownPayloadModel) {}
 }
 
 export class CreateBreakdownPayloadModelSaveError implements Action {
@@ -400,9 +416,20 @@ export class UpdateGlobalFactorsModel implements Action {
   readonly type = CloseoutActionTypes.UpdateGlobalFactorsModel;
   constructor(public payload: GlobalFactors[]) { }
 }
+
+export class UpdateGlobalFactorsModelUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.UpdateGlobalFactorsModelUsingLineItemData;
+  constructor(public payload: GlobalFactors[]) {}
+}
+
 export class UpdateSystemsBreakdownsModel implements Action {
   readonly type = CloseoutActionTypes.UpdateSystemsBreakdownsModel;
   constructor(public payload: Breakdown[]) { }
+}
+
+export class UpdateSystemsBreakdownsModelUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.UpdateSystemsBreakdownsModelUsingLineItemData;
+  constructor(public payload: Breakdown[]) {}
 }
 
 export class UpdateDrawingsBreakdownsModel implements Action {
@@ -410,9 +437,19 @@ export class UpdateDrawingsBreakdownsModel implements Action {
   constructor(public payload: Breakdown[]) { }
 }
 
+export class UpdateDrawingsBreakdownsModelUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.UpdateDrawingsBreakdownsModelUsingLineItemData;
+  constructor(public payload: Breakdown[]) {}
+}
+
 export class UpdateWbsBreakdownsModel implements Action {
   readonly type = CloseoutActionTypes.UpdateWbsBreakdownsModel;
   constructor(public payload: Breakdown[]) { }
+}
+
+export class UpdateWbsBreakdownsModelUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.UpdateWbsBreakdownsModelUsingLineItemData;
+  constructor(public payload: Breakdown[]) {}
 }
 //END BREAKDOWN
 
@@ -490,7 +527,7 @@ export type CloseoutAction =
   CreateGeneralExpensePayloadModelSaved |
 
   LoadSub |
-  UnloadSubcontractors | 
+  UnloadSubcontractors |
   SubLoaded |
   SubLoadError |
 
@@ -519,16 +556,22 @@ export type CloseoutAction =
 
 
   LoadBreakdown |
+  LoadBreakdownUsingLineItemData |
   BreakdownLoaded |
   BreakdownLoadError |
 
   CreateBreakdownPayloadModel |
+  CreateBreakdownPayloadModelUsingLineItemData |
   CreateBreakdownPayloadModelSaved |
   CreateBreakdownPayloadModelSaveError |
   UpdateGlobalFactorsModel |
+  UpdateGlobalFactorsModelUsingLineItemData |
   UpdateSystemsBreakdownsModel |
+  UpdateSystemsBreakdownsModelUsingLineItemData |
   UpdateDrawingsBreakdownsModel |
+  UpdateDrawingsBreakdownsModelUsingLineItemData |
   UpdateWbsBreakdownsModel |
+  UpdateWbsBreakdownsModelUsingLineItemData |
 
   ResetFinalPricing |
   FinalPricingTotalsUpdated|
@@ -610,16 +653,22 @@ export const fromCloseoutActions = {
 
 
   LoadBreakdown,
+  LoadBreakdownUsingLineItemData,
   BreakdownLoaded,
   BreakdownLoadError,
 
   CreateBreakdownPayloadModel,
+  CreateBreakdownPayloadModelUsingLineItemData,
   CreateBreakdownPayloadModelSaved,
   CreateBreakdownPayloadModelSaveError,
   UpdateGlobalFactorsModel,
+  UpdateGlobalFactorsModelUsingLineItemData,
   UpdateSystemsBreakdownsModel,
+  UpdateSystemsBreakdownsModelUsingLineItemData,
   UpdateDrawingsBreakdownsModel,
+  UpdateDrawingsBreakdownsModelUsingLineItemData,
   UpdateWbsBreakdownsModel,
+  UpdateWbsBreakdownsModelUsingLineItemData,
 
   FinalPricingTotalsUpdated,
 

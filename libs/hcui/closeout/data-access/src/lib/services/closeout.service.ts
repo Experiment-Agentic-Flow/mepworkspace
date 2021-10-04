@@ -13,7 +13,7 @@ import { CloseoutConfig } from '../config/closeoutConfig';
   providedIn: 'root'
 })
 export class CloseoutService {
-  
+
   constructor(@Inject(CloseoutConfig) private config: CloseoutConfig, private httpClient: HttpClient) { }
 
   duplicateCloseoutData(originalId: string, targetId: string) {
@@ -140,6 +140,17 @@ export class CloseoutService {
 
   saveBreakdown(labor: BreakdownPayloadModel): Observable<BreakdownPayloadModel> {
     return this.httpClient.post<BreakdownPayloadModel>(this.config.closeoutURI + '/breakdown', labor);
+  }
+
+  getBreakdownUsingLineItemData(estimateId: string, payload: BreakdownsPayload): Observable<BreakdownPayloadModel> {
+    return this.httpClient.post<BreakdownPayloadModel>(
+      this.config.closeoutURI + '/v2/breakdown/' + estimateId,
+      payload
+    );
+  }
+
+  saveBreakdownUsingLineItemData(payload: BreakdownPayloadModel): Observable<BreakdownPayloadModel> {
+    return this.httpClient.post<BreakdownPayloadModel>(this.config.closeoutURI + '/v2/breakdown/', payload);
   }
   //END BREAKDOWN
 }
