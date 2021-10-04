@@ -6,7 +6,7 @@ import { MockService } from 'ng-mocks';
 import { DistributorManagementEffects } from './distributor-management.effects';
 import * as DistributorManagementActions from './distributor-management.actions';
 import { DistributorManagementService } from '../distributor-management.service';
-import { Distributor } from '../models/distributor';
+import { Distributor } from '@hcworkspace/shared/distributor-management/model';
 
 describe('DistributorManagementEffects', () => {
   let actions$: ReplaySubject<any>;

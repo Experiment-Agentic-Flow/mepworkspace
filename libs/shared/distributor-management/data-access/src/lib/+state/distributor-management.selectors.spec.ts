@@ -1,5 +1,5 @@
-import { Distributor } from '../models/distributor';
 import { myDistributorsQuery } from './distributor-management.selectors';
+import { Distributor } from '@hcworkspace/shared/distributor-management/model';
 
 describe('DistributorManagement Selectors', () => {
   let storeState: any = null;

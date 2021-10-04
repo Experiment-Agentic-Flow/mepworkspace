@@ -1,7 +1,7 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { DistributorStatus } from '@hcworkspace/shared/distributor-management/data-access';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { DistributorStatusCellTemplateComponent } from './distributor-status-cell-template.component';
+import { DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
 
 describe('DistributorStatusCellTemplateComponent', () => {
   const translocoLocaleServiceStub = <any>{

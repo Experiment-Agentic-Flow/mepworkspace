@@ -9,11 +9,8 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import { DistributorsGridComponent } from './distributors-grid.component';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
 import { NoDistributorsComponent } from '../no-distributors/no-distributors.component';
-import {
-  Distributor,
-  DistributorManagementFacade,
-  DistributorStatus,
-} from '@hcworkspace/shared/distributor-management/data-access';
+import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-management/data-access';
+import { Distributor, DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/utils-common';
 

@@ -1,7 +1,7 @@
 import { createReducer, on, Action } from '@ngrx/store';
-import { Distributor } from '../models/distributor';
 
 import * as DistributorManagementActions from './distributor-management.actions';
+import { Distributor } from '@hcworkspace/shared/distributor-management/model';
 
 export const DISTRIBUTOR_MANAGEMENT_FEATURE_KEY = 'distributorManagement';
 

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { DistributorStatus } from '@hcworkspace/shared/distributor-management/data-access';
+import { DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
 
 @Component({
   template: `
