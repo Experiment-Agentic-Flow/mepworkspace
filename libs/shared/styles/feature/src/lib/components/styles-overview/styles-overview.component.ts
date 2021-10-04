@@ -17,7 +17,11 @@ export class StylesOverviewComponent implements OnInit {
   isStylesLoaded$: Observable<boolean>;
   isPopupVisible$: Observable<boolean>;
 
-  constructor(private stylesFacade: StylesFacade, private stylesGridConfig: StylesOverviewGridConfig, private translocoService: TranslocoService) {
+  constructor(
+    private stylesFacade: StylesFacade,
+    private stylesGridConfig: StylesOverviewGridConfig,
+    private translocoService: TranslocoService
+  ) {
     this.configureGridOptions();
   }
 
@@ -37,12 +41,18 @@ export class StylesOverviewComponent implements OnInit {
     this.gridOptions.sorting.mode = 'single';
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.hoverStateEnabled = true;
-
+    this.gridOptions.searchPanel = {
+      visible: true,
+      width: 240,
+      placeholder: this.translocoService.translate('stylesFeature.stylesList.search'),
+    };
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
   }
 
   onToolbarPreparing(e) {
     const { items } = e.toolbarOptions;
+    const index = items.findIndex(item => item.name === 'searchPanel');
+    items[index].location = 'before';
 
     items.unshift(
       {

@@ -7,7 +7,8 @@
     "lineColor": "Couleur du trait",
     "linePattern": "Motif de trait",
     "highlighterColor": "Couleur du surligneur",
-    "highlighterWidth": "Largeur du surligneur"
+    "highlighterWidth": "Largeur du surligneur",
+    "search": "Rechercher"
   },
   "style": {
     "createStyle": "Créer un style",

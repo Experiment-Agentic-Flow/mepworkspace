@@ -7,7 +7,8 @@
     "lineColor": "Linienfarbe",
     "linePattern": "Linienmuster",
     "highlighterColor": "Textmarker-Farbe",
-    "highlighterWidth": "Textmarker-Breite"
+    "highlighterWidth": "Textmarker-Breite",
+    "search": "Suchen"
   },
   "style": {
     "createStyle": "Stil erstellen",

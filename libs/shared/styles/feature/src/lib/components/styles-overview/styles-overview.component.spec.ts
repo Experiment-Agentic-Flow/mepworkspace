@@ -3,23 +3,23 @@ import { of } from 'rxjs/internal/observable/of';
 import { StylesOverviewComponent } from './styles-overview.component';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { By } from '@angular/platform-browser';
-import { MockComponent } from 'ng-mocks';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent } from 'ng-mocks';
 
 describe('StylesOverviewComponent', () => {
   let component: StylesOverviewComponent;
   let fixture: ComponentFixture<StylesOverviewComponent>;
-  const stylessFacadetub = {
+  
+  const stylesFacadeStub = {
     loadStyles: () => { },
     styles$: of(),
     isStylesLoaded$: of(),
     isPopupVisible$: of(),
     openCreateStyleDialog() { },
     cancelStyleDialog() { }
-
   };
 
   const stylesGridConfigMock = {
@@ -49,9 +49,9 @@ describe('StylesOverviewComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [StylesOverviewComponent, MockComponent(MEPGridComponent)],
       providers: [
-        { provide: StylesFacade, useFactory: () => stylessFacadetub },
+        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
+        { provide: StylesOverviewGridConfig, useFactory: () => stylesGridConfigMock },
         { provide: TranslocoService },
-        { provide: StylesOverviewGridConfig, useFactory: () => stylesGridConfigMock }
       ]
     })
       .compileComponents();
@@ -109,38 +109,36 @@ describe('StylesOverviewComponent', () => {
   });
   
   describe('onToolbarPreparing', () => {
-    it('should call createStyle() on style facade', () => {
+    it('should add the search panel to the beginning of the toolbar', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
+
       component.gridOptions.dataSource = new DataSource({
         store: {
           type: 'array',
           key: 'id',
-          data: [{ "id": 132556, "name": "Test", "pointStyle": "", "strokeWidth": 25, "highlighterWidth": 8, "linePattern": "Solid", "pointSize": 15, "lineColor": "", "highlighterColor": "" }],
+          data: [{ "id": 132556, "name": "CUSTOM RANK", "pointStyle": "", "strokeWidth": 25, "highlighterWidth": 8, "linePattern": "Solid", "pointSize": 15, "lineColor": "", "highlighterColor": "" }],
         },
       });
       fixture.detectChanges();
 
-      const args = { toolbarOptions: { items: [{ location: 'after', name: 'createAction' }] } };
+      const args = { toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }] } };
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
       mepGrid.gridOptions.onToolbarPreparing(args);
-
-      component.createStyle();
       fixture.detectChanges();
-
-      expect(component.createStyle).toBeTruthy();
+      expect(args.toolbarOptions.items[1]).toEqual({ location: 'before', name: 'searchPanel' });
     });
 
     it('should call createStyle when create button is clicked', () => {
-    
+
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
       const createSpy = spyOn(component, 'createStyle');
 
-      const args = <any>{ toolbarOptions: { items: [{ location: 'after', name: 'createAction' }] } };
+      const args = <any>{ toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }, { location: 'after', name: 'createAction' }] } };
       component.onToolbarPreparing(args);
       fixture.detectChanges();
 
@@ -150,7 +148,6 @@ describe('StylesOverviewComponent', () => {
 
       expect(createSpy).toHaveBeenCalled();
     });
-
   });
 
   it('should call cancelStyleDialog() on style facade when onCreateStyleCanceled emits', () => {
