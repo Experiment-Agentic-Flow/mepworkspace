@@ -174,3 +174,7 @@ mep-takeoff-ticksheet {
   float: right;
   width: calc(100% - 450px);
 }
+
+.drawings-expanded-panel-navigation ::ng-deep #canvasContainer > div {
+  position: unset !important;
+}
