@@ -15,7 +15,7 @@ describe('SummaryGridColumnDefinition', () => {
     const stateServiceStub = {
       currencySymbol$: EMPTY,
       isFeatureProWbsEnabled$: of(),
-      estimateWbsReferenceTrees$: of(),
+      estimateWbsTrees$: of(),
     };
 
     TestBed.configureTestingModule({
@@ -332,7 +332,7 @@ describe('SummaryGridColumnDefinition', () => {
   });
 
   describe('workBreakdown columns when isFeatureProWbsEnabled', () => {
-    it('workBreakdownExtendedColumns should contain workBreakdown columns based on estimateWbsReferenceTrees$', () => {
+    it('workBreakdownExtendedColumns should contain workBreakdown columns based on estimateWbsTrees$', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isFeatureProWbsEnabled$ = of(true);
       const wbsTreeList: WorkBreakdownTree[] = [
@@ -354,7 +354,7 @@ describe('SummaryGridColumnDefinition', () => {
       .withArgs('workBreakdownStructure.treeNames.WorkBreakdown3').and.returnValue('Phase')
       .withArgs('workBreakdownStructure.treeNames.WorkBreakdown4').and.returnValue('Area');
 
-      stateService.estimateWbsReferenceTrees$ = of(wbsTreeList);
+      stateService.estimateWbsTrees$ = of(wbsTreeList);
 
       const definitions = TestBed.inject(SummaryGridColumnDefinition);
 
@@ -368,10 +368,10 @@ describe('SummaryGridColumnDefinition', () => {
       expect(definitions.workBreakdownExtendedColumns[2].caption).toEqual('Area');
     });
 
-    it('workBreakdownExtendedColumns should be empty when estimateWbsReferenceTrees$ is empty', () => {
+    it('workBreakdownExtendedColumns should be empty when estimateWbsTrees$ is empty', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isFeatureProWbsEnabled$ = of(true);
-      stateService.estimateWbsReferenceTrees$ = of([]);
+      stateService.estimateWbsTrees$ = of([]);
 
       const definitions = TestBed.inject(SummaryGridColumnDefinition);
 
@@ -388,7 +388,7 @@ describe('SummaryGridColumnDefinition', () => {
           name: 'Work Breakdown',
         },
       ];
-      stateService.estimateWbsReferenceTrees$ = of(wbsTreeList);
+      stateService.estimateWbsTrees$ = of(wbsTreeList);
 
       const definitions = TestBed.inject(SummaryGridColumnDefinition);
 
