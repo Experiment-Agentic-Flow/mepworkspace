@@ -11,17 +11,32 @@ describe('Distributor management transloco scope', () => {
       const result = await scopeLoader['en-US']();
       expect(result).toEqual(
         jasmine.objectContaining({
+          myDistributors: 'My Distributors',
+          addDistributor: 'Add Distributor',
           distributorsGrid: {
+            deleteDistributorSuccess: 'Successfully removed distributor',
+            deleteDistributorFailure: 'Failed to remove distributor',
+            deleteTooltip: 'Remove Distributor',
+            disableDeleteTooltip: 'Select a distributor to remove',
+            disableDeleteTooltipOnSubmittedStatus: 'Submitted distributors cannot be removed',
             distributorId: 'Distributor ID',
             distributorName: 'Distributor Name',
             distributorAddress: 'Distributor Address',
             statusChangeDate: 'Status Change Date',
             status: 'Status',
           },
-          "noDistributorConnections": {
-            "title": "Let's get started!",
-            "message": "Click \"Add Distributor\" to find & add distributors."
-          }
+          addDistributors: {
+            searchCriteria: 'Search Criteria',
+          },
+          noDistributorConnections: {
+            title: "Let's get started!",
+            message: 'Click "Add Distributor" to find & add distributors.',
+          },
+          status: {
+            submitted: 'Submitted',
+            approved: 'Approved',
+            rejected: 'Rejected',
+          },
         })
       );
     });
@@ -30,17 +45,32 @@ describe('Distributor management transloco scope', () => {
       const result = await scopeLoader['en-GB']();
       expect(result).toEqual(
         jasmine.objectContaining({
+          myDistributors: 'My Distributors',
+          addDistributor: 'Add Distributor',
           distributorsGrid: {
+            deleteDistributorSuccess: 'Successfully removed distributor',
+            deleteDistributorFailure: 'Failed to remove distributor',
+            deleteTooltip: 'Remove Distributor',
+            disableDeleteTooltip: 'Select a distributor to remove',
+            disableDeleteTooltipOnSubmittedStatus: 'Submitted distributors cannot be removed',
             distributorId: 'Distributor ID',
             distributorName: 'Distributor Name',
             distributorAddress: 'Distributor Address',
             statusChangeDate: 'Status Change Date',
             status: 'Status',
           },
-          "noDistributorConnections": {
-            "title": "Let's get started!",
-            "message": "Click \"Add Distributor\" to find & add distributors."
-          }
+          addDistributors: {
+            searchCriteria: 'Search Criteria',
+          },
+          noDistributorConnections: {
+            title: "Let's get started!",
+            message: 'Click "Add Distributor" to find & add distributors.',
+          },
+          status: {
+            submitted: 'Submitted',
+            approved: 'Approved',
+            rejected: 'Rejected',
+          },
         })
       );
     });
@@ -49,17 +79,32 @@ describe('Distributor management transloco scope', () => {
       const result = await scopeLoader['de']();
       expect(result).toEqual(
         jasmine.objectContaining({
+          myDistributors: 'Meine Lieferanten',
+          addDistributor: 'Lieferant hinzufügen',
           distributorsGrid: {
+            deleteDistributorSuccess: 'Lieferant wurde erfolgreich entfernt',
+            deleteDistributorFailure: 'Fehler beim Entfernen des Lieferanten',
+            deleteTooltip: 'Lieferanten entfernen',
+            disableDeleteTooltip: 'Wählen Sie einen Lieferanten, der entfernt werden soll',
+            disableDeleteTooltipOnSubmittedStatus: 'Eingereichte Lieferanten können nicht entfernt werden',
             distributorId: 'Lieferant-ID',
             distributorName: 'Name des Lieferanten',
             distributorAddress: 'Adresse des Lieferanten',
             statusChangeDate: 'Datum der Statusänderung',
             status: 'Status',
           },
-          "noDistributorConnections": {
-            "title": "Los geht‘s!",
-            "message": "Klicken Sie auf „Lieferant hinzufügen“, um Lieferanten zu suchen und hinzuzufügen."
-          }
+          addDistributors: {
+            searchCriteria: 'Suchkriterien',
+          },
+          noDistributorConnections: {
+            title: 'Los geht‘s!',
+            message: 'Klicken Sie auf „Lieferant hinzufügen“, um Lieferanten zu suchen und hinzuzufügen.',
+          },
+          status: {
+            submitted: 'Anstehend',
+            approved: 'Angenommen',
+            rejected: 'Abgelehnt',
+          },
         })
       );
     });
@@ -68,31 +113,45 @@ describe('Distributor management transloco scope', () => {
       const result = await scopeLoader['fr']();
       expect(result).toEqual(
         jasmine.objectContaining({
+          myDistributors: 'Mes distributeurs',
+          addDistributor: 'Ajouter un distributeur',
           distributorsGrid: {
+            deleteDistributorSuccess: 'Le distributeur a bien été supprimé',
+            deleteDistributorFailure: 'Impossible de supprimer le distributeur',
+            deleteTooltip: 'Supprimer le distributeur',
+            disableDeleteTooltip: 'Sélectionner un distributeur à supprimer',
+            disableDeleteTooltipOnSubmittedStatus: 'Impossible de supprimer les distributeurs soumis',
             distributorId: 'ID du distributeur',
             distributorName: 'Nom du distributeur',
             distributorAddress: 'Adresse du distributeur',
             statusChangeDate: 'Date de changement du statut',
             status: 'Statut',
           },
-          "noDistributorConnections": {
-            "title": "C'est parti!",
-            "message": "Cliquez sur «Ajouter un distributeur» pour rechercher et ajouter des distributeurs."
-          }
+          addDistributors: {
+            searchCriteria: 'Critère de recherche',
+          },
+          noDistributorConnections: {
+            title: "C'est parti!",
+            message: 'Cliquez sur «Ajouter un distributeur» pour rechercher et ajouter des distributeurs.',
+          },
+          status: {
+            submitted: 'En attente',
+            approved: 'Approuvé',
+            rejected: 'Rejetée',
+          },
         })
       );
     });
   });
 
-  
   describe('Translation override', () => {
     it('should override value when US translation called', async () => {
       SharedDistributorManagementFeatureModule.overrideTranslations({
         'en-US': {
           distributorsGrid: {
-            status: 'sts'
-          }
-        }
+            status: 'sts',
+          },
+        },
       });
       const result = await scopeLoader['en-US']();
       expect(result.distributorsGrid.status).toEqual('sts');
@@ -102,12 +161,12 @@ describe('Distributor management transloco scope', () => {
       SharedDistributorManagementFeatureModule.overrideTranslations({
         'en-US': {
           distributorsGrid: {
-            status: 'sts'
-          }
-        }
+            status: 'sts',
+          },
+        },
       });
       const result = await scopeLoader['en-GB']();
       expect(result.distributorsGrid.status).not.toEqual('sts');
     });
-  })
+  });
 });
