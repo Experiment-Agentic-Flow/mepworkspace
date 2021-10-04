@@ -319,6 +319,29 @@ describe('TakeoffDuplicateItemComponent', () => {
 
       expect(duplicateAuditTrailForm.classList.contains('form-disabled')).toBeTruthy();
     });
+
+    it('should hide the loader when failed to fetch details', () => {
+      component.duplicateItem = <EstimateLineItem>{
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1',
+        priceTotal: 4,
+        unitPrice: 4,
+        labor: 2,
+        laborTotal: 2,
+        quantity: 5,
+        isAssembly: true,
+      };
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const errorMessage = { message: 'Server error' };
+      estimateItemService.getAssemblyContents = jasmine
+        .createSpy('getAssemblyContents')
+        .and.returnValue(throwError(errorMessage));
+
+      component.itemChange$.next(component.duplicateItem);
+      fixture.detectChanges();
+
+      expect(component.showBusy).toBeFalsy();
+    });
   });
 
   describe('Assembly price labor calulation', () => {
