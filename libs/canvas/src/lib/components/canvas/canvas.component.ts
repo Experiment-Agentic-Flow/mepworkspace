@@ -119,6 +119,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   ngOnDestroy() {
     this.isAlive = false;
+    this.MEPCanvas.teardown();
   }
 
   onCanvasResize(event: any) {
