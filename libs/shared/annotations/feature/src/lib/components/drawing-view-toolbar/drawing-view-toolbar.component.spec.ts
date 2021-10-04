@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ToolsService } from '@hcworkspace/canvas';
 import { MockService } from 'ng-mocks';
 
@@ -59,6 +60,28 @@ describe('DrawingViewToolbarComponent', () => {
       
       expect(emitSpy).toHaveBeenCalledWith("test");
     });
+  });
+
+  describe('disabled', () => {
+    it('should include the class toolbar-disabled if disabled is true', ()=>{
+      component.disabled = true;
+
+      fixture.detectChanges();
+
+      const sideBarDiv = fixture.debugElement.query(By.css(".side-bar"))
+      
+      expect(sideBarDiv.classes["toolbar-disabled"]).toEqual(true);
+    })
+
+    it('should not include the class vertical if stackVertical is false', ()=>{
+      component.disabled = false;
+
+      fixture.detectChanges();
+
+      const sideBarDiv = fixture.debugElement.query(By.css(".side-bar"))
+      
+      expect(sideBarDiv.classes["toolbar-disabled"]).toBeUndefined();
+    })
   });
 
 });
