@@ -11,11 +11,11 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
-import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
 import { ProjectModel, ProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { StateService } from '../../application-services/state.service';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
-import { filter, takeUntil } from 'rxjs/operators';
+import { filter, take, takeUntil } from 'rxjs/operators';
 import { Router } from '@angular/router';
 
 @Component({
@@ -33,6 +33,7 @@ export class ProjectsComponent implements OnInit {
   isDataLoaded = false;
   isNewEstimatesFeatureEnabled = false;
   isNewProject: boolean;
+  isTrialUser$: Observable<boolean>;
   selectedProject: ProjectModel;
   toolbarItems = [];
   toolbarItemDisabled$ = new BehaviorSubject(true);
@@ -40,6 +41,9 @@ export class ProjectsComponent implements OnInit {
   currentUserId: string;
   initialLoadDone = false;
   hideEstimatesWithoutAProjectLink$ = new BehaviorSubject(false);
+  deleteTooltipText$ = new BehaviorSubject("");
+  editTooltipText$ = new BehaviorSubject("");
+
 
   constructor(
     private translocoService: TranslocoService,
@@ -49,6 +53,7 @@ export class ProjectsComponent implements OnInit {
     private router: Router,
     private confirmationDialog: ConfirmationDialog
   ) {
+    this.isTrialUser$ = stateService.isTrialUser$;
 
     this.stateService.userId$.pipe(takeUntil(this.unsubscribe)).subscribe(userId => {
       this.currentUserId = userId;
@@ -148,6 +153,7 @@ export class ProjectsComponent implements OnInit {
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteProject(this.selectedProject);
         },
+        tooltipText$: this.deleteTooltipText$
       },
       {
         ...defaultEditToolbarItem,
@@ -155,11 +161,14 @@ export class ProjectsComponent implements OnInit {
         itemClicked: (e) => {
           this.editProject();
         },
+        tooltipText$: this.editTooltipText$
       },
       {
         ...defaultCreateToolbarItem,
         text: this.getCreateText(),
         id: 'createButton',
+        disableItem$: this.isTrialUser$,
+        tooltipText: this.getCreateTooltip(),
         itemClicked: (e) => {
           this.createProject();
         },
@@ -229,6 +238,16 @@ export class ProjectsComponent implements OnInit {
     return this.translocoService.translate('projects.createProject');
   }
 
+  getCreateTooltip(): string {
+    let tooltipText: string;
+    this.isTrialUser$.pipe(take(1)).subscribe(data => {
+      if(data){
+        tooltipText = this.translocoService.translate('projects.createDisabledTooltip');
+      }
+    });
+    return tooltipText;
+  }
+
   onCloseManageProjectPopup() {
     this.isManageProjectPopUpVisible = false;
     this.projectsFacade.clearSelectedProjectUsers();
@@ -259,7 +278,18 @@ export class ProjectsComponent implements OnInit {
   onProjectSelected(project: ProjectModel[]) {
     if (project?.length > 0) {
       this.selectedProject = project[0];
-      this.toolbarItemDisabled$.next(false);
+
+      if (this.selectedProject.currentUserRole === "ADMIN"){
+        this.toolbarItemDisabled$.next(false);
+        this.deleteTooltipText$.next("");
+        this.editTooltipText$.next("");
+      }
+      else{
+        this.toolbarItemDisabled$.next(true);
+        this.deleteTooltipText$.next(this.translocoService.translate('projects.dontHavePermissionToDeleteTheProject'));
+        this.editTooltipText$.next(this.translocoService.translate('projects.dontHavePermissionToEditTheProject'));
+      }
+      
     }
   }
 
