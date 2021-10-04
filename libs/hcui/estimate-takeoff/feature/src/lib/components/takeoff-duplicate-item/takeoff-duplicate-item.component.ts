@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
@@ -7,7 +7,7 @@ import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
-import { Observable, of, ReplaySubject, Subject } from 'rxjs';
+import { Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { catchError, distinctUntilChanged, map, switchMap, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -16,7 +16,7 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './takeoff-duplicate-item.component.html',
   styleUrls: ['./takeoff-duplicate-item.component.scss'],
 })
-export class TakeoffDuplicateItemComponent implements OnInit {
+export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestroy {
   @Input() isOpen = false;
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Input() duplicateItem: EstimateLineItem;
@@ -67,9 +67,7 @@ export class TakeoffDuplicateItemComponent implements OnInit {
       .pipe(
         tap((item) => (this.showBusy = item.isAssembly && !item.children)),
         switchMap((item) => (item.isAssembly && !item.children ? this.loadAssemblyContents(item) : of(item))),
-        switchMap((item: EstimateLineItem) =>
-          item.isAssembly && item.children ? this.calculateAssemblyTotals(item) : of(item)
-        ),
+        switchMap((item: EstimateLineItem) => (item.isAssembly ? this.calculateAssemblyTotals(item) : of(item))),
         map((item) => this.mapItemPriceLabor(item)),
         tap(() => (this.showBusy = false)),
         takeUntil(this.unsubscribe$)
@@ -111,12 +109,14 @@ export class TakeoffDuplicateItemComponent implements OnInit {
         assembly.children = components;
         return assembly;
       }),
-      catchError(() => {
+      catchError((error) => {
         this.toastService.error(
           this.translocoService.translate('estimateTakeoff.duplicateItem.assemblyDetailsRetrievalError')
         );
         this.isFormDisabled = true;
-        return of(assembly);
+        this.showBusy = false;
+        this.cd.markForCheck();
+        return throwError(error);
       })
     );
   }
