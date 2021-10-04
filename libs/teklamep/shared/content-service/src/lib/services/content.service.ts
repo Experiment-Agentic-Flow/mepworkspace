@@ -197,8 +197,8 @@ export class ContentService implements IContentService {
    * @param fileIds Id of the file
    */
   getFiles(fileIds: string[]): Observable<any> {
-    const filesurl = this.getFilesUrl(fileIds);
-    return this.httpClient.get(filesurl);
+    const filesUrl = this.getFilesUrl(fileIds);
+    return this.httpClient.get(filesUrl);
   }
 
   /**
