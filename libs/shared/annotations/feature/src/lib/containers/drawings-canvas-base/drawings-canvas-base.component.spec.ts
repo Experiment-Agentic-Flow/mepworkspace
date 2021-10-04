@@ -630,6 +630,17 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component.isScaleSet).toBe(false);
     });
+
+    it('should set isScaleSet to false if scaleId equals not set', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedDrawing$ = of(<any>{scaleId: "Not Set"});
+
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isScaleSet).toBe(false);
+    });
   });
 
   describe('canvas toolbar', () => {
