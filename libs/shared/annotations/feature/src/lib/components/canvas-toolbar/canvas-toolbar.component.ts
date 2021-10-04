@@ -30,8 +30,8 @@ export class CanvasToolbarComponent implements OnInit {
   @Input() canRotate;
   @Input() set selectedScale(scale: any) {
     //When drawing is changed the previousScaleId will be null so we will use the current scale as previousScale
-    this.previousScaleId = this._selectedScaleId === '' ? scale?.id : this._selectedScaleId;
-    this.previousScale = this.availableScales.find(x => x.id === this.previousScaleId);
+    // this.previousScaleId = this._selectedScaleId === '' ? scale?.id : this._selectedScaleId;
+    // this.previousScale = this.availableScales.find(x => x.id === this.previousScaleId);
     this._selectedScaleId = scale?.id || '';
   }
   @Input() disabled = false;
@@ -42,8 +42,8 @@ export class CanvasToolbarComponent implements OnInit {
   @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
 
   @ViewChild('scaleSelector', { static: false }) scaleSelector;
-  previousScaleId = "";
-  previousScale: Scale;
+  // previousScaleId = "";
+  // previousScale: Scale;
 
   navigationTools: CanvasCommand[];
   workspaceTools: CanvasCommand[];
@@ -68,7 +68,7 @@ export class CanvasToolbarComponent implements OnInit {
   onScaleChanged($event) {
     this.scaleChanged.emit({
       newScale: $event,
-      previousScale: this.previousScale
+      previousScale: this.activeDrawing.scale
     });
   }
 
@@ -83,10 +83,10 @@ export class CanvasToolbarComponent implements OnInit {
     }
   }
 
-  resetPreviousScale(){
-    this.previousScale = null;
-    this.previousScaleId = "";
-  }
+  // resetPreviousScale(){
+  //   this.previousScale = null;
+  //   this.previousScaleId = "";
+  // }
 
   public ngOnInit(): void {
     //setTimeout to circumvent the ExpressionChangedAfterItWasCheckedError
