@@ -6,7 +6,6 @@ import { httpStreamMocker } from './http-stream-mocker';
 import { EstimatesConfig } from '../config/estimatesConfig';
 import { Currency } from '@hcworkspace/utils-common';
 import { draft, Estimate } from '../models/estimate';
-import { DuplicateEstimateViewModel } from './../models/estimate';
 import { DiscriminatorIndustry, DrawingView } from '@hcworkspace/data-models/estimate-models';
 
 describe('EstimateService', () => {
@@ -186,46 +185,6 @@ describe('EstimateService', () => {
         );
       }
     ));
-  });
-
-  describe('duplicateEstimate()', () => {
-    it('should call duplicateEstimate() and httpClient post with correct URL.', () => {
-      const service: EstimateService = TestBed.inject(EstimateService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const est = new DuplicateEstimateViewModel('id1', 'estimator1', 'en');
-
-      config.estimateURI = 'http://service/estimates/estimate';
-
-      const result = service.duplicateEstimate(est);
-      expect(result).toBeTruthy();
-
-      result.subscribe();
-
-      const testRequest = httpTestingController.expectOne(config.estimateURI + '/duplicate', null);
-      expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(config.estimateURI + '/duplicate', null);
-    });
-
-    it('should return an observable that emits the result.', () => {
-      const service: EstimateService = TestBed.inject(EstimateService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const duplicatedEstimate = new DuplicateEstimateViewModel('id1', 'estimator1', 'en');
-
-      config.estimateURI = 'http://service/estimates/estimate';
-
-      let estimate: Estimate;
-
-      service.duplicateEstimate(duplicatedEstimate).subscribe((result) => (estimate = result));
-
-      const testRequest = httpTestingController.expectOne(config.estimateURI + '/duplicate', null);
-
-      const expected = <any>{ estimate: duplicatedEstimate };
-
-      testRequest.flush(expected);
-      expect(estimate).toEqual(expected);
-    });
   });
 
   describe('getThumbNails()', () => {

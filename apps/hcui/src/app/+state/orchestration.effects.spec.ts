@@ -10,7 +10,6 @@ import {
   EstimateCreated,
   LoadEstimate,
   ApiErrorEstimates,
-  EstimateDuplicated,
   LaborUnitsChanged,
   ChangeLaborSavingStatus,
   RevertEditedEstimateLaborUnits,
@@ -75,7 +74,6 @@ describe('Orchestration effects', () => {
         return EMPTY;
       },
       featureScheduleItems$: of(false),
-      featureNewEstimates$: of(false),
       license$: EMPTY,
       loaded$: EMPTY,
       featureDrawingList$: of(false)
@@ -164,49 +162,6 @@ describe('Orchestration effects', () => {
       actions$ = hot('--a', { a: estimateSelected });
 
       const subject = TestBed.inject(OrchestrationEffects);
-      subject.navigateToEstimateSetup$.subscribe();
-      getTestScheduler().flush();
-
-      expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: false } });
-    });
-
-    it('should redirect to estimate-setup/drawings when the EstimateDuplicated action is dispatched and the scheduleitems feature flag is true', () => {
-      const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureScheduleItems$ = of(true);
-
-      const model = new EstimateViewModel('test');
-      const duplicateModel = new DuplicateEstimateViewModel('test', 'user', 'en');
-
-      const estimateDuplicated: EstimateDuplicated = new EstimateDuplicated(duplicateModel, model);
-      actions$ = hot('--a', { a: estimateDuplicated });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      subject.navigateToEstimateSetup$.subscribe();
-      getTestScheduler().flush();
-
-      expect(router.navigate).toHaveBeenCalledWith(['estimate-setup/drawings'], { state: { waitForResolver: false } });
-    });
-
-    it('should redirect to drawings when the EstimateDuplicated action is dispatched and the scheduleitems feature flag is false', () => {
-      const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureScheduleItems$ = of(false);
-
-      const model = new EstimateViewModel('test');
-
-      const duplicateModel = new DuplicateEstimateViewModel('test', 'user', 'en');
-
-      const estimateDuplicated: EstimateDuplicated = new EstimateDuplicated(duplicateModel, model);
-      actions$ = hot('--a', { a: estimateDuplicated });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
       subject.navigateToEstimateSetup$.subscribe();
       getTestScheduler().flush();
 
@@ -583,7 +538,6 @@ describe('Orchestration effects', () => {
         hot('(ab)', {
           a: new RevertEditedEstimateLaborUnits(
             <any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor },
-            false,
             false
           ),
           b: new ChangeLaborSavingStatus(false),
@@ -642,7 +596,6 @@ describe('Orchestration effects', () => {
         hot('(ab)', {
           a: new RevertEditedEstimateLaborUnits(
             <any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor },
-            false,
             false
           ),
           b: new ChangeLaborSavingStatus(false),
@@ -677,7 +630,6 @@ describe('Orchestration effects', () => {
         hot('(ab)', {
           a: new RevertEditedEstimateLaborUnits(
             <any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor },
-            false,
             false
           ),
           b: new ChangeLaborSavingStatus(false),
@@ -708,7 +660,6 @@ describe('Orchestration effects', () => {
         hot('(ab)', {
           a: new RevertEditedEstimateLaborUnits(
             <any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor },
-            false,
             false
           ),
           b: new ChangeLaborSavingStatus(false),

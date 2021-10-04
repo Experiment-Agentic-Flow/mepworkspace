@@ -8,6 +8,7 @@ import { PropertyConstants, ViewBodyFilter } from '@hcworkspace/teklamep/shared/
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { FilterProperties } from './models/filter-properties';
+import { SearchFilterCategory } from './models/search-filter-category';
 
 describe('ContentDataService', () => {
   let service: ContentDataService;
@@ -107,28 +108,15 @@ describe('ContentDataService', () => {
   });
 
   it('getManufacturerOrDisciplineFilteredList', async () => {
-    const testData = [
-      {
-        id: 'test_1',
-        product: {
-          manufacturerName: 'Belimo',
-        },
-      },
-      {
-        id: 'test_1',
-        product: {
-          manufacturerName: 'Grunduf',
-        },
-      },
-    ];
+    const testData = ['Valves', 'Accessories'];
 
     const spy = spyOn(service as any, 'getFilteredDataByManufacturerOrDiscipline').and.returnValue(
       Promise.resolve(testData)
     );
 
     const testGetFilteredList = await service.getManufacturerOrDisciplineFilteredList(['Manufacturer', 'Belimo']);
-
-    expect(testGetFilteredList.length).toBeGreaterThan(0);
+    expect(testGetFilteredList[0].filterValue).toEqual('Valves');
+    expect(testGetFilteredList.length).toBe(1);
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
