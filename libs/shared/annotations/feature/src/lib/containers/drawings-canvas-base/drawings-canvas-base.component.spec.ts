@@ -1518,14 +1518,12 @@ describe('DrawingsCanvasBaseComponent', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       spyOn(annotationsFacade, 'loadAnnotationsForDrawing');
 
-      spyOn(component.canvasToolbar, 'resetPreviousScale');
       spyOn(component.canvasToolbar, 'openScaleSelector');
 
 
       component.onSelectedDrawingChanged(selectedDrawing);
       flush();
 
-      expect(component.canvasToolbar.resetPreviousScale).toHaveBeenCalled();
       expect(stateService.selectDrawing).toHaveBeenCalled();
       expect(stateService.loadAllScales).toHaveBeenCalled();
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalled();
