@@ -11,11 +11,11 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
-import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
 import { ProjectModel, ProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { StateService } from '../../application-services/state.service';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
-import { filter, takeUntil } from 'rxjs/operators';
+import { filter, take, takeUntil } from 'rxjs/operators';
 import { Router } from '@angular/router';
 
 @Component({
@@ -33,6 +33,7 @@ export class ProjectsComponent implements OnInit {
   isDataLoaded = false;
   isNewEstimatesFeatureEnabled = false;
   isNewProject: boolean;
+  isTrialUser$: Observable<boolean>;
   selectedProject: ProjectModel;
   toolbarItems = [];
   toolbarItemDisabled$ = new BehaviorSubject(true);
@@ -49,6 +50,7 @@ export class ProjectsComponent implements OnInit {
     private router: Router,
     private confirmationDialog: ConfirmationDialog
   ) {
+    this.isTrialUser$ = stateService.isTrialUser$;
 
     this.stateService.userId$.pipe(takeUntil(this.unsubscribe)).subscribe(userId => {
       this.currentUserId = userId;
@@ -160,6 +162,8 @@ export class ProjectsComponent implements OnInit {
         ...defaultCreateToolbarItem,
         text: this.getCreateText(),
         id: 'createButton',
+        disableItem$: this.isTrialUser$,
+        tooltipText: this.getCreateTooltip(),
         itemClicked: (e) => {
           this.createProject();
         },
@@ -227,6 +231,16 @@ export class ProjectsComponent implements OnInit {
 
   getCreateText(): string {
     return this.translocoService.translate('projects.createProject');
+  }
+
+  getCreateTooltip(): string {
+    let tooltipText: string;
+    this.isTrialUser$.pipe(take(1)).subscribe(data => {
+      if(data){
+        tooltipText = this.translocoService.translate('projects.createDisabledTooltip');
+      }
+    });
+    return tooltipText;
   }
 
   onCloseManageProjectPopup() {
