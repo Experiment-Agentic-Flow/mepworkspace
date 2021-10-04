@@ -358,6 +358,7 @@ describe('TakeoffComponent', () => {
     enableManualCountTool$: of(true),
     enableLengthTool$: of(true),
     lcFeatures$: of(true),
+    enableAutoCountTool$: of(true),
   };
 
   beforeEach(waitForAsync(() => {
