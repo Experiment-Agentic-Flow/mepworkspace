@@ -346,7 +346,6 @@ describe('TakeoffComponent', () => {
   takeoffStateServiceStub = <any>{
     isUkLicense$: of(false),
     isEUContent$: of(false),
-    isNewApplicationNavigationEnabled$: of(false)
   }
 
   canvasStateServiceStub = {
@@ -1053,21 +1052,5 @@ describe('TakeoffComponent', () => {
 
     expect(component.collapseVisible).toEqual(true);
     expect(fixture.debugElement.query(By.css('.ticksheetfooter'))).toBeTruthy();
-  });
-
-  it('should set new application navigation observable based on new application feature from state service', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.featureNewApplicationNavigation$ = of(true);
-    const emits = [];
-
-    const fixture = TestBed.createComponent(TakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
-      emits.push(value);
-    });
-
-    expect(emits.length).toBe(1);
-    expect(emits[0]).toEqual(true);
   });
 });
