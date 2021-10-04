@@ -370,16 +370,11 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set new application navigation observable based on new application feature from state service', (done: DoneFn) => {
       const stateService = TestBed.inject(StateService);
-      stateService.featureNewApplicationNavigation$ = of(true);
       const newNavigationValues = [];
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.isNewApplicationNavigationEnabled$.subscribe((value) => {
-        newNavigationValues.push(value);
-        done();
-      });
       expect(newNavigationValues.length).toBe(1);
       expect(newNavigationValues[0]).toEqual(true);
     });
@@ -556,7 +551,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set the top position and height of add takeoff item slider panel to old values when not using new navigation', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.featureNewApplicationNavigation$ = of(false);
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       fixture.componentInstance.takeoffMode = TakeoffMode.ExistingCustomItem;
@@ -571,7 +565,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set the top position and height of add takeoff item slider panel to new values when using new navigation', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.featureNewApplicationNavigation$ = of(true);
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       fixture.componentInstance.takeoffMode = TakeoffMode.ExistingCustomItem;
       fixture.detectChanges();
