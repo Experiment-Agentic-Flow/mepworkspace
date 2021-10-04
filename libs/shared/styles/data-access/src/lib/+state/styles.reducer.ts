@@ -37,19 +37,12 @@ const stylesReducer = createReducer(
     };
   }),
 
-  on(stylesActions.openCreateStyleDialog, (state) => {
+  on(stylesActions.toggleCreateStyleDialog, (state, action) => {
     return {
       ...state,
-      popupVisible: true
+      popupVisible: action.payload
     }
-  }),
-
-  on(stylesActions.cancelCreateStyleDialog, (state) => {
-    return {
-      ...state,
-      popupVisible: false
-    }
-  }),
+  })
 );
 
 export function reducer(state: StylesState | undefined, action: Action) {

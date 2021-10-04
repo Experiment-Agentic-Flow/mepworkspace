@@ -64,11 +64,11 @@ export class StylesOverviewComponent implements OnInit {
   }
 
   createStyle() {
-    this.stylesFacade.openCreateStyleDialog();
+    this.stylesFacade.toggleCreateStyleDialog(true);
   }
 
   onCreateStyleCanceled() {
-    this.stylesFacade.cancelStyleDialog();
+    this.stylesFacade.toggleCreateStyleDialog(false);
   }
 
   ngOnDestroy() {

@@ -18,8 +18,7 @@ describe('StylesOverviewComponent', () => {
     styles$: of(),
     isStylesLoaded$: of(),
     isPopupVisible$: of(),
-    openCreateStyleDialog() { },
-    cancelStyleDialog() { }
+    toggleCreateStyleDialog() { }
   };
 
   const stylesGridConfigMock = {
@@ -150,11 +149,11 @@ describe('StylesOverviewComponent', () => {
     });
   });
 
-  it('should call cancelStyleDialog() on style facade when onCreateStyleCanceled emits', () => {
+  it('should call toggleCreateStyleDialog() on style facade when onCreateStyleCanceled emits', () => {
     const fixture = TestBed.createComponent(StylesOverviewComponent);
     const component = fixture.componentInstance;
     const stylesFacade = TestBed.inject(StylesFacade);
-    const expectedSpy = spyOn(stylesFacade, 'cancelStyleDialog');
+    const expectedSpy = spyOn(stylesFacade, 'toggleCreateStyleDialog');
 
     component.onCreateStyleCanceled();
     fixture.detectChanges();
@@ -163,11 +162,11 @@ describe('StylesOverviewComponent', () => {
   });
 
   describe('createStyle', () => {
-    it('should call openCreateStyleDialog on the styles facade', () => {
+    it('should call toggleCreateStyleDialog on the styles facade', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
       const stylesFacade = TestBed.inject(StylesFacade);
-      const expectedSpy = spyOn(stylesFacade, 'openCreateStyleDialog');
+      const expectedSpy = spyOn(stylesFacade, 'toggleCreateStyleDialog');
 
       component.createStyle();
       fixture.detectChanges();

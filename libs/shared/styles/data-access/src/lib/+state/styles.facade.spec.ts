@@ -47,24 +47,13 @@ describe('StylesFacade', () => {
     });
   });
 
-  describe('openCreateStyleDialog', () => {
-    it('should dispatch the action openCreateStyleDialog', () => {
+  describe('toggleCreateStyleDialog', () => {
+    it('should dispatch the action toggleCreateStyleDialog', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'dispatch');
-      const action = StylesActions.openCreateStyleDialog();
+      const action = StylesActions.toggleCreateStyleDialog({ payload: true });
       const subject = TestBed.inject(StylesFacade);
-      subject.openCreateStyleDialog();
-      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
-    });
-  });
-
-  describe('cancelStyleDialog', () => {
-    it('should dispatch the action cancelStyleDialog', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
-      const action = StylesActions.cancelCreateStyleDialog();
-      const subject = TestBed.inject(StylesFacade);
-      subject.cancelStyleDialog();
+      subject.toggleCreateStyleDialog(true);
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
   });
