@@ -1,13 +1,4 @@
-@import './styles/variables';
-@import './styles/bootstrap-overrides';
-@import './styles/devextreme-overrides';
-@import './styles/ngselect-overrides';
-@import '../../../trimbleStyles/ng-bootstrap-overrides/_tooltips.scss';
-@import '../../../trimbleStyles/font.scss';
-@import '../../../trimbleStyles/buttons.scss';
-@import '../../../trimbleStyles/inputs.scss';
-@import './assets/icons/trimble-icons.css';
-@import '../../../trimbleThemes/hcui/libraries/directives/mep-spinner.scss';
+@import './styles/theme.scss';
 
 html,
 body {
