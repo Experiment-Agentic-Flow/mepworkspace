@@ -99,9 +99,6 @@
     "mcaaNotSetOrExpiredPart1": "MCAA-Token nicht gesetzt oder abgelaufen. Klicken Sie",
     "mcaaNotSetOrExpiredPart2": "hier,",
     "mcaaNotSetOrExpiredPart3": "um das Token zu setzen",
-    "createFirstEstimate": "Erstellen Sie Ihre erste Offerte",
-    "txtGuide": "Wir begleiten Sie bei der Erstellung Ihrer erster Offerte vom Start bis zur finalen Ausschreibung.",
-    "txtDefine": "Zuerst laden wir Ihre Zeichnungen hoch und dann starten wir mit der Stückliste.",
     "loggingOut": "Ausloggen...",
     "statusLabel": "Status",
     "editEstimateStatus": "Die Offerte wurde erfolgreich aktualisiert",
@@ -156,6 +153,8 @@
     "failedToInvitePeopleToProject": "Fehler beim Einladen von Personen zum Projekt: ",
     "estimatesWithoutProject": "Offerten ohne Projekt",
     "failedToRemovePeopleFromProject": "Fehler beim Entfernen von Personen aus dem Projekt: ",
+    "dontHavePermissionToDeleteTheProject": "Sie sind nicht berechtigt das Projekt zu löschen",
+    "dontHavePermissionToEditTheProject": "Sie sind nicht berechtigt das Projekt zu bearbeiten",
     "createDisabledTooltip": "Erstellen Sie unbegrenzt Projekte. Holen Sie sich ein Jahresabonnement für Estimation MEP!"
   },
   "menu": {

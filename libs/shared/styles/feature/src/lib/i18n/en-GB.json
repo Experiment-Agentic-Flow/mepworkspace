@@ -7,6 +7,7 @@
     "lineColor": "Line Colour",
     "linePattern": "Line Pattern",
     "highlighterColor": "Highlighter Colour",
-    "highlighterWidth": "Highlighter Width"
+    "highlighterWidth": "Highlighter Width",
+    "search": "Search"
   }
 }

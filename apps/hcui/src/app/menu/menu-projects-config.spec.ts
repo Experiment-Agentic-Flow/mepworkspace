@@ -14,7 +14,7 @@ describe('MenuProjectsConfig', () => {
         return <any>{ id: 'menuProjects' };
       },
       estimates() {
-        return <any>{ id: 'menuEstimates' };
+        return <any>{ id: 'menuEstimates', link: '/estimates' };
       },
       attachments() {
         return <any>{ id: 'menuAttachments' };
@@ -54,7 +54,7 @@ describe('MenuProjectsConfig', () => {
     expect(config).toBeTruthy();
   });
 
-  it('should get the home menu with projects when featureProjects is true', () => {
+  it('should get the home menu with projects when featureProjects$ is true', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureProjects$ = of(true);
     licenseFacade.featureProjectAttachments$ = of(false);
@@ -72,7 +72,7 @@ describe('MenuProjectsConfig', () => {
     expect(emissions[0].menuBottom.length).toEqual(2);
   });
 
-  it('should get the home menu with estimates when featureProjects is false', () => {
+  it('should get the home menu with estimates when featureProjects$ is false', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureProjects$ = of(false);
     licenseFacade.featureProjectAttachments$ = of(false);
@@ -93,7 +93,7 @@ describe('MenuProjectsConfig', () => {
   using
   .cases([true, '123456'],[true, '123456'],[true, undefined], [true, null], [true, ""])
   .it('should include the attachments menu in the following scenarios (hasProjectAttachmentsFeature, projectId)',
-  (hasProjectAttachmentsFeature, projectId) => { 
+  (hasProjectAttachmentsFeature, projectId) => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureProjects$ = of(false);
     licenseFacade.featureProjectAttachments$ = of(hasProjectAttachmentsFeature);
@@ -117,7 +117,7 @@ describe('MenuProjectsConfig', () => {
   using
   .cases([true, 'noproject'],[false, "123456"], [false, null], [false, ""])
   .it('should not include the attachments menu in the following scenarios (hasProjectAttachmentsFeature, projectId)',
-  (hasProjectAttachmentsFeature, projectId) => { 
+  (hasProjectAttachmentsFeature, projectId) => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureProjects$ = of(true);
     licenseFacade.featureProjectAttachments$ = of(hasProjectAttachmentsFeature);
@@ -155,5 +155,24 @@ describe('MenuProjectsConfig', () => {
 
     expect(emissions[0].menuBottom.length).toEqual(3);
     expect(emissions[0].menuBottom[1].id).toEqual('menuMyDistributors');
+  });
+
+  it('should append the projectId to the estimates link if featureProjects$ is true', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureProjects$ = of(true);
+
+    const projectsFacade = TestBed.inject(ProjectsFacade);
+    projectsFacade.selectedProjectId$ = of("123456");
+
+    const config = TestBed.inject(MenuProjectsConfig);
+
+    const emissions = [];
+    config.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuTop.length).toEqual(3);
+    expect(emissions[0].menuTop[2].link).toEqual('/estimates/123456');
+    expect(emissions[0].menuBottom.length).toEqual(2);
   });
 });
