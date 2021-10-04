@@ -158,7 +158,7 @@ export function estimatesReducer(
 
     case EstimatesActionTypes.DeleteAllEstimatesForProject: {
       state = {
-        ...state,        
+        ...state,
         estimatesForProjectStatus: ProjectStatus.DeleteAllEstimatesForProjectPending
       };
       break;
@@ -166,7 +166,7 @@ export function estimatesReducer(
 
     case EstimatesActionTypes.DeleteAllEstimatesForProjectSuccess: {
       state = {
-        ...state,        
+        ...state,
         estimateList: [...state.estimateList.filter((estimate) => estimate.projectId !== action.projectId)],
         estimatesForProjectStatus: ProjectStatus.DeleteAllEstimatesForProjectSuccess
       };
@@ -175,17 +175,8 @@ export function estimatesReducer(
 
     case EstimatesActionTypes.DeleteAllEstimatesForProjectError: {
       state = {
-        ...state,        
-        estimatesForProjectStatus: ProjectStatus.DeleteAllEstimatesForProjectFailed
-      };
-      break;
-    }
-
-    case EstimatesActionTypes.EstimateDuplicated: {
-      state = {
         ...state,
-        estimateList: [...state.estimateList, action.duplicateEstimate],
-        selectedId: action.duplicateEstimate.id,
+        estimatesForProjectStatus: ProjectStatus.DeleteAllEstimatesForProjectFailed
       };
       break;
     }
