@@ -156,6 +156,8 @@
     "failedToInvitePeopleToProject": "Fehler beim Einladen von Personen zum Projekt: ",
     "estimatesWithoutProject": "Offerten ohne Projekt",
     "failedToRemovePeopleFromProject": "Fehler beim Entfernen von Personen aus dem Projekt: ",
+    "dontHavePermissionToDeleteTheProject": "Sie sind nicht berechtigt das Projekt zu löschen",
+    "dontHavePermissionToEditTheProject": "Sie sind nicht berechtigt das Projekt zu bearbeiten",
     "createDisabledTooltip": "Erstellen Sie unbegrenzt Projekte. Holen Sie sich ein Jahresabonnement für Estimation MEP!"
   },
   "menu": {
