@@ -31,6 +31,7 @@ describe('CanvasComponent', () => {
   MEPCanvasStub = <any>{
     clearSelection: () => null,
     init: (options: any) => true,
+    teardown(){},
     setViewport: (viewport: any) => null,
     setActiveRevisionId: (id: string) => null,
     setActiveRevisionName: (name: string) => null,
@@ -78,7 +79,7 @@ describe('CanvasComponent', () => {
   };
 
   const stateServiceStub: StateService = <any>{
-    get enableCopyPasteAnnotations$() { 
+    get enableCopyPasteAnnotations$() {
       return of(true)
     }
   }
@@ -736,7 +737,7 @@ describe('CanvasComponent', () => {
       name: CANVAS_CALLBACK.copyAnnotationsCallback,
       data: '',
     };
-    
+
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;
 

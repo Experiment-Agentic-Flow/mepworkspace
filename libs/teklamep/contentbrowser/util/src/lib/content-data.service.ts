@@ -18,6 +18,11 @@ import { map } from 'rxjs/operators';
 
 @Injectable()
 export class ContentDataService {
+  static components: { items: any; filters: FilterProperties; haveloaded: boolean } = {
+    items: undefined,
+    filters: undefined,
+    haveloaded: false,
+  };
   readonly discipline = 'Discipline';
   readonly manufacturer = 'Manufacturer';
   readonly stabiContributorName = 'stabi';
@@ -27,11 +32,7 @@ export class ContentDataService {
       Authorization: UserConfig.AccessToken,
     }),
   };
-  static components: { items: any; filters: FilterProperties; haveloaded: boolean } = {
-    items: undefined,
-    filters: undefined,
-    haveloaded: false,
-  };
+  readonly defaultComponentGroups = ['Valves', 'Mechanical Equipment'];
 
   constructor(private readonly contentService: ContentService) {}
 
@@ -69,11 +70,24 @@ export class ContentDataService {
   }
 
   /**
+   * Get default body filters
+   */
+  getDefaultBodyFilters() {
+    const defaultBodyFilters = [
+      {
+        property: PropertyConstants.ComponentGroup,
+        values: this.defaultComponentGroups,
+      },
+    ];
+    return defaultBodyFilters;
+  }
+
+  /**
    * Get all manufacturers
    */
   async getAllManufacturers() {
     return this.convertToFilterCategory(
-      await this.getProductClassificationsItems(PropertyConstants.ManufacturerName),
+      await this.getProductClassificationsItems(PropertyConstants.ManufacturerName, this.getDefaultBodyFilters()),
       true
     );
   }
@@ -83,7 +97,7 @@ export class ContentDataService {
    */
   async getAllDisciplines() {
     return this.convertToFilterCategory(
-      await this.getProductClassificationsItems(PropertyConstants.TradeDisciplines),
+      await this.getProductClassificationsItems(PropertyConstants.TradeDisciplines, this.getDefaultBodyFilters()),
       true
     );
   }
@@ -97,11 +111,13 @@ export class ContentDataService {
     const filterValue = headingsList[1];
 
     return this.convertToFilterCategory(
-      await this.getFilteredDataByManufacturerOrDiscipline(
-        PropertyConstants.ComponentGroup,
-        disciplineOrManufacturer,
-        filterValue
-      ),
+      (
+        await this.getFilteredDataByManufacturerOrDiscipline(
+          PropertyConstants.ComponentGroup,
+          disciplineOrManufacturer,
+          filterValue
+        )
+      ).filter((componentGroup) => this.defaultComponentGroups.includes(componentGroup)),
       true
     );
   }

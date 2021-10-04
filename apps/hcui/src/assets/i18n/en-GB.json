@@ -99,9 +99,6 @@
     "mcaaNotSetOrExpiredPart1": "MCAA token not set or expired. Click",
     "mcaaNotSetOrExpiredPart2": "here",
     "mcaaNotSetOrExpiredPart3": "to set token",
-    "createFirstEstimate": "Create your first estimate",
-    "txtGuide": "We'll guide you through the process of creating your first estimate, from takeoff to tender.",
-    "txtDefine": "First, we'll upload your drawings and then we'll begin takeoff.",
     "loggingOut": "Logging Out...",
     "statusLabel": "Status",
     "editEstimateStatus": "The estimate has been successfully updated",
@@ -155,7 +152,10 @@
     "invalidEmailValidationError": "One or more email addresses are invalid",
     "failedToInvitePeopleToProject": "Failed to invite people to project: ",
     "estimatesWithoutProject": "Estimates Without A Project",
-    "failedToRemovePeopleFromProject": "Failed to remove people from project: "
+    "failedToRemovePeopleFromProject": "Failed to remove people from project: ",
+    "dontHavePermissionToDeleteTheProject": "You don't have the permission to delete the project",
+    "dontHavePermissionToEditTheProject": "You don't have the permission to edit the project",
+    "createDisabledTooltip": "Create unlimited projects. Buy a Estimation MEP subscription now!"
   },
   "menu": {
     "drawings": "Drawings",
@@ -961,7 +961,8 @@
       "actualSize": "Actual Size",
       "fitToWindow": "Fit to Window",
       "rotateLeft": "Rotate Left",
-      "rotateRight": "Rotate Right"
+      "rotateRight": "Rotate Right",
+      "autoCount":"Auto Count"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
