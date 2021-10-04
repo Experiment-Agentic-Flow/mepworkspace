@@ -4,13 +4,13 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { defaultPrimaryButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DistributorsGridComponent } from './distributors-grid.component';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
 import { NoDistributorsComponent } from '../no-distributors/no-distributors.component';
 import { Distributor, DistributorManagementFacade } from '@hcworkspace/shared/distributor-management/data-access';
+import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 describe('DistributorsGridComponent', () => {
   let component: DistributorsGridComponent;
@@ -121,7 +121,7 @@ describe('DistributorsGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.gridOptions.toolbarOptions.items).toEqual(
-        jasmine.arrayContaining([jasmine.objectContaining({ ...defaultPrimaryButtonToolbarItem })])
+        jasmine.arrayContaining([jasmine.objectContaining({ ...defaultCreateToolbarItem })])
       );
     });
 
