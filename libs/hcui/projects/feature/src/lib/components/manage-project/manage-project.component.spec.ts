@@ -510,6 +510,29 @@ describe('ManageProjectComponent', () => {
       expect(component.emailInput.reset).toHaveBeenCalled();
       expect(component.selectedProjectUsers).toEqual([]);
     });
+
+    it('should be called when the popup is hidden', () => {
+      component.projectForm = <any>{reset: function(){}};
+      component.emailInput = <any>{reset(){}};
+      component.selectedProjectUsers = <any>['blah@aol.com'];
+
+      spyOn(component.emailInput,'reset');
+      spyOn(component.close, 'emit');
+      spyOn(component, 'closePopUp');
+
+      fixture.detectChanges();
+
+      // Act
+      const manageProjectsPopup = fixture.debugElement.nativeElement.querySelector("[id='projectPopup']");
+      manageProjectsPopup.dispatchEvent(new Event('onShown'));
+      manageProjectsPopup.dispatchEvent(new Event('onHidden'));
+      fixture.detectChanges();
+
+      // Assert
+      const manageProjects = fixture.debugElement.query(By.css('#projectPopupContent'));
+      expect(manageProjects).toBeFalsy();
+      expect(component.closePopUp).toHaveBeenCalled();
+    });
   });
 
   describe('getProject()', () => {
