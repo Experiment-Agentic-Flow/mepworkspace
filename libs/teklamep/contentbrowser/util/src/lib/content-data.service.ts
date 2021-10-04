@@ -23,6 +23,7 @@ export class ContentDataService {
       Authorization: UserConfig.AccessToken,
     }),
   };
+  readonly defaultComponentGroups = ['Valves', 'Mechanical Equipment'];
 
   constructor(private readonly contentService: ContentService) {}
 
@@ -60,11 +61,24 @@ export class ContentDataService {
   }
 
   /**
+   * Get default body filters
+   */
+  getDefaultBodyFilters() {
+    const defaultBodyFilters = [
+      {
+        property: PropertyConstants.ComponentGroup,
+        values: this.defaultComponentGroups,
+      },
+    ];
+    return defaultBodyFilters;
+  }
+
+  /**
    * Get all manufacturers
    */
   async getAllManufacturers() {
     return this.convertToFilterCategory(
-      await this.getProductClassificationsItems(PropertyConstants.ManufacturerName),
+      await this.getProductClassificationsItems(PropertyConstants.ManufacturerName, this.getDefaultBodyFilters()),
       true
     );
   }
@@ -74,7 +88,7 @@ export class ContentDataService {
    */
   async getAllDisciplines() {
     return this.convertToFilterCategory(
-      await this.getProductClassificationsItems(PropertyConstants.TradeDisciplines),
+      await this.getProductClassificationsItems(PropertyConstants.TradeDisciplines, this.getDefaultBodyFilters()),
       true
     );
   }
@@ -88,11 +102,13 @@ export class ContentDataService {
     const filterValue = headingsList[1];
 
     return this.convertToFilterCategory(
-      await this.getFilteredDataByManufacturerOrDiscipline(
-        PropertyConstants.ComponentGroup,
-        disciplineOrManufacturer,
-        filterValue
-      ),
+      (
+        await this.getFilteredDataByManufacturerOrDiscipline(
+          PropertyConstants.ComponentGroup,
+          disciplineOrManufacturer,
+          filterValue
+        )
+      ).filter((componentGroup) => this.defaultComponentGroups.includes(componentGroup)),
       true
     );
   }
