@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { takeWhile } from 'rxjs/operators';
 import { combineLatest } from 'rxjs';
@@ -13,6 +13,7 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
   styleUrls: ['./breakmaster.component.scss'],
 })
 export class BreakmasterComponent implements OnInit, OnDestroy {
+  @Input() isV2Estimate: boolean;
   @Output() systemBreakdownsChanged: EventEmitter<Breakdown> = new EventEmitter();
   breakdownAsync = this.closeoutFacade.breakdown$;
   showSystemBreakdown: boolean;
@@ -61,19 +62,19 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   }
 
   onGlobalFactorsChanged(e) {
-    this.closeoutFacade.updateGlobalFactors(e);
+    this.isV2Estimate ? this.closeoutFacade.updateGlobalFactorsUsingLineItemData(e) : this.closeoutFacade.updateGlobalFactors(e);
   }
 
   onSystemBreakdownsChanged(e) {
-    this.closeoutFacade.updateSystemBreakdowns(e);
+    this.isV2Estimate ? this.closeoutFacade.updateSystemBreakdownsUsingLineItemData(e) : this.closeoutFacade.updateSystemBreakdowns(e);
   }
 
   onDrawingBreakdownsChanged(e) {
-    this.closeoutFacade.updateDrawingBreakdowns(e);
+    this.isV2Estimate ? this.closeoutFacade.updateDrawingBreakdownsUsingLineItemData(e) : this.closeoutFacade.updateDrawingBreakdowns(e);
   }
 
   onWbsBreakdownsChanged(e) {
-    this.closeoutFacade.updateWbsBreakdowns(e);
+    this.isV2Estimate ? this.closeoutFacade.updateWbsBreakdownsUsingLineItemData(e) : this.closeoutFacade.updateWbsBreakdowns(e);
   }
 
   onShowBreakdownType(e) {
@@ -104,7 +105,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
       this.showWbsBreakdown = false;
 
       this.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.System;
-      this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
+      this.isV2Estimate ? this.closeoutFacade.saveBreakdownUsingLineItemData(this.breakdownPayloadModelCopy) : this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
     } else if (this.switchBreakdownType === 'Drawing') {
       this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeDrawingBreakdown');
       this.showSystemBreakdown = false;
@@ -112,7 +113,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
       this.showWbsBreakdown = false;
 
       this.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.Drawing;
-      this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
+      this.isV2Estimate ? this.closeoutFacade.saveBreakdownUsingLineItemData(this.breakdownPayloadModelCopy) : this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
     } else if (this.switchBreakdownType === 'Work Breakdown') {
       this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeWbsBreakdown');
       this.showSystemBreakdown = false;
@@ -120,7 +121,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
       this.showWbsBreakdown = true;
 
       this.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.WorkBreakdown;
-      this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
+      this.isV2Estimate ? this.closeoutFacade.saveBreakdownUsingLineItemData(this.breakdownPayloadModelCopy) : this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
     }
   }
 
@@ -135,7 +136,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   onRemoveBreakdownType() {
     //TODO: we may need to ..but does that kill data we may want to see on select of breakdown type again
     this.breakdownPayloadModelCopy.selectedBreakdown = null;
-    this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
+    this.isV2Estimate ? this.closeoutFacade.saveBreakdownUsingLineItemData(this.breakdownPayloadModelCopy) : this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
     this.removeBreakdDownPopupVisible = false;
   }
 
