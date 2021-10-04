@@ -2,23 +2,25 @@
     flex-direction: column;
     /* margin: auto; */
     position: absolute;
-    
     width: 41px;
-    height: 280px;
-    //left: 256px;
-    top: 310px;
-  
+    height: 280px;    
     background: #FFFFFF;
     box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.35);
     border-radius: 0px 10px 10px 0px;
     padding-top:8px;
-    padding-left: 3px;
+    padding-left: 5px;
     z-index: 1000;
     & :hover{
       cursor: pointer;
     }
-   
-    
+  }
+
+  .vertical-center {
+    margin: 0;
+    position: absolute;
+    top: 50%;
+    -ms-transform: translateY(-50%);
+    transform: translateY(-50%);
   }
 
   :host::ng-deep button.btn.btn-light {
