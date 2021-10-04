@@ -4,7 +4,7 @@ import { hot } from '@nrwl/angular/testing';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { NxModule, DataPersistence } from '@nrwl/angular';
+import { NxModule } from '@nrwl/angular';
 import { StylesEffects } from './styles.effects';
 import * as StylesActions from './styles.actions';
 import { StylesService } from '../services/styles.service';
@@ -44,9 +44,10 @@ describe('StylesEffects', () => {
       actions$ = hot('a', { a: StylesActions.loadStyles() });
 
       effects = TestBed.inject(StylesEffects);
+      const defaultstyle = { id: "default", name: "Default",pointStyle: null, linePattern: "Solid", pointSize: 10, strokeWidth: 7,  highlighterWidth: 20, pointColor:"#00437b" , fillColor: "#009ad9" ,lineColor: "#00437b", highlighterColor: "#ffff00" , transparency: "0%"}
       expect(effects.loadStyles$).toBeObservable(hot('a', {
         a: StylesActions.loadStylesSuccess({
-          payload: mockStyles.data
+          payload: [defaultstyle, ...mockStyles.data]
         })
       }));
       expect(getStylesSpy).toHaveBeenCalled();

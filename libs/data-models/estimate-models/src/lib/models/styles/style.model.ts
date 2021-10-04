@@ -8,4 +8,7 @@ export interface Style {
   pointSize: number;
   lineColor?: string,
   highlighterColor?: string;
+  transparency: string;
+  pointColor: string;
+  fillColor: string;
 }
