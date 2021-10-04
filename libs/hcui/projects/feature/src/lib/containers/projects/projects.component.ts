@@ -31,13 +31,12 @@ export class ProjectsComponent implements OnInit {
   hasProjects = false;
   isManageProjectPopUpVisible: boolean;
   isDataLoaded = false;
-  isNewEstimatesFeatureEnabled = false;
   isNewProject: boolean;
   isTrialUser$: Observable<boolean>;
   selectedProject: ProjectModel;
   toolbarItems = [];
   toolbarItemDisabled$ = new BehaviorSubject(true);
-  projectIdDeleting = null;  
+  projectIdDeleting = null;
   currentUserId: string;
   initialLoadDone = false;
   hideEstimatesWithoutAProjectLink$ = new BehaviorSubject(false);
@@ -79,7 +78,7 @@ export class ProjectsComponent implements OnInit {
     this.projectsFacade.projectStatus$
     .pipe(
       filter((status) => status === ProjectStatus.DeleteProjectFailed || status === ProjectStatus.DeleteProjectSuccess),
-      takeUntil(this.unsubscribe))      
+      takeUntil(this.unsubscribe))
     .subscribe((status) => {
       if (status === ProjectStatus.DeleteProjectSuccess){
         //delete all estimates associated with the project
@@ -99,7 +98,7 @@ export class ProjectsComponent implements OnInit {
 
     this.stateService.estimatesForProjectStatus$
       .pipe(filter((status) => status && (status ===  ProjectStatus.DeleteAllEstimatesForProjectSuccess || status === ProjectStatus.DeleteAllEstimatesForProjectFailed)),
-      takeUntil(this.unsubscribe))      
+      takeUntil(this.unsubscribe))
       .subscribe(_ => {
         if (this.initialLoadDone) {
           this.isDataLoaded = true;

@@ -7,7 +7,8 @@
     "lineColor": "Line Color",
     "linePattern": "Line Pattern",
     "highlighterColor": "Highlighter Color",
-    "highlighterWidth": "Highlighter Width"
+    "highlighterWidth": "Highlighter Width",
+    "search": "Search"
   },
   "style": {
     "createStyle": "Create Style",
