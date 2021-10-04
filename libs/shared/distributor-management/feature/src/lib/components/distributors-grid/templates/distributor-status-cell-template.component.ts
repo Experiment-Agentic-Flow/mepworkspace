@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { DistributorStatus } from '@hcworkspace/shared/distributor-management/data-access';
 
 @Component({
   template: `
@@ -16,13 +17,13 @@ import { Component } from '@angular/core';
 export class DistributorStatusCellTemplateComponent {
   public getTranslation = (cellValue: string) => {
     switch (cellValue) {
-      case 'Approved':
+      case DistributorStatus.Approved:
         return 'approved';
 
-      case 'Rejected':
+      case DistributorStatus.Rejected:
         return 'rejected';
 
-      case 'Submitted to Distributor':
+      case DistributorStatus.Submitted:
         return 'submitted';
 
       default:

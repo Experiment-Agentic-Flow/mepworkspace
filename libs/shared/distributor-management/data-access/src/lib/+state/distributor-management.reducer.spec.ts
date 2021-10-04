@@ -1,20 +1,41 @@
 import { createAction, props } from '@ngrx/store';
 import { MyDistributorsState, distributorManagementReducer } from './distributor-management.reducer';
 import { Distributor } from '../models/distributor';
-import { MyDistributorsActionTypes } from './distributor-management.actions';
+import * as DistributorManagementActions from './distributor-management.actions';
 
 describe('DistributorManagement Reducer', () => {
   let initialState: MyDistributorsState;
 
-  describe('DistributorManagement Reducer', () => {
-    beforeEach(() => {
-      initialState = {
-        loaded: false,
-        myDistributors: [],
-      };
-    });
+  beforeEach(() => {
+    initialState = {
+      myDistributors: [],
+      isDeleteDistributorFailed: false,
+      isDeleteDistributorSuccess: false,
+      isLoadMyDistributorsSuccess: false,
+      isLoadMyDistributorsFailed: false,
+    };
+  });
 
-    it('loadMyDistributorsSuccess - should load MyDistributors successfully', () => {
+  describe('loadMyDistributors', () => {
+    it('shoud reset to initial state when starting to load my distributors', () => {
+      const newState = distributorManagementReducer(
+        {
+          ...initialState,
+          myDistributors: <Distributor[]>[{ distributorId: '1' }],
+          isDeleteDistributorSuccess: true,
+          isDeleteDistributorFailed: true,
+          isLoadMyDistributorsFailed: true,
+          isLoadMyDistributorsSuccess: true,
+        },
+        DistributorManagementActions.loadMyDistributors()
+      );
+
+      expect(newState).toEqual(initialState);
+    });
+  });
+
+  describe('loadMyDistributorsSuccess', () => {
+    it('should load MyDistributors successfully', () => {
       const dummyDistributors: Distributor[] = <any>[
         {
           distributorId: '1',
@@ -25,24 +46,136 @@ describe('DistributorManagement Reducer', () => {
           distributorName: 'Distributor two',
         },
       ];
-      const loadMyDistributorsSuccessAction = createAction(
-        MyDistributorsActionTypes.LoadMyDistributorsSuccess,
-        props<{ payload: Distributor[] }>()
-      );
 
       const newState = distributorManagementReducer(
         initialState,
-        loadMyDistributorsSuccessAction({ payload: dummyDistributors })
+        DistributorManagementActions.loadMyDistributorsSuccess({ payload: dummyDistributors })
       );
 
-      expect(newState).toEqual({ ...initialState, loaded: true, myDistributors: dummyDistributors });
+      expect(newState.myDistributors).toEqual(dummyDistributors);
     });
 
-    it('loadMyDistributorsFailure - should fail the load of MyDistributors', () => {
-      const loadMyDistributorsFailureAction = createAction(MyDistributorsActionTypes.LoadMyDistributorsFailure);
+    it('should change load success status to true when my distributors successfully loaded', () => {
+      const dummyDistributors: Distributor[] = <any>[
+        {
+          distributorId: '1',
+          distributorName: 'Distributor one',
+        },
+        {
+          distributorId: '2',
+          distributorName: 'Distributor two',
+        },
+      ];
 
-      const newState = distributorManagementReducer(initialState, loadMyDistributorsFailureAction());
-      expect(newState).toEqual({ ...initialState, loaded: false });
+      const newState = distributorManagementReducer(
+        initialState,
+        DistributorManagementActions.loadMyDistributorsSuccess({ payload: dummyDistributors })
+      );
+
+      expect(newState.isLoadMyDistributorsSuccess).toBeTruthy();
+    });
+  });
+
+  describe('loadMyDistributorsFailure', () => {
+    it('should change load failure status to true when load my distributors got failed', () => {
+      const newState = distributorManagementReducer(
+        initialState,
+        DistributorManagementActions.loadMyDistributorsFailure()
+      );
+
+      expect(newState.isLoadMyDistributorsFailed).toBeTruthy();
+    });
+  });
+
+  describe('deleteDistributor', () => {
+    it('should change delete distributor success status to false when starting to delete distributor', () => {
+      const newState = distributorManagementReducer(
+        {
+          ...initialState,
+          isDeleteDistributorSuccess: true,
+        },
+        DistributorManagementActions.deleteDistributor({ payload: '1' })
+      );
+
+      expect(newState.isDeleteDistributorSuccess).toBeFalsy();
+    });
+
+    it('should change delete distributor failure status to false when starting to delete distributor', () => {
+      const newState = distributorManagementReducer(
+        {
+          ...initialState,
+          isDeleteDistributorFailed: true,
+        },
+        DistributorManagementActions.deleteDistributor({ payload: '1' })
+      );
+
+      expect(newState.isDeleteDistributorFailed).toBeFalsy();
+    });
+  });
+
+  describe('deleteDistributorSuccess', () => {
+    it('should remove distributor when delete distributor got success', () => {
+      const distributors = <Distributor[]>[
+        {
+          distributorId: '1',
+          distributorName: 'Distributor one',
+        },
+        {
+          distributorId: '2',
+          distributorName: 'Distributor two',
+        },
+      ];
+
+      const newState = distributorManagementReducer(
+        {
+          ...initialState,
+          myDistributors: distributors,
+        },
+        DistributorManagementActions.deleteDistributorSuccess({ payload: '1' })
+      );
+
+      expect(newState.myDistributors).toEqual(<Distributor[]>[
+        {
+          distributorId: '2',
+          distributorName: 'Distributor two',
+        },
+      ]);
+    });
+
+    it('should change delete distributor success status to true when distributor deleted successfully', () => {
+      const distributors = <Distributor[]>[
+        {
+          distributorId: '1',
+          distributorName: 'Distributor one',
+        },
+        {
+          distributorId: '2',
+          distributorName: 'Distributor two',
+        },
+      ];
+
+      const newState = distributorManagementReducer(
+        {
+          ...initialState,
+          myDistributors: distributors,
+        },
+        DistributorManagementActions.deleteDistributorSuccess({ payload: '1' })
+      );
+
+      expect(newState.isDeleteDistributorSuccess).toBeTruthy();
+    });
+  });
+
+  describe('deleteDistributorFailure', () => {
+    it('should change delete distributor failure status to true when delete distributor got failed', () => {
+      const newState = distributorManagementReducer(
+        {
+          ...initialState,
+        },
+        DistributorManagementActions.deleteDistributorFailure()
+      );
+
+      expect(newState.isDeleteDistributorFailed).toBeTruthy();
     });
   });
 });

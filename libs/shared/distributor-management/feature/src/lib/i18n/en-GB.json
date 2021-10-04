@@ -1,7 +1,12 @@
 {
   "myDistributors": "My Distributors",
   "addDistributor": "Add Distributor",
-  "distributorsGrid": {
+  "distributorsGrid": { 
+    "deleteDistributorSuccess": "Successfully removed distributor",
+    "deleteDistributorFailure": "Failed to remove distributor",
+    "deleteTooltip": "Remove Distributor",
+    "disableDeleteTooltip": "Select a distributor to remove",
+    "disableDeleteTooltipOnSubmittedStatus": "Submitted distributors cannot be removed",
     "distributorId": "Distributor ID",
     "distributorName": "Distributor Name",
     "distributorAddress": "Distributor Address",

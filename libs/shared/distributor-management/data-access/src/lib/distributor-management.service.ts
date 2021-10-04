@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { filter, switchMapTo } from 'rxjs/operators';
+import { filter, switchMapTo, tap } from 'rxjs/operators';
 
 import { DistributorManagementConfig } from './config/distributor-management.config';
 import { Distributor } from './models/distributor';
@@ -29,5 +29,9 @@ export class DistributorManagementService {
 
   getMyDistributors(): Observable<Distributor[]> {
     return this.httpClient.get<Distributor[]>(this.env.distributorManagementURI, this.headers);
+  }
+
+  deleteDistributor(id: string) {
+    return this.httpClient.delete(`${this.env.distributorManagementURI}/${id}`, this.headers);
   }
 }

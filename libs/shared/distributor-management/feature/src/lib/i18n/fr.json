@@ -2,6 +2,11 @@
   "myDistributors": "Mes distributeurs",
   "addDistributor": "Ajouter un distributeur",
   "distributorsGrid": {
+    "deleteDistributorSuccess": "Le distributeur a bien été supprimé",
+    "deleteDistributorFailure": "Impossible de supprimer le distributeur",
+    "deleteTooltip": "Supprimer le distributeur",
+    "disableDeleteTooltip": "Sélectionner un distributeur à supprimer",
+    "disableDeleteTooltipOnSubmittedStatus": "Impossible de supprimer les distributeurs soumis",
     "distributorId": "ID du distributeur",
     "distributorName": "Nom du distributeur",
     "distributorAddress": "Adresse du distributeur",

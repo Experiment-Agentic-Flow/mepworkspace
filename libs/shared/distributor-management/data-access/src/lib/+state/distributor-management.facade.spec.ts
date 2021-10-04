@@ -24,38 +24,87 @@ describe('DistributorManagementFacade', () => {
     store = TestBed.inject(Store) as MockStore<DistributorManagementPartialState>;
   });
 
-  it('myDistributors$ should return the MyDistributors loaded', () => {
-    const dummyDistributors: Distributor[] = <any>[
-      {
-        distributorId: '1',
-        distributorName: 'Distributor one',
-      },
-      {
-        distributorId: '2',
-        distributorName: 'Distributor two',
-      },
-    ];
+  describe('myDistributors$', () => {
+    it('should return list of my distributors', () => {
+      const dummyDistributors: Distributor[] = <any>[
+        {
+          distributorId: '1',
+          distributorName: 'Distributor one',
+        },
+        {
+          distributorId: '2',
+          distributorName: 'Distributor two',
+        },
+      ];
 
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === myDistributorsQuery.getMyDistributors) {
-        return of(dummyDistributors);
-      }
-      return EMPTY;
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === myDistributorsQuery.getMyDistributors) {
+          return of(dummyDistributors);
+        }
+        return EMPTY;
+      });
+
+      const facade = new DistributorManagementFacade(store);
+      let myDistributors = [];
+      facade.myDistributors$.subscribe((distributors) => (myDistributors = distributors));
+
+      expect(myDistributors).toEqual(dummyDistributors);
     });
-
-    const facade = new DistributorManagementFacade(store);
-    let myDistributors = [];
-    facade.myDistributors$.subscribe((distributors) => (myDistributors = distributors));
-
-    expect(myDistributors).toEqual(dummyDistributors);
   });
 
-  it('loadMyDistributors should dispatch a loadMyDistributors action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(DistributorManagementFacade);
-    subject.loadMyDistributors();
+  describe('isDeleteDistributorSuccess$', () => {
+    it('should return status of delete distributor success', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === myDistributorsQuery.getIsDeleteDistributorSuccess) {
+          return of(true);
+        }
+        return EMPTY;
+      });
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions.loadMyDistributors());
+      const facade = new DistributorManagementFacade(store);
+      let emit;
+      facade.isDeleteDistributorSuccess$.subscribe((result) => (emit = result));
+
+      expect(emit).toBeTruthy();
+    });
+  });
+
+  describe('isDeleteDistributorFailed$', () => {
+    it('should return status of delete distributor failure', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === myDistributorsQuery.getIsDeleteDistributorFailed) {
+          return of(true);
+        }
+        return EMPTY;
+      });
+
+      const facade = new DistributorManagementFacade(store);
+      let emit;
+      facade.isDeleteDistributorFailed$.subscribe((result) => (emit = result));
+
+      expect(emit).toBeTruthy();
+    });
+  });
+
+  describe('loadMyDistributors', () => {
+    it('should dispatch an action to load my distributors', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DistributorManagementFacade);
+      subject.loadMyDistributors();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions.loadMyDistributors());
+    });
+  });
+
+  describe('deleteDistributor', () => {
+    it('should dispatch an action to delete distributor', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DistributorManagementFacade);
+      subject.deleteDistributor('1');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions.deleteDistributor({ payload: '1' }));
+    });
   });
 });
