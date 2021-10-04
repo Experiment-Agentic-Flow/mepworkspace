@@ -231,19 +231,20 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateViewModel.measurementSystem = MeasurementSystem[this.getControlValue('measurementUnits')];
     this.estimateViewModel.dueDate = this.getControlValue('submitDate');
     this.estimateViewModel.version = 2;
-    this.estimateViewModel.workBreakdownTreeList = this.estimateWbsTreeList;
     this.estimateViewModel.projectId = this.projectId;
     if (this.isNewEstimate) {
-      this.setCompanySettingsDetailsToViewModel();
+      this.setAppSettingsRequiredDataForNewEstimate();
       if (this.isCHLicense) {
         this.estimateViewModel.contentLanguage = ContentLanguage[this.getControlValue('contentLanguageSelector').type];
       }
     }
   }
 
-  setCompanySettingsDetailsToViewModel() {
+  setAppSettingsRequiredDataForNewEstimate() {
     this.estimateViewModel.industry = this.industry;
     this.estimateViewModel.region = this.region;
+    //set the workBreakdownTreeList (which are set based on region, industry and tier) only for the new created estimates
+    this.estimateViewModel.workBreakdownTreeList = this.estimateWbsTreeList;
   }
 
   mapViewModelToFormFields() {
