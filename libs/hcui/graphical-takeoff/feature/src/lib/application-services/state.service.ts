@@ -29,7 +29,6 @@ export abstract class StateService {
   abstract currencySymbol$: Observable<string>;
   abstract drawingsConvertURI: string;
   abstract estimateIndustry$: Observable<any>;
-  abstract featureNewApplicationNavigation$: Observable<boolean>;
   abstract isAddTakeoffItemSliderOpened$: Observable<boolean>;
   abstract isCanvasRefreshEnabled$: Observable<boolean>;
   abstract isCustomItemSpinnerVisible$: Observable<any>;

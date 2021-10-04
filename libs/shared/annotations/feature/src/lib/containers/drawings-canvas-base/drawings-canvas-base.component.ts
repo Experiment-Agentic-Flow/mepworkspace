@@ -31,7 +31,6 @@ import { ScalesService } from '../../services/scales.service';
 })
 export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
   alive = true;
   drawings$: Observable<any>;
   activeDrawing$ = this.stateService.selectedDrawing$;
@@ -175,7 +174,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       })
     );
 
-    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
     this.selectedScale$ = this.scalesService.selectedScale$;
   }
 

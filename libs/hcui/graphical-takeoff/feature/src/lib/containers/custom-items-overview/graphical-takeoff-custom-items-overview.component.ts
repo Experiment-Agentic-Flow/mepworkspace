@@ -102,7 +102,6 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
 
     this.isLineItemDescriptionUniqueError$ = this.stateService.isLineItemDescriptionUniqueError$;
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
-    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {

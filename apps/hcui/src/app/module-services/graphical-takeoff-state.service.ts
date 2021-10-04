@@ -46,7 +46,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
   currencySymbol$: Observable<string>;
   drawingsConvertURI = this.config.drawingsConvertURI;
-  featureNewApplicationNavigation$: Observable<boolean>;
   isAddTakeoffItemSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   isBusy$: Observable<boolean>;
   isCanvasRefreshEnabled$ = this.annotationsFacade.isCanvasRefreshEnabled$;
@@ -163,7 +162,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.isManageWbsSliderOpened$ = this.wbsFacade.isManageWbsSliderOpened$;
     this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
-    this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
     this.isCustomizeAssemblyEnabled$ = this.licenseFacade.featureCustomizeAssembly$;
     this.isFeatureProWbsEnabled$ = this.licenseFacade.featureProWBS$;
   }
