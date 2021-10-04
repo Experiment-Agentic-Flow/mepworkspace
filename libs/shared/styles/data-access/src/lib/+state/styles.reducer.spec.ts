@@ -34,18 +34,16 @@ describe('styles Reducer', () => {
     });
   });
 
-  describe('openCreateStyleDialog', () => {
+  describe('toggleCreateStyleDialog', () => {
     it('should set popupVisible to true', () => {
-      const action = stylesActions.openCreateStyleDialog();
+      const action = stylesActions.toggleCreateStyleDialog({ payload: true });
       const result: StylesState = reducer(initialState, action);
 
       expect(result.popupVisible).toBeTruthy();
     });
-  });
 
-  describe('cancelCreateStyleDialog', () => {
     it('should set popupVisible to false', () => {
-      const action = stylesActions.cancelCreateStyleDialog();
+      const action = stylesActions.toggleCreateStyleDialog({ payload: false });
       const result: StylesState = reducer(initialState, action);
 
       expect(result.popupVisible).toBeFalsy();
