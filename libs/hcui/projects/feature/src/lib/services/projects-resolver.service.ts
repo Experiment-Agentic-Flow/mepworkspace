@@ -1,20 +1,16 @@
 import { Resolve } from '@angular/router';
-import { throwError, merge } from 'rxjs';
+import { merge } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { map, switchMap, take } from 'rxjs/operators';
+import { mapTo, take } from 'rxjs/operators';
 import { Actions, ofType } from '@ngrx/effects';
 import { StateService } from '../application-services/state.service';
-import { ProjectsFacade , loadProjectsSuccess, loadProjectsFailure} from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsFacade, loadProjectsSuccess, loadProjectsFailure } from '@hcworkspace/hcui/projects/data-access';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ProjectsResolverService implements Resolve<boolean> {
-
-  constructor(
-    private actions$: Actions,
-    private projectsFacade: ProjectsFacade,
-    private stateService: StateService) { }
+  constructor(private actions$: Actions, private projectsFacade: ProjectsFacade, private stateService: StateService) {}
 
   resolve() {
     this.stateService.accountId$.subscribe((accountId) => {
@@ -22,12 +18,10 @@ export class ProjectsResolverService implements Resolve<boolean> {
       this.projectsFacade.loadCustomerProjects(accountId);
     });
 
-    const success$ = this.actions$.pipe(
-      ofType(loadProjectsSuccess),
-      map(_ => true)
-    );
+    const success$ = this.actions$.pipe(ofType(loadProjectsSuccess), mapTo(true));
 
-    const error$ = this.actions$.pipe(ofType(loadProjectsFailure), switchMap((error) => throwError(error)));
+    //Return false to stop the resolver getting into a continual loop
+    const error$ = this.actions$.pipe(ofType(loadProjectsFailure), mapTo(false));
 
     return merge(success$, error$).pipe(take(1));
   }
