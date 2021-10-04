@@ -14,7 +14,7 @@ import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcwo
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
-import {distinctUntilChanged, filter, map, take, takeWhile} from 'rxjs/operators';
+import { filter, map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
