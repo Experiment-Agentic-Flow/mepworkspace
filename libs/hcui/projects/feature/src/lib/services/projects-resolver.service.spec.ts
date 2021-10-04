@@ -74,22 +74,19 @@ describe('ProjectsResolverService', () => {
     expect(emits[0]).toEqual(true);
   });
 
-  it('should provide error on action loadProjectsFailure', () => {
-    // Arrange
-    const service = TestBed.inject(ProjectsResolverService);
-    let hasError = false;
-    service.resolve().subscribe(
-      () => { },
-      () => { hasError = true; }
-    );
+  it('should provide false on action loadProjectsFailure', () => {
+   // Arrange
+   const service = TestBed.inject(ProjectsResolverService);
 
-    // Act
-    actions$.next(loadProjectsFailure(<any>{}));
+   const emits = [];
+   service.resolve().subscribe((hasOrphans) => emits.push(hasOrphans));
 
-    // Assert
-    expect(hasError).toEqual(true);
+   service.resolve().subscribe((hasOrphans) => emits.push(hasOrphans));
+   // Act
+   actions$.next(loadProjectsFailure({errorMessage: ""}));
+
+   // Assert
+   expect(emits[0]).toEqual(false);
+
   });
-
-  
-
 });
