@@ -4,9 +4,9 @@ import { DistributorManagementFacade } from './distributor-management.facade';
 import * as DistributorManagementActions from './distributor-management.actions';
 import { initialState, DistributorManagementPartialState } from './distributor-management.reducer';
 import { Store } from '@ngrx/store';
-import { Distributor } from '../models/distributor';
 import { EMPTY, of } from 'rxjs';
 import { myDistributorsQuery } from './distributor-management.selectors';
+import { Distributor } from '@hcworkspace/shared/distributor-management/model';
 
 describe('DistributorManagementFacade', () => {
   let store: MockStore<DistributorManagementPartialState>;

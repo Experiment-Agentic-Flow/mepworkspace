@@ -1,7 +1,6 @@
-import { createAction, props } from '@ngrx/store';
 import { MyDistributorsState, distributorManagementReducer } from './distributor-management.reducer';
-import { Distributor } from '../models/distributor';
 import * as DistributorManagementActions from './distributor-management.actions';
+import { Distributor } from '@hcworkspace/shared/distributor-management/model';
 
 describe('DistributorManagement Reducer', () => {
   let initialState: MyDistributorsState;

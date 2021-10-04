@@ -4,8 +4,8 @@ import { of } from 'rxjs';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 
 import * as DistributorManagementActions from './distributor-management.actions';
-import { Distributor } from '../models/distributor';
 import { DistributorManagementService } from '../distributor-management.service';
+import { Distributor } from '@hcworkspace/shared/distributor-management/model';
 
 @Injectable()
 export class DistributorManagementEffects {

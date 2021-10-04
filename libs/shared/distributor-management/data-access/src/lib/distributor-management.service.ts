@@ -1,11 +1,11 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { filter, switchMapTo, tap } from 'rxjs/operators';
+import { filter, switchMapTo } from 'rxjs/operators';
 
 import { DistributorManagementConfig } from './config/distributor-management.config';
-import { Distributor } from './models/distributor';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { Distributor } from '@hcworkspace/shared/distributor-management/model';
 
 @Injectable({
   providedIn: 'root',

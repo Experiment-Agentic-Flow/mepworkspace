@@ -166,7 +166,8 @@
       "@hcworkspace/hcui/wbs/ui": ["libs/hcui/wbs/ui/src/index.ts"],
       "@hcworkspace/shared/login-orchestration/data-access": [
         "libs/shared/login-orchestration/data-access/src/index.ts"
-      ]
+      ],
+      "@hcworkspace/shared/distributor-management/model": ["libs/shared/distributor-management/model/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

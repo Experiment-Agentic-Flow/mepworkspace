@@ -5,14 +5,12 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
-import {
-  Distributor,
-  DistributorManagementFacade,
-  DistributorStatus,
-} from '@hcworkspace/shared/distributor-management/data-access';
+import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-management/data-access';
+import { Distributor, DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ToastService } from '@hcworkspace/utils-common';
+
 @Component({
   selector: 'mep-distributors-grid',
   templateUrl: './distributors-grid.component.html',
