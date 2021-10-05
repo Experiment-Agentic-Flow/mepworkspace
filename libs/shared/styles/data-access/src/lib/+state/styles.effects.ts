@@ -17,7 +17,7 @@ export class StylesEffects {
     ofType(StylesActionTypes.loadStyles),
     switchMap(() => {
       return this.stylesService.getStyles().pipe(
-        map((data: any) => {
+        map((data: Style[]) => {
           const defaultStyle: Style = { id: 'default', name: 'Default', pointStyle: null, linePattern: 'Solid', pointSize: 10, strokeWidth: 7, highlighterWidth: 20, pointColor: '#00437b', fillColor: '#009ad9', lineColor: '#00437b', highlighterColor: '#ffff00', transparency: '0%' };
           const allStyles = [defaultStyle, ...data];
           return StylesActions.loadStylesSuccess({ payload: allStyles });
