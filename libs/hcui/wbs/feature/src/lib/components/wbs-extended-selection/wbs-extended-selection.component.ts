@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
@@ -8,6 +8,7 @@ import { take } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest } from 'rxjs';
+import { DxDropDownBoxComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-wbs-extended-selection',
@@ -21,8 +22,9 @@ export class WbsExtendedSelectionComponent implements OnInit {
   @Input() selectedItem: WbsNode;
 
   @Output() manageWbsOptionClicked = new EventEmitter();
-  @Output() itemSelected = new EventEmitter();  
+  @Output() itemSelected = new EventEmitter();
 
+  @ViewChild(DxDropDownBoxComponent) dxDropdownBox: DxDropDownBoxComponent;
   gridOptions: MEPGridOptions = createGridOptions({
     columns: [this.columnDefinitions.nodeName, this.columnDefinitions.categoryName],
     showColumnHeaders: false,
@@ -161,8 +163,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
       this.selectedNodesExtended.push(selectedWbsNode);
 
       this.selectedNodesExtended = this.selectedNodesExtended.sort((a, b) => a.treeName.localeCompare(b.treeName));
-
-      this.selectedNodesKeys = this.selectedNodesExtended.map((element) => element.id);
+      this.selectedNodesKeys = this.getSelectedNodeKeys();
       this.isDropDownOpened = false;
     }
   };
@@ -171,5 +172,21 @@ export class WbsExtendedSelectionComponent implements OnInit {
     if (this.isSimpleMode) {
       this.itemSelected.emit($event);
     }
+  }
+
+  onSelectedNodeRemoval(removedNode: WbsNodeExtended) {
+    removedNode.isSelected = false; //set as false, so the checkbox is removed
+
+    const removedNodeIndex = this.selectedNodesExtended.findIndex((node) => node.id === removedNode.id);
+    if (removedNodeIndex >= 0) {
+      this.selectedNodesExtended.splice(removedNodeIndex, 1);
+    }
+
+    //refresh the selected values keys
+    this.dxDropdownBox.value = this.getSelectedNodeKeys();
+  }
+
+  getSelectedNodeKeys() {
+    return this.selectedNodesExtended.map((element) => element.id);
   }
 }
