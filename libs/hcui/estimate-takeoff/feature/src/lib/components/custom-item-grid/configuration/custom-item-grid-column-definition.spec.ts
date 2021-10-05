@@ -160,17 +160,4 @@ describe('CustomItemGridColumnDefinition', () => {
       });
     });
   });
-
-  it('should validate that the item is unique', () => {
-    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-    estimateLineItemService.customItemExists = jasmine.createSpy('customItemExists').and.returnValue(of());
-
-    const customItemGridColumnDefinition = TestBed.inject(CustomItemGridColumnDefinition);
-    const asyncRule = customItemGridColumnDefinition.itemDescription.validationRules.find(
-      (rule) => rule.type === 'async'
-    ) as AsyncRule;
-    asyncRule.validationCallback({ data: { itemId: 'item-id', estimateId: 'estimate-id' }, value: 'new-value' });
-
-    expect(estimateLineItemService.customItemExists).toHaveBeenCalledWith('item-id', 'estimate-id', 'new-value');
-  });
 });
