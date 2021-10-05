@@ -68,7 +68,11 @@ describe('Annotations Reducer', () => {
         drawingId:'222',
         estimateId: '333',
         estimateLineItemId: '999',
-        measureType: 'count'
+        measureType: 'count',
+        user: {
+          id: 'abc123',
+          name: 'falcor'
+        }
       }
 
       const action = annotationsActions.createAnnotationGroup(mockNewAnnotationGroup);
@@ -87,6 +91,10 @@ describe('Annotations Reducer', () => {
         estimateId: '333',
         estimateLineItemId: '999',
         measureType: 'count',
+        user: {
+          id: 'abc123',
+          name: 'falcor'
+        }
       };
       const action = annotationsActions.createAnnotationGroup(mockNewAnnotationGroup);
       const result: AnnotationsState = annotationsReducer(initialState, action);
