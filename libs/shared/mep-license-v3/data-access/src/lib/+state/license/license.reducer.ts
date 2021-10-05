@@ -13,11 +13,13 @@ export interface LicenseState {
   loaded: boolean; // has the License list been loaded
   error?: any; // last none error (if any)
   license: TrimbleLicense;
+  licenseId: string;
 }
 
 export const initialState: LicenseState = {
   loaded: false,
   license: null,
+  licenseId: '',
 };
 
 const licenseReducer = createReducer(
