@@ -72,10 +72,16 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
         tap(() => (this.showBusy = false)),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((priceLabor) => {
-        this.priceLabor = priceLabor;
-        this.cd.markForCheck();
-      });
+      .subscribe(
+        (priceLabor) => {
+          this.priceLabor = priceLabor;
+          this.cd.markForCheck();
+        },
+        (err) => {
+          this.showBusy = false;
+          this.cd.markForCheck();
+        }
+      );
 
     this.itemBasicDetails$ = this.itemChange$.pipe(
       distinctUntilChanged(),
@@ -114,8 +120,6 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
           this.translocoService.translate('estimateTakeoff.duplicateItem.assemblyDetailsRetrievalError')
         );
         this.isFormDisabled = true;
-        this.showBusy = false;
-        this.cd.markForCheck();
         return throwError(error);
       })
     );

@@ -1450,7 +1450,7 @@ describe('TakeoffDuplicateItemComponent', () => {
         isAssembly: true,
         children: [{}],
       } as any;
-      const spygetAssemblyContents = spyOn(estimateLineItemService, 'getAssemblyContents');
+      const spygetAssemblyContents = spyOn(estimateLineItemService, 'getAssemblyContents').and.returnValue(of([]));
 
       component.itemChange$.next(component.duplicateItem);
       fixture.detectChanges();
@@ -1469,12 +1469,13 @@ describe('TakeoffDuplicateItemComponent', () => {
         isAssembly: true,
         children: [{}],
       } as any;
-      const spyCalculateAssemblyPriceLabor = spyOn(estimateLineItemService, 'calculateAssemblyPriceLabor');
-
+      estimateLineItemService.calculateAssemblyPriceLabor = jasmine
+      .createSpy('calculateAssemblyPriceLabor')
+      .and.returnValue(of({}));
       component.itemChange$.next(component.duplicateItem);
       fixture.detectChanges();
 
-      expect(spyCalculateAssemblyPriceLabor).toHaveBeenCalled();
+      expect(estimateLineItemService.calculateAssemblyPriceLabor).toHaveBeenCalled();
     });
 
     it('should NOT fetch content or cacalculate price and labour while duplicating a non assembly', () => {
@@ -1486,14 +1487,17 @@ describe('TakeoffDuplicateItemComponent', () => {
         quantity: 1,
         drawingId: '1243',
       } as any;
-      const spygetAssemblyContents = spyOn(estimateLineItemService, 'getAssemblyContents');
-      const spyCalculateAssemblyPriceLabor = spyOn(estimateLineItemService, 'calculateAssemblyPriceLabor');
-
+      estimateLineItemService.getAssemblyContents = jasmine
+      .createSpy('getAssemblyContents')
+      .and.returnValue(of([]));
+      estimateLineItemService.calculateAssemblyPriceLabor = jasmine
+      .createSpy('calculateAssemblyPriceLabor')
+      .and.returnValue(of({}));
       component.itemChange$.next(component.duplicateItem);
       fixture.detectChanges();
 
-      expect(spygetAssemblyContents).not.toHaveBeenCalled();
-      expect(spyCalculateAssemblyPriceLabor).not.toHaveBeenCalled();
+      expect(estimateLineItemService.getAssemblyContents).not.toHaveBeenCalled();
+      expect(estimateLineItemService.calculateAssemblyPriceLabor).not.toHaveBeenCalled();
     });
   });
 });
