@@ -20,7 +20,7 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
       isFeatureProWbsEnabled$: of(),
-      estimateWbsReferenceTrees$: of(<any>[])
+      estimateWbsTrees$: of(<any>[])
     };
     TestBed.configureTestingModule({
       providers: [
