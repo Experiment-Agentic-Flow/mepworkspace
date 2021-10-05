@@ -100,22 +100,22 @@
 
 //Below was pulled from bootstrap-overrides file in App directory
 .btn-light{
-  background-color: $white;
-  border-color: $white;
-  color: $trimble_gray;
+  background-color: $col_white;
+  border-color: $col_white;
+  color: $col_trimble_gray;
 }
 
 .btn-link {
   font-family: $primary-font;
   font-size: $font-size-regular;
-  color: $trimble_gray;
+  color: $col_trimble_gray;
   height: 44px;
   padding-top: 12px;
 }
 
 .btn-link:hover {
-  border-bottom: 2px solid $blue_light;
-  color:$blue_light;
+  border-bottom: 2px solid $col_blue_light;
+  color:$col_blue_light;
   font-weight: $font-weight-bold;
   border-radius: 0;
   text-decoration: none;
@@ -123,8 +123,8 @@
 
 
 .btn-link.focus, .btn-link:focus {
-  border-bottom: 2px solid $blue_light;
-  color:$blue_light;
+  border-bottom: 2px solid $col_blue_light;
+  color:$col_blue_light;
   font-weight: $font-weight-bold;
   border-radius: 0;
   text-decoration: none;
@@ -132,7 +132,7 @@
 
 .btn-link-header{
   border-bottom: none;
-  color: $white;
+  color: $col-white;
   padding: 0;
   text-decoration: underline;
   width: 75px;
@@ -142,7 +142,7 @@
 .btn-link-header:hover {
   border-bottom: none;
   padding: 0;
-  color:$white;
+  color:$col-white;
   font-weight: $font-weight-regular;
   border-radius: 0;
   text-decoration: underline;
@@ -152,7 +152,7 @@
 
 .btn-link-header.focus, .btn-link-header:focus {
   border-bottom: none;
-  color:$white;
+  color:$col-white;
   font-weight: $font-weight-regular;
   border-radius: 0;
   text-decoration: underline;
