@@ -171,6 +171,5 @@
 <mep-annotation-properties 
   *ngIf="isAnnotationPanelEnabled$ | async"
   [isOpen]="isAnnotationPropertiesOpen$ | async"
-  (isOpenChange)="onAnnotationPanelIsOpenChange($event)">
-  
+  (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()">
 </mep-annotation-properties>
