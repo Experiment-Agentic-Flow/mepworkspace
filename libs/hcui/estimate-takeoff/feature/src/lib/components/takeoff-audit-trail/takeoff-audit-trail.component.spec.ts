@@ -119,23 +119,10 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   describe('Attachments', () => {
-    it('should set the top position and height of takeoff audit trail attachments slider panel when the new application navigation is not enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureNewApplicationNavigation$ = of(false);
-      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      fixture.detectChanges();
 
-      const takeoffAuditTrailAttachmentsComponent = fixture.debugElement
-        .query(By.directive(TakeoffAuditTrailAttachmentsComponent))
-        .injector.get(TakeoffAuditTrailAttachmentsComponent);
-
-      expect(takeoffAuditTrailAttachmentsComponent.panelHeight).toEqual('calc(100% - 49px)');
-      expect(takeoffAuditTrailAttachmentsComponent.panelTopPosition).toEqual('49px');
-    });
 
     it('should set the top position and height of takeoff audit trail attachments slider panel when the new application navigation is enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureNewApplicationNavigation$ = of(true);
+
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
       fixture.detectChanges();
 
