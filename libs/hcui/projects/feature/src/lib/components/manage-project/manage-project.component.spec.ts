@@ -519,6 +519,7 @@ describe('ManageProjectComponent', () => {
       spyOn(component.emailInput,'reset');
       spyOn(component.close, 'emit');
       spyOn(component, 'closePopUp');
+      spyOn(component, 'onShown');
 
       fixture.detectChanges();
 
