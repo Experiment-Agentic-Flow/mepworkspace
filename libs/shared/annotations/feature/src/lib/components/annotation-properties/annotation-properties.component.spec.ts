@@ -8,9 +8,9 @@ describe('AnnotationPropertiesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AnnotationPropertiesComponent ]
+      declarations: [AnnotationPropertiesComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {
@@ -21,5 +21,29 @@ describe('AnnotationPropertiesComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('cancelForm', () => {
+    it('onPanelClosed() should call cancelForm()', () => {
+      const cancelFormSpy = spyOn(component, 'cancelForm').and.callThrough();
+      component.onPanelClosed();
+      fixture.detectChanges();
+      expect(cancelFormSpy).toHaveBeenCalled();
+    });
+
+    it('cancelForm() should emit annotationPropertiesCancelled', () => {
+      const annotationPropertiesCancelledSpy = spyOn(component.annotationPropertiesCancelled, 'emit');      
+      component.cancelForm();
+      fixture.detectChanges();
+      expect(annotationPropertiesCancelledSpy).toHaveBeenCalled();
+    });
+
+    it('cancelForm() should emit isOpenChange with false', () => {
+      const isOpenChangeSpy = spyOn(component.isOpenChange, 'emit');      
+      component.cancelForm();
+      fixture.detectChanges();
+      expect(isOpenChangeSpy).toHaveBeenCalledWith(false);
+    });
+
   });
 });

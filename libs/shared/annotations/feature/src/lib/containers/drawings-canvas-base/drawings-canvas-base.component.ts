@@ -249,9 +249,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.isAnnotationPanelEnabled$ = this.stateService.featureFlagData$.pipe(
+    this.isAnnotationPanelEnabled$ = combineLatest([
+      this.stateService.featureAnnotationProperties$,
+      this.stateService.featureLayers$,
+      this.stateService.featureStyles$,
+    ]).pipe(
       takeWhile(() => this.alive),
-      map((features) => (features['TruEst_LC_Layers'] || features['TruEst_LC_Styles'] || features['TruEst_LC_AnnotationProperties'] )));
+      map(([featureAnnotationProperties, featureLayer, featureStyles]) => (featureAnnotationProperties || featureLayer || featureStyles )));
+
   }
 
   streamActiveScale() {
@@ -547,12 +552,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK.objectsSelectedCallBack:
         this.isAnnotationPropertiesOpen.next(true);
-        console.log('objectsSelectedCallBack');
         break;
     }
   }
 
-  onIsOpenChange(event:any){
+  onAnnotationPanelIsOpenChange(event:any){
     this.isAnnotationPropertiesOpen.next(event);
   }
 
