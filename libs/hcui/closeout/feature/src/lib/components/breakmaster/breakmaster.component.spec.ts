@@ -125,6 +125,48 @@ describe('BreakmasterComponent', () => {
 
       expect(component.showWbsBreakdown).toEqual(true);
     });
+
+    it('should set showWbsBreakdown2 to true when selectedBreakdown is WorkBreakdown2 on closeoutFacade.breakdown$ subscribe', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      closeoutFacade.breakdown$ = of(<any>{
+        selectedBreakdown: 3,
+      });
+
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.showWbsBreakdown2).toEqual(true);
+    });
+
+    it('should set showWbsBreakdown3 to true when selectedBreakdown is WorkBreakdown3 on closeoutFacade.breakdown$ subscribe', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      closeoutFacade.breakdown$ = of(<any>{
+        selectedBreakdown: 4,
+      });
+
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.showWbsBreakdown3).toEqual(true);
+    });
+
+    it('should set showWbsBreakdown4 to true when selectedBreakdown is WorkBreakdown4 on closeoutFacade.breakdown$ subscribe', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      closeoutFacade.breakdown$ = of(<any>{
+        selectedBreakdown: 5,
+      });
+
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.showWbsBreakdown4).toEqual(true);
+    });
   });
 
   it('should call closeoutFacade on changes', () => {
@@ -188,6 +230,54 @@ describe('BreakmasterComponent', () => {
       expect(component.showSystemBreakdown).toEqual(false);
       expect(component.showDrawingBreakdown).toEqual(false);
       expect(component.showWbsBreakdown).toEqual(true);
+    });
+
+    it('should set correct booleans if existingSelectedBreakdown is WorkBreakdown2', () => {
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.WorkBreakdown2;
+
+      component.onShowBreakdownType('WorkBreakdown2');
+
+      expect(component.showSystemBreakdown).toEqual(false);
+      expect(component.showDrawingBreakdown).toEqual(false);
+      expect(component.showWbsBreakdown).toEqual(false);
+      expect(component.showWbsBreakdown2).toEqual(true);
+      expect(component.showWbsBreakdown3).toEqual(false);
+      expect(component.showWbsBreakdown4).toEqual(false);
+    });
+
+    it('should set correct booleans if existingSelectedBreakdown is WorkBreakdown3', () => {
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.WorkBreakdown3;
+
+      component.onShowBreakdownType('WorkBreakdown3');
+
+      expect(component.showSystemBreakdown).toEqual(false);
+      expect(component.showDrawingBreakdown).toEqual(false);
+      expect(component.showWbsBreakdown).toEqual(false);
+      expect(component.showWbsBreakdown2).toEqual(false);
+      expect(component.showWbsBreakdown3).toEqual(true);
+      expect(component.showWbsBreakdown4).toEqual(false);
+    });
+
+    it('should set correct booleans if existingSelectedBreakdown is WorkBreakdown4', () => {
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.WorkBreakdown4;
+
+      component.onShowBreakdownType('WorkBreakdown4');
+
+      expect(component.showSystemBreakdown).toEqual(false);
+      expect(component.showDrawingBreakdown).toEqual(false);
+      expect(component.showWbsBreakdown).toEqual(false);
+      expect(component.showWbsBreakdown2).toEqual(false);
+      expect(component.showWbsBreakdown3).toEqual(false);
+      expect(component.showWbsBreakdown4).toEqual(true);
     });
   });
 
@@ -368,6 +458,255 @@ describe('BreakmasterComponent', () => {
 
       const breakRemoveComponent = fixture.debugElement.query(By.directive(BreakremoveComponent)).injector.get(BreakremoveComponent);
       breakRemoveComponent.selectedBreakdownType = BreakdownType.WorkBreakdown;
+      breakRemoveComponent.removeBreakdownType.emit();
+      fixture.detectChanges();
+
+      expect(spyOnSaveBreakdown).toHaveBeenCalledWith(<any>{ selectedBreakdown: null });
+      expect(spyOnRemoveBreakdownType).toHaveBeenCalled();
+      expect(component.removeBreakdDownPopupVisible).toEqual(false);
+    });
+  });
+
+  describe('remove WorkBreakdown2', () => {
+    it('should display the remove dialog for WorkBreakdown2', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      closeoutFacade.breakdown$ = of(<any>{
+        selectedBreakdown: 3,
+      });
+
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+      const spyOnHideBreakdownType = spyOn(component, 'onHideBreakdownType').and.callThrough();
+
+      const title = 'Remove Work Breakdown?';
+
+      const translation = TestBed.inject(TranslocoService);
+      const translationSpy = spyOn(translation, 'translate');
+      translationSpy.and.returnValue(title);
+
+      fixture.detectChanges();
+
+      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponent)).injector.get(BreakpanelComponent);
+      breakPanelComponent.hideBreakdownType.emit('WorkBreakdown2');
+
+      fixture.detectChanges();
+
+      const removeDialogTitle = fixture.debugElement.query(By.css('.breakdown-popup-title')).nativeElement;
+      const expectedTitle = ` ${title} `;
+
+      expect(removeDialogTitle.textContent).toEqual(expectedTitle);
+      expect(spyOnHideBreakdownType).toHaveBeenCalled();
+      expect(component.removeBreakdDownPopupVisible).toEqual(true);
+    });
+
+    it('should not remove the WorkBreakdown2 when cancelRemove event emits', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      const selectedBreakdown = 3;
+      closeoutFacade.breakdown$ = of(<any>{
+        selectedBreakdown: selectedBreakdown,
+      });
+
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+      const spyOnCancelBreakdownRemove = spyOn(component, 'onCancelBreakdownRemove').and.callThrough();
+
+      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponent)).injector.get(BreakpanelComponent);
+      breakPanelComponent.hideBreakdownType.emit('WorkBreakdown2');
+      fixture.detectChanges();
+
+      const breakRemoveComponent = fixture.debugElement.query(By.directive(BreakremoveComponent)).injector.get(BreakremoveComponent);
+      breakRemoveComponent.selectedBreakdownType = BreakdownType.WorkBreakdown2;
+      breakRemoveComponent.cancelRemove.emit();
+      fixture.detectChanges();
+
+      expect(spyOnCancelBreakdownRemove).toHaveBeenCalled();
+      expect(component.removeBreakdDownPopupVisible).toEqual(false);
+    });
+
+    it('should remove the WorkBreakdown2 when removeBreakdownType event emits', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      const selectedBreakdown = 3;
+      closeoutFacade.breakdown$ = of(<any>{
+        selectedBreakdown: selectedBreakdown,
+      });
+      const spyOnSaveBreakdown = spyOn(closeoutFacade, 'saveBreakdown');
+
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+      const spyOnRemoveBreakdownType = spyOn(component, 'onRemoveBreakdownType').and.callThrough();
+
+      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponent)).injector.get(BreakpanelComponent);
+      breakPanelComponent.hideBreakdownType.emit('WorkBreakdown2');
+      fixture.detectChanges();
+
+      const breakRemoveComponent = fixture.debugElement.query(By.directive(BreakremoveComponent)).injector.get(BreakremoveComponent);
+      breakRemoveComponent.selectedBreakdownType = BreakdownType.WorkBreakdown2;
+      breakRemoveComponent.removeBreakdownType.emit();
+      fixture.detectChanges();
+
+      expect(spyOnSaveBreakdown).toHaveBeenCalledWith(<any>{ selectedBreakdown: null });
+      expect(spyOnRemoveBreakdownType).toHaveBeenCalled();
+      expect(component.removeBreakdDownPopupVisible).toEqual(false);
+    });
+  });
+
+  describe('remove WorkBreakdown3', () => {
+    it('should display the remove dialog for WorkBreakdown3', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      closeoutFacade.breakdown$ = of(<any>{
+        selectedBreakdown: 4,
+      });
+
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+      const spyOnHideBreakdownType = spyOn(component, 'onHideBreakdownType').and.callThrough();
+
+      const title = 'Remove Work Breakdown?';
+
+      const translation = TestBed.inject(TranslocoService);
+      const translationSpy = spyOn(translation, 'translate');
+      translationSpy.and.returnValue(title);
+
+      fixture.detectChanges();
+
+      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponent)).injector.get(BreakpanelComponent);
+      breakPanelComponent.hideBreakdownType.emit('WorkBreakdown3');
+
+      fixture.detectChanges();
+
+      const removeDialogTitle = fixture.debugElement.query(By.css('.breakdown-popup-title')).nativeElement;
+      const expectedTitle = ` ${title} `;
+
+      expect(removeDialogTitle.textContent).toEqual(expectedTitle);
+      expect(spyOnHideBreakdownType).toHaveBeenCalled();
+      expect(component.removeBreakdDownPopupVisible).toEqual(true);
+    });
+
+    it('should not remove the WorkBreakdown3 when cancelRemove event emits', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      const selectedBreakdown = 4;
+      closeoutFacade.breakdown$ = of(<any>{
+        selectedBreakdown: selectedBreakdown,
+      });
+
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+      const spyOnCancelBreakdownRemove = spyOn(component, 'onCancelBreakdownRemove').and.callThrough();
+
+      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponent)).injector.get(BreakpanelComponent);
+      breakPanelComponent.hideBreakdownType.emit('WorkBreakdown3');
+      fixture.detectChanges();
+
+      const breakRemoveComponent = fixture.debugElement.query(By.directive(BreakremoveComponent)).injector.get(BreakremoveComponent);
+      breakRemoveComponent.selectedBreakdownType = BreakdownType.WorkBreakdown3;
+      breakRemoveComponent.cancelRemove.emit();
+      fixture.detectChanges();
+
+      expect(spyOnCancelBreakdownRemove).toHaveBeenCalled();
+      expect(component.removeBreakdDownPopupVisible).toEqual(false);
+    });
+
+    it('should remove the WorkBreakdown3 when removeBreakdownType event emits', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      const selectedBreakdown = 4;
+      closeoutFacade.breakdown$ = of(<any>{
+        selectedBreakdown: selectedBreakdown,
+      });
+      const spyOnSaveBreakdown = spyOn(closeoutFacade, 'saveBreakdown');
+
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+      const spyOnRemoveBreakdownType = spyOn(component, 'onRemoveBreakdownType').and.callThrough();
+
+      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponent)).injector.get(BreakpanelComponent);
+      breakPanelComponent.hideBreakdownType.emit('WorkBreakdown3');
+      fixture.detectChanges();
+
+      const breakRemoveComponent = fixture.debugElement.query(By.directive(BreakremoveComponent)).injector.get(BreakremoveComponent);
+      breakRemoveComponent.selectedBreakdownType = BreakdownType.WorkBreakdown3;
+      breakRemoveComponent.removeBreakdownType.emit();
+      fixture.detectChanges();
+
+      expect(spyOnSaveBreakdown).toHaveBeenCalledWith(<any>{ selectedBreakdown: null });
+      expect(spyOnRemoveBreakdownType).toHaveBeenCalled();
+      expect(component.removeBreakdDownPopupVisible).toEqual(false);
+    });
+  });
+
+  describe('remove WorkBreakdown4', () => {
+    it('should display the remove dialog for WorkBreakdown4', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      closeoutFacade.breakdown$ = of(<any>{
+        selectedBreakdown: 5,
+      });
+
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+      const spyOnHideBreakdownType = spyOn(component, 'onHideBreakdownType').and.callThrough();
+
+      const title = 'Remove Work Breakdown?';
+
+      const translation = TestBed.inject(TranslocoService);
+      const translationSpy = spyOn(translation, 'translate');
+      translationSpy.and.returnValue(title);
+
+      fixture.detectChanges();
+
+      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponent)).injector.get(BreakpanelComponent);
+      breakPanelComponent.hideBreakdownType.emit('WorkBreakdown4');
+
+      fixture.detectChanges();
+
+      const removeDialogTitle = fixture.debugElement.query(By.css('.breakdown-popup-title')).nativeElement;
+      const expectedTitle = ` ${title} `;
+
+      expect(removeDialogTitle.textContent).toEqual(expectedTitle);
+      expect(spyOnHideBreakdownType).toHaveBeenCalled();
+      expect(component.removeBreakdDownPopupVisible).toEqual(true);
+    });
+
+    it('should not remove the WorkBreakdown4 when cancelRemove event emits', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      const selectedBreakdown = 5;
+      closeoutFacade.breakdown$ = of(<any>{
+        selectedBreakdown: selectedBreakdown,
+      });
+
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+      const spyOnCancelBreakdownRemove = spyOn(component, 'onCancelBreakdownRemove').and.callThrough();
+
+      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponent)).injector.get(BreakpanelComponent);
+      breakPanelComponent.hideBreakdownType.emit('WorkBreakdown4');
+      fixture.detectChanges();
+
+      const breakRemoveComponent = fixture.debugElement.query(By.directive(BreakremoveComponent)).injector.get(BreakremoveComponent);
+      breakRemoveComponent.selectedBreakdownType = BreakdownType.WorkBreakdown4;
+      breakRemoveComponent.cancelRemove.emit();
+      fixture.detectChanges();
+
+      expect(spyOnCancelBreakdownRemove).toHaveBeenCalled();
+      expect(component.removeBreakdDownPopupVisible).toEqual(false);
+    });
+
+    it('should remove the WorkBreakdown4 when removeBreakdownType event emits', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      const selectedBreakdown = 5;
+      closeoutFacade.breakdown$ = of(<any>{
+        selectedBreakdown: selectedBreakdown,
+      });
+      const spyOnSaveBreakdown = spyOn(closeoutFacade, 'saveBreakdown');
+
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+      const spyOnRemoveBreakdownType = spyOn(component, 'onRemoveBreakdownType').and.callThrough();
+
+      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponent)).injector.get(BreakpanelComponent);
+      breakPanelComponent.hideBreakdownType.emit('WorkBreakdown4');
+      fixture.detectChanges();
+
+      const breakRemoveComponent = fixture.debugElement.query(By.directive(BreakremoveComponent)).injector.get(BreakremoveComponent);
+      breakRemoveComponent.selectedBreakdownType = BreakdownType.WorkBreakdown4;
       breakRemoveComponent.removeBreakdownType.emit();
       fixture.detectChanges();
 

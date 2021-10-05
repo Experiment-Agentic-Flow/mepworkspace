@@ -114,7 +114,7 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
       });  
     }
 
-    breakdownList = breakdownList.sort((a, b) => (a.text > b.text ? 1 : -1))
+    breakdownList.sort((a, b) => (a.text > b.text ? 1 : -1))
 
     return breakdownList;
   }

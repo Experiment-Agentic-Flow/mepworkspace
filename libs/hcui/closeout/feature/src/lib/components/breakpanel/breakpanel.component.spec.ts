@@ -56,15 +56,15 @@ describe('BreakpanelComponent', () => {
       const component = fixture.componentInstance;
 
       expect(component.breakdownType).toEqual([
+        { value: 'Drawing', text: 'Drawing' },
         { value: 'System', text: 'System' },
-        { value: 'Drawing', text: 'Drawing' }
       ]);
     });
 
     it('estimate with version 2 should set the breakdowntype to an array of system, drawing and Work Breakdown', () => {
       const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
       spyOnProperty(closeoutStateService, 'hideSystems$').and.returnValue(of(false));
-      spyOnProperty(closeoutStateService, 'selectedEstimate$').and.returnValue(of({ version: 2 }));
+      spyOnProperty(closeoutStateService, 'selectedEstimate$').and.returnValue(of({ version: 2, workBreakdownTreeList: [{ name: 'Work Breakdown' }] }));
 
       const translocoServiceStub = TestBed.inject(TranslocoService);
       translocoServiceStub.translateObject = () =>
@@ -74,8 +74,8 @@ describe('BreakpanelComponent', () => {
       const component = fixture.componentInstance;
 
       expect(component.breakdownType).toEqual([
-        { value: 'System', text: 'System' },
         { value: 'Drawing', text: 'Drawing' },
+        { value: 'System', text: 'System' },
         { value: 'Work Breakdown', text: 'Work Breakdown' },
       ]);
     });
@@ -170,6 +170,75 @@ describe('BreakpanelComponent', () => {
       expect(component.selectedBreakdownVal).toEqual('Work Breakdown');
     });
 
+    it('closeoutFacade.breakdown$.subscribe should set selectedBreakdownVal to WorkBreakdown2', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(BreakpanelComponent);
+      const component = fixture.componentInstance;
+      component.enableDropdown = false;
+      component.enableTrashIcon = false;
+      const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
+      const breakSpy = spyOn(closeoutFacadeStub, 'BreakdownDefineDDLShow');
+      const initSpy = spyOn(component, 'initShowDefineBreakdownDDL').and.callFake(() => {});
+
+      // Act
+      closeoutFacadeStub.breakdown$ = of(<any>{ selectedBreakdown: 3 });
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      // Assert
+      expect(initSpy).toHaveBeenCalled();
+      expect(breakSpy).toHaveBeenCalled();
+      expect(component.enableDropdown).toEqual(true);
+      expect(component.enableTrashIcon).toEqual(true);
+      expect(component.selectedBreakdownVal).toEqual('WorkBreakdown2');
+    });
+
+    it('closeoutFacade.breakdown$.subscribe should set selectedBreakdownVal to WorkBreakdown3', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(BreakpanelComponent);
+      const component = fixture.componentInstance;
+      component.enableDropdown = false;
+      component.enableTrashIcon = false;
+      const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
+      const breakSpy = spyOn(closeoutFacadeStub, 'BreakdownDefineDDLShow');
+      const initSpy = spyOn(component, 'initShowDefineBreakdownDDL').and.callFake(() => {});
+
+      // Act
+      closeoutFacadeStub.breakdown$ = of(<any>{ selectedBreakdown: 4 });
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      // Assert
+      expect(initSpy).toHaveBeenCalled();
+      expect(breakSpy).toHaveBeenCalled();
+      expect(component.enableDropdown).toEqual(true);
+      expect(component.enableTrashIcon).toEqual(true);
+      expect(component.selectedBreakdownVal).toEqual('WorkBreakdown3');
+    });
+
+    it('closeoutFacade.breakdown$.subscribe should set selectedBreakdownVal to WorkBreakdown4', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(BreakpanelComponent);
+      const component = fixture.componentInstance;
+      component.enableDropdown = false;
+      component.enableTrashIcon = false;
+      const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
+      const breakSpy = spyOn(closeoutFacadeStub, 'BreakdownDefineDDLShow');
+      const initSpy = spyOn(component, 'initShowDefineBreakdownDDL').and.callFake(() => {});
+
+      // Act
+      closeoutFacadeStub.breakdown$ = of(<any>{ selectedBreakdown: 5 });
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      // Assert
+      expect(initSpy).toHaveBeenCalled();
+      expect(breakSpy).toHaveBeenCalled();
+      expect(component.enableDropdown).toEqual(true);
+      expect(component.enableTrashIcon).toEqual(true);
+      expect(component.selectedBreakdownVal).toEqual('WorkBreakdown4');
+    });
+
     it('closeoutFacade.breakdown$.subscribe should not set selectedBreakdownVal, enableDropdown and enableTrashIcon when breakdown is null', () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
       closeoutFacade.breakdown$ = of(null);
@@ -209,41 +278,64 @@ describe('BreakpanelComponent', () => {
         [
           false,
           false,
-          { drawing: 'drawtestVal1', system: 'Systemval3' },
+          [],
+          { drawing: 'Drawing', system: 'System' },
           [
-            { value: 'System', text: 'Systemval3' },
-            { value: 'Drawing', text: 'drawtestVal1' },
+            { value: 'Drawing', text: 'Drawing' },
+            { value: 'System', text: 'System' },
           ],
         ],
-        [true, false, { drawing: 'drawtestVal1' }, [{ value: 'Drawing', text: 'drawtestVal1' }]],
+        [true, false, [], { drawing: 'Drawing' }, [{ value: 'Drawing', text: 'Drawing' }]],
         [
           true,
           true,
-          { drawing: 'drawtestVal1', workBreakdown: 'wbs' },
+          [{ name: 'Work Breakdown' }],
+          { drawing: 'Drawing', workBreakdown: 'Work Breakdown' },
           [
-            { value: 'Drawing', text: 'drawtestVal1' },
-            { value: 'Work Breakdown', text: 'wbs' },
+            { value: 'Drawing', text: 'Drawing' },
+            { value: 'Work Breakdown', text: 'Work Breakdown' },
           ],
         ],
         [
           false,
           true,
-          { drawing: 'drawtestVal1', system: 'Systemval3', workBreakdown: 'wbs' },
+          [{ name: 'Work Breakdown' }],
+          { drawing: 'Drawing', system: 'System', workBreakdown: 'Work Breakdown' },
           [
-            { value: 'System', text: 'Systemval3' },
-            { value: 'Drawing', text: 'drawtestVal1' },
-            { value: 'Work Breakdown', text: 'wbs' },
+            { value: 'Drawing', text: 'Drawing' },
+            { value: 'System', text: 'System' },
+            { value: 'Work Breakdown', text: 'Work Breakdown' },
+          ],
+        ],
+        [
+          false,
+          true,
+          [{ name: 'WorkBreakdown2' }, { name: 'WorkBreakdown3' }, { name: 'WorkBreakdown4' }],
+          {
+            drawing: 'Drawing',
+            system: 'System',
+            workBreakdown2: 'workBreakdown2',
+            workBreakdown3: 'workBreakdown3',
+            workBreakdown4: 'workBreakdown4',
+          },
+          [
+            { value: 'Drawing', text: 'Drawing' },
+            { value: 'System', text: 'System' },
+            { value: 'WorkBreakdown2', text: 'workBreakdown2' },
+            { value: 'WorkBreakdown3', text: 'workBreakdown3' },
+            { value: 'WorkBreakdown4', text: 'workBreakdown4' },
           ],
         ]
       )
       .it(
         'should return an array of localized Breakdown types based on hideSystems, isV2Estimate ',
-        (hideSystems, isV2Estimate, translator, expected) => {
+        (hideSystems, isV2Estimate, workBreakdownTreeList, translator, expected) => {
+          debugger;
           const fixture = TestBed.createComponent(BreakpanelComponent);
           const component = fixture.componentInstance;
 
           component.translator = translator;
-          const returnedLocalizedTypes = component.getBreakdownTypes(hideSystems, isV2Estimate);
+          const returnedLocalizedTypes = component.getBreakdownTypes(hideSystems, isV2Estimate, workBreakdownTreeList);
 
           expect(returnedLocalizedTypes).toEqual(expected);
         }
