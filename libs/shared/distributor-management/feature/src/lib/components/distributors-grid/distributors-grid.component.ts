@@ -1,13 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { defaultPrimaryButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
 import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-management/data-access';
+import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Component({
   selector: 'mep-distributors-grid',
@@ -47,7 +47,7 @@ export class DistributorsGridComponent implements OnInit {
     options.toolbarOptions.visible = true;
     options.toolbarOptions.items = [
       {
-        ...defaultPrimaryButtonToolbarItem,
+        ...defaultCreateToolbarItem,
         text: this.translocoService.translateObject('distributorManagement.addDistributor'),
         id: 'addDistributor',
         itemClicked: (e) => {

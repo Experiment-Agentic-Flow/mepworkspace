@@ -33,6 +33,7 @@ import { TakeoffDuplicateItemComponent } from './components/takeoff-duplicate-it
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 import { TakeoffCreateCustomItemComponent } from './components/takeoff-create-custom-item/takeoff-create-custom-item.component';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -115,6 +116,7 @@ export const estimateTakeoffRoutes: Route[] = [
     HcuiTakeoffUiModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepSliderPanelModule,
     DxNumberBoxModule,
     SharedUiModule,
     SharedDrawingsFeatureModule,

@@ -20,7 +20,6 @@ export class EstimatesStateService extends StateService {
   featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
-  featureNewEstimates$: Observable<boolean>;
   region$: Observable<Region>;
   userName$: Observable<string>;
   isAuthenticated$: Observable<boolean>;
@@ -45,14 +44,13 @@ export class EstimatesStateService extends StateService {
     this.featureMCAALabor$ = licenseFacade.featureMCAALabor$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
-    this.featureNewEstimates$ = licenseFacade.featureNewEstimates$;
     this.featureProjects$ = licenseFacade.featureProjects$;
     this.isAuthenticated$ = mepAuthenticateFacade.isAuthenticated$;
     this.userName$ = mepAuthenticateFacade.userName$;
     this.companySettings$ = appSettingsFacade.companySettings$;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
     this.defaultMeasurementUnits$ = appSettingsFacade.companySettings$.pipe(
-      pluck('estimationSettings','defaultMeasurementUnits')
+      pluck('estimationSettings', 'defaultMeasurementUnits')
     );
   }
 

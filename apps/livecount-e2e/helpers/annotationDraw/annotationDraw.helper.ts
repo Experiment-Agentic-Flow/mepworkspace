@@ -1,14 +1,21 @@
 import { browser, protractor } from 'protractor/built';
 import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
 import { CanvasAnnotationToolbarPage } from '../../page-models/canvasAnnotationToolbar.page';
+import { MenuPage } from '../../../hcui-e2e/page-models/common/menu.page';
+import { LeftHandMenuPage } from '../../../hcui-e2e/page-models/common/left-hand-menu.page';
 
 export class AnnotationDrawHelper {
   constructor() {
     this.AnnotationHelper = new AnnotationHelper();
     this.CanvasAnnotationToolbarPage = new CanvasAnnotationToolbarPage();
+    this.MenuPage = new MenuPage();
+    this.LeftHandMenuPage = new LeftHandMenuPage();
   }
+
   AnnotationHelper: AnnotationHelper;
   CanvasAnnotationToolbarPage: CanvasAnnotationToolbarPage;
+  MenuPage: MenuPage;
+  LeftHandMenuPage: LeftHandMenuPage;
 
   public async DrawAnyBasicAnnotation(annotationType, drawType, xArray, yArray, endRun?) {
     await this.CanvasAnnotationToolbarPage.ClickAnnotationIconDrawToolbar(annotationType);
@@ -39,4 +46,14 @@ export class AnnotationDrawHelper {
       await browser.actions().sendKeys(protractor.Key.ESCAPE).perform();
     }
   }
+
+  public async MoveAnnotationVerifyMoveRetained(xArrayMoveStart, xArrayMoveEnd, yArrayMoveStart, yArrayMoveEnd) {
+    await browser.sleep(500);
+
+    await this.AnnotationHelper.mouseMoveToXYCoordClick(xArrayMoveStart, yArrayMoveStart);
+    await this.AnnotationHelper.clickAndDragMouseFromOneLocationToAnother(xArrayMoveStart, xArrayMoveEnd, yArrayMoveStart, yArrayMoveEnd);
+    await this.MenuPage.ClickDrawingsMenu();
+    await this.LeftHandMenuPage.ClickTakeoffLink();
+  };
+
 } // end AnnotationDrawHelper

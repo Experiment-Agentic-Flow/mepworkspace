@@ -70,11 +70,10 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         this.projectId = projectId;
         if (loaded) {
           if (this.isProjectsFeatureEnabled && this.projectId) {
-            if (this.projectId === NO_PROJECT){
+            if (this.projectId === NO_PROJECT) {
               allEstimates = allEstimates.filter((e) => !e.projectId);
               this.hideCreateEstimateButton$.next(true);
-            }
-            else{
+            } else {
               allEstimates = allEstimates.filter((e) => e.projectId === this.projectId);
               this.hideCreateEstimateButton$.next(false);
             }
@@ -145,17 +144,17 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
     items.unshift(
       {
-        ...defaultEditToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
-        itemClicked: (action: MEPToolbarItem) => {
-          this.editEstimate();
-        },
-      },
-      {
         ...defaultDeleteToolbarItem,
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedEstimate(this.selectedRows?.value[0]);
+        },
+      },
+      {
+        ...defaultEditToolbarItem,
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.editEstimate();
         },
       },
       {
@@ -176,7 +175,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
-        this.estimatesFacade.deleteEstimate(estimate.id, true);
+        this.estimatesFacade.deleteEstimate(estimate.id);
         this.mepGrid?.dxGrid?.instance.deselectAll();
       }
     });
