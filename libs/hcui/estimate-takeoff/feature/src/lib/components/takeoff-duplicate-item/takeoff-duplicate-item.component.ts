@@ -78,6 +78,7 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
           this.cd.markForCheck();
         },
         (err) => {
+          this.isFormDisabled = true;
           this.showBusy = false;
           this.cd.markForCheck();
         }
@@ -119,7 +120,6 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
         this.toastService.error(
           this.translocoService.translate('estimateTakeoff.duplicateItem.assemblyDetailsRetrievalError')
         );
-        this.isFormDisabled = true;
         return throwError(error);
       })
     );
