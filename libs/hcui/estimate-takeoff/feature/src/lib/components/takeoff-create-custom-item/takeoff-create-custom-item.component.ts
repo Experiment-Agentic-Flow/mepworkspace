@@ -1,19 +1,11 @@
-import {
-  Component,
-  EventEmitter,
-  Input,
-  OnInit,
-  Output,
-  QueryList,
-  ViewChild,
-  ViewChildren,
-} from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Catalog, DiscriminatorIndustry, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ItemQuantityComponent, PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { combineLatest, Observable, Subject } from 'rxjs';
-import { filter, take, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -52,7 +44,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
     );
   }
 
-  activeDrawing = null;
+  activeDrawing: Drawing = null;
   currencySymbol$: Observable<string>;
   estimateIndustry$: Observable<DiscriminatorIndustry>;
   isEUContent$: Observable<boolean>;
@@ -99,12 +91,9 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.selectedDrawing$])
       .pipe(take(1))
       .subscribe(([estimateId, selectedDrawing]) => {
-        this.activeDrawing = selectedDrawing
+        this.activeDrawing = selectedDrawing;
         this.selectedEstimateId = estimateId;
       });
-
-    this.setupTakeoffCommitSuccessStream();
-    this.setupTakeoffCommitFailureStream();
   }
 
   ngAfterViewInit() {
@@ -120,7 +109,8 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   }
 
   onMeasureTypeChanged(measureType) {
-    this.measureTypeChanged.emit({ measureType, estimateLineItem: undefined });
+    this.itemForm.setValue({ measureType });
+    this.measureTypeChanged.emit(measureType);
   }
 
   onCancelButtonClicked() {
@@ -144,7 +134,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
     this.stateService.toggleManageWbsSlider(true);
   }
 
-  onFormSubmit() {
+  onSubmit() {
     if (this.isFormInvalid) return;
 
     this.isSubmitted = true;
@@ -159,6 +149,8 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
 
     const customLineItem = this.generateLineItem();
     this.estimateTakeoffFacade.saveLineItem(customLineItem, selectedNode);
+    this.startTakeoffCommitSuccessStream();
+    this.startTakeoffCommitFailureStream();
   }
 
   private cancelTakeoff() {
@@ -243,6 +235,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
       itemDescription: description,
       discountMultiplier: discountMultiplier,
       drawingId: this.activeDrawing?.id ?? this.selectedEstimateId,
+      drawingName: this.activeDrawing?.name,
       estimateId: this.selectedEstimateId,
       id: null,
       itemId: null,
@@ -272,10 +265,11 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
     this.clearItemQuantity();
   }
 
-  private setupTakeoffCommitSuccessStream() {
+  private startTakeoffCommitSuccessStream() {
     this.estimateTakeoffFacade.isLineItemCreated$
       .pipe(
-        filter((created) => this.isSubmitted && created),
+        filter((success) => success),
+        take(1),
         takeUntil(this.unsubscribe)
       )
       .subscribe(() => {
@@ -285,10 +279,11 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
       });
   }
 
-  private setupTakeoffCommitFailureStream() {
-    this.estimateTakeoffFacade.isLineItemCreated$
+  private startTakeoffCommitFailureStream() {
+    this.estimateTakeoffFacade.isLineItemError$
       .pipe(
-        filter((created) => this.isSubmitted && !created),
+        filter((failed) => failed),
+        take(1),
         takeUntil(this.unsubscribe)
       )
       .subscribe(() => {
