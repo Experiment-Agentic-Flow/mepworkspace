@@ -33,8 +33,8 @@ import { DecimalPipe } from '@angular/common';
 import { NoItemsComponent } from '../no-items/no-items.component';
 import { Component, Directive, Input } from '@angular/core';
 import { getTestScheduler } from '@nrwl/angular/testing';
-import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
