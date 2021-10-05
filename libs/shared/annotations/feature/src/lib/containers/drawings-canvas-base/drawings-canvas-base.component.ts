@@ -197,7 +197,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
       this.resetAnnotations(drawing.id);
 
-      this.isScaleSet = !!drawing?.scaleId && drawing.scale != undefined;
+      this.isScaleSet = !!drawing?.scaleId && drawing.scale !== undefined;
 
       this.canvasDrawingChanged.emit({
         drawingId: drawing.id,
