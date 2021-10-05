@@ -33,7 +33,6 @@ describe('LicenseFacade', () => {
         'TruEst_ServerSideCalculations',
         'TruEst_LC_Settings',
         'TruEst_Dev_EditCustomItems',
-        'TruEst_NewEstimates',
         'TruEst_Projects',
         'CX_Distributor_Management',
       ]),
@@ -302,21 +301,6 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.featureTruEstLcSettings$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
-
-    it('featureNewEstimates$ should return whether the current user has the TruEst_NewEstimates feature flag', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>{ TruEst_NewEstimates: true });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureNewEstimates$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([true]);
     });
