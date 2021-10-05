@@ -342,6 +342,7 @@ describe('ManageProjectComponent', () => {
           endDate: "12/02/2021",
           startDate: "1/02/2021",
           licenseId: "LIC_123456",
+          currentUserRole: ""
         };
         const mockUsersToAdd = <any>[{email:"test@com", role: "ADMIN" }];
         component.isNewProject = true;
@@ -383,6 +384,7 @@ describe('ManageProjectComponent', () => {
           endDate: "12/02/2021",
           startDate: "1/02/2021",
           licenseId: null,
+          currentUserRole: ""
         };
         const mockUsersToAdd = <any>[{email:"test@com", role: "ADMIN" }];
         const mockUsersToRemove = <any>[{email:"test2@com", role: "ADMIN" }];
@@ -534,6 +536,41 @@ describe('ManageProjectComponent', () => {
         endDate: "12/02/2021",
         startDate: "1/02/2021",
         licenseId: "LIC_1234",
+        currentUserRole: undefined
+      });
+    });
+
+    it('should set the currentUserRole to the value in the ProjectData', () => {
+      component.projectData = {
+        id: 'testId',
+        name: 'testName',
+        description: 'testDescription',
+        startDate: 'testStartDate',
+        endDate: 'testEndDate',
+        currentUserRole: "TEST_ADMIN"
+      } as ProjectModel;
+
+      component.projectForm = <any>{
+        reset(){},
+        value: {
+          id: "123456",
+          projectName: "Test Project",
+          projectDescription: "Test Description",
+          endDate: "12/02/2021",
+          startDate: "1/02/2021",
+        }
+      }
+
+      const project = component.getProject("LIC_1234")
+
+      expect(project).toEqual({
+        id: "123456",
+        name: "Test Project",
+        description: "Test Description",
+        endDate: "12/02/2021",
+        startDate: "1/02/2021",
+        licenseId: "LIC_1234",
+        currentUserRole: "TEST_ADMIN"
       });
     });
 
@@ -561,6 +598,7 @@ describe('ManageProjectComponent', () => {
         endDate: endDate,
         startDate: undefined,
         licenseId: "LIC_1234",
+        currentUserRole: undefined
       });
     });
   });

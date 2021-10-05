@@ -100,6 +100,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
           : undefined,
       endDate: this.projectForm.value.endDate,
       licenseId: licenseId,
+      currentUserRole: this.projectData.currentUserRole
     };
   }
 
