@@ -2,8 +2,6 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TakeoffDuplicateItemComponent } from './takeoff-duplicate-item.component';
 import {
   PricingLaborComponent,
-  SliderPanelComponent,
-  SliderPanelTestDoubleComponent,
   WorkBreakdownSelectionComponent,
 } from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
@@ -21,6 +19,7 @@ import { DrawingSelectComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
 import { Guid } from 'guid-typescript';
+import { SliderPanelComponent, SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 describe('TakeoffDuplicateItemComponent', () => {
   let component: TakeoffDuplicateItemComponent;
