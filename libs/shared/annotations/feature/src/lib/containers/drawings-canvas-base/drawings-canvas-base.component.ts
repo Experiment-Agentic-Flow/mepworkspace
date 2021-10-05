@@ -556,12 +556,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  onAnnotationPanelIsOpenChange(event:any){
-    this.isAnnotationPropertiesOpen.next(event);
+  onAnnotationPropertiesCancelled(){
+    this.isAnnotationPropertiesOpen.next(false);
   }
 
   onDataChanged(event: any) {
-    console.log("dataChange event "+ event?.action);
     switch (event?.action) {
       case 'save': {
         if (!event.data) {

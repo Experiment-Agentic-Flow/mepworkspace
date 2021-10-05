@@ -37,13 +37,5 @@ describe('AnnotationPropertiesComponent', () => {
       fixture.detectChanges();
       expect(annotationPropertiesCancelledSpy).toHaveBeenCalled();
     });
-
-    it('cancelForm() should emit isOpenChange with false', () => {
-      const isOpenChangeSpy = spyOn(component.isOpenChange, 'emit');      
-      component.cancelForm();
-      fixture.detectChanges();
-      expect(isOpenChangeSpy).toHaveBeenCalledWith(false);
-    });
-
   });
 });
