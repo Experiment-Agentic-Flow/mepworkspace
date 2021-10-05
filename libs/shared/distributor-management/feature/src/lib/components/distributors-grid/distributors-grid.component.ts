@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { filter, map, takeUntil } from 'rxjs/operators';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
 import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-management/data-access';
@@ -36,6 +36,7 @@ export class DistributorsGridComponent implements OnInit {
     this.distributorManagementFacade.loadMyDistributors();
     this.gridOptions = this.setupGridOptions();
     this.setupDatasource();
+    this.setupDeleteDistributorStream();
   }
 
   private setupGridOptions(): MEPGridOptions {
@@ -93,28 +94,32 @@ export class DistributorsGridComponent implements OnInit {
       this.gridOptions.dataSource = myDistributors;
       this.hasDistributors = myDistributors?.length > 0;
     });
+  }
 
+  private setupDeleteDistributorStream() {
     this.distributorManagementFacade.isDeleteDistributorSuccess$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((success) => {
-        if (success) {
-          this.toastService.success(
-            this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorSuccess')
-          );
-        }
+      .pipe(
+        filter((success) => success),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((_) => {
+        this.toastService.success(
+          this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorSuccess')
+        );
       });
 
     this.distributorManagementFacade.isDeleteDistributorFailed$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((failed) => {
-        if (failed) {
-          //HON-11722 as per task on failing need to refresh grid
-          //As we using mock data clearing selection of grid instead of reloading
-          this.mepGrid.dxGrid?.instance.clearSelection();
-          this.toastService.error(
-            this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorFailure')
-          );
-        }
+      .pipe(
+        filter((failed) => failed),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((_) => {
+        //HON-11722 as per task on failing need to refresh grid
+        //As we using mock data clearing selection of grid instead of reloading
+        this.mepGrid.dxGrid?.instance.clearSelection();
+        this.toastService.error(
+          this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorFailure')
+        );
       });
   }
 
