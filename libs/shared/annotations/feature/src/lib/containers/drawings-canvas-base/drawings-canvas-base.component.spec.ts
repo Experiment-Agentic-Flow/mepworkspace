@@ -27,6 +27,7 @@ import { Guid } from 'guid-typescript';
 import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
+import { hot } from 'jasmine-marbles';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -102,6 +103,17 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Output() onCancel: EventEmitter<any> = new EventEmitter<any>();
     @Output() onSubmit: EventEmitter<any> = new EventEmitter<any>();
     @Output() inputChanged: EventEmitter<any> = new EventEmitter<any>();
+  }
+
+  @Component({ selector: 'mep-annotation-properties', template: '' })
+  class MockAnnotationPropertiesComponent {
+    @Input() isOpen;
+    @Input() panelHeight: any;
+    @Input() panelTopPosition: any;
+    @Input() showBusy;
+
+    @Output() isOpenChange: EventEmitter<boolean> = new EventEmitter<boolean>();
+    @Output() annotationPropertiesCancelled: EventEmitter<any> = new EventEmitter<any>();
   }
 
   beforeEach(async () => {
@@ -237,6 +249,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       setScaleOnDrawing: jasmine.createSpy('setScaleOnDrawing'),
       saveCalibratedDrawingScale: jasmine.createSpy('saveCalibratedDrawingScale'),
       toggleManageWbsSlider() { },
+      featureAnnotationProperties$: of(false),
+      featureLayers$: of(false),
+      featureStyles$: of(false),
     };
 
     scalesService = <any>{
@@ -286,6 +301,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockMepCanvasComponent,
         MockDrawingTabComponent,
         MockCanvasToolbarComponent,
+        MockAnnotationPropertiesComponent,
         DxPopupTestDoubleComponent,
         DxTemplateStubDirective,
         MockComponent(CreateWorkspacePopupComponent),
@@ -1164,6 +1180,19 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(annotationsFacade.deleteAnnotationGroupById).toHaveBeenCalledWith('groupId_234');
       });
     });
+
+    describe('objectsSelectedCallBack', () => {
+      it('should set true to the isAnnotationPropertiesOpen on objectsSelectedCallBack', () => {
+        const event = { name: CANVAS_CALLBACK.objectsSelectedCallBack, data: { takeoffId: '123456' } };
+
+        component.onNotifyUser(event);
+        
+        component.isAnnotationPropertiesOpen$.subscribe((value) => {
+          expect(value).toEqual(true);
+        });
+      });
+    });
+
   });
 
   describe('onDataChanged()', () => {
@@ -1570,6 +1599,36 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(emits.length).toEqual(0);
       });
+    });
+
+    describe('annotationProperties', () => {
+
+      describe('isAnnotationPanelEnabled$', () => {
+        [true, false].forEach((value) =>
+          it(`should provide value (${value}) based on feature flag`, () => {
+            const stateService = TestBed.inject(StateService);
+            stateService.featureAnnotationProperties$ = hot('a', { a: value });
+            
+            component.ngOnInit();
+            fixture.detectChanges();
+
+            expect(component.isAnnotationPanelEnabled$).toBeObservable(hot('a', { a: value }));
+          })
+        );
+      });
+
+      describe('onAnnotationPanelIsOpenChange', () => {
+        [true, false].forEach((value) =>
+          it(`should provide value (${value}) based on onAnnotationPanelIsOpenChange`, () => {
+                        
+            component.onAnnotationPanelIsOpenChange(value);
+            fixture.detectChanges();
+
+            expect(component.isAnnotationPropertiesOpen$).toBeObservable(hot('a', { a: value }));
+          })
+        );
+      });
+
     });
   });
 });
