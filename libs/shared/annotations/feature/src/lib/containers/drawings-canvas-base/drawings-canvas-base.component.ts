@@ -6,6 +6,7 @@ import {
   CanvasCommand,
   COMMAND,
   KEY_BINDING_ACTION,
+  ScaleType,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup, Annotation, defaultKnownLength } from '@hcworkspace/shared/annotations/model';
@@ -14,7 +15,7 @@ import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcwo
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
-import { filter, map, take, takeWhile } from 'rxjs/operators';
+import { filter, map, take, takeWhile, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
@@ -133,6 +134,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (this.activeDrawing?.id && !this.isNoDrawing) {
       this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
     }
+    //this.scales$.pipe(tap(items => console.log(items))).subscribe(result => console.log("Result: "+ result)); 
   }
 
   defineObservables() {
@@ -474,7 +476,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private setCalculatedScaleProperties() {
     this.calculatedScale.name = this.generateScaleName(this.calculatedScale);
     this.calculatedScale.id = Guid.create().toString();
-    this.calculatedScale.drawingId = this.activeDrawing.id;
+    this.calculatedScale.drawingId = this.activeDrawing.id; 
+    this.calculatedScale.scaleType = ScaleType.Calibrated;      
   }
 
   private generateScaleName(scale: Scale) {

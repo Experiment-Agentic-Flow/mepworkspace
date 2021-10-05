@@ -1,3 +1,5 @@
+import { Scale } from "@hcworkspace/data-models/estimate-models";
+
 export default class Config {
   /**
    *
@@ -15,22 +17,8 @@ export default class Config {
   static SCALEMULTIPLIER = 1;
   static PANSTEP = 25;
 
-  static DRAWINGSCALE = {
-    scaleType: 'NoScale',
-    screenLength: 1,
-    screenUoM: {
-      name: 'Inches',
-      abbreviation: 'In',
-      IsMetric: false,
-    },
-    drawingLength: 10,
-    drawingUoM: {
-      name: 'Feet',
-      abbreviation: 'ft',
-      IsMetric: false,
-    },
-  };
-
+   static DRAWINGSCALE: Scale ;
+  
   static ELEVATION_INDICATOR = {
     above: [0, 0],
     below: [4, 4],
@@ -71,3 +59,5 @@ export default class Config {
 
   static allowCanvasEdits: boolean = false;
 }
+
+
