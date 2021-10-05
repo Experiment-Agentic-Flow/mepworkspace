@@ -9,13 +9,9 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 export class WelcomeComponent implements OnInit {
   title = 'ConstructionXchange';
 
-  constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {
+  constructor() {
   }
   ngOnInit(): void {
 
-  }
-
-  logout(){
-    this.mepAuthenticateFacade.logout();
   }
 }

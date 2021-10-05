@@ -1,9 +1,8 @@
-import { HcuiSharedUiModule } from './../../../../shared/ui/src/lib/hcui-shared-ui.module';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { EstimatesComponent } from './containers/estimates/estimates.component';
-import { CreateComponent } from './components/create/create.component';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import {
   DxButtonModule,
@@ -17,17 +16,12 @@ import {
   DxRadioGroupModule,
   DxDateBoxModule,
 } from 'devextreme-angular';
-import { EstimateListComponent } from './components/estimate-list/estimate-list.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { FeatureFlagGuard, AntiFeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
-import { NewestimateComponent } from './components/newestimate/newestimate.component';
-import { StartsWithPipe, ContainsPipe } from './components/estimate-list/list-filters.pipe';
-import { EstimateNameComponent } from './components/estimate-name/estimate-name.component';
 
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
-import { DupestimateComponent } from './components/dupestimate/dupestimate.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -53,7 +47,7 @@ export const estimatesRoutes: Route[] = [
       user: UserResolverService,
     },
     data: {
-      antiFeatureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true }
+      antiFeatureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
     },
     canActivate: [AntiFeatureFlagGuard],
   },
@@ -82,7 +76,6 @@ export const estimatesRoutes: Route[] = [
     RouterModule,
     HttpClientModule,
     UiCommonModule,
-    HcuiSharedUiModule,
     DxButtonModule,
     DxPopupModule,
     DxMenuModule,
@@ -104,18 +97,7 @@ export const estimatesRoutes: Route[] = [
     SharedUserInterfaceMepToolbarModule,
     FlexLayoutModule,
   ],
-  declarations: [
-    EstimatesComponent,
-    CreateComponent,
-    EstimateListComponent,
-    NewestimateComponent,
-    StartsWithPipe,
-    ContainsPipe,
-    EstimateNameComponent,
-    DupestimateComponent,
-    ManageEstimateComponent,
-    EstimateGridComponent,
-  ],
+  declarations: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
   providers: [EstimatesResolverService, UserResolverService, EstimatesProjectGuard],
 })
 export class HcuiEstimatesFeatureModule {}

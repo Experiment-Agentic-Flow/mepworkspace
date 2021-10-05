@@ -5,7 +5,6 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 import { WelcomeComponent } from './welcome.component';
-import { MockService } from 'ng-mocks';
 
 describe('WelcomeComponent', () => {
   let component: WelcomeComponent;
@@ -17,15 +16,6 @@ describe('WelcomeComponent', () => {
       imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        {
-          provide: MepAuthenticateFacade,
-          useFactory: () =>
-            MockService(MepAuthenticateFacade, {
-              logout() {
-                return true;
-              },
-            }),
-        },
       ],
     })
     .compileComponents();
@@ -45,14 +35,5 @@ describe('WelcomeComponent', () => {
     const fixture = TestBed.createComponent(WelcomeComponent);
     const app = fixture.componentInstance;
     expect(app.title).toEqual('ConstructionXchange');
-  });
-
-  it('should call logout', () => {
-    const fixture = TestBed.createComponent(WelcomeComponent);
-    const app = fixture.componentInstance;
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => {});
-    app.logout();
-    expect(logoutSpy).toHaveBeenCalled();
   });
 });
