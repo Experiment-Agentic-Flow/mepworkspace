@@ -56,8 +56,8 @@
     "laborUnits": "Arbeitseinheiten",
     "contentLanguage": "Sprache des Inhalts",
     "contentLanguageRequired": "Die Katalogsprache ist erforderlich",
-    "contentLanguagePlaceholder":"Katalogsprache auswählen",
-    "contentLanguageTypes":{
+    "contentLanguagePlaceholder": "Katalogsprache auswählen",
+    "contentLanguageTypes": {
       "DECH": "Deutsch (Schweiz)",
       "FRCH": "Französisch (Schweiz)"
     },
@@ -77,12 +77,12 @@
     "dateAndTime": "Eingabetermin",
     "select": "Auswählen",
     "measurementUnits": "Mengeneinheiten",
-    "measurementUnitTypes":{
+    "measurementUnitTypes": {
       "MetricScale": "Metrisch (Zentimeter, Meter)",
       "UsScale": "Imperial (Fuss, Zoll)"
     },
-    "mcaaLaborTranslationKey":"MCAA Arbeit",
-    "trimbleLaborTranslationKey":"Trimble Arbeit",
+    "mcaaLaborTranslationKey": "MCAA Arbeit",
+    "trimbleLaborTranslationKey": "Trimble Arbeit",
     "nameRequired": "Name ist erforderlich",
     "createEstimateButton": "Offerte erstellen",
     "saveEstimateButton": "Offerte speichern",
@@ -881,7 +881,8 @@
       "drawing": "Zeichnung",
       "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden",
       "successDuplicate": "{{itemDescription}} wurde dupliziert",
-      "failureDuplicate": "{{itemDescription}} wurde nicht dupliziert"
+      "failureDuplicate": "{{itemDescription}} wurde nicht dupliziert",
+      "assemblyDetailsRetrievalError": "Die Baugruppendetails wurden nicht erfolgreich abgerufen. Bitte versuchen Sie es erneut"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
