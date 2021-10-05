@@ -212,7 +212,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   ngOnInit() {
     this.gridOptions.dataSource = this.dataSource;
 
-    combineLatest([this.stateService.customerWbsNodes$, this.stateService.estimateWbsReferenceTrees$])
+    combineLatest([this.stateService.customerWbsNodes$, this.stateService.estimateWbsTrees$])
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(([customerWbsNodes, estimateTrees]) => {
         estimateTrees.forEach((tree) => {

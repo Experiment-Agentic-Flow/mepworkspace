@@ -18,7 +18,7 @@ describe('SummaryGridNaElectricalConfig', () => {
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
       isFeatureProWbsEnabled$: of(),
-      estimateWbsReferenceTrees$: of(<any>[])
+      estimateWbsTrees$: of(<any>[])
     };
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
@@ -110,7 +110,7 @@ describe('SummaryGridNaElectricalConfig', () => {
         name: 'WorkBreakdown4',
       },
     ];
-    stateService.estimateWbsReferenceTrees$ = of(wbsTreeList);
+    stateService.estimateWbsTrees$ = of(wbsTreeList);
     const config = TestBed.inject(SummaryGridNaElectricalConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);

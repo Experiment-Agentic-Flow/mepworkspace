@@ -1,14 +1,9 @@
-import { Component, EventEmitter, Output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DxToolbarModule } from 'devextreme-angular';
+import { MockComponent, MockModule } from 'ng-mocks';
 
 import { MepToolbarComponent } from './mep-toolbar.component';
-
-
-@Component({ selector: 'mep-toolbar-templates', template: '' })
-class ToolbarTemplatesMock {
-  @Output() toolbarItemClicked : EventEmitter<any> = new EventEmitter();
-}
-
+import { ToolbarTemplatesComponent } from './templates/toolbar-templates.component';
 
 describe('MepToolbarComponent', () => {
   let component: MepToolbarComponent;
@@ -16,10 +11,9 @@ describe('MepToolbarComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ MepToolbarComponent, ToolbarTemplatesMock ],
-      
-    })
-    .compileComponents();
+      imports: [MockModule(DxToolbarModule)],
+      declarations: [MepToolbarComponent, MockComponent(ToolbarTemplatesComponent)],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -34,7 +28,7 @@ describe('MepToolbarComponent', () => {
 
   describe('onToolbarItemClicked', () => {
     it('should emit actionItemClicked', () => {
-      const actionItemClickedEmitSpy =  spyOn(component.actionItemClicked,'emit');
+      const actionItemClickedEmitSpy = spyOn(component.actionItemClicked, 'emit');
 
       component.onToolbarItemClicked('delete');
 
