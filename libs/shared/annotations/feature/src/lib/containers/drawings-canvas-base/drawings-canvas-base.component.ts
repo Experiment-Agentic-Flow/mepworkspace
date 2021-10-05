@@ -111,6 +111,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public canvasRefreshEnabled: boolean;
   /*****/
 
+  isAnnotationPanelEnabled$: Observable<boolean>;
+  isAnnotationPropertiesOpen: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  isAnnotationPropertiesOpen$ = this.isAnnotationPropertiesOpen.asObservable();
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
@@ -245,6 +248,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         });
       }
     });
+
+    this.isAnnotationPanelEnabled$ = this.stateService.featureFlagData$.pipe(
+      takeWhile(() => this.alive),
+      map((features) => (features['TruEst_LC_Layers'] || features['TruEst_LC_Styles'] || features['TruEst_LC_AnnotationProperties'] )));
   }
 
   streamActiveScale() {
@@ -288,6 +295,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.selectDrawing(selectedDrawing.id);
     this.scaleMultiplier = null;
     this.resetAnnotations(selectedDrawing.id);
+    this.isAnnotationPropertiesOpen.next(false);
 
     this.stateService.loadAllScales();
     this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scaleId !== 'Not Set';
@@ -537,10 +545,19 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         }
 
         break;
+      case CANVAS_CALLBACK.objectsSelectedCallBack:
+        this.isAnnotationPropertiesOpen.next(true);
+        console.log('objectsSelectedCallBack');
+        break;
     }
   }
 
+  onIsOpenChange(event:any){
+    this.isAnnotationPropertiesOpen.next(event);
+  }
+
   onDataChanged(event: any) {
+    console.log("dataChange event "+ event?.action);
     switch (event?.action) {
       case 'save': {
         if (!event.data) {

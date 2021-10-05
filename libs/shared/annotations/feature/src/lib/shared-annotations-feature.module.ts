@@ -12,6 +12,8 @@ import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolb
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { AnnotationPropertiesComponent } from './components/annotation-properties/annotation-properties.component';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 
 @NgModule({
   imports: [
@@ -25,13 +27,15 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
     DxPopupModule,
     FeatureToggleModule,
     DxScrollViewModule,
-    NgbTooltipModule
+    NgbTooltipModule,
+    HcuiSharedUiModule
   ],
   declarations: [
     DrawingsCanvasBaseComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
-    CreateWorkspacePopupComponent
+    CreateWorkspacePopupComponent,
+    AnnotationPropertiesComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,
