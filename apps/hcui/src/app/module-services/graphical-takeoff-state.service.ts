@@ -74,7 +74,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   isSwissRegion$: Observable<boolean> = this.licenseFacade.isCHLicenseFlag$;
   sizes$ = this.estimateTakeoffFacade.availableLineItemSizes$;
   isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
-  isAssemblyDescriptionUniqueError$ = this.estimateTakeoffFacade.isAssemblyDescriptionUniqueError$;
 
   addCanvasCommand = (command: CanvasCommand) => this.annotationsFacade.setActiveCanvasCommand(command);
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
@@ -118,8 +117,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(isExists);
   updateAssemblyItem = (assemblyItem: EstimateLineItem) => this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
   deleteAssemblyItem = (assemblyItem: EstimateLineItem) => this.estimateTakeoffFacade.deleteAssemblyItem(assemblyItem);
-  setIsAssemblyDescriptionUniqueError = (isExists: boolean) =>
-    this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(isExists);
 
   constructor(
     private annotationsFacade: AnnotationsFacade,

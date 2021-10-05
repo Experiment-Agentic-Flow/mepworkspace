@@ -47,7 +47,6 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   @Input() sizes: string[] = [];
   @Input() isFormSubmitted = false;
   @Input() isCustomizeAssemblyEnabled: boolean;
-  @Input() isAssemblyDescriptionUniqueError = false;
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
