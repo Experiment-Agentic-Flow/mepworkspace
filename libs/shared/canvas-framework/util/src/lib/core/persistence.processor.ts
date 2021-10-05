@@ -1,0 +1,334 @@
+import _ from 'lodash';
+import { Injectable } from '@angular/core';
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import ActiveCanvas from '../+state/active-canvas';
+import ActiveTool from '../+state/active-tool';
+import CallbackHandler from './callback-handler';
+import DataSerializer from './data-serializer';
+import Utilities from './utilities';
+import Selector from './selector';
+import Connection, { ObjectConnection, ObjectConnectionIds } from './connection';
+
+/**
+ * Processes persistence of annotation objects (save, delete, etc.)
+ */
+@Injectable({
+  providedIn: 'root',
+})
+export class PersistenceProcessor {
+  deleteActiveObjects(removeGroup = false) {
+    const objects = ActiveCanvas.canvas.getActiveObjects();
+    if (objects.length < 1) {
+      return;
+    }
+
+    const circleOfPolygon = objects.find(this.isCircleOfPolygon);
+    if (circleOfPolygon) {
+      objects.length = 0;
+      objects.push((circleOfPolygon as any).polygon);
+    }
+
+    this.deleteObjects(objects, removeGroup);
+  }
+
+  deleteObject(object, removeGroup = false) {
+    return this.deleteObjects([object], removeGroup);
+  }
+
+  deleteObjects(objects: any[], removeGroups = false) {
+    if (
+      ActiveTool.tool.name === 'areaAnnotation' ||
+      ActiveTool.tool.name === 'connectedPolygon' ||
+      ActiveTool.tool.name === 'polygonWorkspace' ||
+      ActiveTool.tool.name === 'connectedLine' ||
+      ActiveTool.tool.name === 'highlighterLine'
+    ) {
+      return false;
+    }
+
+    // discarding objects to ungroup objects in active selection (so their coordinates are no longer relative to the group)
+    ActiveCanvas.canvas.discardActiveObject();
+
+    const objectsToDelete = new Set();
+    const objectsToSave = new Set();
+
+    const objectsByGroupId = _.groupBy(objects, 'groupId') as { [groupId: string]: any[] };
+    const canDelete = Object.keys(objectsByGroupId).every((groupId) => {
+      const group = objectsByGroupId[groupId];
+
+      const connectedObjects = Selector.getObjectGroup(groupId);
+
+      let removeGroup = removeGroups;
+      if (!removeGroup && group[0].groupType === 'connectedLine') {
+        removeGroup = connectedObjects.every((x) => x.type !== 'circle' || group.includes(x));
+      }
+
+      const tryDelete = (object) => {
+        const deleteResult = this._deleteObject(object, connectedObjects, removeGroup);
+        if (!deleteResult) {
+          return false;
+        }
+
+        deleteResult.objectsToDelete.forEach((objToDelete) => {
+          _.pull(connectedObjects, objToDelete);
+          objectsToDelete.add(objToDelete);
+        });
+        deleteResult.objectsToSave.forEach((objToSave) => {
+          objectsToSave.add(objToSave);
+        });
+
+        return deleteResult.queuedObjectsToDelete.filter((queued) => !group.includes(queued)).every(tryDelete);
+      };
+
+      return group.every(tryDelete);
+    });
+
+    if (!canDelete) {
+      // TODO: this.annotationReverter.revert();
+      return false;
+    }
+
+    ActiveCanvas.canvas.requestRenderAll();
+
+    const updatedGroup = Selector.getObjectGroup(objects[0].groupId);
+    if (updatedGroup.length > 0) {
+      DataSerializer.saveObjects(updatedGroup, {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+        recalcOrdinal: true,
+      });
+    } else {
+      if (objects[0]?.takeoffId) {
+        // TODO: this.annotationReverter.revert();
+      }
+      CallbackHandler.invokeDeleteAnnotationCallBack(objects[0]);
+    }
+
+    // TODO: this.annotationReverter.clearObjectsToRevert();
+
+    return true;
+  }
+
+  private _deleteObject(object, connectedObjects: any[], removeGroup: boolean) {
+    if (
+      object.groupType === 'dimensionLine' ||
+      object.groupType === 'arrow' ||
+      object.groupType === 'areaAnnotation' ||
+      object.groupType === 'connectedPolygon'
+    ) {
+      removeGroup = true;
+    }
+
+    Utilities.clearCanvasTextObjects();
+
+    const objectsToDelete = [];
+    const objectsToSave = [];
+    const queuedObjectsToDelete = [];
+
+    if (removeGroup === false && object.type === 'line') {
+      console.warn('You cannot delete a line. You can delete this line by deleting the entire annotation.');
+      return null;
+    }
+
+    if (removeGroup === true) {
+      connectedObjects.forEach((obj) => {
+        // TODO: this.annotationReverter.registerObjectToRevert(obj);
+        objectsToDelete.push(obj);
+        ObjectUtils.destroy(obj);
+      });
+    } else {
+      if (object.multiDrawingLink) {
+        console.warn('You cannot delete a linked point to a run on another drawing.');
+        return null;
+      }
+
+      if (!connectedObjects || connectedObjects[0] === undefined) {
+        console.warn('An error occurred while deleting a point. Please try again shortly.');
+        return null;
+      }
+
+      if (
+        object.takeoffId &&
+        connectedObjects.length <= 1 &&
+        (connectedObjects[0].groupType === 'pointGroup' || connectedObjects[0].groupType === 'searchResults')
+      ) {
+        console.warn('You cannot delete the last point on a count linked to estimating.');
+        return null;
+      }
+
+      if (object.connectionIds?.length) {
+        const context: DeletionContext = {
+          connectedObjects,
+          objectsToDelete,
+          objectsToSave,
+        };
+        const disconnectedPoint = this.deletionResultsInDisconnectedPoint(context, object);
+        if (disconnectedPoint) {
+          queuedObjectsToDelete.push(disconnectedPoint);
+        }
+
+        if (
+          connectedObjects.length <= 3 &&
+          (connectedObjects[0].groupType === 'connectedLine' || connectedObjects[0].groupType === 'highlighterLine')
+        ) {
+          console.warn(
+            'You cannot delete any more individual points, press Shift+DEL to delete the entire annotation.'
+          );
+          return null;
+        }
+
+        this.deleteObjectLines(context, object);
+      }
+    }
+
+    // TODO: this.annotationReverter.registerObjectToRevert(object);
+    objectsToDelete.push(object);
+    ObjectUtils.destroy(object);
+
+    return {
+      objectsToDelete,
+      objectsToSave,
+      queuedObjectsToDelete,
+    };
+  }
+
+  /**
+   * @returns a point that would be disconnected (no attached counted line) if the given
+   * object would be deleted; or null if it would not result in a disconnected point
+   */
+  private deletionResultsInDisconnectedPoint(context: DeletionContext, object): fabric.Object {
+    // only circle points require this validation
+    if (object.type !== 'circle') {
+      return null;
+    }
+
+    let lineGroup = { lines: [] };
+
+    // build groups containing counted line and separated by uncounted lines
+    for (let i = 0; i < context.connectedObjects.length; i++) {
+      const obj = context.connectedObjects[i];
+
+      if (obj.type === 'line' && obj.counted) {
+        lineGroup.lines.push(obj);
+      } else if (obj.type === 'line' && !obj.counted) {
+        // one segment line detected, check if our object is an ending point
+        const discPoint = this.findDisconnectedPoint(context, object, lineGroup);
+        if (discPoint) {
+          return discPoint;
+        }
+
+        lineGroup = { lines: [] };
+      }
+    }
+
+    return this.findDisconnectedPoint(context, object, lineGroup);
+  }
+
+  private findDisconnectedPoint(context: DeletionContext, object, lineGroup) {
+    if (lineGroup.lines.length !== 1) {
+      return null;
+    }
+
+    const connectionIds = object.connectionIds as ObjectConnectionIds[];
+    if (!connectionIds) {
+      return null;
+    }
+
+    const lineId = lineGroup.lines[0].id;
+    const connectionId = connectionIds.find((x) => x.lineId === lineId);
+    if (!connectionId) {
+      return null;
+    }
+
+    // find the other object that has the same line attached to the other end
+    return context.connectedObjects.find((obj) =>
+      (obj.connectionIds as ObjectConnectionIds[])?.find((x) => x.lineId === lineId && x.attach !== connectionId.attach)
+    );
+  }
+
+  private deleteObjectLines(context: DeletionContext, object) {
+    const connectionIds = object.connectionIds as ObjectConnectionIds[];
+    const connection1Id = connectionIds.find((c) => c.attach === 'end');
+    const connection2Id = connectionIds.find((c) => c.attach === 'start');
+
+    if (connection1Id && connection2Id) {
+      const connections = object.connections as ObjectConnection[];
+      const counted = connections.every((c) => c.line.counted);
+
+      this.reconnectLine(context, connection1Id.lineId, connection2Id.lineId, counted);
+    } else {
+      if (connection1Id) {
+        this.deleteLine(context, connection1Id.lineId);
+      }
+      if (connection2Id) {
+        this.deleteLine(context, connection2Id.lineId);
+      }
+    }
+  }
+
+  /**
+   * @param newId Id of new line
+   * @param oldId Id of old line
+   * @param counted Will override the new line's counted property.
+   */
+  private reconnectLine(context: DeletionContext, newId: string, oldId: string, counted: boolean) {
+    const obj = context.connectedObjects.find(
+      (o) =>
+        o.type === 'circle' &&
+        (o.connectionIds as ObjectConnectionIds[])?.some((c) => c.lineId === oldId && c.attach === 'end')
+    );
+    if (!obj) {
+      return;
+    }
+    // TODO: this.annotationReverter.registerObjectToRevert(obj);
+
+    const line1obj = context.connectedObjects.find((o) => o.type === 'line' && o.id === newId);
+    if (!line1obj) {
+      return;
+    }
+    // TODO: this.annotationReverter.registerObjectToRevert(line1obj);
+
+    this.deleteLine(context, oldId);
+
+    const connection1: ObjectConnection = { attach: 'end', line: line1obj };
+    Connection.connect(obj, [connection1]);
+
+    if (line1obj.counted !== counted) {
+      line1obj.counted = counted;
+      Utilities.setObjectSpecialStyle(line1obj);
+    }
+
+    context.objectsToSave.push(obj);
+    context.objectsToSave.push(line1obj);
+  }
+
+  private deleteLine(context: DeletionContext, lineId: string) {
+    context.connectedObjects.forEach((obj) => {
+      if (obj.type === 'line' && obj.id === lineId) {
+        // TODO: this.annotationReverter.registerObjectToRevert(obj);
+        context.objectsToDelete.push(obj);
+        ObjectUtils.destroy(obj);
+      } else if (obj.type === 'circle') {
+        const result = Connection.disconnect(obj, lineId);
+        if (result) {
+          context.objectsToSave.push(obj);
+        }
+      }
+    });
+  }
+
+  private isCircleOfPolygon(obj) {
+    return (
+      (obj.groupType === 'polygonWorkspaceCircle' && obj.type === 'polygonWorkspaceCircle') ||
+      (obj.groupType === 'polygonCircle' && obj.type === 'polygonCircle')
+    );
+  }
+}
+
+interface DeletionContext {
+  connectedObjects: any[];
+  objectsToDelete: any[];
+  objectsToSave: any[];
+}

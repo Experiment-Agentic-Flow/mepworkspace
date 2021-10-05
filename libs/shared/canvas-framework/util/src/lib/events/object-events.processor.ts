@@ -10,6 +10,7 @@ import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
+import { PersistenceProcessor } from '../core/persistence.processor';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
@@ -20,6 +21,8 @@ import WorkspaceUtil from '../core/utilities.workspace';
 export class ObjectEventsProcessor {
   private notifyToEstimating = false;
   private readonly objectsToRemove = [];
+
+  constructor(private persistenceProcessor: PersistenceProcessor) {}
 
   onNewObjectAdded(object: any) {
     DataSerializer.saveObject(object, { isNew: true, unCount: false, notify: true, context: null });
@@ -101,37 +104,9 @@ export class ObjectEventsProcessor {
   onKeyUp(event) {
     switch (event.which) {
       case Constants.KEY_CODES.Delete:
-        this.deleteActiveObjects(event.shiftKey);
+        this.persistenceProcessor.deleteActiveObjects(event.shiftKey);
         break;
     }
-  }
-
-  deleteActiveObjects(removeGroup: boolean) {
-    const objects = ActiveCanvas.canvas.getActiveObjects();
-    if (objects.length < 1) {
-      return;
-    }
-
-    const circleOfPolygon = objects.find(this.isCircleOfPolygon);
-    if (circleOfPolygon) {
-      removeGroup = true;
-      objects.length = 0;
-      objects.push((circleOfPolygon as any).polygon);
-      this.clearObjectsToRemove();
-    }
-
-    const objToDelete = objects.pop();
-
-    if (ActiveCanvas.notifyOnDelete) {
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.deleteAnnotationCallBack,
-        type: 'notify',
-        data: objToDelete,
-      });
-      return;
-    }
-
-    DataSerializer.deleteObject(objToDelete, { removeGroup, hardDelete: true });
   }
 
   onObjectAdded(e: any) {
