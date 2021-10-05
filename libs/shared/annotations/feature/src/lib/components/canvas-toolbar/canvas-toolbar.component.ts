@@ -27,7 +27,6 @@ export class CanvasToolbarComponent implements OnInit {
   @Input() isScaleSelectorDisabled = false;
   @Input() scaleDropDownPlaceholderText: string;
   @Input() calibrateDrawingButtonText: string;
-  @Input() canRotate;
   @Input() set selectedScale(scale: any) {
     //When drawing is changed the previousScaleId will be null so we will use the current scale as previousScale
     this.previousScaleId = this._selectedScaleId === '' ? scale?.id : this._selectedScaleId;
@@ -38,20 +37,17 @@ export class CanvasToolbarComponent implements OnInit {
 
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
-  @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
 
   @ViewChild('scaleSelector', { static: false }) scaleSelector;
   previousScaleId = "";
   previousScale: Scale;
 
-  navigationTools: CanvasCommand[];
   workspaceTools: CanvasCommand[];
   takeoffTools: CanvasCommand[];
   nonTakeoffTools: CanvasCommand[];
 
   constructor(toolsService: ToolsService) {
-    this.navigationTools = toolsService.getNavigationTools();
     this.workspaceTools = toolsService.getWorkspaceTools();
     this.takeoffTools = toolsService.getTakeoffTools();
     this.nonTakeoffTools = toolsService.getNonTakeoffTools();
@@ -59,10 +55,6 @@ export class CanvasToolbarComponent implements OnInit {
 
   onToolSelected($event) {
     this.toolSelected.emit($event);
-  }
-
-  onRotationChanged($event) {
-    this.rotationChangedEvent.emit($event);
   }
 
   onScaleChanged($event) {

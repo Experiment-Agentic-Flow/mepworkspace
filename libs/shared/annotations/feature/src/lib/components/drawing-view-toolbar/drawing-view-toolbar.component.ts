@@ -15,11 +15,7 @@ export class DrawingViewToolbarComponent implements OnInit {
   @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
 
-  keybindings = null;
   navigationTools: CanvasCommand[];
-  workspaceTools: CanvasCommand[];
-  takeoffTools: CanvasCommand[];
-  nonTakeoffTools: CanvasCommand[];
 
   constructor(toolsService: ToolsService) {
     this.navigationTools = toolsService.getNavigationTools();

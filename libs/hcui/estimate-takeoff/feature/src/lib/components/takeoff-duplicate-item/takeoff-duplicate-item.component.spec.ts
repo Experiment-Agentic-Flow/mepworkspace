@@ -1339,7 +1339,7 @@ describe('TakeoffDuplicateItemComponent', () => {
         isAssembly: true,
         children:[{}]
       } as any;
-      const spyCalculateAssemblyPriceLabor = spyOn(estimateLineItemService, 'calculateAssemblyPriceLabor');
+      const spyCalculateAssemblyPriceLabor = spyOn(estimateLineItemService, 'calculateAssemblyPriceLabor').and.returnValue(of());
 
       component.itemChange$.next(component.duplicateItem);
       fixture.detectChanges();

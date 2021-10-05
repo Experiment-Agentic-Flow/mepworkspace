@@ -141,14 +141,6 @@ describe('CanvasToolbarComponent', () => {
     expect(toolsSelectedSpy).toHaveBeenCalled();
   });
 
-  it('should emit rotationChangedEvent event when onRotationChanged() is called', () => {
-    const rotationChangedEventSpy = spyOn(component.rotationChangedEvent, 'emit');
-    component.onRotationChanged(null);
-    fixture.detectChanges();
-
-    expect(rotationChangedEventSpy).toHaveBeenCalled();
-  });
-
   it('should emit scaleChanged event when onScaleChanged() is called', () => {
     const scaleChangedSpy = spyOn(component.scaleChanged, 'emit');
     component.onScaleChanged(null);
