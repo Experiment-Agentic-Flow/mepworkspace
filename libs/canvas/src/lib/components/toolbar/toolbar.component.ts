@@ -19,8 +19,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() stackVertical: boolean
 
   @Output() toolSelectedEvent = new EventEmitter<CanvasCommand>();
-  orientationClass = 'btn-group';
-  tooltipPosition = 'top';
+  orientationClass = 'btn-group'; 
   alive = true;
 
   constructor(private hotkeysService: HotkeysService, private activeCanvasService: ActiveCanvasService) {}
@@ -31,6 +30,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     this.orientationClass = this.stackVertical ? 'btn-group-vertical' : 'btn-group';
+
 
     if (this.keybindings) {
       this.bindKeys(this.tools, this.keybindings);

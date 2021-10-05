@@ -1,10 +1,11 @@
+@import 'trimbleThemes/hcui/theme';
+
 .side-bar{
     flex-direction: column;
-    /* margin: auto; */
     position: absolute;
     width: 41px;
     height: auto;    
-    background: #FFFFFF;
+    background: $col_white;
     box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.35);
     border-radius: 0px 10px 10px 0px;
     padding:8px 0 8px 5px;
@@ -30,9 +31,9 @@
 
   :host ::ng-deep .side-bar.toolbar-disabled * {
     pointer-events: none !important;
-    color: gray !important;
+    color: $col_gray_2 !important;
     & button.btnactive {
-      background-color: #ffffff !important;
+      background-color: $col_white !important;
     }
     &:hover{
       cursor: default;
@@ -43,6 +44,6 @@
   ::ng-deep .side-bar.toolbar-disabled .canvas-toolbar-svg-icon {
     pointer-events: none !important;
   
-    --fill: gray !important;
-    --stroke: gray !important;
+    --fill:  #{$col_gray_2} !important;
+    --stroke:  #{$col_gray_2} !important;
   }

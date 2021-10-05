@@ -1,3 +1,5 @@
+@import 'trimbleThemes/hcui/theme';
+
 .button-holder{
     display: flex;
 }
@@ -24,7 +26,7 @@ button.btn.btn-light{
 
 button.btn.btn-light.btn-disabled{
     pointer-events: none;
-    color: gray;
+    color: $col_gray_2;
 }
 
 .vertical{

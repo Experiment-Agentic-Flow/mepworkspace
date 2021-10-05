@@ -6,7 +6,7 @@ import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
   templateUrl: './drawing-view-toolbar.component.html',
   styleUrls: ['./drawing-view-toolbar.component.scss']
 })
-export class DrawingViewToolbarComponent implements OnInit {
+export class DrawingViewToolbarComponent {
 
   @Input() canRotate;
   @Input() activeDrawing: any; //Required as input to the mep-drawing-rotation component.
@@ -20,10 +20,7 @@ export class DrawingViewToolbarComponent implements OnInit {
   constructor(toolsService: ToolsService) {
     this.navigationTools = toolsService.getNavigationTools();
    }
-
-  ngOnInit(): void {
-  }
-
+ 
   onToolSelected($event) {
     this.toolSelected.emit($event);
   }
