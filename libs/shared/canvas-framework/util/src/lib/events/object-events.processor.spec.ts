@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
@@ -16,6 +17,7 @@ import { ObjectEventsProcessor } from './object-events.processor';
 
 describe('ObjectEvents', () => {
   let objectEventsProcessor: ObjectEventsProcessor;
+  let workspaceUtil:WorkspaceUtil;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -31,6 +33,8 @@ describe('ObjectEvents', () => {
     };
 
     ActiveMode.mode.name = '';
+
+    workspaceUtil = MockService(WorkspaceUtil);
 
     spyOn(ActiveCanvas.circleAreaText, 'set');
     spyOn(ActiveCanvas.circleLengthText, 'set');
@@ -51,7 +55,7 @@ describe('ObjectEvents', () => {
     spyOn(Utilities, 'deselectObjectsByGroup');
     spyOn(Utilities, 'displayAreaAndPerimeter');
     spyOn(Utilities, 'selectObjectsByGroup');
-    spyOn(WorkspaceUtil, 'updateWorkspaceOnObjects').and.callFake((modifiedObjects) => new Set(modifiedObjects));
+    spyOn(workspaceUtil, 'updateWorkspaceOnObjects').and.callFake((modifiedObjects) => new Set(modifiedObjects));
 
     objectEventsProcessor = TestBed.configureTestingModule({
       providers: [],
@@ -446,7 +450,7 @@ describe('ObjectEvents', () => {
       it('should set coordonates of connectedPolygon when the last point is moved', () => {
         const event = { target: connectedPolygonCircle };
 
-        objectEventsProcessor.onObjectMoving(event);
+        objectEventsProcessor.onObjectsMoving(event);
 
         expect(connectedPolygon.points[connectedPolygonCircle.name].x).toEqual(movePoint.x);
         expect(connectedPolygon.points[connectedPolygonCircle.name].y).toEqual(movePoint.y);
@@ -465,7 +469,7 @@ describe('ObjectEvents', () => {
         const initialTop = connectedPolygon.top;
 
         const event = { target: connectedPolygon };
-        objectEventsProcessor.onObjectMoving(event);
+        objectEventsProcessor.onObjectsMoving(event);
         const diffX = initialLeft - movePoint.x;
         const diffY = initialTop - movePoint.y;
 

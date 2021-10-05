@@ -6,6 +6,7 @@ import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
+import WorkspaceUtil from '../core/utilities.workspace';
 
 /** Rectangle Tool
  *  Draws a simple rectangle with no connecting lines, rectangle area and Perimeter are calculated and displayed
@@ -17,7 +18,8 @@ import Utilities from '../core/utilities';
  *
  */
 export default class RectangleTool {
-  static bindToolRectangle() {
+  static bindToolRectangle(workspaceUtil: WorkspaceUtil) {
+    const utilitiesWorkspace = workspaceUtil;
     var mouseState: any;
     var rectangle: any;
     var mouseStartCoord: any;
@@ -45,7 +47,7 @@ export default class RectangleTool {
         ActiveCanvas.foregroundCanvas.add(rectangle);
 
         if (!checkedDetailScale) {
-          var detailScale = Utilities.getDetailScale(rectangle);
+          var detailScale = utilitiesWorkspace.getDetailScale(rectangle);
           rectangle.detailScaleMultiplier = detailScale.detailScaleMultiplier;
           rectangle.workspaceId = detailScale.workspaceId;
           options.detailScaleMultiplier = detailScale.detailScaleMultiplier;
@@ -101,7 +103,7 @@ export default class RectangleTool {
 
         rectangle.set('left', centerX).set('top', centerY);
         rectangle.setCoords();
-        
+
         Calculate.setRectangleDimensions(rectangle, Math.abs(width), Math.abs(height));
         Utilities.displayAreaAndPerimeter(rectangle);
         ActiveCanvas.foregroundCanvas.requestRenderAll();
