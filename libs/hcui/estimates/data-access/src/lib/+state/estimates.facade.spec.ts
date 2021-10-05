@@ -1,13 +1,11 @@
 import {
   LoadEstimate,
   SelectPhysicalDrawing,
-  EditEstimateStatus,
   FetchThumbNails,
   CreateEstimate,
   EditEstimate,
   EstimateSelected,
   EstimateDelete,
-  DuplicateEstimate,
   LoadEstimates,
   ApiErrorEstimates,
   ClearSelectedEstimate,
@@ -15,7 +13,7 @@ import {
   DeleteAllEstimatesForProject,
 } from './estimates.actions';
 import { Currency } from '@hcworkspace/utils-common';
-import { Estimate, draft, LaborUnits, DuplicateEstimateViewModel } from '../models';
+import { Estimate, draft, LaborUnits } from '../models';
 import { EstimatesFacade } from './estimates.facade';
 import { EstimatesState, EstimatePartialState } from './estimates.reducer';
 import { Region, DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
@@ -183,12 +181,14 @@ describe('EstimatesFacade', () => {
 
   describe('selectedEstimateWbsTreeList$', () => {
     it('should provide the selected estimate wbs tree list from state', () => {
-      const wbsTreeList = <WorkBreakdownTree[]>[{
-        color: 'red',
-        id: 'treeId',
-        name: 'WorkBreakdown'
-      }];
-      
+      const wbsTreeList = <WorkBreakdownTree[]>[
+        {
+          color: 'red',
+          id: 'treeId',
+          name: 'WorkBreakdown',
+        },
+      ];
+
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === estimatesQuery.getWbsTreeList) {
           return of(wbsTreeList);
@@ -230,9 +230,8 @@ describe('EstimatesFacade', () => {
 
   it('loadAll() should dispatch a LoadEstimates', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    const isNewEstimatesFeatureEnabled = false;
 
-    facade.loadAll(isNewEstimatesFeatureEnabled);
+    facade.loadAll();
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(jasmine.any(LoadEstimates));
@@ -335,19 +334,6 @@ describe('EstimatesFacade', () => {
     expect(emits[0]).toEqual(ProjectStatus.DeleteAllEstimatesForProjectFailed);
   });
 
-
-  it('editEstimateStatus should dispatch a EditEstimateStatus action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-
-    const featureScheduleItems = false;
-    const isNewEstimatesFeatureEnabled = false;
-    facade.editEstimateStatus(<any>{ id: 'estimateId' }, featureScheduleItems, isNewEstimatesFeatureEnabled);
-
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(jasmine.any(EditEstimateStatus));
-  });
-
   it('selectedEstimateRegion$ should return the region of the selected Estimate', () => {
     const region: Region = 'UK';
     spyOn(store, 'select').and.callFake((selector) => {
@@ -430,56 +416,48 @@ describe('EstimatesFacade', () => {
     expect(action).toEqual(new FetchThumbNails(['estimateId']));
   });
 
-  it('createEstimate should dispatch CreateEstimate action with isNewEstimatesFeatureEnabled default value(true)', () => {
+  it('createEstimate should dispatch CreateEstimate action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     const featureScheduleItems = false;
-    const isNewEstimatesFeatureEnabled = true;
     facade.createEstimate(<Estimate>{ id: '1' }, featureScheduleItems);
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(
-      new CreateEstimate(<Estimate>{ id: '1' }, featureScheduleItems, isNewEstimatesFeatureEnabled)
-    );
+    expect(action).toEqual(new CreateEstimate(<Estimate>{ id: '1' }, featureScheduleItems));
   });
 
-  it('createEstimate should dispatch CreateEstimate action with featureScheduleItems and isNewEstimatesFeatureEnabled default value(true)', () => {
+  it('createEstimate should dispatch CreateEstimate action with featureScheduleItems set default value(true)', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     const featureScheduleItems = true;
-    const isNewEstimatesFeatureEnabled = true;
     facade.createEstimate(<Estimate>{ id: '1' });
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(
-      new CreateEstimate(<Estimate>{ id: '1' }, featureScheduleItems, isNewEstimatesFeatureEnabled)
-    );
+    expect(action).toEqual(new CreateEstimate(<Estimate>{ id: '1' }, featureScheduleItems));
   });
 
   it('editEstimate should dispatch EditEstimate action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     const featureScheduleItems = false;
-    const isNewEstimatesFeatureEnabled = false;
-    facade.editEstimate(<Estimate>{ id: '1' }, featureScheduleItems, isNewEstimatesFeatureEnabled);
+    facade.editEstimate(<Estimate>{ id: '1' }, featureScheduleItems);
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new EditEstimate(<Estimate>{ id: '1' }, featureScheduleItems, isNewEstimatesFeatureEnabled));
+    expect(action).toEqual(new EditEstimate(<Estimate>{ id: '1' }, featureScheduleItems));
   });
 
-  it('editEstimate should dispatch EditEstimate action with featureScheduleItems and isNewEstimatesFeatureEnabled default value(true)', () => {
+  it('editEstimate should dispatch EditEstimate action with featureScheduleItems default value(true)', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     const featureScheduleItems = true;
-    const isNewEstimatesFeatureEnabled = true;
     facade.editEstimate(<Estimate>{ id: '1' });
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new EditEstimate(<Estimate>{ id: '1' }, featureScheduleItems, isNewEstimatesFeatureEnabled));
+    expect(action).toEqual(new EditEstimate(<Estimate>{ id: '1' }, featureScheduleItems));
   });
 
   it('selectEstimate should dispatch a EstimateSelected action', () => {
@@ -494,73 +472,12 @@ describe('EstimatesFacade', () => {
 
   it('deleteEstimate should dispatch a EstimateDelete action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    const isNewEstimatesFeatureEnabled = false;
-
-    facade.deleteEstimate('1', isNewEstimatesFeatureEnabled);
-
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(new EstimateDelete('1', isNewEstimatesFeatureEnabled));
-  });
-
-  it('default deleteEstimate should dispatch a EstimateDelete action with newEstimates ff on false', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    const isNewEstimatesFeatureEnabled = false;
 
     facade.deleteEstimate('1');
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new EstimateDelete('1', isNewEstimatesFeatureEnabled));
-  });
-
-  it('duplicateEstimate should dispatch a DuplicateEstimate action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    const isNewEstimatesFeatureEnabled = false;
-
-    facade.duplicateEstimate(<DuplicateEstimateViewModel>{ originalId: '1' }, isNewEstimatesFeatureEnabled);
-
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(
-      new DuplicateEstimate(<DuplicateEstimateViewModel>{ originalId: '1' }, isNewEstimatesFeatureEnabled)
-    );
-  });
-
-  it('should set visible status of create estimate popup', () => {
-    let emit;
-    facade.estimateCreatePopupVisibleStatus$.subscribe((status) => (emit = status));
-
-    facade.setEstimateCreatePopupVisibleStatus(true);
-
-    expect(emit).toBeTruthy();
-  });
-
-  it('should set visible status of edit estimate popup', () => {
-    let emit;
-    facade.estimateEditPopupVisibleStatus$.subscribe((status) => (emit = status));
-
-    facade.setEstimateEditPopupVisibleStatus(true);
-
-    expect(emit).toBeTruthy();
-  });
-
-  it('should set visible status of duplicate estimate popup', () => {
-    let emit;
-    facade.estimateDuplicatePopupVisibleStatus$.subscribe((status) => (emit = status));
-
-    facade.setEstimateDuplicatePopupVisibleStatus(true);
-
-    expect(emit).toBeTruthy();
-  });
-
-  it('should set visible status of duplicate estimate popup', () => {
-    let emit;
-    facade.estimateDuplicateSpinnerVisibleStatus$.subscribe((status) => (emit = status));
-
-    facade.setEstimateDuplicateSpinnerVisibleStatus(true);
-
-    expect(emit).toBeTruthy();
+    expect(action).toEqual(new EstimateDelete('1'));
   });
 
   it('raiseApiError should dispatch a ApiErrorEstimates action', () => {
@@ -593,7 +510,7 @@ describe('EstimatesFacade', () => {
   });
 
   it('deleteAllEstimatesForProject should dispatch a DeleteAllEstimatesForProject action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();    
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     facade.deleteAllEstimatesForProject('proj_123');
 

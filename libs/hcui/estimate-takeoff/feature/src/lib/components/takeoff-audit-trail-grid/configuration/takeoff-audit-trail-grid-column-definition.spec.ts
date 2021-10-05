@@ -23,7 +23,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     };
     const stateServiceStub = {
       isFeatureProWbsEnabled$: of(),
-      estimateWbsReferenceTrees$: of(),
+      estimateWbsTrees$: of(),
     };
 
     TestBed.configureTestingModule({
@@ -273,7 +273,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
   });
 
   describe('workBreakdown columns when isFeatureProWbsEnabled', () => {
-    it('workBreakdownExtendedColumns should contain workBreakdown columns based on estimateWbsReferenceTrees$', () => {
+    it('workBreakdownExtendedColumns should contain workBreakdown columns based on estimateWbsTrees$', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isFeatureProWbsEnabled$ = of(true);
       const wbsTreeList: WorkBreakdownTree[] = [
@@ -286,7 +286,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           name: 'WorkBreakdown3',
         },
       ];
-      stateService.estimateWbsReferenceTrees$ = of(wbsTreeList);
+      stateService.estimateWbsTrees$ = of(wbsTreeList);
 
       const expectedColumns = [
         {
@@ -327,10 +327,10 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       });
     });
 
-    it('workBreakdownExtendedColumns should be empty when estimateWbsReferenceTrees$ is empty', () => {
+    it('workBreakdownExtendedColumns should be empty when estimateWbsTrees$ is empty', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isFeatureProWbsEnabled$ = of(true);
-      stateService.estimateWbsReferenceTrees$ = of([]);
+      stateService.estimateWbsTrees$ = of([]);
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
@@ -347,7 +347,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           name: 'Work Breakdown',
         },
       ];
-      stateService.estimateWbsReferenceTrees$ = of(wbsTreeList);
+      stateService.estimateWbsTrees$ = of(wbsTreeList);
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 

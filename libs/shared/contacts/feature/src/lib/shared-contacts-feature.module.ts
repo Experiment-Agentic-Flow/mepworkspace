@@ -18,6 +18,7 @@ import { ContactsPanelComponent } from './contacts-panel/contacts-panel.componen
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 export const contactsFeatureRoutes: Route[] = [
   {
@@ -45,6 +46,7 @@ export const contactsFeatureRoutes: Route[] = [
     UtilsCommonModule,
     FeatureToggleModule,
     SharedUiModule,
+    SharedUserInterfaceMepSliderPanelModule
   ],
   declarations: [ContactsComponent, ContactsPanelComponent],
   providers: [ContactsFacade, ContactsResolverService],

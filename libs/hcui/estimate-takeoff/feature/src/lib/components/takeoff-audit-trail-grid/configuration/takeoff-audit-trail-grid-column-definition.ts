@@ -21,7 +21,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy{
   workBreakdownExtendedColumns: MEPColumnOptions[] = [];
 
   constructor(private translocoService: TranslocoService, private stateService: StateService) {
-    combineLatest([this.stateService.isFeatureProWbsEnabled$, this.stateService.estimateWbsReferenceTrees$])
+    combineLatest([this.stateService.isFeatureProWbsEnabled$, this.stateService.estimateWbsTrees$])
       .pipe(
         filter(([isFeatureProWbsEnabled, wbsTrees]) => isFeatureProWbsEnabled && wbsTrees && wbsTrees.length > 0),
         takeWhile(() => this.isAlive)
