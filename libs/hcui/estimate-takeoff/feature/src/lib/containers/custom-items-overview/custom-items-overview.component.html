@@ -22,8 +22,8 @@
   [selectedEstimateId]="selectedEstimateId"
   [isFeatureProWbsEnabled]="isFeatureProWbsEnabled$ | async"
   [panelWidth]="382"
-  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 133px)' : 'calc(100% - 143px)'"
-  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
+  [panelHeight]="'calc(100% - 133px)'"
+  [panelTopPosition]="'85px'"
   [isServerSideCalculationsEnabled]="isServerSideCalculationsFeatureFlagEnabled$ | async"
   [isSliderOpen]="isCreateCustomItemSliderOpened"
   [isLineItemDescriptionUniqueError]="isLineItemDescriptionUniqueError$ | async"
@@ -32,8 +32,8 @@
 <mep-takeoff-item
   *ngIf="isTakeoffItemSliderOpened"
   [(isOpen)]="isTakeoffItemSliderOpened"
-  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 87px)' : 'calc(100% - 143px)'"
-  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '39px' : '95px'"
+  [panelHeight]="'calc(100% - 87px)'"
+  [panelTopPosition]="'39px'"
   (takeoffCancelled)="onTakeoffCustomItemCancelled()"
 >
 </mep-takeoff-item>
@@ -42,14 +42,14 @@
   *ngIf="!(isFeatureProWbsEnabled$ | async )"
   class="manage-work-breakdowns"
   [isSliderOpened]="(isManageWbsSliderOpened$ | async) && isCreateCustomItemSliderOpened"
-  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
-  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 133px)' : 'calc(100% - 95px)'"
+  [panelTopPosition]="'85px'"
+  [panelHeight]="'calc(100% - 133px)'"
 ></mep-manage-work-breakdowns>
 
 <mep-manage-extended-wbs
   *ngIf="(isFeatureProWbsEnabled$ | async )"
   class="manage-extended-wbs"
   [isSliderOpened]="(isManageWbsSliderOpened$ | async) && isCreateCustomItemSliderOpened"
-  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
-  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 85px)' : 'calc(100% - 47px)'"
+  [panelTopPosition]="'85px'"
+  [panelHeight]="'calc(100% - 85px)'"
 ></mep-manage-extended-wbs>

@@ -18,7 +18,7 @@ describe('SummaryGridSwissConfig', () => {
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
       isFeatureProWbsEnabled$: of(),
-      estimateWbsReferenceTrees$: of(<any>[])
+      estimateWbsTrees$: of(<any>[])
     };
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
@@ -106,7 +106,7 @@ describe('SummaryGridSwissConfig', () => {
         name: 'WorkBreakdown4',
       },
     ];
-    stateService.estimateWbsReferenceTrees$ = of(wbsTreeList);
+    stateService.estimateWbsTrees$ = of(wbsTreeList);
     const config = TestBed.inject(SummaryGridSwissConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);

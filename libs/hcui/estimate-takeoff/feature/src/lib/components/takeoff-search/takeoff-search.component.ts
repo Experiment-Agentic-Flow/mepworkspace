@@ -30,7 +30,6 @@ export class TakeoffSearchComponent implements OnInit {
   @Output() takeoffItemCancelled = new EventEmitter();
 
   estimateLineItem: EstimateLineItem;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
   contentSearchOptions = new ContentSearchOptions();
   showAddTakeoffPanel$ = new BehaviorSubject(false);
 
@@ -55,7 +54,6 @@ export class TakeoffSearchComponent implements OnInit {
     this.stateService.contentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
-    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   onTakeoffItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
