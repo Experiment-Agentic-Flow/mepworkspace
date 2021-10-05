@@ -2,7 +2,7 @@ import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
 import { map } from 'rxjs/operators';
-import { Estimate, DuplicateEstimateViewModel } from '../models/index';
+import { Estimate } from '../models/index';
 import { DrawingView } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesConfig } from '../config/estimatesConfig';
 
@@ -46,10 +46,6 @@ export class EstimateService {
 
   saveEstimates(estimates: Estimate[]): Observable<Estimate[]> {
     return this.httpClient.put<Estimate[]>(this.env.estimateURI, estimates);
-  }
-
-  duplicateEstimate(estimate: DuplicateEstimateViewModel): Observable<Estimate> {
-    return this.httpClient.post<Estimate>(this.env.estimateURI + '/duplicate', estimate);
   }
 
   getUOMList() {

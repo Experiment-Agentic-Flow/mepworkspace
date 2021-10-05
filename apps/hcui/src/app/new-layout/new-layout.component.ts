@@ -1,6 +1,6 @@
-import { map, take } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest } from 'rxjs';
-import { Component, Renderer2, OnInit, OnDestroy, Inject, Input } from '@angular/core';
+import { Component, Renderer2, OnInit, OnDestroy, Inject, Input, ChangeDetectorRef } from '@angular/core';
 import { Store } from '@ngrx/store';
 
 import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom } from 'rxjs/operators';
@@ -74,7 +74,8 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
     private aptrinsicService: AptrinsicService,
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
-    private projectsFacade: ProjectsFacade
+    private projectsFacade: ProjectsFacade,
+    private changeDetectorRef: ChangeDetectorRef
   ) {
     this.ipAddressFacade.loadIpAddress();
 
@@ -170,6 +171,8 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
         } else {
           this.title = '';
         }
+
+        this.changeDetectorRef.detectChanges();
       });
   }
 

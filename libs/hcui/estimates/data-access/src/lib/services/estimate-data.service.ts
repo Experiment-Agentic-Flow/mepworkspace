@@ -1,4 +1,4 @@
-import { Estimate, DuplicateEstimateViewModel } from '../models/index';
+import { Estimate } from '../models/index';
 import { EstimatesConfig } from '../config/estimatesConfig';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
@@ -16,6 +16,10 @@ export class EstimateDataService {
     return this.httpClient.get<Estimate[]>(this.env.estimateDataURI + '/list');
   }
 
+  getEstimate(id: string): Observable<Estimate> {
+    return this.httpClient.get<Estimate>(this.env.estimateDataURI + `/${id}`);
+  }
+
   createEstimate(estimate: Estimate): Observable<Estimate> {
     return this.httpClient.post<Estimate>(this.env.estimateDataURI, estimate, this.headers);
   }
@@ -30,9 +34,5 @@ export class EstimateDataService {
 
   updateEstimate(estimate: Estimate): Observable<Estimate> {
     return this.httpClient.put<Estimate>(this.env.estimateDataURI, estimate, this.headers);
-  }
-
-  duplicateEstimate(estimate: DuplicateEstimateViewModel): Observable<Estimate> {
-    return this.httpClient.post<Estimate>(this.env.estimateDataURI + '/duplicate', estimate);
   }
 }

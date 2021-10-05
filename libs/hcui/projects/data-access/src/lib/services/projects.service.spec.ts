@@ -204,6 +204,32 @@ describe('ProjectsService', () => {
     });
   });
 
+  describe('getCurrentUserRoleForAllProjects', () => {
+    it('should return the projects ids and the associated role for the current user', () => {
+      const roles = <any>[{id: 'abc1', role: "ADMIN"}, {id: 'def2', role: "ADMIN"}, {id: 'ghi3', role: "USER"}];
+
+      const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
+      config.connectURI = 'http://projects.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ProjectsService = TestBed.inject(ProjectsService);
+      const expectedProjectId = 'asdf42';
+      const expectedURI = `http://projects.service/projects/me`;
+
+      const results = [];
+      subject.getCurrentUserRoleForAllProjects().subscribe(result => results.push(result));
+      
+      const request = httpTestingController.expectOne(expectedURI);
+      request.flush(roles);
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(roles);
+
+      expect(request.request.method).toEqual('GET');
+      expect(request.request.url).toEqual(expectedURI);
+    });
+  });
+
   describe('removeUserFromProject', () => {
     it('should remove specified user from specified project', () => {
       const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
