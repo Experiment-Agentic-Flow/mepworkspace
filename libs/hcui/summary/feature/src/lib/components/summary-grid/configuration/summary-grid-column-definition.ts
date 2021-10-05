@@ -26,7 +26,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       this.currencySymbol = currencySymbol;
     });
 
-    combineLatest([this.stateService.isFeatureProWbsEnabled$, this.stateService.estimateWbsReferenceTrees$])
+    combineLatest([this.stateService.isFeatureProWbsEnabled$, this.stateService.estimateWbsTrees$])
       .pipe(
         filter(([isFeatureProWbsEnabled, wbsTrees]) => isFeatureProWbsEnabled && wbsTrees && wbsTrees.length > 0),
         takeWhile(() => this.isAlive)

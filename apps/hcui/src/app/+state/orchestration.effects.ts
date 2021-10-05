@@ -97,7 +97,7 @@ export class OrchestrationEffects {
   navigateToEstimateSetup$ = this.actions$.pipe(
     filter(
       (action) =>
-        action.type === EstimatesActionTypes.EstimateCreated || action.type === EstimatesActionTypes.EstimateDuplicated
+        action.type === EstimatesActionTypes.EstimateCreated
     ),
     switchMapTo(combineLatest([this.licenseFacade.featureScheduleItems$, this.licenseFacade.featureDrawingList$])),
     tap(([scheduleItemsFeatureFlag, drawingListFeatureFlag]) => {
@@ -234,8 +234,8 @@ export class OrchestrationEffects {
   @Effect()
   laborUnitsChanged$ = this.actions$.pipe(
     ofType(EstimatesActionTypes.LaborUnitsChanged),
-    withLatestFrom(this.licenseFacade.featureScheduleItems$, this.licenseFacade.featureNewEstimates$),
-    switchMap(([action, featureScheduleItems, featureNewEstimates]: [LaborUnitsChanged, boolean, boolean]) => {
+    withLatestFrom(this.licenseFacade.featureScheduleItems$),
+    switchMap(([action, featureScheduleItems]: [LaborUnitsChanged, boolean]) => {
       return this.estimateLineItemSummaryService
         .getEstimateLineItemsForPriceUpdate(action.payload.id, [Catalog.BuildingData])
         .pipe(
@@ -278,8 +278,7 @@ export class OrchestrationEffects {
               return this.revertEditedEstimateLaborUnits(
                 action.payload,
                 action.oldLaborUnits,
-                featureScheduleItems,
-                featureNewEstimates
+                featureScheduleItems
               );
             }
           })
@@ -363,14 +362,13 @@ export class OrchestrationEffects {
   private revertEditedEstimateLaborUnits(
     estimate: Estimate,
     oldLaborUnits: LaborUnits,
-    featureScheduleItems: boolean,
-    isNewEstimatesFeatureEnabled: boolean
+    featureScheduleItems: boolean
   ) {
     estimate.laborUnits = oldLaborUnits;
     this.toastService.error(this.translocoService.translate('estimates.laborUnitsUpdateError'));
 
     return [
-      new RevertEditedEstimateLaborUnits(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled),
+      new RevertEditedEstimateLaborUnits(estimate, featureScheduleItems),
       new ChangeLaborSavingStatus(false),
     ];
   }
