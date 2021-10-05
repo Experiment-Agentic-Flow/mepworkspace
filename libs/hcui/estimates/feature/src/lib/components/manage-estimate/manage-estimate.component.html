@@ -19,7 +19,12 @@
       </button>
     </dxi-toolbar-item>
 
-    <div id="estimatePopupContent" *dxTemplate="let data of 'content'" [mepSpinner]="isSpinnerVisible$ | async" mepSpinnerSize="medium">
+    <div
+      id="estimatePopupContent"
+      *dxTemplate="let data of 'content'"
+      [mepSpinner]="isSpinnerVisible$ | async"
+      mepSpinnerSize="medium"
+    >
       <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
         <input type="hidden" name="id" formControlName="id" />
         <div class="form-group">
@@ -80,6 +85,7 @@
             pickerType="calendar"
             applyValueMode="useButtons"
             cancelButtonText="{{ t('cancel') }}"
+            [showClearButton]="true"
           >
           </dx-date-box>
         </div>
