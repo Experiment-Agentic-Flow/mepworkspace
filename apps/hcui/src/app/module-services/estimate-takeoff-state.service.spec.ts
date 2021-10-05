@@ -370,7 +370,7 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(true);
   });
 
-  it('estimateWbsReferenceTrees$ should return the estimate workBreakdown tree list from EstimatesFacade', () => {
+  it('estimateWbsTrees$ should return the estimate workBreakdown tree list from EstimatesFacade', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     const wbsTreeList: WorkBreakdownTree[] = [<WorkBreakdownTree>{
       id: '1232-1312-3123-4587',
@@ -381,7 +381,7 @@ describe('EstimateTakeoffStateService', () => {
     const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
     let treesResult = [];
-    subject.estimateWbsReferenceTrees$.subscribe(result => treesResult = result);
+    subject.estimateWbsTrees$.subscribe(result => treesResult = result);
 
     expect(treesResult).toBeDefined();
     expect(treesResult.length).toEqual(wbsTreeList.length);
