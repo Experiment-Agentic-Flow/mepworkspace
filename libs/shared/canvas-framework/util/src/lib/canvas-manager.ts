@@ -49,17 +49,19 @@ import { CursorEventsProcessor } from './events/cursor-events.processor';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import ObjectEventsHandler from './events/object-events.handler';
+import { PersistenceProcessor } from './core/persistence.processor';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CanvasManager {
   constructor(
+    private activeCanvasService: ActiveCanvasService,
     private cursorEventsHandler: CursorEventsHandler,
     private cursorEventsProcessor: CursorEventsProcessor,
     private keyboardEventsHandler: KeyboardEventsHandler,
-    private activeCanvasService: ActiveCanvasService,
-    private objectEventsHandler: ObjectEventsHandler
+    private objectEventsHandler: ObjectEventsHandler,
+    private persistenceProcessor: PersistenceProcessor
   ) {
     // TODO: extensions only need to be initialized once; investigate if we can leverage angular di and use FabricExtensionsService as a singleton
     FabricExtensionsService.initialize();
@@ -266,7 +268,6 @@ export class CanvasManager {
     Config.perimeter = options.perimeter;
     Config.area = options.area;
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
-    ActiveCanvas.notifyOnDelete = options.notifyOnDelete;
 
     //callbacks
     CallbackHandler.linkedViewInitialPointPlaced = options.linkedViewInitialPointPlaced;
@@ -577,22 +578,22 @@ export class CanvasManager {
       const enlivenedObjects = this.enlivenObjects(annotations);
       ActiveCanvas.canvas.add(...enlivenedObjects);
 
-      ActiveCanvas.processEvent.select = false;
-      this.updateAnnotationVersion();
-      ActiveCanvas.processEvent.select = true;
-      ActiveCanvas.activeSelectionGroupId = null;
-      this.bindConnectedObjects();
-      this.bindObjectDecorations();
-      this.toggleShadows(Config.renderShadows);
+    ActiveCanvas.processEvent.select = false;
+    this.updateAnnotationVersion();
+    ActiveCanvas.processEvent.select = true;
+    ActiveCanvas.activeSelectionGroupId = null;
+    this.bindConnectedObjects();
+    this.bindObjectDecorations();
+    this.toggleShadows(Config.renderShadows);
 
-      if (defaultSelectedId) {
-        const groupId = Selector.getObjectGroupIdById(defaultSelectedId);
-        this.selectObjectsByGroupId(groupId, false);
-      }
+    if (defaultSelectedId) {
+      const groupId = Selector.getObjectGroupIdById(defaultSelectedId);
+      this.selectObjectsByGroupId(groupId, false);
+    }
 
-      if (ActiveCanvas.detached) {
-        //lock all takeoff if user is running in detached mode (no signaLR)
-        this.disableAllTakeoff(false);
+    if (ActiveCanvas.detached) {
+      //lock all takeoff if user is running in detached mode (no signaLR)
+      this.disableAllTakeoff(false);
         this.disableByGroupType('linkedView', false);
       }
     }
@@ -1279,7 +1280,7 @@ export class CanvasManager {
   }
 
   deleteAnnotation(deleteObject: any, removeGroup: boolean) {
-    DataSerializer.deleteObject(deleteObject, { removeGroup: removeGroup });
+    this.persistenceProcessor.deleteObject(deleteObject, removeGroup);
   }
 
   removeReviewAnnotations(reviewGroupId: string) {

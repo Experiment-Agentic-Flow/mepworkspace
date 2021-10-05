@@ -6,7 +6,7 @@ import {
   ContextProcessor,
   CursorEventsProcessor,
   KeyboardEventsHandler,
-  ObjectEventsProcessor,
+  PersistenceProcessor,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -26,8 +26,8 @@ describe('ContextMenuComponent', () => {
   let contextProcessor: ContextProcessor;
   let cursorProcessor: CursorEventsProcessor;
   let keyboardEventsHandler: KeyboardEventsHandler;
+  let persistenceProcessor: PersistenceProcessor;
   let toolsService: ToolsService;
-  let objectEventsProcessor: ObjectEventsProcessor;
 
   beforeEach(() => {
     annotationClipboard = MockService(AnnotationClipboard);
@@ -40,10 +40,10 @@ describe('ContextMenuComponent', () => {
     spyOnAllFunctions(cursorProcessor);
     keyboardEventsHandler = MockService(KeyboardEventsHandler);
     spyOnAllFunctions(keyboardEventsHandler);
+    persistenceProcessor = MockService(PersistenceProcessor);
+    spyOnAllFunctions(persistenceProcessor);
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
-    objectEventsProcessor = MockService(ObjectEventsProcessor);
-    spyOnAllFunctions(objectEventsProcessor);
 
     TestBed.configureTestingModule({
       declarations: [ContextMenuComponent],
@@ -66,12 +66,12 @@ describe('ContextMenuComponent', () => {
           useValue: keyboardEventsHandler,
         },
         {
-          provide: ToolsService,
-          useValue: toolsService,
+          provide: PersistenceProcessor,
+          useValue: persistenceProcessor,
         },
         {
-          provide: ObjectEventsProcessor,
-          useValue: objectEventsProcessor,
+          provide: ToolsService,
+          useValue: toolsService,
         },
         {
           provide: AnnotationClipboard,
@@ -328,7 +328,6 @@ describe('ContextMenuComponent', () => {
             expect(canvasManager.changeTool).not.toHaveBeenCalled();
           });
 
-          
           it('should not show the "Delete" item if the activeRun is in progress', () => {
             (contextProcessor.canDelete as any).and.returnValue(false);
 
@@ -337,7 +336,7 @@ describe('ContextMenuComponent', () => {
             const item = component.items.find((x) => x.id === 'deleteAnnotationMenuItem');
             expect(item).toBeUndefined();
 
-            expect(objectEventsProcessor.deleteActiveObjects).not.toHaveBeenCalled();
+            expect(persistenceProcessor.deleteActiveObjects).not.toHaveBeenCalled();
           });
 
           it('should show the "Delete" item if the activeRun is not in progress', () => {
@@ -351,7 +350,7 @@ describe('ContextMenuComponent', () => {
 
             item.callback();
 
-            expect(objectEventsProcessor.deleteActiveObjects).toHaveBeenCalled();
+            expect(persistenceProcessor.deleteActiveObjects).toHaveBeenCalledWith();
           });
 
           it('should show the "Copy" item if the selected object can be copy', () => {

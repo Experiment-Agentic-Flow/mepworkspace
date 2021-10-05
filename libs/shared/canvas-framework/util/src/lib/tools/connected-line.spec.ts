@@ -49,6 +49,8 @@ describe('ConnectedLineTool', () => {
       ObjectFactory: {
         buildCircle: AnnotationsHelper.generateAnnotationObjects_circles(1, {
           groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          top: 305,
+          left: 387,
         })[0],
         buildLine: AnnotationsHelper.generateAnnotationObjects_lines(1, {
           groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
@@ -295,12 +297,12 @@ describe('ConnectedLineTool', () => {
             detailScaleMultiplier: undefined,
             groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
             id: 'circle-id-0',
-            left: 5,
+            left: 387,
             ordinal: 1,
             radius: 7,
             selectable: true,
             strokeWidth: 4,
-            top: 5,
+            top: 305,
             type: 'circle',
             userName: 'Zaphod Beeblebrox',
             visible: true,
@@ -375,12 +377,12 @@ describe('ConnectedLineTool', () => {
             detailScaleMultiplier: undefined,
             groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
             id: 'circle-id-0',
-            left: 5,
+            left: 387,
             ordinal: 1,
             radius: 7,
             selectable: true,
             strokeWidth: 4,
-            top: 5,
+            top: 305,
             type: 'circle',
             userName: 'Zaphod Beeblebrox',
             visible: true,
@@ -732,9 +734,9 @@ describe('ConnectedLineTool', () => {
 
       const line = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all()[1].args[0];
 
-      expect(line.x1).toBe(100);
+      expect(line.x1).toBe(387);
       expect(line.x2).toBe(150);
-      expect(line.y1).toBe(200);
+      expect(line.y1).toBe(305);
       expect(line.y2).toBe(250);
 
       const newPointer = { x: 26, y: 49 };

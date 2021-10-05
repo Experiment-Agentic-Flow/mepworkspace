@@ -6,7 +6,7 @@ import {
   ContextProcessor,
   CursorEventsProcessor,
   KeyboardEventsHandler,
-  ObjectEventsProcessor,
+  PersistenceProcessor,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
@@ -24,14 +24,14 @@ export class ContextMenuComponent {
   private BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
 
   constructor(
+    private annotationClipboard: AnnotationClipboard,
     private canvasManager: CanvasManager,
     private contextProcessor: ContextProcessor,
     private cursorProcessor: CursorEventsProcessor,
     private keyboardEventsHandler: KeyboardEventsHandler,
-    private translocoService: TranslocoService,
+    private persistenceProcessor: PersistenceProcessor,
     private toolsService: ToolsService,
-    private objectEventsProcessor: ObjectEventsProcessor,
-    private annotationClipboard: AnnotationClipboard
+    private translocoService: TranslocoService
   ) {}
 
   readonly items: ContextMenuItem[] = [];
@@ -110,7 +110,7 @@ export class ContextMenuComponent {
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.deleteAnnotation'),
         cssStyle: '',
         callback: () => {
-          this.objectEventsProcessor.deleteActiveObjects(false);
+          this.persistenceProcessor.deleteActiveObjects();
         },
       });
     }
