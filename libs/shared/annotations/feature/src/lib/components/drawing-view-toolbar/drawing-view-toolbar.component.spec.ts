@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ToolsService } from '@hcworkspace/canvas';
-import { MockService } from 'ng-mocks';
+import { ToolbarComponent, ToolsService } from '@hcworkspace/canvas';
+import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
+import { MockComponent, MockService } from 'ng-mocks';
 
 import { DrawingViewToolbarComponent } from './drawing-view-toolbar.component';
 
@@ -11,7 +12,11 @@ describe('DrawingViewToolbarComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ DrawingViewToolbarComponent ],
+      declarations: [ 
+        DrawingViewToolbarComponent, 
+        MockComponent(ToolbarComponent),
+        MockComponent(DrawingRotationComponent)
+      ],
       providers: [
         { provide: ToolsService, useValue: MockService(ToolsService) }
       ]

@@ -27,6 +27,7 @@ import { Guid } from 'guid-typescript';
 import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
+import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -289,7 +290,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         DxPopupTestDoubleComponent,
         DxTemplateStubDirective,
         MockComponent(CreateWorkspacePopupComponent),
-        MockComponent(CalibrateDrawingPaneComponent)
+        MockComponent(CalibrateDrawingPaneComponent),
+        MockComponent(DrawingViewToolbarComponent)
       ],
       imports: [TranslocoTestingModule],
       providers: [
