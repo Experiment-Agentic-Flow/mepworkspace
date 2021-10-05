@@ -27,7 +27,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
   currencySymbol$: Observable<string>;
   datePriceUpdateAvailable$: Observable<Date>;
   drawings$: Observable<Drawing>;
-  estimateWbsReferenceTrees$: Observable<WorkBreakdownTree[]>;
+  estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   featureNewApplicationNavigation$: Observable<boolean>;
   isFeatureProWbsEnabled$: Observable<boolean>;
   hideSystems$: Observable<boolean>;
@@ -72,7 +72,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
         return getCurrencySymbol(currency.toString(), 'narrow');
       })
     );
-    this.estimateWbsReferenceTrees$ = estimatesFacade.wbsTreeList$;
+    this.estimateWbsTrees$ = estimatesFacade.wbsTreeList$;
     this.isFeatureProWbsEnabled$ = licenseFacade.featureProWBS$;
     this.isUKLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isEUContent$ = licenseFacade.isEUContent$;

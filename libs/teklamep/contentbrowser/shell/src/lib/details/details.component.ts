@@ -14,6 +14,7 @@ import { DropdownFilter, DropdownFilterItem, FilterData, FilterType } from '@hcw
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { Guid } from 'guid-typescript';
+import { first } from 'rxjs/operators';
 @Component({
   selector: 'mep-details',
   templateUrl: './details.component.html',
@@ -45,6 +46,7 @@ export class DetailsComponent implements OnInit {
   ) {}
 
   ngOnInit() {
+    ContentDataService.components.haveloaded = false;
     this.showListProperties = mapper.flangeListMap;
     this.setError();
     this.setFilters();
@@ -83,6 +85,7 @@ export class DetailsComponent implements OnInit {
 
     this.dataService
       .getAllProductSeries(this.filterProperties)
+      .pipe(first())
       .subscribe(
         (data) =>
           (productSeriesDropdownFilter.data = [...new Set(data)].map(
@@ -92,6 +95,7 @@ export class DetailsComponent implements OnInit {
 
     this.dataService
       .getAllDiameters(this.filterProperties)
+      .pipe(first())
       .subscribe(
         (data) =>
           (diametersDropdownFilter.data = [...new Set(data)].map(

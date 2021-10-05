@@ -31,7 +31,7 @@ describe('TakeoffAuditTrailComponent', () => {
     get isFeatureProWbsEnabled$() {
       return of(false);
     },
-    get estimateWbsReferenceTrees$() {
+    get estimateWbsTrees$() {
       return of(<any>[]);
     },
   };

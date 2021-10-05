@@ -9,4 +9,10 @@ export interface AnnotationGroup {
   measureType: string;
   detailScaleMultiplier?: number;
   workspaceId?: string;
+  user?: AnnotationUser;
+}
+
+export interface AnnotationUser {
+  id: string;
+  name: string;
 }

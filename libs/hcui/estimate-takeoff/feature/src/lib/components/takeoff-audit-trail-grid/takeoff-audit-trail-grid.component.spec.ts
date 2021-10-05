@@ -61,7 +61,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get isFeatureProWbsEnabled$() {
         return of(false);
       },
-      get estimateWbsReferenceTrees$() {
+      get estimateWbsTrees$() {
         return of(<any>[]);
       },
     };
@@ -1324,7 +1324,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     stateService.customerWbsNodes$ = of(wbsNodes);
 
-    spyOnProperty(stateService, 'estimateWbsReferenceTrees$').and.returnValue(of(estimateReferenceTrees));
+    spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(estimateReferenceTrees));
 
     fixture.detectChanges();
 
