@@ -15,6 +15,7 @@ export class StylesOverviewGridColumnDefinition {
     width: '20%',
     allowSorting: true,
     sortOrder: 'asc',
+    allowSearch: true
   });
 
   pointStyle = createColumnOptions({

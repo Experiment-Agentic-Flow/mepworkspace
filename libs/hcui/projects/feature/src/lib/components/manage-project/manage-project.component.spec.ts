@@ -116,12 +116,12 @@ describe('ManageProjectComponent', () => {
       fixture.detectChanges();
 
       const initFormValue = {
-        id: "",
+        id: "1234",
         projectName: "",
         projectDescription: "",
         startDate: "",
         endDate: "",
-        projectUsers: []
+        projectUsers: [],        
       }
       component.projectForm.setValue(initFormValue);
 
@@ -135,6 +135,7 @@ describe('ManageProjectComponent', () => {
 
       spyOn(component, 'getUsersForView').and.returnValue(<any>[{}]);
 
+      
       component.setEditValues();
       fixture.detectChanges();
 

@@ -58,14 +58,8 @@ export const defaultCommonButtonToolbarItem: MEPToolbarItem = createToolbarItem(
   template: 'commonButtonAction',
 });
 
-export const defaultPrimaryButtonToolbarItem: MEPToolbarItem = createToolbarItem({
-  ...defaultCommonButtonToolbarItem,
-  templateCssClass: 'btn btn-primary',
-});
-
 export const defaultSecondaryButtonToolbarItem: MEPToolbarItem = createToolbarItem({
-  ...defaultCommonButtonToolbarItem,
-  templateCssClass: 'btn btn-secondary',
+ template: 'secondaryButtonAction'
 });
 
 export const defaultDropDownButtonItem: MEPToolbarItem = createToolbarItem({
