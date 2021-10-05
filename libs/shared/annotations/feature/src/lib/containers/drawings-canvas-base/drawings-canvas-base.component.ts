@@ -197,7 +197,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
       this.resetAnnotations(drawing.id);
 
-      this.isScaleSet = !!drawing?.scaleId && drawing.scale !== undefined;
+      this.isScaleSet = !!drawing?.scaleId && !!drawing.scale;
 
       this.canvasDrawingChanged.emit({
         drawingId: drawing.id,
@@ -290,7 +290,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.resetAnnotations(selectedDrawing.id);
 
     this.stateService.loadAllScales();
-    this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scale != undefined;
+    this.isScaleSet = !!selectedDrawing.scaleId && !!selectedDrawing.scale;
     //If the scale is not set on the drawing you have selected, then open the scale selector dropdown.
     if (!this.isScaleSet) {
       setTimeout(() => {
