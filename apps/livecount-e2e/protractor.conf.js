@@ -62,8 +62,12 @@ exports.config = {
     // './specs/copyPaste/copyPastePolygonAnnotationShortcutKey.e2e-spec.ts',
     // './specs/manualCount/addToRunManualCount.e2e-spec.ts',
     // './specs/length/addToRunLength.e2e-spec.ts',
+    // './specs/rectangularWorkspace/moveRectangularWorkspaceVerifyMoveRetained.e2e-spec.ts',
+    // './specs/polygonWorkspace/movePolygonWorkspaceVerifyMoveRetained.e2e-spec.ts',
     // './specs/manualCount/undoDrawManualCount.e2e-spec.ts',
     // './specs/length/undoDrawLengthRun.e2e-spec.ts',
+    // './specs/copyPaste/copyPasteFreehandHighlighterShortcutKey.e2e-spec.ts',
+    // './specs/copyPaste/copyPasteNoteAnnotationShortcutKey.e2e-spec.ts',
 
     //  PERFORMANCE TESTS
     // './performance/drawingUpload/upload50Drawings.e2e-spec.ts',
