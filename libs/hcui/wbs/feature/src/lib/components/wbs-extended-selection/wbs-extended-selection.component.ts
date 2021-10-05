@@ -8,6 +8,7 @@ import { take } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest } from 'rxjs';
+import { FormGroup, FormControl } from '@angular/forms';
 
 @Component({
   selector: 'mep-wbs-extended-selection',
@@ -19,9 +20,10 @@ export class WbsExtendedSelectionComponent implements OnInit {
   @Input() items: WbsNodeExtended[]; //used to provide display a specific list of items
   @Input() isSimpleMode = false;
   @Input() selectedItem: WbsNode;
+  @Input() form: FormGroup = null;
 
   @Output() manageWbsOptionClicked = new EventEmitter();
-  @Output() itemSelected = new EventEmitter();  
+  @Output() itemSelected = new EventEmitter();
 
   gridOptions: MEPGridOptions = createGridOptions({
     columns: [this.columnDefinitions.nodeName, this.columnDefinitions.categoryName],
@@ -164,8 +166,21 @@ export class WbsExtendedSelectionComponent implements OnInit {
 
       this.selectedNodesKeys = this.selectedNodesExtended.map((element) => element.id);
       this.isDropDownOpened = false;
+
+      this.setWbsFormControls(selectedWbsNode);
     }
   };
+
+  setWbsFormControls(selectedWbsNode: WbsNodeExtended) {
+    const formGroup: FormGroup = this.form.controls['workBreakdowns'] as FormGroup;
+    const isWbsControlDefined = formGroup.controls[selectedWbsNode.treeName] != null ? true : false;
+
+    if (isWbsControlDefined) {
+      formGroup.setControl(selectedWbsNode.treeName, new FormControl(selectedWbsNode));
+    } else {
+      formGroup.addControl(selectedWbsNode.treeName, new FormControl(selectedWbsNode));
+    }
+  }
 
   onValueChanged($event: any) {
     if (this.isSimpleMode) {

@@ -8,6 +8,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
+import { EstimateLineItem, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class EstimateTakeoffEffects {
@@ -128,4 +129,41 @@ export class EstimateTakeoffEffects {
       })
     )
   );
+
+  buildLineItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.buildLineItem),
+      map((action) => {
+        const estimateLineItem = action.estimateLineItem;
+        //set any wbs tags on estimate line item
+        if (action.wbsNodes != null && action.wbsNodes.length > 0) {
+          this.buildWbsMetadataForItems(estimateLineItem, action.wbsNodes);
+        }
+
+        return EstimateTakeoffActions.createLineItem({ item: action.estimateLineItem });
+      })
+    )
+  );
+
+  private buildWbsMetadataForItems(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
+    nodes.forEach((node) => {
+      this.buildWbsMetadata(estimateLineItem, node);
+      if (estimateLineItem.isAssembly) {
+        estimateLineItem.children?.forEach((item) => {
+          this.buildWbsMetadata(item, node);
+        });
+      }
+    });
+  }
+
+  private buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNodeExtended) {
+    const wbsProperty = node.treeName === 'Work Breakdown' ? 'workBreakdown1' : node.treeName.charAt(0).toLowerCase() + node.treeName.slice(1);
+    estimateLineItem[wbsProperty] = node.nodeName;
+    estimateLineItem.wbsMetadata = {};
+    estimateLineItem.wbsMetadata[wbsProperty] = {
+      nodeId: node.id,
+      forestId: node.forestId,
+      treeId: node.treeId,
+    };
+  }
 }

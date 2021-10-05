@@ -15,6 +15,7 @@ import { ManageExtendedGroupingCellTemplateComponent } from './components/templa
 import { HcuiWbsUiModule } from '@hcworkspace/hcui/wbs/ui';
 import { WbsAuditTrailExtendedCellTemplateComponent } from './components/templates/wbs-audit-trail-extended-cell-template/wbs-audit-trail-extended-cell-template.component';
 import { WbsExtendedEditCellTemplateComponent } from './components/templates/wbs-extended-edit-cell-template/wbs-extended-edit-cell-template.component';
+import { ReactiveFormsModule } from '@angular/forms';
 
 @NgModule({
   imports: [
@@ -26,7 +27,8 @@ import { WbsExtendedEditCellTemplateComponent } from './components/templates/wbs
     TranslocoModule,
     TranslocoLocaleModule.init(),
     DxDropDownBoxModule,
-    HcuiWbsUiModule
+    HcuiWbsUiModule,
+    ReactiveFormsModule
   ],
   declarations: [
     ManageWorkBreakdownsComponent,
