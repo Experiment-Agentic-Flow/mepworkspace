@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/hcui/closeout/feature';
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
-import { estimatesRoutes, EstimateNameComponent, EstimateV1Guard, EstimatesResolverService } from '@hcworkspace/hcui/estimates/feature';
+import { estimatesRoutes, EstimateV1Guard, EstimatesResolverService } from '@hcworkspace/hcui/estimates/feature';
 import { graphicalTakeoffRoutes } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
   MepCustomerComponent,
@@ -56,12 +56,9 @@ import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feat
 import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
 import { ProjectsComponent, ProjectsResolverService } from '@hcworkspace/hcui/projects/feature';
 import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
+import { EstimatesProjectGuard } from '@hcworkspace/hcui/estimates/feature';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/distributor-management/feature';
 import { TakeoffOptionsComponent } from '@hcworkspace/hcui/drawings/feature';
-import { EstimatesProjectGuard } from '@hcworkspace/hcui/estimates/feature'
-
-const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
-const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
 
 const estimateSetupRoutes: Route[] = [
   {
@@ -75,13 +72,13 @@ const estimateSetupRoutes: Route[] = [
       },
       {
         path: 'drawings',
-        children: [...drawingRoutes, estimateNameRoute],
+        children: [...drawingRoutes],
         canActivate: [EstimateSetupPhysicalDrawingGuard],
         resolve: [DrawingsResolver],
       },
       {
         path: 'systems',
-        children: [...picklistRoutes, estimateNameRoute],
+        children: [...picklistRoutes],
         resolve: {
           systemsetupestimate: SystemSetupEstimateResolver,
           systemsetuppicklisttenantestimate: PicklistSetupEstimateResolver,
@@ -94,7 +91,7 @@ const estimateSetupRoutes: Route[] = [
       },
       {
         path: 'scheduleitems',
-        children: [...scheduleItemsRoutes, estimateNameRoute],
+        children: [...scheduleItemsRoutes],
       },
     ],
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
@@ -230,7 +227,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'estimate-setup',
-    children: [...estimateSetupRoutes, estimateNameRoute],
+    children: [...estimateSetupRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
       estimatesGuard: { redirectTo: 'estimates' },
@@ -239,7 +236,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'takeoff',
-    children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu],
+    children: [...takeoffRoutes],
     canActivate: [
       MepAuthenticateGuard,
       AccessGuard,
@@ -262,7 +259,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'ticksheet',
-    children: [...ticksheetRoutes, estimateNameRoute, estimateNameMenu],
+    children: [...ticksheetRoutes],
     canActivate: [
       MepAuthenticateGuard,
       AccessGuard,
@@ -283,7 +280,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'estimate-takeoff',
-    children: [...estimateTakeoffRoutes, estimateNameRoute, estimateNameMenu],
+    children: [...estimateTakeoffRoutes],
     canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
       estimatesGuard: { redirectTo: 'estimates' },
@@ -299,7 +296,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'graphical-takeoff',
-    children: [...graphicalTakeoffRoutes, estimateNameRoute, estimateNameMenu],
+    children: [...graphicalTakeoffRoutes],
     canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
       estimatesGuard: { redirectTo: 'estimates' },
@@ -315,13 +312,13 @@ const appRoutes: Routes = [
   },
   {
     path: 'summary',
-    children: [...summaryRoutes, estimateNameRoute],
+    children: [...summaryRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard],
     data: { estimatesGuard: { redirectTo: 'estimates' }, menuType: MenuType.Estimates },
   },
   {
     path: 'drawings',
-    children: [...drawingRoutes, estimateNameRoute],
+    children: [...drawingRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, PhysicalDrawingsGuard],
     resolve: [DrawingsResolver],
     data: {
@@ -330,7 +327,8 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'takeoff-options', component: TakeoffOptionsComponent,
+    path: 'takeoff-options',
+    component: TakeoffOptionsComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, EstimatesGuard],
     data: {
       featureFlagGuard: { name: 'TruEst_LC_DrawingList', redirectTo: '', useDefaultRedirect: true },
@@ -341,7 +339,7 @@ const appRoutes: Routes = [
   { path: 'picklist', redirectTo: '/systems' },
   {
     path: 'systems',
-    children: [...picklistRoutes, estimateNameRoute],
+    children: [...picklistRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, FeatureFlagGuard, HideSystemsGuard],
     resolve: {
       systemsetupestimate: SystemSetupEstimateResolver,
@@ -356,7 +354,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'closeout',
-    children: [...closeoutRoutes, estimateNameRoute],
+    children: [...closeoutRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard],
     resolve: {
       equipments: EquipmentResolverService,
@@ -386,7 +384,7 @@ const appRoutes: Routes = [
   { path: 'licenseExpired', component: LicenseExpiredComponent },
   {
     path: 'uicommon',
-    children: [...uiCommonRoutes, estimateNameRoute],
+    children: [...uiCommonRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: { estimatesGuard: { redirectTo: 'estimates' } },
   },

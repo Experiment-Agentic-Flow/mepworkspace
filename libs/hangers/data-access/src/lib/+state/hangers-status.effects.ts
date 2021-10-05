@@ -5,7 +5,7 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { catchError, concatMap, map, withLatestFrom } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
 import { HangersUiClientService } from '../services/hangers-ui-client.service';
 import * as statusActions from './hangers-status.actions';
 import * as applyModelActions from './hangers-apply-model.actions';

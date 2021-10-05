@@ -61,6 +61,10 @@ export const environment: IEnvironment = {
     manualCountTool: false,
     lengthTool: false,
     styles: false,
+    annotationProperties: false,
+    drawingExport: false,
+    layers: false,
+    autoCountTool: false
   },
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
 };

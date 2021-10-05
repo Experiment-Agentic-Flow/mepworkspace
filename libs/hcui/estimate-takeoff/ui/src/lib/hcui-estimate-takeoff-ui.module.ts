@@ -19,7 +19,7 @@ import { SourceCellTemplateComponent } from './components/templates/source-cell-
 import { SizeEditCellTemplateComponent } from './components/templates/size-edit-cell-template/size-edit-cell-template.component';
 import { SizeCellTemplateComponent } from './components/templates/size-cell-template/size-cell-template.component';
 import { TakeoffItemBasicDetailComponent } from './components/takeoff-item-basic-detail/takeoff-item-basic-detail.component';
-
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 @NgModule({
   imports: [
     CommonModule,
@@ -32,7 +32,8 @@ import { TakeoffItemBasicDetailComponent } from './components/takeoff-item-basic
     AngularSvgIconModule,
     NgbTooltipModule,
     FormsModule,
-    HcuiSharedUiModule
+    HcuiSharedUiModule,
+    SharedUserInterfaceMepSliderPanelModule
   ],
   declarations: [
     TakeoffToolbarComponent,

@@ -118,7 +118,6 @@
             (measureTypeChanged)="onMeasureTypeChanged($event)"
           ></mep-item-quantity>
         </div>
-
         <mep-work-breakdown-selection
           *ngIf="!(isFeatureProWbsEnabled$ | async)"
           #workBreakdownSelection
@@ -132,10 +131,9 @@
         <mep-wbs-extended-selection
           *ngIf="isFeatureProWbsEnabled$ | async"
           #wbsSelectionPro
-          (onManageWbsOptionClicked)="onManageWbsClicked()"
+          (manageWbsOptionClicked)="onManageWbsClicked()"
         >
         </mep-wbs-extended-selection>
-
         <div class="assembly-details" *ngIf="estimateLineItem?.isAssembly">
           <mep-assembly-details
             [assemblyItems]="estimateLineItem?.children"

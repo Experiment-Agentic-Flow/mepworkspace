@@ -1,38 +1,55 @@
-import { mepLicenseConfig } from './module-configs/mep-license.config';
-import { AppRoutingModule } from './app-routing.module';
-import { AppComponent } from './app.component';
-import { HttpInterceptService } from './services/httpintercept.service';
 import { TranslocoRootModule } from './transloco-root.module';
+import { loggerConfig } from './module-configs/logger.config';
+import { AppRoutingModule } from './app-routing.module';
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { CommonModule } from '@angular/common';
+import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { HttpInterceptService } from './services/httpintercept.service';
+import { FlexLayoutModule } from '@angular/flex-layout';
+
+import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
+import { mepLicenseConfig } from './module-configs/mep-license.config';
+
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
+
+import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
+
+import { AppComponent } from './app.component';
 import { RouterModule } from '@angular/router';
 import * as env from '../environments/environment';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
-import { CommonModule } from '@angular/common';
-import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
-import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { DataPersistence } from '@nrwl/angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { LoggerModule } from '@hcworkspace/logger';
+import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 @NgModule({
   declarations: [AppComponent],
   imports: [
     BrowserModule,
     CommonModule,
+    FlexLayoutModule,
     HttpClientModule,
     AppRoutingModule,
     RouterModule.forRoot([]),
     StoreModule.forRoot({}, {}),
-    EffectsModule.forRoot([]),
+    EffectsModule.forRoot([DataPersistence]),
+    SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     SharedMepLicenseV3FeatureModule,
     SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
     TranslocoModule,
     TranslocoLocaleModule.init(),
+    LoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
+    SharedLoginOrchestrationDataAccessModule,
+    SharedUiModule
   ],
   providers: [
     {

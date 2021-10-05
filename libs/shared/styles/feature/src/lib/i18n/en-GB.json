@@ -1,0 +1,13 @@
+{
+  "stylesList": {
+    "name": "Name",
+    "pointStyle": "Point Style",
+    "pointSize": "Point Size",
+    "strokeWidth": "Stroke Width",
+    "lineColor": "Line Colour",
+    "linePattern": "Line Pattern",
+    "highlighterColor": "Highlighter Colour",
+    "highlighterWidth": "Highlighter Width",
+    "search": "Search"
+  }
+}

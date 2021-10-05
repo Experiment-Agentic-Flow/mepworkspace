@@ -12,6 +12,10 @@ import { ManageExtendedWbsComponent } from './containers/manage-extended-wbs/man
 import { WbsExtendedGroupingCellTemplateComponent } from './components/templates/wbs-extended-grouping-cell-template/wbs-extended-grouping-cell-template.component';
 import { WbsExtendedCellTemplateComponent } from './components/templates/wbs-extended-cell-template/wbs-extended-cell-template.component';
 import { ManageExtendedGroupingCellTemplateComponent } from './components/templates/manage-extended-grouping-cell-template/manage-extended-grouping-cell-template.component';
+import { HcuiWbsUiModule } from '@hcworkspace/hcui/wbs/ui';
+import { WbsAuditTrailExtendedCellTemplateComponent } from './components/templates/wbs-audit-trail-extended-cell-template/wbs-audit-trail-extended-cell-template.component';
+import { WbsExtendedEditCellTemplateComponent } from './components/templates/wbs-extended-edit-cell-template/wbs-extended-edit-cell-template.component';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 @NgModule({
   imports: [
@@ -23,6 +27,8 @@ import { ManageExtendedGroupingCellTemplateComponent } from './components/templa
     TranslocoModule,
     TranslocoLocaleModule.init(),
     DxDropDownBoxModule,
+    HcuiWbsUiModule,
+    SharedUserInterfaceMepSliderPanelModule
   ],
   declarations: [
     ManageWorkBreakdownsComponent,
@@ -31,6 +37,8 @@ import { ManageExtendedGroupingCellTemplateComponent } from './components/templa
     WbsExtendedGroupingCellTemplateComponent,
     WbsExtendedCellTemplateComponent,
     ManageExtendedGroupingCellTemplateComponent,
+    WbsAuditTrailExtendedCellTemplateComponent,
+    WbsExtendedEditCellTemplateComponent
   ],
   exports: [
     ManageWorkBreakdownsComponent,
@@ -39,6 +47,8 @@ import { ManageExtendedGroupingCellTemplateComponent } from './components/templa
     WbsExtendedGroupingCellTemplateComponent,
     WbsExtendedCellTemplateComponent,
     ManageExtendedGroupingCellTemplateComponent,
+    WbsAuditTrailExtendedCellTemplateComponent,
+    WbsExtendedEditCellTemplateComponent
   ],
 })
 export class HcuiWbsFeatureModule {}

@@ -18,6 +18,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { StateService } from '../../application-services/state.service';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { NO_PROJECT } from '../../models/estimate-constants';
 
 @Component({
   selector: 'mep-estimate-grid',
@@ -37,6 +38,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   projectId: string;
   isProjectsFeatureEnabled = false;
   private selectedRows = new BehaviorSubject<EstimateViewModel[]>([]);
+  hideCreateEstimateButton$ = new BehaviorSubject(false);
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
@@ -68,11 +70,12 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         this.projectId = projectId;
         if (loaded) {
           if (this.isProjectsFeatureEnabled && this.projectId) {
-            if (this.projectId === "noproject"){
+            if (this.projectId === NO_PROJECT) {
               allEstimates = allEstimates.filter((e) => !e.projectId);
-            }
-            else{
+              this.hideCreateEstimateButton$.next(true);
+            } else {
               allEstimates = allEstimates.filter((e) => e.projectId === this.projectId);
+              this.hideCreateEstimateButton$.next(false);
             }
           }
 
@@ -141,13 +144,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
     items.unshift(
       {
-        ...defaultEditToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
-        itemClicked: (action: MEPToolbarItem) => {
-          this.editEstimate();
-        },
-      },
-      {
         ...defaultDeleteToolbarItem,
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         itemClicked: (action: MEPToolbarItem) => {
@@ -155,9 +151,15 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         },
       },
       {
+        ...defaultEditToolbarItem,
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.editEstimate();
+        },
+      },
+      {
         ...defaultCreateToolbarItem,
-        disabled: this.projectId === "noproject",
-        visible: this.projectId !== "noproject",        
+        hideItem$: this.hideCreateEstimateButton$,
         disableItem$: of(false),
         id: 'createEstimate',
         text: this.translocoService.translate('estimates.createEstimate'),
@@ -173,7 +175,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
-        this.estimatesFacade.deleteEstimate(estimate.id, true);
+        this.estimatesFacade.deleteEstimate(estimate.id);
         this.mepGrid?.dxGrid?.instance.deselectAll();
       }
     });
@@ -203,6 +205,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.toolbarItems = [
       createToolbarItem({
         ...defaultCreateToolbarItem,
+        id: 'createEstimate',
         disableItem$: of(false),
         text: this.translocoService.translate('estimates.createEstimate'),
       }),

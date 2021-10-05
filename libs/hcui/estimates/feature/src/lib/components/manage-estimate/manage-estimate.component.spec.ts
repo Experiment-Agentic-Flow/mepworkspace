@@ -690,7 +690,7 @@ describe('ManageEstimateComponent', () => {
         fixture.detectChanges();
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
         spyOn(component, 'mapFormFieldsToViewModel');
-        spyOn(component, 'setCompanySettingsDetailsToViewModel');
+        spyOn(component, 'setAppSettingsRequiredDataForNewEstimate');
 
         component.isNewEstimate = true;
 
@@ -790,7 +790,7 @@ describe('ManageEstimateComponent', () => {
           expect(component.estimateViewModel.currency).toEqual(testData.currency);
         });
 
-        it('should call setCompanySettingsDetailsToViewModel() for isNewEstimate', () => {
+        it('should call setAppSettingsRequiredDataForNewEstimate() for isNewEstimate', () => {
           const stateServiceStub: StateService = TestBed.inject(StateService);
           stateServiceStub.isUkLicense$ = of(true);
           stateServiceStub.isCHLicense$ = of(false);
@@ -806,16 +806,16 @@ describe('ManageEstimateComponent', () => {
           ];
           component.setDefaultValues();
 
-          spyOn(component, 'setCompanySettingsDetailsToViewModel');
+          spyOn(component, 'setAppSettingsRequiredDataForNewEstimate');
           component.isNewEstimate = true;
           component.estimateViewModel = new EstimateViewModel('testUser');
 
           component.mapFormFieldsToViewModel();
 
-          expect(component.setCompanySettingsDetailsToViewModel).toHaveBeenCalled();
+          expect(component.setAppSettingsRequiredDataForNewEstimate).toHaveBeenCalled();
         });
 
-        it('should not call setCompanySettingsDetailsToViewModel() for isNewEstimate = false', () => {
+        it('should not call setAppSettingsRequiredDataForNewEstimate() for isNewEstimate = false', () => {
           const stateServiceStub: StateService = TestBed.inject(StateService);
           stateServiceStub.isUkLicense$ = of(true);
           stateServiceStub.isCHLicense$ = of(false);
@@ -831,13 +831,13 @@ describe('ManageEstimateComponent', () => {
           ];
           component.setDefaultValues();
 
-          spyOn(component, 'setCompanySettingsDetailsToViewModel');
+          spyOn(component, 'setAppSettingsRequiredDataForNewEstimate');
           component.isNewEstimate = false;
           component.estimateViewModel = new EstimateViewModel('testUser');
 
           component.mapFormFieldsToViewModel();
 
-          expect(component.setCompanySettingsDetailsToViewModel).not.toHaveBeenCalled();
+          expect(component.setAppSettingsRequiredDataForNewEstimate).not.toHaveBeenCalled();
         });
 
         it('should set contentLanguage to estimateViewModel on CHLicense for NewEstimate', () => {
@@ -917,22 +917,40 @@ describe('ManageEstimateComponent', () => {
       });
     });
 
-    describe('setCompanySettingsDetailsToViewModel', () => {
-      it('should set industry and region to estimateViewModel', () => {
+    describe('setAppSettingsRequiredDataForNewEstimate', () => {
+      it('should set industry, region and workBreakdownTreeList to estimateViewModel', () => {
+        const referenceData = [
+          <WbsReferenceData>{
+            color: 'red',
+            treeId: 'treeId',
+            treeName: 'WorkBreakdown',
+          },
+        ];
+    
+        const expectedWbsTreeList = [
+          <WorkBreakdownTree>{
+            color: 'red',
+            id: 'treeId',
+            name: 'WorkBreakdown',
+          },
+        ];
+
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isUkLicense$ = of(true);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
+        stateServiceStub.estimateWbsReferenceTrees$ = of(referenceData);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
 
         fixture.detectChanges();
         component.estimateViewModel = new EstimateViewModel('estimator');
 
-        component.setCompanySettingsDetailsToViewModel();
+        component.setAppSettingsRequiredDataForNewEstimate();
 
         expect(component.estimateViewModel.industry).toEqual('Mechanical');
         expect(component.estimateViewModel.region).toEqual('US');
+        expect(component.estimateViewModel.workBreakdownTreeList).toEqual(expectedWbsTreeList);
       });
     });
 

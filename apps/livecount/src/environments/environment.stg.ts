@@ -53,6 +53,10 @@ export const environment: IEnvironment = {
     manualCountTool: false,
     lengthTool: false,
     styles: false,
+    annotationProperties: false,
+    drawingExport: false,
+    layers: false,
+    autoCountTool: false
   },
   scalesURI: 'https://dev-portal.mepdevelopment.com/drawings/scales',
 };

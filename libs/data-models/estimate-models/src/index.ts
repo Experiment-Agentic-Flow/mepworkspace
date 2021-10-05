@@ -5,6 +5,7 @@ export * from './lib/models/settings-models/canvas-settings';
 export * from './lib/models/scales/scales.model';
 export * from './lib/models/scales/uom-model';
 export * from './lib/models/scales/scale-type';
+export * from './lib/models/styles/style.model';
 export * from './lib/models/physical-drawing.model';
 export * from './lib/models/featureToggle-model';
 
@@ -52,3 +53,4 @@ export * from './lib/models/menu-type';
 export * from './lib/models/top-bar-elements';
 export * from './lib/models/tier.model';
 export * from './lib/models/wbs/wbs-tree-filter.model';
+export * from './lib/models/wbs/wbs-node-extended';

@@ -9,6 +9,7 @@ export interface DropDownButtonItem {
 
 export interface MEPToolbarItem extends dxToolbarItem {
   disableItem$?: Observable<boolean>;
+  hideItem$?: Observable<boolean>;
   tooltipText$?: Observable<string>;
   itemClicked?: (e: any) => void;
   tooltipText?: string;
@@ -22,6 +23,7 @@ export const defaultToolbarItem: MEPToolbarItem = {
   disableItem$: of(false),
   location: 'after',
   tooltipText$: of(undefined),
+  hideItem$: of(false)
 };
 
 export const createToolbarItem = (item?: Partial<MEPToolbarItem>): MEPToolbarItem => {
@@ -56,14 +58,8 @@ export const defaultCommonButtonToolbarItem: MEPToolbarItem = createToolbarItem(
   template: 'commonButtonAction',
 });
 
-export const defaultPrimaryButtonToolbarItem: MEPToolbarItem = createToolbarItem({
-  ...defaultCommonButtonToolbarItem,
-  templateCssClass: 'btn btn-primary',
-});
-
 export const defaultSecondaryButtonToolbarItem: MEPToolbarItem = createToolbarItem({
-  ...defaultCommonButtonToolbarItem,
-  templateCssClass: 'btn btn-secondary',
+ template: 'secondaryButtonAction'
 });
 
 export const defaultDropDownButtonItem: MEPToolbarItem = createToolbarItem({

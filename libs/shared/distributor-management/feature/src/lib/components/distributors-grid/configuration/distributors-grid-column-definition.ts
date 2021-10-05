@@ -35,7 +35,7 @@ export class DistributorsGridColumnDefinition {
       dataField: 'statusChangeDate',
       dataType: 'datetime',
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.statusChangeDate'),
-      format: this.translocoService.translate('dateFormat'),
+      format: this.translocoService.translate('dateTimeFormat'),
     });
   }
 

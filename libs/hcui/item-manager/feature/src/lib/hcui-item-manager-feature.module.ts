@@ -45,6 +45,7 @@ import { MenuType } from '@hcworkspace/data-models/estimate-models';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ItemListGridComponent } from './components/item-list-grid/item-list-grid.component';
 import { ItemListQuantityIsCellTemplateComponent } from './components/item-list-grid/templates/item-list-quantity-is-cell-template.component';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -128,7 +129,8 @@ export const itemManagerRoutes: Routes = [
     HcuiSharedUiModule,
     SharedContentSearchFeatureModule,
     SharedUserInterfaceMepToolbarModule,
-    SharedUserInterfaceMepGridModule
+    SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepSliderPanelModule
   ],
   providers: [
     DecimalPipe,

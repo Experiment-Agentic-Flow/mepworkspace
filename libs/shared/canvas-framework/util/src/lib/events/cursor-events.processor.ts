@@ -65,7 +65,6 @@ export class CursorEventsProcessor {
     this.registerMostRecentMouseEvent(e);
 
     if (!ActiveRun.inProgress) {
-      ActiveCanvas.mouseTarget = Boolean(target?.selectable);
 
       let tooltipInfo = {};
       if (target?.selectable && target.supportHover) {
@@ -91,7 +90,6 @@ export class CursorEventsProcessor {
 
   onMouseOut() {
     this.lastCanvasMouseEvent = null;
-    ActiveCanvas.mouseTarget = false;
   }
 
   /**
