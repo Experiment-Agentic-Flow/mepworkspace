@@ -3,7 +3,7 @@ import * as CustomerActions from './customer.actions';
 import { CustomerState, initialState, reducer } from './customer.reducer';
 
 describe('Customer Reducer', () => {
-  const getCustomerId = it => it['id'];
+  const getCustomerId = (it) => it['id'];
   const createCustomer = (id: string, licenseType: LicenseType, name = '') =>
     ({
       id,
@@ -14,7 +14,6 @@ describe('Customer Reducer', () => {
   beforeEach(() => {});
 
   describe('valid Customer actions ', () => {
-
     it('should set the loaded false when LoadCustomer action is triggered', () => {
       const coreFeature = 'TEST-CORE-FEATURE';
       const licenseType = LicenseType.EmsNamed;
@@ -26,11 +25,10 @@ describe('Customer Reducer', () => {
       expect(result.error).toBe(null);
     });
 
-
     it('should return set the list of known Customer when there are customers found', () => {
       const customers = [
         createCustomer('123', LicenseType.EmsNamed, 'Company A'),
-        createCustomer('xyz', LicenseType.EmsPooled, 'Company B')
+        createCustomer('xyz', LicenseType.EmsPooled, 'Company B'),
       ];
       const action = CustomerActions.LoadCustomerSuccess({ customers });
       const result: CustomerState = reducer(initialState, action);
@@ -69,4 +67,37 @@ describe('Customer Reducer', () => {
     });
   });
 
+  it('should return the selected customer', () => {
+    const customer = createCustomer('123', LicenseType.EmsNamed, 'Company A');
+    const action = CustomerActions.CustomerSelected({ customer });
+    const result: CustomerState = reducer(initialState, action);
+
+    expect(result.loaded).toBe(true);
+    expect(result.selectedId).toBe('123');
+    expect(result.customer).toBe(customer);
+  });
+
+  it('should set showCustomerSelection to false on LoadCustomer action', () => {
+    const coreFeature = 'TEST-CORE-FEATURE';
+    const licenseType = LicenseType.EmsNamed;
+    const action = CustomerActions.LoadCustomer({ coreFeature: coreFeature, licenseType: licenseType });
+    const currentState = <any>{
+      showCustomerSelection: true,
+    };
+
+    const result: CustomerState = reducer(currentState, action);
+
+    expect(result.showCustomerSelection).toEqual(false);
+  });
+
+  it('should set showCustomerSelection to true on ShowCustomerSelection action', () => {
+    const action = CustomerActions.ShowCustomerSelection();
+    const currentState = <any>{
+      showCustomerSelection: false,
+    };
+
+    const result: CustomerState = reducer(currentState, action);
+
+    expect(result.showCustomerSelection).toEqual(true);
+  });
 });

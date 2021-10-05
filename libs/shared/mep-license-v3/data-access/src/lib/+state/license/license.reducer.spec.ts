@@ -1,6 +1,6 @@
 import { TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 import * as LicenseActions from './license.actions';
-import { LicenseState, reducer, initialState} from './license.reducer';
+import { LicenseState, reducer, initialState } from './license.reducer';
 
 describe('License Reducer', () => {
   let storeState;
@@ -102,7 +102,8 @@ describe('License Reducer', () => {
       };
       const currentState = <any>{
         loaded: true,
-        license :testLicense
+        license: testLicense,
+        licenseId: '',
       };
 
       const result: LicenseState = reducer(currentState, action);
@@ -122,12 +123,24 @@ describe('License Reducer', () => {
       };
       const currentState = <any>{
         loaded: true,
-        license :testLicense
+        license: testLicense,
+        licenseId: '',
       };
 
       const result: LicenseState = reducer(currentState, action);
 
       expect(result).toEqual(initialState);
+    });
+
+    it('LicenseSelected should set licenseId', () => {
+      storeState.license.licenseId = '123';
+
+      const action = LicenseActions.LicenseSelected({ licenseId: 'test' });
+
+      const newState: LicenseState = reducer(storeState, action);
+
+      expect(newState).toBeDefined();
+      expect(newState.licenseId).toEqual('test');
     });
   });
 

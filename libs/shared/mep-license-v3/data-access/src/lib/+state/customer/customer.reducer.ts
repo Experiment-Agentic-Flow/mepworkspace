@@ -33,7 +33,7 @@ export interface CustomerPartialState {
 
 const customerReducer = createReducer(
   initialState,
-  on(LoadCustomer, (state) => ({ ...state, loaded: false, error: null })),
+  on(LoadCustomer, (state) => ({ ...state, loaded: false, error: null, showCustomerSelection: false })),
   on(LoadCustomerSuccess, (state, action) => ({
     ...state,
     list: action.customers || [],

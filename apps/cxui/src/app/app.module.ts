@@ -1,4 +1,4 @@
-import { LoginOrchestrationEffects } from './+state/login-orchestration/login-ochestration.effects';
+import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { TranslocoRootModule } from './transloco-root.module';
 import { loggerConfig } from './module-configs/logger.config';
 import { AppRoutingModule } from './app-routing.module';

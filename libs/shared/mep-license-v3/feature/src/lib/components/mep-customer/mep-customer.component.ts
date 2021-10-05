@@ -33,14 +33,12 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
       )
       .subscribe((data) => {
         this.customers = _.cloneDeep(data);
-        if (this.customers) {
-          this.customers = this.customers.sort((a, b) =>
-            a.name.toLowerCase().trim() > b.name.toLowerCase().trim() ? 1 : -1
-          );
 
-          if (!this.selectedCustomer) {
-            this.selectedCustomer = this.customers[0];
-          }
+        this.customers = this.customers.sort((a, b) =>
+          a.name.toLowerCase().trim() > b.name.toLowerCase().trim() ? 1 : -1
+        );
+        if (!this.selectedCustomer) {
+          this.selectedCustomer = this.customers[0];
         }
       });
 
@@ -72,9 +70,5 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
-  }
-
-  onCustomerSelected(customer: Customer): void {
-    this.customerFacade.selectCustomer(customer.id);
   }
 }

@@ -17,4 +17,5 @@ export const ClearCustomerState = createAction('[Customer] Clear Customer State'
 export const AutoSelectCustomer = createAction('[Customer] Auto Select Customer', props<{ customer: Customer }>());
 
 export const ShowCustomerSelection = createAction('[Customer] Show Customer Selection');
+
 export const NoCustomerAvailable = createAction('[Customer] No Customer Available');
