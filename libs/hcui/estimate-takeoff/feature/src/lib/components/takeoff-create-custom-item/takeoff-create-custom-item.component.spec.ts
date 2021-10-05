@@ -456,6 +456,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
           const stateService = TestBed.inject(StateService);
           stateService.isFeatureProWbsEnabled$ = of(true);
           stateService.isManageWbsSliderOpened$ = of(false);
+          stateService.toggleManageWbsSlider = jasmine.createSpy('toggleManageWbsSlider');
           setupFixture();
 
           const manageWbs = fixture.debugElement.query(By.directive(ManageExtendedWbsComponent));
