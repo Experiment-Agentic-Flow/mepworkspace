@@ -35,7 +35,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   estimateIndustry$: Observable<DiscriminatorIndustry>;
   isEUContent$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
   isLineItemDescriptionUniqueError$: Observable<boolean>;
   isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
   isSwissRegion$: Observable<boolean>;
@@ -106,7 +105,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.stateService.selectedDrawing$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
-    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
     this.isFeatureProWbsEnabled$ = this.stateService.isFeatureProWbsEnabled$;
   }
 
