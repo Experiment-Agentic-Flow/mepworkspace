@@ -289,7 +289,6 @@ describe('CustomItemsOverviewComponent', () => {
       fixture.detectChanges();
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       spyOn(estimateTakeoffFacade, 'setIsLineItemDescriptionUniqueError');
-      spyOn(estimateTakeoffFacade, 'setIsAssemblyDescriptionUniqueError');
 
       const customItemsGrid = fixture.debugElement
         .query(By.directive(CustomItemGridComponent))
@@ -298,7 +297,6 @@ describe('CustomItemsOverviewComponent', () => {
       fixture.detectChanges();
 
       expect(estimateTakeoffFacade.setIsLineItemDescriptionUniqueError).toHaveBeenCalledWith(false);
-      expect(estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError).toHaveBeenCalledWith(false);
     });
   });
 
