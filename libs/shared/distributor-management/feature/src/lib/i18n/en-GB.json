@@ -14,7 +14,13 @@
     "status": "Status"
   },
   "addDistributors": {
-    "searchCriteria": "Search Criteria"
+    "searchCriteria": "Search Criteria",
+    "zipCode": "ZIP / Postal Code",
+    "distance": "Distance",
+    "industry": "Industry",
+    "search": "Search",
+    "beginYourSearchTextTitle": "Enter Search Criteria",
+    "beginYourSearchTextMessage": "Please enter search criteria to find distributors"
   },
   "noDistributorConnections": {
     "title": "Let's get started!",
