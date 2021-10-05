@@ -8,7 +8,6 @@ import {
   defaultDuplicateToolbarItem,
   defaultEditToolbarItem,
   defaultLinkToolbarItem,
-  defaultPrimaryButtonToolbarItem,
   defaultSecondaryButtonToolbarItem,
 } from './toolbar-item';
 
@@ -57,16 +56,10 @@ describe('MEPToolbarItem', () => {
     expect(item.template).toEqual('commonButtonAction');
   });
 
-  it('should provide default configuration for primary button toolbar item', () => {
-    const item = defaultPrimaryButtonToolbarItem;
-
-    expect(item.templateCssClass).toEqual('btn btn-primary');
-  });
-
   it('should provide default configuration for secondary button toolbar item', () => {
     const item = defaultSecondaryButtonToolbarItem;
 
-    expect(item.templateCssClass).toEqual('btn btn-secondary');
+    expect(item.template).toEqual('secondaryButtonAction');
   });
 
   it('should provide default configuration for create toolbar item', () => {
