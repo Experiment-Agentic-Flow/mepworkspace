@@ -38,7 +38,6 @@ export class LicenseFacade {
   featureProWBS$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Dev_ProWBS));
   featureAssemblies$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Assemblies));
   featureNewApplicationNavigation$ = this.store.select(licenseQuery.hasNewApplicationNavigation);
-  featureNewEstimates$ = this.featureFlagData$.pipe(map((data) => data.TruEst_NewEstimates));
   featureContractManagement$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ContractManagement));
   featureServerSideCalculations$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ServerSideCalculations));
   featureEditCustomItems$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Dev_EditCustomItems));

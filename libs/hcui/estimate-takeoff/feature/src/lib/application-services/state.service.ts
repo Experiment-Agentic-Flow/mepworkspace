@@ -34,7 +34,7 @@ export abstract class StateService {
   abstract selectedDrawing$: Observable<Drawing>;
   abstract isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   abstract isFeatureProWbsEnabled$: Observable<boolean>;
-  abstract estimateWbsReferenceTrees$: Observable<WorkBreakdownTree[]>;
+  abstract estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
 
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract toggleManageWbsSlider(isOpened: boolean);

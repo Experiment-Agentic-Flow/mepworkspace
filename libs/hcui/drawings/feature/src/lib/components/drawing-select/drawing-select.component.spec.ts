@@ -78,8 +78,7 @@ describe('DrawingSelectComponent', () => {
             selectedPhysicalDrawings() { },
             physicalDrawings$: of([]),
             userId$: of(''),
-            get featureScheduleItems$() { return EMPTY },
-            get featureNewEstimates$() { return EMPTY }
+            get featureScheduleItems$() { return EMPTY }
           }
         }
       ]
@@ -911,8 +910,6 @@ describe('DrawingSelectComponent', () => {
 
       const featureScheduleItems = false;
       spyOnProperty(stateService, 'featureScheduleItems$').and.returnValue(of(featureScheduleItems));
-      const isNewEstimatesFeatureEnabled = false;
-      spyOnProperty(stateService, 'featureNewEstimates$').and.returnValue(of(isNewEstimatesFeatureEnabled));
 
       const fixture = TestBed.createComponent(DrawingSelectComponent);
       fixture.detectChanges();
@@ -921,7 +918,7 @@ describe('DrawingSelectComponent', () => {
       subject.savePhysicalDrawings([{ id: 'drawing-id' }]);
 
       // Assert
-      expect(stateService.saveEstimate).toHaveBeenCalledWith({ id: 'estimate-id', physicalDrawings: [{ id: 'drawing-id' }] }, featureScheduleItems, isNewEstimatesFeatureEnabled);
+      expect(stateService.saveEstimate).toHaveBeenCalledWith({ id: 'estimate-id', physicalDrawings: [{ id: 'drawing-id' }] }, featureScheduleItems);
     });
 
     it('should close the manage drawings dialog when closePhysicalDrawings is called', () => {

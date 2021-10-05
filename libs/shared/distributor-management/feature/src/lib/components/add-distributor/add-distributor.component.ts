@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { Breadcrumb } from '@hcworkspace/shared/ui';
+import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'mep-add-distributor',
@@ -7,7 +7,32 @@ import { Breadcrumb } from '@hcworkspace/shared/ui';
   styleUrls: ['./add-distributor.component.scss'],
 })
 export class AddDistributorComponent implements OnInit {
-  constructor() { }
+  searchCriteriaForm: FormGroup;
+  distances = ['1 mile', '5 miles', '10 miles', '15 miles', 'over 20 miles'];
+  industries = ['Electrical', 'Mechanical', 'Plumbing', 'H&V'];
 
-  ngOnInit(): void {}
+  get zipCodeControl() {
+    return this.searchCriteriaForm?.get('zipCodeFormControl');
+  }
+
+  get distanceControl() {
+    return this.searchCriteriaForm?.get('distanceFormControl');
+  }
+
+  get industryControl() {
+    return this.searchCriteriaForm?.get('industryFormControl');
+  }
+
+  constructor(private formBuilder: FormBuilder) {}
+
+  ngOnInit() {
+    this.searchCriteriaForm = this.formBuilder.group({
+      zipCodeFormControl: new FormControl(null, []),
+      distanceFormControl: new FormControl(null, []),
+      industryFormControl: new FormControl(null, []),
+    });
+  }
+
+  onFormSubmit() {
+  }
 }
