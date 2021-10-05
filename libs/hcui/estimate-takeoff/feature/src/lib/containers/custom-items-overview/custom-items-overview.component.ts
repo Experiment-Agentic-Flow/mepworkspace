@@ -61,11 +61,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
-  onBeforeTakeoffCreateItemCommitted(customItem: EstimateLineItem) {
-    customItem.drawingId = this.activeDrawing?.id ?? this.selectedEstimateId;
-    customItem.drawingName = this.activeDrawing?.name;
-  }
-
   onTakeoffCreateItemCommitted() {
     this.itemsDataSource.reload()
   }
