@@ -167,3 +167,10 @@
   >
   </mep-canvas>
 </div>
+
+<mep-annotation-properties 
+  *ngIf="isAnnotationPanelEnabled$ | async"
+  [isOpen]="isAnnotationPropertiesOpen$ | async"
+  (isOpenChange)="onIsOpenChange($event)">
+  
+</mep-annotation-properties>
