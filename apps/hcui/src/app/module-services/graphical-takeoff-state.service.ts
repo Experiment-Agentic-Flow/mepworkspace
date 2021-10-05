@@ -55,6 +55,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   selectedPhysicalDrawingId$: Observable<string>;
   annotationGroups$ = this.annotationsFacade.annotationGroups$;
   userId$: Observable<string>;
+  userName$: Observable<string>;
   customerWbsNodes$: Observable<WbsNode[]>;
   lastUsedNode$: Observable<WbsNode>;
   isManageWbsSliderOpened$: Observable<boolean>;
@@ -144,6 +145,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticationFacade.token$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
+    this.userName$ = this.mepAuthenticationFacade.userName$;
     this.lastUsedNode$ = this.wbsFacade.lastUsedNode$;
 
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;

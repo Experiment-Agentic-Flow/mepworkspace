@@ -8,7 +8,7 @@ describe('Shared drawing feature transloco scope', () => {
 
   describe('Each language translation strings', () => {
 
-    const styleKeys = ["name", "pointStyle", "pointSize", "strokeWidth", "lineColor", "linePattern", "highlighterColor", "highlighterWidth"];
+    const styleKeys = ["name", "pointStyle", "pointSize", "strokeWidth", "lineColor", "linePattern", "highlighterColor", "highlighterWidth", "search"];
     it('should check translation strings for en-US', async () => {
       const result = await scopeLoader['en-US']();
       expect(Object.keys(result.stylesList)).toEqual(styleKeys);

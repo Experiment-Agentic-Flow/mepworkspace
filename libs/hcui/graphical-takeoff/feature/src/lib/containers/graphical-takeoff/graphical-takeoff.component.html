@@ -26,7 +26,7 @@
       (activeToolbarItemChange)="onActiveToolbarItemChange()"
     ></mep-takeoff-toolbar>
   </div>
-  <takeoff-bottom-panel
+  <mep-takeoff-bottom-panel
     [isPanelOpen]="isBottomPanelOpen"
     [activePanel]="activeBottomPanel"
     [customItemsDataSource]="customItemsDataSource"
@@ -65,7 +65,7 @@
     (takeoffItemCommitted)="onTakeoffItemCommitted()"
     (takeoffItemCancelled)="onTakeoffItemCancelled()"
   >
-  </takeoff-bottom-panel>
+  </mep-takeoff-bottom-panel>
 </div>
 
 <mep-takeoff-add-item
