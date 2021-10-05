@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
@@ -6,10 +6,9 @@ import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-a
 import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 import {
   ItemCatalogDescriptionComponent,
+  ItemDetailsComponent,
   ItemQuantityComponent,
   PricingLaborComponent,
-  SliderPanelComponent,
-  SliderPanelTestDoubleComponent,
   WorkBreakdownSelectionComponent,
 } from '@hcworkspace/hcui/shared/ui';
 import {
@@ -17,10 +16,11 @@ import {
   ManageWorkBreakdownsComponent,
   WbsExtendedSelectionComponent,
 } from '@hcworkspace/hcui/wbs/feature';
+import { SliderPanelComponent, SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ItemDetailsComponent } from 'libs/hcui/shared/ui/src/lib/components/item-details/item-details.component';
 import { MockComponent, MockProvider } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
+import { delay } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 import { TakeoffCreateCustomItemComponent } from './takeoff-create-custom-item.component';
@@ -694,6 +694,8 @@ describe('TakeoffCreateCustomItemComponent', () => {
         commitButton.nativeElement.click(new Event('click'));
 
         expect(component.takeoffCommitSuccess.emit).toHaveBeenCalled();
+
+        commitButton.nativeElement.click(new Event('click'));
       });
 
       it('should reset the panel state', () => {
@@ -776,6 +778,5 @@ describe('TakeoffCreateCustomItemComponent', () => {
         expect(component.itemForm.reset).not.toHaveBeenCalled();
       })
     })
-   
   });
 });
