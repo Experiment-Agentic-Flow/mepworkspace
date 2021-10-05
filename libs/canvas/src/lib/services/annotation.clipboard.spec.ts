@@ -12,12 +12,12 @@ import { ToastService } from '@hcworkspace/utils-common';
 import {
   CanvasManager,
   CursorEventsProcessor,
+  FabricExtensionsService,
   ObjectConnection,
   ObjectFactory,
   WorkspaceUtil,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { MockService } from 'ng-mocks';
-import { FabricExtensionsService } from 'libs/shared/canvas-framework/util/src/lib/extensions/fabric.extensions.service';
 
 describe('AnnotationClipboard', () => {
   let annotationClipboard: AnnotationClipboard, fabricCanvasMock: fabric.Canvas, ruleResultFactory: RuleResultFactory;
@@ -560,7 +560,7 @@ describe('AnnotationClipboard', () => {
     });
 
     describe('updateValuesOnClonedObjects()', () => {
-      it('should set connections and details scale multiplier dimensionLine', () => {
+      it('should set connections and details scale multiplier for dimensionLine', () => {
         const groupId = 'groupId';
 
         let startAmorphousVertex = {
