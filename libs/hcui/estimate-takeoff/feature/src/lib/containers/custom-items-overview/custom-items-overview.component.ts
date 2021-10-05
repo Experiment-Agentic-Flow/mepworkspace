@@ -66,18 +66,22 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     customItem.drawingName = this.activeDrawing?.name;
   }
 
-  onTakeoffCustomItemCancelled() {
-    this.shouldDeselectRow.next(true);
-  }
-
   onTakeoffCreateItemCommitted() {
     this.itemsDataSource.reload()
+  }
+
+  onTakeoffCreateItemCancelled() {
+    this.shouldDeselectRow.next(true);
   }
 
   onCreateCustomItemClicked() {
     this.isTakeoffCreateCustomItemSliderOpened = true;
     this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(false);
     this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false);
+  }
+
+  onTakeoffItemCancelled() {
+    this.shouldDeselectRow.next(true);
   }
 
   onCustomItemSelected(rowEventObject: EstimateLineItem) {
