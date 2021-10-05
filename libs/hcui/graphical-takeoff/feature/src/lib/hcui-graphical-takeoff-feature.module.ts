@@ -24,6 +24,7 @@ import { HcuiTakeoffUiModule } from '@hcworkspace/hcui/takeoff/ui';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/annotations/feature';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 export const graphicalTakeoffRoutes: Route[] = [
   {
     path: '',
@@ -55,6 +56,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     SharedDrawingsFeatureModule,
     SharedAnnotationsFeatureModule,
     SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepSliderPanelModule
   ],
   declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent, GraphicalTakeoffCustomItemsOverviewComponent],
 })
