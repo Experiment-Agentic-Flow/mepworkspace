@@ -1,0 +1,13 @@
+{
+  "stylesList": {
+    "name": "Nom",
+    "pointStyle": "Style de puce",
+    "pointSize": "Taille du point",
+    "strokeWidth": "Largeur du trait",
+    "lineColor": "Couleur du trait",
+    "linePattern": "Motif de trait",
+    "highlighterColor": "Couleur du surligneur",
+    "highlighterWidth": "Largeur du surligneur",
+    "search": "Rechercher"
+  }
+}

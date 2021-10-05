@@ -62,6 +62,7 @@ import { ScheduleItemsStateService } from './module-services/schedule-items-stat
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
+import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
 import {
   StateService as TakeoffStateServiceInterface,
   HcuiOldTakeoffDataAccessModule,
@@ -204,6 +205,7 @@ import { attachmentsConfig } from './module-configs/attachments.config';
 import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { SharedDistributorManagementFeatureModule } from '@hcworkspace/shared/distributor-management/feature';
+import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
 import { SharedDistributorManagementDataAccessModule } from '@hcworkspace/shared/distributor-management/data-access';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 
@@ -376,6 +378,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
+    SharedStylesDataAccessModule,
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     HcuiSharedFeatureModule.forRoot(sharedFeatureConfig),
@@ -383,7 +386,8 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     HcuiAttachmentsFeatureModule.forRoot(attachmentsConfig),
     SharedDistributorManagementFeatureModule,
     SharedDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
-    SharedUiModule
+    SharedUiModule,
+    SharedLoginOrchestrationDataAccessModule,
   ],
   bootstrap: [WrapperAppComponent],
 })

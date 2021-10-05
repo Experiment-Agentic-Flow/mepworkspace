@@ -63,7 +63,6 @@ describe('ClipboardRulesService', () => {
       [
         AnnotationsConstants.GROUP_TYPE.arrow,
         AnnotationsConstants.GROUP_TYPE.connectedLine,
-        AnnotationsConstants.GROUP_TYPE.highlighter,
         AnnotationsConstants.GROUP_TYPE.highlighterLine,
         AnnotationsConstants.GROUP_TYPE.legend,
         AnnotationsConstants.GROUP_TYPE.linkedView,
@@ -95,6 +94,7 @@ describe('ClipboardRulesService', () => {
         AnnotationsConstants.GROUP_TYPE.circle,
         AnnotationsConstants.GROUP_TYPE.rectangle,
         AnnotationsConstants.GROUP_TYPE.stickyNote,
+        AnnotationsConstants.GROUP_TYPE.highlighter,
         AnnotationsConstants.GROUP_TYPE.dimensionLine,
       ].forEach((groupType) => {
         it(`should return "passed" for groupType = '${groupType}'`, () => {

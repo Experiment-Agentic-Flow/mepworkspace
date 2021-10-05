@@ -177,7 +177,7 @@ export const pumpsListMap: DetailProperty[] = [
 export const flangeDetailsMap: DetailProperty[] = [
   {
     labelName: 'category',
-    objectPropertyName: 'componentGroup',
+    objectPropertyName: 'product.componentGroup',
   },
   {
     labelName: 'type',
@@ -211,30 +211,30 @@ export const flangeDetailsMap: DetailProperty[] = [
 export const flangeListMap: DetailProperty[] = [
   {
     labelName: 'category',
-    objectPropertyName: 'componentGroup',
+    objectPropertyName: 'product.componentGroup',
   },
   {
     labelName: 'type',
-    objectPropertyName: 'contributors.stabi.data.templateAttributes.type',
+    objectPropertyName: 'product.type',
   },
   {
     labelName: 'manufacturer',
-    objectPropertyName: 'manufacturerName',
+    objectPropertyName: 'product.manufacturerName',
   },
   {
     labelName: 'Diameter 1 Type',
-    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter1Description',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter1Description',
   },
   {
     labelName: 'Diameter 1',
-    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter1',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter1',
   },
   {
     labelName: 'Diameter 2 Type',
-    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter2Description',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter2Description',
   },
   {
     labelName: 'Diameter 2',
-    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter2',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter2',
   },
 ];

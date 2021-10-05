@@ -4,14 +4,14 @@
 const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
-module.exports = function(config) {
+module.exports = function (config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
       outputDir: join(__dirname, '../../../../testreports/teklamep-contentbrowser-shell'),
-      outputFile: 'teklamep-contentbrowser-shell.xml'
+      outputFile: 'teklamep-contentbrowser-shell.xml',
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
@@ -19,12 +19,12 @@ module.exports = function(config) {
       thresholds: {
         emitWarning: false,
         global: {
-          statements: 0,
-          branches: 0,
-          functions: 0,
-          lines: 0
-        }
-      }
-    }
+          statements: 97,
+          branches: 93,
+          functions: 93,
+          lines: 97,
+        },
+      },
+    },
   });
 };

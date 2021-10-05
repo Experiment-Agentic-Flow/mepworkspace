@@ -1,5 +1,6 @@
 {
   "dateFormat": "dd.MM.yyyy",
+  "dateTimeFormat": "dd.MM.yyyy, HH:mm",
   "save": "Speichern",
   "create": "Erstellen",
   "cancel": "Abbrechen",
@@ -98,9 +99,6 @@
     "mcaaNotSetOrExpiredPart1": "MCAA-Token nicht gesetzt oder abgelaufen. Klicken Sie",
     "mcaaNotSetOrExpiredPart2": "hier,",
     "mcaaNotSetOrExpiredPart3": "um das Token zu setzen",
-    "createFirstEstimate": "Erstellen Sie Ihre erste Offerte",
-    "txtGuide": "Wir begleiten Sie bei der Erstellung Ihrer erster Offerte vom Start bis zur finalen Ausschreibung.",
-    "txtDefine": "Zuerst laden wir Ihre Zeichnungen hoch und dann starten wir mit der Stückliste.",
     "loggingOut": "Ausloggen...",
     "statusLabel": "Status",
     "editEstimateStatus": "Die Offerte wurde erfolgreich aktualisiert",
@@ -154,7 +152,10 @@
     "invalidEmailValidationError": "Eine oder mehrere E-Mail-Adressen sind ungültig",
     "failedToInvitePeopleToProject": "Fehler beim Einladen von Personen zum Projekt: ",
     "estimatesWithoutProject": "Offerten ohne Projekt",
-    "failedToRemovePeopleFromProject": "Fehler beim Entfernen von Personen aus dem Projekt: "
+    "failedToRemovePeopleFromProject": "Fehler beim Entfernen von Personen aus dem Projekt: ",
+    "dontHavePermissionToDeleteTheProject": "Sie sind nicht berechtigt das Projekt zu löschen",
+    "dontHavePermissionToEditTheProject": "Sie sind nicht berechtigt das Projekt zu bearbeiten",
+    "createDisabledTooltip": "Erstellen Sie unbegrenzt Projekte. Holen Sie sich ein Jahresabonnement für Estimation MEP!"
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -961,7 +962,8 @@
       "fitToWindow": "An das Fenster anpassen",
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
-      "rotateRight": "Nach rechts drehen"
+      "rotateRight": "Nach rechts drehen",
+      "autoCount":"[Auto Count]"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",

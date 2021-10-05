@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { NO_PROJECT } from '@hcworkspace/hcui/estimates/feature';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
@@ -76,7 +77,17 @@ export class MenuEstimatesConfig {
 
     const attachmentsLink$ = combineLatest([this.licenseFacade.featureProjectAttachments$, this.projectsFacade.selectedProjectId$]).pipe(
       map(([featureProjectAttachments, selectedProjectId]) => {
-        return featureProjectAttachments && !(selectedProjectId === "noproject") ? [this.menuDefinition.attachments()] : [];
+        return featureProjectAttachments && !(selectedProjectId === NO_PROJECT) ? [this.menuDefinition.attachments()] : [];
+      })
+    );
+
+    const estimatesLink$ = combineLatest([this.licenseFacade.featureProjects$, this.projectsFacade.selectedProjectId$]).pipe(
+      map(([featureProjects, selectedProjectId]) => {
+        const estimatesMenu = this.menuDefinition.estimates();
+        if(featureProjects) {
+          estimatesMenu.link += `/${selectedProjectId}`;
+        }
+        return [estimatesMenu];
       })
     );
 
@@ -94,6 +105,7 @@ export class MenuEstimatesConfig {
 
     this.menuOptions$ = combineLatest([
       projectsLink$,
+      estimatesLink$,
       drawingsLink$,
       systemsLink$,
       takeOffLink$,
@@ -101,10 +113,10 @@ export class MenuEstimatesConfig {
       attachmentsLink$,
       distributorManagement$,
     ]).pipe(
-      map(([projects, drawings, systems, takeoff, closeout, attachments, distributorManagement]) => {
+      map(([projects, estimates, drawings, systems, takeoff, closeout, attachments, distributorManagement]) => {
         const menuTopItems: Menu[] = [].concat(
           projects,
-          this.menuDefinition.estimates(),
+          estimates,
           attachments,
           this.menuDefinition.separator(),
           drawings,

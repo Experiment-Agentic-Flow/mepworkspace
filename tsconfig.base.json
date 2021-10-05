@@ -155,10 +155,21 @@
       "@hcworkspace/shared/distributor-management/feature": ["libs/shared/distributor-management/feature/src/index.ts"],
       "@hcworkspace/teklamep/shared/content-service": ["libs/teklamep/shared/content-service/src/index.ts"],
       "@hcworkspace/hcui/adminpicklist": ["libs/hcui/adminpicklist/src/index.ts"],
+      "@hcworkspace/shared/styles/data-access": ["libs/shared/styles/data-access/src/index.ts"],
+      "@hcworkspace/shared/styles/feature": ["libs/shared/styles/feature/src/index.ts"],
       "@hcworkspace/shared/mep-license-v3/data-access": ["libs/shared/mep-license-v3/data-access/src/index.ts"],
       "@hcworkspace/shared/mep-license-v3/feature": ["libs/shared/mep-license-v3/feature/src/index.ts"],
       "@hcworkspace/shared/mep-license-v3/model": ["libs/shared/mep-license-v3/model/src/index.ts"],
-      "@hcworkspace/shared/distributor-management/data-access": ["libs/shared/distributor-management/data-access/src/index.ts"]
+      "@hcworkspace/shared/distributor-management/data-access": [
+        "libs/shared/distributor-management/data-access/src/index.ts"
+      ],
+      "@hcworkspace/hcui/wbs/ui": ["libs/hcui/wbs/ui/src/index.ts"],
+      "@hcworkspace/shared/login-orchestration/data-access": [
+        "libs/shared/login-orchestration/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/user-interface/mep-slider-panel": [
+        "libs/shared/user-interface/mep-slider-panel/src/index.ts"
+      ]
     }
   },
   "exclude": ["node_modules", "tmp"]

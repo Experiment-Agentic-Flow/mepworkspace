@@ -38,4 +38,37 @@ describe('PropertyPathPipe', () => {
 
     expect(result).toEqual(expectedValue);
   });
+
+  it('multiple path composition with array', () => {
+    const expectedValue = 'test';
+    const value = { item: [{ value: expectedValue }] };
+    const path = 'item[0].value';
+    const pipe = new PropertyPathPipe();
+
+    const result = pipe.transform(value, path);
+
+    expect(result).toEqual(expectedValue);
+  });
+
+  it('multiple path composition with array at the end', () => {
+    const expectedValue = 'test';
+    const value = { item: { value: [expectedValue] } };
+    const path = 'item.value[0]';
+    const pipe = new PropertyPathPipe();
+
+    const result = pipe.transform(value, path);
+
+    expect(result).toEqual(expectedValue);
+  });
+
+  it('multiple path composition with array and property', () => {
+    const expectedValue = 'test';
+    const value = { item: [{ prop: 'testProp', value: expectedValue }] };
+    const path = 'item[prop=testProp].value';
+    const pipe = new PropertyPathPipe();
+
+    const result = pipe.transform(value, path);
+
+    expect(result).toEqual(expectedValue);
+  });
 });
