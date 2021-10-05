@@ -30,10 +30,6 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.clearSelectedLineItem());
   }
 
-  clearSelectedLineItemQuantity() {
-    this.store.dispatch(EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: undefined }));
-  }
-
   createLineItem(item: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.createLineItem({ item }));
   }
