@@ -27,7 +27,7 @@
   padding: 0;
 }
 
-.label-font{
+.label-font {
   font-size: $font-size-regular;
 }
 
@@ -45,4 +45,8 @@ input::-webkit-inner-spin-button {
 
 input[type="number"] {
   -moz-appearance: textfield;
+}
+
+:host .point-styles ::ng-deep .ng-dropdown-panel .ng-dropdown-panel-items {
+  max-height: 280px;
 }
