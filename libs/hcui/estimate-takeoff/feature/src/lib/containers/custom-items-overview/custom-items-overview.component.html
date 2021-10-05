@@ -14,7 +14,8 @@
   [(isOpen)]="isTakeoffCreateCustomItemSliderOpened"
   [panelHeight]="'calc(100% - 87px)'"
   [panelTopPosition]="'39px'"
-  (takeoffCommitSuccess)="onTakeoffCreateItemCommitted"
+  (takeoffCommitSuccess)="onTakeoffCreateItemCommitted()"
+  (takeoffCancelled)="onTakeoffCreateItemCancelled($event)"
 >
 </mep-takeoff-create-custom-item>
 
@@ -22,9 +23,9 @@
 <mep-takeoff-item
   *ngIf="isTakeoffItemSliderOpened"
   [(isOpen)]="isTakeoffItemSliderOpened"
-  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 87px)' : 'calc(100% - 143px)'"
-  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '39px' : '95px'"
-  (takeoffCancelled)="onTakeoffCustomItemCancelled()"
+  [panelHeight]="'calc(100% - 87px)'"
+  [panelTopPosition]="'39px'"
+  (takeoffCancelled)="onTakeoffItemCancelled()"
   (isOpenChange)="onTakeoffItemOpenChange($event)"
 >
 </mep-takeoff-item>
