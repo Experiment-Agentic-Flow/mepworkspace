@@ -18,7 +18,8 @@ export class CustomerEffects {
         const customerList: Customer[] = action.customers;
         if (customerList == null || customerList.length === 0) {
           return CustomerActions.NoCustomerAvailable();
-        } else if (customerList.length === 1) {
+        }
+        if (customerList.length === 1) {
           return CustomerActions.AutoSelectCustomer({ customer: customerList[0] });
         }
         return CustomerActions.ShowCustomerSelection();
