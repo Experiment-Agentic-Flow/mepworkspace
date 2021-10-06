@@ -5,7 +5,7 @@ import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import CallbackHandler from './callback-handler';
-import Connection, { ObjectConnectionIds } from './connection';
+import Connection, { ObjectConnection, ObjectConnectionIds } from './connection';
 import DataSerializer from './data-serializer';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
 import Selector from './selector';
@@ -592,6 +592,47 @@ describe('AnnotationDeleteProcessor', () => {
             )
           ).toEqual(true);
         });
+      });
+
+      it('should delete end circle with an invalid connection', () => {
+        // 07 Oct 2021: when saving connectedLine by committing takeoff from side panel, the last circle
+        // incorrectly retains a connection to the line in progress which was never placed or saved. This
+        // tests that this circle is still deleted as if it had 1 connection, not 2 (because 1 is invalid).
+        //
+        // o------o-----o
+        //              ^
+        //    deleting this
+        //
+        // should result:
+        // o------o
+
+        // ARRANGE
+        const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(3);
+
+        objectToDelete = connectedLine[4];
+        objectToDelete.connectionIds.push({
+          attach: 'start',
+          lineId: 'id-of-line-that-does-not-exist',
+        });
+
+        const previousLine = connectedLine[3];
+        const previousCircle = connectedLine[2];
+        const firstLine = connectedLine[1];
+
+        spyResults.Selector.getObjectGroup = [...connectedLine];
+
+        // ACT
+        annotationDeleteProcessor.deleteObject(objectToDelete);
+
+        // ASSERT
+        expect((ObjectUtils.destroy as jasmine.Spy).calls.count()).toBe(2);
+        expect(ObjectUtils.destroy).toHaveBeenCalledWith(objectToDelete);
+        expect(ObjectUtils.destroy).toHaveBeenCalledWith(previousLine);
+        expect(DataSerializer.saveObjects).toHaveBeenCalled();
+        expect(previousCircle.connectionIds as ObjectConnectionIds[]).toEqual([
+          { attach: 'end', lineId: firstLine.id },
+        ]);
+        expect(previousCircle.connections as ObjectConnection[]).toEqual([{ attach: 'end', line: firstLine }]);
       });
     });
   });

@@ -1010,8 +1010,8 @@ export class CanvasManager {
     this.setAnnotationVisibility(false, (obj) => obj.takeoffId && takeoffIds.indexOf(obj.takeoffId) !== -1);
   }
 
-  setAnnotationVisibility(visibility: boolean, filterAnnotationCallback: (annotation) => boolean) {
-    const objects: any[] = ActiveCanvas.canvas.getObjects();
+  private setAnnotationVisibility(visibility: boolean, filterAnnotationCallback: (annotation) => boolean) {
+    const objects: any[] = [...ActiveCanvas.canvas.getObjects()];
 
     let changedAny;
     objects.forEach((obj) => {

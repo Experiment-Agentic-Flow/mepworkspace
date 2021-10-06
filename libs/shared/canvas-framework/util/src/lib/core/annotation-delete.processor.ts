@@ -11,9 +11,6 @@ import Connection, { ObjectConnection, ObjectConnectionIds } from './connection'
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 const { GROUP_TYPE } = AnnotationsConstants;
 
-/**
- * Processes persistence of annotation objects (save, delete, etc.)
- */
 @Injectable({
   providedIn: 'root',
 })
@@ -178,7 +175,8 @@ export class AnnotationDeleteProcessor {
 
         if (
           connectedObjects.length <= 3 &&
-          (connectedObjects[0].groupType === 'connectedLine' || connectedObjects[0].groupType === 'highlighterLine')
+          (connectedObjects[0].groupType === GROUP_TYPE.connectedLine ||
+            connectedObjects[0].groupType === GROUP_TYPE.highlighterLine)
         ) {
           CallbackHandler.invokeDeletePrevented({
             object,

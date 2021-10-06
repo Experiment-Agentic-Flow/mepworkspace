@@ -1,13 +1,11 @@
 import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import CallbackHandler from './callback-handler';
 import Selector from './selector';
 import Utilities from './utilities';
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import Calculate from './calculate';
 
 /**
  * data persistence functions
