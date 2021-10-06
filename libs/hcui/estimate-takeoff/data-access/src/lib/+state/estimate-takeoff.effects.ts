@@ -146,10 +146,12 @@ export class EstimateTakeoffEffects {
   );
 
   private buildWbsMetadataForItems(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
+    estimateLineItem.wbsMetadata = {};
     nodes.forEach((node) => {
       this.buildWbsMetadata(estimateLineItem, node);
       if (estimateLineItem.isAssembly) {
         estimateLineItem.children?.forEach((item) => {
+          item.wbsMetadata = {}
           this.buildWbsMetadata(item, node);
         });
       }
@@ -159,7 +161,6 @@ export class EstimateTakeoffEffects {
   private buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNodeExtended) {
     const wbsProperty = node.treeName === 'Work Breakdown' ? 'workBreakdown1' : node.treeName.charAt(0).toLowerCase() + node.treeName.slice(1);
     estimateLineItem[wbsProperty] = node.nodeName;
-    estimateLineItem.wbsMetadata = {};
     estimateLineItem.wbsMetadata[wbsProperty] = {
       nodeId: node.id,
       forestId: node.forestId,
