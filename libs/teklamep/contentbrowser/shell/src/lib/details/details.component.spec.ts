@@ -193,7 +193,7 @@ describe('DetailsComponent', () => {
       component.filterProperties = mockedFilterProperties;
       spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.resolve(data));
 
-      var result = await component.loadCallback();
+      const result = await component.loadCallback();
 
       expect(result).toEqual(expectedResult);
     });
@@ -201,7 +201,7 @@ describe('DetailsComponent', () => {
   it('loadCallBack Error', async () => {
     component.currentError = { error: 'mock', message: 'mock' };
 
-    var result = await component.loadCallback();
+    const result = await component.loadCallback();
 
     expect(result).toBeUndefined();
   });
@@ -210,7 +210,7 @@ describe('DetailsComponent', () => {
     spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.reject('error'));
     spyOn((component as any).contentBrowserFacade, 'displayError');
 
-    var result = await component.loadCallback();
+    const result = await component.loadCallback();
 
     expect(result).toBeUndefined();
     expect((component as any).contentBrowserFacade.displayError).toHaveBeenCalledTimes(1);
@@ -220,7 +220,7 @@ describe('DetailsComponent', () => {
     spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.resolve({ data: [] }));
     spyOn((component as any).contentBrowserFacade, 'displayWarning');
 
-    var result = await component.loadCallback();
+    const result = await component.loadCallback();
 
     expect(result.entitiesResulted).toEqual([]);
     expect((component as any).contentBrowserFacade.displayWarning).toHaveBeenCalledWith(errorUtil.noDataWarning);
