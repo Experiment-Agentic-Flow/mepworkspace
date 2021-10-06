@@ -75,6 +75,7 @@ describe('Customer Selectors', () => {
       expect(result).toEqual(undefined);
     });
   });
+
   describe('getCustomerCount()', () => {
     it('should return the customer count', () => {
       const result = customerQuery.getCustomerCount(storeState);
