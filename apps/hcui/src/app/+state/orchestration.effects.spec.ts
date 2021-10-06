@@ -5,20 +5,8 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { hot, getTestScheduler } from 'jasmine-marbles';
 import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-license/data-access';
-import {
-  EstimateSelected,
-  EstimateCreated,
-  LoadEstimate,
-  ApiErrorEstimates,
-  LaborUnitsChanged,
-  ChangeLaborSavingStatus,
-  RevertEditedEstimateLaborUnits,
-  EstimatesLoaded,
-  Estimate,
-  EstimatesUpdated,
-} from '@hcworkspace/hcui/estimates/data-access';
+import { EstimateActions, Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
-import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
@@ -134,15 +122,14 @@ describe('Orchestration effects', () => {
   }));
 
   describe('navigateToEstimateSetup$', () => {
-    it('should redirect to estimate-setup/drawings when the EstimateCreated action is dispatched and the scheduleitems feature flag is true', () => {
+    it('should redirect to estimate-setup/drawings when the createEstimateSuccess action is dispatched and the scheduleitems feature flag is true', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
 
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureScheduleItems$ = of(true);
 
-      const estimateCreated: EstimateCreated = new EstimateCreated(<any>{});
-      actions$ = hot('--a', { a: estimateCreated });
+      actions$ = hot('--a', { a: EstimateActions.createEstimateSuccess(<any>{}) });
 
       const subject = TestBed.inject(OrchestrationEffects);
       subject.navigateToEstimateSetup$.subscribe();
@@ -151,15 +138,14 @@ describe('Orchestration effects', () => {
       expect(router.navigate).toHaveBeenCalledWith(['estimate-setup/drawings'], { state: { waitForResolver: false } });
     });
 
-    it('should redirect to drawings when the EstimateCreated action is dispatched and the scheduleitems feature flag is false', () => {
+    it('should redirect to drawings when the createEstimateSuccess action is dispatched and the scheduleitems feature flag is false', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
 
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureScheduleItems$ = of(false);
 
-      const estimateSelected: EstimateCreated = new EstimateCreated(<any>{});
-      actions$ = hot('--a', { a: estimateSelected });
+      actions$ = hot('--a', { a: EstimateActions.createEstimateSuccess(<any>{}) });
 
       const subject = TestBed.inject(OrchestrationEffects);
       subject.navigateToEstimateSetup$.subscribe();
@@ -168,15 +154,14 @@ describe('Orchestration effects', () => {
       expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: false } });
     });
 
-    it('should redirect to takeoff-options when the EstimateCreated action is dispatched and the drawingList feature flag is true', () => {
+    it('should redirect to takeoff-options when the createEstimateSuccess action is dispatched and the drawingList feature flag is true', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
 
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureDrawingList$ = of(true);
 
-      const estimateSelected: EstimateCreated = new EstimateCreated(<any>{});
-      actions$ = hot('--a', { a: estimateSelected });
+      actions$ = hot('--a', { a: EstimateActions.createEstimateSuccess(<any>{}) });
 
       const subject = TestBed.inject(OrchestrationEffects);
       subject.navigateToEstimateSetup$.subscribe();
@@ -203,16 +188,15 @@ describe('Orchestration effects', () => {
     });
   });
 
-  describe('navigateFromEstimateSelectedToDrawings$', () => {
-    it('should redirect to drawings when the EstimateSelected action is dispatched and the scheduleitems feature flag is false', () => {
+  describe('navigateFromSelectEstimateToDrawings$', () => {
+    it('should redirect to drawings when the selectEstimate action is dispatched and the scheduleitems feature flag is false', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
 
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureScheduleItems$ = of(false);
 
-      const estimateSelected: EstimateSelected = new EstimateSelected('id');
-      actions$ = hot('--a', { a: estimateSelected });
+      actions$ = hot('--a', { a: EstimateActions.selectEstimate({id: 'id'})});
 
       const subject = TestBed.inject(OrchestrationEffects);
 
@@ -222,15 +206,14 @@ describe('Orchestration effects', () => {
       expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: true } });
     });
 
-    it('should redirect to drawings when the EstimateSelected action is dispatched and the scheduleitems feature flag is true', () => {
+    it('should redirect to drawings when the selectEstimate action is dispatched and the scheduleitems feature flag is true', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
 
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureScheduleItems$ = of(true);
 
-      const estimateSelected: EstimateSelected = new EstimateSelected('id');
-      actions$ = hot('--a', { a: estimateSelected });
+      actions$ = hot('--a', { a: EstimateActions.selectEstimate({id: 'id'})});
 
       const subject = TestBed.inject(OrchestrationEffects);
 
@@ -244,7 +227,7 @@ describe('Orchestration effects', () => {
   it('should disptach an action to load the specified estimate after a price update has successfully been applied', () => {
     actions$ = hot('a', { a: new ApplyPricingUpdateSuccess('estimate-id') });
     const subject = TestBed.inject(OrchestrationEffects);
-    expect(subject.priceUpdateApplied$).toBeObservable(hot('a', { a: new LoadEstimate('estimate-id') }));
+    expect(subject.priceUpdateApplied$).toBeObservable(hot('a', { a: EstimateActions.loadEstimate({id: 'estimate-id'}) }));
   });
 
   it('should dispatch an action to add in state the new custom size added after new size is created in takeoff', () => {
@@ -262,7 +245,8 @@ describe('Orchestration effects', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.isAuthenticated$ = of(true);
 
-      const apiError: ApiErrorEstimates = new ApiErrorEstimates('any');
+      const apiError = EstimateActions.apiErrorEstimates({error: 'estimate-id'});
+
       actions$ = hot('--a', { a: apiError, b: true });
       const emits = [];
 
@@ -279,7 +263,7 @@ describe('Orchestration effects', () => {
 
       expect(router.navigate).toHaveBeenCalledWith(
         ['apiError'],
-        Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Estimates"}' }) })
+        Object({ queryParams: Object({ errorMessage: '{"error":"estimate-id","type":"[Estimates] API Error Estimates"}' }) })
       );
     });
 
@@ -480,7 +464,7 @@ describe('Orchestration effects', () => {
   });
 
   describe('Changing Labor Units', () => {
-    it('should update existing estimate line items labor for US Mechanical estimate', () => {
+    fit('should update existing estimate line items labor for US Mechanical estimate', () => {
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'success');
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
@@ -496,7 +480,7 @@ describe('Orchestration effects', () => {
         .and.returnValue(of([{ id: '1', size: 'size-1', laborHours: 5 }]));
 
       actions$ = hot('a', {
-        a: new LaborUnitsChanged(<any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor }, LaborUnits.TrimbleLabor),
+        a: EstimateActions.changeLaborUnits({estimate: <any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor },oldLaborUnits: LaborUnits.TrimbleLabor}),
       });
 
       const subject = TestBed.inject(OrchestrationEffects);
@@ -505,7 +489,7 @@ describe('Orchestration effects', () => {
         .withArgs('estimates.editEstimateStatus')
         .and.returnValue('Estimate edited successfully.');
 
-      expect(subject.laborUnitsChanged$).toBeObservable(hot('a', { a: new ChangeLaborSavingStatus(false) }));
+      expect(subject.laborUnitsChanged$).toBeObservable(hot('a', { a: EstimateActions.changeLaborSavingStatus({change: false})}));
       expect(toastService.success).toHaveBeenCalledWith('Estimate edited successfully.');
     });
 
@@ -525,7 +509,10 @@ describe('Orchestration effects', () => {
         .and.returnValue(of([{ id: '1', size: 'size-1', laborHours: 5 }]));
 
       actions$ = hot('a', {
-        a: new LaborUnitsChanged(<any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor }, LaborUnits.TrimbleLabor),
+        a: EstimateActions.changeLaborUnits({
+          estimate: <any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor },
+          oldLaborUnits: LaborUnits.TrimbleLabor,
+        }),
       });
 
       const subject = TestBed.inject(OrchestrationEffects);
@@ -536,11 +523,11 @@ describe('Orchestration effects', () => {
 
       expect(subject.laborUnitsChanged$).toBeObservable(
         hot('(ab)', {
-          a: new RevertEditedEstimateLaborUnits(
-            <any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor },
-            false
-          ),
-          b: new ChangeLaborSavingStatus(false),
+          a: EstimateActions.revertEditedEstimateLaborUnits({
+            estimate: <any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor },
+            featureScheduleItems: false,
+          }),
+          b: EstimateActions.changeLaborSavingStatus({ change: false }),
         })
       );
       expect(toastService.error).toHaveBeenCalledWith('Failed to update labor units');
@@ -560,10 +547,10 @@ describe('Orchestration effects', () => {
       const subject = TestBed.inject(OrchestrationEffects);
 
       actions$ = hot('a', {
-        a: new LaborUnitsChanged(<any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor }, LaborUnits.TrimbleLabor),
+        a: EstimateActions.changeLaborUnits({estimate: <any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor }, oldLaborUnits: LaborUnits.TrimbleLabor}),
       });
 
-      expect(subject.laborUnitsChanged$).toBeObservable(hot('a', { a: new ChangeLaborSavingStatus(false) }));
+      expect(subject.laborUnitsChanged$).toBeObservable(hot('a', { a: EstimateActions.changeLaborSavingStatus({change: false}) }));
       expect(toastService.success).toHaveBeenCalledWith('Estimate edited successfully.');
     });
 
@@ -583,7 +570,7 @@ describe('Orchestration effects', () => {
         .and.returnValue(of([{ id: '1', size: 'size-1', laborHours: 5 }]));
 
       actions$ = hot('a', {
-        a: new LaborUnitsChanged(<any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor }, LaborUnits.TrimbleLabor),
+        a: EstimateActions.changeLaborUnits({estimate: <any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor }, oldLaborUnits: LaborUnits.TrimbleLabor}),
       });
 
       const subject = TestBed.inject(OrchestrationEffects);
@@ -594,11 +581,11 @@ describe('Orchestration effects', () => {
 
       expect(subject.laborUnitsChanged$).toBeObservable(
         hot('(ab)', {
-          a: new RevertEditedEstimateLaborUnits(
-            <any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor },
-            false
-          ),
-          b: new ChangeLaborSavingStatus(false),
+          a: EstimateActions.revertEditedEstimateLaborUnits({
+            estimate: <any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor },
+            featureScheduleItems: false
+          }),
+          b: EstimateActions.changeLaborSavingStatus({change: false}),
         })
       );
       expect(toastService.error).toHaveBeenCalledWith('Failed to update labor units');
@@ -617,7 +604,7 @@ describe('Orchestration effects', () => {
         .and.returnValue(throwError('error'));
 
       actions$ = hot('a', {
-        a: new LaborUnitsChanged(<any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor }, LaborUnits.TrimbleLabor),
+        a: EstimateActions.changeLaborUnits({estimate: <any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor }, oldLaborUnits: LaborUnits.TrimbleLabor}),
       });
 
       const subject = TestBed.inject(OrchestrationEffects);
@@ -628,11 +615,11 @@ describe('Orchestration effects', () => {
 
       expect(subject.laborUnitsChanged$).toBeObservable(
         hot('(ab)', {
-          a: new RevertEditedEstimateLaborUnits(
-            <any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor },
-            false
-          ),
-          b: new ChangeLaborSavingStatus(false),
+          a: EstimateActions.revertEditedEstimateLaborUnits({
+            estimate: <any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor },
+            featureScheduleItems: false
+          }),
+          b: EstimateActions.changeLaborSavingStatus({change: false}),
         })
       );
       expect(toastService.error).toHaveBeenCalledWith('Failed to update labor units');
@@ -647,7 +634,7 @@ describe('Orchestration effects', () => {
         .and.returnValue(throwError('error'));
 
       actions$ = hot('a', {
-        a: new LaborUnitsChanged(<any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor }, LaborUnits.TrimbleLabor),
+        a: EstimateActions.changeLaborUnits({estimate: <any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor }, oldLaborUnits: LaborUnits.TrimbleLabor}),
       });
 
       const subject = TestBed.inject(OrchestrationEffects);
@@ -658,11 +645,11 @@ describe('Orchestration effects', () => {
 
       expect(subject.laborUnitsChanged$).toBeObservable(
         hot('(ab)', {
-          a: new RevertEditedEstimateLaborUnits(
-            <any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor },
-            false
-          ),
-          b: new ChangeLaborSavingStatus(false),
+          a: EstimateActions.revertEditedEstimateLaborUnits({
+            estimate: <any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor },
+            featureScheduleItems: false
+          }),
+          b: EstimateActions.changeLaborSavingStatus({change: false}),
         })
       );
       expect(toastService.error).toHaveBeenCalledWith('Failed to update labor units');
@@ -835,7 +822,7 @@ describe('Orchestration effects', () => {
         },
       ];
 
-      actions$ = hot('a', { a: new EstimatesLoaded(estimates) });
+      actions$ = hot('a', { a: EstimateActions.loadEstimatesSuccess({estimates}) });
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       const getRegionalWbsReferenceSpy = spyOn(
@@ -844,7 +831,7 @@ describe('Orchestration effects', () => {
       ).and.returnValue(of(expectedWbsReferenceData));
 
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.updateEstimates$).toBeObservable(hot('a', { a: new EstimatesUpdated(expectedEstimates) }));
+      expect(subject.updateEstimates$).toBeObservable(hot('a', { a: EstimateActions.updateEstimates({updatedEstimates: expectedEstimates}) }));
       expect(getRegionalWbsReferenceSpy).toHaveBeenCalled();
     });
 
@@ -875,13 +862,13 @@ describe('Orchestration effects', () => {
         },
       ];
 
-      actions$ = hot('a', { a: new EstimatesLoaded(estimates) });
+      actions$ = hot('a', { a: EstimateActions.loadEstimatesSuccess({estimates}) });
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       const getRegionalWbsReferenceSpy = spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTierAndIndustry');
 
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.updateEstimates$).toBeObservable(hot('a', { a: new EstimatesUpdated(estimates) }));
+      expect(subject.updateEstimates$).toBeObservable(hot('a', { a: EstimateActions.updateEstimates({updatedEstimates: estimates}) }));
       expect(getRegionalWbsReferenceSpy).not.toHaveBeenCalled();
     });
   });

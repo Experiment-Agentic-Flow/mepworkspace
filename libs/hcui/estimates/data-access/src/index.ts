@@ -7,7 +7,10 @@ export * from './lib/services/estimate-data.service';
 
 export * from './lib/config/estimatesConfig';
 
-export * from './lib/+state/estimates.actions';
+import * as EstimateActions from './lib/+state/estimates.actions';
+export { EstimateActions };
+
 export * from './lib/+state/estimates.facade';
 export * from './lib/+state/estimates.selectors';
 export * from './lib/+state/estimates.reducer';
+
