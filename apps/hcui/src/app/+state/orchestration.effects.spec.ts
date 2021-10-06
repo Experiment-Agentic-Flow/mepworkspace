@@ -464,7 +464,7 @@ describe('Orchestration effects', () => {
   });
 
   describe('Changing Labor Units', () => {
-    fit('should update existing estimate line items labor for US Mechanical estimate', () => {
+    it('should update existing estimate line items labor for US Mechanical estimate', () => {
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'success');
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
