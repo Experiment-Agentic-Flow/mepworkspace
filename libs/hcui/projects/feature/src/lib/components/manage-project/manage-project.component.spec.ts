@@ -161,7 +161,7 @@ describe('ManageProjectComponent', () => {
       }
       component.projectForm.setValue(initFormValue);
 
-      component.projectData = null;
+      component.projectData = undefined;
 
       spyOn(component, 'getUsersForView').and.returnValue(<any>[{}]);
 
