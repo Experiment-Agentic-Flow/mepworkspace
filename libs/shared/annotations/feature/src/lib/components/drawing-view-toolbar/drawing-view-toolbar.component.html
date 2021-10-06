@@ -1,4 +1,4 @@
-<div class="side-bar vertical-center" [class.toolbar-disabled]="disabled">
+<div class="side-bar vertical-center" [class.toolbar-disabled]="disabled" *transloco="let t; read: 'sharedAnnotations'">
     <canvas-toolbar
         [tools]="navigationTools"
         [keybindings]="keybindings"
@@ -7,6 +7,18 @@
         stackVertical="true"
         >
     </canvas-toolbar>
+    <button
+        id="filterAnnotations"
+        type="button"
+        [ngClass]="{ btnactive: filterActive }"
+        class="btn btn-light"
+        title="Filter Annotations"            
+        (keyup)="$event.preventDefault(); $event.stopPropagation()"
+        (click)="onFilterSelected($event)"
+        title="{{ t('annotationFilters') }}"
+    >
+        <i class='ticons ticons-filter'></i>        
+    </button>
     <mep-drawing-rotation
         iconStyle="trimble"
         [activeDrawing]="activeDrawing"
