@@ -1,10 +1,9 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 .projects-view-container {
-  margin: 0 -24px;
   background-color: #fff;
   overflow: hidden;
-  height: 100%;
+  height: calc(100% -1px);
 }
 
 :host ::ng-deep #projectsActionToolBar .dx-toolbar,
