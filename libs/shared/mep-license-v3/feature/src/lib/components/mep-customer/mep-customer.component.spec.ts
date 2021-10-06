@@ -180,8 +180,9 @@ describe('MepCustomerComponent', () => {
     fixture = TestBed.createComponent(MepCustomerComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    const unsubscribeSpy = spyOn(component.unsubscribe$, 'next');
     fixture.destroy();
-    expect(component.alive).toBeFalsy;
+    expect(unsubscribeSpy).toHaveBeenCalled();
   });
 
   it('should not select the first customer initially if it is already set', () => {

@@ -6,7 +6,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MepCustomerComponent } from './components/mep-customer/mep-customer.component';
 import { TranslocoModule } from '@ngneat/transloco';
-
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 @NgModule({
   declarations: [MepCustomerComponent],
   imports: [
@@ -20,6 +20,7 @@ import { TranslocoModule } from '@ngneat/transloco';
     DxPopupModule,
     DxButtonModule,
     TranslocoModule,
+    SharedUiModule
   ],
   exports: [MepCustomerComponent],
 })

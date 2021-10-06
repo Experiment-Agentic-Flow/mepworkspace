@@ -20,7 +20,7 @@ const routes: Routes = [
   },
   {
     path: 'welcome',
-    canActivate: [],
+    canActivate: [MepAuthenticateGuard],
     component: WelcomeComponent,
   },
 ];
