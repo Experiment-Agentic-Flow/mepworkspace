@@ -91,7 +91,7 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
     isV2Estimate: boolean,
     workBreakdownTreeList: WorkBreakdownTree[]
   ): LocalizedBreakdownType[] {
-    let breakdownList: LocalizedBreakdownType[] = [];
+    const breakdownList: LocalizedBreakdownType[] = [];
 
     if (!hideSystems) {
       breakdownList.push({

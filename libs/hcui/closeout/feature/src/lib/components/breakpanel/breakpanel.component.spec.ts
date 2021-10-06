@@ -330,7 +330,6 @@ describe('BreakpanelComponent', () => {
       .it(
         'should return an array of localized Breakdown types based on hideSystems, isV2Estimate ',
         (hideSystems, isV2Estimate, workBreakdownTreeList, translator, expected) => {
-          debugger;
           const fixture = TestBed.createComponent(BreakpanelComponent);
           const component = fixture.componentInstance;
 
