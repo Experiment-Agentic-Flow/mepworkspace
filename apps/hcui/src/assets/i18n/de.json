@@ -886,7 +886,8 @@
       "drawing": "Zeichnung",
       "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden",
       "successDuplicate": "{{itemDescription}} wurde dupliziert",
-      "failureDuplicate": "{{itemDescription}} wurde nicht dupliziert"
+      "failureDuplicate": "{{itemDescription}} wurde nicht dupliziert",
+      "assemblyDetailsRetrievalError": "Die Baugruppendetails wurden nicht erfolgreich abgerufen. Bitte versuchen Sie es erneut"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
