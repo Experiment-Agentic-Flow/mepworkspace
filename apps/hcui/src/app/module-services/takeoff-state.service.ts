@@ -12,7 +12,6 @@ export class TakeoffStateService extends StateService {
   contentProviders$: Observable<ContentProvider[]>;
   customItem$: Observable<TakeoffPartView>;
   featureFlagData$: Observable<FeatureToggleData>;
-  featureNewApplicationNavigation$: Observable<boolean>;
   hideSystems$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
@@ -33,6 +32,5 @@ export class TakeoffStateService extends StateService {
     this.customItem$ = this.picklistFacade.customItem$;
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.customItem$ = this.picklistFacade.customItem$;
-    this.featureNewApplicationNavigation$ = licenseFacade.featureNewApplicationNavigation$;
   }
 }
