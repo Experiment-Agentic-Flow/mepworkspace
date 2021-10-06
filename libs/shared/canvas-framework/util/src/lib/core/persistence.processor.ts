@@ -258,8 +258,14 @@ export class PersistenceProcessor {
     const connection1Id = connectionIds.find((c) => c.attach === 'end');
     const connection2Id = connectionIds.find((c) => c.attach === 'start');
 
-    if (connection1Id && connection2Id) {
-      const connections = object.connections as ObjectConnection[];
+    const connections = object.connections as ObjectConnection[];
+    const connection1 = connections.find((c) => c.attach === 'end');
+    const connection2 = connections.find((c) => c.attach === 'start');
+
+    const hasConnection1 = connection1Id?.lineId && connection1?.line?.id === connection1Id.lineId;
+    const hasConnection2 = connection2Id?.lineId && connection2?.line?.id === connection2Id.lineId;
+
+    if (hasConnection1 && hasConnection2) {
       const counted = connections.every((c) => c.line.counted);
 
       this.reconnectLine(context, connection1Id.lineId, connection2Id.lineId, counted);
