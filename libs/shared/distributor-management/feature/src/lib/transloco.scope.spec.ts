@@ -33,6 +33,8 @@ describe('Distributor management transloco scope', () => {
             search: 'Search',
             beginYourSearchTextTitle: 'Enter Search Criteria',
             beginYourSearchTextMessage: 'Please enter search criteria to find distributors',
+            addConnection: 'Add Connection',
+            addConnectionDisabledTooltip: 'To add a connection, select a row first',
           },
           noDistributorConnections: {
             title: "Let's get started!",
@@ -73,6 +75,8 @@ describe('Distributor management transloco scope', () => {
             search: 'Search',
             beginYourSearchTextTitle: 'Enter Search Criteria',
             beginYourSearchTextMessage: 'Please enter search criteria to find distributors',
+            addConnection: 'Add Connection',
+            addConnectionDisabledTooltip: 'To add a connection, select a row first',
           },
           noDistributorConnections: {
             title: "Let's get started!",
@@ -113,6 +117,8 @@ describe('Distributor management transloco scope', () => {
             search: 'Suche',
             beginYourSearchTextTitle: 'Suchkriterien eingeben',
             beginYourSearchTextMessage: 'Bitte geben Sie Suchkriterien ein, um Lieferanten zu finden',
+            addConnection: 'Beziehung hinzufügen',
+            addConnectionDisabledTooltip: 'Wählen Sie zum Hinzufügen einer Beziehung zuerst eine Zeile aus',
           },
           noDistributorConnections: {
             title: 'Los geht‘s!',
@@ -153,6 +159,8 @@ describe('Distributor management transloco scope', () => {
             search: 'Rechercher',
             beginYourSearchTextTitle: 'Entrer un critère de recherche',
             beginYourSearchTextMessage: 'Veuillez entrer un critère de recherche pour trouver les distributeurs',
+            addConnection: 'Ajouter une connexion',
+            addConnectionDisabledTooltip: 'Pour ajouter une connexion, sélectionnez d\'abord une ligne',
           },
           noDistributorConnections: {
             title: "C'est parti!",
