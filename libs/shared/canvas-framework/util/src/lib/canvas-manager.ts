@@ -49,7 +49,7 @@ import { CursorEventsProcessor } from './events/cursor-events.processor';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import ObjectEventsHandler from './events/object-events.handler';
-import { PersistenceProcessor } from './core/persistence.processor';
+import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 
 @Injectable({
   providedIn: 'root',
@@ -57,11 +57,11 @@ import { PersistenceProcessor } from './core/persistence.processor';
 export class CanvasManager {
   constructor(
     private activeCanvasService: ActiveCanvasService,
+    private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private cursorEventsHandler: CursorEventsHandler,
     private cursorEventsProcessor: CursorEventsProcessor,
     private keyboardEventsHandler: KeyboardEventsHandler,
-    private objectEventsHandler: ObjectEventsHandler,
-    private persistenceProcessor: PersistenceProcessor
+    private objectEventsHandler: ObjectEventsHandler
   ) {
     // TODO: extensions only need to be initialized once; investigate if we can leverage angular di and use FabricExtensionsService as a singleton
     FabricExtensionsService.initialize();
@@ -1296,7 +1296,7 @@ export class CanvasManager {
   }
 
   deleteAnnotation(deleteObject: any, removeGroup: boolean) {
-    this.persistenceProcessor.deleteObject(deleteObject, removeGroup);
+    this.annotationDeleteProcessor.deleteObject(deleteObject, removeGroup);
   }
 
   removeReviewAnnotations(reviewGroupId: string) {

@@ -10,7 +10,7 @@ import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
-import { PersistenceProcessor } from '../core/persistence.processor';
+import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
@@ -18,7 +18,7 @@ import { ObjectEventsProcessor } from './object-events.processor';
 
 describe('ObjectEventsProcessor', () => {
   let objectEventsProcessor: ObjectEventsProcessor;
-  let persistenceProcessor: PersistenceProcessor;
+  let annotationDeleteProcessor: AnnotationDeleteProcessor;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -33,8 +33,8 @@ describe('ObjectEventsProcessor', () => {
       },
     };
 
-    persistenceProcessor = MockService(PersistenceProcessor);
-    spyOnAllFunctions(persistenceProcessor);
+    annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
+    spyOnAllFunctions(annotationDeleteProcessor);
 
     ActiveMode.mode.name = '';
 
@@ -61,8 +61,8 @@ describe('ObjectEventsProcessor', () => {
     objectEventsProcessor = TestBed.configureTestingModule({
       providers: [
         {
-          provide: PersistenceProcessor,
-          useValue: persistenceProcessor,
+          provide: AnnotationDeleteProcessor,
+          useValue: annotationDeleteProcessor,
         },
       ],
     }).inject(ObjectEventsProcessor);
@@ -75,7 +75,7 @@ describe('ObjectEventsProcessor', () => {
         objectEventsProcessor.onKeyUp(e);
 
         expect(CallbackHandler.invoke).not.toHaveBeenCalled();
-        expect(persistenceProcessor.deleteActiveObjects).toHaveBeenCalledWith(false);
+        expect(annotationDeleteProcessor.deleteActiveObjects).toHaveBeenCalledWith(false);
       });
 
       it('should delete active objects and remove group, if Shift key is pressed', () => {
@@ -83,7 +83,7 @@ describe('ObjectEventsProcessor', () => {
         objectEventsProcessor.onKeyUp(e);
 
         expect(CallbackHandler.invoke).not.toHaveBeenCalled();
-        expect(persistenceProcessor.deleteActiveObjects).toHaveBeenCalledWith(true);
+        expect(annotationDeleteProcessor.deleteActiveObjects).toHaveBeenCalledWith(true);
       });
     });
   });
