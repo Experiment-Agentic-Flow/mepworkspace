@@ -147,12 +147,31 @@
   </div>
   <mep-create-workspace-popup></mep-create-workspace-popup>
 
+  
+ 
+  <mep-slider-panel
+    id="filterAnnotationsPanel"
+    direction="left"
+    [canTrapFocus]="true"
+    [isFooterHidden]="false"
+    [isHeaderHidden]="false"
+    [isOpen]="isSliderOpened"
+    [panelHeight]="panelHeight"
+    [panelTopPosition]="panelTopPosition"
+    [panelWidth]="382"
+    [showCloseBtn]="true"  
+  (close)="onCancel()"
+>
+  </mep-slider-panel>
+
   <mep-drawing-view-toolbar
+    [ngClass]="{ 'slider-open': isSliderOpened }"
     [activeDrawing]="activeDrawing"   
     [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
     [disabled]="isNoDrawing"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
-    (toolSelected)="onToolSelected($event)"    
+    (toolSelected)="onToolSelected($event)"   
+    (filterSelected)="onFilterSelected($event)"
   ></mep-drawing-view-toolbar>
 
   <mep-canvas
