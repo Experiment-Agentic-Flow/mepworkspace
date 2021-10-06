@@ -67,6 +67,13 @@
   position: relative;
 }
 
-.slider-open {
-  left:300px
+:host ::ng-deep .slider-open .side-bar {
+  left:200px;
+ 
+}
+
+:host ::ng-deep .side-panel.side-panel-left {
+  position:absolute;
+  z-index: 2000;
+  transition: width 0.3s;
 }

@@ -156,12 +156,14 @@
     [isFooterHidden]="false"
     [isHeaderHidden]="false"
     [isOpen]="isSliderOpened"
-    [panelHeight]="panelHeight"
-    [panelTopPosition]="panelTopPosition"
-    [panelWidth]="382"
-    [showCloseBtn]="true"  
-  (close)="onCancel()"
->
+    [panelHeight]="'calc(100% + 45px)'"
+    [panelTopPosition]="'0px'"
+    [panelWidth]="200"
+    [showCloseBtn]="true"    
+  >
+  <ng-template #headerTitleTemplate>
+    <h2 class="title">Annotation Filters</h2>
+  </ng-template>
   </mep-slider-panel>
 
   <mep-drawing-view-toolbar
