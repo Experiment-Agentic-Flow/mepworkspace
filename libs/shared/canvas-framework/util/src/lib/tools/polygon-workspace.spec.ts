@@ -1,5 +1,6 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { Callbacks } from 'jquery';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -11,13 +12,14 @@ import CallbackHandler from '../core/callback-handler';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
+import WorkspaceUtil from '../core/utilities.workspace';
 import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
 import { FabricExtensionsPolyVertex } from '../extensions/fabric.extensions.poly-vertex';
 import { PolygonWorkspaceTool } from './polygon-workspace';
-import WorkspaceTool from './workspace';
 
 describe('PolygonWorkspaceTool', () => {
   let polygonWorkspaceTool: PolygonWorkspaceTool;
+  let workspaceUtil: WorkspaceUtil;
   let spyResults: any;
   let event: any;
 
@@ -28,7 +30,8 @@ describe('PolygonWorkspaceTool', () => {
   ];
 
   beforeEach(() => {
-    polygonWorkspaceTool = new PolygonWorkspaceTool();
+    workspaceUtil = MockService(WorkspaceUtil);
+    polygonWorkspaceTool = new PolygonWorkspaceTool(workspaceUtil);
     const proto = Object.getPrototypeOf(polygonWorkspaceTool);
     spyOn(proto, 'endWorkspaceRun');
 
@@ -45,7 +48,7 @@ describe('PolygonWorkspaceTool', () => {
         isPolarActive: false,
         getPointerOrPolarCoords: { x: 10, y: 20 },
       },
-      Utilities: {
+      workspaceUtil: {
         getDetailScale: {},
       },
     };
@@ -91,7 +94,7 @@ describe('PolygonWorkspaceTool', () => {
 
     spyOn(Utilities, 'resetActiveTool');
     spyOn(Utilities, 'setObjectSpecialStyle');
-    spyOn(Utilities, 'getDetailScale').and.callFake(() => spyResults.Utilities.getDetailScale);
+    spyOn(workspaceUtil, 'getDetailScale').and.callFake(() => spyResults.workspaceUtil.getDetailScale);
   });
 
   afterEach(() => {
@@ -173,7 +176,7 @@ describe('PolygonWorkspaceTool', () => {
         workspaceId: 'workspaceId',
         detailScaleMultiplier: 4.2,
       };
-      spyResults.Utilities.getDetailScale = mockDetailScale;
+      spyResults.workspaceUtil.getDetailScale = mockDetailScale;
 
       polygonWorkspaceTool.onMouseUp(event);
 
@@ -245,7 +248,7 @@ describe('PolygonWorkspaceTool', () => {
         workspaceId: 'workspaceId',
         detailScaleMultiplier: 5.7,
       };
-      spyResults.Utilities.getDetailScale = mockDetailScale;
+      spyResults.workspaceUtil.getDetailScale = mockDetailScale;
 
       polygonWorkspaceTool.onMouseUp(event);
       polygonWorkspaceTool.onMouseMove(event);
