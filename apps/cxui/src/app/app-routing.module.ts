@@ -11,7 +11,7 @@ const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
-  { path: '', component: AppComponent, canActivate: [MepAuthenticateGuard] },
+  { path: '', redirectTo: 'welcome', pathMatch: 'full' },
   {
     path: 'customers',
     canActivate: [MepAuthenticateGuard],
