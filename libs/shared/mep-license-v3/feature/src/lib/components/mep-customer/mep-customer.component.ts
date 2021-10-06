@@ -1,12 +1,12 @@
 import { takeUntil } from 'rxjs/operators';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-
+import { Subject } from 'rxjs';
+import { filter, first} from 'rxjs/operators';
+import * as _ from 'lodash';
 import { Component, OnInit, OnDestroy } from '@angular/core';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
-import { Subject } from 'rxjs';
-import { filter, first, takeWhile } from 'rxjs/operators';
-import * as _ from 'lodash';
+
 @Component({
   selector: 'mep-customer',
   templateUrl: './mep-customer.component.html',

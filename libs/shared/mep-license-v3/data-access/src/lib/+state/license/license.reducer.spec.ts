@@ -90,6 +90,7 @@ describe('License Reducer', () => {
       expect(newState).toBeDefined();
       expect(newState.loaded).toBeFalsy();
     });
+
     it('should reset state on NewCustomerSelection action', () => {
       const action = LicenseActions.NewCustomerSelection(<any>{});
       const testLicense: TrimbleLicense = {
