@@ -137,7 +137,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (this.activeDrawing?.id && !this.isNoDrawing) {
       this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
     }
-    //this.scales$.pipe(tap(items => console.log(items))).subscribe(result => console.log("Result: "+ result)); 
   }
 
   defineObservables() {
@@ -488,8 +487,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private setCalculatedScaleProperties() {
     this.calculatedScale.name = this.generateScaleName(this.calculatedScale);
     this.calculatedScale.id = Guid.create().toString();
-    this.calculatedScale.drawingId = this.activeDrawing.id; 
-    this.calculatedScale.scaleType = ScaleType.Calibrated;      
+    this.calculatedScale.drawingId = this.activeDrawing.id;     
   }
 
   private generateScaleName(scale: Scale) {
