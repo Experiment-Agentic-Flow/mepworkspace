@@ -43,11 +43,10 @@ describe('StylesEffects', () => {
 
       actions$ = hot('a', { a: StylesActions.loadStyles() });
 
-      effects = TestBed.inject(StylesEffects);
-      const defaultstyle = { id: "default", name: "Default", pointStyle: null, linePattern: "Solid", pointSize: 10, strokeWidth: 7, highlighterWidth: 20, pointColor: "#00437b", fillColor: "#009ad9", lineColor: "#00437b", highlighterColor: "#ffff00", transparency: "0%" };
+      effects = TestBed.inject(StylesEffects);   
       expect(effects.loadStyles$).toBeObservable(hot('a', {
         a: StylesActions.loadStylesSuccess({
-          payload: [defaultstyle, ...mockStyles.data]
+          payload: mockStyles.data
         })
       }));
       expect(getStylesSpy).toHaveBeenCalled();
