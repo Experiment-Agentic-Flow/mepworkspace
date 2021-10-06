@@ -77,9 +77,6 @@ describe('CustomItemsOverviewComponent', () => {
         let fixture: ComponentFixture<CustomItemsOverviewComponent>;
 
         beforeEach(() => {
-          const stateService = TestBed.inject(StateService);
-          stateService.featureNewApplicationNavigation$ = of(true);
-
           fixture = TestBed.createComponent(CustomItemsOverviewComponent);
           fixture.componentInstance.isTakeoffCreateCustomItemSliderOpened = true;
           fixture.detectChanges();
