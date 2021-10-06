@@ -1,8 +1,6 @@
 <div class="side-bar vertical-center" [class.toolbar-disabled]="disabled">
     <canvas-toolbar
         [tools]="navigationTools"
-        [keybindings]="keybindings"
-        [activeCommand]="activeCommand"
         (toolSelectedEvent)="onToolSelected($event)"
         stackVertical="true"
         >
