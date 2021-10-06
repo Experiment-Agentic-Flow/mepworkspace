@@ -13,6 +13,28 @@ export class NewStyleComponent implements OnInit {
   createStyleForm: FormGroup;
   submitted = false;
   transparencyValue = 0;
+  presetColors = [
+    '#000',
+    '#434343',
+    '#666',
+    '#999',
+    '#b7b7b7',
+    '#ccc',
+    '#d9d9d9',
+    '#efefef',
+    '#f3f3f3',
+    '#fff',
+    '#980000',
+    '#f00',
+    '#f90',
+    '#ff0',
+    '#0f0',
+    '#0ff',
+    '#4a86e8',
+    '#00f',
+    '#90f',
+    '#f0f',
+  ];
 
   linePatterns = [
     { label: this.transLoco.translate('stylesFeature.style.solid'), name: LinePatternType.Solid },
@@ -75,4 +97,5 @@ export class NewStyleComponent implements OnInit {
   onTransparencyChange(e) {
     this.transparencyValue = e.target.value;
   }
+
 }
