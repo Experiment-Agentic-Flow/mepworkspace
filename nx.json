@@ -469,6 +469,9 @@
     },
     "shared-user-interface-mep-slider-panel": {
       "tags": ["scope:shared", "type:ui"]
+    },
+    "shared-distributor-management-model": {
+      "tags": ["scope:shared", "type:model"]
     }
   }
 }
