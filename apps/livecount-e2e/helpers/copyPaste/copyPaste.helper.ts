@@ -23,5 +23,5 @@ export class CopyPasteHelper {
         await this.AnnotationHelper.moveMouseToXYCoordLeftClick(xCopy, yCopy);
         await this.CopyPasteControlShortcutKey(ShortcutKey);
     };
-
+    
 } // end CopyPasteHelper
