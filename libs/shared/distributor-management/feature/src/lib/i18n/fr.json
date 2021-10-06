@@ -9,7 +9,13 @@
     "status": "Statut"
   },
   "addDistributors": {
-    "searchCriteria": "Critère de recherche"
+    "searchCriteria": "Critère de recherche",
+    "zipCode": " CP / Code postal",
+    "distance": "Distance",
+    "industry": "Secteur",
+    "search": "Rechercher",
+    "beginYourSearchTextTitle": "Entrer un critère de recherche",
+    "beginYourSearchTextMessage": "Veuillez entrer un critère de recherche pour trouver les distributeurs"
   },
   "noDistributorConnections": {
     "title": "C'est parti!",

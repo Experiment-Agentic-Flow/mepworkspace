@@ -466,6 +466,9 @@
     },
     "shared-login-orchestration-data-access": {
       "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-user-interface-mep-slider-panel": {
+      "tags": ["scope:shared", "type:ui"]
     }
   }
 }

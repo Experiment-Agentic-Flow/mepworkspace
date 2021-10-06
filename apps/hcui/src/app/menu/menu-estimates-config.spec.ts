@@ -291,7 +291,7 @@ describe('MenuEstimatesConfig', () => {
     using
     .cases([true, '123456'],[true, undefined], [true, null], [true, ""])
     .it('should include the attachments link in the following scenarios',
-    (hasProjectAttachmentsFeature, projectId) => { 
+    (hasProjectAttachmentsFeature, projectId) => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
 
@@ -323,7 +323,7 @@ describe('MenuEstimatesConfig', () => {
     using
     .cases([true, 'noproject'],[false, "123456"], [false, null], [false, ""])
     .it('should not include the attachments link in the following scenarios',
-    (hasProjectAttachmentsFeature, projectId) => { 
+    (hasProjectAttachmentsFeature, projectId) => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
 
@@ -354,7 +354,7 @@ describe('MenuEstimatesConfig', () => {
     });
   });
 
-  it('should include projects link when featureProject$ is true', () => {
+  it('should include projects link when featureProjects$ is true', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
 
@@ -402,5 +402,37 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuBottom[0].id).toEqual('menuMycontent');
     expect(emissions[0].menuBottom[1].id).toEqual('menuMyDistributors');
     expect(emissions[0].menuBottom[2].id).toEqual('menuContacts');
+  });
+
+  it('should append the projectId to the estimates link if featureProjects$ is true', () => {
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
+
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureProjects$ = of(true);
+
+    const projectsFacade = TestBed.inject(ProjectsFacade);
+    projectsFacade.selectedProjectId$ = of("123456");
+
+    const hideSystemsService = TestBed.inject(HideSystemsService);
+    spyOn(hideSystemsService, 'checkHideSystems').and.returnValue(of(false));
+
+    const subject = TestBed.inject(MenuEstimatesConfig);
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuTop.length).toEqual(9);
+    expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
+    expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[2].link).toEqual('/estimates/123456');
+    expect(emissions[0].menuTop[3].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[4].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[5].id).toEqual('menuSystems');
+    expect(emissions[0].menuTop[6].id).toEqual('menuEstimateTakeoff');
+    expect(emissions[0].menuTop[7].id).toEqual('menuSummary');
+    expect(emissions[0].menuTop[8].id).toEqual('menuCloseout');
   });
 });

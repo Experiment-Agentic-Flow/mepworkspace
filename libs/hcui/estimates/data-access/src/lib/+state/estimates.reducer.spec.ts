@@ -9,7 +9,6 @@ import {
   EstimateEdited,
   EstimateCreated,
   EstimateSelected,
-  EstimateDuplicated,
   LoadEstimates,
   EstimateDeleted,
   ChangeLaborSavingStatus,
@@ -24,7 +23,7 @@ import {
 } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, draft } from '../models';
-import { LaborUnits, DuplicateEstimateViewModel } from './../models/estimate';
+import { LaborUnits } from './../models/estimate';
 import { Currency } from '@hcworkspace/utils-common';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
@@ -430,49 +429,12 @@ describe('Estimates Reducer', () => {
     expect(result.selectedPhysicalDrawingId).toBeNull();
   });
 
-  it('should set selectedId to duplicated estimate id on EstimateDuplicated', () => {
-    const state = {
-      estimateList: [{ id: 'id1', name: 'estimate1', laborUnits: LaborUnits.UKLabour }],
-    };
-
-    const estimate = createEstimates(
-      'id2',
-      'newEstimate',
-      false,
-      MeasurementSystem.UsScale,
-      'projectId',
-      'estimateid',
-      'estimatorname',
-      new Date(),
-      LaborUnits.TrimbleLabor
-    );
-    const estimateViewModel: DuplicateEstimateViewModel = {
-      originalId: 'id1',
-      dueDate: null,
-      estimatorName: 'name',
-      name: 'estimate1',
-      scheduleItems: false,
-      systems: false,
-      closeout: false,
-      laborColumn: false,
-      duplicate: false,
-      scheduleItemsFlagSet: false,
-      isMCaaAuthenticated: false,
-      contentLanguage: 'en',
-    };
-
-    const result = estimatesReducer(<any>state, new EstimateDuplicated(estimateViewModel, estimate));
-
-    expect(result.selectedId).toBe(estimate.id);
-  });
-
   it('should set estimateLaborChangeSaving to false on LoadEstimates', () => {
     const state = {
       estimateLaborChangeSaving: true,
     };
 
-    const isNewEstimatesFeatureEnabled = false;
-    const result = estimatesReducer(<any>state, new LoadEstimates(isNewEstimatesFeatureEnabled));
+    const result = estimatesReducer(<any>state, new LoadEstimates());
 
     expect(result.estimateLaborChangeSaving).toBeFalsy();
   });
@@ -530,7 +492,6 @@ describe('Estimates Reducer', () => {
           'estimatorname',
           new Date()
         ),
-        false,
         false
       )
     );
@@ -558,7 +519,6 @@ describe('Estimates Reducer', () => {
           'estimatorname',
           new Date()
         ),
-        false,
         false
       )
     );
@@ -617,5 +577,5 @@ describe('Estimates Reducer', () => {
     expect(result.estimatesForProjectStatus).toEqual(ProjectStatus.DeleteAllEstimatesForProjectPending);
   });
 
-  
+
 });

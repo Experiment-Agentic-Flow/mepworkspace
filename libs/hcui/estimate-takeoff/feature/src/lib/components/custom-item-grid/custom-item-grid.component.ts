@@ -2,7 +2,7 @@ import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
-  defaultPrimaryButtonToolbarItem,
+  defaultCreateToolbarItem,
   defaultSecondaryButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
@@ -89,7 +89,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
         itemClicked: (_) => this.createCustomItem.emit(),
       },
       {
-        ...defaultPrimaryButtonToolbarItem,
+        ...defaultCreateToolbarItem,
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
         text: this.translocoService.translate('estimateTakeoff.customItem.takeoff'),
         itemClicked: (_) => this.takeoffSelectedCustomItem.emit(this.selectedRows.value[0]),
