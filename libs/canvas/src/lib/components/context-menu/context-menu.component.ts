@@ -1,12 +1,12 @@
 import { Component, Input } from '@angular/core';
 import { ToolsService } from '../../services/tools.service';
 import {
+  AnnotationDeleteProcessor,
   CanvasManager,
   ContextInfo,
   ContextProcessor,
   CursorEventsProcessor,
   KeyboardEventsHandler,
-  PersistenceProcessor,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
@@ -25,11 +25,11 @@ export class ContextMenuComponent {
 
   constructor(
     private annotationClipboard: AnnotationClipboard,
+    private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private canvasManager: CanvasManager,
     private contextProcessor: ContextProcessor,
     private cursorProcessor: CursorEventsProcessor,
     private keyboardEventsHandler: KeyboardEventsHandler,
-    private persistenceProcessor: PersistenceProcessor,
     private toolsService: ToolsService,
     private translocoService: TranslocoService
   ) {}
@@ -110,7 +110,7 @@ export class ContextMenuComponent {
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.deleteAnnotation'),
         cssStyle: '',
         callback: () => {
-          this.persistenceProcessor.deleteActiveObjects();
+          this.annotationDeleteProcessor.deleteActiveObjects();
         },
       });
     }

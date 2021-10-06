@@ -12,7 +12,7 @@ import Config from './config/config';
 import Constants from './config/constants';
 import CallbackHandler from './core/callback-handler';
 import Connection from './core/connection';
-import { PersistenceProcessor } from './core/persistence.processor';
+import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
 import CursorEventsHandler from './events/cursor-events.handler';
@@ -44,16 +44,18 @@ import { AnnotationToolsHandler } from './tools/tools.handler';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
+  let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let canvasManager: CanvasManager;
   let cursorEventsHandler: CursorEventsHandler;
   let cursorEventsProcessor: CursorEventsProcessor;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let objectEventsHandler: ObjectEventsHandler;
-  let persistenceProcessor: PersistenceProcessor;
 
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
+    annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
+    spyOnAllFunctions(annotationDeleteProcessor);
     cursorEventsHandler = MockService(CursorEventsHandler);
     spyOnAllFunctions(cursorEventsHandler);
     cursorEventsProcessor = MockService(CursorEventsProcessor);
@@ -62,16 +64,14 @@ describe('CanvasManager', () => {
     spyOnAllFunctions(keyboardEventsHandler);
     objectEventsHandler = MockService(ObjectEventsHandler);
     spyOnAllFunctions(objectEventsHandler);
-    persistenceProcessor = MockService(PersistenceProcessor);
-    spyOnAllFunctions(persistenceProcessor);
 
     canvasManager = new CanvasManager(
       activeCanvasService,
+      annotationDeleteProcessor,
       cursorEventsHandler,
       cursorEventsProcessor,
       keyboardEventsHandler,
-      objectEventsHandler,
-      persistenceProcessor
+      objectEventsHandler
     );
 
     FabricExtensionsAnnotationCanvas.initialize(true);
@@ -179,11 +179,11 @@ describe('CanvasManager', () => {
       (FabricExtensionsService.initialize as jasmine.Spy).calls.reset();
       canvasManager = new CanvasManager(
         activeCanvasService,
+        annotationDeleteProcessor,
         cursorEventsHandler,
         cursorEventsProcessor,
         keyboardEventsHandler,
-        objectEventsHandler,
-        persistenceProcessor
+        objectEventsHandler
       );
       expect(FabricExtensionsService.initialize).toHaveBeenCalledWith();
     });
@@ -192,11 +192,11 @@ describe('CanvasManager', () => {
       ActiveTool.setToolCallback = undefined;
       canvasManager = new CanvasManager(
         activeCanvasService,
+        annotationDeleteProcessor,
         cursorEventsHandler,
         cursorEventsProcessor,
         keyboardEventsHandler,
-        objectEventsHandler,
-        persistenceProcessor
+        objectEventsHandler
       );
       expect(ActiveTool.setToolCallback).toBeDefined();
     });

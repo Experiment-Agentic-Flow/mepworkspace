@@ -7,12 +7,12 @@ import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import CallbackHandler from './callback-handler';
 import Connection, { ObjectConnectionIds } from './connection';
 import DataSerializer from './data-serializer';
-import { PersistenceProcessor } from './persistence.processor';
+import { AnnotationDeleteProcessor } from './annotation-delete.processor';
 import Selector from './selector';
 import Utilities from './utilities';
 
-describe('PersistenceProcessor', () => {
-  let persistenceProcessor: PersistenceProcessor;
+describe('AnnotationDeleteProcessor', () => {
+  let annotationDeleteProcessor: AnnotationDeleteProcessor;
 
   let spyResults;
   beforeEach(() => {
@@ -38,22 +38,22 @@ describe('PersistenceProcessor', () => {
     spyOn(Utilities, 'clearCanvasTextObjects');
     spyOn(Utilities, 'setObjectSpecialStyle');
 
-    persistenceProcessor = TestBed.configureTestingModule({
+    annotationDeleteProcessor = TestBed.configureTestingModule({
       providers: [],
-    }).inject(PersistenceProcessor);
+    }).inject(AnnotationDeleteProcessor);
   });
 
   describe('deleteActiveObjects()', () => {
     beforeEach(() => {
-      spyOn(persistenceProcessor, 'deleteObjects');
+      spyOn(annotationDeleteProcessor, 'deleteObjects');
     });
 
     it('should not delete anything if there are no active objects', () => {
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([]);
 
-      persistenceProcessor.deleteActiveObjects();
+      annotationDeleteProcessor.deleteActiveObjects();
 
-      expect(persistenceProcessor.deleteObjects).not.toHaveBeenCalled();
+      expect(annotationDeleteProcessor.deleteObjects).not.toHaveBeenCalled();
     });
 
     it('should delete the polygon if the active object is a circle of a polygon', () => {
@@ -62,9 +62,9 @@ describe('PersistenceProcessor', () => {
         { groupType: 'polygonCircle', type: 'polygonCircle', polygon },
       ]);
 
-      persistenceProcessor.deleteActiveObjects();
+      annotationDeleteProcessor.deleteActiveObjects();
 
-      expect(persistenceProcessor.deleteObjects).toHaveBeenCalledWith([polygon], false);
+      expect(annotationDeleteProcessor.deleteObjects).toHaveBeenCalledWith([polygon], false);
     });
 
     it('should delete the polygon if the active object is a circle of a polygon workspace', () => {
@@ -73,9 +73,9 @@ describe('PersistenceProcessor', () => {
         { groupType: 'polygonWorkspaceCircle', type: 'polygonWorkspaceCircle', polygon },
       ]);
 
-      persistenceProcessor.deleteActiveObjects();
+      annotationDeleteProcessor.deleteActiveObjects();
 
-      expect(persistenceProcessor.deleteObjects).toHaveBeenCalledWith([polygon], false);
+      expect(annotationDeleteProcessor.deleteObjects).toHaveBeenCalledWith([polygon], false);
     });
 
     it('should delete active objects without removing group by default', () => {
@@ -83,9 +83,9 @@ describe('PersistenceProcessor', () => {
       const obj2 = { type: 'someObj2' };
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [obj1, obj2]);
 
-      persistenceProcessor.deleteActiveObjects();
+      annotationDeleteProcessor.deleteActiveObjects();
 
-      expect(persistenceProcessor.deleteObjects).toHaveBeenCalledWith([obj1, obj2], false);
+      expect(annotationDeleteProcessor.deleteObjects).toHaveBeenCalledWith([obj1, obj2], false);
     });
 
     it('should delete active objects without removing group if specified', () => {
@@ -93,9 +93,9 @@ describe('PersistenceProcessor', () => {
       const obj2 = { type: 'someObj2' };
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [obj1, obj2]);
 
-      persistenceProcessor.deleteActiveObjects(false);
+      annotationDeleteProcessor.deleteActiveObjects(false);
 
-      expect(persistenceProcessor.deleteObjects).toHaveBeenCalledWith([obj1, obj2], false);
+      expect(annotationDeleteProcessor.deleteObjects).toHaveBeenCalledWith([obj1, obj2], false);
     });
 
     it('should delete active objects removing group if specified', () => {
@@ -103,39 +103,39 @@ describe('PersistenceProcessor', () => {
       const obj2 = { type: 'someObj2' };
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [obj1, obj2]);
 
-      persistenceProcessor.deleteActiveObjects(true);
+      annotationDeleteProcessor.deleteActiveObjects(true);
 
-      expect(persistenceProcessor.deleteObjects).toHaveBeenCalledWith([obj1, obj2], true);
+      expect(annotationDeleteProcessor.deleteObjects).toHaveBeenCalledWith([obj1, obj2], true);
     });
   });
 
   describe('deleteObject()', () => {
     beforeEach(() => {
-      spyOn(persistenceProcessor, 'deleteObjects');
+      spyOn(annotationDeleteProcessor, 'deleteObjects');
     });
 
     it('should delete object without removing group by default', () => {
       const obj1 = { type: 'someObj1' };
 
-      persistenceProcessor.deleteObject(obj1);
+      annotationDeleteProcessor.deleteObject(obj1);
 
-      expect(persistenceProcessor.deleteObjects).toHaveBeenCalledWith([obj1], false);
+      expect(annotationDeleteProcessor.deleteObjects).toHaveBeenCalledWith([obj1], false);
     });
 
     it('should delete object without removing group if specified', () => {
       const obj1 = { type: 'someObj1' };
 
-      persistenceProcessor.deleteObject(obj1, false);
+      annotationDeleteProcessor.deleteObject(obj1, false);
 
-      expect(persistenceProcessor.deleteObjects).toHaveBeenCalledWith([obj1], false);
+      expect(annotationDeleteProcessor.deleteObjects).toHaveBeenCalledWith([obj1], false);
     });
 
     it('should delete object removing group if specified', () => {
       const obj1 = { type: 'someObj1' };
 
-      persistenceProcessor.deleteObject(obj1, true);
+      annotationDeleteProcessor.deleteObject(obj1, true);
 
-      expect(persistenceProcessor.deleteObjects).toHaveBeenCalledWith([obj1], true);
+      expect(annotationDeleteProcessor.deleteObjects).toHaveBeenCalledWith([obj1], true);
     });
   });
 
@@ -169,7 +169,7 @@ describe('PersistenceProcessor', () => {
       });
 
       it('should discard active object before removing any objects', () => {
-        persistenceProcessor.deleteObject(objectToDelete);
+        annotationDeleteProcessor.deleteObject(objectToDelete);
         expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalledBefore(ObjectUtils.destroy as jasmine.Spy);
       });
     });
@@ -236,7 +236,7 @@ describe('PersistenceProcessor', () => {
         };
 
         // ACT
-        persistenceProcessor.deleteObjects(objectsToDelete);
+        annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
         expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
@@ -283,7 +283,7 @@ describe('PersistenceProcessor', () => {
         };
 
         // ACT
-        persistenceProcessor.deleteObjects(objectsToDelete);
+        annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
         expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
@@ -309,7 +309,7 @@ describe('PersistenceProcessor', () => {
         spyResults.Selector.getObjectGroup = [...connectedLine];
 
         // ACT
-        persistenceProcessor.deleteObjects(objectsToDelete);
+        annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
         expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
@@ -339,7 +339,7 @@ describe('PersistenceProcessor', () => {
         spyResults.Selector.getObjectGroup = [...connectedLine];
 
         // ACT
-        persistenceProcessor.deleteObjects(objectsToDelete);
+        annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
         expect(DataSerializer.saveObjects).toHaveBeenCalled();
@@ -381,7 +381,7 @@ describe('PersistenceProcessor', () => {
           spyResults.Selector.getObjectGroup = [...connectedLine];
 
           // ACT
-          persistenceProcessor.deleteObject(objectToDelete);
+          annotationDeleteProcessor.deleteObject(objectToDelete);
 
           // ASSERT
           // delete next line
@@ -425,7 +425,7 @@ describe('PersistenceProcessor', () => {
           spyResults.Selector.getObjectGroup = [...connectedLine];
 
           // ACT
-          persistenceProcessor.deleteObject(objectToDelete);
+          annotationDeleteProcessor.deleteObject(objectToDelete);
 
           // ASSERT
           // delete next line
@@ -470,7 +470,7 @@ describe('PersistenceProcessor', () => {
           spyResults.Selector.getObjectGroup = [...connectedLine];
 
           // ACT
-          persistenceProcessor.deleteObject(objectToDelete);
+          annotationDeleteProcessor.deleteObject(objectToDelete);
 
           // ASSERT
           // delete next line
@@ -520,7 +520,7 @@ describe('PersistenceProcessor', () => {
           spyResults.Selector.getObjectGroup = [...connectedLine];
 
           // ACT
-          persistenceProcessor.deleteObject(objectToDelete);
+          annotationDeleteProcessor.deleteObject(objectToDelete);
 
           // ASSERT
           // delete next line
@@ -569,7 +569,7 @@ describe('PersistenceProcessor', () => {
           spyResults.Selector.getObjectGroup = [...connectedLine];
 
           // ACT
-          persistenceProcessor.deleteObject(objectToDelete);
+          annotationDeleteProcessor.deleteObject(objectToDelete);
 
           // ASSERT
           // delete next line

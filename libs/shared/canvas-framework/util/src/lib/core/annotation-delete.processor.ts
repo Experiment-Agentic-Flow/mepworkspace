@@ -15,7 +15,7 @@ import Connection, { ObjectConnection, ObjectConnectionIds } from './connection'
 @Injectable({
   providedIn: 'root',
 })
-export class PersistenceProcessor {
+export class AnnotationDeleteProcessor {
   deleteActiveObjects(removeGroup = false) {
     const objects = ActiveCanvas.canvas.getActiveObjects();
     if (objects.length < 1) {
