@@ -1,3 +1,4 @@
+import { takeUntil } from 'rxjs/operators';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 
 import { Component, OnInit, OnDestroy } from '@angular/core';
@@ -12,7 +13,6 @@ import * as _ from 'lodash';
   styleUrls: ['./mep-customer.component.scss'],
 })
 export class MepCustomerComponent implements OnInit, OnDestroy {
-  alive = true;
   selectedCustomer: Customer;
   customers: Customer[];
   customers$ = this.customerFacade.allCustomer$;
@@ -21,13 +21,14 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
   previousCustomer: Customer;
   showBusy = false;
   mousedownEvent = new Event('mousedown');
+  unsubscribe$ = new Subject();
 
   constructor(private customerFacade: CustomerFacade, private licenseFacade: LicenseFacade) {
     this.onValueChanged = this.onValueChanged.bind(this);
 
     this.customerFacade.allCustomer$
       .pipe(
-        takeWhile(() => this.alive),
+        takeUntil(this.unsubscribe$),
         filter((x) => x.length > 0),
         first()
       )
@@ -43,7 +44,7 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
       });
 
     this.customerFacade.selectedCustomer$
-      .pipe(takeWhile(() => this.alive))
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe((currentCustomer) => (this.previousCustomer = currentCustomer));
   }
 
@@ -69,6 +70,6 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.alive = false;
+     this.unsubscribe$.next();
   }
 }
