@@ -338,7 +338,7 @@ describe('SummaryFeatureStateService', () => {
     expect(emits[0]).toEqual({ accountId: 'Account Id' });
   });
 
-  it('should set "estimateWbsReferenceTrees$" to value of "wbsTreeList$" from the estimates facade', () => {
+  it('should set "estimateWbsTrees$" to value of "wbsTreeList$" from the estimates facade', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const wbsTreeList = <any>[{ id: 'treeId', name: 'treeName', color: 'red' }];
 
@@ -346,7 +346,7 @@ describe('SummaryFeatureStateService', () => {
 
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.estimateWbsReferenceTrees$.subscribe((e) => emits.push(e));
+    subject.estimateWbsTrees$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(wbsTreeList);
   });
