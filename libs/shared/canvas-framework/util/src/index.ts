@@ -6,5 +6,5 @@ export * from './lib/events/keyboard-events.handler';
 export * from './lib/shared-canvas-framework-util.module';
 export * from './lib/+state/active.canvas.service';
 
-export { SaveWorkspaceCallbackData } from './lib/core/callback-handler';
+export { SaveWorkspaceCallbackData, DeletePreventedCallbackData } from './lib/core/callback-handler';
 export { ObjectFactory } from './lib/core/object-factory';
