@@ -2,9 +2,7 @@ import { waitForAsync, ComponentFixture, fakeAsync, flush, TestBed } from '@angu
 import { FormsModule } from '@angular/forms';
 import { CanvasModule, ToolbarComponent, ToolsService } from '@hcworkspace/canvas';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
 import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
-import { StateService } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { UiCommonModule } from "@hcworkspace/ui-common";
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { Store } from '@ngrx/store';
@@ -72,7 +70,7 @@ describe('CanvasToolbarComponent', () => {
     toolsService.getNonTakeoffTools = () => [];
 
     TestBed.configureTestingModule({
-      imports: [CanvasModule, HcuiDrawingsFeatureModule, FormsModule, NgSelectModule, UiCommonModule, TranslocoLocaleModule, TranslocoTestingModule],
+      imports: [CanvasModule, FormsModule, NgSelectModule, UiCommonModule, TranslocoLocaleModule, TranslocoTestingModule],
       declarations: [CanvasToolbarComponent, ToolbarComponent, DrawingRotationComponent],
       providers: [
         { provide: ToolsService, useValue: toolsService },
@@ -97,8 +95,6 @@ describe('CanvasToolbarComponent', () => {
 
   it('should set _selectedScale for the input selectedScale', () => {
     component._selectedScaleId = null;
-    component.previousScaleId = null;
-    component.previousScale = null;
     component.availableScales = [];
     component.selectedScale = { id: 'test-scale' };
 
@@ -109,8 +105,6 @@ describe('CanvasToolbarComponent', () => {
 
   it('should set _selectedScale for the input selectedScale is empty', () => {
     component._selectedScaleId = null;
-    component.previousScaleId = null;
-    component.previousScale = null;
     component.availableScales = [];
     component.selectedScale = {};
 
@@ -121,16 +115,12 @@ describe('CanvasToolbarComponent', () => {
 
   it('should set _selectedScale and previous scale when the input selectedScale is changed', () => {
     component._selectedScaleId = 'test-scale-1';
-    component.previousScaleId = null;
-    component.previousScale = null;
     component.availableScales = [{ id: 'test-scale-1' }, { id: 'test-scale-2' }];
     component.selectedScale = { id: 'test-scale-2' };
 
     fixture.detectChanges();
 
     expect(component._selectedScaleId).toEqual('test-scale-2');
-    expect(component.previousScale).toEqual({ id: 'test-scale-1' });
-    expect(component.previousScaleId).toEqual('test-scale-1');
   });
 
   it('should emit toolSelected event when onToolSelected() is called', () => {
@@ -151,20 +141,11 @@ describe('CanvasToolbarComponent', () => {
 
   it('should emit scaleChanged event when onScaleChanged() is called', () => {
     const scaleChangedSpy = spyOn(component.scaleChanged, 'emit');
+    component.activeDrawing = {scale: {}};
     component.onScaleChanged(null);
     fixture.detectChanges();
 
     expect(scaleChangedSpy).toHaveBeenCalled();
-  });
-  
-  it('should reset previousScale when resetPreviousScale() is called', () => {
-    component.previousScale = { id: 'test-scale-1' };
-    component.previousScaleId = "5";
-
-    component.resetPreviousScale();
-
-    expect(component.previousScale).toBeNull();
-    expect(component.previousScaleId).toEqual("");
   });
 
   it('should open the scale dropdown by default when the scale is not set', fakeAsync(() => {
