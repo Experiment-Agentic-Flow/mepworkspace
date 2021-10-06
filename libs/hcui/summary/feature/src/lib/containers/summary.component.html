@@ -4,8 +4,7 @@
 
 <ng-template #oldSummary>
   <div
-    class="old-summary"
-    [ngClass]="(isNewApplicationNavigationEnabled$ | async) ? 'summary-container-new-navigation' : ''"
+    class="summary-navigation-container"
   >
     <mep-priced-items (canDeactivateChanged)="onCanDeactivateChanged($event)"> </mep-priced-items>
   </div>
