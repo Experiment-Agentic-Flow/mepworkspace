@@ -148,7 +148,7 @@ describe('NewDrawingListComponent', () => {
     component.mepGrid = <any>{
       dxGrid: {
         instance: {
-             deselectAll() { }, selectAll() { }, option() {}
+             deselectAll() { }, selectAll() { }, option() {},  columnOption() {}
         },
       },
     };
