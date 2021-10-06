@@ -313,7 +313,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   };
 
   private resetAnnotations(drawingId: string) {
-    this.canvasToolbar?.resetPreviousScale();
     this.activeAnnotations = null;
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   }
