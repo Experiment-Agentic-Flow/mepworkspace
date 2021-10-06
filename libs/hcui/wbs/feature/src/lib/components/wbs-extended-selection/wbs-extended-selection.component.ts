@@ -171,7 +171,13 @@ export class WbsExtendedSelectionComponent implements OnInit {
     }
   };
 
-  setWbsFormControls(selectedWbsNode: WbsNodeExtended) {
+  onValueChanged($event: any) {
+    if (this.isSimpleMode) {
+      this.itemSelected.emit($event);
+    }
+  }
+
+  private setWbsFormControls(selectedWbsNode: WbsNodeExtended) {
     const formGroup: FormGroup = this.form.controls['workBreakdowns'] as FormGroup;
     const isWbsControlDefined = formGroup.controls[selectedWbsNode.treeName] != null ? true : false;
 
@@ -179,12 +185,6 @@ export class WbsExtendedSelectionComponent implements OnInit {
       formGroup.setControl(selectedWbsNode.treeName, new FormControl(selectedWbsNode));
     } else {
       formGroup.addControl(selectedWbsNode.treeName, new FormControl(selectedWbsNode));
-    }
-  }
-
-  onValueChanged($event: any) {
-    if (this.isSimpleMode) {
-      this.itemSelected.emit($event);
     }
   }
 }
