@@ -18,6 +18,13 @@ export class LoginOrchestrationEffects {
     { dispatch: false }
   );
 
+  customerSelection$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LicenseActionTypes.NewCustomerSelection),
+    map((action) => LicenseActionTypes.CustomerSelected({ customer: action.customer }))
+  )
+);
+
   checkoutLicense$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActionTypes.CustomerSelected),
