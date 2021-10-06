@@ -30,6 +30,8 @@ import { LoggerModule } from '@hcworkspace/logger';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { WelcomeComponent } from './components/welcome/welcome.component';
+import { reducers, metaReducers } from './+state/app.reducer';
+
 @NgModule({
   declarations: [AppComponent, WelcomeComponent],
   imports: [
@@ -39,7 +41,15 @@ import { WelcomeComponent } from './components/welcome/welcome.component';
     HttpClientModule,
     AppRoutingModule,
     RouterModule.forRoot([]),
-    StoreModule.forRoot({}, {}),
+    StoreModule.forRoot(reducers, {
+      metaReducers,
+      runtimeChecks: {
+        strictStateImmutability: false,
+        strictActionImmutability: false,
+        strictStateSerializability: false,
+        strictActionSerializability: false,
+      },
+    }),
     EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],

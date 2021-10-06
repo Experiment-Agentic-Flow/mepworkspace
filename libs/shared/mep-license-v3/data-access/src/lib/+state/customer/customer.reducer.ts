@@ -19,7 +19,7 @@ export interface CustomerState {
   customer: Customer;
 }
 
-export const initialState: CustomerState = {
+export const initialCustomerState: CustomerState = {
   list: [],
   loaded: false,
   selectedId: null,
@@ -31,8 +31,8 @@ export interface CustomerPartialState {
   readonly [CUSTOMER_FEATURE_KEY]: CustomerState;
 }
 
-const customerReducer = createReducer(
-  initialState,
+const reducer = createReducer(
+  initialCustomerState,
   on(LoadCustomer, (state) => ({ ...state, loaded: false, error: null, showCustomerSelection: false })),
   on(LoadCustomerSuccess, (state, action) => ({
     ...state,
@@ -52,6 +52,6 @@ const customerReducer = createReducer(
   }))
 );
 
-export function reducer(state: CustomerState | undefined, action: Action) {
-  return customerReducer(state, action);
+export function customerReducer(state: CustomerState | undefined, action: Action) {
+  return reducer(state, action);
 }
