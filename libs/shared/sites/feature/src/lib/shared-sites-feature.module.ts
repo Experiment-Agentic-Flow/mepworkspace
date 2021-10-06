@@ -13,6 +13,7 @@ import { SharedCanDeactivateGuard, SharedUiModule } from '@hcworkspace/shared/ui
 import { SitesPanelComponent } from './sites-panel/sites-panel.component';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 export const sharedSitesFeatureRoutes: Route[] = [
   {
@@ -37,6 +38,7 @@ export const sharedSitesFeatureRoutes: Route[] = [
     SharedUiModule,
     FormsModule,
     ReactiveFormsModule,
+    SharedUserInterfaceMepSliderPanelModule
   ],
   declarations: [SitesComponent, SitesPanelComponent],
   providers: [SitesFacade, SitesResolverService],
