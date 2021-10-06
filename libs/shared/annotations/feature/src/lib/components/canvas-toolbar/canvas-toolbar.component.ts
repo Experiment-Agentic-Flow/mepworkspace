@@ -37,9 +37,6 @@ export class CanvasToolbarComponent implements OnInit {
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
   @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
 
-  previousScaleId = "";
-  previousScale: Scale;
-
   workspaceTools: CanvasCommand[];
   takeoffTools: CanvasCommand[];
   nonTakeoffTools: CanvasCommand[];
