@@ -1,6 +1,6 @@
 <form [formGroup]="createStyleForm">
   <div class="custom-style-container" *transloco="let t; read: 'stylesFeature.style'">
-    <dx-scroll-view height="430px">
+    <dx-scroll-view height="450px">
       <div class="custom-style-content">
         <div class="row">
           <div class="form-group col">
@@ -97,24 +97,21 @@
         </div>
 
         <div class="row">
-          <div class="form-group col-md-6">
-            <label class="theme-input-label">{{t('fillColor')}}</label>
-            <input type="text" class="theme-input" formControlName="fillColor">
+          <div class="col-md-3 pick-color">
+            <ng-template [ngTemplateOutlet]="colorInput" [ngTemplateOutletContext]="{ field: 'lineColor', position: 'top', errorMsgKey: 'lineColorRequired'}">
+            </ng-template>
           </div>
-          <div class="form-group col-md-6">
-            <label class="theme-input-label">{{t('highlighterColor')}}</label>
-            <input type="text" class="theme-input" formControlName="highlighterColor">
+          <div class="col-md-3 pick-color">
+            <ng-template [ngTemplateOutlet]="colorInput" [ngTemplateOutletContext]="{ field: 'highlighterColor', position: 'top', errorMsgKey: 'highlighterColorRequired'}">
+            </ng-template>
           </div>
-        </div>
-
-        <div class="row">
-          <div class="form-group col-md-6">
-            <label class="theme-input-label">{{t('lineColor')}}</label>
-            <input type="text" class="theme-input" formControlName="lineColor">
+          <div class="col-md-3 pick-color">
+            <ng-template [ngTemplateOutlet]="colorInput" [ngTemplateOutletContext]="{ field: 'pointColor', position: 'top-left', errorMsgKey: 'pointColorRequired'}">
+            </ng-template>
           </div>
-          <div class="form-group col-md-6">
-            <label class="theme-input-label">{{t('pointColor')}}</label>
-            <input type="text" class="theme-input" formControlName="pointColor">
+          <div class="col-md-3 pick-color">
+            <ng-template [ngTemplateOutlet]="colorInput" [ngTemplateOutletContext]="{ field: 'fillColor', position: 'top-left', errorMsgKey: 'fillColorRequired'}">
+            </ng-template>
           </div>
         </div>
       </div>
@@ -127,5 +124,18 @@
         {{t('create')}}
       </button>
     </div>
+
+    <ng-template #colorInput let-item="field" let-position="position" let-errorMsgKey="errorMsgKey">
+      <span class="theme-input-required-asterisk" title="{{t(errorMsgKey)}}">{{t(item)}}</span>
+      <input type="text" class="colorPicker color-picker-box" [formControlName]="item" readonly
+             [colorPicker]="createStyleForm.get(item).value"
+             [cpPresetColors]="presetColors"
+             [value]="createStyleForm.get(item).value"
+             (colorPickerChange)="createStyleForm.get(item).setValue($event)"
+             [style.background]="createStyleForm.get(item).value" [cpPosition]="position">
+      <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls[item].errors?.required">
+        {{t(errorMsgKey)}}
+      </label>
+    </ng-template>
   </div>
 </form>
