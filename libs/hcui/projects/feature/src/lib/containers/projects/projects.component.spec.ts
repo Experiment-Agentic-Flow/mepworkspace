@@ -15,6 +15,7 @@ import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Router } from '@angular/router';
 import { By } from '@angular/platform-browser';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
@@ -213,12 +214,16 @@ describe('ProjectsComponent', () => {
         jasmine.objectContaining({
           template: 'deleteAction',
           location: 'after',
+          disableItem$: component.toolbarItemDisabled$,
+          tooltipText$: component.deleteTooltipText$
         })
       );
       expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
         jasmine.objectContaining({
           template: 'editAction',
           location: 'after',
+          disableItem$: component.toolbarItemDisabled$,
+          tooltipText$: component.editTooltipText$
         })
       );
       expect(component.gridOptions.toolbarOptions.items[3]).toEqual(
@@ -394,6 +399,45 @@ describe('ProjectsComponent', () => {
 
       expect(component.selectedProject.id).toEqual('testId');
     });
+
+    describe('current user rights on current Selected Project',() => {
+      it('ADMIN - should enable the delete and edit buttons and set the tooltip on the delete and edit buttons to blank', () => {
+        component.selectedProject = null;
+        const testProjectArray = [{
+          id: 'testId',
+          currentUserRole: "ADMIN"
+        }] as ProjectModel[];
+        component.toolbarItemDisabled$.next(true);
+        component.deleteTooltipText$.next("test delete");
+        component.editTooltipText$.next("test edit");
+
+        component.onProjectSelected(testProjectArray);
+  
+        expect(component.selectedProject.id).toEqual('testId');
+        expect(component.toolbarItemDisabled$.value).toEqual(false);
+        expect(component.deleteTooltipText$.value).toEqual("");
+        expect(component.editTooltipText$.value).toEqual("");
+      });
+
+      it('USER - should disable the delete and edit buttons and set the tooltip on the delete and edit buttons', () => {
+        component.selectedProject = null;
+        const testProjectArray = [{
+          id: 'testId',
+          currentUserRole: "USER"
+        }] as ProjectModel[];
+        component.toolbarItemDisabled$.next(false);
+        component.deleteTooltipText$.next("");
+        component.editTooltipText$.next("");
+
+        component.onProjectSelected(testProjectArray);
+  
+        expect(component.selectedProject.id).toEqual('testId');
+        expect(component.toolbarItemDisabled$.value).toEqual(true);
+        expect(component.deleteTooltipText$.value).toEqual("projects.dontHavePermissionToDeleteTheProject");
+        expect(component.editTooltipText$.value).toEqual("projects.dontHavePermissionToEditTheProject");
+      });
+    })
+     
   });
 
   describe('setToolbarItems', () => {
