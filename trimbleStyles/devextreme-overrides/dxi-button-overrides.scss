@@ -4,33 +4,33 @@
   font-family: $primary-font;
   font-size: $font-size-regular;
   font-weight: $font-weight-bold;
-  color: $trimble_gray;
+  color: $col_trimble_gray;
   border-radius: 2px;
   height: 40px;
 }
 .dx-button-normal {
-  background-color: $gray_1;
-  color: $trimble_gray;
+  background-color: $col_gray_1;
+  color: $col_trimble_gray;
 }
 .dx-button-normal.dx-state-hover {
-  background-color: $gray_2;
+  background-color: $col_gray_2;
 }
 .dx-button-normal:hover:enabled {
-  background-color: $gray_2;
+  background-color: $col_gray_2;
 }
 .dx-button-normal:disabled {
   opacity: 0.5;
 }
 
 .dx-button-default {
-  background-color: $blue_light;
-  color: $white;
+  background-color: $col_blue_light;
+  color: $col_white;
 }
 .dx-button-default.dx-state-hover {
-  background-color: $blue;
+  background-color: $col_blue;
 }
 .dx-button-default:hover:enabled {
-  background-color: $blue;
+  background-color: $col_blue;
 }
 
 .dx-button-default:disabled {

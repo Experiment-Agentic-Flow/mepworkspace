@@ -231,8 +231,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateViewModel.measurementSystem = MeasurementSystem[this.getControlValue('measurementUnits')];
     this.estimateViewModel.dueDate = this.getControlValue('submitDate');
     this.estimateViewModel.version = 2;
-    this.estimateViewModel.projectId = this.projectId;
+    
     if (this.isNewEstimate) {
+      this.estimateViewModel.projectId = this.projectId;
       this.setAppSettingsRequiredDataForNewEstimate();
       if (this.isCHLicense) {
         this.estimateViewModel.contentLanguage = ContentLanguage[this.getControlValue('contentLanguageSelector').type];
