@@ -559,22 +559,6 @@ export class CloseoutEffects {
   });
 
   @Effect()
-  loadBreakdownFactoringUsingLineItemData$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadBreakdownUsingLineItemData, {
-    run: (action: LoadBreakdownUsingLineItemData, state: any) => {
-      return this.closeoutService.getBreakdownUsingLineItemData(state.estimates.selectedId, action.payload).pipe(
-        map(data => {
-          return new BreakdownLoaded(data);
-        })
-      )
-    },
-    onError: (action: LoadBreakdownUsingLineItemData, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'LoadBreakdownUsingLineItemData');
-      return new FinalPricingLoadError(error);
-    }
-  });
-
-  @Effect()
   updateBreakdowns$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateBreakdownPayloadModel, {
     run: (action: CreateBreakdownPayloadModel, state: CloseoutPartialState) => {
       const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
@@ -590,26 +574,6 @@ export class CloseoutEffects {
     onError: (action: CreateBreakdownPayloadModel, error) => {
       console.error('Error', error);
       this.apiErrorRaise(error, 'CreateBreakdownPayloadModel');
-      return new CreateBreakdownPayloadModelSaveError(error);
-    }
-  });
-
-  @Effect()
-  updateBreakdownsUsingLineItemData$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateBreakdownPayloadModelUsingLineItemData, {
-    run: (action: CreateBreakdownPayloadModelUsingLineItemData, state: CloseoutPartialState) => {
-      const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
-      payload.selectedBreakdown = action.payload.selectedBreakdown;
-      return this.closeoutService.saveBreakdownUsingLineItemData(payload).pipe(
-        concatMap(data =>
-          [
-            new CreateBreakdownPayloadModelSaved(data),
-            new CreateLineItemPayload()
-          ]
-        ));
-    },
-    onError: (action: CreateBreakdownPayloadModelUsingLineItemData, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'CreateBreakdownPayloadModelUsingLineItemData');
       return new CreateBreakdownPayloadModelSaveError(error);
     }
   });
@@ -636,27 +600,6 @@ export class CloseoutEffects {
   });
 
   @Effect()
-  updateGlobalFactorBreakdownsUsingLineItemData$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateGlobalFactorsModelUsingLineItemData, {
-    run: (action: UpdateGlobalFactorsModelUsingLineItemData, state: CloseoutPartialState) => {
-      const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
-      payload.globalFactors = action.payload;
-
-      return this.closeoutService.saveBreakdownUsingLineItemData(payload).pipe(
-        concatMap(data =>
-          [
-            new CreateBreakdownPayloadModelSaved(data),
-            new CreateLineItemPayload()
-          ]
-        ));
-    },
-    onError: (action: UpdateGlobalFactorsModelUsingLineItemData, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'UpdateGlobalFactorsModelUsingLineItemData');
-      return new CreateBreakdownPayloadModelSaveError(error);
-    }
-  });
-
-  @Effect()
   updateSystemBreakdowns$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateSystemsBreakdownsModel, {
     run: (action: UpdateSystemsBreakdownsModel, state: CloseoutPartialState) => {
       const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
@@ -673,27 +616,6 @@ export class CloseoutEffects {
     onError: (action: UpdateSystemsBreakdownsModel, error) => {
       console.error('Error', error);
       this.apiErrorRaise(error, 'UpdateSystemsBreakdownsModel');
-      return new CreateBreakdownPayloadModelSaveError(error);
-    }
-  });
-
-  @Effect()
-  updateSystemBreakdownsUsingLineItemData$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateSystemsBreakdownsModelUsingLineItemData, {
-    run: (action: UpdateSystemsBreakdownsModelUsingLineItemData, state: CloseoutPartialState) => {
-      const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
-      payload.systemBreakdowns = action.payload;
-
-      return this.closeoutService.saveBreakdownUsingLineItemData(payload).pipe(
-        concatMap(data =>
-          [
-            new CreateBreakdownPayloadModelSaved(data),
-            new CreateLineItemPayload()
-          ]
-        ));
-    },
-    onError: (action: UpdateSystemsBreakdownsModelUsingLineItemData, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'UpdateSystemsBreakdownsModelUsingLineItemData');
       return new CreateBreakdownPayloadModelSaveError(error);
     }
   });
@@ -720,27 +642,6 @@ export class CloseoutEffects {
   });
 
   @Effect()
-  updateDrawingBreakdownsUsingLineItemData$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateDrawingsBreakdownsModelUsingLineItemData, {
-    run: (action: UpdateDrawingsBreakdownsModelUsingLineItemData, state: CloseoutPartialState) => {
-      const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
-      payload.drawingBreakdowns = action.payload;
-
-      return this.closeoutService.saveBreakdownUsingLineItemData(payload).pipe(
-        concatMap(data =>
-          [
-            new CreateBreakdownPayloadModelSaved(data),
-            new CreateLineItemPayload()
-          ]
-        ));
-    },
-    onError: (action: UpdateDrawingsBreakdownsModelUsingLineItemData, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'UpdateDrawingsBreakdownsModelUsingLineItemData');
-      return new CreateBreakdownPayloadModelSaveError(error);
-    }
-  });
-
-  @Effect()
   updateWbsBreakdowns$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateWbsBreakdownsModel, {
     run: (action: UpdateWbsBreakdownsModel, state: CloseoutPartialState) => {
       const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
@@ -760,25 +661,6 @@ export class CloseoutEffects {
     }
   });
 
-  @Effect()
-  updateWbsBreakdownsUsingLineItemData$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateWbsBreakdownsModelUsingLineItemData, {
-    run: (action: UpdateWbsBreakdownsModelUsingLineItemData, state: CloseoutPartialState) => {
-      const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
-      payload.wbsBreakdowns = action.payload;
-
-      return this.closeoutService.saveBreakdownUsingLineItemData(payload).pipe(
-        concatMap(data =>
-          [
-            new CreateBreakdownPayloadModelSaved(data),
-            new CreateLineItemPayload()
-          ]
-        ));
-    },
-    onError: (action: UpdateWbsBreakdownsModelUsingLineItemData, error) => {
-      this.apiErrorRaise(error, 'UpdateWbsBreakdownsModelUsingLineItemData');
-      return new CreateBreakdownPayloadModelSaveError(error);
-    }
-  });
   //END BREAKDOWN FACTORING
 
   //START CLOSEOUT USING LINE ITEM DATA
@@ -829,7 +711,125 @@ export class CloseoutEffects {
       return new LoadLineItemError(error);
     },
   });
-  //END CLOSEOUT USING LINE ITEM DATA
+
+  @Effect()
+  loadBreakdownFactoringUsingLineItemData$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadBreakdownUsingLineItemData, {
+    run: (action: LoadBreakdownUsingLineItemData, state: any) => {
+      return this.closeoutService.getBreakdownUsingLineItemData(state.estimates.selectedId, action.payload).pipe(
+        map(data => {
+          return new BreakdownLoaded(data);
+        })
+      )
+    },
+    onError: (action: LoadBreakdownUsingLineItemData, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'LoadBreakdownUsingLineItemData');
+      return new FinalPricingLoadError(error);
+    }
+  });
+
+  @Effect()
+  updateBreakdownsUsingLineItemData$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateBreakdownPayloadModelUsingLineItemData, {
+    run: (action: CreateBreakdownPayloadModelUsingLineItemData, state: CloseoutPartialState) => {
+      const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
+      payload.selectedBreakdown = action.payload.selectedBreakdown;
+      return this.closeoutService.saveBreakdownUsingLineItemData(payload).pipe(
+        concatMap(data =>
+          [
+            new CreateBreakdownPayloadModelSaved(data),
+            new CreateLineItemPayload()
+          ]
+        ));
+    },
+    onError: (action: CreateBreakdownPayloadModelUsingLineItemData, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'CreateBreakdownPayloadModelUsingLineItemData');
+      return new CreateBreakdownPayloadModelSaveError(error);
+    }
+  });
+
+  @Effect()
+  updateGlobalFactorBreakdownsUsingLineItemData$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateGlobalFactorsModelUsingLineItemData, {
+    run: (action: UpdateGlobalFactorsModelUsingLineItemData, state: CloseoutPartialState) => {
+      const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
+      payload.globalFactors = action.payload;
+
+      return this.closeoutService.saveBreakdownUsingLineItemData(payload).pipe(
+        concatMap(data =>
+          [
+            new CreateBreakdownPayloadModelSaved(data),
+            new CreateLineItemPayload()
+          ]
+        ));
+    },
+    onError: (action: UpdateGlobalFactorsModelUsingLineItemData, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'UpdateGlobalFactorsModelUsingLineItemData');
+      return new CreateBreakdownPayloadModelSaveError(error);
+    }
+  });
+
+  @Effect()
+  updateSystemBreakdownsUsingLineItemData$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateSystemsBreakdownsModelUsingLineItemData, {
+    run: (action: UpdateSystemsBreakdownsModelUsingLineItemData, state: CloseoutPartialState) => {
+      const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
+      payload.systemBreakdowns = action.payload;
+
+      return this.closeoutService.saveBreakdownUsingLineItemData(payload).pipe(
+        concatMap(data =>
+          [
+            new CreateBreakdownPayloadModelSaved(data),
+            new CreateLineItemPayload()
+          ]
+        ));
+    },
+    onError: (action: UpdateSystemsBreakdownsModelUsingLineItemData, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'UpdateSystemsBreakdownsModelUsingLineItemData');
+      return new CreateBreakdownPayloadModelSaveError(error);
+    }
+  });
+
+  @Effect()
+  updateDrawingBreakdownsUsingLineItemData$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateDrawingsBreakdownsModelUsingLineItemData, {
+    run: (action: UpdateDrawingsBreakdownsModelUsingLineItemData, state: CloseoutPartialState) => {
+      const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
+      payload.drawingBreakdowns = action.payload;
+
+      return this.closeoutService.saveBreakdownUsingLineItemData(payload).pipe(
+        concatMap(data =>
+          [
+            new CreateBreakdownPayloadModelSaved(data),
+            new CreateLineItemPayload()
+          ]
+        ));
+    },
+    onError: (action: UpdateDrawingsBreakdownsModelUsingLineItemData, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'UpdateDrawingsBreakdownsModelUsingLineItemData');
+      return new CreateBreakdownPayloadModelSaveError(error);
+    }
+  });
+
+  @Effect()
+  updateWbsBreakdownsUsingLineItemData$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateWbsBreakdownsModelUsingLineItemData, {
+    run: (action: UpdateWbsBreakdownsModelUsingLineItemData, state: CloseoutPartialState) => {
+      const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
+      payload.wbsBreakdowns = action.payload;
+
+      return this.closeoutService.saveBreakdownUsingLineItemData(payload).pipe(
+        concatMap(data =>
+          [
+            new CreateBreakdownPayloadModelSaved(data),
+            new CreateLineItemPayload()
+          ]
+        ));
+    },
+    onError: (action: UpdateWbsBreakdownsModelUsingLineItemData, error) => {
+      this.apiErrorRaise(error, 'UpdateWbsBreakdownsModelUsingLineItemData');
+      return new CreateBreakdownPayloadModelSaveError(error);
+    }
+  });
 
   @Effect()
   createLineItemPayload$ = this.dataPersistence.fetch(CloseoutActionTypes.CreateLineItemPayload, {
@@ -859,6 +859,8 @@ export class CloseoutEffects {
       return new CreateLineItemPayloadError(error);
     }
   });
+
+  //END CLOSEOUT USING LINE ITEM DATA
 
   errorMessage = { customText: '', error: '' }
 
