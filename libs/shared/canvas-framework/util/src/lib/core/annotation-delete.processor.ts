@@ -8,6 +8,8 @@ import DataSerializer from './data-serializer';
 import Utilities from './utilities';
 import Selector from './selector';
 import Connection, { ObjectConnection, ObjectConnectionIds } from './connection';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+const { GROUP_TYPE } = AnnotationsConstants;
 
 /**
  * Processes persistence of annotation objects (save, delete, etc.)
@@ -37,11 +39,11 @@ export class AnnotationDeleteProcessor {
 
   deleteObjects(objects: any[], removeGroups = false) {
     if (
-      ActiveTool.tool.name === 'areaAnnotation' ||
-      ActiveTool.tool.name === 'connectedPolygon' ||
-      ActiveTool.tool.name === 'polygonWorkspace' ||
-      ActiveTool.tool.name === 'connectedLine' ||
-      ActiveTool.tool.name === 'highlighterLine'
+      ActiveTool.tool.name === GROUP_TYPE.areaAnnotation ||
+      ActiveTool.tool.name === GROUP_TYPE.connectedPolygon ||
+      ActiveTool.tool.name === GROUP_TYPE.polygonWorkspace ||
+      ActiveTool.tool.name === GROUP_TYPE.connectedLine ||
+      ActiveTool.tool.name === GROUP_TYPE.highlighterLine
     ) {
       return false;
     }
@@ -59,7 +61,7 @@ export class AnnotationDeleteProcessor {
       const connectedObjects = Selector.getObjectGroup(groupId);
 
       let removeGroup = removeGroups;
-      if (!removeGroup && group[0].groupType === 'connectedLine') {
+      if (!removeGroup && group[0].groupType === GROUP_TYPE.connectedLine) {
         removeGroup = connectedObjects.every((x) => x.type !== 'circle' || group.includes(x));
       }
 
@@ -113,10 +115,10 @@ export class AnnotationDeleteProcessor {
 
   private _deleteObject(object, connectedObjects: any[], removeGroup: boolean) {
     if (
-      object.groupType === 'dimensionLine' ||
-      object.groupType === 'arrow' ||
-      object.groupType === 'areaAnnotation' ||
-      object.groupType === 'connectedPolygon'
+      object.groupType === GROUP_TYPE.dimensionLine ||
+      object.groupType === GROUP_TYPE.arrow ||
+      object.groupType === GROUP_TYPE.areaAnnotation ||
+      object.groupType === GROUP_TYPE.connectedPolygon
     ) {
       removeGroup = true;
     }
@@ -153,7 +155,8 @@ export class AnnotationDeleteProcessor {
       if (
         object.takeoffId &&
         connectedObjects.length <= 1 &&
-        (connectedObjects[0].groupType === 'pointGroup' || connectedObjects[0].groupType === 'searchResults')
+        (connectedObjects[0].groupType === GROUP_TYPE.pointGroup ||
+          connectedObjects[0].groupType === GROUP_TYPE.searchResults)
       ) {
         CallbackHandler.invokeDeletePrevented({
           object,
@@ -332,8 +335,8 @@ export class AnnotationDeleteProcessor {
 
   private isCircleOfPolygon(obj) {
     return (
-      (obj.groupType === 'polygonWorkspaceCircle' && obj.type === 'polygonWorkspaceCircle') ||
-      (obj.groupType === 'polygonCircle' && obj.type === 'polygonCircle')
+      (obj.groupType === GROUP_TYPE.polygonWorkspaceCircle && obj.type === 'polygonWorkspaceCircle') ||
+      (obj.groupType === GROUP_TYPE.polygonCircle && obj.type === 'polygonCircle')
     );
   }
 }
