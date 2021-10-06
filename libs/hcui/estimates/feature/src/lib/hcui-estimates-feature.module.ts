@@ -76,7 +76,6 @@ export const estimatesRoutes: Route[] = [
     RouterModule,
     HttpClientModule,
     UiCommonModule,
-    HcuiSharedUiModule,
     DxButtonModule,
     DxPopupModule,
     DxMenuModule,
