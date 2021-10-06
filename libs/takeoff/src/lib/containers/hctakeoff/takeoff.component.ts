@@ -564,8 +564,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       case COMMAND.cancelRun:
         this.takeoffFacade.runCancelled();
         break;
-      case COMMAND.deleteByTakeoffId:
-        const command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
+      case COMMAND.hideAnnotationsByTakeoffIdsOnCanvas:
+        const command = this.toolsService.buildHideTakeoffsOnCanvasCommand(request.commandArgs);
         this.setActiveCommand(command, request.message);
         break;
       default:
