@@ -9,7 +9,7 @@
         (selectionChanged)="selectionChanged($event)"
         [selectedFilterIds]="selectedFilterIds"
       ></mep-content-search-filter>
-      <hcworkspace-list-loading-screen *ngIf="showLoadingScreenOnTreeView" [ngClass]="{'show-first-loading-tree': selectedFilterIds == 0, 'show-loading-tree' : selectedFilterIds != 0}">
+      <hcworkspace-list-loading-screen *ngIf="showLoadingScreenOnTreeView" class="show-loading-tree" [ngClass]="{'first-load': selectedFilterIds == 0, 'load' : selectedFilterIds != 0}">
       </hcworkspace-list-loading-screen>
     </div>
   </div>
