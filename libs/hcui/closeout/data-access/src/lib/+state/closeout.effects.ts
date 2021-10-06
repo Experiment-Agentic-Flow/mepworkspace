@@ -76,6 +76,8 @@ import {
   UpdateSystemsBreakdownsModelUsingLineItemData,
   UpdateDrawingsBreakdownsModelUsingLineItemData,
   UpdateWbsBreakdownsModelUsingLineItemData,
+  CreateLineItemPayload,
+  CreateLineItemPayloadError,
 } from './closeout.actions';
 import { CloseoutService } from '../services/closeout.service';
 import { map, concatMap, catchError } from 'rxjs/operators';
@@ -83,6 +85,7 @@ import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CloseoutFacade } from './closeout.facade';
 import { of } from 'rxjs';
+import { BreakdownsPayload } from '../models';
 
 @Injectable()
 export class CloseoutEffects {
@@ -600,7 +603,7 @@ export class CloseoutEffects {
         concatMap(data =>
           [
             new CreateBreakdownPayloadModelSaved(data),
-            new LoadFinalPricing()
+            new CreateLineItemPayload()
           ]
         ));
     },
@@ -642,7 +645,7 @@ export class CloseoutEffects {
         concatMap(data =>
           [
             new CreateBreakdownPayloadModelSaved(data),
-            new LoadFinalPricing()
+            new CreateLineItemPayload()
           ]
         ));
     },
@@ -684,7 +687,7 @@ export class CloseoutEffects {
         concatMap(data =>
           [
             new CreateBreakdownPayloadModelSaved(data),
-            new LoadFinalPricing()
+            new CreateLineItemPayload()
           ]
         ));
     },
@@ -726,7 +729,7 @@ export class CloseoutEffects {
         concatMap(data =>
           [
             new CreateBreakdownPayloadModelSaved(data),
-            new LoadFinalPricing()
+            new CreateLineItemPayload()
           ]
         ));
     },
@@ -767,7 +770,7 @@ export class CloseoutEffects {
         concatMap(data =>
           [
             new CreateBreakdownPayloadModelSaved(data),
-            new LoadFinalPricing()
+            new CreateLineItemPayload()
           ]
         ));
     },
@@ -827,6 +830,35 @@ export class CloseoutEffects {
     },
   });
   //END CLOSEOUT USING LINE ITEM DATA
+
+  @Effect()
+  createLineItemPayload$ = this.dataPersistence.fetch(CloseoutActionTypes.CreateLineItemPayload, {
+    run: (action: CreateLineItemPayload, state: any) => {
+      const closeoutState = state[CLOSEOUT_FEATURE_KEY];
+
+      const lineItemTotalLabor = closeoutState.lineItemTotalLabor ?? 0;
+      const lineItemTotalPrice = closeoutState.lineItemTotalPrice ?? 0;
+      const lineItemDrawingBreakdowns = closeoutState.lineItemDrawingBreakdowns ?? [];
+      const lineItemWbsBreakdowns = closeoutState.lineItemWbsBreakdowns ?? [];
+
+      const selectedEstimateId = state[ESTIMATE_FEATURE_KEY].selectedId;
+
+      const lineItemPayload: BreakdownsPayload = {
+        drawingBreakdowns: lineItemDrawingBreakdowns,
+        systemBreakdowns: [],
+        totalLabor: lineItemTotalLabor,
+        totalPrice: lineItemTotalPrice,
+        wbsBreakdowns: lineItemWbsBreakdowns,
+      };
+
+      return new LoadFinalPricingUsingLineItemData({selectedEstimateId,lineItemPayload})
+    },
+    onError: (action: CreateLineItemPayload, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'CreateLineItemPayload');
+      return new CreateLineItemPayloadError(error);
+    }
+  });
 
   errorMessage = { customText: '', error: '' }
 

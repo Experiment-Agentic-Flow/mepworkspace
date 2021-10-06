@@ -85,7 +85,9 @@ export enum CloseoutActionTypes {
   LoadTotalPriceFromLineItem = "[Closeout] Load Total Price From Line Item",
   LoadTotalPriceFromLineItemSuccess = "[Closeout] Load Total Price From Line Item Success",
   LoadFinalPricingUsingLineItemData = "[Closeout] Load Final Pricing Using Line Item Data",
-  LoadLineItemError = "[Closeout] Load Line Item Error"
+  LoadLineItemError = "[Closeout] Load Line Item Error",
+  CreateLineItemPayload = "[Closeout] Create Line Item Payload",
+  CreateLineItemPayloadError = "[Closeout] Create Line Item Payload"
 }
 
 export class ApiErrorCloseout implements Action {
@@ -490,6 +492,15 @@ export class LoadLineItemError implements Action {
 }
 //END CLOSEOUT USING LINE ITEM DATA
 
+export class CreateLineItemPayload implements Action {
+  readonly type = CloseoutActionTypes.CreateLineItemPayload;
+}
+
+export class CreateLineItemPayloadError implements Action {
+  readonly type = CloseoutActionTypes.CreateLineItemPayloadError;
+  constructor(public payload: any) { }
+}
+
 export type CloseoutAction =
   ApiErrorCloseout |
   StartLabor |
@@ -584,7 +595,9 @@ export type CloseoutAction =
   LoadLaborDetailFromLineItemSuccess |
   LoadTotalPriceFromLineItem |
   LoadTotalPriceFromLineItemSuccess |
-  LoadLineItemError;
+  LoadLineItemError |
+
+  CreateLineItemPayload;
 
 
 export const fromCloseoutActions = {
@@ -678,5 +691,8 @@ export const fromCloseoutActions = {
   LoadLaborDetailFromLineItemSuccess,
   LoadTotalPriceFromLineItem,
   LoadTotalPriceFromLineItemSuccess,
-  LoadLineItemError
+  LoadLineItemError,
+
+  CreateLineItemPayload,
+  CreateLineItemPayloadError
 };
