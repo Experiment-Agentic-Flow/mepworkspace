@@ -240,48 +240,24 @@ export class CloseoutFacade {
     this.store.dispatch(new LoadBreakdown());
   }
 
-  loadBreakdownUsingLineItemData(breakdownsPayload: BreakdownsPayload) {
-    this.store.dispatch(new LoadBreakdownUsingLineItemData(breakdownsPayload));
-  }
-
   saveBreakdown(breakdownPayloadModel: BreakdownPayloadModel) {
     this.store.dispatch(new CreateBreakdownPayloadModel(breakdownPayloadModel));
-  }
-
-  saveBreakdownUsingLineItemData(breakdownPayloadModel: BreakdownPayloadModel) {
-    this.store.dispatch(new CreateBreakdownPayloadModelUsingLineItemData(breakdownPayloadModel));
   }
 
   updateGlobalFactors(data: GlobalFactors[]) {
     this.store.dispatch(new UpdateGlobalFactorsModel(data));
   }
 
-  updateGlobalFactorsUsingLineItemData(data: GlobalFactors[]) {
-    this.store.dispatch(new UpdateGlobalFactorsModelUsingLineItemData(data));
-  }
-
   updateSystemBreakdowns(data: Breakdown[]) {
     this.store.dispatch(new UpdateSystemsBreakdownsModel(data));
-  }
-
-  updateSystemBreakdownsUsingLineItemData(data: Breakdown[]) {
-    this.store.dispatch(new UpdateSystemsBreakdownsModelUsingLineItemData(data));
   }
 
   updateDrawingBreakdowns(data: Breakdown[]) {
     this.store.dispatch(new UpdateDrawingsBreakdownsModel(data));
   }
 
-  updateDrawingBreakdownsUsingLineItemData(data: Breakdown[]) {
-    this.store.dispatch(new UpdateDrawingsBreakdownsModelUsingLineItemData(data));
-  }
-
   updateWbsBreakdowns(data: Breakdown[]) {
     this.store.dispatch(new UpdateWbsBreakdownsModel(data));
-  }
-
-  updateWbsBreakdownsUsingLineItemData(data: Breakdown[]) {
-    this.store.dispatch(new UpdateWbsBreakdownsModelUsingLineItemData(data));
   }
   //END BREAKDOWN
 
@@ -296,6 +272,30 @@ export class CloseoutFacade {
 
   loadTotalPriceFromLineItem(selectedEstimateId: string) {
     this.store.dispatch(new LoadTotalPriceFromLineItem(selectedEstimateId));
+  }
+
+  loadBreakdownUsingLineItemData(breakdownsPayload: BreakdownsPayload) {
+    this.store.dispatch(new LoadBreakdownUsingLineItemData(breakdownsPayload));
+  }
+
+  saveBreakdownUsingLineItemData(breakdownPayloadModel: BreakdownPayloadModel) {
+    this.store.dispatch(new CreateBreakdownPayloadModelUsingLineItemData(breakdownPayloadModel));
+  }
+
+  updateGlobalFactorsUsingLineItemData(data: GlobalFactors[]) {
+    this.store.dispatch(new UpdateGlobalFactorsModelUsingLineItemData(data));
+  }
+
+  updateSystemBreakdownsUsingLineItemData(data: Breakdown[]) {
+    this.store.dispatch(new UpdateSystemsBreakdownsModelUsingLineItemData(data));
+  }
+
+  updateDrawingBreakdownsUsingLineItemData(data: Breakdown[]) {
+    this.store.dispatch(new UpdateDrawingsBreakdownsModelUsingLineItemData(data));
+  }
+
+  updateWbsBreakdownsUsingLineItemData(data: Breakdown[]) {
+    this.store.dispatch(new UpdateWbsBreakdownsModelUsingLineItemData(data));
   }
   //END CLOSEOUT USING LINE ITEM
 
