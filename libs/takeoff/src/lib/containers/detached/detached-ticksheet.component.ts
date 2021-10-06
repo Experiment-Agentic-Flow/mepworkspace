@@ -39,7 +39,6 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
   isCreatingJobItem$ = this.picklistFacade.isCreatingJobItem$;
   isEUContent: boolean;
   isGettingPricing$ = this.picklistFacade.isGettingPricing$;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
   loadTickSheetBusy$ = this.takeoffFacade.loaded$;
   selectedEstimateId = '';
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
@@ -72,7 +71,6 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
         return selectedDrawing;
       })
     );
-    this.isNewApplicationNavigationEnabled$ = this.takeoffStateService.featureNewApplicationNavigation$;
   }
 
   ngOnInit() {
@@ -82,7 +80,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
         return getCurrencySymbol(data.toString(), 'narrow');
       })
     );
-      
+
     this.activeEstimate = this.estimatesFacade.selectedEstimate$;
     this.activeCommand = this.takeoffFacade.activeCommand$;
 
