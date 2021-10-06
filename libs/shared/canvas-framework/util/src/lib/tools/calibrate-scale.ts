@@ -1,3 +1,4 @@
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import Constants from '../config/constants';
@@ -145,6 +146,7 @@ export default class CalibrateScaleTool {
         screenUoM: ActiveCanvas.knownLength.uom,
         drawingLength: +simplifiedScaleLength.toFixed(2),
         drawingUoM: ActiveCanvas.knownLength.uom,
+        scaleType : ScaleType.Calibrated
       };
 
       ActiveCanvas.canvas.requestRenderAll();
