@@ -27,6 +27,12 @@ describe('Distributor management transloco scope', () => {
           },
           addDistributors: {
             searchCriteria: 'Search Criteria',
+            zipCode: 'ZIP / Postal Code',
+            distance: 'Distance',
+            industry: 'Industry',
+            search: 'Search',
+            beginYourSearchTextTitle: 'Enter Search Criteria',
+            beginYourSearchTextMessage: 'Please enter search criteria to find distributors',
           },
           noDistributorConnections: {
             title: "Let's get started!",
@@ -61,6 +67,12 @@ describe('Distributor management transloco scope', () => {
           },
           addDistributors: {
             searchCriteria: 'Search Criteria',
+            zipCode: 'ZIP / Postal Code',
+            distance: 'Distance',
+            industry: 'Industry',
+            search: 'Search',
+            beginYourSearchTextTitle: 'Enter Search Criteria',
+            beginYourSearchTextMessage: 'Please enter search criteria to find distributors',
           },
           noDistributorConnections: {
             title: "Let's get started!",
@@ -95,6 +107,12 @@ describe('Distributor management transloco scope', () => {
           },
           addDistributors: {
             searchCriteria: 'Suchkriterien',
+            zipCode: 'PLZ / Postleitzahl',
+            distance: 'Entfernung',
+            industry: 'Branche',
+            search: 'Suche',
+            beginYourSearchTextTitle: 'Suchkriterien eingeben',
+            beginYourSearchTextMessage: 'Bitte geben Sie Suchkriterien ein, um Lieferanten zu finden',
           },
           noDistributorConnections: {
             title: 'Los geht‘s!',
@@ -129,6 +147,12 @@ describe('Distributor management transloco scope', () => {
           },
           addDistributors: {
             searchCriteria: 'Critère de recherche',
+            zipCode: ' CP / Code postal',
+            distance: 'Distance',
+            industry: 'Secteur',
+            search: 'Rechercher',
+            beginYourSearchTextTitle: 'Entrer un critère de recherche',
+            beginYourSearchTextMessage: 'Veuillez entrer un critère de recherche pour trouver les distributeurs',
           },
           noDistributorConnections: {
             title: "C'est parti!",
