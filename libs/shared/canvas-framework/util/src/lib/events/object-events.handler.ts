@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { extend } from 'jquery';
 import ActiveCanvas from '../+state/active-canvas';
 import Constants from '../config/constants';
 import { ObjectEventsProcessor } from './object-events.processor';
@@ -20,7 +19,7 @@ export default class ObjectEventsHandler {
       processor.onNewObjectAdded(object);
     });
     ActiveCanvas.canvas.on('object:moving', function (e) {
-      processor.onObjectMoving(e);
+      processor.onObjectsMoving(e);
     });
     ActiveCanvas.canvas.on('object:modified', function (args) {
       processor.onObjectsModified(args);

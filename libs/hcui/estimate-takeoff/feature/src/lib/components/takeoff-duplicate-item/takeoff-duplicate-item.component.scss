@@ -48,4 +48,8 @@
   .wbs-list {
     margin-top: 15px;
   }
+  .form-disabled {
+    pointer-events: none;
+    opacity: 0.6;
+  }
 }
