@@ -48,13 +48,6 @@ export class LoginOrchestrationEffects {
     { dispatch: false }
   );
 
-  customerSelection$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(CustomerActions.NewCustomerSelection),
-      map((action) => CustomerSelected({ customer: action.customer }))
-    )
-  );
-
   loggedOut$ = createEffect(
     () =>
       this.actions$.pipe(

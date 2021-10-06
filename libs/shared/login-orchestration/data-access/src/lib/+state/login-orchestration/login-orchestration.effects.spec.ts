@@ -103,17 +103,4 @@ describe('LoginOrchestrationEffects', () => {
       expect(routerSpy).toHaveBeenCalledWith(['customers']);
     });
   });
-  it('should dispatch CustomerSelected on NewCustomerSelection action', () => {
-    const customer: Customer = <any>{
-      id: '123',
-      name: 'foo',
-      ebsAccountNumber: '',
-      licenseType: LicenseType.EmsPooled,
-    };
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a:  CustomerActions.NewCustomerSelection({customer:customer}) });
-
-    expect(subject.customerSelection$).toBeObservable(hot('a', { a:  CustomerActions.CustomerSelected({customer:customer}) }));
-  });
 });
