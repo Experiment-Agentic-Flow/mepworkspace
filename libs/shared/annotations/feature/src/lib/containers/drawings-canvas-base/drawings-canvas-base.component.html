@@ -130,17 +130,17 @@
             [closeOnOutsideClick]="true"
             [showCloseButton]="false"
             [(visible)]="isDeleteTakeoffDialogVisible"
-            (onHidden)="onDeleteTakeoffDialogHidden()"
+            (onHidden)="hideDeleteTakeoffDialog()"
     >
       <div *dxTemplate="let data of 'content'">
         <div id="deleteDialogMessage" class="dialog-message">
           {{ d('deleteMessage') }}
         </div>
         <div id="deleteDialogButtons" class="dialog-buttons">
-          <button id="button-cancel" class="t-button secondary-color" (click)="onDeleteTakeoffDialogHidden($event)">
+          <button id="button-cancel" class="t-button secondary-color" (click)="hideDeleteTakeoffDialog()">
             {{ 'cancel' | transloco }}
           </button>
-          <button id="buttonDeleteAnnotations" class="t-button danger-button" (click)="deleteAnnotations()">
+          <button id="buttonDeleteAnnotations" class="t-button danger-button" (click)="deleteTakeoff()">
             {{ d('deleteButton') }}
           </button>
         </div>

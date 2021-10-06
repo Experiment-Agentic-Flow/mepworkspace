@@ -1474,18 +1474,18 @@ describe('DrawingsCanvasBaseComponent', () => {
     }));
   });
 
-  describe('onDeleteTakeoffDialogHidden', () => {
+  describe('hideDeleteTakeoffDialog', () => {
     it('should set isDeleteTakeoffDialogVisible to false', () => {
       component.isDeleteTakeoffDialogVisible = true;
-      component.onDeleteTakeoffDialogHidden();
+      component.hideDeleteTakeoffDialog();
       expect(component.isDeleteTakeoffDialogVisible).toBe(false);
     });
   });
 
-  it('deleteAnnotations() should emit canvasAnnotationsDeleted with takeoff ItemId to delete', () => {
+  it('deleteTakeoff() should emit canvasAnnotationsDeleted with takeoff ItemId to delete', () => {
     component.takeoffIdToDelete = '123';
     spyOn(component.canvasAnnotationsDeleted, 'emit');
-    component.deleteAnnotations();
+    component.deleteTakeoff();
     fixture.detectChanges();
     expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalledWith({
       itemId: '123',

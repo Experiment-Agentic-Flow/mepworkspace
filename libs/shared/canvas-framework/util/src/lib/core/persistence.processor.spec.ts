@@ -25,8 +25,8 @@ describe('PersistenceProcessor', () => {
       },
     };
 
-    spyOn(console, 'warn');
     spyOn(CallbackHandler, 'invokeDeleteAnnotationCallBack');
+    spyOn(CallbackHandler, 'invokeDeletePrevented');
 
     // TODO: test without connection call through
     spyOn(Connection, 'connect').and.callThrough();
@@ -316,7 +316,7 @@ describe('PersistenceProcessor', () => {
         expect(CallbackHandler.invokeDeleteAnnotationCallBack).toHaveBeenCalled();
         // expect(annotationReverter.revert).not.toHaveBeenCalled();
         // expect(annotationReverter.clearObjectsToRevert).not.toHaveBeenCalled();
-        expect(console.warn).not.toHaveBeenCalledWith();
+        expect(CallbackHandler.invokeDeletePrevented).not.toHaveBeenCalled();
 
         // // resolve async save/delete
         // $rootScope.$apply();

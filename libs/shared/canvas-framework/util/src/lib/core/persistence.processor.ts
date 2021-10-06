@@ -128,7 +128,10 @@ export class PersistenceProcessor {
     const queuedObjectsToDelete = [];
 
     if (removeGroup === false && object.type === 'line') {
-      console.warn('You cannot delete a line. You can delete this line by deleting the entire annotation.');
+      CallbackHandler.invokeDeletePrevented({
+        object,
+        reason: 'cannotDeleteLine',
+      });
       return null;
     }
 
@@ -140,12 +143,10 @@ export class PersistenceProcessor {
       });
     } else {
       if (object.multiDrawingLink) {
-        console.warn('You cannot delete a linked point to a run on another drawing.');
-        return null;
-      }
-
-      if (!connectedObjects || connectedObjects[0] === undefined) {
-        console.warn('An error occurred while deleting a point. Please try again shortly.');
+        CallbackHandler.invokeDeletePrevented({
+          object,
+          reason: 'cannotDeleteMultiDrawingLink',
+        });
         return null;
       }
 
@@ -154,7 +155,10 @@ export class PersistenceProcessor {
         connectedObjects.length <= 1 &&
         (connectedObjects[0].groupType === 'pointGroup' || connectedObjects[0].groupType === 'searchResults')
       ) {
-        console.warn('You cannot delete the last point on a count linked to estimating.');
+        CallbackHandler.invokeDeletePrevented({
+          object,
+          reason: 'cannotDeleteLastLinkedPoint',
+        });
         return null;
       }
 
@@ -173,9 +177,10 @@ export class PersistenceProcessor {
           connectedObjects.length <= 3 &&
           (connectedObjects[0].groupType === 'connectedLine' || connectedObjects[0].groupType === 'highlighterLine')
         ) {
-          console.warn(
-            'You cannot delete any more individual points, press Shift+DEL to delete the entire annotation.'
-          );
+          CallbackHandler.invokeDeletePrevented({
+            object,
+            reason: 'cannotDeleteAnyMoreIndividualPoints',
+          });
           return null;
         }
 
