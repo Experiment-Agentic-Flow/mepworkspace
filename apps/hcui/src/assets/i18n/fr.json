@@ -884,7 +884,8 @@
       "drawing": "Dessin",
       "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées",
       "successDuplicate": "{{itemDescription}} a été dupliquée",
-      "failureDuplicate": "{{itemDescription}} n'a pas été dupliquée"
+      "failureDuplicate": "{{itemDescription}} n'a pas été dupliquée",
+      "assemblyDetailsRetrievalError": "Les détails de l'assemblage n'ont pas été récupérés avec succès. Veuillez réessayer"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
