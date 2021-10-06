@@ -30,6 +30,9 @@ export class SharedAnnotationStateService extends StateService {
   drawingsConvertURI =  this.config.drawingsConvertURI;
   featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
   enableNewScales$: Observable<boolean>;
+  featureAnnotationProperties$: Observable<boolean>;
+  featureLayers$: Observable<boolean>;
+  featureStyles$: Observable<boolean>;
 
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing  = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
@@ -70,6 +73,9 @@ export class SharedAnnotationStateService extends StateService {
 
     const environmentFeatures = environment.features;
     this.enableNewScales$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales));
+    this.featureAnnotationProperties$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AnnotationProperties || environmentFeatures.annotationProperties));
+    this.featureLayers$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Layers || environmentFeatures.layers));
+    this.featureStyles$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles || environmentFeatures.styles));
   }
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {

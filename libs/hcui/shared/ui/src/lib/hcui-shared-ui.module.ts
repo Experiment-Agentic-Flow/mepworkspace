@@ -21,7 +21,6 @@ import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep
 import { NotificationCardComponent } from './components/messages/notification-card/notification-card.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WorkBreakdownSelectionComponent } from './components/work-breakdown-selection/work-breakdown-selection.component';
-import { SliderPanelComponent } from './components/slider-panel/slider-panel.component';
 import { ColorSelectorComponent } from './components/color-selector/color-selector.component';
 import { A11yModule } from '@angular/cdk/a11y';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -32,6 +31,7 @@ import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive
 import { AccordionComponent } from './components/accordion/accordion.component';
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 @NgModule({
   imports: [
@@ -53,7 +53,8 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
     SharedUiModule,
     DxToolbarModule,
     DxTooltipModule,
-    SharedUserInterfaceMepGridModule
+    SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepSliderPanelModule
   ],
   declarations: [
     ItemCatalogDescriptionComponent,
@@ -62,7 +63,6 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
     MepEstimateFooterComponent,
     NotificationCardComponent,
     WorkBreakdownSelectionComponent,
-    SliderPanelComponent,
     ColorSelectorComponent,
     MeasureTypeComponent,
     ScrollIntoViewDirective,
@@ -78,7 +78,6 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
     MepEstimateFooterComponent,
     NotificationCardComponent,
     WorkBreakdownSelectionComponent,
-    SliderPanelComponent,
     ColorSelectorComponent,
     ScrollIntoViewDirective,
     AutoFocusDirective,

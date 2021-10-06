@@ -1,17 +1,22 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule } from 'devextreme-angular';
+import { Route, RouterModule } from '@angular/router';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
+
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
-import { Route, RouterModule } from '@angular/router';
-import { AddDistributorComponent } from './components/add-distributor/add-distributor.component';
+
 import { MenuType } from '@hcworkspace/data-models/estimate-models';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { AddDistributorComponent } from './components/add-distributor/add-distributor.component';
 import { DistributorManagementComponent } from './containers/distributor-management.component';
 import { DistributorsGridComponent } from './components/distributors-grid/distributors-grid.component';
 import { DistributorStatusCellTemplateComponent } from './components/distributors-grid/templates/distributor-status-cell-template.component';
 import { NoDistributorsComponent } from './components/no-distributors/no-distributors.component';
+import { BeginYourSearchComponent } from './components/begin-your-search/begin-your-search.component';
 
 export const distributorsFeatureRoutes: Route[] = [
   {
@@ -42,6 +47,9 @@ export const distributorsFeatureRoutes: Route[] = [
 @NgModule({
   imports: [
     CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    NgSelectModule,
     SharedUserInterfaceMepGridModule,
     TranslocoModule,
     DxDataGridModule,
@@ -54,6 +62,7 @@ export const distributorsFeatureRoutes: Route[] = [
     DistributorStatusCellTemplateComponent,
     NoDistributorsComponent,
     AddDistributorComponent,
+    BeginYourSearchComponent
   ],
   providers: [
     {
