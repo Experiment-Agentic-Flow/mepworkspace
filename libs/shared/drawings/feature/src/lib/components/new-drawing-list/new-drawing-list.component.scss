@@ -101,11 +101,11 @@
     }
   }
   ::ng-deep .dx-fileuploader-files-container::-webkit-scrollbar {
-    width: 4px; 
+    width: 4px;
     background-color: $col_white;
   }
   ::ng-deep .dx-fileuploader-files-container::-webkit-scrollbar-thumb {
-    background: $col_gray_2; 
+    background: $col_gray_2;
   }
   ::ng-deep .dx-fileuploader-input-container {
     display: none;
@@ -143,9 +143,9 @@
 }
 
 ::ng-deep .dx-overlay-wrapper{
-  .dx-overlay-content{
-    padding: 0;
-  }
+  //.dx-overlay-content{
+  //  padding: 0;
+  //}
   .dx-list-item {
       font-size: 14px;
       height: 34px;

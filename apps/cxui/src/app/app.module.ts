@@ -5,6 +5,7 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { HttpInterceptService } from './services/httpintercept.service';
+import { FlexLayoutModule } from '@angular/flex-layout';
 
 import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
@@ -25,13 +26,15 @@ import { DataPersistence } from '@nrwl/angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { LoggerModule } from '@hcworkspace/logger';
-import {SharedLoginOrchestrationDataAccessModule} from '@hcworkspace/shared/login-orchestration/data-access';
+import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 @NgModule({
   declarations: [AppComponent],
   imports: [
     BrowserModule,
     CommonModule,
+    FlexLayoutModule,
     HttpClientModule,
     AppRoutingModule,
     RouterModule.forRoot([]),
@@ -46,6 +49,7 @@ import {SharedLoginOrchestrationDataAccessModule} from '@hcworkspace/shared/logi
     LoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
     SharedLoginOrchestrationDataAccessModule,
+    SharedUiModule
   ],
   providers: [
     {
