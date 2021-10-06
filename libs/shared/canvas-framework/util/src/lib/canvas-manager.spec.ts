@@ -11,9 +11,10 @@ import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
 import Constants from './config/constants';
 import CallbackHandler from './core/callback-handler';
-import Connection from './core/connection';
+import Connection, { ObjectConnection } from './core/connection';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
+import WorkspaceUtil from './core/utilities.workspace';
 import CursorEventsHandler from './events/cursor-events.handler';
 import { CursorEventsProcessor } from './events/cursor-events.processor';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
@@ -48,6 +49,7 @@ describe('CanvasManager', () => {
   let keyboardEventsHandler: KeyboardEventsHandler;
   let activeCanvasService: ActiveCanvasService;
   let objectEventsHandler: ObjectEventsHandler;
+  let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
     cursorEventsHandler = MockService(CursorEventsHandler);
@@ -60,13 +62,16 @@ describe('CanvasManager', () => {
     spyOnAllFunctions(activeCanvasService);
     objectEventsHandler = MockService(ObjectEventsHandler);
     spyOnAllFunctions(objectEventsHandler);
+    workspaceUtil = MockService(WorkspaceUtil);
+    spyOnAllFunctions(workspaceUtil);
 
     canvasManager = new CanvasManager(
       cursorEventsHandler,
       cursorEventsProcessor,
       keyboardEventsHandler,
       activeCanvasService,
-      objectEventsHandler
+      objectEventsHandler,
+      workspaceUtil
     );
 
     FabricExtensionsAnnotationCanvas.initialize(true);
@@ -120,6 +125,7 @@ describe('CanvasManager', () => {
 
   let spyResults;
   let spies;
+
   beforeEach(() => {
     spyResults = {
       Selector: {
@@ -128,6 +134,7 @@ describe('CanvasManager', () => {
     };
 
     spyOn(Connection, 'bindConnectedObjects');
+    spyOn(Connection, 'connect');
 
     spyOn(Selector, 'getGroupByObject').and.callFake(() => spyResults.Selector.getGroupByObject);
     spyOn(Selector, 'getObjectGroup');
@@ -177,7 +184,8 @@ describe('CanvasManager', () => {
         cursorEventsProcessor,
         keyboardEventsHandler,
         activeCanvasService,
-        objectEventsHandler
+        objectEventsHandler,
+        workspaceUtil
       );
       expect(FabricExtensionsService.initialize).toHaveBeenCalledWith();
     });
@@ -189,7 +197,8 @@ describe('CanvasManager', () => {
         cursorEventsProcessor,
         keyboardEventsHandler,
         activeCanvasService,
-        objectEventsHandler
+        objectEventsHandler,
+        workspaceUtil
       );
       expect(ActiveTool.setToolCallback).toBeDefined();
     });
@@ -673,6 +682,22 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cleanupCalibration);
       expect(canvasManager.enableAll).toHaveBeenCalled();
+    });
+  });
+
+  describe('connectObject()', () => {
+    it('should set connections on annotation', () => {
+      const annotation = {
+        id: 'annotationId',
+      };
+
+      const connections: ObjectConnection[] = [
+        { attach: 'start', line: { id: 'lineId' } },
+        { attach: 'end', line: { id: 'lineId' } },
+      ];
+
+      canvasManager.connectObject(annotation, connections);
+      expect(Connection.connect).toHaveBeenCalledWith(annotation, connections);
     });
   });
 });
