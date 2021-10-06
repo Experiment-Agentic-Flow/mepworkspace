@@ -84,6 +84,9 @@ export class NewDrawingListComponent implements OnInit {
           scale
         };
       })
+      this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
+      this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.displayExpr', 'name');
+      this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.valueExpr', 'id');
     });
 
     this.stateService.selectedEstimateId$
