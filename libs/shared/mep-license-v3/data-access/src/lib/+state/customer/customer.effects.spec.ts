@@ -1,8 +1,6 @@
 import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
-
 import { EMPTY, Observable } from 'rxjs';
-
 import { provideMockActions } from '@ngrx/effects/testing';
 
 import { CustomerEffects } from './customer.effects';
@@ -84,6 +82,7 @@ describe('CustomerEffects', () => {
       expect(effects$.loadCustomers$).toBeObservable(expected);
     });
   });
+
   it('should return AutoSelectCustomer on CustomerLoaded when the payload is a list with one customer', () => {
     const customer: Customer = <any>{
       id: '123',
@@ -120,6 +119,7 @@ describe('CustomerEffects', () => {
       hot('a', { a: CustomerActions.CustomerSelected({ customer }) })
     );
   });
+
   it('should return NoCustomerAvailable on CustomerLoaded when the payload is null', () => {
     effects$ = TestBed.inject(CustomerEffects);
     actions$ = hot('a', { a: CustomerActions.LoadCustomerSuccess({ customers: null }) });
