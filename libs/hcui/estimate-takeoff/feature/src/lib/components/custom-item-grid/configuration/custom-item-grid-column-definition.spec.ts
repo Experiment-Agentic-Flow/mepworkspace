@@ -37,6 +37,9 @@ describe('CustomItemGridColumnDefinition', () => {
           dataField: 'itemDescription',
           alignment: 'left',
           validationRules: [{ type: 'required', message: 'caption' }],
+          asyncValidationFunctions: ['customItemExists'],
+          asyncValidationRuleData: [{ data: { itemId: 'item-id', estimateId: 'estimate-id' }, value: 'new-value' }],
+          asyncValidationRuleParams: [['item-id', 'estimate-id', 'new-value']],
         },
       },
       { propertyName: 'material', expected: { dataField: 'material', alignment: 'left' } },
@@ -119,26 +122,42 @@ describe('CustomItemGridColumnDefinition', () => {
         const definitions = TestBed.inject(CustomItemGridColumnDefinition);
 
         Object.keys(testData.expected).forEach((key) => {
-          if (key === 'validationRules') {
-            expect(definitions[testData.propertyName][key]).toEqual(jasmine.arrayContaining(testData.expected[key]));
-          } else {
-            expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
+          switch (key) {
+            case 'validationRules':
+              const rules = definitions[testData.propertyName].validationRules.filter((rule) => rule.type !== 'async');
+
+              expect(rules).toEqual(testData.expected.validationRules);
+              break;
+
+            case 'asyncValidationFunctions':
+              const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+              const asyncRules = definitions[testData.propertyName].validationRules.filter(
+                (rule) => rule.type === 'async'
+              );
+              let asyncRuleCount = 0;
+              asyncRules.forEach((asyncRule) => {
+                const functionName = testData.expected.asyncValidationFunctions[asyncRuleCount];
+                const functionSpy = jasmine.createSpy(functionName).and.returnValue(of());
+                estimateLineItemService[functionName] = functionSpy;
+
+                const ruleData = testData.expected.asyncValidationRuleData[asyncRuleCount];
+                const ruleParams = testData.expected.asyncValidationRuleParams[asyncRuleCount++];
+
+                asyncRule.validationCallback(ruleData);
+
+                expect(functionSpy).toHaveBeenCalledWith(...ruleParams);
+              });
+              break;
+
+            case 'asyncValidationRuleData':
+            case 'asyncValidationRuleParams':
+              break;
+
+            default:
+              expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
           }
         });
       });
     });
-  });
-
-  it('should validate that the item is unique', () => {
-    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-    estimateLineItemService.customItemExists = jasmine.createSpy('customItemExists').and.returnValue(of());
-
-    const customItemGridColumnDefinition = TestBed.inject(CustomItemGridColumnDefinition);
-    const asyncRule = customItemGridColumnDefinition.itemDescription.validationRules.find(
-      (rule) => rule.type === 'async'
-    ) as AsyncRule;
-    asyncRule.validationCallback({ data: { itemId: 'item-id', estimateId: 'estimate-id' }, value: 'new-value' });
-
-    expect(estimateLineItemService.customItemExists).toHaveBeenCalledWith('item-id', 'estimate-id', 'new-value');
   });
 });
