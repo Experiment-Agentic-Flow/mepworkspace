@@ -1471,6 +1471,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       estimateLineItemService.calculateAssemblyPriceLabor = jasmine
       .createSpy('calculateAssemblyPriceLabor')
       .and.returnValue(of({}));
+      
       component.itemChange$.next(component.duplicateItem);
       fixture.detectChanges();
 
@@ -1492,6 +1493,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       estimateLineItemService.calculateAssemblyPriceLabor = jasmine
       .createSpy('calculateAssemblyPriceLabor')
       .and.returnValue(of({}));
+
       component.itemChange$.next(component.duplicateItem);
       fixture.detectChanges();
 
