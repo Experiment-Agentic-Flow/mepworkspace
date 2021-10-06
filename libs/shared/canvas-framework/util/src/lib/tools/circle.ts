@@ -51,7 +51,7 @@ export default class CircleTool {
         ActiveCanvas.foregroundCanvas.add(circle);
 
         if (!checkedDetailScale) {
-          var detailScale = utilitiesWorkspace.getDetailScale(circle);
+          const detailScale = utilitiesWorkspace.getDetailScale(circle);
           circle.detailScaleMultiplier = detailScale.detailScaleMultiplier;
           circle.workspaceId = detailScale.workspaceId;
           options.detailScaleMultiplier = detailScale.detailScaleMultiplier;

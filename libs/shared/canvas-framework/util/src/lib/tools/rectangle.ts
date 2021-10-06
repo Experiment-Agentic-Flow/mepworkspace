@@ -20,18 +20,18 @@ import WorkspaceUtil from '../core/utilities.workspace';
 export default class RectangleTool {
   static bindToolRectangle(workspaceUtil: WorkspaceUtil) {
     const utilitiesWorkspace = workspaceUtil;
-    var mouseState: any;
-    var rectangle: any;
-    var mouseStartCoord: any;
+    let mouseState: any;
+    let rectangle: any;
+    let mouseStartCoord: any;
 
-    var options = {
+    let options = {
       groupId: '',
       groupType: 'rectangle',
       detailScaleMultiplier: 0,
       workspaceId: '',
     };
-    var checkedDetailScale = false;
-    var isRectangle = function () {
+    let checkedDetailScale = false;
+    const isRectangle = function () {
       return ActiveTool.tool && 'rectangle' === ActiveTool.tool.name && ActiveMode.mode.name !== Constants.MODES.pan;
     };
 
@@ -47,7 +47,7 @@ export default class RectangleTool {
         ActiveCanvas.foregroundCanvas.add(rectangle);
 
         if (!checkedDetailScale) {
-          var detailScale = utilitiesWorkspace.getDetailScale(rectangle);
+          const detailScale = utilitiesWorkspace.getDetailScale(rectangle);
           rectangle.detailScaleMultiplier = detailScale.detailScaleMultiplier;
           rectangle.workspaceId = detailScale.workspaceId;
           options.detailScaleMultiplier = detailScale.detailScaleMultiplier;
@@ -60,9 +60,11 @@ export default class RectangleTool {
     ActiveCanvas.foregroundCanvas.on('mouse:up', function (event) {
       if (isRectangle()) {
         mouseState = 'up';
+
         if (rectangle) {
           // Remove object if mouse didn't move anywhere
-          var coords = ActiveCanvas.foregroundCanvas.getPointer(event.e);
+          const coords = ActiveCanvas.foregroundCanvas.getPointer(event.e);
+
           if (coords.x === mouseStartCoord.x && coords.y === mouseStartCoord.y) {
             ActiveCanvas.foregroundCanvas.remove(rectangle);
           } else {
@@ -85,12 +87,12 @@ export default class RectangleTool {
     ActiveCanvas.foregroundCanvas.on('mouse:move', function (event: any) {
       if (isRectangle() && mouseState === 'down') {
         // Resize object as mouse moves
-        var coords = ActiveCanvas.foregroundCanvas.getPointer(event.e);
+        const coords = ActiveCanvas.foregroundCanvas.getPointer(event.e);
 
-        var width = coords.x - mouseStartCoord.x;
-        var height = coords.y - mouseStartCoord.y;
+        let width = coords.x - mouseStartCoord.x;
+        let height = coords.y - mouseStartCoord.y;
+        let centerX, centerY;
 
-        var centerX, centerY;
         if (event.e.altKey) {
           centerX = mouseStartCoord.x;
           centerY = mouseStartCoord.y;

@@ -17,7 +17,7 @@ import { ObjectEventsProcessor } from './object-events.processor';
 
 describe('ObjectEvents', () => {
   let objectEventsProcessor: ObjectEventsProcessor;
-  let workspaceUtil:WorkspaceUtil;
+  let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();

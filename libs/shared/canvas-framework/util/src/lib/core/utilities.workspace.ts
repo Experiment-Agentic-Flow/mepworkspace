@@ -17,7 +17,7 @@ export default class WorkspaceUtil {
     detailScaleMultiplier?: number;
     workspaceId: string;
   } {
-    let detailScale = {
+    const detailScale = {
       detailScaleMultiplier: null,
       workspaceId: '',
     };
@@ -131,8 +131,8 @@ export default class WorkspaceUtil {
   }
 
   areAnnotationsInWorkspace(annotations: any[], workspace) {
-    let isInside = false,
-      workspacePoints = this.getWorkspacePoints(workspace);
+    let isInside = false;
+    const workspacePoints = this.getWorkspacePoints(workspace);
 
     if (annotations.length > 0 && workspacePoints.length > 0) {
       annotations = _.sortBy(annotations, 'ordinal');
