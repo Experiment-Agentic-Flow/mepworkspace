@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
 import { hot, getTestScheduler } from 'jasmine-marbles';
-import { ClearCustomerState, ClearLicenseState } from '@hcworkspace/shared/mep-license/data-access';
+import * as CustomerActions from '@hcworkspace/shared/mep-license-v3/data-access';
 
 import {
   LogoutSuccess,
@@ -11,13 +11,10 @@ import {
   MepCredentialService,
   SetToken,
 } from '@hcworkspace/shared/mep-authenticate/data-access';
-import {
-  NewCustomerSelection,
-  CustomerSelected,
-} from '@hcworkspace/shared/mep-license-v3/data-access';
 
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
+import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -83,11 +80,11 @@ describe('LoginOrchestrationEffects', () => {
   it('should dispatch a ClearCustomerState and ClearLicenseState action after the token has been set', () => {
     actions$ = hot('a', { a: new SetToken(<any>{}) });
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    expect(subject.setToken$).toBeObservable(hot('(ab)', { a: new ClearCustomerState(), b: new ClearLicenseState() }));
+    expect(subject.setToken$).toBeObservable(hot('(ab)', { a: CustomerActions.ClearCustomerState(), b: CustomerActions.ClearLicenseState() }));
   });
 
   it('should dispatch a NavigateToCustomer action after the customer state has been cleared', () => {
-    actions$ = hot('a', { a: new ClearCustomerState() });
+    actions$ = hot('a', { a: CustomerActions.ClearCustomerState() });
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     expect(subject.clearCustomerState$).toBeObservable(
       hot('a', { a: LoginOrchestrationActions.navigateToCustomers() })
@@ -107,11 +104,16 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
   it('should dispatch CustomerSelected on NewCustomerSelection action', () => {
-    const customer = <any>{ accountId: '1234' };
+    const customer: Customer = <any>{
+      id: '123',
+      name: 'foo',
+      ebsAccountNumber: '',
+      licenseType: LicenseType.EmsPooled,
+    };
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a:  NewCustomerSelection(customer) });
+    actions$ = hot('a', { a:  CustomerActions.NewCustomerSelection({customer:customer}) });
 
-    expect(subject.customerSelection$).toBeObservable(hot('a', { a:  CustomerSelected(customer) }));
+    expect(subject.customerSelection$).toBeObservable(hot('a', { a:  CustomerActions.CustomerSelected({customer:customer}) }));
   });
 });
