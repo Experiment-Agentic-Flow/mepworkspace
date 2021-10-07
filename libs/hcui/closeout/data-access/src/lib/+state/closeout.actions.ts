@@ -86,6 +86,20 @@ export enum CloseoutActionTypes {
   UpdateSystemsBreakdownsModelUsingLineItemData = '[Closeout] Update Systems Breakdown Using Line Item Data',
   UpdateDrawingsBreakdownsModelUsingLineItemData = '[Closeout] Update Drawings Breakdown Using Line Item Data',
   UpdateWbsBreakdownsModelUsingLineItemData = '[Closeout] Update Wbs Breakdown Using Line Item Data',
+  CreateEquipmentPayloadModelUsingLineItemData = '[Closeout] Save Equipment Using Line Item Data',
+  CreateEquipmentPayloadModelUsingLineItemDataSaved = '[Closeout] Equipment Saved Using Line Item Data',
+  CreateEquipmentPayloadModelUsingLineItemDataSaveError = '[Closeout] Equipment Save Error Using Line Item Data',
+  CreateGeneralExpensePayloadModelUsingLineItemData = '[Closeout] Save General Expense Using Line Item Data',
+  CreateGeneralExpensePayloadModelUsingLineItemDataSaved = '[Closeout] General Expense Saved Using Line Item Data',
+  CreateGeneralExpensePayloadModelUsingLineItemDataSaveError = '[Closeout] General Expense Save Error Using Line Item Data',
+  UpdateSubPayloadModelUsingLineItemData = '[Closeout] Update Sub Using Line Item Data',
+  CreateSubPayloadModelUsingLineItemDataSaved = '[Closeout] Sub Saved Using Line Item Data',
+  CreateSubPayloadModelUsingLineItemDataSaveError = '[Closeout] Sub Save Error Using Line Item Data',
+  UpdateQuoteSubPayloadModelUsingLineItemData = '[Closeout] Update Quote Sub Using Line Item Data',
+  CreateLaborPayloadModelUsingLineItemData = '[Closeout] Create Labor Using Line Item Data',
+  CreateLaborPayloadModelUsingLineItemDataSaved = '[Closeout] Labor Saved Using Line Item Data',
+  CreateLaborPayloadModelUsingLineItemDataSaveError = '[Closeout] Labor Save Error Using Line Item Data',
+
   CreateLineItemPayload = "[Closeout] Create Line Item Payload",
   CreateLineItemPayloadError = "[Closeout] Create Line Item Payload"
 }
@@ -493,6 +507,71 @@ export class UpdateWbsBreakdownsModelUsingLineItemData implements Action {
   constructor(public payload: Breakdown[]) {}
 }
 
+export class CreateEquipmentPayloadModelUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.CreateEquipmentPayloadModelUsingLineItemData;
+  constructor(public payload: EquipmentPayloadModel) { }
+}
+
+export class CreateEquipmentPayloadModelUsingLineItemDataSaveError implements Action {
+  readonly type = CloseoutActionTypes.CreateEquipmentPayloadModelUsingLineItemDataSaveError;
+  constructor(public payload: any) { }
+}
+
+export class CreateEquipmentPayloadModelUsingLineItemDataSaved implements Action {
+  readonly type = CloseoutActionTypes.CreateEquipmentPayloadModelUsingLineItemDataSaved;
+  constructor(public payload: EquipmentPayloadModel) { }
+}
+
+export class CreateGeneralExpensePayloadModelUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.CreateGeneralExpensePayloadModelUsingLineItemData;
+  constructor(public payload: GeneralExpensePayloadModel) { }
+}
+
+export class CreateGeneralExpensePayloadModelUsingLineItemDataSaveError implements Action {
+  readonly type = CloseoutActionTypes.CreateGeneralExpensePayloadModelUsingLineItemDataSaveError;
+  constructor(public payload: any) { }
+}
+
+export class CreateGeneralExpensePayloadModelUsingLineItemDataSaved implements Action {
+  readonly type = CloseoutActionTypes.CreateGeneralExpensePayloadModelUsingLineItemDataSaved;
+  constructor(public payload: GeneralExpensePayloadModel) { }
+}
+
+export class UpdateSubPayloadModelUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.UpdateSubPayloadModelUsingLineItemData;
+  constructor(public payload: SubContractorGroup) { }
+}
+
+export class CreateSubPayloadModelUsingLineItemDataSaveError implements Action {
+  readonly type = CloseoutActionTypes.CreateSubPayloadModelUsingLineItemDataSaveError;
+  constructor(public payload: any) { }
+}
+
+export class CreateSubPayloadModelUsingLineItemDataSaved implements Action {
+  readonly type = CloseoutActionTypes.CreateGeneralExpensePayloadModelUsingLineItemDataSaved;
+  constructor(public payload: ContractPayloadModel) { }
+}
+
+export class UpdateQuoteSubPayloadModelUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.UpdateQuoteSubPayloadModelUsingLineItemData;
+  constructor(public payload: SubContractor) { }
+}
+
+export class CreateLaborPayloadModelUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.CreateLaborPayloadModelUsingLineItemData;
+  constructor(public payload: LaborPayloadModel) { }
+}
+
+export class CreateLaborPayloadModelUsingLineItemDataSaveError implements Action {
+  readonly type = CloseoutActionTypes.CreateLaborPayloadModelUsingLineItemData;
+  constructor(public payload: any) { }
+}
+
+export class CreateLaborPayloadModelUsingLineItemDataSaved implements Action {
+  readonly type = CloseoutActionTypes.CreateLaborPayloadModelUsingLineItemData;
+  constructor(public payload: LaborPayloadModel) { }
+}
+
 export class CreateLineItemPayload implements Action {
   readonly type = CloseoutActionTypes.CreateLineItemPayload;
 }
@@ -598,6 +677,19 @@ export type CloseoutAction =
   UpdateSystemsBreakdownsModelUsingLineItemData |
   UpdateDrawingsBreakdownsModelUsingLineItemData |
   UpdateWbsBreakdownsModelUsingLineItemData |
+  CreateEquipmentPayloadModelUsingLineItemData |
+  CreateEquipmentPayloadModelUsingLineItemDataSaved |
+  CreateEquipmentPayloadModelUsingLineItemDataSaveError |
+  CreateGeneralExpensePayloadModelUsingLineItemData |
+  CreateGeneralExpensePayloadModelUsingLineItemDataSaved |
+  CreateGeneralExpensePayloadModelUsingLineItemDataSaveError |
+  UpdateSubPayloadModelUsingLineItemData |
+  CreateSubPayloadModelUsingLineItemDataSaved |
+  CreateSubPayloadModelUsingLineItemDataSaveError |
+  UpdateQuoteSubPayloadModelUsingLineItemData |
+  CreateLaborPayloadModelUsingLineItemData |
+  CreateLaborPayloadModelUsingLineItemDataSaved |
+  CreateLaborPayloadModelUsingLineItemDataSaveError |
 
   CreateLineItemPayloadError |
   CreateLineItemPayload;
@@ -695,6 +787,18 @@ export const fromCloseoutActions = {
   UpdateSystemsBreakdownsModelUsingLineItemData,
   UpdateDrawingsBreakdownsModelUsingLineItemData,
   UpdateWbsBreakdownsModelUsingLineItemData,
+  CreateEquipmentPayloadModelUsingLineItemData,
+  CreateEquipmentPayloadModelUsingLineItemDataSaved,
+  CreateEquipmentPayloadModelUsingLineItemDataSaveError,
+  CreateGeneralExpensePayloadModelUsingLineItemData,
+  CreateGeneralExpensePayloadModelUsingLineItemDataSaved,
+  CreateGeneralExpensePayloadModelUsingLineItemDataSaveError,
+  UpdateQuoteSubPayloadModelUsingLineItemData,
+  CreateSubPayloadModelUsingLineItemDataSaved,
+  CreateSubPayloadModelUsingLineItemDataSaveError,
+  CreateLaborPayloadModelUsingLineItemData,
+  CreateLaborPayloadModelUsingLineItemDataSaved,
+  CreateLaborPayloadModelUsingLineItemDataSaveError,
 
   CreateLineItemPayload,
   CreateLineItemPayloadError
