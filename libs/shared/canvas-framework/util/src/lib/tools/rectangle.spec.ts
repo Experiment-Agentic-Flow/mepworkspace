@@ -1,5 +1,6 @@
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
@@ -7,14 +8,17 @@ import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
+import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
+import WorkspaceUtil from '../core/utilities.workspace';
 import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
 import RectangleTool from './rectangle';
 
 describe('RectangleTool', () => {
   let spyResult: any;
+  let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
     FabricExtensionsAnnotationCanvas.initialize(true);
@@ -22,8 +26,11 @@ describe('RectangleTool', () => {
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.rectangle;
-    ActiveMode.mode.name = 'Select';
-    RectangleTool.bindToolRectangle();
+    ActiveMode.mode.name = Constants.MODES.select;
+
+    workspaceUtil = MockService(WorkspaceUtil);
+
+    RectangleTool.bindToolRectangle(workspaceUtil);
 
     spyResult = {
       ObjectFactory: {
@@ -51,8 +58,9 @@ describe('RectangleTool', () => {
     );
 
     spyOn(Utilities, 'displayAreaAndPerimeter').and.callThrough();
-    spyOn(Utilities, 'getDetailScale').and.returnValue({} as any);
     spyOn(Utilities, 'setObjectSpecialStyle');
+
+    spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
   });
 
   describe('on mouse:move', () => {
