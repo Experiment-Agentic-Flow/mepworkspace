@@ -149,7 +149,7 @@
 
   
  
-  <mep-slider-panel
+  <mep-slider-panel *transloco="let t; read: 'takeoff.footer'"
     id="filterAnnotationsPanel"
     direction="left"
     [canTrapFocus]="true"
@@ -159,10 +159,10 @@
     [panelHeight]="'calc(100% + 45px)'"
     [panelTopPosition]="'0px'"
     [panelWidth]="225"
-    [showCloseBtn]="true"    
+    [showCloseBtn]="false"    
   >
   <ng-template #headerTitleTemplate>
-    <h2 class="title" id="headerTitle">Annotation Filters</h2>
+    <h2 class="title" id="headerTitle">  {{ t('annotationFilters') }}</h2>
   </ng-template>
   </mep-slider-panel>
 
