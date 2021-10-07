@@ -3,7 +3,6 @@ import { Object as FabricObject } from 'fabric/fabric-impl';
 import _ from 'lodash';
 import Config from '../config/config';
 import ActiveTool from '../+state/active-tool';
-import Calculate from './calculate';
 import CallbackHandler from './callback-handler';
 import Connection, { ObjectConnection } from './connection';
 import Decoration from './decoration';
@@ -12,7 +11,6 @@ import Selector from './selector';
 import { AnnotationsConstants, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import Constants from '../config/constants';
 import ActiveRun from '../+state/active-run';
-import WorkspaceUtil from './utilities.workspace';
 
 export default class Utilities {
   /**
@@ -244,31 +242,6 @@ export default class Utilities {
       }
     }
     return group;
-  }
-
-  static getDetailScale(
-    object: any
-  ): {
-    detailScaleMultiplier?: number;
-    workspaceId: string;
-  } {
-    let detailScale = {
-      detailScaleMultiplier: null,
-      workspaceId: '',
-    };
-    let workspaces = ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.rectangleWorkspace) as any[];
-    workspaces = workspaces.concat(ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.polygonWorkspace));
-
-    workspaces.forEach((workspace) => {
-      if (WorkspaceUtil.areAnnotationsInWorkspace([object], workspace)) {
-        if (workspace.detailScale && workspace.detailScale.screenUoM) {
-          detailScale.detailScaleMultiplier = Calculate.getScaleMultiplier(workspace.detailScale);
-          detailScale.workspaceId = workspace.id;
-        }
-      }
-    });
-
-    return detailScale;
   }
 
   static resetActiveTool() {

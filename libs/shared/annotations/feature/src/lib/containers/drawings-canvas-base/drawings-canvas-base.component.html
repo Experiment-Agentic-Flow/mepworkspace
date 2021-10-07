@@ -26,9 +26,7 @@
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing"
-    [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
     [disabled]="isNoDrawing"
-    (rotationChangedEvent)="onRotationChangedEvent($event)"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
@@ -148,6 +146,14 @@
     </dx-popup>
   </div>
   <mep-create-workspace-popup></mep-create-workspace-popup>
+
+  <mep-drawing-view-toolbar
+    [activeDrawing]="activeDrawing"   
+    [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
+    [disabled]="isNoDrawing"
+    (rotationChangedEvent)="onRotationChangedEvent($event)"
+    (toolSelected)="onToolSelected($event)"    
+  ></mep-drawing-view-toolbar>
 
   <mep-canvas
     id="canvas"

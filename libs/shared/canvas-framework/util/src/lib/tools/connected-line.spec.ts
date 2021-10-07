@@ -1,6 +1,5 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { MockService } from 'ng-mocks';
-import { connected } from 'process';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -19,6 +18,7 @@ import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
+import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
 import ConnectedLineTool from './connected-line';
@@ -26,13 +26,16 @@ import ConnectedLineTool from './connected-line';
 describe('ConnectedLineTool', () => {
   let connectedLineTool: ConnectedLineTool;
   let cursorEventsProcessor: CursorEventsProcessor;
+  let workspaceUtil: WorkspaceUtil;
   let spyResults: any;
 
   beforeEach(() => {
     cursorEventsProcessor = MockService(CursorEventsProcessor);
     spyOnAllFunctions(cursorEventsProcessor);
+    workspaceUtil = MockService(WorkspaceUtil);
+    spyOnAllFunctions(workspaceUtil);
 
-    connectedLineTool = new ConnectedLineTool(cursorEventsProcessor);
+    connectedLineTool = new ConnectedLineTool(cursorEventsProcessor,workspaceUtil);
 
     spyResults = {
       ActiveCanvas: {
@@ -150,7 +153,7 @@ describe('ConnectedLineTool', () => {
 
     spyOn(UncountUtils, 'isUncountActive').and.callFake(() => spyResults.UncountUtils.isUncountActive);
 
-    spyOn(Utilities, 'getDetailScale').and.returnValue({ workspaceId: '' });
+    (workspaceUtil.getDetailScale as jasmine.Spy).and.returnValue({ workspaceId: '' });
     spyOn(Utilities, 'resetActiveTool');
     spyOn(Utilities, 'setObjectSpecialStyle');
     spyOn(Utilities, 'setObjectsSelectionBehavior');
@@ -438,7 +441,7 @@ describe('ConnectedLineTool', () => {
         expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(circleOptions, 100, 200);
         expect(Utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
         expect(ActiveCanvas.foregroundCanvas.add).toHaveBeenCalled();
-        expect(Utilities.getDetailScale).toHaveBeenCalled();
+        expect(workspaceUtil.getDetailScale).toHaveBeenCalled();
         expect(CallbackHandler.invoke).toHaveBeenCalledWith({
           name: Constants.CALLBACK.getCurrentRunCallBack,
           type: 'notify',

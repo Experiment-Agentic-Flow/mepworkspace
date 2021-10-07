@@ -19,6 +19,7 @@ import { ObjectEventsProcessor } from './object-events.processor';
 describe('ObjectEventsProcessor', () => {
   let objectEventsProcessor: ObjectEventsProcessor;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
+  let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -38,6 +39,8 @@ describe('ObjectEventsProcessor', () => {
 
     ActiveMode.mode.name = '';
 
+    workspaceUtil = MockService(WorkspaceUtil);
+
     spyOn(ActiveCanvas.circleAreaText, 'set');
     spyOn(ActiveCanvas.circleLengthText, 'set');
     spyOn(ActiveCanvas.rectangleAreaText, 'set');
@@ -56,7 +59,7 @@ describe('ObjectEventsProcessor', () => {
     spyOn(Utilities, 'deselectObjectsByGroup');
     spyOn(Utilities, 'displayAreaAndPerimeter');
     spyOn(Utilities, 'selectObjectsByGroup');
-    spyOn(WorkspaceUtil, 'updateWorkspaceOnObjects').and.callFake((modifiedObjects) => new Set(modifiedObjects));
+    spyOn(workspaceUtil, 'updateWorkspaceOnObjects').and.callFake((modifiedObjects) => new Set(modifiedObjects));
 
     objectEventsProcessor = TestBed.configureTestingModule({
       providers: [
@@ -361,7 +364,7 @@ describe('ObjectEventsProcessor', () => {
       it('should set coordonates of connectedPolygon when the last point is moved', () => {
         const event = { target: connectedPolygonCircle };
 
-        objectEventsProcessor.onObjectMoving(event);
+        objectEventsProcessor.onObjectsMoving(event);
 
         expect(connectedPolygon.points[connectedPolygonCircle.name].x).toEqual(movePoint.x);
         expect(connectedPolygon.points[connectedPolygonCircle.name].y).toEqual(movePoint.y);
@@ -380,7 +383,7 @@ describe('ObjectEventsProcessor', () => {
         const initialTop = connectedPolygon.top;
 
         const event = { target: connectedPolygon };
-        objectEventsProcessor.onObjectMoving(event);
+        objectEventsProcessor.onObjectsMoving(event);
         const diffX = initialLeft - movePoint.x;
         const diffY = initialTop - movePoint.y;
 
