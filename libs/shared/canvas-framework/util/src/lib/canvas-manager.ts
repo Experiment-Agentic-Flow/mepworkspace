@@ -9,7 +9,7 @@ import Config from './config/config';
 import Constants from './config/constants';
 import Calculate from './core/calculate';
 import CallbackHandler from './core/callback-handler';
-import Connection from './core/connection';
+import Connection, { ObjectConnection } from './core/connection';
 import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
 import Filter from './core/filter';
@@ -49,6 +49,7 @@ import { CursorEventsProcessor } from './events/cursor-events.processor';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import ObjectEventsHandler from './events/object-events.handler';
+import WorkspaceUtil from './core/utilities.workspace';
 
 @Injectable({
   providedIn: 'root',
@@ -59,7 +60,8 @@ export class CanvasManager {
     private cursorEventsProcessor: CursorEventsProcessor,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private activeCanvasService: ActiveCanvasService,
-    private objectEventsHandler: ObjectEventsHandler
+    private objectEventsHandler: ObjectEventsHandler,
+    private workspaceUtil: WorkspaceUtil
   ) {
     // TODO: extensions only need to be initialized once; investigate if we can leverage angular di and use FabricExtensionsService as a singleton
     FabricExtensionsService.initialize();
@@ -296,11 +298,11 @@ export class CanvasManager {
     this.cursorEventsHandler.bindCursorEvents();
 
     //tools
-    PolygonTool.bindTool();
+    PolygonTool.bindTool(this.workspaceUtil);
     CalibrateScaleTool.bindToolCalibrateScale();
     ArrowLineTool.bindToolArrowLine();
-    RectangleTool.bindToolRectangle();
-    CircleTool.bindToolCircle();
+    RectangleTool.bindToolRectangle(this.workspaceUtil);
+    CircleTool.bindToolCircle(this.workspaceUtil);
     StickyNoteTool.bindToolStickyNote();
     SearchResultsTool.bindToolSearchResult();
     LinkedViewTool.bindToolLinkedView();
@@ -308,12 +310,12 @@ export class CanvasManager {
 
     const toolsHandler = new AnnotationToolsHandler();
     toolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
-      new DimensionLineTool(),
+      new DimensionLineTool(this.workspaceUtil),
       new HighlighterLineTool(),
       new RectangleWorkspaceTool(),
       new PointGroupTool(),
-      new ConnectedLineTool(this.cursorEventsProcessor),
-      new PolygonWorkspaceTool(),
+      new ConnectedLineTool(this.cursorEventsProcessor, this.workspaceUtil),
+      new PolygonWorkspaceTool(this.workspaceUtil),
       new HighlighterTool(),
     ]);
 
@@ -1600,5 +1602,9 @@ export class CanvasManager {
     obj.hoverCursor = obj.locked ? 'default' : 'move';
 
     this.saveObjects([obj], {});
+  }
+
+  connectObject(object: any, connections: ObjectConnection[]) {
+    Connection.connect(object, connections);
   }
 }

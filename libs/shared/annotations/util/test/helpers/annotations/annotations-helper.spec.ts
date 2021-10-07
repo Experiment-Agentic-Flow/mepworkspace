@@ -1,5 +1,5 @@
 import { AnnotationsConstants } from '../../../src/lib/config/annotation-constants';
-import  FabricCanvasMock  from './../mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from './../mocks/fabric-canvas-mock.spec';
 
 export default class AnnotationsHelper {
   static generateAnnotationObjects = {
@@ -155,10 +155,25 @@ export default class AnnotationsHelper {
       type: 'object',
       ordinal: 1,
       resizeToScale: function () {},
-      set: function (propertySet) {
-        Object.assign(this, propertySet);
+      set: function (property, value) {
+        if (typeof value === 'function') {
+          this[property] = value;
+          return;
+        }
+
+        Object.assign(this, property);
       },
-      setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+      setCoords: jasmine.createSpy('fabric.Object.setCoords').and.callFake((ignoreZoom, skipAbsolute) => {
+        if (typeof ignoreZoom === 'function') {
+          return ignoreZoom;
+        }
+      }),
+      calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+        tl: { x: 1, y: 1 },
+        tr: { x: 2, y: 1 },
+        bl: { x: 1, y: 2 },
+        br: { x: 2, y: 2 },
+      }),
       showDecorations: function () {},
       top: 5,
       left: 5,
@@ -173,13 +188,20 @@ export default class AnnotationsHelper {
         br: { x: 2, y: 2 },
       },
       clone: function (cloneCallback) {
-        cloneCallback(Object.assign({}, this));
+        if (this !== window) {
+          cloneCallback(Object.assign({}, this));
+        }
       },
-      toObject: function (_properties) {
+      toObject: function (properties) {
+        if (typeof properties === 'function') {
+          return properties;
+        }
+
         const clone = Object.assign({}, this);
         delete clone.group;
         return clone;
       },
+      sendToBack: jasmine.createSpy('fabric.Object.sendToBack'),
     };
 
     if (extension) {

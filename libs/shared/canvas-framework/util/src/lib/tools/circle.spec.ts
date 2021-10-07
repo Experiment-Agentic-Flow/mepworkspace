@@ -1,5 +1,7 @@
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { fabric } from 'fabric';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
@@ -10,20 +12,24 @@ import Config from '../config/config';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
+import WorkspaceUtil from '../core/utilities.workspace';
 import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
 import CircleTool from './circle';
 
 describe('Circle Tool', () => {
   let spyResult: any;
+  let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
-    
+
+    workspaceUtil = MockService(WorkspaceUtil);
+
     ActiveTool.tool.name = 'circle';
     ActiveMode.mode.name = 'Select';
-    CircleTool.bindToolCircle();
+    CircleTool.bindToolCircle(workspaceUtil);
 
     spyResult = {
       ObjectFactory: {
@@ -41,8 +47,9 @@ describe('Circle Tool', () => {
     spyOn(ObjectFactory, 'buildCircle').and.callFake(() => spyResult.ObjectFactory.buildCircle);
 
     spyOn(Utilities, 'displayAreaAndPerimeter').and.callThrough();
-    spyOn(Utilities, 'getDetailScale').and.returnValue({} as any);
     spyOn(Utilities, 'setObjectSpecialStyle');
+
+    spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
   });
 
   describe('on mouse:move', () => {
