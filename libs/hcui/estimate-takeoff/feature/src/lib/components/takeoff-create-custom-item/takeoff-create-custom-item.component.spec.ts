@@ -8,6 +8,7 @@ import {
   ItemCatalogDescriptionComponent,
   ItemQuantityComponent,
   PricingLaborComponent,
+  ItemDetailsComponent,
   SliderPanelComponent,
   SliderPanelTestDoubleComponent,
   WorkBreakdownSelectionComponent,
@@ -18,7 +19,6 @@ import {
   WbsExtendedSelectionComponent,
 } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ItemDetailsComponent } from 'libs/hcui/shared/ui/src/lib/components/item-details/item-details.component';
 import { MockComponent, MockProvider } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';

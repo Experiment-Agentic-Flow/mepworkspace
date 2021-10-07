@@ -1,6 +1,5 @@
 import { BehaviorSubject } from 'rxjs';
 import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { Observable } from 'rxjs';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import {
   RequestOptions,
@@ -22,12 +21,10 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   activeDrawing = null;
   itemsDataSource: DataSource;
   isAlive = true;
-  isCustomItemSubmitted: boolean;
   isTakeoffCreateCustomItemSliderOpened = false;
   isTakeoffItemSliderOpened = false;
   selectedEstimateId: string;
   shouldDeselectRow = new BehaviorSubject(false);
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   constructor(
     private stateService: StateService,
@@ -57,8 +54,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.stateService.selectedDrawing$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
-
-    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   onTakeoffCreateItemCommitted() {
