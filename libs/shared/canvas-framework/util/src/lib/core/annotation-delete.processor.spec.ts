@@ -599,12 +599,14 @@ describe('AnnotationDeleteProcessor', () => {
         // incorrectly retains a connection to the line in progress which was never placed or saved. This
         // tests that this circle is still deleted as if it had 1 connection, not 2 (because 1 is invalid).
         //
-        // o------o-----o
-        //              ^
-        //    deleting this
+        //  previousCircleEndLine    previousCircle
+        //      v                      v
+        // o---------------------------o---------------------------o
+        //                                  ^                      ^
+        //                     objectToDeleteEndLine      objectToDelete
         //
         // should result:
-        // o------o
+        // o---------------------------o
 
         // ARRANGE
         const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(3);
@@ -615,9 +617,9 @@ describe('AnnotationDeleteProcessor', () => {
           lineId: 'id-of-line-that-does-not-exist',
         });
 
-        const previousLine = connectedLine[3];
+        const objectToDeleteEndLine = connectedLine[3];
         const previousCircle = connectedLine[2];
-        const firstLine = connectedLine[1];
+        const previousCircleEndLine = connectedLine[1];
 
         spyResults.Selector.getObjectGroup = [...connectedLine];
 
@@ -627,12 +629,12 @@ describe('AnnotationDeleteProcessor', () => {
         // ASSERT
         expect((ObjectUtils.destroy as jasmine.Spy).calls.count()).toBe(2);
         expect(ObjectUtils.destroy).toHaveBeenCalledWith(objectToDelete);
-        expect(ObjectUtils.destroy).toHaveBeenCalledWith(previousLine);
+        expect(ObjectUtils.destroy).toHaveBeenCalledWith(objectToDeleteEndLine);
         expect(DataSerializer.saveObjects).toHaveBeenCalled();
         expect(previousCircle.connectionIds as ObjectConnectionIds[]).toEqual([
-          { attach: 'end', lineId: firstLine.id },
+          { attach: 'end', lineId: previousCircleEndLine.id },
         ]);
-        expect(previousCircle.connections as ObjectConnection[]).toEqual([{ attach: 'end', line: firstLine }]);
+        expect(previousCircle.connections as ObjectConnection[]).toEqual([{ attach: 'end', line: previousCircleEndLine }]);
       });
     });
   });
