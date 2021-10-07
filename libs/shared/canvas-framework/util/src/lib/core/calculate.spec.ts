@@ -120,4 +120,16 @@ describe('Calculate', () => {
       });
     });
   });
+
+  describe('getScaleMultiplier', () => {
+    beforeEach(() => {
+      Config.DRAWINGSCALE.scaleType = 'NoScale';
+    });
+
+    [null, undefined, Config.DRAWINGSCALE].forEach(function (value) {
+      it(`should return default for scale = ${value}`, function () {        
+        expect(Calculate.getScaleMultiplier(value)).toEqual(1);       
+      });     
+    });
+  });
 });
