@@ -16,6 +16,16 @@ module.exports = function (config) {
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../../../testreports/shared-distributor-management-data-access/coverage'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 100,
+          //Lower threshold for mock data. it will change when connect to distributor real api
+          branches: 93,
+          functions: 100,
+          lines: 100,
+        }
+      }
     },
   });
 };

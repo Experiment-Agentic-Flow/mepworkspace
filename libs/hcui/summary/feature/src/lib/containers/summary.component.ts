@@ -13,7 +13,6 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   isNewSummary$: Observable<boolean>;
   isAlive = true;
   cannotDeactivate = false;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   constructor(
     private stateService: StateService,
@@ -28,7 +27,6 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
         return selectedEstimate.version === 2;
       })
     );
-    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
