@@ -15,6 +15,8 @@ export class StylesOverviewComponent implements OnInit {
   alive = true;
   gridOptions: MEPGridOptions;
   isStylesLoaded$: Observable<boolean>;
+  isPopupVisible$: Observable<boolean>;
+
   constructor(
     private stylesFacade: StylesFacade,
     private stylesGridConfig: StylesOverviewGridConfig,
@@ -25,6 +27,7 @@ export class StylesOverviewComponent implements OnInit {
 
   ngOnInit(): void {
     this.isStylesLoaded$ = this.stylesFacade.isStylesLoaded$;
+    this.isPopupVisible$ = this.stylesFacade.isPopupVisible$;
     this.stylesFacade.loadStyles();
     this.stylesFacade.styles$.pipe(takeWhile(() => this.alive)).subscribe(allStyles => {
       this.gridOptions.dataSource = allStyles
@@ -50,6 +53,22 @@ export class StylesOverviewComponent implements OnInit {
     const { items } = e.toolbarOptions;
     const index = items.findIndex(item => item.name === 'searchPanel');
     items[index].location = 'before';
+
+    items.unshift(
+      {
+        location: 'after',
+        template: 'createAction',
+        text: this.translocoService.translate('stylesFeature.style.createStyle'),
+        itemClicked: (_) => this.createStyle()
+      });
+  }
+
+  createStyle() {
+    this.stylesFacade.toggleCreateStyleDialog(true);
+  }
+
+  onCreateStyleCanceled() {
+    this.stylesFacade.toggleCreateStyleDialog(false);
   }
 
   ngOnDestroy() {

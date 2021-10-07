@@ -19,7 +19,7 @@
 
 :host ::ng-deep .canvas-toolbar-controls.toolbar-disabled * {
   pointer-events: none !important;
-  color: gray !important;
+  color: $col_gray_2 !important;
   & button.btnactive {
     background-color: #ffffff !important;
   }

@@ -4,9 +4,16 @@ import {
   ClipboardRulesService,
   AnnotationsConstants,
   AnnotationObjectStyler,
+  AnnotationObjectInfo,
+  ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { CanvasManager, ObjectFactory, CursorEventsProcessor } from '@hcworkspace/shared/canvas-framework/util';
+import {
+  CanvasManager,
+  ObjectFactory,
+  CursorEventsProcessor,
+  ObjectConnection,
+  WorkspaceUtil,
+} from '@hcworkspace/shared/canvas-framework/util';
 import { fabric } from 'fabric';
 
 @Injectable({
@@ -16,10 +23,12 @@ export class AnnotationClipboard {
   private _clipboard: any;
 
   constructor(
-    private clipboardRulesService: ClipboardRulesService,
     private annotationObjectStyler: AnnotationObjectStyler,
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private canvasManager: CanvasManager,
+    private clipboardRulesService: ClipboardRulesService,
     private cursorEventsProcessor: CursorEventsProcessor,
-    private canvasManager: CanvasManager
+    private workspaceUtil: WorkspaceUtil
   ) {}
 
   copy() {
@@ -155,6 +164,9 @@ export class AnnotationClipboard {
 
       canvas.requestRenderAll();
 
+      // temporary, until set coords on saving annotation(s)
+      canvas.discardActiveObject();
+
       this.canvasManager.saveObjects(clonedObjects, { isNew: true });
     });
   }
@@ -175,9 +187,16 @@ export class AnnotationClipboard {
 
     // assuming that all objects has the same group
     switch (firstObject.groupType) {
-      case 'polygonCircle':
-      case 'polygonWorkspaceCircle': {
+      case AnnotationsConstants.GROUP_TYPE.polygonCircle:
+      case AnnotationsConstants.GROUP_TYPE.polygonWorkspaceCircle: {
         groupObject = firstObject.polygon;
+        break;
+      }
+      case AnnotationsConstants.GROUP_TYPE.dimensionLine: {
+        const entireGroup = this.canvasManager.getObjectsByGroupId(firstObject.groupId);
+        const clonedObjs = this._cloneObjects(entireGroup);
+
+        groupObject = new fabric.Group(clonedObjs);
         break;
       }
     }
@@ -197,13 +216,22 @@ export class AnnotationClipboard {
         break;
       }
       case AnnotationsConstants.GROUP_TYPE.dimensionLine: {
-        // TODO: update detail scale
+        const startVertex = clonedObjects[0];
+        const line = clonedObjects[1];
+        const endVertex = clonedObjects[clonedObjects.length - 1];
 
-        clonedObjects[0].relatedVertex = clonedObjects[2];
-        clonedObjects[0].relatedVertexId = clonedObjects[2].id;
+        startVertex.connectionIds = [];
+        line.connectionIds = [];
+        endVertex.connectionIds = [];
 
-        clonedObjects[2].relatedVertex = clonedObjects[0];
-        clonedObjects[2].relatedVertexId = clonedObjects[0].id;
+        const connectionStart: ObjectConnection[] = [{ attach: 'start', line: line, mirrorObj: endVertex }];
+        const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: line, mirrorObj: startVertex }];
+
+        this.canvasManager.connectObject(startVertex, connectionStart);
+        this.canvasManager.connectObject(endVertex, connectionEnd);
+        //update detail scale
+        this.workspaceUtil.setObjectsWorkspace(clonedObjects);
+
         break;
       }
       case AnnotationsConstants.GROUP_TYPE.polygonWorkspace:
@@ -219,6 +247,10 @@ export class AnnotationClipboard {
         });
 
         break;
+      }
+      case AnnotationsConstants.GROUP_TYPE.circle: {
+        //update detail scale
+        this.workspaceUtil.setObjectsWorkspace(clonedObjects);
       }
     }
   }
@@ -236,5 +268,21 @@ export class AnnotationClipboard {
     if (obj.y2 || obj.y2 === 0) {
       obj.y2 += coords.y;
     }
+  }
+
+  private _cloneObjects(objects) {
+    const clonedObjs = [];
+
+    objects.forEach((annotation) => {
+      annotation.clone((clone) => {
+        const offset = this.annotationObjectInfo.getAbsoluteCoordsOffset(annotation);
+        clone.left += offset.left;
+        clone.top += offset.top;
+
+        clonedObjs.push(clone);
+      });
+    });
+
+    return clonedObjs;
   }
 }
