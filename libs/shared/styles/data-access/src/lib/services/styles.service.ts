@@ -1,8 +1,7 @@
 import { Inject, Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { StylesConfig } from '../config/stylesConfig';
-import { Style } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
@@ -11,12 +10,10 @@ export class StylesService {
   constructor(private http: HttpClient, @Inject(StylesConfig) private env: StylesConfig) {}
 
   getStyles(): Observable<any> {
-    const url = `${this.env.annotationsStylesURI}/styles`;
-    return this.http.get(url);
+    return this.http.get(`${this.env.annotationsStylesURI}/styles`);
   }
 
   createStyle(style): Observable<any> {
-    const url = `${this.env.annotationsStylesURI}/styles`;
-    return this.http.post(url, style.payload);
+    return this.http.post(`${this.env.annotationsStylesURI}/styles`, style.style);
   }
 }

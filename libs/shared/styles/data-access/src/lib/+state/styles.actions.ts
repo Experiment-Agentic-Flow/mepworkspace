@@ -32,12 +32,12 @@ export const toggleCreateStyleDialog = createAction(
 
 export const createStyle = createAction(
   StylesActionTypes.createStyle,
-  props<{payload: Style}>()
+  props<{style: Style}>()
 );
 
 export const createStyleSuccess = createAction(
   StylesActionTypes.createStyleSuccess,
-  props<{payload: Style}>()
+  props<{style: Style}>()
 )
 
 export const createStyleError = createAction(

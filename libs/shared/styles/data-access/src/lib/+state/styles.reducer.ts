@@ -8,7 +8,6 @@ export interface StylesState {
   stylesLoaded: boolean;
   error: boolean;
   popupVisible: boolean;
-  createSuccess: boolean;
   isStyleSaving: boolean,
 }
 
@@ -17,7 +16,6 @@ export const initialState: StylesState = {
   stylesLoaded: false,
   error: false,
   popupVisible: false,
-  createSuccess: false,
   isStyleSaving: false
 };
 
@@ -62,8 +60,7 @@ const stylesReducer = createReducer(
   on(stylesActions.createStyleSuccess, (state, action) => {
     return {
       ...state,
-      styles: [ ...state.styles, action.payload],
-      createSuccess: true,
+      styles: [ ...state.styles, action.style],
       popupVisible: false,
       isStyleSaving: false
     };
@@ -72,9 +69,7 @@ const stylesReducer = createReducer(
   on(stylesActions.createStyleError, (state) => {
     return {
       ...state,
-      createSuccess: false,
-      isStyleSaving: false,
-      popupVisible: false
+      isStyleSaving: false
     };
   }),
 );

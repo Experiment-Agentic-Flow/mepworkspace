@@ -22,7 +22,6 @@ describe('StylesOverviewComponent', () => {
     isPopupVisible$: of(),
     toggleCreateStyleDialog() {},
     isStyleSaving$: of(),
-    createStyle: () => {},
   };
 
   const stylesGridConfigMock = {
@@ -212,32 +211,5 @@ describe('StylesOverviewComponent', () => {
 
       expect(expectedSpy).toHaveBeenCalled();
     });
-  });
-
-  it('should call createStyle() on styles facade when onStyleCreated emits', () => {
-    const fixture = TestBed.createComponent(StylesOverviewComponent);
-    const component = fixture.componentInstance;
-
-    const style = <any>{
-      name: 'test',
-      pointStyle: PointStyleType.Cross,
-      linePattern: LinePatternType.Solid,
-      pointSize: 10,
-      strokeWidth: 7,
-      pointText: 'text',
-      highlighterWidth: 20,
-      pointColor: '#00437b',
-      fillColor: '#009ad9',
-      lineColor: '#00437b',
-      highlighterColor: '#ffff00',
-      transparency: 0,
-    };
-    const stylesFacade = TestBed.inject(StylesFacade);
-    const expectedSpy = spyOn(stylesFacade, 'createStyle');
-
-    component.onStyleCreated(style);
-    fixture.detectChanges();
-
-    expect(expectedSpy).toHaveBeenCalled();
   });
 });

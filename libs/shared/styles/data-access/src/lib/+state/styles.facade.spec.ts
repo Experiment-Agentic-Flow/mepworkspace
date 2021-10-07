@@ -71,7 +71,7 @@ describe('StylesFacade', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'dispatch');
       const mockStyle = <any>{ name: 'test' };
-      const action = StylesActions.createStyle({ payload: mockStyle });
+      const action = StylesActions.createStyle({ style: mockStyle });
       const subject = TestBed.inject(StylesFacade);
       subject.createStyle(mockStyle);
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);

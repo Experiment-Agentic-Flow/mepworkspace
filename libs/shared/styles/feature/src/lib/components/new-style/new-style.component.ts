@@ -1,6 +1,7 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { LinePatternType, PointStyleType, Style } from '@hcworkspace/data-models/estimate-models';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -33,7 +34,7 @@ export class NewStyleComponent implements OnInit {
   @Output() createStyleSaved: EventEmitter<Style> = new EventEmitter();
   @Output() createStyleCanceled: EventEmitter<any> = new EventEmitter();
 
-  constructor(public formBuilder: FormBuilder, private transLoco: TranslocoService) {}
+  constructor(public formBuilder: FormBuilder, private transLoco: TranslocoService, private stylesFacade: StylesFacade) {}
 
   ngOnInit(): void {
     this.createStyleForm = this.formBuilder.group({
@@ -60,12 +61,18 @@ export class NewStyleComponent implements OnInit {
     this.submitted = false;
     this.createStyleCanceled.emit();
   }
+
   onCreateStyle() {
     this.submitted = true;
     if (this.createStyleForm.invalid) {
       return;
     }
-    this.createStyleSaved.emit(this.createStyleForm.value);
+
+    const createdStyle: Style = {
+      id: null,
+      ...this.createStyleForm.value
+    };
+    this.stylesFacade.createStyle(createdStyle);
   }
 
   onTransparencyChange(e) {
