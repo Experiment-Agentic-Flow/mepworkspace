@@ -4970,7 +4970,7 @@
               "fileReplacements": [
                 {
                   "replace": "apps/contentbrowser/src/environments/environment.ts",
-                  "with": "apps/contentbrowser/src/environments/environment.prod.ts"
+                  "with": "apps/contentbrowser/src/environments/environment.dev.ts"
                 }
               ],
               "index": "apps/contentbrowser/src/index/dev/index.html",
