@@ -33,7 +33,6 @@ export default class StickyNoteTool {
       if (isStickyNote()) {
         mouseStartCoord = ActiveCanvas.foregroundCanvas.getPointer(event.e);
         mouseState = 'down';
-        ActiveCanvas.foregroundCanvas.selection = false;
         options.groupId = ObjectUtils.generateGuid();
         sticky = ObjectFactory.buildStickyNote(options, mouseStartCoord.y, mouseStartCoord.x, 300, 500);
         sticky.setCoords();

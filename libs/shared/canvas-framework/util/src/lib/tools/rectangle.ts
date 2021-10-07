@@ -39,7 +39,6 @@ export default class RectangleTool {
       if (isRectangle()) {
         mouseStartCoord = ActiveCanvas.foregroundCanvas.getPointer(event.e);
         mouseState = 'down';
-        ActiveCanvas.foregroundCanvas.selection = false;
         options.groupId = ObjectUtils.generateGuid();
         rectangle = ObjectFactory.buildRectangle(options, mouseStartCoord.y, mouseStartCoord.x, 0, 0);
         Utilities.setObjectSpecialStyle(rectangle);
@@ -79,8 +78,6 @@ export default class RectangleTool {
             Utilities.resetActiveTool();
           }
         }
-        //ActiveCanvas.foregroundCanvas.selection = true;
-        ActiveCanvas.foregroundCanvas.requestRenderAll();
       }
     });
 

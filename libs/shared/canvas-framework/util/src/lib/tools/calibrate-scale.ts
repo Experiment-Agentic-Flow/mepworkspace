@@ -36,8 +36,6 @@ export default class CalibrateScaleTool {
       if (ActiveCanvas.calibratingScale && o.e.button === 0) {
         mouseDown = false;
 
-        ActiveCanvas.canvas.selection = false; //this prevents the selection box while dragging
-        ActiveCanvas.selection = false;
         var pointer = ActiveCanvas.canvas.getPointer(o.e);
 
         if (line === null || line === undefined) {

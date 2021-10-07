@@ -30,7 +30,6 @@ export default class PatternSearchMode {
         ActiveCanvas.canvas.remove(rectangle);
         mouseStartCoord = ActiveCanvas.canvas.getPointer(event.e);
         mouseState = 'down';
-        ActiveCanvas.canvas.selection = false;
         options.groupId = ObjectUtils.generateGuid();
         rectangle = ObjectFactory.buildRectangle(options, mouseStartCoord.y, mouseStartCoord.x, 0, 0);
         Utilities.setObjectSpecialStyle(rectangle);

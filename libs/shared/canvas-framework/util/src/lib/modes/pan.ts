@@ -39,7 +39,6 @@ export default class PanMode {
       if (canPan(event) && !mouseDown) {
         Utilities.setCursors(Constants.CURSORS.panning, Constants.CURSORS.panning);
         mouseDown = true;
-        ActiveCanvas.canvas.selection = false;
         ActiveCanvas.canvas.requestRenderAll();
       }
     }
@@ -105,7 +104,6 @@ export default class PanMode {
           Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.hover);
         }
 
-        ActiveCanvas.canvas.selection = true;
         if (event.e.button === 2) {
           Utilities.setCursors(Constants.CURSORS.panning, Constants.CURSORS.panning);
         } else {

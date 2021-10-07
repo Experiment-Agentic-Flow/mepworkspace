@@ -227,7 +227,7 @@ export class CanvasManager {
       return;
     }
 
-    const canvasOptions = {
+    const canvasOptions: fabric.ICanvasOptions = {
       renderOnAddRemove: false,
       enableRetinaScaling: false,
       skipOffscreen: true,
@@ -236,6 +236,7 @@ export class CanvasManager {
       centeredRotation: true,
       fireRightClick: true,
       fireMiddleClick: true,
+      selection: false,
     };
 
     ActiveCanvas.canvas = new fabric.AnnotationCanvas(options.canvasId, canvasOptions);
@@ -291,7 +292,6 @@ export class CanvasManager {
     Config.showStaticContextMenu = options.showStaticContextMenu;
 
     ActiveCanvas.canvas.stateful = false;
-    ActiveCanvas.canvas.selection = false;
 
     //events
     this.objectEventsHandler.bindObjectEvents();
@@ -1114,9 +1114,7 @@ export class CanvasManager {
   }
 
   disableAll() {
-    ActiveCanvas.canvas.selection = false;
     ActiveCanvas.readOnly = true;
-    ActiveCanvas.selection = false;
     var objects = ActiveCanvas.canvas.getObjects();
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
@@ -1180,7 +1178,6 @@ export class CanvasManager {
   }
 
   disableAllExcept(groupId: string) {
-    ActiveCanvas.selection = false;
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
