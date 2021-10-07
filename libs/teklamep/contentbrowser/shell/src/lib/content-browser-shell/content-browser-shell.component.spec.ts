@@ -263,6 +263,30 @@ describe('ContentBrowserShellComponent', () => {
     expect((component as any).selectedItem).toEqual(testObject);
   });
 
+  it('setSelectedItem defined object else case', () => {
+    component.isPrimaryButtonEnabled = false;
+    const windowParent = window.parent;
+    (window as any).parent = window.self;
+
+    const testObject = {
+      componentId: 'test',
+    };
+
+    store.setState({
+      ...mockedState,
+      Entity: {
+        ...mockedState.Entity,
+        selectedEntity: testObject,
+      },
+    });
+
+    (window as any).parent = windowParent;
+
+    expect(component.isPrimaryButtonEnabled).toBeTruthy();
+    expect(component.parsedValue).toContain(testObject.componentId);
+    expect((component as any).selectedItem).toEqual(testObject);
+  });
+
   it('setSelectedItem empty object', () => {
     component.isPrimaryButtonEnabled = true;
 

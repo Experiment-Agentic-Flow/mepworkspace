@@ -369,21 +369,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component).toBeTruthy();
     });
 
-    it('should set new application navigation observable based on new application feature from state service', (done: DoneFn) => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureNewApplicationNavigation$ = of(true);
-      const newNavigationValues = [];
 
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.isNewApplicationNavigationEnabled$.subscribe((value) => {
-        newNavigationValues.push(value);
-        done();
-      });
-      expect(newNavigationValues.length).toBe(1);
-      expect(newNavigationValues[0]).toEqual(true);
-    });
 
     it('should set measureType and call updateSelectedLineItemMeasureType on the state Service when onMeasureTypeChanged is called', () => {
       const stateService = TestBed.inject(StateService);
@@ -559,24 +545,9 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.newCustomItem.quantity).toEqual(3);
     });
 
-    it('should set the top position and height of add takeoff item slider panel to old values when not using new navigation', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureNewApplicationNavigation$ = of(false);
-
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      fixture.componentInstance.takeoffMode = TakeoffMode.ExistingCustomItem;
-      fixture.detectChanges();
-
-      const takeoffAddItemComponent = fixture.debugElement
-        .query(By.directive(TakeoffAddItemComponent))
-        .injector.get(TakeoffAddItemComponent);
-      expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 96px)');
-      expect(takeoffAddItemComponent.panelTopPosition).toEqual('48px');
-    });
 
     it('should set the top position and height of add takeoff item slider panel to new values when using new navigation', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.featureNewApplicationNavigation$ = of(true);
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       fixture.componentInstance.takeoffMode = TakeoffMode.ExistingCustomItem;
       fixture.detectChanges();
