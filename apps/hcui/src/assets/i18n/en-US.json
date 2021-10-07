@@ -56,8 +56,8 @@
     "laborUnits": "Labor Units",
     "contentLanguage": "Content Language",
     "contentLanguageRequired": "Content language is required",
-    "contentLanguagePlaceholder":"Select content language",
-    "contentLanguageTypes":{
+    "contentLanguagePlaceholder": "Select content language",
+    "contentLanguageTypes": {
       "DECH": "German (Switzerland)",
       "FRCH": "French (Switzerland)"
     },
@@ -77,12 +77,12 @@
     "dateAndTime": "Estimate due date & time",
     "select": "Select",
     "measurementUnits": "Measurement Units",
-    "measurementUnitTypes":{
-      "MetricScale":"Metric (centimeters, meters)",
-      "UsScale":"Imperial (feet, inches)"
+    "measurementUnitTypes": {
+      "MetricScale": "Metric (centimeters, meters)",
+      "UsScale": "Imperial (feet, inches)"
     },
-    "mcaaLaborTranslationKey":"MCAA Labor",
-    "trimbleLaborTranslationKey":"Trimble Labor",
+    "mcaaLaborTranslationKey": "MCAA Labor",
+    "trimbleLaborTranslationKey": "Trimble Labor",
     "createEstimateButton": "Create estimate",
     "nameRequired": "Name is required",
     "saveEstimateButton": "Save estimate",
@@ -763,6 +763,11 @@
       "deleteButton": "Delete",
       "cancelButton": "Cancel",
       "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
+    },
+    "sidebar": {
+      "annotation": "Annotation",
+      "apply":"Apply",
+      "cancel":"Cancel"
     }
   },
   "estimateTakeoff": {
@@ -879,7 +884,8 @@
       "drawing": "Drawing",
       "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated",
       "successDuplicate": "{{itemDescription}} has been duplicated",
-      "failureDuplicate": "{{itemDescription}} has not been duplicated"
+      "failureDuplicate": "{{itemDescription}} has not been duplicated",
+      "assemblyDetailsRetrievalError": "Assembly details were not retrieved successfully. Please try again"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",

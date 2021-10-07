@@ -161,7 +161,7 @@ describe('ManageProjectComponent', () => {
       }
       component.projectForm.setValue(initFormValue);
 
-      component.projectData = null;
+      component.projectData = undefined;
 
       spyOn(component, 'getUsersForView').and.returnValue(<any>[{}]);
 
@@ -509,6 +509,30 @@ describe('ManageProjectComponent', () => {
       expect(component.projectForm.reset).toHaveBeenCalled();
       expect(component.emailInput.reset).toHaveBeenCalled();
       expect(component.selectedProjectUsers).toEqual([]);
+    });
+
+    it('should be called when the popup is hidden', () => {
+      component.projectForm = <any>{reset: function(){}};
+      component.emailInput = <any>{reset(){}};
+      component.selectedProjectUsers = <any>['blah@aol.com'];
+
+      spyOn(component.emailInput,'reset');
+      spyOn(component.close, 'emit');
+      spyOn(component, 'closePopUp');
+      spyOn(component, 'onShown');
+
+      fixture.detectChanges();
+
+      // Act
+      const manageProjectsPopup = fixture.debugElement.nativeElement.querySelector("[id='projectPopup']");
+      manageProjectsPopup.dispatchEvent(new Event('onShown'));
+      manageProjectsPopup.dispatchEvent(new Event('onHidden'));
+      fixture.detectChanges();
+
+      // Assert
+      const manageProjects = fixture.debugElement.query(By.css('#projectPopupContent'));
+      expect(manageProjects).toBeFalsy();
+      expect(component.closePopUp).toHaveBeenCalled();
     });
   });
 

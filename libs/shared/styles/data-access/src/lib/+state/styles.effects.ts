@@ -5,6 +5,7 @@ import { StylesActionTypes } from './styles.actions';
 import { map, catchError, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { StylesService } from '../services/styles.service';
+import { Style } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class StylesEffects {
@@ -16,7 +17,7 @@ export class StylesEffects {
     ofType(StylesActionTypes.loadStyles),
     switchMap(() => {
       return this.stylesService.getStyles().pipe(
-        map((data: any) => {
+        map((data: Style[]) => {
           return StylesActions.loadStylesSuccess({ payload: data });
         }),
         catchError(_ => {

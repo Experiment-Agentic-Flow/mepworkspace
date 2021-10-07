@@ -1,7 +1,6 @@
 import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
-import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -21,7 +20,10 @@ export default class RectangleWorkspaceTool extends WorkspaceTool {
     this.mouseState = 'down';
 
     this.options.groupId = ObjectUtils.generateGuid();
-    this.options.fill = Utilities.convertHexToRGBA(ActiveTool.properties.fill, StyleConstants.STYLE_OPTIONS.fillOpacity);
+    this.options.fill = Utilities.convertHexToRGBA(
+      ActiveTool.properties.fill,
+      StyleConstants.STYLE_OPTIONS.fillOpacity
+    );
 
     this.mouseStartCoord = this.canvas.getPointer(event.e);
 
