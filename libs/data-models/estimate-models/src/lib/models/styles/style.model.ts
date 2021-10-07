@@ -10,4 +10,6 @@ export interface Style {
   highlighterColor: string;
   pointText?: string;
   transparency: number;
+  pointColor: string;
+  fillColor: string;
 }

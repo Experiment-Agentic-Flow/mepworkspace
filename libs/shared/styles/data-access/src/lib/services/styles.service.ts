@@ -7,8 +7,8 @@ import { Style } from "@hcworkspace/data-models/estimate-models";
 })
 export class StylesService {
 
-  getStyles(): Observable<Style> {
-    const stylesData = <Style>JSON.parse(this.getStylesData());
+  getStyles(): Observable<Style[]> {
+    const stylesData = <Style[]>JSON.parse(this.getStylesData());
     return of(stylesData);
   }
 
