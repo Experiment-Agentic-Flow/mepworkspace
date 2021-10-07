@@ -241,6 +241,106 @@ describe('TakeoffDuplicateItemComponent', () => {
 
       expect(component.duplicateItem.children).toEqual(assemblyContents);
     });
+
+    it('should display a localized error message when failed to fetch details', () => {
+      component.duplicateItem = <EstimateLineItem>{
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1',
+        priceTotal: 4,
+        unitPrice: 4,
+        labor: 2,
+        laborTotal: 2,
+        quantity: 5,
+        isAssembly: true,
+      };
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const errorMessage = { message: 'Server error' };
+      estimateItemService.getAssemblyContents = jasmine
+        .createSpy('getAssemblyContents')
+        .and.returnValue(throwError(errorMessage));
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoff.duplicateItem.assemblyDetailsRetrievalError')
+        .and.returnValue('Assembly details retrieval failed');
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+      
+      component.itemChange$.next(component.duplicateItem);
+      fixture.detectChanges();
+
+      expect(toastService.error).toHaveBeenCalledWith('Assembly details retrieval failed');
+    });
+
+    it('should disable duplicate button when failed to fetch details', () => {
+      component.duplicateItem = <EstimateLineItem>{
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1',
+        priceTotal: 4,
+        unitPrice: 4,
+        labor: 2,
+        laborTotal: 2,
+        quantity: 5,
+        isAssembly: true,
+      };
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const errorMessage = { message: 'Server error' };
+      estimateItemService.getAssemblyContents = jasmine
+        .createSpy('getAssemblyContents')
+        .and.returnValue(throwError(errorMessage));
+
+      component.itemChange$.next(component.duplicateItem);
+      fixture.detectChanges();
+
+      expect(component.duplicateDisabled).toEqual(true);
+    });
+
+    it('should disable form when failed to fetch details', () => {
+      component.duplicateItem = <EstimateLineItem>{
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1',
+        priceTotal: 4,
+        unitPrice: 4,
+        labor: 2,
+        laborTotal: 2,
+        quantity: 5,
+        isAssembly: true,
+      };
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const errorMessage = { message: 'Server error' };
+      estimateItemService.getAssemblyContents = jasmine
+        .createSpy('getAssemblyContents')
+        .and.returnValue(throwError(errorMessage));
+      const duplicateAuditTrailForm = fixture.debugElement.query(By.css('#duplicateAuditTrailForm'))
+        .nativeElement as HTMLFormElement;
+
+      component.itemChange$.next(component.duplicateItem);
+      fixture.detectChanges();
+
+      expect(duplicateAuditTrailForm.classList.contains('form-disabled')).toBeTruthy();
+    });
+
+    it('should hide the loader when failed to fetch details', () => {
+      component.duplicateItem = <EstimateLineItem>{
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1',
+        priceTotal: 4,
+        unitPrice: 4,
+        labor: 2,
+        laborTotal: 2,
+        quantity: 5,
+        isAssembly: true,
+      };
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const errorMessage = { message: 'Server error' };
+      estimateItemService.getAssemblyContents = jasmine
+        .createSpy('getAssemblyContents')
+        .and.returnValue(throwError(errorMessage));
+
+      component.itemChange$.next(component.duplicateItem);
+      fixture.detectChanges();
+
+      expect(component.showBusy).toBeFalsy();
+    });
   });
 
   describe('Assembly price labor calulation', () => {
@@ -269,6 +369,36 @@ describe('TakeoffDuplicateItemComponent', () => {
       fixture.detectChanges();
 
       expect(estimateItemService.calculateAssemblyPriceLabor).toHaveBeenCalled();
+    });
+
+    it('should NOT be called if duplicating assembly details fetching failed', () => {
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      component.duplicateItem = <EstimateLineItem>{
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1',
+        priceTotal: 4,
+        unitPrice: 4,
+        labor: 2,
+        laborTotal: 2,
+        quantity: 5,
+        isAssembly: true,
+      };
+      fixture.detectChanges();
+
+      const errorMessage = { message: 'Server error' };
+      estimateItemService.getAssemblyContents = jasmine
+      .createSpy('getAssemblyContents')
+      .and.returnValue(throwError(errorMessage));
+      estimateItemService.calculateAssemblyPriceLabor = jasmine
+        .createSpy('calculateAssemblyPriceLabor')
+        .and.returnValue(of({}));
+      const quantity = fixture.debugElement
+        .query(By.directive(DxNumberBoxComponent))
+        .injector.get(DxNumberBoxComponent);
+      quantity.onValueChanged.emit({ value: 1 });
+      fixture.detectChanges();
+
+      expect(estimateItemService.calculateAssemblyPriceLabor).not.toHaveBeenCalled();
     });
 
     it('should display a localized error message when calculation failed', () => {
@@ -1317,7 +1447,7 @@ describe('TakeoffDuplicateItemComponent', () => {
         quantity: 1,
         drawingId: '1243',
         isAssembly: true,
-        children:[{}]
+        children: [{}],
       } as any;
       const spygetAssemblyContents = spyOn(estimateLineItemService, 'getAssemblyContents').and.returnValue(of([]));
 
@@ -1336,13 +1466,11 @@ describe('TakeoffDuplicateItemComponent', () => {
         quantity: 1,
         drawingId: '1243',
         isAssembly: true,
-        children:[{}]
+        children: [{}],
       } as any;
-
       estimateLineItemService.calculateAssemblyPriceLabor = jasmine
       .createSpy('calculateAssemblyPriceLabor')
       .and.returnValue(of({}));
-
       component.itemChange$.next(component.duplicateItem);
       fixture.detectChanges();
 
@@ -1358,14 +1486,12 @@ describe('TakeoffDuplicateItemComponent', () => {
         quantity: 1,
         drawingId: '1243',
       } as any;
-
       estimateLineItemService.getAssemblyContents = jasmine
       .createSpy('getAssemblyContents')
       .and.returnValue(of([]));
       estimateLineItemService.calculateAssemblyPriceLabor = jasmine
       .createSpy('calculateAssemblyPriceLabor')
       .and.returnValue(of({}));
-
       component.itemChange$.next(component.duplicateItem);
       fixture.detectChanges();
 

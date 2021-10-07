@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import { ActiveKeys } from '../+state/active-keys';
 import ActiveMode from '../+state/active-mode';
@@ -21,6 +21,8 @@ export class ObjectEventsProcessor {
   private notifyToEstimating = false;
   private readonly objectsToRemove = [];
 
+  constructor(private annotationObjectInfo: AnnotationObjectInfo, private workspaceUtil: WorkspaceUtil) {}
+
   onNewObjectAdded(object: any) {
     DataSerializer.saveObject(object, { isNew: true, unCount: false, notify: true, context: null });
     ActiveCanvas.canvas.remove(ActiveCanvas.rectangleAreaText);
@@ -38,14 +40,14 @@ export class ObjectEventsProcessor {
 
     Utilities.clearCanvasTextObjects();
 
-    const objects = [args.target];
+    const objects = ObjectUtils.getObjectsOfObject(args.target);
 
     const modifiedObjects = new Set();
 
     objects.forEach((obj) => this.onObjectModified(obj, modifiedObjects));
 
     if (!args.skipSave && modifiedObjects.size > 0) {
-      const objectsToSave = WorkspaceUtil.updateWorkspaceOnObjects([...modifiedObjects]);
+      const objectsToSave = this.workspaceUtil.updateWorkspaceOnObjects([...modifiedObjects]);
 
       DataSerializer.saveObjects([...objectsToSave], { notify: this.notifyToEstimating });
     }
@@ -290,7 +292,7 @@ export class ObjectEventsProcessor {
     CallbackHandler.invoke({ name: Constants.CALLBACK.selectionClearedCallBack, type: 'notify', data: {} });
   }
 
-  onObjectMoving(e: any) {
+  onObjectsMoving(e: any) {
     if (
       !ActiveCanvas.processEvent.moving ||
       ActiveMode.mode.name === Constants.MODES.pan ||
@@ -304,7 +306,14 @@ export class ObjectEventsProcessor {
 
     Utilities.clearCanvasTextObjects();
 
-    const p = e.target;
+    const objects = ObjectUtils.getObjectsOfObject(e.target);
+    objects.forEach((o) => this.onObjectMoving(o));
+  }
+
+  private onObjectMoving(p: any) {
+    if (!p || !p.canvas) {
+      return;
+    }
 
     if (p.line1 && p.line1.decorations) {
       p.line1.showDecorations(false);
@@ -318,7 +327,7 @@ export class ObjectEventsProcessor {
       p.showDecorations(false);
     }
 
-    const abs = { left: p.left, top: p.top }; //TODO: annotationObjectInfo.getAbsoluteCoords(p);
+    const abs = this.annotationObjectInfo.getAbsoluteCoords(p);
 
     switch (p.type) {
       case 'circle': {
