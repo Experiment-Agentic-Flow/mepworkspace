@@ -104,4 +104,20 @@ describe('ContentBrowserFacade', () => {
       ContentBrowserActions.changeSelectedDiameter({ selected: changedValue })
     );
   });
+
+  it('displayError', () => {
+    const error = null;
+
+    spyOn(store as any, 'dispatch').and.callFake(() => {});
+    facade.displayError(error);
+    expect((store as any).dispatch).toHaveBeenCalledWith(fromSharedState.displayError({ newError: error }));
+  });
+
+  it('displayWarning', () => {
+    const warning: { name: string; type: string } = { name: 'name', type: 'type' };
+
+    spyOn(store as any, 'dispatch').and.callFake(() => {});
+    facade.displayWarning(warning);
+    expect((store as any).dispatch).toHaveBeenCalledWith(fromSharedState.displayWarning({ newWarning: warning }));
+  });
 });
