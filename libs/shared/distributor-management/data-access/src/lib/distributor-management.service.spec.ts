@@ -6,7 +6,7 @@ import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 import { DistributorManagementConfig } from './config/distributor-management.config';
 import { DistributorManagementService } from './distributor-management.service';
-import { Distributor } from './models/distributor';
+import { Distributor } from '@hcworkspace/shared/distributor-management/model';
 
 describe('DistributorManagementService', () => {
   let injector: TestBed;
@@ -106,6 +106,28 @@ describe('DistributorManagementService', () => {
       expect(errors[0].status).toEqual(code);
       expect(errors[0].statusText).toEqual(message);
       httpTestingController.verify();
+    });
+
+    it('should delete distributor', () => {
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+      const httpTestingController = TestBed.inject(HttpTestingController);
+
+      let emit;
+      distributorManagementService.deleteDistributor('1').subscribe(
+        (result) => {
+          emit = result;
+        },
+        () => {}
+      );
+      const resetDbreq = httpTestingController.expectOne(resetDbUri);
+      expect(resetDbreq.request.method).toEqual('POST');
+      const req = httpTestingController.expectOne(`${uri}/1`);
+      req.flush({});
+
+      httpTestingController.verify();
+      expect(emit).toEqual({});
+      expect(req.request.method).toEqual('DELETE');
+      expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
     });
   });
 });

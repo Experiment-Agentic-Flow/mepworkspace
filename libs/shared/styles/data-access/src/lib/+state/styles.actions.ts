@@ -5,6 +5,8 @@ export enum StylesActionTypes {
   loadStyles = '[Styles] Load Styles',
   loadStylesSuccess = '[Styles] Load Styles Success',
   loadStylesError = '[Styles] Load Styles Failure',
+
+  toggleCreateStyleDialog = '[Styles] Toggle Create Style Dialog'
 }
 
 export const loadStyles = createAction(
@@ -18,4 +20,9 @@ export const loadStylesSuccess = createAction(
 
 export const loadStylesError = createAction(
   StylesActionTypes.loadStylesError
+);
+
+export const toggleCreateStyleDialog = createAction(
+  StylesActionTypes.toggleCreateStyleDialog,
+  props<{ payload: boolean }>()
 );
