@@ -645,7 +645,6 @@ describe('EstimateTakeoffEffects', () => {
         children: [
           {
             id: estimateLineItem.children[0].id,
-
             workBreakdown4: workBreakdown4.nodeName,
             wbsMetadata: {
               workBreakdown4: {

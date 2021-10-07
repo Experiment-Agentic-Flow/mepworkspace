@@ -167,7 +167,10 @@ export class WbsExtendedSelectionComponent implements OnInit {
       this.selectedNodesKeys = this.selectedNodesExtended.map((element) => element.id);
       this.isDropDownOpened = false;
 
-      this.setWbsFormControls(selectedWbsNode);
+      //wbs form controls are set only in sliders, when isSimpleMode is false
+      if (!this.isSimpleMode) {
+        this.setWbsFormControls(selectedWbsNode);
+      }
     }
   };
 

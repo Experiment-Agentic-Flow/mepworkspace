@@ -447,7 +447,7 @@ describe('TakeoffAddItemComponent', () => {
       expect(spyOnBuildLineItem).toHaveBeenCalledWith(component.estimateLineItem, expectedWbsNodeList);
     });
 
-    it('should call buildLineItem with an emtpy wbs node list when isFeatureProWbsEnabled is true and workBreakdowns group has no values', () => {
+    it('should call buildLineItem with an empty wbs node list when isFeatureProWbsEnabled is true and workBreakdowns group has no values', () => {
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'isFeatureProWbsEnabled$').and.returnValue(of(true));
 
