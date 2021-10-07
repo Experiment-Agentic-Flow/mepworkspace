@@ -7,12 +7,13 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { DialogService } from '@ngneat/dialog';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-management/data-access';
+import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 import { AddDistributorComponent } from './add-distributor.component';
 import { AddDistributorGridConfig } from './configuration/add-distributor-grid.config';
-import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-management/data-access';
-import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { BeginYourSearchComponent } from '../begin-your-search/begin-your-search.component';
+import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
@@ -23,6 +24,10 @@ describe('AddDistributorComponent', () => {
   let component: AddDistributorComponent;
   let fixture: ComponentFixture<AddDistributorComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
+
+  const dialogServiceStub = <any>{
+    open() {},
+  };
 
   beforeEach(
     waitForAsync(() => {
@@ -54,7 +59,7 @@ describe('AddDistributorComponent', () => {
           { provide: FormBuilder, useFactory: () => formBuilder },
           { provide: AddDistributorGridConfig, useFactory: () => gridConfigStub },
           { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
-          { provide: DialogService, useFactory: () => MockService(DialogService) },
+          { provide: DialogService, useFactory: () => dialogServiceStub },
         ],
       }).compileComponents();
     })
@@ -96,9 +101,10 @@ describe('AddDistributorComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
+      const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
       component.gridOptions.toolbarOptions.items[0].itemClicked(null);
 
-      expect(true).toBeTruthy;  //!MW! : In progress
+      expect(dialogSpy).toHaveBeenCalledWith(RequestConnectionDialogComponent);
     });
   });
 });
