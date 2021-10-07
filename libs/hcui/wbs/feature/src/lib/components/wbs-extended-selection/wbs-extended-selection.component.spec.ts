@@ -458,7 +458,7 @@ describe('WbsExtendedSelectionComponent', () => {
       expect(component.isDropDownOpened).toEqual(false);
     });
 
-    it(`should set wbs control name with tree name and value with the selected node on formGroup when the wbs control is not defined`, () => {
+    it('should add wbs control name with tree name and value with the selected node on formGroup when the wbs control is not defined and isSimpleMode is false', () => {
       const treeId1 = '123';
       const treeId2 = '1234';
       const colorTree1 = 'blue';
@@ -501,6 +501,7 @@ describe('WbsExtendedSelectionComponent', () => {
 
       fixture.detectChanges();
 
+      component.isSimpleMode = false;
       component.form = new FormBuilder().group({
         workBreakdowns: new FormBuilder().group({}),
       });
@@ -520,7 +521,7 @@ describe('WbsExtendedSelectionComponent', () => {
       expect(component.form.controls['workBreakdowns'].value).toEqual(expectedControls);
     });
 
-    it(`should set wbs control value with the selected node on formGroup when the wbs control is defined`, () => {
+    it('should set wbs control value with the selected node on formGroup when the wbs control is defined and isSimpleMode is false', () => {
       const treeId1 = '123';
       const treeId2 = '1234';
       const colorTree1 = 'blue';
@@ -563,6 +564,7 @@ describe('WbsExtendedSelectionComponent', () => {
 
       fixture.detectChanges();
 
+      component.isSimpleMode = false;
       component.form = new FormBuilder().group({
         workBreakdowns: new FormBuilder().group({
           WorkBreakdown3: <any>{},
@@ -582,6 +584,59 @@ describe('WbsExtendedSelectionComponent', () => {
       };
 
       expect(component.form.controls['workBreakdowns'].value).toEqual(expectedControls);
+    });
+
+    it('should not set wbs control when isSimpleMode is true', () => {
+      const treeId1 = '123';
+      const treeId2 = '1234';
+      const colorTree1 = 'blue';
+      const nameTree1 = 'WorkBreakdown3';
+      const wbsTrees: WorkBreakdownTree[] = [
+        { id: treeId1, name: nameTree1, color: colorTree1 },
+        { id: treeId2, name: 'Tree2', color: 'red' },
+      ];
+      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+
+      const forestId = 'forest1';
+      const wbsNodes: WbsNode[] = [
+        {
+          id: '1',
+          nodeName: 'node1',
+          treeId: treeId1,
+          forestId: forestId,
+        },
+        {
+          id: '2',
+          nodeName: 'node2',
+          treeId: treeId2,
+          forestId: forestId,
+        },
+      ];
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of(wbsNodes));
+
+      const selectedWbsNode: WbsNodeExtended = {
+        id: wbsNodes[0].id,
+        nodeName: wbsNodes[0].nodeName,
+        treeId: treeId1,
+        forestId: forestId,
+        treeName: nameTree1,
+        color: colorTree1,
+        isSelected: false,
+      };
+      const event = <any>{ data: { ...selectedWbsNode }, rowType: 'data' };
+
+      fixture.detectChanges();
+
+      component.isSimpleMode = true;
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onRowClick = (event) => component.onRowClick(event);
+
+      mepGrid.gridOptions.onRowClick(event);
+
+      expect(component.form).toEqual(null);
     });
   });
 

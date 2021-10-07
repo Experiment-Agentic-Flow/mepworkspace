@@ -145,6 +145,7 @@ export class EstimateTakeoffEffects {
     )
   );
 
+  //Set the wbs information and wbs metadata to the estimate line item and the assemblies items
   private buildWbsMetadataForItems(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
     estimateLineItem.wbsMetadata = {};
     nodes.forEach((node) => {
