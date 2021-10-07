@@ -24,6 +24,7 @@ import { DistributorManagementConfig } from './config/distributor-management.con
     HttpClientInMemoryWebApiModule.forFeature(MockDataService, {
       passThruUnknownUrl: true,
       delay: 0,
+      delete404: true,
     }),
   ],
   providers: [

@@ -1,16 +1,20 @@
 import { Canvas } from 'fabric/fabric-impl';
+import { MockService } from 'ng-mocks';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
+import WorkspaceUtil from '../core/utilities.workspace';
 import DimensionLineTool from './dimension-line';
 
 describe('DimensionLineTool', () => {
   let subject: DimensionLineTool;
+  let workspaceUtil: WorkspaceUtil;
   let canvas: Canvas;
   let spyResults;
+
   beforeEach(() => {
     spyResults = {
       canvas: {
@@ -29,6 +33,10 @@ describe('DimensionLineTool', () => {
           set: function () {
             return this;
           },
+          x1: 1,
+          x2: 2,
+          y1: 3,
+          y2: 4,
           setCoords: () => undefined,
         },
       },
@@ -44,11 +52,11 @@ describe('DimensionLineTool', () => {
       requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
     } as any;
 
+    workspaceUtil = MockService(WorkspaceUtil);
+
     spyOnAllFunctions(CallbackHandler);
 
-    spyOn(PolarUtils, 'getPointerOrPolarCoords').and.callFake(
-      () => spyResults.PolarUtils.getPointerOrPolarCoords
-    );
+    spyOn(PolarUtils, 'getPointerOrPolarCoords').and.callFake(() => spyResults.PolarUtils.getPointerOrPolarCoords);
 
     spyOn(Calculate, 'lineAngle');
 
@@ -57,10 +65,10 @@ describe('DimensionLineTool', () => {
     );
     spyOn(ObjectFactory, 'buildLine').and.callFake(() => Object.assign({}, spyResults.ObjectFactory.buildLine));
 
-    spyOn(Utilities, 'getDetailScale').and.callFake(() => ({} as any));
     spyOn(Utilities, 'resetActiveTool');
+    spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
 
-    subject = new DimensionLineTool();
+    subject = new DimensionLineTool(workspaceUtil);
     subject.initialize(canvas);
   });
 
@@ -80,7 +88,7 @@ describe('DimensionLineTool', () => {
     describe('if run started', () => {
       it('should set line x2 and y2 at pointer/polar coords', () => {
         subject.onMouseUp({ e: new MouseEvent('test') });
-        const line = (canvas.add as jasmine.Spy).calls.first().args[0];
+        const line = (canvas.add as jasmine.Spy).calls.all()[1].args[0];
         spyOn(line, 'set');
 
         subject.onMouseMove({ e: new MouseEvent('test') });
@@ -115,15 +123,15 @@ describe('DimensionLineTool', () => {
         subject.onMouseMove({ e: new MouseEvent('test') });
 
         const canvasAddCalls = (canvas.add as jasmine.Spy).calls.all();
-        const line = canvasAddCalls[0].args[0];
-        const startVertex = canvasAddCalls[1].args[0];
+        const line = canvasAddCalls[1].args[0];
+        const startVertex = canvasAddCalls[0].args[0];
         const endVertex = canvasAddCalls[2].args[0];
 
         subject.cancelRun(isExternal);
 
         const canvasRemoveCalls = (canvas.remove as jasmine.Spy).calls.all();
-        expect(canvasRemoveCalls[0].args[0]).toBe(line);
-        expect(canvasRemoveCalls[1].args[0]).toBe(startVertex);
+        expect(canvasRemoveCalls[1].args[0]).toBe(line);
+        expect(canvasRemoveCalls[0].args[0]).toBe(startVertex);
         expect(canvasRemoveCalls[2].args[0]).toBe(endVertex);
 
         expect(Utilities.resetActiveTool).toHaveBeenCalled();

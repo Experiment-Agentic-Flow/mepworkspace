@@ -56,8 +56,8 @@
     "laborUnits": "Unités de main d'œuvre",
     "contentLanguage": "Langue du contenu",
     "contentLanguageRequired": "La langue du catalogue est requise",
-    "contentLanguagePlaceholder":"Sélectionner la langue du contenu",
-    "contentLanguageTypes":{
+    "contentLanguagePlaceholder": "Sélectionner la langue du contenu",
+    "contentLanguageTypes": {
       "DECH": "Allemand (Suisse)",
       "FRCH": "Français (Suisse)"
     },
@@ -77,12 +77,12 @@
     "dateAndTime": "Date limite pour la remise des offres",
     "select": "Sélectionner",
     "measurementUnits": "Unités de mesure",
-    "measurementUnitTypes":{
+    "measurementUnitTypes": {
       "MetricScale": "Métrique (centimètres, mètres)",
       "UsScale": "Impériale (pieds, pouces)"
     },
-    "mcaaLaborTranslationKey":"Main d'oeuvre MCAA",
-    "trimbleLaborTranslationKey":"Main d'oeuvre Trimble",
+    "mcaaLaborTranslationKey": "Main d'oeuvre MCAA",
+    "trimbleLaborTranslationKey": "Main d'oeuvre Trimble",
     "createEstimateButton": "Créer une offre",
     "nameRequired": "Le nom est requis",
     "saveEstimateButton": "Enregistrer l'offre",
@@ -763,6 +763,11 @@
       "deleteButton": "Supprimer",
       "cancelButton": "Annuler",
       "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
+    },
+    "sidebar": {
+      "annotation": "Annotation",
+      "apply": "Appliquer",
+      "cancel": "Annuler"
     }
   },
   "estimateTakeoff": {
@@ -879,7 +884,8 @@
       "drawing": "Dessin",
       "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées",
       "successDuplicate": "{{itemDescription}} a été dupliquée",
-      "failureDuplicate": "{{itemDescription}} n'a pas été dupliquée"
+      "failureDuplicate": "{{itemDescription}} n'a pas été dupliquée",
+      "assemblyDetailsRetrievalError": "Les détails de l'assemblage n'ont pas été récupérés avec succès. Veuillez réessayer"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
@@ -962,7 +968,7 @@
       "fitToWindow": "Adapter à la fenêtre",
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite",
-      "autoCount":"[Auto Count]"
+      "autoCount": "[Auto Count]"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
