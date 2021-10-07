@@ -16,9 +16,9 @@ import { combineLatest } from 'rxjs';
   providers: [WbsSelectionGridColumnDefinition],
 })
 export class WbsExtendedSelectionComponent implements OnInit {
-  @Input() items: WbsNodeExtended[]; //used to provide display a specific list of items
+  @Input() items: WbsNode[]; //used to display a specific list of items
   @Input() isSimpleMode = false;
-  @Input() selectedItem: WbsNode;
+  @Input() selectedItems: WbsNode[];
 
   @Output() manageWbsOptionClicked = new EventEmitter();
   @Output() itemSelected = new EventEmitter();  
@@ -87,6 +87,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
         this.activeWbsNodesExtended = this.items
           ? this.mapExtendedNodes(wbsTreeList, this.items)
           : this.mapExtendedNodes(wbsTreeList, customerWbsNodes);
+        this.setSelectedNodes(this.activeWbsNodesExtended);
       });
 
     this.dataSource = new DataSource({
@@ -111,8 +112,10 @@ export class WbsExtendedSelectionComponent implements OnInit {
         isSelected: false,
       };
 
-      //mark selected tag in simpleMode
-      nodeExtended.isSelected = this.isSimpleMode && this.selectedItem?.id === node.id ? true : false;
+      //mark selected tag
+      this.selectedItems?.some((selectedItem) =>
+        selectedItem.id === node.id ? (nodeExtended.isSelected = true) : (nodeExtended.isSelected = false)
+      );
 
       return nodeExtended;
     });
@@ -160,16 +163,30 @@ export class WbsExtendedSelectionComponent implements OnInit {
       selectedWbsNode.isSelected = true;
       this.selectedNodesExtended.push(selectedWbsNode);
 
-      this.selectedNodesExtended = this.selectedNodesExtended.sort((a, b) => a.treeName.localeCompare(b.treeName));
+      this.selectedNodesExtended = this.sortSelectedNodesExtended();
 
-      this.selectedNodesKeys = this.selectedNodesExtended.map((element) => element.id);
+      this.selectedNodesKeys = this.getSelectedNodeKeys();
       this.isDropDownOpened = false;
     }
   };
+
+  private setSelectedNodes(nodesExtended: WbsNodeExtended[]) {
+    this.selectedNodesExtended = nodesExtended.filter((node) => node.isSelected === true);
+    this.selectedNodesExtended = this.sortSelectedNodesExtended();
+    this.selectedNodesKeys = this.getSelectedNodeKeys();
+  }
 
   onValueChanged($event: any) {
     if (this.isSimpleMode) {
       this.itemSelected.emit($event);
     }
+  }
+
+  getSelectedNodeKeys() {
+    return this.selectedNodesExtended.map((element) => element.id);
+  }
+
+  sortSelectedNodesExtended() {
+    return this.selectedNodesExtended.sort((a, b) => a.treeName.localeCompare(b.treeName));
   }
 }
