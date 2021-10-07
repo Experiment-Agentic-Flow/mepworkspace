@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { LinePatternType, Style } from '@hcworkspace/data-models/estimate-models';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { NewStyleComponent } from './new-style.component';
 
@@ -9,13 +10,18 @@ describe('NewStyleComponent', () => {
   let fixture: ComponentFixture<NewStyleComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
 
+  const stylesFacadeStub = {
+    createStyle: () => {}
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [NewStyleComponent],
       providers: [FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: TranslocoService },]
+        { provide: TranslocoService },
+        { provide: StylesFacade, useFactory: () => stylesFacadeStub },]
     })
       .compileComponents();
   });
@@ -85,12 +91,13 @@ describe('NewStyleComponent', () => {
 
       component.createStyleForm.patchValue(style);
       spyOnProperty(component.createStyleForm, 'invalid').and.returnValue(false);
-      const emitSpy = spyOn(component.createStyleSaved, 'emit').and.callThrough();
+      const stylesFacade = TestBed.inject(StylesFacade);
+      const expectedSpy = spyOn(stylesFacade, 'createStyle');
 
       fixture.detectChanges();
       component.onCreateStyle();
       expect(component.createStyleForm.invalid).toEqual(false);
-      expect(emitSpy).toHaveBeenCalled();
+      expect(expectedSpy).toHaveBeenCalled();
     });
   });
 });

@@ -89,7 +89,7 @@ describe('StylesEffects', () => {
       expect(effects.createStyle$).toBeObservable(
         hot('a', {
           a: StylesActions.createStyleSuccess({
-            payload: mockCreatedStyle,
+            style: mockCreatedStyle,
           }),
         })
       );

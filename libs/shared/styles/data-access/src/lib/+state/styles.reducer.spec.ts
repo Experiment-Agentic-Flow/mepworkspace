@@ -79,7 +79,7 @@ describe('styles Reducer', () => {
   describe('createStyle', () => {
     it('should set isStyleSaving to true', () => {
       const mockPayload: Style = <any>{ id: 132557, name: 'test 1' };
-      const action = stylesActions.createStyle({ payload: mockPayload });
+      const action = stylesActions.createStyle({ style: mockPayload });
       const result: StylesState = reducer(initialState, action);
 
       expect(result).toBeDefined();
@@ -88,13 +88,12 @@ describe('styles Reducer', () => {
   });
 
   describe('createStyleSuccess', () => {
-    it('should set styles payload and createSuccess to true', () => {
+    it('should set styles payload and isStyleSaving to true', () => {
       const mockPayload: Style = <any>{ id: 132557, name: '1/39 = 1' };
-      const action = stylesActions.createStyleSuccess({ payload: mockPayload });
+      const action = stylesActions.createStyleSuccess({ style: mockPayload });
       const result: StylesState = reducer(initialState, action);
 
       expect(result).toBeDefined();
-      expect(result.createSuccess).toBeTruthy();
       expect(result.styles).toEqual([mockPayload]);
       expect(result.popupVisible).toBeFalsy();
       expect(result.isStyleSaving).toBeFalsy();
@@ -102,14 +101,12 @@ describe('styles Reducer', () => {
   });
 
   describe('createStylesError', () => {
-    it('should set createSuccess to false', () => {
+    it('should set isStyleSaving to false', () => {
       const action = stylesActions.createStyleError();
       const result: StylesState = reducer(initialState, action);
 
       expect(result).toBeDefined();
-      expect(result.createSuccess).toBeFalsy();
       expect(result.styles).toEqual([]);
-      expect(result.popupVisible).toBeFalsy();
       expect(result.isStyleSaving).toBeFalsy();
     });
   });

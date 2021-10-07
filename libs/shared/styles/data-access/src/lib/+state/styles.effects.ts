@@ -30,10 +30,10 @@ export class StylesEffects {
 
   createStyle$ = createEffect(() => this.actions$.pipe(
     ofType(StylesActionTypes.createStyle),
-    switchMap((style: Style) => {
+    switchMap((style) => {
       return this.stylesService.createStyle(style).pipe(
-        map((data: Style) => {
-          return StylesActions.createStyleSuccess({ payload: data });
+        map((style: Style) => {
+          return StylesActions.createStyleSuccess({ style });
         }),
         catchError(() => {
           return of(StylesActions.createStyleError())

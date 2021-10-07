@@ -51,16 +51,6 @@ describe('Styles Selectors', () => {
       const result = stylesQuery.getStyles(storeState);
       expect(result).toEqual(mockStyles);
     });
-
-    it('createdStyle() should return true when style created successfully', () => {
-      storeState = {
-        styles: {
-          createSuccess: true,
-        },
-      };
-      const result = stylesQuery.createdStyle(storeState);
-      expect(result).toEqual(true);
-    });
   });
 
   it('isStyleSaving() should return true when saving', () => {
