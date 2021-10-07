@@ -10,7 +10,6 @@ export class CanvasToolbarHelper {
     public async SelectNewDrawingSetScale(drawingName, drawingScale) {
         await this.NewGraphicalTakeoffPage.ClickDrawingDropdownArrow();
         await this.NewGraphicalTakeoffPage.ClickItemToSelectInDrawingDropdown(drawingName);
-        await this.NewGraphicalTakeoffPage.ClickScaleDropdown();
         await this.NewGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(drawingScale);
     };
 
