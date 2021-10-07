@@ -35,7 +35,9 @@ export class StylesEffects {
         map((data: Style) => {
           return StylesActions.createStyleSuccess({ payload: data });
         }),
-        catchError(_ => of(StylesActions.createStyleError()))
+        catchError(() => {
+          return of(StylesActions.createStyleError())
+        })
       )
     })
   ));

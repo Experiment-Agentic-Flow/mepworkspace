@@ -14,7 +14,8 @@ describe('StylesEffects', () => {
   let effects: StylesEffects;
 
   const stylesService: StylesService = <any>{
-    getStyles() { }
+    getStyles() {},
+    createStyle(style) {},
   };
 
   beforeEach(() => {
@@ -37,18 +38,33 @@ describe('StylesEffects', () => {
   describe('loadStyles$', () => {
     it('should call getStyless dispatch the action loadStylesSuccess()', () => {
       const stylesService = TestBed.inject(StylesService);
-      const mockStyles = { data: <any>[{ "id": 132556, "name": "CUSTOM RANK", "pointStyle": "", "strokeWidth": 25, "highlighterWidth": 8, "linePattern": "Solid", "pointSize": 15, "lineColor": "", "highlighterColor": "" }] };
-      const getStylesSpy = spyOn(stylesService, 'getStyles').and
-        .returnValues(<any>of(mockStyles.data));
+      const mockStyles = {
+        data: <any>[
+          {
+            id: 132556,
+            name: 'CUSTOM RANK',
+            pointStyle: '',
+            strokeWidth: 25,
+            highlighterWidth: 8,
+            linePattern: 'Solid',
+            pointSize: 15,
+            lineColor: '',
+            highlighterColor: '',
+          },
+        ],
+      };
+      const getStylesSpy = spyOn(stylesService, 'getStyles').and.returnValues(<any>of(mockStyles.data));
 
       actions$ = hot('a', { a: StylesActions.loadStyles() });
 
-      effects = TestBed.inject(StylesEffects);   
-      expect(effects.loadStyles$).toBeObservable(hot('a', {
-        a: StylesActions.loadStylesSuccess({
-          payload: mockStyles.data
+      effects = TestBed.inject(StylesEffects);
+      expect(effects.loadStyles$).toBeObservable(
+        hot('a', {
+          a: StylesActions.loadStylesSuccess({
+            payload: mockStyles.data,
+          }),
         })
-      }));
+      );
       expect(getStylesSpy).toHaveBeenCalled();
     });
 
@@ -61,4 +77,33 @@ describe('StylesEffects', () => {
     });
   });
 
+  describe('createStyle$', () => {
+    it('should call createStyle() and dispatch the action createStyleSuccess', () => {
+      const stylesService = TestBed.inject(StylesService);
+      const mockStyle = <any>{ name: 'test' };
+      const mockCreatedStyle = <any>{ name: 'test' };
+      actions$ = hot('a', { a: StylesActions.createStyle(mockStyle) });
+      const serviceSpy = spyOn(stylesService, 'createStyle').and.returnValue(<any>of(mockCreatedStyle));
+      effects = TestBed.inject(StylesEffects);
+
+      expect(effects.createStyle$).toBeObservable(
+        hot('a', {
+          a: StylesActions.createStyleSuccess({
+            payload: mockCreatedStyle,
+          }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch createStyleError when service returns a failure or invalid', () => {
+      const stylesService = TestBed.inject(StylesService);
+      const mockStyle = <any>{ name: 'test' };
+      actions$ = hot('a', { a: StylesActions.createStyle(mockStyle) });
+
+      spyOn(stylesService, 'createStyle').and.returnValue(<any>throwError(''));
+      effects = TestBed.inject(StylesEffects);
+      expect(effects.createStyle$).toBeObservable(hot('a', { a: StylesActions.createStyleError() }));
+    });
+  });
 });

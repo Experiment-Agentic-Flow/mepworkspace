@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
-import { Style } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType, Style } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { NewStyleComponent } from './new-style.component';
 
@@ -53,7 +53,7 @@ describe('NewStyleComponent', () => {
         pointStyle: 1,
         strokeWidth: 2,
         highlighterWidth: 20,
-        linePattern: 'solid',
+        linePattern: LinePatternType.Solid,
         pointSize: 3,
         pointText: 'test',
         transparency: 0,
@@ -65,13 +65,13 @@ describe('NewStyleComponent', () => {
 
       component.createStyleForm.patchValue(style);
       fixture.detectChanges();
-      
+
       component.onCreateStyle();
       expect(component.submitted).toBeTruthy();
       expect(component.createStyleForm.invalid).toEqual(true);
     });
 
-    it('should submitted true if form is valid on onCreateStyle', () => {
+    it('should emit createStyleSaved and submitted true if form is valid on onCreateStyle', () => {
       const style: Style = <any>{
         name: 'test',
         pointStyle: 1,
@@ -85,10 +85,12 @@ describe('NewStyleComponent', () => {
 
       component.createStyleForm.patchValue(style);
       spyOnProperty(component.createStyleForm, 'invalid').and.returnValue(false);
+      const emitSpy = spyOn(component.createStyleSaved, 'emit').and.callThrough();
 
       fixture.detectChanges();
       component.onCreateStyle();
       expect(component.createStyleForm.invalid).toEqual(false);
+      expect(emitSpy).toHaveBeenCalled();
     });
   });
 });

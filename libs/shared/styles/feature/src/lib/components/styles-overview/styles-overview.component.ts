@@ -29,7 +29,7 @@ export class StylesOverviewComponent implements OnInit {
 
   ngOnInit(): void {
     this.isStylesLoaded$ = this.stylesFacade.isStylesLoaded$;
-    this.isStyleSaving$ = this.stylesFacade.isSavingStyle$;
+    this.isStyleSaving$ = this.stylesFacade.isStyleSaving$;
     this.isPopupVisible$ = this.stylesFacade.isPopupVisible$;
     this.stylesFacade.loadStyles();
     this.stylesFacade.styles$.pipe(takeWhile(() => this.alive)).subscribe(allStyles => {
