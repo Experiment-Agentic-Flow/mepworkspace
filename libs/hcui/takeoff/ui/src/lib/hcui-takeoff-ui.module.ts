@@ -15,6 +15,7 @@ import { AssemblyQuantityCellTemplateComponent } from './components/assembly-det
 import { DxDataGridModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffAuditTrailAttachmentsComponent } from './components/takeoff-audit-trail-attachments/takeoff-audit-trail-attachments.component';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 @NgModule({
   imports: [
@@ -28,7 +29,8 @@ import { TakeoffAuditTrailAttachmentsComponent } from './components/takeoff-audi
     ReactiveFormsModule,
     DxDataGridModule,
     SharedUserInterfaceMepGridModule,
-    HcuiWbsFeatureModule
+    HcuiWbsFeatureModule,
+    SharedUserInterfaceMepSliderPanelModule
   ],
   declarations: [
     AssemblyDetailsComponent,

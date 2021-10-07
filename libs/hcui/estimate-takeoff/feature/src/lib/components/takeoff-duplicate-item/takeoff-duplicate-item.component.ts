@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
@@ -7,7 +7,7 @@ import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
-import { Observable, of, ReplaySubject, Subject } from 'rxjs';
+import { Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { catchError, distinctUntilChanged, map, switchMap, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -16,7 +16,7 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './takeoff-duplicate-item.component.html',
   styleUrls: ['./takeoff-duplicate-item.component.scss'],
 })
-export class TakeoffDuplicateItemComponent implements OnInit {
+export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestroy {
   @Input() isOpen = false;
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Input() duplicateItem: EstimateLineItem;
@@ -36,6 +36,7 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   itemChange$ = new ReplaySubject<EstimateLineItem>(1);
   itemBasicDetails$: Observable<TakeoffItemBasicDetail>;
   unsubscribe$ = new Subject();
+  isFormDisabled = false;
   isFeatureProWbsEnabled$: Observable<boolean>;
   selectedItems: WbsNode[];
 
@@ -44,7 +45,7 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   }
 
   get duplicateDisabled() {
-    return this.duplicateAuditTrailForm.invalid || this.quantity.value === null;
+    return this.duplicateAuditTrailForm.invalid || this.isFormDisabled || this.quantity.value === null;
   }
 
   constructor(
@@ -74,10 +75,17 @@ export class TakeoffDuplicateItemComponent implements OnInit {
         tap(() => (this.showBusy = false)),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((priceLabor) => {
-        this.priceLabor = priceLabor;
-        this.cd.markForCheck();
-      });
+      .subscribe(
+        (priceLabor) => {
+          this.priceLabor = priceLabor;
+          this.cd.markForCheck();
+        },
+        (err) => {
+          this.isFormDisabled = true;
+          this.showBusy = false;
+          this.cd.markForCheck();
+        }
+      );
 
     this.itemBasicDetails$ = this.itemChange$.pipe(
       distinctUntilChanged(),
@@ -120,6 +128,12 @@ export class TakeoffDuplicateItemComponent implements OnInit {
       map((components) => {
         assembly.children = components;
         return assembly;
+      }),
+      catchError((error) => {
+        this.toastService.error(
+          this.translocoService.translate('estimateTakeoff.duplicateItem.assemblyDetailsRetrievalError')
+        );
+        return throwError(error);
       })
     );
   }

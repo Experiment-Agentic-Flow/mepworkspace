@@ -9,10 +9,10 @@ import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
-import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import { AnnotationTool } from './tool.annotation';
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import WorkspaceUtil from '../core/utilities.workspace';
 
 /** DimensionLine Tool
  *  Tool that measures between 2 points
@@ -27,6 +27,10 @@ export default class DimensionLineTool extends AnnotationTool {
   private endVertex = null;
   private startVertex = null;
   private readonly objectsToSave = [];
+
+  constructor(private workspaceUtil: WorkspaceUtil) {
+    super();
+  }
 
   onMouseUp(event) {
     if (event.e.button !== 0) {
@@ -61,18 +65,17 @@ export default class DimensionLineTool extends AnnotationTool {
     const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: this.line, mirrorObj: this.startVertex }];
 
     Connection.connect(this.startVertex, connectionStart);
-
     Connection.connect(this.endVertex, connectionEnd);
 
-    this.canvas.add(this.line);
     this.canvas.add(this.startVertex);
+    this.canvas.add(this.line);
     this.canvas.add(this.endVertex);
 
-    this.objectsToSave.push(this.line);
     this.objectsToSave.push(this.startVertex);
+    this.objectsToSave.push(this.line);
     this.objectsToSave.push(this.endVertex);
 
-    const detailScale = Utilities.getDetailScale(this.startVertex);
+    const detailScale = this.workspaceUtil.getDetailScale(this.startVertex);
     [this.options, this.line, this.startVertex, this.endVertex, ...this.objectsToSave].forEach((o) => {
       o.detailScaleMultiplier = detailScale.detailScaleMultiplier;
       o.workspaceId = detailScale.workspaceId;

@@ -62,7 +62,7 @@ describe('ObjectEventsHandler', () => {
 
       callback(fabricEvent);
 
-      expect(processor.onObjectMoving).toHaveBeenCalledWith(fabricEvent);
+      expect(processor.onObjectsMoving).toHaveBeenCalledWith(fabricEvent);
     });
 
     it('should bind on object modified', () => {
