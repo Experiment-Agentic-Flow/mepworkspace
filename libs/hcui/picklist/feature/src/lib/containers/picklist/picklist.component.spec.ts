@@ -20,8 +20,6 @@ import {
 } from '@hcworkspace/application-settings';
 import { PicklistsFacade, SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
-import { StateService } from '@hcworkspace/hcui/picklist/data-access';
-import { EMPTY } from 'rxjs';
 
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
@@ -86,11 +84,6 @@ const appSettingsConfig: ApplicationSettingsConfig = <any>{
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' }
 };
 
-const picklistStateServiceStub = <any>{
-  isUkLicenseFlag$: EMPTY,
-  isCHLicenseFlag$: EMPTY,
-  featureNewApplicationNavigation$: EMPTY
-};
 
 describe('PicklistComponent', () => {
   let router: Router;
@@ -138,8 +131,7 @@ describe('PicklistComponent', () => {
               industry: DiscriminatorIndustry.Mechanical
             })
           }
-        },
-        { provide: StateService, useFactory: () => picklistStateServiceStub }
+        }
       ],
       declarations: [
         PicklistComponent,
