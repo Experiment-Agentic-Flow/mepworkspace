@@ -342,6 +342,7 @@ describe('ManageProjectComponent', () => {
           endDate: "12/02/2021",
           startDate: "1/02/2021",
           licenseId: "LIC_123456",
+          currentUserRole: ""
         };
         const mockUsersToAdd = <any>[{email:"test@com", role: "ADMIN" }];
         component.isNewProject = true;
@@ -376,13 +377,22 @@ describe('ManageProjectComponent', () => {
 
     describe('isNewProject is false', () => {
       it('should get the data from the project form then call editProject', () => {
+        component.projectData = {
+          id: 'testId',
+          name: 'testName',
+          description: 'testDescription',
+          startDate: 'testStartDate',
+          endDate: 'testEndDate',
+          currentUserRole: "TEST_ADMIN"
+        } as ProjectModel;
+        
         const mockProject = {
-          id: "id",
-          name: "new project",
-          description: "test description",
-          endDate: "12/02/2021",
-          startDate: "1/02/2021",
-          licenseId: null,
+          id: 'testId',
+          name: 'testName',
+          description: 'testDescription',
+          startDate: 'testStartDate',
+          endDate: 'testEndDate',
+          licenseId: null
         };
         const mockUsersToAdd = <any>[{email:"test@com", role: "ADMIN" }];
         const mockUsersToRemove = <any>[{email:"test2@com", role: "ADMIN" }];
@@ -400,7 +410,8 @@ describe('ManageProjectComponent', () => {
         const expectedSaveConfig: SaveProjectConfig = {
           project: mockProject,
           usersToAdd: mockUsersToAdd,
-          usersToRemove: mockUsersToRemove
+          usersToRemove: mockUsersToRemove,
+          currentUserRole: "TEST_ADMIN"
         };
 
         component.projectForm = <any>{
@@ -557,7 +568,40 @@ describe('ManageProjectComponent', () => {
         description: "Test Description",
         endDate: "12/02/2021",
         startDate: "1/02/2021",
-        licenseId: "LIC_1234",
+        licenseId: "LIC_1234"
+      });
+    });
+
+    it('should set the currentUserRole to the value in the ProjectData', () => {
+      component.projectData = {
+        id: 'testId',
+        name: 'testName',
+        description: 'testDescription',
+        startDate: 'testStartDate',
+        endDate: 'testEndDate',
+        currentUserRole: "TEST_ADMIN"
+      } as ProjectModel;
+
+      component.projectForm = <any>{
+        reset(){},
+        value: {
+          id: "123456",
+          projectName: "Test Project",
+          projectDescription: "Test Description",
+          endDate: "12/02/2021",
+          startDate: "1/02/2021",
+        }
+      }
+
+      const project = component.getProject("LIC_1234")
+
+      expect(project).toEqual({
+        id: "123456",
+        name: "Test Project",
+        description: "Test Description",
+        endDate: "12/02/2021",
+        startDate: "1/02/2021",
+        licenseId: "LIC_1234"
       });
     });
 
@@ -584,7 +628,7 @@ describe('ManageProjectComponent', () => {
         description: "Test Description",
         endDate: endDate,
         startDate: undefined,
-        licenseId: "LIC_1234",
+        licenseId: "LIC_1234"
       });
     });
   });
