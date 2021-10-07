@@ -3,6 +3,7 @@
     "default": {
       "distributors": [
         {
+          "id": "234235",
           "distributorId": "234235",
           "distributorName": "AMP",
           "distributorAddress": "206 Tanglewood Rd., Jamestown, NY 14701",
@@ -24,6 +25,7 @@
           ]
         },
         {
+          "id": "23798",
           "distributorId": "23798",
           "distributorName": "Associated of Los Angeles",
           "distributorAddress": "68 Edgefield St., Danville, VA 24540",
@@ -45,6 +47,7 @@
           ]
         },
         {
+          "id": "345345",
           "distributorId": "345345",
           "distributorName": "Average Market Price - Canada",
           "distributorAddress": "9979 E. Newbridge St., West Fargo, ND 58078",
@@ -66,6 +69,7 @@
           ]
         },
         {
+          "id": "1",
           "distributorId": "1",
           "distributorName": "One",
           "distributorAddress": "111 High Street",
@@ -73,6 +77,7 @@
           "status": "Approved"
         },
         {
+          "id": "2",
           "distributorId": "2",
           "distributorName": "Two",
           "distributorAddress": "222 High Street",
@@ -80,6 +85,7 @@
           "status": "Approved"
         },
         {
+          "id": "3",
           "distributorId": "3",
           "distributorName": "Three",
           "distributorAddress": "333 High Street",
@@ -87,6 +93,7 @@
           "status": "Approved"
         },
         {
+          "id": "4",
           "distributorId": "4",
           "distributorName": "Four",
           "distributorAddress": "444 High Street",
@@ -94,6 +101,7 @@
           "status": "Approved"
         },
         {
+          "id": "5",
           "distributorId": "5",
           "distributorName": "Five",
           "distributorAddress": "555 High Street",
@@ -101,6 +109,7 @@
           "status": "Approved"
         },
         {
+          "id": "6",
           "distributorId": "6",
           "distributorName": "Six",
           "distributorAddress": "666 High Street",
@@ -108,6 +117,7 @@
           "status": "Approved"
         },
         {
+          "id": "7",
           "distributorId": "7",
           "distributorName": "Seven",
           "distributorAddress": "777 High Street",
@@ -115,6 +125,7 @@
           "status": "Approved"
         },
         {
+          "id": "8",
           "distributorId": "8",
           "distributorName": "Eight",
           "distributorAddress": "888 High Street",
@@ -122,17 +133,35 @@
           "status": "Approved"
         },
         {
+          "id": "9",
           "distributorId": "9",
           "distributorName": "Nine",
           "distributorAddress": "999 High Street",
           "statusChangeDate": "2021-09-22",
           "status": "Approved"
+        },
+        {
+          "id": "-1",
+          "distributorId": "10",
+          "distributorName": "Can't delete one",
+          "distributorAddress": "999 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Approved"
+        },
+        {
+          "id": "-2",
+          "distributorId": "11",
+          "distributorName": "Can't delete two",
+          "distributorAddress": "999 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Rejected"
         }
       ]
     },
     "1593037024311155": {
       "distributors": [
         {
+          "id": "111111",
           "distributorId": "111111",
           "distributorName": "AMP",
           "distributorAddress": "206 Tanglewood Rd., Jamestown, NY 14701",
@@ -154,6 +183,7 @@
           ]
         },
         {
+          "id": "222222",
           "distributorId": "222222",
           "distributorName": "Associated of Los Angeles",
           "distributorAddress": "68 Edgefield St., Danville, VA 24540",
@@ -175,6 +205,7 @@
           ]
         },
         {
+          "id": "333333",
           "distributorId": "333333",
           "distributorName": "Average Market Price - Canada",
           "distributorAddress": "9979 E. Newbridge St., West Fargo, ND 58078",
@@ -196,6 +227,7 @@
           ]
         },
         {
+          "id": "1",
           "distributorId": "1",
           "distributorName": "One",
           "distributorAddress": "111 High Street",
@@ -203,6 +235,7 @@
           "status": "Approved"
         },
         {
+          "id": "2",
           "distributorId": "2",
           "distributorName": "Two",
           "distributorAddress": "222 High Street",
@@ -210,6 +243,7 @@
           "status": "Approved"
         },
         {
+          "id": "3",
           "distributorId": "3",
           "distributorName": "Three",
           "distributorAddress": "333 High Street",
@@ -217,6 +251,7 @@
           "status": "Approved"
         },
         {
+          "id": "4",
           "distributorId": "4",
           "distributorName": "Four",
           "distributorAddress": "444 High Street",
@@ -224,6 +259,7 @@
           "status": "Approved"
         },
         {
+          "id": "5",
           "distributorId": "5",
           "distributorName": "Five",
           "distributorAddress": "555 High Street",
@@ -231,6 +267,7 @@
           "status": "Approved"
         },
         {
+          "id": "6",
           "distributorId": "6",
           "distributorName": "Six",
           "distributorAddress": "666 High Street",
@@ -238,6 +275,7 @@
           "status": "Approved"
         },
         {
+          "id": "7",
           "distributorId": "7",
           "distributorName": "Seven",
           "distributorAddress": "777 High Street",
@@ -245,6 +283,7 @@
           "status": "Approved"
         },
         {
+          "id": "8",
           "distributorId": "8",
           "distributorName": "Eight",
           "distributorAddress": "888 High Street",
@@ -252,8 +291,25 @@
           "status": "Approved"
         },
         {
+          "id": "9",
           "distributorId": "9",
           "distributorName": "Nine",
+          "distributorAddress": "999 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Approved"
+        },
+        {
+          "id": "-1",
+          "distributorId": "10",
+          "distributorName": "Can't delete one",
+          "distributorAddress": "999 High Street",
+          "statusChangeDate": "2021-09-22",
+          "status": "Rejected"
+        },
+        {
+          "id": "-2",
+          "distributorId": "11",
+          "distributorName": "Can't delete two",
           "distributorAddress": "999 High Street",
           "statusChangeDate": "2021-09-22",
           "status": "Approved"
