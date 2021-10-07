@@ -266,9 +266,7 @@ export default class Utilities {
   }
 
   static enableAll() {
-    ActiveCanvas.canvas.selection = true;
     ActiveCanvas.readOnly = false;
-    ActiveCanvas.selection = false;
     var objects = ActiveCanvas.canvas.getObjects();
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
@@ -279,7 +277,6 @@ export default class Utilities {
   }
 
   static clearSelection() {
-    ActiveCanvas.canvas.selection = false;
     ActiveCanvas.canvas.discardActiveObject();
     this.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
     ActiveCanvas.canvas.requestRenderAll();

@@ -44,7 +44,6 @@ export default class CircleTool {
         mouseStartCoord = ActiveCanvas.foregroundCanvas.getPointer(event.e);
         mouseState = 'down';
         options.groupId = ObjectUtils.generateGuid();
-        ActiveCanvas.foregroundCanvas.selection = false;
         circle = ObjectFactory.buildCircle(options, mouseStartCoord.x, mouseStartCoord.y);
         Utilities.setObjectSpecialStyle(circle);
         circle.setCoords();
@@ -95,7 +94,6 @@ export default class CircleTool {
             Utilities.resetActiveTool();
           }
         }
-        //ActiveCanvas.canvas.selection = true;
 
         ActiveCanvas.foregroundCanvas.requestRenderAll();
       }
