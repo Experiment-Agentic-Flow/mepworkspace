@@ -36,6 +36,8 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   itemChange$ = new ReplaySubject<EstimateLineItem>(1);
   itemBasicDetails$: Observable<TakeoffItemBasicDetail>;
   unsubscribe$ = new Subject();
+  isFeatureProWbsEnabled$: Observable<boolean>;
+  selectedItems: WbsNode[];
 
   get quantity() {
     return this.duplicateAuditTrailForm.get('quantity');
@@ -98,9 +100,19 @@ export class TakeoffDuplicateItemComponent implements OnInit {
         wbsNodes.some((node) =>
           node.nodeName === this.duplicateItem.workBreakdown1 ? (this.selectedWbsNode$ = of(node)) : null
         );
+
+        this.selectedItems = wbsNodes.filter(
+          (node) =>
+            node.id === this.duplicateItem.wbsMetadata['workBreakdown2']?.nodeId ||
+            node.id === this.duplicateItem.wbsMetadata['workBreakdown3']?.nodeId ||
+            node.id === this.duplicateItem.wbsMetadata['workBreakdown4']?.nodeId
+        );
+        
         this.isSelectedWbsNodeSet = true;
       }
     });
+
+    this.isFeatureProWbsEnabled$ = this.stateService.isFeatureProWbsEnabled$; 
   }
 
   loadAssemblyContents(assembly: EstimateLineItem) {
