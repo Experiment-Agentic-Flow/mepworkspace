@@ -29,6 +29,7 @@ import { ScalesService } from '../../services/scales.service';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { hot } from 'jasmine-marbles';
+import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -307,9 +308,11 @@ describe('DrawingsCanvasBaseComponent', () => {
         DxTemplateStubDirective,
         MockComponent(CreateWorkspacePopupComponent),
         MockComponent(CalibrateDrawingPaneComponent),
-        MockComponent(DrawingViewToolbarComponent)
+        MockComponent(DrawingViewToolbarComponent),
+        MockComponent(SliderPanelComponent)
       ],
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
@@ -1543,6 +1546,38 @@ describe('DrawingsCanvasBaseComponent', () => {
     fixture.detectChanges();
     component.toggleCanvasRefresh();
     expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
+  });
+
+  describe('onFilterSelected', () => {
+    it('should set isSliderOpen to the value of the event arg', () => {
+      component.isSliderOpened = true;
+
+      component.onFilterSelected(false);
+
+      expect(component.isSliderOpened).toBe(false);
+    });
+  });
+
+  describe('slider open', () => {
+    it('should include the class slider-open if isSliderOpened is true', ()=>{
+      component.isSliderOpened = true;
+
+      fixture.detectChanges();
+
+      const sidePanel = fixture.debugElement.query(By.css("#sidePanelToolbar"))
+      
+      expect(sidePanel.classes["slider-open"]).toEqual(true);
+    })
+
+    it('should not include the class slider-open if isSliderOpened is false', ()=>{
+      component.isSliderOpened = false;
+
+      fixture.detectChanges();
+
+      const sidePanel = fixture.debugElement.query(By.css("#sidePanelToolbar"))
+      
+      expect(sidePanel.classes["slider-open"]).toBeUndefined();
+    })
   });
 
   describe('onSelectedDrawingChanged', () => {
