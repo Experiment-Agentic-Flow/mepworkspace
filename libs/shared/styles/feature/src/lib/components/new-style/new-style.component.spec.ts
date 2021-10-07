@@ -1,0 +1,94 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormBuilder } from '@angular/forms';
+import { Style } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { NewStyleComponent } from './new-style.component';
+
+describe('NewStyleComponent', () => {
+  let component: NewStyleComponent;
+  let fixture: ComponentFixture<NewStyleComponent>;
+  const formBuilder: FormBuilder = new FormBuilder();
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      declarations: [NewStyleComponent],
+      providers: [FormBuilder,
+        { provide: FormBuilder, useFactory: () => formBuilder },
+        { provide: TranslocoService },]
+    })
+      .compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(NewStyleComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('onClose', () => {
+    it('should call createStyleCanceled emit and submitted to be false', () => {
+      const emitSpy = spyOn(component.createStyleCanceled, 'emit').and.callThrough();
+      component.onClose();
+      expect(component.submitted).toBeFalsy();
+      expect(emitSpy).toHaveBeenCalled();
+    });
+  });
+
+  it('should call onTransparencyChange()', () => {
+    const event = { target: { value: 30 } };
+    component.onTransparencyChange(event);
+    expect(component.transparencyValue).toBe(30);
+  });
+
+  describe('onCreateStyle', () => {
+    it('should return if form is invalid on onCreateStyle', () => {
+      const style: Style = {
+        id: '',
+        name: '',
+        pointStyle: 1,
+        strokeWidth: 2,
+        highlighterWidth: 20,
+        linePattern: 'solid',
+        pointSize: 3,
+        pointText: 'test',
+        transparency: 0,
+        highlighterColor: '',
+        lineColor: '',
+        pointColor: '',
+        fillColor: ''
+      };
+
+      component.createStyleForm.patchValue(style);
+      fixture.detectChanges();
+      
+      component.onCreateStyle();
+      expect(component.submitted).toBeTruthy();
+      expect(component.createStyleForm.invalid).toEqual(true);
+    });
+
+    it('should submitted true if form is valid on onCreateStyle', () => {
+      const style: Style = <any>{
+        name: 'test',
+        pointStyle: 1,
+        strokeWidth: 2,
+        highlighterWidth: 20,
+        linePattern: 'solid',
+        pointSize: 3,
+        pointText: 'test',
+        transparency: 0
+      };
+
+      component.createStyleForm.patchValue(style);
+      spyOnProperty(component.createStyleForm, 'invalid').and.returnValue(false);
+
+      fixture.detectChanges();
+      component.onCreateStyle();
+      expect(component.createStyleForm.invalid).toEqual(false);
+    });
+  });
+});
