@@ -13,9 +13,7 @@ describe('PicklistStateService', () => {
     get isUkLicenseFlag$() {
       return EMPTY;
     },
-    get featureNewApplicationNavigation$() {
-      return EMPTY;
-    },
+
   };
 
   beforeEach(() => {

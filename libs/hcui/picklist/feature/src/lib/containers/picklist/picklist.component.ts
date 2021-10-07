@@ -27,8 +27,6 @@ export class PicklistComponent implements OnInit, OnDestroy {
   canAddNewSystem$: Observable<boolean>;
   hasUnassignedScheduleItems: boolean;
   isRegionUSCA: boolean;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
-
   selectedScheduleItems: PickListSetupViewModel[];
   selectedEstimate: EstimateViewModel;
 
