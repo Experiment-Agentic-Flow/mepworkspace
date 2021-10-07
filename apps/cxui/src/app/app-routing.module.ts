@@ -13,7 +13,7 @@ const routes: Routes = [
   { path: '', component: AppComponent, canActivate: [MepAuthenticateGuard] },
   {
     path: 'customers',
-    canActivate: [],
+    canActivate: [MepAuthenticateGuard],
     component: MepCustomerComponent,
     resolve: { CustomerResolverService },
   },

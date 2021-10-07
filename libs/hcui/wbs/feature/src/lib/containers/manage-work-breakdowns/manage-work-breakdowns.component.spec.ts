@@ -6,7 +6,6 @@ import { DiscriminatorIndustry, Tier, WbsNode, WbsTreeFilter } from '@hcworkspac
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { using } from 'jasmine-test-cases';
-import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MockComponent, MockDirective } from 'ng-mocks';
@@ -15,6 +14,7 @@ import { By } from '@angular/platform-browser';
 import { CustomRule, RequiredRule } from 'devextreme/ui/validation_engine';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { Directive, Input } from '@angular/core';
+import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 describe('ManageWorkBreakdownsComponent', () => {
   @Directive({ selector: '[cdkTrapFocus]' })
