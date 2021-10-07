@@ -10,10 +10,11 @@ export class StylesFacade {
   styles$ = this.store.select(stylesQuery.getStyles);
   isStylesLoaded$ = this.store.select(stylesQuery.isStylesLoaded);
   isPopupVisible$ = this.store.select(stylesQuery.isPopupVisible);
+  styleCreated$ = this.store.select(stylesQuery.createdStyle);
+  isStyleSaving$ = this.store.select(stylesQuery.isStyleSaving);
+
   toggleCreateStyleDialog = (toggleDialog: boolean) =>
     this.store.dispatch(StylesActions.toggleCreateStyleDialog({ payload: toggleDialog }));
-  styleCreated$ = this.store.select(stylesQuery.createdStyle);
-  isSavingStyle$ = this.store.select(stylesQuery.isSavingStyle);
 
   constructor(private store: Store<StylesPartialState>) {}
 

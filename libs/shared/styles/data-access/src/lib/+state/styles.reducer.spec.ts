@@ -1,15 +1,39 @@
 import * as stylesActions from './styles.actions';
 import { reducer, StylesState, initialState } from './styles.reducer';
-import { Style } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType, Style } from '@hcworkspace/data-models/estimate-models';
 
 describe('styles Reducer', () => {
-
-  beforeEach(() => { });
+  beforeEach(() => {});
 
   describe('loadstylesSuccess', () => {
     it('should set loadstylesSuccess and stylesLoaded to true', () => {
-      const mockPayload: Style[] = <any>[{ "id": "132556", "name": "CUSTOM RANK", "pointStyle": "", "strokeWidth": 25, "highlighterWidth": 8, "linePattern": "Solid", "pointSize": 15, "lineColor": "", "highlighterColor": "" }];
-      const defaultStyle: Style = { id: 'default', name: 'Default', pointStyle: null, linePattern: 'Solid', pointSize: 10, strokeWidth: 7, highlighterWidth: 20, pointColor: '#00437b', fillColor: '#009ad9', lineColor: '#00437b', highlighterColor: '#ffff00', transparency: 0 };
+      const mockPayload: Style[] = <any>[
+        {
+          id: '132556',
+          name: 'CUSTOM RANK',
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+        },
+      ];
+      const defaultStyle: Style = {
+        id: 'default',
+        name: 'Default',
+        pointStyle: null,
+        linePattern: LinePatternType.Solid,
+        pointSize: 10,
+        strokeWidth: 7,
+        highlighterWidth: 20,
+        pointColor: '#00437b',
+        fillColor: '#009ad9',
+        lineColor: '#00437b',
+        highlighterColor: '#ffff00',
+        transparency: 0,
+      };
       const allStyles = [defaultStyle, ...mockPayload];
       const action = stylesActions.loadStylesSuccess({ payload: mockPayload });
       const result: StylesState = reducer(initialState, action);
@@ -52,4 +76,41 @@ describe('styles Reducer', () => {
     });
   });
 
+  describe('createStyle', () => {
+    it('should set isStyleSaving to true', () => {
+      const mockPayload: Style = <any>{ id: 132557, name: 'test 1' };
+      const action = stylesActions.createStyle({ payload: mockPayload });
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.isStyleSaving).toBeTruthy();
+    });
+  });
+
+  describe('createStyleSuccess', () => {
+    it('should set styles payload and createSuccess to true', () => {
+      const mockPayload: Style = <any>{ id: 132557, name: '1/39 = 1' };
+      const action = stylesActions.createStyleSuccess({ payload: mockPayload });
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.createSuccess).toBeTruthy();
+      expect(result.styles).toEqual([mockPayload]);
+      expect(result.popupVisible).toBeFalsy();
+      expect(result.isStyleSaving).toBeFalsy();
+    });
+  });
+
+  describe('createStylesError', () => {
+    it('should set createSuccess to false', () => {
+      const action = stylesActions.createStyleError();
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.createSuccess).toBeFalsy();
+      expect(result.styles).toEqual([]);
+      expect(result.popupVisible).toBeFalsy();
+      expect(result.isStyleSaving).toBeFalsy();
+    });
+  });
 });

@@ -13,7 +13,7 @@
       [showCloseButton]="true"
       (onHiding)="onCreateStyleCanceled()"
       [visible]="isPopupVisible$ | async"
-      [mepSpinner] = "isStyleSaving$ | async"
+      [mepSpinner]="isStyleSaving$ | async"
       mepSpinnerSize="large"
     >
       <mep-new-style (createStyleSaved)="onStyleCreated($event)" (createStyleCanceled)="onCreateStyleCanceled()">
