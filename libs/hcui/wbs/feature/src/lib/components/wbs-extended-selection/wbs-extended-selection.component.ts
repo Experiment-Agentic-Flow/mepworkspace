@@ -17,7 +17,7 @@ import { DxDropDownBoxComponent } from 'devextreme-angular';
   providers: [WbsSelectionGridColumnDefinition],
 })
 export class WbsExtendedSelectionComponent implements OnInit {
-  @Input() items: WbsNodeExtended[]; //used to provide display a specific list of items
+  @Input() items: WbsNode[]; //used to provide display a specific list of items
   @Input() isSimpleMode = false;
   @Input() selectedItem: WbsNode;
 
@@ -180,10 +180,10 @@ export class WbsExtendedSelectionComponent implements OnInit {
     const removedNodeIndex = this.selectedNodesExtended.findIndex((node) => node.id === removedNode.id);
     if (removedNodeIndex >= 0) {
       this.selectedNodesExtended.splice(removedNodeIndex, 1);
-    }
 
-    //refresh the selected values keys
-    this.dxDropdownBox.value = this.getSelectedNodeKeys();
+      //update the selected values keys
+      this.dxDropdownBox.value = this.getSelectedNodeKeys();
+    }
   }
 
   getSelectedNodeKeys() {
