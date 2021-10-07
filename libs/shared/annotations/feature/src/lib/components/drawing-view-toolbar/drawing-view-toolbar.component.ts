@@ -2,7 +2,9 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ToolsService } from '@hcworkspace/canvas';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
+import { filter, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { scopeName } from '../../transloco.scope';
 @Component({
   selector: 'mep-drawing-view-toolbar',
   templateUrl: './drawing-view-toolbar.component.html',
@@ -27,7 +29,10 @@ export class DrawingViewToolbarComponent {
     private translocoService: TranslocoService,
     private stateService: StateService ) {
     this.navigationTools = toolsService.getNavigationTools();
-    //console.log(this.translocoService.translate('sharedAnnotations.annotationFilters'));
+
+    
+        console.log(this.translocoService.translate(`${scopeName}.sidePanel.annotationFilters`));
+      
    }
  
   onToolSelected($event) {

@@ -68,7 +68,7 @@
 }
 
 :host ::ng-deep .slider-open .side-bar {
-  left:200px;
+  left:225px;
  
 }
 
@@ -76,4 +76,31 @@
   position:absolute;
   z-index: 2000;
   transition: width 0.3s;
+}
+
+:host ::ng-deep #filterAnnotationsPanel {
+  #sidePanel .title {
+    font-size: 14px;
+    color: $col_gray_8;
+    padding: 8px;
+    margin: 4px 0 0 0;
+  }
+
+  .header {
+    background-color: $col_gray_light;
+    height: 38px;
+  }
+
+  #closePanel {
+    background-color: $col_gray_light;
+    padding: 8px;
+    margin: 4px 0 0 0;
+    font-size: 20px;
+  }
+
+  button {
+    margin: 4px;
+  }
+
+
 }

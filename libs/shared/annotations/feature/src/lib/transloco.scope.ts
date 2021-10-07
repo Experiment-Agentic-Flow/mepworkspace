@@ -5,8 +5,8 @@ export const scopeName = 'sharedAnnotations';
 let _overrideTranslations = {};
 
 export const scopeLoader = inlineTranslocoLoader((lang, root) =>
-  import(`./${root}/${lang}.json`).then(data => {
-    const cloneData = JSON.parse(JSON.stringify(data))
+  import(`./${root}/${lang}.json`).then((data) => {
+    const cloneData = JSON.parse(JSON.stringify(data));
 
     if (_overrideTranslations && _overrideTranslations[lang]) {
       overrideJSON(cloneData, _overrideTranslations[lang]);
