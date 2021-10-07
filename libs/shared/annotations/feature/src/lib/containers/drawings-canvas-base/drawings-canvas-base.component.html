@@ -167,6 +167,7 @@
   </mep-slider-panel>
 
   <mep-drawing-view-toolbar
+    id="sidePanelToolbar"
     [ngClass]="{ 'slider-open': isSliderOpened }"
     [activeDrawing]="activeDrawing"   
     [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
