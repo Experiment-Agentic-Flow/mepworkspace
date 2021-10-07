@@ -142,12 +142,10 @@ export class ApplicationSettingsEffects {
     private actions$: Actions,
     private dataPersistence: DataPersistence<ApplicationSettingsState>,
     private companySettingsService: CompanySettingsService,
-    private userSettingsService: UserSettingsService,
     private regionalSettingsService: RegionalSettingsService,
     private logsFacade: LogsFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private toastService: ToastService,
-    private translocoService: TranslocoService,
-    private stateService: AppSettingsStateService
+    private translocoService: TranslocoService
   ) {}
 }
