@@ -11,9 +11,12 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import WorkspaceUtil from '../core/utilities.workspace';
 
 export default class PolygonTool {
-  static bindTool() {
+  
+  static bindTool(workspaceUtil: WorkspaceUtil) {
+    const utilitiesWorkspace = workspaceUtil;
     const options = resetOptions();
 
     let strokeDash;
@@ -68,7 +71,7 @@ export default class PolygonTool {
       vertex = ObjectFactory.buildPolyVertex(options, startPoint.x, startPoint.y, 5);
 
       if (!checkedDetailScale) {
-        const detailScale = Utilities.getDetailScale(vertex);
+        const detailScale = utilitiesWorkspace.getDetailScale(vertex);
         options.detailScaleMultiplier = detailScale.detailScaleMultiplier;
         options.workspaceId = detailScale.workspaceId;
         checkedDetailScale = true;
