@@ -9,10 +9,12 @@ describe('styles Reducer', () => {
   describe('loadstylesSuccess', () => {
     it('should set loadstylesSuccess and stylesLoaded to true', () => {
       const mockPayload: Style[] = <any>[{ "id": "132556", "name": "CUSTOM RANK", "pointStyle": "", "strokeWidth": 25, "highlighterWidth": 8, "linePattern": "Solid", "pointSize": 15, "lineColor": "", "highlighterColor": "" }];
+      const defaultStyle: Style = { id: 'default', name: 'Default', pointStyle: null, linePattern: 'Solid', pointSize: 10, strokeWidth: 7, highlighterWidth: 20, pointColor: '#00437b', fillColor: '#009ad9', lineColor: '#00437b', highlighterColor: '#ffff00', transparency: 0 };
+      const allStyles = [defaultStyle, ...mockPayload];
       const action = stylesActions.loadStylesSuccess({ payload: mockPayload });
       const result: StylesState = reducer(initialState, action);
       expect(result).toBeDefined();
-      expect(result.styles).toEqual(mockPayload);
+      expect(result.styles).toEqual(allStyles);
     });
   });
 
