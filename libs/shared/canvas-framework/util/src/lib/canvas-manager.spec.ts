@@ -767,7 +767,7 @@ describe('CanvasManager', () => {
   });
 
   describe('setDrawingScale', () => {
-    [null, undefined, Config.DRAWINGSCALE].forEach(function (value) {
+    [null, undefined].forEach(function (value) {
       it(`should set scale for scale = ${value}`, function () {
         canvasManager.setDrawingScale(value);
 
