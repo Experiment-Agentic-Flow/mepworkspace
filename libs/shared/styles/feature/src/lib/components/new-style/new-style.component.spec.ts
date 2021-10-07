@@ -58,7 +58,9 @@ describe('NewStyleComponent', () => {
         pointText: 'test',
         transparency: 0,
         highlighterColor: '',
-        lineColor: ''
+        lineColor: '',
+        pointColor: '',
+        fillColor: ''
       };
 
       component.createStyleForm.patchValue(style);
