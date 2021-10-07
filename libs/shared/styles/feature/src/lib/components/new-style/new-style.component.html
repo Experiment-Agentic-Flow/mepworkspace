@@ -84,7 +84,7 @@
             </label>
           </div>
         </div>
-        
+
         <div class="row">
           <div class="form-group col-md-11">
             <label class="theme-input-label">{{t('transparency')}}</label>
@@ -95,6 +95,31 @@
             <span>{{transparencyValue}}%</span>
           </div>
         </div>
+
+        <div class="row">
+          <div class="form-group col-md-6">
+            <label class="theme-input-label">{{t('fillColor')}}</label>
+            <input type="text" class="theme-input" formControlName="fillColor">
+          </div>
+
+          <div class="form-group col-md-6">
+            <label class="theme-input-label">{{t('highlighterColor')}}</label>
+            <input type="text" class="theme-input" formControlName="highlighterColor">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="form-group col-md-6">
+            <label class="theme-input-label">{{t('lineColor')}}</label>
+            <input type="text" class="theme-input" formControlName="lineColor">
+          </div>
+
+          <div class="form-group col-md-6">
+            <label class="theme-input-label">{{t('pointColor')}}</label>
+            <input type="text" class="theme-input" formControlName="pointColor">
+          </div>
+        </div>
+
       </div>
     </dx-scroll-view>
     <div class="buttons-section">

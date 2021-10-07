@@ -1,20 +1,27 @@
-import { Injectable } from "@angular/core";
-import { Store } from "@ngrx/store";
-import { StylesPartialState } from "./styles.reducer";
+import { Injectable } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { StylesPartialState } from './styles.reducer';
 import * as StylesActions from './styles.actions';
-import { stylesQuery } from "./styles.selectors";
+import { stylesQuery } from './styles.selectors';
+import { Style } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class StylesFacade {
   styles$ = this.store.select(stylesQuery.getStyles);
   isStylesLoaded$ = this.store.select(stylesQuery.isStylesLoaded);
   isPopupVisible$ = this.store.select(stylesQuery.isPopupVisible);
-  toggleCreateStyleDialog = (toggleDialog: boolean) => this.store.dispatch(StylesActions.toggleCreateStyleDialog({ payload: toggleDialog }));
+  toggleCreateStyleDialog = (toggleDialog: boolean) =>
+    this.store.dispatch(StylesActions.toggleCreateStyleDialog({ payload: toggleDialog }));
+  styleCreated$ = this.store.select(stylesQuery.createdStyle);
+  isSavingStyle$ = this.store.select(stylesQuery.isSavingStyle);
 
-  constructor(private store: Store<StylesPartialState>) { }
+  constructor(private store: Store<StylesPartialState>) {}
 
   loadStyles() {
     this.store.dispatch(StylesActions.loadStyles());
   }
 
+  createStyle(style: Style) {
+    this.store.dispatch(StylesActions.createStyle({ payload: style }));
+  }
 }

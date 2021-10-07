@@ -5,6 +5,7 @@ import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
 import { TranslocoService } from '@ngneat/transloco';
+import { Style } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-styles-overview',
@@ -16,6 +17,7 @@ export class StylesOverviewComponent implements OnInit {
   gridOptions: MEPGridOptions;
   isStylesLoaded$: Observable<boolean>;
   isPopupVisible$: Observable<boolean>;
+  isStyleSaving$: Observable<boolean>;
 
   constructor(
     private stylesFacade: StylesFacade,
@@ -27,6 +29,7 @@ export class StylesOverviewComponent implements OnInit {
 
   ngOnInit(): void {
     this.isStylesLoaded$ = this.stylesFacade.isStylesLoaded$;
+    this.isStyleSaving$ = this.stylesFacade.isSavingStyle$;
     this.isPopupVisible$ = this.stylesFacade.isPopupVisible$;
     this.stylesFacade.loadStyles();
     this.stylesFacade.styles$.pipe(takeWhile(() => this.alive)).subscribe(allStyles => {
@@ -73,6 +76,25 @@ export class StylesOverviewComponent implements OnInit {
 
   ngOnDestroy() {
     this.alive = false;
+  }
+
+  onStyleCreated(style) {
+    const createStyle: Style = {
+      id: null,
+      name: style.name,
+      pointSize: style.pointSize,
+      pointStyle: style.pointStyle.name,
+      linePattern: style.linePattern.name,
+      pointText: style.pointText,
+      highlighterWidth: style.highlighterWidth,
+      strokeWidth: style.strokeWidth,
+      transparency: style.transparency,
+      fillColor: style.fillColor,
+      highlighterColor: style.highlighterColor,
+      lineColor: style.lineColor,
+      pointColor: style.pointColor
+    };
+    this.stylesFacade.createStyle(createStyle);
   }
 
 }

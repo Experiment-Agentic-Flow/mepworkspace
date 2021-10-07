@@ -13,8 +13,10 @@
       [showCloseButton]="true"
       (onHiding)="onCreateStyleCanceled()"
       [visible]="isPopupVisible$ | async"
+      [mepSpinner] = "isStyleSaving$ | async"
+      mepSpinnerSize="large"
     >
-      <mep-new-style (createStyleCanceled)="onCreateStyleCanceled()">
+      <mep-new-style (createStyleSaved)="onStyleCreated($event)" (createStyleCanceled)="onCreateStyleCanceled()">
       </mep-new-style>
     </dx-popup>
 </div>

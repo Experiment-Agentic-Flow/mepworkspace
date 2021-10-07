@@ -5,9 +5,13 @@ const getStylesState = createFeatureSelector<StylesPartialState, StylesState>(ST
 const getStyles = createSelector(getStylesState, (state: StylesState) => state.styles);
 const isStylesLoaded = createSelector(getStylesState, (state: StylesState) => state.stylesLoaded);
 const isPopupVisible = createSelector(getStylesState, (state) => state.popupVisible);
+const createdStyle = createSelector(getStylesState,(state: StylesState) => state.createSuccess);
+const isSavingStyle = createSelector(getStylesState, (state: StylesState) => state.isSavingStyle);
 
 export const stylesQuery = {
     getStyles,
     isStylesLoaded,
-    isPopupVisible
+    isPopupVisible,
+    createdStyle,
+    isSavingStyle
 };
