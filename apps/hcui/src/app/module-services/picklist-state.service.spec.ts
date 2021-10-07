@@ -54,15 +54,4 @@ describe('PicklistStateService', () => {
     subject.isCHLicenseFlag$.subscribe((res) => expect(res).toBeTruthy);
     subject.isUkLicenseFlag$.subscribe((res) => expect(res).toBeFalsy);
   });
-
-  it('should return featureNewApplicationNavigation$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    const results = [];
-    spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(true));
-    const subject = TestBed.inject(PickListStateService);
-
-    subject.featureNewApplicationNavigation$.subscribe((res) => results.push(res));
-
-    expect(results[0]).toEqual(true);
-  });
 });
