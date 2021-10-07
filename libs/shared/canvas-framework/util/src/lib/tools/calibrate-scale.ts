@@ -146,7 +146,7 @@ export default class CalibrateScaleTool {
         screenUoM: ActiveCanvas.knownLength.uom,
         drawingLength: +simplifiedScaleLength.toFixed(2),
         drawingUoM: ActiveCanvas.knownLength.uom,
-        scaleType : ScaleType.Calibrated
+        scaleType: ScaleType.Calibrated,
       };
 
       ActiveCanvas.canvas.requestRenderAll();
