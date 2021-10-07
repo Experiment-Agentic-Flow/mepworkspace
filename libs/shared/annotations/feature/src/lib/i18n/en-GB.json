@@ -1,3 +1,5 @@
 {
-  "annotationFilters": "Annotation Filters"
+  "sidePanel": {
+    "annotationFilters": "Annotation Filters"
+  }
 }
