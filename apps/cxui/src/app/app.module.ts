@@ -1,3 +1,4 @@
+import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { TranslocoRootModule } from './transloco-root.module';
 import { loggerConfig } from './module-configs/logger.config';
 import { AppRoutingModule } from './app-routing.module';
@@ -28,9 +29,11 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { LoggerModule } from '@hcworkspace/logger';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { WelcomeComponent } from './components/welcome/welcome.component';
+import { reducers, metaReducers } from './+state/app.reducer';
 
 @NgModule({
-  declarations: [AppComponent],
+  declarations: [AppComponent, WelcomeComponent],
   imports: [
     BrowserModule,
     CommonModule,
@@ -38,8 +41,16 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     HttpClientModule,
     AppRoutingModule,
     RouterModule.forRoot([]),
-    StoreModule.forRoot({}, {}),
-    EffectsModule.forRoot([DataPersistence]),
+    StoreModule.forRoot(reducers, {
+      metaReducers,
+      runtimeChecks: {
+        strictStateImmutability: false,
+        strictActionImmutability: false,
+        strictStateSerializability: false,
+        strictActionSerializability: false,
+      },
+    }),
+    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     SharedMepLicenseV3FeatureModule,
