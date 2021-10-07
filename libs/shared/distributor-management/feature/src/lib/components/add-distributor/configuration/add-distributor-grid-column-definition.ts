@@ -41,11 +41,6 @@ export class AddDistributorGridColumnDefinition {
   get status(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'status',
-      // Need to display this as a colored chip
-      // customCellTemplate: {
-      //   templateName: 'statusTemplate',
-      //   component: DistributorStatusCellTemplateComponent,
-      // },
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.status'),
     });
   }

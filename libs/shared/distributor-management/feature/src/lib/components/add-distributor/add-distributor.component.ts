@@ -46,17 +46,12 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.gridOptions = this.setupGridOptions();
-    // this.distributorManagementFacade.loadDistributors();
 
     this.searchCriteriaForm = this.formBuilder.group({
       zipCodeFormControl: new FormControl(null, []),
       distanceFormControl: new FormControl(null, []),
       industryFormControl: new FormControl(null, []),
     });
-  }
-
-  ngOnDestroy() {
-    this.unsubscribe.next();
   }
 
   onFormSubmit() {}
@@ -71,8 +66,9 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
         ...defaultCreateToolbarItem,
         text: this.translocoService.translateObject('distributorManagement.addDistributors.addConnection'),
         id: 'addConnection',
-        // Tooltip will need to be changed depending on grid row selection (once data is loaded)...
-        tooltipText$: of(this.translocoService.translateObject('distributorManagement.addDistributors.addConnectionDisabledTooltip')),
+        tooltipText$: of(
+          this.translocoService.translateObject('distributorManagement.addDistributors.addConnection')
+        ),
         itemClicked: (e) => {
           this.dialog.open(CustomDialogComponent, {
             enableClose: false,
@@ -91,5 +87,9 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     options.editing.allowUpdating = false;
 
     return options;
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
   }
 }
