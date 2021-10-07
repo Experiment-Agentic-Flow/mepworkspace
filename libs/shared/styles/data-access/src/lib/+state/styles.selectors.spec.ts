@@ -23,4 +23,14 @@ describe('Styles Selectors', () => {
     });
   });
 
+  it("isPopupVisible() should return the true when set", () => {
+    storeState = {
+      styles: {
+        popupVisible: true
+      }
+    };
+    const result = stylesQuery.isPopupVisible(storeState);
+    expect(result).toEqual(true);
+  });
+
 });

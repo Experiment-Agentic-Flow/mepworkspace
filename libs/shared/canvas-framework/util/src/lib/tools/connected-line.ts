@@ -19,6 +19,7 @@ import { DisconnectUtils } from '../core/utilities.disconnect';
 import { UncountUtils } from '../core/utilities.uncount';
 import { AnnotationTool } from './tool.annotation';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
+import WorkspaceUtil from '../core/utilities.workspace';
 
 /** ConnectedLine Tool
  *  Tool to draw a 'run' a set of circles with this.lines connecting them
@@ -47,7 +48,7 @@ export default class ConnectedLineTool extends AnnotationTool {
   private readonly objectsToSave: any[] = [];
   private runStarted = false;
 
-  constructor(private cursorEventsProcessor: CursorEventsProcessor) {
+  constructor(private cursorEventsProcessor: CursorEventsProcessor, private workspaceUtil: WorkspaceUtil) {
     super();
   }
 
@@ -195,7 +196,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     this.canvas.add(this.lineInProgress);
 
     if (!this.checkedDetailScale) {
-      const detailScale = Utilities.getDetailScale(circle);
+      const detailScale = this.workspaceUtil.getDetailScale(circle);
       this.options.detailScaleMultiplier = detailScale.detailScaleMultiplier;
       this.options.workspaceId = detailScale.workspaceId;
       this.lineInProgress.detailScaleMultiplier = this.options.detailScaleMultiplier;
