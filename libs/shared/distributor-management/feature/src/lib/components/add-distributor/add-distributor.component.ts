@@ -8,7 +8,7 @@ import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-man
 import { AddDistributorGridConfig } from './configuration/add-distributor-grid.config';
 import { AddDistributorGridColumnDefinition } from './configuration/add-distributor-grid-column-definition';
 import { DialogService } from '@ngneat/dialog';
-import { CustomDialogComponent } from '@hcworkspace/shared/ui';
+import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
 
 @Component({
   selector: 'mep-add-distributor',
@@ -68,16 +68,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
         id: 'addConnection',
         tooltipText: this.translocoService.translateObject('distributorManagement.addDistributors.addConnection'),
         itemClicked: (e) => {
-          this.dialog.open(CustomDialogComponent, {
-            enableClose: false,
-            width: '400px',
-            height: '100px',
-            minHeight: '100px',
-            data: {
-              title: 'Request Distributor Connection',
-              hideButtons: true,
-            },
-          });
+          this.dialog.open(RequestConnectionDialogComponent);
         },
       },
     ];
