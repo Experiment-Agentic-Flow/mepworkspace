@@ -1,5 +1,6 @@
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
+import { Drawing, StatusType } from '@hcworkspace/shared/drawings/data-access';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from './+state/active-canvas';
@@ -10,6 +11,7 @@ import { ActiveCanvasService } from './+state/active.canvas.service';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
 import Constants from './config/constants';
+import Calculate from './core/calculate';
 import CallbackHandler from './core/callback-handler';
 import Connection, { ObjectConnection } from './core/connection';
 import Selector from './core/selector';
@@ -122,6 +124,29 @@ describe('CanvasManager', () => {
 
     spyOn(Utilities, 'setCursors');
   });
+
+  afterEach(() => {
+    Config.DRAWINGSCALE = {
+      id: 'defaultscale',   
+      name: 'noScaleText',
+      scaleType: 'NoScale',
+      screenLength: 1,  
+      screenUoM: {
+        id: 'defaultuom1',
+        name: 'Inches',
+        abbreviation: 'In',
+        isMetric: false
+      },
+      drawingLength: 10,
+      drawingUoM: {
+        id: 'defaultuom2',
+        name: 'Feet',
+        abbreviation: 'ft',
+        isMetric: false
+      }
+    };      
+  });
+
 
   let spyResults;
   let spies;
@@ -698,6 +723,64 @@ describe('CanvasManager', () => {
 
       canvasManager.connectObject(annotation, connections);
       expect(Connection.connect).toHaveBeenCalledWith(annotation, connections);
+    });
+  });
+
+  describe('loadDrawing', () => {
+    [null, undefined].forEach(function (value) {
+      it(`should set scale for scale = ${value}`, function () {
+        let drawing = {
+          id: 'Test',
+          userId: 'Test',
+          name: 'Test',
+          originalFileName: 'Test',
+          imagePath: 'Test',
+          thumbnailPath: 'Test',
+          estimateId: 'Test',
+          scaleId: 'Test',
+          rotation: 5,
+          drawingStatus: 'Test',
+          pageNumber: 5,
+          order: 5,
+          isConverting: false,
+          createdDate: 'Test',
+          scale: value,
+          isDigitalDrawing: false,
+          isNoDrawing: false,
+          status: StatusType.Complete,
+          hasAnnotations: false,
+        };
+        
+        spyOn(canvasManager, 'setBackgroundImage');
+        spyOn(canvasManager, 'setActiveRevisionId');
+        spyOn(canvasManager, 'setActiveRevisionName');
+        spyOn(canvasManager, 'setDrawingScale');
+
+        canvasManager.loadDrawing(drawing);
+
+        expect(canvasManager.setBackgroundImage).toHaveBeenCalledWith(drawing.imagePath, drawing.rotation);
+        expect(canvasManager.setActiveRevisionId).toHaveBeenCalledWith(drawing.id);
+        expect(canvasManager.setActiveRevisionName).toHaveBeenCalledWith(drawing.name);
+        expect(canvasManager.setDrawingScale).toHaveBeenCalledWith(value);
+      });
+    });
+  });
+
+  describe('setDrawingScale', () => {
+    [null, undefined, Config.DRAWINGSCALE].forEach(function (value) {
+      it(`should set scale for scale = ${value}`, function () {
+        canvasManager.setDrawingScale(value);
+
+        expect(Config.DRAWINGSCALE).toEqual(value);       
+      });
+
+      it(`should calculate ScaleMultiplier for scale = ${value}`, function () {
+        spyOn(Calculate, 'getScaleMultiplier');
+
+        canvasManager.setDrawingScale(value);
+        
+        expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith(value); 
+      });
     });
   });
 });
