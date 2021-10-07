@@ -10,6 +10,7 @@ import Decoration from './decoration';
 import Selector from './selector';
 import Utilities from './utilities';
 import WorkspaceUtil from './utilities.workspace';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 describe('Utilities', () => {
   beforeEach(() => {
@@ -186,8 +187,7 @@ describe('Utilities', () => {
         })[0],
         { area: 15.483, length: 26.894 }
       );
-
-      Config.DRAWINGSCALE.scaleType = 'Scaled';
+      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
       Config.area = 'Area';
       Config.perimeter = 'Perimeter';
@@ -221,7 +221,7 @@ describe('Utilities', () => {
         { area: 15.483, length: 26.894 }
       );
 
-      Config.DRAWINGSCALE.scaleType = 'Scaled';
+      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
       Config.area = 'Area';
       Config.perimeter = 'Perimeter';
