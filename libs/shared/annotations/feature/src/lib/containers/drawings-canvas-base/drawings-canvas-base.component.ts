@@ -191,24 +191,26 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.knownLength.uom = data[0]?.drawingUoM;
     });
 
-    this.stateService.selectedDrawing$.pipe(
-      takeWhile(() => this.alive),
-      filter(drawing => !!drawing)
-    ).subscribe((drawing) => {
-      this.annotationsFacade.toggleCanvasRefresh(true);
-      this.activeDrawing = drawing;
+    this.stateService.selectedDrawing$
+      .pipe(
+        takeWhile(() => this.alive),
+        filter((drawing) => !!drawing)
+      )
+      .subscribe((drawing) => {
+        this.annotationsFacade.toggleCanvasRefresh(true);
+        this.activeDrawing = drawing;
 
-      this.resetAnnotations(drawing.id);
+        this.resetAnnotations(drawing.id);
 
-      this.isScaleSet = !!drawing?.scaleId && !!drawing.scale;
+        this.isScaleSet = !!drawing?.scaleId && !!drawing.scale;
 
-      this.canvasDrawingChanged.emit({
-        drawingId: drawing.id,
-        isScaleSet: this.isScaleSet,
-        isDigitalDrawing: drawing.isDigitalDrawing,
-        drawingName: drawing.name,
+        this.canvasDrawingChanged.emit({
+          drawingId: drawing.id,
+          isScaleSet: this.isScaleSet,
+          isDigitalDrawing: drawing.isDigitalDrawing,
+          drawingName: drawing.name,
+        });
       });
-    });
     this.stateService.selectedEstimateId$
       ?.pipe(takeWhile(() => this.alive))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
@@ -236,18 +238,19 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe((isCanvasRefreshEnabled) => (this.canvasRefreshEnabled = isCanvasRefreshEnabled));
 
-    this.annotationsFacade.isAnnotationScaleUpdated$.pipe(
-      takeWhile(() => this.alive),
-      filter((updateStatus) => !!updateStatus)
-    )
-    .subscribe((isAnnotationScaleUpdated) => {
-      if (this.scaleMultiplier != null && this.activeDrawing?.id !== null) {
-        this.scaleChanged.emit({
-          activeDrawing: this.activeDrawing,
-          scaleMultiplier: this.scaleMultiplier,
-        });
-      }
-    });
+    this.annotationsFacade.isAnnotationScaleUpdated$
+      .pipe(
+        takeWhile(() => this.alive),
+        filter((updateStatus) => !!updateStatus)
+      )
+      .subscribe((isAnnotationScaleUpdated) => {
+        if (this.scaleMultiplier != null && this.activeDrawing?.id !== null) {
+          this.scaleChanged.emit({
+            activeDrawing: this.activeDrawing,
+            scaleMultiplier: this.scaleMultiplier,
+          });
+        }
+      });
 
     this.isAnnotationPanelEnabled$ = combineLatest([
       this.stateService.featureAnnotationProperties$,
@@ -255,8 +258,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.stateService.featureStyles$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([featureAnnotationProperties, featureLayer, featureStyles]) => (featureAnnotationProperties || featureLayer || featureStyles )));
-
+      map(
+        ([featureAnnotationProperties, featureLayer, featureStyles]) =>
+          featureAnnotationProperties || featureLayer || featureStyles
+      )
+    );
   }
 
   streamActiveScale() {
@@ -486,7 +492,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private setCalculatedScaleProperties() {
     this.calculatedScale.name = this.generateScaleName(this.calculatedScale);
     this.calculatedScale.id = Guid.create().toString();
-    this.calculatedScale.drawingId = this.activeDrawing.id; 
+    this.calculatedScale.drawingId = this.activeDrawing.id;
   }
 
   private generateScaleName(scale: Scale) {
@@ -555,7 +561,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  onAnnotationPropertiesCancelled(){
+  onAnnotationPropertiesCancelled() {
     this.isAnnotationPropertiesOpen.next(false);
   }
 
@@ -614,7 +620,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     groupCount: { countedLength: number; countedCount: number }
   ) {
     const estimateLineItemId = objects[0].takeoffId;
-    const existingGroup = this.annotationGroups.find(g => g.estimateLineItemId === estimateLineItemId);
+    const existingGroup = this.annotationGroups.find((g) => g.estimateLineItemId === estimateLineItemId);
     if (!existingGroup) {
       return;
     }
