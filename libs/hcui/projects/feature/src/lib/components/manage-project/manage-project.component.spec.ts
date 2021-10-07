@@ -377,14 +377,22 @@ describe('ManageProjectComponent', () => {
 
     describe('isNewProject is false', () => {
       it('should get the data from the project form then call editProject', () => {
+        component.projectData = {
+          id: 'testId',
+          name: 'testName',
+          description: 'testDescription',
+          startDate: 'testStartDate',
+          endDate: 'testEndDate',
+          currentUserRole: "TEST_ADMIN"
+        } as ProjectModel;
+        
         const mockProject = {
-          id: "id",
-          name: "new project",
-          description: "test description",
-          endDate: "12/02/2021",
-          startDate: "1/02/2021",
-          licenseId: null,
-          currentUserRole: ""
+          id: 'testId',
+          name: 'testName',
+          description: 'testDescription',
+          startDate: 'testStartDate',
+          endDate: 'testEndDate',
+          licenseId: null
         };
         const mockUsersToAdd = <any>[{email:"test@com", role: "ADMIN" }];
         const mockUsersToRemove = <any>[{email:"test2@com", role: "ADMIN" }];
@@ -402,7 +410,8 @@ describe('ManageProjectComponent', () => {
         const expectedSaveConfig: SaveProjectConfig = {
           project: mockProject,
           usersToAdd: mockUsersToAdd,
-          usersToRemove: mockUsersToRemove
+          usersToRemove: mockUsersToRemove,
+          currentUserRole: "TEST_ADMIN"
         };
 
         component.projectForm = <any>{
@@ -535,8 +544,7 @@ describe('ManageProjectComponent', () => {
         description: "Test Description",
         endDate: "12/02/2021",
         startDate: "1/02/2021",
-        licenseId: "LIC_1234",
-        currentUserRole: undefined
+        licenseId: "LIC_1234"
       });
     });
 
@@ -569,8 +577,7 @@ describe('ManageProjectComponent', () => {
         description: "Test Description",
         endDate: "12/02/2021",
         startDate: "1/02/2021",
-        licenseId: "LIC_1234",
-        currentUserRole: "TEST_ADMIN"
+        licenseId: "LIC_1234"
       });
     });
 
@@ -597,8 +604,7 @@ describe('ManageProjectComponent', () => {
         description: "Test Description",
         endDate: endDate,
         startDate: undefined,
-        licenseId: "LIC_1234",
-        currentUserRole: undefined
+        licenseId: "LIC_1234"
       });
     });
   });

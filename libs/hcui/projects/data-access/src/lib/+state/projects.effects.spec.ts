@@ -370,9 +370,10 @@ describe('ProjectsEffects', () => {
       let result;
       effects.editProject$.subscribe(action => result = action);
       const saveConfig: SaveProjectConfig = { 
-        project: <any>{ name: 'Project 1', currentUserRole: "TEST_ADMIN" },
+        project: <any>{ name: 'Project 1' },
         usersToAdd: <any>[],
-        usersToRemove: <any>[]
+        usersToRemove: <any>[],
+        currentUserRole:"TEST_ADMIN"
       };
       const expectedResult = {id: "123456", name: "Project 1", currentUserRole: "TEST_ADMIN" };
 
