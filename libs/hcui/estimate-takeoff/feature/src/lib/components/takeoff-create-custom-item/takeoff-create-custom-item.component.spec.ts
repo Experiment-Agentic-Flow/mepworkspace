@@ -9,8 +9,6 @@ import {
   ItemQuantityComponent,
   PricingLaborComponent,
   ItemDetailsComponent,
-  SliderPanelComponent,
-  SliderPanelTestDoubleComponent,
   WorkBreakdownSelectionComponent,
 } from '@hcworkspace/hcui/shared/ui';
 import {
@@ -24,6 +22,7 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
 import { TakeoffCreateCustomItemComponent } from './takeoff-create-custom-item.component';
+import { SliderPanelComponent, SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 describe('TakeoffCreateCustomItemComponent', () => {
   let component: TakeoffCreateCustomItemComponent;
