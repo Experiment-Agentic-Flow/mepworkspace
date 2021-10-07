@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
 import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
@@ -201,7 +201,11 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   }
 
   uniqueAssemblyDescriptionValidatorFn(control: AbstractControl) {
-    if (!control.value || !this.estimateLineItem.estimateId) {
+    if (
+      !control.value ||
+      !this.estimateLineItem.estimateId ||
+      !(this.estimateLineItem.isAssembly && this.estimateLineItem.catalog === Catalog.Custom)
+    ) {
       return of(null);
     }
 

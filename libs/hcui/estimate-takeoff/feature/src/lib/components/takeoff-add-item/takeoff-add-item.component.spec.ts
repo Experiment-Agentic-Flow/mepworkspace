@@ -20,7 +20,7 @@ import { TakeoffAddItemComponent } from './takeoff-add-item.component';
 import { StateService } from '../../application-services/state.service';
 import { EMPTY, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
-import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ManageExtendedWbsComponent, ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
 import { Component, forwardRef } from '@angular/core';
@@ -552,7 +552,11 @@ describe('TakeoffAddItemComponent', () => {
     it('should fail the validation when a description is not unique', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
-      component.estimateLineItem = <any>{ estimateId: 'estimateID' };
+      component.estimateLineItem = <any>{
+        estimateId: 'estimateID',
+        isAssembly: true,
+        catalog: Catalog.Custom
+      };
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of({ duplicatedDescription: true }));
 
@@ -561,12 +565,18 @@ describe('TakeoffAddItemComponent', () => {
       result.subscribe((value) => (emittedValue = value));
 
       expect(emittedValue).toEqual({ duplicatedDescription: true });
+      expect(estimateLineItemService.assemblyItemExists).toHaveBeenCalled();
     });
 
     it('should pass the validation when a description is unique', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
       component.estimateLineItem = <any>{ estimateId: 'estimateID' };
+      component.estimateLineItem = <any>{
+        estimateId: 'estimateID',
+        isAssembly: true,
+        catalog: Catalog.Custom
+      };
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of(null));
 
@@ -575,6 +585,7 @@ describe('TakeoffAddItemComponent', () => {
       result.subscribe((value) => (emittedValue = value));
 
       expect(emittedValue).toBeNull();
+      expect(estimateLineItemService.assemblyItemExists).toHaveBeenCalled();
     });
 
     it('should not validate when estimate id or description are null', () => {
@@ -592,10 +603,33 @@ describe('TakeoffAddItemComponent', () => {
       expect(estimateLineItemService.assemblyItemExists).not.toHaveBeenCalled();
     });
 
+    it('should not validate when estimate line item is not a customized assembly', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{
+        estimateId: 'estimateID',
+        isAssembly: true,
+        catalog: Catalog.Assemblies
+      };
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of(null));
+
+      let emittedValue;
+      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'DESCRIPTION' });
+      result.subscribe((value) => (emittedValue = value));
+
+      expect(emittedValue).toBeNull();
+      expect(estimateLineItemService.assemblyItemExists).not.toHaveBeenCalled();
+    });
+
     it('should not validate when API throws error', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
-      component.estimateLineItem = <any>{ estimateId: 'estimateID' };
+      component.estimateLineItem = <any>{
+        estimateId: 'estimateID',
+        isAssembly: true,
+        catalog: Catalog.Custom
+      };
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(throwError('Error'));
 
@@ -604,6 +638,7 @@ describe('TakeoffAddItemComponent', () => {
       result.subscribe((value) => (emittedValue = value));
 
       expect(emittedValue).toBeNull();
+      expect(estimateLineItemService.assemblyItemExists).toHaveBeenCalled();
     });
   });
 
