@@ -78,6 +78,19 @@ import {
   UpdateWbsBreakdownsModelUsingLineItemData,
   CreateLineItemPayload,
   CreateLineItemPayloadError,
+  CreateEquipmentPayloadModelUsingLineItemData,
+  CreateEquipmentPayloadModelUsingLineItemDataSaved,
+  CreateEquipmentPayloadModelUsingLineItemDataSaveError,
+  CreateGeneralExpensePayloadModelUsingLineItemData,
+  CreateGeneralExpensePayloadModelUsingLineItemDataSaved,
+  CreateGeneralExpensePayloadModelUsingLineItemDataSaveError,
+  CreateSubPayloadModelUsingLineItemDataSaved,
+  UpdateSubPayloadModelUsingLineItemData,
+  CreateSubPayloadModelUsingLineItemDataSaveError,
+  UpdateQuoteSubPayloadModelUsingLineItemData,
+  CreateLaborPayloadModelUsingLineItemData,
+  CreateLaborPayloadModelUsingLineItemDataSaved,
+  CreateLaborPayloadModelUsingLineItemDataSaveError,
 } from './closeout.actions';
 import { CloseoutService } from '../services/closeout.service';
 import { map, concatMap, catchError } from 'rxjs/operators';
@@ -828,6 +841,118 @@ export class CloseoutEffects {
     onError: (action: UpdateWbsBreakdownsModelUsingLineItemData, error) => {
       this.apiErrorRaise(error, 'UpdateWbsBreakdownsModelUsingLineItemData');
       return new CreateBreakdownPayloadModelSaveError(error);
+    }
+  });
+
+  @Effect()
+  saveEquipmentUsingLineItemData$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateEquipmentPayloadModelUsingLineItemData, {
+    run: (action: CreateEquipmentPayloadModelUsingLineItemData, state: any) => {
+      const stateEstimates = { ...state[ESTIMATE_FEATURE_KEY] };
+      action.payload.estimateId = stateEstimates.selectedId;
+      return this.closeoutService.saveEquipment(action.payload).pipe(
+        concatMap(data =>
+          [
+            new CreateEquipmentPayloadModelUsingLineItemDataSaved(data),
+            new CreateLineItemPayload()
+          ]
+        ));
+    },
+    onError: (action: CreateEquipmentPayloadModelUsingLineItemData, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'CreateEquipmentPayloadModelUsingLineItemData');
+      return new CreateEquipmentPayloadModelUsingLineItemDataSaveError(error);
+    }
+  });
+
+  @Effect()
+  saveGeneralExpenseUsingLineItemData$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateGeneralExpensePayloadModelUsingLineItemData, {
+    run: (action: CreateGeneralExpensePayloadModelUsingLineItemData, state: any) => {
+      const stateEstimates = { ...state[ESTIMATE_FEATURE_KEY] };
+      action.payload.estimateId = stateEstimates.selectedId;
+      return this.closeoutService.saveGeneralExpense(action.payload).pipe(
+        concatMap(data =>
+          [
+            new CreateGeneralExpensePayloadModelUsingLineItemDataSaved(data),
+            new CreateLineItemPayload()
+          ]
+        ));
+    },
+    onError: (action: CreateGeneralExpensePayloadModelUsingLineItemData, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'CreateGeneralExpensePayloadModelUsingLineItemData');
+      return new CreateGeneralExpensePayloadModelUsingLineItemDataSaveError(error);
+    }
+  });
+
+  @Effect()
+  updateSubUsingLineItemData$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateSubPayloadModelUsingLineItemData, {
+    run: (action: UpdateSubPayloadModelUsingLineItemData, state: CloseoutPartialState) => {
+      const payload = { ...state[CLOSEOUT_FEATURE_KEY].sub };
+      const idx = payload.groups.findIndex(x => x.id === action.payload.id);
+      if (idx !== -1) {
+        payload.groups[idx] = action.payload;
+      }
+      else {
+        payload.groups.push(action.payload);
+      }
+      return this.closeoutService.saveSub(payload).pipe(
+        concatMap(data =>
+          [
+            new CreateSubPayloadModelUsingLineItemDataSaved(data),
+            new CreateLineItemPayload()
+          ]
+        ));
+    },
+    onError: (action: UpdateSubPayloadModelUsingLineItemData, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'UpdateSubPayloadModelUsingLineItemData');
+      return new CreateSubPayloadModelUsingLineItemDataSaveError(error);
+    }
+  });
+
+  @Effect()
+  updateQuoteUsingLineItemData$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateQuoteSubPayloadModelUsingLineItemData, {
+    run: (action: UpdateQuoteSubPayloadModelUsingLineItemData, state: CloseoutPartialState) => {
+      const payload = { ...state[CLOSEOUT_FEATURE_KEY].sub };
+      for (let i = 0; i < payload.groups.length; i++) {
+        const idx = payload.groups[i].subContractors.findIndex(x => x.id === action.payload.id);
+        if (idx !== -1) {
+          payload.groups[i].subContractors[idx] = action.payload;
+          break;
+        }
+      }
+      return this.closeoutService.saveSub(payload).pipe(
+        concatMap(data =>
+          [
+            new CreateSubPayloadModelUsingLineItemDataSaved(data),
+            new CreateLineItemPayload()
+          ]
+        ));
+    },
+    onError: (action: UpdateQuoteSubPayloadModelUsingLineItemData, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'UpdateQuoteSubPayloadModelUsingLineItemData');
+      return new CreateSubPayloadModelUsingLineItemDataSaveError(error);
+    }
+  });
+
+  @Effect()
+  saveLaborUsingLineItemData$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateLaborPayloadModelUsingLineItemData, {
+    run: (action: CreateLaborPayloadModelUsingLineItemData, state: any) => {
+      const stateEstimates = { ...state[ESTIMATE_FEATURE_KEY] };
+      action.payload.estimateId = stateEstimates.selectedId;
+      return this.closeoutService.saveLabor(action.payload).pipe(
+        concatMap(data =>
+          [
+            new CreateLaborPayloadModelUsingLineItemDataSaved(data),
+            new CreateLineItemPayload()
+          ]
+        ));
+    },
+    onError: (action: CreateLaborPayloadModelUsingLineItemData, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'CreateLaborPayloadModelUsingLineItemData');
+      return new CreateLaborPayloadModelUsingLineItemDataSaveError(error);
     }
   });
 
