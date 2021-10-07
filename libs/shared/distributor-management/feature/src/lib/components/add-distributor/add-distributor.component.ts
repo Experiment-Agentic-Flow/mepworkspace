@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { of, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -66,9 +66,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
         ...defaultCreateToolbarItem,
         text: this.translocoService.translateObject('distributorManagement.addDistributors.addConnection'),
         id: 'addConnection',
-        tooltipText$: of(
-          this.translocoService.translateObject('distributorManagement.addDistributors.addConnection')
-        ),
+        tooltipText: this.translocoService.translateObject('distributorManagement.addDistributors.addConnection'),
         itemClicked: (e) => {
           this.dialog.open(CustomDialogComponent, {
             enableClose: false,
