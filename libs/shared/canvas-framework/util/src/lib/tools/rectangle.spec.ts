@@ -1,3 +1,4 @@
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -62,7 +63,7 @@ describe('RectangleTool', () => {
         spyResult.ObjectFactory.buildRectangle.width = rectangle.width = width;
         spyResult.ObjectFactory.buildRectangle.height = rectangle.height = height;
       });
-      Config.DRAWINGSCALE.scaleType = 'Scaled';
+      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
       Config.area = 'Area';
 
@@ -83,7 +84,7 @@ describe('RectangleTool', () => {
         spyResult.ObjectFactory.buildRectangle.width = rectangle.width = width;
         spyResult.ObjectFactory.buildRectangle.height = rectangle.height = height;
       });
-      Config.DRAWINGSCALE.scaleType = 'Scaled';
+      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
       Config.perimeter = 'Perimeter';
 

@@ -1,3 +1,4 @@
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
@@ -23,7 +24,7 @@ describe('Calculate', () => {
   describe('setAndRenderPolygonArea()', () => {
     describe('if drawing has scale', () => {
       beforeEach(() => {
-        Config.DRAWINGSCALE.scaleType = 'scaled';
+        Config.DRAWINGSCALE.scaleType = ScaleType.Metric;      
       });
 
       it('should set area text', () => {
@@ -73,7 +74,7 @@ describe('Calculate', () => {
   describe('setAndRenderPolygonPerimeter()', () => {
     describe('if drawing has scale', () => {
       beforeEach(() => {
-        Config.DRAWINGSCALE.scaleType = 'scaled';
+        Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
       });
 
       it('should set area text', () => {

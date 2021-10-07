@@ -1,5 +1,5 @@
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { Callbacks } from 'jquery';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -14,7 +14,6 @@ import { PolarUtils } from '../core/utilities.polar';
 import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
 import { FabricExtensionsPolyVertex } from '../extensions/fabric.extensions.poly-vertex';
 import { PolygonWorkspaceTool } from './polygon-workspace';
-import WorkspaceTool from './workspace';
 
 describe('PolygonWorkspaceTool', () => {
   let polygonWorkspaceTool: PolygonWorkspaceTool;
@@ -222,7 +221,7 @@ describe('PolygonWorkspaceTool', () => {
     });
 
     it('should display length decoration without detailScaleMultiplier when drawing scale is not "NoScale"', () => {
-      Config.DRAWINGSCALE.scaleType = 'Scale';
+      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
 
       polygonWorkspaceTool.onMouseUp(event);
       polygonWorkspaceTool.onMouseMove(event);
@@ -239,7 +238,7 @@ describe('PolygonWorkspaceTool', () => {
     });
 
     it('should display length decoration with detailScaleMultiplier when drawing scale is not "NoScale"', () => {
-      Config.DRAWINGSCALE.scaleType = 'Scale';
+      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
 
       const mockDetailScale = {
         workspaceId: 'workspaceId',

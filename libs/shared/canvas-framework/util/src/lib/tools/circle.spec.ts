@@ -1,5 +1,5 @@
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
-import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
@@ -51,7 +51,7 @@ describe('Circle Tool', () => {
         circle.area = 12.34;
         circle.length = 43.21;
       });
-      Config.DRAWINGSCALE.scaleType = 'Scaled';
+      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
       Config.area = 'Area';
 
@@ -70,7 +70,7 @@ describe('Circle Tool', () => {
         circle.area = 12.34;
         circle.length = 43.21;
       });
-      Config.DRAWINGSCALE.scaleType = 'Scaled';
+      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
       Config.perimeter = 'Perimeter';
 

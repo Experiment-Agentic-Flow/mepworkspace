@@ -535,7 +535,7 @@ export class CanvasManager {
       this.setBackgroundImage(drawing.imagePath, drawing.rotation);
       this.setActiveRevisionId(drawing.id);
       this.setActiveRevisionName(drawing.name);
-      if (drawing.scale) this.setDrawingScale(drawing.scale);
+      this.setDrawingScale(drawing.scale);
     }
   }
 
@@ -1327,10 +1327,8 @@ export class CanvasManager {
   }
 
   setDrawingScale(scale: any) {
-    if (scale) {
-      Config.SCALEMULTIPLIER = Calculate.getScaleMultiplier(scale);
-      Config.DRAWINGSCALE = scale;
-    }
+    Config.SCALEMULTIPLIER = Calculate.getScaleMultiplier(scale);
+    Config.DRAWINGSCALE = scale;
   }
 
   setDrawingRotation(rotation: number) {
