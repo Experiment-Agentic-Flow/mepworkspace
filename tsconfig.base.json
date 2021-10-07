@@ -169,7 +169,11 @@
       ],
       "@hcworkspace/shared/user-interface/mep-slider-panel": [
         "libs/shared/user-interface/mep-slider-panel/src/index.ts"
-      ]
+      ],
+      "@hcworkspace/shared/distributor-management/model": ["libs/shared/distributor-management/model/src/index.ts"],
+      "@hcworkspace/shared/navigation/data-access": ["libs/shared/navigation/data-access/src/index.ts"],
+      "@hcworkspace/shared/navigation/feature": ["libs/shared/navigation/feature/src/index.ts"],
+      "@hcworkspace/shared/navigation/model": ["libs/shared/navigation/model/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

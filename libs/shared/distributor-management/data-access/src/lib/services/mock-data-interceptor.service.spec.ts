@@ -35,7 +35,29 @@ describe('MockDataInterceptService', () => {
       () => {}
     );
 
-    expect(nextHandlerStub.handle).toHaveBeenCalledWith(jasmine.objectContaining({ url: 'api/distributors/' }));
+    expect(nextHandlerStub.handle).toHaveBeenCalledWith(jasmine.objectContaining({ url: 'api/distributors' }));
+  });
+
+  it('should redirect Topaz delete distributor requests to the Angular In-memory Web API', () => {
+    const nextHandlerStub = { handle: () => {} };
+    nextHandlerStub.handle = jasmine
+      .createSpy('handle')
+      .and.returnValue(throwError(new HttpErrorResponse({ status: 500 })));
+
+    const fakeRequest = <any>{
+      clone(request) {
+        return { ...request };
+      },
+      url: 'dev-topaz.mepdevelopment.net/distributors/1',
+    };
+
+    const subject = TestBed.inject(MockDataInterceptService);
+    subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
+      () => {},
+      () => {}
+    );
+
+    expect(nextHandlerStub.handle).toHaveBeenCalledWith(jasmine.objectContaining({ url: 'api/distributors/1' }));
   });
 
   it('should NOT redirect non-Topaz distributor requests to the Angular In-memory Web API', () => {
