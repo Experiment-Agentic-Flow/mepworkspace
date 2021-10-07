@@ -33,9 +33,8 @@ export class ApplicationSettingsEffects {
   @Effect()
   loadCompanySettings$ = this.actions$.pipe(
     ofType(AppSettingsActionTypes.LoadCompanySettings),
-    withLatestFrom(this.stateService.selectedCustomer$),
-    switchMap(([action, selectedCustomer]) => {
-      return this.companySettingsService.getCompanySettings(selectedCustomer.accountId).pipe(
+    switchMap(() => {
+      return this.companySettingsService.getCompanySettings().pipe(
         map((settings) => {
           if (!settings.region) {
             return new SelectRegionForCompanySettings();
