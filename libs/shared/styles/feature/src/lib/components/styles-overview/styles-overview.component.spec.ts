@@ -12,10 +12,13 @@ import { MockComponent } from 'ng-mocks';
 describe('StylesOverviewComponent', () => {
   let component: StylesOverviewComponent;
   let fixture: ComponentFixture<StylesOverviewComponent>;
-  const stylessFacadetub = {
+  
+  const stylesFacadeStub = {
     loadStyles: () => { },
     styles$: of(),
-    isStylesLoaded$: of()
+    isStylesLoaded$: of(),
+    isPopupVisible$: of(),
+    toggleCreateStyleDialog() { }
   };
 
   const stylesGridConfigMock = {
@@ -45,7 +48,7 @@ describe('StylesOverviewComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [StylesOverviewComponent, MockComponent(MEPGridComponent)],
       providers: [
-        { provide: StylesFacade, useFactory: () => stylessFacadetub },
+        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: StylesOverviewGridConfig, useFactory: () => stylesGridConfigMock },
         { provide: TranslocoService },
       ]
@@ -123,8 +126,53 @@ describe('StylesOverviewComponent', () => {
 
       mepGrid.gridOptions.onToolbarPreparing(args);
       fixture.detectChanges();
-      expect(args.toolbarOptions.items[0]).toEqual({ location: 'before', name: 'searchPanel' });
+      expect(args.toolbarOptions.items[1]).toEqual({ location: 'before', name: 'searchPanel' });
+    });
+
+    it('should call createStyle when create button is clicked', () => {
+
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const createSpy = spyOn(component, 'createStyle');
+
+      const args = <any>{ toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }, { location: 'after', name: 'createAction' }] } };
+      component.onToolbarPreparing(args);
+      fixture.detectChanges();
+
+      const item = args.toolbarOptions.items.find((x) => x.template === 'createAction');
+      item.itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(createSpy).toHaveBeenCalled();
     });
   });
-  
+
+  it('should call toggleCreateStyleDialog() on style facade when onCreateStyleCanceled emits', () => {
+    const fixture = TestBed.createComponent(StylesOverviewComponent);
+    const component = fixture.componentInstance;
+    const stylesFacade = TestBed.inject(StylesFacade);
+    const expectedSpy = spyOn(stylesFacade, 'toggleCreateStyleDialog');
+
+    component.onCreateStyleCanceled();
+    fixture.detectChanges();
+
+    expect(expectedSpy).toHaveBeenCalled();
+  });
+
+  describe('createStyle', () => {
+    it('should call toggleCreateStyleDialog on the styles facade', () => {
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      const stylesFacade = TestBed.inject(StylesFacade);
+      const expectedSpy = spyOn(stylesFacade, 'toggleCreateStyleDialog');
+
+      component.createStyle();
+      fixture.detectChanges();
+
+      expect(expectedSpy).toHaveBeenCalled();
+    });
+  });
+
 });

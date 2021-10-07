@@ -5,8 +5,16 @@ import { AnnotationObjectInfo } from './annotation.object.info';
 describe('AnnotationObjectInfo', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
 
+  let spyResults;
+
   beforeEach(() => {
     annotationObjectInfo = TestBed.inject(AnnotationObjectInfo);
+
+    spyResults = {
+      annotationObjectInfo: {
+        getAbsoluteCoordsOffset: { left: 0, top: 0 },
+      },
+    };
   });
 
   describe('isTakeoffType', () => {
@@ -85,5 +93,56 @@ describe('AnnotationObjectInfo', () => {
         expect(result).toBe(testCase.expected);
       })
     );
+  });
+
+  describe('getAbsoluteCoords', function () {
+    beforeEach(function () {
+      spyOn(annotationObjectInfo, 'getAbsoluteCoordsOffset').and.callFake(
+        () => spyResults.annotationObjectInfo.getAbsoluteCoordsOffset
+      );
+    });
+
+    [null, undefined].forEach((obj) =>
+      it(`should return (0,0) if given object is falsy (${JSON.stringify(obj)})`, function () {
+        const result = annotationObjectInfo.getAbsoluteCoords(obj);
+        expect(result.left).toBe(0);
+        expect(result.top).toBe(0);
+      })
+    );
+
+    it(`should return coords with added group offset`, function () {
+      spyResults.annotationObjectInfo.getAbsoluteCoordsOffset.left = 5;
+      spyResults.annotationObjectInfo.getAbsoluteCoordsOffset.top = 36;
+      const obj = { left: 23, top: 54 };
+
+      const result = annotationObjectInfo.getAbsoluteCoords(obj);
+
+      expect(result.left).toBe(28);
+      expect(result.top).toBe(90);
+    });
+  });
+
+  describe('getAbsoluteCoordsOffset', function () {
+    [null, undefined].forEach((obj) =>
+      it(`should return (0,0) if given object is falsy (${JSON.stringify(obj)})`, function () {
+        const result = annotationObjectInfo.getAbsoluteCoordsOffset(obj);
+        expect(result.left).toBe(0);
+        expect(result.top).toBe(0);
+      })
+    );
+
+    it(`should return (0,0) if given object does not have a group`, function () {
+      const obj = { left: 23, top: 54 };
+      const result = annotationObjectInfo.getAbsoluteCoordsOffset(obj);
+      expect(result.left).toBe(0);
+      expect(result.top).toBe(0);
+    });
+
+    it(`should return group coords if given object has a group`, function () {
+      const obj = { left: 23, top: 54, group: { left: 5, top: 36 } };
+      const result = annotationObjectInfo.getAbsoluteCoordsOffset(obj);
+      expect(result.left).toBe(5);
+      expect(result.top).toBe(36);
+    });
   });
 });

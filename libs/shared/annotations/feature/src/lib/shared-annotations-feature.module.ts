@@ -12,6 +12,7 @@ import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolb
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { AnnotationPropertiesComponent } from './components/annotation-properties/annotation-properties.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
@@ -35,6 +36,7 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent,
+    DrawingViewToolbarComponent,
     AnnotationPropertiesComponent
   ],
   exports: [
