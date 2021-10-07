@@ -9,6 +9,7 @@ import CallbackHandler from '../core/callback-handler';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
+import WorkspaceUtil from '../core/utilities.workspace';
 import WorkspaceTool from './workspace';
 
 export class PolygonWorkspaceTool extends WorkspaceTool {
@@ -17,6 +18,10 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
   private objectsToRemove = [];
   private polygon = null;
   private runStarted = false;
+
+  constructor(private workspaceUtil: WorkspaceUtil) {
+    super();
+  }
 
   isActive(): boolean {
     return ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.polygonWorkspace;
@@ -54,7 +59,7 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
     const vertex = ObjectFactory.buildPolyVertex(this.options, startPoint.x, startPoint.y, 5) as any;
 
     if (!this.checkedDetailScale) {
-      const detailScale = Utilities.getDetailScale(vertex);
+      const detailScale = this.workspaceUtil.getDetailScale(vertex);
       this.options.detailScaleMultiplier = detailScale.detailScaleMultiplier;
       this.options.workspaceId = detailScale.workspaceId;
       this.checkedDetailScale = true;
