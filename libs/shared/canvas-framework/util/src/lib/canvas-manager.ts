@@ -49,6 +49,7 @@ import { CursorEventsProcessor } from './events/cursor-events.processor';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import ObjectEventsHandler from './events/object-events.handler';
+import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import WorkspaceUtil from './core/utilities.workspace';
 
 @Injectable({
@@ -56,10 +57,11 @@ import WorkspaceUtil from './core/utilities.workspace';
 })
 export class CanvasManager {
   constructor(
+    private activeCanvasService: ActiveCanvasService,
+    private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private cursorEventsHandler: CursorEventsHandler,
     private cursorEventsProcessor: CursorEventsProcessor,
     private keyboardEventsHandler: KeyboardEventsHandler,
-    private activeCanvasService: ActiveCanvasService,
     private objectEventsHandler: ObjectEventsHandler,
     private workspaceUtil: WorkspaceUtil
   ) {
@@ -268,7 +270,6 @@ export class CanvasManager {
     Config.perimeter = options.perimeter;
     Config.area = options.area;
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
-    ActiveCanvas.notifyOnDelete = options.notifyOnDelete;
 
     //callbacks
     CallbackHandler.linkedViewInitialPointPlaced = options.linkedViewInitialPointPlaced;
@@ -1007,26 +1008,42 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  hideAnnotationsByTakeoffId(takeoffIds: any) {
-    var resultsToSave: any[] = [];
-    var objects = ActiveCanvas.canvas.getObjects() as any;
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].takeoffId) {
-          _.filter(objects, function (c) {
-            if (c) {
-              if (takeoffIds.indexOf(c.takeoffId) !== -1) {
-                c.set({ visible: false, hidden: true });
-                if (c.decorations) c.showDecorations(false);
-                resultsToSave.push(c);
-              }
-            }
-          });
+  hideAnnotationsByTakeoffIdsOnCanvas(takeoffIds: string[]) {
+    this.setAnnotationVisibility(false, (obj) => obj.takeoffId && takeoffIds.indexOf(obj.takeoffId) !== -1);
+  }
+
+  private setAnnotationVisibility(visibility: boolean, filterAnnotationCallback: (annotation) => boolean) {
+    const objects: any[] = [...ActiveCanvas.canvas.getObjects()];
+
+    let changedAny;
+    objects.forEach((obj) => {
+      if (filterAnnotationCallback && !filterAnnotationCallback(obj)) {
+        return;
+      }
+      if (obj.visible === visibility && obj.hidden === !visibility) {
+        return;
+      }
+      // remember last changed object
+      changedAny = obj;
+
+      obj.set({ visible: visibility, hidden: !visibility });
+
+      if (obj.decorations) {
+        obj.showDecorations(visibility, true);
+      }
+    });
+
+    if (changedAny) {
+      if (!visibility) {
+        const activeObjects: any[] = ActiveCanvas.canvas.getActiveObjects();
+
+        if (activeObjects.find((x) => x.polygon === changedAny || x === changedAny)) {
+          ActiveCanvas.canvas.discardActiveObject();
         }
       }
+
+      ActiveCanvas.canvas.requestRenderAll();
     }
-    DataSerializer.saveObjects(resultsToSave, { isNew: false, unCount: false, notify: true, context: null });
-    ActiveCanvas.canvas.requestRenderAll();
   }
 
   showAnnotationsByTakeoffId(takeoffIds: any) {
@@ -1281,7 +1298,7 @@ export class CanvasManager {
   }
 
   deleteAnnotation(deleteObject: any, removeGroup: boolean) {
-    DataSerializer.deleteObject(deleteObject, { removeGroup: removeGroup });
+    this.annotationDeleteProcessor.deleteObject(deleteObject, removeGroup);
   }
 
   removeReviewAnnotations(reviewGroupId: string) {
@@ -1293,11 +1310,6 @@ export class CanvasManager {
   deleteAnnotationById(annotationId: string) {
     var anno = Selector.getAnnotationById(annotationId);
     if (anno) this.deleteAnnotation(anno, true);
-  }
-
-  deleteByTakeoffId(takeoffId: string) {
-    var takeoff = Selector.getObjectsByTakeoffId(takeoffId);
-    if (takeoff.length > 0) this.deleteAnnotation(takeoff[0], true);
   }
 
   cancelRun(isExternal: boolean) {

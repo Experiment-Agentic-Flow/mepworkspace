@@ -702,8 +702,8 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     let command = null;
     let commandArgs = null;
     if (data.data.takeoffId && !this.runPending) {
-      command = COMMAND.deleteByTakeoffId;
-      commandArgs = data.data.takeoffId;
+      command = COMMAND.hideAnnotationsByTakeoffIdsOnCanvas;
+      commandArgs = [data.data.takeoffId];
     } else if (this.pendingRunTakeoffId && this.runPending) {
       command = COMMAND.cancelRun;
     }

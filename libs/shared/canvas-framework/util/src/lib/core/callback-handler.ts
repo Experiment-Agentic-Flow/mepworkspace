@@ -38,6 +38,10 @@ export default class CallbackHandler {
     this.invokeInput(Constants.CALLBACK.calibrateWorkspaceCallback, data);
   }
 
+  static invokeDeleteAnnotationCallBack(objToDelete) {
+    this.invokeNotify(Constants.CALLBACK.deleteAnnotationCallBack, objToDelete);
+  }
+
   static invokePresentCalibratedScaleCallBack(calculatedScale: {
     screenLength: number;
     screenUoM: UnitOfMeasure;
@@ -51,11 +55,24 @@ export default class CallbackHandler {
     this.invoke = handler;
   }
 
+  static invokeDeletePrevented(data: DeletePreventedCallbackData) {
+    this.invokeNotify(Constants.CALLBACK.deletePreventedCallBack, data);
+  }
+
   //todo refactor to use standard callback invoke method
 
   static linkedViewInitialPointPlaced: any;
   static linkedViewSecondaryPointPlaced: any;
   static deleteRemoteAnnotationById: any;
+}
+
+export interface DeletePreventedCallbackData {
+  object: any;
+  reason:
+    | 'cannotDeleteLine'
+    | 'cannotDeleteMultiDrawingLink'
+    | 'cannotDeleteLastLinkedPoint'
+    | 'cannotDeleteAnyMoreIndividualPoints';
 }
 
 export interface SaveWorkspaceCallbackData {
