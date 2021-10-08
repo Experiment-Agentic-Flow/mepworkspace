@@ -1,5 +1,4 @@
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { SCALE_TYPE } from '@hcworkspace/shared/drawings/data-access';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 
 export default class ObjectValidator {
   static isValidUoM(uom: any) {

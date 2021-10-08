@@ -1,6 +1,6 @@
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
-import { Drawing, StatusType } from '@hcworkspace/shared/drawings/data-access';
+import { StatusType } from '@hcworkspace/shared/drawings/data-access';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from './+state/active-canvas';
@@ -729,7 +729,7 @@ describe('CanvasManager', () => {
   describe('loadDrawing', () => {
     [null, undefined].forEach(function (value) {
       it(`should set scale for scale = ${value}`, function () {
-        let drawing = {
+        const drawing = {
           id: 'Test',
           userId: 'Test',
           name: 'Test',
