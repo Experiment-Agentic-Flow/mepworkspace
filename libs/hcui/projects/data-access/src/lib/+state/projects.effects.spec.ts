@@ -363,6 +363,28 @@ describe('ProjectsEffects', () => {
       expect(result).toEqual(ProjectsActions.editProjectSuccess(<any>projectCreated));
     });
 
+    it('should set the currentUserRole after the service has returned the saved project ', () => {
+      const service = TestBed.inject(ProjectsService);
+      const projectCreated = {id: "123456", name: "Project 1" };
+      service.editProject = jasmine.createSpy('editProject').and.returnValue(of(projectCreated));
+      let result;
+      effects.editProject$.subscribe(action => result = action);
+      const saveConfig: SaveProjectConfig = { 
+        project: <any>{ name: 'Project 1' },
+        usersToAdd: <any>[],
+        usersToRemove: <any>[],
+        currentUserRole:"TEST_ADMIN"
+      };
+      const expectedResult = {id: "123456", name: "Project 1", currentUserRole: "TEST_ADMIN" };
+
+      //Act
+      actions$.next(ProjectsActions.editProject(saveConfig));
+
+      //Assert
+      expect(service.editProject).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.editProjectSuccess(<any>expectedResult));
+    });
+
     it('should call addUsersToProject on the service if the project has users to add and dispatch editProjectSuccess action with the edited project when service responds', () => {
       const service = TestBed.inject(ProjectsService);
       const projectEdited = {id: "123456", name: "Project 1" };

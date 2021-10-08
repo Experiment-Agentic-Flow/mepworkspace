@@ -7,6 +7,7 @@ import * as _ from 'lodash';
 import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 
 export class LocalizedBreakdownType {
   text: string;
@@ -50,7 +51,7 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
           isV2Estimate = true;
         }
 
-        this.breakdownType = this.getBreakdownTypes(hideSystems, isV2Estimate);
+        this.breakdownType = this.getBreakdownTypes(hideSystems, isV2Estimate, selectedEstimate.workBreakdownTreeList);
       });
   }
 
@@ -58,32 +59,37 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
     let breakdownTypeSel: BreakdownType = null;
     this.initShowDefineBreakdownDDL();
 
-    this.closeoutFacade.breakdown$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((data) => {
-        if (data) {
-          if (data.selectedBreakdown !== null) {
-            breakdownTypeSel = data.selectedBreakdown;
-            if (breakdownTypeSel.toString() === '0') {
-              this.selectedBreakdownVal = 'System';
-            } else if (breakdownTypeSel.toString() === '1') {
-              this.selectedBreakdownVal = 'Drawing';
-            } else if (breakdownTypeSel.toString() === '2') {
-              this.selectedBreakdownVal = 'Work Breakdown';
-            }
-            this.enableDropdown = true;
-            this.enableTrashIcon = true;
-            this.closeoutFacade.BreakdownDefineDDLShow(true);
-          } else {
-            this.enableDropdown = true;
+    this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
+      if (data) {
+        if (data.selectedBreakdown !== null) {
+          breakdownTypeSel = data.selectedBreakdown; 
+          if (breakdownTypeSel.toString() === '0') {
+            this.selectedBreakdownVal = 'System';
+          } else if (breakdownTypeSel.toString() === '1') {
+            this.selectedBreakdownVal = 'Drawing';
+          } else if (breakdownTypeSel.toString() === '2') {
+            this.selectedBreakdownVal = 'Work Breakdown';
+          } else if (breakdownTypeSel.toString() === '3') {
+            this.selectedBreakdownVal = 'WorkBreakdown2';
+          } else if (breakdownTypeSel.toString() === '4') {
+            this.selectedBreakdownVal = 'WorkBreakdown3';
+          } else if (breakdownTypeSel.toString() === '5') {
+            this.selectedBreakdownVal = 'WorkBreakdown4';
           }
+          this.enableDropdown = true;
+          this.enableTrashIcon = true;
+          this.closeoutFacade.BreakdownDefineDDLShow(true);
+        } else {
+          this.enableDropdown = true;
         }
-      });
-  }
+      }
+    });   
+  }  
 
   getBreakdownTypes(
     hideSystems: boolean,
-    isV2Estimate: boolean
+    isV2Estimate: boolean,
+    workBreakdownTreeList: WorkBreakdownTree[]
   ): LocalizedBreakdownType[] {
     const breakdownList: LocalizedBreakdownType[] = [];
 
@@ -100,11 +106,15 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
     });
 
     if (isV2Estimate) {
-      breakdownList.push({
-        value: BreakdownType.WorkBreakdown.toString(),
-        text: this.translator['workBreakdown'],
-      });
+      workBreakdownTreeList.forEach((tree) => {
+        breakdownList.push({
+          value: tree.name,
+          text: this.translator[tree.name === 'Work Breakdown' ? 'workBreakdown' : tree.name.charAt(0).toLowerCase() + tree.name.slice(1)],
+        })
+      });  
     }
+
+    breakdownList.sort((a, b) => (a.text > b.text ? 1 : -1))
 
     return breakdownList;
   }
