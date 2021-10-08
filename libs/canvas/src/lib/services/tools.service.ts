@@ -77,8 +77,8 @@ export class ToolsService implements OnDestroy {
       case COMMAND.cancelRun:
         command = this.buildCancelTakeoffCommand();
         break;
-      case COMMAND.deleteByTakeoffId:
-        command = this.buildDeleteTakeoffCommand(request.commandArgs);
+      case COMMAND.hideAnnotationsByTakeoffIdsOnCanvas:
+        command = this.buildHideTakeoffsOnCanvasCommand(request.commandArgs);
         break;
       default:
         console.log('No handler for canvas command' + request.command);
@@ -168,13 +168,8 @@ export class ToolsService implements OnDestroy {
     return command;
   }
 
-  buildDeleteTakeoffCommand(takeoffId) {
-    const command = this.buildSimpleCommand(COMMAND.deleteByTakeoffId, takeoffId, {
-      displayName: 'Delete Takeoff',
-      cssIcon: 'far fa-meh',
-      executeImmediately: true,
-      blocking: false,
-    });
+  buildHideTakeoffsOnCanvasCommand(takeoffIds:string[]) {
+    const command = this.buildSimpleCommand(COMMAND.hideAnnotationsByTakeoffIdsOnCanvas, takeoffIds);
     return command;
   }
 
