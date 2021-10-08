@@ -1549,34 +1549,34 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onFilterSelected', () => {
-    it('should set isSliderOpen to the value of the event arg', () => {
-      component.isSliderOpened = true;
+    it('should set isFilterPanelOpen to the value of the event arg', () => {
+      component.isFilterPanelOpen = true;
 
       component.onFilterSelected(false);
 
-      expect(component.isSliderOpened).toBe(false);
+      expect(component.isFilterPanelOpen).toBe(false);
     });
   });
 
   describe('slider open', () => {
-    it('should include the class slider-open if isSliderOpened is true', ()=>{
-      component.isSliderOpened = true;
+    it('should include the class filter-panel-open if isSliderOpened is true', ()=>{
+      component.isFilterPanelOpen = true;
 
       fixture.detectChanges();
 
       const sidePanel = fixture.debugElement.query(By.css("#sidePanelToolbar"))
       
-      expect(sidePanel.classes["slider-open"]).toEqual(true);
+      expect(sidePanel.classes["filter-panel-open"]).toEqual(true);
     })
 
-    it('should not include the class slider-open if isSliderOpened is false', ()=>{
-      component.isSliderOpened = false;
+    it('should not include the class filter-panel-open if isSliderOpened is false', ()=>{
+      component.isFilterPanelOpen = false;
 
       fixture.detectChanges();
 
       const sidePanel = fixture.debugElement.query(By.css("#sidePanelToolbar"))
       
-      expect(sidePanel.classes["slider-open"]).toBeUndefined();
+      expect(sidePanel.classes["filter-panel-open"]).toBeUndefined();
     })
   });
 
