@@ -169,16 +169,6 @@ describe('DrawingStateService', () => {
     });
   });
 
-  it('featureNewApplicationNavigation$ should return false', () => {
-    let result;
-    const subject = TestBed.inject(DrawingsStateService);
-    subject.featureNewApplicationNavigation$ = of(false);
-
-    subject.featureNewApplicationNavigation$.subscribe((res) => (result = res));
-
-    expect(result).toEqual(false);
-  });
-
   describe('enableNewDrawingList$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {

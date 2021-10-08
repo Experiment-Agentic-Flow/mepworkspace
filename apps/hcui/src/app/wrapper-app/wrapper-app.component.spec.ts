@@ -20,7 +20,7 @@ class StubComponent { }
 describe('WrapperAppComponent', () => {
   let routes: Routes;
   const routesWithoutSidebar = ['/customers', '/eula/download', '/eula', '/settings','/apiError'];
-  const routesWithMarginTop = ['/drawings', '/systems'];
+  const routesWithMarginTop = ['/systems'];
 
   beforeEach(() => {
     const licenseFacadeStub: LicenseFacade = <any>{
