@@ -127,7 +127,7 @@ describe('Calculate', () => {
     });
 
     [null, undefined, Config.DRAWINGSCALE].forEach(function (value) {
-      it(`should return default for scale = ${value}`, function () {        
+      it(`should return default scale multiplier for scale = ${value}`, function () {        
         expect(Calculate.getScaleMultiplier(value)).toEqual(1);       
       });     
     });
