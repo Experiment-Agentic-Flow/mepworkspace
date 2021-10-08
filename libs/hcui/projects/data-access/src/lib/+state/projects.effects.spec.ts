@@ -152,17 +152,18 @@ describe('ProjectsEffects', () => {
   });
 
   describe('setCustomersConnectLicenseId$', () => {
-    it(`should call getUsersConnectLicenses() method and dispatch setCustomersConnectLicenseIdSuccess action with the license Id that has an accountId
-        equal to the customers current account id`, () => {
+    it(`should call getUsersConnectLicenses() method and dispatch setCustomersConnectLicenseIdSuccess action with the license Id that has an accountId and sku
+        equal to the customers current account id and product sku`, () => {
       const service = TestBed.inject(ProjectsService);
       const licenses = [
         {
           id: "564798",
           accounts: [
             {
-              accountId: "ACC_248"
+              accountId: "ACC_123"
             }
-          ]
+          ],
+          sku: "WRONG_SKU"
         },
         {
           id: "123456",
@@ -170,7 +171,8 @@ describe('ProjectsEffects', () => {
             {
               accountId: "ACC_123"
             }
-          ]
+          ],
+          sku: "TEST_SKU"
         },
         {
           id: "65121",
@@ -178,7 +180,9 @@ describe('ProjectsEffects', () => {
             {
               accountId: "ACC_789"
             }
-          ]
+          ],
+          sku: "TEST_SKU"
+
         }
       ];
       service.getUsersConnectLicenses = jasmine.createSpy('getUsersConnectLicenses').and.returnValue(of(licenses));
@@ -186,7 +190,7 @@ describe('ProjectsEffects', () => {
       effects.setCustomersConnectLicenseId$.subscribe(action => result = action);
 
       //Act
-      actions$.next(ProjectsActions.setCustomersConnectLicenseId({accountId: "ACC_123"}));
+      actions$.next(ProjectsActions.setCustomersConnectLicenseId({accountId: "ACC_123",productSku: "TEST_SKU" }));
 
       //Assert
       expect(service.getUsersConnectLicenses).toHaveBeenCalledTimes(1);
@@ -226,7 +230,7 @@ describe('ProjectsEffects', () => {
       effects.setCustomersConnectLicenseId$.subscribe(action => result = action);
 
       //Act
-      actions$.next(ProjectsActions.setCustomersConnectLicenseId({accountId: "ACC_123"}));
+      actions$.next(ProjectsActions.setCustomersConnectLicenseId({accountId: "ACC_123", productSku: "TEST-SKU"}));
 
       //Assert
       expect(service.getUsersConnectLicenses).toHaveBeenCalledTimes(1);
@@ -241,7 +245,7 @@ describe('ProjectsEffects', () => {
       effects.setCustomersConnectLicenseId$.subscribe(action => result = action);
 
       //Act
-      actions$.next(ProjectsActions.setCustomersConnectLicenseId({accountId: "ACC_123"}));
+      actions$.next(ProjectsActions.setCustomersConnectLicenseId({accountId: "ACC_123", productSku: "TEST-SKU"}));
 
 
       //Assert

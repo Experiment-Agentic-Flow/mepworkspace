@@ -9,6 +9,7 @@ describe('ProjectsFeatureStateService', () => {
   const LicenseFacadeStub = <any>{
     license$: of({
       accountId: '123456',
+      sku: "TEST_SKU"
     }),
   };
 
@@ -50,12 +51,15 @@ describe('ProjectsFeatureStateService', () => {
     });
   });
 
-  describe('accountId$', () => {
-    it('should provide "the license account id"', () => {
+  describe('licenseId$', () => {
+    it('should provide the license', () => {
       const subject = TestBed.inject(ProjectsFeatureStateService);
       const emits = [];
-      subject.accountId$.subscribe((e) => emits.push(e));
-      expect(emits[0]).toEqual('123456');
+      subject.license$.subscribe((e) => emits.push(e));
+      expect(emits[0]).toEqual({
+        accountId: '123456',
+        sku: "TEST_SKU"
+      });
     });
   });
 
