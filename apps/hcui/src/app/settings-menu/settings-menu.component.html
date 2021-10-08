@@ -6,19 +6,10 @@
         id="gainsight-menu-bot"
         class="settings-icon-holder gainsight-icon-holder"
         (click)="toggleGainsightBot()"
-        [ngClass]="{
-          'menu-active': isGainsightBotShown,
-          'menu-icons-new-navigation': (isNewApplicationNavigationEnabled$ | async)
-        }"
+        [ngClass]="{ 'menu-active': isGainsightBotShown }"
       >
         <i class="ticons ticons-help_outline"></i>
-        <dx-tooltip
-          *ngIf="isNewApplicationNavigationEnabled$ | async"
-          target="#gainsight-menu-bot"
-          position="bottom"
-          showEvent="dxhoverstart"
-          hideEvent="dxhoverend"
-        >
+        <dx-tooltip target="#gainsight-menu-bot" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
           <div *dxTemplate="let data of 'content'">
             <p>{{ t('tooltip.help') }}</p>
           </div>
@@ -62,15 +53,11 @@
         *ngIf="!isUserSettingsHidden"
         id="userSettings"
         class="settings-icon-holder"
-        [ngClass]="{
-          'menu-active': userSettingsPopupVisible,
-          'menu-icons-new-navigation': (isNewApplicationNavigationEnabled$ | async)
-        }"
+        [ngClass]="{ 'menu-active': userSettingsPopupVisible }"
         (click)="openPopover()"
       >
         <i class="ticons ticons-account_circle"></i>
         <dx-tooltip
-          *ngIf="isNewApplicationNavigationEnabled$ | async"
           target="#userSettings"
           position="bottom"
           showEvent="dxhoverstart"
@@ -86,8 +73,14 @@
         <ng-container *ngTemplateOutlet="mcaaToken"></ng-container>
 
         <div class="settings-menu">
-          <a  id="graphicalTakeoffSettingsMenuLink" [routerLink]="['/settings']" *ngIf="isSettingsEnabled$ | async" (click)="closePopover()">
-            {{ t('graphicalTakeoffSettings') }}  </a>
+          <a
+            id="graphicalTakeoffSettingsMenuLink"
+            [routerLink]="['/settings']"
+            *ngIf="isSettingsEnabled$ | async"
+            (click)="closePopover()"
+          >
+            {{ t('graphicalTakeoffSettings') }}
+          </a>
           <div *ngIf="isTrimbleAdmin$ | async">
             <a id="picklistMenuLink" [routerLink]="['/adminpicklist']" routerLinkActive="active">{{
               t('picklistManagement')
