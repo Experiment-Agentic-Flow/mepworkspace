@@ -218,72 +218,6 @@ describe('PicklistComponent', () => {
     });
   });
 
-  describe('Begin Takeoff Button', () => {
-    it('should be enabled if the estimate has systems, is not saving/deleting, and has no unassigned schedule items', () => {
-      const fixture = TestBed.createComponent(PicklistComponent);
-      const schedItemsFacade = TestBed.inject(ScheduleItemsFacade);
-      schedItemsFacade.unassignedScheduleItems$ = of([]); // no unassigned schedule items
-      fixture.detectChanges();
-      fixture.componentInstance.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{}]; // has system
-      fixture.componentInstance.canAddNewSystem$ = of(true); // saving/deleting done
-      fixture.detectChanges();
-
-      // Assert
-      const nextButton = fixture.debugElement
-        .query(By.css('#btnBeginTakeoff'))
-        .injector.get(DxButtonTestDoubleComponent);
-      expect(nextButton.disabled).toBeFalsy();
-    });
-
-    it('should be disabled if the estimate has unassigned schedule items', () => {
-      const fixture = TestBed.createComponent(PicklistComponent);
-      const schedItemsFacade = TestBed.inject(ScheduleItemsFacade);
-      schedItemsFacade.unassignedScheduleItems$ = of(<any>[{}]); // HAS unassigned schedule items
-      fixture.detectChanges();
-      fixture.componentInstance.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{}];
-      fixture.componentInstance.canAddNewSystem$ = of(true);
-      fixture.detectChanges();
-
-      // Assert
-      const nextButton = fixture.debugElement
-        .query(By.css('#btnBeginTakeoff'))
-        .injector.get(DxButtonTestDoubleComponent);
-      expect(nextButton.disabled).toBeTruthy();
-    });
-
-    it('should be disabled if the estimate has no system(s)', () => {
-      const fixture = TestBed.createComponent(PicklistComponent);
-      const schedItemsFacade = TestBed.inject(ScheduleItemsFacade);
-      schedItemsFacade.unassignedScheduleItems$ = of([]);
-      fixture.detectChanges();
-      fixture.componentInstance.systemSetupViewModelsForEstimateCopy = []; // has NO system(s)
-      fixture.componentInstance.canAddNewSystem$ = of(true);
-      fixture.detectChanges();
-
-      // Assert
-      const nextButton = fixture.debugElement
-        .query(By.css('#btnBeginTakeoff'))
-        .injector.get(DxButtonTestDoubleComponent);
-      expect(nextButton.disabled).toBeTruthy();
-    });
-
-    it('should be disabled if the estimate is saving/deleting', () => {
-      const fixture = TestBed.createComponent(PicklistComponent);
-      const schedItemsFacade = TestBed.inject(ScheduleItemsFacade);
-      schedItemsFacade.unassignedScheduleItems$ = of([]);
-      fixture.detectChanges();
-      fixture.componentInstance.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{}];
-      fixture.componentInstance.canAddNewSystem$ = of(false); // saving/deleting NOT done
-      fixture.detectChanges();
-
-      // Assert
-      const nextButton = fixture.debugElement
-        .query(By.css('#btnBeginTakeoff'))
-        .injector.get(DxButtonTestDoubleComponent);
-      expect(nextButton.disabled).toBeTruthy();
-    });
-  });
-
   describe('Card Body Text Visibility', () => {
     it('should set isRegionUSCA to true if the region is in North America', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
@@ -478,39 +412,6 @@ describe('PicklistComponent', () => {
         .injector.get(DxButtonTestDoubleComponent);
       expect(addSystemButton.disabled).toBeFalsy();
     });
-  });
-
-  describe('Next Button', () => {
-    it('should navigate to the location specified by the navigation service for Takeoff ("/takeoff") menu item.', fakeAsync(() => {
-      const navService: PicklistNavigationService = TestBed.inject(PicklistNavigationService);
-      navService.menuItems$ = of([<any>{ text: 'Takeoff menu item', link: '/takeoff' }]);
-
-      const fixture = TestBed.createComponent(PicklistComponent);
-      fixture.detectChanges();
-
-      clickButton(fixture, '#btnBeginTakeoff');
-
-      const link = fixture.debugElement.query(By.css('#btnBeginTakeoff'));
-      const stub = link.injector.get(RouterLinkDirectiveStub);
-
-      flush();
-      expect(stub.navigatedTo).toEqual(['/takeoff']);
-    }));
-
-    it('should navigate to the location specified by the navigation service for Takeoff ("/ticksheet") menu item.', fakeAsync(() => {
-      const navService: PicklistNavigationService = TestBed.inject(PicklistNavigationService);
-      navService.menuItems$ = of([<any>{ text: 'Ticksheet menu item', link: '/ticksheet' }]);
-
-      const fixture = TestBed.createComponent(PicklistComponent);
-      fixture.detectChanges();
-
-      clickButton(fixture, '#btnBeginTakeoff');
-      const link = fixture.debugElement.query(By.css('#btnBeginTakeoff'));
-      const stub = link.injector.get(RouterLinkDirectiveStub);
-
-      flush();
-      expect(stub.navigatedTo).toEqual(['/ticksheet']);
-    }));
   });
 
   describe('getUsedColors', () => {
