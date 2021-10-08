@@ -32,7 +32,7 @@ describe('EstimatesComponent', () => {
         get loaded$() {
           return of();
         },
-        fetchThumbNails(a) {},
+        loadThumbNails(a) {},
       };
 
       const activatedRouteMock = <any>{
