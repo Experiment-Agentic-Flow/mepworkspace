@@ -11,7 +11,8 @@ describe('NewStyleComponent', () => {
   const formBuilder: FormBuilder = new FormBuilder();
 
   const stylesFacadeStub = {
-    createStyle: () => {}
+    createStyle: () => {},
+    toggleCreateStyleDialog() {},
   };
 
   beforeEach(async () => {
@@ -37,11 +38,13 @@ describe('NewStyleComponent', () => {
   });
 
   describe('onClose', () => {
-    it('should call createStyleCanceled emit and submitted to be false', () => {
-      const emitSpy = spyOn(component.createStyleCanceled, 'emit').and.callThrough();
+    it('should call toggleCreateStyleDialog() on style facade when user clicks on cancel', () => {
+      const stylesFacade = TestBed.inject(StylesFacade);
+      const expectedSpy = spyOn(stylesFacade, 'toggleCreateStyleDialog');
+
       component.onClose();
-      expect(component.submitted).toBeFalsy();
-      expect(emitSpy).toHaveBeenCalled();
+      fixture.detectChanges();
+      expect(expectedSpy).toHaveBeenCalled();
     });
   });
 
