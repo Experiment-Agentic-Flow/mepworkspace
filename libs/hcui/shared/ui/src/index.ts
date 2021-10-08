@@ -14,3 +14,4 @@ export * from './lib/directives/scroll-into-view/scroll-into-view.directive';
 export * from './lib/components/accordion/accordion.component';
 export * from './lib/models/takeoff-identifier';
 export * from './lib/components/work-breakdown-selection/work-breakdown-selection.component';
+export * from './lib/components/item-details/item-details.component';
