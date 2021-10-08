@@ -80,7 +80,7 @@ export class ProjectsEffects {
             let licenseId = "";
             result.forEach(license => {
               license.accounts.forEach(account => {
-                if (account.accountId === action.accountId){
+                if (account.accountId === action.accountId && license.sku === action.productSku){
                   licenseId = license.id;
                 }
               });
