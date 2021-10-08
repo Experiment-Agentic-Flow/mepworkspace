@@ -27,8 +27,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
   currencySymbol$: Observable<string>;
   datePriceUpdateAvailable$: Observable<Date>;
   drawings$: Observable<Drawing>;
-  estimateWbsReferenceTrees$: Observable<WorkBreakdownTree[]>;
-  featureNewApplicationNavigation$: Observable<boolean>;
+  estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   isFeatureProWbsEnabled$: Observable<boolean>;
   hideSystems$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
@@ -72,7 +71,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
         return getCurrencySymbol(currency.toString(), 'narrow');
       })
     );
-    this.estimateWbsReferenceTrees$ = estimatesFacade.wbsTreeList$;
+    this.estimateWbsTrees$ = estimatesFacade.wbsTreeList$;
     this.isFeatureProWbsEnabled$ = licenseFacade.featureProWBS$;
     this.isUKLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isEUContent$ = licenseFacade.isEUContent$;
@@ -87,7 +86,6 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     this.isLuckinsPriceUpdateUndefined$ = luckinsFacade.isPriceUpdateUndefined$;
     this.isLuckinsPriceUpdatePending$ = luckinsFacade.isPriceUpdatePending$;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
-    this.featureNewApplicationNavigation$ = licenseFacade.featureNewApplicationNavigation$;
     this.datePriceUpdateAvailable$ = estimatesFacade.selectedEstimate$.pipe(
       take(1),
       map((e) => e.datePriceUpdateAvailable)

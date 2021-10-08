@@ -4,7 +4,7 @@ import { hot } from '@nrwl/angular/testing';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { NxModule, DataPersistence } from '@nrwl/angular';
+import { NxModule } from '@nrwl/angular';
 import { StylesEffects } from './styles.effects';
 import * as StylesActions from './styles.actions';
 import { StylesService } from '../services/styles.service';
@@ -43,7 +43,7 @@ describe('StylesEffects', () => {
 
       actions$ = hot('a', { a: StylesActions.loadStyles() });
 
-      effects = TestBed.inject(StylesEffects);
+      effects = TestBed.inject(StylesEffects);   
       expect(effects.loadStyles$).toBeObservable(hot('a', {
         a: StylesActions.loadStylesSuccess({
           payload: mockStyles.data

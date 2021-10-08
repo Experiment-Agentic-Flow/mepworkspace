@@ -29,7 +29,6 @@ export abstract class StateService {
   abstract currencySymbol$: Observable<string>;
   abstract drawingsConvertURI: string;
   abstract estimateIndustry$: Observable<any>;
-  abstract featureNewApplicationNavigation$: Observable<boolean>;
   abstract isAddTakeoffItemSliderOpened$: Observable<boolean>;
   abstract isCanvasRefreshEnabled$: Observable<boolean>;
   abstract isCustomItemSpinnerVisible$: Observable<any>;
@@ -43,6 +42,7 @@ export abstract class StateService {
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedLineItem$: Observable<EstimateLineItem>;
   abstract userId$: Observable<string>;
+  abstract userName$: Observable<string>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
   abstract lastUsedNode$: Observable<WbsNode>;
   abstract featureServerSideCalculations$: Observable<boolean>;
@@ -61,7 +61,6 @@ export abstract class StateService {
   abstract clearSession();
   abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
   abstract createAnnotationGroup(payload: any);
-  abstract createEstimateLineItem(estimateLineItemCreationConfig: EstimateLineItemCreationConfig);
   abstract deleteAnnotationGroupById(id: string);
   abstract deleteDrawing(drawingId: string);
   abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);

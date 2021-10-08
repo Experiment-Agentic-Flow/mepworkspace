@@ -21,7 +21,7 @@ import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { filter, pluck, switchMap, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { pluck, switchMap, takeWhile } from 'rxjs/operators';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { combineLatest } from 'rxjs';
 
@@ -36,7 +36,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
-  featureNewEstimates$: Observable<boolean>;
   region$: Observable<Region>;
   industry$: Observable<DiscriminatorIndustry>;
   userName$: Observable<string>;
@@ -57,7 +56,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     private licenseFacade: LicenseFacade,
     private scheduleItemsFacade: ScheduleItemsFacade,
     private wbsFacade: WbsFacade,
-    private drawingFacade:DrawingsFacade,
+    private drawingFacade: DrawingsFacade,
     @Inject(ApplicationSettingsConfigService) appSettingsConfig: ApplicationSettingsConfig,
     private projectsFacade: ProjectsFacade
   ) {
@@ -68,7 +67,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.featureMCAALabor$ = licenseFacade.featureMCAALabor$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
-    this.featureNewEstimates$ = licenseFacade.featureNewEstimates$;
     this.featureProjects$ = licenseFacade.featureProjects$;
     this.region$ = applicationSettingsFacade.region$;
     this.industry$ = applicationSettingsFacade.industry$;
@@ -85,9 +83,8 @@ export class EstimatesStateService extends StateService implements OnDestroy {
       this.region$,
       this.industry$,
       this.licenseFacade.featureProWBS$,
-      this.licenseFacade.featureProFixedWBS$]
-    ).pipe(
-
+      this.licenseFacade.featureProFixedWBS$,
+    ]).pipe(
       takeWhile(() => this.alive),
       switchMap(([region, industry, featureProWBS, featureProFixedWBS]) => {
         let tier = Tier.Base;
@@ -106,7 +103,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
       })
     );
     this.defaultMeasurementUnits$ = applicationSettingsFacade.companySettings$.pipe(
-      pluck('estimationSettings','defaultMeasurementUnits')
+      pluck('estimationSettings', 'defaultMeasurementUnits')
     );
   }
 

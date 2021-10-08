@@ -16,7 +16,7 @@
         (!isNoDrawing && !isScaleSet) || (isSliderOpened$ | async) || (isTakeoffItemOpen$ | async)
       "
       [(activeToolbarItem)]="activeToolbarItem"
-      [showNextButton]="!(isNewApplicationNavigationEnabled$ | async)"
+      [showNextButton]="false"
       [nextButtonText]="t('nextSummary')"
       [nextButtonRouterLink]="summaryRouterLink"
       (searchClicked)="onTakeOffToolbarSearch()"
@@ -26,7 +26,7 @@
       (activeToolbarItemChange)="onActiveToolbarItemChange()"
     ></mep-takeoff-toolbar>
   </div>
-  <takeoff-bottom-panel
+  <mep-takeoff-bottom-panel
     [isPanelOpen]="isBottomPanelOpen"
     [activePanel]="activeBottomPanel"
     [customItemsDataSource]="customItemsDataSource"
@@ -65,7 +65,7 @@
     (takeoffItemCommitted)="onTakeoffItemCommitted()"
     (takeoffItemCancelled)="onTakeoffItemCancelled()"
   >
-  </takeoff-bottom-panel>
+  </mep-takeoff-bottom-panel>
 </div>
 
 <mep-takeoff-add-item
@@ -80,8 +80,8 @@
   [alwaysShowClearButtonOnQuantity]="true"
   (formCanceled)="onCancelForm()"
   [selectedWbsNode]="selectedWbsNode$ | async"
-  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"
-  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 88px)' : 'calc(100% - 96px)'"
+  [panelTopPosition]="'40px'"
+  [panelHeight]="'calc(100% - 88px)'"
   [wbsNodes]="wbsNodes$ | async"
   [isFeatureProWbsEnabled]="isFeatureProWbsEnabled$ | async"
   [takeoffMode]="takeoffMode"
@@ -101,14 +101,14 @@
   *ngIf="!(isFeatureProWbsEnabled$ | async)"
   class="manage-work-breakdowns"
   [isSliderOpened]="(isManageWbsSliderOpened$ | async) && takeoffMode !== takeoffModeEnum.ContentSearch"
-  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"
-  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 40px)' : 'calc(100% - 48px)'"
+  [panelTopPosition]="'40px'"
+  [panelHeight]="'calc(100% - 40px)'"
 ></mep-manage-work-breakdowns>
 
 <mep-manage-extended-wbs
   *ngIf="isFeatureProWbsEnabled$ | async"
   class="manage-extended-wbs"
   [isSliderOpened]="(isManageWbsSliderOpened$ | async) && takeoffMode !== takeoffModeEnum.ContentSearch"
-  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"
-  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 40px)' : 'calc(100% - 48px)'"
+  [panelTopPosition]="'40px'"
+  [panelHeight]="'calc(100% - 40px)'"
 ></mep-manage-extended-wbs>

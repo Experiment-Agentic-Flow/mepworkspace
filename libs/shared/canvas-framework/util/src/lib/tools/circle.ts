@@ -7,6 +7,7 @@ import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
+import WorkspaceUtil from '../core/utilities.workspace';
 
 /** Circle Tool
  *  Draws a simple circle with no connecting lines, circle area and Perimeter are calculated and displayed
@@ -21,7 +22,8 @@ import Utilities from '../core/utilities';
  *          self.CALLBACK.presentCalibratedScaleCallBack
  */
 export default class CircleTool {
-  static bindToolCircle() {
+  static bindToolCircle(workspaceUtil: WorkspaceUtil) {
+    const utilitiesWorkspace = workspaceUtil;
     var options = {
       groupId: '',
       groupType: 'circle',
@@ -49,7 +51,7 @@ export default class CircleTool {
         ActiveCanvas.foregroundCanvas.add(circle);
 
         if (!checkedDetailScale) {
-          var detailScale = Utilities.getDetailScale(circle);
+          const detailScale = utilitiesWorkspace.getDetailScale(circle);
           circle.detailScaleMultiplier = detailScale.detailScaleMultiplier;
           circle.workspaceId = detailScale.workspaceId;
           options.detailScaleMultiplier = detailScale.detailScaleMultiplier;

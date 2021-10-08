@@ -96,11 +96,10 @@ describe('DrawingStateService', () => {
 
     const estimate = <any>{};
     const featureScheduleItems = true;
-    const isNewEstimatesFeatureEnabled = false;
 
-    subject.saveEstimate(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled);
+    subject.saveEstimate(estimate, featureScheduleItems);
 
-    expect(editEstimateSpy).toHaveBeenCalledWith(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled);
+    expect(editEstimateSpy).toHaveBeenCalledWith(estimate, featureScheduleItems);
   });
 
   it('should loadEstimate', () => {
@@ -168,16 +167,6 @@ describe('DrawingStateService', () => {
 
       expect(result[0]).toEqual(false);
     });
-  });
-
-  it('featureNewApplicationNavigation$ should return false', () => {
-    let result;
-    const subject = TestBed.inject(DrawingsStateService);
-    subject.featureNewApplicationNavigation$ = of(false);
-
-    subject.featureNewApplicationNavigation$.subscribe((res) => (result = res));
-
-    expect(result).toEqual(false);
   });
 
   describe('enableNewDrawingList$', () => {

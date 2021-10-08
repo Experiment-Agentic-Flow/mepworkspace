@@ -31,7 +31,6 @@ import { ScalesService } from '../../services/scales.service';
 })
 export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
   alive = true;
   drawings$: Observable<any>;
   activeDrawing$ = this.stateService.selectedDrawing$;
@@ -111,6 +110,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public canvasRefreshEnabled: boolean;
   /*****/
 
+  isAnnotationPanelEnabled$: Observable<boolean>;
+  isAnnotationPropertiesOpen: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  isAnnotationPropertiesOpen$ = this.isAnnotationPropertiesOpen.asObservable();
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
@@ -175,7 +177,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       })
     );
 
-    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
     this.selectedScale$ = this.scalesService.selectedScale$;
   }
 
@@ -197,7 +198,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
       this.resetAnnotations(drawing.id);
 
-      this.isScaleSet = !!drawing?.scaleId && drawing.scaleId !== 'Not Set'; //Todo: tech debt to remove magic strings.
+      this.isScaleSet = !!drawing?.scaleId && !!drawing.scale;
 
       this.canvasDrawingChanged.emit({
         drawingId: drawing.id,
@@ -245,6 +246,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         });
       }
     });
+
+    this.isAnnotationPanelEnabled$ = combineLatest([
+      this.stateService.featureAnnotationProperties$,
+      this.stateService.featureLayers$,
+      this.stateService.featureStyles$,
+    ]).pipe(
+      takeWhile(() => this.alive),
+      map(([featureAnnotationProperties, featureLayer, featureStyles]) => (featureAnnotationProperties || featureLayer || featureStyles )));
+
   }
 
   streamActiveScale() {
@@ -288,9 +298,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.selectDrawing(selectedDrawing.id);
     this.scaleMultiplier = null;
     this.resetAnnotations(selectedDrawing.id);
+    this.isAnnotationPropertiesOpen.next(false);
 
     this.stateService.loadAllScales();
-    this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scaleId !== 'Not Set';
+    this.isScaleSet = !!selectedDrawing.scaleId && !!selectedDrawing.scale;
     //If the scale is not set on the drawing you have selected, then open the scale selector dropdown.
     if (!this.isScaleSet) {
       setTimeout(() => {
@@ -300,7 +311,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   };
 
   private resetAnnotations(drawingId: string) {
-    this.canvasToolbar?.resetPreviousScale();
     this.activeAnnotations = null;
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   }
@@ -537,7 +547,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         }
 
         break;
+      case CANVAS_CALLBACK.objectsSelectedCallBack:
+        this.isAnnotationPropertiesOpen.next(true);
+        break;
     }
+  }
+
+  onAnnotationPropertiesCancelled(){
+    this.isAnnotationPropertiesOpen.next(false);
   }
 
   onDataChanged(event: any) {

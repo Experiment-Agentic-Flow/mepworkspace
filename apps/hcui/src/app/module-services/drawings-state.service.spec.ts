@@ -130,11 +130,10 @@ describe('DrawingStateService', () => {
 
     const estimate = <any>{};
     const featureScheduleItems = true;
-    const isNewEstimatesFeatureEnabled = false;
 
-    subject.saveEstimate(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled);
+    subject.saveEstimate(estimate, featureScheduleItems);
 
-    expect(editEstimateSpy).toHaveBeenCalledWith(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled);
+    expect(editEstimateSpy).toHaveBeenCalledWith(estimate, featureScheduleItems);
   });
 
   it('should loadEstimate', () => {
@@ -202,17 +201,6 @@ describe('DrawingStateService', () => {
 
       expect(result[0]).toEqual(false);
     });
-  });
-
-  it('should return featureNewApplicationNavigation$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    let result;
-    spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(true));
-    const subject = TestBed.inject(DrawingsStateService);
-
-    subject.featureNewApplicationNavigation$.subscribe((res) => (result = res));
-
-    expect(result).toEqual(true);
   });
 
   describe('enableNewDrawingList$', () => {

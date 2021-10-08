@@ -56,8 +56,8 @@
     "laborUnits": "Unités de main d'œuvre",
     "contentLanguage": "Langue du contenu",
     "contentLanguageRequired": "La langue du catalogue est requise",
-    "contentLanguagePlaceholder":"Sélectionner la langue du contenu",
-    "contentLanguageTypes":{
+    "contentLanguagePlaceholder": "Sélectionner la langue du contenu",
+    "contentLanguageTypes": {
       "DECH": "Allemand (Suisse)",
       "FRCH": "Français (Suisse)"
     },
@@ -77,12 +77,12 @@
     "dateAndTime": "Date limite pour la remise des offres",
     "select": "Sélectionner",
     "measurementUnits": "Unités de mesure",
-    "measurementUnitTypes":{
+    "measurementUnitTypes": {
       "MetricScale": "Métrique (centimètres, mètres)",
       "UsScale": "Impériale (pieds, pouces)"
     },
-    "mcaaLaborTranslationKey":"Main d'oeuvre MCAA",
-    "trimbleLaborTranslationKey":"Main d'oeuvre Trimble",
+    "mcaaLaborTranslationKey": "Main d'oeuvre MCAA",
+    "trimbleLaborTranslationKey": "Main d'oeuvre Trimble",
     "createEstimateButton": "Créer une offre",
     "nameRequired": "Le nom est requis",
     "saveEstimateButton": "Enregistrer l'offre",
@@ -99,9 +99,6 @@
     "mcaaNotSetOrExpiredPart1": "Le token MCAA n'est pas défini ou a expiré. Cliquez",
     "mcaaNotSetOrExpiredPart2": "ici",
     "mcaaNotSetOrExpiredPart3": "pour définir un token",
-    "createFirstEstimate": "Créer votre première offre",
-    "txtGuide": "Nous vous accompagnerons du début à la fin du processus de création de votre première offre.",
-    "txtDefine": "Tout d'abord, nous téléchargerons vos dessins et ensuite nous commencerons la saisie.",
     "loggingOut": "Déconnexion...",
     "statusLabel": "Statut",
     "editEstimateStatus": "L'offre a bien été mise à jour",
@@ -156,6 +153,8 @@
     "failedToInvitePeopleToProject": "Erreur lors de l'invitation de personnes dans le projet: ",
     "estimatesWithoutProject": "Offres sans projet",
     "failedToRemovePeopleFromProject": "Erreur lors de la suppression de personnes du projet: ",
+    "dontHavePermissionToDeleteTheProject": "Vous n'êtes pas autorisé à supprimer le projet",
+    "dontHavePermissionToEditTheProject": "Vous n'êtes pas autorisé à modifier le projet",
     "createDisabledTooltip": "Créez des projets illimitées. Obtenez un abonnement annuel à Estimation MEP!"
   },
   "menu": {
@@ -764,6 +763,11 @@
       "deleteButton": "Supprimer",
       "cancelButton": "Annuler",
       "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
+    },
+    "sidebar": {
+      "annotation": "Annotation",
+      "apply": "Appliquer",
+      "cancel": "Annuler"
     }
   },
   "estimateTakeoff": {
@@ -880,7 +884,8 @@
       "drawing": "Dessin",
       "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées",
       "successDuplicate": "{{itemDescription}} a été dupliquée",
-      "failureDuplicate": "{{itemDescription}} n'a pas été dupliquée"
+      "failureDuplicate": "{{itemDescription}} n'a pas été dupliquée",
+      "assemblyDetailsRetrievalError": "Les détails de l'assemblage n'ont pas été récupérés avec succès. Veuillez réessayer"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
@@ -963,7 +968,7 @@
       "fitToWindow": "Adapter à la fenêtre",
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite",
-      "autoCount":"[Auto Count]"
+      "autoCount": "[Auto Count]"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
@@ -1004,6 +1009,9 @@
     "system": "Système",
     "drawing": "Dessin",
     "workBreakdown": "Subdivision",
+    "workBreakdown2": "Système",
+    "workBreakdown3": "Phase",
+    "workBreakdown4": "Zone",
     "select": "Sélectionner",
     "removeSystemBreakdown": "Supprimer la répartition du système ?",
     "removeDrawingBreakdown": "Supprimer la répartition du dessin ?",

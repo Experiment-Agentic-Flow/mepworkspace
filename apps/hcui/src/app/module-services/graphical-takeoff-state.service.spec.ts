@@ -298,44 +298,6 @@ describe('GraphicalTakeoffStateService', () => {
     });
   });
 
-  it('should call createEstimateLineItem on the estimate-line-item service when createEstimateLineItem() on the state service is called', fakeAsync(() => {
-    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-    spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog');
-    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-    const mockEstimateLineItemCreationConfig: EstimateLineItemCreationConfig = {
-      itemId: '123',
-      estimateId: 'estimate-id',
-      contentProvider: <any>{},
-      drawingId: 'drawing-id',
-      drawingName: 'drawing-name',
-    };
-
-    service.createEstimateLineItem(mockEstimateLineItemCreationConfig);
-
-    expect(estimateLineItemService.createEstimateLineItemFromCatalog).toHaveBeenCalledWith(
-      mockEstimateLineItemCreationConfig
-    );
-  }));
-
-  it('should call createEstimateLineItem on the estimate-line-item service when createEstimateLineItem() without drawing id on the state service is called', fakeAsync(() => {
-    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-    spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog');
-    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-    const mockEstimateLineItemCreationConfig: EstimateLineItemCreationConfig = {
-      itemId: '123',
-      estimateId: 'estimate-id',
-      contentProvider: <any>{},
-    };
-
-    service.createEstimateLineItem(mockEstimateLineItemCreationConfig);
-
-    expect(estimateLineItemService.createEstimateLineItemFromCatalog).toHaveBeenCalledWith(
-      mockEstimateLineItemCreationConfig
-    );
-  }));
-
   describe('reloadAuditTrail', () => {
     it('should call reloadItems on the estimate-line-item service', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -436,17 +398,6 @@ describe('GraphicalTakeoffStateService', () => {
     expect(estimateTakeoffFacade.setSelectedLineItemSize).toHaveBeenCalledWith('size');
   });
 
-  it('should return featureNewApplicationNavigation$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureNewApplicationNavigation$ = of(true);
-
-    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-    let result;
-    subject.featureNewApplicationNavigation$.subscribe((res) => (result = res));
-
-    expect(result).toEqual(true);
-  });
 
   it('should called setIsLineItemDescriptionUniqueError with value', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);

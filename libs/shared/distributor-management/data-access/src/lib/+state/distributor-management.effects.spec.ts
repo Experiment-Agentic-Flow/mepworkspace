@@ -1,33 +1,26 @@
 import { TestBed } from '@angular/core/testing';
-import { hot } from '@nrwl/angular/testing';
-import { of, ReplaySubject, throwError } from 'rxjs';
+import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/utils-common';
-
 import { DistributorManagementEffects } from './distributor-management.effects';
 import * as DistributorManagementActions from './distributor-management.actions';
-import { Distributor, DistributorManagementFacade } from '../..';
 import { DistributorManagementService } from '../distributor-management.service';
+import { Distributor } from '@hcworkspace/shared/distributor-management/model';
 
 describe('DistributorManagementEffects', () => {
   let actions$: ReplaySubject<any>;
 
-  const toastServiceStub = MockService(ToastService);
-  const distributorManagementServiceStub = MockService(DistributorManagementService);
-  const distributorManagementFacadeStub = MockService(DistributorManagementFacade);
-
   beforeEach(() => {
+    const distributorManagementServiceStub = MockService(DistributorManagementService, {
+      getMyDistributors: () => EMPTY,
+      deleteDistributor: () => EMPTY,
+    });
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
       providers: [
         DistributorManagementEffects,
-        { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: DistributorManagementService, useFactory: () => distributorManagementServiceStub },
-        { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -64,35 +57,56 @@ describe('DistributorManagementEffects', () => {
     });
 
     it('should call loadAnnotationsForDrawing() method and dispatch loadDrawingAnnotationsError when the service errors', () => {
-      const dummyDistributors: Distributor[] = <any>[
-        {
-          distributorId: '1',
-          distributorName: 'Distributor one',
-        },
-        {
-          distributorId: '2',
-          distributorName: 'Distributor two',
-        },
-      ];
-
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'error');
-
-      actions$.next(DistributorManagementActions.loadMyDistributors());
-
       const distributorManagementService = TestBed.inject(DistributorManagementService);
-
       const serviceSpy = spyOn(distributorManagementService, 'getMyDistributors').and.returnValue(
         throwError('Load distributors error')
       );
       const effects = TestBed.inject(DistributorManagementEffects);
 
       const emits = [];
+      actions$.next(DistributorManagementActions.loadMyDistributors());
       effects.loadMyDistributors$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual(DistributorManagementActions.loadMyDistributorsFailure());
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(createToastSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('deleteDistributor$', () => {
+    it('should dispatch success action when delete distributor got success', () => {
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+      spyOn(distributorManagementService, 'deleteDistributor').withArgs('1').and.returnValue(of(false));
+      const effects = TestBed.inject(DistributorManagementEffects);
+
+      const emits = [];
+      effects.deleteDistributor$.subscribe(
+        (result) => {
+          emits.push(result);
+        },
+        () => {}
+      );
+      actions$.next(DistributorManagementActions.deleteDistributor({ payload: '1' }));
+
+      expect(emits[0]).toEqual(DistributorManagementActions.deleteDistributorSuccess({ payload: '1' }));
+    });
+
+    it('should dispatch failure action when delete distributor got failed', () => {
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+      spyOn(distributorManagementService, 'deleteDistributor')
+        .withArgs('1')
+        .and.returnValue(throwError('failed to delete distributor'));
+      const effects = TestBed.inject(DistributorManagementEffects);
+
+      const emits = [];
+      effects.deleteDistributor$.subscribe(
+        (result) => {
+          emits.push(result);
+        },
+        () => {}
+      );
+      actions$.next(DistributorManagementActions.deleteDistributor({ payload: '1' }));
+
+      expect(emits[0]).toEqual(DistributorManagementActions.deleteDistributorFailure());
     });
   });
 });
