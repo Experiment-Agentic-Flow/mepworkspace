@@ -1329,8 +1329,12 @@ export class CanvasManager {
   }
 
   setDrawingScale(scale: any) {
-    Config.SCALEMULTIPLIER = Calculate.getScaleMultiplier(scale);
-    Config.DRAWINGSCALE = scale;
+    let newScale = scale;
+    if (!newScale) {
+      newScale = Config.getDefaultScale();
+    }
+    Config.SCALEMULTIPLIER = Calculate.getScaleMultiplier(newScale);
+    Config.DRAWINGSCALE = newScale;
   }
 
   setDrawingRotation(rotation: number) {

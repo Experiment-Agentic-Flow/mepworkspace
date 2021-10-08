@@ -1,6 +1,5 @@
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
-import { StatusType } from '@hcworkspace/shared/drawings/data-access';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from './+state/active-canvas';
@@ -124,29 +123,6 @@ describe('CanvasManager', () => {
 
     spyOn(Utilities, 'setCursors');
   });
-
-  afterEach(() => {
-    Config.DRAWINGSCALE = {
-      id: 'defaultscale',   
-      name: 'noScaleText',
-      scaleType: 'NoScale',
-      screenLength: 1,  
-      screenUoM: {
-        id: 'defaultuom1',
-        name: 'Inches',
-        abbreviation: 'In',
-        isMetric: false
-      },
-      drawingLength: 10,
-      drawingUoM: {
-        id: 'defaultuom2',
-        name: 'Feet',
-        abbreviation: 'ft',
-        isMetric: false
-      }
-    };      
-  });
-
 
   let spyResults;
   let spies;
@@ -747,10 +723,9 @@ describe('CanvasManager', () => {
           scale: value,
           isDigitalDrawing: false,
           isNoDrawing: false,
-          status: StatusType.Complete,
           hasAnnotations: false,
         };
-        
+
         spyOn(canvasManager, 'setBackgroundImage');
         spyOn(canvasManager, 'setActiveRevisionId');
         spyOn(canvasManager, 'setActiveRevisionName');
@@ -771,15 +746,15 @@ describe('CanvasManager', () => {
       it(`should set scale for scale = ${value}`, function () {
         canvasManager.setDrawingScale(value);
 
-        expect(Config.DRAWINGSCALE).toEqual(value);       
+        expect(Config.DRAWINGSCALE).toEqual(Config.getDefaultScale());
       });
 
       it(`should calculate ScaleMultiplier for scale = ${value}`, function () {
         spyOn(Calculate, 'getScaleMultiplier');
 
         canvasManager.setDrawingScale(value);
-        
-        expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith(value); 
+
+        expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith(Config.getDefaultScale());
       });
     });
   });
