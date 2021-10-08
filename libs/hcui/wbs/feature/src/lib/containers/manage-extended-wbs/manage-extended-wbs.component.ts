@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { take } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
@@ -12,7 +12,7 @@ import { ManageExtendedWbsGridColumnDefinition } from '../../components/configur
   selector: 'mep-manage-extended-wbs',
   templateUrl: './manage-extended-wbs.component.html',
   styleUrls: ['./manage-extended-wbs.component.scss'],
-  providers: [ManageExtendedWbsGridColumnDefinition]
+  providers: [ManageExtendedWbsGridColumnDefinition],
 })
 export class ManageExtendedWbsComponent implements OnInit {
   @Input() isSliderOpened: boolean;
@@ -21,6 +21,7 @@ export class ManageExtendedWbsComponent implements OnInit {
 
   activeWbsNodes: WbsNode[];
   dataSource: DataSource;
+  wbsTreeList: WorkBreakdownTree[];
 
   constructor(private wbsFacade: WbsFacade, private columnDefinitions: ManageExtendedWbsGridColumnDefinition) {}
 
@@ -41,6 +42,22 @@ export class ManageExtendedWbsComponent implements OnInit {
     this.wbsFacade.customerWbsNodes$.pipe(take(1)).subscribe((customerWbsNodes) => {
       this.activeWbsNodes = cloneDeep(customerWbsNodes);
     });
+    this.wbsTreeList = this.columnDefinitions.wbsTreeList;
+    // const tree = this.wbsTreeList.find((tree) => tree.id === value.treeId);
+    const emptyCategories = this.wbsTreeList.filter((x) => !this.activeWbsNodes.find((tree) => x.id === tree.treeId));
+    console.log(emptyCategories);
+    emptyCategories.forEach(category => {
+      const newNode = <WbsNode>{
+        deleted: undefined,
+        forestId: 'forestId_dev',
+        id: 'id' + category.id,
+        isDefaultNodeCopy: false,
+        nodeName: 'emptyNode',
+        treeId: category.id,
+      };
+      this.activeWbsNodes.push(newNode);
+    });
+
 
     this.dataSource = new DataSource({
       store: new ArrayStore({
@@ -54,7 +71,7 @@ export class ManageExtendedWbsComponent implements OnInit {
   onCancel() {
     this.wbsFacade.toggleManageWbsSlider(false);
   }
-  
+
   ngOnChanges() {
     this.updateDataSource();
   }
