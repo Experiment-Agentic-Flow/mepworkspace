@@ -32,7 +32,6 @@ export class NewStyleComponent implements OnInit {
   ];
 
   @Output() createStyleSaved: EventEmitter<Style> = new EventEmitter();
-  @Output() createStyleCanceled: EventEmitter<any> = new EventEmitter();
 
   constructor(public formBuilder: FormBuilder, private transLoco: TranslocoService, private stylesFacade: StylesFacade) {}
 
@@ -59,7 +58,7 @@ export class NewStyleComponent implements OnInit {
 
   onClose() {
     this.submitted = false;
-    this.createStyleCanceled.emit();
+    this.stylesFacade.toggleCreateStyleDialog(false);
   }
 
   onCreateStyle() {
