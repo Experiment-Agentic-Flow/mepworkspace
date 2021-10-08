@@ -39,7 +39,13 @@ import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGener
   CreateGeneralExpensePayloadModelUsingLineItemData,
   UpdateSubPayloadModelUsingLineItemData,
   UpdateQuoteSubPayloadModelUsingLineItemData,
-  CreateLaborPayloadModelUsingLineItemData
+  CreateLaborPayloadModelUsingLineItemData,
+  UpdateMaterialPricingModelUsingLineItemData,
+  UpdateLaborPricingModelUsingLineItemData,
+  UpdateRentalEquipmentPricingModelUsingLineItemData,
+  UpdateGeneralExpensePricingModelUsingLineItemData,
+  UpdateSubContractorsPricingModelUsingLineItemData,
+  UpdateTotalsUsingLineItemData
   } from './closeout.actions';
 import { BehaviorSubject } from 'rxjs';
 import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel,
@@ -321,6 +327,30 @@ export class CloseoutFacade {
 
   saveLaborUsingLineItemData(laborPayloadModel: LaborPayloadModel) {
     this.store.dispatch(new CreateLaborPayloadModelUsingLineItemData(laborPayloadModel));
+  }
+
+  updateMaterialUsingLineItemData(data: MaterialPricingModel) {
+    this.store.dispatch(new UpdateMaterialPricingModelUsingLineItemData(data));
+  }
+
+  updateLaborUsingLineItemData(data: LaborPricingModel) {
+    this.store.dispatch(new UpdateLaborPricingModelUsingLineItemData(data));
+  }
+
+  updateRentalEquipmentUsingLineItemData(data: RentalEquipmentPricingModel){
+    this.store.dispatch(new UpdateRentalEquipmentPricingModelUsingLineItemData(data));
+  }
+
+  updateGeneralExpenseUsingLineItemData(data: GeneralExpensePricingModel){
+    this.store.dispatch(new UpdateGeneralExpensePricingModelUsingLineItemData(data));
+  }
+
+  updateSubContractorsUsingLineItemData(data: SubContractorsPricingModel){
+    this.store.dispatch(new UpdateSubContractorsPricingModelUsingLineItemData(data));
+  }
+
+  updateTotalsUsingLineItemData(data: FinalPricingPayloadModel) {
+    this.store.dispatch(new UpdateTotalsUsingLineItemData(data));
   }
   //END CLOSEOUT USING LINE ITEM
 

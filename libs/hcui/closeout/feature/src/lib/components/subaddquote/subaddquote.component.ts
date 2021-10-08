@@ -3,6 +3,7 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { takeWhile } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { NewContractPayloadModel, SubContractorGroup, SubContractor } from '@hcworkspace/hcui/closeout/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({
   selector: 'mep-subaddquote',
@@ -29,7 +30,9 @@ export class SubaddquoteComponent implements OnInit, OnDestroy {
       deleted: false,
       active: false
     };
-  constructor(private closeoutFacade: CloseoutFacade, private translocoService: TranslocoService) { }
+  isV2Estimate: boolean;
+
+  constructor(private closeoutFacade: CloseoutFacade, private translocoService: TranslocoService, private estimatesFacade: EstimatesFacade) { }
 
   ngOnInit() {
     //fetch the existing model in state
@@ -38,6 +41,14 @@ export class SubaddquoteComponent implements OnInit, OnDestroy {
     this.contractPayLoadModelAsync.pipe(takeWhile(() => this.alive)).subscribe(x => {
       if (x) {
         this.contractPayloadModel = x;
+      }
+    });
+
+    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+      if (selectedEstimate?.version === 2) {
+        this.isV2Estimate = true;
+      } else {
+        this.isV2Estimate = false;
       }
     });
   }
@@ -54,7 +65,7 @@ export class SubaddquoteComponent implements OnInit, OnDestroy {
       this.closeoutFacade.saveSub(this.contractPayloadModel);
     }
     else {
-      this.closeoutFacade.updateQuote(this.subContractorsSingle);
+      this.isV2Estimate ? this.closeoutFacade.updateQuoteUsingLineItemData(this.subContractorsSingle) : this.closeoutFacade.updateQuote(this.subContractorsSingle);
     }
   }
 

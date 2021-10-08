@@ -91,6 +91,19 @@ import {
   CreateLaborPayloadModelUsingLineItemData,
   CreateLaborPayloadModelUsingLineItemDataSaved,
   CreateLaborPayloadModelUsingLineItemDataSaveError,
+  UpdateMaterialPricingModelUsingLineItemData,
+  MaterialPricingUpdatedUsingLineItemData,
+  CreateFinalPricingPayloadModelUsingLineItemDataSaveError,
+  UpdateLaborPricingModelUsingLineItemData,
+  LaborPricingUpdatedUsingLineItemData,
+  UpdateRentalEquipmentPricingModelUsingLineItemData,
+  RentalEquipmentUpdatedUsingLineItemData,
+  UpdateGeneralExpensePricingModelUsingLineItemData,
+  GeneralExpenseUpdatedUsingLineItemData,
+  UpdateSubContractorsPricingModelUsingLineItemData,
+  SubContractorUpdatedUsingLineItemData,
+  FinalPricingTotalsUpdatedUsingLineItemData,
+  UpdateTotalsUsingLineItemData,
 } from './closeout.actions';
 import { CloseoutService } from '../services/closeout.service';
 import { map, concatMap, catchError } from 'rxjs/operators';
@@ -953,6 +966,124 @@ export class CloseoutEffects {
       console.error('Error', error);
       this.apiErrorRaise(error, 'CreateLaborPayloadModelUsingLineItemData');
       return new CreateLaborPayloadModelUsingLineItemDataSaveError(error);
+    }
+  });
+
+  @Effect()
+  updateMaterialFinalPricingUsingLineItemData$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateMaterialPricingModelUsingLineItemData, {
+    run: (action: UpdateMaterialPricingModelUsingLineItemData, state: CloseoutPartialState) => {
+      const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
+      payload.materialPricing = action.payload;
+
+      return this.closeoutService.updateMaterialPricingUsingLineItemData(payload).pipe(
+        map(data => {
+          return new MaterialPricingUpdatedUsingLineItemData(data);
+        })
+      )
+    },
+    onError: (action: UpdateMaterialPricingModelUsingLineItemData, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'UpdateMaterialPricingModelUsingLineItemData');
+      return new CreateFinalPricingPayloadModelUsingLineItemDataSaveError(error);
+    }
+  });
+
+  @Effect()
+  updateLaborFinalPricingUsingLineItemData$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateLaborPricingModelUsingLineItemData, {
+    run: (action: UpdateLaborPricingModelUsingLineItemData, state: CloseoutPartialState) => {
+      const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
+      payload.laborPricing = action.payload;
+
+      return this.closeoutService.updateLaborPricingUsingLineItemData(payload).pipe(
+        map(data => {
+          return new LaborPricingUpdatedUsingLineItemData(data);
+        })
+      )
+    },
+    onError: (action: UpdateLaborPricingModelUsingLineItemData, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'UpdateLaborPricingModelUsingLineItemData');
+      return new CreateFinalPricingPayloadModelUsingLineItemDataSaveError(error);
+    }
+  });
+
+  @Effect()
+  updateRentalEquipmentFinalPricingUsingLineItemData$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateRentalEquipmentPricingModelUsingLineItemData, {
+    run: (action: UpdateRentalEquipmentPricingModelUsingLineItemData, state: CloseoutPartialState) => {
+      const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
+      payload.rentalEquipmentPricing = action.payload;
+
+      return this.closeoutService.adjustRentalEquipmentUsingLineItemData(payload).pipe(
+        map(data => {
+          return new RentalEquipmentUpdatedUsingLineItemData(data);
+        })
+      )
+    },
+    onError: (action: UpdateRentalEquipmentPricingModelUsingLineItemData, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'UpdateRentalEquipmentPricingModelUsingLineItemData');
+      return new CreateFinalPricingPayloadModelSaveError(error);
+    }
+  });
+
+  @Effect()
+  updateGeneralExpenseFinalPricingUsingLineItemData$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateGeneralExpensePricingModelUsingLineItemData, {
+    run: (action: UpdateGeneralExpensePricingModelUsingLineItemData, state: CloseoutPartialState) => {
+
+      const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
+      payload.generalExpensePricing = action.payload;
+
+      return this.closeoutService.adjustGeneralExpenseUsingLineItemData(payload).pipe(
+        map(data => {
+          return new GeneralExpenseUpdatedUsingLineItemData(data);
+        })
+      )
+    },
+    onError: (action: UpdateGeneralExpensePricingModelUsingLineItemData, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'UpdateGeneralExpensePricingModelUsingLineItemData');
+      return new CreateFinalPricingPayloadModelSaveError(error);
+    }
+  });
+
+  @Effect()
+  updateSubContractorsFinalPricingUsingLineItemData$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateSubContractorsPricingModelUsingLineItemData, {
+    run: (action: UpdateSubContractorsPricingModelUsingLineItemData, state: CloseoutPartialState) => {
+      const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
+      payload.subContractorsPricing = action.payload;
+
+      return this.closeoutService.adjustSubContractorUsingLineItemData(payload).pipe(
+        map(data => {
+          return new SubContractorUpdatedUsingLineItemData(data);
+        })
+      )
+    },
+    onError: (action: UpdateSubContractorsPricingModelUsingLineItemData, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'UpdateSubContractorsPricingModelUsingLineItemData');
+      return new CreateFinalPricingPayloadModelSaveError(error);
+    }
+  });
+
+  @Effect()
+  updateFinalPricingTotalsUsingLineItemData$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateTotalsUsingLineItemData, {
+    run: (action: UpdateTotalsUsingLineItemData, state: CloseoutPartialState) => {
+      const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
+      payload.footerTax = action.payload.footerTax;
+      payload.footerOverhead = action.payload.footerOverhead;
+      payload.footerMarkup = action.payload.footerMarkup;
+
+      return this.closeoutService.updateFinalPricingTotalsUsingLineItemData(payload).pipe(
+        concatMap(data =>
+          [
+            new FinalPricingTotalsUpdatedUsingLineItemData(data),
+          ]
+        ));
+    },
+    onError: (action: UpdateTotalsUsingLineItemData, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'UpdateTotalsUsingLineItemData');
+      return new CreateFinalPricingPayloadModelSaveError(error);
     }
   });
 
