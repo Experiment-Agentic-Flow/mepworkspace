@@ -18,7 +18,8 @@ import {
   COMMAND,
   KEY_BINDING_ACTION,
   TOOL_CATEGORY,
-  TOOL_TYPE
+  TOOL_TYPE,
+  ScaleType
 } from '@hcworkspace/data-models/estimate-models';
 import { ToolsService } from '@hcworkspace/canvas';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
@@ -905,6 +906,7 @@ describe('DrawingsCanvasBaseComponent', () => {
                 id: 'new-guid',
                 name: '10.00cm = 1.00m',
                 screenLength: 10,
+                scaleType: ScaleType.Calibrated
               });
               done();
             });
@@ -925,6 +927,7 @@ describe('DrawingsCanvasBaseComponent', () => {
                 id: 'new-guid',
                 name: `10.00" = 1'`,
                 screenLength: 10,
+                scaleType: ScaleType.Calibrated
               });
               done();
             });
