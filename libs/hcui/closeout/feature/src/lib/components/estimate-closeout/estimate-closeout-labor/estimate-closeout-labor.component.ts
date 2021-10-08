@@ -7,6 +7,7 @@ import { CloseoutFacade, LaborPayloadModel, LaborRateType } from '@hcworkspace/h
 import * as _ from 'lodash';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { diff } from 'deep-object-diff';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({
   selector: 'mep-estimate-closeout-labor',
@@ -21,11 +22,13 @@ export class EstimateCloseoutLaborComponent implements OnInit, OnDestroy {
   value: number;
   index: number;
   alive = true;
+  isV2Estimate: boolean;
 
   constructor(
     private stateService: CloseoutStateService,
     private closeoutFacade: CloseoutFacade,
-    private aptrinsic: AptrinsicService
+    private aptrinsic: AptrinsicService,
+    private estimatesFacade: EstimatesFacade
   ) {}
 
   ngOnInit(): void {
@@ -40,6 +43,14 @@ export class EstimateCloseoutLaborComponent implements OnInit, OnDestroy {
 
     this.closeoutFacade.labor$.pipe(takeWhile(() => this.alive)).subscribe((labor) => {
       this.laborState = _.cloneDeep(labor);
+    });
+
+    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+      if (selectedEstimate?.version === 2) {
+        this.isV2Estimate = true;
+      } else {
+        this.isV2Estimate = false;
+      }
     });
   }
 
@@ -133,7 +144,7 @@ export class EstimateCloseoutLaborComponent implements OnInit, OnDestroy {
 
   onSaveLabor(e: LaborPayloadModel) {
     this.aptrinsicHandleLaborChange(e);
-    this.closeoutFacade.saveLabor(e);
+    this.isV2Estimate ? this.closeoutFacade.saveLaborUsingLineItemData(e) : this.closeoutFacade.saveLabor(e);
   }
 
   ngOnDestroy(): void {

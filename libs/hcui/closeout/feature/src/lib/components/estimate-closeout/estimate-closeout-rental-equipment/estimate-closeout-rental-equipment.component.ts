@@ -1,3 +1,4 @@
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { getCurrencySymbol } from '@angular/common';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { AptrinsicService } from '@hcworkspace/gainsight';
@@ -21,6 +22,7 @@ export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestr
   alive = true;
   equipmentState: EquipmentPayloadModel;
   updatedEquipmentPayload: EquipmentPayloadModel;
+  isV2Estimate: boolean;
 
   //aptrinsic required fields
   index: number;
@@ -30,7 +32,8 @@ export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestr
   constructor(
     private stateService: CloseoutStateService,
     private closeoutFacade: CloseoutFacade,
-    private aptrinsic: AptrinsicService
+    private aptrinsic: AptrinsicService,
+    private estimatesFacade: EstimatesFacade
   ) {}
 
   ngOnInit(): void {
@@ -53,11 +56,19 @@ export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestr
         this.updatedEquipmentPayload = _.cloneDeep(rentalEquipment);
         this.equipmentState = rentalEquipment;
       });
+
+    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+      if (selectedEstimate?.version === 2) {
+        this.isV2Estimate = true;
+      } else {
+        this.isV2Estimate = false;
+      }
+    });
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {
     this.handleEquipmentChange(e);
-    this.closeoutFacade.saveEquipment(e);
+    this.isV2Estimate ? this.closeoutFacade.saveEquipmentUsingLineItemData(e) : this.closeoutFacade.saveEquipment(e);
   }
 
   handleEquipmentChange(equipment: EquipmentPayloadModel) {

@@ -99,6 +99,19 @@ export enum CloseoutActionTypes {
   CreateLaborPayloadModelUsingLineItemData = '[Closeout] Create Labor Using Line Item Data',
   CreateLaborPayloadModelUsingLineItemDataSaved = '[Closeout] Labor Saved Using Line Item Data',
   CreateLaborPayloadModelUsingLineItemDataSaveError = '[Closeout] Labor Save Error Using Line Item Data',
+  UpdateMaterialPricingModelUsingLineItemData = '[Closeout] Update Final Pricing Material Using Line Item Data',
+  MaterialPricingUpdatedUsingLineItemData = "[Closeout]  Material Pricing Updated Using Line Item Data",
+  CreateFinalPricingPayloadModelUsingLineItemDataSaveError = '[Closeout] Final Pricing Using Line Item Data Save Error',
+  UpdateLaborPricingModelUsingLineItemData = '[Closeout] Update Final Pricing Labor Using Line Item Data',
+  LaborPricingUpdatedUsingLineItemData = "[Closeout] Labor Pricing Updated Using Line Item Data",
+  UpdateRentalEquipmentPricingModelUsingLineItemData = '[Closeout] Update Final Pricing Rental Equipment Using Line Item Data',
+  RentalEquipmentUpdatedUsingLineItemData = "[Closeout] Rental Equipment Updated Using Line Item Data",
+  UpdateGeneralExpensePricingModelUsingLineItemData = '[Closeout] Update Final Pricing General Expense Using Line Item Data',
+  GeneralExpenseUpdatedUsingLineItemData = "[Closeout] General Expense Updated Using Line Item Data",
+  UpdateSubContractorsPricingModelUsingLineItemData = '[Closeout] Update Final Pricing Subcontractors Using Line Item Data',
+  SubContractorUpdatedUsingLineItemData = "[Closeout] Sub Contrctor Updated Using Line Item Data",
+  UpdateTotalsUsingLineItemData = "[Closeout] Update Totals Using Line Item Data",
+  FinalPricingTotalsUpdatedUsingLineItemData = "[Closeout] Final Pricing Totals Updated Using Line Item Data",
 
   CreateLineItemPayload = "[Closeout] Create Line Item Payload",
   CreateLineItemPayloadError = "[Closeout] Create Line Item Payload"
@@ -548,7 +561,7 @@ export class CreateSubPayloadModelUsingLineItemDataSaveError implements Action {
 }
 
 export class CreateSubPayloadModelUsingLineItemDataSaved implements Action {
-  readonly type = CloseoutActionTypes.CreateGeneralExpensePayloadModelUsingLineItemDataSaved;
+  readonly type = CloseoutActionTypes.CreateSubPayloadModelUsingLineItemDataSaved;
   constructor(public payload: ContractPayloadModel) { }
 }
 
@@ -563,13 +576,78 @@ export class CreateLaborPayloadModelUsingLineItemData implements Action {
 }
 
 export class CreateLaborPayloadModelUsingLineItemDataSaveError implements Action {
-  readonly type = CloseoutActionTypes.CreateLaborPayloadModelUsingLineItemData;
+  readonly type = CloseoutActionTypes.CreateLaborPayloadModelUsingLineItemDataSaveError;
   constructor(public payload: any) { }
 }
 
 export class CreateLaborPayloadModelUsingLineItemDataSaved implements Action {
-  readonly type = CloseoutActionTypes.CreateLaborPayloadModelUsingLineItemData;
+  readonly type = CloseoutActionTypes.CreateLaborPayloadModelUsingLineItemDataSaved;
   constructor(public payload: LaborPayloadModel) { }
+}
+
+export class UpdateMaterialPricingModelUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.UpdateMaterialPricingModelUsingLineItemData;
+  constructor(public payload: MaterialPricingModel) { }
+}
+
+export class MaterialPricingUpdatedUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.MaterialPricingUpdatedUsingLineItemData;
+  constructor(public payload: FinalPricingTOMmodel) { }
+}
+
+export class CreateFinalPricingPayloadModelUsingLineItemDataSaveError implements Action {
+  readonly type = CloseoutActionTypes.CreateFinalPricingPayloadModelUsingLineItemDataSaveError;
+  constructor(public payload: any) { }
+}
+
+export class UpdateLaborPricingModelUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.UpdateLaborPricingModelUsingLineItemData;
+  constructor(public payload: LaborPricingModel) { }
+}
+
+export class LaborPricingUpdatedUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.LaborPricingUpdatedUsingLineItemData;
+  constructor(public payload: FinalPricingTOMmodel) { }
+}
+
+export class UpdateRentalEquipmentPricingModelUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.UpdateRentalEquipmentPricingModelUsingLineItemData;
+  constructor(public payload: RentalEquipmentPricingModel) { }
+}
+
+export class RentalEquipmentUpdatedUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.RentalEquipmentUpdatedUsingLineItemData;
+  constructor(public payload: FinalPricingAdjustmentResponse) { }
+}
+
+export class UpdateGeneralExpensePricingModelUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.UpdateGeneralExpensePricingModelUsingLineItemData;
+  constructor(public payload: GeneralExpensePricingModel) { }
+}
+
+export class GeneralExpenseUpdatedUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.GeneralExpenseUpdatedUsingLineItemData;
+  constructor(public payload: FinalPricingAdjustmentResponse) { }
+}
+
+export class UpdateSubContractorsPricingModelUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.UpdateSubContractorsPricingModelUsingLineItemData;
+  constructor(public payload: SubContractorsPricingModel) { }
+}
+
+export class SubContractorUpdatedUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.SubContractorUpdatedUsingLineItemData;
+  constructor(public payload: FinalPricingAdjustmentResponse) { }
+}
+
+export class UpdateTotalsUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.UpdateTotalsUsingLineItemData;
+  constructor(public payload: FinalPricingPayloadModel) { }
+}
+
+export class FinalPricingTotalsUpdatedUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.FinalPricingTotalsUpdatedUsingLineItemData;
+  constructor(public payload: FinalPricingTOMmodel) { }
 }
 
 export class CreateLineItemPayload implements Action {
@@ -690,6 +768,19 @@ export type CloseoutAction =
   CreateLaborPayloadModelUsingLineItemData |
   CreateLaborPayloadModelUsingLineItemDataSaved |
   CreateLaborPayloadModelUsingLineItemDataSaveError |
+  UpdateMaterialPricingModelUsingLineItemData |
+  MaterialPricingUpdatedUsingLineItemData |
+  CreateFinalPricingPayloadModelUsingLineItemDataSaveError |
+  UpdateLaborPricingModelUsingLineItemData |
+  LaborPricingUpdatedUsingLineItemData |
+  UpdateRentalEquipmentPricingModelUsingLineItemData |
+  RentalEquipmentUpdatedUsingLineItemData |
+  UpdateGeneralExpensePricingModelUsingLineItemData |
+  GeneralExpenseUpdatedUsingLineItemData |
+  UpdateSubContractorsPricingModelUsingLineItemData |
+  SubContractorUpdatedUsingLineItemData |
+  UpdateTotalsUsingLineItemData |
+  FinalPricingTotalsUpdatedUsingLineItemData |
 
   CreateLineItemPayloadError |
   CreateLineItemPayload;
@@ -799,6 +890,19 @@ export const fromCloseoutActions = {
   CreateLaborPayloadModelUsingLineItemData,
   CreateLaborPayloadModelUsingLineItemDataSaved,
   CreateLaborPayloadModelUsingLineItemDataSaveError,
+  UpdateMaterialPricingModelUsingLineItemData,
+  MaterialPricingUpdatedUsingLineItemData,
+  CreateFinalPricingPayloadModelUsingLineItemDataSaveError,
+  UpdateLaborPricingModelUsingLineItemData,
+  LaborPricingUpdatedUsingLineItemData,
+  UpdateRentalEquipmentPricingModelUsingLineItemData,
+  RentalEquipmentUpdatedUsingLineItemData,
+  UpdateGeneralExpensePricingModelUsingLineItemData,
+  GeneralExpenseUpdatedUsingLineItemData,
+  UpdateSubContractorsPricingModelUsingLineItemData,
+  SubContractorUpdatedUsingLineItemData,
+  UpdateTotalsUsingLineItemData,
+  FinalPricingTotalsUpdatedUsingLineItemData,
 
   CreateLineItemPayload,
   CreateLineItemPayloadError

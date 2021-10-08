@@ -1,3 +1,4 @@
+import { EstimatesFacade } from './../../../../../../estimates/data-access/src/lib/+state/estimates.facade';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { Component, OnInit, Input, HostListener } from '@angular/core';
@@ -7,6 +8,7 @@ import { AptrinsicService } from '@hcworkspace/gainsight';
 import * as _ from 'lodash';
 import { diff } from 'deep-object-diff';
 import { SubContractorGroup, ContractPayloadModel, NewSubContractorGroupModel } from '@hcworkspace/hcui/closeout/data-access';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-subgrouplist',
@@ -23,12 +25,22 @@ export class SubgrouplistComponent implements OnInit{
   contractPayloadModel: ContractPayloadModel;
   subGroupState: SubContractorGroup[];
   key: string;
-  value: number; 
+  value: number;
   index: number;
+  isV2Estimate: boolean;
+  alive = true;
 
-  constructor(private closeoutFacade: CloseoutFacade, private aptrinsic: AptrinsicService) { }
+  constructor(private closeoutFacade: CloseoutFacade, private aptrinsic: AptrinsicService, private estimatesFacade: EstimatesFacade) { }
 
-  ngOnInit(): void { }
+  ngOnInit(): void {
+    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+      if (selectedEstimate?.version === 2) {
+        this.isV2Estimate = true;
+      } else {
+        this.isV2Estimate = false;
+      }
+    });
+  }
 
   @Input()
   set subContractorGroups(subContractorGroups: SubContractorGroup[]) {
@@ -64,7 +76,7 @@ isEditing(subContractorGroup: SubContractorGroup) {
 
     this.aptrinsicHandleDataChange(data);
 
-    this.closeoutFacade.updateSub(data);
+    this.isV2Estimate ? this.closeoutFacade.updateSubUsingLineItemData(data) : this.closeoutFacade.updateSub(data);
   }
 
 
@@ -73,13 +85,13 @@ isEditing(subContractorGroup: SubContractorGroup) {
     if (!this.currentlyEditingSubContractorGroup) { return; }
     this.currentlyEditingSubContractorGroup = null;
 
-     this.closeoutFacade.updateSub(subContractorGroup);
+    this.isV2Estimate ? this.closeoutFacade.updateSubUsingLineItemData(subContractorGroup) : this.closeoutFacade.updateSub(subContractorGroup);
   }
 
   deleteSubGroup(e, index, item: SubContractorGroup){
 
     item.deleted = true;
-    this.closeoutFacade.updateSub(item);
+    this.isV2Estimate ? this.closeoutFacade.updateSubUsingLineItemData(item) : this.closeoutFacade.updateSub(item);
   }
 
   cancelEdit(subContractorGroup: SubContractorGroup) {
@@ -159,21 +171,21 @@ isEditing(subContractorGroup: SubContractorGroup) {
           if(this.subGroupState[this.index].tax === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {[this.aptrinsic.Activity]: "Subcontractors", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value });        
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {[this.aptrinsic.Activity]: "Subcontractors", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value });
         }
         if(this.key === "overhead") {
           let changed = true;
           if(this.subGroupState[this.index].overhead === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {[this.aptrinsic.Activity]: "Subcontractors", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value });        
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {[this.aptrinsic.Activity]: "Subcontractors", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value });
         }
         if(this.key === "markup") {
           let changed = true;
           if(this.subGroupState[this.index].markup === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {[this.aptrinsic.Activity]: "Subcontractors", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value });        
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {[this.aptrinsic.Activity]: "Subcontractors", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value });
         }
       }
     }
@@ -182,4 +194,8 @@ isEditing(subContractorGroup: SubContractorGroup) {
     }
   }
   //  ** end aptrinsic
+
+  ngOnDestroy() {
+    this.alive = false;
+  }
 }
