@@ -31,8 +31,6 @@ export class NewStyleComponent implements OnInit {
     { label: this.transLoco.translate('stylesFeature.style.triangleOutline'), name: PointStyleType.TriangleOutline },
   ];
 
-  @Output() createStyleSaved: EventEmitter<Style> = new EventEmitter();
-
   constructor(public formBuilder: FormBuilder, private transLoco: TranslocoService, private stylesFacade: StylesFacade) {}
 
   ngOnInit(): void {

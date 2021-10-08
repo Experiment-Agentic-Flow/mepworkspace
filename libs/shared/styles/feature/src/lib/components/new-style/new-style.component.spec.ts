@@ -80,7 +80,7 @@ describe('NewStyleComponent', () => {
       expect(component.createStyleForm.invalid).toEqual(true);
     });
 
-    it('should emit createStyleSaved and submitted true if form is valid on onCreateStyle', () => {
+    it('should submitted true and call createStyle() on style facade if form is not invalid', () => {
       const style: Style = <any>{
         name: 'test',
         pointStyle: 1,
