@@ -203,17 +203,6 @@ describe('DrawingStateService', () => {
     });
   });
 
-  it('should return featureNewApplicationNavigation$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    let result;
-    spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(true));
-    const subject = TestBed.inject(DrawingsStateService);
-
-    subject.featureNewApplicationNavigation$.subscribe((res) => (result = res));
-
-    expect(result).toEqual(true);
-  });
-
   describe('enableNewDrawingList$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
