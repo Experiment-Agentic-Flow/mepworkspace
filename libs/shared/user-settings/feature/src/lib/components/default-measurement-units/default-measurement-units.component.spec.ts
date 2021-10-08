@@ -76,4 +76,20 @@ describe('defaultMeasurementUnitsComponent', () => {
     component.onMeasurementUnitsChanged(null);
     expect(component.onMeasurementUnitsChanged).toBeTruthy();
   });
+
+  describe('getTranslationString', () => {
+    it('should call getTranslationString when scale is MetricScale', () => {
+      const expectedScale = 'metricMeasurementUnits';
+      const result = component.getTranslationString('MetricScale');
+
+      expect(result).toEqual(expectedScale);
+    });
+
+    it('should call getTranslationString when scale is UsScale', () => {
+      const expectedScale = 'imperialMeasurementUnits';
+      const result = component.getTranslationString('UsScale');
+
+      expect(result).toEqual(expectedScale);
+    });
+  });
 });
