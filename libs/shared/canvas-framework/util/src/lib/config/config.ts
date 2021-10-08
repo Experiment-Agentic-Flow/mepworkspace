@@ -16,25 +16,7 @@ export default class Config {
   static SCALEMULTIPLIER = 1;
   static PANSTEP = 25;
 
-  static DRAWINGSCALE: Scale = {
-    id: 'defaultscale',
-    name: 'noScaleText',
-    scaleType: 'NoScale',
-    screenLength: 1,
-    screenUoM: {
-      id: 'defaultuom1',
-      name: 'Inches',
-      abbreviation: 'In',
-      isMetric: false,
-    },
-    drawingLength: 10,
-    drawingUoM: {
-      id: 'defaultuom2',
-      name: 'Feet',
-      abbreviation: 'ft',
-      isMetric: false,
-    },
-  };
+  static DRAWINGSCALE: Scale = Config.getDefaultScale();
 
   static ELEVATION_INDICATOR = {
     above: [0, 0],
@@ -75,6 +57,28 @@ export default class Config {
   static completeLoad: any;
 
   static allowCanvasEdits: boolean = false;
+
+  static getDefaultScale(): Scale {
+    return {
+      id: 'defaultscale',
+      name: 'noScaleText',
+      scaleType: 'NoScale',
+      screenLength: 1,
+      screenUoM: {
+        id: 'defaultuom1',
+        name: 'Inches',
+        abbreviation: 'In',
+        isMetric: false,
+      },
+      drawingLength: 10,
+      drawingUoM: {
+        id: 'defaultuom2',
+        name: 'Feet',
+        abbreviation: 'ft',
+        isMetric: false,
+      },
+    };
+  }
 
   init(config: any) {}
 }

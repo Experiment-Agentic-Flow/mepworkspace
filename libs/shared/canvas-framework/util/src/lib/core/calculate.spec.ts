@@ -24,7 +24,7 @@ describe('Calculate', () => {
   describe('setAndRenderPolygonArea()', () => {
     describe('if drawing has scale', () => {
       beforeEach(() => {
-        Config.DRAWINGSCALE.scaleType = ScaleType.Metric;      
+        Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
       });
 
       it('should set area text', () => {
@@ -123,13 +123,17 @@ describe('Calculate', () => {
 
   describe('getScaleMultiplier', () => {
     beforeEach(() => {
-      Config.DRAWINGSCALE.scaleType = 'NoScale';
+      Config.DRAWINGSCALE = Config.getDefaultScale();
     });
 
-    [null, undefined, Config.DRAWINGSCALE].forEach(function (value) {
-      it(`should return default scale multiplier for scale = ${value}`, function () {        
-        expect(Calculate.getScaleMultiplier(value)).toEqual(1);       
-      });     
+    [null, undefined].forEach(function (value) {
+      it(`should return default scale multiplier for scale = ${value}`, function () {
+        expect(Calculate.getScaleMultiplier(value)).toEqual(1);
+      });
+    });
+
+    it('should return default scale multiplier for default scale', function () {
+      expect(Calculate.getScaleMultiplier(Config.DRAWINGSCALE)).toEqual(1);
     });
   });
 });
