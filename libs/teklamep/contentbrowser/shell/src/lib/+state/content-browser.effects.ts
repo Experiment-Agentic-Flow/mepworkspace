@@ -2,12 +2,13 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { combineLatest, EMPTY, of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
-import { mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { ContentBrowserFacade } from './content-browser.facade';
 import * as contentBrowserActions from './content-browser.actions';
+import * as sharedActions from '@hcworkspace/teklamep/shared/state';
 import { ContentDataService, SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 
 @Injectable({ providedIn: 'root' })
@@ -21,7 +22,7 @@ export class ContentBrowserEffects {
   loadFilterCategoriesSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(contentBrowserActions.loadFilterCategoriesSuccess),
-      switchMap(async () => contentBrowserActions.updateFilterLoading({ loadingState: false }))
+      map(() => contentBrowserActions.updateFilterLoading({ loadingState: false }))
     )
   );
 
@@ -29,13 +30,14 @@ export class ContentBrowserEffects {
     this.actions$.pipe(
       ofType(contentBrowserActions.updateSelectedFilters),
       withLatestFrom(this.contentBrowserFacade.selectedFilterCategories$),
-      switchMap(async ([_, selectedFilters]) => {
+      map(([_, selectedFilters]) => {
         const lastSelectedFilter = selectedFilters[selectedFilters.length - 1];
         if (lastSelectedFilter.hasChildren && lastSelectedFilter.children && lastSelectedFilter.children.length !== 0) {
           return contentBrowserActions.updateFilterLoading({ loadingState: false });
         }
         return contentBrowserActions.updateFilterLoading({ loadingState: true });
-      })
+      }),
+      catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
   );
 
@@ -47,7 +49,8 @@ export class ContentBrowserEffects {
         return contentBrowserActions.loadFilterCategoriesSuccess({
           selectionElementChildren: initialData,
         });
-      })
+      }),
+      catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
   );
 
@@ -70,7 +73,8 @@ export class ContentBrowserEffects {
         return contentBrowserActions.loadFilterCategoriesSuccess({
           selectionElementChildren: selectedFilters[selectedFilters.length - 1].children,
         });
-      })
+      }),
+      catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
   );
 
@@ -94,14 +98,15 @@ export class ContentBrowserEffects {
           return contentBrowserActions.changeSelectedProductType({ selected: lastItemSelected });
         }
         return contentBrowserActions.changeSelectedManufacturerOrDiscipline();
-      })
+      }),
+      catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
   );
 
   resetDetailsFilters$ = createEffect(() =>
     this.actions$.pipe(
       ofType(contentBrowserActions.changeSelectedProductType),
-      switchMap((_) => of(contentBrowserActions.resetDetailsFilters()))
+      map((_) => contentBrowserActions.resetDetailsFilters())
     )
   );
 

@@ -121,8 +121,20 @@ describe('ToolbarComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should change orientation if input matches vertical', () => {
+  it('should change orientation if input stackVertical is true', () => {
+    component.stackVertical = true;
+    
+    component.ngOnInit();
+    
     expect(component.orientationClass).toBe('btn-group-vertical');
+  });
+
+  it('should change orientation to be btn-group if input stackVertical is false', () => {
+    component.stackVertical = false;
+    
+    component.ngOnInit();
+    
+    expect(component.orientationClass).toBe('btn-group');
   });
 
   it('should filter tool list if filter string provided', () => {
