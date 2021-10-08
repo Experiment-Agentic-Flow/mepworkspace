@@ -6,7 +6,14 @@
   <div class="breakdown-global">
     <mep-breakglobal
       (globalFactorsChanged)="onGlobalFactorsChanged($event)"
-      [subSectionShown]="showSystemBreakdown || showDrawingBreakdown || showWbsBreakdown"
+      [subSectionShown]="
+        showSystemBreakdown ||
+        showDrawingBreakdown ||
+        showWbsBreakdown ||
+        showWbsBreakdown2 ||
+        showWbsBreakdown3 ||
+        showWbsBreakdown4
+      "
     ></mep-breakglobal>
     <div style="margin-top: -4px" *ngIf="showSystemBreakdown">
       <mep-breaksystem (systemBreakdownsChanged)="onSystemBreakdownsChanged($event)"></mep-breaksystem>
@@ -14,7 +21,10 @@
     <div style="margin-top: -4px" *ngIf="showDrawingBreakdown">
       <mep-breakdrawing (drawingBreakdownsChanged)="onDrawingBreakdownsChanged($event)"></mep-breakdrawing>
     </div>
-    <div style="margin-top: -4px" *ngIf="showWbsBreakdown">
+    <div
+      style="margin-top: -4px"
+      *ngIf="(showWbsBreakdown || showWbsBreakdown2 || showWbsBreakdown3 || showWbsBreakdown4)"
+    >
       <mep-break-work-breakdown-structure
         (wbsBreakdownsChanged)="onWbsBreakdownsChanged($event)"
       ></mep-break-work-breakdown-structure>
