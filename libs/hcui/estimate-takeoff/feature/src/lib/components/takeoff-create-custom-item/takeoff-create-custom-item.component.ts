@@ -34,9 +34,8 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
     return this.itemQuantity?.quantityForm?.get('quantity') || undefined;
   }
 
-  public get isFormInvalid() {
+  public get isSubmitDisabled() {
     return (
-      this.itemForm.invalid ||
       !this.quantityControl ||
       (!this.quantityControl.value && this.quantityControl.value !== 0) ||
       this.quantityControl.invalid ||
@@ -135,11 +134,11 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   }
 
   onSubmit() {
-    if (this.isFormInvalid) return;
-
     this.isSubmitted = true;
-    this.showBusy = true;
 
+    if (this.isSubmitDisabled || this.itemForm.invalid) return;
+    
+    this.showBusy = true;
     const selectedNode: WbsNode = this.itemForm.value?.workBreakdown ?? {
       id: null,
       treeId: null,
