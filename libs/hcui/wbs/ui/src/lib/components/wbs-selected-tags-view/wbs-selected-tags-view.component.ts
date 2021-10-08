@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
@@ -7,9 +7,14 @@ import { WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
   styleUrls: ['./wbs-selected-tags-view.component.scss'],
 })
 export class WbsSelectedTagsViewComponent implements OnInit {
-  @Input() items: WbsNodeExtended;
+  @Input() items: WbsNodeExtended[];
+  @Output() itemRemoved = new EventEmitter<WbsNodeExtended>();
 
   constructor() {}
 
   ngOnInit(): void {}
+
+  onTagRemoval(removedTag: WbsNodeExtended) {
+    this.itemRemoved.emit(removedTag);
+  }
 }
