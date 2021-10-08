@@ -46,4 +46,16 @@ describe('StylesFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(StylesActions.loadStyles());
     });
   });
+
+  describe('toggleCreateStyleDialog', () => {
+    it('should dispatch the action toggleCreateStyleDialog', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+      const action = StylesActions.toggleCreateStyleDialog({ payload: true });
+      const subject = TestBed.inject(StylesFacade);
+      subject.toggleCreateStyleDialog(true);
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
 });

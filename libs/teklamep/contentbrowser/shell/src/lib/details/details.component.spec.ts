@@ -7,6 +7,7 @@ import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import * as mapper from './entity-mapper';
+import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { DetailsComponent } from './details.component';
 import { using } from 'jasmine-test-cases';
 import { EntityListMocks } from '@hcworkspace/teklamep/shared/entity-list';
@@ -15,7 +16,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 import { HttpClient } from '@angular/common/http';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
-import { EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 
 describe('DetailsComponent', () => {
   let service: ContentDataService;
@@ -86,8 +87,8 @@ describe('DetailsComponent', () => {
     const expectedFiltersLength = 3;
     component.filterProperties = { ...mockedFilterProperties, manufacturers: [] };
     spyOn(service, 'getAllManufacturersForFilters').and.returnValue(Promise.resolve(['manufacturerMock']));
-    spyOn(service, 'getAllProductSeries').and.returnValue(EMPTY);
-    spyOn(service, 'getAllDiameters').and.returnValue(EMPTY);
+    spyOn(service, 'getAllProductSeries').and.returnValue(of(['item1', 'item2']));
+    spyOn(service, 'getAllDiameters').and.returnValue(of(['item1', 'item2', 'item2']));
 
     component.initializeFilters();
 
@@ -95,6 +96,23 @@ describe('DetailsComponent', () => {
     expect(service.getAllManufacturersForFilters).toHaveBeenCalledTimes(1);
     expect(service.getAllProductSeries).toHaveBeenCalledTimes(1);
     expect(service.getAllDiameters).toHaveBeenCalledTimes(1);
+  });
+
+  it('initializeFilters with errors', () => {
+    const expectedFiltersLength = 3;
+    component.filterProperties = { ...mockedFilterProperties, manufacturers: [] };
+    spyOn(service, 'getAllManufacturersForFilters').and.returnValue(Promise.resolve(EMPTY));
+    spyOn(service, 'getAllProductSeries').and.returnValue(EMPTY);
+    spyOn(service, 'getAllDiameters').and.returnValue(EMPTY);
+    spyOn((component as any).contentBrowserFacade, 'displayError');
+
+    component.initializeFilters();
+
+    expect(component.filterData.dataSource.length).toEqual(expectedFiltersLength);
+    expect(service.getAllManufacturersForFilters).toHaveBeenCalledTimes(1);
+    expect(service.getAllProductSeries).toHaveBeenCalledTimes(1);
+    expect(service.getAllDiameters).toHaveBeenCalledTimes(1);
+    expect((component as any).contentBrowserFacade.displayError).toHaveBeenCalled();
   });
 
   it('initializeFilters with manufacturers', () => {
@@ -175,7 +193,7 @@ describe('DetailsComponent', () => {
       component.filterProperties = mockedFilterProperties;
       spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.resolve(data));
 
-      var result = await component.loadCallback();
+      const result = await component.loadCallback();
 
       expect(result).toEqual(expectedResult);
     });
@@ -183,9 +201,29 @@ describe('DetailsComponent', () => {
   it('loadCallBack Error', async () => {
     component.currentError = { error: 'mock', message: 'mock' };
 
-    var result = await component.loadCallback();
+    const result = await component.loadCallback();
 
     expect(result).toBeUndefined();
+  });
+
+  it('loadCallBack Get data error', async () => {
+    spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.reject('error'));
+    spyOn((component as any).contentBrowserFacade, 'displayError');
+
+    const result = await component.loadCallback();
+
+    expect(result).toBeUndefined();
+    expect((component as any).contentBrowserFacade.displayError).toHaveBeenCalledTimes(1);
+  });
+
+  it('loadCallBack No data warning', async () => {
+    spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.resolve({ data: [] }));
+    spyOn((component as any).contentBrowserFacade, 'displayWarning');
+
+    const result = await component.loadCallback();
+
+    expect(result.entitiesResulted).toEqual([]);
+    expect((component as any).contentBrowserFacade.displayWarning).toHaveBeenCalledWith(errorUtil.noDataWarning);
   });
 
   using
