@@ -138,34 +138,6 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('Redirects', () => {
-    it('should redirect to the logout page when LogoutSuccess action is dispatched', (done) => {
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.isAuthenticated$ = of(false);
-
-      const mcaaFacade = TestBed.inject(McaaFacade);
-      spyOn(mcaaFacade, 'clearMcaaToken');
-
-      const credentialsServiceStub = TestBed.inject(MepCredentialService);
-      spyOnProperty(credentialsServiceStub, 'logoutUrl').and.returnValue('logout-url');
-      spyOnProperty(credentialsServiceStub, 'redirectUrl').and.returnValue('redirect_uri');
-
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
-      const subject = TestBed.inject(LoginOrchestrationEffects);
-
-      actions$ = hot('a', { a: new LogoutSuccess(<any>{}) });
-
-      subject.loggedOut$.subscribe(() => {
-        expect(mcaaFacade.clearMcaaToken).toHaveBeenCalled();
-        expect(routerSpy).toHaveBeenCalledWith([
-          'externalRedirect',
-          { externalUrl: 'logout-url?id_token_hint=undefined&post_logout_redirect_uri=redirect_uri' },
-        ]);
-        done();
-      });
-      getTestScheduler().flush();
-    });
-
     it('should redirect to api error on customer load error', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
@@ -271,14 +243,6 @@ describe('LoginOrchestrationEffects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['projects']);
   });
 
-  it('should dispatch CustomerSelected on NewCustomerSelection action', () => {
-    const customer = <any>{ accountId: '1234' };
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: new NewCustomerSelection(customer) });
-
-    expect(subject.customerSelection$).toBeObservable(hot('a', { a: new CustomerSelected(customer) }));
-  });
 
   it('should dispatch RequestTrial on NoCustomerAvailable action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
@@ -297,6 +261,15 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.trialRequestSuccess$).toBeObservable(actions$);
     expect(routerSpy).toHaveBeenCalledWith(['customers']);
+  });
+
+  it('should dispatch CustomerSelected on NewCustomerSelection action', () => {
+    const customer = <any>{ accountId: '1234' };
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a: new NewCustomerSelection(customer) });
+
+    expect(subject.customerSelection$).toBeObservable(hot('a', { a: new CustomerSelected(customer) }));
   });
 
   it('should dispatch CheckoutLicense on TermsActions.userHasAcceptedTerms action', () => {
@@ -492,18 +465,6 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.navigateEulaPage$).toBeObservable(actions$);
     expect(routerSpy).toHaveBeenCalledWith(['eula']);
-  });
-
-  it('should dispatch a ClearCustomerState and ClearLicenseState action after the token has been set', () => {
-    actions$ = hot('a', { a: new SetToken(<any>{}) });
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    expect(subject.setToken$).toBeObservable(hot('(ab)', { a: new ClearCustomerState(), b: new ClearLicenseState() }));
-  });
-
-  it('should dispatch a NavigateToCustomer action after the customer state has been cleared', () => {
-    actions$ = hot('a', { a: new ClearCustomerState() });
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    expect(subject.clearCustomerState$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToCustomers() }));
   });
 
   describe('updateSettingsWithCustomerWbsForest$', () => {
@@ -727,19 +688,6 @@ describe('LoginOrchestrationEffects', () => {
         );
         getTestScheduler().flush();
       });
-    });
-  });
-
-  describe('navigateToCustomer$', () => {
-    it('should navigate to customers page', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
-      const subject = TestBed.inject(LoginOrchestrationEffects);
-
-      actions$ = hot('a', { a: OrchestrationActions.navigateToCustomers() });
-
-      expect(subject.navigateToCustomers$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['customers']);
     });
   });
 

@@ -29,6 +29,7 @@ export class ContentBrowserShellComponent implements OnInit {
   breadCrumbs: Breadcrumb[] = [{ name: 'test' }, { name: 'test' }];
 
   private selectedItem: any;
+  private currentWarning: { name: string; type: string };
 
   constructor(
     private contentBrowserFacade: ContentBrowserFacade,
@@ -89,7 +90,10 @@ export class ContentBrowserShellComponent implements OnInit {
       // if a warning occurs, the selector will emit the warning, which will be handled by error handling service
       if (!!warning) {
         this.handlerService.toggleWarning(warning);
+      } else if (!!this.currentWarning) {
+        this.handlerService.toggleWarning(this.currentWarning, true);
       }
+      this.currentWarning = warning;
     });
   }
 

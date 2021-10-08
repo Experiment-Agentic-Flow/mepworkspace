@@ -4,6 +4,7 @@ import { takeWhile } from 'rxjs/operators';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-styles-overview',
@@ -14,12 +15,19 @@ export class StylesOverviewComponent implements OnInit {
   alive = true;
   gridOptions: MEPGridOptions;
   isStylesLoaded$: Observable<boolean>;
-  constructor(private stylesFacade: StylesFacade, private stylesGridConfig: StylesOverviewGridConfig) {
+  isPopupVisible$: Observable<boolean>;
+
+  constructor(
+    private stylesFacade: StylesFacade,
+    private stylesGridConfig: StylesOverviewGridConfig,
+    private translocoService: TranslocoService
+  ) {
     this.configureGridOptions();
   }
 
   ngOnInit(): void {
     this.isStylesLoaded$ = this.stylesFacade.isStylesLoaded$;
+    this.isPopupVisible$ = this.stylesFacade.isPopupVisible$;
     this.stylesFacade.loadStyles();
     this.stylesFacade.styles$.pipe(takeWhile(() => this.alive)).subscribe(allStyles => {
       this.gridOptions.dataSource = allStyles
@@ -33,6 +41,34 @@ export class StylesOverviewComponent implements OnInit {
     this.gridOptions.sorting.mode = 'single';
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.hoverStateEnabled = true;
+    this.gridOptions.searchPanel = {
+      visible: true,
+      width: 240,
+      placeholder: this.translocoService.translate('stylesFeature.stylesList.search'),
+    };
+    this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
+  }
+
+  onToolbarPreparing(e) {
+    const { items } = e.toolbarOptions;
+    const index = items.findIndex(item => item.name === 'searchPanel');
+    items[index].location = 'before';
+
+    items.unshift(
+      {
+        location: 'after',
+        template: 'createAction',
+        text: this.translocoService.translate('stylesFeature.style.createStyle'),
+        itemClicked: (_) => this.createStyle()
+      });
+  }
+
+  createStyle() {
+    this.stylesFacade.toggleCreateStyleDialog(true);
+  }
+
+  onCreateStyleCanceled() {
+    this.stylesFacade.toggleCreateStyleDialog(false);
   }
 
   ngOnDestroy() {

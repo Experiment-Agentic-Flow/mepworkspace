@@ -17,6 +17,8 @@ export class CanvasStateService extends StateService {
   enablePolygonWorkspaceTool$: Observable<boolean>;
   enableManualCountTool$: Observable<boolean>;
   enableLengthTool$: Observable<boolean>;
+  enableAutoCountTool$: Observable<boolean>;
+  enableFilters$: Observable<boolean>;
 
   constructor(private licenseFacade: LicenseFacade) {
     super();
@@ -43,6 +45,12 @@ export class CanvasStateService extends StateService {
     );
     this.enableLengthTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_LengthAnnotation || environmentFeatures.lengthTool)
+    );
+    this.enableAutoCountTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
+    );
+    this.enableFilters$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_Filters || environmentFeatures.filters)
     );
   }
 }

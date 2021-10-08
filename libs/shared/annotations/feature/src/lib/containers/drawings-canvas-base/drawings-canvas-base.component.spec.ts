@@ -27,6 +27,8 @@ import { Guid } from 'guid-typescript';
 import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
+import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
+import { hot } from 'jasmine-marbles';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -34,7 +36,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let stateService: StateService;
   let annotationsFacade: AnnotationsFacade;
   let scalesService: ScalesService;
-  
+
   @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
@@ -102,6 +104,17 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Output() onCancel: EventEmitter<any> = new EventEmitter<any>();
     @Output() onSubmit: EventEmitter<any> = new EventEmitter<any>();
     @Output() inputChanged: EventEmitter<any> = new EventEmitter<any>();
+  }
+
+  @Component({ selector: 'mep-annotation-properties', template: '' })
+  class MockAnnotationPropertiesComponent {
+    @Input() isOpen;
+    @Input() panelHeight: any;
+    @Input() panelTopPosition: any;
+    @Input() showBusy;
+
+    @Output() isOpenChange: EventEmitter<boolean> = new EventEmitter<boolean>();
+    @Output() annotationPropertiesCancelled: EventEmitter<any> = new EventEmitter<any>();
   }
 
   beforeEach(async () => {
@@ -237,6 +250,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       setScaleOnDrawing: jasmine.createSpy('setScaleOnDrawing'),
       saveCalibratedDrawingScale: jasmine.createSpy('saveCalibratedDrawingScale'),
       toggleManageWbsSlider() { },
+      featureAnnotationProperties$: of(false),
+      featureLayers$: of(false),
+      featureStyles$: of(false),
     };
 
     scalesService = <any>{
@@ -286,10 +302,12 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockMepCanvasComponent,
         MockDrawingTabComponent,
         MockCanvasToolbarComponent,
+        MockAnnotationPropertiesComponent,
         DxPopupTestDoubleComponent,
         DxTemplateStubDirective,
         MockComponent(CreateWorkspacePopupComponent),
-        MockComponent(CalibrateDrawingPaneComponent)
+        MockComponent(CalibrateDrawingPaneComponent),
+        MockComponent(DrawingViewToolbarComponent)
       ],
       imports: [TranslocoTestingModule],
       providers: [
@@ -392,7 +410,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component).toBeTruthy();
     });
-   
+
     it('should set the selected estimate id on ngOnInit', () => {
       const stateService = TestBed.inject(StateService);
       stateService.selectedEstimateId$ = of('Estimate123');
@@ -623,6 +641,17 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should not set isScaleSet to true if activeDrawingScale$ has falsy data', () => {
       const stateService = TestBed.inject(StateService);
       stateService.activeDrawingScale$ = of(null);
+
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isScaleSet).toBe(false);
+    });
+
+    it('should set isScaleSet to false if scaleId equals not set', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedDrawing$ = of(<any>{scaleId: "Not Set"});
 
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
@@ -1054,7 +1083,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should focus calibrate pane input after 5ms', fakeAsync(() => {
-        const element = { focus:  jasmine.createSpy('focus') };
+        const element = { focus: jasmine.createSpy('focus') };
         spyOn(document, 'getElementById').and.callFake(((elementId) => {
           if (elementId === 'paneInput') {
             return element;
@@ -1164,6 +1193,19 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(annotationsFacade.deleteAnnotationGroupById).toHaveBeenCalledWith('groupId_234');
       });
     });
+
+    describe('objectsSelectedCallBack', () => {
+      it('should set true to the isAnnotationPropertiesOpen on objectsSelectedCallBack', () => {
+        const event = { name: CANVAS_CALLBACK.objectsSelectedCallBack, data: { takeoffId: '123456' } };
+
+        component.onNotifyUser(event);
+
+        component.isAnnotationPropertiesOpen$.subscribe((value) => {
+          expect(value).toEqual(true);
+        });
+      });
+    });
+
   });
 
   describe('onDataChanged()', () => {
@@ -1244,7 +1286,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       describe('if annotations are linked', () => {
         let takeoffId: string;
-  
+
         beforeEach(() => {
           takeoffId = 'test-takeoff-id';
         });
@@ -1450,12 +1492,14 @@ describe('DrawingsCanvasBaseComponent', () => {
     component.ngOnInit();
     fixture.detectChanges();
 
-    expect(component.activeAnnotations).toEqual({ objects: [
-      { groupId: 'gid0', id: '0' },
-      { groupId: 'gid0', id: '1' },
-      { groupId: 'gid1', id: '2' },
-      { groupId: 'gid1', id: '3' },
-    ]});
+    expect(component.activeAnnotations).toEqual({
+      objects: [
+        { groupId: 'gid0', id: '0' },
+        { groupId: 'gid0', id: '1' },
+        { groupId: 'gid1', id: '2' },
+        { groupId: 'gid1', id: '3' },
+      ]
+    });
   });
 
   describe('delete button clicked', () => {
@@ -1518,21 +1562,19 @@ describe('DrawingsCanvasBaseComponent', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       spyOn(annotationsFacade, 'loadAnnotationsForDrawing');
 
-      spyOn(component.canvasToolbar, 'resetPreviousScale');
       spyOn(component.canvasToolbar, 'openScaleSelector');
 
 
       component.onSelectedDrawingChanged(selectedDrawing);
       flush();
 
-      expect(component.canvasToolbar.resetPreviousScale).toHaveBeenCalled();
       expect(stateService.selectDrawing).toHaveBeenCalled();
       expect(stateService.loadAllScales).toHaveBeenCalled();
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalled();
       expect(component.canvasToolbar.openScaleSelector).toHaveBeenCalled();
     }));
 
-     // I have added the folliwng two tests under onSelectedDrawingChanged as they are directly related to this action but are being 
+    // I have added the folliwng two tests under onSelectedDrawingChanged as they are directly related to this action but are being 
     // statisfied in an indirect way. The current approach is to onSelection set the active drawing state, listen to active drawing state change
     // and fire the canvas drawing changed event.
     describe('canvasDrawingChanged', () => {
@@ -1547,12 +1589,12 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.canvasDrawingChanged.subscribe(d => emits.push(d));
         fixture.detectChanges();
 
-        activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'drawing-name'} as Drawing);
+        activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'drawing-name' } as Drawing);
 
         expect(emits.length).toEqual(1);
-        expect(emits[0]).toEqual(jasmine.objectContaining({ drawingId: 'drawing-id', isDigitalDrawing: true, drawingName: 'drawing-name'}));
+        expect(emits[0]).toEqual(jasmine.objectContaining({ drawingId: 'drawing-id', isDigitalDrawing: true, drawingName: 'drawing-name' }));
       });
-  
+
       // This test is to ignore activeDrawing firing null. This cannot happen internally but due to the event being tied to external state 
       // change we are getting temporarily receiving null values. That underlying issue needs to be addressed but will require re-thinking of how we load drawings.
       it('should not emit the canvas drawing has changed when the selected drawing is not defined', () => {
@@ -1565,10 +1607,37 @@ describe('DrawingsCanvasBaseComponent', () => {
         const emits = [];
         component.canvasDrawingChanged.subscribe(d => emits.push(d));
         fixture.detectChanges();
-        
+
         activeDrawingState.next(null);
 
         expect(emits.length).toEqual(0);
+      });
+    });
+
+    describe('annotationProperties', () => {
+
+      describe('isAnnotationPanelEnabled$', () => {
+        [true, false].forEach((value) =>
+          it(`should provide value (${value}) based on feature flag`, () => {
+            const stateService = TestBed.inject(StateService);
+            stateService.featureAnnotationProperties$ = hot('a', { a: value });
+
+            component.ngOnInit();
+            fixture.detectChanges();
+
+            expect(component.isAnnotationPanelEnabled$).toBeObservable(hot('a', { a: value }));
+          })
+        );
+      });
+
+      describe('onAnnotationPropertiesCancelled', () => {
+
+        it(`should set isAnnotationPropertiesOpen false value on onAnnotationPropertiesCancelled()`, () => {
+
+          component.onAnnotationPropertiesCancelled();
+          fixture.detectChanges();
+          expect(component.isAnnotationPropertiesOpen$).toBeObservable(hot('a', { a: false }));
+        });
       });
     });
   });

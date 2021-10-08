@@ -6,7 +6,6 @@ import {
   ContentViewType,
   ItemQuantityComponent,
   PricingLaborComponent,
-  SliderPanelComponent,
   WorkBreakdownSelectionComponent,
 } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyDetailsComponent } from '@hcworkspace/hcui/takeoff/ui';
@@ -25,6 +24,7 @@ import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ManageExtendedWbsComponent, ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
 import { Component, forwardRef } from '@angular/core';
 import { TakeoffAddItemMeasureTypeEventArgs } from './takeoff-add-item-event-args.model';
+import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 @Component({
   selector: 'mep-item-quantity',
