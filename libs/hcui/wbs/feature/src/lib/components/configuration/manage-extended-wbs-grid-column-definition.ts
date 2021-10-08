@@ -4,6 +4,8 @@ import { WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
+import { ManageExtendedCellTemplateComponent } from '../templates/manage-extended-cell-template/manage-extended-cell-template.component';
+import { ManageExtendedEditCellTemplateComponent } from '../templates/manage-extended-edit-cell-template/manage-extended-edit-cell-template.component';
 import { ManageExtendedGroupingCellTemplateComponent } from '../templates/manage-extended-grouping-cell-template/manage-extended-grouping-cell-template.component';
 
 @Injectable()
@@ -22,7 +24,15 @@ export class ManageExtendedWbsGridColumnDefinition {
     cssClass: 'read-only-cell',
     sortOrder: 'asc',
     caption: this.translocoService.translate('workBreakdownStructure.tagName'),
-    allowEditing: false,
+    customCellTemplate: {
+      templateName: 'manageExtendedCellTemplate',
+      component: ManageExtendedCellTemplateComponent //manage wbs extended
+    },
+    customEditCellTemplate: {
+      templateName: 'manageExtendedEditCellTemplate',
+      component: ManageExtendedEditCellTemplateComponent,
+    },
+    allowEditing: true,
   });
 
   category = createColumnOptions({

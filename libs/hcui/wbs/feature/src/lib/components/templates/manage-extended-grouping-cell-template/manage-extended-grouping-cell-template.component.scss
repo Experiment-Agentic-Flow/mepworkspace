@@ -1,3 +1,16 @@
-.tree-name {
-    margin-left: 8px;
+div.dx-template-wrapper {
+    .tree-name {
+        margin-left: 8px;
+    }
+}
+
+#wbsGroup {
+    position: relative;
+    width: 100% !important;
+}
+
+#addTag {
+    position: relative;
+    float: right;
+    margin-right: 10px;
 }
