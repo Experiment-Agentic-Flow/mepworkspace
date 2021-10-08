@@ -1,12 +1,12 @@
 import { Component, Input, OnDestroy } from '@angular/core';
 import { ToolsService } from '../../services/tools.service';
 import {
+  AnnotationDeleteProcessor,
   CanvasManager,
   ContextInfo,
   ContextProcessor,
   CursorEventsProcessor,
   KeyboardEventsHandler,
-  ObjectEventsProcessor,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
@@ -28,15 +28,15 @@ export class ContextMenuComponent implements OnDestroy {
   private useCopyPasteAnnotationsFeature = false;
 
   constructor(
+    private annotationClipboard: AnnotationClipboard,
+    private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private canvasManager: CanvasManager,
     private contextProcessor: ContextProcessor,
     private cursorProcessor: CursorEventsProcessor,
     private keyboardEventsHandler: KeyboardEventsHandler,
-    private translocoService: TranslocoService,
     private toolsService: ToolsService,
-    private objectEventsProcessor: ObjectEventsProcessor,
-    private annotationClipboard: AnnotationClipboard,
-    private stateService: StateService
+    private translocoService: TranslocoService,
+    private stateService: StateService,
   ) {
     this.stateService.enableCopyPasteAnnotations$
       .pipe(takeWhile(() => this.isAlive))
@@ -129,7 +129,7 @@ export class ContextMenuComponent implements OnDestroy {
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.deleteAnnotation'),
         cssStyle: '',
         callback: () => {
-          this.objectEventsProcessor.deleteActiveObjects(false);
+          this.annotationDeleteProcessor.deleteActiveObjects();
         },
       });
     }
