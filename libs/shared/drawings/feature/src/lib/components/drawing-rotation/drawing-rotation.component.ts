@@ -10,6 +10,7 @@ export class DrawingRotationComponent implements OnInit {
   @Input() canRotate: boolean;
   @Input() iconStyle: 'trimble' | 'fa'  = 'fa';
   @Output() rotationChangedEvent = new EventEmitter<number>();
+  @Input() stackVertical: boolean;
   constructor(private drawingsFacade: DrawingsFacade) { }
 
   ngOnInit() {
