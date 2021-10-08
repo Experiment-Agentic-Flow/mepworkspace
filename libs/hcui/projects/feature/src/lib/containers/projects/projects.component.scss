@@ -3,7 +3,7 @@
 .projects-view-container {
   background-color: #fff;
   overflow: hidden;
-  height: calc(100% -1px);
+  height: 100%;
 }
 
 :host ::ng-deep #projectsActionToolBar .dx-toolbar,
