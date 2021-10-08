@@ -9,4 +9,8 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
 export class WbsExtendedCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
+
+  constructor() {
+    super();
+  }
 }

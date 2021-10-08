@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ManageWorkBreakdownsComponent } from './containers/manage-work-breakdowns/manage-work-breakdowns.component';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
-import { DxButtonModule, DxDropDownBoxModule } from 'devextreme-angular';
+import { DxButtonModule, DxDropDownBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -15,6 +15,9 @@ import { ManageExtendedGroupingCellTemplateComponent } from './components/templa
 import { HcuiWbsUiModule } from '@hcworkspace/hcui/wbs/ui';
 import { WbsAuditTrailExtendedCellTemplateComponent } from './components/templates/wbs-audit-trail-extended-cell-template/wbs-audit-trail-extended-cell-template.component';
 import { WbsExtendedEditCellTemplateComponent } from './components/templates/wbs-extended-edit-cell-template/wbs-extended-edit-cell-template.component';
+import { ManageExtendedCellTemplateComponent } from './components/templates/manage-extended-cell-template/manage-extended-cell-template.component';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ManageExtendedEditCellTemplateComponent } from './components/templates/manage-extended-edit-cell-template/manage-extended-edit-cell-template.component';
 
 @NgModule({
   imports: [
@@ -26,7 +29,10 @@ import { WbsExtendedEditCellTemplateComponent } from './components/templates/wbs
     TranslocoModule,
     TranslocoLocaleModule.init(),
     DxDropDownBoxModule,
-    HcuiWbsUiModule
+    HcuiWbsUiModule,
+    DxTooltipModule,
+    FormsModule,
+    ReactiveFormsModule
   ],
   declarations: [
     ManageWorkBreakdownsComponent,
@@ -36,7 +42,9 @@ import { WbsExtendedEditCellTemplateComponent } from './components/templates/wbs
     WbsExtendedCellTemplateComponent,
     ManageExtendedGroupingCellTemplateComponent,
     WbsAuditTrailExtendedCellTemplateComponent,
-    WbsExtendedEditCellTemplateComponent
+    WbsExtendedEditCellTemplateComponent,
+    ManageExtendedCellTemplateComponent,
+    ManageExtendedEditCellTemplateComponent
   ],
   exports: [
     ManageWorkBreakdownsComponent,
@@ -46,7 +54,9 @@ import { WbsExtendedEditCellTemplateComponent } from './components/templates/wbs
     WbsExtendedCellTemplateComponent,
     ManageExtendedGroupingCellTemplateComponent,
     WbsAuditTrailExtendedCellTemplateComponent,
-    WbsExtendedEditCellTemplateComponent
+    WbsExtendedEditCellTemplateComponent,
+    ManageExtendedCellTemplateComponent,
+    ManageExtendedEditCellTemplateComponent
   ],
 })
 export class HcuiWbsFeatureModule {}

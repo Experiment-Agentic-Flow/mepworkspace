@@ -5,7 +5,9 @@
   [attr.data-test-field]="cell.column.dataField"
 >
   <div>
+    <span *ngIf="cell.data.nodeName">
     {{ cell.data.nodeName }}
     <i *ngIf="cell.data.isSelected" class="ticons ticons-check checkmark-icon"></i>
+  </span>
   </div>
 </div>
