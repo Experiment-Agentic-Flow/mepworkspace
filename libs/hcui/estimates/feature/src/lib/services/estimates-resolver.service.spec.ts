@@ -1,10 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { EstimatesResolverService } from './estimates-resolver.service';
-import { EstimatesFacade, EstimatesLoaded, EstimatesLoadError } from '@hcworkspace/hcui/estimates/data-access';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
 import { Observable } from 'rxjs';
+import { hot } from 'jasmine-marbles';
 import { Store } from '@ngrx/store';
+import { provideMockActions } from '@ngrx/effects/testing';
+
+import { EstimateActions, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+
+import { EstimatesResolverService } from './estimates-resolver.service';
 
 describe('Estimates Resolver Service', () => {
   let subject: EstimatesResolverService;
@@ -41,7 +43,7 @@ describe('Estimates Resolver Service', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const estimatesFacadeSpy = spyOn(estimatesFacade, 'loadAll').and.callFake(() => {});
 
-    const estimatesLoaded = new EstimatesLoaded([]);
+    const estimatesLoaded = EstimateActions.loadEstimatesSuccess({ estimates: [] });
     actions$ = hot('a', { a: estimatesLoaded });
 
     spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(hot('-bc', { b: false, c: true }));
@@ -56,7 +58,7 @@ describe('Estimates Resolver Service', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const estimatesFacadeSpy = spyOn(estimatesFacade, 'loadAll').and.callFake(() => {});
 
-    const estimatesLoadError = new EstimatesLoadError(Error('error'));
+    const estimatesLoadError = EstimateActions.loadEstimatesFailure({ error: Error('error') });
     actions$ = hot('a', { a: estimatesLoadError });
 
     spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(hot('-bc', { b: false, c: true }));
