@@ -47,9 +47,9 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
-import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TakeoffAddItemComponentReadyEventArgs } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -196,6 +196,7 @@ describe('GraphicalTakeoffComponent', () => {
         selectedEstimateId$: of(),
         selectedLineItem$: of(),
         userId$: of(),
+        userName$: of(),
         lastUsedNode$: EMPTY,
         isSwissRegion$: of(false),
         featureNewApplicationNavigation$: of(false),
@@ -368,21 +369,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component).toBeTruthy();
     });
 
-    it('should set new application navigation observable based on new application feature from state service', (done: DoneFn) => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureNewApplicationNavigation$ = of(true);
-      const newNavigationValues = [];
 
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.isNewApplicationNavigationEnabled$.subscribe((value) => {
-        newNavigationValues.push(value);
-        done();
-      });
-      expect(newNavigationValues.length).toBe(1);
-      expect(newNavigationValues[0]).toEqual(true);
-    });
 
     it('should set measureType and call updateSelectedLineItemMeasureType on the state Service when onMeasureTypeChanged is called', () => {
       const stateService = TestBed.inject(StateService);
@@ -518,13 +505,17 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.selectedEstimateId).toEqual('Estimate123');
     });
 
-    it('should set the User Id on ngOnInit', () => {
+    it('should set the User Id and the User Name on ngOnInit', () => {
       const stateService = TestBed.inject(StateService);
       stateService.userId$ = of('booya');
+      stateService.userName$ = of('Dr Fantastic');
       component.selectedEstimateId = null;
+
       component.ngOnInit();
       fixture.detectChanges();
+
       expect(component.userId).toEqual('booya');
+      expect(component.userName).toEqual('Dr Fantastic');
     });
 
     it('currentLineItemQuantity$ from state service should set the quantity field on the estimate line item and the customItemQuantity', () => {
@@ -554,24 +545,9 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.newCustomItem.quantity).toEqual(3);
     });
 
-    it('should set the top position and height of add takeoff item slider panel to old values when not using new navigation', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureNewApplicationNavigation$ = of(false);
-
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      fixture.componentInstance.takeoffMode = TakeoffMode.ExistingCustomItem;
-      fixture.detectChanges();
-
-      const takeoffAddItemComponent = fixture.debugElement
-        .query(By.directive(TakeoffAddItemComponent))
-        .injector.get(TakeoffAddItemComponent);
-      expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 96px)');
-      expect(takeoffAddItemComponent.panelTopPosition).toEqual('48px');
-    });
 
     it('should set the top position and height of add takeoff item slider panel to new values when using new navigation', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.featureNewApplicationNavigation$ = of(true);
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       fixture.componentInstance.takeoffMode = TakeoffMode.ExistingCustomItem;
       fixture.detectChanges();
@@ -1445,6 +1421,8 @@ describe('GraphicalTakeoffComponent', () => {
       component.selectedEstimateId = 'estimate-id';
       component.activeDrawing = { id: 'drawing-id' };
       component.newCustomItem = <any>{ id: 'custom-item-id' };
+      component.userId = 'abc123';
+      component.userName = 'falcor';
 
       component.handleCustomItemChanged(mockCustomItem);
 
@@ -1461,6 +1439,10 @@ describe('GraphicalTakeoffComponent', () => {
         measureType: 'count',
         estimateLineItemId: 'custom-item-id',
         systemColor: '#084A91',
+        user: {
+          id: 'abc123',
+          name: 'falcor'
+        }
       });
     });
 
@@ -1507,7 +1489,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(createAnnotationGroupSpy).not.toHaveBeenCalled();
     });
 
-    it('should create an annotation group when current annotation is no set', () => {
+    it('should create an annotation group when current annotation is not set', () => {
       const mockCustomItem = { itemDescription: 'Item 1', measureType: 'count' };
       const stateService = TestBed.inject(StateService);
       const createAnnotationGroupSpy = spyOn(stateService, 'createAnnotationGroup');
@@ -1519,12 +1501,24 @@ describe('GraphicalTakeoffComponent', () => {
       component.selectedEstimateId = 'estimate-id';
       component.activeDrawing = { id: 'drawing-id' };
       component.newCustomItem = <any>{ id: 'custom-item-id' };
+      component.userId = 'abc123';
+      component.userName = 'falcor';
 
       fixture.detectChanges();
 
       component.handleCustomItemChanged(mockCustomItem);
 
-      expect(createAnnotationGroupSpy).toHaveBeenCalled();
+      expect(createAnnotationGroupSpy).toHaveBeenCalledWith({
+        drawingId: 'drawing-id',
+        estimateId: 'estimate-id',
+        measureType: 'count',
+        estimateLineItemId: 'custom-item-id',
+        systemColor: '#084A91',
+        user: {
+          id: 'abc123',
+          name: 'falcor'
+        }
+      });
     });
 
     it('should clear the quantity when the quantity is cleared in the custom item form', () => {
@@ -2072,6 +2066,8 @@ describe('GraphicalTakeoffComponent', () => {
         stateService = TestBed.inject(StateService);
         stateService.selectedEstimateId$ = of('Estimate-id-1');
         stateService.selectedDrawing$ = drawingSubject.asObservable();
+        stateService.userId$ = of('abc123');
+        stateService.userName$ = of('falcor');
         spyOn(stateService, 'createAnnotationGroup');
         spyOn(stateService, 'resetCurrentTakeoff');
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -2098,6 +2094,10 @@ describe('GraphicalTakeoffComponent', () => {
           measureType: ItemMeasureType.Count,
           estimateLineItemId: 'Estimate-line-item-id-1',
           systemColor: '#084A91',
+          user: {
+            id: 'abc123',
+            name: 'falcor'
+          }
         });
       });
 
@@ -2113,6 +2113,10 @@ describe('GraphicalTakeoffComponent', () => {
           measureType: ItemMeasureType.Length,
           estimateLineItemId: 'Estimate-line-item-id-1',
           systemColor: '#084A91',
+          user: {
+            id: 'abc123',
+            name: 'falcor'
+          }
         });
       });
 
@@ -2139,6 +2143,10 @@ describe('GraphicalTakeoffComponent', () => {
           measureType: ItemMeasureType.Length,
           estimateLineItemId: 'Estimate-line-item-id-1',
           systemColor: '#084A91',
+          user: {
+            id: 'abc123',
+            name: 'falcor'
+          }
         });
       }));
 

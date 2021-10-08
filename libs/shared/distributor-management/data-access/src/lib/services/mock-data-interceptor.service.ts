@@ -10,10 +10,12 @@ export class MockDataInterceptService implements HttpInterceptor {
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     let finalRequest = request;
-
-    if (request.url.indexOf('dev-topaz.mepdevelopment.net/distributors') >= 0) {
+    const distributorUrl = 'dev-topaz.mepdevelopment.net/distributors';
+    const index = request.url.indexOf(distributorUrl);
+    if (index >= 0) {
       // Replace with URL to Angular In-memory Web API - remove once real endpoint is available
-      finalRequest = request.clone({ url: 'api/distributors/' });
+      const replaceUrl = 'api/distributors' + request.url.slice(index + distributorUrl.length);
+      finalRequest = request.clone({ url: replaceUrl });
     }
 
     return next.handle(finalRequest);

@@ -1,21 +1,22 @@
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { defaultPrimaryButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DistributorsGridComponent } from './distributors-grid.component';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
 import { NoDistributorsComponent } from '../no-distributors/no-distributors.component';
-import { Distributor, DistributorManagementFacade } from '@hcworkspace/shared/distributor-management/data-access';
+import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-management/data-access';
+import { Distributor, DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
+import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('DistributorsGridComponent', () => {
   let component: DistributorsGridComponent;
   let fixture: ComponentFixture<DistributorsGridComponent>;
-  let distributorManagementFacadeStub: DistributorManagementFacade;
 
   beforeEach(
     waitForAsync(() => {
@@ -32,10 +33,18 @@ describe('DistributorsGridComponent', () => {
 
       const routerStub = MockService(Router);
 
-      distributorManagementFacadeStub = <any>{
+      const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
+        isDeleteDistributorFailed$: of(false),
+        isDeleteDistributorSuccess$: of(false),
         myDistributors$: EMPTY,
         loadMyDistributors() {},
-      };
+        deleteDistributor() {},
+      });
+
+      const toastServiceStub = MockService(ToastService, {
+        success: () => {},
+        error: () => {},
+      });
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule],
@@ -49,6 +58,7 @@ describe('DistributorsGridComponent', () => {
           { provide: DistributorsGridConfig, useFactory: () => gridConfigStub },
           { provide: Router, useFactory: () => routerStub },
           { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
+          { provide: ToastService, useFactory: () => toastServiceStub },
         ],
       }).compileComponents();
 
@@ -62,8 +72,8 @@ describe('DistributorsGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should load all MyDistributors', (done) => {
-    const dummyDistributors: Distributor[] = <any>[
+  it('should load all MyDistributors', () => {
+    const distributors = <any>[
       {
         distributorId: '1',
         distributorName: 'Distributor one',
@@ -73,15 +83,14 @@ describe('DistributorsGridComponent', () => {
         distributorName: 'Distributor two',
       },
     ];
-    distributorManagementFacadeStub.myDistributors$ = of(<any>dummyDistributors);
+    const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+    distributorManagementFacade.myDistributors$ = of(distributors);
 
     const fixture = TestBed.createComponent(DistributorsGridComponent);
-    const component = fixture.componentInstance;
     fixture.detectChanges();
-    fixture.whenStable().then(() => {
-      expect(component.gridOptions.dataSource).toEqual(dummyDistributors);
-      done();
-    });
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+    expect(mepGrid.gridOptions.dataSource).toEqual(distributors);
   });
 
   describe('Grid configuration', () => {
@@ -91,10 +100,10 @@ describe('DistributorsGridComponent', () => {
     });
 
     it('should show info graphic when there is no data in the grid', () => {
-      const translation: TranslocoService = TestBed.inject(TranslocoService);
-      spyOn(translation, 'translate');
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      distributorManagementFacade.myDistributors$ = of(undefined);
 
-      component.hasDistributors = false;
+      fixture = TestBed.createComponent(DistributorsGridComponent);
       fixture.detectChanges();
 
       const noDistributors = fixture.debugElement
@@ -106,7 +115,10 @@ describe('DistributorsGridComponent', () => {
     });
 
     it('should not show info graphic when data exists in the grid', () => {
-      component.hasDistributors = true;
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      distributorManagementFacade.myDistributors$ = of([<Distributor>{ distributorId: '1' }]);
+
+      fixture = TestBed.createComponent(DistributorsGridComponent);
       fixture.detectChanges();
 
       const noDistributors = fixture.debugElement.query(By.directive(NoDistributorsComponent));
@@ -120,8 +132,8 @@ describe('DistributorsGridComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.gridOptions.toolbarOptions.items).toEqual(
-        jasmine.arrayContaining([jasmine.objectContaining({ ...defaultPrimaryButtonToolbarItem })])
+      expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
+        jasmine.objectContaining({ ...defaultCreateToolbarItem })
       );
     });
 
@@ -131,9 +143,165 @@ describe('DistributorsGridComponent', () => {
       fixture.detectChanges();
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
-      component.gridOptions.toolbarOptions.items[0].itemClicked(null);
+      component.gridOptions.toolbarOptions.items[1].itemClicked(null);
 
       expect(router.navigate).toHaveBeenCalledWith(['mydistributors/add']);
+    });
+  });
+
+  describe('Delete Distributor', () => {
+    it('should show disable tooltip text on hover delete button when no row selected', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translateObject')
+        .withArgs('distributorManagement.distributorsGrid.disableDeleteTooltip')
+        .and.returnValue(<any>'Select a distributor to remove');
+
+      let emit;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => (emit = tooltipText));
+
+      expect(emit).toEqual('Select a distributor to remove');
+    });
+
+    it('should show disable tooltip text on hover delete button when submitted status distributor is selected', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translateObject')
+        .withArgs('distributorManagement.distributorsGrid.disableDeleteTooltipOnSubmittedStatus')
+        .and.returnValue(<any>'Submitted distributors cannot be removed');
+
+      let emit;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ status: DistributorStatus.Submitted }] });
+      mepGrid.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => (emit = tooltipText));
+
+      expect(emit).toEqual('Submitted distributors cannot be removed');
+    });
+
+    it('should show delete tooltip text on hover delete button when approved/rejected distributor is selected', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translateObject')
+        .withArgs('distributorManagement.distributorsGrid.deleteTooltip')
+        .and.returnValue(<any>'Remove Distributor');
+
+      let emit;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ status: DistributorStatus.Approved }] });
+      mepGrid.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => (emit = tooltipText));
+
+      expect(emit).toEqual('Remove Distributor');
+    });
+
+    it('should disable delete button when no row selected', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translateObject')
+        .withArgs('distributorManagement.distributorsGrid.disableDeleteTooltip')
+        .and.returnValue(<any>'Select a distributor to remove');
+
+      let emit;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (emit = disabled));
+
+      expect(emit).toBeTruthy();
+    });
+
+    it('should disable delete button when submitted distributor is selected', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translateObject')
+        .withArgs('distributorManagement.distributorsGrid.disableDeleteTooltipOnSubmittedStatus')
+        .and.returnValue(<any>'Submitted distributors cannot be removed');
+
+      let emit;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ status: DistributorStatus.Submitted }] });
+      mepGrid.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (emit = disabled));
+
+      expect(emit).toBeTruthy();
+    });
+
+    it('should enable delete button when approved/rejected distributor is selected', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translateObject')
+        .withArgs('distributorManagement.distributorsGrid.deleteTooltip')
+        .and.returnValue(<any>'Remove Distributor');
+
+      let emit;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ status: DistributorStatus.Approved }] });
+      mepGrid.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((tooltipText) => (emit = tooltipText));
+
+      expect(emit).toBeFalsy();
+    });
+
+    it('should remove selected distributon when delete button is clicked', () => {
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      spyOn(distributorManagementFacade, 'deleteDistributor');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [{ distributorId: '1', status: DistributorStatus.Approved }],
+      });
+
+      mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+
+      expect(distributorManagementFacade.deleteDistributor).toHaveBeenCalledWith('1');
+    });
+
+    it('should show success information when distributor successfully deleted', () => {
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'success');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translateObject').and.callFake((key) => {
+        if (key === 'distributorManagement.distributorsGrid.deleteDistributorSuccess') {
+          return <any>'Successfully removed distributor';
+        }
+
+        return <any>'';
+      });
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      distributorManagementFacade.isDeleteDistributorSuccess$ = of(true);
+
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      fixture.detectChanges();
+
+      expect(toastService.success).toHaveBeenCalledWith('Successfully removed distributor');
+    });
+
+    it('should show failure information when delete distributor is failed', () => {
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translateObject').and.callFake((key) => {
+        if (key === 'distributorManagement.distributorsGrid.deleteDistributorFailure') {
+          return <any>'Failed to remove distributor';
+        }
+
+        return <any>'';
+      });
+      const deleteFailureSubject = new Subject<boolean>();
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      distributorManagementFacade.isDeleteDistributorFailed$ = deleteFailureSubject.asObservable();
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      fixture.detectChanges();
+
+      deleteFailureSubject.next(true);
+
+      expect(toastService.error).toHaveBeenCalledWith('Failed to remove distributor');
+    });
+
+    it('should clear selected distributor when delete distributor is failed', () => {
+      const deleteFailureSubject = new Subject<boolean>();
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      distributorManagementFacade.isDeleteDistributorFailed$ = deleteFailureSubject.asObservable();
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      fixture.detectChanges();
+
+      fixture.componentInstance.mepGrid.dxGrid = <any>{
+        instance: {
+          clearSelection: jasmine.createSpy('clearSelection'),
+        },
+      };
+      deleteFailureSubject.next(true);
+
+      expect(fixture.componentInstance.mepGrid.dxGrid.instance.clearSelection).toHaveBeenCalled();
     });
   });
 });

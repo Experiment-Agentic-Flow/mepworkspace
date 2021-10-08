@@ -16,7 +16,7 @@ export class WrapperAppComponent implements OnDestroy {
   isSidebarShown = false;
   routesWithoutSidebar = ['/customers', '/eula/download', '/eula', '/companysettings', '/region', '/settings','/apiError'];
   isMarginTopShown: boolean;
-  routesWithMarginTop = ['/drawings', '/systems'];
+  routesWithMarginTop = ['/systems'];
   activeMenu: string;
   activeMenuType: string;
   topBarElements: TopBarElements;

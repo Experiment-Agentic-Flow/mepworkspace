@@ -18,7 +18,6 @@ describe('SummaryFeatureStateService', () => {
       isUkLicenseFlag$: EMPTY,
       isEUContent$: EMPTY,
       isCHLicenseFlag$: EMPTY,
-      featureNewApplicationNavigation$: EMPTY,
       featureProWBS$: EMPTY,
     };
 
@@ -261,17 +260,6 @@ describe('SummaryFeatureStateService', () => {
     expect(emits[0]).toEqual([{ id: 'Drawing Id 1' }]);
   });
 
-  it('should set "featureNewApplicationNavigation" to value of "featureNewApplicationNavigation" in the license facade', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureNewApplicationNavigation$ = of(true);
-
-    const emits = [];
-    const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.featureNewApplicationNavigation$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toBeTruthy();
-  });
-
   it('should set "contacts$" to value of "contacts$" in the contacts facade', () => {
     const contactsFacade = TestBed.inject(ContactsFacade);
     contactsFacade.contacts$ = of(<any>[{ id: 'Contact id 1' }]);
@@ -338,7 +326,7 @@ describe('SummaryFeatureStateService', () => {
     expect(emits[0]).toEqual({ accountId: 'Account Id' });
   });
 
-  it('should set "estimateWbsReferenceTrees$" to value of "wbsTreeList$" from the estimates facade', () => {
+  it('should set "estimateWbsTrees$" to value of "wbsTreeList$" from the estimates facade', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const wbsTreeList = <any>[{ id: 'treeId', name: 'treeName', color: 'red' }];
 
@@ -346,7 +334,7 @@ describe('SummaryFeatureStateService', () => {
 
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.estimateWbsReferenceTrees$.subscribe((e) => emits.push(e));
+    subject.estimateWbsTrees$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(wbsTreeList);
   });

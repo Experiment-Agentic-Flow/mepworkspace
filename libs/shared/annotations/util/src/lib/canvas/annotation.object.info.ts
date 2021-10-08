@@ -40,7 +40,7 @@ export class AnnotationObjectInfo {
     }
   }
 
-  static supportAddToRun(obj){
+  static supportAddToRun(obj) {
     if (!obj || !obj.groupType) {
       return false;
     }
@@ -53,5 +53,31 @@ export class AnnotationObjectInfo {
       default:
         return false;
     }
+  }
+
+  /**
+   * @param {{left:number,top:number}} obj
+   */
+  getAbsoluteCoords(obj: any) {
+    let left = 0;
+    let top = 0;
+    
+    if (obj) {
+      const offset = this.getAbsoluteCoordsOffset(obj);
+      left = obj.left + offset.left;
+      top = obj.top + offset.top;
+    }
+    return { left, top };
+  }
+
+  getAbsoluteCoordsOffset(obj: any) {
+    let left = 0;
+    let top = 0;
+
+    if (obj && obj.group) {
+      left = obj.group.left;
+      top = obj.group.top;
+    }
+    return { left, top };
   }
 }
