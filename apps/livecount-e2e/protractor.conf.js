@@ -68,6 +68,7 @@ exports.config = {
     // './specs/length/undoDrawLengthRun.e2e-spec.ts',
     // './specs/copyPaste/copyPasteFreehandHighlighter.e2e-spec.ts',
     // './specs/copyPaste/copyPasteNoteAnnotation.e2e-spec.ts',
+    // './specs/copyPaste/copyPasteDimensionAnnotation.e2e-spec.ts',
 
     //  PERFORMANCE TESTS
     // './performance/drawingUpload/upload50Drawings.e2e-spec.ts',
