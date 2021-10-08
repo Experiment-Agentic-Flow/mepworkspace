@@ -100,7 +100,6 @@ describe('DrawingComponent', () => {
       userId$: of("dummyUserId"),
       featureServerlessConversion$: of(false),
       enableNewDrawingList$: of(false),
-      featureNewApplicationNavigation$: EMPTY
     };
 
     TestBed.configureTestingModule({
@@ -534,38 +533,6 @@ describe('DrawingComponent', () => {
 
       fixture.componentInstance.uploadingDrawings$.subscribe(result => expect(result).toBe(0));
     });
-  });
-
-  describe('Next: Begin Takeoff', () => {
-    it('should navigate to the location specified by the navigation service for Takeoff ("/takeoff") menu item.', fakeAsync(() => {
-      const navService: DrawingsNavigationService = TestBed.inject(DrawingsNavigationService);
-      navService.menuItems$ = of([<any>{ text: 'Takeoff menu item', link: '/takeoff' }]);
-      navService.hideSystems$ = of(true);
-      const fixture = TestBed.createComponent(DrawingComponent);
-      fixture.detectChanges();
-
-      const linkElement = fixture.debugElement.query(By.css('#nextTakeOffButton'));
-      linkElement.nativeElement.click();
-      const stub = linkElement.injector.get(RouterLinkDirectiveStub);
-
-      flush();
-      expect(stub.navigatedTo).toEqual(['/takeoff']);
-    }));
-
-    it('should navigate to the location specified by the navigation service for Takeoff ("/ticksheet") menu item.', fakeAsync(() => {
-      const navService: DrawingsNavigationService = TestBed.inject(DrawingsNavigationService);
-      navService.menuItems$ = of([<any>{ text: 'Ticksheet menu item', link: '/ticksheet' }]);
-      navService.hideSystems$ = of(true);
-      const fixture = TestBed.createComponent(DrawingComponent);
-      fixture.detectChanges();
-
-      const linkElement = fixture.debugElement.query(By.css('#nextTakeOffButton'));
-      linkElement.nativeElement.click();
-      const stub = linkElement.injector.get(RouterLinkDirectiveStub);
-
-      flush();
-      expect(stub.navigatedTo).toEqual(['/ticksheet']);
-    }));
   });
 
   describe('Cancel Drawing-List-Actions', () => {
