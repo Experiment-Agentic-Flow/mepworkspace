@@ -306,33 +306,9 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
   });
 
-  it('should set the top position and height of add takeoff item slider panel to old values when not using new navigation', (done) => {
-    const stateService = TestBed.inject(StateService);
-    stateService.featureNewApplicationNavigation$ = of(false);
-    const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
 
-    //These are the inputs to the component
-    const component = fixture.componentInstance;
-    component.selectedEstimateId$ = of('123');
-    component.accessToken$ = of('1234567890');
-    component.isCustomFormSubmitted = true;
-    component.isEstimateItemCreated$ = of(false);
-    component.isEstimateItemError$ = of(true);
-    component.isCustomItemSubmitted = false;
-
-    fixture.detectChanges();
-    const takeoffAddItemComponent = fixture.debugElement
-      .query(By.directive(TakeoffAddCustomItemComponent))
-      .injector.get(TakeoffAddCustomItemComponent);
-
-    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 96px)');
-    expect(takeoffAddItemComponent.panelTopPosition).toEqual('48px');
-    done();
-  });
 
   it('should set the top position and height of add takeoff item slider panel to new values when using new navigation', (done) => {
-    const stateService = TestBed.inject(StateService);
-    stateService.featureNewApplicationNavigation$ = of(true);
     const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
 
     //These are the inputs to the component

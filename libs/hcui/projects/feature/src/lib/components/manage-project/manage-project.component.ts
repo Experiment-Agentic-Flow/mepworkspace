@@ -116,7 +116,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       this.selectedProjectUsers = projectUsers;
       const userEmails = this.getUsersForView(projectUsers);
 
-      this.projectForm.setValue({
+      this.projectForm.patchValue({
         id: this.projectData?.id,
         projectName: this.projectData?.name ?? '',
         projectDescription: this.projectData?.description ?? '',
