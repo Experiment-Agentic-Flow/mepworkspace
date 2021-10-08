@@ -77,4 +77,22 @@ describe('CanvasStateService', () => {
       })
     );
   });
+  describe('enableAutoCountTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AutoCount: value } });
+        const subject = TestBed.inject(CanvasStateService);
+        expect(subject.enableAutoCountTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enableFilters$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Filters: value } });
+        const subject = TestBed.inject(CanvasStateService);
+        expect(subject.enableFilters$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
 });

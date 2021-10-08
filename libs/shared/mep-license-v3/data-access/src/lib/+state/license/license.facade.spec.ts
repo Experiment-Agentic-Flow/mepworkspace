@@ -5,6 +5,8 @@ import { EMPTY, of } from 'rxjs';
 import { LicenseFacade } from './license.facade';
 import { LicensePartialState, LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
+import * as LicenseActions from './license.actions';
+import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 
 describe('LicenseFacade', () => {
   let store: MockStore<LicensePartialState>;
@@ -16,6 +18,7 @@ describe('LicenseFacade', () => {
       loaded: true,
       error: ERROR_MSG,
       license: null,
+      licenseId: '',
     };
 
     TestBed.configureTestingModule({
@@ -49,5 +52,29 @@ describe('LicenseFacade', () => {
 
     expect(emits).not.toBeNull();
     expect(emits.length).toEqual(1);
+  });
+
+  it('newCustomerSelection() should dispatch a NewCustomerSelection action', () => {
+    const facade = TestBed.inject(LicenseFacade);
+    const store = TestBed.inject(Store);
+    spyOn(store, 'dispatch');
+    const customer: Customer = <any>{
+      id: '123',
+      name: 'foo',
+      ebsAccountNumber: '',
+      licenseType: LicenseType.EmsPooled,
+    };
+    facade.newCustomerSelection(customer);
+
+    expect(store.dispatch).toHaveBeenCalledWith(LicenseActions.NewCustomerSelection({ customer: customer }));
+  });
+
+  it('sameCustomerSelection() should dispatch a SameCustomerSelection action', () => {
+    const facade = TestBed.inject(LicenseFacade);
+    const store = TestBed.inject(Store);
+    spyOn(store, 'dispatch');
+
+    facade.sameCustomerSelection();
+    expect(store.dispatch).toHaveBeenCalledWith(LicenseActions.SameCustomerSelection());
   });
 });

@@ -93,9 +93,6 @@ describe('EstimateGridComponent', () => {
       get featureScheduleItems$() {
         return of(true);
       },
-      get featureNewEstimates$() {
-        return of(false);
-      },
       featureProjects$: of(false),
       selectedProjectId$: of(''),
       resetUnassignedScheduleItems: () => {},
@@ -241,7 +238,7 @@ describe('EstimateGridComponent', () => {
 
     await fixture.whenStable();
 
-    expect(deleteEstimateSpy).toHaveBeenCalledWith('test', true);
+    expect(deleteEstimateSpy).toHaveBeenCalledWith('test');
   });
 
   it('should not call estimatefacade.deleteEstimate and deselect all rows if dialogResult is false', async () => {
@@ -342,7 +339,7 @@ describe('EstimateGridComponent', () => {
       component.hasEstimates = false;
 
       testFixture.detectChanges();
-      
+
       expect(component.hideCreateEstimateButton$.value).toEqual(false);
       expect(component.hasEstimates).toBeTruthy();
     });

@@ -8,6 +8,7 @@ import {
   WorkBreakdownCellTemplateComponent,
   WorkBreakdownEditCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { WbsAuditTrailExtendedCellTemplateComponent, WbsExtendedEditCellTemplateComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
@@ -22,7 +23,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     };
     const stateServiceStub = {
       isFeatureProWbsEnabled$: of(),
-      estimateWbsReferenceTrees$: of(),
+      estimateWbsTrees$: of(),
     };
 
     TestBed.configureTestingModule({
@@ -272,7 +273,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
   });
 
   describe('workBreakdown columns when isFeatureProWbsEnabled', () => {
-    it('workBreakdownExtendedColumns should contain workBreakdown columns based on estimateWbsReferenceTrees$', () => {
+    it('workBreakdownExtendedColumns should contain workBreakdown columns based on estimateWbsTrees$', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isFeatureProWbsEnabled$ = of(true);
       const wbsTreeList: WorkBreakdownTree[] = [
@@ -285,22 +286,55 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           name: 'WorkBreakdown3',
         },
       ];
-      stateService.estimateWbsReferenceTrees$ = of(wbsTreeList);
+      stateService.estimateWbsTrees$ = of(wbsTreeList);
+
+      const expectedColumns = [
+        {
+          dataField: 'workBreakdown2',
+          customCellTemplate: {
+            templateName: 'wbsAuditTrailExtendedCellTemplate',
+            component: WbsAuditTrailExtendedCellTemplateComponent,
+          },
+          customEditCellTemplate: {
+            templateName: 'wbsExtendedEditCellTemplate',
+            component: WbsExtendedEditCellTemplateComponent,
+          },
+          allowEditing: true,
+          minWidth: 100,
+          allowFiltering: true          
+        },
+        {
+          dataField: 'workBreakdown3',
+          customCellTemplate: {
+            templateName: 'wbsAuditTrailExtendedCellTemplate',
+            component: WbsAuditTrailExtendedCellTemplateComponent,
+          },
+          customEditCellTemplate: {
+            templateName: 'wbsExtendedEditCellTemplate',
+            component: WbsExtendedEditCellTemplateComponent,
+          },
+          allowEditing: true,
+          minWidth: 100,
+          allowFiltering: true  
+        },
+      ];
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
       expect(definitions.workBreakdownExtendedColumns).toBeDefined();
       expect(definitions.workBreakdownExtendedColumns.length).toEqual(wbsTreeList.length);
-      expect(definitions.workBreakdownExtendedColumns[0].dataField).toEqual('workBreakdown2');
-      expect(definitions.workBreakdownExtendedColumns[0].caption).toEqual('caption');
-      expect(definitions.workBreakdownExtendedColumns[1].dataField).toEqual('workBreakdown3');
-      expect(definitions.workBreakdownExtendedColumns[1].caption).toEqual('caption');
+
+      expectedColumns.forEach((column, index) => {
+        Object.keys(column).forEach((key) => {
+          expect(definitions.workBreakdownExtendedColumns[index][key]).toEqual(expectedColumns[index][key]);
+        });
+      });
     });
 
-    it('workBreakdownExtendedColumns should be empty when estimateWbsReferenceTrees$ is empty', () => {
+    it('workBreakdownExtendedColumns should be empty when estimateWbsTrees$ is empty', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isFeatureProWbsEnabled$ = of(true);
-      stateService.estimateWbsReferenceTrees$ = of([]);
+      stateService.estimateWbsTrees$ = of([]);
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
@@ -317,7 +351,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           name: 'Work Breakdown',
         },
       ];
-      stateService.estimateWbsReferenceTrees$ = of(wbsTreeList);
+      stateService.estimateWbsTrees$ = of(wbsTreeList);
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
@@ -341,5 +375,17 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     definitions.ngOnDestroy();
 
     expect(definitions.isAlive).toBeFalsy();
+  });  
+
+  it('formatWbsField should return workBreakdown1 if the default tree name is Work Breakdown', () => {
+    const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+    const result = definitions.formatWbsField("Work Breakdown");
+    expect(result).toEqual('workBreakdown1');
+  }); 
+
+  it('formatWbsField should return workBreakdown[x] with lowercase first letter if the default tree name is not Work Breakdown', () => {
+    const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+    const result = definitions.formatWbsField("WorkBreakdown2");
+    expect(result).toEqual('workBreakdown2');
   });
 });

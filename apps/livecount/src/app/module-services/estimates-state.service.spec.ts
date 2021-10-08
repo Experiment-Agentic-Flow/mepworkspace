@@ -24,7 +24,6 @@ describe('EstimatesStateService', () => {
       featureMCAALabor$: of(),
       isEUContent$: of(),
       featureFlagData$: of(),
-      featureNewEstimates$: of(),
       featureProjects$: of()
     };
 

@@ -56,6 +56,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   selectedPhysicalDrawingId$: Observable<string>;
   annotationGroups$ = this.annotationsFacade.annotationGroups$;
   userId$: Observable<string>;
+  userName$: Observable<string>;
   customerWbsNodes$: Observable<WbsNode[]>;
   lastUsedNode$: Observable<WbsNode>;
   isManageWbsSliderOpened$: Observable<boolean>;
@@ -85,8 +86,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
   deleteAnnotationGroupById = (id: string) => this.annotationsFacade.deleteAnnotationGroupById(id);
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
-  createEstimateLineItem = (estimateLineItemCreationConfig: EstimateLineItemCreationConfig) =>
-    this.estimateLineItemService.createEstimateLineItemFromCatalog(estimateLineItemCreationConfig);
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) =>
     this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
@@ -142,6 +141,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticationFacade.token$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
+    this.userName$ = this.mepAuthenticationFacade.userName$;
     this.lastUsedNode$ = this.wbsFacade.lastUsedNode$;
 
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;

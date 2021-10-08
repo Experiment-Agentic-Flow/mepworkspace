@@ -10,7 +10,7 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { ToastService } from '@hcworkspace/utils-common';
-import { WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -61,7 +61,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get isFeatureProWbsEnabled$() {
         return of(false);
       },
-      get estimateWbsReferenceTrees$() {
+      get estimateWbsTrees$() {
         return of(<any>[]);
       },
     };
@@ -107,15 +107,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.isAlive).toBeFalsy();
   });
 
-  it('should set wbsNodes and deletedWbsNodes when ngOnInit is called', () => {
-    const wbsNodes: WbsNode[] = [
-      <any>{
-        forestId: 'testForestId',
-        treeId: 'testTreeId',
-        nodeName: 'Area 2',
-      },
-    ];
-
+  it('should set deletedWbsNodes when ngOnInit is called', () => {
     const deletedWbsNodes: WbsNode[] = [
       {
         id: 'id',
@@ -130,12 +122,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const component = fixture.componentInstance;
     const stateService = TestBed.inject(StateService);
 
-    stateService.customerWbsNodes$ = of(wbsNodes);
     stateService.deletedWbsNodes$ = of(deletedWbsNodes);
 
     component.ngOnInit();
 
-    expect(component.wbsNodes).toEqual(wbsNodes);
     expect(component.deletedWbsNodes).toEqual(deletedWbsNodes);
   });
 
@@ -184,10 +174,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   it('loadCellLookupData() should return wbsNodes and deletedWbsNodes if case is "workBreakdown1"', () => {
+    const treeId = 'testTreeId';
     const wbsNodes: WbsNode[] = [
       <any>{
         forestId: 'testForestId',
-        treeId: 'testTreeId',
+        treeId: treeId,
         nodeName: 'Area 2',
       },
     ];
@@ -196,57 +187,71 @@ describe('TakeoffAuditTrailGridComponent', () => {
       {
         id: 'id',
         forestId: 'testForestId',
-        treeId: 'testTreeId',
+        treeId: treeId,
         nodeName: 'Area 3',
         deleted: true,
       },
     ];
 
+    const estimateReferenceTree: WorkBreakdownTree = {
+      id: treeId,
+      name: 'Work Breakdown',
+      color: 'testColor',
+    };
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     const cell = { column: { dataField: 'workBreakdown1' } };
-    const stateService = TestBed.inject(StateService);
 
-    stateService.customerWbsNodes$ = of(wbsNodes);
-    stateService.deletedWbsNodes$ = of(deletedWbsNodes);
+    component.deletedWbsNodes = deletedWbsNodes;
+    component.wbsTreeActiveNodesDictionary[estimateReferenceTree.name] = wbsNodes;
 
-    component.ngOnInit();
     const result = component.loadCellLookupData(cell);
 
     expect(result).toEqual({ wbsNodes, deletedWbsNodes });
   });
 
-  it('loadCellLookupData() should not return wbsNodes and deletedWbsNodes if case is not "workBreakdown1"', () => {
+  it('loadCellLookupData() should return wbsNodes for the specified category on default case', () => {
+    const treeId = 'testTreeId';
     const wbsNodes: WbsNode[] = [
       <any>{
         forestId: 'testForestId',
-        treeId: 'testTreeId',
+        treeId: treeId,
         nodeName: 'Area 2',
       },
     ];
 
-    const deletedWbsNodes: WbsNode[] = [
-      {
-        id: 'id',
-        forestId: 'testForestId',
-        treeId: 'testTreeId',
-        nodeName: 'Area 3',
-        deleted: true,
-      },
-    ];
+    const estimateReferenceTree: WorkBreakdownTree = {
+      id: treeId,
+      name: 'WorkBreakdown2',
+      color: 'testColor',
+    };
+    const cell = { column: { dataField: 'workBreakdown2' } };
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
-    const cell = { column: { dataField: 'notWorkBreakdown1' } };
-    const stateService = TestBed.inject(StateService);
 
-    stateService.customerWbsNodes$ = of(wbsNodes);
-    stateService.deletedWbsNodes$ = of(deletedWbsNodes);
+    component.wbsTreeActiveNodesDictionary[estimateReferenceTree.name] = wbsNodes;
 
-    component.ngOnInit();
     const result = component.loadCellLookupData(cell);
 
-    expect(result).toEqual(undefined);
+    expect(result).toEqual({ wbsNodes });
+  });
+
+  it('loadCellLookupData() should return an empty list for wbsNodes if there are no active nodes for specified category', () => {
+    const estimateReferenceTree: WorkBreakdownTree = {
+      id: 'testTreeId2',
+      name: 'Work Breakdown',
+      color: 'testColor',
+    };
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    const cell = { column: { dataField: 'notWorkBreakdown1' } };
+
+    component.wbsTreeActiveNodesDictionary[estimateReferenceTree.name] = [];
+
+    const result = component.loadCellLookupData(cell);
+
+    expect(result).toEqual({ wbsNodes: [] });
   });
 
   it('should clear the selection while clearRowSelection is called', () => {
@@ -1256,5 +1261,73 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(optionChangeArgs.component.deselectRows).toHaveBeenCalledWith(['1']);
     });
+  });
+
+  describe('getWbsTreeNameFromDatafield', () => {
+    [
+      {
+        dataField: 'workBreakdown1',
+        expected: 'Work Breakdown',
+      },
+      {
+        dataField: 'workBreakdown2',
+        expected: 'WorkBreakdown2',
+      },
+    ].forEach((testData) => {
+      it('should return the field name', () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
+
+        const treeName = component.getWbsTreeNameFromDatafield(testData.dataField);
+
+        expect(treeName).toEqual(testData.expected);
+      });
+    });
+  });
+
+  it('should set wbsTreeActiveNodesDictionary when ngOnInit is called', () => {
+    const wbsNodes: WbsNode[] = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 2',
+      },
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId2',
+        nodeName: 'Area 4',
+      },
+    ];
+
+    const estimateReferenceTrees: WorkBreakdownTree[] = [
+      {
+        id: 'testTreeId',
+        name: 'Work Breakdown',
+        color: 'testColor',
+      },
+      {
+        id: 'testTreeId2',
+        name: 'Work Breakdown2',
+        color: 'testColor2',
+      },
+    ];
+
+    const expectedResult: { [key: string]: WbsNode[] } = {};
+    estimateReferenceTrees.forEach((tree) => {
+      const categoryNodes = wbsNodes.filter((node) => node.treeId === tree.id);
+      expectedResult[tree.name] = categoryNodes;
+    });
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    const stateService = TestBed.inject(StateService);
+
+    stateService.customerWbsNodes$ = of(wbsNodes);
+
+    spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(estimateReferenceTrees));
+
+    fixture.detectChanges();
+
+    expect(component.wbsTreeActiveNodesDictionary).toEqual(expectedResult);
   });
 });
