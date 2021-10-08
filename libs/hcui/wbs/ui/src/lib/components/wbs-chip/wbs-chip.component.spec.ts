@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 
 import { WbsChipComponent } from './wbs-chip.component';
 
@@ -20,5 +22,69 @@ describe('WbsChipComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('#wbsChip element', () => {
+    it('should contain the cancel icons', () => {
+      component.selectedItem = <WbsNodeExtended>{
+        treeName: 'Area 2',
+        nodeName: 'Level 1',
+        id: '1',
+        isSelected: true,
+      };
+      fixture.detectChanges();
+
+      const wbsChipSpan = fixture.debugElement.query(By.css('#wbsChip'));
+      expect(wbsChipSpan.nativeElement.innerHTML).toContain(`class="ticons ticons-cancel"></i>`);
+    });
+
+    it('on click() should call onChipRemoval()', () => {
+      component.selectedItem = <WbsNodeExtended>{
+        treeName: 'Area',
+        nodeName: 'Level x',
+        id: '7',
+        isSelected: true,
+      };
+      fixture.detectChanges();
+      spyOn(component.chipRemoved, 'emit');
+      const wbsChipSpan = fixture.debugElement.query(By.css('#wbsChip')).nativeElement;
+
+      wbsChipSpan.click();
+
+      expect(component.chipRemoved.emit).toHaveBeenCalledTimes(1);
+      expect(component.chipRemoved.emit).toHaveBeenCalledWith(component.selectedItem);
+    });
+  });
+
+  it('tree-name div should display the tree category name', () => {
+    const wbsNode = <WbsNodeExtended>{
+      treeName: 'Area',
+      nodeName: 'Level x',
+      id: '7',
+      isSelected: true,
+    };
+    component.selectedItem = wbsNode;
+    fixture.detectChanges();
+
+    const treeNameDiv = fixture.debugElement.query(By.css('.tree-name'));
+
+    expect(treeNameDiv).toBeDefined();
+    expect(treeNameDiv.nativeElement.innerHTML.trim()).toEqual(wbsNode.treeName);
+  });
+
+  it('wbs-display-value div should display the nodeName', () => {
+    const wbsNode = <WbsNodeExtended>{
+      treeName: 'Area',
+      nodeName: 'Level x',
+      id: '7',
+      isSelected: true,
+    };
+    component.selectedItem = wbsNode;
+    fixture.detectChanges();
+
+    const wbsValueDiv = fixture.debugElement.query(By.css('.wbs-display-value'));
+
+    expect(wbsValueDiv).toBeDefined();
+    expect(wbsValueDiv.nativeElement.innerHTML.trim()).toEqual(wbsNode.nodeName);
   });
 });
