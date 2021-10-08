@@ -4,8 +4,10 @@ import { STYLES_FEATURE_KEY, StylesState, StylesPartialState } from './styles.re
 const getStylesState = createFeatureSelector<StylesPartialState, StylesState>(STYLES_FEATURE_KEY);
 const getStyles = createSelector(getStylesState, (state: StylesState) => state.styles);
 const isStylesLoaded = createSelector(getStylesState, (state: StylesState) => state.stylesLoaded);
+const isPopupVisible = createSelector(getStylesState, (state) => state.popupVisible);
 
 export const stylesQuery = {
     getStyles,
-    isStylesLoaded
+    isStylesLoaded,
+    isPopupVisible
 };
