@@ -300,6 +300,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             component: WbsExtendedEditCellTemplateComponent,
           },
           allowEditing: true,
+          minWidth: 100,
+          allowFiltering: true          
         },
         {
           dataField: 'workBreakdown3',
@@ -312,6 +314,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             component: WbsExtendedEditCellTemplateComponent,
           },
           allowEditing: true,
+          minWidth: 100,
+          allowFiltering: true  
         },
       ];
 
