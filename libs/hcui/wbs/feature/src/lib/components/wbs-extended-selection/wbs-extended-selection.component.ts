@@ -1,10 +1,10 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { take } from 'rxjs/operators';
+import { take, takeUntil, takeWhile } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest } from 'rxjs';
@@ -15,13 +15,13 @@ import { combineLatest } from 'rxjs';
   styleUrls: ['./wbs-extended-selection.component.scss'],
   providers: [WbsSelectionGridColumnDefinition],
 })
-export class WbsExtendedSelectionComponent implements OnInit {
+export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   @Input() items: WbsNodeExtended[]; //used to provide display a specific list of items
   @Input() isSimpleMode = false;
   @Input() selectedItem: WbsNode;
 
   @Output() manageWbsOptionClicked = new EventEmitter();
-  @Output() itemSelected = new EventEmitter();  
+  @Output() itemSelected = new EventEmitter();
 
   gridOptions: MEPGridOptions = createGridOptions({
     columns: [this.columnDefinitions.nodeName, this.columnDefinitions.categoryName],
@@ -38,6 +38,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
   selectedNodesExtended: WbsNodeExtended[] = [];
   selectedNodesKeys: string[] = [];
   isDropDownOpened = false;
+  isAlive = true;
 
   constructor(
     private translocoService: TranslocoService,
@@ -82,20 +83,20 @@ export class WbsExtendedSelectionComponent implements OnInit {
 
   updateDataSource() {
     combineLatest([this.wbsStateService.estimateWbsTreeList$, this.wbsFacade.customerWbsNodes$])
-      .pipe(take(1))
-      .subscribe(([wbsTreeList, customerWbsNodes]) => {
+    .pipe(takeWhile(() => this.isAlive))  
+    .subscribe(([wbsTreeList, customerWbsNodes]) => {
         this.activeWbsNodesExtended = this.items
           ? this.mapExtendedNodes(wbsTreeList, this.items)
           : this.mapExtendedNodes(wbsTreeList, customerWbsNodes);
-      });
 
-    this.dataSource = new DataSource({
-      store: new ArrayStore({
-        key: 'id',
-        data: [...this.activeWbsNodesExtended],
-      }),
-    });
-    this.gridOptions.dataSource = this.dataSource;
+        this.dataSource = new DataSource({
+          store: new ArrayStore({
+            key: 'id',
+            data: [...this.activeWbsNodesExtended],
+          }),
+        });
+        this.gridOptions.dataSource = this.dataSource;
+      });
   }
 
   private mapExtendedNodes(estimateTrees: WorkBreakdownTree[], nodes: WbsNode[]) {
@@ -171,5 +172,9 @@ export class WbsExtendedSelectionComponent implements OnInit {
     if (this.isSimpleMode) {
       this.itemSelected.emit($event);
     }
+  }
+
+  ngOnDestroy() {
+    this.isAlive = false;
   }
 }
