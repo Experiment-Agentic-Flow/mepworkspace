@@ -384,68 +384,6 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(component.activeWbsNodes).toEqual(<WbsNode[]>[wbsNode]);
   });
 
-  describe('onSelectionChanged() ', () => {
-    it('should enable the delete icon', () => {
-      const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
-      const component = fixture.componentInstance;
-
-      const selectedItemKeys: any[] = [];
-      selectedItemKeys.push({ key: '1' });
-      const options: any = { selectedRowKeys: selectedItemKeys };
-      fixture.detectChanges();
-      component.mepGrid = <any>{
-        dxGrid: <any>{
-          instance: <any>{
-            hasEditData: () => false,
-          },
-        },
-      };
-      component.gridOptions.onSelectionChanged(options);
-
-      let isDeleteButtonEnabledResult = false;
-      component.isDeleteButtonEnabled$
-        .pipe(take(1))
-        .subscribe((isDeleteButtonEnabled) => (isDeleteButtonEnabledResult = isDeleteButtonEnabled));
-      expect(isDeleteButtonEnabledResult).toBeTruthy();
-    });
-
-    [{ options: undefined }, { options: null }, { options: {} }].forEach((testCase) => {
-      it('should not enable the delete icon', () => {
-        const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
-        const component = fixture.componentInstance;
-
-        const options = testCase.options;
-        fixture.detectChanges();
-
-        component.gridOptions.onSelectionChanged(options);
-
-        let isDeleteButtonEnabledResult = false;
-        component.isDeleteButtonEnabled$
-          .pipe(take(1))
-          .subscribe((isDeleteButtonEnabled) => (isDeleteButtonEnabledResult = isDeleteButtonEnabled));
-
-        expect(isDeleteButtonEnabledResult).toBeFalsy();
-      });
-    });
-
-    it('should call cancelEditData() when dxGridInstance.hasEditData() is true', () => {
-      component.mepGrid = <any>{
-        dxGrid: <any>{
-          instance: <any>{
-            hasEditData: jasmine.createSpy('hasEditData').and.returnValue([wbsNodeEmpty]),
-            cancelEditData: jasmine.createSpy('cancelEditData'),
-          },
-        },
-      };
-      const selectedItemKeys: any[] = [];
-      selectedItemKeys.push({ key: '1' });
-      const options: any = { selectedRowKeys: selectedItemKeys };
-      component.gridOptions.onSelectionChanged(options);
-
-      expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
-    });
-  });
-
   describe('onSave() ', () => {
     it('should call bulkUpdateNodes() method if isNewRowValid is true', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
@@ -623,7 +561,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
       expect(component.gridOptions.editing.mode).toEqual('row');
       expect(component.gridOptions.onRowRemoved).toBeDefined();
-      expect(component.gridOptions.onSelectionChanged).toBeDefined();
+      expect(component.gridOptions.onRowClick).toBeDefined();
       expect(component.gridOptions.editing.allowUpdating).toBeDefined();
       expect(component.gridOptions.editing.allowUpdating).toEqual(false);
       expect(component.gridOptions.onRowValidating).toBeDefined();
@@ -1063,5 +1001,84 @@ describe('ManageWorkBreakdownsComponent', () => {
     });
 
     expect(result[0]).toEqual(true);
+  });
+
+  describe('onRowClick()', () => {
+    it('should not do anything if event is null', () => {
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onRowClick = (event) => component.onRowClick(event);
+
+      mepGrid.gridOptions.onRowClick(null);
+
+      expect(component.selectedItemKeys).toEqual([]);
+    });
+    
+    it('should disable the trashcan button if the row if it was already selected', () => {
+      const selectedItemKey = 'id';
+      component.selectedItemKeys = [selectedItemKey];
+
+      const event ={
+        data: {
+          id: selectedItemKey
+        }
+      };
+
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            clearSelection: jasmine.createSpy('clearSelection'),
+            hasEditData: () => true,
+            cancelEditData: jasmine.createSpy('cancelEditData'),
+          },
+        },
+      };
+
+      component.gridOptions.onRowClick = (event) => component.onRowClick(event);
+      component.gridOptions.onRowClick(event);
+
+      const isDeleteButtonEnabledSource = [];
+      component.isDeleteButtonEnabled$.subscribe((result) => isDeleteButtonEnabledSource.push(result));
+
+      expect(isDeleteButtonEnabledSource[0]).toEqual(false);
+
+      expect(component.selectedItemKeys).toEqual([]);
+      expect(component.mepGrid.dxGrid.instance.clearSelection).toHaveBeenCalledTimes(1);
+      expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalledTimes(1);
+    });
+
+    it('should enable the trashcan button if the row if it was not already selected', () => {
+      const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      
+      const selectedItemKey = 'id';
+
+      const event ={
+        data: {
+          id: selectedItemKey
+        }
+      };
+
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            hasEditData: () => false,
+            cancelEditData: jasmine.createSpy('cancelEditData'),
+          },
+        },
+      };
+
+      component.gridOptions.onRowClick = (event) => component.onRowClick(event);
+      component.gridOptions.onRowClick(event);
+
+      const isDeleteButtonEnabledSource = [];
+      component.isDeleteButtonEnabled$.subscribe((result) => isDeleteButtonEnabledSource.push(result));
+
+      expect(isDeleteButtonEnabledSource[0]).toEqual(true);
+
+      expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalledTimes(0);
+    });
   });
 });
