@@ -116,4 +116,11 @@ describe('Customer Selectors', () => {
 
     expect(result).toBe(ERROR_MSG);
   });
+
+  it('getShowCustomerSelection() should return the showCustomerSelection value from the customer state', () => {
+    const result = customerQuery.getShowCustomerSelection(storeState);
+
+    expect(result).not.toBeNull();
+    expect(result).toBe(storeState.customer.showCustomerSelection);
+  });
 });
