@@ -215,6 +215,14 @@ export class AnnotationClipboard {
         // TODO: update connections
         break;
       }
+      case AnnotationsConstants.GROUP_TYPE.highlighterLine: {
+        //TODO: get start and end circle and set connection (see dimensionLine )  
+        //TODO: use for each to get all circles and lines 
+        clonedObjects.forEach((obj: any) => {
+          console.log(obj.type);
+        });        
+        break;
+      }
       case AnnotationsConstants.GROUP_TYPE.dimensionLine: {
         const startVertex = clonedObjects[0];
         const line = clonedObjects[1];
