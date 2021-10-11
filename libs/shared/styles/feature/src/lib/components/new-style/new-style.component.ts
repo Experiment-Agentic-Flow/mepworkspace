@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { LinePatternType, PointStyleType, Style } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
@@ -7,7 +7,7 @@ import { TranslocoService } from '@ngneat/transloco';
 @Component({
   selector: 'mep-new-style',
   templateUrl: './new-style.component.html',
-  styleUrls: ['./new-style.component.scss'],
+  styleUrls: ['./new-style.component.scss']
 })
 export class NewStyleComponent implements OnInit {
   createStyleForm: FormGroup;
@@ -97,5 +97,4 @@ export class NewStyleComponent implements OnInit {
   onTransparencyChange(e) {
     this.transparencyValue = e.target.value;
   }
-
 }
