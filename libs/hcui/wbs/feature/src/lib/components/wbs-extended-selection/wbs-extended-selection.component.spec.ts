@@ -829,6 +829,9 @@ describe('WbsExtendedSelectionComponent', () => {
         },
       ];
       component.selectedNodesExtended = selectedNodes;
+      component.form = new FormBuilder().group({
+        workBreakdowns: new FormBuilder().group({}),
+      });
       fixture.detectChanges();
       const itemsLength = selectedNodes.length;
       expect(component.selectedNodesExtended.length).toEqual(itemsLength);
@@ -867,6 +870,9 @@ describe('WbsExtendedSelectionComponent', () => {
         },
       ];
       component.selectedNodesExtended = selectedNodes;
+      component.form = new FormBuilder().group({
+        workBreakdowns: new FormBuilder().group({}),
+      });
       fixture.detectChanges();
       const itemsLength = selectedNodes.length;
       expect(component.selectedNodesExtended.length).toEqual(itemsLength);
@@ -898,6 +904,9 @@ describe('WbsExtendedSelectionComponent', () => {
         },
       ];
       component.selectedNodesExtended = selectedNodes;
+      component.form = new FormBuilder().group({
+        workBreakdowns: new FormBuilder().group({}),
+      });
       fixture.detectChanges();
       const itemsLength = selectedNodes.length;
       expect(component.selectedNodesExtended.length).toEqual(itemsLength);
@@ -911,6 +920,78 @@ describe('WbsExtendedSelectionComponent', () => {
 
       //selectedNodes list is the same, no node removed
       expect(component.selectedNodesExtended.length).toEqual(itemsLength);
+    });
+
+    it('should remove the wbs form control for the corresponding node that was removed if the control is defined', () => {
+      const selectedNodes: WbsNodeExtended[] = [
+        <WbsNodeExtended>{
+          id: '9999',
+          nodeName: 'node1',
+          isSelected: true,
+          treeName: 'WorkBreakdown2',
+        },
+        <WbsNodeExtended>{
+          id: '2',
+          nodeName: 'node2',
+          isSelected: true,
+          treeName: 'WorkBreakdown3',
+        },
+      ];
+      fixture.detectChanges();
+
+      component.selectedNodesExtended = [...selectedNodes];
+      component.form = new FormBuilder().group({
+        workBreakdowns: new FormBuilder().group({
+          WorkBreakdown2: selectedNodes[0],
+          WorkBreakdown3: selectedNodes[1],
+        }),
+      });
+
+      const removedNode = selectedNodes[0];
+
+      component.onSelectedNodeRemoval(removedNode);
+
+      const expectedControls = {
+        WorkBreakdown3: selectedNodes[1],
+      };
+
+      expect(component.form.controls['workBreakdowns'].value).toEqual(expectedControls);
+    });
+
+    it('should not change the wbs form when a node is removed but the form control is not defined', () => {
+      const selectedNodes: WbsNodeExtended[] = [
+        <WbsNodeExtended>{
+          id: '9999',
+          nodeName: 'node1',
+          isSelected: true,
+          treeName: 'WorkBreakdown2',
+        },
+        <WbsNodeExtended>{
+          id: '2',
+          nodeName: 'node2',
+          isSelected: true,
+          treeName: 'WorkBreakdown3',
+        },
+      ];
+
+      fixture.detectChanges();
+
+      component.selectedNodesExtended = [...selectedNodes];
+      component.form = new FormBuilder().group({
+        workBreakdowns: new FormBuilder().group({
+          WorkBreakdown2: selectedNodes[0],
+        }),
+      });
+
+      const removedNode = selectedNodes[1];
+
+      component.onSelectedNodeRemoval(removedNode);
+
+      const expectedControls = {
+        WorkBreakdown2: selectedNodes[0],
+      };
+
+      expect(component.form.controls['workBreakdowns'].value).toEqual(expectedControls);
     });
   });
 });
