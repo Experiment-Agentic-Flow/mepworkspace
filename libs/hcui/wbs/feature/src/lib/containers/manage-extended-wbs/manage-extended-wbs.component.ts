@@ -7,7 +7,7 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { createGridOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ManageExtendedWbsGridColumnDefinition } from '../../components/configuration/manage-extended-wbs-grid-column-definition';
-import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject } from 'rxjs';
 
@@ -30,10 +30,11 @@ export class ManageExtendedWbsComponent implements OnInit {
   defaultNodeCopies: WbsNode[];
   customerForestId: string;
   isAlive = true;
-  toolbarItems: MEPToolbarItem[];
   private isDeleteButtonEnabledSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isDeleteButtonEnabled$ = this.isDeleteButtonEnabledSource.asObservable();
-  private deleteTagTooltip: BehaviorSubject<string> = new BehaviorSubject(this.translocoService.translate('workBreakdownStructure.deleteTagDisabled'));
+  private deleteTagTooltip: BehaviorSubject<string> = new BehaviorSubject(
+    this.translocoService.translate('workBreakdownStructure.deleteTagDisabled')
+  );
   deleteTagTooltip$ = this.deleteTagTooltip.asObservable();
 
   constructor(
@@ -55,12 +56,16 @@ export class ManageExtendedWbsComponent implements OnInit {
     this.gridOptions.grouping.autoExpandAll = true;
     this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.onRowRemoved = () => this.onRowRemoved();
-    this.toolbarItems = [
+    this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.items = [
       {
+        ...defaultDeleteToolbarItem,
         location: 'after',
         template: 'deleteAction',
         tooltipText$: this.deleteTagTooltip$,
         disableItem$: this.isDeleteButtonEnabled$.pipe(map((isDeleteButtonEnabled) => !isDeleteButtonEnabled)),
+        itemClicked: () => this.deleteSelectedNode(),
       },
     ] as MEPToolbarItem[];
 
@@ -134,18 +139,6 @@ export class ManageExtendedWbsComponent implements OnInit {
     this.wbsFacade.bulkUpdateNodes([nodeToBeDeleted], this.customerForestId, nodeToBeDeleted.treeId);
   }
 
-  onActionItemClicked(action: string) {
-    switch (action) {
-      case 'delete': {
-        this.deleteSelectedNode();
-        break;
-      }
-      default: {
-        break;
-      }
-    }
-  }
-
   onRowClick = (event) => {
     if (event?.data?.id) {
       const dxGridInstance = this.mepGrid.dxGrid.instance;
@@ -163,7 +156,11 @@ export class ManageExtendedWbsComponent implements OnInit {
         dxGridInstance.cancelEditData();
       }
     }
-  }
+  };
+
+  onToolbarPreparing = (event) => {
+    event.toolbarOptions.elementAttr = { id: 'manageWbsActionToolBar', class: 'mep-toolbar-compact' };
+  };
 
   onRowRemoved() {
     this.isDeleteButtonEnabledSource.next(false);

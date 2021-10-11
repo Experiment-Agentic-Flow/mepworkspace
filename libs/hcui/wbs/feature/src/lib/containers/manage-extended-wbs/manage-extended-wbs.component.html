@@ -19,14 +19,6 @@
 
   <ng-template #panelContent>
     <div class="manage-wbs-grid-container mep-grid mep-grid-compact">
-      <mep-toolbar
-          id="manageWbsActionToolBar"
-          class="mep-toolbar-compact"
-          [toolbarItems]="toolbarItems"
-          [toolbarHeight]= "32"
-          (actionItemClicked)="onActionItemClicked($event)"
-        >
-        </mep-toolbar>
       <mep-grid id="manageExtendedWbsGrid" [gridOptions]="gridOptions"> </mep-grid>
     </div>
   </ng-template>
