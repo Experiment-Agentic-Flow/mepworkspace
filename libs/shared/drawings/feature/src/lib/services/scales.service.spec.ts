@@ -9,17 +9,17 @@ import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 describe('ScalesService', () => {
   const drawingsFacadeStub: DrawingsFacade = <any>{
-    allScales$: of([]),
+    allScales$: of([])
   };
 
   const scalesFacadeStub: ScalesFacade = <any>{
-    scales$: of([]),
+    scales$: of([])
   };
   const estimatesFacadeStub: EstimatesFacade = <any>{
-    selectedEstimateMeasurementSystem$: of([]),
+    selectedEstimateMeasurementSystem$: of([])
   };
   const stateServiceStub: StateService = <any>{
-    enableNewScales$: of(false),
+    enableNewScales$: of(false)
   };
 
   beforeEach(() =>
@@ -101,7 +101,6 @@ describe('ScalesService', () => {
     ];
 
     const newScalesMock$ = of(newScalesMock);
-
     
     beforeEach(() => {
       const drawingFacade = TestBed.inject(DrawingsFacade);

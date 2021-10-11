@@ -29,7 +29,7 @@ export class ScalesService {
     this.scales$ = combineLatest([
       this.drawingsFacade.allScales$,
       this.allNewScales$,
-      this.enableNewScales$,
+      this.enableNewScales$
     ]).pipe(
       distinctUntilChanged(),
       map(([oldScales, newScales, isNewScalesFeatureEnabled]) => {
