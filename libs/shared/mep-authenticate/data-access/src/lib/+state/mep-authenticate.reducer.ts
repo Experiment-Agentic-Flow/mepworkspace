@@ -37,6 +37,13 @@ export function mepAuthenticateReducer(
       return result;
     }
 
+    case MepAuthenticateActions.MepAuthenticateActionTypes.TokenRefreshFailed: {
+      return {
+        ...state,
+        authenticated: false,
+      };
+    }
+
     case MepAuthenticateActions.MepAuthenticateActionTypes.CLEAR_TOKEN: {
       return mepAuthenticateInitialState;
     }
@@ -52,13 +59,6 @@ export function mepAuthenticateReducer(
       return {
         ...state,
         sessionAcquired: false,
-      };
-    }
-
-    case MepAuthenticateActions.MepAuthenticateActionTypes.TokenRefreshFailed: {
-      return {
-        ...state,
-        authenticated: false,
       };
     }
 
