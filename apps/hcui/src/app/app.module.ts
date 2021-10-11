@@ -208,6 +208,7 @@ import { SharedDistributorManagementFeatureModule } from '@hcworkspace/shared/di
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
 import { SharedDistributorManagementDataAccessModule } from '@hcworkspace/shared/distributor-management/data-access';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature';
 
 @NgModule({
   declarations: [
@@ -332,6 +333,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     HcuiSummaryDataAccessModule.forRoot(summaryConfig),
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,
+    SharedLayersFeatureModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     HcuiPicklistFeatureModule,
