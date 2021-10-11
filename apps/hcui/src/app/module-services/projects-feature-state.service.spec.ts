@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { CustomerFacade, LicenseFacade, MepLicenseConfig, MepLicenseConfigService } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ProjectsFeatureStateService} from './projects-feature-state.service';
-import { of, EMPTY } from 'rxjs';
+import { of } from 'rxjs';
 import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
@@ -13,30 +13,10 @@ describe('ProjectsFeatureStateService', () => {
     }),
   };
 
-  const licenseConfigStub: MepLicenseConfig = <any>{
-    get licenseURIv2() {
-      return '';
-    },
-    get productSKUs() {
-      return [{ sku: 'SUB-TRUEST-12M', product: 'TRUEST' }, { sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET' }];
-    },
-    get trialproductSKUs() {
-      return [
-        { sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST' },
-        { sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET' },
-        { product: 'TRIMMET1' }
-      ];
-    }
-  };
-
   const estimatesFacadeStub =  <any>{
     estimatesForProjectStatus$: of(ProjectStatus.DeleteAllEstimatesForProjectSuccess),
     deleteAllEstimatesForProject(){},
     clearSelectedEstimate() {}
-  };
-
-  const customerFacadeStub = <any>{
-    get sku$() {return EMPTY}
   };
 
   beforeEach(() => {
@@ -44,9 +24,7 @@ describe('ProjectsFeatureStateService', () => {
       providers: [
         ProjectsFeatureStateService,
         { provide: LicenseFacade, useFactory: () => LicenseFacadeStub },
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: EstimatesFacade,  useFactory: () => estimatesFacadeStub  },
-        { provide: MepLicenseConfigService, useFactory: () => licenseConfigStub}
       ],
     });
   });
@@ -60,26 +38,6 @@ describe('ProjectsFeatureStateService', () => {
         accountId: '123456',
         sku: "TEST_SKU"
       });
-    });
-  });
-
-  describe('isTrialUser$', () => {
-    it('should provide true if the sku is SOF-TRUEST-TRIAL', () => {
-      const customerFacade = TestBed.inject(CustomerFacade);
-      spyOnProperty(customerFacade, 'sku$').and.returnValue(of('SOF-TRUEST-TRIAL'));
-      const subject = TestBed.inject(ProjectsFeatureStateService);
-      const emits = [];
-      subject.isTrialUser$.subscribe((e) => emits.push(e));
-      expect(emits[0]).toBeTruthy();
-    });
-
-    it('should provide false if the sku is TEST', () => {
-      const customerFacade = TestBed.inject(CustomerFacade);
-      spyOnProperty(customerFacade, 'sku$').and.returnValue(of('TEST'));
-      const subject = TestBed.inject(ProjectsFeatureStateService);
-      const emits = [];
-      subject.isTrialUser$.subscribe((e) => emits.push(e));
-      expect(emits[0]).toBeFalsy();
     });
   });
 
