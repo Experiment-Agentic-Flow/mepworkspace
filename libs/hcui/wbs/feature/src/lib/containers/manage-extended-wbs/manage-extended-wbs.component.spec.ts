@@ -92,6 +92,10 @@ describe('ManageExtendedWbsComponent', () => {
       grouping: {
         autoExpandAll: null,
       },
+      toolbarOptions: {
+        visible: false,
+        items: null,
+      },
     };
     component.dataSource = <any>{};
 
@@ -105,7 +109,10 @@ describe('ManageExtendedWbsComponent', () => {
     expect(component.gridOptions.paging.enabled).toBeDefined();
     expect(component.gridOptions.paging.enabled).toEqual(true);
     expect(component.gridOptions.grouping.autoExpandAll).toBeDefined();
-    expect(component.gridOptions.grouping.autoExpandAll).toEqual(true);
+    expect(component.gridOptions.onRowClick).toBeDefined();
+    expect(component.gridOptions.onRowRemoved).toBeDefined();
+    expect(component.gridOptions.onToolbarPreparing).toBeDefined();
+    expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
   });
 
   it('on updateDataSource() should set activeWbsNodes and gridOptions.dataSource', () => {
@@ -142,24 +149,6 @@ describe('ManageExtendedWbsComponent', () => {
     component.isDeleteButtonEnabled$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(false);
-  });
-
-  describe('onActionItemClicked()', () => {
-    it('should call deleteSelectedNode() if action is delete', () => {
-      const deleteSpy = spyOn(component, 'deleteSelectedNode');
-
-      component.onActionItemClicked('delete');
-
-      expect(deleteSpy).toHaveBeenCalled();
-    });
-
-    it('should not call deleteSelectedNode() if action is undefined', () => {
-      const deleteSpy = spyOn(component, 'deleteSelectedNode');
-
-      component.onActionItemClicked('');
-
-      expect(deleteSpy).not.toHaveBeenCalled();
-    });
   });
 
   describe('deleteSelectedNode()', () => {
@@ -380,7 +369,7 @@ describe('ManageExtendedWbsComponent', () => {
     fixture.detectChanges();
 
     const result = [];
-    component.toolbarItems[0].disableItem$.subscribe((isDisabled) => {
+    component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((isDisabled) => {
       result.push(isDisabled);
     });
 
@@ -396,15 +385,47 @@ describe('ManageExtendedWbsComponent', () => {
     fixture.detectChanges();
 
     const result = [];
-    component.toolbarItems[0].tooltipText$.subscribe((tooltipText) => {
+    component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
       result.push(tooltipText);
     });
 
     expect(result[0]).toEqual(deleteTagTooltip);
 
-    expect(component.toolbarItems.length).toBe(1);
-    expect(component.toolbarItems[0]).toBeDefined();
-    expect(component.toolbarItems[0].location).toEqual('after');
-    expect(component.toolbarItems[0].template).toEqual('deleteAction');
+    expect(component.gridOptions.toolbarOptions.items.length).toBe(1);
+    expect(component.gridOptions.toolbarOptions.items[0]).toBeDefined();
+    expect(component.gridOptions.toolbarOptions.items[0].location).toEqual('after');
+    expect(component.gridOptions.toolbarOptions.items[0].template).toEqual('deleteAction');
+  });
+
+  it('onToolbarPreparing should set id and class for toolbar', () => {
+    const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    mepGrid.gridOptions.onToolbarPreparing = (event) => component.onToolbarPreparing(event);
+
+    const event = {
+      toolbarOptions: {
+        elementAttr: null,
+      },
+    };
+
+    mepGrid.gridOptions.onToolbarPreparing(event);
+
+    expect(event.toolbarOptions.elementAttr.id).toEqual('manageWbsActionToolBar');
+    expect(event.toolbarOptions.elementAttr.class).toEqual('mep-toolbar-compact');
+  });
+
+  it('should call deleteSelectedNode when the deleteAction item clicked is called', () => {
+    const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const deleteSelectedNodeSpy = spyOn(component, 'deleteSelectedNode');
+
+    component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
+
+    expect(deleteSelectedNodeSpy).toHaveBeenCalledTimes(1);
   });
 });
