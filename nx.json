@@ -481,6 +481,9 @@
     },
     "shared-navigation-model": {
       "tags": ["scope:shared", "type:model"]
+    },
+    "shared-layers-feature": {
+      "tags":  ["scope:shared", "type:feature"]
     }
   }
 }
