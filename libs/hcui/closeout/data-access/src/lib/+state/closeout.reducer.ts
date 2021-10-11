@@ -553,6 +553,36 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       };
       break;
     }
+    case CloseoutActionTypes.BreakdownLoadedUsingLineItemData: {
+      state = {
+        ...state,
+        breakdown: action.payload,
+        breakdownLoaded: true
+      };
+      break;
+    }
+    case CloseoutActionTypes.FinalPricingLoadUsingLineItemDataError: {
+      state = {
+        ...state,
+        finalPricingLoaded: false
+      };
+      break;
+    }
+    case CloseoutActionTypes.CreateBreakdownPayloadModelUsingLineItemDataSaved: {
+      state = {
+        ...state,
+        breakdown: action.payload,
+        breakdownLoaded: true
+      };
+      break;
+    }
+    case CloseoutActionTypes.CreateBreakdownPayloadModelUsingLineItemDataSaveError: {
+      state = {
+        ...state,
+        breakdownLoaded: false
+      };
+      break;
+    }
     case CloseoutActionTypes.CreateEquipmentPayloadModelUsingLineItemDataSaved: {
       state = {
         ...state,

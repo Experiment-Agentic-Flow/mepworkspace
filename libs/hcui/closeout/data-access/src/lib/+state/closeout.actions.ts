@@ -81,7 +81,11 @@ export enum CloseoutActionTypes {
   LoadFinalPricingUsingLineItemData = "[Closeout] Load Final Pricing Using Line Item Data",
   LoadLineItemError = "[Closeout] Load Line Item Error",
   LoadBreakdownUsingLineItemData = '[Closeout] Load Breakdown Using Line Item Data',
+  BreakdownLoadedUsingLineItemData = '[Closeout] Breakdown Loaded Using Line Item Data',
+  FinalPricingLoadUsingLineItemDataError = '[Closeout] Final Pricing Load Using Line Item Data Error',
   CreateBreakdownPayloadModelUsingLineItemData = '[Closeout] Save Breakdown Using Line Item Data',
+  CreateBreakdownPayloadModelUsingLineItemDataSaved = '[Closeout] Breakdown Saved Using Line Item Data',
+  CreateBreakdownPayloadModelUsingLineItemDataSaveError = '[Closeout] Breakdown Save Error Using Line Item Data',
   UpdateGlobalFactorsModelUsingLineItemData = '[Closeout] Update Global Factors Breakdown Using Line Item Data',
   UpdateSystemsBreakdownsModelUsingLineItemData = '[Closeout] Update Systems Breakdown Using Line Item Data',
   UpdateDrawingsBreakdownsModelUsingLineItemData = '[Closeout] Update Drawings Breakdown Using Line Item Data',
@@ -495,9 +499,29 @@ export class LoadBreakdownUsingLineItemData implements Action {
   constructor(public payload: BreakdownsPayload) {}
 }
 
+export class BreakdownLoadedUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.BreakdownLoadedUsingLineItemData;
+  constructor(public payload: BreakdownPayloadModel) { }
+}
+
+export class FinalPricingLoadUsingLineItemDataError implements Action {
+  readonly type = CloseoutActionTypes.FinalPricingLoadUsingLineItemDataError;
+  constructor(public payload: any) { }
+}
+
 export class CreateBreakdownPayloadModelUsingLineItemData implements Action {
   readonly type = CloseoutActionTypes.CreateBreakdownPayloadModelUsingLineItemData;
   constructor(public payload: BreakdownPayloadModel) {}
+}
+
+export class CreateBreakdownPayloadModelUsingLineItemDataSaveError implements Action {
+  readonly type = CloseoutActionTypes.CreateBreakdownPayloadModelUsingLineItemDataSaveError;
+  constructor(public payload: any) { }
+}
+
+export class CreateBreakdownPayloadModelUsingLineItemDataSaved implements Action {
+  readonly type = CloseoutActionTypes.CreateBreakdownPayloadModelUsingLineItemDataSaved;
+  constructor(public payload: BreakdownPayloadModel) { }
 }
 
 export class UpdateGlobalFactorsModelUsingLineItemData implements Action {
@@ -750,7 +774,11 @@ export type CloseoutAction =
   LoadTotalPriceFromLineItemSuccess |
   LoadLineItemError |
   LoadBreakdownUsingLineItemData |
+  BreakdownLoadedUsingLineItemData |
+  FinalPricingLoadUsingLineItemDataError |
   CreateBreakdownPayloadModelUsingLineItemData |
+  CreateBreakdownPayloadModelUsingLineItemDataSaved |
+  CreateBreakdownPayloadModelUsingLineItemDataSaveError |
   UpdateGlobalFactorsModelUsingLineItemData |
   UpdateSystemsBreakdownsModelUsingLineItemData |
   UpdateDrawingsBreakdownsModelUsingLineItemData |
@@ -873,7 +901,11 @@ export const fromCloseoutActions = {
   LoadTotalPriceFromLineItemSuccess,
   LoadLineItemError,
   LoadBreakdownUsingLineItemData,
+  BreakdownLoadedUsingLineItemData,
+  FinalPricingLoadUsingLineItemDataError,
   CreateBreakdownPayloadModelUsingLineItemData,
+  CreateBreakdownPayloadModelUsingLineItemDataSaved,
+  CreateBreakdownPayloadModelUsingLineItemDataSaveError,
   UpdateGlobalFactorsModelUsingLineItemData,
   UpdateSystemsBreakdownsModelUsingLineItemData,
   UpdateDrawingsBreakdownsModelUsingLineItemData,
