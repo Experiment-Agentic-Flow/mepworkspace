@@ -29,6 +29,7 @@ import { ScalesService } from '../../services/scales.service';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { hot } from 'jasmine-marbles';
+import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -300,9 +301,11 @@ describe('DrawingsCanvasBaseComponent', () => {
         DxTemplateStubDirective,
         MockComponent(CreateWorkspacePopupComponent),
         MockComponent(CalibrateDrawingPaneComponent),
-        MockComponent(DrawingViewToolbarComponent)
+        MockComponent(DrawingViewToolbarComponent),
+        MockComponent(SliderPanelComponent)
       ],
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
@@ -1551,6 +1554,17 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.hideDeleteTakeoffDialog();
       expect(component.isDeleteTakeoffDialogVisible).toBe(false);
     });
+
+    it('should reset annotations if takeoff id to delete is set', () => {
+      component.activeDrawing.id = 'test-drawing-id';
+      component.takeoffIdToDelete = 'test-takeoff-id';
+      spyOn(annotationsFacade, 'loadAnnotationsForDrawing');
+
+      component.hideDeleteTakeoffDialog();
+
+      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('test-drawing-id');
+      expect(component.takeoffIdToDelete).toBeFalsy();
+    });
   });
 
   describe('deleteTakeoff()', () => {
@@ -1578,6 +1592,38 @@ describe('DrawingsCanvasBaseComponent', () => {
     fixture.detectChanges();
     component.toggleCanvasRefresh();
     expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
+  });
+
+  describe('onFilterSelected', () => {
+    it('should set isFilterPanelOpen to the value of the event arg', () => {
+      component.isFilterPanelOpen = true;
+
+      component.onFilterSelected(false);
+
+      expect(component.isFilterPanelOpen).toBe(false);
+    });
+  });
+
+  describe('slider open', () => {
+    it('should include the class filter-panel-open if isSliderOpened is true', ()=>{
+      component.isFilterPanelOpen = true;
+
+      fixture.detectChanges();
+
+      const sidePanel = fixture.debugElement.query(By.css("#sidePanelToolbar"))
+      
+      expect(sidePanel.classes["filter-panel-open"]).toEqual(true);
+    })
+
+    it('should not include the class filter-panel-open if isSliderOpened is false', ()=>{
+      component.isFilterPanelOpen = false;
+
+      fixture.detectChanges();
+
+      const sidePanel = fixture.debugElement.query(By.css("#sidePanelToolbar"))
+      
+      expect(sidePanel.classes["filter-panel-open"]).toBeUndefined();
+    })
   });
 
   describe('onSelectedDrawingChanged', () => {
