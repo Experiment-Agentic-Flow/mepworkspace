@@ -57,9 +57,9 @@ export default class Connection {
     }
 
     function processConnections(connections: ObjectConnection[]) {
-      var connectionIds: Array<ObjectConnectionIds> = [];
+      const connectionIds: Array<ObjectConnectionIds> = [];
       connections.forEach((element) => {
-        var connectionId: ObjectConnectionIds = {
+        const connectionId: ObjectConnectionIds = {
           attach: element.attach,
           lineId: element.line.id,
           mirrorObjId: element.mirrorObj ? element.mirrorObj.id : null,
@@ -71,48 +71,90 @@ export default class Connection {
       return connectionIds;
     }
 
-    object.updateConnections =
-      object.updateConnections ||
-      function (ignoreLength: boolean) {
-        //ignore length calculations
-        for (var idx in object.connections) {
-          var left = object.left;
-          var top = object.top;
+    object.updateConnections ||= (ignoreLength: boolean) => {
+      //ignore length calculations
+      for (let idx in object.connections) {
+        const left = object.left;
+        const top = object.top;
 
-          if (object.connections[idx].attach === 'end') object.connections[idx].line.set({ x2: left, y2: top });
-          else object.connections[idx].line.set({ x1: left, y1: top });
-
-          object.connections[idx].line.setCoords();
-
-          if (!ignoreLength) {
-            const lineLengths = Calculate.getScaledLineLengths(object.connections[idx].line);
-            object.connections[idx].line.length = lineLengths.length;
-            object.connections[idx].line.rawLength = lineLengths.rawLength;
-          }
-
-          if (object.connections[idx].mirrorObj) {
-            var line = object.connections[idx].line;
-            var mirrorObj = object.connections[idx].mirrorObj;
-            var angle = Calculate.lineAngle(line.x1, line.y1, line.x2, line.y2);
-
-            var angleAdj = object.type === 'triangle' || mirrorObj.type === 'triangle' ? 90 : 0;
-            object.angle = angle + angleAdj;
-            mirrorObj.angle = object.angle;
-          }
-
-          if (object.connections[idx].line.decorations) {
-            object.connections[idx].line.updateDecorations(true);
-            object.connections[idx].line.showDecorations(true);
-          }
+        if (object.connections[idx].attach === 'end') {
+          object.connections[idx].line.set({ x2: left, y2: top });
+        } else {
+          object.connections[idx].line.set({ x1: left, y1: top });
         }
-      };
 
-    object.removeConnection =
-      object.removeConnection ||
-      function (id: string) {
-        object.connections = object.connections.filter((objs: { line: { id: string } }) => objs.line.id !== id);
-        object.connectionIds = object.connectionIds.filter((objs: { lineId: string }) => objs.lineId !== id);
-      };
+        object.connections[idx].line.setCoords();
+
+        if (!ignoreLength) {
+          const lineLengths = Calculate.getScaledLineLengths(object.connections[idx].line);
+          object.connections[idx].line.length = lineLengths.length;
+          object.connections[idx].line.rawLength = lineLengths.rawLength;
+        }
+
+        if (object.connections[idx].mirrorObj) {
+          const line = object.connections[idx].line;
+          const mirrorObj = object.connections[idx].mirrorObj;
+          const angle = Calculate.lineAngle(line.x1, line.y1, line.x2, line.y2);
+
+          const angleAdj = object.type === 'triangle' || mirrorObj.type === 'triangle' ? 90 : 0;
+          object.angle = angle + angleAdj;
+          mirrorObj.angle = object.angle;
+        }
+
+        if (object.connections[idx].line.decorations) {
+          object.connections[idx].line.updateDecorations(true);
+          object.connections[idx].line.showDecorations(true);
+        }
+      }
+    };
+
+    object.removeConnection ||= (lineId: string) => {
+      this.disconnect(object, lineId);
+    };
+
+    object.updateConnections();
+  }
+
+  /**
+   * @returns disconnected line if line with the given id was connected to the given object, falsy otherwise
+   */
+  static disconnect(
+    object: { connections?: ObjectConnection[]; connectionIds?: ObjectConnectionIds[] },
+    lineId: string
+  ) {
+    this.removeObjectConnectionId(object, lineId);
+    const removedConnection = this.removeObjectConnection(object, lineId);
+    return removedConnection;
+  }
+
+  private static removeObjectConnectionId(object: { connectionIds?: ObjectConnectionIds[] }, lineId: string) {
+    const connectionIds = object.connectionIds;
+    if (!Array.isArray(connectionIds)) {
+      return;
+    }
+
+    const indexOfId = connectionIds.findIndex((x) => x.lineId === lineId);
+    if (indexOfId < 0) {
+      return;
+    }
+
+    connectionIds.splice(indexOfId, 1);
+  }
+
+  private static removeObjectConnection(object: { connections?: ObjectConnection[] }, lineId: string) {
+    const connections = object.connections;
+    if (!Array.isArray(connections)) {
+      return;
+    }
+
+    const indexOfObj = connections.findIndex((x) => x.line?.id === lineId);
+    const lineObj = connections[indexOfObj];
+    if (!lineObj) {
+      return;
+    }
+
+    connections.splice(indexOfObj, 1);
+    return lineObj;
   }
 
   /**

@@ -21,6 +21,7 @@ export default class Constants {
     unloadAnnotationsCallback: 'unloadAnnotationsCallback',
     objectsSelectedCallBack: 'objectsSelectedCallBack',
     deleteAnnotationCallBack: 'deleteAnnotationCallBack',
+    deletePreventedCallBack: 'deletePreventedCallBack',
     toolChangedCallBack: 'toolChangedCallBack',
     closeContextMenuCallBack: 'closeContextMenuCallBack',
     selectionClearedCallBack: 'selectionClearedCallBack',
