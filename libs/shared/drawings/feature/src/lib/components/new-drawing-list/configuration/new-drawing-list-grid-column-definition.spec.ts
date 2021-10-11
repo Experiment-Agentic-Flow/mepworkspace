@@ -1,12 +1,14 @@
 import { TestBed } from '@angular/core/testing';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockModule } from 'ng-mocks';
 import { NewDrawingListGridColumnDefinition } from './new-drawing-list-grid-column-definition';
 
 describe('NewDrawingListGridColumnDefinition', () =>
 {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [MockModule(NgSelectModule), TranslocoTestingModule],
       providers: [NewDrawingListGridColumnDefinition,
       { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },],
     });
