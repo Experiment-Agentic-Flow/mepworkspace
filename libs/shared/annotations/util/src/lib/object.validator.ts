@@ -1,3 +1,5 @@
+import { Scale } from '@hcworkspace/data-models/estimate-models';
+
 export default class ObjectValidator {
   static isValidUoM(uom: any) {
     if (uom && uom.id && uom.name && uom.abbreviation) {
@@ -6,9 +8,13 @@ export default class ObjectValidator {
 
     return false;
   }
-  static isValidScale(scale: any): boolean {
-    if (!scale || !scale.scaleType) {
+  static isValidScale(scale: Scale): boolean {
+    if (!scale || scale.scaleType === null || scale.scaleType === undefined) {
       return false;
+    }
+   
+    if ( typeof scale.scaleType === 'string' && scale.scaleType.trim() !== 'NoScale' ) {
+      return false   
     }
 
     switch (scale.scaleType) {

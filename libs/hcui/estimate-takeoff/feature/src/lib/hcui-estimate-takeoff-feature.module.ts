@@ -32,6 +32,7 @@ import { TakeoffAddItemComponent } from './components/takeoff-add-item/takeoff-a
 import { TakeoffDuplicateItemComponent } from './components/takeoff-duplicate-item/takeoff-duplicate-item.component';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
+import { TakeoffCreateCustomItemComponent } from './components/takeoff-create-custom-item/takeoff-create-custom-item.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 export const estimateTakeoffRoutes: Route[] = [
@@ -131,6 +132,7 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffAssemblyItemSearchComponent,
     TakeoffAddItemComponent,
     TakeoffDuplicateItemComponent,
+    TakeoffCreateCustomItemComponent,
   ],
   providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory],
   exports: [
