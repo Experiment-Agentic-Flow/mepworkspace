@@ -1,7 +1,10 @@
 export enum BreakdownType {
     System = "System",
     Drawing = "Drawing",
-    WorkBreakdown = "Work Breakdown"
+    WorkBreakdown = "Work Breakdown",
+    WorkBreakdown2 = 'WorkBreakdown2',
+    WorkBreakdown3 = 'WorkBreakdown3',
+    WorkBreakdown4 = 'WorkBreakdown4',
 }
 
 export interface BreakdownPayloadModel

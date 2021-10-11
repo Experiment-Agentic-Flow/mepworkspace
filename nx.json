@@ -472,6 +472,15 @@
     },
     "shared-distributor-management-model": {
       "tags": ["scope:shared", "type:model"]
+    },
+    "shared-navigation-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-navigation-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-navigation-model": {
+      "tags": ["scope:shared", "type:model"]
     }
   }
 }

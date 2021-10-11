@@ -4,13 +4,13 @@
   </div>
   <div id="wbsSelectionExtended" #wbsSelectionExtended>
     <dx-drop-down-box
-       #workBreakdownSelectionPro
-      class="workBreakdownSelectionPro"
+      #wbsDropdownBox
+      class="wbs-dropdown-box-selection"
       valueExpr="id"
       displayExpr="nodeName"
       placeholder="{{ t('selectPlaceholder') }}"
       [dataSource]="dataSource"
-      [(opened)]="isDropDownOpened"    
+      [(opened)]="isDropDownOpened"
       (onOpened)="onDropDownBoxOpened($event)"
       [(value)]="selectedNodesKeys"
       (onValueChanged)="onValueChanged($event)"
@@ -23,7 +23,7 @@
     </dx-drop-down-box>
   </div>
   <div *ngIf="!isSimpleMode && selectedNodesExtended.length > 0" id="wbsselectedTagsView">
-    <mep-wbs-selected-tags-view [items]="selectedNodesExtended">
+    <mep-wbs-selected-tags-view [items]="selectedNodesExtended" (itemRemoved)="onSelectedNodeRemoval($event)">
     </mep-wbs-selected-tags-view>
   </div>
 </div>
