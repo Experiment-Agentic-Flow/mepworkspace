@@ -20,7 +20,9 @@
     "industry": "Secteur",
     "search": "Rechercher",
     "beginYourSearchTextTitle": "Entrer un critère de recherche",
-    "beginYourSearchTextMessage": "Veuillez entrer un critère de recherche pour trouver les distributeurs"
+    "beginYourSearchTextMessage": "Veuillez entrer un critère de recherche pour trouver les distributeurs",
+    "addConnection": "Ajouter une connexion",
+    "addConnectionDisabledTooltip": "Pour ajouter une connexion, sélectionnez d'abord une ligne"
   },
   "noDistributorConnections": {
     "title": "C'est parti!",
