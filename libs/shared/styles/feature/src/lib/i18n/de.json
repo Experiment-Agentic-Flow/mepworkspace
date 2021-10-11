@@ -53,6 +53,7 @@
     "lineColor": "Linienfarbe",
     "highlighterColor": "Textmarker-Farbe",
     "create": "Erstellen",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "duplicateName": "Bitte geben Sie einen eindeutigen Namen für den Stil ein"
   }
 }

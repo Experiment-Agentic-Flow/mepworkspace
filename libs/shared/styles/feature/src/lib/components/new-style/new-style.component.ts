@@ -3,6 +3,7 @@ import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/fo
 import { LinePatternType, PointStyleType, Style } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-new-style',
@@ -12,6 +13,7 @@ import { TranslocoService } from '@ngneat/transloco';
 export class NewStyleComponent implements OnInit {
   createStyleForm: FormGroup;
   submitted = false;
+  styles$: Observable<Style[]>;
   transparencyValue = 0;
 
   linePatterns = [
@@ -48,6 +50,7 @@ export class NewStyleComponent implements OnInit {
       lineColor: ['', Validators.required],
       highlighterColor: ['', Validators.required]
     });
+    this.styles$ = this.stylesFacade.styles$;
   }
 
   get formControls(): { [key: string]: AbstractControl } {

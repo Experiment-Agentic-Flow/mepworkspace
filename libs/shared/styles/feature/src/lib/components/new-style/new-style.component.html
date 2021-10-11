@@ -5,9 +5,13 @@
         <div class="row">
           <div class="form-group col">
             <label class="theme-input-label theme-input-required-asterisk">{{t('name')}}</label>
-            <input type="text" class="theme-input" placeholder="{{t('enterName')}}" formControlName="name">
+            <input type="text" class="theme-input" placeholder="{{t('enterName')}}" formControlName="name"
+              [uniqueItemName]="name" [sourceListToCompare]="styles$">
             <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.required">
               {{t('nameRequired')}}
+            </label>
+            <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.duplicateName">
+              {{t('duplicateName')}}
             </label>
           </div>
         </div>
