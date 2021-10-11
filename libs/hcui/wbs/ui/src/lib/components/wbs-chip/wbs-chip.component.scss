@@ -4,10 +4,6 @@
   margin: 10px 0px 0px 10px;
 }
 
-.wbs-tag-wrapper {
-  padding-top: 1px;
-  display: flex;
-}
 .wbs-display-value {
   font-family: 'Open Sans';
   font-style: normal;
@@ -16,18 +12,18 @@
   padding-top: 2px;
 }
 
-.wbs-tag {
-  display: inline-block;
+.wbs-tag-wrapper {
+  display: flex;
   width: fit-content;
   height: 26px;
   padding-left: 8.5px;
   padding-right: 8px;
+  padding-top: 1px;
   margin-top: auto;
   margin-bottom: auto;
   border-radius: 12px;
   border-style: solid;
   border-width: thin;
-  cursor: pointer;
   color: $col_gray_8;
 
   & i.ticons-cancel {
@@ -36,6 +32,10 @@
       vertical-align: middle;
       padding-left: 8px;
     }
+  }
+
+  span:hover {
+    cursor: pointer;
   }
 }
 
