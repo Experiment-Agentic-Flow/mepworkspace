@@ -3,6 +3,7 @@ import Decoration from './decoration';
 import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
+import Calculate from './calculate';
 
 describe('Decoration', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -11,6 +12,13 @@ describe('Decoration', () => {
   beforeEach(() => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
+
+    (annotationObjectInfo.getAbsoluteCoordsOffset as jasmine.Spy).and.returnValue({
+      left: 0,
+      top: 0,
+    });
+
+    spyOn(Calculate, 'getCircleOffsetPoint').and.callFake((x, y) => ({ x, y }));
 
     spyOn(ObjectUtils, 'remove');
 
@@ -295,6 +303,39 @@ describe('Decoration', () => {
 
         expect(objWithDecorations.decorations.length).toBe(0);
       });
+    });
+  });
+
+  describe('getDecorationBindingPoint', function () {
+    it('happy', function () {
+      const result = decoration.getDecorationBindingPoint(
+        {
+          left: 5,
+          top: 11,
+        },
+        { offset: 0, position: '' }
+      );
+
+      expect(result.x).toEqual(5);
+      expect(result.y).toEqual(11);
+    });
+
+    it('should add group coords offset', function () {
+      (annotationObjectInfo.getAbsoluteCoordsOffset as jasmine.Spy).and.returnValue({
+        left: 4,
+        top: 32,
+      });
+
+      const result = decoration.getDecorationBindingPoint(
+        {
+          left: 5,
+          top: 11,
+        },
+        { offset: 0, position: '' }
+      );
+
+      expect(result.x).toEqual(9);
+      expect(result.y).toEqual(43);
     });
   });
 });
