@@ -55,6 +55,13 @@ export function mepAuthenticateReducer(
       };
     }
 
+    case MepAuthenticateActions.MepAuthenticateActionTypes.TokenRefreshFailed: {
+      return {
+        ...state,
+        authenticated: false,
+      };
+    }
+
     default: {
       return state;
     }
