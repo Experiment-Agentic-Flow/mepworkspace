@@ -53,6 +53,7 @@
     "lineColor": "Line Color",
     "highlighterColor" : "Highlighter Color",
     "create": "Create",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "duplicateName": "Please enter a unique style name"
   }
 }
