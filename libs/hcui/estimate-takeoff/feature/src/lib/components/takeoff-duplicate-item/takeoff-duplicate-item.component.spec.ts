@@ -14,7 +14,7 @@ import { DxNumberBoxComponent } from 'devextreme-angular';
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { ClearButtonDirective } from '@hcworkspace/shared/ui';
-import { ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
+import { ManageWorkBreakdownsComponent, ManageExtendedWbsComponent } from '@hcworkspace/hcui/wbs/feature';
 import { DrawingSelectComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -31,7 +31,8 @@ describe('TakeoffDuplicateItemComponent', () => {
         currencySymbol$: of(undefined),
         isManageWbsSliderOpened$: of(undefined),
         customerWbsNodes$: of([]),
-        toggleManageWbsSlider: () => {},
+        isFeatureProWbsEnabled$: of(false),
+        toggleManageWbsSlider: () => {}
       });
       const estimateItemServiceStub = MockService(EstimateLineItemService, {
         calculateAssemblyPriceLabor() {
@@ -57,6 +58,7 @@ describe('TakeoffDuplicateItemComponent', () => {
           MockDirective(ClearButtonDirective),
           MockComponent(WorkBreakdownSelectionComponent),
           MockComponent(ManageWorkBreakdownsComponent),
+          MockComponent(ManageExtendedWbsComponent)
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

@@ -8,6 +8,7 @@ import { take } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest } from 'rxjs';
+import { FormControl, FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'mep-wbs-extended-selection',
@@ -19,6 +20,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
   @Input() items: WbsNode[]; //used to display a specific list of items
   @Input() isSimpleMode = false;
   @Input() selectedItems: WbsNode[];
+  @Input() form: FormGroup = null;
 
   @Output() manageWbsOptionClicked = new EventEmitter();
   @Output() itemSelected = new EventEmitter();  
@@ -167,14 +169,14 @@ export class WbsExtendedSelectionComponent implements OnInit {
 
       this.selectedNodesKeys = this.getSelectedNodeKeys();
       this.isDropDownOpened = false;
+
+      //wbs form controls are set only in sliders, when isSimpleMode is false
+      if (!this.isSimpleMode) {
+        this.setWbsFormControls(selectedWbsNode);
+      }
     }
   };
 
-  private setSelectedNodes(nodesExtended: WbsNodeExtended[]) {
-    this.selectedNodesExtended = nodesExtended.filter((node) => node.isSelected === true);
-    this.selectedNodesExtended = this.sortSelectedNodesExtended();
-    this.selectedNodesKeys = this.getSelectedNodeKeys();
-  }
 
   onValueChanged($event: any) {
     if (this.isSimpleMode) {
@@ -188,5 +190,29 @@ export class WbsExtendedSelectionComponent implements OnInit {
 
   sortSelectedNodesExtended() {
     return this.selectedNodesExtended.sort((a, b) => a.treeName.localeCompare(b.treeName));
+  }
+
+  //set selected nodes from active nodes list 
+  private setSelectedNodes(nodesExtended: WbsNodeExtended[]) {
+    this.selectedNodesExtended = nodesExtended.filter((node) => node.isSelected === true);
+    this.selectedNodesExtended = this.sortSelectedNodesExtended();
+    this.selectedNodesKeys = this.getSelectedNodeKeys();
+
+    //set wbs form controls for each selected nodes, when isSimpleMode is false
+    if(!this.isSimpleMode && this.selectedNodesExtended?.length > 0 ){
+      this.selectedNodesExtended.forEach(selectItem => this.setWbsFormControls(selectItem));
+    }
+  }
+
+  //set wbs form controls
+  private setWbsFormControls(selectedWbsNode: WbsNodeExtended) {
+    const formGroup: FormGroup = this.form.controls['workBreakdowns'] as FormGroup;
+    const isWbsControlDefined = formGroup.controls[selectedWbsNode.treeName] != null ? true : false;
+
+    if (isWbsControlDefined) {
+      formGroup.setControl(selectedWbsNode.treeName, new FormControl(selectedWbsNode));
+    } else {
+      formGroup.addControl(selectedWbsNode.treeName, new FormControl(selectedWbsNode));
+    }
   }
 }

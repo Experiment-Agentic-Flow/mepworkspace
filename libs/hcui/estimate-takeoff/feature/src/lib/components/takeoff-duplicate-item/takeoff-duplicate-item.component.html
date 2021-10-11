@@ -65,7 +65,7 @@
         </div>
         <div class="wbs-list">
           <mep-work-breakdown-selection
-            *ngIf="!(isFeatureProWbsEnabled$ | async)"
+            *ngIf="!isFeatureProWbsEnabled"
             #workBreakdownSelection
             [form]="duplicateAuditTrailForm"
             [items]="wbsNodes$ | async"
@@ -75,9 +75,10 @@
           </mep-work-breakdown-selection>
 
           <mep-wbs-extended-selection
-            *ngIf="isFeatureProWbsEnabled$ | async"
+            *ngIf="isFeatureProWbsEnabled"
             #wbsSelectionPro
             [selectedItems]="selectedItems"
+            [form]="duplicateAuditTrailForm"
             (manageWbsOptionClicked)="onManageWbsClicked()"
           ></mep-wbs-extended-selection>
         </div>
@@ -112,7 +113,7 @@
     </ng-template>
   </mep-slider-panel>
   <mep-manage-work-breakdowns
-    *ngIf="(isManageWbsSliderOpened$ | async) && !(isFeatureProWbsEnabled$ | async)"
+    *ngIf="(isManageWbsSliderOpened$ | async) && isFeatureProWbsEnabled"
     [isSliderOpened]="isManageWbsSliderOpened$ | async"
     [panelHeight]="'100%'"
     [panelTopPosition]="topPosition"
@@ -120,7 +121,7 @@
   </mep-manage-work-breakdowns>
 
   <mep-manage-extended-wbs
-    *ngIf="(isManageWbsSliderOpened$ | async) && (isFeatureProWbsEnabled$ | async)"
+    *ngIf="(isManageWbsSliderOpened$ | async) && isFeatureProWbsEnabled"
     [isSliderOpened]="isManageWbsSliderOpened$ | async"
     [panelHeight]="'100%'"
     [panelTopPosition]="topPosition"
