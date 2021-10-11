@@ -22,7 +22,12 @@ export class ObjectEventsProcessor {
   private notifyToEstimating = false;
   private readonly objectsToRemove = [];
 
-  constructor(private annotationDeleteProcessor: AnnotationDeleteProcessor, private annotationObjectInfo: AnnotationObjectInfo, private workspaceUtil: WorkspaceUtil) {}
+  constructor(
+    private annotationDeleteProcessor: AnnotationDeleteProcessor,
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private utilities: Utilities,
+    private workspaceUtil: WorkspaceUtil
+  ) {}
 
   onNewObjectAdded(object: any) {
     DataSerializer.saveObject(object, { isNew: true, unCount: false, notify: true, context: null });
@@ -232,7 +237,7 @@ export class ObjectEventsProcessor {
           groupId = selObject.groupId;
         }
 
-        group = Utilities.selectObjectsByGroup(groupId);
+        group = this.utilities.selectObjectsByGroup(groupId);
       }
 
       if (group) {

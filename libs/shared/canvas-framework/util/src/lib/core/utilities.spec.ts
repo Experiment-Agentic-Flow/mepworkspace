@@ -10,9 +10,17 @@ import Decoration from './decoration';
 import Selector from './selector';
 import Utilities from './utilities';
 import WorkspaceUtil from './utilities.workspace';
+import { TestBed } from '@angular/core/testing';
+import { MockService } from 'ng-mocks';
 
 describe('Utilities', () => {
+  let decoration: Decoration;
+  let utilities: Utilities;
+
   beforeEach(() => {
+    decoration = MockService(Decoration);
+    spyOnAllFunctions(decoration);
+
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
@@ -26,15 +34,22 @@ describe('Utilities', () => {
 
     spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
 
-    spyOn(Decoration, 'attach').and.callFake((obj, decoration) => {
+    (decoration.attach as jasmine.Spy).and.callFake((obj, decoration) => {
       obj.decorations = [decoration];
       obj.updateDecorations = jasmine.createSpy('object.updateDecorations');
       obj.showDecorations = jasmine.createSpy('object.showDecorations');
       obj.removeDecorations = jasmine.createSpy('object.removeDecorations');
     });
-  });
 
- 
+    utilities = TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: Decoration,
+          useValue: decoration,
+        },
+      ],
+    }).inject(Utilities);
+  });
 
   describe('clearCanvasTextObjects()', () => {
     [
@@ -69,9 +84,9 @@ describe('Utilities', () => {
         it(`should not display decoration(s) for annotation with type="${annotation.type}", groupType="${annotation.groupType}"`, function () {
           spyOn(Selector, 'getObjectGroup').and.callFake(() => annotations);
 
-          Decoration.attach(annotation, [{}, {}]);
+          decoration.attach(annotation, [{}, {}]);
 
-          const annotationsByGroup = Utilities.selectObjectsByGroup('groupId');
+          const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
 
           expect(annotation.updateDecorations).not.toHaveBeenCalled();
           expect(annotation.showDecorations).not.toHaveBeenCalled();
@@ -84,7 +99,7 @@ describe('Utilities', () => {
         const connectedLine = AnnotationsHelper.generateAnnotationObjects.connectedLine(2)[1];
         spyOn(Selector, 'getObjectGroup').and.callFake(() => [connectedLine]);
 
-        const annotationsByGroup = Utilities.selectObjectsByGroup('groupId');
+        const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
 
         expect(connectedLine.updateDecorations).toHaveBeenCalled();
         expect(connectedLine.showDecorations).toHaveBeenCalledWith(true);
@@ -102,9 +117,9 @@ describe('Utilities', () => {
         const connectedLine = AnnotationsHelper.generateAnnotationObjects.connectedLine(2)[1];
         spyOn(Selector, 'getObjectGroup').and.callFake(() => [connectedLine]);
 
-        Decoration.attach(connectedLine, [{}, {}]);
+        decoration.attach(connectedLine, [{}, {}]);
 
-        const annotationsByGroup = Utilities.selectObjectsByGroup('groupId');
+        const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
 
         expect(connectedLine.updateDecorations).not.toHaveBeenCalled();
         expect(connectedLine.showDecorations).not.toHaveBeenCalled();

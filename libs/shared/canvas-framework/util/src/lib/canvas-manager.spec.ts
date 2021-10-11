@@ -43,6 +43,7 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
+import Decoration from './core/decoration';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -50,23 +51,37 @@ describe('CanvasManager', () => {
   let canvasManager: CanvasManager;
   let cursorEventsHandler: CursorEventsHandler;
   let cursorEventsProcessor: CursorEventsProcessor;
+  let decoration: Decoration;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let objectEventsHandler: ObjectEventsHandler;
+  let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
+    
     annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
     spyOnAllFunctions(annotationDeleteProcessor);
+
     cursorEventsHandler = MockService(CursorEventsHandler);
     spyOnAllFunctions(cursorEventsHandler);
+
     cursorEventsProcessor = MockService(CursorEventsProcessor);
     spyOnAllFunctions(cursorEventsProcessor);
+
+    decoration = MockService(Decoration);
+    spyOnAllFunctions(decoration);
+
     keyboardEventsHandler = MockService(KeyboardEventsHandler);
     spyOnAllFunctions(keyboardEventsHandler);
+
     objectEventsHandler = MockService(ObjectEventsHandler);
     spyOnAllFunctions(objectEventsHandler);
+
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
@@ -75,8 +90,10 @@ describe('CanvasManager', () => {
       annotationDeleteProcessor,
       cursorEventsHandler,
       cursorEventsProcessor,
+      decoration,
       keyboardEventsHandler,
       objectEventsHandler,
+      utilities,
       workspaceUtil
     );
 
@@ -190,8 +207,10 @@ describe('CanvasManager', () => {
         annotationDeleteProcessor,
         cursorEventsHandler,
         cursorEventsProcessor,
+        decoration,
         keyboardEventsHandler,
         objectEventsHandler,
+        utilities,
         workspaceUtil
       );
       expect(FabricExtensionsService.initialize).toHaveBeenCalledWith();
@@ -204,8 +223,10 @@ describe('CanvasManager', () => {
         annotationDeleteProcessor,
         cursorEventsHandler,
         cursorEventsProcessor,
+        decoration,
         keyboardEventsHandler,
         objectEventsHandler,
+        utilities,
         workspaceUtil
       );
       expect(ActiveTool.setToolCallback).toBeDefined();

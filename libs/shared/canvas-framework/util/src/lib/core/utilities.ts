@@ -11,8 +11,14 @@ import Selector from './selector';
 import { AnnotationsConstants, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import Constants from '../config/constants';
 import ActiveRun from '../+state/active-run';
+import { Injectable } from '@angular/core';
 
+@Injectable({
+  providedIn: 'root',
+})
 export default class Utilities {
+  constructor(private decoration: Decoration) {}
+
   /**
    * Helper function to set a group of objects selection behavior
    * @param {objects} the objects to define selection behavior of.
@@ -153,7 +159,7 @@ export default class Utilities {
    * Selects a group of objects by id, setting them active, displaying shadows and decorations
    * @param {groupId} id.
    */
-  static selectObjectsByGroup(groupId: string) {
+  selectObjectsByGroup(groupId: string) {
     if (!groupId) {
       return;
     }
@@ -164,14 +170,14 @@ export default class Utilities {
     group.forEach((obj) => {
       obj.set('active', true);
 
-      Utilities.updateSelectedObjectDecorations(obj);
+      this.updateSelectedObjectDecorations(obj);
 
       obj.set('shadow', new fabric.Shadow(Utilities.drawShadow(Config.SELECT_SHADOW)));
     });
     return group;
   }
 
-  private static updateSelectedObjectDecorations(obj) {
+  private updateSelectedObjectDecorations(obj) {
     if (obj.type === 'line' && obj.isIsometric && obj.decorations && obj.decorations.length > 0) {
       obj.showDecorations(false);
       obj.decorations = null;
@@ -188,7 +194,7 @@ export default class Utilities {
         if (!obj.decorations) {
           const lengthText = !obj.isIsometric ? obj.length + Config.DRAWINGSCALE.drawingUoM.abbreviation : obj.isoText;
           const lengthTextObj = Decoration.drawLengthText(lengthText, { groupType: obj.groupType });
-          Decoration.attach(obj, lengthTextObj, isDimensionLine);
+          this.decoration.attach(obj, lengthTextObj, isDimensionLine);
         }
 
         showDecorations = true;
@@ -233,7 +239,7 @@ export default class Utilities {
     }
   }
 
-  static selectObjectsByTakeoff(takeoffId: string) {
+  selectObjectsByTakeoff(takeoffId: string) {
     var group = Selector.getObjectsByTakeoffId(takeoffId);
 
     for (var item in group) {

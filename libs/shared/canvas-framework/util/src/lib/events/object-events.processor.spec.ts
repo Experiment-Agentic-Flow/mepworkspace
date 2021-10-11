@@ -19,6 +19,7 @@ import { ObjectEventsProcessor } from './object-events.processor';
 describe('ObjectEventsProcessor', () => {
   let objectEventsProcessor: ObjectEventsProcessor;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
+  let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
@@ -39,7 +40,11 @@ describe('ObjectEventsProcessor', () => {
 
     ActiveMode.mode.name = '';
 
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
     workspaceUtil = MockService(WorkspaceUtil);
+    spyOnAllFunctions(workspaceUtil);
 
     spyOn(ActiveCanvas.circleAreaText, 'set');
     spyOn(ActiveCanvas.circleLengthText, 'set');
@@ -58,14 +63,21 @@ describe('ObjectEventsProcessor', () => {
     spyOn(Utilities, 'clearCanvasTextObjects');
     spyOn(Utilities, 'deselectObjectsByGroup');
     spyOn(Utilities, 'displayAreaAndPerimeter');
-    spyOn(Utilities, 'selectObjectsByGroup');
-    spyOn(workspaceUtil, 'updateWorkspaceOnObjects').and.callFake((modifiedObjects) => new Set(modifiedObjects));
+    (workspaceUtil.updateWorkspaceOnObjects as jasmine.Spy).and.callFake((modifiedObjects) => new Set(modifiedObjects));
 
     objectEventsProcessor = TestBed.configureTestingModule({
       providers: [
         {
           provide: AnnotationDeleteProcessor,
           useValue: annotationDeleteProcessor,
+        },
+        {
+          provide: Utilities,
+          useValue: utilities,
+        },
+        {
+          provide: WorkspaceUtil,
+          useValue: workspaceUtil,
         },
       ],
     }).inject(ObjectEventsProcessor);
@@ -234,10 +246,10 @@ describe('ObjectEventsProcessor', () => {
         objectEventsProcessor.onObjectSelected(event);
 
         if (testCase.expected) {
-          expect(Utilities.selectObjectsByGroup).toHaveBeenCalled();
+          expect(utilities.selectObjectsByGroup).toHaveBeenCalled();
           expect(Utilities.displayAreaAndPerimeter).toHaveBeenCalledWith(object);
         } else {
-          expect(Utilities.selectObjectsByGroup).not.toHaveBeenCalled();
+          expect(utilities.selectObjectsByGroup).not.toHaveBeenCalled();
           expect(Utilities.displayAreaAndPerimeter).not.toHaveBeenCalled();
         }
 
