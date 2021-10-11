@@ -155,8 +155,10 @@ export class ProjectsEffects {
         const usersToRemove = action.payload.usersToRemove;
 
         return this.projectsService.editProject(action.payload.project).pipe(
-          concatMap((project: ProjectResponse) => { 
-
+          concatMap((project: ProjectResponse) => {
+            //Set the current user role as this isnt returned in the project response. 
+            project.currentUserRole = action.payload.currentUserRole
+            
             if (usersToAdd.length === 0 && usersToRemove.length === 0) {
               return of(ProjectsActions.editProjectSuccess(project));
             }

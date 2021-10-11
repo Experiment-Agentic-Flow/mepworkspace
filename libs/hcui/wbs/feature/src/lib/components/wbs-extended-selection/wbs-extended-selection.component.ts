@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
@@ -8,6 +8,7 @@ import { take, takeUntil, takeWhile } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest } from 'rxjs';
+import { DxDropDownBoxComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-wbs-extended-selection',
@@ -16,13 +17,14 @@ import { combineLatest } from 'rxjs';
   providers: [WbsSelectionGridColumnDefinition],
 })
 export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
-  @Input() items: WbsNodeExtended[]; //used to provide display a specific list of items
+  @Input() items: WbsNode[]; //used to provide display a specific list of items
   @Input() isSimpleMode = false;
   @Input() selectedItem: WbsNode;
 
   @Output() manageWbsOptionClicked = new EventEmitter();
   @Output() itemSelected = new EventEmitter();
 
+  @ViewChild(DxDropDownBoxComponent) dxDropdownBox: DxDropDownBoxComponent;
   gridOptions: MEPGridOptions = createGridOptions({
     columns: [this.columnDefinitions.nodeName, this.columnDefinitions.categoryName],
     showColumnHeaders: false,
@@ -162,8 +164,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       this.selectedNodesExtended.push(selectedWbsNode);
 
       this.selectedNodesExtended = this.selectedNodesExtended.sort((a, b) => a.treeName.localeCompare(b.treeName));
-
-      this.selectedNodesKeys = this.selectedNodesExtended.map((element) => element.id);
+      this.selectedNodesKeys = this.getSelectedNodeKeys();
       this.isDropDownOpened = false;
     }
   };
@@ -172,6 +173,22 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     if (this.isSimpleMode) {
       this.itemSelected.emit($event);
     }
+  }
+
+  onSelectedNodeRemoval(removedNode: WbsNodeExtended) {
+    removedNode.isSelected = false; //set as false, so the checkbox is removed
+
+    const removedNodeIndex = this.selectedNodesExtended.findIndex((node) => node.id === removedNode.id);
+    if (removedNodeIndex >= 0) {
+      this.selectedNodesExtended.splice(removedNodeIndex, 1);
+
+      //update the selected values keys
+      this.dxDropdownBox.value = this.getSelectedNodeKeys();
+    }
+  }
+
+  getSelectedNodeKeys() {
+    return this.selectedNodesExtended.map((element) => element.id);
   }
 
   ngOnDestroy() {

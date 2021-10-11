@@ -57,7 +57,6 @@ describe('SymbolPointsComponent', () => {
     flush();
     fixture.detectChanges();
     expect(component.selectedSymbolPointIds$).toEqual(stateService.selectedSymbolPointIds$);
-    // expect(component.dataSource$).toBeObservable(of(expectedDataSource));
   }));
 
   it('should call onUpdateSymbolPoints', () => {
@@ -66,6 +65,13 @@ describe('SymbolPointsComponent', () => {
     spyOn(stateService, 'updateSelectedSymbolPointIds').and.callThrough();
     component.onUpdateSymbolPoints(IDs);
     expect(stateService.updateSelectedSymbolPointIds).toHaveBeenCalledWith(IDs);
+  });
+
+  it('should call sortByName', () => {
+    const symbolPoints = <any>[{ id: '1', name: '', fileType: 'svg', url: '' }, { id: '2', name: '', fileType: 'svg', url: '' }];
+    const result = component.sortByName(symbolPoints);
+
+    expect(result).toEqual(symbolPoints);
   });
 
 });

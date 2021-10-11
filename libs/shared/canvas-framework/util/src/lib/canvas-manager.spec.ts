@@ -12,6 +12,7 @@ import Config from './config/config';
 import Constants from './config/constants';
 import CallbackHandler from './core/callback-handler';
 import Connection, { ObjectConnection } from './core/connection';
+import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
 import WorkspaceUtil from './core/utilities.workspace';
@@ -41,35 +42,40 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
+import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
 
 describe('CanvasManager', () => {
+  let activeCanvasService: ActiveCanvasService;
+  let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let canvasManager: CanvasManager;
   let cursorEventsHandler: CursorEventsHandler;
   let cursorEventsProcessor: CursorEventsProcessor;
   let keyboardEventsHandler: KeyboardEventsHandler;
-  let activeCanvasService: ActiveCanvasService;
   let objectEventsHandler: ObjectEventsHandler;
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
+    activeCanvasService = MockService(ActiveCanvasService);
+    spyOnAllFunctions(activeCanvasService);
+    annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
+    spyOnAllFunctions(annotationDeleteProcessor);
     cursorEventsHandler = MockService(CursorEventsHandler);
     spyOnAllFunctions(cursorEventsHandler);
     cursorEventsProcessor = MockService(CursorEventsProcessor);
     spyOnAllFunctions(cursorEventsProcessor);
     keyboardEventsHandler = MockService(KeyboardEventsHandler);
     spyOnAllFunctions(keyboardEventsHandler);
-    activeCanvasService = MockService(ActiveCanvasService);
-    spyOnAllFunctions(activeCanvasService);
     objectEventsHandler = MockService(ObjectEventsHandler);
     spyOnAllFunctions(objectEventsHandler);
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
     canvasManager = new CanvasManager(
+      activeCanvasService,
+      annotationDeleteProcessor,
       cursorEventsHandler,
       cursorEventsProcessor,
       keyboardEventsHandler,
-      activeCanvasService,
       objectEventsHandler,
       workspaceUtil
     );
@@ -180,10 +186,11 @@ describe('CanvasManager', () => {
     it('should initialize fabric extensions', () => {
       (FabricExtensionsService.initialize as jasmine.Spy).calls.reset();
       canvasManager = new CanvasManager(
+        activeCanvasService,
+        annotationDeleteProcessor,
         cursorEventsHandler,
         cursorEventsProcessor,
         keyboardEventsHandler,
-        activeCanvasService,
         objectEventsHandler,
         workspaceUtil
       );
@@ -193,10 +200,11 @@ describe('CanvasManager', () => {
     it('should initialize ActiveTool.setToolCallback', () => {
       ActiveTool.setToolCallback = undefined;
       canvasManager = new CanvasManager(
+        activeCanvasService,
+        annotationDeleteProcessor,
         cursorEventsHandler,
         cursorEventsProcessor,
         keyboardEventsHandler,
-        activeCanvasService,
         objectEventsHandler,
         workspaceUtil
       );
@@ -423,6 +431,59 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.sendBackwards).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.bringToFront).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.sendToBack).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('hideAnnotationsByTakeoffIdsOnCanvas', () => {
+    it('should hide all objects including decorations', () => {
+      // This is intended to cover the scenario of MEPLE-4035.
+      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
+        takeoffId: 'takeoffToHide',
+      });
+      spyOn(objects[0], 'set');
+      spyOn(objects[1], 'set');
+      spyOn(objects[2], 'set');
+
+      const decoration = AnnotationsHelper.generateAnnotationObjects_circles(1);
+      objects[1].decorations = [decoration];
+
+      const canvasObjects = [objects[0], decoration, objects[1], objects[2]];
+      spyOn(ActiveCanvas.canvas, 'getObjects').and.returnValue(canvasObjects);
+      (objects[1].showDecorations as jasmine.Spy).and.callFake(() => {
+        canvasObjects.splice(canvasObjects.indexOf(decoration), 1);
+      });
+
+      canvasManager.hideAnnotationsByTakeoffIdsOnCanvas(['takeoffToHide', 'extra-group']);
+
+      expect(objects[0].set).toHaveBeenCalledWith({ visible: false, hidden: true });
+      expect(objects[1].set).toHaveBeenCalledWith({ visible: false, hidden: true });
+      expect(objects[2].set).toHaveBeenCalledWith({ visible: false, hidden: true });
+    });
+
+    it('should call requestRenderAll if any changed', () => {
+      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
+        takeoffId: 'takeoffToHide',
+        hidden: false,
+        visible: true,
+      });
+      spyOn(ActiveCanvas.canvas, 'getObjects').and.callFake(() => [...objects]);
+
+      canvasManager.hideAnnotationsByTakeoffIdsOnCanvas(['takeoffToHide']);
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('should NOT call requestRenderAll if nothing changed', () => {
+      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
+        takeoffId: 'takeoffToHide',
+        hidden: true,
+        visible: false,
+      });
+      spyOn(ActiveCanvas.canvas, 'getObjects').and.returnValue(objects);
+
+      canvasManager.hideAnnotationsByTakeoffIdsOnCanvas(['takeoffToHide']);
+
+      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
     });
   });
 

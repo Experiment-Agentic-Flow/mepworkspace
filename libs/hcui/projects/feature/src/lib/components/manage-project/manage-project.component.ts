@@ -72,7 +72,8 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       const config: SaveProjectConfig = {
         project: this.getProject(null),
         usersToAdd: this.getUsersToAdd(false),
-        usersToRemove: this.getUsersToRemove()
+        usersToRemove: this.getUsersToRemove(),
+        currentUserRole: this.projectData.currentUserRole
       }
       this.projectsFacade.editProject(config);
     }
@@ -99,7 +100,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
           ? this.projectForm.value.startDate
           : undefined,
       endDate: this.projectForm.value.endDate,
-      licenseId: licenseId,
+      licenseId: licenseId
     };
   }
 

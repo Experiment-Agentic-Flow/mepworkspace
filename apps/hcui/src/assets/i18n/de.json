@@ -969,7 +969,8 @@
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen",
-      "autoCount": "[Auto Count]"
+      "autoCount": "[Auto Count]",
+      "annotationFilters": "Anmerkungsfilter"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",
@@ -1010,6 +1011,9 @@
     "system": "System",
     "drawing": "Zeichnung",
     "workBreakdown": "Gliederung",
+    "workBreakdown2": "System",
+    "workBreakdown3": "Phase",
+    "workBreakdown4": "Bereich",
     "select": "Wählen",
     "removeSystemBreakdown": "Systemgruppe löschen?",
     "removeDrawingBreakdown": "Zeichnungsgruppe löschen?",
