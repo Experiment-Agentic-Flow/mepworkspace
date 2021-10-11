@@ -16,7 +16,8 @@ export class SharedSettingsEffects {
       switchMap(() => {
         return this.userSettingsService.getUserAppAndCustomerData().pipe(
           map((data: any) => {
-            return UserSettingsActions.LoadUserSettingsSuccess({ payload: data.value })
+            //Note: the reducer will initialize default values when we get null response
+            return UserSettingsActions.LoadUserSettingsSuccess({ payload: data?.value })
           }),
           catchError((error) => {
             return of(UserSettingsActions.LoadUserSettingsFailure(error));

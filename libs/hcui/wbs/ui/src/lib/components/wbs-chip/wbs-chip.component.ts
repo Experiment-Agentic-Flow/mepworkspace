@@ -1,4 +1,5 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'mep-wbs-chip',
@@ -6,10 +7,14 @@ import { Component, Input, OnInit } from '@angular/core';
   styleUrls: ['./wbs-chip.component.scss'],
 })
 export class WbsChipComponent implements OnInit {
-  @Input() treeName: string;
-  @Input() nodeName: string;
+  @Input() selectedItem: WbsNodeExtended;
+  @Output() chipRemoved = new EventEmitter<WbsNodeExtended>();
 
   constructor() {}
 
   ngOnInit(): void {}
+
+  onChipRemoval() {
+    this.chipRemoved.emit(this.selectedItem);
+  }
 }

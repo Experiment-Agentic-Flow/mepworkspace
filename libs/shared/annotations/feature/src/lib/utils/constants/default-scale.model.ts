@@ -1,21 +1,23 @@
-﻿export function getDefaultScale (noScaleText) {
-  return {  id: 'defaultscale',
-    identifier: {},
+﻿import { Scale } from '@hcworkspace/data-models/estimate-models';
+
+export function getDefaultScale(noScaleText): Scale {
+  return {
+    id: 'defaultscale',
     name: noScaleText,
     scaleType: 'NoScale',
     screenLength: 1,
-    order: 0,
     screenUoM: {
       id: 'defaultuom1',
       name: 'Inches',
       abbreviation: 'In',
-      isMetric: false
+      isMetric: false,
     },
     drawingLength: 10,
     drawingUoM: {
       id: 'defaultuom2',
       name: 'Feet',
       abbreviation: 'ft',
-      isMetric: false
-    }}
+      isMetric: false,
+    },
+  };
 }
