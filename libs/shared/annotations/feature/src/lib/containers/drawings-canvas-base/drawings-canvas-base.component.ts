@@ -6,6 +6,7 @@ import {
   CanvasCommand,
   COMMAND,
   KEY_BINDING_ACTION,
+  ScaleType
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup, Annotation, defaultKnownLength } from '@hcworkspace/shared/annotations/model';
@@ -497,6 +498,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private setCalculatedScaleProperties() {
     this.calculatedScale.name = this.generateScaleName(this.calculatedScale);
     this.calculatedScale.id = Guid.create().toString();
+    this.calculatedScale.scaleType = ScaleType.Calibrated;
     this.calculatedScale.drawingId = this.activeDrawing.id;
   }
 
