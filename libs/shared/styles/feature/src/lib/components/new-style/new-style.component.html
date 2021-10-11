@@ -16,7 +16,7 @@
           <div class="form-group col-md-6 point-styles">
             <label class="theme-input-label theme-input-required-asterisk">{{t('pointStyle')}}</label>
             <ng-select [items]="pointStyles" class="label-font" [addTag]="true" [selectOnTab]="true" formControlName="pointStyle"
-              [clearable]="false" placeholder="{{t('selectPointStyle')}}" [searchable]="false">
+              [clearable]="false" placeholder="{{t('selectPointStyle')}}" [searchable]="false" bindValue="name" bindLabel="label">
             </ng-select>
             <label class="theme-input-error-message"
               *ngIf="this.submitted && this.formControls.pointStyle.errors?.required">
@@ -26,7 +26,7 @@
           <div class="form-group col-md-6">
             <label class="theme-input-label theme-input-required-asterisk">{{t('linePattern')}}</label>
             <ng-select [items]="linePatterns" class="label-font" [addTag]="true" [selectOnTab]="true" formControlName="linePattern"
-              [clearable]="false" placeholder="{{t('selectLinePattern')}}" [searchable]="false">
+              [clearable]="false" placeholder="{{t('selectLinePattern')}}" [searchable]="false" bindValue="name" bindLabel="label">
             </ng-select>
             <label class="theme-input-error-message"
               *ngIf="this.submitted && this.formControls.linePattern.errors?.required">
@@ -84,7 +84,7 @@
             </label>
           </div>
         </div>
-        
+
         <div class="row">
           <div class="form-group col-md-11">
             <label class="theme-input-label">{{t('transparency')}}</label>
@@ -93,6 +93,28 @@
           </div>
           <div class="col-md-1 transparency-value label-font">
             <span>{{transparencyValue}}%</span>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="form-group col-md-6">
+            <label class="theme-input-label">{{t('fillColor')}}</label>
+            <input type="text" class="theme-input" formControlName="fillColor">
+          </div>
+          <div class="form-group col-md-6">
+            <label class="theme-input-label">{{t('highlighterColor')}}</label>
+            <input type="text" class="theme-input" formControlName="highlighterColor">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="form-group col-md-6">
+            <label class="theme-input-label">{{t('lineColor')}}</label>
+            <input type="text" class="theme-input" formControlName="lineColor">
+          </div>
+          <div class="form-group col-md-6">
+            <label class="theme-input-label">{{t('pointColor')}}</label>
+            <input type="text" class="theme-input" formControlName="pointColor">
           </div>
         </div>
       </div>

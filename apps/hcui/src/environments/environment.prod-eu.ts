@@ -51,6 +51,7 @@ export const environment: IEnvironment = {
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
   annotationsURI: 'https://euservices.trimbleplatform.com/annotations',
+  annotationsStylesURI: 'https://euservices.trimbleplatform.com/annotationsstyles',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
