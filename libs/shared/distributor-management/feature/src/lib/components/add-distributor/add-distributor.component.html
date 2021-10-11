@@ -55,12 +55,13 @@
         </div>
     </form>
 
-    <div id="searchResults">
-        <div id="searchPlaceholder">
-            <mep-begin-your-search
-                [title]="t('beginYourSearchTextTitle')"
-                [message]="t('beginYourSearchTextMessage')"
-            ></mep-begin-your-search>
-        </div>
+    <div id="searchResults" class="distributors-grid-container mep-grid mep-grid-list">
+        <mep-grid #distributorsGrid id="distributorsGrid" [gridOptions]="gridOptions"></mep-grid>
+        <mep-begin-your-search
+            id="searchPlaceholder"
+            *ngIf="!hasDistributors"
+            [title]="t('beginYourSearchTextTitle')"
+            [message]="t('beginYourSearchTextMessage')"
+        ></mep-begin-your-search>
     </div>
 </div>
