@@ -17,7 +17,7 @@ export interface ProjectsPartialState {
 }
 
 export const initialState: ProjectsState = {
-  projects: undefined,
+  projects: [],
   projectStatus: ProjectStatus.Undefined,
   selectedProjectId: undefined,
   connectLicenseId: "",
