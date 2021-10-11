@@ -137,7 +137,8 @@ export class EstimateTakeoffEffects {
         const estimateLineItem = action.estimateLineItem;
         //set any wbs tags on estimate line item
         if (action.wbsNodes != null && action.wbsNodes.length > 0) {
-          this.buildWbsMetadataForItems(estimateLineItem, action.wbsNodes);
+          this.buildWbsMetadataForLineItem(estimateLineItem, action.wbsNodes);
+          this.buildWbsMetadataForAssemblyItem(estimateLineItem, action.wbsNodes);
         }
 
         return EstimateTakeoffActions.createLineItem({ item: action.estimateLineItem });
@@ -145,27 +146,33 @@ export class EstimateTakeoffEffects {
     )
   );
 
-  //Set the wbs information and wbs metadata to the estimate line item and the assemblies items
-  private buildWbsMetadataForItems(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
+  //Set the wbs information and wbs metadata to the estimate line item
+  private buildWbsMetadataForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
     estimateLineItem.wbsMetadata = {};
     nodes.forEach((node) => {
       this.buildWbsMetadata(estimateLineItem, node);
-      if (estimateLineItem.isAssembly) {
-        estimateLineItem.children?.forEach((item) => {
-          item.wbsMetadata = {}
-          this.buildWbsMetadata(item, node);
-        });
-      }
     });
   }
 
   private buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNodeExtended) {
-    const wbsProperty = node.treeName === 'Work Breakdown' ? 'workBreakdown1' : node.treeName.charAt(0).toLowerCase() + node.treeName.slice(1);
+    const wbsProperty =
+      node.treeName === 'Work Breakdown'
+        ? 'workBreakdown1'
+        : node.treeName.charAt(0).toLowerCase() + node.treeName.slice(1);
     estimateLineItem[wbsProperty] = node.nodeName;
     estimateLineItem.wbsMetadata[wbsProperty] = {
       nodeId: node.id,
       forestId: node.forestId,
       treeId: node.treeId,
     };
+  }
+
+  //Set the wbs information and wbs metadata to the assemblies items
+  private buildWbsMetadataForAssemblyItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
+    if (estimateLineItem.isAssembly) {
+      estimateLineItem.children?.forEach((item) => {
+        this.buildWbsMetadataForLineItem(item, nodes);
+      });
+    }
   }
 }
