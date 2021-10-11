@@ -1,7 +1,34 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { LayerSectionComponent } from './components/layer-section/layer-section.component';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 
 @NgModule({
-  imports: [CommonModule],
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    FormsModule,
+    ReactiveFormsModule,
+    NgSelectModule
+  ],
+  declarations: [LayerSectionComponent],
+  exports: [LayerSectionComponent],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: scopeName,
+        loader: scopeLoader,
+      },
+      multi: true,
+    },
+  ],
 })
-export class SharedLayersFeatureModule {}
+export class SharedLayersFeatureModule {
+  static overrideTranslations(translation: any) {
+    overrideTranslations(translation);
+  }
+}
