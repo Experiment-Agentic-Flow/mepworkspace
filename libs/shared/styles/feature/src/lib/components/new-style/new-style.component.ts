@@ -65,10 +65,10 @@ export class NewStyleComponent implements OnInit {
       pointText: [''],
       highlighterWidth: [20, [Validators.required, Validators.min(1), Validators.max(50)]],
       transparency: [0, [Validators.required, Validators.min(0), Validators.max(80)]],
-      pointColor: ['', Validators.required],
-      fillColor: ['', Validators.required],
-      lineColor: ['', Validators.required],
-      highlighterColor: ['', Validators.required]
+      lineColor: ['#002D5B', Validators.required],
+      highlighterColor: ['#FFD200'],
+      pointColor: ['#002D5B'],
+      fillColor: ['#009AD9']
     });
   }
 
