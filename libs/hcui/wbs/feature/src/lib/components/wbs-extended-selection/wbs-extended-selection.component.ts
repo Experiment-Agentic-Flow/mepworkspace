@@ -162,7 +162,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
       selectedWbsNode.isSelected = true;
       this.selectedNodesExtended.push(selectedWbsNode);
 
-      this.selectedNodesExtended = this.selectedNodesExtended.sort((a, b) => a.treeName.localeCompare(b.treeName));
+      this.selectedNodesExtended = this.selectedNodesExtended.sort((a, b) => this.translocoService.translate('workBreakdownStructure.treeNames.' + a.treeName).localeCompare(this.translocoService.translate('workBreakdownStructure.treeNames.' + b.treeName)));
       this.selectedNodesKeys = this.getSelectedNodeKeys();
       this.isDropDownOpened = false;
     }
