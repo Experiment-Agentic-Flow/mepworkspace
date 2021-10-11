@@ -34,8 +34,8 @@ export class ContentService implements IContentService {
   private readonly httpClient: HttpClient;
 
   constructor(httpClient: HttpClient, @Inject('topazV3ApiUrl') topazV3ApiUrl: string) {
-    this.viewServiceBaseUrl = `${topazV3ApiUrl}views/`;
-    this.filesServiceBaseUrl = `${topazV3ApiUrl}files/`;
+    this.viewServiceBaseUrl = `${topazV3ApiUrl}views/v3/`;
+    this.filesServiceBaseUrl = `${topazV3ApiUrl}files/v3/`;
     this.httpClient = httpClient;
   }
 

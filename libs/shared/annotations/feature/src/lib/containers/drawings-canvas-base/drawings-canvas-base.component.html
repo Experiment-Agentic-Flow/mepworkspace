@@ -128,17 +128,17 @@
             [closeOnOutsideClick]="true"
             [showCloseButton]="false"
             [(visible)]="isDeleteTakeoffDialogVisible"
-            (onHidden)="onDeleteTakeoffDialogHidden()"
+            (onHidden)="hideDeleteTakeoffDialog()"
     >
       <div *dxTemplate="let data of 'content'">
         <div id="deleteDialogMessage" class="dialog-message">
           {{ d('deleteMessage') }}
         </div>
         <div id="deleteDialogButtons" class="dialog-buttons">
-          <button id="button-cancel" class="t-button secondary-color" (click)="onDeleteTakeoffDialogHidden($event)">
+          <button id="button-cancel" class="t-button secondary-color" (click)="hideDeleteTakeoffDialog()">
             {{ 'cancel' | transloco }}
           </button>
-          <button id="buttonDeleteAnnotations" class="t-button danger-button" (click)="deleteAnnotations()">
+          <button id="buttonDeleteAnnotations" class="t-button danger-button" (click)="deleteTakeoff()">
             {{ d('deleteButton') }}
           </button>
         </div>
@@ -147,12 +147,34 @@
   </div>
   <mep-create-workspace-popup></mep-create-workspace-popup>
 
+  
+ 
+  <mep-slider-panel *transloco="let t; read: 'takeoff.footer'"
+    id="filterAnnotationsPanel"
+    direction="left"
+    [canTrapFocus]="true"
+    [isFooterHidden]="false"
+    [isHeaderHidden]="false"
+    [isOpen]="isFilterPanelOpen"
+    [panelHeight]="'calc(100% + 45px)'"
+    [panelTopPosition]="'0px'"
+    [panelWidth]="225"
+    [showCloseBtn]="false"    
+  >
+  <ng-template #headerTitleTemplate>
+    <h2 class="title" id="headerTitle">  {{ t('annotationFilters') }}</h2>
+  </ng-template>
+  </mep-slider-panel>
+
   <mep-drawing-view-toolbar
+    id="sidePanelToolbar"
+    [ngClass]="{ 'filter-panel-open': isFilterPanelOpen }"
     [activeDrawing]="activeDrawing"   
     [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
     [disabled]="isNoDrawing"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
-    (toolSelected)="onToolSelected($event)"    
+    (toolSelected)="onToolSelected($event)"   
+    (filterSelected)="onFilterSelected($event)"
   ></mep-drawing-view-toolbar>
 
   <mep-canvas
@@ -165,7 +187,6 @@
     [activeAnnotations]="activeAnnotations"
     (notificationEvent)="onNotifyUser($event)"
     [rotationChange]="currentRotation"
-    [notifyOnDelete]="true"
     (dataChangedEvent)="onDataChanged($event)"
     (inputRequiredEvent)="onCanvasInputRequiredEvent($event)"
     [isCanvasRefreshEnabled]="canvasRefreshEnabled"

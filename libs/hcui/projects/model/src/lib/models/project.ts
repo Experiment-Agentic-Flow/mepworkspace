@@ -18,6 +18,7 @@ export class SaveProjectConfig {
   project: ProjectModel;
   usersToAdd: ProjectUser[];
   usersToRemove?: ProjectUser[];
+  currentUserRole?: string;
 }
 
 export interface ProjectResponse {

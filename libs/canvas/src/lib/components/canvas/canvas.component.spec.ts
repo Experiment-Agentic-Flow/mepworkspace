@@ -372,13 +372,6 @@ describe('CanvasComponent', () => {
       })
     });
 
-    it(' should set notifyOnDelete Option to the input value notifyOnDelete', ()=>{
-      component.notifyOnDelete = true;
-      component.ngOnInit();
-
-      expect(component.options.notifyOnDelete).toBe(true);
-    });
-
     it('should call processAnnotationsChange() if activeAnnotations is truthy', ()=>{
       const fixture1 = TestBed.createComponent(CanvasComponent);
       const component1 = fixture1.componentInstance;
