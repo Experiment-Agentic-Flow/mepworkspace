@@ -759,13 +759,11 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.streamActiveScale();
 
-      expect(setScaleSpy).toHaveBeenCalledWith({
+      const scale : Scale = {
         id: 'defaultscale',
-        identifier: {},
         name: 'en.graphicalTakeoff.drawingScale.noScaleSet',
         scaleType: 'NoScale',
         screenLength: 1,
-        order: 0,
         screenUoM: {
           id: 'defaultuom1',
           name: 'Inches',
@@ -779,7 +777,8 @@ describe('DrawingsCanvasBaseComponent', () => {
           abbreviation: 'ft',
           isMetric: false,
         },
-      });
+      }
+      expect(setScaleSpy).toHaveBeenCalledWith(scale);
     });
 
     it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {

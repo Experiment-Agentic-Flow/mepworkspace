@@ -10,6 +10,7 @@ import { ActiveCanvasService } from './+state/active.canvas.service';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
 import Constants from './config/constants';
+import Calculate from './core/calculate';
 import CallbackHandler from './core/callback-handler';
 import Connection, { ObjectConnection } from './core/connection';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
@@ -780,6 +781,63 @@ describe('CanvasManager', () => {
 
       canvasManager.connectObject(annotation, connections);
       expect(Connection.connect).toHaveBeenCalledWith(annotation, connections);
+    });
+  });
+
+  describe('loadDrawing', () => {
+    [null, undefined].forEach(function (value) {
+      it(`should set scale for scale = ${value}`, function () {
+        const drawing = {
+          id: 'Test',
+          userId: 'Test',
+          name: 'Test',
+          originalFileName: 'Test',
+          imagePath: 'Test',
+          thumbnailPath: 'Test',
+          estimateId: 'Test',
+          scaleId: 'Test',
+          rotation: 5,
+          drawingStatus: 'Test',
+          pageNumber: 5,
+          order: 5,
+          isConverting: false,
+          createdDate: 'Test',
+          scale: value,
+          isDigitalDrawing: false,
+          isNoDrawing: false,
+          hasAnnotations: false,
+        };
+
+        spyOn(canvasManager, 'setBackgroundImage');
+        spyOn(canvasManager, 'setActiveRevisionId');
+        spyOn(canvasManager, 'setActiveRevisionName');
+        spyOn(canvasManager, 'setDrawingScale');
+
+        canvasManager.loadDrawing(drawing);
+
+        expect(canvasManager.setBackgroundImage).toHaveBeenCalledWith(drawing.imagePath, drawing.rotation);
+        expect(canvasManager.setActiveRevisionId).toHaveBeenCalledWith(drawing.id);
+        expect(canvasManager.setActiveRevisionName).toHaveBeenCalledWith(drawing.name);
+        expect(canvasManager.setDrawingScale).toHaveBeenCalledWith(value);
+      });
+    });
+  });
+
+  describe('setDrawingScale', () => {
+    [null, undefined].forEach(function (value) {
+      it(`should set scale for scale = ${value}`, function () {
+        canvasManager.setDrawingScale(value);
+
+        expect(Config.DRAWINGSCALE).toEqual(Config.getDefaultScale());
+      });
+
+      it(`should calculate ScaleMultiplier for scale = ${value}`, function () {
+        spyOn(Calculate, 'getScaleMultiplier');
+
+        canvasManager.setDrawingScale(value);
+
+        expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith(Config.getDefaultScale());
+      });
     });
   });
 });

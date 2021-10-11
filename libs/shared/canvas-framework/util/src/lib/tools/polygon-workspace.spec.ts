@@ -1,3 +1,4 @@
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { Callbacks } from 'jquery';
 import { MockService } from 'ng-mocks';
@@ -225,7 +226,7 @@ describe('PolygonWorkspaceTool', () => {
     });
 
     it('should display length decoration without detailScaleMultiplier when drawing scale is not "NoScale"', () => {
-      Config.DRAWINGSCALE.scaleType = 'Scale';
+      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
 
       polygonWorkspaceTool.onMouseUp(event);
       polygonWorkspaceTool.onMouseMove(event);
@@ -242,7 +243,7 @@ describe('PolygonWorkspaceTool', () => {
     });
 
     it('should display length decoration with detailScaleMultiplier when drawing scale is not "NoScale"', () => {
-      Config.DRAWINGSCALE.scaleType = 'Scale';
+      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
 
       const mockDetailScale = {
         workspaceId: 'workspaceId',
