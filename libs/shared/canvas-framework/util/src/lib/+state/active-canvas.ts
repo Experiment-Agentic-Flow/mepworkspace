@@ -54,8 +54,6 @@ export default class ActiveCanvas {
 
   static stickyNoteText: string;
 
-  static notifyOnDelete = false;
-
   // TODO convert these to use the decorations class
   // TEMPORARY until ts refactor is complete.
   static line1Text = new fabric.Text('', {

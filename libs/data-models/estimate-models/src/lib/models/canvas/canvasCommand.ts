@@ -71,6 +71,7 @@ export enum COMMAND {
   changeMode = 'changeMode',
   changeTool = 'changeTool',
   changeToolProperties = 'changeToolProperties',
+  hideAnnotationsByTakeoffIdsOnCanvas = 'hideAnnotationsByTakeoffIdsOnCanvas',
   toggleMode = 'toggleMode',
   toggleAnnotations = 'toggleAnnotations',
   toggleShadows = 'toggleShadows',
@@ -88,7 +89,6 @@ export enum COMMAND {
   setDrawingScale = 'setDrawingScale',
   setElevation = 'setElevation',
   deleteAnnotationById = 'deleteAnnotationById',
-  deleteByTakeoffId = 'deleteByTakeoffId',
   convertSVGStringToObject = 'convertSVGStringToObject',
   drawPaths = 'drawPaths',
   calibrateScaleMode = 'calibrateScaleMode',
@@ -143,6 +143,7 @@ export enum CANVAS_CALLBACK {
   /** Expected data: {svg: string} */
   svgExportedCallback = 'svgExportedCallback',
   deleteAnnotationCallBack ='deleteAnnotationCallBack',
+  deletePreventedCallBack = 'deletePreventedCallBack',
   createWorkspaceCallback = 'createWorkspaceCallback',
   calibrateWorkspaceCallback = 'calibrateWorkspaceCallback',
   copyAnnotationsCallback = 'copyAnnotationsCallback',
