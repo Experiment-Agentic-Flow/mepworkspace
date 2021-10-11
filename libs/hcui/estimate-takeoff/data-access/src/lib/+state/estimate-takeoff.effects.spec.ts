@@ -624,6 +624,13 @@ describe('EstimateTakeoffEffects', () => {
 
     it('should set wbs information for assemblies items on the estimate line item and dispatch createLineItem action', () => {
       const estimateLineItem = <any>{ id: '1234', isAssembly: true, children: [{ id: '11' }] };
+      const workBreakdown3 = <any>{
+        id: '13',
+        nodeName: 'node13_test',
+        treeId: 'tr13',
+        treeName: 'WorkBreakdown3',
+        forestId: 'forest_test',
+      };
       const workBreakdown4 = <any>{
         id: '14',
         nodeName: 'node14_test',
@@ -631,7 +638,7 @@ describe('EstimateTakeoffEffects', () => {
         treeName: 'WorkBreakdown4',
         forestId: 'forest_test',
       };
-      const wbsNodes = [workBreakdown4];
+      const wbsNodes = [workBreakdown3, workBreakdown4];
       actions$.next(EstimateTakeoffActions.buildLineItem({ estimateLineItem: estimateLineItem, wbsNodes: wbsNodes }));
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
@@ -645,8 +652,14 @@ describe('EstimateTakeoffEffects', () => {
         children: [
           {
             id: estimateLineItem.children[0].id,
+            workBreakdown3: workBreakdown3.nodeName,
             workBreakdown4: workBreakdown4.nodeName,
             wbsMetadata: {
+              workBreakdown3: {
+                nodeId: workBreakdown3.id,
+                forestId: workBreakdown3.forestId,
+                treeId: workBreakdown3.treeId,
+              },
               workBreakdown4: {
                 nodeId: workBreakdown4.id,
                 forestId: workBreakdown4.forestId,
@@ -655,8 +668,14 @@ describe('EstimateTakeoffEffects', () => {
             },
           },
         ],
+        workBreakdown3: workBreakdown3.nodeName,
         workBreakdown4: workBreakdown4.nodeName,
         wbsMetadata: {
+          workBreakdown3: {
+            nodeId: workBreakdown3.id,
+            forestId: workBreakdown3.forestId,
+            treeId: workBreakdown3.treeId,
+          },
           workBreakdown4: {
             nodeId: workBreakdown4.id,
             forestId: workBreakdown4.forestId,
