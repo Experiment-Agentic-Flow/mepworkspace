@@ -32,7 +32,7 @@ export const reducer = createReducer(
   })),
   on(ProjectsActions.createProjectSuccess, (state, action) => ({
     ...state,
-    projects: [...state.projects, action.payload],
+    projects: [...state.projects ?? [], action.payload],
     projectStatus: ProjectStatus.CreateProjectSuccess,
     selectedProjectId: action.payload.id
   })),

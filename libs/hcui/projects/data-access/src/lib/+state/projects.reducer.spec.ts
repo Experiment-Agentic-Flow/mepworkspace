@@ -41,6 +41,21 @@ describe('Projects Reducer', () => {
       expect(newState.projectStatus).toEqual(ProjectStatus.CreateProjectPending)
     });
 
+    it('CreateProjectSuccess - Should add the project to an empty list if projects in state is undefined, set the selectedProjectId and set ProjectStatus to CreateProjectSuccess', () => {
+      initialState.projects = undefined;
+      initialState.projectStatus = ProjectStatus.Undefined;
+      initialState.selectedProjectId = undefined;
+
+      // Act
+      const action = ProjectsActions.createProjectSuccess(<any>{name: "project2", id: "project2"});
+      const newState = projectsReducer(initialState, action);
+
+      // Assert
+      expect(newState.projects).toEqual([{name: "project2", id: "project2"}]);
+      expect(newState.projectStatus).toEqual(ProjectStatus.CreateProjectSuccess);
+      expect(newState.selectedProjectId).toEqual("project2");
+    });
+
     it('CreateProjectSuccess - Should add the project to the existing list of projects, set the selectedProjectId and set ProjectStatus to CreateProjectSuccess', () => {
       initialState.projects = <any>[{name: "project1", id: "project1"}];
       initialState.projectStatus = ProjectStatus.Undefined;
