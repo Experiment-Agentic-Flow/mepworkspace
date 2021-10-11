@@ -61,6 +61,7 @@ export class ClipboardRulesService {
           AnnotationsConstants.GROUP_TYPE.stickyNote,
           AnnotationsConstants.GROUP_TYPE.highlighter,
           AnnotationsConstants.GROUP_TYPE.dimensionLine,
+          AnnotationsConstants.GROUP_TYPE.highlighterLine
         ].includes(obj.groupType)
     );
 
