@@ -66,6 +66,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   pendingWorkspaceCalibration: SaveWorkspaceCallbackData = null;
   currentScale = null;
   scaleMultiplier = null;
+  isFilterPanelOpen = false;
 
   userSettings$: Observable<any> = of(
     /* this.stateService.myUserSettings$; */
@@ -361,6 +362,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onToolSelected(command: CanvasCommand) {
     this.setActiveCommand(command);
+  }
+
+  onFilterSelected(event){
+    this.isFilterPanelOpen = event;
   }
 
   onRotationChangedEvent = (event) => (this.currentRotation = this.activeDrawing.rotation);
