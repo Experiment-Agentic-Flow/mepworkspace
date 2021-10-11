@@ -104,7 +104,7 @@ describe('ScalesService', () => {
 
     const newScalesMock$ = of(newScalesMock);
 
-    
+
     beforeEach(() => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.allScales$ = oldScalesMock$;
@@ -156,24 +156,23 @@ describe('ScalesService', () => {
       expect(emits[0]).toEqual(newScalesMock);
     });
 
-    it('should return the new scales + the orphaned old scale when the new scales feature flag is enabled', async(done) => {
+    it('should return the new scales + the orphaned old scale when the new scales feature flag is enabled', () => {
       const stateService = TestBed.inject(StateService);
       stateService.enableNewScales$ = of(true);
       const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.allScales$ = oldScalesMock$;
       drawingFacade.allCalibratedDrawingScales$ = of(<any>[]);
       drawingFacade.selectedDrawing$ = of(<any>{ scaleId: 'old-scaleId', scale: null });
-      
+
       const subject = TestBed.inject(ScalesService);
       const emits = [];
       subject.allNewScales$ = newScalesMock$;
       subject.allNewScales$.subscribe(e => emits.push(e));
       subject.scales$.subscribe(e => emits.push(e));
       expect(emits[0].length).toEqual(1);
-      done()
     });
 
-    it('should return the new scales + calibrated scales when the new scales feature flag is enabled and scaleId on the drawing is not set.', async(done) => {
+    it('should return the new scales + calibrated scales when the new scales feature flag is enabled and scaleId on the drawing is not set.', () => {
       const stateService = TestBed.inject(StateService);
       stateService.enableNewScales$ = of(true);
       const drawingFacade = TestBed.inject(DrawingsFacade);
@@ -187,7 +186,6 @@ describe('ScalesService', () => {
       subject.allNewScales$.subscribe(e => emits.push(e));
       subject.scales$.subscribe(e => emits.push(e));
       expect(emits[0].length).toEqual(1);
-      done()
     });
   })
 
