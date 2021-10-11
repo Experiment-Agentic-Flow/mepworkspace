@@ -237,7 +237,7 @@ export default class Decoration {
   /**
    * @returns the location to bind the decoration based on object type and decoration.position
    */
-  getDecorationBindingPoint(object: any, decoration: any) {
+  getDecorationBindingPoint(object, decoration: { offset: number; position: string }) {
     var point: { x: number; y: number };
     switch (object.type) {
       case 'line':
