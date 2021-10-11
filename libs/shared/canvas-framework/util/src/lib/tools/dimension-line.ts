@@ -28,7 +28,7 @@ export default class DimensionLineTool extends AnnotationTool {
   private startVertex = null;
   private readonly objectsToSave = [];
 
-  constructor(private workspaceUtil: WorkspaceUtil) {
+  constructor(private decoration: Decoration, private workspaceUtil: WorkspaceUtil) {
     super();
   }
 
@@ -52,7 +52,7 @@ export default class DimensionLineTool extends AnnotationTool {
 
     this.line = ObjectFactory.buildLine(this.options, [pointer.x, pointer.y, pointer.x, pointer.y]);
     const lengthText = Decoration.drawLengthText('');
-    Decoration.attach(this.line, lengthText, true);
+    this.decoration.attach(this.line, lengthText, true);
 
     this.options.lineEnding = 'doubleLine';
     this.options.ordinal = 0;

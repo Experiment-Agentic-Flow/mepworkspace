@@ -26,16 +26,21 @@ import ConnectedLineTool from './connected-line';
 describe('ConnectedLineTool', () => {
   let connectedLineTool: ConnectedLineTool;
   let cursorEventsProcessor: CursorEventsProcessor;
+  let decoration: Decoration;
   let workspaceUtil: WorkspaceUtil;
   let spyResults: any;
 
   beforeEach(() => {
     cursorEventsProcessor = MockService(CursorEventsProcessor);
     spyOnAllFunctions(cursorEventsProcessor);
+
+    decoration = MockService(Decoration);
+    spyOnAllFunctions(decoration);
+
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
-    connectedLineTool = new ConnectedLineTool(cursorEventsProcessor,workspaceUtil);
+    connectedLineTool = new ConnectedLineTool(cursorEventsProcessor, decoration, workspaceUtil);
 
     spyResults = {
       ActiveCanvas: {
@@ -110,7 +115,6 @@ describe('ConnectedLineTool', () => {
     spyOn(DataSerializer, 'saveObjects');
     spyOn(DataSerializer, 'serializeAllObjects').and.callFake(() => [{ id: 'serialized_object_Id' }]);
 
-    spyOn(Decoration, 'attach').and.callThrough();
     spyOn(Decoration, 'drawLengthText').and.callFake((text: string, options: any) =>
       Object.assign({ specialType: 'lengthDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
     );
@@ -127,15 +131,10 @@ describe('ConnectedLineTool', () => {
         options
       )
     );
-    spyOn(Decoration, 'drawCrossPoint').and.callFake((x: number, y: number, radius: number, style: any) =>
-      Object.assign(
-        { set: jasmine.createSpy('decoration.set') },
-        {
-          line1: { specialType: 'crossPoint', x, y, radius, strokeDashArray: style },
-          line2: { specialType: 'crossPoint', x, y, radius, strokeDashArray: style },
-        }
-      )
-    );
+    spyOn(Decoration, 'drawCrossPoint').and.callFake((x: number, y: number, radius: number, style: any) => ({
+      line1: { specialType: 'crossPoint', x: x + 1, y: y + 1, radius, strokeDashArray: style } as any,
+      line2: { specialType: 'crossPoint', x: x - 1, y: y - 1, radius, strokeDashArray: style } as any,
+    }));
 
     spyOn(DisconnectUtils, 'isDisconnectActive').and.callFake(() => spyResults.DisconnectUtils.isDisconnectActive);
 
@@ -436,7 +435,7 @@ describe('ConnectedLineTool', () => {
         expect(Decoration.drawLengthText).toHaveBeenCalledWith('', {
           groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
         });
-        expect(Decoration.attach).toHaveBeenCalled();
+        expect(decoration.attach).toHaveBeenCalled();
         expect(UncountUtils.isUncountActive).toHaveBeenCalled();
         expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(circleOptions, 100, 200);
         expect(Utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
@@ -550,16 +549,16 @@ describe('ConnectedLineTool', () => {
         expect(addedCircle.adder).toEqual(45);
         expect(addedCircle.counted).toEqual(false);
 
-        const decorationAttachArgs = (Decoration.attach as jasmine.Spy).calls.mostRecent().args;
+        const decorationAttachArgs = (decoration.attach as jasmine.Spy).calls.mostRecent().args;
 
         expect(decorationAttachArgs[0]).toEqual(addedCircle);
-        expect(decorationAttachArgs[1]).toEqual(
+        expect(decoration.attach).toHaveBeenCalledWith(
+          addedCircle,
           jasmine.objectContaining({
-            isVisible: false,
-            persist: true,
             specialType: 'adderDecoration',
             text: '45' + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-          })
+          }),
+          true
         );
         expect(decorationAttachArgs[2]).toEqual(true);
 
@@ -632,11 +631,9 @@ describe('ConnectedLineTool', () => {
 
         expect(addedCircle.elevation).toEqual(45);
         expect(addedCircle.showDecorations).toHaveBeenCalled();
-        expect(Decoration.attach).toHaveBeenCalledWith(
+        expect(decoration.attach).toHaveBeenCalledWith(
           addedCircle,
           jasmine.objectContaining({
-            isVisible: false,
-            persist: true,
             specialType: 'elevationDecoration',
             text: '+45' + Config.DRAWINGSCALE.drawingUoM.abbreviation,
           }),
@@ -677,47 +674,47 @@ describe('ConnectedLineTool', () => {
           .map((call) => call.args[0]);
 
         expect(addedAnnotations[0].elevation).toEqual(55);
-        expect(addedAnnotations[0].decorations[0]).toEqual(
+        expect(decoration.attach).toHaveBeenCalledWith(
+          addedAnnotations[0],
           jasmine.objectContaining({
-            isVisible: false,
-            persist: true,
             specialType: 'elevationDecoration',
             text: '+55' + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-          })
+          }),
+          true
         );
         expect(addedAnnotations[1].elevation).toEqual(55);
         expect(addedAnnotations[2].elevation).toEqual(0);
         expect(addedAnnotations[3].elevation).toEqual(0);
         expect(addedAnnotations[4].elevation).toEqual(85);
-        expect(addedAnnotations[4].decorations[0]).toEqual(
+        expect(decoration.attach).toHaveBeenCalledWith(
+          addedAnnotations[4],
           jasmine.objectContaining({
-            isVisible: false,
-            persist: true,
             radius: 7,
             specialType: 'crossPoint',
             strokeDashArray: [0, 0],
-            x: 5,
-            y: 5,
-          })
+            x: 6,
+            y: 6,
+          }),
+          true
         );
-        expect(addedAnnotations[4].decorations[1]).toEqual(
+        expect(decoration.attach).toHaveBeenCalledWith(
+          addedAnnotations[4],
           jasmine.objectContaining({
-            isVisible: false,
-            persist: true,
             radius: 7,
             specialType: 'crossPoint',
             strokeDashArray: [0, 0],
-            x: 5,
-            y: 5,
-          })
+            x: 4,
+            y: 4,
+          }),
+          true
         );
-        expect(addedAnnotations[4].decorations[2]).toEqual(
+        expect(decoration.attach).toHaveBeenCalledWith(
+          addedAnnotations[4],
           jasmine.objectContaining({
-            isVisible: false,
-            persist: true,
             specialType: 'elevationDecoration',
             text: '+85' + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-          })
+          }),
+          true
         );
         expect(addedAnnotations[5].elevation).toEqual(85);
 

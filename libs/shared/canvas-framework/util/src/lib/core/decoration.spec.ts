@@ -1,10 +1,27 @@
 import Config from '../config/config';
 import Decoration from './decoration';
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { TestBed } from '@angular/core/testing';
+import { MockService } from 'ng-mocks';
 
 describe('Decoration', () => {
+  let annotationObjectInfo: AnnotationObjectInfo;
+  let decoration: Decoration;
+
   beforeEach(() => {
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+
     spyOn(ObjectUtils, 'remove');
+
+    decoration = TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: AnnotationObjectInfo,
+          useValue: annotationObjectInfo,
+        },
+      ],
+    }).inject(Decoration);
   });
 
   describe('attach()', () => {
@@ -25,8 +42,8 @@ describe('Decoration', () => {
       objWithDecorations = {
         canvas: { add: jasmine.createSpy('obj canvas add') },
       };
-      Decoration.attach(objWithDecorations, decorations[0]);
-      Decoration.attach(objWithDecorations, decorations[1]);
+      decoration.attach(objWithDecorations, decorations[0]);
+      decoration.attach(objWithDecorations, decorations[1]);
     });
 
     describe('showDecorations(true)', function () {

@@ -3,6 +3,7 @@ import { MockService } from 'ng-mocks';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
+import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
@@ -11,6 +12,7 @@ import DimensionLineTool from './dimension-line';
 
 describe('DimensionLineTool', () => {
   let subject: DimensionLineTool;
+  let decoration: Decoration;
   let workspaceUtil: WorkspaceUtil;
   let canvas: Canvas;
   let spyResults;
@@ -53,6 +55,8 @@ describe('DimensionLineTool', () => {
     } as any;
 
     workspaceUtil = MockService(WorkspaceUtil);
+    decoration = MockService(Decoration);
+    spyOnAllFunctions(decoration);
 
     spyOnAllFunctions(CallbackHandler);
 
@@ -68,7 +72,7 @@ describe('DimensionLineTool', () => {
     spyOn(Utilities, 'resetActiveTool');
     spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
 
-    subject = new DimensionLineTool(workspaceUtil);
+    subject = new DimensionLineTool(decoration, workspaceUtil);
     subject.initialize(canvas);
   });
 

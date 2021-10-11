@@ -61,8 +61,10 @@ export class CanvasManager {
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private cursorEventsHandler: CursorEventsHandler,
     private cursorEventsProcessor: CursorEventsProcessor,
+    private decoration: Decoration,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private objectEventsHandler: ObjectEventsHandler,
+    private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil
   ) {
     // TODO: extensions only need to be initialized once; investigate if we can leverage angular di and use FabricExtensionsService as a singleton
@@ -76,6 +78,8 @@ export class CanvasManager {
   }
 
   bindObjectDecorations(objectsToBind: Array<any> = null) {
+    const _this = this;
+
     var objects = objectsToBind || (ActiveCanvas.canvas.getObjects() as any);
     objects = _.sortBy(objects, ['groupId', 'ordinal']);
     for (var obj in objects) {
@@ -142,14 +146,14 @@ export class CanvasManager {
           var indicatorStyle =
             objects[obj].elevation > 0 ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
           crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
-          Decoration.attach(bindInfo.bindObj, crossPoint.line1, true);
-          Decoration.attach(bindInfo.bindObj, crossPoint.line2, true);
+          _this.decoration.attach(bindInfo.bindObj, crossPoint.line1, true);
+          _this.decoration.attach(bindInfo.bindObj, crossPoint.line2, true);
           var elevationText = Decoration.drawElevationText(
             objects[obj].elevation,
             Config.DRAWINGSCALE.drawingUoM.abbreviation,
             null
           );
-          Decoration.attach(bindInfo.bindObj, elevationText, true);
+          _this.decoration.attach(bindInfo.bindObj, elevationText, true);
         }
 
         if (bindInfo.bindObj.decorations) {
@@ -162,14 +166,14 @@ export class CanvasManager {
     function bindDecoration(object: any) {
       if (object.type === 'circle' && object.adder && object.adder > 0) {
         var adderText = Decoration.drawAdderText(object.adder + Config.DRAWINGSCALE.drawingUoM.abbreviation, null);
-        Decoration.attach(object, adderText, true);
+        _this.decoration.attach(object, adderText, true);
         object.updateDecorations(false);
         object.showDecorations(true);
       }
 
       if (object.type === 'line' && object.groupType === 'dimensionLine') {
         var lengthText = Decoration.drawLengthText(object.length + Config.DRAWINGSCALE.drawingUoM.abbreviation, null);
-        Decoration.attach(object, lengthText, true);
+        _this.decoration.attach(object, lengthText, true);
         object.updateDecorations(false);
         object.showDecorations(true);
       }
@@ -180,7 +184,7 @@ export class CanvasManager {
         var linkText = Decoration.drawLink(character, {
           position: position,
         });
-        Decoration.attach(object, linkText, true);
+        _this.decoration.attach(object, linkText, true);
         object.updateDecorations(false);
         object.showDecorations(false);
       }
@@ -311,11 +315,11 @@ export class CanvasManager {
 
     const toolsHandler = new AnnotationToolsHandler();
     toolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
-      new DimensionLineTool(this.workspaceUtil),
+      new DimensionLineTool(this.decoration, this.workspaceUtil),
       new HighlighterLineTool(),
       new RectangleWorkspaceTool(),
       new PointGroupTool(),
-      new ConnectedLineTool(this.cursorEventsProcessor, this.workspaceUtil),
+      new ConnectedLineTool(this.cursorEventsProcessor, this.decoration, this.workspaceUtil),
       new PolygonWorkspaceTool(this.workspaceUtil),
       new HighlighterTool(),
     ]);
@@ -1357,7 +1361,7 @@ export class CanvasManager {
 
   selectObjectsByGroupId(groupId: string, isExternal: boolean) {
     ActiveCanvas.canvas.discardActiveObject();
-    var group = Utilities.selectObjectsByGroup(groupId);
+    const group = this.utilities.selectObjectsByGroup(groupId);
 
     ActiveCanvas.canvas.requestRenderAll();
     CallbackHandler.invoke({
@@ -1369,7 +1373,7 @@ export class CanvasManager {
 
   selectObjectsByTakeoffId(takeoffId: string, isExternal: boolean) {
     ActiveCanvas.canvas.discardActiveObject();
-    var group = Utilities.selectObjectsByTakeoff(takeoffId);
+    const group = this.utilities.selectObjectsByTakeoff(takeoffId);
 
     ActiveCanvas.canvas.requestRenderAll();
     CallbackHandler.invoke({
@@ -1383,7 +1387,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.discardActiveObject();
     var allTakeoff: any[] = [];
     for (var i = 0; i < takeoffIds.length; i++) {
-      var group = Utilities.selectObjectsByTakeoff(takeoffIds[i]);
+      const group = this.utilities.selectObjectsByTakeoff(takeoffIds[i]);
 
       allTakeoff = allTakeoff.concat(group);
     }

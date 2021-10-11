@@ -48,7 +48,11 @@ export default class ConnectedLineTool extends AnnotationTool {
   private readonly objectsToSave: any[] = [];
   private runStarted = false;
 
-  constructor(private cursorEventsProcessor: CursorEventsProcessor, private workspaceUtil: WorkspaceUtil) {
+  constructor(
+    private cursorEventsProcessor: CursorEventsProcessor,
+    private decoration: Decoration,
+    private workspaceUtil: WorkspaceUtil
+  ) {
     super();
   }
 
@@ -109,7 +113,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     }
 
     const lengthText = Decoration.drawLengthText('', { groupType: this.options.groupType });
-    Decoration.attach(this.lineInProgress, lengthText, false);
+    this.decoration.attach(this.lineInProgress, lengthText, false);
 
     //line is drawn first but counts second in the run so change the ordinal back one for the next circle.
     this.options.ordinal = this.options.ordinal - 1;
@@ -143,7 +147,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         };
 
         const linkText = Decoration.drawLink('3', { position: 'left' });
-        Decoration.attach(circle, linkText, true);
+        this.decoration.attach(circle, linkText, true);
       }
     } else if (PolarUtils.isPolarActive() && !DisconnectUtils.isDisconnectActive()) {
       const connections: ObjectConnection[] = [
@@ -182,7 +186,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       circle.adder = ActiveCanvas.adderValue;
       circle.counted = false;
       const adderText = Decoration.drawAdderText(circle.adder + Config.DRAWINGSCALE.drawingUoM.abbreviation, null);
-      Decoration.attach(circle, adderText, true);
+      this.decoration.attach(circle, adderText, true);
       circle.showDecorations(true);
     }
 
@@ -572,7 +576,7 @@ export default class ConnectedLineTool extends AnnotationTool {
 
         this.lineInProgress = ObjectFactory.buildLine(this.options, startPoints);
         const lengthText = Decoration.drawLengthText('', { groupType: this.options.groupType });
-        Decoration.attach(this.lineInProgress, lengthText, false);
+        this.decoration.attach(this.lineInProgress, lengthText, false);
         this.lines.push(this.lineInProgress);
         this.canvas.add(this.lineInProgress);
 
@@ -655,8 +659,8 @@ export default class ConnectedLineTool extends AnnotationTool {
       if (elevationPoint.ordinal > 1) {
         const indicatorStyle = increseElevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
         const crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
-        Decoration.attach(elevationPoint, crossPoint.line1, true);
-        Decoration.attach(elevationPoint, crossPoint.line2, true);
+        this.decoration.attach(elevationPoint, crossPoint.line1, true);
+        this.decoration.attach(elevationPoint, crossPoint.line2, true);
       }
 
       const elevationText = Decoration.drawElevationText(
@@ -664,7 +668,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         Config.DRAWINGSCALE.drawingUoM.abbreviation,
         null
       );
-      Decoration.attach(elevationPoint, elevationText, true);
+      this.decoration.attach(elevationPoint, elevationText, true);
 
       elevationPoint.showDecorations(false);
 
