@@ -1,6 +1,12 @@
 import { Component, EventEmitter, Input, OnInit, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { Catalog, DiscriminatorIndustry, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import {
+  Catalog,
+  DiscriminatorIndustry,
+  EstimateLineItem,
+  WbsNode,
+  WbsNodeExtended,
+} from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ItemQuantityComponent, PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
@@ -61,6 +67,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   isLineItemDescriptionUniqueError$: Observable<any>;
   isFeatureProWbsEnabled$: Observable<boolean>;
   private unsubscribe = new Subject();
+  isFeatureProWbsEnabled: boolean;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -94,6 +101,15 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
         this.activeDrawing = selectedDrawing;
         this.selectedEstimateId = estimateId;
       });
+
+    this.stateService.isFeatureProWbsEnabled$.pipe(takeUntil(this.unsubscribe)).subscribe((isFeatureProWbsEnabled) => {
+      this.isFeatureProWbsEnabled = isFeatureProWbsEnabled;
+      if (isFeatureProWbsEnabled) {
+        this.itemForm.addControl('workBreakdowns', new FormGroup({}));
+      } else {
+        this.itemForm.addControl('workBreakdown', new FormControl(null));
+      }
+    });
   }
 
   ngAfterViewInit() {
@@ -140,15 +156,25 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
     this.isSubmitted = true;
     this.showBusy = true;
 
-    const selectedNode: WbsNode = this.itemForm.value?.workBreakdown ?? {
-      id: null,
-      treeId: null,
-      nodeName: null,
-      forestId: null,
-    };
-
     const customLineItem = this.generateLineItem();
-    this.estimateTakeoffFacade.saveLineItem(customLineItem, selectedNode);
+
+    if (this.isFeatureProWbsEnabled) {
+      let wbsNodes: WbsNodeExtended[] = [];
+      if (this.itemForm.value.workBreakdowns != null) {
+        wbsNodes = Object.values(this.itemForm.value.workBreakdowns);
+      }
+
+      this.estimateTakeoffFacade.buildLineItem(customLineItem, wbsNodes);
+    } else {
+      const selectedNode = this.itemForm.value?.workBreakdown ?? {
+        id: null,
+        treeId: null,
+        nodeName: null,
+        forestId: null,
+      };
+      this.estimateTakeoffFacade.saveLineItem(customLineItem, selectedNode);
+    }
+
     this.startTakeoffCommitSuccessStream();
     this.startTakeoffCommitFailureStream();
   }
@@ -214,8 +240,17 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   }
 
   private generateLineItem(): EstimateLineItem {
-    const { sizeOne, sizeTwo, sizeThree, catalogNumber, description, itemType, manufacturer, material, measureType } =
-      this.itemForm.value;
+    const {
+      sizeOne,
+      sizeTwo,
+      sizeThree,
+      catalogNumber,
+      description,
+      itemType,
+      manufacturer,
+      material,
+      measureType,
+    } = this.itemForm.value;
 
     const sizesDisplayValue = this.formatSizes(sizeOne, sizeTwo, sizeThree);
 
