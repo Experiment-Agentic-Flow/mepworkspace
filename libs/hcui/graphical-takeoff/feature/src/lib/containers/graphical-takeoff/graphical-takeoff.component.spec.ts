@@ -590,29 +590,21 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('deleteTakeoff', () => {
-      it('should set isDeleteTakeoffDialogVisible to false, takeoffIdToDelete to null and to call deleteTakeOff on the graphicalTakeoffFacade if estimateLIneItem is not null', () => {
+      it('should call deleteTakeOff if estimateLIneItem is not null', () => {
         const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-        component.isDeleteTakeoffDialogVisible = true;
-        component.takeoffIdToDelete = '123456';
         spyOn(graphicalTakeoffFacade, 'deleteTakeoff');
 
         component.deleteTakeoff('123456', null);
 
-        expect(component.isDeleteTakeoffDialogVisible).toBe(false);
-        expect(component.takeoffIdToDelete).toBe(null);
         expect(graphicalTakeoffFacade.deleteTakeoff).toHaveBeenCalledWith('123456', null);
       });
 
-      it('should not set isDeleteTakeoffDialogVisible to false, takeoffIdToDelete to null and not call deleteTakeOff on the stateservice if estimateLIneItem is null', () => {
+      it('should not call deleteTakeOff if estimateLIneItem is null', () => {
         const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-        component.isDeleteTakeoffDialogVisible = true;
-        component.takeoffIdToDelete = '123456';
         spyOn(graphicalTakeoffFacade, 'deleteTakeoff');
 
         component.deleteTakeoff(null, null);
 
-        expect(component.isDeleteTakeoffDialogVisible).toBe(true);
-        expect(component.takeoffIdToDelete).toBe('123456');
         expect(graphicalTakeoffFacade.deleteTakeoff).not.toHaveBeenCalled();
       });
     });
