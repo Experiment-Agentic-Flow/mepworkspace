@@ -11,4 +11,10 @@
 
 .manage-wbs-grid-container {
     height: 100%;
+
+    ::ng-deep {
+      .mep-toolbar-compact .dx-toolbar-after {
+        top: 0;
+      }
   }
+}

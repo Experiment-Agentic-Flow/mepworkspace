@@ -582,4 +582,10 @@ describe('WbsExtendedSelectionComponent', () => {
     expect(categoryColumn.groupIndex).toEqual(-1);
     expect(categoryColumn.allowGrouping).toEqual(false);
   });
+
+  it('ngOnDestroy should set isAlive to false ', () => {
+    component.ngOnDestroy();
+
+    expect(component.isAlive).toEqual(false);
+  });
 });
