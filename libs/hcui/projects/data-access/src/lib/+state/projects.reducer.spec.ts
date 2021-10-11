@@ -3,17 +3,30 @@ import * as ProjectsActions from './projects.actions';
 import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 
 describe('Projects Reducer', () => {
-  it('should set projects with projects result on loadProjectsSuccess', () => {
-    const projectsResponse = [{
-      name: 'Project 1'
-    }];
-    const action = ProjectsActions.loadProjectsSuccess({
-      projects: projectsResponse,
+  describe('loadProjectsSuccess', () => {
+    it('should set projects with projects result', () => {
+      const projectsResponse = [{
+        name: 'Project 1'
+      }];
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: projectsResponse,
+      });
+
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState.projects).toEqual(projectsResponse);
     });
 
-    const newState = projectsReducer(initialState, action);
+    it('should set projects to an empty array if projects returned is undefined', () => {
+      const projectsResponse = undefined;
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: projectsResponse,
+      });
 
-    expect(newState.projects).toEqual(projectsResponse);
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState.projects).toEqual([]);
+    });
   });
 
   describe('CreateProject', () => {

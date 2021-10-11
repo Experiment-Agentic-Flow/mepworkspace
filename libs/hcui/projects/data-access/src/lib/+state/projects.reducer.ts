@@ -28,7 +28,7 @@ export const reducer = createReducer(
   initialState,
   on(ProjectsActions.loadProjectsSuccess, (state, action) => ({
     ...state,
-    projects: action.projects
+    projects: action.projects ?? []
   })),
   on(ProjectsActions.createProjectSuccess, (state, action) => ({
     ...state,
