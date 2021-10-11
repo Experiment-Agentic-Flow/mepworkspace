@@ -92,7 +92,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
       this.wbsNodes$ = this.stateService.customerWbsNodes$;
       this.selectedWbsNode$ = this.stateService.lastUsedNode$;
     });
-    this.itemForm.addControl('workBreakdown', new FormControl(null));
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.selectedDrawing$])
       .pipe(take(1))
