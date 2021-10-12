@@ -1,0 +1,45 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+#chipContainer {
+  display: flex;
+  height: 100%;
+  width: fit-content;
+  background-color: transparent;
+}
+
+.colored-chip {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding-left: 8.5px;
+  padding-right: 8px;
+  padding-top: 1px;
+  margin-top: auto;
+  margin-bottom: auto;
+  border-radius: 12px;
+  border-style: solid;
+  border-width: thin;
+
+  & i.ticons-cancel {
+    font-size: 14px;
+    &:before {
+      vertical-align: middle;
+      padding-left: 8px;
+    }
+    &:hover {
+      color: $col_gray_1;
+      cursor: pointer;
+    }
+  }
+
+  #clearChipBtn {
+    margin-right: -6px;
+    margin-top: -4px;
+    vertical-align: middle;
+  }
+
+  #chipText {
+    font-size: 12px;
+    font-weight: 600;
+  }
+}
