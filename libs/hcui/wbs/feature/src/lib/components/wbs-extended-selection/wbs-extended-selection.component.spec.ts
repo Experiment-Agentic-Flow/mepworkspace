@@ -9,6 +9,9 @@ import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection
 import { WbsExtendedSelectionComponent } from './wbs-extended-selection.component';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WbsNode, WorkBreakdownTree, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { WbsSelectedTagsViewComponent } from '@hcworkspace/hcui/wbs/ui';
+import { MockComponent } from 'ng-mocks';
+import { FormBuilder } from '@angular/forms';
 
 describe('WbsExtendedSelectionComponent', () => {
   let component: WbsExtendedSelectionComponent;
@@ -30,6 +33,7 @@ describe('WbsExtendedSelectionComponent', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), DxDropDownBoxModule],
+        declarations: [MockComponent(WbsSelectedTagsViewComponent)],
         providers: [
           WbsSelectionGridColumnDefinition,
           {
@@ -232,6 +236,10 @@ describe('WbsExtendedSelectionComponent', () => {
 
       fixture.detectChanges();
 
+      component.form = new FormBuilder().group({
+        workBreakdowns: new FormBuilder().group({}),
+      });
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       mepGrid.gridOptions.onRowClick = (event) => component.onRowClick(event);
 
@@ -306,6 +314,9 @@ describe('WbsExtendedSelectionComponent', () => {
         },
       ];
       component.selectedNodesExtended = selectedNodesExtended;
+      component.form = new FormBuilder().group({
+        workBreakdowns: new FormBuilder().group({}),
+      });
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       mepGrid.gridOptions.onRowClick = (event) => component.onRowClick(event);
@@ -431,6 +442,10 @@ describe('WbsExtendedSelectionComponent', () => {
       ];
       component.selectedNodesExtended = selectedNodesExtended;
 
+      component.form = new FormBuilder().group({
+        workBreakdowns: new FormBuilder().group({}),
+      });
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       mepGrid.gridOptions.onRowClick = (event) => component.onRowClick(event);
 
@@ -444,6 +459,187 @@ describe('WbsExtendedSelectionComponent', () => {
       expect(component.selectedNodesExtended).toEqual([expectedSelectedNodeTree1, expectedSelectedNodeTree2]);
       expect(component.selectedNodesKeys).toEqual([expectedSelectedNodeTree1.id, expectedSelectedNodeTree2.id]);
       expect(component.isDropDownOpened).toEqual(false);
+    });
+
+    it('should add wbs control name with tree name and value with the selected node on formGroup when the wbs control is not defined and isSimpleMode is false', () => {
+      const treeId1 = '123';
+      const treeId2 = '1234';
+      const colorTree1 = 'blue';
+      const nameTree1 = 'WorkBreakdown2';
+      const wbsTrees: WorkBreakdownTree[] = [
+        { id: treeId1, name: nameTree1, color: colorTree1 },
+        { id: treeId2, name: 'Tree2', color: 'red' },
+      ];
+      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+
+      const forestId = 'forest1';
+      const wbsNodes: WbsNode[] = [
+        {
+          id: '1',
+          nodeName: 'node1',
+          treeId: treeId1,
+          forestId: forestId,
+        },
+        {
+          id: '2',
+          nodeName: 'node2',
+          treeId: treeId2,
+          forestId: forestId,
+        },
+      ];
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of(wbsNodes));
+
+      const selectedWbsNode: WbsNodeExtended = {
+        id: wbsNodes[0].id,
+        nodeName: wbsNodes[0].nodeName,
+        treeId: treeId1,
+        forestId: forestId,
+        treeName: nameTree1,
+        color: colorTree1,
+        isSelected: false,
+      };
+      const event = <any>{ data: { ...selectedWbsNode }, rowType: 'data' };
+
+      fixture.detectChanges();
+
+      component.isSimpleMode = false;
+      component.form = new FormBuilder().group({
+        workBreakdowns: new FormBuilder().group({}),
+      });
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onRowClick = (event) => component.onRowClick(event);
+
+      const expectedSelectedNodeTree1 = { ...selectedWbsNode };
+      expectedSelectedNodeTree1.isSelected = true;
+
+      mepGrid.gridOptions.onRowClick(event);
+
+      const expectedControls = {
+        WorkBreakdown2: expectedSelectedNodeTree1,
+      };
+
+      expect(component.form.controls['workBreakdowns'].value).toEqual(expectedControls);
+    });
+
+    it('should set wbs control value with the selected node on formGroup when the wbs control is defined and isSimpleMode is false', () => {
+      const treeId1 = '123';
+      const treeId2 = '1234';
+      const colorTree1 = 'blue';
+      const nameTree1 = 'WorkBreakdown3';
+      const wbsTrees: WorkBreakdownTree[] = [
+        { id: treeId1, name: nameTree1, color: colorTree1 },
+        { id: treeId2, name: 'Tree2', color: 'red' },
+      ];
+      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+
+      const forestId = 'forest1';
+      const wbsNodes: WbsNode[] = [
+        {
+          id: '1',
+          nodeName: 'node1',
+          treeId: treeId1,
+          forestId: forestId,
+        },
+        {
+          id: '2',
+          nodeName: 'node2',
+          treeId: treeId2,
+          forestId: forestId,
+        },
+      ];
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of(wbsNodes));
+
+      const selectedWbsNode: WbsNodeExtended = {
+        id: wbsNodes[0].id,
+        nodeName: wbsNodes[0].nodeName,
+        treeId: treeId1,
+        forestId: forestId,
+        treeName: nameTree1,
+        color: colorTree1,
+        isSelected: false,
+      };
+      const event = <any>{ data: { ...selectedWbsNode }, rowType: 'data' };
+
+      fixture.detectChanges();
+
+      component.isSimpleMode = false;
+      component.form = new FormBuilder().group({
+        workBreakdowns: new FormBuilder().group({
+          WorkBreakdown3: <any>{},
+        }),
+      });
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onRowClick = (event) => component.onRowClick(event);
+
+      const expectedSelectedNodeTree1 = { ...selectedWbsNode };
+      expectedSelectedNodeTree1.isSelected = true;
+
+      mepGrid.gridOptions.onRowClick(event);
+
+      const expectedControls = {
+        WorkBreakdown3: expectedSelectedNodeTree1,
+      };
+
+      expect(component.form.controls['workBreakdowns'].value).toEqual(expectedControls);
+    });
+
+    it('should not set wbs control when isSimpleMode is true', () => {
+      const treeId1 = '123';
+      const treeId2 = '1234';
+      const colorTree1 = 'blue';
+      const nameTree1 = 'WorkBreakdown3';
+      const wbsTrees: WorkBreakdownTree[] = [
+        { id: treeId1, name: nameTree1, color: colorTree1 },
+        { id: treeId2, name: 'Tree2', color: 'red' },
+      ];
+      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+
+      const forestId = 'forest1';
+      const wbsNodes: WbsNode[] = [
+        {
+          id: '1',
+          nodeName: 'node1',
+          treeId: treeId1,
+          forestId: forestId,
+        },
+        {
+          id: '2',
+          nodeName: 'node2',
+          treeId: treeId2,
+          forestId: forestId,
+        },
+      ];
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of(wbsNodes));
+
+      const selectedWbsNode: WbsNodeExtended = {
+        id: wbsNodes[0].id,
+        nodeName: wbsNodes[0].nodeName,
+        treeId: treeId1,
+        forestId: forestId,
+        treeName: nameTree1,
+        color: colorTree1,
+        isSelected: false,
+      };
+      const event = <any>{ data: { ...selectedWbsNode }, rowType: 'data' };
+
+      fixture.detectChanges();
+
+      component.isSimpleMode = true;
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onRowClick = (event) => component.onRowClick(event);
+
+      mepGrid.gridOptions.onRowClick(event);
+
+      expect(component.form).toEqual(null);
     });
   });
 
@@ -581,5 +777,221 @@ describe('WbsExtendedSelectionComponent', () => {
 
     expect(categoryColumn.groupIndex).toEqual(-1);
     expect(categoryColumn.allowGrouping).toEqual(false);
+  });
+
+  describe('WbsSelectedTagsViewComponent', () => {
+    it('should not be loaded if simpleMode is true', () => {
+      component.isSimpleMode = true;
+      fixture.detectChanges();
+
+      const selectedTagsViewDebugElement = fixture.debugElement.query(By.directive(WbsSelectedTagsViewComponent));
+      expect(selectedTagsViewDebugElement).toBeNull();
+    });
+
+    it('should not be loaded if selectedNodesExtended list is empty', () => {
+      component.selectedNodesExtended = [];
+      fixture.detectChanges();
+
+      const selectedTagsViewDebugElement = fixture.debugElement.query(By.directive(WbsSelectedTagsViewComponent));
+      expect(selectedTagsViewDebugElement).toBeNull();
+    });
+
+    it('should be loaded if simpleMode is false and selectedNodesExtended list is populated', () => {
+      const selectedNodes = [
+        <WbsNodeExtended>{
+          id: '123',
+          nodeName: 'node1',
+          isSelected: true,
+        },
+      ];
+      component.selectedNodesExtended = selectedNodes;
+      fixture.detectChanges();
+
+      const selectedTagsViewDebugElement = fixture.debugElement.query(By.directive(WbsSelectedTagsViewComponent));
+      expect(selectedTagsViewDebugElement).toBeDefined();
+
+      const selectedTagsComponent = selectedTagsViewDebugElement.injector.get(WbsSelectedTagsViewComponent);
+      expect(selectedTagsComponent.items).toEqual(selectedNodes);
+    });
+
+    it('(itemRemoved) event should call onSelectedNodeRemoval(event$) and update the selectedNodesExtended list', () => {
+      const node1Id = '9999';
+      const selectedNodes: WbsNodeExtended[] = [
+        <WbsNodeExtended>{
+          id: node1Id,
+          nodeName: 'node1',
+          isSelected: true,
+        },
+        <WbsNodeExtended>{
+          id: '2',
+          nodeName: 'node2',
+          isSelected: true,
+        },
+      ];
+      component.selectedNodesExtended = selectedNodes;
+      component.form = new FormBuilder().group({
+        workBreakdowns: new FormBuilder().group({}),
+      });
+      fixture.detectChanges();
+      const itemsLength = selectedNodes.length;
+      expect(component.selectedNodesExtended.length).toEqual(itemsLength);
+
+      const removedNodeEvent = <WbsNodeExtended>{
+        isSelected: true,
+        id: node1Id,
+      };
+
+      const selectedTagsViewComponent = fixture.debugElement
+        .query(By.directive(WbsSelectedTagsViewComponent))
+        .injector.get(WbsSelectedTagsViewComponent);
+
+      selectedTagsViewComponent.itemRemoved.emit(removedNodeEvent);
+      fixture.detectChanges();
+
+      expect(component.selectedNodesExtended.length).toEqual(itemsLength - 1);
+      const selectedKeys = component.selectedNodesExtended.map((item) => item.id);
+      expect(component.dxDropdownBox.value).toEqual(selectedKeys);
+    });
+  });
+
+  describe('onSelectedNodeRemoval() event', () => {
+    it('should remove the selected node and update the dropdownBox value with the node keys', () => {
+      const node1Id = '9999';
+      const selectedNodes: WbsNodeExtended[] = [
+        <WbsNodeExtended>{
+          id: node1Id,
+          nodeName: 'node1',
+          isSelected: true,
+        },
+        <WbsNodeExtended>{
+          id: '2',
+          nodeName: 'node2',
+          isSelected: true,
+        },
+      ];
+      component.selectedNodesExtended = selectedNodes;
+      component.form = new FormBuilder().group({
+        workBreakdowns: new FormBuilder().group({}),
+      });
+      fixture.detectChanges();
+      const itemsLength = selectedNodes.length;
+      expect(component.selectedNodesExtended.length).toEqual(itemsLength);
+
+      const removedNode = <WbsNodeExtended>{
+        isSelected: true,
+        id: node1Id,
+      };
+
+      component.onSelectedNodeRemoval(removedNode);
+
+      expect(component.selectedNodesExtended.length).toEqual(itemsLength - 1);
+      const selectedKeys = component.selectedNodesExtended.map((item) => item.id);
+      expect(component.dxDropdownBox.value).toEqual(selectedKeys);
+    });
+
+    it('should not change the selectedNodesExtended list when the removedNode is not found in the selectedNodes list', () => {
+      const node1Id = '9999';
+      const selectedNodes: WbsNodeExtended[] = [
+        <WbsNodeExtended>{
+          id: node1Id,
+          nodeName: 'node1',
+          isSelected: true,
+        },
+        <WbsNodeExtended>{
+          id: '2',
+          nodeName: 'node2',
+          isSelected: true,
+        },
+      ];
+      component.selectedNodesExtended = selectedNodes;
+      component.form = new FormBuilder().group({
+        workBreakdowns: new FormBuilder().group({}),
+      });
+      fixture.detectChanges();
+      const itemsLength = selectedNodes.length;
+      expect(component.selectedNodesExtended.length).toEqual(itemsLength);
+
+      const removedNode = <WbsNodeExtended>{
+        isSelected: true,
+        id: 'differentNodeID',
+      };
+
+      component.onSelectedNodeRemoval(removedNode);
+
+      //selectedNodes list is the same, no node removed
+      expect(component.selectedNodesExtended.length).toEqual(itemsLength);
+    });
+
+    it('should remove the wbs form control for the corresponding node that was removed if the control is defined', () => {
+      const selectedNodes: WbsNodeExtended[] = [
+        <WbsNodeExtended>{
+          id: '9999',
+          nodeName: 'node1',
+          isSelected: true,
+          treeName: 'WorkBreakdown2',
+        },
+        <WbsNodeExtended>{
+          id: '2',
+          nodeName: 'node2',
+          isSelected: true,
+          treeName: 'WorkBreakdown3',
+        },
+      ];
+      fixture.detectChanges();
+
+      component.selectedNodesExtended = [...selectedNodes];
+      component.form = new FormBuilder().group({
+        workBreakdowns: new FormBuilder().group({
+          WorkBreakdown2: selectedNodes[0],
+          WorkBreakdown3: selectedNodes[1],
+        }),
+      });
+
+      const removedNode = selectedNodes[0];
+
+      component.onSelectedNodeRemoval(removedNode);
+
+      const expectedControls = {
+        WorkBreakdown3: selectedNodes[1],
+      };
+
+      expect(component.form.controls['workBreakdowns'].value).toEqual(expectedControls);
+    });
+
+    it('should not change the wbs form when a node is removed but the form control is not defined', () => {
+      const selectedNodes: WbsNodeExtended[] = [
+        <WbsNodeExtended>{
+          id: '9999',
+          nodeName: 'node1',
+          isSelected: true,
+          treeName: 'WorkBreakdown2',
+        },
+        <WbsNodeExtended>{
+          id: '2',
+          nodeName: 'node2',
+          isSelected: true,
+          treeName: 'WorkBreakdown3',
+        },
+      ];
+
+      fixture.detectChanges();
+
+      component.selectedNodesExtended = [...selectedNodes];
+      component.form = new FormBuilder().group({
+        workBreakdowns: new FormBuilder().group({
+          WorkBreakdown2: selectedNodes[0],
+        }),
+      });
+
+      const removedNode = selectedNodes[1];
+
+      component.onSelectedNodeRemoval(removedNode);
+
+      const expectedControls = {
+        WorkBreakdown2: selectedNodes[0],
+      };
+
+      expect(component.form.controls['workBreakdowns'].value).toEqual(expectedControls);
+    });
   });
 });

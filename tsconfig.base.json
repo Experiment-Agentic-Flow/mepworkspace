@@ -171,6 +171,14 @@
         "libs/shared/user-interface/mep-slider-panel/src/index.ts"
       ],
       "@hcworkspace/shared/distributor-management/model": ["libs/shared/distributor-management/model/src/index.ts"],
+      "@hcworkspace/shared/navigation/data-access": ["libs/shared/navigation/data-access/src/index.ts"],
+      "@hcworkspace/shared/navigation/feature": ["libs/shared/navigation/feature/src/index.ts"],
+      "@hcworkspace/shared/navigation/model": ["libs/shared/navigation/model/src/index.ts"],
+      "@hcworkspace/shared/application-settings/data-access": [
+        "libs/shared/application-settings/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/application-settings/feature": ["libs/shared/application-settings/feature/src/index.ts"],
+      "@hcworkspace/shared/application-settings/model": ["libs/shared/application-settings/model/src/index.ts"],
       "@hcworkspace/shared/autocount/feature": ["libs/shared/autocount/feature/src/index.ts"]
     }
   },

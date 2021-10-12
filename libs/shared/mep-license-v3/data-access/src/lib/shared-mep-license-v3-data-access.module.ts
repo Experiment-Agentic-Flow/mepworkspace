@@ -13,7 +13,7 @@ import { LicenseFacade } from './+state/license/license.facade';
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(fromCustomer.CUSTOMER_FEATURE_KEY, fromCustomer.reducer),
+    StoreModule.forFeature(fromCustomer.CUSTOMER_FEATURE_KEY, fromCustomer.customerReducer),
     EffectsModule.forFeature([CustomerEffects]),
     StoreModule.forFeature(fromLicense.LICENSE_FEATURE_KEY, fromLicense.reducer),
     EffectsModule.forFeature([LicenseEffects])

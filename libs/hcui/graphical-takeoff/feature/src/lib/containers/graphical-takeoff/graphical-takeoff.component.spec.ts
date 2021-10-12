@@ -196,7 +196,6 @@ describe('GraphicalTakeoffComponent', () => {
         selectedEstimateId$: of(),
         selectedLineItem$: of(),
         userId$: of(),
-        userName$: of(),
         lastUsedNode$: EMPTY,
         isSwissRegion$: of(false),
         featureNewApplicationNavigation$: of(false),
@@ -519,17 +518,15 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.selectedEstimateId).toEqual('Estimate123');
     });
 
-    it('should set the User Id and the User Name on ngOnInit', () => {
+    it('should set the User Id on ngOnInit', () => {
       const stateService = TestBed.inject(StateService);
       stateService.userId$ = of('booya');
-      stateService.userName$ = of('Dr Fantastic');
       component.selectedEstimateId = null;
 
       component.ngOnInit();
       fixture.detectChanges();
 
       expect(component.userId).toEqual('booya');
-      expect(component.userName).toEqual('Dr Fantastic');
     });
 
     it('currentLineItemQuantity$ from state service should set the quantity field on the estimate line item and the customItemQuantity', () => {
@@ -590,29 +587,21 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('deleteTakeoff', () => {
-      it('should set isDeleteTakeoffDialogVisible to false, takeoffIdToDelete to null and to call deleteTakeOff on the graphicalTakeoffFacade if estimateLIneItem is not null', () => {
+      it('should call deleteTakeOff if estimateLIneItem is not null', () => {
         const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-        component.isDeleteTakeoffDialogVisible = true;
-        component.takeoffIdToDelete = '123456';
         spyOn(graphicalTakeoffFacade, 'deleteTakeoff');
 
         component.deleteTakeoff('123456', null);
 
-        expect(component.isDeleteTakeoffDialogVisible).toBe(false);
-        expect(component.takeoffIdToDelete).toBe(null);
         expect(graphicalTakeoffFacade.deleteTakeoff).toHaveBeenCalledWith('123456', null);
       });
 
-      it('should not set isDeleteTakeoffDialogVisible to false, takeoffIdToDelete to null and not call deleteTakeOff on the stateservice if estimateLIneItem is null', () => {
+      it('should not call deleteTakeOff if estimateLIneItem is null', () => {
         const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-        component.isDeleteTakeoffDialogVisible = true;
-        component.takeoffIdToDelete = '123456';
         spyOn(graphicalTakeoffFacade, 'deleteTakeoff');
 
         component.deleteTakeoff(null, null);
 
-        expect(component.isDeleteTakeoffDialogVisible).toBe(true);
-        expect(component.takeoffIdToDelete).toBe('123456');
         expect(graphicalTakeoffFacade.deleteTakeoff).not.toHaveBeenCalled();
       });
     });
@@ -1451,7 +1440,6 @@ describe('GraphicalTakeoffComponent', () => {
       component.activeDrawing = { id: 'drawing-id' };
       component.newCustomItem = <any>{ id: 'custom-item-id' };
       component.userId = 'abc123';
-      component.userName = 'falcor';
 
       component.handleCustomItemChanged(mockCustomItem);
 
@@ -1468,10 +1456,6 @@ describe('GraphicalTakeoffComponent', () => {
         measureType: 'count',
         estimateLineItemId: 'custom-item-id',
         systemColor: '#084A91',
-        user: {
-          id: 'abc123',
-          name: 'falcor'
-        }
       });
     });
 
@@ -1531,7 +1515,6 @@ describe('GraphicalTakeoffComponent', () => {
       component.activeDrawing = { id: 'drawing-id' };
       component.newCustomItem = <any>{ id: 'custom-item-id' };
       component.userId = 'abc123';
-      component.userName = 'falcor';
 
       fixture.detectChanges();
 
@@ -1543,10 +1526,6 @@ describe('GraphicalTakeoffComponent', () => {
         measureType: 'count',
         estimateLineItemId: 'custom-item-id',
         systemColor: '#084A91',
-        user: {
-          id: 'abc123',
-          name: 'falcor'
-        }
       });
     });
 
@@ -2096,7 +2075,6 @@ describe('GraphicalTakeoffComponent', () => {
         stateService.selectedEstimateId$ = of('Estimate-id-1');
         stateService.selectedDrawing$ = drawingSubject.asObservable();
         stateService.userId$ = of('abc123');
-        stateService.userName$ = of('falcor');
         spyOn(stateService, 'createAnnotationGroup');
         spyOn(stateService, 'resetCurrentTakeoff');
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -2123,10 +2101,6 @@ describe('GraphicalTakeoffComponent', () => {
           measureType: ItemMeasureType.Count,
           estimateLineItemId: 'Estimate-line-item-id-1',
           systemColor: '#084A91',
-          user: {
-            id: 'abc123',
-            name: 'falcor'
-          }
         });
       });
 
@@ -2142,10 +2116,6 @@ describe('GraphicalTakeoffComponent', () => {
           measureType: ItemMeasureType.Length,
           estimateLineItemId: 'Estimate-line-item-id-1',
           systemColor: '#084A91',
-          user: {
-            id: 'abc123',
-            name: 'falcor'
-          }
         });
       });
 
@@ -2172,10 +2142,6 @@ describe('GraphicalTakeoffComponent', () => {
           measureType: ItemMeasureType.Length,
           estimateLineItemId: 'Estimate-line-item-id-1',
           systemColor: '#084A91',
-          user: {
-            id: 'abc123',
-            name: 'falcor'
-          }
         });
       }));
 

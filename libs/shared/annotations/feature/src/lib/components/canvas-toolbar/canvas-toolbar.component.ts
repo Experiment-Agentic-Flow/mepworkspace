@@ -28,7 +28,6 @@ export class CanvasToolbarComponent implements OnInit {
   @Input() isScaleSelectorDisabled = false;
   @Input() scaleDropDownPlaceholderText: string;
   @Input() calibrateDrawingButtonText: string;
-  @Input() canRotate;
   @Input() set selectedScale(scale: any) {
     this._selectedScaleId = scale?.id || '';
   }
@@ -37,16 +36,13 @@ export class CanvasToolbarComponent implements OnInit {
 
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
-  @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
 
-  navigationTools: CanvasCommand[];
   workspaceTools: CanvasCommand[];
   takeoffTools: CanvasCommand[];
   nonTakeoffTools: CanvasCommand[];
 
   constructor(toolsService: ToolsService) {
-    this.navigationTools = toolsService.getNavigationTools();
     this.workspaceTools = toolsService.getWorkspaceTools();
     this.takeoffTools = toolsService.getTakeoffTools();
     this.nonTakeoffTools = toolsService.getNonTakeoffTools();
@@ -54,10 +50,6 @@ export class CanvasToolbarComponent implements OnInit {
 
   onToolSelected($event) {
     this.toolSelected.emit($event);
-  }
-
-  onRotationChanged($event) {
-    this.rotationChangedEvent.emit($event);
   }
 
   onScaleChanged($event) {

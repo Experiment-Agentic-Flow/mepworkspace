@@ -12,12 +12,13 @@ import {
   AnnotationsService,
 } from '@hcworkspace/shared/annotations/data-access';
 
-import { concatMap, map, mapTo, retry, switchMap, take } from 'rxjs/operators';
+import { concatMap, map, mapTo, retry, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { catchError, filter, tap } from 'node_modules/rxjs/operators';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, concat, forkJoin, of, race, throwError } from 'rxjs';
 import { ToolsService } from '@hcworkspace/canvas';
+import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class GraphicalTakeoffEffects {
@@ -29,7 +30,8 @@ export class GraphicalTakeoffEffects {
     private estimateLineItemService: EstimateLineItemService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private toolsService: ToolsService
+    private toolsService: ToolsService,
+    private stateService: StateService
   ) {}
 
   saveAnnotations$ = createEffect(() =>
@@ -48,8 +50,13 @@ export class GraphicalTakeoffEffects {
 
         const saveAnnotation$ = this.annotationsFacade.currentAnnotation$.pipe(
           take(1),
-          switchMap((item) => {
+          withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+          switchMap(([item, userId, userName]) => {
             if (item?.annotations.length > 0) {
+              item.user = {
+                id: userId,
+                name: userName
+              }
               return this.annotationsService.saveAnnotationGroup(item).pipe(
                 tap((x) => {
                   this.annotationsFacade.persistAnnotation(item);
@@ -248,7 +255,7 @@ export class GraphicalTakeoffEffects {
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.deleteTakeoffSuccess),
       switchMap((action) => {
-        const command = this.toolsService.buildDeleteTakeoffCommand(action.estimateLineItemId);
+        const command = this.toolsService.buildHideTakeoffsOnCanvasCommand([action.estimateLineItemId]);
         this.annotationsFacade.setActiveCanvasCommand(command);
         // this.takeoffFacade.addCanvasCommand(command);
         return of(GraphicalTakeoffActions.deleteTakeoffCommandSent());

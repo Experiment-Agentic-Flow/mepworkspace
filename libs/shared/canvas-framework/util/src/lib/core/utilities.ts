@@ -3,7 +3,6 @@ import { Object as FabricObject } from 'fabric/fabric-impl';
 import _ from 'lodash';
 import Config from '../config/config';
 import ActiveTool from '../+state/active-tool';
-import Calculate from './calculate';
 import CallbackHandler from './callback-handler';
 import Connection, { ObjectConnection } from './connection';
 import Decoration from './decoration';
@@ -12,7 +11,6 @@ import Selector from './selector';
 import { AnnotationsConstants, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import Constants from '../config/constants';
 import ActiveRun from '../+state/active-run';
-import WorkspaceUtil from './utilities.workspace';
 
 export default class Utilities {
   /**
@@ -244,31 +242,6 @@ export default class Utilities {
       }
     }
     return group;
-  }
-
-  static getDetailScale(
-    object: any
-  ): {
-    detailScaleMultiplier?: number;
-    workspaceId: string;
-  } {
-    let detailScale = {
-      detailScaleMultiplier: null,
-      workspaceId: '',
-    };
-    let workspaces = ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.rectangleWorkspace) as any[];
-    workspaces = workspaces.concat(ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.polygonWorkspace));
-
-    workspaces.forEach((workspace) => {
-      if (WorkspaceUtil.areAnnotationsInWorkspace([object], workspace)) {
-        if (workspace.detailScale && workspace.detailScale.screenUoM) {
-          detailScale.detailScaleMultiplier = Calculate.getScaleMultiplier(workspace.detailScale);
-          detailScale.workspaceId = workspace.id;
-        }
-      }
-    });
-
-    return detailScale;
   }
 
   static resetActiveTool() {
@@ -639,97 +612,6 @@ export default class Utilities {
     } else {
       return false;
     }
-  }
-
-  static isDisconnectedGroupValid(object: any) {
-    var disconnectedGroups = [];
-    var disconnectedGroup = { lines: 0, circles: [] };
-    var connectedObjects = Selector.getObjectGroup(object.groupId);
-
-    for (var i = 0; i < connectedObjects.length; i++) {
-      if (connectedObjects[i].type === 'line' && connectedObjects[i].counted) {
-        disconnectedGroup.lines++;
-      } else if (connectedObjects[i].type === 'line' && !connectedObjects[i].counted) {
-        disconnectedGroups.push(disconnectedGroup);
-        disconnectedGroup = { lines: 0, circles: [] };
-      } else if (connectedObjects[i].type === 'circle') {
-        disconnectedGroup.circles.push(connectedObjects[i]);
-      }
-    }
-
-    disconnectedGroups.push(disconnectedGroup);
-
-    for (var j = 0; j < disconnectedGroups.length; j++) {
-      for (var k = 0; k < disconnectedGroups[j].circles.length; k++) {
-        if (disconnectedGroups[j].circles[k].id === object.id) {
-          if (disconnectedGroups[j].lines <= 1) {
-            return false;
-          }
-        }
-      }
-    }
-
-    return true;
-  }
-
-  static canObjectBeDeleted(object: any) {
-    if (object.multiDrawingLink) {
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.notifyActionPreventedCallBack,
-        type: 'notify',
-        data: { message: 'You cannot delete a linked point to a run on another drawing.' },
-      });
-      return false;
-    }
-
-    //if we're down to 2 points in a connected line, they can't delete any more points.
-    var connectedObjects = Selector.getObjectGroup(object.groupId);
-
-    if (!connectedObjects || connectedObjects[0] === undefined) {
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.notifyActionPreventedCallBack,
-        type: 'notify',
-        data: { message: 'An error occured while deleting a point. Please try again shortly.' },
-      });
-      return false;
-    }
-
-    //last object in a group can't be deleted
-    if (
-      object.takeoffId &&
-      connectedObjects.length <= 1 &&
-      (connectedObjects[0].groupType === 'pointGroup' || connectedObjects[0].groupType === 'searchResults')
-    ) {
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.notifyActionPreventedCallBack,
-        type: 'notify',
-        data: { message: 'You cannot delete the last point on a count linked to estimating.' },
-      });
-      return false;
-    }
-
-    if (object.connectionIds && object.connectionIds.length >= 3) {
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.notifyActionPreventedCallBack,
-        type: 'notify',
-        data: {
-          message:
-            'Object has multiple connected objects, deleting is restricted, please use shift+del to remove the entire object.',
-        },
-      });
-      return false;
-    }
-
-    if (connectedObjects.length <= 3 && connectedObjects[0].groupType === 'connectedLine') {
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.notifyActionPreventedCallBack,
-        type: 'notify',
-        data: { message: 'You cannot delete any more individual points, press Shift+DEL to delete the whole object.' },
-      });
-      return false;
-    }
-
-    return true;
   }
 
   //TODO refactor these to use decorations class moved to global for now
