@@ -3,6 +3,7 @@ import { FormBuilder } from '@angular/forms';
 import { LinePatternType, Style } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { of } from 'rxjs';
 import { NewStyleComponent } from './new-style.component';
 
 describe('NewStyleComponent', () => {
@@ -13,6 +14,7 @@ describe('NewStyleComponent', () => {
   const stylesFacadeStub = {
     createStyle: () => {},
     toggleCreateStyleDialog() {},
+    styles$: of()
   };
 
   beforeEach(async () => {

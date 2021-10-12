@@ -9,6 +9,7 @@ import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest } from 'rxjs';
 import { DxDropDownBoxComponent } from 'devextreme-angular';
+import { FormGroup, FormControl } from '@angular/forms';
 
 @Component({
   selector: 'mep-wbs-extended-selection',
@@ -20,6 +21,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
   @Input() items: WbsNode[]; //used to provide display a specific list of items
   @Input() isSimpleMode = false;
   @Input() selectedItem: WbsNode;
+  @Input() form: FormGroup = null;
 
   @Output() manageWbsOptionClicked = new EventEmitter();
   @Output() itemSelected = new EventEmitter();
@@ -165,6 +167,11 @@ export class WbsExtendedSelectionComponent implements OnInit {
       this.selectedNodesExtended = this.selectedNodesExtended.sort((a, b) => this.getTranslatedTreeName(a.treeName).localeCompare(this.getTranslatedTreeName(b.treeName)));
       this.selectedNodesKeys = this.getSelectedNodeKeys();
       this.isDropDownOpened = false;
+
+      //wbs form controls are set only in sliders, when isSimpleMode is false
+      if (!this.isSimpleMode) {
+        this.setWbsFormControls(selectedWbsNode);
+      }
     }
   };
 
@@ -184,12 +191,33 @@ export class WbsExtendedSelectionComponent implements OnInit {
       //update the selected values keys
       this.dxDropdownBox.value = this.getSelectedNodeKeys();
     }
+    this.removeWbsFormControls(removedNode)
   }
 
   getSelectedNodeKeys() {
     return this.selectedNodesExtended.map((element) => element.id);
   }
 
+  private removeWbsFormControls(selectedWbsNode: WbsNodeExtended) {
+    const formGroup: FormGroup = this.form.controls['workBreakdowns'] as FormGroup;
+    const isWbsControlDefined = formGroup.controls[selectedWbsNode.treeName] != null ? true : false;
+
+    if (isWbsControlDefined) {
+      formGroup.removeControl(selectedWbsNode.treeName);
+    }
+  }
+
+  private setWbsFormControls(selectedWbsNode: WbsNodeExtended) {
+    const formGroup: FormGroup = this.form.controls['workBreakdowns'] as FormGroup;
+    const isWbsControlDefined = formGroup.controls[selectedWbsNode.treeName] != null ? true : false;
+
+    if (isWbsControlDefined) {
+      formGroup.setControl(selectedWbsNode.treeName, new FormControl(selectedWbsNode));
+    } else {
+      formGroup.addControl(selectedWbsNode.treeName, new FormControl(selectedWbsNode));
+    }
+  }
+  
   private getTranslatedTreeName(treeName: string){
     return this.translocoService.translate('workBreakdownStructure.treeNames.' + treeName);
   }
