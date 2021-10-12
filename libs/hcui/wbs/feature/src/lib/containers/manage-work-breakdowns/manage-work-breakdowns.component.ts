@@ -224,7 +224,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   onSave() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     if (dxGridInstance.hasEditData()) {
-      dxGridInstance.saveEditData().then((result) => {
+      dxGridInstance.saveEditData().then(() => {
         this.sendBulkUpdates();
       });
     } else {
@@ -318,7 +318,8 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
         dxGridInstance.cancelEditData();
       }
     }
-  }
+  };
+
   private resetNodesList() {
     this.nodesToBeDeleted = [];
     this.nodesToBeAdded = [];
@@ -337,8 +338,10 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
       }
       this.wbsFacade.bulkUpdateNodes(this.nodesToBeUpdated, this.customerForestId, this.regionIndustryReferenceTreeId);
       this.resetNodesList();
+      this.wbsFacade.toggleManageWbsSlider(false);
     }
   }
+
   ngOnDestroy() {
     this.isAlive = false;
     this.wbsFacade.toggleManageWbsSlider(false);
