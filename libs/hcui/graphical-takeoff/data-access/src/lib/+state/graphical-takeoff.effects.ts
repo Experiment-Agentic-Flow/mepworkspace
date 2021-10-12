@@ -53,9 +53,11 @@ export class GraphicalTakeoffEffects {
           withLatestFrom(this.stateService.userId$, this.stateService.userName$),
           switchMap(([item, userId, userName]) => {
             if (item?.annotations.length > 0) {
-              item.user = {
-                id: userId,
-                name: userName
+              if (!item.user) {
+                item.user = {
+                  id: userId,
+                  name: userName
+                }
               }
               return this.annotationsService.saveAnnotationGroup(item).pipe(
                 tap((x) => {
