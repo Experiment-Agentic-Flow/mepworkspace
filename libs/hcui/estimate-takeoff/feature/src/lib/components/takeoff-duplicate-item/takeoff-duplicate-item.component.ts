@@ -269,6 +269,7 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
         wbsNodes = Object.values(this.duplicateAuditTrailForm.value.workBreakdowns);
       }
       this.buildWbsMetadataForItems(estimateLineItem, wbsNodes);
+      this.buildWbsMetadataForAssemblyItem(estimateLineItem, wbsNodes);
     } else {
       const selectedNode: WbsNodeExtended = this.duplicateAuditTrailForm.value?.workBreakdown ?? {
         id: null,
@@ -278,20 +279,24 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
       };
 
       this.buildWbsMetadataForItems(estimateLineItem, [selectedNode]);
+      this.buildWbsMetadataForAssemblyItem(estimateLineItem, [selectedNode]);
+    }
+  }
+
+  private buildWbsMetadataForAssemblyItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
+    if (estimateLineItem.isAssembly) {
+      estimateLineItem.children?.forEach((item) => {
+        item.id = Guid.create().toString();
+        item.annotationGroupId = null;
+        this.buildWbsMetadataForItems(item, nodes);
+      });
     }
   }
 
   private buildWbsMetadataForItems(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
-    estimateLineItem.wbsMetadata = {};
+    this.initializeWbsFields(estimateLineItem);
     nodes.forEach((node) => {
       this.buildWbsMetadata(estimateLineItem, node);
-      if (estimateLineItem.isAssembly) {
-        estimateLineItem.children?.forEach((item) => {
-          item.id = Guid.create().toString();
-          item.annotationGroupId = null;
-          this.buildWbsMetadata(item, node);
-        });
-      }
     });
   }
 
@@ -306,6 +311,11 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
       forestId: node.forestId,
       treeId: node.treeId,
     };
+  }
+
+  private initializeWbsFields(lineItem: EstimateLineItem) {
+    lineItem.wbsMetadata = {};
+    lineItem.workBreakdown1 = lineItem.workBreakdown2 = lineItem.workBreakdown3 = lineItem.workBreakdown4 = null;
   }
 
   ngOnDestroy() {

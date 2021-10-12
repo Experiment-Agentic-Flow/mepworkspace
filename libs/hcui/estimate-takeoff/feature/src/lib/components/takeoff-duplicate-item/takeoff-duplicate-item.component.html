@@ -113,7 +113,7 @@
     </ng-template>
   </mep-slider-panel>
   <mep-manage-work-breakdowns
-    *ngIf="(isManageWbsSliderOpened$ | async) && isFeatureProWbsEnabled"
+    *ngIf="!isFeatureProWbsEnabled"
     [isSliderOpened]="isManageWbsSliderOpened$ | async"
     [panelHeight]="'100%'"
     [panelTopPosition]="topPosition"
@@ -121,7 +121,7 @@
   </mep-manage-work-breakdowns>
 
   <mep-manage-extended-wbs
-    *ngIf="(isManageWbsSliderOpened$ | async) && isFeatureProWbsEnabled"
+    *ngIf="isFeatureProWbsEnabled"
     [isSliderOpened]="isManageWbsSliderOpened$ | async"
     [panelHeight]="'100%'"
     [panelTopPosition]="topPosition"

@@ -204,6 +204,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
       //update the selected values keys
       this.dxDropdownBox.value = this.getSelectedNodeKeys();
     }
+    this.removeWbsFormControls(removedNode);
   }
 
   //set selected nodes from active nodes list 
@@ -215,6 +216,15 @@ export class WbsExtendedSelectionComponent implements OnInit {
     //set wbs form controls for each selected nodes, when isSimpleMode is false
     if(!this.isSimpleMode && this.selectedNodesExtended?.length > 0 ){
       this.selectedNodesExtended.forEach(selectItem => this.setWbsFormControls(selectItem));
+    }
+  }
+
+  private removeWbsFormControls(selectedWbsNode: WbsNodeExtended) {
+    const formGroup: FormGroup = this.form.controls['workBreakdowns'] as FormGroup;
+    const isWbsControlDefined = formGroup.controls[selectedWbsNode.treeName] != null ? true : false;
+
+    if (isWbsControlDefined) {
+      formGroup.removeControl(selectedWbsNode.treeName);
     }
   }
 

@@ -864,6 +864,8 @@ describe('TakeoffDuplicateItemComponent', () => {
     });
 
     it('should set new id,annotationGroup and selected WBS for children of the duplicating assembly item', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isManageWbsSliderOpened$ = of(false);
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       component = fixture.componentInstance;
       component.duplicateItem = <any>{
@@ -906,6 +908,9 @@ describe('TakeoffDuplicateItemComponent', () => {
               id: 'newId',
               annotationGroupId: null,
               workBreakdown1: 'nodeName',
+              workBreakdown2: null,
+              workBreakdown3: null,
+              workBreakdown4: null,
               wbsMetadata: {
                 workBreakdown1: {
                   nodeId: '1',
@@ -918,6 +923,9 @@ describe('TakeoffDuplicateItemComponent', () => {
               id: 'newId',
               annotationGroupId: null,
               workBreakdown1: 'nodeName',
+              workBreakdown2: null,
+              workBreakdown3: null,
+              workBreakdown4: null,
               wbsMetadata: {
                 workBreakdown1: {
                   nodeId: '1',
@@ -1234,10 +1242,14 @@ describe('TakeoffDuplicateItemComponent', () => {
     });
 
     it('should hide wbs manage slider by default', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isManageWbsSliderOpened$ = of(false);
+
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       component = fixture.componentInstance;
       component.duplicateItem = { quantity: 1, drawingId: '1243' } as any;
       component.isOpen = true;
+      component.isFeatureProWbsEnabled = false;
       fixture.detectChanges();
 
       const manageWbs = fixture.debugElement
@@ -1273,6 +1285,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       component = fixture.componentInstance;
       component.duplicateItem = { quantity: 1, drawingId: '1243' } as any;
       component.isOpen = true;
+      component.isFeatureProWbsEnabled = false;
       fixture.detectChanges();
 
       const manageWbs = fixture.debugElement
