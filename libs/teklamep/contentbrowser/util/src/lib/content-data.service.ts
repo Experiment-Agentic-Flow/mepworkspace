@@ -13,8 +13,8 @@ import {
   PropertyConstants,
   ViewBodyFilter,
 } from '@hcworkspace/teklamep/shared/content-service';
-import { forkJoin, Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { first, map } from 'rxjs/operators';
 
 @Injectable()
 export class ContentDataService {
@@ -173,19 +173,26 @@ export class ContentDataService {
         const stabiContributors = element.contributors.find(
           (contributor) => contributor.provider === this.stabiContributorName
         );
-        requests.push(this.getComponentFiles(stabiContributors.files.map((item) => item.fileId)));
+        const fileIds = stabiContributors.files.map((item) => item.fileId);
+        if (fileIds.length) {
+          this.getComponentFiles(fileIds)
+            .pipe(first())
+            .subscribe((file) => {
+              const trimbimExtension = '.trb';
+              const element = results.items.find((item) =>
+                item.contributors
+                  .find((contributor) => contributor.provider === this.stabiContributorName)
+                  .files.find((itemFile) => itemFile.fileId === file.items[0].identifier)
+              );
+              element.image = file.items.find(
+                (item) => !item.item.filePath.endsWith(trimbimExtension)
+              ).item.downloadUrl;
+              element.trimbimUrl = file.items.find((item) =>
+                item.item.filePath.endsWith(trimbimExtension)
+              )?.item.downloadUrl;
+            });
+        }
       });
-    const files: any[] = requests.length ? await forkJoin(requests).toPromise() : [];
-    const trimbimExtension = '.trb';
-    files.forEach((file) => {
-      const element = results.items.find((item) =>
-        item.contributors
-          .find((contributor) => contributor.provider === this.stabiContributorName)
-          .files.find((itemFile) => itemFile.fileId === file.items[0].identifier)
-      );
-      element.image = file.items.find((item) => !item.item.filePath.endsWith(trimbimExtension)).item.downloadUrl;
-      element.trimbimUrl = file.items.find((item) => item.item.filePath.endsWith(trimbimExtension))?.item.downloadUrl;
-    });
 
     return { data: results.items, usedFilters: filters };
   }
@@ -344,9 +351,6 @@ export class ContentDataService {
   }
 
   private areFilterPropertiesEqual(firstFilter: FilterProperties, secondFilter: FilterProperties) {
-    console.log(firstFilter);
-    console.log(secondFilter);
-
     return (
       !!firstFilter &&
       !!secondFilter &&

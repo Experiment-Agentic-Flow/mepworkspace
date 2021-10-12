@@ -38,7 +38,12 @@
     <tbody class="dx-row" *dxTemplate="let product of 'rowTemplateName'">
       <tr>
         <td rowspan="5">
-          <img [src]="product.data.image" alt="" />
+          <img
+            [style.display]="product.data.imageLoaded ? '' : 'none'"
+            [src]="product.data.image"
+            alt=""
+            (load)="setImageLoaded(product)"
+          />
         </td>
       </tr>
       <ng-container *ngIf="propertiesVerticalView">
