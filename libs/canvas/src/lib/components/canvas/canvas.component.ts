@@ -46,7 +46,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() tempAnnotations: any;
   @Input() runValid: boolean;
   @Input() isListExpanded: boolean;
-  @Input() notifyOnDelete: boolean;
   @Input() isCanvasRefreshEnabled: boolean;
 
   @Input() canvasCommand: CanvasCommand;
@@ -96,7 +95,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       perimeter: this.translocoService.translate('canvas.perimeter'),
       area: this.translocoService.translate('canvas.area'),
       stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
-      notifyOnDelete: this.notifyOnDelete
     };
 
     this.MEPCanvas.init(this.options);

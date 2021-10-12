@@ -43,7 +43,7 @@ describe('Estimates Selectors', () => {
       industry: DiscriminatorIndustry.Mechanical,
       status: draft,
       contentLanguage: 'en',
-      workBreakdownTreeList: workBreakdownTreeList
+      workBreakdownTreeList: workBreakdownTreeList,
     });
 
     storeState = {
@@ -70,9 +70,7 @@ describe('Estimates Selectors', () => {
             'estimatorname',
             new Date(),
             false,
-            [
-              <WorkBreakdownTree>{ id: 'treeId', name: 'WorkBreakdown', color: 'red'}
-            ],
+            [<WorkBreakdownTree>{ id: 'treeId', name: 'WorkBreakdown', color: 'red' }],
             <any>[
               { id: 'drawing1', name: 'name-drawing1' },
               { id: 'drawing2', name: 'name-drawing2' },
@@ -102,7 +100,7 @@ describe('Estimates Selectors', () => {
         errorOnEstimateTransfer: false,
         isSpinnerVisible: false,
         isActionResultSuccessfull: false,
-        estimatesForProjectStatus: ProjectStatus.DeleteAllEstimatesForProjectSuccess
+        estimatesForProjectStatus: ProjectStatus.DeleteAllEstimatesForProjectSuccess,
       },
     };
   });
@@ -231,23 +229,22 @@ describe('Estimates Selectors', () => {
       expect(selId).toBe('PRODUCT-BBB');
     });
 
-
-    describe('getHasEstimatesWithoutAProject()',() =>{
+    describe('getHasEstimatesWithoutAProject()', () => {
       it('should return false if all estimates have a project id', () => {
-        storeState.estimates.estimateList[0].projectId = "Proj1"
+        storeState.estimates.estimateList[0].projectId = 'Proj1';
         const result = estimatesQuery.getHasEstimatesWithoutAProject(storeState);
-  
+
         expect(result).toBe(false);
       });
 
       it('should return true if any estimates dont have a project id', () => {
-        storeState.estimates.estimateList[0].projectId = ""
+        storeState.estimates.estimateList[0].projectId = '';
         const result = estimatesQuery.getHasEstimatesWithoutAProject(storeState);
-  
+
         expect(result).toBe(true);
       });
     });
-    
+
     it('getSelectedEstimatePhysicalDrawings should return the physical drawings of the selected estimate', () => {
       const result = estimatesQuery.getSelectedEstimatePhysicalDrawings(storeState);
       expect(result).toEqual(<any>[
