@@ -1,6 +1,6 @@
 <div id="wbsContainer" *ngIf="selectedItem">
-  <div class="tree-name">
-    {{ selectedItem.treeName }}
+  <div class="tree-name" *transloco="let t; read: 'workBreakdownStructure.treeNames'">
+    {{ t(selectedItem.treeName) }}
   </div>
   <div class="wbs-tag-wrapper">
     <div class="wbs-display-value text-truncate">

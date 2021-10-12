@@ -164,7 +164,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
       selectedWbsNode.isSelected = true;
       this.selectedNodesExtended.push(selectedWbsNode);
 
-      this.selectedNodesExtended = this.selectedNodesExtended.sort((a, b) => a.treeName.localeCompare(b.treeName));
+      this.selectedNodesExtended = this.selectedNodesExtended.sort((a, b) => this.getTranslatedTreeName(a.treeName).localeCompare(this.getTranslatedTreeName(b.treeName)));
       this.selectedNodesKeys = this.getSelectedNodeKeys();
       this.isDropDownOpened = false;
 
@@ -216,5 +216,9 @@ export class WbsExtendedSelectionComponent implements OnInit {
     } else {
       formGroup.addControl(selectedWbsNode.treeName, new FormControl(selectedWbsNode));
     }
+  }
+  
+  private getTranslatedTreeName(treeName: string){
+    return this.translocoService.translate('workBreakdownStructure.treeNames.' + treeName);
   }
 }
