@@ -17,7 +17,6 @@ import { WbsAuditTrailExtendedCellTemplateComponent } from './components/templat
 import { WbsExtendedEditCellTemplateComponent } from './components/templates/wbs-extended-edit-cell-template/wbs-extended-edit-cell-template.component';
 import { ManageExtendedCellTemplateComponent } from './components/templates/manage-extended-cell-template/manage-extended-cell-template.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { ManageExtendedEditCellTemplateComponent } from './components/templates/manage-extended-edit-cell-template/manage-extended-edit-cell-template.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 @NgModule({
@@ -46,7 +45,6 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
     WbsAuditTrailExtendedCellTemplateComponent,
     WbsExtendedEditCellTemplateComponent,
     ManageExtendedCellTemplateComponent,
-    ManageExtendedEditCellTemplateComponent
   ],
   exports: [
     ManageWorkBreakdownsComponent,
@@ -58,7 +56,6 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
     WbsAuditTrailExtendedCellTemplateComponent,
     WbsExtendedEditCellTemplateComponent,
     ManageExtendedCellTemplateComponent,
-    ManageExtendedEditCellTemplateComponent
   ],
 })
 export class HcuiWbsFeatureModule {}
