@@ -30,12 +30,15 @@ export class ContentBrowserEffects {
     this.actions$.pipe(
       ofType(contentBrowserActions.updateSelectedFilters),
       withLatestFrom(this.contentBrowserFacade.selectedFilterCategories$),
-      map(([_, selectedFilters]) => {
+      switchMap(([_, selectedFilters]) => {
+        if (!selectedFilters.length) {
+          return EMPTY;
+        }
         const lastSelectedFilter = selectedFilters[selectedFilters.length - 1];
         if (lastSelectedFilter.hasChildren && lastSelectedFilter.children && lastSelectedFilter.children.length !== 0) {
-          return contentBrowserActions.updateFilterLoading({ loadingState: false });
+          return [contentBrowserActions.updateFilterLoading({ loadingState: false })];
         }
-        return contentBrowserActions.updateFilterLoading({ loadingState: true });
+        return [contentBrowserActions.updateFilterLoading({ loadingState: true })];
       }),
       catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
@@ -59,6 +62,9 @@ export class ContentBrowserEffects {
       ofType(contentBrowserActions.updateSelectedFilters),
       withLatestFrom(this.contentBrowserFacade.selectedFilterCategories$, this.contentBrowserFacade.filterCategories$),
       switchMap(async ([action, selectedFilters, filterCategories]) => {
+        if (!selectedFilters.length) {
+          return contentBrowserActions.changeSelectedManufacturerOrDiscipline();
+        }
         const headingsList = this.findHeadingById(action.selection, filterCategories);
 
         if (headingsList.length === 2) {
