@@ -18,6 +18,7 @@ import {
   WorkspaceUtil,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { MockService } from 'ng-mocks';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('AnnotationClipboard', () => {
   let annotationClipboard: AnnotationClipboard, fabricCanvasMock: fabric.Canvas, ruleResultFactory: RuleResultFactory;
@@ -56,6 +57,7 @@ describe('AnnotationClipboard', () => {
     spyOnAllFunctions(workspaceUtil);
 
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       providers: [
         { provide: annotationObjectStylerStub, useFactory: () => annotationObjectStylerStub },
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
@@ -175,8 +177,11 @@ describe('AnnotationClipboard', () => {
 
     spyOn(ObjectUtils, 'getObjectsOfObject').and.callFake(() => spyResult.ObjectUtils.getObjectsOfObject);
     spyOn(ObjectFactory, 'getActiveProperties').and.callFake(() => spyResult.ObjectFactory.getActiveProperties);
+    spyOn(ObjectFactory, 'getWorkspaceIndexedLabel').and.callFake((label) => label + ' ' + 1);
 
     spyOn(toastServiceStub, 'warning');
+
+    (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue([]);
   });
 
   it('should create an instance', () => {
@@ -675,6 +680,65 @@ describe('AnnotationClipboard', () => {
         expect(canvasManagerStub.connectObject).toHaveBeenCalledWith(endAmorphousVertex, connectionEnd);
         expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(dimensionLine);
       });
+
+      [AnnotationsConstants.GROUP_TYPE.polygonWorkspace, AnnotationsConstants.GROUP_TYPE.rectangleWorkspace].forEach(
+        (workspaceGroupType) => {
+          it(`should set label on pasted ${workspaceGroupType}`, () => {
+            const workspace = {
+              type: workspaceGroupType,
+              groupType: workspaceGroupType,
+              set: function (propertySet) {
+                Object.assign(this, propertySet);
+              },
+              setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+            } as any;
+            spyResult.ObjectUtils.getObjectsOfObject = [workspace];
+
+            annotationClipboard.copy();
+            annotationClipboard.paste();
+
+            expect(ObjectFactory.getWorkspaceIndexedLabel).toHaveBeenCalledWith(
+              `en.canvas.${workspaceGroupType}Label`,
+              workspace.groupType
+            );
+
+            expect(workspace.label).toEqual(`en.canvas.${workspaceGroupType}Label 1`);
+          });
+        }
+      );
+
+      [AnnotationsConstants.GROUP_TYPE.polygonWorkspace, AnnotationsConstants.GROUP_TYPE.rectangleWorkspace].forEach(
+        (workspaceGroupType) => {
+          it(`should update scale on colliding objects with ${workspaceGroupType}`, () => {
+            const workspace = {
+              type: workspaceGroupType,
+              groupType: workspaceGroupType,
+              set: function (propertySet) {
+                Object.assign(this, propertySet);
+              },
+              setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+              detailScale: {},
+            };
+            spyResult.ObjectUtils.getObjectsOfObject = [workspace];
+
+            const line = {
+              type: 'line',
+              groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            };
+
+            (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue([line]);
+            (workspaceUtil.updateAnnotationsScale as jasmine.Spy).and.returnValue([line]);
+
+            annotationClipboard.copy();
+            annotationClipboard.paste();
+
+            expect(workspaceUtil.getCollidingObjects).toHaveBeenCalledWith(workspace);
+            expect(workspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith([line], workspace.detailScale);
+
+            expect(canvasManagerStub.saveObjects).toHaveBeenCalledWith([workspace, line], { isNew: true });
+          });
+        }
+      );
     });
   });
 
