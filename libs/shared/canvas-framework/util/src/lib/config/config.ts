@@ -1,10 +1,11 @@
+import { Scale } from '@hcworkspace/data-models/estimate-models';
+
 export default class Config {
   /**
    *
    */
   constructor() {}
 
-  init(config: any) {}
   static CANVAS_DIMENSIONS = { width: 0, height: 0, scale: 1, x: 0, y: 0 };
 
   static SCREEN_DPI = 96;
@@ -15,21 +16,7 @@ export default class Config {
   static SCALEMULTIPLIER = 1;
   static PANSTEP = 25;
 
-  static DRAWINGSCALE = {
-    scaleType: 'NoScale',
-    screenLength: 1,
-    screenUoM: {
-      name: 'Inches',
-      abbreviation: 'In',
-      IsMetric: false,
-    },
-    drawingLength: 10,
-    drawingUoM: {
-      name: 'Feet',
-      abbreviation: 'ft',
-      IsMetric: false,
-    },
-  };
+  static DRAWINGSCALE: Scale = Config.getDefaultScale();
 
   static ELEVATION_INDICATOR = {
     above: [0, 0],
@@ -70,4 +57,28 @@ export default class Config {
   static completeLoad: any;
 
   static allowCanvasEdits: boolean = false;
+
+  static getDefaultScale(): Scale {
+    return {
+      id: 'defaultscale',
+      name: 'noScaleText',
+      scaleType: 'NoScale',
+      screenLength: 1,
+      screenUoM: {
+        id: 'defaultuom1',
+        name: 'Inches',
+        abbreviation: 'In',
+        isMetric: false,
+      },
+      drawingLength: 10,
+      drawingUoM: {
+        id: 'defaultuom2',
+        name: 'Feet',
+        abbreviation: 'ft',
+        isMetric: false,
+      },
+    };
+  }
+
+  init(config: any) {}
 }

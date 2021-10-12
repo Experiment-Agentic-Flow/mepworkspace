@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import { ActiveKeys } from '../+state/active-keys';
 import ActiveMode from '../+state/active-mode';
@@ -10,6 +10,7 @@ import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
+import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
@@ -20,6 +21,8 @@ import WorkspaceUtil from '../core/utilities.workspace';
 export class ObjectEventsProcessor {
   private notifyToEstimating = false;
   private readonly objectsToRemove = [];
+
+  constructor(private annotationDeleteProcessor: AnnotationDeleteProcessor, private annotationObjectInfo: AnnotationObjectInfo, private workspaceUtil: WorkspaceUtil) {}
 
   onNewObjectAdded(object: any) {
     DataSerializer.saveObject(object, { isNew: true, unCount: false, notify: true, context: null });
@@ -38,14 +41,14 @@ export class ObjectEventsProcessor {
 
     Utilities.clearCanvasTextObjects();
 
-    const objects = [args.target];
+    const objects = ObjectUtils.getObjectsOfObject(args.target);
 
     const modifiedObjects = new Set();
 
     objects.forEach((obj) => this.onObjectModified(obj, modifiedObjects));
 
     if (!args.skipSave && modifiedObjects.size > 0) {
-      const objectsToSave = WorkspaceUtil.updateWorkspaceOnObjects([...modifiedObjects]);
+      const objectsToSave = this.workspaceUtil.updateWorkspaceOnObjects([...modifiedObjects]);
 
       DataSerializer.saveObjects([...objectsToSave], { notify: this.notifyToEstimating });
     }
@@ -101,37 +104,9 @@ export class ObjectEventsProcessor {
   onKeyUp(event) {
     switch (event.which) {
       case Constants.KEY_CODES.Delete:
-        this.deleteActiveObjects(event.shiftKey);
+        this.annotationDeleteProcessor.deleteActiveObjects(event.shiftKey);
         break;
     }
-  }
-
-  deleteActiveObjects(removeGroup: boolean) {
-    const objects = ActiveCanvas.canvas.getActiveObjects();
-    if (objects.length < 1) {
-      return;
-    }
-
-    const circleOfPolygon = objects.find(this.isCircleOfPolygon);
-    if (circleOfPolygon) {
-      removeGroup = true;
-      objects.length = 0;
-      objects.push((circleOfPolygon as any).polygon);
-      this.clearObjectsToRemove();
-    }
-
-    const objToDelete = objects.pop();
-
-    if (ActiveCanvas.notifyOnDelete) {
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.deleteAnnotationCallBack,
-        type: 'notify',
-        data: objToDelete,
-      });
-      return;
-    }
-
-    DataSerializer.deleteObject(objToDelete, { removeGroup, hardDelete: true });
   }
 
   onObjectAdded(e: any) {
@@ -290,7 +265,7 @@ export class ObjectEventsProcessor {
     CallbackHandler.invoke({ name: Constants.CALLBACK.selectionClearedCallBack, type: 'notify', data: {} });
   }
 
-  onObjectMoving(e: any) {
+  onObjectsMoving(e: any) {
     if (
       !ActiveCanvas.processEvent.moving ||
       ActiveMode.mode.name === Constants.MODES.pan ||
@@ -304,7 +279,14 @@ export class ObjectEventsProcessor {
 
     Utilities.clearCanvasTextObjects();
 
-    const p = e.target;
+    const objects = ObjectUtils.getObjectsOfObject(e.target);
+    objects.forEach((o) => this.onObjectMoving(o));
+  }
+
+  private onObjectMoving(p: any) {
+    if (!p || !p.canvas) {
+      return;
+    }
 
     if (p.line1 && p.line1.decorations) {
       p.line1.showDecorations(false);
@@ -318,7 +300,7 @@ export class ObjectEventsProcessor {
       p.showDecorations(false);
     }
 
-    const abs = { left: p.left, top: p.top }; //TODO: annotationObjectInfo.getAbsoluteCoords(p);
+    const abs = this.annotationObjectInfo.getAbsoluteCoords(p);
 
     switch (p.type) {
       case 'circle': {

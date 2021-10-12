@@ -63,7 +63,8 @@ export const environment: IEnvironment = {
     annotationProperties: false,
     drawingExport: false,
     layers: false,
-    autoCountTool: false
+    autoCountTool: false,
+    filters: false
   },
 
   get ampURI() {
@@ -72,6 +73,10 @@ export const environment: IEnvironment = {
   get annotationsURI() {
     return "https://dev-services.trimbleplatform.ninja/annotations";
     //return "http://localhost:49791/annotations";
+  },
+  get annotationsStylesURI() {
+    return "https://dev-services.trimbleplatform.ninja/annotationsstyles"
+    // return "http://localhost:36713/annotationsstyles";
   },
   get applicationSettingsURI() {
     return "https://dev-services.trimbleplatform.ninja/applicationsettings";
@@ -237,5 +242,5 @@ export const environment: IEnvironment = {
   },
   get distributorManagementURI() {
     return 'http://dev-topaz.mepdevelopment.net/distributors';
-  },
+  }
 };

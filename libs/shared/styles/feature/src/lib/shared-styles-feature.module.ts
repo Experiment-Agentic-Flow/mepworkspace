@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DxDataGridModule } from 'devextreme-angular';
+import { DxDataGridModule, DxPopupModule, DxScrollViewModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { StylesOverviewComponent } from './components/styles-overview/styles-overview.component';
@@ -8,18 +8,27 @@ import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { NewStyleComponent } from './components/new-style/new-style.component';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { ReactiveFormsModule } from '@angular/forms';
+import { ColorPickerModule } from 'ngx-color-picker';
 
 @NgModule({
   imports: [
     CommonModule,
+    ColorPickerModule,
     UtilsCommonModule,
     TranslocoModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     DxDataGridModule,
+    DxPopupModule,
+    DxScrollViewModule,
+    NgSelectModule,
+    ReactiveFormsModule,
     SharedUiModule,
   ],
-  declarations: [StylesOverviewComponent],
+  declarations: [StylesOverviewComponent, NewStyleComponent],
   exports: [StylesOverviewComponent],
   providers: [
     {

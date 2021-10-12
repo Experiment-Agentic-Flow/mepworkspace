@@ -18,6 +18,7 @@ import { WbsExtendedEditCellTemplateComponent } from './components/templates/wbs
 import { ManageExtendedCellTemplateComponent } from './components/templates/manage-extended-cell-template/manage-extended-cell-template.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ManageExtendedEditCellTemplateComponent } from './components/templates/manage-extended-edit-cell-template/manage-extended-edit-cell-template.component';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 @NgModule({
   imports: [
@@ -32,7 +33,8 @@ import { ManageExtendedEditCellTemplateComponent } from './components/templates/
     HcuiWbsUiModule,
     DxTooltipModule,
     FormsModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    SharedUserInterfaceMepSliderPanelModule
   ],
   declarations: [
     ManageWorkBreakdownsComponent,

@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Input, Directive } from '@angular/core';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { By } from '@angular/platform-browser';
 
 describe('DrawingRotationComponent', () => {
   let component: DrawingRotationComponent;
@@ -65,7 +66,27 @@ describe('DrawingRotationComponent', () => {
 
     component.onRotationChanged(90);
     expect(drawingFacade.editDrawingRotation).toHaveBeenCalled();
-
-
   })
+
+  describe('stackVertical', () => {
+    it('should include the class vertical if stackVertical is true', ()=>{
+      component.stackVertical = true;
+
+      fixture.detectChanges();
+
+      const buttonHolderDiv = fixture.debugElement.query(By.css(".button-holder"))
+      
+      expect(buttonHolderDiv.classes["vertical"]).toEqual(true);
+    })
+
+    it('should not include the class vertical if stackVertical is false', ()=>{
+      component.stackVertical = false;
+
+      fixture.detectChanges();
+
+      const buttonHolderDiv = fixture.debugElement.query(By.css(".button-holder"))
+      
+      expect(buttonHolderDiv.classes["vertical"]).toBeUndefined();
+    })
+  });
 });

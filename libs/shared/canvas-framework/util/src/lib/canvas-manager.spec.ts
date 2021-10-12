@@ -10,10 +10,13 @@ import { ActiveCanvasService } from './+state/active.canvas.service';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
 import Constants from './config/constants';
+import Calculate from './core/calculate';
 import CallbackHandler from './core/callback-handler';
-import Connection from './core/connection';
+import Connection, { ObjectConnection } from './core/connection';
+import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
+import WorkspaceUtil from './core/utilities.workspace';
 import CursorEventsHandler from './events/cursor-events.handler';
 import { CursorEventsProcessor } from './events/cursor-events.processor';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
@@ -40,33 +43,42 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
+import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
 
 describe('CanvasManager', () => {
+  let activeCanvasService: ActiveCanvasService;
+  let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let canvasManager: CanvasManager;
   let cursorEventsHandler: CursorEventsHandler;
   let cursorEventsProcessor: CursorEventsProcessor;
   let keyboardEventsHandler: KeyboardEventsHandler;
-  let activeCanvasService: ActiveCanvasService;
   let objectEventsHandler: ObjectEventsHandler;
+  let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
+    activeCanvasService = MockService(ActiveCanvasService);
+    spyOnAllFunctions(activeCanvasService);
+    annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
+    spyOnAllFunctions(annotationDeleteProcessor);
     cursorEventsHandler = MockService(CursorEventsHandler);
     spyOnAllFunctions(cursorEventsHandler);
     cursorEventsProcessor = MockService(CursorEventsProcessor);
     spyOnAllFunctions(cursorEventsProcessor);
     keyboardEventsHandler = MockService(KeyboardEventsHandler);
     spyOnAllFunctions(keyboardEventsHandler);
-    activeCanvasService = MockService(ActiveCanvasService);
-    spyOnAllFunctions(activeCanvasService);
     objectEventsHandler = MockService(ObjectEventsHandler);
     spyOnAllFunctions(objectEventsHandler);
+    workspaceUtil = MockService(WorkspaceUtil);
+    spyOnAllFunctions(workspaceUtil);
 
     canvasManager = new CanvasManager(
+      activeCanvasService,
+      annotationDeleteProcessor,
       cursorEventsHandler,
       cursorEventsProcessor,
       keyboardEventsHandler,
-      activeCanvasService,
-      objectEventsHandler
+      objectEventsHandler,
+      workspaceUtil
     );
 
     FabricExtensionsAnnotationCanvas.initialize(true);
@@ -120,6 +132,7 @@ describe('CanvasManager', () => {
 
   let spyResults;
   let spies;
+
   beforeEach(() => {
     spyResults = {
       Selector: {
@@ -128,6 +141,7 @@ describe('CanvasManager', () => {
     };
 
     spyOn(Connection, 'bindConnectedObjects');
+    spyOn(Connection, 'connect');
 
     spyOn(Selector, 'getGroupByObject').and.callFake(() => spyResults.Selector.getGroupByObject);
     spyOn(Selector, 'getObjectGroup');
@@ -173,11 +187,13 @@ describe('CanvasManager', () => {
     it('should initialize fabric extensions', () => {
       (FabricExtensionsService.initialize as jasmine.Spy).calls.reset();
       canvasManager = new CanvasManager(
+        activeCanvasService,
+        annotationDeleteProcessor,
         cursorEventsHandler,
         cursorEventsProcessor,
         keyboardEventsHandler,
-        activeCanvasService,
-        objectEventsHandler
+        objectEventsHandler,
+        workspaceUtil
       );
       expect(FabricExtensionsService.initialize).toHaveBeenCalledWith();
     });
@@ -185,11 +201,13 @@ describe('CanvasManager', () => {
     it('should initialize ActiveTool.setToolCallback', () => {
       ActiveTool.setToolCallback = undefined;
       canvasManager = new CanvasManager(
+        activeCanvasService,
+        annotationDeleteProcessor,
         cursorEventsHandler,
         cursorEventsProcessor,
         keyboardEventsHandler,
-        activeCanvasService,
-        objectEventsHandler
+        objectEventsHandler,
+        workspaceUtil
       );
       expect(ActiveTool.setToolCallback).toBeDefined();
     });
@@ -414,6 +432,59 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.sendBackwards).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.bringToFront).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.sendToBack).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('hideAnnotationsByTakeoffIdsOnCanvas', () => {
+    it('should hide all objects including decorations', () => {
+      // This is intended to cover the scenario of MEPLE-4035.
+      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
+        takeoffId: 'takeoffToHide',
+      });
+      spyOn(objects[0], 'set');
+      spyOn(objects[1], 'set');
+      spyOn(objects[2], 'set');
+
+      const decoration = AnnotationsHelper.generateAnnotationObjects_circles(1);
+      objects[1].decorations = [decoration];
+
+      const canvasObjects = [objects[0], decoration, objects[1], objects[2]];
+      spyOn(ActiveCanvas.canvas, 'getObjects').and.returnValue(canvasObjects);
+      (objects[1].showDecorations as jasmine.Spy).and.callFake(() => {
+        canvasObjects.splice(canvasObjects.indexOf(decoration), 1);
+      });
+
+      canvasManager.hideAnnotationsByTakeoffIdsOnCanvas(['takeoffToHide', 'extra-group']);
+
+      expect(objects[0].set).toHaveBeenCalledWith({ visible: false, hidden: true });
+      expect(objects[1].set).toHaveBeenCalledWith({ visible: false, hidden: true });
+      expect(objects[2].set).toHaveBeenCalledWith({ visible: false, hidden: true });
+    });
+
+    it('should call requestRenderAll if any changed', () => {
+      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
+        takeoffId: 'takeoffToHide',
+        hidden: false,
+        visible: true,
+      });
+      spyOn(ActiveCanvas.canvas, 'getObjects').and.callFake(() => [...objects]);
+
+      canvasManager.hideAnnotationsByTakeoffIdsOnCanvas(['takeoffToHide']);
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('should NOT call requestRenderAll if nothing changed', () => {
+      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
+        takeoffId: 'takeoffToHide',
+        hidden: true,
+        visible: false,
+      });
+      spyOn(ActiveCanvas.canvas, 'getObjects').and.returnValue(objects);
+
+      canvasManager.hideAnnotationsByTakeoffIdsOnCanvas(['takeoffToHide']);
+
+      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
     });
   });
 
@@ -673,6 +744,79 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cleanupCalibration);
       expect(canvasManager.enableAll).toHaveBeenCalled();
+    });
+  });
+
+  describe('connectObject()', () => {
+    it('should set connections on annotation', () => {
+      const annotation = {
+        id: 'annotationId',
+      };
+
+      const connections: ObjectConnection[] = [
+        { attach: 'start', line: { id: 'lineId' } },
+        { attach: 'end', line: { id: 'lineId' } },
+      ];
+
+      canvasManager.connectObject(annotation, connections);
+      expect(Connection.connect).toHaveBeenCalledWith(annotation, connections);
+    });
+  });
+
+  describe('loadDrawing', () => {
+    [null, undefined].forEach(function (value) {
+      it(`should set scale for scale = ${value}`, function () {
+        const drawing = {
+          id: 'Test',
+          userId: 'Test',
+          name: 'Test',
+          originalFileName: 'Test',
+          imagePath: 'Test',
+          thumbnailPath: 'Test',
+          estimateId: 'Test',
+          scaleId: 'Test',
+          rotation: 5,
+          drawingStatus: 'Test',
+          pageNumber: 5,
+          order: 5,
+          isConverting: false,
+          createdDate: 'Test',
+          scale: value,
+          isDigitalDrawing: false,
+          isNoDrawing: false,
+          hasAnnotations: false,
+        };
+
+        spyOn(canvasManager, 'setBackgroundImage');
+        spyOn(canvasManager, 'setActiveRevisionId');
+        spyOn(canvasManager, 'setActiveRevisionName');
+        spyOn(canvasManager, 'setDrawingScale');
+
+        canvasManager.loadDrawing(drawing);
+
+        expect(canvasManager.setBackgroundImage).toHaveBeenCalledWith(drawing.imagePath, drawing.rotation);
+        expect(canvasManager.setActiveRevisionId).toHaveBeenCalledWith(drawing.id);
+        expect(canvasManager.setActiveRevisionName).toHaveBeenCalledWith(drawing.name);
+        expect(canvasManager.setDrawingScale).toHaveBeenCalledWith(value);
+      });
+    });
+  });
+
+  describe('setDrawingScale', () => {
+    [null, undefined].forEach(function (value) {
+      it(`should set scale for scale = ${value}`, function () {
+        canvasManager.setDrawingScale(value);
+
+        expect(Config.DRAWINGSCALE).toEqual(Config.getDefaultScale());
+      });
+
+      it(`should calculate ScaleMultiplier for scale = ${value}`, function () {
+        spyOn(Calculate, 'getScaleMultiplier');
+
+        canvasManager.setDrawingScale(value);
+
+        expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith(Config.getDefaultScale());
+      });
     });
   });
 });

@@ -1,3 +1,4 @@
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
@@ -8,6 +9,7 @@ import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
+import WorkspaceUtil from '../core/utilities.workspace';
 import { FabricExtensionsPolyVertex } from '../extensions/fabric.extensions.poly-vertex';
 import PolygonTool from './polygon';
 
@@ -20,12 +22,16 @@ describe('PolygonTool', () => {
   ];
 
   let addedPolygonOnCanvas;
+  let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
     ActiveTool.tool.name = 'connectedPolygon';
-    PolygonTool.bindTool();
+
+    workspaceUtil = MockService(WorkspaceUtil);
+
+    PolygonTool.bindTool(workspaceUtil);
 
     addedPolygonOnCanvas = null;
   });
@@ -49,7 +55,9 @@ describe('PolygonTool', () => {
     spyOn(Calculate, 'setAndRenderPolygonPerimeter');
     spyOn(Calculate, 'setAndRenderPolygonArea');
 
-    (ActiveCanvas.foregroundCanvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.ActiveCanvas.foregroundCanvas.getPointer);
+    (ActiveCanvas.foregroundCanvas.getPointer as jasmine.Spy).and.callFake(
+      () => spyResults.ActiveCanvas.foregroundCanvas.getPointer
+    );
 
     FabricExtensionsPolyVertex.initialize();
     spyOn(ObjectFactory, 'buildLine').and.callThrough();
@@ -57,6 +65,8 @@ describe('PolygonTool', () => {
     spyOn(ObjectFactory, 'buildPolyVertex').and.callThrough();
 
     spyOn(Utilities, 'resetActiveTool');
+    spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
+
     spies = {
       DataSerializer: {
         saveObjects: spyOn(DataSerializer, 'saveObjects'),
@@ -139,7 +149,9 @@ describe('PolygonTool', () => {
               ? CanvasMocks.fireKeyDownEscape(ActiveCanvas.foregroundCanvas)
               : CanvasMocks.fireCancelRun(ActiveCanvas.foregroundCanvas, isExternal);
 
-            const removed = ((ActiveCanvas.foregroundCanvas.remove as jasmine.Spy).calls.all().map((x) => x.args) as any).flat();
+            const removed = ((ActiveCanvas.foregroundCanvas.remove as jasmine.Spy).calls
+              .all()
+              .map((x) => x.args) as any).flat();
             expect(removed[0]).toEqual(vertex);
             expect(removed[1]).toEqual(line);
             expect(removed[2]).toEqual(ActiveCanvas.line1Text);
@@ -191,8 +203,10 @@ describe('PolygonTool', () => {
 
         const addCanvasCallCount = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.count();
 
-        const latestVertex = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all()[addCanvasCallCount - 2].args[0];
-        const latestLine = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all()[addCanvasCallCount - 1].args[0];
+        const latestVertex = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all()[addCanvasCallCount - 2]
+          .args[0];
+        const latestLine = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all()[addCanvasCallCount - 1]
+          .args[0];
 
         expect(latestVertex).not.toBeNull();
         expect(latestLine).not.toBeNull();

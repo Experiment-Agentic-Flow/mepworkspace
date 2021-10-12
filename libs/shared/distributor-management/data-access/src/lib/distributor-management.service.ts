@@ -4,8 +4,8 @@ import { Observable } from 'rxjs';
 import { filter, switchMapTo } from 'rxjs/operators';
 
 import { DistributorManagementConfig } from './config/distributor-management.config';
-import { Distributor } from './models/distributor';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { Distributor } from '@hcworkspace/shared/distributor-management/model';
 
 @Injectable({
   providedIn: 'root',
@@ -29,5 +29,9 @@ export class DistributorManagementService {
 
   getMyDistributors(): Observable<Distributor[]> {
     return this.httpClient.get<Distributor[]>(this.env.distributorManagementURI, this.headers);
+  }
+
+  deleteDistributor(id: string) {
+    return this.httpClient.delete(`${this.env.distributorManagementURI}/${id}`, this.headers);
   }
 }

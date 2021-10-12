@@ -31,13 +31,11 @@ export class ProjectsComponent implements OnInit {
   hasProjects = false;
   isManageProjectPopUpVisible: boolean;
   isDataLoaded = false;
-  isNewEstimatesFeatureEnabled = false;
   isNewProject: boolean;
-  isTrialUser$: Observable<boolean>;
   selectedProject: ProjectModel;
   toolbarItems = [];
   toolbarItemDisabled$ = new BehaviorSubject(true);
-  projectIdDeleting = null;  
+  projectIdDeleting = null;
   currentUserId: string;
   initialLoadDone = false;
   hideEstimatesWithoutAProjectLink$ = new BehaviorSubject(false);
@@ -53,8 +51,6 @@ export class ProjectsComponent implements OnInit {
     private router: Router,
     private confirmationDialog: ConfirmationDialog
   ) {
-    this.isTrialUser$ = stateService.isTrialUser$;
-
     this.stateService.userId$.pipe(takeUntil(this.unsubscribe)).subscribe(userId => {
       this.currentUserId = userId;
     });
@@ -79,7 +75,7 @@ export class ProjectsComponent implements OnInit {
     this.projectsFacade.projectStatus$
     .pipe(
       filter((status) => status === ProjectStatus.DeleteProjectFailed || status === ProjectStatus.DeleteProjectSuccess),
-      takeUntil(this.unsubscribe))      
+      takeUntil(this.unsubscribe))
     .subscribe((status) => {
       if (status === ProjectStatus.DeleteProjectSuccess){
         //delete all estimates associated with the project
@@ -99,7 +95,7 @@ export class ProjectsComponent implements OnInit {
 
     this.stateService.estimatesForProjectStatus$
       .pipe(filter((status) => status && (status ===  ProjectStatus.DeleteAllEstimatesForProjectSuccess || status === ProjectStatus.DeleteAllEstimatesForProjectFailed)),
-      takeUntil(this.unsubscribe))      
+      takeUntil(this.unsubscribe))
       .subscribe(_ => {
         if (this.initialLoadDone) {
           this.isDataLoaded = true;
@@ -167,8 +163,6 @@ export class ProjectsComponent implements OnInit {
         ...defaultCreateToolbarItem,
         text: this.getCreateText(),
         id: 'createButton',
-        disableItem$: this.isTrialUser$,
-        tooltipText: this.getCreateTooltip(),
         itemClicked: (e) => {
           this.createProject();
         },
@@ -238,16 +232,6 @@ export class ProjectsComponent implements OnInit {
     return this.translocoService.translate('projects.createProject');
   }
 
-  getCreateTooltip(): string {
-    let tooltipText: string;
-    this.isTrialUser$.pipe(take(1)).subscribe(data => {
-      if(data){
-        tooltipText = this.translocoService.translate('projects.createDisabledTooltip');
-      }
-    });
-    return tooltipText;
-  }
-
   onCloseManageProjectPopup() {
     this.isManageProjectPopUpVisible = false;
     this.projectsFacade.clearSelectedProjectUsers();
@@ -289,7 +273,6 @@ export class ProjectsComponent implements OnInit {
         this.deleteTooltipText$.next(this.translocoService.translate('projects.dontHavePermissionToDeleteTheProject'));
         this.editTooltipText$.next(this.translocoService.translate('projects.dontHavePermissionToEditTheProject'));
       }
-      
     }
   }
 
