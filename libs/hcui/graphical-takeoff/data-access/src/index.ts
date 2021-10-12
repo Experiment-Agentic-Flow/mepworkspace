@@ -1,3 +1,4 @@
+export * from './lib/application-services/state.service';
 export * from './lib/+state/graphical-takeoff.actions';
 export * from './lib/+state/graphical-takeoff.reducer';
 export * from './lib/+state/graphical-takeoff.selectors';
