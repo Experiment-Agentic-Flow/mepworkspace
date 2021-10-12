@@ -39,6 +39,12 @@ export class LoginOrchestrationEffects {
     )
   );
 
+  // @Effect()
+  // loadSettings$ = this.actions$.pipe(
+  //   ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
+  //   map(() => new LoadCompanySettings())
+  // );
+
   navigateToCustomers$ = createEffect(
     () =>
       this.actions$.pipe(
