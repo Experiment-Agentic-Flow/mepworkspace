@@ -59,6 +59,7 @@ export class CanvasManager {
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
+    private connection: Connection,
     private cursorEventsHandler: CursorEventsHandler,
     private cursorEventsProcessor: CursorEventsProcessor,
     private decoration: Decoration,
@@ -74,7 +75,7 @@ export class CanvasManager {
 
   bindConnectedObjects() {
     const objects = ActiveCanvas.canvas.getObjects();
-    Connection.bindConnectedObjects(objects);
+    this.connection.bindConnectedObjects(objects);
   }
 
   bindObjectDecorations(objectsToBind: Array<any> = null) {
@@ -304,8 +305,8 @@ export class CanvasManager {
 
     //tools
     PolygonTool.bindTool(this.workspaceUtil);
-    CalibrateScaleTool.bindToolCalibrateScale();
-    ArrowLineTool.bindToolArrowLine();
+    CalibrateScaleTool.bindToolCalibrateScale(this.connection);
+    ArrowLineTool.bindToolArrowLine(this.connection);
     RectangleTool.bindToolRectangle(this.workspaceUtil);
     CircleTool.bindToolCircle(this.workspaceUtil);
     StickyNoteTool.bindToolStickyNote();
@@ -315,11 +316,11 @@ export class CanvasManager {
 
     const toolsHandler = new AnnotationToolsHandler();
     toolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
-      new DimensionLineTool(this.decoration, this.workspaceUtil),
-      new HighlighterLineTool(),
+      new DimensionLineTool(this.connection, this.decoration, this.workspaceUtil),
+      new HighlighterLineTool(this.connection),
       new RectangleWorkspaceTool(),
       new PointGroupTool(),
-      new ConnectedLineTool(this.cursorEventsProcessor, this.decoration, this.workspaceUtil),
+      new ConnectedLineTool(this.connection, this.cursorEventsProcessor, this.decoration, this.workspaceUtil),
       new PolygonWorkspaceTool(this.workspaceUtil),
       new HighlighterTool(),
     ]);
@@ -1622,6 +1623,6 @@ export class CanvasManager {
   }
 
   connectObject(object: any, connections: ObjectConnection[]) {
-    Connection.connect(object, connections);
+    this.connection.connect(object, connections);
   }
 }

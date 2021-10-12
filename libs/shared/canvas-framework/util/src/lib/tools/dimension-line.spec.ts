@@ -3,6 +3,7 @@ import { MockService } from 'ng-mocks';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
+import Connection from '../core/connection';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -12,12 +13,16 @@ import DimensionLineTool from './dimension-line';
 
 describe('DimensionLineTool', () => {
   let subject: DimensionLineTool;
+  let connection: Connection;
   let decoration: Decoration;
   let workspaceUtil: WorkspaceUtil;
   let canvas: Canvas;
   let spyResults;
 
   beforeEach(() => {
+    connection = MockService(Connection);
+    spyOnAllFunctions(connection);
+
     spyResults = {
       canvas: {
         getPointer: { x: 37, y: 240 },
@@ -72,7 +77,7 @@ describe('DimensionLineTool', () => {
     spyOn(Utilities, 'resetActiveTool');
     spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
 
-    subject = new DimensionLineTool(decoration, workspaceUtil);
+    subject = new DimensionLineTool(connection, decoration, workspaceUtil);
     subject.initialize(canvas);
   });
 

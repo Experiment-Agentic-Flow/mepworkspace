@@ -17,7 +17,7 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export default class Utilities {
-  constructor(private decoration: Decoration) {}
+  constructor(private connection: Connection, private decoration: Decoration) {}
 
   /**
    * Helper function to set a group of objects selection behavior
@@ -643,13 +643,13 @@ export default class Utilities {
     }
   }
 
-  static connectLineByOrdinal(connections: ObjectConnection[], ordinal: number, connectedObjects: any) {
+  connectLineByOrdinal(connections: ObjectConnection[], ordinal: number, connectedObjects: any) {
     // move inc line from object to next vertex in connectedObjects
 
     for (var obj in connectedObjects) {
       if (connectedObjects.hasOwnProperty(obj)) {
         if (connectedObjects[obj].type === 'circle' && connectedObjects[obj].ordinal === ordinal) {
-          Connection.connect(connectedObjects[obj], connections);
+          this.connection.connect(connectedObjects[obj], connections);
           connectedObjects[obj].updateConnections();
         }
       }

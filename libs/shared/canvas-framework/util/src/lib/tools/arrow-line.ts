@@ -10,7 +10,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 
 export default class ArrowLineTool {
-  static bindToolArrowLine() {
+  static bindToolArrowLine(_connection: Connection) {
     var isArrowline = function () {
       return 'arrowLine' === ActiveTool.tool.name && ActiveMode.mode.name !== Constants.MODES.pan;
     };
@@ -47,9 +47,9 @@ export default class ArrowLineTool {
           const connectionStart: ObjectConnection[] = [{ attach: 'start', line: line, mirrorObj: arrow }];
           const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: line, mirrorObj: circle }];
 
-          Connection.connect(circle, connectionStart);
+          _connection.connect(circle, connectionStart);
 
-          Connection.connect(arrow, connectionEnd);
+          _connection.connect(arrow, connectionEnd);
 
           ActiveCanvas.foregroundCanvas.add(line);
           ActiveCanvas.foregroundCanvas.add(circle);
