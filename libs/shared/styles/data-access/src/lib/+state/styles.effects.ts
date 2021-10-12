@@ -28,4 +28,17 @@ export class StylesEffects {
     })
   ));
 
+  createStyle$ = createEffect(() => this.actions$.pipe(
+    ofType(StylesActionTypes.createStyle),
+    switchMap((style) => {
+      return this.stylesService.createStyle(style).pipe(
+        map((style: Style) => {
+          return StylesActions.createStyleSuccess({ style });
+        }),
+        catchError(() => {
+          return of(StylesActions.createStyleError())
+        })
+      )
+    })
+  ));
 }

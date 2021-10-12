@@ -53,6 +53,7 @@
     "lineColor": "Couleur de la ligne",
     "highlighterColor": "Couleur du surligneur",
     "create": "Créer",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "duplicateName": "Veuillez entrer un nom de style unique"
   }
 }

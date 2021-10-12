@@ -24,6 +24,7 @@ export interface IEnvironment {
   readonly drawingConvertURI: string;
   readonly drawingScalesURI: string;
   readonly annotationsURI: string;
+  readonly annotationsStylesURI: string;
   readonly symbolPointsURI: string;
   readonly applicationSettingsURI: string;
   readonly scalesURI: string;
@@ -85,6 +86,7 @@ export class IEnvironmentTest implements IEnvironment {
   drawingScalesURI = null;
   notificationsSettings = null;
   annotationsURI = null;
+  annotationsStylesURI = null;
   regionLocales = null;
   features = null;
   applicationSettingsURI = null;

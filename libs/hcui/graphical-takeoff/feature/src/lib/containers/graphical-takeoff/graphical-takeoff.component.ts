@@ -56,14 +56,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   customItemQuantity = 0;
   activeToolbarItem = undefined;
   displaySelectedObjectBar = false;
-  takeoffIdToDelete = null;
   estimateLineItem: EstimateLineItem = <any>{};
   formCancelled = false;
   formSubmitted = false;
   isBottomPanelOpen = false;
   isActiveTakeoff: boolean;
   isDeleteDialogVisible = false;
-  isDeleteTakeoffDialogVisible;
   isEUContent: boolean;
   isMetric = false;
   isRemoveDialogVisible = false;
@@ -216,9 +214,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   deleteTakeoff(estimateLineItemId, estimateLineItemDescription) {
     if (estimateLineItemId) {
-      this.isDeleteTakeoffDialogVisible = false;
-      this.takeoffIdToDelete = null;
-
       this.graphicalTakeoffFacade.deleteTakeoff(estimateLineItemId, estimateLineItemDescription);
     }
   }
