@@ -399,7 +399,6 @@ describe('Wbs Reducer', () => {
 
       expect(newState.activeNodes).toEqual(expectedActivatedNodes);
       expect(newState.deletedNodes).toEqual(expectedDeletedNodes);
-      expect(newState.isManageWbsSliderOpened).toEqual(false);
       expect(newState.isWbsUpdateInProgress).toEqual(false);
     });
 
@@ -444,7 +443,6 @@ describe('Wbs Reducer', () => {
       const newState = wbsReducer(initialState, action);
 
       expect(newState.defaultNodeCopies).toEqual(expectedDefaultNodeCopies);
-      expect(newState.isManageWbsSliderOpened).toEqual(false);
       expect(newState.isWbsUpdateInProgress).toEqual(false);
     });
   });
@@ -515,7 +513,6 @@ describe('Wbs Reducer', () => {
 
       expect(newState.activeNodes).toEqual(expectedActivatedNodes);
       expect(newState.deletedNodes).toEqual(expectedDeletedNodes);
-      expect(newState.isManageWbsSliderOpened).toEqual(false);
       expect(newState.isWbsUpdateInProgress).toEqual(false);
     });
 
@@ -557,7 +554,6 @@ describe('Wbs Reducer', () => {
       const newState = wbsReducer(initialState, action);
 
       expect(newState.defaultNodeCopies).toEqual(expectedDefaultNodeCopies);
-      expect(newState.isManageWbsSliderOpened).toEqual(false);
       expect(newState.isWbsUpdateInProgress).toEqual(false);
     });
   });
