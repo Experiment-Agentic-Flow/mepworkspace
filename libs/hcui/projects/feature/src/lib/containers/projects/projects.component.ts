@@ -32,7 +32,6 @@ export class ProjectsComponent implements OnInit {
   isManageProjectPopUpVisible: boolean;
   isDataLoaded = false;
   isNewProject: boolean;
-  isTrialUser$: Observable<boolean>;
   selectedProject: ProjectModel;
   toolbarItems = [];
   toolbarItemDisabled$ = new BehaviorSubject(true);
@@ -52,8 +51,6 @@ export class ProjectsComponent implements OnInit {
     private router: Router,
     private confirmationDialog: ConfirmationDialog
   ) {
-    this.isTrialUser$ = stateService.isTrialUser$;
-
     this.stateService.userId$.pipe(takeUntil(this.unsubscribe)).subscribe(userId => {
       this.currentUserId = userId;
     });
@@ -166,8 +163,6 @@ export class ProjectsComponent implements OnInit {
         ...defaultCreateToolbarItem,
         text: this.getCreateText(),
         id: 'createButton',
-        disableItem$: this.isTrialUser$,
-        tooltipText: this.getCreateTooltip(),
         itemClicked: (e) => {
           this.createProject();
         },
@@ -237,16 +232,6 @@ export class ProjectsComponent implements OnInit {
     return this.translocoService.translate('projects.createProject');
   }
 
-  getCreateTooltip(): string {
-    let tooltipText: string;
-    this.isTrialUser$.pipe(take(1)).subscribe(data => {
-      if(data){
-        tooltipText = this.translocoService.translate('projects.createDisabledTooltip');
-      }
-    });
-    return tooltipText;
-  }
-
   onCloseManageProjectPopup() {
     this.isManageProjectPopUpVisible = false;
     this.projectsFacade.clearSelectedProjectUsers();
@@ -288,7 +273,6 @@ export class ProjectsComponent implements OnInit {
         this.deleteTooltipText$.next(this.translocoService.translate('projects.dontHavePermissionToDeleteTheProject'));
         this.editTooltipText$.next(this.translocoService.translate('projects.dontHavePermissionToEditTheProject'));
       }
-      
     }
   }
 

@@ -9,7 +9,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { Component, Input, Directive } from '@angular/core';
 import { Routes, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
 import { StateService, TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
@@ -49,52 +49,6 @@ class BusyStubDirective {
 }
 
 class SanitizerStub {}
-
-class ToolsStub {
-  buildSimpleCommand() {}
-  buildAddTakeoffCommand() {}
-  buildDeleteTakeoffCommand() {}
-  getTools(licenseType, detached) {
-    const tools: Array<CanvasCommand> = [
-      // View Tools
-      {
-        // Select Mode (default)
-        id: '0',
-        type: TOOL_TYPE.mode,
-        command: COMMAND.changeMode,
-        category: TOOL_CATEGORY.views,
-        name: 'Select',
-        tool: { name: 'select' },
-        cssIcon: 'fa fa-mouse-pointer',
-        svgIcon: null,
-        enabled: true,
-        default: true,
-        active: true,
-        allowAnnotations: true,
-        hotkey: KEY_BINDING_ACTION.select,
-        order: 0
-      },
-      {
-        // Pan Mode
-        id: '2',
-        type: TOOL_TYPE.mode,
-        command: COMMAND.changeMode,
-        category: TOOL_CATEGORY.modes,
-        name: 'Pan',
-        tool: { name: 'pan' },
-        cssIcon: 'fas fa-arrows-alt',
-        svgIcon: null,
-        enabled: true,
-        default: false,
-        active: false,
-        allowAnnotations: false,
-        hotkey: KEY_BINDING_ACTION.pan,
-        order: 2
-      }
-    ];
-    return tools;
-  }
-}
 
 describe('DetachedTicksheetComponent', () => {
   let takeoffFacadeStub: TakeoffFacade;
@@ -160,6 +114,8 @@ describe('DetachedTicksheetComponent', () => {
       currency$: of(null)
     };
 
+    const toolsService = MockService(ToolsService);
+
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
@@ -181,7 +137,7 @@ describe('DetachedTicksheetComponent', () => {
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DomSanitizer, useClass: SanitizerStub },
-        { provide: ToolsService, useClass: ToolsStub },
+        { provide: ToolsService, useFactory: () => toolsService },
         { provide: InstructionsService, useFactory: () => instructionsServiceStub },
         { provide: PicklistsFacade, useFactory: () => picklistsStub },
         { provide: StateService, useValue: takeoffStateServiceStub }
@@ -407,7 +363,7 @@ describe('DetachedTicksheetComponent', () => {
       const component = fixture.componentInstance;
       const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       const cmdRequestStub: CanvasCommandRequest = {
-        command: COMMAND.deleteByTakeoffId,
+        command: COMMAND.hideAnnotationsByTakeoffIdsOnCanvas,
         commandArgs: null,
         message: ''
       };

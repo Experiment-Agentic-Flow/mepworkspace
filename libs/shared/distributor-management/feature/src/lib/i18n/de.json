@@ -20,7 +20,9 @@
     "industry": "Branche",
     "search": "Suche",
     "beginYourSearchTextTitle": "Suchkriterien eingeben",
-    "beginYourSearchTextMessage": "Bitte geben Sie Suchkriterien ein, um Lieferanten zu finden"
+    "beginYourSearchTextMessage": "Bitte geben Sie Suchkriterien ein, um Lieferanten zu finden",
+    "addConnection": "Beziehung hinzufügen",
+    "addConnectionDisabledTooltip": "Wählen Sie zum Hinzufügen einer Beziehung zuerst eine Zeile aus"
   },
   "noDistributorConnections": {
     "title": "Los geht‘s!",

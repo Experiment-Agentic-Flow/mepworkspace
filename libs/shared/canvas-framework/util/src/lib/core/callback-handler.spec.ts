@@ -1,5 +1,5 @@
 import Constants from '../config/constants';
-import CallbackHandler, { SaveWorkspaceCallbackData } from './callback-handler';
+import CallbackHandler, { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from './callback-handler';
 
 describe('CallbackHandler', () => {
   describe('invokeInput', () => {
@@ -83,5 +83,30 @@ describe('CallbackHandler', () => {
         expect(CallbackHandler.invoke).toHaveBeenCalledWith(expectedArguments);
       })
     );
+  });
+
+  describe('invokeDeleteAnnotationCallBack', () => {
+    it('should invoke deleteAnnotationCallBack', () => {
+      spyOn(CallbackHandler, 'invokeNotify');
+      const data = { id: 'test-obj-id' };
+
+      CallbackHandler.invokeDeleteAnnotationCallBack(data);
+
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.deleteAnnotationCallBack, data);
+    });
+  });
+
+  describe('invokeDeletePrevented', () => {
+    it('should invoke deletePreventedCallBack', () => {
+      spyOn(CallbackHandler, 'invokeNotify');
+      const data: DeletePreventedCallbackData = {
+        object: { id: 'test-obj-id' },
+        reason: 'cannotDeleteAnyMoreIndividualPoints',
+      };
+
+      CallbackHandler.invokeDeletePrevented(data);
+
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.deletePreventedCallBack, data);
+    });
   });
 });
