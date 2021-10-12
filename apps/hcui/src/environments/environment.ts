@@ -74,6 +74,10 @@ export const environment: IEnvironment = {
     return "https://dev-services.trimbleplatform.ninja/annotations";
     //return "http://localhost:49791/annotations";
   },
+  get annotationsStylesURI() {
+    return "https://dev-services.trimbleplatform.ninja/annotationsstyles"
+    // return "http://localhost:36713/annotationsstyles";
+  },
   get applicationSettingsURI() {
     return "https://dev-services.trimbleplatform.ninja/applicationsettings";
     //return "http://localhost:50009/applicationsettings";
@@ -238,5 +242,5 @@ export const environment: IEnvironment = {
   },
   get distributorManagementURI() {
     return 'http://dev-topaz.mepdevelopment.net/distributors';
-  },
+  }
 };

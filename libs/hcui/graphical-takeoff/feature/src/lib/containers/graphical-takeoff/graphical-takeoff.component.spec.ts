@@ -196,7 +196,6 @@ describe('GraphicalTakeoffComponent', () => {
         selectedEstimateId$: of(),
         selectedLineItem$: of(),
         userId$: of(),
-        userName$: of(),
         lastUsedNode$: EMPTY,
         isSwissRegion$: of(false),
         featureNewApplicationNavigation$: of(false),
@@ -519,17 +518,15 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.selectedEstimateId).toEqual('Estimate123');
     });
 
-    it('should set the User Id and the User Name on ngOnInit', () => {
+    it('should set the User Id on ngOnInit', () => {
       const stateService = TestBed.inject(StateService);
       stateService.userId$ = of('booya');
-      stateService.userName$ = of('Dr Fantastic');
       component.selectedEstimateId = null;
 
       component.ngOnInit();
       fixture.detectChanges();
 
       expect(component.userId).toEqual('booya');
-      expect(component.userName).toEqual('Dr Fantastic');
     });
 
     it('currentLineItemQuantity$ from state service should set the quantity field on the estimate line item and the customItemQuantity', () => {
@@ -1443,7 +1440,6 @@ describe('GraphicalTakeoffComponent', () => {
       component.activeDrawing = { id: 'drawing-id' };
       component.newCustomItem = <any>{ id: 'custom-item-id' };
       component.userId = 'abc123';
-      component.userName = 'falcor';
 
       component.handleCustomItemChanged(mockCustomItem);
 
@@ -1460,10 +1456,6 @@ describe('GraphicalTakeoffComponent', () => {
         measureType: 'count',
         estimateLineItemId: 'custom-item-id',
         systemColor: '#084A91',
-        user: {
-          id: 'abc123',
-          name: 'falcor'
-        }
       });
     });
 
@@ -1523,7 +1515,6 @@ describe('GraphicalTakeoffComponent', () => {
       component.activeDrawing = { id: 'drawing-id' };
       component.newCustomItem = <any>{ id: 'custom-item-id' };
       component.userId = 'abc123';
-      component.userName = 'falcor';
 
       fixture.detectChanges();
 
@@ -1535,10 +1526,6 @@ describe('GraphicalTakeoffComponent', () => {
         measureType: 'count',
         estimateLineItemId: 'custom-item-id',
         systemColor: '#084A91',
-        user: {
-          id: 'abc123',
-          name: 'falcor'
-        }
       });
     });
 
@@ -2088,7 +2075,6 @@ describe('GraphicalTakeoffComponent', () => {
         stateService.selectedEstimateId$ = of('Estimate-id-1');
         stateService.selectedDrawing$ = drawingSubject.asObservable();
         stateService.userId$ = of('abc123');
-        stateService.userName$ = of('falcor');
         spyOn(stateService, 'createAnnotationGroup');
         spyOn(stateService, 'resetCurrentTakeoff');
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -2115,10 +2101,6 @@ describe('GraphicalTakeoffComponent', () => {
           measureType: ItemMeasureType.Count,
           estimateLineItemId: 'Estimate-line-item-id-1',
           systemColor: '#084A91',
-          user: {
-            id: 'abc123',
-            name: 'falcor'
-          }
         });
       });
 
@@ -2134,10 +2116,6 @@ describe('GraphicalTakeoffComponent', () => {
           measureType: ItemMeasureType.Length,
           estimateLineItemId: 'Estimate-line-item-id-1',
           systemColor: '#084A91',
-          user: {
-            id: 'abc123',
-            name: 'falcor'
-          }
         });
       });
 
@@ -2164,10 +2142,6 @@ describe('GraphicalTakeoffComponent', () => {
           measureType: ItemMeasureType.Length,
           estimateLineItemId: 'Estimate-line-item-id-1',
           systemColor: '#084A91',
-          user: {
-            id: 'abc123',
-            name: 'falcor'
-          }
         });
       }));
 
