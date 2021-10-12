@@ -27,6 +27,11 @@ const getCustomer = createSelector(getCustomerState, (state: CustomerState) => s
 
 const getCustomerCount = createSelector(getCustomerState, (state: CustomerState) => state.list.length);
 
+const getShowCustomerSelection = createSelector(
+  getCustomerState,
+  (customerState: CustomerState) => customerState.showCustomerSelection
+);
+
 export const customerQuery = {
   getLoaded,
   getError,
@@ -36,4 +41,5 @@ export const customerQuery = {
   customerSelected,
   getCustomer,
   getCustomerCount,
+  getShowCustomerSelection,
 };
