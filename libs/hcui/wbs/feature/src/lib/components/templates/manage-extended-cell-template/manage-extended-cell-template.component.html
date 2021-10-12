@@ -5,9 +5,7 @@
   [attr.data-test-field]="cell.column.dataField"
 >
 <div>
-    <input *ngIf="cell.data.isNewNode" id="addTagName" type="text" class="form-control" placeholder="Tag Name" (keydown.enter)="onKeyDown($event, cell)" />
     <span *ngIf="cell.data.nodeName">
         {{ cell.data.nodeName }}
-        <i *ngIf="cell.data.isSelected" class="ticons ticons-check checkmark-icon"></i>
     </span>
 </div>

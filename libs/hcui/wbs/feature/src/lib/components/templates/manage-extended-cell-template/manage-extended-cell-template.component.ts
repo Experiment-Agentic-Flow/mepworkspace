@@ -17,21 +17,4 @@ export class ManageExtendedCellTemplateComponent extends BaseCellTemplateCompone
     super();
   }
 
-  onKeyDown(e, cellInfo) {
-    cellInfo.data.nodeName = e.target.value;
-    this.wbsValid = this.triggerNodeCreation(cellInfo);
-
-    if(this.wbsValid.isEmptyTag) {
-      return this.error = this.translocoService.translate('workBreakdownStructure.workBreakdownValidations.emptyTagName');
-    } else if(this.wbsValid.isExistingWbs) {
-      return  this.error = this.translocoService.translate('workBreakdownStructure.workBreakdownValidations.alreadyExists');
-    }
-  }
-
-  triggerNodeCreation(cell) {
-    const newNodeData = super.loadCellLookupData(cell);
-    console.log(newNodeData, "newNodeData");
-
-    return newNodeData.wbsValid;
-  }
 }
