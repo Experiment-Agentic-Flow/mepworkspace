@@ -20,11 +20,9 @@ export class ChipComponent implements OnInit {
 
   ngAfterViewInit() {
     const div = document.getElementById(this.id + '_chip');
-    if (div) {
-      div.style.color = this.color;
-      div.style.backgroundColor = this.backgroundColor;
-      div.style.borderColor = this.backgroundColor;
-    }
+    div.style.color = this.color;
+    div.style.backgroundColor = this.backgroundColor;
+    div.style.borderColor = this.backgroundColor;
   }
 
   onClearChipClick() {
