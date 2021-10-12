@@ -192,12 +192,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.knownLength.uom = data[0]?.drawingUoM;
     });
 
-    this.stateService.selectedDrawing$.pipe(
-      takeWhile(() => this.alive),
-      filter(drawing => !!drawing)
-    ).subscribe((drawing) => {
-      this.annotationsFacade.toggleCanvasRefresh(true);
-      this.activeDrawing = drawing;
+    this.stateService.selectedDrawing$
+      .pipe(
+        takeWhile(() => this.alive),
+        filter((drawing) => !!drawing)
+      )
+      .subscribe((drawing) => {
+        this.annotationsFacade.toggleCanvasRefresh(true);
+        this.activeDrawing = drawing;
 
         this.resetAnnotations(drawing.id);
 
@@ -237,18 +239,19 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe((isCanvasRefreshEnabled) => (this.canvasRefreshEnabled = isCanvasRefreshEnabled));
 
-    this.annotationsFacade.isAnnotationScaleUpdated$.pipe(
-      takeWhile(() => this.alive),
-      filter((updateStatus) => !!updateStatus)
-    )
-    .subscribe((isAnnotationScaleUpdated) => {
-      if (this.scaleMultiplier != null && this.activeDrawing?.id !== null) {
-        this.scaleChanged.emit({
-          activeDrawing: this.activeDrawing,
-          scaleMultiplier: this.scaleMultiplier,
-        });
-      }
-    });
+    this.annotationsFacade.isAnnotationScaleUpdated$
+      .pipe(
+        takeWhile(() => this.alive),
+        filter((updateStatus) => !!updateStatus)
+      )
+      .subscribe((isAnnotationScaleUpdated) => {
+        if (this.scaleMultiplier != null && this.activeDrawing?.id !== null) {
+          this.scaleChanged.emit({
+            activeDrawing: this.activeDrawing,
+            scaleMultiplier: this.scaleMultiplier,
+          });
+        }
+      });
 
     this.isAnnotationPanelEnabled$ = combineLatest([
       this.stateService.featureAnnotationProperties$,
@@ -256,8 +259,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.stateService.featureStyles$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([featureAnnotationProperties, featureLayer, featureStyles]) => (featureAnnotationProperties || featureLayer || featureStyles )));
-
+      map(
+        ([featureAnnotationProperties, featureLayer, featureStyles]) =>
+          featureAnnotationProperties || featureLayer || featureStyles
+      )
+    );
   }
 
   streamActiveScale() {
@@ -635,7 +641,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     groupCount: { countedLength: number; countedCount: number }
   ) {
     const estimateLineItemId = objects[0].takeoffId;
-    const existingGroup = this.annotationGroups.find(g => g.estimateLineItemId === estimateLineItemId);
+    const existingGroup = this.annotationGroups.find((g) => g.estimateLineItemId === estimateLineItemId);
     if (!existingGroup) {
       return;
     }

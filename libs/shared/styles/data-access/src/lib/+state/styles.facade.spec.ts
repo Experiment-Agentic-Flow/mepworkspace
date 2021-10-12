@@ -21,7 +21,15 @@ describe('StylesFacade', () => {
   describe('styles$', () => {
     it('should return the styles data', () => {
       const styles = {
-        "id": 132556, "name": "CUSTOM RANK", "pointStyle": "", "strokeWidth": 25, "highlighterWidth": 8, "linePattern": "Solid", "pointSize": 15, "lineColor": "", "highlighterColor": ""
+        id: 132556,
+        name: 'CUSTOM RANK',
+        pointStyle: '',
+        strokeWidth: 25,
+        highlighterWidth: 8,
+        linePattern: 'Solid',
+        pointSize: 15,
+        lineColor: '',
+        highlighterColor: '',
       };
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
@@ -58,4 +66,15 @@ describe('StylesFacade', () => {
     });
   });
 
+  describe('createStyle', () => {
+    it('should dispatch the action createStyle', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+      const mockStyle = <any>{ name: 'test' };
+      const action = StylesActions.createStyle({ style: mockStyle });
+      const subject = TestBed.inject(StylesFacade);
+      subject.createStyle(mockStyle);
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
 });
