@@ -20,7 +20,9 @@
     "industry": "Industry",
     "search": "Search",
     "beginYourSearchTextTitle": "Enter Search Criteria",
-    "beginYourSearchTextMessage": "Please enter search criteria to find distributors"
+    "beginYourSearchTextMessage": "Please enter search criteria to find distributors",
+    "addConnection": "Add Connection",
+    "addConnectionDisabledTooltip": "To add a connection, select a row first"
   },
   "noDistributorConnections": {
     "title": "Let's get started!",
