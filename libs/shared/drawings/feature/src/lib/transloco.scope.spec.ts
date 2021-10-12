@@ -64,7 +64,6 @@ describe('Shared drawing feature transloco scope', () => {
       });
 
       const result = await scopeLoader['en-US']();
-      console.log(result);
       expect(result.takeoff.uploadNewDrawing).toEqual('No results found spec');
     });
 

@@ -239,4 +239,8 @@ export class WbsExtendedSelectionComponent implements OnInit {
       formGroup.addControl(selectedWbsNode.treeName, new FormControl(selectedWbsNode));
     }
   }
+  
+  private getTranslatedTreeName(treeName: string){
+    return this.translocoService.translate('workBreakdownStructure.treeNames.' + treeName);
+  }
 }
