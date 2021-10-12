@@ -182,7 +182,7 @@ describe('ManageExtendedWbsComponent', () => {
       component.deleteSelectedNode();
 
       expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(0);
-      expect(component.selectedItemKey).toEqual(undefined);
+      expect(component.selectedItemKey).toEqual(null);
       expect(selectedNode.deleted).toEqual(true);
       expect(bulkUpdateNodesSpy).toHaveBeenCalledWith([selectedNode], customerForestId, selectedNode.treeId);
     });
@@ -227,7 +227,7 @@ describe('ManageExtendedWbsComponent', () => {
       defaultNodeToDelete.deleted = true;
 
       expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
-      expect(component.selectedItemKey).toEqual(undefined);
+      expect(component.selectedItemKey).toEqual(null);
       expect(bulkUpdateNodesSpy).toHaveBeenCalledWith([defaultNodeToDelete], customerForestId, defaultNodeToDelete.treeId);
   
     });
@@ -267,7 +267,7 @@ describe('ManageExtendedWbsComponent', () => {
       defaultNodeToDelete.isDefaultNodeCopy = true;
 
       expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
-      expect(component.selectedItemKey).toEqual(undefined);
+      expect(component.selectedItemKey).toEqual(null);
       expect(bulkUpdateNodesSpy).toHaveBeenCalledWith([defaultNodeToDelete], customerForestId, defaultNodeToDelete.treeId);
     });
   });
@@ -317,7 +317,7 @@ describe('ManageExtendedWbsComponent', () => {
 
       expect(deleteTagTooltip[0]).toEqual('en.workBreakdownStructure.deleteTagDisabled');
 
-      expect(component.selectedItemKey).toEqual(undefined);
+      expect(component.selectedItemKey).toEqual(null);
       expect(component.mepGrid.dxGrid.instance.clearSelection).toHaveBeenCalledTimes(1);
       expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalledTimes(1);
     });
