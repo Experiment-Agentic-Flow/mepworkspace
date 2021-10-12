@@ -5,8 +5,11 @@ import { take } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { createExtensionMethods, createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ManageExtendedWbsGridColumnDefinition } from '../../components/configuration/manage-extended-wbs-grid-column-definition';
+import { createRequiredRule, createCustomRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@ngneat/transloco';
+import { CustomRule, RequiredRule } from 'devextreme/ui/validation_engine';
 
 @Component({
   selector: 'mep-manage-extended-wbs',
@@ -26,9 +29,25 @@ export class ManageExtendedWbsComponent implements OnInit, OnChanges, OnDestroy 
   regionIndustryReferenceTreeId: any;
   isNewRowValid: boolean = true;
 
+  validationRules: [RequiredRule, CustomRule] = [
+    createRequiredRule({
+      type: 'required',
+      trim: true,
+      message: this.translocoService.translate('workBreakdownStructure.workBreakdownValidations.emptyTagName'),
+    }),
+    createCustomRule({
+      type: 'custom',
+      message: this.translocoService.translate('workBreakdownStructure.workBreakdownValidations.alreadyExists'),
+      ignoreEmptyValue: true,
+      reevaluate: true,
+      validationCallback: (options: { data?: any; value: string }) => this.validateExistingWbs(options),
+    }),
+  ];
+
   constructor(
     private wbsFacade: WbsFacade,
-    private columnDefinitions: ManageExtendedWbsGridColumnDefinition
+    private columnDefinitions: ManageExtendedWbsGridColumnDefinition,
+    private translocoService: TranslocoService
   ) {}
 
   gridOptions: MEPGridOptions = createGridOptions({
@@ -42,76 +61,43 @@ export class ManageExtendedWbsComponent implements OnInit, OnChanges, OnDestroy 
     this.gridOptions.editing.allowUpdating = true;
     this.gridOptions.paging.enabled = true;
     this.gridOptions.grouping.autoExpandAll = true;
-    this.gridOptions.onEditorPreparing = this.onEditorPreparing;
-    this.gridOptions.onRowValidating = this.onRowValidating;
+    //this.gridOptions.onEditorPreparing = this.onEditorPreparing;
 
-    this.gridOptions.extensionMethods = createExtensionMethods({
-      loadCellLookupData: this.submitNewRow,
-    });
+    this.gridOptions.columns[0].validationRules = this.validationRules;
 
     this.wbsFacade.customerForestId$.pipe(take(1)).subscribe((customerForestId) => {
       this.customerForestId = customerForestId;
     });
   }
 
-  onRowValidating = (e) => {
-    
-  }
-
   onEditorPreparing = (e) => {
-    console.log(e, "2");
       if(e.dataField === 'nodeName' && e.row.data.isNewNode) {
       setTimeout(function() {  
           e.editorElement.focus()  
       }, 100);
-      e.readOnly = true;
       e.editorOptions.placeholder = "Add tag";
     }
   }
 
-  submitNewRow = (cell: any) => {
-    return this.addRow(cell);
-  };
-
-  addRow(cell) {
-    const cellInfo = cell.data;
-    const node: WbsNode = {
-      forestId: cellInfo.forestId,
-      id: cellInfo.id,
-      nodeName: cellInfo.nodeName,
-      treeId: cellInfo.treeId
+  validateExistingWbs(options: { data?: any; value: string }) {
+    console.log(options, "options");
+    const nodeToBeAdded: WbsNode = {
+      forestId: options.data.forestId,
+      id: options.data.id,
+      nodeName: options.value,
+      treeId: options.data.treeId,
     };
-    const validWbs = this.validateWbs(node);
-
-    if(validWbs.isEmptyTag || validWbs.isExistingWbs) {
-      return {
-        wbsValid: validWbs,
-      }
-    } else {
-      console.log("send data");
-      //this.createNode(node);
-    }
-  }
-
-  validateWbs(nodeToBeAdded: WbsNode) {
     const nodeNameTrimed = nodeToBeAdded.nodeName.replace(/\s{2,}/g, ' ').trim();
-    const validWbs = {
-      isEmptyTag: false,
-      isExistingWbs: false
-    };
-    
-    const activeNodes = this.activeWbsNodes;
-    const availableNodeIndex = [...activeNodes, nodeToBeAdded].findIndex(
-      (node) => node.nodeName === nodeNameTrimed
-    );
+    const activeNodes = this.activeWbsNodes.filter((node) => 
+      node.treeId === nodeToBeAdded.treeId);
 
-    if (availableNodeIndex !== -1) {
-      validWbs.isExistingWbs = true;
-    } else if(!nodeNameTrimed) {
-      validWbs.isEmptyTag = true;
+    const availableNode = activeNodes.filter((node) => node.nodeName === nodeNameTrimed);
+
+    if (availableNode.length !== 0) {
+      return false;
     }
 
-    return validWbs;
+    return true;
   }
 
   updateDataSource() {

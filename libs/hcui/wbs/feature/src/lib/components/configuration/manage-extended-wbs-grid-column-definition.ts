@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
 import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import { createColumnOptions, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
 import { ManageExtendedCellTemplateComponent } from '../templates/manage-extended-cell-template/manage-extended-cell-template.component';
-import { ManageExtendedEditCellTemplateComponent } from '../templates/manage-extended-edit-cell-template/manage-extended-edit-cell-template.component';
 import { ManageExtendedGroupingCellTemplateComponent } from '../templates/manage-extended-grouping-cell-template/manage-extended-grouping-cell-template.component';
 
 @Injectable()
@@ -29,12 +28,6 @@ export class ManageExtendedWbsGridColumnDefinition {
       component: ManageExtendedCellTemplateComponent //manage wbs extended
     },
     allowEditing: true,
-    validationRules: [
-      createRequiredRule({
-        type: 'required',
-        trim: true,
-        message: this.translocoService.translate('workBreakdownStructure.workBreakdownValidations.emptyTagName'),
-    })],
   });
 
   category = createColumnOptions({

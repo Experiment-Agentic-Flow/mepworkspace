@@ -41,5 +41,6 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
 
     gridInstance.endUpdate();
     gridInstance.saveEditData();
+    gridInstance.selectRows([id]);
   }
 }
