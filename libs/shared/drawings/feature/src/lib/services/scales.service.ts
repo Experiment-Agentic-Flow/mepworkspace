@@ -29,35 +29,16 @@ export class ScalesService {
     this.scales$ = combineLatest([
       this.drawingsFacade.allScales$,
       this.allNewScales$,
-      this.drawingsFacade.allCalibratedDrawingScales$,
-      this.drawingsFacade.selectedDrawing$,
-      this.enableNewScales$,
+      this.enableNewScales$
     ]).pipe(
       distinctUntilChanged(),
-      map(([oldScales, newScales, calibratedScales, drawing, isNewScalesFeatureEnabled]) => {
+      map(([oldScales, newScales, isNewScalesFeatureEnabled]) => {
         if (!isNewScalesFeatureEnabled) {
           return [...oldScales];  //Remember: oldScales have calibrated scales in them!
         }
-
-        const isScaleFoundInNewScalesList = [...newScales, ...calibratedScales].some(scale => scale.id === drawing?.scaleId);
-
-        // Is the scale set via new method?
-        const isNewScaleSet = isScaleFoundInNewScalesList && drawing?.scaleId === drawing?.scale?.id;
-
-        const orphanedOldScale = oldScales.find(x => x.id === drawing?.scaleId);
-
-        if (!isNewScaleSet && drawing?.scaleId && orphanedOldScale) {
-          // If scale not set with the new method and the drawing has a scale id which is not present in the 'new scales list' then
-          // extract the orphaned scale from oldScales and append it to the list.
-          return [...newScales, orphanedOldScale, ...calibratedScales]
-        }
-
-        //The scale set on the drawing has been deleted from the new scales list.
-        if (!isScaleFoundInNewScalesList && drawing?.scale) {
-          return [...newScales, drawing.scale, ...calibratedScales]
-        }
-
-        return [...newScales, ...calibratedScales];
+      
+        return [...newScales];
+      
       }
       )
     );
