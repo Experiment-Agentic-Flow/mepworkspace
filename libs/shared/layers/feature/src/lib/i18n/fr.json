@@ -1,6 +1,8 @@
 {
   "layerSection": {
     "layer":"Calque",
-    "manageLayer":"Gérer les calques"
+    "manageLayer":"Gérer les calques",
+    "selectLayer": "Sélectionner un calque",
+    "noItemsFound": "Aucun article trouvé"
   }
 }

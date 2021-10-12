@@ -8,7 +8,7 @@ describe('Shared layers feature transloco scope', () => {
 
   describe('Each language translation strings', () => {
 
-    const layerSection = ["layer", "manageLayer"];
+    const layerSection = ["layer", "manageLayer", "selectLayer", "noItemsFound"];
 
     it('should check translation strings for en-US', async () => {
       const result = await scopeLoader['en-US']();
