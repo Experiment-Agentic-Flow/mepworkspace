@@ -1,5 +1,7 @@
+@import 'trimbleThemes/hcui/theme';
+
 .glow {
-  text-shadow: 0px 0px 5px #ffffff;
+  text-shadow: 0px 0px 5px $col_white;
 }
 
 button.btn.btn-light {
@@ -12,34 +14,34 @@ button.btn.btn-light {
 }
 
 ::ng-deep .canvas-toolbar-svg-icon {
-  --fill: #363545;
-  --stroke: #363545;
+  --fill: #{$col_trimble_gray};
+  --stroke: #{$col_trimble_gray};
 }
 
 ::ng-deep .canvas-toolbar-controls.toolbar-disabled .canvas-toolbar-svg-icon {
   pointer-events: none !important;
 
-  --fill: gray !important;
-  --stroke: gray !important;
+  --fill: #{$col_gray_2} !important;
+  --stroke: #{$col_gray_2} !important;
 }
 
 ::ng-deep .btnactive .canvas-toolbar-svg-icon {
-  --fill: #005F9E;
-  --stroke: #005F9E;
+  --fill: #{$col_trimble_blue_mid};
+  --stroke: #{$col_trimble_blue_mid};
 }
 
 .btnactive {
-  background-color: #CFE1EE !important;
-  color: #005F9E !important;
+  background-color: $col_blue_pale !important;
+  color: $col_trimble_blue_mid !important;
   border-radius: 4px;
 }
 
 .btn-light:not(:disabled):not(.disabled).active,
 .btn-light:not(:disabled):not(.disabled):active,
 .show > .btn-light.dropdown-toggle {
-  background-color: #ffffff;
-  border-color: #ffffff;
-  color: #363545;
+  background-color: $col_white;
+  border-color: $col_white;
+  color: $col_trimble_gray;
   box-shadow: none;
   border-bottom: none;
 }
@@ -48,3 +50,4 @@ button.btn.btn-light {
 .btn-light:focus {
   box-shadow: none;
 }
+

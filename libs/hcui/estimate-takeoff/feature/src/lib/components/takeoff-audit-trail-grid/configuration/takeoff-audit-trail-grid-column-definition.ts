@@ -40,7 +40,8 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy{
               component: WbsExtendedEditCellTemplateComponent,
             },
             allowEditing: true,
-            minWidth: 100            
+            minWidth: 100,
+            allowFiltering: true            
           });
         });
       });

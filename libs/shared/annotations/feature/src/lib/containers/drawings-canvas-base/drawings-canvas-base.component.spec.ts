@@ -24,10 +24,12 @@ import { ToolsService } from '@hcworkspace/canvas';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { Guid } from 'guid-typescript';
-import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
+import { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
+import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { hot } from 'jasmine-marbles';
+import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -278,22 +280,15 @@ describe('DrawingsCanvasBaseComponent', () => {
       }),
     };
 
-    annotationsFacade = <any>{
-      annotationGroups$: of([]),
-      flattenedAnnotations$: of([]),
-      takeoffActive$: of(),
-      currentAnnotation$: of(),
-      isCanvasRefreshEnabled$: of(),
-      deleteAnnotationGroupById() { },
-      toggleCanvasRefresh() { },
-      activeCanvasCommand$: of(),
-      loadAnnotationsForDrawing(drawingId: string) { },
-      setActiveCanvasCommand(command: any) { },
-      updateCurrentAnnotationGroup() { },
-      saveNonTakeoffAnnotations: jasmine.createSpy('annotationsFacade.saveNonTakeoffAnnotations'),
-      isAnnotationScaleUpdated$: of(),
-      updateAnnotationsScale() { }
-    };
+    annotationsFacade = MockService(AnnotationsFacade);
+    annotationsFacade.annotationGroups$ = of([]);
+    annotationsFacade.takeoffActive$ = of();
+    annotationsFacade.currentAnnotation$ = of();
+    annotationsFacade.isCanvasRefreshEnabled$ = of();
+    annotationsFacade.activeCanvasCommand$ = of();
+    spyOn(annotationsFacade, 'saveNonTakeoffAnnotations');
+    annotationsFacade.isAnnotationScaleUpdated$ = of();
+    spyOn(annotationsFacade, 'deleteAnnotationGroupById');
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -305,9 +300,12 @@ describe('DrawingsCanvasBaseComponent', () => {
         DxPopupTestDoubleComponent,
         DxTemplateStubDirective,
         MockComponent(CreateWorkspacePopupComponent),
-        MockComponent(CalibrateDrawingPaneComponent)
+        MockComponent(CalibrateDrawingPaneComponent),
+        MockComponent(DrawingViewToolbarComponent),
+        MockComponent(SliderPanelComponent)
       ],
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
@@ -646,6 +644,17 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component.isScaleSet).toBe(false);
     });
+
+    it('should set isScaleSet to false if scaleId equals not set', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedDrawing$ = of(<any>{scaleId: "Not Set"});
+
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isScaleSet).toBe(false);
+    });
   });
 
   describe('canvas toolbar', () => {
@@ -750,13 +759,11 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.streamActiveScale();
 
-      expect(setScaleSpy).toHaveBeenCalledWith({
+      const scale : Scale = {
         id: 'defaultscale',
-        identifier: {},
         name: 'en.graphicalTakeoff.drawingScale.noScaleSet',
         scaleType: 'NoScale',
         screenLength: 1,
-        order: 0,
         screenUoM: {
           id: 'defaultuom1',
           name: 'Inches',
@@ -770,7 +777,8 @@ describe('DrawingsCanvasBaseComponent', () => {
           abbreviation: 'ft',
           isMetric: false,
         },
-      });
+      }
+      expect(setScaleSpy).toHaveBeenCalledWith(scale);
     });
 
     it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
@@ -1165,8 +1173,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should call deleteAnnotationGroupById with groupId if takeoffId of the object passed in is null', () => {
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        spyOn(annotationsFacade, 'deleteAnnotationGroupById');
         const event = {
           name: CANVAS_CALLBACK.deleteAnnotationCallBack,
           data: { takeoffId: null, groupId: 'groupId_234' },
@@ -1179,6 +1185,42 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.takeoffIdToDelete).toBe(null);
         expect(annotationsFacade.deleteAnnotationGroupById).toHaveBeenCalledWith('groupId_234');
       });
+    });
+
+    describe('deletePreventedCallBack', () => {
+      const reasonsToStillDelete: DeletePreventedCallbackData['reason'][] = [
+        'cannotDeleteAnyMoreIndividualPoints',
+        'cannotDeleteLastLinkedPoint',
+        'cannotDeleteLine',
+      ];
+      reasonsToStillDelete.forEach((reason) =>
+        it(`should still delete if the reason is "${reason}"`, () => {
+          const data: DeletePreventedCallbackData = {
+            object: { groupId: 'test-group-id' },
+            reason,
+          };
+
+          component.onNotifyUser({ name: CANVAS_CALLBACK.deletePreventedCallBack, data });
+
+          expect(annotationsFacade.deleteAnnotationGroupById).toHaveBeenCalledWith('test-group-id');
+        })
+      );
+
+      const reasonsNotToDelete: DeletePreventedCallbackData['reason'][] = [
+        'cannotDeleteMultiDrawingLink',
+      ];
+      reasonsNotToDelete.forEach((reason) =>
+        it(`should NOT delete if the reason is "${reason}"`, () => {
+          const data: DeletePreventedCallbackData = {
+            object: { groupId: 'test-group-id' },
+            reason,
+          };
+
+          component.onNotifyUser({ name: CANVAS_CALLBACK.deletePreventedCallBack, data });
+
+          expect(annotationsFacade.deleteAnnotationGroupById).not.toHaveBeenCalled();
+        })
+      );
     });
 
     describe('objectsSelectedCallBack', () => {
@@ -1517,22 +1559,41 @@ describe('DrawingsCanvasBaseComponent', () => {
     }));
   });
 
-  describe('onDeleteTakeoffDialogHidden', () => {
+  describe('hideDeleteTakeoffDialog', () => {
     it('should set isDeleteTakeoffDialogVisible to false', () => {
       component.isDeleteTakeoffDialogVisible = true;
-      component.onDeleteTakeoffDialogHidden();
+      component.hideDeleteTakeoffDialog();
       expect(component.isDeleteTakeoffDialogVisible).toBe(false);
+    });
+
+    it('should reset annotations if takeoff id to delete is set', () => {
+      component.activeDrawing.id = 'test-drawing-id';
+      component.takeoffIdToDelete = 'test-takeoff-id';
+      spyOn(annotationsFacade, 'loadAnnotationsForDrawing');
+
+      component.hideDeleteTakeoffDialog();
+
+      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('test-drawing-id');
+      expect(component.takeoffIdToDelete).toBeFalsy();
     });
   });
 
-  it('deleteAnnotations() should emit canvasAnnotationsDeleted with takeoff ItemId to delete', () => {
-    component.takeoffIdToDelete = '123';
-    spyOn(component.canvasAnnotationsDeleted, 'emit');
-    component.deleteAnnotations();
-    fixture.detectChanges();
-    expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalledWith({
-      itemId: '123',
-      itemDescription: null
+  describe('deleteTakeoff()', () => {
+    it('should emit canvasAnnotationsDeleted with takeoff id to delete', () => {
+      component.takeoffIdToDelete = '123';
+      spyOn(component.canvasAnnotationsDeleted, 'emit');
+      component.deleteTakeoff();
+      fixture.detectChanges();
+      expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalledWith({
+        itemId: '123',
+        itemDescription: null
+      });
+    });
+
+    it('should reset the takeoff id to delete', () => {
+      component.takeoffIdToDelete = '123';
+      component.deleteTakeoff();
+      expect(component.takeoffIdToDelete).toBeFalsy();
     });
   });
 
@@ -1542,6 +1603,38 @@ describe('DrawingsCanvasBaseComponent', () => {
     fixture.detectChanges();
     component.toggleCanvasRefresh();
     expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
+  });
+
+  describe('onFilterSelected', () => {
+    it('should set isFilterPanelOpen to the value of the event arg', () => {
+      component.isFilterPanelOpen = true;
+
+      component.onFilterSelected(false);
+
+      expect(component.isFilterPanelOpen).toBe(false);
+    });
+  });
+
+  describe('slider open', () => {
+    it('should include the class filter-panel-open if isSliderOpened is true', ()=>{
+      component.isFilterPanelOpen = true;
+
+      fixture.detectChanges();
+
+      const sidePanel = fixture.debugElement.query(By.css("#sidePanelToolbar"))
+      
+      expect(sidePanel.classes["filter-panel-open"]).toEqual(true);
+    })
+
+    it('should not include the class filter-panel-open if isSliderOpened is false', ()=>{
+      component.isFilterPanelOpen = false;
+
+      fixture.detectChanges();
+
+      const sidePanel = fixture.debugElement.query(By.css("#sidePanelToolbar"))
+      
+      expect(sidePanel.classes["filter-panel-open"]).toBeUndefined();
+    })
   });
 
   describe('onSelectedDrawingChanged', () => {

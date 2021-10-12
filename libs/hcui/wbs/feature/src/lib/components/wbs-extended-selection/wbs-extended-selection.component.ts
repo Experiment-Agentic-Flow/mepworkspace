@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
@@ -8,6 +8,8 @@ import { take } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest } from 'rxjs';
+import { DxDropDownBoxComponent } from 'devextreme-angular';
+import { FormGroup, FormControl } from '@angular/forms';
 
 @Component({
   selector: 'mep-wbs-extended-selection',
@@ -16,13 +18,15 @@ import { combineLatest } from 'rxjs';
   providers: [WbsSelectionGridColumnDefinition],
 })
 export class WbsExtendedSelectionComponent implements OnInit {
-  @Input() items: WbsNodeExtended[]; //used to provide display a specific list of items
+  @Input() items: WbsNode[]; //used to provide display a specific list of items
   @Input() isSimpleMode = false;
   @Input() selectedItem: WbsNode;
+  @Input() form: FormGroup = null;
 
   @Output() manageWbsOptionClicked = new EventEmitter();
-  @Output() itemSelected = new EventEmitter();  
+  @Output() itemSelected = new EventEmitter();
 
+  @ViewChild(DxDropDownBoxComponent) dxDropdownBox: DxDropDownBoxComponent;
   gridOptions: MEPGridOptions = createGridOptions({
     columns: [this.columnDefinitions.nodeName, this.columnDefinitions.categoryName],
     showColumnHeaders: false,
@@ -161,15 +165,56 @@ export class WbsExtendedSelectionComponent implements OnInit {
       this.selectedNodesExtended.push(selectedWbsNode);
 
       this.selectedNodesExtended = this.selectedNodesExtended.sort((a, b) => a.treeName.localeCompare(b.treeName));
-
-      this.selectedNodesKeys = this.selectedNodesExtended.map((element) => element.id);
+      this.selectedNodesKeys = this.getSelectedNodeKeys();
       this.isDropDownOpened = false;
+
+      //wbs form controls are set only in sliders, when isSimpleMode is false
+      if (!this.isSimpleMode) {
+        this.setWbsFormControls(selectedWbsNode);
+      }
     }
   };
 
   onValueChanged($event: any) {
     if (this.isSimpleMode) {
       this.itemSelected.emit($event);
+    }
+  }
+
+  onSelectedNodeRemoval(removedNode: WbsNodeExtended) {
+    removedNode.isSelected = false; //set as false, so the checkbox is removed
+
+    const removedNodeIndex = this.selectedNodesExtended.findIndex((node) => node.id === removedNode.id);
+    if (removedNodeIndex >= 0) {
+      this.selectedNodesExtended.splice(removedNodeIndex, 1);
+
+      //update the selected values keys
+      this.dxDropdownBox.value = this.getSelectedNodeKeys();
+    }
+    this.removeWbsFormControls(removedNode)
+  }
+
+  getSelectedNodeKeys() {
+    return this.selectedNodesExtended.map((element) => element.id);
+  }
+
+  private removeWbsFormControls(selectedWbsNode: WbsNodeExtended) {
+    const formGroup: FormGroup = this.form.controls['workBreakdowns'] as FormGroup;
+    const isWbsControlDefined = formGroup.controls[selectedWbsNode.treeName] != null ? true : false;
+
+    if (isWbsControlDefined) {
+      formGroup.removeControl(selectedWbsNode.treeName);
+    }
+  }
+
+  private setWbsFormControls(selectedWbsNode: WbsNodeExtended) {
+    const formGroup: FormGroup = this.form.controls['workBreakdowns'] as FormGroup;
+    const isWbsControlDefined = formGroup.controls[selectedWbsNode.treeName] != null ? true : false;
+
+    if (isWbsControlDefined) {
+      formGroup.setControl(selectedWbsNode.treeName, new FormControl(selectedWbsNode));
+    } else {
+      formGroup.addControl(selectedWbsNode.treeName, new FormControl(selectedWbsNode));
     }
   }
 }

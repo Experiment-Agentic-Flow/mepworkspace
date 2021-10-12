@@ -131,6 +131,7 @@
         <mep-wbs-extended-selection
           *ngIf="isFeatureProWbsEnabled$ | async"
           #wbsSelectionPro
+          [form]="addTakeoffForm"
           (manageWbsOptionClicked)="onManageWbsClicked()"
         >
         </mep-wbs-extended-selection>
