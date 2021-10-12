@@ -331,7 +331,7 @@ describe('Wbs Reducer', () => {
   });
 
   describe('bulkUpdateNodesSuccess', () => {
-    it('bulkUpdateNodesSuccess action should set activeNodes, deletedNodes, isWbsUpdateInProgress and isManageWbsSliderOpened to false in state ', () => {
+    it('bulkUpdateNodesSuccess action should set activeNodes, deletedNodes and isWbsUpdateInProgress to false in state ', () => {
       const forestId = 'testForestId';
       const treeId = 'testTreeId';
       const nodesToUpdate: WbsNode[] = [
@@ -403,7 +403,7 @@ describe('Wbs Reducer', () => {
       expect(newState.isWbsUpdateInProgress).toEqual(false);
     });
 
-    it('bulkUpdateNodesSuccess action should set defaultNodeCopies, isWbsUpdateInProgress and isManageWbsSliderOpened to false in state ', () => {
+    it('bulkUpdateNodesSuccess action should set defaultNodeCopies and isWbsUpdateInProgress to false in state ', () => {
       const forestId = 'testForestId';
       const treeId = 'testTreeId';
       const nodesToUpdate: WbsNode[] = [
@@ -450,7 +450,7 @@ describe('Wbs Reducer', () => {
   });
 
   describe('bulkUpdateDefaultNodesSuccess', () => {
-    it('bulkUpdateDefaultNodesSuccess action should set activeNodes, deletedNodes, isWbsUpdateInProgress and isManageWbsSliderOpened to false in state ', () => {
+    it('bulkUpdateDefaultNodesSuccess action should set activeNodes, deletedNodes and isWbsUpdateInProgress to false in state ', () => {
       const forestId = 'testForestId';
       const treeId = 'testTreeId';
       const nodesToUpdate: WbsNode[] = [
@@ -519,7 +519,7 @@ describe('Wbs Reducer', () => {
       expect(newState.isWbsUpdateInProgress).toEqual(false);
     });
 
-    it('bulkUpdateDefaultNodesSuccess action should set defaultNodeCopies, isWbsUpdateInProgress and isManageWbsSliderOpened to false in state ', () => {
+    it('bulkUpdateDefaultNodesSuccess action should set defaultNodeCopies and isWbsUpdateInProgress to false in state ', () => {
       const forestId = 'testForestId';
       const treeId = 'testTreeId';
       const nodesToUpdate: WbsNode[] = [
