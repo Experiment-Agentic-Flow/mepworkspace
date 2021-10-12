@@ -6947,6 +6947,102 @@
         }
       }
     },
+    "shared-application-settings-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/application-settings/data-access",
+      "sourceRoot": "libs/shared/application-settings/data-access/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/application-settings/data-access/tsconfig.lib.json",
+              "libs/shared/application-settings/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/application-settings/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/application-settings/data-access/src/test.ts",
+            "tsConfig": "libs/shared/application-settings/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/application-settings/data-access/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-application-settings-data-access"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-application-settings-feature": {
+      "projectType": "library",
+      "root": "libs/shared/application-settings/feature",
+      "sourceRoot": "libs/shared/application-settings/feature/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/application-settings/feature/tsconfig.lib.json",
+              "libs/shared/application-settings/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/application-settings/feature/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/application-settings/feature/src/test.ts",
+            "tsConfig": "libs/shared/application-settings/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/application-settings/feature/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-application-settings-feature"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-application-settings-model": {
+      "projectType": "library",
+      "root": "libs/shared/application-settings/model",
+      "sourceRoot": "libs/shared/application-settings/model/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/application-settings/model/tsconfig.lib.json",
+              "libs/shared/application-settings/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/application-settings/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/application-settings/model/src/test.ts",
+            "tsConfig": "libs/shared/application-settings/model/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/application-settings/model/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-application-settings-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
     "shared-layers-feature": {
       "projectType": "library",
       "root": "libs/shared/layers/feature",

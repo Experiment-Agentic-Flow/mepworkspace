@@ -43,7 +43,6 @@ export abstract class StateService {
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedLineItem$: Observable<EstimateLineItem>;
   abstract userId$: Observable<string>;
-  abstract userName$: Observable<string>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
   abstract lastUsedNode$: Observable<WbsNode>;
   abstract featureServerSideCalculations$: Observable<boolean>;

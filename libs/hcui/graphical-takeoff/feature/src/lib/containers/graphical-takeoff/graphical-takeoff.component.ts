@@ -11,7 +11,7 @@ import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature
 import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent, CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
@@ -81,7 +81,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   systems;
   takeoffItems;
   userId = null;
-  userName = null;
   newCustomItem: { id: string; itemDescription: string; measureType: string; quantity: number };
   takeoffMode = TakeoffMode.ContentSearch;
   viewType$ = this.stateService.contentViewType$;
@@ -132,12 +131,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
-    combineLatest([this.stateService.userId$, this.stateService.userName$])
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(([userId, userName]) => {
-        this.userId = userId;
-        this.userName = userName;
-    });
+    this.stateService.userId$.pipe(takeWhile(() => this.alive)).subscribe((userId) => (this.userId = userId));
 
     this.stateService.selectedLineItem$
       .pipe(
@@ -168,11 +162,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
               estimateId: this.selectedEstimateId,
               measureType: selectedItem.measureType,
               estimateLineItemId: selectedItem.id,
-              systemColor: this.TRIMBLE_BLUE_COLOR,
-              user: {
-                id: this.userId,
-                name: this.userName
-              }
+              systemColor: this.TRIMBLE_BLUE_COLOR
             });
           }
         }
@@ -351,11 +341,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           estimateId: this.selectedEstimateId,
           measureType,
           estimateLineItemId,
-          systemColor: this.TRIMBLE_BLUE_COLOR,
-          user: {
-            id: this.userId,
-            name: this.userName
-          }
+          systemColor: this.TRIMBLE_BLUE_COLOR
         });
       });
     }
@@ -553,11 +539,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         estimateId: this.selectedEstimateId,
         measureType: this.newCustomItem.measureType,
         estimateLineItemId: this.newCustomItem.id,
-        systemColor: this.TRIMBLE_BLUE_COLOR,
-        user: {
-          id: this.userId,
-          name: this.userName
-        }
+        systemColor: this.TRIMBLE_BLUE_COLOR
       });
     }
     //}
@@ -734,11 +716,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         estimateId: this.selectedEstimateId,
         measureType,
         estimateLineItemId,
-        systemColor: this.TRIMBLE_BLUE_COLOR,
-        user: {
-          id: this.userId,
-          name: this.userName
-        } 
+        systemColor: this.TRIMBLE_BLUE_COLOR
       });
     }
   }

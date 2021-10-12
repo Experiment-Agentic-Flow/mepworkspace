@@ -19,6 +19,7 @@ import { DrawingsStateService } from './module-services/drawings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
+import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { NavigationService } from './services/navigation.service';
 
 import { MepfeatureModule, MepFeatureApi, MepFeatureAuthApi} from '@hcworkspace/mepfeature';
@@ -55,6 +56,7 @@ import { StateService as SharedDrawingsDataAccessStateServiceInterface } from '@
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { NotificationsFacade } from './+state/notifications/notifications.facade';
 import { StateService as SharedAnnonationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
+import { StateService as SharedAnnonationsDataAccessStateServiceInterface } from '@hcworkspace/shared/annotations/data-access';
 import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/annotations/data-access';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { StateService as CanvasStateServiceInterface } from '@hcworkspace/canvas';
@@ -145,6 +147,7 @@ import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-ac
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnonationsStateServiceInterface, useExisting: SharedAnnotationStateService },
+    { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
     { provide: CanvasStateServiceInterface, useExisting: CanvasStateService },
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
