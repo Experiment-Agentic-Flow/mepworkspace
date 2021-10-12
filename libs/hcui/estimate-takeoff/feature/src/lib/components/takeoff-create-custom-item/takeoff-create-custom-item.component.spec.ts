@@ -42,6 +42,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         contentViewType$: of(undefined),
         currencySymbol$: of(undefined),
         userId$: of(undefined),
+        isFeatureProWbsEnabled$: of(false),
       });
       const estimateTakeoffFacadeStub = MockProvider(EstimateTakeoffFacade, {
         isLineItemDescriptionUniqueError$: EMPTY,
@@ -540,12 +541,14 @@ describe('TakeoffCreateCustomItemComponent', () => {
         spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
       };
 
-      it('should commit takeoff using the current form values and catalog "Custom"', () => {
+      it('should commit takeoff using the current form values and catalog "Custom" when isFeatureProWbsEnabled is false', () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.isFeatureProWbsEnabled$ = of(false);
         const facade = TestBed.inject(EstimateTakeoffFacade);
         facade.saveLineItem = jasmine.createSpy('saveLineItem');
 
         setupFixture();
-        
+
         component.itemForm = <any>{
           value: {
             sizeOne: '1',
@@ -597,9 +600,10 @@ describe('TakeoffCreateCustomItemComponent', () => {
         );
       });
 
-      it('should commit takeoff with the active drawing information', () => {
+      it('should commit takeoff with the active drawing information when isFeatureProWbsEnabled is false', () => {
         const stateService = TestBed.inject(StateService);
         stateService.selectedDrawing$ = of(<any>{ id: 'drawing-id', name: 'drawing-name' });
+        stateService.isFeatureProWbsEnabled$ = of(false);
         const facade = TestBed.inject(EstimateTakeoffFacade);
         facade.saveLineItem = jasmine.createSpy('saveLineItem');
 
@@ -618,9 +622,10 @@ describe('TakeoffCreateCustomItemComponent', () => {
         );
       });
 
-      it('should commit takeoff using the estimate id', () => {
+      it('should commit takeoff using the estimate id when isFeatureProWbsEnabled is false', () => {
         const stateService = TestBed.inject(StateService);
         stateService.selectedEstimateId$ = of('estimate-id');
+        stateService.isFeatureProWbsEnabled$ = of(false);
         const facade = TestBed.inject(EstimateTakeoffFacade);
         facade.saveLineItem = jasmine.createSpy('saveLineItem');
 
@@ -639,7 +644,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
         );
       });
 
-      it('should commit takeoff with the selected wbs node', () => {
+      it('should commit takeoff with the selected wbs node when isFeatureProWbsEnabled is false', () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.isFeatureProWbsEnabled$ = of(false);
         const facade = TestBed.inject(EstimateTakeoffFacade);
         facade.saveLineItem = jasmine.createSpy('saveLineItem');
 
@@ -669,6 +676,173 @@ describe('TakeoffCreateCustomItemComponent', () => {
             forestId: 'forest-id',
           })
         );
+      });
+
+      it('should commit takeoff using the current form values and catalog "Custom" when isFeatureProWbsEnabled is true', () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.isFeatureProWbsEnabled$ = of(true);
+        const facade = TestBed.inject(EstimateTakeoffFacade);
+        facade.buildLineItem = jasmine.createSpy('buildLineItem');
+
+        setupFixture();
+
+        component.itemForm = <any>{
+          value: {
+            sizeOne: '1',
+            sizeTwo: '2',
+            sizeThree: '3',
+            catalogNumber: 'catalog',
+            description: 'description',
+            itemType: 'type',
+            manufacturer: 'manufacturer',
+            material: 'material',
+            measureType: 'length',
+          },
+        };
+
+        component.priceLaborQuantity = {
+          labor: { labor: 1, totalLabor: 100 },
+          price: { price: 2, totalPrice: 200 },
+          priceLaborUnit: 1,
+          quantity: 100,
+          priceLaborUnitDisplayValue: '1',
+        };
+
+        // Button click
+        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+        commitButton.nativeElement.click(new Event('click'));
+
+        expect(facade.buildLineItem).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            catalog: Catalog.Custom,
+            sizeString: '1x2x3',
+            sizes: ['1', '2', '3'],
+            catalogNumber: 'catalog',
+            itemDescription: 'description',
+            itemType: 'type',
+            manufacturer: 'manufacturer',
+            material: 'material',
+            measureType: 'length',
+            discountMultiplier: 1,
+            labor: 1,
+            laborTotal: 100,
+            netPrice: 2,
+            priceTotal: 200,
+            unitPrice: 2,
+            quantity: 100,
+            priceLaborUnit: 1,
+            priceLaborUnitDisplayValue: '1',
+          }),
+          jasmine.anything()
+        );
+      });
+
+      it('should commit takeoff with the active drawing information when isFeatureProWbsEnabled is true', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedDrawing$ = of(<any>{ id: 'drawing-id', name: 'drawing-name' });
+        stateService.isFeatureProWbsEnabled$ = of(true);
+        const facade = TestBed.inject(EstimateTakeoffFacade);
+        facade.buildLineItem = jasmine.createSpy('buildLineItem');
+        setupFixture();
+
+        // Button click
+        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+        commitButton.nativeElement.click(new Event('click'));
+
+        expect(facade.buildLineItem).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            drawingId: 'drawing-id',
+            drawingName: 'drawing-name',
+          }),
+          jasmine.anything()
+        );
+      });
+
+      it('should commit takeoff using the estimate id when isFeatureProWbsEnabled is true', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedEstimateId$ = of('estimate-id');
+        stateService.isFeatureProWbsEnabled$ = of(true);
+        const facade = TestBed.inject(EstimateTakeoffFacade);
+        facade.buildLineItem = jasmine.createSpy('buildLineItem');
+
+        setupFixture();
+
+        // Button click
+        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+        commitButton.nativeElement.click(new Event('click'));
+
+        expect(facade.buildLineItem).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            estimateId: 'estimate-id',
+            drawingId: 'estimate-id',
+          }),
+          jasmine.anything()
+        );
+      });
+
+      it('should commit takeoff with the selected wbs nodes when isFeatureProWbsEnabled is true', () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.isFeatureProWbsEnabled$ = of(true);
+        const facade = TestBed.inject(EstimateTakeoffFacade);
+        facade.buildLineItem = jasmine.createSpy('buildLineItem');
+
+        setupFixture();
+
+        const firstNode = {
+          id: 'node-id2',
+          treeId: 'tree-id2',
+          nodeName: 'node-name2',
+          forestId: 'forest-id',
+          treeName: 'workBreakdown2',
+        };
+        const secondNode = {
+          id: 'node-id3',
+          treeId: 'tree-id3',
+          nodeName: 'node-name3',
+          forestId: 'forest-id',
+          treeName: 'workBreakdown3',
+        };
+
+        component.itemForm = <any>{
+          value: {
+            workBreakdowns: {
+              WorkBreakdown2: firstNode,
+              WorkBreakdown3: secondNode,
+            },
+          },
+        };
+
+        // Button click
+        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+        commitButton.nativeElement.click(new Event('click'));
+
+        const expectedWbsNodes = [firstNode, secondNode];
+
+        expect(facade.buildLineItem).toHaveBeenCalledWith(
+          jasmine.anything(),
+          jasmine.objectContaining(expectedWbsNodes)
+        );
+      });
+
+      it('should commit takeoff with empty wbs node list when wbs nodes are not selected and isFeatureProWbsEnabled is true', () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.isFeatureProWbsEnabled$ = of(true);
+        const facade = TestBed.inject(EstimateTakeoffFacade);
+        facade.buildLineItem = jasmine.createSpy('buildLineItem');
+
+        setupFixture();
+
+        component.itemForm = <any>{
+          value: {
+            workBreakdowns: null,
+          },
+        };
+
+        // Button click
+        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+        commitButton.nativeElement.click(new Event('click'));
+
+        expect(facade.buildLineItem).toHaveBeenCalledWith(jasmine.anything(), jasmine.arrayContaining([]));
       });
 
       describe('Success', () => {

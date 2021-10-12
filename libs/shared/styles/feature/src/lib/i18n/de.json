@@ -48,11 +48,12 @@
     "pointText": "Punkttext",
     "enterPointText": "Punkttext eingeben",
     "transparency": "Transparenz",
-    "pointColor": "Punktfarbe",
-    "fillColor": "Füllungsfarbe",
-    "lineColor": "Linienfarbe",
-    "highlighterColor": "Textmarker-Farbe",
+    "pointColor": "Punkt",
+    "fillColor": "Füllung",
+    "lineColor": "Linie",
+    "highlighterColor": "Textmarker",
     "create": "Erstellen",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "duplicateName": "Bitte geben Sie einen eindeutigen Namen für den Stil ein"
   }
 }
