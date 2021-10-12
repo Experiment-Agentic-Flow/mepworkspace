@@ -1,38 +1,49 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnDestroy } from '@angular/core';
 import { ToolsService } from '../../services/tools.service';
 import {
+  AnnotationDeleteProcessor,
   CanvasManager,
   ContextInfo,
   ContextProcessor,
   CursorEventsProcessor,
   KeyboardEventsHandler,
-  ObjectEventsProcessor,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
+import { StateService } from '../../application-services/state.service';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-canvas-context-menu',
   templateUrl: './context-menu.component.html',
   styleUrls: ['./context-menu.component.scss'],
 })
-export class ContextMenuComponent {
+export class ContextMenuComponent implements OnDestroy {
   /** HTML selector for the target element where context menu event should be handled. */
   @Input() target: string;
 
   private BORDER_TOP_STYLE = 'border-top: 1px solid #C4C4C4;';
   private BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
+  private isAlive = true;
+  private useCopyPasteAnnotationsFeature = false;
 
   constructor(
+    private annotationClipboard: AnnotationClipboard,
+    private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private canvasManager: CanvasManager,
     private contextProcessor: ContextProcessor,
     private cursorProcessor: CursorEventsProcessor,
     private keyboardEventsHandler: KeyboardEventsHandler,
-    private translocoService: TranslocoService,
     private toolsService: ToolsService,
-    private objectEventsProcessor: ObjectEventsProcessor,
-    private annotationClipboard: AnnotationClipboard
-  ) {}
+    private translocoService: TranslocoService,
+    private stateService: StateService,
+  ) {
+    this.stateService.enableCopyPasteAnnotations$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((enableCopyPasteAnnotations) => {
+        this.useCopyPasteAnnotationsFeature = enableCopyPasteAnnotations;
+      });
+  }
 
   readonly items: ContextMenuItem[] = [];
 
@@ -56,6 +67,10 @@ export class ContextMenuComponent {
     this.addMenuItemsForWorkspace(contextInfo);
   }
 
+  ngOnDestroy() {
+    this.isAlive = false;
+  }
+
   private addMenuItemsForAnnotations(contextInfo: ContextInfo) {
     if (this.contextProcessor.canAddToRun(contextInfo)) {
       const { selectedObject } = contextInfo;
@@ -72,7 +87,7 @@ export class ContextMenuComponent {
       }
     }
 
-    if (this.contextProcessor.canCopy(contextInfo)) {
+    if (this.useCopyPasteAnnotationsFeature && this.contextProcessor.canCopy(contextInfo)) {
       const copyMenuItem = {
         id: 'copyMenuItem',
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.copy'),
@@ -93,7 +108,11 @@ export class ContextMenuComponent {
       this.items.push(copyMenuItem);
     }
 
-    if (this.contextProcessor.canPaste(contextInfo) && this.annotationClipboard.canPaste()) {
+    if (
+      this.useCopyPasteAnnotationsFeature &&
+      this.contextProcessor.canPaste(contextInfo) &&
+      this.annotationClipboard.canPaste()
+    ) {
       this.items.push({
         id: 'pasteMenuItem',
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.paste'),
@@ -110,7 +129,7 @@ export class ContextMenuComponent {
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.deleteAnnotation'),
         cssStyle: '',
         callback: () => {
-          this.objectEventsProcessor.deleteActiveObjects(false);
+          this.annotationDeleteProcessor.deleteActiveObjects();
         },
       });
     }

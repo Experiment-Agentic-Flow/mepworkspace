@@ -154,8 +154,7 @@
     "estimatesWithoutProject": "Offerten ohne Projekt",
     "failedToRemovePeopleFromProject": "Fehler beim Entfernen von Personen aus dem Projekt: ",
     "dontHavePermissionToDeleteTheProject": "Sie sind nicht berechtigt das Projekt zu löschen",
-    "dontHavePermissionToEditTheProject": "Sie sind nicht berechtigt das Projekt zu bearbeiten",
-    "createDisabledTooltip": "Erstellen Sie unbegrenzt Projekte. Holen Sie sich ein Jahresabonnement für Estimation MEP!"
+    "dontHavePermissionToEditTheProject": "Sie sind nicht berechtigt das Projekt zu bearbeiten"
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -969,7 +968,8 @@
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen",
-      "autoCount": "[Auto Count]"
+      "autoCount": "[Auto Count]",
+      "annotationFilters": "Anmerkungsfilter"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",

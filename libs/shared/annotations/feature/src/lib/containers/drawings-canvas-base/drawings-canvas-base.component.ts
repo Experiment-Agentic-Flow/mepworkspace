@@ -21,7 +21,7 @@ import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import * as _ from 'lodash';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
-import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
+import { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
 
 @Component({
@@ -65,6 +65,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   pendingWorkspaceCalibration: SaveWorkspaceCallbackData = null;
   currentScale = null;
   scaleMultiplier = null;
+  isFilterPanelOpen = false;
 
   userSettings$: Observable<any> = of(
     /* this.stateService.myUserSettings$; */
@@ -105,7 +106,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
-  public takeoffIdToDelete = null;
+  public takeoffIdToDelete: string = null;
   public annotationGroups: AnnotationGroup[];
   public canvasRefreshEnabled: boolean;
   /*****/
@@ -189,24 +190,26 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.knownLength.uom = data[0]?.drawingUoM;
     });
 
-    this.stateService.selectedDrawing$.pipe(
-      takeWhile(() => this.alive),
-      filter(drawing => !!drawing)
-    ).subscribe((drawing) => {
-      this.annotationsFacade.toggleCanvasRefresh(true);
-      this.activeDrawing = drawing;
+    this.stateService.selectedDrawing$
+      .pipe(
+        takeWhile(() => this.alive),
+        filter((drawing) => !!drawing)
+      )
+      .subscribe((drawing) => {
+        this.annotationsFacade.toggleCanvasRefresh(true);
+        this.activeDrawing = drawing;
 
-      this.resetAnnotations(drawing.id);
+        this.resetAnnotations(drawing.id);
 
-      this.isScaleSet = !!drawing?.scaleId && !!drawing.scale;
+        this.isScaleSet = !!drawing?.scaleId && !!drawing.scale;
 
-      this.canvasDrawingChanged.emit({
-        drawingId: drawing.id,
-        isScaleSet: this.isScaleSet,
-        isDigitalDrawing: drawing.isDigitalDrawing,
-        drawingName: drawing.name,
+        this.canvasDrawingChanged.emit({
+          drawingId: drawing.id,
+          isScaleSet: this.isScaleSet,
+          isDigitalDrawing: drawing.isDigitalDrawing,
+          drawingName: drawing.name,
+        });
       });
-    });
     this.stateService.selectedEstimateId$
       ?.pipe(takeWhile(() => this.alive))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
@@ -234,18 +237,19 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe((isCanvasRefreshEnabled) => (this.canvasRefreshEnabled = isCanvasRefreshEnabled));
 
-    this.annotationsFacade.isAnnotationScaleUpdated$.pipe(
-      takeWhile(() => this.alive),
-      filter((updateStatus) => !!updateStatus)
-    )
-    .subscribe((isAnnotationScaleUpdated) => {
-      if (this.scaleMultiplier != null && this.activeDrawing?.id !== null) {
-        this.scaleChanged.emit({
-          activeDrawing: this.activeDrawing,
-          scaleMultiplier: this.scaleMultiplier,
-        });
-      }
-    });
+    this.annotationsFacade.isAnnotationScaleUpdated$
+      .pipe(
+        takeWhile(() => this.alive),
+        filter((updateStatus) => !!updateStatus)
+      )
+      .subscribe((isAnnotationScaleUpdated) => {
+        if (this.scaleMultiplier != null && this.activeDrawing?.id !== null) {
+          this.scaleChanged.emit({
+            activeDrawing: this.activeDrawing,
+            scaleMultiplier: this.scaleMultiplier,
+          });
+        }
+      });
 
     this.isAnnotationPanelEnabled$ = combineLatest([
       this.stateService.featureAnnotationProperties$,
@@ -253,8 +257,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.stateService.featureStyles$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([featureAnnotationProperties, featureLayer, featureStyles]) => (featureAnnotationProperties || featureLayer || featureStyles )));
-
+      map(
+        ([featureAnnotationProperties, featureLayer, featureStyles]) =>
+          featureAnnotationProperties || featureLayer || featureStyles
+      )
+    );
   }
 
   streamActiveScale() {
@@ -359,6 +366,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onToolSelected(command: CanvasCommand) {
     this.setActiveCommand(command);
+  }
+
+  onFilterSelected(event){
+    this.isFilterPanelOpen = event;
   }
 
   onRotationChangedEvent = (event) => (this.currentRotation = this.activeDrawing.rotation);
@@ -538,18 +549,34 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
         }
         break;
-      case CANVAS_CALLBACK.deleteAnnotationCallBack:
-        if (event.data?.takeoffId) {
-          this.takeoffIdToDelete = event.data?.takeoffId;
-          this.isDeleteTakeoffDialogVisible = true;
-        } else {
-          this.annotationsFacade.deleteAnnotationGroupById(event.data.groupId);
-        }
-
+      case CANVAS_CALLBACK.deleteAnnotationCallBack: {
+        this.deleteAnnotationGroup(event.data);
         break;
+      }
+      case CANVAS_CALLBACK.deletePreventedCallBack: {
+        const { object, reason } = event.data as DeletePreventedCallbackData;
+        switch (reason) {
+          case 'cannotDeleteAnyMoreIndividualPoints':
+          case 'cannotDeleteLastLinkedPoint':
+          case 'cannotDeleteLine': {
+            this.deleteAnnotationGroup(object);
+            break;
+          }
+        }
+        break;
+      }
       case CANVAS_CALLBACK.objectsSelectedCallBack:
         this.isAnnotationPropertiesOpen.next(true);
         break;
+    }
+  }
+
+  private deleteAnnotationGroup(annotationObject: { takeoffId: string; groupId: string; }) {
+    if (annotationObject.takeoffId) {
+      this.takeoffIdToDelete = annotationObject.takeoffId;
+      this.isDeleteTakeoffDialogVisible = true;
+    } else {
+      this.annotationsFacade.deleteAnnotationGroupById(annotationObject.groupId);
     }
   }
 
@@ -612,7 +639,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     groupCount: { countedLength: number; countedCount: number }
   ) {
     const estimateLineItemId = objects[0].takeoffId;
-    const existingGroup = this.annotationGroups.find(g => g.estimateLineItemId === estimateLineItemId);
+    const existingGroup = this.annotationGroups.find((g) => g.estimateLineItemId === estimateLineItemId);
     if (!existingGroup) {
       return;
     }
@@ -683,16 +710,22 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     return snapAngles;
   }
 
-  onDeleteTakeoffDialogHidden() {
+  hideDeleteTakeoffDialog() {
+    if (this.takeoffIdToDelete) {
+      this.resetAnnotations(this.activeDrawing.id);
+      this.takeoffIdToDelete = null;
+    }
     this.isDeleteTakeoffDialogVisible = false;
   }
 
-  deleteAnnotations() {
+  deleteTakeoff() {
     this.canvasAnnotationsDeleted.emit({
       itemId: this.takeoffIdToDelete,
       itemDescription: null,
     });
-    this.onDeleteTakeoffDialogHidden();
+    this.takeoffIdToDelete = null;
+
+    this.hideDeleteTakeoffDialog();
   }
 
   toggleCanvasRefresh() {
