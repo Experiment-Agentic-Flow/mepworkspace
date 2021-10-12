@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { ScalesService } from '../../../services/scales.service';
+import { MockModule } from 'ng-mocks';
 import { NewDrawingListGridColumnDefinition } from './new-drawing-list-grid-column-definition';
 
 describe('NewDrawingListGridColumnDefinition', () =>
@@ -11,7 +13,7 @@ describe('NewDrawingListGridColumnDefinition', () =>
       scales$: of([]),
     };
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [MockModule(NgSelectModule), TranslocoTestingModule],
       providers: [NewDrawingListGridColumnDefinition,
         { provide: ScalesService, useFactory: () => scalesServiceStub },
       { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },],
