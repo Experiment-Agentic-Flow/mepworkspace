@@ -61,8 +61,6 @@ export class ManageExtendedWbsComponent implements OnInit {
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
-        location: 'after',
-        template: 'deleteAction',
         tooltipText$: this.deleteTagTooltip$,
         disableItem$: this.isDeleteButtonEnabled$.pipe(map((isDeleteButtonEnabled) => !isDeleteButtonEnabled)),
         itemClicked: () => this.deleteSelectedNode(),
@@ -135,7 +133,7 @@ export class ManageExtendedWbsComponent implements OnInit {
     }
 
     dxGridInstance.deleteRow(selectedRowIndex);
-    this.selectedItemKey = undefined;
+    this.selectedItemKey = null;
     this.wbsFacade.bulkUpdateNodes([nodeToBeDeleted], this.customerForestId, nodeToBeDeleted.treeId);
   }
 
@@ -145,7 +143,7 @@ export class ManageExtendedWbsComponent implements OnInit {
       if (this.selectedItemKey === event.data.id) {
         this.isDeleteButtonEnabledSource.next(false);
         this.deleteTagTooltip.next(this.translocoService.translate('workBreakdownStructure.deleteTagDisabled'));
-        this.selectedItemKey = undefined;
+        this.selectedItemKey = null;
         dxGridInstance.clearSelection();
       } else {
         this.isDeleteButtonEnabledSource.next(true);
