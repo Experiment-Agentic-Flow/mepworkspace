@@ -1,6 +1,72 @@
-import Connection, { ObjectConnectionIds } from './connection';
+import Connection, { ObjectConnection, ObjectConnectionIds } from './connection';
 
 describe('Connection', () => {
+  describe('disconnect', () => {
+    it('should not throw if given object does not have connections', () => {
+      expect(() => Connection.disconnect({}, 'line-id')).not.toThrow();
+    });
+
+    it('if connection is not set, it should still delete a set connection id', () => {
+      const connectionId1: ObjectConnectionIds = { attach: 'start', lineId: 'line1-id' };
+      const connectionId2: ObjectConnectionIds = { attach: 'end', lineId: 'line2-id' };
+      const connectionIds: ObjectConnectionIds[] = [connectionId1, connectionId2];
+      const obj = { connectionIds };
+
+      const result = Connection.disconnect(obj, 'line1-id');
+
+      expect(result).toBeFalsy();
+      expect(obj.connectionIds).toBe(connectionIds);
+      expect(obj.connectionIds).toEqual([connectionId2]);
+    });
+
+    it('if connection id is not set, it should still delete a set connection', () => {
+      const connection1: ObjectConnection = { attach: 'start', line: { id: 'line1-id' } };
+      const connection2: ObjectConnection = { attach: 'end', line: { id: 'line2-id' } };
+      const connections: ObjectConnection[] = [connection1, connection2];
+      const obj = { connections };
+
+      const result = Connection.disconnect(obj, 'line1-id');
+
+      expect(result).toBe(connection1);
+      expect(obj.connections).toBe(connections);
+      expect(obj.connections).toEqual([connection2]);
+    });
+
+    it('should remove both connection and connection id if set', () => {
+      const connectionId1: ObjectConnectionIds = { attach: 'start', lineId: 'line1-id' };
+      const connectionId2: ObjectConnectionIds = { attach: 'end', lineId: 'line2-id' };
+      const connectionIds: ObjectConnectionIds[] = [connectionId1, connectionId2];
+      const connection1: ObjectConnection = { attach: 'start', line: { id: 'line1-id' } };
+      const connection2: ObjectConnection = { attach: 'end', line: { id: 'line2-id' } };
+      const connections: ObjectConnection[] = [connection1, connection2];
+      const obj = { connectionIds, connections };
+
+      const result = Connection.disconnect(obj, 'line1-id');
+
+      expect(result).toBe(connection1);
+      expect(obj.connections).toEqual([connection2]);
+      expect(obj.connectionIds).toEqual([connectionId2]);
+    });
+
+    it('should not remove connection or connection id if not found by id', () => {
+      const connectionId1: ObjectConnectionIds = { attach: 'start', lineId: 'line1-id' };
+      const connectionId2: ObjectConnectionIds = { attach: 'end', lineId: 'line2-id' };
+      const connectionIds: ObjectConnectionIds[] = [connectionId1, connectionId2];
+      const connection1: ObjectConnection = { attach: 'start', line: { id: 'line1-id' } };
+      const connection2: ObjectConnection = { attach: 'end', line: { id: 'line2-id' } };
+      const connections: ObjectConnection[] = [connection1, connection2];
+      const obj = { connectionIds, connections };
+
+      const result = Connection.disconnect(obj, 'line3-id');
+
+      expect(result).toBeFalsy();
+      expect(obj.connections).toBe(connections);
+      expect(obj.connections).toEqual([connection1, connection2]);
+      expect(obj.connectionIds).toBe(connectionIds);
+      expect(obj.connectionIds).toEqual([connectionId1, connectionId2]);
+    });
+  });
+
   describe('bindConnectedObjects', () => {
     beforeEach(() => {
       spyOn(Connection, 'connect').and.callFake((obj) => {
@@ -53,9 +119,7 @@ describe('Connection', () => {
 
       Connection.bindConnectedObjects([...objects]);
 
-      expect(Connection.connect).toHaveBeenCalledWith(circle, [
-        jasmine.objectContaining({ mirrorObj })
-      ]);
+      expect(Connection.connect).toHaveBeenCalledWith(circle, [jasmine.objectContaining({ mirrorObj })]);
     });
 
     it('should still attempt to connect if mirrorObj is not found by mirrorObjId', () => {

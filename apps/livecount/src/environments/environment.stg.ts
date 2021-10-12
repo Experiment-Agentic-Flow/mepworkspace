@@ -14,6 +14,7 @@ export const environment: IEnvironment = {
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   annotationsURI: 'https://stg-services.trimbleplatform.ninja/annotations',
+  annotationsStylesURI: 'https://stg-services.trimbleplatform.ninja/annotationsstyles',
 
   productSKUs: [
     //TODO:
