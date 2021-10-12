@@ -33,6 +33,7 @@ export class CanvasToolbarComponent implements OnInit {
     this._selectedScaleId = scale?.id || '';
   }
   @Input() disabled = false;
+  @Input() isAutoCountResultsEnabled: boolean;
 
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();

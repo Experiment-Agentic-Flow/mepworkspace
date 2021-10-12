@@ -16,6 +16,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() orientation: string;
   @Input() activeCommand: CanvasCommand;
   @Input() readOnly: boolean;
+  @Input() isAutoCountResultsEnabled: boolean;
 
   @Output() toolSelectedEvent = new EventEmitter<CanvasCommand>();
   orientationClass = 'btn-group';
@@ -58,6 +59,11 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   ngOnChanges() {
     if (this.filter) {
       this.tools = this.filterTools(this.filter);
+    }
+
+    const autoCountTool = this.tools.find((tool) => tool.command === COMMAND.toggleAutoCountResults);
+    if (autoCountTool) {
+      autoCountTool.state = this.isAutoCountResultsEnabled;
     }
   }
 

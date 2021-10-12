@@ -71,6 +71,7 @@ export enum COMMAND {
   changeMode = 'changeMode',
   changeTool = 'changeTool',
   changeToolProperties = 'changeToolProperties',
+  toggleAutoCountResults = 'toggleAutoCountResults',
   toggleMode = 'toggleMode',
   toggleAnnotations = 'toggleAnnotations',
   toggleShadows = 'toggleShadows',
@@ -147,7 +148,8 @@ export enum CANVAS_CALLBACK {
   calibrateWorkspaceCallback = 'calibrateWorkspaceCallback',
   copyAnnotationsCallback = 'copyAnnotationsCallback',
   pasteAnnotationsCallback = 'pasteAnnotationsCallback',
-  foregroundCanvasCallback = 'foregroundCanvasCallback'
+  foregroundCanvasCallback = 'foregroundCanvasCallback',
+  toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback'
 }
 
 export enum CANVAS_CALLBACK_TYPE {

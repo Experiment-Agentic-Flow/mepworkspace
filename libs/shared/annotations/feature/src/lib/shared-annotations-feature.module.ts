@@ -14,6 +14,7 @@ import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pa
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { AnnotationPropertiesComponent } from './components/annotation-properties/annotation-properties.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { AutocountSidePanelComponent } from '@hcworkspace/shared/autocount/feature';
 
 @NgModule({
   imports: [
@@ -28,20 +29,20 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
     FeatureToggleModule,
     DxScrollViewModule,
     NgbTooltipModule,
-    SharedUserInterfaceMepSliderPanelModule
+    SharedUserInterfaceMepSliderPanelModule,
   ],
   declarations: [
     DrawingsCanvasBaseComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent,
-    AnnotationPropertiesComponent
+    AnnotationPropertiesComponent,
+    AutocountSidePanelComponent,
   ],
   exports: [
     DrawingsCanvasBaseComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
-    CreateWorkspacePopupComponent
   ],
   providers:[]
 })

@@ -1193,6 +1193,18 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
+    describe('toggleAutoCountResults', () => {
+      it('should toggle isAnnotationPropertiesOpen on toggleAutoCountResults', () => {
+        const event = { name: CANVAS_CALLBACK.toggleAutoCountResultsCallback };
+        component.isAutoCountPanelOpen = false;
+
+        component.onNotifyUser(event);
+        expect(component.isAutoCountPanelOpen).toBeTruthy();
+
+        component.onNotifyUser(event);
+        expect(component.isAutoCountPanelOpen).toBeFalsy();
+      });
+    });
   });
 
   describe('onDataChanged()', () => {
@@ -1627,5 +1639,13 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
       });
     });
+
+    describe('onAutoCountPanelCancelled', () => {
+      it('should set isAutoCountPanelOpen to false on panel cancelled', () => {
+        
+        component.onAutoCountPanelCancelled();
+        expect(component.isAutoCountPanelOpen).toBeFalsy();
+      });
+    })
   });
 });

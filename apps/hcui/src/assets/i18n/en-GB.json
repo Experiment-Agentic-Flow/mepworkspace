@@ -767,6 +767,11 @@
       "annotation": "Annotation",
       "apply":"Apply",
       "cancel":"Cancel"
+    },
+    "autoCountPanel": {
+      "autoCount": "Auto Count",
+      "newSearch":"New Search",
+      "repeatSearch":"Repeat Search"
     }
   },
   "estimateTakeoff": {
