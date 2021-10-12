@@ -3,8 +3,10 @@ import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-mo
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { take } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
+import { Guid } from 'guid-typescript';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import { TranslocoService } from '@ngneat/transloco';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ManageExtendedWbsGridColumnDefinition } from '../../components/configuration/manage-extended-wbs-grid-column-definition';
 
@@ -23,7 +25,7 @@ export class ManageExtendedWbsComponent implements OnInit {
   dataSource: DataSource;
   wbsTreeList: WorkBreakdownTree[];
 
-  constructor(private wbsFacade: WbsFacade, private columnDefinitions: ManageExtendedWbsGridColumnDefinition) {}
+  constructor(private translocoService: TranslocoService, private wbsFacade: WbsFacade, private columnDefinitions: ManageExtendedWbsGridColumnDefinition) {}
 
   gridOptions: MEPGridOptions = createGridOptions({
     columns: [this.columnDefinitions.tagName, this.columnDefinitions.category],
@@ -43,21 +45,18 @@ export class ManageExtendedWbsComponent implements OnInit {
       this.activeWbsNodes = cloneDeep(customerWbsNodes);
     });
     this.wbsTreeList = this.columnDefinitions.wbsTreeList;
-    // const tree = this.wbsTreeList.find((tree) => tree.id === value.treeId);
+
     const emptyCategories = this.wbsTreeList.filter((x) => !this.activeWbsNodes.find((tree) => x.id === tree.treeId));
-    console.log(emptyCategories);
+    //Add fake tree to empty category
     emptyCategories.forEach(category => {
-      const newNode = <WbsNode>{
-        deleted: undefined,
-        forestId: 'forestId_dev',
-        id: 'id' + category.id,
-        isDefaultNodeCopy: false,
-        nodeName: 'emptyNode',
+      const newNode = <any>{
+        id: Guid.create(),
+        nodeName: this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory'),
         treeId: category.id,
+        isEmptyNode: true,
       };
       this.activeWbsNodes.push(newNode);
     });
-
 
     this.dataSource = new DataSource({
       store: new ArrayStore({
