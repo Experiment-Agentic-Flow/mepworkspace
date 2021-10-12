@@ -165,7 +165,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       selectedWbsNode.isSelected = true;
       this.selectedNodesExtended.push(selectedWbsNode);
 
-      this.selectedNodesExtended = this.selectedNodesExtended.sort((a, b) => a.treeName.localeCompare(b.treeName));
+      this.selectedNodesExtended = this.selectedNodesExtended.sort((a, b) => this.getTranslatedTreeName(a.treeName).localeCompare(this.getTranslatedTreeName(b.treeName)));
       this.selectedNodesKeys = this.getSelectedNodeKeys();
       this.isDropDownOpened = false;
 
@@ -199,6 +199,10 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     return this.selectedNodesExtended.map((element) => element.id);
   }
 
+  ngOnDestroy() {
+    this.isAlive = false;
+  }
+
   private removeWbsFormControls(selectedWbsNode: WbsNodeExtended) {
     const formGroup: FormGroup = this.form.controls['workBreakdowns'] as FormGroup;
     const isWbsControlDefined = formGroup.controls[selectedWbsNode.treeName] != null ? true : false;
@@ -218,8 +222,8 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       formGroup.addControl(selectedWbsNode.treeName, new FormControl(selectedWbsNode));
     }
   }
-
-  ngOnDestroy() {
-    this.isAlive = false;
+  
+  private getTranslatedTreeName(treeName: string){
+    return this.translocoService.translate('workBreakdownStructure.treeNames.' + treeName);
   }
 }

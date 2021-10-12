@@ -1,11 +1,11 @@
 import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
-import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DxContextMenuDoubleComponent, DxPopupTestDoubleComponent, DxTemplateTestDoubleDirective } from '@hcworkspace/devextreme-test-doubles';
 import { FileUploadComponent } from '@hcworkspace/shared/drawings/feature';
 import { of } from 'rxjs/internal/observable/of';
 import { NewDrawingListComponent } from './new-drawing-list.component';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -17,6 +17,19 @@ import { ScalesService } from '../../services/scales.service';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import * as dialog from 'devextreme/ui/dialog';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+
+@Component({ selector: 'dx-file-uploader', template: '' })
+class DevExtremeFileUploaderStubComponent {
+  @Input() maxFileSize: string;
+  @Input() uploadUrl: string;
+  @Input() uploadHeaders: { [name: string]: string };
+  @Input() allowedFileExtensions: string[];
+  @Input() dialogTrigger;
+
+  @Output() onUploaded = new EventEmitter<Event>();
+  @Output() onUploadError = new EventEmitter<Event>();
+}
 
 describe('NewDrawingListComponent', () => {
   let component: NewDrawingListComponent;
@@ -128,7 +141,7 @@ describe('NewDrawingListComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, RouterTestingModule],
-      declarations: [NewDrawingListComponent, MockComponent(MEPGridComponent), MockComponent(FileUploadComponent), DxPopupTestDoubleComponent],
+      declarations: [NewDrawingListComponent, MockComponent(MEPGridComponent), MockComponent(FileUploadComponent), DxPopupTestDoubleComponent, DevExtremeFileUploaderStubComponent, DxContextMenuDoubleComponent, DxTemplateTestDoubleDirective],
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: NewDrawingListGridConfig, useFactory: () => scalesGridConfigMock },
@@ -138,6 +151,7 @@ describe('NewDrawingListComponent', () => {
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: Router, useFactory: () => router },
         { provide: ConfirmationDialog, useValue: confirmationDialogStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }
       ]
     })
       .compileComponents();
@@ -309,7 +323,7 @@ describe('NewDrawingListComponent', () => {
       fixture.detectChanges();
       expect(component.selectAll).toBe(false);
     });
-    
+
     it('should set the header checkbox in a mixed mode if some rows are selected', () => {
       const mockEvent = { selectedRowKeys: [1, 2], component: { totalCount: () => 5 }, selectedRowsData: [] };
       component.onRowSelectionChanged(mockEvent);
