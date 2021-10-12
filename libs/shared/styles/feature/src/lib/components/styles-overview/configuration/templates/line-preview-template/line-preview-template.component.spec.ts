@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DxTemplateTestDoubleDirective } from '@hcworkspace/devextreme-test-doubles';
 
 import { LinePreviewTemplateComponent } from './line-preview-template.component';
 
@@ -8,7 +9,7 @@ describe('LinePreviewTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ LinePreviewTemplateComponent ]
+      declarations: [ LinePreviewTemplateComponent, DxTemplateTestDoubleDirective ]
     })
     .compileComponents();
   });
