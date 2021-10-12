@@ -1,4 +1,4 @@
-import { ContentItemSize, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { ContentItemSize, EstimateLineItem, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
@@ -20,7 +20,8 @@ export class EstimateTakeoffFacade {
   availableLineItemSizes$ = this.store.select(estimateTakeoffQuery.getAvailableLineItemSizes);
   isLineItemDescriptionUniqueError$ = this.store.select(estimateTakeoffQuery.getIsLineItemDescriptionUniqueError);
   estimateItemToCreate$ = this.store.select(estimateTakeoffQuery.getEstimateItemToCreate);
-  constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) { }
+
+  constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
 
   addAssemblyItem(assemblyItem: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.addAssemblyItem({ assemblyItem }));
@@ -88,5 +89,9 @@ export class EstimateTakeoffFacade {
 
   setIsAssemblyDescriptionUniqueError(isError: boolean) {
     this.store.dispatch(EstimateTakeoffActions.setIsAssemblyDescriptionUniqueError({ isError }));
+  }
+
+  buildLineItem(estimateLineItem: EstimateLineItem, wbsNodes: WbsNodeExtended[]) {
+    this.store.dispatch(EstimateTakeoffActions.buildLineItem({ estimateLineItem, wbsNodes }));
   }
 }

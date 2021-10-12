@@ -47,7 +47,6 @@ describe('ManageProjectComponent', () => {
     component = fixture.componentInstance;
     component.projectData = <any>{ id: 'asdf1' };
     component.projectForm = <any>{reset(){}};
-    component.isTrialUser = true;
     fixture.detectChanges();
   });
 
@@ -121,7 +120,7 @@ describe('ManageProjectComponent', () => {
         projectDescription: "",
         startDate: "",
         endDate: "",
-        projectUsers: [],        
+        projectUsers: [],
       }
       component.projectForm.setValue(initFormValue);
 
@@ -135,7 +134,7 @@ describe('ManageProjectComponent', () => {
 
       spyOn(component, 'getUsersForView').and.returnValue(<any>[{}]);
 
-      
+
       component.setEditValues();
       fixture.detectChanges();
 
@@ -385,7 +384,7 @@ describe('ManageProjectComponent', () => {
           endDate: 'testEndDate',
           currentUserRole: "TEST_ADMIN"
         } as ProjectModel;
-        
+
         const mockProject = {
           id: 'testId',
           name: 'testName',

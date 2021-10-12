@@ -1,5 +1,6 @@
 import Constants from '../config/constants';
 import { UnitOfMeasure } from '@hcworkspace/shared/drawings/data-access';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 export default class CallbackHandler {
   static invoke = function (funcargs: any) {
@@ -47,6 +48,7 @@ export default class CallbackHandler {
     screenUoM: UnitOfMeasure;
     drawingLength: number;
     drawingUoM: UnitOfMeasure;
+    scaleType : ScaleType;
   }) {
     this.invokeNotify(Constants.CALLBACK.presentCalibratedScaleCallBack, { calculatedScale });
   }
