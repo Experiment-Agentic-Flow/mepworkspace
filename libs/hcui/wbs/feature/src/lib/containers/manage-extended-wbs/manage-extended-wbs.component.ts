@@ -38,10 +38,12 @@ export class ManageExtendedWbsComponent implements OnInit, OnChanges, OnDestroy 
   ngOnInit() {
     this.updateDataSource();
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.editing.mode = 'row';
-    this.gridOptions.editing.allowUpdating = false;
+    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.editing.allowUpdating = true;
     this.gridOptions.paging.enabled = true;
     this.gridOptions.grouping.autoExpandAll = true;
+    this.gridOptions.onEditorPreparing = this.onEditorPreparing;
+    this.gridOptions.onRowValidating = this.onRowValidating;
 
     this.gridOptions.extensionMethods = createExtensionMethods({
       loadCellLookupData: this.submitNewRow,
@@ -50,6 +52,21 @@ export class ManageExtendedWbsComponent implements OnInit, OnChanges, OnDestroy 
     this.wbsFacade.customerForestId$.pipe(take(1)).subscribe((customerForestId) => {
       this.customerForestId = customerForestId;
     });
+  }
+
+  onRowValidating = (e) => {
+    
+  }
+
+  onEditorPreparing = (e) => {
+    console.log(e, "2");
+      if(e.dataField === 'nodeName' && e.row.data.isNewNode) {
+      setTimeout(function() {  
+          e.editorElement.focus()  
+      }, 100);
+      e.readOnly = true;
+      e.editorOptions.placeholder = "Add tag";
+    }
   }
 
   submitNewRow = (cell: any) => {

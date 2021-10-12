@@ -21,8 +21,7 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
   };
 
   addRow(groupingInfo) {
-    let gridInstance = groupingInfo.component; 
-    console.log(gridInstance, "gridInstance");
+    let gridInstance = groupingInfo.component;
     gridInstance.beginUpdate();
 
     let id = Guid.create().toString();
@@ -35,15 +34,12 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
       forestId: existingCategoryItem.forestId,
       isNewNode: true
     }
-    const items = [...groupingInfo.data.items, newItem];
 
-    groupingInfo.data.items.push(newItem);
-    console.log(groupingInfo, "groupingInfo");
-    groupingInfo.allowEditing = true;
+    let items = gridInstance.getDataSource().items();
+    let category = items.filter((item) => item.key === newItem.treeName);
+    category[0].items = [...category[0].items, newItem];
 
     gridInstance.endUpdate();
     gridInstance.saveEditData();
   }
-
-  
 }
