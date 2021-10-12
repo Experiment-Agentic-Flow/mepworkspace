@@ -11,10 +11,12 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { NewStyleComponent } from './components/new-style/new-style.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { ReactiveFormsModule } from '@angular/forms';
+import { ColorPickerModule } from 'ngx-color-picker';
 
 @NgModule({
   imports: [
     CommonModule,
+    ColorPickerModule,
     UtilsCommonModule,
     TranslocoModule,
     SharedUserInterfaceMepGridModule,
