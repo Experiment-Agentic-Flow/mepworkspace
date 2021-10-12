@@ -401,9 +401,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.linkedViewSecondaryPointPlaced:
         this.handleLinkedViewSecondary(event);
         break;
-      case CANVAS_CALLBACK.notifyActionPreventedCallBack:
-        notify(event.data.message, 'error', 2000);
-        break;
       case CANVAS_CALLBACK.cancelRunCallBack:
         if (this.activeCommandId) {
           this.clearActiveCommand(this.activeCommandId);
@@ -565,8 +562,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       case COMMAND.cancelRun:
         this.takeoffFacade.runCancelled();
         break;
-      case COMMAND.deleteByTakeoffId:
-        const command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
+      case COMMAND.hideAnnotationsByTakeoffIdsOnCanvas:
+        const command = this.toolsService.buildHideTakeoffsOnCanvasCommand(request.commandArgs);
         this.setActiveCommand(command, request.message);
         break;
       default:

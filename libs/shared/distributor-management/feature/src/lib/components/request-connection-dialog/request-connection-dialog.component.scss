@@ -1,0 +1,20 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+#modalContainer {
+  padding: 16px;
+}
+
+#modalHeader {
+  display: flex;
+  padding-bottom: 3px;
+}
+
+#modalTitle {
+  width: 100%;
+  float: left;
+}
+
+#modalFooter {
+  float: right;
+  margin-top: 16px;
+}
