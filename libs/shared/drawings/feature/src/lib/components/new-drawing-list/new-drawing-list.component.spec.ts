@@ -16,6 +16,7 @@ import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import * as dialog from 'devextreme/ui/dialog';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 describe('NewDrawingListComponent', () => {
   let component: NewDrawingListComponent;
@@ -593,6 +594,28 @@ describe('NewDrawingListComponent', () => {
 
       expect(editingEvent.editorOptions.searchEnabled).toBe(false);
     });
+
+    it('should assign calibrated scale for scaleId dataField when row editing ', () => {
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const component = fixture.componentInstance;
+
+      component.scalesData = <any>[{ scaleType: ScaleType.Calibrated, id: "test123" }];
+      fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        parentType: 'dataRow',
+        dataField: 'scaleId',
+        editorOptions: { dataSource: { scaleType: ScaleType.Calibrated, id: "test123" } },
+        row: { data: <any>{ id: 'test123', scale: { scaleType: ScaleType.Calibrated } } }
+      };
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      const scalesData = [...component.scalesData, editingEvent.row.data?.scale];
+      editingEvent.editorOptions.dataSource = [...component.scalesData, editingEvent.row.data?.scale]
+      expect(editingEvent.editorOptions.dataSource).toEqual(scalesData);
+    });
+    
 
     it('should check searchEnabled when dataField is other than status ', () => {
       const fixture = TestBed.createComponent(NewDrawingListComponent);
