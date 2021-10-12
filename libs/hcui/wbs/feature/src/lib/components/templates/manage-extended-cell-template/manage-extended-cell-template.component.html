@@ -1,0 +1,11 @@
+<div
+  id="manageExtendedDisplaytemplate"
+  *dxTemplate="let cell of 'manageExtendedCellTemplate'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+>
+<div>
+    <span *ngIf="cell.data.nodeName" [ngClass]="{'no-tag': cell.data.isEmptyNode===true}">
+        {{ cell.data.nodeName }}
+    </span>
+</div>

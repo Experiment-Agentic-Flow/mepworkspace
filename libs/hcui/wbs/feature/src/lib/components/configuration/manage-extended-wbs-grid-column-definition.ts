@@ -5,10 +5,10 @@ import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
 import { ManageExtendedGroupingCellTemplateComponent } from '../templates/manage-extended-grouping-cell-template/manage-extended-grouping-cell-template.component';
+import { ManageExtendedCellTemplateComponent } from '../templates/manage-extended-cell-template/manage-extended-cell-template.component';
 
 @Injectable()
 export class ManageExtendedWbsGridColumnDefinition {
-
   wbsTreeList: WorkBreakdownTree[];
 
   constructor(private translocoService: TranslocoService, private wbsStateService: WbsStateService) {
@@ -17,12 +17,16 @@ export class ManageExtendedWbsGridColumnDefinition {
     });
   }
 
- tagName = createColumnOptions({
+  tagName = createColumnOptions({
     dataField: 'nodeName',
     cssClass: 'read-only-cell',
     sortOrder: 'asc',
     caption: this.translocoService.translate('workBreakdownStructure.tagName'),
     allowEditing: false,
+    customCellTemplate: {
+      templateName: 'manageExtendedCellTemplate',
+      component: ManageExtendedCellTemplateComponent,
+    },
   });
 
   category = createColumnOptions({
