@@ -1,13 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { of } from 'rxjs';
+import { ScalesService } from '../../../services/scales.service';
 import { NewDrawingListGridColumnDefinition } from './new-drawing-list-grid-column-definition';
 
 describe('NewDrawingListGridColumnDefinition', () =>
 {
   beforeEach(() => {
+    const scalesServiceStub = {
+      scales$: of([]),
+    };
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [NewDrawingListGridColumnDefinition,
+        { provide: ScalesService, useFactory: () => scalesServiceStub },
       { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },],
     });
   });
