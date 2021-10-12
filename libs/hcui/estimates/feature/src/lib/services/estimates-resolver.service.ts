@@ -1,7 +1,7 @@
 import { Resolve, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { throwError, merge } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { EstimatesFacade, EstimatesActionTypes } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade, EstimateActions } from '@hcworkspace/hcui/estimates/data-access';
 import { filter, switchMapTo, switchMap, take } from 'rxjs/operators';
 import { Actions, ofType } from '@ngrx/effects';
 
@@ -15,13 +15,13 @@ export class EstimatesResolverService implements Resolve<boolean> {
     this.estimatesFacade.loadAll();
 
     const success$ = this.actions$.pipe(
-      ofType(EstimatesActionTypes.EstimatesLoaded),
+      ofType(EstimateActions.loadEstimatesSuccess),
       switchMapTo(this.estimatesFacade.loaded$),
       filter((loaded) => loaded === true)
     );
 
     const error$ = this.actions$.pipe(
-      ofType(EstimatesActionTypes.EstimatesLoadError),
+      ofType(EstimateActions.loadEstimatesFailure),
       switchMap((error) => throwError(error))
     );
 
