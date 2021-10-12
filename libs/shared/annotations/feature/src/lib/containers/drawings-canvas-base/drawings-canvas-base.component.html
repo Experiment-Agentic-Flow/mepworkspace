@@ -28,6 +28,7 @@
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing"
     [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
     [disabled]="isNoDrawing"
+    [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
@@ -173,3 +174,9 @@
   [isOpen]="isAnnotationPropertiesOpen$ | async"
   (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()">
 </mep-annotation-properties>
+
+<mep-autocount-side-panel 
+  [isOpen]="isAutoCountPanelOpen"
+  (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
+  >
+</mep-autocount-side-panel>

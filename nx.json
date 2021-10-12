@@ -472,6 +472,9 @@
     },
     "shared-distributor-management-model": {
       "tags": ["scope:shared", "type:model"]
+    },
+    "shared-autocount-feature": {
+      "tags": ["scope:shared", "type:feature"]
     }
   }
 }

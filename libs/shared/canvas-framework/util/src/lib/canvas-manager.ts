@@ -1603,4 +1603,8 @@ export class CanvasManager {
 
     this.saveObjects([obj], {});
   }
+
+  toggleAutoCountResults() {
+    CallbackHandler.invokeNotify(Constants.CALLBACK.toggleAutoCountResultsCallback);
+  }
 }
