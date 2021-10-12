@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { LinePatternType, PointStyleType, Style } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
@@ -8,13 +8,35 @@ import { Observable } from 'rxjs';
 @Component({
   selector: 'mep-new-style',
   templateUrl: './new-style.component.html',
-  styleUrls: ['./new-style.component.scss'],
+  styleUrls: ['./new-style.component.scss']
 })
 export class NewStyleComponent implements OnInit {
   createStyleForm: FormGroup;
   submitted = false;
   styles$: Observable<Style[]>;
   transparencyValue = 0;
+  presetColors = [
+    '#000',
+    '#434343',
+    '#666',
+    '#999',
+    '#b7b7b7',
+    '#ccc',
+    '#d9d9d9',
+    '#efefef',
+    '#f3f3f3',
+    '#fff',
+    '#980000',
+    '#f00',
+    '#f90',
+    '#ff0',
+    '#0f0',
+    '#0ff',
+    '#4a86e8',
+    '#00f',
+    '#90f',
+    '#f0f',
+  ];
 
   linePatterns = [
     { label: this.transLoco.translate('stylesFeature.style.solid'), name: LinePatternType.Solid },
@@ -45,10 +67,10 @@ export class NewStyleComponent implements OnInit {
       pointText: [''],
       highlighterWidth: [20, [Validators.required, Validators.min(1), Validators.max(50)]],
       transparency: [0, [Validators.required, Validators.min(0), Validators.max(80)]],
-      pointColor: ['', Validators.required],
-      fillColor: ['', Validators.required],
-      lineColor: ['', Validators.required],
-      highlighterColor: ['', Validators.required]
+      lineColor: ['#002D5B', Validators.required],
+      highlighterColor: ['#FFD200'],
+      pointColor: ['#002D5B'],
+      fillColor: ['#009AD9']
     });
     this.styles$ = this.stylesFacade.styles$;
   }
