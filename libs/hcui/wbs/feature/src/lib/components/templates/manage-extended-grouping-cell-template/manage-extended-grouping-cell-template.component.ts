@@ -21,7 +21,7 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
   };
 
   addRow(groupingInfo) {
-    let gridInstance = groupingInfo.component;
+    let gridInstance = groupingInfo.component;;
     gridInstance.beginUpdate();
 
     let id = Guid.create().toString();
@@ -41,6 +41,8 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
 
     gridInstance.endUpdate();
     gridInstance.saveEditData();
+
     gridInstance.selectRows([id]);
+    gridInstance.getCellElement(gridInstance.getRowIndexByKey(id),'nodeName').click();
   }
 }

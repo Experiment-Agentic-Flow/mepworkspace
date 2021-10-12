@@ -61,7 +61,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnChanges, OnDestroy 
     this.gridOptions.editing.allowUpdating = true;
     this.gridOptions.paging.enabled = true;
     this.gridOptions.grouping.autoExpandAll = true;
-    //this.gridOptions.onEditorPreparing = this.onEditorPreparing;
+    this.gridOptions.onEditorPreparing = this.onEditorPreparing;
 
     this.gridOptions.columns[0].validationRules = this.validationRules;
 
@@ -71,16 +71,10 @@ export class ManageExtendedWbsComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   onEditorPreparing = (e) => {
-      if(e.dataField === 'nodeName' && e.row.data.isNewNode) {
-      setTimeout(function() {  
-          e.editorElement.focus()  
-      }, 100);
-      e.editorOptions.placeholder = "Add tag";
-    }
+    e.editorOptions.placeholder = "Add tag";
   }
 
   validateExistingWbs(options: { data?: any; value: string }) {
-    console.log(options, "options");
     const nodeToBeAdded: WbsNode = {
       forestId: options.data.forestId,
       id: options.data.id,
@@ -95,9 +89,10 @@ export class ManageExtendedWbsComponent implements OnInit, OnChanges, OnDestroy 
 
     if (availableNode.length !== 0) {
       return false;
+    } else {
+      this.activeWbsNodes = [...this.activeWbsNodes, nodeToBeAdded];
+      return true;
     }
-
-    return true;
   }
 
   updateDataSource() {
