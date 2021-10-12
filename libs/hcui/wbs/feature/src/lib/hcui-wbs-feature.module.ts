@@ -16,8 +16,9 @@ import { HcuiWbsUiModule } from '@hcworkspace/hcui/wbs/ui';
 import { WbsAuditTrailExtendedCellTemplateComponent } from './components/templates/wbs-audit-trail-extended-cell-template/wbs-audit-trail-extended-cell-template.component';
 import { WbsExtendedEditCellTemplateComponent } from './components/templates/wbs-extended-edit-cell-template/wbs-extended-edit-cell-template.component';
 import { ManageExtendedCellTemplateComponent } from './components/templates/manage-extended-cell-template/manage-extended-cell-template.component';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { ReactiveFormsModule } from '@angular/forms';
 
 @NgModule({
   imports: [
