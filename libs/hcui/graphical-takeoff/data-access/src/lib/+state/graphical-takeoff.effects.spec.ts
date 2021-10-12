@@ -65,9 +65,7 @@ describe('GraphicalTakeoffEffects', () => {
       reloadItems() {},
     };
 
-    const toolsServiceStub = {
-      buildDeleteTakeoffCommand(command) {},
-    };
+    const toolsServiceStub = MockService(ToolsService);
 
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), TranslocoTestingModule],
@@ -827,7 +825,7 @@ describe('GraphicalTakeoffEffects', () => {
       const toolsService = TestBed.inject(ToolsService);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
 
-      spyOn(toolsService, 'buildDeleteTakeoffCommand');
+      spyOn(toolsService, 'buildHideTakeoffsOnCanvasCommand');
       spyOn(annotationsFacade, 'setActiveCanvasCommand');
 
       actions$ = hot('a', {
@@ -844,7 +842,7 @@ describe('GraphicalTakeoffEffects', () => {
         })
       );
 
-      expect(toolsService.buildDeleteTakeoffCommand).toHaveBeenCalled();
+      expect(toolsService.buildHideTakeoffsOnCanvasCommand).toHaveBeenCalledWith(['123']);
       expect(annotationsFacade.setActiveCanvasCommand).toHaveBeenCalled();
     });
   });

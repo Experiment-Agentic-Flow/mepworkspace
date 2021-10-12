@@ -89,11 +89,11 @@ describe('ToolsService', () => {
     }));
 
     it('should build a delete takeoff command', inject([ToolsService], (service: ToolsService) => {
-      const commandRequest = { command: COMMAND.deleteByTakeoffId, commandArgs: null, message: 'delete takeoff' };
+      const commandRequest = { command: COMMAND.hideAnnotationsByTakeoffIdsOnCanvas, commandArgs: null, message: null };
       let result$ = service.buildCommand(commandRequest);
       result$.subscribe((command: CanvasCommand) => {
         expect(command).toBeTruthy();
-        expect(command.name).toBe('Delete Takeoff');
+        expect(command.name).toBe('command: hideAnnotationsByTakeoffIdsOnCanvas');
       });
     }));
 

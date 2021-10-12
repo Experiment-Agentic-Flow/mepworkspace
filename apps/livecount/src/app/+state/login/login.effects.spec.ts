@@ -25,7 +25,7 @@ import {
   RequestInitialFeatureFlags,
 } from '@hcworkspace/shared/mep-license/data-access';
 import { ROUTE_PATHS } from './../../app.constants';
-import { EstimatesActionTypes } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimateActions } from '@hcworkspace/hcui/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { RequestSymbolPoints } from '@hcworkspace/shared/symbol-points/data-access';
@@ -130,8 +130,8 @@ describe('LoginEffects', () => {
     });
   });
 
-  it(`should navigate to "${ROUTE_PATHS.DRAWINGS}" route on "${EstimatesActionTypes.EstimateSelected}"`, (done) => {
-    actions$ = of({ type: EstimatesActionTypes.EstimateSelected });
+  it(`should navigate to "${ROUTE_PATHS.DRAWINGS}" route on "${EstimateActions.selectEstimate({id: ''}).type}"`, (done) => {
+    actions$ = of({ type: EstimateActions.selectEstimate({id: ''}).type });
 
     effects.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
       expect(routerStub.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });

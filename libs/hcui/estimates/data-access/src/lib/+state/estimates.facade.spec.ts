@@ -1,68 +1,57 @@
-import {
-  LoadEstimate,
-  SelectPhysicalDrawing,
-  FetchThumbNails,
-  CreateEstimate,
-  EditEstimate,
-  EstimateSelected,
-  EstimateDelete,
-  LoadEstimates,
-  ApiErrorEstimates,
-  ClearSelectedEstimate,
-  ChangeLaborSavingStatus,
-  DeleteAllEstimatesForProject,
-} from './estimates.actions';
+import { TestBed } from '@angular/core/testing';
+import { Store } from '@ngrx/store';
+import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import { of, EMPTY } from 'rxjs';
+
 import { Currency } from '@hcworkspace/utils-common';
+import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { Region, DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+
+import * as EstimateActions from './estimates.actions';
 import { Estimate, draft, LaborUnits } from '../models';
 import { EstimatesFacade } from './estimates.facade';
 import { EstimatesState, EstimatePartialState } from './estimates.reducer';
-import { Region, DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { Store } from '@ngrx/store';
-import { TestBed } from '@angular/core/testing';
 import { estimatesQuery } from './estimates.selectors';
-import { of, EMPTY } from 'rxjs';
-import { provideMockStore, MockStore } from '@ngrx/store/testing';
-import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 
 describe('EstimatesFacade', () => {
   let facade: EstimatesFacade;
   let store: MockStore<EstimatePartialState>;
 
-  const initialState: EstimatesState = {
-    estimateList: [
-      <Estimate>{
-        id: 'estimateId',
-        name: 'estname',
-        isDeleted: false,
-        measurementSystem: null,
-        projectId: 'projectId',
-        estimateid: 'estimateid',
-        estimatorName: 'estimatorName',
-        dueDate: null,
-        createdDate: new Date(),
-        laborUnits: LaborUnits.TrimbleLabor,
-        priceUpdateAvailable: null,
-        datePriceUpdateAvailable: new Date(),
-        physicalDrawings: [],
-        currency: null,
-        mcaaLaborChosen: false,
-        region: 'US',
-        industry: 'Mechanical',
-        status: draft,
-        contentLanguage: 'en',
-      },
-    ],
-    loaded: false,
-    selectedId: null,
-    selectedEstimateLoaded: false,
-    estimateLaborChangeSaving: false,
-    selectedPhysicalDrawingId: null,
-    estimatesNavigationList: {},
-    isSpinnerVisible: false,
-    isActionResultSuccessfull: false,
-  };
-
   beforeEach(() => {
+    const initialState: EstimatesState = {
+      estimateList: [
+        <Estimate>{
+          id: 'estimateId',
+          name: 'estname',
+          isDeleted: false,
+          measurementSystem: null,
+          projectId: 'projectId',
+          estimateid: 'estimateid',
+          estimatorName: 'estimatorName',
+          dueDate: null,
+          createdDate: new Date(),
+          laborUnits: LaborUnits.TrimbleLabor,
+          priceUpdateAvailable: null,
+          datePriceUpdateAvailable: new Date(),
+          physicalDrawings: [],
+          currency: null,
+          mcaaLaborChosen: false,
+          region: 'US',
+          industry: 'Mechanical',
+          status: draft,
+          contentLanguage: 'en',
+        },
+      ],
+      loaded: false,
+      selectedId: null,
+      selectedEstimateLoaded: false,
+      estimateLaborChangeSaving: false,
+      selectedPhysicalDrawingId: null,
+      estimatesNavigationList: {},
+      isSpinnerVisible: false,
+      isActionResultSuccessfull: false,
+    };
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -234,7 +223,7 @@ describe('EstimatesFacade', () => {
     facade.loadAll();
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(jasmine.any(LoadEstimates));
+    expect(action).toEqual(EstimateActions.loadEstimates());
   });
 
   it('selectPhysicalDrawing should dispatch a selectPhysicalDrawing action', () => {
@@ -243,7 +232,7 @@ describe('EstimatesFacade', () => {
     facade.selectPhysicalDrawing('estimate-id');
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(jasmine.any(SelectPhysicalDrawing));
+    expect(action).toEqual(EstimateActions.selectPhysicalDrawing({ drawingId: 'estimate-id' }));
   });
 
   it('LoadEstimate should dispatch a load estimate action', () => {
@@ -252,7 +241,7 @@ describe('EstimatesFacade', () => {
     facade.loadEstimate('estimate-id');
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(jasmine.any(LoadEstimate));
+    expect(action).toEqual(EstimateActions.loadEstimate({ id: 'estimate-id' }));
   });
 
   it('allEstimates$ should return the list of estimates', () => {
@@ -406,14 +395,14 @@ describe('EstimatesFacade', () => {
     expect(emits).toEqual([false]);
   });
 
-  it('fetchThumbNails should dispatch a LoadEstimateFinalPricing action', () => {
+  it('loadThumbNails should dispatch a LoadEstimateFinalPricing action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-    facade.fetchThumbNails(['estimateId']);
+    facade.loadThumbNails(['estimateId']);
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new FetchThumbNails(['estimateId']));
+    expect(action).toEqual(EstimateActions.loadThumbNails({ estimateIds: ['estimateId'] }));
   });
 
   it('createEstimate should dispatch CreateEstimate action', () => {
@@ -424,7 +413,7 @@ describe('EstimatesFacade', () => {
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new CreateEstimate(<Estimate>{ id: '1' }, featureScheduleItems));
+    expect(action).toEqual(EstimateActions.createEstimate({ estimate: <Estimate>{ id: '1' }, featureScheduleItems }));
   });
 
   it('createEstimate should dispatch CreateEstimate action with featureScheduleItems set default value(true)', () => {
@@ -435,7 +424,7 @@ describe('EstimatesFacade', () => {
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new CreateEstimate(<Estimate>{ id: '1' }, featureScheduleItems));
+    expect(action).toEqual(EstimateActions.createEstimate({ estimate: <Estimate>{ id: '1' }, featureScheduleItems }));
   });
 
   it('editEstimate should dispatch EditEstimate action', () => {
@@ -446,7 +435,7 @@ describe('EstimatesFacade', () => {
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new EditEstimate(<Estimate>{ id: '1' }, featureScheduleItems));
+    expect(action).toEqual(EstimateActions.editEstimate({ estimate: <Estimate>{ id: '1' }, featureScheduleItems }));
   });
 
   it('editEstimate should dispatch EditEstimate action with featureScheduleItems default value(true)', () => {
@@ -457,7 +446,7 @@ describe('EstimatesFacade', () => {
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new EditEstimate(<Estimate>{ id: '1' }, featureScheduleItems));
+    expect(action).toEqual(EstimateActions.editEstimate({ estimate: <Estimate>{ id: '1' }, featureScheduleItems }));
   });
 
   it('selectEstimate should dispatch a EstimateSelected action', () => {
@@ -467,7 +456,7 @@ describe('EstimatesFacade', () => {
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new EstimateSelected('1'));
+    expect(action).toEqual(EstimateActions.selectEstimate({ id: '1' }));
   });
 
   it('deleteEstimate should dispatch a EstimateDelete action', () => {
@@ -477,7 +466,7 @@ describe('EstimatesFacade', () => {
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new EstimateDelete('1'));
+    expect(action).toEqual(EstimateActions.deleteEstimate({ id: '1' }));
   });
 
   it('raiseApiError should dispatch a ApiErrorEstimates action', () => {
@@ -487,7 +476,7 @@ describe('EstimatesFacade', () => {
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new ApiErrorEstimates('error'));
+    expect(action).toEqual(EstimateActions.apiErrorEstimates({ error: 'error' }));
   });
 
   it('changeLaborSavingStatus should dispatch a ChangeLaborSavingStatus action', () => {
@@ -497,7 +486,7 @@ describe('EstimatesFacade', () => {
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new ChangeLaborSavingStatus(true));
+    expect(action).toEqual(EstimateActions.changeLaborSavingStatus({ change: true }));
   });
 
   it('clearSelectedEstimate should dispatch a ClearSelectedEstimate action', () => {
@@ -506,7 +495,7 @@ describe('EstimatesFacade', () => {
     facade.clearSelectedEstimate();
 
     const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(new ClearSelectedEstimate());
+    expect(action).toEqual(EstimateActions.clearSelectedEstimate());
   });
 
   it('deleteAllEstimatesForProject should dispatch a DeleteAllEstimatesForProject action', () => {
@@ -516,6 +505,6 @@ describe('EstimatesFacade', () => {
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new DeleteAllEstimatesForProject('proj_123'));
+    expect(action).toEqual(EstimateActions.deleteAllEstimatesForProject({ projectId: 'proj_123' }));
   });
 });

@@ -23,7 +23,8 @@ export class CreateEstimateHelper {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
       await new NavigationHelper().LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     }
-    await this.EstimatesHelper.DeleteAllEstimates();
+    // removed line below as estimate creation fails when enabled. retaining for further troubleshooting RNK 10/06/2021
+    //await this.EstimatesHelper.DeleteAllEstimates();
     await this.EstimatesHelper.CreateFirstEstimate(this.Estimate);
     await new DrawingsPage().ClickContinueWithDrawingsLink();
     await new DrawingsPage().UploadFile2(drawingName);
