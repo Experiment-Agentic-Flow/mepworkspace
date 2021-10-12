@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDropDownBoxComponent, DxDropDownBoxModule } from 'devextreme-angular';
 import { of } from 'rxjs';
@@ -389,6 +389,8 @@ describe('WbsExtendedSelectionComponent', () => {
       ];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
       spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.returnValue(nameTree1).and.returnValue(nameTree2);
 
       const forestId = 'forest1';
       const wbsNodes: WbsNode[] = [
@@ -437,9 +439,9 @@ describe('WbsExtendedSelectionComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       mepGrid.gridOptions.onRowClick = (event) => component.onRowClick(event);
 
-      const expectedSelectedNodeTree1 = { ...selectedWbsNode };
+      const expectedSelectedNodeTree1 = { ...selectedNodesExtended[0] };
       expectedSelectedNodeTree1.isSelected = true;
-      const expectedSelectedNodeTree2 = { ...selectedNodesExtended[0] };
+      const expectedSelectedNodeTree2 = { ...selectedWbsNode };
       expectedSelectedNodeTree2.isSelected = true;
 
       mepGrid.gridOptions.onRowClick(event);

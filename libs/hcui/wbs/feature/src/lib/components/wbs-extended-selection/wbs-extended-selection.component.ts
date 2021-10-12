@@ -162,7 +162,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
       selectedWbsNode.isSelected = true;
       this.selectedNodesExtended.push(selectedWbsNode);
 
-      this.selectedNodesExtended = this.selectedNodesExtended.sort((a, b) => this.translocoService.translate('workBreakdownStructure.treeNames.' + a.treeName).localeCompare(this.translocoService.translate('workBreakdownStructure.treeNames.' + b.treeName)));
+      this.selectedNodesExtended = this.selectedNodesExtended.sort((a, b) => this.getTranslatedTreeName(a.treeName).localeCompare(this.getTranslatedTreeName(b.treeName)));
       this.selectedNodesKeys = this.getSelectedNodeKeys();
       this.isDropDownOpened = false;
     }
@@ -188,5 +188,9 @@ export class WbsExtendedSelectionComponent implements OnInit {
 
   getSelectedNodeKeys() {
     return this.selectedNodesExtended.map((element) => element.id);
+  }
+
+  private getTranslatedTreeName(treeName: string){
+    return this.translocoService.translate('workBreakdownStructure.treeNames.' + treeName);
   }
 }
