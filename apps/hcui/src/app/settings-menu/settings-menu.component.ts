@@ -41,7 +41,6 @@ export class SettingsMenuComponent {
   ampURI = environment.ampURI;
   private isAlive = true;
   lmpURI = environment.lmpURI;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
   isSettingsEnabled$: Observable<boolean>;
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -66,7 +65,6 @@ export class SettingsMenuComponent {
       this.industry = companySettings.industry;
     });
 
-    this.isNewApplicationNavigationEnabled$ = this.licenseFacade.featureNewApplicationNavigation$;
     this.isSettingsEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Settings || environment.features.settings));
   }
 
