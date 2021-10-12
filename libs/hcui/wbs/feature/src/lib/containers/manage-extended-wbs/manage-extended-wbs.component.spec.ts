@@ -11,7 +11,6 @@ import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-tool
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-
 import { ManageExtendedWbsComponent } from './manage-extended-wbs.component';
 
 describe('ManageExtendedWbsComponent', () => {
@@ -229,7 +228,7 @@ describe('ManageExtendedWbsComponent', () => {
       expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
       expect(component.selectedItemKey).toEqual(null);
       expect(bulkUpdateNodesSpy).toHaveBeenCalledWith([defaultNodeToDelete], customerForestId, defaultNodeToDelete.treeId);
-  
+
     });
 
     it('should delete a copy of the selectedNode when the node is a default non-existing one and has the forest id different of the customerForestId', () => {
@@ -283,7 +282,7 @@ describe('ManageExtendedWbsComponent', () => {
 
       expect(component.selectedItemKey).toEqual(undefined);
     });
-    
+
     it('should disable the trashcan button if the row if it was already selected', () => {
       const selectedItemKey = 'id';
       component.selectedItemKey = selectedItemKey;
@@ -326,7 +325,7 @@ describe('ManageExtendedWbsComponent', () => {
       const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      
+
       const selectedItemKey = 'id';
 
       const event ={
@@ -381,7 +380,7 @@ describe('ManageExtendedWbsComponent', () => {
     const component = fixture.componentInstance;
     const deleteTagTooltip = 'deleteTagTooltip';
     component.deleteTagTooltip$ = of(deleteTagTooltip);
-    
+
     fixture.detectChanges();
 
     const result = [];

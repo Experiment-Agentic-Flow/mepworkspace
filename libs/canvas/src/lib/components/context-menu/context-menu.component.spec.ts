@@ -10,6 +10,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 
 import { ContextMenuComponent } from './context-menu.component';
@@ -28,6 +29,10 @@ describe('ContextMenuComponent', () => {
   let cursorProcessor: CursorEventsProcessor;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let toolsService: ToolsService;
+
+  const stateServiceStub: StateService = <any>{
+    enableCopyPasteAnnotations$: of(true),
+  };
 
   beforeEach(() => {
     annotationClipboard = MockService(AnnotationClipboard);
@@ -77,6 +82,7 @@ describe('ContextMenuComponent', () => {
           provide: AnnotationClipboard,
           useValue: annotationClipboard,
         },
+        { provide: StateService, useValue: stateServiceStub },
       ],
     }).compileComponents();
 

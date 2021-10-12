@@ -2,9 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ManageWorkBreakdownsComponent } from './manage-work-breakdowns.component';
 import { WbsFacade, WbsReferenceData, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import { DiscriminatorIndustry, Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EMPTY, of } from 'rxjs';
-import { take } from 'rxjs/operators';
 import { using } from 'jasmine-test-cases';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -385,10 +384,11 @@ describe('ManageWorkBreakdownsComponent', () => {
   });
 
   describe('onSave() ', () => {
-    it('should call bulkUpdateNodes() method if isNewRowValid is true', () => {
+    it('should call bulkUpdateNodes() and toggleManageWbsSlider(false) methods if isNewRowValid is true', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       const bulkUpdateNodesSpy = spyOn(wbsFacade, 'bulkUpdateNodes');
       const resetLastUserWbsNodeSpy = spyOn(wbsFacade, 'resetLastUserWbsNode');
+      const toggleManageWbsSliderSpy = spyOn(wbsFacade, 'toggleManageWbsSlider');
       spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerId'));
 
       const wbsTreeList = <any>[
@@ -430,12 +430,14 @@ describe('ManageWorkBreakdownsComponent', () => {
       component.onSave();
 
       expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(nodes, 'customerId', 'treeId');
+      expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(false);
       expect(resetLastUserWbsNodeSpy).not.toHaveBeenCalled();
     });
 
-    it('should not call bulkUpdateNodes() method if isNewRowValid is false', () => {
+    it('should not call bulkUpdateNodes() and toggleManageWbsSlider(false) methods if isNewRowValid is false', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       const bulkUpdateNodesSpy = spyOn(wbsFacade, 'bulkUpdateNodes');
+      const toggleManageWbsSliderSpy = spyOn(wbsFacade, 'toggleManageWbsSlider');
 
       const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
       const component = fixture.componentInstance;
@@ -453,6 +455,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       component.onSave();
 
       expect(bulkUpdateNodesSpy).not.toHaveBeenCalled();
+      expect(toggleManageWbsSliderSpy).not.toHaveBeenCalled();
     });
 
     it('should call saveEditData when dxGridInstance.hasEditData', () => {
@@ -1014,15 +1017,15 @@ describe('ManageWorkBreakdownsComponent', () => {
 
       expect(component.selectedItemKeys).toEqual([]);
     });
-    
+
     it('should disable the trashcan button if the row if it was already selected', () => {
       const selectedItemKey = 'id';
       component.selectedItemKeys = [selectedItemKey];
 
-      const event ={
+      const event = {
         data: {
-          id: selectedItemKey
-        }
+          id: selectedItemKey,
+        },
       };
 
       component.mepGrid = <any>{
@@ -1052,13 +1055,13 @@ describe('ManageWorkBreakdownsComponent', () => {
       const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      
+
       const selectedItemKey = 'id';
 
-      const event ={
+      const event = {
         data: {
-          id: selectedItemKey
-        }
+          id: selectedItemKey,
+        },
       };
 
       component.mepGrid = <any>{
