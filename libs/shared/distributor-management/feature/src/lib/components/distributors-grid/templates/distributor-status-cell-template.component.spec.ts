@@ -66,7 +66,7 @@ describe('DistributorStatusCellTemplateComponent', () => {
 
       const result = component.getBackgroundColor(DistributorStatus.Approved);
 
-      expect(result).toEqual('#72A544');
+      expect(result).toEqual('#76A030');
     });
 
     it('should return #D52A33 if cellValue is "Rejected"', () => {
@@ -75,7 +75,7 @@ describe('DistributorStatusCellTemplateComponent', () => {
 
       const result = component.getBackgroundColor(DistributorStatus.Rejected);
 
-      expect(result).toEqual('#D52A33');
+      expect(result).toEqual('#C81922');
     });
 
     it('should return FFBE00 if cellValue is "Submitted to Distributor"', () => {

@@ -9,8 +9,6 @@ describe('ChipComponent', () => {
     }).compileComponents();
   });
 
-  beforeEach(() => {});
-
   it('should create', () => {
     const fixture = TestBed.createComponent(ChipComponent);
     const component = fixture.componentInstance;
