@@ -1,9 +1,9 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { EstimatesState } from './estimates.reducer';
+import { EstimatesState, ESTIMATE_FEATURE_KEY } from './estimates.reducer';
 import { MeasurementSystem, Estimate } from '../models';
 
 // Lookup the 'Estimates' feature state managed by NgRx
-const getEstimatesState = createFeatureSelector<EstimatesState>('estimates');
+const getEstimatesState = createFeatureSelector<EstimatesState>(ESTIMATE_FEATURE_KEY);
 
 const getLoaded = createSelector(getEstimatesState, (state: EstimatesState) => state.loaded);
 
@@ -143,5 +143,5 @@ export const estimatesQuery = {
   getSpinnerState,
   getActionResultState,
   getEstimatesForProjectStatus,
-  getHasEstimatesWithoutAProject
+  getHasEstimatesWithoutAProject,
 };

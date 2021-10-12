@@ -26,7 +26,6 @@ export class DrawingsStateService extends StateService {
   selectedPhysicalDrawingId$: Observable<string>;
   userId$: Observable<string>;
   featureNewApplicationNavigation$: Observable<boolean>;
-  featureNewEstimates$: Observable<boolean>;
   enableNewDrawingList$: Observable<boolean>;
   constructor(
     private licenseFacade: LicenseFacade,
@@ -65,8 +64,8 @@ export class DrawingsStateService extends StateService {
     return of(false);
   }
 
-  saveEstimate(estimate: Estimate, featureScheduleItems: boolean, isNewEstimatesFeatureEnabled: boolean) {
-    this.estimatesFacade.editEstimate(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled);
+  saveEstimate(estimate: Estimate, featureScheduleItems: boolean) {
+    this.estimatesFacade.editEstimate(estimate, featureScheduleItems);
   }
 
   loadEstimate(id: string) {

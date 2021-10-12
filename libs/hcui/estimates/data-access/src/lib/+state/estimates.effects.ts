@@ -1,116 +1,83 @@
-import { Action } from '@ngrx/store';
-import { DataPersistence } from '@nrwl/angular';
-import { DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { Actions, createEffect, Effect, ofType } from '@ngrx/effects';
-import { EstimateDataService } from './../services/estimate-data.service';
-import { EstimateService } from '../services/estimate.service';
-import { EstimatesFacade } from './estimates.facade';
-import { EstimatesState } from './estimates.reducer';
-import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { ToastService } from '@hcworkspace/utils-common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { of } from 'rxjs';
+import { map, mergeMap, mapTo, switchMap, catchError, withLatestFrom } from 'rxjs/operators';
+
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, of } from 'rxjs';
-import { map, mergeMap, mapTo, switchMap, catchError } from 'rxjs/operators';
-import {
-  EstimatesLoaded,
-  EstimatesLoadError,
-  EstimatesActionTypes,
-  CreateEstimate,
-  EstimateCreated,
-  EstimateDelete,
-  EstimateDeleted,
-  EstimateCreateError,
-  EstimateDeleteError,
-  EditEstimate,
-  EditEstimateError,
-  EstimateEdited,
-  DuplicateEstimate,
-  DuplicateEstimateError,
-  EstimateDuplicated,
-  LoadEstimate,
-  LoadEstimateSuccess,
-  LoadEstimateError,
-  FetchThumbNails,
-  ThumbNailsLoaded,
-  EditEstimateStatus,
-  ChangeLaborSavingStatus,
-  LaborUnitsChanged,
-  RevertEditedEstimateLaborUnits,
-  EstimatesAction,
-  DeleteAllEstimatesForProject,
-  DeleteAllEstimatesForProjectSuccess,
-  DeleteAllEstimatesForProjectError,
-} from './estimates.actions';
+import { Action } from '@ngrx/store';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+
+import { DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { ToastService } from '@hcworkspace/utils-common';
+
+import * as EstimateActions from './estimates.actions';
+import { EstimatesFacade } from './estimates.facade';
+import { EstimateService } from '../services/estimate.service';
+import { EstimateDataService } from './../services/estimate-data.service';
 
 @Injectable()
 export class EstimatesEffects {
   loadEstimates$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimatesActionTypes.LoadEstimates),
-      switchMap((payload) => {
-        const service = payload.isNewEstimatesFeatureEnabled ? this.estimateDataService : this.estimateService;
-        return service.getEstimates().pipe(
+      ofType(EstimateActions.loadEstimates),
+      switchMap(() => {
+        return this.estimateDataService.getEstimates().pipe(
           map((estimatesList) => {
-            return new EstimatesLoaded(estimatesList);
+            return EstimateActions.loadEstimatesSuccess({ estimates: estimatesList });
           }),
           catchError((error) => {
-            console.error('Estimates Loaded Error', error);
-            this.apiErrorRaise(error, 'LoadEstimates');
-            return of(new EstimatesLoadError(error));
+            console.error('Estimates Load Error', error);
+            this.apiErrorRaise(error, 'loadEstimates');
+            return of(EstimateActions.loadEstimatesFailure({ error }));
           })
         );
       })
     )
   );
 
-  @Effect()
-  loadThumbNails$ = this.dataPersistence.fetch(EstimatesActionTypes.FetchThumbNails, {
-    run: (a: FetchThumbNails, state: EstimatesState) => {
-      return this.estimateService.getThumbNails(a.payload).pipe(
-        map((data) => {
-          return new ThumbNailsLoaded(data);
-        })
-      );
-    },
-    onError: (action: FetchThumbNails, error) => {
-      console.error('Estimates ThumbNail Error', error);
-      this.apiErrorRaise(error, 'FetchThumbNails');
-      return new EstimatesLoadError(error);
-    },
-  });
+  loadEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.loadEstimate),
+      switchMap((action) => {
+        return this.estimateService.getEstimate(action.id).pipe(
+          map((data) => {
+            return EstimateActions.loadEstimateSuccess({ estimate: data });
+          }),
+          catchError((error) => {
+            console.error('Estimate Load Error', error);
+            this.apiErrorRaise(error, 'loadEstimate');
+            return of(EstimateActions.loadEstimateFailure({ error }));
+          })
+        );
+      })
+    )
+  );
 
-  @Effect()
-  loadEstimate$ = this.dataPersistence.fetch(EstimatesActionTypes.LoadEstimate, {
-    run: (action: LoadEstimate, state: EstimatesState) => {
-      return combineLatest([
-        this.estimateService.getEstimate(action.payload),
-        this.estimateService.getFirstDrawingForEstimate(action.payload),
-      ]).pipe(
-        map(([estimate, drawingThumb]) => {
-          estimate.firstDrawingThumbUri = drawingThumb.thumbnailPath;
-          estimate.firstDrawingRotation = drawingThumb.rotation;
-          return new LoadEstimateSuccess(estimate);
-        })
-      );
-    },
-    onError: (action: LoadEstimate, error) => {
-      console.error('Estimates Load Error', error);
-      this.apiErrorRaise(error, 'LoadEstimate');
-      return new LoadEstimateError(error);
-    },
-  });
+  loadThumbNails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.loadThumbNails),
+      switchMap((action) => {
+        return this.estimateService.getThumbNails(action.estimateIds).pipe(
+          map((data) => {
+            return EstimateActions.loadThumbNailsSuccess({ drawingViews: data });
+          }),
+          catchError((error) => {
+            console.error('Estimates Thumbnails Error', error);
+            this.apiErrorRaise(error, 'loadThumbNails');
+            return of(EstimateActions.loadEstimatesFailure({ error }));
+          })
+        );
+      })
+    )
+  );
 
   createEstimate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimatesActionTypes.CreateEstimate),
-      switchMap((action: CreateEstimate) => {
-        const serviceResult = action.isNewEstimatesFeatureEnabled
-          ? this.estimateDataService.createEstimate(action.estimate)
-          : this.estimateService.createEstimate(action.estimate, action.featureScheduleItems);
+      ofType(EstimateActions.createEstimate),
+      switchMap((action) => {
         const estimateWbsTrees: WorkBreakdownTree[] = action.estimate.workBreakdownTreeList;
 
-        return serviceResult.pipe(
+        return this.estimateDataService.createEstimate(action.estimate).pipe(
           map((data) => {
             if (estimateWbsTrees) {
               //retain the reference color for each estimateWbsTree only in estimate state (not on server)
@@ -118,158 +85,112 @@ export class EstimatesEffects {
                 estimateWbsTrees.filter((x) => x.id === wbsTree.id).map((item) => (wbsTree.color = item.color));
               });
             }
-            return new EstimateCreated(data);
+            return EstimateActions.createEstimateSuccess({ estimate: data });
           }),
           catchError((error) => {
             console.error('Error', error);
-            if (action.isNewEstimatesFeatureEnabled) {
-              this.toastService.error(this.translocoService.translate('estimates.saveEstimateError'));
-            } else {
-              this.apiErrorRaise(error, 'CreateEstimate');
-            }
-            return of(new EstimateCreateError(error));
+            this.toastService.error(this.translocoService.translate('estimates.saveEstimateError'));
+
+            return of(EstimateActions.createEstimateFailure({ error }));
           })
         );
       })
     )
   );
 
-  @Effect()
-  editEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimate, {
-    run: (action: EditEstimate, state: any) => {
-      const service = action.isNewEstimatesFeatureEnabled
-        ? this.estimateDataService.updateEstimate(action.payload)
-        : this.estimateService.createEstimate(action.payload, action.featureScheduleItems);
-      return service.pipe(
-        mergeMap((data) => {
-          const emits: Action[] = [new EstimateEdited(data)];
-          const estimate = state.estimates.estimateList.find((estimate) => estimate.id === action.payload.id);
-          if (
-            action.payload.region === 'US' &&
-            action.payload.industry === DiscriminatorIndustry.Mechanical &&
-            action.payload.version === 2 &&
-            action.payload.laborUnits !== estimate.laborUnits
-          ) {
-            emits.push(new LaborUnitsChanged(action.payload, estimate.laborUnits));
-          } else {
-            if (!action.isNewEstimatesFeatureEnabled) {
-              this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
+  editEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.editEstimate),
+      withLatestFrom(this.estimatesFacade.allEstimates$),
+      switchMap(([action, estimates]) => {
+        return this.estimateDataService.updateEstimate(action.estimate).pipe(
+          mergeMap((data) => {
+            const emits: Action[] = [EstimateActions.editEstimateSuccess({ estimate: data })];
+            const estimate = estimates.find((estimate) => estimate.id === action.estimate.id);
+            if (
+              action.estimate.region === 'US' &&
+              action.estimate.industry === DiscriminatorIndustry.Mechanical &&
+              action.estimate.version === 2 &&
+              action.estimate.laborUnits !== estimate.laborUnits
+            ) {
+              emits.push(
+                EstimateActions.changeLaborUnits({ estimate: action.estimate, oldLaborUnits: estimate.laborUnits })
+              );
+            } else {
+              emits.push(EstimateActions.changeLaborSavingStatus({ change: false }));
             }
-            emits.push(new ChangeLaborSavingStatus(false));
-          }
-          return emits;
-        })
-      );
-    },
-    onError: (action: EditEstimate, error) => {
-      if (action.isNewEstimatesFeatureEnabled) {
-        this.toastService.error(this.translocoService.translate('estimates.saveEstimateError'));
-      } else {
-        this.apiErrorRaise(error, 'EditEstimate');
-      }
-      console.error('Error', error);
-      return new EditEstimateError(error);
-    },
-  });
+            return emits;
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('estimates.saveEstimateError'));
+            console.error('Error', error);
 
-  @Effect()
-  revertEditedEstimateLaborUnits$ = this.dataPersistence.pessimisticUpdate(
-    EstimatesActionTypes.RevertEditedEstimateLaborUnits,
-    {
-      run: (action: RevertEditedEstimateLaborUnits, state: EstimatesState) => {
-        const service = action.isNewEstimatesFeatureEnabled
-          ? this.estimateDataService.updateEstimate(action.payload)
-          : this.estimateService.createEstimate(action.payload, action.featureScheduleItems);
-        return service.pipe(
-          map((data) => {
-            return new EstimateEdited(data);
+            return of(EstimateActions.editEstimateFailure({ error }));
           })
         );
-      },
-      onError: (action: RevertEditedEstimateLaborUnits, error) => {
-        console.error('Error', error);
-        this.apiErrorRaise(error, 'RevertEditedEstimateLaborUnits');
-        return new EditEstimateError(error);
-      },
-    }
+      })
+    )
   );
 
-  @Effect()
-  deleteEstimate$ = this.dataPersistence.fetch(EstimatesActionTypes.EstimateDelete, {
-    run: (action: EstimateDelete) => {
-      const service = action.isNewEstimatesFeatureEnabled ? this.estimateDataService : this.estimateService;
-      return service.deleteEstimate(action.id).pipe(mapTo(new EstimateDeleted(action.id)));
-    },
-    onError: (action: EstimateDelete, error) => {
-      console.error('Error', error);
-      if (action.isNewEstimatesFeatureEnabled) {
-        this.toastService.error(this.translocoService.translate('estimates.deleteEstimateError'));
-      } else {
-        this.apiErrorRaise(error, 'CreateEstimate');
-      }
-      return new EstimateDeleteError(error);
-    },
-  });
+  revertEditedEstimateLaborUnits$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.revertEditedEstimateLaborUnits),
+      switchMap((action) => {
+        return this.estimateDataService.updateEstimate(action.estimate).pipe(
+          map((data) => {
+            return EstimateActions.editEstimateSuccess({ estimate: data });
+          }),
+          catchError((error) => {
+            console.error('Error', error);
+            this.apiErrorRaise(error, 'revertEditedEstimateLaborUnits');
+            return of(EstimateActions.editEstimateFailure({ error }));
+          })
+        );
+      })
+    )
+  );
 
-  @Effect()
-  deleteAllEstimatesForProject$ = this.dataPersistence.fetch(EstimatesActionTypes.DeleteAllEstimatesForProject, {
-    run: (action: DeleteAllEstimatesForProject) => {
-      return this.estimateDataService.deleteAllEstimatesForProject(action.projectId).pipe(
-        mapTo(new DeleteAllEstimatesForProjectSuccess(action.projectId)));
-    },
-    onError: (action: DeleteAllEstimatesForProject, error) => {
-      console.error('Error', error);
-      
-      this.toastService.error(this.translocoService.translate('estimates.deleteEstimateError'));
-     
-      return new DeleteAllEstimatesForProjectError(error);
-    },
-  });
+  deleteEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.deleteEstimate),
+      switchMap((action) => {
+        return this.estimateDataService.deleteEstimate(action.id).pipe(
+          mapTo(EstimateActions.deleteEstimateSuccess({ id: action.id })),
+          catchError((error) => {
+            console.error('Error', error);
+            this.toastService.error(this.translocoService.translate('estimates.deleteEstimateError'));
 
+            return of(EstimateActions.deleteEstimateFailure({ error }));
+          })
+        );
+      })
+    )
+  );
 
-  @Effect()
-  duplicateEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.DuplicateEstimate, {
-    run: (action: DuplicateEstimate, state: any) => {
-      const service = action.isNewEstimatesFeatureEnabled ? this.estimateDataService : this.estimateService;
-      return service
-        .duplicateEstimate(action.payload)
-        .pipe(mergeMap((data) => [new EstimateDuplicated(action.payload, data)]));
-    },
-    onError: (action: DuplicateEstimate, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'DuplicateEstimate');
-      return new DuplicateEstimateError(error);
-    },
-  });
+  deleteAllEstimatesForProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.deleteAllEstimatesForProject),
+      switchMap((action) => {
+        return this.estimateDataService.deleteAllEstimatesForProject(action.projectId).pipe(
+          mapTo(EstimateActions.deleteAllEstimatesForProjectSuccess({ projectId: action.projectId })),
+          catchError((error) => {
+            console.error('Error', error);
+            this.toastService.error(this.translocoService.translate('estimates.deleteEstimateError'));
 
-  @Effect()
-  editEstimateStatus$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimateStatus, {
-    run: (action: EditEstimateStatus) => {
-      const service = action.isNewEstimatesFeatureEnabled
-        ? this.estimateDataService.updateEstimate(action.payload)
-        : this.estimateService.createEstimate(action.payload, action.featureScheduleItems);
-      return service.pipe(
-        map((data) => {
-          this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
-          return new EstimateEdited(data);
-        })
-      );
-    },
-    onError: (action: EditEstimateStatus, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'EditEstimateStatus');
-      return new EditEstimateError(error);
-    },
-  });
+            return of(EstimateActions.deleteAllEstimatesForProjectFailure({ error }));
+          })
+        );
+      })
+    )
+  );
 
   constructor(
-    private dataPersistence: DataPersistence<EstimatesState>,
     private estimateDataService: EstimateDataService,
     private estimateService: EstimateService,
     private estimatesFacade: EstimatesFacade,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private actions$: Actions<EstimatesAction>
+    private actions$: Actions
   ) {}
 
   errorMessage = { customText: '', error: '' };

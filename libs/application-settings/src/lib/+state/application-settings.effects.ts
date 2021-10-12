@@ -33,9 +33,8 @@ export class ApplicationSettingsEffects {
   @Effect()
   loadCompanySettings$ = this.actions$.pipe(
     ofType(AppSettingsActionTypes.LoadCompanySettings),
-    withLatestFrom(this.stateService.selectedCustomer$),
-    switchMap(([action, selectedCustomer]) => {
-      return this.companySettingsService.getCompanySettings(selectedCustomer.accountId).pipe(
+    switchMap(() => {
+      return this.companySettingsService.getCompanySettings().pipe(
         map((settings) => {
           if (!settings.region) {
             return new SelectRegionForCompanySettings();
@@ -143,12 +142,10 @@ export class ApplicationSettingsEffects {
     private actions$: Actions,
     private dataPersistence: DataPersistence<ApplicationSettingsState>,
     private companySettingsService: CompanySettingsService,
-    private userSettingsService: UserSettingsService,
     private regionalSettingsService: RegionalSettingsService,
     private logsFacade: LogsFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private toastService: ToastService,
-    private translocoService: TranslocoService,
-    private stateService: AppSettingsStateService
+    private translocoService: TranslocoService
   ) {}
 }

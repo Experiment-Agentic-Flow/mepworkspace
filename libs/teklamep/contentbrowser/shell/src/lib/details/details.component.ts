@@ -8,12 +8,14 @@ import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { ScrollBarResult } from '@hcworkspace/teklamep/shared/entity-list';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import * as mapper from './entity-mapper';
+import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { Subject } from 'rxjs';
 import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 import { DropdownFilter, DropdownFilterItem, FilterData, FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { Guid } from 'guid-typescript';
+import { first } from 'rxjs/operators';
 @Component({
   selector: 'mep-details',
   templateUrl: './details.component.html',
@@ -45,6 +47,7 @@ export class DetailsComponent implements OnInit {
   ) {}
 
   ngOnInit() {
+    ContentDataService.components.haveloaded = false;
     this.showListProperties = mapper.flangeListMap;
     this.setError();
     this.setFilters();
@@ -69,7 +72,7 @@ export class DetailsComponent implements OnInit {
               (item: any) => new DropdownFilterItem(Guid.create().toString(), item)
             ))
         )
-        .catch((error) => console.log(error));
+        .catch((error) => this.contentBrowserFacade.displayError(error));
 
       this.filterData.dataSource.push(manufacturersDropdownFilter);
     }
@@ -83,20 +86,24 @@ export class DetailsComponent implements OnInit {
 
     this.dataService
       .getAllProductSeries(this.filterProperties)
+      .pipe(first())
       .subscribe(
         (data) =>
           (productSeriesDropdownFilter.data = [...new Set(data)].map(
             (item: any) => new DropdownFilterItem(Guid.create().toString(), item)
-          ))
+          )),
+        (error) => this.contentBrowserFacade.displayError(error)
       );
 
     this.dataService
       .getAllDiameters(this.filterProperties)
+      .pipe(first())
       .subscribe(
         (data) =>
           (diametersDropdownFilter.data = [...new Set(data)].map(
             (item: any) => new DropdownFilterItem(Guid.create().toString(), item)
-          ))
+          )),
+        (error) => this.contentBrowserFacade.displayError(error)
       );
     this.filterData.dataSource.push(productSeriesDropdownFilter);
     this.filterData.dataSource.push(diametersDropdownFilter);
@@ -146,11 +153,18 @@ export class DetailsComponent implements OnInit {
     if (this.currentError) {
       return;
     }
-    const result = await this.dataService.getPaginatedDataByFilters(
-      this.filterProperties,
-      this.currentIndex,
-      this.pageSize
-    );
+    let result = null;
+    await this.dataService
+      .getPaginatedDataByFilters(this.filterProperties, this.currentIndex, this.pageSize)
+      .then((res) => (result = res))
+      .catch((error) => this.contentBrowserFacade.displayError(error));
+
+    if (result === null) {
+      return;
+    }
+
+    this.contentBrowserFacade.displayWarning(result.data && !result.data.length ? errorUtil.noDataWarning : undefined);
+
     this.currentIndex++;
     const entities = JSON.stringify(result.usedFilters) === JSON.stringify(this.filterProperties) ? result.data : null;
 

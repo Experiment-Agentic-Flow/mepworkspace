@@ -14,6 +14,7 @@ export const environment: IEnvironment = {
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   annotationsURI: 'https://stg-services.trimbleplatform.ninja/annotations',
+  annotationsStylesURI: 'https://stg-services.trimbleplatform.ninja/annotationsstyles',
 
   productSKUs: [
     //TODO:
@@ -56,7 +57,8 @@ export const environment: IEnvironment = {
     annotationProperties: false,
     drawingExport: false,
     layers: false,
-    autoCountTool: false
+    autoCountTool: false,
+    filters: false
   },
   scalesURI: 'https://dev-portal.mepdevelopment.com/drawings/scales',
 };

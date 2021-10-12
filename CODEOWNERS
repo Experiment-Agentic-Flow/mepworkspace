@@ -55,7 +55,7 @@ libs/hcui/content-providers/	                                    @@Willow
 libs/hcui/drawings/	                                              @@EstimationGroup
 libs/hcui/estimate-export/	                                      @@Quantum
 libs/hcui/estimate-takeoff/	                                      @@Quantum @@Beethoven
-libs/hcui/estimates/	                                            @@EstimationGroup
+libs/hcui/estimates/	                                            @@Beethoven
 libs/hcui/graphical-takeoff/	                                    @@Phoenix
 libs/hcui/item-manager/	                                          @@Phoenix
 libs/hcui/mcaa/	                                                  @@EstimationGroup
@@ -97,6 +97,7 @@ libs/shared/terms-of-service/	                                    @@Quantum
 libs/shared/ui/	                                                  @@EstimationGroup
 libs/shared/ui/src/lib/components/country-select/	                @@Bizet
 libs/shared/util/	                                                @@EstimationGroup
+libs/shared/navigation/	                                          @@Beethoven
 libs/takeoff/	                                                    @@EstimationGroup
 libs/ui-common/	                                                  @@EstimationGroup
 libs/utils-common/	                                              @@EstimationGroup

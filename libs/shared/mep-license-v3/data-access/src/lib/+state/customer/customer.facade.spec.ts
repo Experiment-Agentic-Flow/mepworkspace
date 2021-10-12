@@ -17,6 +17,7 @@ describe('CustomerFacade', () => {
     loaded: false,
     selectedId: null,
     showCustomerSelection: false,
+    customer: null,
   };
 
   let store: MockStore<CustomerPartialState>;
