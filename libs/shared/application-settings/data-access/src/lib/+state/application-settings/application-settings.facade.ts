@@ -1,19 +1,27 @@
-// import { Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { ApplicationSettingsPartialState } from './application-settings.reducer';
+import * as ApplicationSettingsActions from './application-settings.actions';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { applicationSettingsQuery } from './application-settings.selectors';
+@Injectable()
+export class ApplicationSettingsFacade {
+  applicationSettings$ = this.store.select(applicationSettingsQuery.getApplicationSettings);
+  regionSettings$ = this.store.select(applicationSettingsQuery.getRegionSettings);
+  isApplicationSettingsPending$ = this.store.select(applicationSettingsQuery.getApplicationSettingsPending);
+  region$ = this.store.select(applicationSettingsQuery.getRegion);
+  isValidRegion$ = this.store.select(applicationSettingsQuery.getIsValidRegion);
+  industry$ = this.store.select(applicationSettingsQuery.getIndustry);
 
-// import { select, Store, Action } from '@ngrx/store';
+  loadApplicationSettings() {
+    this.store.dispatch(ApplicationSettingsActions.loadApplicationSettings());
+  }
 
-// import * as fromApplicationSettings from './application-settings.reducer';
-// import * as ApplicationSettingsSelectors from './application-settings.selectors';
+  buildApplicationSettingsByRegion(applicationSettings: ApplicationSettings) {
+    this.store.dispatch(
+      ApplicationSettingsActions.buildApplicationSettings({ applicationSettings: applicationSettings })
+    );
+  }
 
-// @Injectable()
-// export class ApplicationSettingsFacade {
-//   loaded$ = this.store.pipe(select(ApplicationSettingsSelectors.getApplicationSettingsLoaded));
-//   allApplicationSettings$ = this.store.pipe(select(ApplicationSettingsSelectors.getAllApplicationSettings));
-//   selectedApplicationSettings$ = this.store.pipe(select(ApplicationSettingsSelectors.getSelected));
-
-//   constructor(private store: Store<fromApplicationSettings.ApplicationSettingsPartialState>) {}
-
-//   dispatch(action: Action) {
-//     this.store.dispatch(action);
-//   }
-// }
+  constructor(private store: Store<ApplicationSettingsPartialState>) {}
+}
