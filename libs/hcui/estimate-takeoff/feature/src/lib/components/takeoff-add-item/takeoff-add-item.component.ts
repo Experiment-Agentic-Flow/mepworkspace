@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
 import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
@@ -53,6 +53,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isFeatureProWbsEnabled$: Observable<boolean>;
   private unsubscribe = new Subject();
   private formReady$ = new BehaviorSubject(false);
+  isFeatureProWbsEnabled: boolean;
 
   get assemblyDescriptionControl() {
     return this.addTakeoffForm?.get('assemblyDescriptionFormControl');
@@ -116,16 +117,12 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       this.sizes = sizes;
     });
 
-    this.stateService.isManageWbsSliderOpened$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((isManageWbsSliderOpen) => {
-        this.addTakeoffForm.addControl('workBreakdown', new FormControl(null));
-
-        // Remove below wbs specific state as part of https://jira.trimble.tools/browse/HON-10808
-        this.isManageWbsVisible = isManageWbsSliderOpen;
-        this.wbsNodes$ = this.stateService.customerWbsNodes$;
-        this.selectedWbsNode$ = this.stateService.lastUsedNode$;
-      });
+    this.stateService.isManageWbsSliderOpened$.pipe(takeUntil(this.unsubscribe)).subscribe((isManageWbsSliderOpen) => {
+      // Remove below wbs specific state as part of https://jira.trimble.tools/browse/HON-10808
+      this.isManageWbsVisible = isManageWbsSliderOpen;
+      this.wbsNodes$ = this.stateService.customerWbsNodes$;
+      this.selectedWbsNode$ = this.stateService.lastUsedNode$;
+    });
 
     if (this.isCustomizeAssemblyEnabled) {
       this.addTakeoffForm.addControl(
@@ -171,7 +168,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
           api: {
             commit: this.onCommitButtonClicked.bind(this),
             cancel: this.onCancelButtonClicked.bind(this),
-            clearItemQuantity: this.clearItemQuantity.bind(this)
+            clearItemQuantity: this.clearItemQuantity.bind(this),
           },
         });
       });
@@ -205,6 +202,15 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     );
 
     this.isFeatureProWbsEnabled$ = this.stateService.isFeatureProWbsEnabled$;
+
+    this.stateService.isFeatureProWbsEnabled$.pipe(takeUntil(this.unsubscribe)).subscribe((isFeatureProWbsEnabled) => {
+      this.isFeatureProWbsEnabled = isFeatureProWbsEnabled;
+      if (isFeatureProWbsEnabled) {
+        this.addTakeoffForm.addControl('workBreakdowns', new FormGroup({}));
+      } else {
+        this.addTakeoffForm.addControl('workBreakdown', new FormControl(null));
+      }
+    });
   }
 
   ngAfterViewInit() {
@@ -242,18 +248,27 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const selectedNode: WbsNode = this.addTakeoffForm.value?.workBreakdown ?? {
-      id: null,
-      treeId: null,
-      nodeName: null,
-      forestId: null,
-    };
-
     this.estimateLineItem.annotationGroupId = this.annotationGroupId;
-
     this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false); // Replace with async-validator
-    this.estimateTakeoffFacade.saveLineItem(this.estimateLineItem, selectedNode);
-    this.takeoffCommitted.emit({ estimateItem: this.estimateLineItem, node: selectedNode });
+
+    if (this.isFeatureProWbsEnabled) {
+      let wbsNodes: WbsNodeExtended[] = [];
+      if (this.addTakeoffForm.value.workBreakdowns != null) {
+        wbsNodes = Object.values(this.addTakeoffForm.value.workBreakdowns);
+      }
+
+      this.estimateTakeoffFacade.buildLineItem(this.estimateLineItem, wbsNodes);
+    } else {
+      const selectedNode = this.addTakeoffForm.value?.workBreakdown ?? {
+        id: null,
+        treeId: null,
+        nodeName: null,
+        forestId: null,
+      };
+      this.estimateTakeoffFacade.saveLineItem(this.estimateLineItem, selectedNode);
+    }
+
+    this.takeoffCommitted.emit();
     this.isFormSubmitted = false;
   }
 
