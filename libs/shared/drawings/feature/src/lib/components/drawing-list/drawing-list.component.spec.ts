@@ -23,6 +23,15 @@ describe('DrawingListComponent', () => {
         @Input() visible: any;
     }
 
+    @Component({
+        // tslint:disable-next-line:component-selector
+        selector: 'dxo-item-dragging',
+        template: ''
+    })
+    class DxoItemDraggingStubComponent {
+        @Input() allowReordering: any;
+    }
+
     @Directive({
         // tslint:disable-next-line:directive-selector
         selector: '[dxTemplate]',
@@ -78,10 +87,11 @@ describe('DrawingListComponent', () => {
                 DrawingListItemStubDirective,
                 DxTemplateStubDirective,
                 DxLoadIndicatorStubComponent,
+                DxoItemDraggingStubComponent,
                 BusyStubDirective
             ],
             providers: [
-                
+
                 { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
                 { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
                 { provide: StateService, useFactory: () => stateServiceStub },
@@ -287,7 +297,7 @@ describe('DrawingListComponent', () => {
             expect(deleteDrawingSpy).not.toHaveBeenCalled();
         }));
 
-        it('should display a busy indicator while determining if the drawing can be deleted.', async (done) => {
+        it('should display a busy indicator while determining if the drawing can be deleted.', () => {
             const stateService: StateService = TestBed.inject(StateService);
             const canDeleteSource$ = new ReplaySubject<boolean>(1);
             stateService.canDeleteDrawing = () => canDeleteSource$;
@@ -301,7 +311,6 @@ describe('DrawingListComponent', () => {
                     .map(e => e.injector.get(BusyStubDirective))[0];
 
                 expect(busyStub.mepBusy).toBeFalsy();
-                done();
             });
 
             fixture.detectChanges();
