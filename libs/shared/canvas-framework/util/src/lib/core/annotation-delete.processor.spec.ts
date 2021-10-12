@@ -10,12 +10,17 @@ import DataSerializer from './data-serializer';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
 import Selector from './selector';
 import Utilities from './utilities';
+import { MockService } from 'ng-mocks';
 
 describe('AnnotationDeleteProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
+  let connection: Connection;
 
   let spyResults;
   beforeEach(() => {
+    connection = MockService(Connection);
+    spyOnAllFunctions(connection);
+
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveTool.setTool({ name: '' });
 
@@ -29,7 +34,6 @@ describe('AnnotationDeleteProcessor', () => {
     spyOn(CallbackHandler, 'invokeDeletePrevented');
 
     // TODO: test without connection call through
-    spyOn(Connection, 'connect').and.callThrough();
     spyOn(Connection, 'disconnect').and.callThrough();
 
     spyOn(DataSerializer, 'saveObjects');
@@ -39,7 +43,13 @@ describe('AnnotationDeleteProcessor', () => {
     spyOn(Utilities, 'setObjectSpecialStyle');
 
     annotationDeleteProcessor = TestBed.configureTestingModule({
-      providers: [],
+      providers: [
+        // TODO: test without connection call through
+        // {
+        //   provide: Connection,
+        //   useValue: connection,
+        // },
+      ],
     }).inject(AnnotationDeleteProcessor);
   });
 
@@ -634,7 +644,9 @@ describe('AnnotationDeleteProcessor', () => {
         expect(previousCircle.connectionIds as ObjectConnectionIds[]).toEqual([
           { attach: 'end', lineId: previousCircleEndLine.id },
         ]);
-        expect(previousCircle.connections as ObjectConnection[]).toEqual([{ attach: 'end', line: previousCircleEndLine }]);
+        expect(previousCircle.connections as ObjectConnection[]).toEqual([
+          { attach: 'end', line: previousCircleEndLine },
+        ]);
       });
     });
   });

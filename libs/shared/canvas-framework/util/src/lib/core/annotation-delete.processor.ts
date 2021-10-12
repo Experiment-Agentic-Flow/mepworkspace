@@ -15,6 +15,8 @@ const { GROUP_TYPE } = AnnotationsConstants;
   providedIn: 'root',
 })
 export class AnnotationDeleteProcessor {
+  constructor(private connection: Connection) {}
+
   deleteActiveObjects(removeGroup = false) {
     const objects = ActiveCanvas.canvas.getActiveObjects();
     if (objects.length < 1) {
@@ -305,7 +307,7 @@ export class AnnotationDeleteProcessor {
     this.deleteLine(context, oldId);
 
     const connection1: ObjectConnection = { attach: 'end', line: line1obj };
-    Connection.connect(obj, [connection1]);
+    this.connection.connect(obj, [connection1]);
 
     if (line1obj.counted !== counted) {
       line1obj.counted = counted;

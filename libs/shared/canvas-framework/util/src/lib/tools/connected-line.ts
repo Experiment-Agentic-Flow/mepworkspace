@@ -49,6 +49,7 @@ export default class ConnectedLineTool extends AnnotationTool {
   private runStarted = false;
 
   constructor(
+    private connection: Connection,
     private cursorEventsProcessor: CursorEventsProcessor,
     private decoration: Decoration,
     private workspaceUtil: WorkspaceUtil
@@ -129,7 +130,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       const connection: ObjectConnection[] = [{ attach: 'start', line: this.lineInProgress }];
       circle = ObjectFactory.buildCircle(this.options, this.lineInProgress.x1, this.lineInProgress.y1) as any;
 
-      Connection.connect(circle, connection);
+      this.connection.connect(circle, connection);
 
       if (ActiveTool.tool.continuedRun) {
         //update the first point with the continued run info if this is a continued run
@@ -159,7 +160,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         this.lines[this.lines.length - 1].x2,
         this.lines[this.lines.length - 1].y2
       );
-      Connection.connect(circle, connections);
+      this.connection.connect(circle, connections);
     } else {
       this.redrawLine(event);
       const connections: ObjectConnection[] = [
@@ -167,7 +168,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         { attach: 'start', line: this.lineInProgress },
       ];
       circle = ObjectFactory.buildCircle(this.options, this.lineInProgress.x1, this.lineInProgress.y1);
-      Connection.connect(circle, connections);
+      this.connection.connect(circle, connections);
     }
 
     if (this.elevationChanged) {
@@ -581,7 +582,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         this.canvas.add(this.lineInProgress);
 
         const connection: ObjectConnection[] = [{ attach: 'start', line: this.lineInProgress }];
-        Connection.connect(lastCircle, connection);
+        this.connection.connect(lastCircle, connection);
 
         for (let i = 0; i < group.length - 1; i++) {
           this.objectsToSave.push(group[i]);

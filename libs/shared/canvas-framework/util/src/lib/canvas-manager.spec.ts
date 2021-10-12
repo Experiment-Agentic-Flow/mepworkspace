@@ -49,6 +49,7 @@ import Decoration from './core/decoration';
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
+  let connection: Connection;
   let canvasManager: CanvasManager;
   let cursorEventsHandler: CursorEventsHandler;
   let cursorEventsProcessor: CursorEventsProcessor;
@@ -61,9 +62,12 @@ describe('CanvasManager', () => {
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
-    
+
     annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
     spyOnAllFunctions(annotationDeleteProcessor);
+
+    connection = MockService(Connection);
+    spyOnAllFunctions(connection);
 
     cursorEventsHandler = MockService(CursorEventsHandler);
     spyOnAllFunctions(cursorEventsHandler);
@@ -89,6 +93,7 @@ describe('CanvasManager', () => {
     canvasManager = new CanvasManager(
       activeCanvasService,
       annotationDeleteProcessor,
+      connection,
       cursorEventsHandler,
       cursorEventsProcessor,
       decoration,
@@ -157,9 +162,6 @@ describe('CanvasManager', () => {
       },
     };
 
-    spyOn(Connection, 'bindConnectedObjects');
-    spyOn(Connection, 'connect');
-
     spyOn(Selector, 'getGroupByObject').and.callFake(() => spyResults.Selector.getGroupByObject);
     spyOn(Selector, 'getObjectGroup');
 
@@ -206,6 +208,7 @@ describe('CanvasManager', () => {
       canvasManager = new CanvasManager(
         activeCanvasService,
         annotationDeleteProcessor,
+        connection,
         cursorEventsHandler,
         cursorEventsProcessor,
         decoration,
@@ -222,6 +225,7 @@ describe('CanvasManager', () => {
       canvasManager = new CanvasManager(
         activeCanvasService,
         annotationDeleteProcessor,
+        connection,
         cursorEventsHandler,
         cursorEventsProcessor,
         decoration,
@@ -261,7 +265,7 @@ describe('CanvasManager', () => {
 
       canvasManager.bindConnectedObjects();
 
-      expect(Connection.bindConnectedObjects).toHaveBeenCalledWith(objects);
+      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(objects);
     });
   });
 
@@ -780,7 +784,7 @@ describe('CanvasManager', () => {
       ];
 
       canvasManager.connectObject(annotation, connections);
-      expect(Connection.connect).toHaveBeenCalledWith(annotation, connections);
+      expect(connection.connect).toHaveBeenCalledWith(annotation, connections);
     });
   });
 

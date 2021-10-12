@@ -28,7 +28,7 @@ export default class DimensionLineTool extends AnnotationTool {
   private startVertex = null;
   private readonly objectsToSave = [];
 
-  constructor(private decoration: Decoration, private workspaceUtil: WorkspaceUtil) {
+  constructor(private connection: Connection, private decoration: Decoration, private workspaceUtil: WorkspaceUtil) {
     super();
   }
 
@@ -64,8 +64,8 @@ export default class DimensionLineTool extends AnnotationTool {
     const connectionStart: ObjectConnection[] = [{ attach: 'start', line: this.line, mirrorObj: this.endVertex }];
     const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: this.line, mirrorObj: this.startVertex }];
 
-    Connection.connect(this.startVertex, connectionStart);
-    Connection.connect(this.endVertex, connectionEnd);
+    this.connection.connect(this.startVertex, connectionStart);
+    this.connection.connect(this.endVertex, connectionEnd);
 
     this.canvas.add(this.startVertex);
     this.canvas.add(this.line);

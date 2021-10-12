@@ -25,12 +25,16 @@ import ConnectedLineTool from './connected-line';
 
 describe('ConnectedLineTool', () => {
   let connectedLineTool: ConnectedLineTool;
+  let connection: Connection;
   let cursorEventsProcessor: CursorEventsProcessor;
   let decoration: Decoration;
   let workspaceUtil: WorkspaceUtil;
   let spyResults: any;
 
   beforeEach(() => {
+    connection = MockService(Connection);
+    spyOnAllFunctions(connection);
+
     cursorEventsProcessor = MockService(CursorEventsProcessor);
     spyOnAllFunctions(cursorEventsProcessor);
 
@@ -40,7 +44,7 @@ describe('ConnectedLineTool', () => {
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
-    connectedLineTool = new ConnectedLineTool(cursorEventsProcessor, decoration, workspaceUtil);
+    connectedLineTool = new ConnectedLineTool(connection, cursorEventsProcessor, decoration, workspaceUtil);
 
     spyResults = {
       ActiveCanvas: {
@@ -110,7 +114,12 @@ describe('ConnectedLineTool', () => {
 
     spyOn(CallbackHandler, 'invoke');
 
-    spyOn(Connection, 'connect').and.callThrough();
+    (connection.connect as jasmine.Spy).and.callFake((obj, connections) => {
+      obj.connections = [...connections];
+      connections[0].line.set(
+        connections[0].attach === 'end' ? { x2: obj.left, y2: obj.top } : { x1: obj.left, y1: obj.top }
+      );
+    });
 
     spyOn(DataSerializer, 'saveObjects');
     spyOn(DataSerializer, 'serializeAllObjects').and.callFake(() => [{ id: 'serialized_object_Id' }]);
