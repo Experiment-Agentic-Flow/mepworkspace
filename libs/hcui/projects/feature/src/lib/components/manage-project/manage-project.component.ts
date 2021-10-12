@@ -17,7 +17,6 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
 
   @Input() isPopUpVisible: boolean;
   @Input() isNewProject: boolean;
-  @Input() isTrialUser: boolean;
   @Input() projectData: ProjectModel;
   @Input() currentUserId: string;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
@@ -158,7 +157,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
   getUsersToAdd(isNewProject: boolean) {
     const formEmailList: string[] = this.projectForm.value.projectUsers?.emails ?? [];
     const formUserList = formEmailList.map(email => ({ email: email, role: ProjectUserRole.ADMIN }));
-    if (isNewProject) { 
+    if (isNewProject) {
       return formUserList;
     }
 
@@ -174,7 +173,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
   }
 
   getUsersForView(projectUsers: UserDetailsResponse[]) {
-    const filteredUsers = projectUsers.filter(user => { 
+    const filteredUsers = projectUsers.filter(user => {
       // Ignore the current user and any deleted users
       return user.tiduuid !== this.currentUserId && user.status !== ProjectUserStatus.REMOVED;
     });
