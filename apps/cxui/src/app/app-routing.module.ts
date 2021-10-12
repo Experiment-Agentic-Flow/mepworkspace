@@ -3,6 +3,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
+import { RegionSelectionComponent } from '@hcworkspace/shared/application-settings/feature';
 import { WelcomeComponent } from './components/welcome/welcome.component';
 import { RedirectGuard } from './services/redirect.guard';
 
@@ -22,6 +23,11 @@ const routes: Routes = [
     canActivate: [MepAuthenticateGuard],
     component: WelcomeComponent,
   },
+  {
+    path: 'region',
+    canActivate: [MepAuthenticateGuard],
+    component: RegionSelectionComponent,
+  },
 ];
 
 @NgModule({
@@ -30,4 +36,4 @@ const routes: Routes = [
   imports: [BrowserModule, RouterModule.forRoot(routes)],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }
