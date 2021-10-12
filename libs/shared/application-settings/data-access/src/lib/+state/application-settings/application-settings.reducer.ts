@@ -1,39 +1,80 @@
-// import { createReducer, on, Action } from '@ngrx/store';
-// import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
+import { createReducer, on, Action } from '@ngrx/store';
+import { EntityAdapter, createEntityAdapter } from '@ngrx/entity';
+import * as ApplicationSettingsActions from './application-settings.actions';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+export const APPLICATION_SETTINGS_FEATURE_KEY = 'applicationSettings';
 
-// import * as ApplicationSettingsActions from './application-settings.actions';
-// import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+export interface ApplicationSettingsState {
+  isApplicationSettingsPending: boolean;
+  applicationSettings: ApplicationSettings;
+  error?: any; // last none error (if any)
+}
 
-// export const APPLICATION_SETTINGS_FEATURE_KEY = 'applicationSettings';
+export interface ApplicationSettingsPartialState {
+  readonly [APPLICATION_SETTINGS_FEATURE_KEY]: ApplicationSettingsState;
+}
 
-// export interface State extends EntityState<ApplicationSettings> {
-//   selectedId?: string | number; // which ApplicationSettings record has been selected
-//   loaded: boolean; // has the ApplicationSettings list been loaded
-//   error?: string | null; // last known error (if any)
-// }
+export const applicationSettingsAdapter: EntityAdapter<ApplicationSettings> = createEntityAdapter<
+  ApplicationSettings
+>();
 
-// export interface ApplicationSettingsPartialState {
-//   readonly [APPLICATION_SETTINGS_FEATURE_KEY]: State;
-// }
+export const initialState: ApplicationSettingsState = applicationSettingsAdapter.getInitialState({
+  // set initial required properties
+  applicationSettings: <ApplicationSettings>{ region: null },
+  isApplicationSettingsPending: false,
+  error: null,
+});
 
-// export const applicationSettingsAdapter: EntityAdapter<ApplicationSettings> = createEntityAdapter<
-//   ApplicationSettings
-// >();
+const applicationSettingsReducer = createReducer(
+  initialState,
+  on(ApplicationSettingsActions.loadApplicationSettings, (state) => ({
+    ...state,
+    loaded: false,
+    error: null,
+    isApplicationSettingsPending: true,
+  })),
+  on(ApplicationSettingsActions.loadApplicationSettingsSuccess, (state, { applicationSettings }) => ({
+    ...state,
+    applicationSettings: applicationSettings,
+    isApplicationSettingsPending: false,
+  })),
+  on(ApplicationSettingsActions.buildApplicationSettings, (state) => ({
+    ...state,
+    error: null,
+    isApplicationSettingsPending: true,
+  })),
+  on(ApplicationSettingsActions.saveApplicationSettings, (state) => ({
+    ...state,
+    error: null,
+    isApplicationSettingsPending: true,
+  })),
+  on(ApplicationSettingsActions.selectRegionForApplicationSettings, (state) => ({
+    ...state,
+    error: null,
+    isApplicationSettingsPending: false,
+  })),
+  on(ApplicationSettingsActions.loadApplicationSettingsFailure, (state, { error }) => ({
+    ...state,
+    error,
+    isApplicationSettingsPending: false,
+  })),
+  on(ApplicationSettingsActions.applicationSettingsFailure, (state, { error }) => ({
+    ...state,
+    error,
+    isApplicationSettingsPending: false,
+  })),
+  on(ApplicationSettingsActions.clearApplicationSettings, (state) => ({
+    ...state,
+    applicationSettings: <ApplicationSettings>{ region: null },
+    isCompanySettingsPending: false,
+    error: null,
+  })),
+  on(ApplicationSettingsActions.updateApplicationSettingsLoading, (state, { payload }) => ({
+    ...state,
+    isApplicationSettingsPending: payload,
+  }))
+);
 
-// export const initialState: State = applicationSettingsAdapter.getInitialState({
-//   // set initial required properties
-//   loaded: false,
-// });
-
-// const applicationSettingsReducer = createReducer(
-//   initialState,
-//   on(ApplicationSettingsActions.loadApplicationSettings, (state) => ({ ...state, loaded: false, error: null })),
-//   on(ApplicationSettingsActions.loadApplicationSettingsSuccess, (state, { applicationSettings }) =>
-//     applicationSettingsAdapter.setAll(applicationSettings, { ...state, loaded: true })
-//   ),
-//   on(ApplicationSettingsActions.loadApplicationSettingsFailure, (state, { error }) => ({ ...state, error }))
-// );
-
-// export function reducer(state: State | undefined, action: Action) {
-//   return applicationSettingsReducer(state, action);
-// }
+export function reducer(state: ApplicationSettingsState | undefined, action: Action) {
+  return applicationSettingsReducer(state, action);
+}

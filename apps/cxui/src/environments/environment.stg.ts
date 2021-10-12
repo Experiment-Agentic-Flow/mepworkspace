@@ -1,3 +1,4 @@
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -15,4 +16,6 @@ export const environment: IEnvironment = {
   licenseURI: '',
   loggerURI: '',
   showToasts: true,
+  applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 };
