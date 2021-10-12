@@ -214,7 +214,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
     this.selectedNodesKeys = this.getSelectedNodeKeys();
 
     //set wbs form controls for each selected nodes, when isSimpleMode is false
-    if(!this.isSimpleMode && this.selectedNodesExtended?.length > 0 ){
+    if(!this.isSimpleMode && this.selectedNodesExtended.length > 0 ){
       this.selectedNodesExtended.forEach(selectItem => this.setWbsFormControls(selectItem));
     }
   }
