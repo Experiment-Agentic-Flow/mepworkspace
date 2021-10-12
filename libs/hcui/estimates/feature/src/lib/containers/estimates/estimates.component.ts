@@ -46,7 +46,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       )
       .subscribe(([, allEstimates]) => {
         const estimateIdList = allEstimates.map((a) => a.id);
-        this.estimatesFacade.fetchThumbNails(estimateIdList);
+        this.estimatesFacade.loadThumbNails(estimateIdList);
       });
   }
 

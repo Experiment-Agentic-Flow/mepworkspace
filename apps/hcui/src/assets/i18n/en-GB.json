@@ -56,8 +56,8 @@
     "laborUnits": "Labour Units",
     "contentLanguage": "Content Language",
     "contentLanguageRequired": "Content language is required",
-    "contentLanguagePlaceholder":"Select content language",
-    "contentLanguageTypes":{
+    "contentLanguagePlaceholder": "Select content language",
+    "contentLanguageTypes": {
       "DECH": "German (Switzerland)",
       "FRCH": "French (Switzerland)"
     },
@@ -77,12 +77,12 @@
     "dateAndTime": "Submit by date & time",
     "select": "Select",
     "measurementUnits": "Measurement Units",
-    "measurementUnitTypes":{
-      "MetricScale":"Metric (centimetres, metres)",
-      "UsScale":"Imperial (feet, inches)"
+    "measurementUnitTypes": {
+      "MetricScale": "Metric (centimetres, metres)",
+      "UsScale": "Imperial (feet, inches)"
     },
-    "mcaaLaborTranslationKey":"MCAA Labour",
-    "trimbleLaborTranslationKey":"Trimble Labour",
+    "mcaaLaborTranslationKey": "MCAA Labour",
+    "trimbleLaborTranslationKey": "Trimble Labour",
     "createEstimateButton": "Create estimate",
     "nameRequired": "Name is required",
     "saveEstimateButton": "Save estimate",
@@ -154,8 +154,7 @@
     "estimatesWithoutProject": "Estimates Without A Project",
     "failedToRemovePeopleFromProject": "Failed to remove people from project: ",
     "dontHavePermissionToDeleteTheProject": "You don't have the permission to delete the project",
-    "dontHavePermissionToEditTheProject": "You don't have the permission to edit the project",
-    "createDisabledTooltip": "Create unlimited projects. Buy a Estimation MEP subscription now!"
+    "dontHavePermissionToEditTheProject": "You don't have the permission to edit the project"
   },
   "menu": {
     "drawings": "Drawings",
@@ -883,7 +882,8 @@
       "drawing": "Drawing",
       "assemblyPriceLaborCalculationError": "Assembly price and labour information could not be calculated",
       "successDuplicate": "{{itemDescription}} has been duplicated",
-      "failureDuplicate": "{{itemDescription}} has not been duplicated"
+      "failureDuplicate": "{{itemDescription}} has not been duplicated",
+      "assemblyDetailsRetrievalError": "Assembly details were not retrieved successfully. Please try again"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
@@ -967,7 +967,8 @@
       "fitToWindow": "Fit to Window",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right",
-      "autoCount":"Auto Count"
+      "autoCount":"Auto Count",
+      "annotationFilters": "Annotation Filters"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
@@ -1008,6 +1009,9 @@
     "system": "System",
     "drawing": "Drawing",
     "workBreakdown": "Work Breakdown",
+    "workBreakdown2": "System",
+    "workBreakdown3": "Phase",
+    "workBreakdown4": "Area",
     "select": "Select",
     "removeSystemBreakdown": "Remove System Breakdown?",
     "removeDrawingBreakdown": "Remove Drawing Breakdown?",

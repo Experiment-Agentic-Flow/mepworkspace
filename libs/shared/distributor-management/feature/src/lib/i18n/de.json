@@ -2,6 +2,11 @@
   "myDistributors": "Meine Lieferanten",
   "addDistributor": "Lieferant hinzufügen",
   "distributorsGrid": {
+    "deleteDistributorSuccess": "Lieferant wurde erfolgreich entfernt",
+    "deleteDistributorFailure": "Fehler beim Entfernen des Lieferanten",
+    "deleteTooltip": "Lieferanten entfernen",
+    "disableDeleteTooltip": "Wählen Sie einen Lieferanten, der entfernt werden soll",
+    "disableDeleteTooltipOnSubmittedStatus": "Eingereichte Lieferanten können nicht entfernt werden",
     "distributorId": "Lieferant-ID",
     "distributorName": "Name des Lieferanten",
     "distributorAddress": "Adresse des Lieferanten",
@@ -15,7 +20,9 @@
     "industry": "Branche",
     "search": "Suche",
     "beginYourSearchTextTitle": "Suchkriterien eingeben",
-    "beginYourSearchTextMessage": "Bitte geben Sie Suchkriterien ein, um Lieferanten zu finden"
+    "beginYourSearchTextMessage": "Bitte geben Sie Suchkriterien ein, um Lieferanten zu finden",
+    "addConnection": "Beziehung hinzufügen",
+    "addConnectionDisabledTooltip": "Wählen Sie zum Hinzufügen einer Beziehung zuerst eine Zeile aus"
   },
   "noDistributorConnections": {
     "title": "Los geht‘s!",
