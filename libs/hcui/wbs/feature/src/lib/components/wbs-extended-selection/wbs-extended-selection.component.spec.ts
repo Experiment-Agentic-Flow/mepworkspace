@@ -413,10 +413,10 @@ describe('WbsExtendedSelectionComponent', () => {
       const selectedWbsNode: WbsNodeExtended = {
         id: wbsNodes[0].id,
         nodeName: wbsNodes[0].nodeName,
-        treeId: treeId1,
+        treeId: treeId2,
         forestId: forestId,
-        treeName: nameTree1,
-        color: colorTree1,
+        treeName: nameTree2,
+        color: colorTree2,
         isSelected: false,
       };
       const event = <any>{ data: { ...selectedWbsNode }, rowType: 'data' };
@@ -427,10 +427,10 @@ describe('WbsExtendedSelectionComponent', () => {
         {
           id: '1231',
           nodeName: 'nodeA',
-          treeId: treeId2,
+          treeId: treeId1,
           forestId: forestId,
-          treeName: nameTree2,
-          color: colorTree2,
+          treeName: nameTree1,
+          color: colorTree1,
           isSelected: true,
         },
       ];
