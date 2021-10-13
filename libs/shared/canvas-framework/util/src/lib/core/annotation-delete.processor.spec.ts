@@ -15,11 +15,15 @@ import { MockService } from 'ng-mocks';
 describe('AnnotationDeleteProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let connection: Connection;
+  let dataSerializer: DataSerializer;
 
   let spyResults;
   beforeEach(() => {
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
+
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveTool.setTool({ name: '' });
@@ -36,7 +40,6 @@ describe('AnnotationDeleteProcessor', () => {
     // TODO: test without connection call through
     spyOn(Connection, 'disconnect').and.callThrough();
 
-    spyOn(DataSerializer, 'saveObjects');
     spyOn(ObjectUtils, 'destroy');
     spyOn(Selector, 'getObjectGroup').and.callFake(() => spyResults.Selector.getObjectGroup);
     spyOn(Utilities, 'clearCanvasTextObjects');
@@ -49,6 +52,10 @@ describe('AnnotationDeleteProcessor', () => {
         //   provide: Connection,
         //   useValue: connection,
         // },
+        {
+          provide: DataSerializer,
+          useValue: dataSerializer,
+        },
       ],
     }).inject(AnnotationDeleteProcessor);
   });
@@ -249,7 +256,7 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
-        expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
         // expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
         expect(Object.getOwnPropertyNames(expectedToBeReverted).length).toBe(0);
         // expect(annotationReverter.revert).toHaveBeenCalled();
@@ -296,7 +303,7 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
-        expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
         // expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
         expect(Object.getOwnPropertyNames(expectedToBeReverted)).toEqual([]);
         // expect(annotationReverter.revert).toHaveBeenCalled();
@@ -322,7 +329,7 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
-        expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
         expect(CallbackHandler.invokeDeleteAnnotationCallBack).toHaveBeenCalled();
         // expect(annotationReverter.revert).not.toHaveBeenCalled();
         // expect(annotationReverter.clearObjectsToRevert).not.toHaveBeenCalled();
@@ -352,7 +359,7 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
-        expect(DataSerializer.saveObjects).toHaveBeenCalled();
+        expect(dataSerializer.saveObjects).toHaveBeenCalled();
         expect(CallbackHandler.invokeDeleteAnnotationCallBack).not.toHaveBeenCalled(); // not yet, delete after save
         // expect(annotationReverter.revert).not.toHaveBeenCalled();
         // expect(annotationReverter.clearObjectsToRevert).not.toHaveBeenCalled();
@@ -397,7 +404,7 @@ describe('AnnotationDeleteProcessor', () => {
           // delete next line
           expect(ObjectUtils.destroy).toHaveBeenCalledWith(nextLine);
           // reconnect previous line to next circle
-          expect(DataSerializer.saveObjects).toHaveBeenCalled();
+          expect(dataSerializer.saveObjects).toHaveBeenCalled();
           const nextCircle = connectedLine[6];
           expect(
             connectedLine.some(
@@ -441,7 +448,7 @@ describe('AnnotationDeleteProcessor', () => {
           // delete next line
           expect(ObjectUtils.destroy).toHaveBeenCalledWith(nextLine);
           // reconnect previous line to next circle
-          expect(DataSerializer.saveObjects).toHaveBeenCalled();
+          expect(dataSerializer.saveObjects).toHaveBeenCalled();
           const nextCircle = connectedLine[6];
           expect(
             connectedLine.some(
@@ -486,7 +493,7 @@ describe('AnnotationDeleteProcessor', () => {
           // delete next line
           expect(ObjectUtils.destroy).toHaveBeenCalledWith(nextLine);
           // reconnect previous line to next circle
-          expect(DataSerializer.saveObjects).toHaveBeenCalled();
+          expect(dataSerializer.saveObjects).toHaveBeenCalled();
           const nextCircle = connectedLine[6];
           expect(
             connectedLine.some(
@@ -544,7 +551,7 @@ describe('AnnotationDeleteProcessor', () => {
           expect(updatedGroup[3].counted).toBe(false);
           expect(updatedGroup[5].counted).toBe(true);
           // reconnect previous line to next circle
-          expect(DataSerializer.saveObjects).toHaveBeenCalled();
+          expect(dataSerializer.saveObjects).toHaveBeenCalled();
           expect(
             connectedLine.some(
               (obj) =>
@@ -593,7 +600,7 @@ describe('AnnotationDeleteProcessor', () => {
           expect(updatedGroup[3].counted).toBe(false);
           expect(updatedGroup[5].counted).toBe(true);
           // reconnect previous line to next circle
-          expect(DataSerializer.saveObjects).toHaveBeenCalled();
+          expect(dataSerializer.saveObjects).toHaveBeenCalled();
           expect(
             connectedLine.some(
               (obj) =>
@@ -640,7 +647,7 @@ describe('AnnotationDeleteProcessor', () => {
         expect((ObjectUtils.destroy as jasmine.Spy).calls.count()).toBe(2);
         expect(ObjectUtils.destroy).toHaveBeenCalledWith(objectToDelete);
         expect(ObjectUtils.destroy).toHaveBeenCalledWith(objectToDeleteEndLine);
-        expect(DataSerializer.saveObjects).toHaveBeenCalled();
+        expect(dataSerializer.saveObjects).toHaveBeenCalled();
         expect(previousCircle.connectionIds as ObjectConnectionIds[]).toEqual([
           { attach: 'end', lineId: previousCircleEndLine.id },
         ]);

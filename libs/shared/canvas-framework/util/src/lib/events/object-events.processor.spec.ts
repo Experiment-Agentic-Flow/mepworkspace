@@ -19,6 +19,7 @@ import { ObjectEventsProcessor } from './object-events.processor';
 describe('ObjectEventsProcessor', () => {
   let objectEventsProcessor: ObjectEventsProcessor;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
+  let dataSerializer: DataSerializer;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
 
@@ -40,6 +41,9 @@ describe('ObjectEventsProcessor', () => {
 
     ActiveMode.mode.name = '';
 
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
@@ -56,8 +60,6 @@ describe('ObjectEventsProcessor', () => {
 
     spyOn(CallbackHandler, 'invoke');
 
-    spyOn(DataSerializer, 'saveObjects');
-
     spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => spyResults.Selector.getObjectGroup[groupId] || []);
 
     spyOn(Utilities, 'clearCanvasTextObjects');
@@ -70,6 +72,10 @@ describe('ObjectEventsProcessor', () => {
         {
           provide: AnnotationDeleteProcessor,
           useValue: annotationDeleteProcessor,
+        },
+        {
+          provide: DataSerializer,
+          useValue: dataSerializer,
         },
         {
           provide: Utilities,
@@ -122,7 +128,7 @@ describe('ObjectEventsProcessor', () => {
             const args = { target: eventTarget };
 
             objectEventsProcessor.onObjectsModified(args);
-            expect(DataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { notify: false });
+            expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { notify: false });
           });
         }
       );
@@ -138,7 +144,7 @@ describe('ObjectEventsProcessor', () => {
           const args = { target: eventTarget };
 
           objectEventsProcessor.onObjectsModified(args);
-          expect(DataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { notify: true });
+          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { notify: true });
         });
       });
 
@@ -159,7 +165,7 @@ describe('ObjectEventsProcessor', () => {
           const args = { target: eventTarget };
 
           objectEventsProcessor.onObjectsModified(args);
-          expect(DataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], { notify: false });
+          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], { notify: false });
         });
       });
 
@@ -171,7 +177,7 @@ describe('ObjectEventsProcessor', () => {
         const args = { target: circle };
 
         objectEventsProcessor.onObjectsModified(args);
-        expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
       });
 
       it('should not save calibrationLine line', () => {
@@ -182,7 +188,7 @@ describe('ObjectEventsProcessor', () => {
         const args = { target: line };
 
         objectEventsProcessor.onObjectsModified(args);
-        expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
       });
     });
   });

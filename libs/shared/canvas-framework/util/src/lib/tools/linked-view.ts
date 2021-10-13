@@ -25,7 +25,7 @@ import Utilities from '../core/utilities';
  *
  */
 export default class LinkedViewTool {
-  static bindToolLinkedView() {
+  static bindToolLinkedView(dataSerializer: DataSerializer) {
     var isLinkedView = function () {
       return ActiveTool.tool && 'linkedView' === ActiveTool.tool.name && ActiveMode.mode.name !== Constants.MODES.pan;
     };
@@ -135,7 +135,7 @@ export default class LinkedViewTool {
 
     function endRun() {
       runStarted = false;
-      DataSerializer.saveObjects(objectsToSave, {
+      dataSerializer.saveObjects(objectsToSave, {
         isNew: true,
         unCount: false,
         notify: true,

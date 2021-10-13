@@ -27,6 +27,7 @@ describe('ConnectedLineTool', () => {
   let connectedLineTool: ConnectedLineTool;
   let connection: Connection;
   let cursorEventsProcessor: CursorEventsProcessor;
+  let dataSerializer: DataSerializer;
   let decoration: Decoration;
   let workspaceUtil: WorkspaceUtil;
   let spyResults: any;
@@ -41,10 +42,13 @@ describe('ConnectedLineTool', () => {
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
 
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
+
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
-    connectedLineTool = new ConnectedLineTool(connection, cursorEventsProcessor, decoration, workspaceUtil);
+    connectedLineTool = new ConnectedLineTool(connection, cursorEventsProcessor, dataSerializer, decoration, workspaceUtil);
 
     spyResults = {
       ActiveCanvas: {
@@ -121,8 +125,7 @@ describe('ConnectedLineTool', () => {
       );
     });
 
-    spyOn(DataSerializer, 'saveObjects');
-    spyOn(DataSerializer, 'serializeAllObjects').and.callFake(() => [{ id: 'serialized_object_Id' }]);
+    (dataSerializer.serializeAllObjects as jasmine.Spy).and.callFake(() => [{ id: 'serialized_object_Id' }]);
 
     spyOn(Decoration, 'drawLengthText').and.callFake((text: string, options: any) =>
       Object.assign({ specialType: 'lengthDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
@@ -838,7 +841,7 @@ describe('ConnectedLineTool', () => {
     it('should not call saveObjects if these are not set', () => {
       connectedLineTool.endRun({});
 
-      expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
     });
 
     it('should save a valid run', () => {
@@ -850,7 +853,7 @@ describe('ConnectedLineTool', () => {
 
       connectedLineTool.endRun({ runEndedFromCanvas: true });
 
-      expect(DataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects, {
+      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects, {
         isNew: true,
         unCount: false,
         notify: true,
@@ -942,8 +945,8 @@ describe('ConnectedLineTool', () => {
         },
       });
 
-      expect(DataSerializer.saveObjects).toHaveBeenCalled();
-      const saveObjectsArgs = (DataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args;
+      expect(dataSerializer.saveObjects).toHaveBeenCalled();
+      const saveObjectsArgs = (dataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args;
       const saveObjects = saveObjectsArgs[0];
 
       const firstCircle = saveObjects[0];

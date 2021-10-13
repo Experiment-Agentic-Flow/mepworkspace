@@ -51,6 +51,7 @@ export default class ConnectedLineTool extends AnnotationTool {
   constructor(
     private connection: Connection,
     private cursorEventsProcessor: CursorEventsProcessor,
+    private dataSerializer: DataSerializer,
     private decoration: Decoration,
     private workspaceUtil: WorkspaceUtil
   ) {
@@ -222,7 +223,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     CallbackHandler.invoke({
       name: Constants.CALLBACK.getCurrentRunCallBack,
       type: 'notify',
-      data: { currentRun: DataSerializer.serializeAllObjects(ActiveRun.run) },
+      data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
     });
     this.canvas.requestRenderAll();
   }
@@ -436,7 +437,7 @@ export default class ConnectedLineTool extends AnnotationTool {
 
       Utilities.setObjectsSelectionBehavior(this.objectsToSave);
 
-      DataSerializer.saveObjects([...this.objectsToSave], {
+      this.dataSerializer.saveObjects([...this.objectsToSave], {
         isNew: !Boolean(ActiveTool.tool.isAddition),
         unCount: false,
         notify: args.notify,
@@ -506,7 +507,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     CallbackHandler.invoke({
       name: Constants.CALLBACK.getCurrentRunCallBack,
       type: 'notify',
-      data: { currentRun: DataSerializer.serializeAllObjects(ActiveRun.run) },
+      data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
     });
 
     const newLastCircle = this.objectsToSave[this.objectsToSave.length - 1];

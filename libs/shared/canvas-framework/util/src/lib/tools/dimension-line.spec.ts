@@ -4,6 +4,7 @@ import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import Connection from '../core/connection';
+import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -17,11 +18,16 @@ describe('DimensionLineTool', () => {
   let decoration: Decoration;
   let workspaceUtil: WorkspaceUtil;
   let canvas: Canvas;
+  let dataSerializer: DataSerializer;
+
   let spyResults;
 
   beforeEach(() => {
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
+
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
 
     spyResults = {
       canvas: {
@@ -77,7 +83,7 @@ describe('DimensionLineTool', () => {
     spyOn(Utilities, 'resetActiveTool');
     spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
 
-    subject = new DimensionLineTool(connection, decoration, workspaceUtil);
+    subject = new DimensionLineTool(connection, dataSerializer, decoration, workspaceUtil);
     subject.initialize(canvas);
   });
 

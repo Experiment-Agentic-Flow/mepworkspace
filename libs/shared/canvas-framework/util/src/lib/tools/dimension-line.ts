@@ -28,7 +28,12 @@ export default class DimensionLineTool extends AnnotationTool {
   private startVertex = null;
   private readonly objectsToSave = [];
 
-  constructor(private connection: Connection, private decoration: Decoration, private workspaceUtil: WorkspaceUtil) {
+  constructor(
+    private connection: Connection,
+    private dataSerializer: DataSerializer,
+    private decoration: Decoration,
+    private workspaceUtil: WorkspaceUtil
+  ) {
     super();
   }
 
@@ -38,7 +43,7 @@ export default class DimensionLineTool extends AnnotationTool {
     }
 
     if (this.runStarted) {
-      DataSerializer.saveObjects(this.objectsToSave, { isNew: true, unCount: false, notify: false, context: null });
+      this.dataSerializer.saveObjects(this.objectsToSave, { isNew: true, unCount: false, notify: false, context: null });
 
       this.resetToolState();
       this.canvas.requestRenderAll();
