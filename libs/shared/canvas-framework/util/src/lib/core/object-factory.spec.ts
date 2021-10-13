@@ -159,6 +159,20 @@ describe('ObjectFactory', () => {
 
         expect(result).toBe('Test Label 3');
       });
+
+      it('should avoid existing workspace by id', () => {
+        const groupType = 'testGroupType';
+        ActiveCanvas.canvas = {
+          getObjects: () => [
+            { id:'id_1', groupType, label: 'Test Label 1' },
+            { id:'id_2', groupType, label: 'Test Label 2' },
+          ],
+        } as any;
+
+        const result = ObjectFactory.getWorkspaceIndexedLabel('Test Label', groupType, 'id_1');
+
+        expect(result).toBe('Test Label 1');
+      });
     });
 
     describe('if ActiveTool.properties.label is defined', () => {
