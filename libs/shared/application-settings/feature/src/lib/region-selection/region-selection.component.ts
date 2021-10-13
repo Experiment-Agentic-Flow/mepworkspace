@@ -68,6 +68,10 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     for (const industry in DiscriminatorIndustry) {
+      if (!DiscriminatorIndustry.hasOwnProperty(industry)) {
+        continue;
+      }
+
       const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
       this.industries.push(<any>{ industry: industry, localisedIndustry: localised });
     }
