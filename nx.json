@@ -481,6 +481,15 @@
     },
     "shared-navigation-model": {
       "tags": ["scope:shared", "type:model"]
+    },
+    "shared-application-settings-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-application-settings-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-application-settings-model": {
+      "tags": ["scope:shared", "type:model"]
     }
   }
 }

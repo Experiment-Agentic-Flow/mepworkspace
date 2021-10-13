@@ -3,6 +3,8 @@ import { createColumnOptions, createRequiredRule, MEPColumnOptions } from '@hcwo
 import { TranslocoService } from '@ngneat/transloco';
 import { ThumbnailCellTemplateComponent, HasAnnotationsCellTemplateComponent } from '@hcworkspace/shared/drawings/ui';
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { take } from 'rxjs/operators';
+import { ScalesService } from '../../../services/scales.service';
 
 @Injectable({
   providedIn: 'root'
@@ -17,8 +19,13 @@ export class NewDrawingListGridColumnDefinition {
   scalesData: Array<Scale> = [];
 
   constructor(
-    private translocoService: TranslocoService
-  ) { }
+    private translocoService: TranslocoService,
+    private scalesService: ScalesService
+  ) {
+    this.scalesService.scales$.pipe(take(1)).subscribe((scaleData) => {
+      this.scalesData = scaleData;
+    });
+  }
 
   get selection(): MEPColumnOptions{
     return <Partial<MEPColumnOptions>>{
@@ -96,6 +103,7 @@ export class NewDrawingListGridColumnDefinition {
       showEditorAlways: true,
       cssClass: 'read-only-cell',
       width: '15%',
+      lookup: { dataSource: this.scalesData, displayExpr: 'name', valueExpr: 'id' },
       allowSorting: true
     });
   }
