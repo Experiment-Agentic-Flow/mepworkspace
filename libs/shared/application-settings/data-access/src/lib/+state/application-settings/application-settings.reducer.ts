@@ -66,9 +66,16 @@ const applicationSettingsReducer = createReducer(
   on(ApplicationSettingsActions.clearApplicationSettings, (state) => ({
     ...state,
     applicationSettings: <ApplicationSettings>{ region: null },
-    isCompanySettingsPending: false,
+    isApplicationSettingsPending: false,
     error: null,
   })),
+
+  on(ApplicationSettingsActions.saveApplicationSettingsSuccess, (state, { applicationSettings }) => ({
+    ...state,
+    applicationSettings: applicationSettings,
+    isApplicationSettingsPending: false
+  })),
+
   on(ApplicationSettingsActions.updateApplicationSettingsLoading, (state, { payload }) => ({
     ...state,
     isApplicationSettingsPending: payload,
