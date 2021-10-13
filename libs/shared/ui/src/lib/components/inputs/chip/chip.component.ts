@@ -1,11 +1,11 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
   selector: 'mep-chip',
   templateUrl: './chip.component.html',
   styleUrls: ['./chip.component.scss'],
 })
-export class ChipComponent implements OnInit {
+export class ChipComponent {
   @Input() id = 'coloredChip';
   @Input() text: string;
   @Input() color = 'black';
@@ -15,15 +15,6 @@ export class ChipComponent implements OnInit {
   @Output() clearButtonClicked = new EventEmitter<string>();
 
   constructor() {}
-
-  ngOnInit() {}
-
-  ngAfterViewInit() {
-    const div = document.getElementById(this.id + '_chip');
-    div.style.color = this.color;
-    div.style.backgroundColor = this.backgroundColor;
-    div.style.borderColor = this.backgroundColor;
-  }
 
   onClearChipClick() {
     this.clearButtonClicked.emit(this.id);
