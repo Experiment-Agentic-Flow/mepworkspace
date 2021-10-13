@@ -67,6 +67,7 @@
         <mep-wbs-extended-selection
           *ngIf="isFeatureProWbsEnabled"
           #wbsSelectionPro
+          [form]="itemForm"
           (manageWbsOptionClicked)="onManageWbsClicked()"
         >
         </mep-wbs-extended-selection>
