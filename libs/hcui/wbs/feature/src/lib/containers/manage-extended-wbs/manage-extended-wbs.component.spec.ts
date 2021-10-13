@@ -8,7 +8,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ManageExtendedWbsComponent } from './manage-extended-wbs.component';
@@ -66,7 +66,7 @@ describe('ManageExtendedWbsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call toggleManageWbsSlider with false disable the trashcan button when onCancel is called', () => {
+  it('should call toggleManageWbsSlider with false and disable the trashcan button when onCancel is called', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const toggleManageWbsSliderSpy = spyOn(wbsFacade, 'toggleManageWbsSlider');
     component.mepGrid = <any>{
@@ -77,17 +77,12 @@ describe('ManageExtendedWbsComponent', () => {
       },
     };
 
+    const selectedRowId = [];
+    component.selectedRowId$.subscribe((result) => selectedRowId.push(result));
+    
     component.onCancel();
 
-    const isDeleteButtonEnabledSource = [];
-    component.isDeleteButtonEnabled$.subscribe((result) => isDeleteButtonEnabledSource.push(result));
-
-    expect(isDeleteButtonEnabledSource[0]).toEqual(false);
-
-    const deleteTagTooltip = [];
-    component.deleteTagTooltip$.subscribe((result) => deleteTagTooltip.push(result));
-
-    expect(deleteTagTooltip[0]).toEqual('en.workBreakdownStructure.deleteTagDisabled');
+    expect(selectedRowId[0]).toEqual(null);
     expect(component.mepGrid.dxGrid.instance.clearSelection).toHaveBeenCalledTimes(1);
     expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(false);
   });
@@ -159,12 +154,13 @@ describe('ManageExtendedWbsComponent', () => {
     expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('onRowRemoved() should set isDeleteButtonEnabledSource with false', () => {
-    component.gridOptions.onRowRemoved(<any>{});
+  it('onRowRemoved() should set selectedRowId with null', () => {
     const emit = [];
-    component.isDeleteButtonEnabled$.subscribe((result) => emit.push(result));
+    component.selectedRowId$.subscribe((result) => emit.push(result));
 
-    expect(emit[0]).toEqual(false);
+    component.gridOptions.onRowRemoved(<any>{});
+
+    expect(emit[0]).toEqual(null);
   });
 
   describe('deleteSelectedNode()', () => {
@@ -193,12 +189,14 @@ describe('ManageExtendedWbsComponent', () => {
           },
         },
       };
-      component.selectedItemKey = '0';
+
+      const emit = [];
+      component.selectedRowId$.subscribe((result) => emit.push(result));
 
       component.deleteSelectedNode();
 
       expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(0);
-      expect(component.selectedItemKey).toEqual(null);
+      expect(emit[0]).toEqual(null);
       expect(selectedNode.deleted).toEqual(true);
       expect(bulkUpdateNodesSpy).toHaveBeenCalledWith([selectedNode], customerForestId, selectedNode.treeId);
     });
@@ -237,13 +235,16 @@ describe('ManageExtendedWbsComponent', () => {
         },
       };
 
+      const emit = [];
+      component.selectedRowId$.subscribe((result) => emit.push(result));
+
       component.deleteSelectedNode();
 
       const defaultNodeToDelete = { ...defaultNode };
       defaultNodeToDelete.deleted = true;
 
       expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
-      expect(component.selectedItemKey).toEqual(null);
+      expect(emit[0]).toEqual(null);
       expect(bulkUpdateNodesSpy).toHaveBeenCalledWith([defaultNodeToDelete], customerForestId, defaultNodeToDelete.treeId);
 
     });
@@ -275,6 +276,9 @@ describe('ManageExtendedWbsComponent', () => {
         },
       };
 
+      const emit = [];
+      component.selectedRowId$.subscribe((result) => emit.push(result));
+
       component.deleteSelectedNode();
 
       const defaultNodeToDelete = { ...selectedNode };
@@ -283,13 +287,16 @@ describe('ManageExtendedWbsComponent', () => {
       defaultNodeToDelete.isDefaultNodeCopy = true;
 
       expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
-      expect(component.selectedItemKey).toEqual(null);
+      expect(emit[0]).toEqual(null);
       expect(bulkUpdateNodesSpy).toHaveBeenCalledWith([defaultNodeToDelete], customerForestId, defaultNodeToDelete.treeId);
     });
   });
 
   describe('onRowClick()', () => {
     it('should not do anything if event is null', () => {
+      const emit = [];
+      component.selectedRowId$.subscribe((result) => emit.push(result));
+      
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -297,12 +304,13 @@ describe('ManageExtendedWbsComponent', () => {
 
       mepGrid.gridOptions.onRowClick(null);
 
-      expect(component.selectedItemKey).toEqual(undefined);
+      expect(emit[0]).toEqual(null);
     });
 
-    it('should disable the trashcan button if the row if it was already selected', () => {
+    it('should disable the trashcan button if the row it was already selected', () => {
       const selectedItemKey = 'id';
-      component.selectedItemKey = selectedItemKey;
+      const emit = [];
+      component.selectedRowId$.subscribe((result) => emit.push(result));
 
       const event ={
         data: {
@@ -323,24 +331,40 @@ describe('ManageExtendedWbsComponent', () => {
       component.gridOptions.onRowClick = (event) => component.onRowClick(event);
       component.gridOptions.onRowClick(event);
 
-      const isDeleteButtonEnabledSource = [];
-      component.isDeleteButtonEnabled$.subscribe((result) => isDeleteButtonEnabledSource.push(result));
+      component.gridOptions.onRowClick(event);
 
-      expect(isDeleteButtonEnabledSource[0]).toEqual(false);
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.returnValue('deleteTagDisabled');
+      const result = [];
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
+        result.push(tooltipText);
+      });
 
-      const deleteTagTooltip = [];
-      component.deleteTagTooltip$.subscribe((result) => deleteTagTooltip.push(result));
+      const disableItemResult = [];
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disableItem) => {
+        disableItemResult.push(disableItem);
+      });
+    
+      expect(result[0]).toEqual('deleteTagDisabled');
+      expect(disableItemResult[0]).toEqual(true);
 
-      expect(deleteTagTooltip[0]).toEqual('en.workBreakdownStructure.deleteTagDisabled');
-
-      expect(component.selectedItemKey).toEqual(null);
+      expect(emit[0]).toEqual(null);
+      expect(emit[1]).toEqual(selectedItemKey);
+      expect(emit[2]).toEqual(null);
       expect(component.mepGrid.dxGrid.instance.clearSelection).toHaveBeenCalledTimes(1);
-      expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalledTimes(1);
+      expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalledTimes(2);
     });
 
-    it('should enable the trashcan button if the row if it was not already selected', () => {
+    it('should enable the trashcan button if the row was not already selected', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.returnValue('deleteTagEnabled');
+      
       const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
       const component = fixture.componentInstance;
+
+      const emit = [];
+      component.selectedRowId$.subscribe((result) => emit.push(result));
+
       fixture.detectChanges();
 
       const selectedItemKey = 'id';
@@ -363,55 +387,36 @@ describe('ManageExtendedWbsComponent', () => {
       component.gridOptions.onRowClick = (event) => component.onRowClick(event);
       component.gridOptions.onRowClick(event);
 
-      const isDeleteButtonEnabledSource = [];
-      component.isDeleteButtonEnabled$.subscribe((result) => isDeleteButtonEnabledSource.push(result));
+      const result = [];
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
+        result.push(tooltipText);
+      });
+  
+      const disableItemResult = [];
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disableItem) => {
+        disableItemResult.push(disableItem);
+      });
+      
+      expect(result[0]).toEqual('deleteTagEnabled');
+      expect(disableItemResult[0]).toEqual(false);
 
-      expect(isDeleteButtonEnabledSource[0]).toEqual(true);
-
-      const deleteTagTooltip = [];
-      component.deleteTagTooltip$.subscribe((result) => deleteTagTooltip.push(result));
-
-      expect(deleteTagTooltip[0]).toEqual('en.workBreakdownStructure.deleteTagEnabled');
-
+      expect(emit[0]).toEqual(null);
+      expect(emit[1]).toEqual(selectedItemKey);
       expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalledTimes(0);
     });
   });
 
-  it('delete button should be disabled when isDeleteButtonEnabled is false', () => {
-    const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
-    const component = fixture.componentInstance;
-    component.isDeleteButtonEnabled$ = of(false);
 
-    fixture.detectChanges();
+    it('should set toolbar items properly', () => {
+      const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    const result = [];
-    component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((isDisabled) => {
-      result.push(isDisabled);
+      expect(component.gridOptions.toolbarOptions.items.length).toBe(1);
+      expect(component.gridOptions.toolbarOptions.items[0]).toBeDefined();
+      expect(component.gridOptions.toolbarOptions.items[0].location).toEqual('after');
+      expect(component.gridOptions.toolbarOptions.items[0].template).toEqual('deleteAction');
     });
-
-    expect(result[0]).toEqual(true);
-  });
-
-  it('should set toolbar items properly', () => {
-    const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
-    const component = fixture.componentInstance;
-    const deleteTagTooltip = 'deleteTagTooltip';
-    component.deleteTagTooltip$ = of(deleteTagTooltip);
-
-    fixture.detectChanges();
-
-    const result = [];
-    component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
-      result.push(tooltipText);
-    });
-
-    expect(result[0]).toEqual(deleteTagTooltip);
-
-    expect(component.gridOptions.toolbarOptions.items.length).toBe(1);
-    expect(component.gridOptions.toolbarOptions.items[0]).toBeDefined();
-    expect(component.gridOptions.toolbarOptions.items[0].location).toEqual('after');
-    expect(component.gridOptions.toolbarOptions.items[0].template).toEqual('deleteAction');
-  });
 
   it('onToolbarPreparing should set id and class for toolbar', () => {
     const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
