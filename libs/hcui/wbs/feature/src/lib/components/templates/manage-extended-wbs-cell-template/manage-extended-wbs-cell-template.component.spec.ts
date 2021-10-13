@@ -1,20 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ManageExtendedCellTemplateComponent } from './manage-extended-cell-template.component';
+import { ManageExtendedWbsCellTemplateComponent } from './manage-extended-wbs-cell-template.component';
 
 describe('ManageExtendedCellTemplateComponent', () => {
-  let component: ManageExtendedCellTemplateComponent;
-  let fixture: ComponentFixture<ManageExtendedCellTemplateComponent>;
+  let component: ManageExtendedWbsCellTemplateComponent;
+  let fixture: ComponentFixture<ManageExtendedWbsCellTemplateComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ManageExtendedCellTemplateComponent ]
+      declarations: [ ManageExtendedWbsCellTemplateComponent ]
     })
     .compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ManageExtendedCellTemplateComponent);
+    fixture = TestBed.createComponent(ManageExtendedWbsCellTemplateComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
