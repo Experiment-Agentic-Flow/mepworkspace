@@ -18,9 +18,9 @@ import { FormGroup, FormControl } from '@angular/forms';
   providers: [WbsSelectionGridColumnDefinition],
 })
 export class WbsExtendedSelectionComponent implements OnInit {
-  @Input() items: WbsNode[]; //used to provide display a specific list of items
+  @Input() items: WbsNode[]; //used to display a specific list of items
   @Input() isSimpleMode = false;
-  @Input() selectedItem: WbsNode;
+  @Input() selectedItems: WbsNode[];
   @Input() form: FormGroup = null;
 
   @Output() manageWbsOptionClicked = new EventEmitter();
@@ -91,6 +91,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
         this.activeWbsNodesExtended = this.items
           ? this.mapExtendedNodes(wbsTreeList, this.items)
           : this.mapExtendedNodes(wbsTreeList, customerWbsNodes);
+        this.setSelectedNodes(this.activeWbsNodesExtended);
       });
 
     this.dataSource = new DataSource({
@@ -115,8 +116,10 @@ export class WbsExtendedSelectionComponent implements OnInit {
         isSelected: false,
       };
 
-      //mark selected tag in simpleMode
-      nodeExtended.isSelected = this.isSimpleMode && this.selectedItem?.id === node.id ? true : false;
+      //mark selected tag
+      this.selectedItems?.some((selectedItem) =>
+        selectedItem.id === node.id ? (nodeExtended.isSelected = true) : (nodeExtended.isSelected = false)
+      );
 
       return nodeExtended;
     });
@@ -164,7 +167,8 @@ export class WbsExtendedSelectionComponent implements OnInit {
       selectedWbsNode.isSelected = true;
       this.selectedNodesExtended.push(selectedWbsNode);
 
-      this.selectedNodesExtended = this.selectedNodesExtended.sort((a, b) => this.getTranslatedTreeName(a.treeName).localeCompare(this.getTranslatedTreeName(b.treeName)));
+      this.selectedNodesExtended = this.sortSelectedNodesExtended();
+
       this.selectedNodesKeys = this.getSelectedNodeKeys();
       this.isDropDownOpened = false;
 
@@ -175,10 +179,19 @@ export class WbsExtendedSelectionComponent implements OnInit {
     }
   };
 
+
   onValueChanged($event: any) {
     if (this.isSimpleMode) {
       this.itemSelected.emit($event);
     }
+  }
+
+  getSelectedNodeKeys() {
+    return this.selectedNodesExtended.map((element) => element.id);
+  }
+
+  sortSelectedNodesExtended() {
+    return this.selectedNodesExtended.sort((a, b) => this.getTranslatedTreeName(a.treeName).localeCompare(this.getTranslatedTreeName(b.treeName)));
   }
 
   onSelectedNodeRemoval(removedNode: WbsNodeExtended) {
@@ -191,11 +204,19 @@ export class WbsExtendedSelectionComponent implements OnInit {
       //update the selected values keys
       this.dxDropdownBox.value = this.getSelectedNodeKeys();
     }
-    this.removeWbsFormControls(removedNode)
+    this.removeWbsFormControls(removedNode);
   }
 
-  getSelectedNodeKeys() {
-    return this.selectedNodesExtended.map((element) => element.id);
+  //set selected nodes from active nodes list 
+  private setSelectedNodes(nodesExtended: WbsNodeExtended[]) {
+    this.selectedNodesExtended = nodesExtended.filter((node) => node.isSelected === true);
+    this.selectedNodesExtended = this.sortSelectedNodesExtended();
+    this.selectedNodesKeys = this.getSelectedNodeKeys();
+
+    //set wbs form controls for each selected nodes, when isSimpleMode is false
+    if(!this.isSimpleMode && this.selectedNodesExtended.length > 0 ){
+      this.selectedNodesExtended.forEach(selectItem => this.setWbsFormControls(selectItem));
+    }
   }
 
   private removeWbsFormControls(selectedWbsNode: WbsNodeExtended) {
@@ -207,6 +228,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
     }
   }
 
+  //set or add form controls for workBreakdowns
   private setWbsFormControls(selectedWbsNode: WbsNodeExtended) {
     const formGroup: FormGroup = this.form.controls['workBreakdowns'] as FormGroup;
     const isWbsControlDefined = formGroup.controls[selectedWbsNode.treeName] != null ? true : false;
