@@ -1,8 +1,8 @@
 import { ProjectStatus } from "@hcworkspace/hcui/projects/model";
 import { Observable } from "rxjs";
 
-export abstract class StateService {
-  abstract accountId$: Observable<string>;
+export abstract class StateService {    
+  abstract license$: Observable<any>;
   abstract estimatesForProjectStatus$: Observable<ProjectStatus>;
   abstract hasEstimatesWithoutAProject$: Observable<boolean>;
   abstract userId$: Observable<string>;
