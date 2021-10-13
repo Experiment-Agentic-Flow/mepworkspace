@@ -191,7 +191,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
   }
 
   sortSelectedNodesExtended() {
-    return this.selectedNodesExtended.sort((a, b) => a.treeName.localeCompare(b.treeName));
+    return this.selectedNodesExtended.sort((a, b) => this.getTranslatedTreeName(a.treeName).localeCompare(this.getTranslatedTreeName(b.treeName)));
   }
 
   onSelectedNodeRemoval(removedNode: WbsNodeExtended) {
@@ -228,7 +228,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
     }
   }
 
-  //set wbs form controls
+  //set or add form controls for workBreakdowns
   private setWbsFormControls(selectedWbsNode: WbsNodeExtended) {
     const formGroup: FormGroup = this.form.controls['workBreakdowns'] as FormGroup;
     const isWbsControlDefined = formGroup.controls[selectedWbsNode.treeName] != null ? true : false;
