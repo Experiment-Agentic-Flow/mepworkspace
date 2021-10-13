@@ -302,7 +302,7 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
 
   private buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNodeExtended) {
     const wbsProperty =
-    node.treeName == undefined || node.treeName === 'Work Breakdown'
+    node.treeName === undefined || node.treeName === 'Work Breakdown'
         ? 'workBreakdown1'
         : node.treeName.charAt(0).toLowerCase() + node.treeName.slice(1);
     estimateLineItem[wbsProperty] = node.nodeName;
@@ -313,6 +313,7 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
     };
   }
 
+  //reset the metdatada and workbreakdowns properties
   private initializeWbsFields(lineItem: EstimateLineItem) {
     lineItem.wbsMetadata = {};
     lineItem.workBreakdown1 = lineItem.workBreakdown2 = lineItem.workBreakdown3 = lineItem.workBreakdown4 = null;
