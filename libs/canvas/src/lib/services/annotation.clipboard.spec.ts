@@ -699,7 +699,8 @@ describe('AnnotationClipboard', () => {
 
             expect(ObjectFactory.getWorkspaceIndexedLabel).toHaveBeenCalledWith(
               `en.canvas.${workspaceGroupType}Label`,
-              workspace.groupType
+              workspace.groupType,
+              workspace.id
             );
 
             expect(workspace.label).toEqual(`en.canvas.${workspaceGroupType}Label 1`);
