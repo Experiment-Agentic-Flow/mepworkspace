@@ -163,7 +163,9 @@ export class DetailsComponent implements OnInit {
       return;
     }
 
-    this.contentBrowserFacade.displayWarning(result.data && !result.data.length ? errorUtil.noDataWarning : undefined);
+    this.contentBrowserFacade.displayWarning(
+      result.data && !result.data.length && this.currentIndex === 1 ? errorUtil.noDataWarning : undefined
+    );
 
     this.currentIndex++;
     const entities = JSON.stringify(result.usedFilters) === JSON.stringify(this.filterProperties) ? result.data : null;
