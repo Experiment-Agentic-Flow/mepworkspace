@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { take } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
 import { Guid } from 'guid-typescript';
@@ -25,7 +25,12 @@ export class ManageExtendedWbsComponent implements OnInit {
   dataSource: DataSource;
   wbsTreeList: WorkBreakdownTree[];
 
-  constructor(private translocoService: TranslocoService, private wbsFacade: WbsFacade, private columnDefinitions: ManageExtendedWbsGridColumnDefinition) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private wbsFacade: WbsFacade,
+    private wbsStateService: WbsStateService,
+    private columnDefinitions: ManageExtendedWbsGridColumnDefinition
+  ) {}
 
   gridOptions: MEPGridOptions = createGridOptions({
     columns: [this.columnDefinitions.tagName, this.columnDefinitions.category],
@@ -44,19 +49,24 @@ export class ManageExtendedWbsComponent implements OnInit {
     this.wbsFacade.customerWbsNodes$.pipe(take(1)).subscribe((customerWbsNodes) => {
       this.activeWbsNodes = cloneDeep(customerWbsNodes);
     });
-    this.wbsTreeList = this.columnDefinitions.wbsTreeList;
 
-    const emptyCategories = this.wbsTreeList.filter((x) => !this.activeWbsNodes.find((tree) => x.id === tree.treeId));
-    //Add fake tree to empty category
-    emptyCategories.forEach(category => {
-      const newNode = <any>{
-        id: Guid.create(),
-        nodeName: this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory'),
-        treeId: category.id,
-        isEmptyNode: true,
-      };
-      this.activeWbsNodes.push(newNode);
+    this.wbsStateService.estimateWbsTreeList$.pipe(take(1)).subscribe((wbsTreeList) => {
+      this.wbsTreeList = wbsTreeList;
     });
+
+    if (this.wbsTreeList != undefined) {
+      const emptyCategories = this.wbsTreeList.filter((x) => !this.activeWbsNodes.find((tree) => x.id === tree.treeId));
+      //Add fake tree to empty category
+      emptyCategories.forEach((category) => {
+        const newNode = <any>{
+          id: Guid.create(),
+          nodeName: this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory'),
+          treeId: category.id,
+          isEmptyNode: true,
+        };
+        this.activeWbsNodes.push(newNode);
+      });
+    }
 
     this.dataSource = new DataSource({
       store: new ArrayStore({
