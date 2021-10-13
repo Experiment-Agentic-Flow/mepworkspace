@@ -50,7 +50,6 @@ export class ManageExtendedWbsComponent implements OnInit {
     });
 
     this.wbsStateService.estimateWbsTreeList$.pipe(take(1)).subscribe((wbsTreeList) => {
-      if (wbsTreeList !== undefined) {
         const emptyCategories = wbsTreeList.filter((x) => !this.activeWbsNodes.find((tree) => x.id === tree.treeId));
         //Add fake tree to empty category
         emptyCategories.forEach((category) => {
@@ -62,7 +61,6 @@ export class ManageExtendedWbsComponent implements OnInit {
           };
           this.activeWbsNodes.push(newNode);
         });
-      }
     });
 
     this.dataSource = new DataSource({
