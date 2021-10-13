@@ -10,7 +10,7 @@ import {
   TOOL_CATEGORY,
   PolarSettings,
 } from '@hcworkspace/data-models/estimate-models';
-import { SimpleChange } from '@angular/core';
+import { Component, Input, SimpleChange } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
@@ -94,6 +94,11 @@ describe('CanvasComponent', () => {
 
   let spyResult: any;
 
+  @Component({ selector: 'mep-canvas-context-menu', template: '' })
+  class ContextMenuComponentStubComponent {
+    @Input() target;
+  }
+
   beforeEach(() => {
     spyResult = {
       StateService: {
@@ -109,7 +114,10 @@ describe('CanvasComponent', () => {
     spyOnProperty(stateServiceStub, 'polarSettings$', 'get').and.callFake(() => spyResult.StateService.polarSettings$);
 
     TestBed.configureTestingModule({
-      declarations: [CanvasComponent],
+      declarations: [
+        CanvasComponent,
+        ContextMenuComponentStubComponent,        
+      ],
       imports: [TranslocoTestingModule],
       providers: [
         { provide: CanvasManager, useValue: MEPCanvasStub },
