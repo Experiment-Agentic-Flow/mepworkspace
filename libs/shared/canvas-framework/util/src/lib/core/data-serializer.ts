@@ -31,7 +31,7 @@ export default class DataSerializer {
       shape.left = coords.left;
       shape.top = coords.top;
 
-      rawShape = JSON.stringify(objectToSerialize);
+      rawShape = JSON.stringify(shape);
     }
 
     return {
