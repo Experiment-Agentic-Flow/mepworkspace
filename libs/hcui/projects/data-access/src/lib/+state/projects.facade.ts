@@ -27,8 +27,8 @@ export class ProjectsFacade {
     this.store.dispatch(ProjectsActions.loadUsersForProject({projectId}))
   }
 
-  setCustomersConnectLicenseId(accountId: string) {
-    this.store.dispatch(ProjectsActions.setCustomersConnectLicenseId({accountId}));
+  setCustomersConnectLicenseId(accountId: string, productSku: string) {
+    this.store.dispatch(ProjectsActions.setCustomersConnectLicenseId({accountId, productSku}));
   }
 
   createProject(config: SaveProjectConfig){
