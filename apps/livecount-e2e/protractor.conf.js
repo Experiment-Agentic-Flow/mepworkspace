@@ -76,7 +76,6 @@ exports.config = {
     // './specs/polygon/deletePolygonVerifyGreenToaster.e2e-spec.ts',
     // './specs/polygonWorkspace/deletePolygonWorkspaceVerifyGreenToaster.e2e-spec.ts',
     // './specs/rectangularWorkspace/deleteRectangularWorkspaceVerifyGreenToaster.e2e-spec.ts',
-     
 
     //  PERFORMANCE TESTS
     // './performance/drawingUpload/upload50Drawings.e2e-spec.ts',

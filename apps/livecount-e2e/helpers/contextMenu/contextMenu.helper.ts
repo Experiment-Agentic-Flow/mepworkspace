@@ -22,9 +22,4 @@ export class ContextMenuHelper {
     };
   };
 
-  public async DeleteAnnotationByRightClick(xArray, yArray, MenuOption) {
-    await this.AnnotationHelper.moveMouseToSpecificXYCoordRightClick(xArray, yArray);
-    await this.ContextMenuPage.ClickContextMenuOption(MenuOption);
-  };
-
 } // end ContextMenuHelper

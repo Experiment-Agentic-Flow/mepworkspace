@@ -59,7 +59,7 @@ describe('Delete Freehand Highlighter annotation and verify green toaster', () =
       const yArray = [CoordinatesResources.YCoord300, CoordinatesResources.YCoord300];
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('freehandHighlighter', 'clickAndDrag', xArray, yArray, 'endRun');
-      await _contextMenuHelper.DeleteAnnotationByRightClick(xArray[0], yArray[0], 'delete');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(xArray[0], yArray[0], 'delete');
     });
 
     it('should Delete freehand highlighter annotation by right click - verify green toaster', async() => {
