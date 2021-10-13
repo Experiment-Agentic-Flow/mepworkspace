@@ -1,10 +1,19 @@
+import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { LinePatternType, Style } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockModule } from 'ng-mocks';
+import { ColorPickerModule } from 'ngx-color-picker';
 import { of } from 'rxjs';
 import { NewStyleComponent } from './new-style.component';
+
+@Directive({ selector: '[formGroup]' })
+class FormGroupStubDirective {
+  @Input() formGroup;
+}
 
 describe('NewStyleComponent', () => {
   let component: NewStyleComponent;
@@ -19,8 +28,8 @@ describe('NewStyleComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [NewStyleComponent],
+      imports: [TranslocoTestingModule, MockModule(NgSelectModule), MockModule(ColorPickerModule)],
+      declarations: [NewStyleComponent,FormGroupStubDirective],
       providers: [FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TranslocoService },

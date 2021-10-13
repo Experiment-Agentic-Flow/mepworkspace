@@ -1,236 +1,101 @@
 [
   {
-    "localization":"FI",
-    "discipline":"Heating",
-    "disciplineKey":"H",
-    "systemKey":"ST-H-SDH",
-    "systemType":"Supply, district heating",
-    "systemName":"Supply, district heating",
-    "systemCode":"-"
+    "localization": "string",
+    "discipline": "Heating",
+    "disciplineKey": "1",
+    "systemKey": "11",
+    "systemType": "Condensation pressure",
+    "systemName": "Condensation pressure 1",
+    "systemCode": null
   },
   {
-    "localization":"FI",
-    "discipline":"Heating",
-    "disciplineKey":"H",
-    "systemKey":"ST-H-RDH",
-    "systemType":"Return, district heating",
-    "systemName":"Return, district heating",
-    "systemCode":"-"
+    "localization": "string",
+    "discipline": "Heating",
+    "disciplineKey": "1",
+    "systemKey": "11",
+    "systemType": "Condensation pressure",
+    "systemName": "Condensation pressure 2",
+    "systemCode": "MS610"
   },
   {
-    "localization":"FI",
-    "discipline":"Heating",
-    "disciplineKey":"H",
-    "systemKey":"ST-H-SRN",
-    "systemType":"Supply, radiator network",
-    "systemName":"Supply, radiator network",
-    "systemCode":"-"
+    "localization": "string",
+    "discipline": "Heating",
+    "disciplineKey": "1",
+    "systemKey": "11",
+    "systemType": "Condensation pressure",
+    "systemName": "Awesome system",
+    "systemCode": "MS610"
   },
   {
-    "localization":"FI",
-    "discipline":"Heating",
-    "disciplineKey":"H",
-    "systemKey":"ST-H-RRN",
-    "systemType":"Return, radiator network",
-    "systemName":"Return, radiator network",
-    "systemCode":"-"
+    "localization": "string",
+    "discipline": "Heating",
+    "disciplineKey": "1",
+    "systemKey": "11",
+    "systemType": "Condensation pressure",
+    "systemName": "Cool water",
+    "systemCode": "MS610"
   },
   {
-    "localization":"FI",
-    "discipline":"Heating",
-    "disciplineKey":"H",
-    "systemKey":"ST-H-SCL",
-    "systemType":"Supply, cooling liquid",
-    "systemName":"Supply, cooling liquid",
-    "systemCode":"-"
+    "localization": "string",
+    "discipline": "Heating",
+    "disciplineKey": "1",
+    "systemKey": "11",
+    "systemType": "Condensation pressure",
+    "systemName": "Cool water 2",
+    "systemCode": "MS610"
   },
   {
-    "localization":"FI",
-    "discipline":"Heating",
-    "disciplineKey":"H",
-    "systemKey":"ST-H-RCL",
-    "systemType":"Return, cooling liquid",
-    "systemName":"Return, cooling liquid",
-    "systemCode":"-"
+    "localization": "string",
+    "discipline": "Heating",
+    "disciplineKey": "1",
+    "systemKey": "33",
+    "systemType": "Condensation pressure2",
+    "systemName": "Cool water",
+    "systemCode": "MS610"
   },
   {
-    "localization":"FI",
-    "discipline":"Heating",
-    "disciplineKey":"H",
-    "systemKey":"Undefined",
-    "systemType":"Undefined",
-    "systemName":"Undefined",
-    "systemCode":"Undefined"
+    "localization": "string",
+    "discipline": "Electrical",
+    "disciplineKey": "2",
+    "systemKey": "22",
+    "systemType": "Electrical Type",
+    "systemName": "Electrical Condensation pressure 1",
+    "systemCode": "64244675632499"
   },
   {
-    "localization":"FI",
-    "discipline":"Ventilation",
-    "disciplineKey":"V",
-    "systemKey":"Undefined",
-    "systemType":"Undefined",
-    "systemName":"Undefined",
-    "systemCode":"Undefined"
+    "localization": "string",
+    "discipline": "Electrical",
+    "disciplineKey": "2",
+    "systemKey": "22",
+    "systemType": "Electrical Type",
+    "systemName": "Electrical Condensation pressure 2",
+    "systemCode": "MS610"
   },
   {
-    "localization":"FI",
-    "discipline":"Ventilation",
-    "disciplineKey":"V",
-    "systemKey":"ST-V-SA",
-    "systemType":"Supply air",
-    "systemName":"Supply air",
-    "systemCode":"-"
+    "localization": "string",
+    "discipline": "Electrical",
+    "disciplineKey": "2",
+    "systemKey": "22",
+    "systemType": "Electrical Type",
+    "systemName": "Electrical Awesome system",
+    "systemCode": "MS610"
   },
   {
-    "localization":"FI",
-    "discipline":"Ventilation",
-    "disciplineKey":"V",
-    "systemKey":"ST-V-RA",
-    "systemType":"Return air",
-    "systemName":"Return air",
-    "systemCode":"-"
+    "localization": "string",
+    "discipline": "Electrical",
+    "disciplineKey": "2",
+    "systemKey": "22",
+    "systemType": "Electrical Type",
+    "systemName": "Electrical Cool water",
+    "systemCode": "MS610"
   },
   {
-    "localization":"FI",
-    "discipline":"Ventilation",
-    "disciplineKey":"V",
-    "systemKey":"ST-V-ETA",
-    "systemType":"Extract air",
-    "systemName":"Extract air",
-    "systemCode":"-"
-  },
-  {
-    "localization":"FI",
-    "discipline":"Ventilation",
-    "disciplineKey":"V",
-    "systemKey":"ST-V-FA",
-    "systemType":"Fresh air",
-    "systemName":"Fresh air",
-    "systemCode":"-"
-  },
-  {
-    "localization":"FI",
-    "discipline":"Ventilation",
-    "disciplineKey":"V",
-    "systemKey":"ST-V-EHA",
-    "systemType":"Exhaust air",
-    "systemName":"Exhaust air",
-    "systemCode":"-"
-  },
-  {
-    "localization":"FI",
-    "discipline":"Ventilation",
-    "disciplineKey":"V",
-    "systemKey":"ST-V-ODN",
-    "systemType":"Old duct network",
-    "systemName":"Old duct network",
-    "systemCode":"-"
-  },
-  {
-    "localization":"FI",
-    "discipline":"Heating",
-    "disciplineKey":"H",
-    "systemKey":"ST-H-SVN",
-    "systemType":"Supply, ventilation network",
-    "systemName":"Supply, ventilation network",
-    "systemCode":"-"
-  },
-  {
-    "localization":"FI",
-    "discipline":"Heating",
-    "disciplineKey":"H",
-    "systemKey":"ST-H-RVN",
-    "systemType":"Return, ventilation network",
-    "systemName":"Return, ventilation network",
-    "systemCode":"-"
-  },
-  {
-    "localization":"FI",
-    "discipline":"Heating",
-    "disciplineKey":"H",
-    "systemKey":"ST-H-SN1",
-    "systemType":"Supply, network 1",
-    "systemName":"Supply, network 1",
-    "systemCode":"-"
-  },
-  {
-    "localization":"FI",
-    "discipline":"Heating",
-    "disciplineKey":"H",
-    "systemKey":"ST-H-RN1",
-    "systemType":"Return, network 1",
-    "systemName":"Return, network 1",
-    "systemCode":"-"
-  },
-  {
-    "localization":"FI",
-    "discipline":"Heating",
-    "disciplineKey":"H",
-    "systemKey":"ST-H-SN2",
-    "systemType":"Supply, network 2",
-    "systemName":"Supply, network 2",
-    "systemCode":"-"
-  },
-  {
-    "localization":"FI",
-    "discipline":"Heating",
-    "disciplineKey":"H",
-    "systemKey":"ST-H-RN2",
-    "systemType":"Return, network 2",
-    "systemName":"Return, network 2",
-    "systemCode":"-"
-  },
-  {
-    "localization":"FI",
-    "discipline":"Heating",
-    "disciplineKey":"H",
-    "systemKey":"ST-H-SVN1",
-    "systemType":"Supply, ventilation network 1",
-    "systemName":"Supply, ventilation network 1",
-    "systemCode":"-"
-  },
-  {
-    "localization":"FI",
-    "discipline":"Heating",
-    "disciplineKey":"H",
-    "systemKey":"ST-H-RVN1",
-    "systemType":"Return, ventilation network 1",
-    "systemName":"Return, ventilation network 1",
-    "systemCode":"-"
-  },
-  {
-    "localization":"FI",
-    "discipline":"Heating",
-    "disciplineKey":"H",
-    "systemKey":"ST-H-SLTO",
-    "systemType":"Supply, LTO",
-    "systemName":"Supply, LTO",
-    "systemCode":"-"
-  },
-  {
-    "localization":"FI",
-    "discipline":"Heating",
-    "disciplineKey":"H",
-    "systemKey":"ST-H-RLTO",
-    "systemType":"Return, LTO",
-    "systemName":"Return, LTO",
-    "systemCode":"-"
-  },
-  {
-    "localization":"FI",
-    "discipline":"Heating",
-    "disciplineKey":"H",
-    "systemKey":"ST-H-OS",
-    "systemType":"Old, supply",
-    "systemName":"Old, supply",
-    "systemCode":"-"
-  },
-  {
-    "localization":"FI",
-    "discipline":"Heating",
-    "disciplineKey":"H",
-    "systemKey":"ST-H-OR",
-    "systemType":"Old, return",
-    "systemName":"Old, return",
-    "systemCode":"-"
-    }
-  ]
+    "localization": "string",
+    "discipline": "Electrical",
+    "disciplineKey": "2",
+    "systemKey": "44",
+    "systemType": "Electrical Type2",
+    "systemName": "Electrical Condensation pressure 1",
+    "systemCode": "64244675632499"
+  }
+]
