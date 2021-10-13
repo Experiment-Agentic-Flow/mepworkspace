@@ -1,14 +1,14 @@
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
-import { ApplicationSettings, DiscriminatorIndustry, RegionRecord } from '@hcworkspace/shared/application-settings/model';
 import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
 
-import { StateService } from '../application-services/state.service';
 import { ApplicationSettingsFacade, ApplicationSettingsConfig, ApplicationSettingsConfigService } from '@hcworkspace/shared/application-settings/data-access';
-import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
+import { ApplicationSettings, DiscriminatorIndustry, RegionRecord } from '@hcworkspace/shared/application-settings/model';
 
+import { StateService } from '../application-services/state.service';
+import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 
 @Component({
   selector: 'mep-region-selection',
@@ -45,7 +45,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
   isIndustryEnabled = false;
   isSubmitEnabled = false;
   isEditOrReset = false;
-  isCompanySettingsPending$: Observable<boolean>;
+  isApplicationSettingsPending$: Observable<boolean>;
   productSKU: string;
   allowedRegions: string[] = null;
   isAlive = true;
@@ -60,10 +60,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService
   ) {
     this.isEditOrReset = this.router.url === '/companysettings';
-    this.isCompanySettingsPending$ = of(false);
-    // this.isCompanySettingsPending$ = this.appSettingsFacade.isCompanySettingsPending$.pipe(
-    //   takeWhile(() => this.isAlive)
-    // );
+    this.isApplicationSettingsPending$ = this.appSettingsFacade.isApplicationSettingsPending$;
   }
 
   ngOnInit() {
@@ -85,7 +82,6 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((companySettings: ApplicationSettings) => {
       this.companySettingsModel.industry = companySettings.industry;
       this.companySettingsModel.region = companySettings.region;
-      //this.companySettingsModel.estimationSettings = companySettings.estimationSettings;
       this.isRegionSaved = !!companySettings.region;
       this.isIndustrySaved = !!companySettings.industry;
     });
@@ -154,7 +150,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
     this.companySettingsModel.isEditMode = this.isEditOrReset;
-    //this.appSettingsFacade.buildCompanySettingsByRegion(this.companySettingsModel);
+    this.appSettingsFacade.buildApplicationSettingsByRegion(this.companySettingsModel);
   }
 
   goToHome() {
