@@ -175,7 +175,7 @@ describe('GraphicalPanelBottomComponent', () => {
     it('handleCustomItemFormSubmitted should emit customItemFormSubmitted event', () => {
       spyOn(component.customItemFormSubmitted, 'emit');
 
-      const mockEventObject = { estimateItem: <any>{ id: 'item-id' }, node: <any>{} };
+      const mockEventObject = { estimateItem: <any>{ id: 'item-id' }, nodes: <any>{} };
       component.handleCustomItemFormSubmitted(mockEventObject);
 
       expect(component.customItemFormSubmitted.emit).toHaveBeenCalledWith(mockEventObject);
