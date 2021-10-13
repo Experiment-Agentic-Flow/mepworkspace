@@ -14,7 +14,7 @@ import { DxNumberBoxComponent } from 'devextreme-angular';
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { ClearButtonDirective } from '@hcworkspace/shared/ui';
-import { ManageWorkBreakdownsComponent, ManageExtendedWbsComponent } from '@hcworkspace/hcui/wbs/feature';
+import { ManageWorkBreakdownsComponent, ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { DrawingSelectComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -58,7 +58,8 @@ describe('TakeoffDuplicateItemComponent', () => {
           MockDirective(ClearButtonDirective),
           MockComponent(WorkBreakdownSelectionComponent),
           MockComponent(ManageWorkBreakdownsComponent),
-          MockComponent(ManageExtendedWbsComponent)
+          MockComponent(ManageExtendedWbsComponent),
+          MockComponent(WbsExtendedSelectionComponent)
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -1513,5 +1514,136 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(estimateLineItemService.getAssemblyContents).not.toHaveBeenCalled();
       expect(estimateLineItemService.calculateAssemblyPriceLabor).not.toHaveBeenCalled();
     });
+  });
+
+  it('should set selected items when isFeatureProWbsEnabled is true ', () => {
+    const workBreakdown2 = <any>{
+      id: '12',
+      nodeName: 'node12_test',
+      treeId: 'tr12',
+      treeName: 'WorkBreakdown2',
+      forestId: 'forest_test',
+    };
+    const workBreakdown3 = <any>{
+      id: '13',
+      nodeName: 'node13_test',
+      treeId: 'tr13',
+      treeName: 'WorkBreakdown3',
+      forestId: 'forest_test',
+    };
+    const wbsMockData = <any>[
+      {
+        id: '12',
+        nodeName: 'node12_test',
+        treeId: 'tr12',
+        treeName: 'WorkBreakdown2',
+      },
+      {
+        id: '11',
+        nodeName: 'office area test',
+        treeId: 'wbs_1',
+        treeName: 'Workbreakdown1',
+      },
+      {
+        id: '13',
+        nodeName: 'node13_test',
+        treeId: 'tr13',
+        treeName: 'WorkBreakdown3',
+      },
+      {
+        id: '14',
+        nodeName: 'level 2',
+        treeId: 'wbs_1',
+        treeName: 'Workbreakdown4',
+      },
+    ];
+
+    const expectedSelectedItems = <any>[
+      {
+        id: '12',
+        nodeName: 'node12_test',
+        treeId: 'tr12',
+        treeName: 'WorkBreakdown2',
+      },
+      {
+        id: '13',
+        nodeName: 'node13_test',
+        treeId: 'tr13',
+        treeName: 'WorkBreakdown3',
+      },
+    ];
+
+    const stateService = TestBed.inject(StateService);
+    stateService.isFeatureProWbsEnabled$ = of(true);
+    stateService.customerWbsNodes$ = of(wbsMockData);
+    const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+
+    component = fixture.componentInstance;
+    component.duplicateItem = <any>{
+      itemDescription: 'description',
+      catalogNumber: 'catalog-number',
+      sizeString: 'size',
+      isAssembly: true,
+      estimateId: 'estimateId',
+      id: 'id',
+      wbsMetadata: {
+        workBreakdown2: {
+          nodeId: workBreakdown2.id,
+          forestId: workBreakdown2.forestId,
+          treeId: workBreakdown2.treeId,
+        },
+        workBreakdown3: {
+          nodeId: workBreakdown3.id,
+          forestId: workBreakdown3.forestId,
+          treeId: workBreakdown3.treeId,
+        },
+      },
+    };
+
+    fixture.componentInstance.isOpen = true;
+    fixture.detectChanges();
+
+    expect(component.selectedItems).toEqual(expectedSelectedItems);
+  });
+
+  it('should not set selectedItem when wbsMetadata is empty and isFeatureProWbsEnabled is true', () => {
+    const wbsMockData = <any>[
+      {
+        id: 'id1',
+        nodeName: 'level 2',
+        treeId: 'wbs_1',
+        treeName: 'Workbreakdown4',
+      },
+      {
+        id: 'id2',
+        nodeName: 'Level 1',
+        treeId: 'wbs_1',
+        treeName: 'workbreakdown3',
+      },
+    ];
+
+    const stateService = TestBed.inject(StateService);
+    stateService.isFeatureProWbsEnabled$ = of(true);
+    stateService.customerWbsNodes$ = of(wbsMockData);
+
+    const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+    component = fixture.componentInstance;
+    component.duplicateItem = { quantity: 1, drawingId: '1243', wbsMetadata: {} } as any;
+    component.isOpen = true;
+    fixture.detectChanges();
+
+    const wbsSelectionComponent = fixture.debugElement
+      .query(By.directive(WbsExtendedSelectionComponent))
+      .injector.get(WbsExtendedSelectionComponent);
+
+    const estimateItemService = TestBed.inject(EstimateLineItemService);
+    estimateItemService.duplicateEstimateLineItem = jasmine
+      .createSpy('duplicateEstimateLineItem')
+      .and.returnValue(of({}));
+
+    component.onDuplicateButtonClicked();
+    fixture.detectChanges();
+
+    expect(wbsSelectionComponent.selectedItems).toEqual([]);
   });
 });
