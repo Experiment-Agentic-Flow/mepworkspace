@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { take } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
@@ -23,7 +23,6 @@ export class ManageExtendedWbsComponent implements OnInit {
 
   activeWbsNodes: WbsNode[];
   dataSource: DataSource;
-  wbsTreeList: WorkBreakdownTree[];
 
   constructor(
     private translocoService: TranslocoService,
@@ -51,22 +50,20 @@ export class ManageExtendedWbsComponent implements OnInit {
     });
 
     this.wbsStateService.estimateWbsTreeList$.pipe(take(1)).subscribe((wbsTreeList) => {
-      this.wbsTreeList = wbsTreeList;
+      if (wbsTreeList !== undefined) {
+        const emptyCategories = wbsTreeList.filter((x) => !this.activeWbsNodes.find((tree) => x.id === tree.treeId));
+        //Add fake tree to empty category
+        emptyCategories.forEach((category) => {
+          const newNode = <any>{
+            id: Guid.create(),
+            nodeName: this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory'),
+            treeId: category.id,
+            isEmptyNode: true,
+          };
+          this.activeWbsNodes.push(newNode);
+        });
+      }
     });
-
-    if (this.wbsTreeList != undefined) {
-      const emptyCategories = this.wbsTreeList.filter((x) => !this.activeWbsNodes.find((tree) => x.id === tree.treeId));
-      //Add fake tree to empty category
-      emptyCategories.forEach((category) => {
-        const newNode = <any>{
-          id: Guid.create(),
-          nodeName: this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory'),
-          treeId: category.id,
-          isEmptyNode: true,
-        };
-        this.activeWbsNodes.push(newNode);
-      });
-    }
 
     this.dataSource = new DataSource({
       store: new ArrayStore({
