@@ -26,16 +26,12 @@ export class ManageExtendedWbsComponent implements OnInit {
 
   activeWbsNodes: WbsNode[];
   dataSource: DataSource;
-  selectedItemKey: string;
   defaultNodeCopies: WbsNode[];
   customerForestId: string;
   isAlive = true;
-  private isDeleteButtonEnabledSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  isDeleteButtonEnabled$ = this.isDeleteButtonEnabledSource.asObservable();
-  private deleteTagTooltip: BehaviorSubject<string> = new BehaviorSubject(
-    this.translocoService.translate('workBreakdownStructure.deleteTagDisabled')
-  );
-  deleteTagTooltip$ = this.deleteTagTooltip.asObservable();
+
+  private selectedRowId = new BehaviorSubject<string>(null);
+  selectedRowId$ = this.selectedRowId.asObservable();
 
   constructor(
     private wbsFacade: WbsFacade,
@@ -61,8 +57,16 @@ export class ManageExtendedWbsComponent implements OnInit {
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
-        tooltipText$: this.deleteTagTooltip$,
-        disableItem$: this.isDeleteButtonEnabled$.pipe(map((isDeleteButtonEnabled) => !isDeleteButtonEnabled)),
+        tooltipText$: this.selectedRowId
+          .asObservable()
+          .pipe(
+            map((row) =>
+              row != null
+                ? this.translocoService.translate('workBreakdownStructure.deleteTagEnabled')
+                : this.translocoService.translate('workBreakdownStructure.deleteTagDisabled')
+            )
+          ),
+        disableItem$: this.selectedRowId.asObservable().pipe(map((row) => (row == null))),
         itemClicked: () => this.deleteSelectedNode(),
       },
     ] as MEPToolbarItem[];
@@ -91,12 +95,9 @@ export class ManageExtendedWbsComponent implements OnInit {
   }
 
   onCancel() {
-    const dxGridInstance = this.mepGrid.dxGrid.instance;
-
-    this.isDeleteButtonEnabledSource.next(false);
-    this.deleteTagTooltip.next(this.translocoService.translate('workBreakdownStructure.deleteTagDisabled'));
+    const dxGridInstance = this.mepGrid.dxGrid.instance;   
+    this.selectedRowId.next(null);
     dxGridInstance.clearSelection();
-
     this.wbsFacade.toggleManageWbsSlider(false);
   }
 
@@ -106,7 +107,7 @@ export class ManageExtendedWbsComponent implements OnInit {
 
   deleteSelectedNode() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
-    const selectedRowIndex = dxGridInstance.getRowIndexByKey(this.selectedItemKey);
+    const selectedRowIndex = dxGridInstance.getRowIndexByKey(this.selectedRowId.value);
 
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
     const selectedNode: WbsNode = selectedRowsData[0];
@@ -139,22 +140,18 @@ export class ManageExtendedWbsComponent implements OnInit {
     }
 
     dxGridInstance.deleteRow(selectedRowIndex);
-    this.selectedItemKey = null;
+    this.selectedRowId.next(null);
     this.wbsFacade.bulkUpdateNodes([nodeToBeDeleted], this.customerForestId, nodeToBeDeleted.treeId);
   }
 
   onRowClick = (event) => {
     if (event?.data?.id) {
       const dxGridInstance = this.mepGrid.dxGrid.instance;
-      if (this.selectedItemKey === event.data.id) {
-        this.isDeleteButtonEnabledSource.next(false);
-        this.deleteTagTooltip.next(this.translocoService.translate('workBreakdownStructure.deleteTagDisabled'));
-        this.selectedItemKey = null;
+      if (this.selectedRowId.value === event.data.id) {
+        this.selectedRowId.next(null);
         dxGridInstance.clearSelection();
       } else {
-        this.isDeleteButtonEnabledSource.next(true);
-        this.deleteTagTooltip.next(this.translocoService.translate('workBreakdownStructure.deleteTagEnabled'));
-        this.selectedItemKey = event.data.id;
+        this.selectedRowId.next(event.data.id);
       }
       if (dxGridInstance.hasEditData()) {
         dxGridInstance.cancelEditData();
@@ -167,7 +164,6 @@ export class ManageExtendedWbsComponent implements OnInit {
   };
 
   onRowRemoved() {
-    this.isDeleteButtonEnabledSource.next(false);
-    this.deleteTagTooltip.next(this.translocoService.translate('workBreakdownStructure.deleteTagDisabled'));
+    this.selectedRowId.next(null);
   }
 }
