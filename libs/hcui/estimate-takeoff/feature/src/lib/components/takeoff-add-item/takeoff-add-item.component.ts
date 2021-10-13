@@ -257,7 +257,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.isFormSubmitted = true;
     this.showBusy = true;
 
-    if (!this.addTakeoffForm?.valid || !this.itemQuantity.quantityForm.valid) {
+    if (this.addTakeoffForm?.invalid || !this.itemQuantity.quantityForm.valid) {
       return;
     }
 
