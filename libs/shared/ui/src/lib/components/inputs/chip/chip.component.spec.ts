@@ -18,21 +18,52 @@ describe('ChipComponent', () => {
   });
 
   describe('Chip configuration', () => {
-    it('should display the chip using the given inputs', () => {
+    it('should display the chip using the given text', () => {
       const fixture = TestBed.createComponent(ChipComponent);
       const component = fixture.componentInstance;
       component.id = 'chip1';
       component.text = 'This is a test';
-      component.backgroundColor = 'green';
+      fixture.detectChanges();
+
+      const chip = fixture.debugElement.query(By.css('#chip1_chip')).nativeElement;
+
+      expect(chip.innerHTML).toContain('This is a test');
+    });
+
+    it('should display the chip using the given font color', () => {
+      const fixture = TestBed.createComponent(ChipComponent);
+      const component = fixture.componentInstance;
+      component.id = 'chip1';
       component.color = 'white';
       fixture.detectChanges();
 
       const chip = fixture.debugElement.query(By.css('#chip1_chip')).nativeElement;
 
       expect(chip.style.color).toEqual('white');
+    });
+
+    it('should display the chip using the given background color', () => {
+      const fixture = TestBed.createComponent(ChipComponent);
+      const component = fixture.componentInstance;
+      component.id = 'chip1';
+      component.backgroundColor = 'green';
+      fixture.detectChanges();
+
+      const chip = fixture.debugElement.query(By.css('#chip1_chip')).nativeElement;
+
       expect(chip.style.backgroundColor).toEqual('green');
+    });
+
+    it('should display the chip using the correct border color', () => {
+      const fixture = TestBed.createComponent(ChipComponent);
+      const component = fixture.componentInstance;
+      component.id = 'chip1';
+      component.backgroundColor = 'green';
+      fixture.detectChanges();
+
+      const chip = fixture.debugElement.query(By.css('#chip1_chip')).nativeElement;
+
       expect(chip.style.borderColor).toEqual('green');
-      expect(chip.innerHTML).toContain('This is a test');
     });
   });
 
