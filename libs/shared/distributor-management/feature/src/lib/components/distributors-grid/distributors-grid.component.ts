@@ -85,6 +85,7 @@ export class DistributorsGridComponent implements OnInit {
     ];
 
     options.editing.allowUpdating = false;
+    options.scrolling.showScrollbar = 'onHover';
 
     return options;
   }
