@@ -1,6 +1,6 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-#chipContainer {
+.chip-container {
   display: flex;
   height: 100%;
   width: fit-content;
@@ -32,13 +32,13 @@
     }
   }
 
-  #clearChipBtn {
+  .clear-chip-btn {
     margin-right: -6px;
     margin-top: -4px;
     vertical-align: middle;
   }
 
-  #chipText {
+  .chip-text {
     font-size: 12px;
     font-weight: 600;
   }
