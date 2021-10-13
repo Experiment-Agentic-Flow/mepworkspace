@@ -59,7 +59,7 @@ describe('Delete Dimension annotation and verify green toaster', () => {
       const yArray = [CoordinatesResources.YCoord300, CoordinatesResources.YCoord300];
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray, yArray);
-      await _contextMenuHelper.DeleteAnnotationByRightClick(xArray[0], yArray[0], 'delete');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(xArray[0], yArray[0], 'delete');
     });
 
     it('should Delete dimension annotation by right click - verify green toaster', async() => {
