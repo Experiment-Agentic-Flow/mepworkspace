@@ -66,12 +66,29 @@ describe('ManageExtendedWbsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call toggleManageWbsSlider with false', () => {
+  it('should call toggleManageWbsSlider with false disable the trashcan button when onCancel is called', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const toggleManageWbsSliderSpy = spyOn(wbsFacade, 'toggleManageWbsSlider');
+    component.mepGrid = <any>{
+      dxGrid: <any>{
+        instance: <any>{
+          clearSelection: jasmine.createSpy('clearSelection'),
+        },
+      },
+    };
 
     component.onCancel();
 
+    const isDeleteButtonEnabledSource = [];
+    component.isDeleteButtonEnabled$.subscribe((result) => isDeleteButtonEnabledSource.push(result));
+
+    expect(isDeleteButtonEnabledSource[0]).toEqual(false);
+
+    const deleteTagTooltip = [];
+    component.deleteTagTooltip$.subscribe((result) => deleteTagTooltip.push(result));
+
+    expect(deleteTagTooltip[0]).toEqual('en.workBreakdownStructure.deleteTagDisabled');
+    expect(component.mepGrid.dxGrid.instance.clearSelection).toHaveBeenCalledTimes(1);
     expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(false);
   });
 

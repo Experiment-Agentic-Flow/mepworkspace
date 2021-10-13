@@ -91,6 +91,12 @@ export class ManageExtendedWbsComponent implements OnInit {
   }
 
   onCancel() {
+    const dxGridInstance = this.mepGrid.dxGrid.instance;
+
+    this.isDeleteButtonEnabledSource.next(false);
+    this.deleteTagTooltip.next(this.translocoService.translate('workBreakdownStructure.deleteTagDisabled'));
+    dxGridInstance.clearSelection();
+
     this.wbsFacade.toggleManageWbsSlider(false);
   }
 
