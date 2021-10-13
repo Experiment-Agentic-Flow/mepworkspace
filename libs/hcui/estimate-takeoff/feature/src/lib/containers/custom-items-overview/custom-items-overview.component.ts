@@ -67,7 +67,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   onCreateCustomItemClicked() {
     this.isTakeoffCreateCustomItemSliderOpened = true;
     this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(false);
-    this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false);
   }
 
   onTakeoffItemCancelled() {

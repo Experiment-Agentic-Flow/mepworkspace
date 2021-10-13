@@ -16,6 +16,7 @@ import { HcuiWbsUiModule } from '@hcworkspace/hcui/wbs/ui';
 import { WbsAuditTrailExtendedCellTemplateComponent } from './components/templates/wbs-audit-trail-extended-cell-template/wbs-audit-trail-extended-cell-template.component';
 import { WbsExtendedEditCellTemplateComponent } from './components/templates/wbs-extended-edit-cell-template/wbs-extended-edit-cell-template.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { ReactiveFormsModule } from '@angular/forms';
 import { ManageExtendedCellTemplateComponent } from './components/templates/manage-extended-cell-template/manage-extended-cell-template.component';
 
 @NgModule({
@@ -29,7 +30,8 @@ import { ManageExtendedCellTemplateComponent } from './components/templates/mana
     TranslocoLocaleModule.init(),
     DxDropDownBoxModule,
     HcuiWbsUiModule,
-    SharedUserInterfaceMepSliderPanelModule
+    SharedUserInterfaceMepSliderPanelModule,
+    ReactiveFormsModule
   ],
   declarations: [
     ManageWorkBreakdownsComponent,
