@@ -47,7 +47,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
   @Input() estimateIndustry$;
 
   @Output() customItemFormUpdated = new EventEmitter<EstimateLineItem>();
-  @Output() customItemFormSubmitted = new EventEmitter<{ estimateItem: EstimateLineItem; node: WbsNode }>();
+  @Output() customItemFormSubmitted = new EventEmitter<{ estimateItem: EstimateLineItem; nodes: any[] }>();
   @Output() customItemDescriptionChanged = new EventEmitter<string>();
   @Output() customItemQuantityCleared = new EventEmitter<any>();
   @Output() customItemMeasureTypeChanged = new EventEmitter<any>();
@@ -105,7 +105,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
-  onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
+  onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; nodes: any[] }) {
     this.isCustomFormSubmitted = true;
     this.isCustomItemSpinnerVisible = true;
     this.customItemFormSubmitted.emit(eventObject);

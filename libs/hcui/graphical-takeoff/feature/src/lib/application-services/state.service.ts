@@ -7,7 +7,7 @@ import {
   ContentProvider,
   EstimateLineItem,
   WbsNode,
-  EstimateLineItemCreationConfig,
+  WbsNodeExtended,
 } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
@@ -86,4 +86,5 @@ export abstract class StateService {
   abstract setIsLineItemDescriptionUniqueError(isExists: boolean);
   abstract updateAssemblyItem(assemblyItem: EstimateLineItem);
   abstract deleteAssemblyItem(assemblyItem: EstimateLineItem);
+  abstract buildLineItem(estimateItem: EstimateLineItem, nodes: WbsNodeExtended[]);
 }
