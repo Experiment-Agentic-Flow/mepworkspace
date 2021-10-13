@@ -1,7 +1,7 @@
 import { Component, Input, OnChanges, OnDestroy, OnInit } from '@angular/core';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { take } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -28,6 +28,8 @@ export class ManageExtendedWbsComponent implements OnInit, OnChanges, OnDestroy 
   customerForestId: string;
   regionIndustryReferenceTreeId: any;
   isNewRowValid: boolean = true;
+  newWbsTag: WbsNode;
+  alive = true;
 
   validationRules: [RequiredRule, CustomRule] = [
     createRequiredRule({
@@ -55,24 +57,56 @@ export class ManageExtendedWbsComponent implements OnInit, OnChanges, OnDestroy 
   });
 
   ngOnInit() {
-    this.updateDataSource();
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.editing.allowUpdating = true;
     this.gridOptions.paging.enabled = true;
     this.gridOptions.grouping.autoExpandAll = true;
     this.gridOptions.onEditorPreparing = this.onEditorPreparing;
+    this.gridOptions.onRowValidating = (e) => this.onRowValidating(e);
+    this.gridOptions.onSaving = (e) => this.onSavingWbs(e);
 
-    this.gridOptions.columns[0].validationRules = this.validationRules;
+    const tagNameColumn = this.gridOptions.columns.find(
+      (column) => column.name === this.columnDefinitions.tagName.name
+    );
+
+    tagNameColumn.validationRules = this.validationRules;
 
     this.wbsFacade.customerForestId$.pipe(take(1)).subscribe((customerForestId) => {
       this.customerForestId = customerForestId;
     });
+
+    this.wbsFacade.customerWbsNodes$.pipe(takeWhile(() => this.alive)).subscribe((customerWbsNodes) => {
+      this.activeWbsNodes = cloneDeep(customerWbsNodes);
+    });
+
+    this.updateDataSource();
   }
 
   onEditorPreparing = (e) => {
-    e.editorOptions.placeholder = "Add tag";
+    e.editorOptions.placeholder = this.translocoService.translate('workBreakdownStructure.addTag');
+  };
+
+  onRowValidating(e) {
+    if (e.isValid) {
+      this.newWbsTag = <any>{
+        id: null,
+        forestId: e.oldData.forestId,
+        nodeName: e.newData.nodeName,
+        treeId: e.oldData.treeId,
+      };
+
+      this.isNewRowValid = true;
+    } else {
+      this.isNewRowValid = false;
+    }
   }
+
+  onSavingWbs = (e) => {
+    if (e.changes.length !== 0) {
+      this.activeWbsNodes.push(this.newWbsTag);
+    }
+  };
 
   validateExistingWbs(options: { data?: any; value: string }) {
     const nodeToBeAdded: WbsNode = {
@@ -80,26 +114,22 @@ export class ManageExtendedWbsComponent implements OnInit, OnChanges, OnDestroy 
       id: options.data.id,
       nodeName: options.value,
       treeId: options.data.treeId,
+      deleted: false,
+      isDefaultNodeCopy: false,
     };
     const nodeNameTrimed = nodeToBeAdded.nodeName.replace(/\s{2,}/g, ' ').trim();
-    const activeNodes = this.activeWbsNodes.filter((node) => 
-      node.treeId === nodeToBeAdded.treeId);
+    const activeNodes = this.activeWbsNodes.filter((node) => node.treeId === nodeToBeAdded.treeId);
 
-    const availableNode = activeNodes.filter((node) => node.nodeName === nodeNameTrimed);
+    const existingNode = activeNodes.filter((node) => node.nodeName === nodeNameTrimed);
 
-    if (availableNode.length !== 0) {
+    if (existingNode.length !== 0) {
       return false;
     } else {
-      this.activeWbsNodes = [...this.activeWbsNodes, nodeToBeAdded];
       return true;
     }
   }
 
   updateDataSource() {
-    this.wbsFacade.customerWbsNodes$.pipe(take(1)).subscribe((customerWbsNodes) => {
-      this.activeWbsNodes = cloneDeep(customerWbsNodes);
-    });
-
     this.dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
@@ -110,8 +140,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   private createNode(node: WbsNode) {
-    this.wbsFacade.bulkUpdateNodes([node], this.customerForestId, node.treeId);
-    this.updateDataSource();
+    //this.wbsFacade.bulkUpdateNodes([node], this.customerForestId, node.treeId);
   }
 
   onCancel() {
@@ -123,6 +152,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   ngOnDestroy() {
+    this.alive = false;
     this.wbsFacade.toggleManageWbsSlider(false);
   }
 }

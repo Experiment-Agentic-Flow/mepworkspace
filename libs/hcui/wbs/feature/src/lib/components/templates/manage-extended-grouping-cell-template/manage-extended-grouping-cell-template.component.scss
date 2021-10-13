@@ -1,7 +1,5 @@
-div.dx-template-wrapper {
-    .tree-name {
-        margin-left: 8px;
-    }
+.tree-name {
+    margin-left: 8px;
 }
 
 #wbsGroup {
@@ -9,8 +7,7 @@ div.dx-template-wrapper {
     width: 100% !important;
 }
 
-#addTag {
-    position: relative;
+:host ::ng-deep #addTag {
     float: right;
-    margin-right: 10px;
+    display: flex;
 }

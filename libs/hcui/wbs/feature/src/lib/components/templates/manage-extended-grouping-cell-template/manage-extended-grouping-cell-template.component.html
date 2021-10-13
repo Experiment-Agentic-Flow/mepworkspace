@@ -4,7 +4,7 @@
   [attr.data-test-group-header]="groupingInfo.column.dataField"
   [attr.data-test-group-value]="groupingInfo.key"
 >
-  <div>
+  <div *transloco="let t; read: 'workBreakdownStructure'">
     <div class="tree-name">
       {{ getTreeName(groupingInfo) }}
       <div id="addTag" (click)="addRow(groupingInfo)">
@@ -14,7 +14,7 @@
 
     <dx-tooltip target="#addTag" showEvent="dxhoverstart" hideEvent="dxhoverend">
       <div>
-        <span>Add Tag</span>
+        <span>{{ t('addTag') }}</span>
       </div>
     </dx-tooltip>
   </div>

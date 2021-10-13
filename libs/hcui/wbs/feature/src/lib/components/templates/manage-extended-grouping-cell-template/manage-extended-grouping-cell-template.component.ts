@@ -21,10 +21,10 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
   };
 
   addRow(groupingInfo) {
-    let gridInstance = groupingInfo.component;;
+    const gridInstance = groupingInfo.component;;
     gridInstance.beginUpdate();
 
-    let id = Guid.create().toString();
+    const id = Guid.create().toString();
     const existingCategoryItem: WbsNode = groupingInfo.data.items[0];
 
     const newItem = {
@@ -35,8 +35,9 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
       isNewNode: true
     }
 
-    let items = gridInstance.getDataSource().items();
-    let category = items.filter((item) => item.key === newItem.treeName);
+    const items = gridInstance.getDataSource().items();
+    console.log(items);
+    const category = items.filter((item) => item.key === newItem.treeName);
     category[0].items = [...category[0].items, newItem];
 
     gridInstance.endUpdate();
