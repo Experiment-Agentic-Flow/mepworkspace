@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ManageExtendedWbsCellTemplateComponent } from './manage-extended-wbs-cell-template.component';
 
-describe('ManageExtendedCellTemplateComponent', () => {
+describe('ManageExtendedWbsCellTemplateComponent', () => {
   let component: ManageExtendedWbsCellTemplateComponent;
   let fixture: ComponentFixture<ManageExtendedWbsCellTemplateComponent>;
 
