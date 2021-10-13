@@ -18,8 +18,10 @@ import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-a
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
 
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
+import { SharedApplicationSettingsFeatureModule } from '@hcworkspace/shared/application-settings/feature';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { LoggerModule } from '@hcworkspace/logger';
+import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 
 import { loggerConfig } from './module-configs/logger.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
@@ -31,6 +33,8 @@ import { WelcomeComponent } from './components/welcome/welcome.component';
 import { reducers, metaReducers } from './+state/app.reducer';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
+import { applicationSettingsConfig } from './module-configs/application-settings.config';
+import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 
 @NgModule({
   declarations: [AppComponent, WelcomeComponent],
@@ -55,7 +59,8 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     SharedMepLicenseV3FeatureModule,
     SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
-    SharedApplicationSettingsDataAccessModule,
+    SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
+    SharedApplicationSettingsFeatureModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     LoggerModule.forRoot(loggerConfig),
@@ -69,7 +74,8 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
       useClass: HttpInterceptService,
       multi: true,
     },
+    { provide: ApplicationSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
   ],
   bootstrap: [AppComponent],
 })
-export class AppModule {}
+export class AppModule { }
