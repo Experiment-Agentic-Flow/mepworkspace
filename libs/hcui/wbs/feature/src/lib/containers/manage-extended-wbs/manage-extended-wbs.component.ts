@@ -1,10 +1,12 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { take } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
+import { Guid } from 'guid-typescript';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import { TranslocoService } from '@ngneat/transloco';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ManageExtendedWbsGridColumnDefinition } from '../../components/configuration/manage-extended-wbs-grid-column-definition';
 
@@ -12,7 +14,7 @@ import { ManageExtendedWbsGridColumnDefinition } from '../../components/configur
   selector: 'mep-manage-extended-wbs',
   templateUrl: './manage-extended-wbs.component.html',
   styleUrls: ['./manage-extended-wbs.component.scss'],
-  providers: [ManageExtendedWbsGridColumnDefinition]
+  providers: [ManageExtendedWbsGridColumnDefinition],
 })
 export class ManageExtendedWbsComponent implements OnInit {
   @Input() isSliderOpened: boolean;
@@ -22,7 +24,12 @@ export class ManageExtendedWbsComponent implements OnInit {
   activeWbsNodes: WbsNode[];
   dataSource: DataSource;
 
-  constructor(private wbsFacade: WbsFacade, private columnDefinitions: ManageExtendedWbsGridColumnDefinition) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private wbsFacade: WbsFacade,
+    private wbsStateService: WbsStateService,
+    private columnDefinitions: ManageExtendedWbsGridColumnDefinition
+  ) {}
 
   gridOptions: MEPGridOptions = createGridOptions({
     columns: [this.columnDefinitions.tagName, this.columnDefinitions.category],
@@ -42,6 +49,20 @@ export class ManageExtendedWbsComponent implements OnInit {
       this.activeWbsNodes = cloneDeep(customerWbsNodes);
     });
 
+    this.wbsStateService.estimateWbsTreeList$.pipe(take(1)).subscribe((wbsTreeList) => {
+        const emptyCategories = wbsTreeList.filter((x) => !this.activeWbsNodes.find((tree) => x.id === tree.treeId));
+        //Add fake tree to empty category
+        emptyCategories.forEach((category) => {
+          const newNode = <any>{
+            id: Guid.create(),
+            nodeName: this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory'),
+            treeId: category.id,
+            isEmptyNode: true,
+          };
+          this.activeWbsNodes.push(newNode);
+        });
+    });
+
     this.dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
@@ -54,7 +75,7 @@ export class ManageExtendedWbsComponent implements OnInit {
   onCancel() {
     this.wbsFacade.toggleManageWbsSlider(false);
   }
-  
+
   ngOnChanges() {
     this.updateDataSource();
   }
