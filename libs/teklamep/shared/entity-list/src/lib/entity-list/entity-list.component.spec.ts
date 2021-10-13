@@ -313,6 +313,12 @@ describe('EntityListComponent', () => {
     expect(component.selectEntity.next).toHaveBeenCalledWith(EntityListMocks.parsedProduct);
   });
 
+  it('setImageLoaded', () => {
+    const product = { data: {} };
+    component.setImageLoaded(product);
+    expect((product as any).data.imageLoaded).toBeTruthy();
+  });
+
   using
     .cases(
       [undefined, true, true, true, false, 1, 0, 0],
