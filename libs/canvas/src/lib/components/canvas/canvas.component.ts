@@ -37,7 +37,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   foregroundCanvasVisible: boolean;
   constructor(
     public MEPCanvas: CanvasManager,
-    private stateService: StateService,
+    stateService: StateService,
     private translocoService: TranslocoService,
     private annotationClipboard: AnnotationClipboard
   ) {
@@ -47,6 +47,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.useCopyPasteAnnotationsFeature = enableCopyPasteAnnotations;
       });
 
+    stateService.polarSettings$.pipe(takeWhile(() => this.isAlive)).subscribe((polarSettings) => {
+      this.polarSettings = polarSettings;
+    });
   }
 
   @Input() userSettings: any;
@@ -82,10 +85,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
     // TODO: this declaration of viewport likely uneccessary, however dimensions of canvas are not available in oninit
     const viewport = { height: 1000, width: 1680 };
-
-    this.stateService.polarSettings$.pipe(takeWhile(() => this.isAlive)).subscribe((polarSettings) => {
-      this.polarSettings = polarSettings;
-    });
 
     this.options = {
       viewport: viewport,

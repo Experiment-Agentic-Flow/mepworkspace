@@ -831,6 +831,9 @@ describe('CanvasComponent', () => {
   });
 
   it('should generate snap angles', () => {
+    component.polarSettings.angleInterval = 45 ;
+    component.ngOnInit();
+  
     expect(component.options.snapAngles.length).toBe(9);
     expect(component.options.snapAngles[0]).toBe(0);
     expect(component.options.snapAngles[8]).toBe(360);
