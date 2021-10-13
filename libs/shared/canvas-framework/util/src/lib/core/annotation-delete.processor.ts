@@ -15,7 +15,7 @@ const { GROUP_TYPE } = AnnotationsConstants;
   providedIn: 'root',
 })
 export class AnnotationDeleteProcessor {
-  constructor(private connection: Connection) {}
+  constructor(private connection: Connection, private dataSerializer: DataSerializer) {}
 
   deleteActiveObjects(removeGroup = false) {
     const objects = ActiveCanvas.canvas.getActiveObjects();
@@ -93,7 +93,7 @@ export class AnnotationDeleteProcessor {
 
     const updatedGroup = Selector.getObjectGroup(objects[0].groupId);
     if (updatedGroup.length > 0) {
-      DataSerializer.saveObjects(updatedGroup, {
+      this.dataSerializer.saveObjects(updatedGroup, {
         isNew: false,
         unCount: false,
         notify: true,

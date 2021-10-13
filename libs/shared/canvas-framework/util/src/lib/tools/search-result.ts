@@ -20,7 +20,7 @@ import Utilities from '../core/utilities';
  *
  */
 export default class SearchResultsTool {
-  static bindToolSearchResult() {
+  static bindToolSearchResult(dataSerializer: DataSerializer) {
     var isSearchResult = function () {
       return (
         ActiveTool.tool && 'searchResults' === ActiveTool.tool.name && ActiveMode.mode.name !== Constants.MODES.pan
@@ -141,7 +141,7 @@ export default class SearchResultsTool {
 
     function endRun() {
       runStarted = false;
-      DataSerializer.saveObjects(objectsToSave, {
+      dataSerializer.saveObjects(objectsToSave, {
         isNew: !Boolean(ActiveTool.tool.isAddition),
         unCount: false,
         notify: true,

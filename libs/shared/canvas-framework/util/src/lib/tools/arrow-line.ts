@@ -10,7 +10,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 
 export default class ArrowLineTool {
-  static bindToolArrowLine(_connection: Connection) {
+  static bindToolArrowLine(_connection: Connection, _dataSerializer: DataSerializer) {
     var isArrowline = function () {
       return 'arrowLine' === ActiveTool.tool.name && ActiveMode.mode.name !== Constants.MODES.pan;
     };
@@ -31,7 +31,7 @@ export default class ArrowLineTool {
         if (runStarted) {
           runStarted = false;
           options.groupId = '';
-          DataSerializer.saveObjects(objectsToSave, { isNew: true, unCount: false, notify: false, context: null });
+          _dataSerializer.saveObjects(objectsToSave, { isNew: true, unCount: false, notify: false, context: null });
           objectsToSave.length = 0;
           Utilities.resetActiveTool();
           return;

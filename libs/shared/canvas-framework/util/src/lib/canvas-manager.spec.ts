@@ -45,6 +45,7 @@ import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
 import Decoration from './core/decoration';
+import DataSerializer from './core/data-serializer';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -53,6 +54,7 @@ describe('CanvasManager', () => {
   let canvasManager: CanvasManager;
   let cursorEventsHandler: CursorEventsHandler;
   let cursorEventsProcessor: CursorEventsProcessor;
+  let dataSerializer: DataSerializer;
   let decoration: Decoration;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let objectEventsHandler: ObjectEventsHandler;
@@ -75,6 +77,9 @@ describe('CanvasManager', () => {
     cursorEventsProcessor = MockService(CursorEventsProcessor);
     spyOnAllFunctions(cursorEventsProcessor);
 
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
+
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
 
@@ -96,6 +101,7 @@ describe('CanvasManager', () => {
       connection,
       cursorEventsHandler,
       cursorEventsProcessor,
+      dataSerializer,
       decoration,
       keyboardEventsHandler,
       objectEventsHandler,
@@ -211,6 +217,7 @@ describe('CanvasManager', () => {
         connection,
         cursorEventsHandler,
         cursorEventsProcessor,
+        dataSerializer,
         decoration,
         keyboardEventsHandler,
         objectEventsHandler,
@@ -228,6 +235,7 @@ describe('CanvasManager', () => {
         connection,
         cursorEventsHandler,
         cursorEventsProcessor,
+        dataSerializer,
         decoration,
         keyboardEventsHandler,
         objectEventsHandler,

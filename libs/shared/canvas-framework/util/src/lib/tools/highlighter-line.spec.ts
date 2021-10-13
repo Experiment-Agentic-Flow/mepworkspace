@@ -17,10 +17,14 @@ describe('HighlighterLineTool', () => {
   let subject: HighlighterLineTool;
   let connection: Connection;
   let canvas: Canvas;
+  let dataSerializer: DataSerializer;
 
   beforeEach(() => {
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
+
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
 
     canvas = {
       add: jasmine.createSpy('canvas.add'),
@@ -34,8 +38,6 @@ describe('HighlighterLineTool', () => {
     (connection.connect as jasmine.Spy).and.callFake((obj) => {
       obj.removeConnection = jasmine.createSpy('obj.removeConnection');
     });
-
-    spyOn(DataSerializer, 'saveObjects');
 
     spyOn(DisconnectUtils, 'isDisconnectActive').and.returnValue(false);
 
@@ -72,7 +74,7 @@ describe('HighlighterLineTool', () => {
     spyOn(ObjectUtils, 'generateGuid');
     spyOn(Utilities, 'resetActiveTool');
 
-    subject = new HighlighterLineTool(connection);
+    subject = new HighlighterLineTool(connection, dataSerializer);
     subject.initialize(canvas);
   });
 
@@ -294,7 +296,7 @@ describe('HighlighterLineTool', () => {
 
       subject.endRun();
 
-      expect(DataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects.slice(0, addedObjects.length - 1), {
+      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects.slice(0, addedObjects.length - 1), {
         isNew: true,
         unCount: false,
         notify: false,
@@ -303,11 +305,11 @@ describe('HighlighterLineTool', () => {
 
     it('should not save if less than 2 points were placed', () => {
       subject.endRun();
-      expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
 
       subject.onMouseUp({ e: new MouseEvent('upTest') });
       subject.endRun();
-      expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
     });
   });
 

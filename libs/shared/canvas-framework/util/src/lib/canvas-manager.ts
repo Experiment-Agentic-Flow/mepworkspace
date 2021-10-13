@@ -62,6 +62,7 @@ export class CanvasManager {
     private connection: Connection,
     private cursorEventsHandler: CursorEventsHandler,
     private cursorEventsProcessor: CursorEventsProcessor,
+    private dataSerializer: DataSerializer,
     private decoration: Decoration,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private objectEventsHandler: ObjectEventsHandler,
@@ -208,7 +209,7 @@ export class CanvasManager {
     }
 
     if (objectsToUpdate.length > 0)
-      DataSerializer.saveObjects(objectsToUpdate, { isNew: false, unCount: false, notify: false });
+      this.dataSerializer.saveObjects(objectsToUpdate, { isNew: false, unCount: false, notify: false });
 
     function updateToCurrentVersion(object: any) {
       //Null to V1 change: counted property on any takeoffable object is counted by default (ignoring items that have been linked to estimating client)
@@ -304,25 +305,31 @@ export class CanvasManager {
     this.cursorEventsHandler.bindCursorEvents();
 
     //tools
-    PolygonTool.bindTool(this.workspaceUtil);
+    PolygonTool.bindTool(this.dataSerializer, this.workspaceUtil);
     CalibrateScaleTool.bindToolCalibrateScale(this.connection);
-    ArrowLineTool.bindToolArrowLine(this.connection);
+    ArrowLineTool.bindToolArrowLine(this.connection, this.dataSerializer);
     RectangleTool.bindToolRectangle(this.workspaceUtil);
     CircleTool.bindToolCircle(this.workspaceUtil);
     StickyNoteTool.bindToolStickyNote();
-    SearchResultsTool.bindToolSearchResult();
-    LinkedViewTool.bindToolLinkedView();
-    PaintBrushTool.bindToolBrush();
+    SearchResultsTool.bindToolSearchResult(this.dataSerializer);
+    LinkedViewTool.bindToolLinkedView(this.dataSerializer);
+    PaintBrushTool.bindToolBrush(this.dataSerializer);
 
     const toolsHandler = new AnnotationToolsHandler();
     toolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
-      new DimensionLineTool(this.connection, this.decoration, this.workspaceUtil),
-      new HighlighterLineTool(this.connection),
+      new DimensionLineTool(this.connection, this.dataSerializer, this.decoration, this.workspaceUtil),
+      new HighlighterLineTool(this.connection, this.dataSerializer),
       new RectangleWorkspaceTool(),
-      new PointGroupTool(),
-      new ConnectedLineTool(this.connection, this.cursorEventsProcessor, this.decoration, this.workspaceUtil),
+      new PointGroupTool(this.dataSerializer),
+      new ConnectedLineTool(
+        this.connection,
+        this.cursorEventsProcessor,
+        this.dataSerializer,
+        this.decoration,
+        this.workspaceUtil
+      ),
       new PolygonWorkspaceTool(this.workspaceUtil),
-      new HighlighterTool(),
+      new HighlighterTool(this.dataSerializer),
     ]);
 
     //modes
@@ -817,7 +824,7 @@ export class CanvasManager {
       objectsToSave.push(object);
     }
     ActiveCanvas.canvas.requestRenderAll();
-    DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -843,7 +850,7 @@ export class CanvasManager {
     }
 
     ActiveCanvas.canvas.requestRenderAll();
-    DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -868,7 +875,7 @@ export class CanvasManager {
     }
 
     ActiveCanvas.canvas.requestRenderAll();
-    DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -901,7 +908,7 @@ export class CanvasManager {
     }
 
     ActiveCanvas.canvas.requestRenderAll();
-    DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -929,7 +936,7 @@ export class CanvasManager {
     }
 
     ActiveCanvas.canvas.requestRenderAll();
-    DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -957,7 +964,7 @@ export class CanvasManager {
     }
 
     ActiveCanvas.canvas.requestRenderAll();
-    DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -1063,7 +1070,7 @@ export class CanvasManager {
         }
       }
     }
-    DataSerializer.saveObjects(resultsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(resultsToSave, { isNew: false, unCount: false, notify: true, context: null });
     ActiveCanvas.canvas.requestRenderAll();
   }
 
@@ -1498,7 +1505,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
 
     if (resultsToSave.length > 0)
-      DataSerializer.saveObjects(resultsToSave, { isNew: true, unCount: false, notify: true, context: null });
+      this.dataSerializer.saveObjects(resultsToSave, { isNew: true, unCount: false, notify: true, context: null });
 
     resultsToSave.length = 0;
 
@@ -1611,7 +1618,7 @@ export class CanvasManager {
   }
 
   saveObjects(objectsToSave: any[], options: any) {
-    DataSerializer.saveObjects(objectsToSave, options);
+    this.dataSerializer.saveObjects(objectsToSave, options);
   }
 
   toggleAnnotationLock(obj) {

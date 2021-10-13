@@ -25,12 +25,13 @@ export class ObjectEventsProcessor {
   constructor(
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
+    private dataSerializer: DataSerializer,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil
   ) {}
 
   onNewObjectAdded(object: any) {
-    DataSerializer.saveObject(object, { isNew: true, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObject(object, { isNew: true, unCount: false, notify: true, context: null });
     ActiveCanvas.canvas.remove(ActiveCanvas.rectangleAreaText);
     ActiveCanvas.canvas.remove(ActiveCanvas.rectangleLengthText);
     ActiveCanvas.canvas.remove(ActiveCanvas.circleAreaText);
@@ -55,7 +56,7 @@ export class ObjectEventsProcessor {
     if (!args.skipSave && modifiedObjects.size > 0) {
       const objectsToSave = this.workspaceUtil.updateWorkspaceOnObjects([...modifiedObjects]);
 
-      DataSerializer.saveObjects([...objectsToSave], { notify: this.notifyToEstimating });
+      this.dataSerializer.saveObjects([...objectsToSave], { notify: this.notifyToEstimating });
     }
 
     this.notifyToEstimating = false;
@@ -215,7 +216,7 @@ export class ObjectEventsProcessor {
       if (toggleCount) {
         selObject.counted = !selObject.counted;
         Utilities.setObjectSpecialStyle(selObject);
-        DataSerializer.saveGroupByObject(selObject, {
+        this.dataSerializer.saveGroupByObject(selObject, {
           isNew: false,
           unCount: false,
           notify: true,
