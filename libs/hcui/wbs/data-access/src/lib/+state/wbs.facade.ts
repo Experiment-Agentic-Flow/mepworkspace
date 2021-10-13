@@ -64,4 +64,8 @@ export class WbsFacade {
   toggleManageWbsSlider(opened: boolean) {
     this.store.dispatch(WbsActions.toggleManageWbsSlider({ isOpened: opened }));
   }
+
+  createNode(wbsNode: WbsNode) {
+    this.store.dispatch(WbsActions.createNode({ node: wbsNode }));
+  }
 }

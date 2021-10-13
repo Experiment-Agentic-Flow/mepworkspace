@@ -15,7 +15,7 @@ import { ManageExtendedGroupingCellTemplateComponent } from './components/templa
 import { HcuiWbsUiModule } from '@hcworkspace/hcui/wbs/ui';
 import { WbsAuditTrailExtendedCellTemplateComponent } from './components/templates/wbs-audit-trail-extended-cell-template/wbs-audit-trail-extended-cell-template.component';
 import { WbsExtendedEditCellTemplateComponent } from './components/templates/wbs-extended-edit-cell-template/wbs-extended-edit-cell-template.component';
-import { ManageExtendedCellTemplateComponent } from './components/templates/manage-extended-cell-template/manage-extended-cell-template.component';
+import { ManageExtendedWbsCellTemplateComponent } from './components/templates/manage-extended-wbs-cell-template/manage-extended-wbs-cell-template.component';
 import { FormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -45,7 +45,7 @@ import { ReactiveFormsModule } from '@angular/forms';
     ManageExtendedGroupingCellTemplateComponent,
     WbsAuditTrailExtendedCellTemplateComponent,
     WbsExtendedEditCellTemplateComponent,
-    ManageExtendedCellTemplateComponent,
+    ManageExtendedWbsCellTemplateComponent,
   ],
   exports: [
     ManageWorkBreakdownsComponent,
@@ -56,7 +56,7 @@ import { ReactiveFormsModule } from '@angular/forms';
     ManageExtendedGroupingCellTemplateComponent,
     WbsAuditTrailExtendedCellTemplateComponent,
     WbsExtendedEditCellTemplateComponent,
-    ManageExtendedCellTemplateComponent,
+    ManageExtendedWbsCellTemplateComponent,
   ],
 })
 export class HcuiWbsFeatureModule {}
