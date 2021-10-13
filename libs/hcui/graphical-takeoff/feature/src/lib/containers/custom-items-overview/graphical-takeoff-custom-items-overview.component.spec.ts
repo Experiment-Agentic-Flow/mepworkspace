@@ -134,7 +134,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
     const estimateItem = <EstimateLineItem>{};
 
-    const eventObject = { estimateItem, node: selectedNode };
+    const eventObject = { estimateItem, nodes: [selectedNode] };
     component.selectedEstimateId$ = of('123');
     component.accessToken$ = of('1234567890');
 

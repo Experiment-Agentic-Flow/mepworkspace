@@ -15,7 +15,7 @@ import {
   ContentProvider,
   EstimateLineItem,
   WbsNode,
-  EstimateLineItemCreationConfig,
+  WbsNodeExtended,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
@@ -179,6 +179,10 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
 
   toggleManageWbsSlider(isOpened: boolean) {
     this.wbsFacade.toggleManageWbsSlider(isOpened);
+  }
+
+  buildLineItem(estimateItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
+    this.estimateTakeoffFacade.buildLineItem(estimateItem, nodes);
   }
 
   ngOnDestroy() {
