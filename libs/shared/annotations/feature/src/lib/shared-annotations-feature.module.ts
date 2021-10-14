@@ -16,7 +16,7 @@ import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/d
 import { AnnotationPropertiesComponent } from './components/annotation-properties/annotation-properties.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature';
-import { AutocountSidePanelComponent } from '@hcworkspace/shared/autocount/feature';
+import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feature';
 
 @NgModule({
   imports: [
@@ -33,7 +33,7 @@ import { AutocountSidePanelComponent } from '@hcworkspace/shared/autocount/featu
     NgbTooltipModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedLayersFeatureModule,
-    SharedUserInterfaceMepSliderPanelModule,
+    SharedAutocountFeatureModule
   ],
   declarations: [
     DrawingsCanvasBaseComponent,
@@ -42,7 +42,6 @@ import { AutocountSidePanelComponent } from '@hcworkspace/shared/autocount/featu
     CreateWorkspacePopupComponent,
     DrawingViewToolbarComponent,
     AnnotationPropertiesComponent,
-    AutocountSidePanelComponent,
   ],
   exports: [
     DrawingsCanvasBaseComponent,
