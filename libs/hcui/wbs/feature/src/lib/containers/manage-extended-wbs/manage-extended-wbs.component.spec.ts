@@ -92,6 +92,9 @@ describe('ManageExtendedWbsComponent', () => {
   it('ngOnInit() should set the grid options', () => {
     const updateDataSourceSpy = spyOn(component, 'updateDataSource');
     component.gridOptions = <any>{
+      columns: [{
+        dataField: 'nodeName'
+      }],
       editing: {
         mode: '',
         allowUpdating: null,
@@ -116,16 +119,18 @@ describe('ManageExtendedWbsComponent', () => {
 
     expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
     expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
-    expect(component.gridOptions.editing.mode).toEqual('row');
+    expect(component.gridOptions.editing.mode).toEqual('cell');
     expect(component.gridOptions.editing.allowUpdating).toBeDefined();
-    expect(component.gridOptions.editing.allowUpdating).toEqual(false);
+    expect(component.gridOptions.editing.allowUpdating).toEqual(true);
     expect(component.gridOptions.paging.enabled).toBeDefined();
     expect(component.gridOptions.paging.enabled).toEqual(true);
     expect(component.gridOptions.grouping.autoExpandAll).toBeDefined();
+    expect(component.gridOptions.grouping.autoExpandAll).toEqual(true);
     expect(component.gridOptions.onRowClick).toBeDefined();
     expect(component.gridOptions.onRowRemoved).toBeDefined();
     expect(component.gridOptions.onToolbarPreparing).toBeDefined();
     expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
+    expect(component.gridOptions.onEditingStart).toBeDefined();
   });
 
   it('on updateDataSource() should set activeWbsNodes and gridOptions.dataSource', () => {
@@ -446,17 +451,16 @@ describe('ManageExtendedWbsComponent', () => {
     });
   });
 
+  it('should set toolbar items properly', () => {
+    const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
 
-    it('should set toolbar items properly', () => {
-      const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.gridOptions.toolbarOptions.items.length).toBe(1);
-      expect(component.gridOptions.toolbarOptions.items[0]).toBeDefined();
-      expect(component.gridOptions.toolbarOptions.items[0].location).toEqual('after');
-      expect(component.gridOptions.toolbarOptions.items[0].template).toEqual('deleteAction');
-    });
+    expect(component.gridOptions.toolbarOptions.items.length).toBe(1);
+    expect(component.gridOptions.toolbarOptions.items[0]).toBeDefined();
+    expect(component.gridOptions.toolbarOptions.items[0].location).toEqual('after');
+    expect(component.gridOptions.toolbarOptions.items[0].template).toEqual('deleteAction');
+  });
 
   it('onToolbarPreparing should set id and class for toolbar', () => {
     const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
@@ -488,5 +492,126 @@ describe('ManageExtendedWbsComponent', () => {
     component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
 
     expect(deleteSelectedNodeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  describe('onEditingStart()', () => {
+    [{ event: null }, { event: {} }].forEach((testCase) => {
+      it(`should not do anything if event is ${testCase.event}`, () => {
+        spyOn(component, 'onRowClick').and.callFake(() => {});
+        component.mepGrid = <any>{
+          dxGrid: <any>{
+            instance: <any>{
+              selectRows: jasmine.createSpy('selectRows'),
+            },
+          },
+        };
+
+        component.gridOptions.onEditingStart = (event) => component.onEditingStart(event);
+
+        component.gridOptions.onEditingStart(testCase.event);
+
+        expect(component.mepGrid.dxGrid.instance.selectRows).not.toHaveBeenCalled();
+        expect(component.onRowClick).not.toHaveBeenCalled();
+      });
+    });
+
+    it('should not allow to edit a row if it is not a new node on it and select the row instead', () => {
+      spyOn(component, 'onRowClick').and.callFake(()=>{});
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            selectRows: jasmine.createSpy('selectRows'),
+          },
+        },
+      };
+
+      const id = 'id';
+      const event = {
+        cancel: false,
+        data: {
+          isNewNode: false,
+          id: id
+        }
+      }
+  
+      component.gridOptions.onEditingStart = (event) => component.onEditingStart(event);
+  
+      component.gridOptions.onEditingStart(event);
+  
+      expect(event.cancel).toEqual(true);  
+      expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith([event.data.id], false);  
+      expect(component.onRowClick).toHaveBeenCalledTimes(1);  
+    });  
+  });
+
+  describe('onEditorPreparing()', () => {    
+    it('should set the placeholder for add tag', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.returnValue('Add tag');
+
+      const event = {
+        editorOptions: {
+          placeholder : '',
+        }
+      };
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onEditorPreparing = (event) => component.onEditorPreparing(event);
+
+      mepGrid.gridOptions.onEditorPreparing(event);
+      expect(event.editorOptions.placeholder).toEqual('Add tag');  
+    });  
+  });
+
+  describe('onRowValidating()', () => {    
+    it('should set newWbsTag with the new value and isNewRowValid to true if the new row is valid', () => {
+      const oldNode = {
+        id: 'oldId',
+        forestId: 'oldForestId',
+        nodeName: 'oldNodeName',
+        treeId: 'oldTreeId',
+      }
+      const newNode = {...oldNode,
+        nodeName: 'newNodeName',
+      }
+      const event = {
+        isValid: true,
+        oldData: oldNode,
+        newData: newNode,
+      };
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onRowValidating = (event) => component.onRowValidating(event);
+
+      component.newWbsTag = oldNode;
+
+      mepGrid.gridOptions.onRowValidating(event);
+
+      expect(component.newWbsTag).toEqual(newNode);  
+      expect(component.isNewRowValid).toEqual(true);  
+    });  
+
+    it('should set isNewRowValid to false if the new row is invalid', () => {
+      const oldNode = {
+        id: 'oldId',
+        forestId: 'oldForestId',
+        nodeName: 'oldNodeName',
+        treeId: 'oldTreeId',
+      }
+
+      const event = {
+        isValid: false,
+      };
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onRowValidating = (event) => component.onRowValidating(event);
+
+      component.newWbsTag = oldNode;
+
+      mepGrid.gridOptions.onRowValidating(event);
+
+      expect(component.newWbsTag).toEqual(oldNode);  
+      expect(component.isNewRowValid).toEqual(false);  
+    });  
   });
 });
