@@ -419,6 +419,10 @@
     "polygonWorkspaceLabel": "Polygon Workspace",
     "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
+    "selection": {
+      "onlyPoints": "Only points can be selected",
+      "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
+    },
     "copy-paste": {
       "rulesWarningMessages": {
         "selectMinimumTwoPoints": "You should select minimum 2 points.",

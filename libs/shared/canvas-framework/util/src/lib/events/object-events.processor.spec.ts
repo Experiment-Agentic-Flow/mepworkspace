@@ -6,7 +6,7 @@ import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
@@ -39,7 +39,7 @@ describe('ObjectEventsProcessor', () => {
     annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
     spyOnAllFunctions(annotationDeleteProcessor);
 
-    ActiveMode.mode.name = '';
+    ActiveMode.mode.name = MODES.select;
 
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);

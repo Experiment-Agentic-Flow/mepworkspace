@@ -12,12 +12,12 @@ import { ToastService } from '@hcworkspace/utils-common';
 import {
   CanvasManager,
   CursorEventsProcessor,
-  FabricExtensionsService,
   ObjectConnection,
   ObjectFactory,
   WorkspaceUtil,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { MockService } from 'ng-mocks';
+import { FabricExtensionsAmorphousVertex } from 'libs/shared/canvas-framework/util/src/lib/extensions/fabric.extensions.amorphous-vertex';
 
 describe('AnnotationClipboard', () => {
   let annotationClipboard: AnnotationClipboard, fabricCanvasMock: fabric.Canvas, ruleResultFactory: RuleResultFactory;
@@ -47,7 +47,8 @@ describe('AnnotationClipboard', () => {
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
-    FabricExtensionsService.initialize();
+    FabricExtensionsAmorphousVertex.initialize();
+
     canvasManagerStub = MockService(CanvasManager);
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);

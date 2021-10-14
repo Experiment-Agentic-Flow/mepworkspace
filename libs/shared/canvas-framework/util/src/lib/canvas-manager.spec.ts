@@ -9,7 +9,7 @@ import ActiveTool from './+state/active-tool';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
-import Constants from './config/constants';
+import Constants, { CURSORS, MODES } from './config/constants';
 import Calculate from './core/calculate';
 import CallbackHandler from './core/callback-handler';
 import Connection, { ObjectConnection } from './core/connection';
@@ -46,6 +46,7 @@ import { AnnotationToolsHandler } from './tools/tools.handler';
 import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
 import Decoration from './core/decoration';
 import DataSerializer from './core/data-serializer';
+import { TestBed } from '@angular/core/testing';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -56,6 +57,7 @@ describe('CanvasManager', () => {
   let cursorEventsProcessor: CursorEventsProcessor;
   let dataSerializer: DataSerializer;
   let decoration: Decoration;
+  let fabricExtensionsService: FabricExtensionsService;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let objectEventsHandler: ObjectEventsHandler;
   let utilities: Utilities;
@@ -83,6 +85,12 @@ describe('CanvasManager', () => {
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
 
+    fabricExtensionsService = MockService(FabricExtensionsService);
+    spyOnAllFunctions(fabricExtensionsService);
+
+    // fabricExtensionsService = TestBed.inject(FabricExtensionsService);
+    // fabricExtensionsService.initialize();
+
     keyboardEventsHandler = MockService(KeyboardEventsHandler);
     spyOnAllFunctions(keyboardEventsHandler);
 
@@ -103,6 +111,7 @@ describe('CanvasManager', () => {
       cursorEventsProcessor,
       dataSerializer,
       decoration,
+      fabricExtensionsService,
       keyboardEventsHandler,
       objectEventsHandler,
       utilities,
@@ -143,8 +152,6 @@ describe('CanvasManager', () => {
 
     spyOn(CircleTool, 'bindToolCircle');
     spyOn(CrosshairMode, 'bindCrosshairMode');
-
-    spyOn(FabricExtensionsService, 'initialize');
 
     spyOn(LinkedViewTool, 'bindToolLinkedView');
     spyOn(PaintBrushTool, 'bindToolBrush');
@@ -210,7 +217,7 @@ describe('CanvasManager', () => {
 
   describe('constructor', () => {
     it('should initialize fabric extensions', () => {
-      (FabricExtensionsService.initialize as jasmine.Spy).calls.reset();
+      (fabricExtensionsService.initialize as jasmine.Spy).calls.reset();
       canvasManager = new CanvasManager(
         activeCanvasService,
         annotationDeleteProcessor,
@@ -219,12 +226,13 @@ describe('CanvasManager', () => {
         cursorEventsProcessor,
         dataSerializer,
         decoration,
+        fabricExtensionsService,
         keyboardEventsHandler,
         objectEventsHandler,
         utilities,
         workspaceUtil
       );
-      expect(FabricExtensionsService.initialize).toHaveBeenCalledWith();
+      expect(fabricExtensionsService.initialize).toHaveBeenCalledWith();
     });
 
     it('should initialize ActiveTool.setToolCallback', () => {
@@ -237,6 +245,7 @@ describe('CanvasManager', () => {
         cursorEventsProcessor,
         dataSerializer,
         decoration,
+        fabricExtensionsService,
         keyboardEventsHandler,
         objectEventsHandler,
         utilities,
@@ -286,8 +295,9 @@ describe('CanvasManager', () => {
     });
 
     it('should change active mode with new value', () => {
-      const mode = { name: 'select' };
-      ActiveMode.mode.name = 'pan';
+      const mode = { name: MODES.select };
+      ActiveMode.mode.name = MODES.pan;
+      ActiveRun.inProgress = false;
 
       canvasManager.changeMode(mode);
       expect(canvasManager.showAnnotations).toHaveBeenCalled();
@@ -296,35 +306,37 @@ describe('CanvasManager', () => {
     });
 
     it('should change active mode to select when the same mode is called', () => {
-      const mode = { name: 'pan' };
-      ActiveMode.mode.name = 'pan';
+      const mode = { name: MODES.pan };
+      ActiveMode.mode.name = MODES.pan;
+      ActiveRun.inProgress = false;
 
       canvasManager.changeMode(mode);
       expect(canvasManager.showAnnotations).toHaveBeenCalled();
-      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(Constants.MODES.select);
-      expect(ActiveMode.mode.name).toEqual(Constants.MODES.select);
+      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(MODES.select);
+      expect(ActiveMode.mode.name).toEqual(MODES.select);
     });
 
     it('should set cursor to active tool when active run is in progress', () => {
-      const mode = { name: 'select' };
-      ActiveMode.mode.name = 'pan';
+      const mode = { name: MODES.select };
+      ActiveMode.mode.name = MODES.pan;
       ActiveRun.inProgress = true;
 
       canvasManager.changeMode(mode);
       expect(canvasManager.showAnnotations).toHaveBeenCalled();
-      expect(Utilities.setCursors).toHaveBeenCalledWith(Constants.CURSORS.activeTool, Constants.CURSORS.activeTool);
-      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(Constants.MODES.select);
-      expect(ActiveMode.mode.name).toEqual(Constants.MODES.select);
+      expect(Utilities.setCursors).toHaveBeenCalledWith(CURSORS.activeTool, CURSORS.activeTool);
+      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(MODES.select);
+      expect(ActiveMode.mode.name).toEqual(MODES.select);
     });
 
     it('should call filter search results when mode is Auto Count', () => {
-      const mode = { name: 'Auto Count' };
-      ActiveMode.mode.name = 'select';
+      const mode = { name: MODES.autoCount };
+      ActiveMode.mode.name = MODES.select;
+      ActiveRun.inProgress = false;
 
       canvasManager.changeMode(mode);
       expect(canvasManager.filterSearchResults).toHaveBeenCalled();
       expect(canvasManager.disableAll).toHaveBeenCalled();
-      expect(Utilities.setCursors).toHaveBeenCalledWith(Constants.CURSORS.default, Constants.CURSORS.default);
+      expect(Utilities.setCursors).toHaveBeenCalledWith(CURSORS.default, CURSORS.hover);
       expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(ActiveMode.mode.name);
       expect(ActiveMode.mode.name).toEqual('Auto Count');
     });

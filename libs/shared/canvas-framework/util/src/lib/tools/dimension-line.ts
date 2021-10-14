@@ -2,7 +2,7 @@ import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import Connection, { ObjectConnection } from '../core/connection';
@@ -179,6 +179,6 @@ export default class DimensionLineTool extends AnnotationTool {
   }
 
   isActive(): boolean {
-    return ActiveTool.tool?.name === 'dimensionLine' && ActiveMode.mode?.name !== Constants.MODES.pan;
+    return ActiveTool.tool?.name === 'dimensionLine' && ActiveMode.mode?.name !== MODES.pan;
   }
 }

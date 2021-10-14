@@ -2,7 +2,7 @@ import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -32,7 +32,7 @@ export default class RectangleTool {
     };
     let checkedDetailScale = false;
     const isRectangle = function () {
-      return ActiveTool.tool && 'rectangle' === ActiveTool.tool.name && ActiveMode.mode.name !== Constants.MODES.pan;
+      return ActiveTool.tool && 'rectangle' === ActiveTool.tool.name && ActiveMode.mode.name !== MODES.pan;
     };
 
     ActiveCanvas.foregroundCanvas.on('mouse:down', function (event) {

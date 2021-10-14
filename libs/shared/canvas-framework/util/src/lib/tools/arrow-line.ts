@@ -2,7 +2,7 @@ import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import Constants from '../config/constants';
+import { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
@@ -12,7 +12,7 @@ import Utilities from '../core/utilities';
 export default class ArrowLineTool {
   static bindToolArrowLine(_connection: Connection, _dataSerializer: DataSerializer) {
     var isArrowline = function () {
-      return 'arrowLine' === ActiveTool.tool.name && ActiveMode.mode.name !== Constants.MODES.pan;
+      return 'arrowLine' === ActiveTool.tool.name && ActiveMode.mode.name !== MODES.pan;
     };
 
     var options = {

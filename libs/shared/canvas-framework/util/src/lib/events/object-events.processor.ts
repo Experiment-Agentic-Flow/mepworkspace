@@ -6,7 +6,7 @@ import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import ActiveUser from '../+state/active-user';
 import Config from '../config/config';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
@@ -39,7 +39,7 @@ export class ObjectEventsProcessor {
   }
 
   onObjectsModified(args) {
-    if (ActiveMode.mode.name === Constants.MODES.pan || ActiveMode.mode.name === 'Auto Count') {
+    if (ActiveMode.mode.name === MODES.pan || ActiveMode.mode.name === 'Auto Count') {
       return;
     }
 
@@ -167,7 +167,7 @@ export class ObjectEventsProcessor {
 
     if (
       !ActiveCanvas.processEvent.select ||
-      ActiveMode.mode.name === Constants.MODES.pan ||
+      ActiveMode.mode.name === MODES.pan ||
       ActiveMode.mode.name === 'Auto Count'
     ) {
       return;
@@ -274,7 +274,7 @@ export class ObjectEventsProcessor {
   onObjectsMoving(e: any) {
     if (
       !ActiveCanvas.processEvent.moving ||
-      ActiveMode.mode.name === Constants.MODES.pan ||
+      ActiveMode.mode.name === MODES.pan ||
       ActiveMode.mode.name === 'Auto Count' ||
       ActiveTool.tool.name !== ''
     ) {

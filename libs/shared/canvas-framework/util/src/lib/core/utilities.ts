@@ -9,9 +9,10 @@ import Decoration from './decoration';
 import ActiveCanvas from '../+state/active-canvas';
 import Selector from './selector';
 import { AnnotationsConstants, StyleConstants } from '@hcworkspace/shared/annotations/util';
-import Constants from '../config/constants';
+import Constants, { CURSORS, MODES } from '../config/constants';
 import ActiveRun from '../+state/active-run';
 import { Injectable } from '@angular/core';
+import ActiveMode from '../+state/active-mode';
 
 @Injectable({
   providedIn: 'root',
@@ -253,11 +254,9 @@ export default class Utilities {
   static resetActiveTool() {
     ActiveTool.setDefaultTool();
     CallbackHandler.invokeToggleForegroundCanvasCallback(false);
-    ActiveCanvas.canvas.defaultCursor = 'grab';
-    ActiveCanvas.canvas.hoverCursor = 'move';
-    ActiveCanvas.foregroundCanvas.defaultCursor = 'grab';
-    ActiveCanvas.foregroundCanvas.hoverCursor = 'move';
     ActiveRun.inProgress = false;
+
+    Utilities.resetCursorForActiveMode();
 
     if (ActiveCanvas.canvas.isDrawingMode === true) {
       ActiveCanvas.canvas.isDrawingMode = false;
@@ -304,7 +303,22 @@ export default class Utilities {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  static setCursors(defaultCursor: string, hoverCursor: string) {
+  static resetCursorForActiveMode() {
+    let cursor, hoverCursor;
+    if (ActiveMode.mode.name === MODES.pan) {
+      cursor = CURSORS.pan;
+      hoverCursor = CURSORS.pan;
+    } else if (ActiveRun.inProgress) {
+      cursor = CURSORS.activeTool;
+      hoverCursor = CURSORS.activeTool;
+    } else {
+      cursor = CURSORS.default;
+      hoverCursor = CURSORS.hover;
+    }
+    Utilities.setCursors(cursor, hoverCursor);
+  }
+
+  static setCursors(defaultCursor: CURSORS, hoverCursor: CURSORS) {
     ActiveCanvas.canvas.defaultCursor = defaultCursor;
     ActiveCanvas.foregroundCanvas.defaultCursor = defaultCursor;
     ActiveCanvas.canvas.hoverCursor = hoverCursor;
