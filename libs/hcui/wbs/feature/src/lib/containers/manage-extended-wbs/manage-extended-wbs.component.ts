@@ -1,14 +1,15 @@
 import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { map, take, takeWhile } from 'rxjs/operators';
+import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { cloneDeep } from 'lodash';
+import { Guid } from 'guid-typescript';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { createGridOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@ngneat/transloco';
 import { ManageExtendedWbsGridColumnDefinition } from '../../components/configuration/manage-extended-wbs-grid-column-definition';
 import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject } from 'rxjs';
 
 @Component({
@@ -34,9 +35,10 @@ export class ManageExtendedWbsComponent implements OnInit {
   selectedRowId$ = this.selectedRowId.asObservable();
 
   constructor(
+    private translocoService: TranslocoService,
     private wbsFacade: WbsFacade,
-    private columnDefinitions: ManageExtendedWbsGridColumnDefinition,
-    private translocoService: TranslocoService
+    private wbsStateService: WbsStateService,
+    private columnDefinitions: ManageExtendedWbsGridColumnDefinition
   ) {}
 
   gridOptions: MEPGridOptions = createGridOptions({
@@ -83,6 +85,20 @@ export class ManageExtendedWbsComponent implements OnInit {
   updateDataSource() {
     this.wbsFacade.customerWbsNodes$.pipe(take(1)).subscribe((customerWbsNodes) => {
       this.activeWbsNodes = cloneDeep(customerWbsNodes);
+    });
+
+    this.wbsStateService.estimateWbsTreeList$.pipe(take(1)).subscribe((wbsTreeList) => {
+        const emptyCategories = wbsTreeList.filter((x) => !this.activeWbsNodes.find((tree) => x.id === tree.treeId));
+        //Add fake tree to empty category
+        emptyCategories.forEach((category) => {
+          const newNode = <any>{
+            id: Guid.create(),
+            nodeName: this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory'),
+            treeId: category.id,
+            isEmptyNode: true,
+          };
+          this.activeWbsNodes.push(newNode);
+        });
     });
 
     this.dataSource = new DataSource({
