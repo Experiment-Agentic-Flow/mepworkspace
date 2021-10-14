@@ -16,5 +16,58 @@
 
 #modalFooter {
   float: right;
-  margin-top: 16px;
+  margin-top: 6px;
+  margin-bottom: 16px;
+}
+
+#activeAccountLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: $col_black;
+}
+
+#activeAccountOptionsContainer {
+  display: flex;
+}
+
+#distributorMessage {
+  height: 150px;
+  resize: none;
+}
+
+#distributorMessageLabelsContainer {
+  display: flex;
+  justify-content: space-between;
+}
+
+#distributorMessageLength {
+  color: $col_gray_5;
+}
+
+#generalMessage {
+  font-size: 12px;
+  font-weight: 600;
+  color: $col_black;
+}
+
+#cancelButton {
+  margin-right: 8px;
+}
+
+.theme-radio-label {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  margin: 0px !important;
+}
+
+.theme-radio-input {
+  margin-right: 17px;
+  margin-bottom: 0px;
+}
+
+.form-group {
+  position: relative;
+  padding-top: 0px;
+  margin-top: 0px !important;
+  margin-bottom: 10px !important;
 }
