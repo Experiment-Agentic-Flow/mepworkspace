@@ -60,7 +60,7 @@ import { ApplicationSettingsStateService } from './module-services/application-s
     SharedMepLicenseV3FeatureModule,
     SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
-    SharedApplicationSettingsFeatureModule,
+    SharedApplicationSettingsFeatureModule.forRoot(),
     TranslocoModule,
     TranslocoLocaleModule.init(),
     LoggerModule.forRoot(loggerConfig),
