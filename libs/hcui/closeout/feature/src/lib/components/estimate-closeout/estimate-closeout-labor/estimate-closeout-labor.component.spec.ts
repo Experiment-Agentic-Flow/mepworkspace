@@ -29,6 +29,7 @@ class SubgrouplistMockComponent {
 }
 const closeoutFacade: CloseoutFacade = <any>{
   saveLabor() {},
+  saveLaborUsingLineItemData() {},
   get labor$() {
     return of();
   },
@@ -132,9 +133,9 @@ describe('EstimateCloseoutLaborComponent', () => {
       total: 0,
     };
 
-    spyOn(closeoutFacade, 'saveLabor');
+    spyOn(closeoutFacade, 'saveLaborUsingLineItemData');
     component.onSaveLabor(laborPayloadModel);
-    expect(closeoutFacade.saveLabor).toHaveBeenCalledWith(laborPayloadModel);
+    expect(closeoutFacade.saveLaborUsingLineItemData).toHaveBeenCalledWith(laborPayloadModel);
   });
 
   describe('aptrinsicHandleLaborChange', () => {

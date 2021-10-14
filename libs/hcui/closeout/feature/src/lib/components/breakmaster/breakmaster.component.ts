@@ -121,7 +121,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
       this.showWbsBreakdown = true;
 
       this.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.WorkBreakdown;
-      this.isV2Estimate ? this.closeoutFacade.saveBreakdownUsingLineItemData(this.breakdownPayloadModelCopy) : this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
+      this.closeoutFacade.saveBreakdownUsingLineItemData(this.breakdownPayloadModelCopy);
     }
   }
 
