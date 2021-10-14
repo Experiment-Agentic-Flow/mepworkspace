@@ -766,6 +766,11 @@
       "annotation": "Annotation",
       "apply":"Apply",
       "cancel":"Cancel"
+    },
+    "autoCountPanel": {
+      "autoCount": "Auto Count",
+      "newSearch":"New Search",
+      "repeatSearch":"Repeat Search"
     }
   },
   "estimateTakeoff": {
@@ -1393,6 +1398,8 @@
   "workBreakdownStructure": {
     "addTag": "Add Tag",
     "deleteTag": "Delete Tag",
+    "deleteTagDisabled": "To delete an item, select a row first",
+    "deleteTagEnabled": "Delete Item",
     "tagName": "Tag Name",
     "treeNames": {
       "Work Breakdown": "Work Breakdown",

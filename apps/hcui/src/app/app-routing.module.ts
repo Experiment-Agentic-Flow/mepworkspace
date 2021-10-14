@@ -9,7 +9,6 @@ import {
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateV1Guard, EstimatesResolverService } from '@hcworkspace/hcui/estimates/feature';
-import { graphicalTakeoffRoutes } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
   MepCustomerComponent,
   CustomerResolverService,
@@ -296,7 +295,8 @@ const appRoutes: Routes = [
   },
   {
     path: 'graphical-takeoff',
-    children: [...graphicalTakeoffRoutes],
+   loadChildren: () =>
+   import('@hcworkspace/hcui/graphical-takeoff/feature').then((m) => m.HcuiGraphicalTakeoffFeatureModule),
     canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
       estimatesGuard: { redirectTo: 'estimates' },

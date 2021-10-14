@@ -17,7 +17,7 @@ describe('ToolsService', () => {
   const translocoServiceStub: TranslocoService = <any>{
     translate: (key) => `[${key}]`,
   };
-
+ 
   const stateService: StateService = {
     lcFeatures$: of(true),
     enableCopyPasteAnnotations$: of(true),
@@ -27,7 +27,8 @@ describe('ToolsService', () => {
     enablePolygonWorkspaceTool$: of(true),
     enableManualCountTool$: of(true),
     enableLengthTool$: of(true),
-    enableAutoCountTool$: of(true),
+    enableAutoCountTool$: of(true),  
+    polarSettings$: of(),  
   };
 
   let toolsProvider: ToolsProvider;

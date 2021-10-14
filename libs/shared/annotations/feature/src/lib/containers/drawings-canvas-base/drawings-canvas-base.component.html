@@ -27,6 +27,7 @@
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing"
     [disabled]="isNoDrawing"
+    [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
@@ -200,3 +201,9 @@
   [isOpen]="isAnnotationPropertiesOpen$ | async"
   (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()">
 </mep-annotation-properties>
+
+<mep-autocount-side-panel 
+  [isOpen]="isAutoCountPanelOpen"
+  (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
+  >
+</mep-autocount-side-panel>
