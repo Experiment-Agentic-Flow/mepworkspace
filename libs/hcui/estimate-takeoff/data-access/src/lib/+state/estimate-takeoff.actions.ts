@@ -116,10 +116,6 @@ export const updateAssemblyItem = createAction(
   props<{ assemblyItem: EstimateLineItem }>()
 );
 
-export const setIsAssemblyDescriptionUniqueError = createAction(
-  '[EstimateTakeoff] Set Assembly Description Unique Error',
-  props<{ isError: boolean }>()
-);
 
 export const buildLineItem = createAction(
   '[EstimateTakeoff] Build Line Item',
@@ -153,9 +149,7 @@ const estimateTakeoffActions = union({
   setAvailableLineItemSizes,
   setSelectedLineItemSize,
   setIsLineItemDescriptionUniqueError,
-  updateAssemblyItem,
-  setIsAssemblyDescriptionUniqueError,
-  buildLineItem
+  updateAssemblyItem
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

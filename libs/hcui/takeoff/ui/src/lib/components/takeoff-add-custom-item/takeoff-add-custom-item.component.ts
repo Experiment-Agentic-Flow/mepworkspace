@@ -1,4 +1,15 @@
-import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+} from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 
@@ -15,7 +26,8 @@ import {
   EstimateLineItem,
   WbsNode,
   TakeoffMode,
-  ItemMeasureType
+  ItemMeasureType,
+  WbsNodeExtended,
 } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
@@ -56,7 +68,6 @@ export class TakeoffAddCustomItemComponent implements OnInit, AfterViewInit, OnD
   @Input() takeoffMode: TakeoffMode;
   @Input() isLineItemDescriptionUniqueError = false;
 
-
   @Input() forGraphicalTakeoff: boolean = false;
 
   @Input() set quantity(value: number) {
@@ -74,9 +85,12 @@ export class TakeoffAddCustomItemComponent implements OnInit, AfterViewInit, OnD
   }
 
   public get submitDisabled() {
-    return !this.quantityControl ||
+    return (
+      !this.quantityControl ||
       (!this.quantityControl.value && this.quantityControl.value !== 0) ||
-      this.quantityControl.invalid || this.quantityControl.errors;
+      this.quantityControl.invalid ||
+      this.quantityControl.errors
+    );
   }
 
   itemForm: FormGroup;
@@ -84,19 +98,23 @@ export class TakeoffAddCustomItemComponent implements OnInit, AfterViewInit, OnD
   takeoffIdentifier = TakeoffIdentifier;
   alive = true;
 
-  constructor(private formBuilder: FormBuilder) { }
+  constructor(private formBuilder: FormBuilder) {}
 
   ngOnInit() {
     this.initPriceLaborQuantity();
     this.itemForm = this.createFormObject();
     this.onMeasureTypeChanged(ItemMeasureType.Count);
 
-    this.itemForm.addControl('workBreakdown', new FormControl(''));
-
     if (this.isFormSubmitted) {
       this.onQuantityEdited(0);
       this.onMeasureTypeChanged(ItemMeasureType.Count); // Reset to count instead of null
       this.clearForm();
+    }
+
+    if (this.isFeatureProWbsEnabled) {
+      this.itemForm.addControl('workBreakdowns', new FormGroup({}));
+    } else {
+      this.itemForm.addControl('workBreakdown', new FormControl(''));
     }
   }
 
@@ -154,12 +172,22 @@ export class TakeoffAddCustomItemComponent implements OnInit, AfterViewInit, OnD
 
     if (this.itemForm.valid && this.itemQuantity.quantityForm.valid) {
       const estimateItem = this.mapToEstimateItem();
-      const selectedNode: WbsNode = this.itemForm.value.workBreakdown
-        ? this.itemForm.value.workBreakdown
-        : { id: null, treeId: null, nodeName: null, forestId: null };
-
-      this.selectedWbsNode = selectedNode;
-      this.formSubmitEvent.emit({ estimateItem, node: selectedNode });
+      if (this.isFeatureProWbsEnabled) {
+        let wbsNodes: WbsNodeExtended[] = [];
+        if (this.itemForm.value.workBreakdowns != null) {
+          wbsNodes = Object.values(this.itemForm.value.workBreakdowns);
+        }
+        this.formSubmitEvent.emit({ estimateItem, nodes: wbsNodes });
+      } else {
+        const selectedNode = this.itemForm.value?.workBreakdown ?? {
+          id: null,
+          treeId: null,
+          nodeName: null,
+          forestId: null,
+        };
+        this.selectedWbsNode = selectedNode;
+        this.formSubmitEvent.emit({ estimateItem, nodes: [selectedNode] });
+      }
     }
   }
 

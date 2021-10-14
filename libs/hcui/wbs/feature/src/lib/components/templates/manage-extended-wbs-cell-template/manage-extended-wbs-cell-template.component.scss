@@ -1,6 +1,10 @@
-#manageExtendedDisplaytemplate {
+#manageExtendedWbsDisplaytemplate {
     font-size: 12px;
     padding-left: 10px;
+
+    .no-tag {
+      font-style: italic;
+    }
 
     .tag-name {
       padding-left: 4px;

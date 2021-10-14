@@ -1393,12 +1393,15 @@
   "workBreakdownStructure": {
     "addTag": "Add Tag",
     "deleteTag": "Delete Tag",
+    "deleteTagDisabled": "To delete an item, select a row first",
+    "deleteTagEnabled": "Delete Item",
     "tagName": "Tag Name",
     "treeNames": {
       "Work Breakdown": "Work Breakdown",
       "WorkBreakdown2": "System",
       "WorkBreakdown3": "Phase",
-      "WorkBreakdown4": "Area"
+      "WorkBreakdown4": "Area",
+      "emptyCategory": "Please add a tag to this category"
     },
     "workBreakdownSelection": {
       "workBreakdownSection": "Work Breakdown",

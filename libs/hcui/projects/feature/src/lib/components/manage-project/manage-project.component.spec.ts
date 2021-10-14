@@ -603,33 +603,6 @@ describe('ManageProjectComponent', () => {
         licenseId: "LIC_1234"
       });
     });
-
-    it('should return a project with the startDate set to undefined if the end date is before the start date', () => {
-      const startDate = new Date(2021,8,12);
-      const endDate = new Date(2021,6,12);
-
-      component.projectForm = <any>{
-        reset(){},
-        value: {
-          id: "123456",
-          projectName: "Test Project",
-          projectDescription: "Test Description",
-          endDate: endDate,
-          startDate: startDate,
-        }
-      }
-
-      const project = component.getProject("LIC_1234")
-
-      expect(project).toEqual({
-        id: "123456",
-        name: "Test Project",
-        description: "Test Description",
-        endDate: endDate,
-        startDate: undefined,
-        licenseId: "LIC_1234"
-      });
-    });
   });
 
   describe('getUsersForView()', () => {

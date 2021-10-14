@@ -163,7 +163,6 @@ export class ContentDataService {
           numberOfItemsOnPage
         )
         .toPromise());
-    const requests = [];
     results.items = results.items.filter((item) =>
       item.contributors.find((contributor) => contributor.provider === this.stabiContributorName)
     );
