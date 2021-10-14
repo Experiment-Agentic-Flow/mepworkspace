@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DxTemplateDirective } from 'devextreme-angular';
-import { MockDirective } from 'ng-mocks';
+
 import { ManageExtendedWbsCellTemplateComponent } from './manage-extended-wbs-cell-template.component';
 
-describe('WbsExtendedWbsCellTemplateComponent', () => {
+describe('ManageExtendedWbsCellTemplateComponent', () => {
   let component: ManageExtendedWbsCellTemplateComponent;
   let fixture: ComponentFixture<ManageExtendedWbsCellTemplateComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ManageExtendedWbsCellTemplateComponent, MockDirective(DxTemplateDirective)],
-    }).compileComponents();
+      declarations: [ ManageExtendedWbsCellTemplateComponent ]
+    })
+    .compileComponents();
   });
 
   beforeEach(() => {

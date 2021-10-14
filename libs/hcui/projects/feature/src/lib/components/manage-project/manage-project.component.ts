@@ -94,10 +94,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       id: this.projectForm.value.id,
       name: this.projectForm.value.projectName,
       description: this.projectForm.value.projectDescription,
-      startDate:
-        this.projectForm.value.startDate <= this.projectForm.value.endDate
-          ? this.projectForm.value.startDate
-          : undefined,
+      startDate: this.projectForm.value.startDate,
       endDate: this.projectForm.value.endDate,
       licenseId: licenseId
     };

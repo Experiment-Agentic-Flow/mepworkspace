@@ -50,10 +50,6 @@ export const getIsLineItemDescriptionUniqueError = createSelector(
 );
 
 const getEstimateItemToCreate = createSelector(getEstimateTakeoffState, (state: EstimateTakeoffState) => state.lineItemToCreate);
-export const getIsAssemblyDescriptionUniqueError = createSelector(
-  getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.isAssemblyDescriptionUniqueError
-);
 
 export const estimateTakeoffQuery = {
   getEstimateTakeoffActivated,
@@ -65,6 +61,5 @@ export const estimateTakeoffQuery = {
   getIsLineItemError,
   getAvailableLineItemSizes,
   getIsLineItemDescriptionUniqueError,
-  getEstimateItemToCreate,
-  getIsAssemblyDescriptionUniqueError
+  getEstimateItemToCreate
 };
