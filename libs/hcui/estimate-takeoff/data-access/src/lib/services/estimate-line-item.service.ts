@@ -168,6 +168,15 @@ export class EstimateLineItemService {
     );
   }
 
+  assemblyItemExists(estimateId: string, itemDescription: string) {
+    const encodedDescription = encodeURIComponent(itemDescription);
+    return this.httpClient.get(
+      `${this.takeoffConfig.estimateLineItemURI}/assemblylineitem/records/exists` +
+        `?estimateId=${estimateId}` +
+        `&itemDescription=${encodedDescription}`
+    );
+  }
+
   addAssemblyItem(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {
     return estimateLineItemCreationConfig.contentProvider.getContentDetails(estimateLineItemCreationConfig.itemId).pipe(
       map((contentItem) => {

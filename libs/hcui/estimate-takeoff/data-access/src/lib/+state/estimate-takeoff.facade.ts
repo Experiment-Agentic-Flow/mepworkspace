@@ -10,7 +10,6 @@ import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 })
 export class EstimateTakeoffFacade {
   isAddTakeoffItemSliderOpened$ = this.store.select(estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened);
-  isAssemblyDescriptionUniqueError$ = this.store.select(estimateTakeoffQuery.getIsAssemblyDescriptionUniqueError);
   isEstimateTakeoffActivated$ = this.store.select(estimateTakeoffQuery.getEstimateTakeoffActivated);
   isLineItemCreated$ = this.store.select(estimateTakeoffQuery.getIsLineItemCreated);
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
@@ -85,10 +84,6 @@ export class EstimateTakeoffFacade {
 
   saveLineItem(estimateItem: EstimateLineItem, node: WbsNode) {
     this.store.dispatch(EstimateTakeoffActions.saveLineItem({ estimateItem: estimateItem, node: node }));
-  }
-
-  setIsAssemblyDescriptionUniqueError(isError: boolean) {
-    this.store.dispatch(EstimateTakeoffActions.setIsAssemblyDescriptionUniqueError({ isError }));
   }
 
   buildLineItem(estimateLineItem: EstimateLineItem, wbsNodes: WbsNodeExtended[]) {

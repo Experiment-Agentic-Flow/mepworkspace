@@ -1,7 +1,7 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
   ContentViewType,
   ItemQuantityComponent,
@@ -14,12 +14,12 @@ import { BusyDirective } from '@hcworkspace/utils-common';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent, MockDirective, MockModule, MockPipe, MockProvider, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockModule, MockPipe, MockService } from 'ng-mocks';
 import { TakeoffAddItemComponent } from './takeoff-add-item.component';
 import { StateService } from '../../application-services/state.service';
-import { EMPTY, of, ReplaySubject, Subject } from 'rxjs';
+import { EMPTY, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
-import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ManageExtendedWbsComponent, ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
 import { Component, forwardRef } from '@angular/core';
@@ -62,7 +62,11 @@ describe('TakeoffAddItemComponent', () => {
       const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
         availableLineItemSizes$: EMPTY,
         selectedLineItem$: EMPTY,
-        isAssemblyDescriptionUniqueError$: EMPTY,
+      });
+      const estimateLineItemServiceStub = MockService(EstimateLineItemService, {
+        assemblyItemExists() {
+          return of(false);
+        },
       });
 
       TestBed.configureTestingModule({
@@ -95,6 +99,7 @@ describe('TakeoffAddItemComponent', () => {
           { provide: FormBuilder, useFactory: () => formBuilder },
           { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
           { provide: StateService, useFactory: () => stateServiceStub },
+          { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
         ],
       }).compileComponents();
     })
@@ -348,7 +353,7 @@ describe('TakeoffAddItemComponent', () => {
 
       fixture.detectChanges();
       component.itemQuantity = <any>{ quantityForm: { valid: true } };
-      spyOnProperty(component.addTakeoffForm, 'valid').and.returnValue(true);
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
 
       component.onCommitButtonClicked();
 
@@ -364,7 +369,7 @@ describe('TakeoffAddItemComponent', () => {
       fixture.detectChanges();
       component.annotationGroupId = '1';
       component.itemQuantity = <any>{ quantityForm: { valid: true } };
-      spyOnProperty(component.addTakeoffForm, 'valid').and.returnValue(true);
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
 
       component.onCommitButtonClicked();
 
@@ -395,7 +400,7 @@ describe('TakeoffAddItemComponent', () => {
         ...component.estimateLineItem,
         workBreakdown: wbsNode,
       });
-      spyOnProperty(component.addTakeoffForm, 'valid').and.returnValue(true);
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
 
       component.onCommitButtonClicked();
 
@@ -440,7 +445,7 @@ describe('TakeoffAddItemComponent', () => {
         ...component.estimateLineItem,
         workBreakdowns: workBreakdownsGroup,
       });
-      spyOnProperty(component.addTakeoffForm, 'valid').and.returnValue(true);
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
 
       component.onCommitButtonClicked();
 
@@ -466,7 +471,7 @@ describe('TakeoffAddItemComponent', () => {
         ...component.estimateLineItem,
         workBreakdowns: null,
       });
-      spyOnProperty(component.addTakeoffForm, 'valid').and.returnValue(true);
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
 
       component.onCommitButtonClicked();
 
@@ -669,6 +674,100 @@ describe('TakeoffAddItemComponent', () => {
 
         expect(result).toEqual(null);
       });
+    });
+  });
+
+  describe('uniqueAssemblyDescriptionValidatorFn', () => {
+    it('should fail the validation when a description is not unique', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{
+        estimateId: 'estimateID',
+        isAssembly: true,
+        catalog: Catalog.Custom
+      };
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of({ duplicatedDescription: true }));
+
+      let emittedValue;
+      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'NON UNIQUE VALUE' });
+      result.subscribe((value) => (emittedValue = value));
+
+      expect(emittedValue).toEqual({ duplicatedDescription: true });
+      expect(estimateLineItemService.assemblyItemExists).toHaveBeenCalled();
+    });
+
+    it('should pass the validation when a description is unique', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{ estimateId: 'estimateID' };
+      component.estimateLineItem = <any>{
+        estimateId: 'estimateID',
+        isAssembly: true,
+        catalog: Catalog.Custom
+      };
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of(null));
+
+      let emittedValue;
+      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'UNIQUE VALUE' });
+      result.subscribe((value) => (emittedValue = value));
+
+      expect(emittedValue).toBeNull();
+      expect(estimateLineItemService.assemblyItemExists).toHaveBeenCalled();
+    });
+
+    it('should not validate when estimate id or description are null', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{ estimateId: null };
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of(null));
+
+      let emittedValue;
+      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: null });
+      result.subscribe((value) => (emittedValue = value));
+
+      expect(emittedValue).toBeNull();
+      expect(estimateLineItemService.assemblyItemExists).not.toHaveBeenCalled();
+    });
+
+    it('should not validate when estimate line item is not a customized assembly', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{
+        estimateId: 'estimateID',
+        isAssembly: true,
+        catalog: Catalog.Assemblies
+      };
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of(null));
+
+      let emittedValue;
+      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'DESCRIPTION' });
+      result.subscribe((value) => (emittedValue = value));
+
+      expect(emittedValue).toBeNull();
+      expect(estimateLineItemService.assemblyItemExists).not.toHaveBeenCalled();
+    });
+
+    it('should not validate when API throws error', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{
+        estimateId: 'estimateID',
+        isAssembly: true,
+        catalog: Catalog.Custom
+      };
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(throwError('Error'));
+
+      let emittedValue;
+      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'DESCRIPTION' });
+      result.subscribe((value) => (emittedValue = value));
+
+      expect(emittedValue).toBeNull();
+      expect(estimateLineItemService.assemblyItemExists).toHaveBeenCalled();
     });
   });
 

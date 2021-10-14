@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import {AngularSvgIconModule} from 'angular-svg-icon';
 import { DxDataGridModule, DxPopupModule, DxScrollViewModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -12,6 +13,7 @@ import { NewStyleComponent } from './components/new-style/new-style.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ColorPickerModule } from 'ngx-color-picker';
+import { LinePreviewTemplateComponent } from './components/styles-overview/configuration/templates/line-preview-template/line-preview-template.component';
 
 @NgModule({
   imports: [
@@ -27,8 +29,9 @@ import { ColorPickerModule } from 'ngx-color-picker';
     NgSelectModule,
     ReactiveFormsModule,
     SharedUiModule,
+    AngularSvgIconModule,
   ],
-  declarations: [StylesOverviewComponent, NewStyleComponent],
+  declarations: [StylesOverviewComponent, NewStyleComponent, LinePreviewTemplateComponent],
   exports: [StylesOverviewComponent],
   providers: [
     {
