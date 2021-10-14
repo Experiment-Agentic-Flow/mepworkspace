@@ -8,7 +8,7 @@ import { environment } from '../../environments/environment';
 @Injectable({ providedIn: 'root' })
 export class SharedLayerStateService extends StateService {
   featureLayers$: Observable<boolean>;
-  toggleManageLayerSlider = new Subject<boolean>();
+  toggleManageLayerSlider = new Subject<boolean>(); // TODO: Maintain toggle status in layers state.
 
   constructor(
     private licenseFacade: LicenseFacade
