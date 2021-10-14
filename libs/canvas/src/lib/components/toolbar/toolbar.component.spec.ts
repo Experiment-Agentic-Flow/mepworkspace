@@ -21,20 +21,23 @@ describe('ToolbarComponent', () => {
   let selectTool;
   let panTool;
   let annotationTool;
+  let autoCountTool;
 
-  beforeEach(waitForAsync(() => {
-    activeCanvasService = MockService(ActiveCanvasService);
-    activeCanvasService.annotationMode = new BehaviorSubject(MODES.select);
-    activeCanvasService.activeTool = new BehaviorSubject('');
-    TestBed.configureTestingModule({
-      declarations: [ToolbarComponent],
-      imports: [DxTooltipModule, HotkeyModule],
-      providers: [
-        { provide: HotkeysService, useFactory: () => ({ add: () => {}, remove: () => {} }) },
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
-      ],
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      activeCanvasService = MockService(ActiveCanvasService);
+      activeCanvasService.annotationMode = new BehaviorSubject(MODES.select);
+      activeCanvasService.activeTool = new BehaviorSubject('');
+      TestBed.configureTestingModule({
+        declarations: [ToolbarComponent],
+        imports: [DxTooltipModule, HotkeyModule],
+        providers: [
+          { provide: HotkeysService, useFactory: () => ({ add: () => {}, remove: () => {} }) },
+          { provide: ActiveCanvasService, useValue: activeCanvasService },
+        ],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ToolbarComponent);
@@ -97,18 +100,31 @@ describe('ToolbarComponent', () => {
         commandArgs: 'args',
         name: 'drawLine',
         tool: {
-          name: 'drawLine'
+          name: 'drawLine',
         },
         cssIcon: 'far fa-meh',
         state: false,
         enabled: true,
         active: false,
       },
+      {
+        id: '4',
+        type: TOOL_TYPE.simple,
+        command: COMMAND.toggleAutoCountResults,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: 'autoCount',
+        state: false,
+        enabled: true,
+        active: false,
+      },
     ];
 
+    component.isAutoCountResultsEnabled = false;
     selectTool = component.tools[0];
     panTool = component.tools[1];
     annotationTool = component.tools[2];
+    autoCountTool = component.tools[3];
 
     spyOn(component.toolSelectedEvent, 'emit');
     spyOn(component, 'filterTools').and.callThrough();
@@ -206,6 +222,16 @@ describe('ToolbarComponent', () => {
 
         component.activateTool(mockCommand);
         expect(component.toolSelectedEvent.emit).toHaveBeenCalledWith({ ...mockCommand });
+      });
+    });
+  });
+
+  describe('onChanges', () => {
+    [true, false].forEach((value) => {
+      it('should set autoCount state based on isAutoCountResultsEnabled flag', () => {
+        component.isAutoCountResultsEnabled = value;
+        component.ngOnChanges();
+        expect(autoCountTool.state).toEqual(value);
       });
     });
   });

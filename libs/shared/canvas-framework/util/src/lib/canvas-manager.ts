@@ -1628,4 +1628,8 @@ export class CanvasManager {
   connectObject(object: any, connections: ObjectConnection[]) {
     this.connection.connect(object, connections);
   }
+
+  toggleAutoCountResults() {
+    CallbackHandler.invokeNotify(Constants.CALLBACK.toggleAutoCountResultsCallback);
+  }
 }

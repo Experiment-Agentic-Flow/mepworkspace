@@ -15,7 +15,7 @@ export default class CallbackHandler {
     });
   }
 
-  static invokeNotify(name, data = {}) {
+  static invokeNotify(name: string, data = {}) {
     CallbackHandler.invoke({
       type: 'notify',
       name,
