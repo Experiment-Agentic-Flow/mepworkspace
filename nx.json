@@ -493,6 +493,9 @@
     },
     "shared-layers-feature": {
       "tags":  ["scope:shared", "type:feature"]
+    },
+    "shared-autocount-feature": {
+      "tags": ["scope:shared", "type:feature"]
     }
   }
 }
