@@ -21,7 +21,7 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
   };
 
   addRow(groupingInfo) {
-    const gridInstance = groupingInfo.component;;
+    const gridInstance = groupingInfo.component;
     gridInstance.beginUpdate();
 
     const id = Guid.create().toString();
@@ -36,7 +36,6 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
     }
 
     const items = gridInstance.getDataSource().items();
-    console.log(items);
     const category = items.filter((item) => item.key === newItem.treeName);
     category[0].items = [...category[0].items, newItem];
 
