@@ -15,7 +15,7 @@ import {
   ContentProvider,
   EstimateLineItem,
   WbsNode,
-  EstimateLineItemCreationConfig,
+  WbsNodeExtended,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
@@ -74,7 +74,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   isSwissRegion$: Observable<boolean> = this.licenseFacade.isCHLicenseFlag$;
   sizes$ = this.estimateTakeoffFacade.availableLineItemSizes$;
   isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
-  isAssemblyDescriptionUniqueError$ = this.estimateTakeoffFacade.isAssemblyDescriptionUniqueError$;
 
   addCanvasCommand = (command: CanvasCommand) => this.annotationsFacade.setActiveCanvasCommand(command);
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
@@ -116,8 +115,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(isExists);
   updateAssemblyItem = (assemblyItem: EstimateLineItem) => this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
   deleteAssemblyItem = (assemblyItem: EstimateLineItem) => this.estimateTakeoffFacade.deleteAssemblyItem(assemblyItem);
-  setIsAssemblyDescriptionUniqueError = (isExists: boolean) =>
-    this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(isExists);
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -182,6 +179,10 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
 
   toggleManageWbsSlider(isOpened: boolean) {
     this.wbsFacade.toggleManageWbsSlider(isOpened);
+  }
+
+  buildLineItem(estimateItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
+    this.estimateTakeoffFacade.buildLineItem(estimateItem, nodes);
   }
 
   ngOnDestroy() {

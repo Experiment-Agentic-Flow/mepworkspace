@@ -11,8 +11,8 @@ export class ContextMenuHelper {
   ContextMenuPage: ContextMenuPage;
 
   public async LaunchContextMenuAtLocationClickMenuOption(xCoord, yCoord, MenuOption) {
-      await this.AnnotationHelper.moveMouseToSpecificXYCoordRightClick(xCoord, yCoord);
-      await this.ContextMenuPage.ClickContextMenuOption(MenuOption);
+    await this.AnnotationHelper.moveMouseToSpecificXYCoordRightClick(xCoord, yCoord);
+    await this.ContextMenuPage.ClickContextMenuOption(MenuOption);
   };
 
 

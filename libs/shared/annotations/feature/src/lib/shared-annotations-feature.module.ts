@@ -15,6 +15,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { AnnotationPropertiesComponent } from './components/annotation-properties/annotation-properties.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature';
 import { AutocountSidePanelComponent } from '@hcworkspace/shared/autocount/feature';
 
 @NgModule({
@@ -30,6 +31,8 @@ import { AutocountSidePanelComponent } from '@hcworkspace/shared/autocount/featu
     FeatureToggleModule,
     DxScrollViewModule,
     NgbTooltipModule,
+    SharedUserInterfaceMepSliderPanelModule,
+    SharedLayersFeatureModule,
     SharedUserInterfaceMepSliderPanelModule,
   ],
   declarations: [
