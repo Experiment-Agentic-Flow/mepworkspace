@@ -166,7 +166,9 @@
       <h2 class="title" id="headerTitle">  {{ t('annotationFilters') }}</h2>
     </ng-template>
     <ng-template #panelContent>
-      <mep-annotation-filters-panel></mep-annotation-filters-panel>
+      <mep-annotation-filters-panel
+       [users]="users">
+    </mep-annotation-filters-panel>
     </ng-template>
   
   </mep-slider-panel>

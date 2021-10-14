@@ -1,8 +1,10 @@
 {
-  "layerSection": {
-    "layer": "Ebene",
-    "manageLayer": "Verwalten von Ebenen",
-    "selectLayer": "Ebene auswählen",
-    "noItemsFound": "Keine Artikel gefunden"
+  "filters": {
+    "annotationFilters": "Anmerkungsfilter",
+    "users": "Benutzer",
+    "annotationType": "Anmerkungstyp",
+    "nonTakeoff": "Keine Mengenermittlung",
+    "linked": "Verknüpft",
+    "unlinked": "Unverknüpft"
   }
 }

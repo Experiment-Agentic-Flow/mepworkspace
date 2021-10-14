@@ -1,8 +1,10 @@
 {
-  "layerSection": {
-    "layer": "Calque",
-    "manageLayer": "Gérer les calques",
-    "selectLayer": "Sélectionner un calque",
-    "noItemsFound": "Aucun article trouvé"
+  "filters": {
+    "annotationFilters": "Filtres d'annotation",
+    "users": "Utilisateurs",
+    "annotationType": "Type d'annotation",
+    "nonTakeoff": "Non saisie",
+    "linked": "Associé",
+    "unlinked": "Dissocié"
   }
 }
