@@ -1284,7 +1284,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           takeoffId = null;
         });
 
-        it(`should save the annotation's group as non-takeoff annotations`, () => {
+        it(`should use a new annotation group when creating non-takeoff annotations`, () => {
           const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId };
           const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
           const fakeEvent = {
@@ -1298,6 +1298,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           component.selectedEstimateId = 'b2';
           component.activeDrawing = <any>{ id: 'c3' };
           component.activeCommandId = null;
+          component.annotationGroups = [];
 
           component.onDataChanged(fakeEvent);
 
@@ -1309,6 +1310,37 @@ describe('DrawingsCanvasBaseComponent', () => {
             estimateLineItemId: null,
             annotations: mockCanvasObjects,
           });
+          expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
+        });
+
+        it(`should use existing annotation group when editing non-takeoff annotations`, () => {
+          const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId };
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+          const fakeEvent = {
+            action: 'save',
+            data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: false } },
+          };
+          const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: mockCanvasObjects
+          });
+          component.selectedEstimateId = 'b2';
+          component.activeDrawing = <any>{ id: 'c3' };
+          component.activeCommandId = null;
+          const existingGroup = {
+            id: 'a1',
+            drawingId: 'c8',
+            estimateId: 'b9',
+            measureType: null,
+            estimateLineItemId: null,
+            annotations: [],
+            user: { id: 'asdf1', name: 'pirithous' }
+          } 
+          component.annotationGroups = [existingGroup, { ...existingGroup, id: 'a0' }];
+
+          component.onDataChanged(fakeEvent);
+
+          expect(annotationsFacadeStub.saveNonTakeoffAnnotations).toHaveBeenCalledWith({ ...existingGroup, annotations: mockCanvasObjects});
           expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
         });
       });
@@ -1720,5 +1752,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
       });
     });
+    
   });
 });

@@ -53,6 +53,7 @@ export class GraphicalTakeoffEffects {
           withLatestFrom(this.stateService.userId$, this.stateService.userName$),
           switchMap(([item, userId, userName]) => {
             if (item?.annotations.length > 0) {
+              // adding user info here because unlike updateAnnotationGroup$, this does not go through annotations facade and effects
               if (!item.user) {
                 item.user = {
                   id: userId,
@@ -154,6 +155,7 @@ export class GraphicalTakeoffEffects {
             if (error) {
               throw new Error('Estimate line item update failed');
             } else {
+              // not adding user info here because unlike saveAnnotations$, this goes through annotations facade and effects (user info added there)
               this.annotationsFacade.updateAnnotationGroup(action.annotationGroup);
               return true;
             }
