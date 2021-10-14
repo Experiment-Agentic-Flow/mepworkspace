@@ -16,7 +16,6 @@ import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/d
 import { AnnotationPropertiesComponent } from './components/annotation-properties/annotation-properties.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature';
-import { AutocountSidePanelComponent } from '@hcworkspace/shared/autocount/feature';
 import { AnnotationFiltersPanelComponent } from './components/annotation-filters-panel/annotation-filters-panel.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feature';
@@ -44,8 +43,7 @@ import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feat
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent,
     DrawingViewToolbarComponent,
-    AnnotationPropertiesComponent,
-    AutocountSidePanelComponent,
+    AnnotationPropertiesComponent,   
     AnnotationFiltersPanelComponent,
   ],
   exports: [
