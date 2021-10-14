@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { hot } from 'jasmine-marbles';
+import { of } from 'rxjs';
 import { CanvasStateService } from './canvas-state.service';
 
 describe('CanvasStateService', () => {
@@ -8,9 +10,16 @@ describe('CanvasStateService', () => {
 
   beforeEach(() => {
     licenseFacade = {};
+    const sharedSettingsFacadeStub = <any>{
+      canvasSettings$: of(''),
+      polarSettings$: of(''),
+      saveUserSettings() { }
+    };
 
     TestBed.configureTestingModule({
-      providers: [CanvasStateService, { provide: LicenseFacade, useFactory: () => licenseFacade }],
+      providers: [CanvasStateService, 
+        { provide: LicenseFacade, useFactory: () => licenseFacade },
+        { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },],
     });
   });
 
