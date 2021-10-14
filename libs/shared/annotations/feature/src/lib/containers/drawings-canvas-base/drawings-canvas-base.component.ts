@@ -67,6 +67,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   currentScale = null;
   scaleMultiplier = null;
   isFilterPanelOpen = false;
+  isAutoCountPanelOpen = false;
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -552,6 +553,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.objectsSelectedCallBack:
         this.isAnnotationPropertiesOpen.next(true);
         break;
+      case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
+        this.toggleAutoCountPanel();
+        break;
     }
   }
 
@@ -708,5 +712,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.alive = false;
+  }
+
+  onAutoCountPanelCancelled(): void {
+    this.isAutoCountPanelOpen = false;
+  }
+
+  toggleAutoCountPanel(): void {
+    this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
   }
 }

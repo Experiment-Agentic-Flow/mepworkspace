@@ -768,6 +768,11 @@
       "annotation": "Anmerkung",
       "apply": "Anwenden",
       "cancel": "Abbrechen"
+    },
+    "autoCountPanel": {
+      "autoCount": "Automatische Zählung",
+      "newSearch":"Neue Suche",
+      "repeatSearch":"Suche wiederholen"
     }
   },
   "estimateTakeoff": {
