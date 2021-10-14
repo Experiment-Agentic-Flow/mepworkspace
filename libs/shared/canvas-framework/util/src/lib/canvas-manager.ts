@@ -1,12 +1,12 @@
 import _ from 'lodash';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
-import ActiveMode from './+state/active-mode';
+import ActiveMode, { CanvasMode } from './+state/active-mode';
 import ActiveRun from './+state/active-run';
 import ActiveTool, { CanvasTool } from './+state/active-tool';
 import ActiveUser from './+state/active-user';
 import Config from './config/config';
-import Constants from './config/constants';
+import Constants, { CURSORS, MODES } from './config/constants';
 import Calculate from './core/calculate';
 import CallbackHandler from './core/callback-handler';
 import Connection, { ObjectConnection } from './core/connection';
@@ -64,13 +64,14 @@ export class CanvasManager {
     private cursorEventsProcessor: CursorEventsProcessor,
     private dataSerializer: DataSerializer,
     private decoration: Decoration,
+    fabricExtensionsService: FabricExtensionsService,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private objectEventsHandler: ObjectEventsHandler,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil
   ) {
-    // TODO: extensions only need to be initialized once; investigate if we can leverage angular di and use FabricExtensionsService as a singleton
-    FabricExtensionsService.initialize();
+    fabricExtensionsService.initialize();
+
     ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool.name);
   }
 
@@ -237,12 +238,11 @@ export class CanvasManager {
       renderOnAddRemove: false,
       enableRetinaScaling: false,
       skipOffscreen: true,
-      // objectCaching: true, moved to object level
-      defaultCursor: 'default',
       centeredRotation: true,
       fireRightClick: true,
       fireMiddleClick: true,
-      selection: false,
+      selection: true,
+      selectionKey: 'ctrlKey',
     };
 
     ActiveCanvas.canvas = new fabric.AnnotationCanvas(options.canvasId, canvasOptions);
@@ -337,7 +337,7 @@ export class CanvasManager {
     PanMode.bindPanMode();
     CrosshairMode.bindCrosshairMode();
 
-    Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.hover);
+    Utilities.resetCursorForActiveMode();
     this.endRun(false);
 
     return true;
@@ -679,7 +679,7 @@ export class CanvasManager {
 
   changeTool(command: CanvasCommand) {
     const tool = command.tool;
-    this.changeMode({ name: Constants.MODES.select });
+    this.changeMode({ name: MODES.select });
 
     if (tool.style) {
       this.changeToolProperties(tool.style);
@@ -711,14 +711,14 @@ export class CanvasManager {
     }
     if (ActiveTool.tool.name !== '') {
       ActiveCanvas.canvas.isDrawingMode = false;
-      Utilities.setCursors(Constants.CURSORS.activeTool, Constants.CURSORS.activeTool);
       ActiveRun.inProgress = true;
       this.disableAll();
     } else {
-      Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.hover);
       ActiveRun.inProgress = false;
       this.enableAll();
     }
+
+    Utilities.resetCursorForActiveMode();
 
     if (ActiveRun.inProgress) {
       ActiveCanvas.canvas.fire(Constants.EVENTS.startRun, { tool: tool });
@@ -727,37 +727,33 @@ export class CanvasManager {
     this.activeCanvasService.setActiveTool(ActiveTool.tool.name);
   }
 
-  changeMode(mode: any) {
+  changeMode(mode: CanvasMode) {
     ActiveCanvas.canvas.fire(Constants.EVENTS.toggleCrosshair);
 
     ActiveCanvas.canvas.fire('pan:cancelled');
 
     if (ActiveMode.mode.name === mode.name) {
-      ActiveMode.mode.name = Constants.MODES.select;
+      ActiveMode.mode.name = MODES.select;
     } else {
       ActiveMode.mode.name = mode.name;
     }
 
-    if (ActiveMode.mode.name === 'Auto Count' || ActiveMode.mode.name.toLowerCase() === 'reviewondrawing') {
+    if (ActiveMode.mode.name === MODES.autoCount || ActiveMode.mode.name === MODES.reviewOnDrawing) {
       this.filterSearchResults();
     } else {
       this.showAnnotations();
     }
 
-    if (
-      ActiveMode.mode.name === Constants.MODES.pan ||
-      ActiveMode.mode.name === 'Align' ||
-      ActiveMode.mode.name === 'Auto Count'
-    ) {
+    if (ActiveMode.mode.name === MODES.pan || ActiveMode.mode.name === MODES.autoCount) {
       this.disableAll();
-      Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.default);
-    } else if (ActiveMode.mode.name === Constants.MODES.select && ActiveRun.inProgress) {
-      Utilities.setCursors(Constants.CURSORS.activeTool, Constants.CURSORS.activeTool);
     } else {
       this.enableAll();
     }
+    Utilities.resetCursorForActiveMode();
 
     this.activeCanvasService.setAnnotationMode(ActiveMode.mode.name);
+
+    ActiveCanvas.canvas.selection = ActiveMode.mode.name === MODES.select;
   }
 
   changeToolProperties(properties: any) {
@@ -1292,7 +1288,7 @@ export class CanvasManager {
   }
 
   endRun(continueRun: boolean) {
-    this.changeMode({ name: 'Select' });
+    this.changeMode({ name: MODES.select });
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true });
   }

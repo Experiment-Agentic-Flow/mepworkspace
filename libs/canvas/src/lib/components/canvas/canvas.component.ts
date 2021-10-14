@@ -10,7 +10,7 @@ import {
   OnDestroy
 } from '@angular/core';
 import { CanvasCallback, CanvasCommand, CANVAS_CALLBACK, TOOL_TYPE, COMMAND, CANVAS_CALLBACK_TYPE } from '@hcworkspace/data-models/estimate-models';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -103,7 +103,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       this.processAnnotationsChange();
     }
 
-    this.MEPCanvas.changeMode({ name: 'Select' });
+    this.MEPCanvas.changeMode({ name: MODES.select });
   }
 
   handleResize() {
@@ -173,7 +173,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
               // This is the old takeoff behavior to handle annotation changes (new graphical takeoff does need this for drawing change/load annotations)
               this.currentRotation = 0;
               this.processAnnotationsChange();
-              this.MEPCanvas.changeMode({ name: 'Select' });
+              this.MEPCanvas.changeMode({ name: MODES.select });
             }
             else {
               // For new graphical takeoff annotation changes. Bypassing clearAnnotations(), canvas reset, reload drawing, etc
@@ -206,7 +206,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     if (command !== null && command.type !== null) {
       switch (command.type) {
         case TOOL_TYPE.mode:
-          this.MEPCanvas.changeMode(command);
+          this.MEPCanvas.changeMode({ name: MODES[command.name] });
           break;
         case TOOL_TYPE.annotation:
         case TOOL_TYPE.annotationList:

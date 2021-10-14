@@ -89,14 +89,10 @@ export default class Connection {
     object.updateConnections();
   }
 
-  updateConnections(object, ignoreLength) {
-    const connections = object?.connections as ObjectConnection[];
-    if (!Array.isArray(connections)) {
-      return;
-    }
-
+  private updateConnections(object, ignoreLength) {
     const { left, top } = this.annotationObjectInfo.getAbsoluteCoords(object);
 
+    const connections = object.connections as ObjectConnection[];
     connections.forEach((connection) => {
       if (connection.attach === 'end') {
         connection.line.set({ x2: left, y2: top });
