@@ -1,4 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
+import { FormBuilder } from '@angular/forms';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-annotation-filters-panel',
@@ -7,9 +9,22 @@ import { Component, OnInit } from '@angular/core';
 })
 export class AnnotationFiltersPanelComponent implements OnInit {
 
-  constructor() { }
+  
+  @Input() users = [];  
+  annotationTypes: { name: any; value: string; }[];
+
+  constructor(    
+    private translocoService: TranslocoService) {    
+  }
 
   ngOnInit(): void {
+    this.annotationTypes = [
+      { name: this.translocoService.translate('sharedAnnotations.filters.nonTakeoff'), value: '' },
+      { name: this.translocoService.translate('sharedAnnotations.filters.linked'), value: '' },
+      { name: this.translocoService.translate('sharedAnnotations.filters.unlinked'), value: '' }
+    ]
   }
+
+  onCheckboxChange(e) {}
 
 }

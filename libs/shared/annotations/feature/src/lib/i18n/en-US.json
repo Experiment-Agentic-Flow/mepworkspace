@@ -1,8 +1,10 @@
 {
-  "layerSection": {
-    "layer": "Layer",
-    "manageLayer": "Manage Layers",
-    "selectLayer": "Select layer",
-    "noItemsFound": "No items found"
+  "filters": {
+    "annotationFilters": "Annotation Filters",
+    "users": "Users",
+    "annotationType": "Annotation Type",
+    "nonTakeoff": "Non Takeoff",
+    "linked": "Linked",
+    "unlinked": "Unlinked"
   }
 }

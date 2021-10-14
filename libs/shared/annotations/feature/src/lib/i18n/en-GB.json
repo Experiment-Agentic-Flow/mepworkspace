@@ -2,7 +2,7 @@
   "filters": {
     "annotationFilters": "Annotation Filters",
     "users": "Users",
-    "Annotation Type": "Annotation Type",
+    "annotationType": "Annotation Type",
     "nonTakeoff": "Non Takeoff",
     "linked": "Linked",
     "unlinked": "Unlinked"
