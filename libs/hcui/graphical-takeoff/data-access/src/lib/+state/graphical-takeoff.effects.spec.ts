@@ -134,6 +134,92 @@ describe('GraphicalTakeoffEffects', () => {
       expect(annotationsFacade.persistAnnotation).toHaveBeenCalledWith(expected);
     });
 
+    it('should add current user info to the annotation data if no user info is present', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const annotationsService = TestBed.inject(AnnotationsService);
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+
+      estimateTakeoffFacade.isLineItemError$ = new BehaviorSubject(false).asObservable();
+      estimateTakeoffFacade.isLineItemCreated$ = new BehaviorSubject(true).asObservable();
+      annotationsFacade.currentAnnotation$ = of(<any>{ annotations: [{ id: 'annotation-id-1' }] });
+
+      const expected = <any>{
+        annotations: [{ id: 'annotation-id-1' }], 
+        user: { id: 'abc42', name: 'weasley' }
+      }
+
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.userId$ = of('abc42');
+      stateServiceStub.userName$ = of('weasley');
+
+      spyOn(annotationsFacade, 'persistAnnotation');
+      spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(
+        of(<AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] })
+      );
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.saveAnnotations(),
+      });
+
+      expect(effects.saveAnnotations$).toBeObservable(
+        hot('a', {
+          a: GraphicalTakeoffActions.saveAnnotationsSuccess({
+            data: true,
+          }),
+        })
+      );
+
+      expect(annotationsService.saveAnnotationGroup).toHaveBeenCalledWith(expected);
+      expect(annotationsFacade.persistAnnotation).toHaveBeenCalledWith(expected);
+    });
+
+    it('should NOT add current user info to the annotation data if user info is present', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const annotationsService = TestBed.inject(AnnotationsService);
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+
+      estimateTakeoffFacade.isLineItemError$ = new BehaviorSubject(false).asObservable();
+      estimateTakeoffFacade.isLineItemCreated$ = new BehaviorSubject(true).asObservable();
+      annotationsFacade.currentAnnotation$ = of(<any>{ 
+        annotations: [{ id: 'annotation-id-1' }], 
+        user: { 
+          id: 'def43',
+          name: 'potter'
+        }
+      });
+
+      const expected = <any>{
+        annotations: [{ id: 'annotation-id-1' }], 
+        user: { id: 'def43', name: 'potter' }
+      }
+
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.userId$ = of('abc42');
+      stateServiceStub.userName$ = of('weasley');
+
+      spyOn(annotationsFacade, 'persistAnnotation');
+      spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(
+        of(<AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] })
+      );
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.saveAnnotations(),
+      });
+
+      expect(effects.saveAnnotations$).toBeObservable(
+        hot('a', {
+          a: GraphicalTakeoffActions.saveAnnotationsSuccess({
+            data: true,
+          }),
+        })
+      );
+
+      expect(annotationsService.saveAnnotationGroup).toHaveBeenCalledWith(expected);
+      expect(annotationsFacade.persistAnnotation).toHaveBeenCalledWith(expected);
+    });
+
     it('should not call the annotation service when annotations is empty', () => {
       //arrange
       const annotationsFacade = TestBed.inject(AnnotationsFacade);

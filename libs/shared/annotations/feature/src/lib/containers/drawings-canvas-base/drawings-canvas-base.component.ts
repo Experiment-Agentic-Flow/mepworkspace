@@ -618,15 +618,26 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
     const partialGroup = this.annotationSerializer.groupObjects(objects);
-    const annotationGroup = {
-      id: objects[0].groupId,
-      drawingId: this.activeDrawing.id,
-      estimateId: this.selectedEstimateId,
-      measureType: null,
-      estimateLineItemId: null,
-      ...partialGroup,
-    } as AnnotationGroup;
+    const existingGroup = this.annotationGroups.find(g => g.id === objects[0].groupId);
+    let annotationGroup;
 
+    if (existingGroup) {
+      const groupClone = _.cloneDeep(existingGroup);
+      annotationGroup = {
+        ...groupClone,
+        ...partialGroup,
+      } as AnnotationGroup;
+    }
+    else {
+      annotationGroup = {
+        id: objects[0].groupId,
+        drawingId: this.activeDrawing.id,
+        estimateId: this.selectedEstimateId,
+        measureType: null,
+        estimateLineItemId: null,
+        ...partialGroup,
+      } as AnnotationGroup;
+    }
     this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
   }
 

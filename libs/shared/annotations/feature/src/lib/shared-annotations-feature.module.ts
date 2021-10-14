@@ -19,6 +19,7 @@ import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature';
 import { AutocountSidePanelComponent } from '@hcworkspace/shared/autocount/feature';
 import { AnnotationFiltersPanelComponent } from './components/annotation-filters-panel/annotation-filters-panel.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feature';
 
 @NgModule({
   imports: [
@@ -35,7 +36,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     NgbTooltipModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedLayersFeatureModule,
-    SharedUserInterfaceMepSliderPanelModule,
+    SharedAutocountFeatureModule
   ],
   declarations: [
     DrawingsCanvasBaseComponent,
