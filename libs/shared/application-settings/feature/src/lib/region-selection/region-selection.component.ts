@@ -28,11 +28,18 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
 
   industryRegions = ['UK', 'US', 'CA', 'CH'];
 
+  // regionsRecord: RegionRecord = {
+  //   UK: this.translocoService.translate('region.UK'),
+  //   US: this.translocoService.translate('region.US'),
+  //   CA: this.translocoService.translate('region.CA'),
+  //   CH: this.translocoService.translate('region.CH'),
+  // };
+
   regionsRecord: RegionRecord = {
-    UK: this.translocoService.translate('region.UK'),
-    US: this.translocoService.translate('region.US'),
-    CA: this.translocoService.translate('region.CA'),
-    CH: this.translocoService.translate('region.CH'),
+    UK: 'region.UK',
+    US: 'region.US',
+    CA: 'region.CA',
+    CH: 'region.CH',
   };
 
   regions = Object.entries(this.regionsRecord).map(([regionKey, regionValue]) => {
@@ -57,7 +64,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     private appSettingsStateService: StateService,
     private appSettingsFacade: ApplicationSettingsFacade,
     private router: Router,
-    private translocoService: TranslocoService
+    //private translocoService: TranslocoService
   ) {
     this.isEditOrReset = this.router.url === '/companysettings';
     this.isApplicationSettingsPending$ = this.appSettingsFacade.isApplicationSettingsPending$;
@@ -69,8 +76,8 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
         continue;
       }
 
-      const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
-      this.industries.push(<any>{ industry: industry, localisedIndustry: localised });
+      // const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
+      //this.industries.push(<any>{ industry: industry, localisedIndustry: localised });
     }
 
     this.appSettingsStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
