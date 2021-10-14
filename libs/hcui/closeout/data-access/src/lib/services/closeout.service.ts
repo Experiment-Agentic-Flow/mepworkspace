@@ -136,6 +136,10 @@ export class CloseoutService {
     );
   }
 
+  saveLaborUsingLineItemData(labor: LaborPayloadModel): Observable<LaborPayloadModel> {
+    return this.httpClient.post<LaborPayloadModel>(this.config.closeoutURI + '/v2/labor', labor);
+  }
+
   getBreakdownUsingLineItemData(estimateId: string, payload: BreakdownsPayload): Observable<BreakdownPayloadModel> {
     return this.httpClient.post<BreakdownPayloadModel>(
       this.config.closeoutURI + '/v2/breakdown/' + estimateId,
