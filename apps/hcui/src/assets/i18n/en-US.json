@@ -972,8 +972,7 @@
       "fitToWindow": "Fit to Window",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right",
-      "autoCount":"Auto Count",
-      "annotationFilters": "Annotation Filters"
+      "autoCount":"Auto Count"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",

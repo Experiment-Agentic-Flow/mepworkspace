@@ -972,8 +972,7 @@
       "fitToWindow": "Adapter à la fenêtre",
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite",
-      "autoCount": "[Auto Count]",
-      "annotationFilters": "Filtres d'annotation"
+      "autoCount": "[Auto Count]"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
