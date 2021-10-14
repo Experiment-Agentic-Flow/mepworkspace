@@ -1401,7 +1401,8 @@
       "Work Breakdown": "Gliederung",
       "WorkBreakdown2": "System",
       "WorkBreakdown3": "Phase",
-      "WorkBreakdown4": "Bereich"
+      "WorkBreakdown4": "Bereich",
+      "emptyCategory": "[Please add a tag to this category]"
     },
     "workBreakdownSelection": {
       "workBreakdownSection": "Gliederung",
