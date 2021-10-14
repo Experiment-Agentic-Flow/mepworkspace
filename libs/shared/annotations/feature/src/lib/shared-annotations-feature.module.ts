@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxPopupModule, DxScrollViewModule  } from 'devextreme-angular';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
@@ -17,6 +17,8 @@ import { AnnotationPropertiesComponent } from './components/annotation-propertie
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature';
 import { AutocountSidePanelComponent } from '@hcworkspace/shared/autocount/feature';
+import { AnnotationFiltersPanelComponent } from './components/annotation-filters-panel/annotation-filters-panel.component';
+import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -43,12 +45,26 @@ import { AutocountSidePanelComponent } from '@hcworkspace/shared/autocount/featu
     DrawingViewToolbarComponent,
     AnnotationPropertiesComponent,
     AutocountSidePanelComponent,
+    AnnotationFiltersPanelComponent,
   ],
   exports: [
     DrawingsCanvasBaseComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
   ],
-  providers:[]
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: scopeName,
+        loader: scopeLoader,
+      },
+      multi: true,
+    },
+  ],
 })
-export class SharedAnnotationsFeatureModule { }
+export class SharedAnnotationsFeatureModule { 
+  static overrideTranslations(translation: any) {
+    overrideTranslations(translation);
+  }
+}
