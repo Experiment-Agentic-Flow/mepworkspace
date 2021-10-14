@@ -4,57 +4,29 @@ import { select, Store } from '@ngrx/store';
 
 import { CloseoutPartialState, LaborSection } from './closeout.reducer';
 import { closeoutQuery } from './closeout.selectors';
-import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGeneralExpense, CreateGeneralExpensePayloadModel,
-  LoadLabor, CreateLaborPayloadModel, LoadSub, CreateSubPayloadModel, UpdateSubPayloadModel, UpdateQuoteSubPayloadModel,
-  CreateFinalPricingPayloadModel, UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel,
-  UpdateGeneralExpensePricingModel,
-  StartLabor,
-  UpdateSubContractorsPricingModel,
-  LoadBreakdown,
-  CreateBreakdownPayloadModel,
-  UpdateSystemsBreakdownsModel,
-  UpdateGlobalFactorsModel,
-  UpdateDrawingsBreakdownsModel,
-  EquipmentLoadError,
-  ApiErrorCloseout,
-  UpdateTotals,
-  LoadTotalLabor,
-  ResetFinalPricing,
-  UpdateWbsBreakdownsModel,
-  LoadTotalLaborUsingLineItemData,
-  LoadTotalLaborFromLineItem,
-  LoadLaborDetailFromLineItem,
-  LoadTotalPriceFromLineItem,
-  LoadFinalPricingUsingLineItemData,
-  UnloadGeneralExpense,
-  UnloadEquipment,
-  UnloadSubcontractors,
-  LoadBreakdownUsingLineItemData,
-  CreateBreakdownPayloadModelUsingLineItemData,
-  UpdateGlobalFactorsModelUsingLineItemData,
-  UpdateSystemsBreakdownsModelUsingLineItemData,
-  UpdateDrawingsBreakdownsModelUsingLineItemData,
-  UpdateWbsBreakdownsModelUsingLineItemData,
-  CreateEquipmentPayloadModelUsingLineItemData,
-  CreateGeneralExpensePayloadModelUsingLineItemData,
-  UpdateSubPayloadModelUsingLineItemData,
-  UpdateQuoteSubPayloadModelUsingLineItemData,
-  CreateLaborPayloadModelUsingLineItemData,
-  UpdateMaterialPricingModelUsingLineItemData,
-  UpdateLaborPricingModelUsingLineItemData,
-  UpdateRentalEquipmentPricingModelUsingLineItemData,
-  UpdateGeneralExpensePricingModelUsingLineItemData,
-  UpdateSubContractorsPricingModelUsingLineItemData,
-  UpdateTotalsUsingLineItemData
-  } from './closeout.actions';
+import * as CloseoutActions from './closeout.actions';
 import { BehaviorSubject } from 'rxjs';
-import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel,
-  SubContractorGroup, SubContractor, FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel,
-  RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, Breakdown,
-  BreakdownPayloadModel, GlobalFactors, BreakdownsPayload } from  '../models';
+import {
+  LaborPayloadModel,
+  EquipmentPayloadModel,
+  GeneralExpensePayloadModel,
+  ContractPayloadModel,
+  SubContractorGroup,
+  SubContractor,
+  FinalPricingPayloadModel,
+  MaterialPricingModel,
+  LaborPricingModel,
+  RentalEquipmentPricingModel,
+  GeneralExpensePricingModel,
+  SubContractorsPricingModel,
+  Breakdown,
+  BreakdownPayloadModel,
+  GlobalFactors,
+  BreakdownsPayload,
+} from '../models';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class CloseoutFacade {
   loadedLabor$ = this.store.pipe(select(closeoutQuery.getLoadedLabor));
@@ -77,7 +49,7 @@ export class CloseoutFacade {
   loadedFinalPricing$ = this.store.pipe(select(closeoutQuery.getLoadedFinalPricing));
   finalPricing$ = this.store.pipe(select(closeoutQuery.getFinalPricing));
 
-  materialPricing$ =  this.store.pipe(select(closeoutQuery.getMaterialPricing));
+  materialPricing$ = this.store.pipe(select(closeoutQuery.getMaterialPricing));
   laborPricing$ = this.store.pipe(select(closeoutQuery.getLaborPricing));
   rentalEquipmentPricing$ = this.store.pipe(select(closeoutQuery.getRentalEquipmentPricing));
   generalExpensePricing$ = this.store.pipe(select(closeoutQuery.getGeneralExpensePricing));
@@ -99,268 +71,264 @@ export class CloseoutFacade {
 
   constructor(private store: Store<CloseoutPartialState>) {}
 
-  private showLaborLanding:  BehaviorSubject<boolean> = new BehaviorSubject(false);
+  private showLaborLanding: BehaviorSubject<boolean> = new BehaviorSubject(false);
   onShowLaborLanding = this.showLaborLanding.asObservable();
 
-  private showDirectLaborTotals:  BehaviorSubject<boolean> = new BehaviorSubject(false);
+  private showDirectLaborTotals: BehaviorSubject<boolean> = new BehaviorSubject(false);
   onShowDirectLaborTotals = this.showDirectLaborTotals.asObservable();
 
-  private showDefineBreakdownDDL:  BehaviorSubject<boolean> = new BehaviorSubject(false);
+  private showDefineBreakdownDDL: BehaviorSubject<boolean> = new BehaviorSubject(false);
   onshowDefineBreakdownDDL = this.showDefineBreakdownDDL.asObservable();
 
   // Used to "route" from grandchild component (eg, mep-finallabordetail), can click link with payload for showPanel() in grandparent closeout component
   private closeoutNavModel: BehaviorSubject<any> = new BehaviorSubject({ startTab: 'labor', subSection: null });
   closeoutNavModel$ = this.closeoutNavModel.asObservable();
 
-  LaborLandingShow(isLaborLanding: boolean){
+  LaborLandingShow(isLaborLanding: boolean) {
     this.showLaborLanding.next(isLaborLanding);
   }
 
-  DirectLaborTotalsShow(showTotals: boolean){
+  DirectLaborTotalsShow(showTotals: boolean) {
     this.showDirectLaborTotals.next(showTotals);
   }
 
-  BreakdownDefineDDLShow(showDDL: boolean){
-   this.showDefineBreakdownDDL.next(showDDL);
+  BreakdownDefineDDLShow(showDDL: boolean) {
+    this.showDefineBreakdownDDL.next(showDDL);
   }
 
   sectionStarted(section: LaborSection) {
-    this.store.dispatch(new StartLabor(section));
+    this.store.dispatch(new CloseoutActions.StartLabor(section));
   }
 
   //BEGIN LABOR
   loadLabor() {
-    this.store.dispatch(new LoadLabor());
+    this.store.dispatch(new CloseoutActions.LoadLabor());
   }
 
   loadTotalLabor() {
-    this.store.dispatch(new LoadTotalLabor());
+    this.store.dispatch(new CloseoutActions.LoadTotalLabor());
   }
 
   loadTotalLaborUsingLineItemData(eliPayload: BreakdownsPayload) {
-    this.store.dispatch( new LoadTotalLaborUsingLineItemData(eliPayload));
+    this.store.dispatch(new CloseoutActions.LoadTotalLaborUsingLineItemData(eliPayload));
   }
 
   saveLabor(laborPayloadModel: LaborPayloadModel) {
-    this.store.dispatch(new CreateLaborPayloadModel(laborPayloadModel));
+    this.store.dispatch(new CloseoutActions.CreateLaborPayloadModel(laborPayloadModel));
   }
   //END LABOR
 
   //BEGIN EQUIPMENT
   loadEquipment() {
-    this.store.dispatch(new LoadEquipment());
+    this.store.dispatch(new CloseoutActions.LoadEquipment());
   }
 
-  equipmentLoadErrorDispatch(error: string){
-    this.store.dispatch(new EquipmentLoadError(error));
+  equipmentLoadErrorDispatch(error: string) {
+    this.store.dispatch(new CloseoutActions.EquipmentLoadError(error));
   }
 
   saveEquipment(equipmentPayloadModel: EquipmentPayloadModel) {
-    this.store.dispatch(new CreateEquipmentPayloadModel(equipmentPayloadModel));
+    this.store.dispatch(new CloseoutActions.CreateEquipmentPayloadModel(equipmentPayloadModel));
   }
 
   unloadEquipment() {
-    this.store.dispatch(new UnloadEquipment());
+    this.store.dispatch(new CloseoutActions.UnloadEquipment());
   }
   //END EQUIPMENT
 
   //BEGIN GENERAL EXPENSE
   loadGeneralExpense() {
-    this.store.dispatch(new LoadGeneralExpense());
+    this.store.dispatch(new CloseoutActions.LoadGeneralExpense());
   }
 
   saveGeneralExpense(generalExpensePayloadModel: GeneralExpensePayloadModel) {
-    this.store.dispatch(new CreateGeneralExpensePayloadModel(generalExpensePayloadModel));
+    this.store.dispatch(new CloseoutActions.CreateGeneralExpensePayloadModel(generalExpensePayloadModel));
   }
 
   unloadGeneralExpense() {
-    this.store.dispatch(new UnloadGeneralExpense())
+    this.store.dispatch(new CloseoutActions.UnloadGeneralExpense());
   }
 
   //END GENERAL EXPENSE
 
-
-
   //BEGIN SUBCONTRACTORS
   loadSubcontractors() {
-    this.store.dispatch(new LoadSub());
+    this.store.dispatch(new CloseoutActions.LoadSub());
   }
 
   unloadSubcontractors() {
-    this.store.dispatch(new UnloadSubcontractors());
+    this.store.dispatch(new CloseoutActions.UnloadSubcontractors());
   }
 
   saveSub(subPayloadModel: ContractPayloadModel) {
-    this.store.dispatch(new CreateSubPayloadModel(subPayloadModel));
+    this.store.dispatch(new CloseoutActions.CreateSubPayloadModel(subPayloadModel));
   }
 
   updateSub(data: SubContractorGroup) {
-    this.store.dispatch(new UpdateSubPayloadModel(data));
+    this.store.dispatch(new CloseoutActions.UpdateSubPayloadModel(data));
   }
 
   updateQuote(subContractor: SubContractor) {
-    this.store.dispatch(new UpdateQuoteSubPayloadModel(subContractor));
+    this.store.dispatch(new CloseoutActions.UpdateQuoteSubPayloadModel(subContractor));
   }
   //END SUBCONTRACTORS
 
-
   //BEGIN FINAL PRICING
   loadFinalPricing() {
-    this.store.dispatch(new LoadFinalPricing());
+    this.store.dispatch(new CloseoutActions.LoadFinalPricing());
   }
 
   loadFinalPricingUsingLineItemData(selectedEstimateId: string, eliPayload: BreakdownsPayload) {
-    this.store.dispatch( new LoadFinalPricingUsingLineItemData({selectedEstimateId, lineItemPayload: eliPayload}));
+    this.store.dispatch(new CloseoutActions.LoadFinalPricingUsingLineItemData({ selectedEstimateId, lineItemPayload: eliPayload }));
   }
 
   resetFinalPricing() {
-    this.store.dispatch(new ResetFinalPricing());
+    this.store.dispatch(new CloseoutActions.ResetFinalPricing());
   }
 
   updateTotals(data: FinalPricingPayloadModel) {
-    this.store.dispatch(new UpdateTotals(data));
+    this.store.dispatch(new CloseoutActions.UpdateTotals(data));
   }
 
   saveFinalPricing(finalPricingPayloadModel: FinalPricingPayloadModel) {
-    this.store.dispatch(new CreateFinalPricingPayloadModel(finalPricingPayloadModel));
+    this.store.dispatch(new CloseoutActions.CreateFinalPricingPayloadModel(finalPricingPayloadModel));
   }
 
   updateMaterial(data: MaterialPricingModel) {
-    this.store.dispatch(new UpdateMaterialPricingModel(data));
+    this.store.dispatch(new CloseoutActions.UpdateMaterialPricingModel(data));
   }
 
   updateLabor(data: LaborPricingModel) {
-    this.store.dispatch(new UpdateLaborPricingModel(data));
+    this.store.dispatch(new CloseoutActions.UpdateLaborPricingModel(data));
   }
 
-  updateRentalEquipment(data: RentalEquipmentPricingModel){
-    this.store.dispatch(new UpdateRentalEquipmentPricingModel(data));
+  updateRentalEquipment(data: RentalEquipmentPricingModel) {
+    this.store.dispatch(new CloseoutActions.UpdateRentalEquipmentPricingModel(data));
   }
 
-  updateGeneralExpense(data: GeneralExpensePricingModel){
-    this.store.dispatch(new UpdateGeneralExpensePricingModel(data));
+  updateGeneralExpense(data: GeneralExpensePricingModel) {
+    this.store.dispatch(new CloseoutActions.UpdateGeneralExpensePricingModel(data));
   }
 
-  updateSubContractors(data: SubContractorsPricingModel){
-    this.store.dispatch(new UpdateSubContractorsPricingModel(data));
+  updateSubContractors(data: SubContractorsPricingModel) {
+    this.store.dispatch(new CloseoutActions.UpdateSubContractorsPricingModel(data));
   }
   //END FINAL PRICING
 
   //BEGIN BREAKDOWN
   loadBreakdown() {
-    this.store.dispatch(new LoadBreakdown());
+    this.store.dispatch(new CloseoutActions.LoadBreakdown());
   }
 
   saveBreakdown(breakdownPayloadModel: BreakdownPayloadModel) {
-    this.store.dispatch(new CreateBreakdownPayloadModel(breakdownPayloadModel));
+    this.store.dispatch(new CloseoutActions.CreateBreakdownPayloadModel(breakdownPayloadModel));
   }
 
   updateGlobalFactors(data: GlobalFactors[]) {
-    this.store.dispatch(new UpdateGlobalFactorsModel(data));
+    this.store.dispatch(new CloseoutActions.UpdateGlobalFactorsModel(data));
   }
 
   updateSystemBreakdowns(data: Breakdown[]) {
-    this.store.dispatch(new UpdateSystemsBreakdownsModel(data));
+    this.store.dispatch(new CloseoutActions.UpdateSystemsBreakdownsModel(data));
   }
 
   updateDrawingBreakdowns(data: Breakdown[]) {
-    this.store.dispatch(new UpdateDrawingsBreakdownsModel(data));
+    this.store.dispatch(new CloseoutActions.UpdateDrawingsBreakdownsModel(data));
   }
 
   updateWbsBreakdowns(data: Breakdown[]) {
-    this.store.dispatch(new UpdateWbsBreakdownsModel(data));
+    this.store.dispatch(new CloseoutActions.UpdateWbsBreakdownsModel(data));
   }
   //END BREAKDOWN
 
   //BEGIN CLOSEOUT USING LINE ITEM
   loadTotalLaborFromLineItem(selectedEstimateId: string) {
-    this.store.dispatch(new LoadTotalLaborFromLineItem(selectedEstimateId));
+    this.store.dispatch(new CloseoutActions.LoadTotalLaborFromLineItem(selectedEstimateId));
   }
 
   loadLaborDetailFromLineItem(selectedEstimateId: string) {
-    this.store.dispatch(new LoadLaborDetailFromLineItem(selectedEstimateId));
+    this.store.dispatch(new CloseoutActions.LoadLaborDetailFromLineItem(selectedEstimateId));
   }
 
   loadTotalPriceFromLineItem(selectedEstimateId: string) {
-    this.store.dispatch(new LoadTotalPriceFromLineItem(selectedEstimateId));
+    this.store.dispatch(new CloseoutActions.LoadTotalPriceFromLineItem(selectedEstimateId));
   }
 
-  loadBreakdownUsingLineItemData(breakdownsPayload: BreakdownsPayload) {
-    this.store.dispatch(new LoadBreakdownUsingLineItemData(breakdownsPayload));
+  loadBreakdownUsingLineItemData(breakdownsPayload: BreakdownsPayload, estimateId: string) {
+    this.store.dispatch(CloseoutActions.loadBreakdownUsingLineItem({data: breakdownsPayload, estimateId}));
   }
 
   saveBreakdownUsingLineItemData(breakdownPayloadModel: BreakdownPayloadModel) {
-    this.store.dispatch(new CreateBreakdownPayloadModelUsingLineItemData(breakdownPayloadModel));
+    this.store.dispatch(CloseoutActions.createBreakdownPayloadModelUsingLineItem({data: breakdownPayloadModel}));
   }
 
   updateGlobalFactorsUsingLineItemData(data: GlobalFactors[]) {
-    this.store.dispatch(new UpdateGlobalFactorsModelUsingLineItemData(data));
+    this.store.dispatch(CloseoutActions.updateGlobalFactorsModelUsingLineItem({data}));
   }
 
   updateSystemBreakdownsUsingLineItemData(data: Breakdown[]) {
-    this.store.dispatch(new UpdateSystemsBreakdownsModelUsingLineItemData(data));
+    this.store.dispatch(CloseoutActions.updateSystemsBreakdownsModelUsingLineItem({data}));
   }
 
   updateDrawingBreakdownsUsingLineItemData(data: Breakdown[]) {
-    this.store.dispatch(new UpdateDrawingsBreakdownsModelUsingLineItemData(data));
+    this.store.dispatch(CloseoutActions.updateDrawingsBreakdownsModelUsingLineItem({data}));
   }
 
   updateWbsBreakdownsUsingLineItemData(data: Breakdown[]) {
-    this.store.dispatch(new UpdateWbsBreakdownsModelUsingLineItemData(data));
+    this.store.dispatch(CloseoutActions.updateWbsBreakdownsModelUsingLineItem({data}));
   }
 
-  saveEquipmentUsingLineItemData(equipmentPayloadModel: EquipmentPayloadModel) {
-    this.store.dispatch(new CreateEquipmentPayloadModelUsingLineItemData(equipmentPayloadModel));
+  saveEquipmentUsingLineItemData(equipmentPayloadModel: EquipmentPayloadModel, estimateId: string) {
+    this.store.dispatch(CloseoutActions.createEquipmentPayloadModelUsingLineItem({data: equipmentPayloadModel, estimateId}));
   }
 
-  saveGeneralExpenseUsingLineItemData(generalExpensePayloadModel: GeneralExpensePayloadModel) {
-    this.store.dispatch(new CreateGeneralExpensePayloadModelUsingLineItemData(generalExpensePayloadModel));
+  saveGeneralExpenseUsingLineItemData(generalExpensePayloadModel: GeneralExpensePayloadModel, estimateId: string) {
+    this.store.dispatch(CloseoutActions.createGeneralExpensePayloadModelUsingLineItem({data: generalExpensePayloadModel, estimateId}));
   }
 
   updateSubUsingLineItemData(data: SubContractorGroup) {
-    this.store.dispatch(new UpdateSubPayloadModelUsingLineItemData(data));
+    this.store.dispatch(CloseoutActions.updateSubPayloadModelUsingLineItem({data}));
   }
 
   updateQuoteUsingLineItemData(subContractor: SubContractor) {
-    this.store.dispatch(new UpdateQuoteSubPayloadModelUsingLineItemData(subContractor));
+    this.store.dispatch(CloseoutActions.updateQuoteSubPayloadModelUsingLineItem({data: subContractor}));
   }
 
-  saveLaborUsingLineItemData(laborPayloadModel: LaborPayloadModel) {
-    this.store.dispatch(new CreateLaborPayloadModelUsingLineItemData(laborPayloadModel));
+  saveLaborUsingLineItemData(laborPayloadModel: LaborPayloadModel, estimateId: string) {
+    this.store.dispatch(CloseoutActions.createLaborPayloadModelUsingLineItem({data:laborPayloadModel, estimateId}));
   }
 
   updateMaterialUsingLineItemData(data: MaterialPricingModel) {
-    this.store.dispatch(new UpdateMaterialPricingModelUsingLineItemData(data));
+    this.store.dispatch(CloseoutActions.updateMaterialPricingModelUsingLineItem({data}));
   }
 
   updateLaborUsingLineItemData(data: LaborPricingModel) {
-    this.store.dispatch(new UpdateLaborPricingModelUsingLineItemData(data));
+    this.store.dispatch(CloseoutActions.updateLaborPricingModelUsingLineItem({data}));
   }
 
-  updateRentalEquipmentUsingLineItemData(data: RentalEquipmentPricingModel){
-    this.store.dispatch(new UpdateRentalEquipmentPricingModelUsingLineItemData(data));
+  updateRentalEquipmentUsingLineItemData(data: RentalEquipmentPricingModel) {
+    this.store.dispatch(CloseoutActions.updateRentalEquipmentPricingModelUsingLineItem({data}));
   }
 
-  updateGeneralExpenseUsingLineItemData(data: GeneralExpensePricingModel){
-    this.store.dispatch(new UpdateGeneralExpensePricingModelUsingLineItemData(data));
+  updateGeneralExpenseUsingLineItemData(data: GeneralExpensePricingModel) {
+    this.store.dispatch(CloseoutActions.updateGeneralExpensePricingModelUsingLineItem({data}));
   }
 
-  updateSubContractorsUsingLineItemData(data: SubContractorsPricingModel){
-    this.store.dispatch(new UpdateSubContractorsPricingModelUsingLineItemData(data));
+  updateSubContractorsUsingLineItemData(data: SubContractorsPricingModel) {
+    this.store.dispatch(CloseoutActions.updateSubContractorsPricingModelUsingLineItem({data}));
   }
 
   updateTotalsUsingLineItemData(data: FinalPricingPayloadModel) {
-    this.store.dispatch(new UpdateTotalsUsingLineItemData(data));
+    this.store.dispatch(CloseoutActions.updateTotalsUsingLineItem({data}));
   }
   //END CLOSEOUT USING LINE ITEM
 
   //used by all closeout effects when api call fails
-  raiseApiError(errorMessage: any){
-    this.store.dispatch(new ApiErrorCloseout(errorMessage));
+  raiseApiError(errorMessage: any) {
+    this.store.dispatch(new CloseoutActions.ApiErrorCloseout(errorMessage));
   }
 
   setCloseoutNavModel(closeoutNavModel: {}) {
     this.closeoutNavModel.next(closeoutNavModel);
   }
-
 }
