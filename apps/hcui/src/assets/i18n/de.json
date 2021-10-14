@@ -1394,6 +1394,8 @@
   "workBreakdownStructure": {
     "addTag": "Kennzeichen hinzufügen",
     "deleteTag": "Kennzeichen löschen",
+    "deleteTagDisabled": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
+    "deleteTagEnabled": "Artikel löschen",
     "tagName": "Kennzeichnen-Name",
     "treeNames": {
       "Work Breakdown": "Gliederung",

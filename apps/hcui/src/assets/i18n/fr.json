@@ -1393,6 +1393,8 @@
   "workBreakdownStructure": {
     "addTag": "Ajouter une étiquette",
     "deleteTag": "Supprimer une étiquette",
+    "deleteTagDisabled": "Pour supprimer un article, sélectionnez d'abord une ligne",
+    "deleteTagEnabled": "Supprimer l'article",
     "tagName": "Nom de l'étiquette",
     "treeNames": {
       "Work Breakdown": "Subdivision",

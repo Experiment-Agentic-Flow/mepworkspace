@@ -1087,4 +1087,10 @@ describe('WbsExtendedSelectionComponent', () => {
       expect(component.form.controls['workBreakdowns'].value).toEqual(expectedControls);
     });
   });
+
+  it('ngOnDestroy should set isAlive to false ', () => {
+    component.ngOnDestroy();
+
+    expect(component.isAlive).toEqual(false);
+  });
 });
