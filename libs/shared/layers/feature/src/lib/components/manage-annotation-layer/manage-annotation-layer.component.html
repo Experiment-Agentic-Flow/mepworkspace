@@ -18,6 +18,12 @@
     </h2>
   </ng-template>
 
+  <ng-template #panelContent>
+    <div class="manage-layer-grid-container mep-grid mep-grid-compact">
+      <mep-grid id="manageLayerGrid" [gridOptions]="gridOptions"> </mep-grid>
+    </div>
+  </ng-template>
+
   <ng-template #panelFooter *transloco="let t">
     <button id="btnCancelManageLayer" type="button" class="btn btn-secondary --small" (click)="onCancel()">
       {{ t('cancel') }}
