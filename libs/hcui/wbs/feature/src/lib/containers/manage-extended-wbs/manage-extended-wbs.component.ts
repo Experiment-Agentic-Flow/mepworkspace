@@ -1,17 +1,18 @@
 import { Component, Input, OnChanges, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { map, take, takeUntil, takeWhile } from 'rxjs/operators';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { cloneDeep } from 'lodash';
 import { Guid } from 'guid-typescript';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { createCustomRule, createGridOptions, createRequiredRule, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createGridOptions, MEPGridComponent, MEPGridOptions, createRequiredRule, createCustomRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { ManageExtendedWbsGridColumnDefinition } from '../../components/configuration/manage-extended-wbs-grid-column-definition';
 import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { BehaviorSubject } from 'rxjs';
 import { CustomRule, RequiredRule } from 'devextreme/ui/validation_engine';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-manage-extended-wbs',
@@ -19,14 +20,15 @@ import { CustomRule, RequiredRule } from 'devextreme/ui/validation_engine';
   styleUrls: ['./manage-extended-wbs.component.scss'],
   providers: [ManageExtendedWbsGridColumnDefinition],
 })
-export class ManageExtendedWbsComponent implements OnInit, OnChanges, OnDestroy {
+export class ManageExtendedWbsComponent implements OnInit, OnDestroy {
   @Input() isSliderOpened: boolean;
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
+  private readonly unsubscribe = new Subject<void>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
-  activeWbsNodes: WbsNode[];
+  activeWbsNodes: WbsNode[] = [];
   dataSource: DataSource;
   newItem: any;
   customerForestId: string;
@@ -72,10 +74,11 @@ export class ManageExtendedWbsComponent implements OnInit, OnChanges, OnDestroy 
     this.gridOptions.paging.enabled = true;
     this.gridOptions.grouping.autoExpandAll = true;
     this.gridOptions.onEditorPreparing = this.onEditorPreparing;
+    this.gridOptions.onEditingStart = (e) => this.onEditingStart(e);
     this.gridOptions.onRowValidating = (e) => this.onRowValidating(e);
+    this.gridOptions.onRowRemoved = () => this.onRowRemoved();
     this.gridOptions.onSaving = (e) => this.onSavingWbs(e);
     this.gridOptions.onRowClick = this.onRowClick;
-    this.gridOptions.onRowRemoved = () => this.onRowRemoved();
     this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
@@ -109,11 +112,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnChanges, OnDestroy 
 
     tagNameColumn.validationRules = this.validationRules;
 
-    this.wbsFacade.customerForestId$.pipe(take(1)).subscribe((customerForestId) => {
-      this.customerForestId = customerForestId;
-    });
-
-    this.wbsFacade.customerWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((customerWbsNodes) => {
+    this.wbsFacade.customerWbsNodes$.pipe(takeUntil(this.unsubscribe)).subscribe((customerWbsNodes) => {
       this.activeWbsNodes = cloneDeep(customerWbsNodes);
     });
 
@@ -124,10 +123,18 @@ export class ManageExtendedWbsComponent implements OnInit, OnChanges, OnDestroy 
     e.editorOptions.placeholder = this.translocoService.translate('workBreakdownStructure.addTag');
   };
 
+  onEditingStart = (e) => {
+    if (!e.data?.isNewNode) {
+      e.cancel = true;
+      this.mepGrid.dxGrid.instance.selectRows([e.data.id], false);
+      this.onRowClick(e);
+    }
+  };
+
   onRowValidating(e) {
     if (e.isValid) {
       this.newWbsTag = <any>{
-        id: null,
+        id: e.oldData.id,
         forestId: e.oldData.forestId,
         nodeName: e.newData.nodeName,
         treeId: e.oldData.treeId,
@@ -140,8 +147,8 @@ export class ManageExtendedWbsComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   onSavingWbs = (e) => {
-    if (e.changes.length !== 0) {
-      this.activeWbsNodes.push(this.newWbsTag);
+    if (e.changes.length !== 0 && this.isNewRowValid) {
+      //this.createNode(this.newWbsTag);
     }
   };
 
@@ -191,7 +198,10 @@ export class ManageExtendedWbsComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   private createNode(node: WbsNode) {
-    //this.wbsFacade.bulkUpdateNodes([node], this.customerForestId, node.treeId);
+    this.wbsFacade.createNode(node);
+    this.dataSource.store().insert(node).then((data) => {
+      this.dataSource.reload();
+    });
   }
 
   onCancel() {
@@ -201,12 +211,9 @@ export class ManageExtendedWbsComponent implements OnInit, OnChanges, OnDestroy 
     this.wbsFacade.toggleManageWbsSlider(false);
   }
 
-  ngOnChanges() {
-    this.updateDataSource();
-  }
-
   ngOnDestroy() {
     this.isAlive = false;
+    this.unsubscribe.next();
     this.wbsFacade.toggleManageWbsSlider(false);
   }
 
