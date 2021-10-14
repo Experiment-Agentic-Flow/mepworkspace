@@ -310,17 +310,11 @@ export class ToolsProvider {
   get autoCount() {
     return {
       id: 'canvasToolAutoCount',
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.drawAnnotation,
+      type: TOOL_TYPE.simple,
+      command: COMMAND.toggleAutoCountResults,
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.autoCount'),
-      tool: {
-        //name: CANVAS_OBJECT_GROUP_TYPE.autoCount, //TODO:should be added
-        isAddition: false,
-        groupId: '',
-        hoverCursor: 'default',
-      },
       svgIcon: this.assetPath('autoCount.svg'),
       enabled: true,
       active: false,      

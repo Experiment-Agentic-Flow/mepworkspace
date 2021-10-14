@@ -376,6 +376,11 @@
       "nameRequired": "Name is required",
       "scaleLabel": "Scale",
       "doNotAskAgainThisSession": "Don't ask me again this session"
+    },
+    "autoCountPanel": {
+      "autoCount": "Auto Count",
+      "newSearch":"New Search",
+      "repeatSearch":"Repeat Search"
     }
   },
   "estimateTakeoff": {

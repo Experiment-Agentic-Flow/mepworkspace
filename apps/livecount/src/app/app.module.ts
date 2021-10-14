@@ -71,6 +71,8 @@ import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/u
 import { SharedUserSettingsStateService } from './module-services/shared-user-settings-state.service';
 import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/user-settings/feature';
 import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
+import { SharedLayerStateService } from './module-services/shared-layer-state.service';
+import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/layers/feature';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
@@ -153,6 +155,7 @@ import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-ac
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
+    { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     NotificationsFacade,
