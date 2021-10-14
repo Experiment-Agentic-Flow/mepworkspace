@@ -68,24 +68,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   scaleMultiplier = null;
   isFilterPanelOpen = false;
 
-  userSettings$: Observable<any> = of(
-    /* this.stateService.myUserSettings$; */
-    {
-      userId: this.userId,
-      activeIndustry: 0,
-      activeJobid: '',
-      activeDrawingid: '',
-      activeLayerId: '',
-      activeStyleId: '',
-      drawingPosition: '',
-      shadowsEnabled: false,
-      adderValue: 0,
-      showOnDrawing: true,
-      keybindings: this.getDefaultKeybindings(),
-      snapAngles: this.getSnapAngles(45),
-    }
-  );
-
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
@@ -370,7 +352,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(command);
   }
 
-  onFilterSelected(event){
+  onFilterSelected(event) {
     this.isFilterPanelOpen = event;
   }
 
@@ -573,7 +555,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  private deleteAnnotationGroup(annotationObject: { takeoffId: string; groupId: string; }) {
+  private deleteAnnotationGroup(annotationObject: { takeoffId: string; groupId: string }) {
     if (annotationObject.takeoffId) {
       this.takeoffIdToDelete = annotationObject.takeoffId;
       this.isDeleteTakeoffDialogVisible = true;
@@ -582,7 +564,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  onAnnotationPropertiesCancelled(){
+  onAnnotationPropertiesCancelled() {
     this.isAnnotationPropertiesOpen.next(false);
   }
 
@@ -699,17 +681,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       adderValue: 0,
       showOnDrawing: true,
       keybindings: this.getDefaultKeybindings(),
-      snapAngles: this.getSnapAngles(45),
     };
-  }
-
-  getSnapAngles(interval) {
-    const snapAngles = [];
-    for (let i = 0; i <= 360; i += interval) {
-      snapAngles.push(i);
-    }
-
-    return snapAngles;
   }
 
   hideDeleteTakeoffDialog() {
