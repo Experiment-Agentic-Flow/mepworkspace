@@ -66,7 +66,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   }
 
   onSystemBreakdownsChanged(e) {
-    this.isV2Estimate ? this.closeoutFacade.updateSystemBreakdownsUsingLineItemData(e) : this.closeoutFacade.updateSystemBreakdowns(e);
+    this.closeoutFacade.updateSystemBreakdowns(e);
   }
 
   onDrawingBreakdownsChanged(e) {
@@ -74,7 +74,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   }
 
   onWbsBreakdownsChanged(e) {
-    this.isV2Estimate ? this.closeoutFacade.updateWbsBreakdownsUsingLineItemData(e) : this.closeoutFacade.updateWbsBreakdowns(e);
+    this.closeoutFacade.updateWbsBreakdownsUsingLineItemData(e);
   }
 
   onShowBreakdownType(e) {

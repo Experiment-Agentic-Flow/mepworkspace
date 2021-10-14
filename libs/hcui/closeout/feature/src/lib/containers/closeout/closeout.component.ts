@@ -58,7 +58,6 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   index: number;
   isBusy$: Observable<boolean>;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
-  isV2Estimate: boolean;
 
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
@@ -153,29 +152,21 @@ export class CloseoutComponent implements OnInit, OnDestroy {
 
     this.isBusy$ = this.closeoutFacade.isBusy$;
     this.isNewApplicationNavigationEnabled$ = this.closeoutStateService.featureNewApplicationNavigation$;
-
-    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
-      if (selectedEstimate?.version === 2) {
-        this.isV2Estimate = true;
-      } else {
-        this.isV2Estimate = false;
-      }
-    });
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {
     this.handleEquipmentChange(e);
-    this.isV2Estimate ? this.closeoutFacade.saveEquipmentUsingLineItemData(e) : this.closeoutFacade.saveEquipment(e);
+    this.closeoutFacade.saveEquipment(e);
   }
 
   onSaveGeneralExpense(e: GeneralExpensePayloadModel) {
     this.handleExpenseChange(e);
-    this.isV2Estimate ? this.closeoutFacade.saveGeneralExpenseUsingLineItemData(e) : this.closeoutFacade.saveGeneralExpense(e);
+    this.closeoutFacade.saveGeneralExpense(e);
   }
 
   onSaveLabor(e: LaborPayloadModel) {
     this.aptrinsicHandleLaborChange(e);
-    this.isV2Estimate ? this.closeoutFacade.saveLaborUsingLineItemData(e) : this.closeoutFacade.saveLabor(e);
+    this.closeoutFacade.saveLabor(e);
   }
 
   onUpdateFooterNav(callingComponent: string) {
@@ -340,7 +331,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
 
   onDataChange(e) {
     this.aptriniscHandleDataChange(e);
-    this.isV2Estimate ? this.closeoutFacade.updateTotalsUsingLineItemData(this.finalPricingPayloadModel) : this.closeoutFacade.updateTotals(this.finalPricingPayloadModel);
+    this.closeoutFacade.updateTotals(this.finalPricingPayloadModel);
   }
 
   onFocusInAction(e: any) {

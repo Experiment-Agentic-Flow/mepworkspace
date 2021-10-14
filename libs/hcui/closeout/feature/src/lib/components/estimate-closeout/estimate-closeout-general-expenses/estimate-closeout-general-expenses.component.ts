@@ -1,4 +1,3 @@
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { filter } from 'rxjs/operators';
 import { combineLatest } from 'rxjs';
 import { getCurrencySymbol } from '@angular/common';
@@ -23,7 +22,6 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
   alive = true;
   expenseState: GeneralExpensePayloadModel;
   updatedGeneralExpensePayload: GeneralExpensePayloadModel;
-  isV2Estimate: boolean;
 
   //aptrinsic required fields
   index: number;
@@ -33,8 +31,7 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
   constructor(
     private stateService: CloseoutStateService,
     private closeoutFacade: CloseoutFacade,
-    private aptrinsic: AptrinsicService,
-    private estimatesFacade: EstimatesFacade
+    private aptrinsic: AptrinsicService
   ) {}
 
   ngOnInit() {
@@ -56,19 +53,11 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
         this.updatedGeneralExpensePayload = _.cloneDeep(generalExpenses);
         this.expenseState = generalExpenses;
       });
-
-      this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
-        if (selectedEstimate?.version === 2) {
-          this.isV2Estimate = true;
-        } else {
-          this.isV2Estimate = false;
-        }
-      });
   }
 
   onSaveGeneralExpense(e: GeneralExpensePayloadModel) {
     this.handleExpenseChange(e);
-    this.isV2Estimate ? this.closeoutFacade.saveGeneralExpenseUsingLineItemData(e) : this.closeoutFacade.saveGeneralExpense(e);
+    this.closeoutFacade.saveGeneralExpenseUsingLineItemData(e);
   }
 
   handleExpenseChange(expense: GeneralExpensePayloadModel) {
