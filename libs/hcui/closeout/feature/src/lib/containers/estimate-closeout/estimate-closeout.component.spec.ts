@@ -28,6 +28,8 @@ describe('EstimateCloseoutComponent', () => {
     loadTotalPriceFromLineItem() {},
     resetFinalPricing() {},
     updateTotals() {},
+    loadBreakdownUsingLineItemData() {},
+    updateTotalsUsingLineItemData() {},
     get lineItemTotalLabor$() {
       return of();
     },
@@ -94,7 +96,7 @@ describe('EstimateCloseoutComponent', () => {
     RowNum: 'Row #',
     NewName: 'New Name',
   };
-  
+
   @Component({ template: '' })
   class StubComponent {}
 
@@ -215,6 +217,7 @@ describe('EstimateCloseoutComponent', () => {
     );
     const loadLaborSpy = spyOn(closeoutFacade, 'loadTotalLaborUsingLineItemData').and.callFake(() => {});
     const finalPricingSpy = spyOn(closeoutFacade, 'loadFinalPricingUsingLineItemData').and.callFake(() => {});
+    const loadBreakdownSpy = spyOn(closeoutFacade, 'loadBreakdownUsingLineItemData').and.callFake(() => {});
 
     const component = fixture.componentInstance;
     component.selectedEstimateId = 'test';
@@ -222,6 +225,7 @@ describe('EstimateCloseoutComponent', () => {
 
     expect(loadLaborSpy).toHaveBeenCalledWith(createdModel);
     expect(finalPricingSpy).toHaveBeenCalledWith('test', createdModel);
+    expect(loadBreakdownSpy).toHaveBeenCalledWith(createdModel);
   });
 
   it('exportEstimate method from CloseoutStateService service should be called on exportButton button click', () => {
@@ -241,7 +245,7 @@ describe('EstimateCloseoutComponent', () => {
     const model = { id: '1', footerTax: 0, footerProjectTotal: undefined } as FinalPricingPayloadModel;
 
     const closeoutFacade = TestBed.inject(CloseoutFacade);
-    const totalsSpy = spyOn(closeoutFacade, 'updateTotals').and.callFake(() => {});
+    const totalsSpy = spyOn(closeoutFacade, 'updateTotalsUsingLineItemData').and.callFake(() => {});
 
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
     const component = fixture.componentInstance;

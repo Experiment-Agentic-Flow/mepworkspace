@@ -37,6 +37,7 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
 
   const closeoutFacadeStub: CloseoutFacade = <any>{
     saveGeneralExpense() {},
+    saveGeneralExpenseUsingLineItemData() {},
     loadGeneralExpense() {},
     unloadGeneralExpense() {},
     get generalExpense$() {
@@ -159,7 +160,7 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
     fixture.detectChanges();
 
     const closeoutFacade = TestBed.inject(CloseoutFacade);
-    const saveSpy = spyOn(closeoutFacade, 'saveGeneralExpense').and.callFake(() => {});
+    const saveSpy = spyOn(closeoutFacade, 'saveGeneralExpenseUsingLineItemData').and.callFake(() => {});
 
     component.onSaveGeneralExpense(generalExpenseModelMock);
 

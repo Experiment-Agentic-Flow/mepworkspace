@@ -40,6 +40,7 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
 
   const closeoutFacadeStub: CloseoutFacade = <any>{
     saveEquipment() {},
+    saveEquipmentUsingLineItemData() {},
     loadEquipment() {},
     unloadEquipment(){},
     get equipment$() {
@@ -162,7 +163,7 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
     fixture.detectChanges();
 
     const closeoutFacade = TestBed.inject(CloseoutFacade);
-    const saveSpy = spyOn(closeoutFacade, 'saveEquipment').and.callFake(() => {});
+    const saveSpy = spyOn(closeoutFacade, 'saveEquipmentUsingLineItemData').and.callFake(() => {});
 
     component.onSaveEquipment(rentalEquipmentModelMock);
 
