@@ -26,6 +26,10 @@ export class RequestConnectionDialogComponent implements OnInit {
     return this.requestDistributorConnectionForm?.get('activeAccount');
   }
 
+  public get isSendRequestConnectionDisabled() {
+    return this.activeAccountControl.value.key === 'yes' && this.accountNumberControl.value.trim() === '';
+  }
+
   constructor(
     private formBuilder: FormBuilder,
     private translocoService: TranslocoService,
@@ -55,7 +59,7 @@ export class RequestConnectionDialogComponent implements OnInit {
   }
 
   onActiveAccountOptionChanged() {
-    this.accountNumberControl?.reset();
+    this.accountNumberControl.setValue('');
   }
 
   onSubmitForm() {

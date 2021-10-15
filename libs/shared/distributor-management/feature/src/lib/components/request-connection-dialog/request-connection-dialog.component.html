@@ -60,7 +60,13 @@
       <button id="cancelButton" type="button" class="theme-button-secondary cancel-button" (click)="onCancelForm()">
         {{ t('cancel') }}
       </button>
-      <button id="submitButton" type="button" class="theme-button-primary submit-button" (click)="onSubmitForm()">
+      <button
+        id="submitButton"
+        type="button"
+        class="theme-button-primary submit-button"
+        [disabled]="isSendRequestConnectionDisabled"
+        (click)="onSubmitForm()"
+      >
         {{ t('send') }}
       </button>
     </div>
