@@ -495,8 +495,7 @@ describe('ManageExtendedWbsComponent', () => {
   });
 
   describe('onEditingStart()', () => {
-    [{ event: null }, { event: {} }].forEach((testCase) => {
-      it(`should not do anything if event is ${testCase.event}`, () => {
+      it(`should not do anything if it is not a new row`, () => {
         spyOn(component, 'onRowClick').and.callFake(() => {});
         component.mepGrid = <any>{
           dxGrid: <any>{
@@ -505,15 +504,20 @@ describe('ManageExtendedWbsComponent', () => {
             },
           },
         };
+        const event = {
+          cancel: false,
+          data: {
+            isNewNode: true,
+          }
+        }
 
         component.gridOptions.onEditingStart = (event) => component.onEditingStart(event);
 
-        component.gridOptions.onEditingStart(testCase.event);
+        component.gridOptions.onEditingStart(event);
 
         expect(component.mepGrid.dxGrid.instance.selectRows).not.toHaveBeenCalled();
         expect(component.onRowClick).not.toHaveBeenCalled();
       });
-    });
 
     it('should not allow to edit a row if it is not a new node on it and select the row instead', () => {
       spyOn(component, 'onRowClick').and.callFake(()=>{});
@@ -529,7 +533,7 @@ describe('ManageExtendedWbsComponent', () => {
       const event = {
         cancel: false,
         data: {
-          isNewNode: false,
+          isNewNode: undefined,
           id: id
         }
       }

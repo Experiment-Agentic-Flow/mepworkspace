@@ -7,7 +7,10 @@
     width: 100% !important;
 }
 
-:host ::ng-deep #addTag {
-    float: right;
-    display: flex;
+#addTag {
+    position: absolute;
+    right: 0px;
+    margin-right: 10px;
+    color: #0D6AAD;
+    font-size: 15px;
 }

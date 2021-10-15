@@ -124,7 +124,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy {
   };
 
   onEditingStart = (e) => {
-    if (e?.data?.isNewNode === false) {
+    if (e.data.isNewNode == null) {
       e.cancel = true;
       this.mepGrid.dxGrid.instance.selectRows([e.data.id], false);
       this.onRowClick(e);
