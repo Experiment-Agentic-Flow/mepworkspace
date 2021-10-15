@@ -39,6 +39,7 @@ export class LaborComponent implements OnInit, OnDestroy {
   isCHLicense: boolean;
   returnToLaborVisible: boolean;
   isV2Estimate: boolean;
+  estimateId: string;
 
   constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService, private estimatesFacade: EstimatesFacade) {
     this.stateService.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
@@ -105,6 +106,10 @@ export class LaborComponent implements OnInit, OnDestroy {
         this.isV2Estimate = false;
       }
     });
+
+    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+      this.estimateId = selectedEstimate.id;
+    })
   }
 
   checkShowIndirectLaborTotals() {
@@ -142,7 +147,7 @@ export class LaborComponent implements OnInit, OnDestroy {
           this.returnToLaborVisible = true;
 
           this.updateFooterNav.emit('mep-crewrate');
-          this.isV2Estimate ? this.closeoutFacade.sectionStartedUsingLineItemData(LaborSection.Direct) : this.closeoutFacade.sectionStarted(LaborSection.Direct);
+          this.isV2Estimate ? this.closeoutFacade.sectionStartedUsingLineItemData(LaborSection.Direct, this.estimateId) : this.closeoutFacade.sectionStarted(LaborSection.Direct);
           break;
         }
       case 'mep-indirectlabor':
@@ -159,7 +164,7 @@ export class LaborComponent implements OnInit, OnDestroy {
           this.returnToLaborVisible = true;
 
           this.updateFooterNav.emit('mep-indirectlabor');
-          this.isV2Estimate ? this.closeoutFacade.sectionStartedUsingLineItemData(LaborSection.Indirect) : this.closeoutFacade.sectionStarted(LaborSection.Indirect);
+          this.isV2Estimate ? this.closeoutFacade.sectionStartedUsingLineItemData(LaborSection.Indirect, this.estimateId) : this.closeoutFacade.sectionStarted(LaborSection.Indirect);
           break;
         }
       case 'mep-breakmaster':
@@ -176,7 +181,7 @@ export class LaborComponent implements OnInit, OnDestroy {
           this.returnToLaborVisible = true;
 
           this.updateFooterNav.emit('mep-breakmaster');
-          this.isV2Estimate ? this.closeoutFacade.sectionStartedUsingLineItemData(LaborSection.Breakdown) : this.closeoutFacade.sectionStarted(LaborSection.Breakdown);
+          this.isV2Estimate ? this.closeoutFacade.sectionStartedUsingLineItemData(LaborSection.Breakdown, this.estimateId) : this.closeoutFacade.sectionStarted(LaborSection.Breakdown);
           break;
         }
       case 'mep-labor':

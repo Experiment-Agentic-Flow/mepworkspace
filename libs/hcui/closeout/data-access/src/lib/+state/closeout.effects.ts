@@ -566,26 +566,6 @@ export class CloseoutEffects {
     }
   });
 
-  @Effect()
-  updateWbsBreakdowns$ = this.dataPersistence.pessimisticUpdate(CloseoutActions.CloseoutActionTypes.UpdateWbsBreakdownsModel, {
-    run: (action: CloseoutActions.UpdateWbsBreakdownsModel, state: CloseoutPartialState) => {
-      const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
-      payload.wbsBreakdowns = action.payload;
-
-      return this.closeoutService.saveBreakdown(payload).pipe(
-        concatMap(data =>
-          [
-            new CloseoutActions.CreateBreakdownPayloadModelSaved(data),
-            new CloseoutActions.LoadFinalPricing()
-          ]
-        ));
-    },
-    onError: (action: CloseoutActions.UpdateWbsBreakdownsModel, error) => {
-      this.apiErrorRaise(error, 'UpdateWbsBreakdownsModel');
-      return new CloseoutActions.CreateBreakdownPayloadModelSaveError(error);
-    }
-  });
-
   //END BREAKDOWN FACTORING
 
   //START CLOSEOUT USING LINE ITEM DATA
@@ -638,9 +618,8 @@ export class CloseoutEffects {
   });
 
   loadBreakdownFactoringUsingLineItemData$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(
-    CloseoutActions.loadBreakdownUsingLineItem),
+    this.actions$.pipe(
+      ofType(CloseoutActions.loadBreakdownUsingLineItem),
       switchMap((action) => {
         return this.closeoutService.getBreakdownUsingLineItemData(action.estimateId, action.data).pipe(
           map((data) => {
@@ -656,348 +635,356 @@ export class CloseoutEffects {
     )
   );
 
-  updateBreakdownsUsingLineItemData$ = createEffect(() =>    this.actions$.pipe(
-    ofType(CloseoutActions.createBreakdownPayloadModelUsingLineItem),
-    withLatestFrom(this.closeoutFacade.breakdown$),
-    switchMap(([action, breakdown]) => {
-      breakdown.selectedBreakdown = action.data.selectedBreakdown;
-      return this.closeoutService.saveBreakdownUsingLineItemData(breakdown).pipe(
-        concatMap(data =>
-          [
-            CloseoutActions.createBreakdownPayloadModelUsingLineItemSuccess({data}),
-            new CloseoutActions.CreateLineItemPayload()
-          ]
-        ),
-        catchError((error) => {
-          console.error('Error', error);
-          this.apiErrorRaise(error, 'createBreakdownPayloadModelUsingLineItem');
-          return of(CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure(error));
-        })
+  updateBreakdownsUsingLineItemData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.createBreakdownPayloadModelUsingLineItem),
+      withLatestFrom(this.closeoutFacade.breakdown$),
+      switchMap(([action, breakdown]) => {
+        breakdown.selectedBreakdown = action.data.selectedBreakdown;
+        return this.closeoutService.saveBreakdownUsingLineItemData(breakdown).pipe(
+          concatMap((data) => [
+            CloseoutActions.createBreakdownPayloadModelUsingLineItemSuccess({ data }),
+            new CloseoutActions.CreateLineItemPayload(),
+          ]),
+          catchError((error) => {
+            console.error('Error', error);
+            this.apiErrorRaise(error, 'createBreakdownPayloadModelUsingLineItem');
+            return of(CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure(error));
+          })
         );
       })
     )
   );
 
-
   updateGlobalFactorBreakdownsUsingLineItemData$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(CloseoutActions.updateGlobalFactorsModelUsingLineItem),
-    withLatestFrom(this.closeoutFacade.breakdown$),
-    switchMap(([action, breakdown]) => {
-      breakdown.globalFactors = action.data;
-      return this.closeoutService.saveBreakdownUsingLineItemData(breakdown).pipe(
-        concatMap(data =>
-          [
-            CloseoutActions.createBreakdownPayloadModelUsingLineItemSuccess({data}),
-            new CloseoutActions.CreateLineItemPayload()
-          ]
-        ),
-        catchError((error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'updateGlobalFactorsModelUsingLineItem');
-      return of(CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure(error));
-      })
-    );
-  })
-)
-);
-
-
-  updateDrawingBreakdownsUsingLineItemData$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(CloseoutActions.updateDrawingsBreakdownsModelUsingLineItem),
-    withLatestFrom(this.closeoutFacade.breakdown$),
-    switchMap(([action, breakdown]) => {
-      breakdown.drawingBreakdowns = action.data;
-      return this.closeoutService.saveBreakdownUsingLineItemData(breakdown).pipe(
-        concatMap(data =>
-          [
-            CloseoutActions.createBreakdownPayloadModelUsingLineItemSuccess({data}),
-            new CloseoutActions.CreateLineItemPayload()
-          ]
-        ),
-        catchError((error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'updateDrawingsBreakdownsModelUsingLineItem');
-      return of(CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure(error));
-    })
-    );
-  })
-)
-);
-
-
-  updateWbsBreakdownsUsingLineItemData$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(CloseoutActions.updateWbsBreakdownsModelUsingLineItem),
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateGlobalFactorsModelUsingLineItem),
       withLatestFrom(this.closeoutFacade.breakdown$),
       switchMap(([action, breakdown]) => {
-      breakdown.wbsBreakdowns = action.data;
-      return this.closeoutService.saveBreakdownUsingLineItemData(breakdown).pipe(
-        concatMap(data =>
-          [
-            CloseoutActions.createBreakdownPayloadModelUsingLineItemSuccess({data}),
-            new CloseoutActions.CreateLineItemPayload()
-          ]
-        ),
-    catchError((error) => {
-      this.apiErrorRaise(error, 'updateWbsBreakdownsModelUsingLineItem');
-      return of(CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure(error));
-    })
-    );
-  })
-)
-);
+        breakdown.globalFactors = action.data;
+        return this.closeoutService.saveBreakdownUsingLineItemData(breakdown).pipe(
+          concatMap((data) => [
+            CloseoutActions.createBreakdownPayloadModelUsingLineItemSuccess({ data }),
+            new CloseoutActions.CreateLineItemPayload(),
+          ]),
+          catchError((error) => {
+            console.error('Error', error);
+            this.apiErrorRaise(error, 'updateGlobalFactorsModelUsingLineItem');
+            return of(CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure(error));
+          })
+        );
+      })
+    )
+  );
+
+  updateDrawingBreakdownsUsingLineItemData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateDrawingsBreakdownsModelUsingLineItem),
+      withLatestFrom(this.closeoutFacade.breakdown$),
+      switchMap(([action, breakdown]) => {
+        breakdown.drawingBreakdowns = action.data;
+        return this.closeoutService.saveBreakdownUsingLineItemData(breakdown).pipe(
+          concatMap((data) => [
+            CloseoutActions.createBreakdownPayloadModelUsingLineItemSuccess({ data }),
+            new CloseoutActions.CreateLineItemPayload(),
+          ]),
+          catchError((error) => {
+            console.error('Error', error);
+            this.apiErrorRaise(error, 'updateDrawingsBreakdownsModelUsingLineItem');
+            return of(CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure(error));
+          })
+        );
+      })
+    )
+  );
+
+  updateWbsBreakdownsUsingLineItemData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateWbsBreakdownsModelUsingLineItem),
+      withLatestFrom(this.closeoutFacade.breakdown$),
+      switchMap(([action, breakdown]) => {
+        breakdown.wbsBreakdowns = action.data;
+        return this.closeoutService.saveBreakdownUsingLineItemData(breakdown).pipe(
+          concatMap((data) => [
+            CloseoutActions.createBreakdownPayloadModelUsingLineItemSuccess({ data }),
+            new CloseoutActions.CreateLineItemPayload(),
+          ]),
+          catchError((error) => {
+            this.apiErrorRaise(error, 'updateWbsBreakdownsModelUsingLineItem');
+            return of(CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure(error));
+          })
+        );
+      })
+    )
+  );
 
   saveEquipmentUsingLineItemData$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(CloseoutActions.createEquipmentPayloadModelUsingLineItem),
-    switchMap((action) => {
-      action.data.estimateId = action.estimateId;
-      return this.closeoutService.saveEquipment(action.data).pipe(
-        concatMap(data =>
-          [
-            CloseoutActions.createEquipmentPayloadModelUsingLineItemSuccess({data}),
-            new CloseoutActions.CreateLineItemPayload()
-          ]
-        ),
-    catchError((error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'createEquipmentPayloadModelUsingLineItemData');
-      return of(CloseoutActions.createEquipmentPayloadModelUsingLineItemFailure(error));
-    })
-    );
-  })
-)
-);
+    this.actions$.pipe(
+      ofType(CloseoutActions.createEquipmentPayloadModelUsingLineItem),
+      switchMap((action) => {
+        action.data.estimateId = action.estimateId;
+        return this.closeoutService.saveEquipment(action.data).pipe(
+          concatMap((data) => [
+            CloseoutActions.createEquipmentPayloadModelUsingLineItemSuccess({ data }),
+            new CloseoutActions.CreateLineItemPayload(),
+          ]),
+          catchError((error) => {
+            console.error('Error', error);
+            this.apiErrorRaise(error, 'createEquipmentPayloadModelUsingLineItemData');
+            return of(CloseoutActions.createEquipmentPayloadModelUsingLineItemFailure(error));
+          })
+        );
+      })
+    )
+  );
 
- saveGeneralExpenseUsingLineItemData$ = createEffect(() =>
- this.actions$.pipe(
-   ofType(CloseoutActions.createGeneralExpensePayloadModelUsingLineItem),
-   switchMap((action) => {
-      action.data.estimateId = action.estimateId;
-      return this.closeoutService.saveGeneralExpense(action.data).pipe(
-        concatMap(data =>
-          [
-            CloseoutActions.createGeneralExpensePayloadModelUsingLineItemSuccess({data}),
-            new CloseoutActions.CreateLineItemPayload()
-          ]
-        ),
-    catchError((error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'createGeneralExpensePayloadModelUsingLineItem');
-      return of(CloseoutActions.createGeneralExpensePayloadModelUsingLineItemFailure(error));
-    })
-    );
-  })
-)
-);
+  saveGeneralExpenseUsingLineItemData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.createGeneralExpensePayloadModelUsingLineItem),
+      switchMap((action) => {
+        action.data.estimateId = action.estimateId;
+        return this.closeoutService.saveGeneralExpense(action.data).pipe(
+          concatMap((data) => [
+            CloseoutActions.createGeneralExpensePayloadModelUsingLineItemSuccess({ data }),
+            new CloseoutActions.CreateLineItemPayload(),
+          ]),
+          catchError((error) => {
+            console.error('Error', error);
+            this.apiErrorRaise(error, 'createGeneralExpensePayloadModelUsingLineItem');
+            return of(CloseoutActions.createGeneralExpensePayloadModelUsingLineItemFailure(error));
+          })
+        );
+      })
+    )
+  );
 
   updateSubUsingLineItemData$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(CloseoutActions.updateSubPayloadModelUsingLineItem),
-    withLatestFrom(this.closeoutFacade.sub$),
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateSubPayloadModelUsingLineItem),
+      withLatestFrom(this.closeoutFacade.sub$),
       switchMap(([action, payload]) => {
-        const idx = payload.groups.findIndex(x => x.id === action.data.id);
+        const idx = payload.groups.findIndex((x) => x.id === action.data.id);
         if (idx !== -1) {
           payload.groups[idx] = action.data;
-        }
-        else {
+        } else {
           payload.groups.push(action.data);
         }
         return this.closeoutService.saveSub(payload).pipe(
-          concatMap(data =>
-            [
-              CloseoutActions.createSubPayloadModelUsingLineItemSuccess({data}),
-              new CloseoutActions.CreateLineItemPayload()
-            ]
-          ),
-      catchError((error) => {
-        console.error('Error', error);
-        this.apiErrorRaise(error, 'updateSubPayloadModelUsingLineItem');
-        return of(CloseoutActions.createSubPayloadModelUsingLineItemFailure(error));
+          concatMap((data) => [
+            CloseoutActions.createSubPayloadModelUsingLineItemSuccess({ data }),
+            new CloseoutActions.CreateLineItemPayload(),
+          ]),
+          catchError((error) => {
+            console.error('Error', error);
+            this.apiErrorRaise(error, 'updateSubPayloadModelUsingLineItem');
+            return of(CloseoutActions.createSubPayloadModelUsingLineItemFailure(error));
+          })
+        );
       })
-    );
-  })
-)
-);
+    )
+  );
 
- updateQuoteUsingLineItemData$ =createEffect(() =>
- this.actions$.pipe(
-   ofType(CloseoutActions.updateQuoteSubPayloadModelUsingLineItem),
-   withLatestFrom(this.closeoutFacade.sub$),
+  updateQuoteUsingLineItemData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateQuoteSubPayloadModelUsingLineItem),
+      withLatestFrom(this.closeoutFacade.sub$),
       switchMap(([action, payload]) => {
-
-      for (let i = 0; i < payload.groups.length; i++) {
-        const idx = payload.groups[i].subContractors.findIndex(x => x.id === action.data.id);
-        if (idx !== -1) {
-          payload.groups[i].subContractors[idx] = action.data;
-          break;
+        for (let i = 0; i < payload.groups.length; i++) {
+          const idx = payload.groups[i].subContractors.findIndex((x) => x.id === action.data.id);
+          if (idx !== -1) {
+            payload.groups[i].subContractors[idx] = action.data;
+            break;
+          }
         }
-      }
-      return this.closeoutService.saveSub(payload).pipe(
-        concatMap(data =>
-          [
-            CloseoutActions.createSubPayloadModelUsingLineItemSuccess({data}),
-            new CloseoutActions.CreateLineItemPayload()
-          ]
-        ),
-      catchError((error) => {
-        console.error('Error', error);
-        this.apiErrorRaise(error, 'updateQuoteSubPayloadModelUsingLineItem');
-        return of(CloseoutActions.createSubPayloadModelUsingLineItemFailure(error));
+        return this.closeoutService.saveSub(payload).pipe(
+          concatMap((data) => [
+            CloseoutActions.createSubPayloadModelUsingLineItemSuccess({ data }),
+            new CloseoutActions.CreateLineItemPayload(),
+          ]),
+          catchError((error) => {
+            console.error('Error', error);
+            this.apiErrorRaise(error, 'updateQuoteSubPayloadModelUsingLineItem');
+            return of(CloseoutActions.createSubPayloadModelUsingLineItemFailure(error));
+          })
+        );
       })
-    );
-  })
-)
-);
+    )
+  );
 
   saveLaborUsingLineItemData$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(CloseoutActions.createLaborPayloadModelUsingLineItem),
-    switchMap((action) => {
-      action.data.estimateId = action.estimateId;
-      return this.closeoutService.saveLabor(action.data).pipe(
-        concatMap(data =>
-          [
-            CloseoutActions.createLaborPayloadModelUsingLineItemSuccess({data}),
-            new CloseoutActions.CreateLineItemPayload()
-          ]
-        ),
-    catchError((error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'createLaborPayloadModelUsingLineItem');
-      return of(CloseoutActions.createLaborPayloadModelUsingLineItemFailure(error));
-    })
-    );
-  })
-)
-);
+    this.actions$.pipe(
+      ofType(CloseoutActions.createLaborPayloadModelUsingLineItem),
+      switchMap((action) => {
+        action.data.estimateId = action.estimateId;
+        return this.closeoutService.saveLaborUsingLineItemData(action.data).pipe(
+          concatMap((data) => [
+            CloseoutActions.createLaborPayloadModelUsingLineItemSuccess({ data }),
+            new CloseoutActions.CreateLineItemPayload(),
+          ]),
+          catchError((error) => {
+            console.error('Error', error);
+            this.apiErrorRaise(error, 'createLaborPayloadModelUsingLineItem');
+            return of(CloseoutActions.createLaborPayloadModelUsingLineItemFailure(error));
+          })
+        );
+      })
+    )
+  );
 
   updateMaterialFinalPricingUsingLineItemData$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(CloseoutActions.updateMaterialPricingModelUsingLineItem),
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateMaterialPricingModelUsingLineItem),
       withLatestFrom(this.closeoutFacade.finalPricing$),
       switchMap(([action, payload]) => {
-      payload.materialPricing = action.data;
-      return this.closeoutService.updateMaterialPricingUsingLineItemData(payload).pipe(
-        map(data => {
-          return CloseoutActions.updateMaterialPricingModelUsingLineItemSuccess({data});
-        }),
-    catchError((error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'updateMaterialPricingModelUsingLineItem');
-      return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure(error));
-    })
-    );
-  })
-)
-);
+        payload.materialPricing = action.data;
+        return this.closeoutService.updateMaterialPricingUsingLineItemData(payload).pipe(
+          map((data) => {
+            return CloseoutActions.updateMaterialPricingModelUsingLineItemSuccess({ data });
+          }),
+          catchError((error) => {
+            console.error('Error', error);
+            this.apiErrorRaise(error, 'updateMaterialPricingModelUsingLineItem');
+            return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure(error));
+          })
+        );
+      })
+    )
+  );
 
   updateLaborFinalPricingUsingLineItemData$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(CloseoutActions.updateLaborPricingModelUsingLineItem),
-    withLatestFrom(this.closeoutFacade.finalPricing$),
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateLaborPricingModelUsingLineItem),
+      withLatestFrom(this.closeoutFacade.finalPricing$),
       switchMap(([action, payload]) => {
-      payload.laborPricing = action.data;
-      return this.closeoutService.updateLaborPricingUsingLineItemData(payload).pipe(
-        map(data => {
-          return CloseoutActions.updateLaborPricingModelUsingLineItemSuccess({data});
-        }),
-    catchError((error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'updateLaborPricingModelUsingLineItem');
-      return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure(error));
-    })
-    );
-  })
-)
-);
+        payload.laborPricing = action.data;
+        return this.closeoutService.updateLaborPricingUsingLineItemData(payload).pipe(
+          map((data) => {
+            return CloseoutActions.updateLaborPricingModelUsingLineItemSuccess({ data });
+          }),
+          catchError((error) => {
+            console.error('Error', error);
+            this.apiErrorRaise(error, 'updateLaborPricingModelUsingLineItem');
+            return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure(error));
+          })
+        );
+      })
+    )
+  );
 
- updateRentalEquipmentFinalPricingUsingLineItemData$ = createEffect(() =>
- this.actions$.pipe(
-   ofType(CloseoutActions.updateRentalEquipmentPricingModelUsingLineItem),
-   withLatestFrom(this.closeoutFacade.finalPricing$),
-   switchMap(([action, payload]) => {
-      payload.rentalEquipmentPricing = action.data;
+  updateRentalEquipmentFinalPricingUsingLineItemData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateRentalEquipmentPricingModelUsingLineItem),
+      withLatestFrom(this.closeoutFacade.finalPricing$),
+      switchMap(([action, payload]) => {
+        payload.rentalEquipmentPricing = action.data;
         return this.closeoutService.adjustRentalEquipmentUsingLineItemData(payload).pipe(
-        map(data => {
-          return CloseoutActions.updateRentalEquipmentPricingModelUsingLineItemSuccess({data});
-        }),
-    catchError((error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'updateRentalEquipmentPricingModelUsingLineItem');
-      return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure(error));
-    })
-    );
-  })
-)
-);
+          map((data) => {
+            return CloseoutActions.updateRentalEquipmentPricingModelUsingLineItemSuccess({ data });
+          }),
+          catchError((error) => {
+            console.error('Error', error);
+            this.apiErrorRaise(error, 'updateRentalEquipmentPricingModelUsingLineItem');
+            return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure(error));
+          })
+        );
+      })
+    )
+  );
 
   updateGeneralExpenseFinalPricingUsingLineItemData$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(CloseoutActions.updateGeneralExpensePricingModelUsingLineItem),
-    withLatestFrom(this.closeoutFacade.finalPricing$),
-   switchMap(([action, payload]) => {
-      payload.generalExpensePricing = action.data;
-      return this.closeoutService.adjustGeneralExpenseUsingLineItemData(payload).pipe(
-        map(data => {
-          return CloseoutActions.updateGeneralExpensePricingModelUsingLineItemSuccess({data});
-        }),
-    catchError((error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'updateGeneralExpensePricingModelUsingLineItem');
-      return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure(error));
-    })
-    );
-  })
-)
-);
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateGeneralExpensePricingModelUsingLineItem),
+      withLatestFrom(this.closeoutFacade.finalPricing$),
+      switchMap(([action, payload]) => {
+        payload.generalExpensePricing = action.data;
+        return this.closeoutService.adjustGeneralExpenseUsingLineItemData(payload).pipe(
+          map((data) => {
+            return CloseoutActions.updateGeneralExpensePricingModelUsingLineItemSuccess({ data });
+          }),
+          catchError((error) => {
+            console.error('Error', error);
+            this.apiErrorRaise(error, 'updateGeneralExpensePricingModelUsingLineItem');
+            return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure(error));
+          })
+        );
+      })
+    )
+  );
 
   updateSubContractorsFinalPricingUsingLineItemData$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(CloseoutActions.updateSubContractorsPricingModelUsingLineItem),
-    withLatestFrom(this.closeoutFacade.finalPricing$),
-    switchMap(([action, payload]) => {
-      payload.subContractorsPricing = action.data;
-      return this.closeoutService.adjustSubContractorUsingLineItemData(payload).pipe(
-        map(data => {
-          return CloseoutActions.updateSubContractorsPricingModelUsingLineItemSuccess({data});
-        }),
-    catchError((error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'updateSubContractorsPricingModelUsingLineItem');
-      return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure(error));
-    })
-    );
-  })
-)
-);
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateSubContractorsPricingModelUsingLineItem),
+      withLatestFrom(this.closeoutFacade.finalPricing$),
+      switchMap(([action, payload]) => {
+        payload.subContractorsPricing = action.data;
+        return this.closeoutService.adjustSubContractorUsingLineItemData(payload).pipe(
+          map((data) => {
+            return CloseoutActions.updateSubContractorsPricingModelUsingLineItemSuccess({ data });
+          }),
+          catchError((error) => {
+            console.error('Error', error);
+            this.apiErrorRaise(error, 'updateSubContractorsPricingModelUsingLineItem');
+            return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure(error));
+          })
+        );
+      })
+    )
+  );
 
   updateFinalPricingTotalsUsingLineItemData$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(CloseoutActions.updateTotalsUsingLineItem),
-    withLatestFrom(this.closeoutFacade.finalPricing$),
-    switchMap(([action, payload]) => {
-      payload.footerTax = action.data.footerTax;
-      payload.footerOverhead = action.data.footerOverhead;
-      payload.footerMarkup = action.data.footerMarkup;
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateTotalsUsingLineItem),
+      withLatestFrom(this.closeoutFacade.finalPricing$),
+      switchMap(([action, payload]) => {
+        payload.footerTax = action.data.footerTax;
+        payload.footerOverhead = action.data.footerOverhead;
+        payload.footerMarkup = action.data.footerMarkup;
 
-      return this.closeoutService.updateFinalPricingTotalsUsingLineItemData(payload).pipe(
-        concatMap(data =>
-          [
-            CloseoutActions.updateTotalsUsingLineItemSuccess({data}),
-          ]
-        ),
-    catchError((error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'updateTotalsUsingLineItem');
-      return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure(error));
-    })
-    );
-  })
-)
-);
+        return this.closeoutService.updateFinalPricingTotalsUsingLineItemData(payload).pipe(
+          concatMap((data) => [CloseoutActions.updateTotalsUsingLineItemSuccess({ data })]),
+          catchError((error) => {
+            console.error('Error', error);
+            this.apiErrorRaise(error, 'updateTotalsUsingLineItem');
+            return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure(error));
+          })
+        );
+      })
+    )
+  );
+
+  startReviewUsingLineItemData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.startLaborUsingLineItem),
+      withLatestFrom(this.closeoutFacade.labor$),
+      switchMap(([action, payload]) => {
+        payload.estimateId = action.estimateId;
+        switch (action.data) {
+          case LaborSection.Direct: {
+            payload.directStarted = true;
+            break;
+          }
+          case LaborSection.Breakdown: {
+            payload.breakdownStarted = true;
+            break;
+          }
+          case LaborSection.Indirect: {
+            payload.indirectStarted = true;
+            break;
+          }
+        }
+        return this.closeoutService.saveLaborUsingLineItemData(payload).pipe(
+          map(() => {
+            return CloseoutActions.startLaborUsingLineItemSuccess({ data: action.data });
+          }),
+          catchError((error) => {
+            console.error('Error', error);
+            this.apiErrorRaise(error, 'StartLaborUsingLineItemData');
+            return of(CloseoutActions.startLaborUsingLineItemFailure(error));
+          })
+        );
+      })
+    )
+  );
 
 @Effect()
 createLineItemPayload$ = this.dataPersistence.fetch(CloseoutActions.CloseoutActionTypes.CreateLineItemPayload, {
