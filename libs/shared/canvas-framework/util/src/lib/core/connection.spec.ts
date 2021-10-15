@@ -163,4 +163,70 @@ describe('Connection', () => {
       expect(connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line, mirrorObj: undefined }]);
     });
   });
+
+  describe('connect', () => {
+    beforeEach(() => {
+      (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.returnValue({ left: 15, top: 20 });
+    });
+
+    it('should set left and top for start attach', () => {
+      const line: { set: Function; x1: any; y1: any; setCoords: Function } = {
+        x1: 0,
+        y1: 0,
+        set: function (x1, y1) {
+          Object.assign(this, x1, y1);
+        },
+        setCoords: function () {},
+      };
+
+      const connections: ObjectConnection[] = [{ attach: 'start', line: line }];
+
+      const objects: {
+        id: string;
+        connections: ObjectConnection[];
+      }[] = [
+        {
+          id: 'circleId0',
+          connections: [],
+        },
+      ];
+
+      spyOn(connections[0].line, 'set');
+      spyOn(connections[0].line, 'setCoords');
+
+      connection.connect(objects[0], connections);
+
+      expect(line.set).toHaveBeenCalledWith({ x1: 15, y1: 20 });
+    });
+
+    it('should set left and top for end attach', () => {
+      const line: { set: Function; x2: any; y2: any; setCoords: Function } = {
+        x2: 0,
+        y2: 0,
+        set: function (x2, y2) {
+          Object.assign(this, x2, y2);
+        },
+        setCoords: function () {},
+      };
+
+      const connections: ObjectConnection[] = [{ attach: 'end', line: line }];
+
+      const objects: {
+        id: string;
+        connections: ObjectConnection[];
+      }[] = [
+        {
+          id: 'circleId0',
+          connections: [],
+        },        
+      ];
+
+      spyOn(connections[0].line, 'set');
+      spyOn(connections[0].line, 'setCoords');
+
+      connection.connect(objects[0], connections);
+
+      expect(line.set).toHaveBeenCalledWith({ x2: 15, y2: 20 });
+    });
+  });
 });

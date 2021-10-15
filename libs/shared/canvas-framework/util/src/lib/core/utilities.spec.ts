@@ -13,6 +13,9 @@ import WorkspaceUtil from './utilities.workspace';
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { CURSORS, MODES } from '../config/constants';
+import ActiveMode from '../+state/active-mode';
+import ActiveRun from '../+state/active-run';
 
 describe('Utilities', () => {
   let decoration: Decoration;
@@ -292,6 +295,42 @@ describe('Utilities', () => {
         expect(object.lockScalingX).toBe(true);
         expect(object.lockScalingY).toBe(true);
         expect(object.hasRotatingPoint).toBe(false);
+      });
+    });
+  });
+
+  describe('resetCursorForActiveMode()', () => {
+    beforeEach(() => {
+      spyOn(Utilities, 'setCursors');
+    });
+
+    [true, false].forEach((inProgress) => {
+      it('should set pan cursors for pan mode', () => {
+        ActiveMode.mode.name = MODES.pan;
+        ActiveRun.inProgress = inProgress;
+        Utilities.resetCursorForActiveMode();
+
+        expect(Utilities.setCursors).toHaveBeenCalledWith(CURSORS.pan, CURSORS.pan);
+      });
+    });
+
+    [MODES.autoCount, MODES.crosshair, MODES.reviewOnDrawing, MODES.select].forEach((mode) => {
+      it('should set activeTool cursors when active run is in progress', () => {
+        ActiveMode.mode.name = mode;
+        ActiveRun.inProgress = true;
+        Utilities.resetCursorForActiveMode();
+
+        expect(Utilities.setCursors).toHaveBeenCalledWith(CURSORS.activeTool, CURSORS.activeTool);
+      });
+    });
+
+    [MODES.autoCount, MODES.crosshair, MODES.reviewOnDrawing, MODES.select].forEach((mode) => {
+      it('should set default cursors when no active run in progress ', () => {
+        ActiveMode.mode.name = mode;
+        ActiveRun.inProgress = false;
+        Utilities.resetCursorForActiveMode();
+
+        expect(Utilities.setCursors).toHaveBeenCalledWith(CURSORS.default, CURSORS.hover);
       });
     });
   });
