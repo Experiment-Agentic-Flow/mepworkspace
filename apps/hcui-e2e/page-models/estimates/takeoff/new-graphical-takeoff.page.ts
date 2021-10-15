@@ -59,9 +59,9 @@ export class NewGraphicalTakeoffPage {
   SearchIcon = element(by.id('estimateTakeoffSearch'));
   TakeoffButton = element(by.id('contentSearchContainer')).element(by.id('add-search-item'));
   TypeHereToSearchTextbox = element(by.id('contentSearchContainer')).element(by.id('contentSearchInput'));
-
   RightMenuCommitItem = element(by.id('commitRunMenuItem'));
-
+  DrawingDropdown = element(by.css('[class="drawing-tab"]')).element(by.css('[class="ng-input"]'));
+  
   public async ClickArrowShape() {
     await this.EventHandler.Click(this.ArrowShape);
   }
@@ -209,4 +209,9 @@ export class NewGraphicalTakeoffPage {
   public async ClickItemToSelectInDrawingDropdown(drawingToSelect) {
     await this.EventHandler.SelectValueFromElement(this.ItemToSelectInDrawingDropdown, drawingToSelect);
   }
+
+  public async ClickDrawingDropdown() {
+    await this.EventHandler.Click(this.DrawingDropdown);
+  }
+
 } // end NewGraphicalTakeoffPage

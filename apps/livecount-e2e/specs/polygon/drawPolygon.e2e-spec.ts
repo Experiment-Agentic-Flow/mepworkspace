@@ -9,13 +9,14 @@ describe('Draw Polygon annotation and verify annotation properties', () => {
   const _stateHandler = new StateHandler();
   const drawingId = _stateHandler.GetDrawingPropertyValue('id', 1);
 
+  const projectName = 'LCC Automation'
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
   const xArray = [CoordinatesResources.XCoord85, CoordinatesResources.XCoord150, CoordinatesResources.XCoord85];
   const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord150, CoordinatesResources.YCoord500];
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
     await new AnnotationDrawHelper().DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, 'endRun');
     await browser.sleep(500);
   });
