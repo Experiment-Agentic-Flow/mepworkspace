@@ -28,9 +28,9 @@ describe('styles Reducer', () => {
         pointSize: 10,
         strokeWidth: 7,
         highlighterWidth: 20,
-        pointColor: '#00437b',
-        fillColor: '#009ad9',
-        lineColor: '#00437b',
+        pointColor: '#084a91',
+        fillColor: '#084a91',
+        lineColor: '#084a91',
         highlighterColor: '#ffff00',
         transparency: 0,
       };
@@ -110,4 +110,12 @@ describe('styles Reducer', () => {
       expect(result.isStyleSaving).toBeFalsy();
     });
   });
+
+  it('setSelectedStyle should set the selected style id', () => {
+    const action = stylesActions.setSelectedStyle({ styleId: '1' });
+    const result: StylesState = reducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.selectedStyle).toEqual('1');
+  })
 });
