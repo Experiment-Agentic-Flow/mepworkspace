@@ -1,4 +1,5 @@
 import * as CloseoutActions from './closeout.actions';
+import { Action, createReducer, on } from '@ngrx/store';
 import {
   LaborPayloadModel,
   EquipmentPayloadModel,
@@ -12,13 +13,13 @@ import {
   BreakdownPayloadModel,
   LaborHoursBreakdown,
 } from '../models';
-import { Action, createReducer, on } from '@ngrx/store';
 
 export const CLOSEOUT_FEATURE_KEY = 'closeout';
 export type UpdatablePropertyNamesLabor = 'description' | 'hours' | 'cost' | 'burden' | 'fringe';
 export type UpdatablePropertyNamesGlobalFactors = 'globalFactor';
 export type UpdatablePropertyNamesBreakdown = 'factor';
 export type UpdatablePropertyNamesDrawing = 'factor';
+
 export interface CloseoutState {
   labor: LaborPayloadModel;
   equipment: EquipmentPayloadModel;
@@ -808,10 +809,9 @@ const reducer = createReducer(
   }),
 
   on(CloseoutActions.startLaborUsingLineItemFailure, (state) => {
-    const tmpLabor = null;
     return {
       ...state,
-      labor: tmpLabor,
+      labor: null,
     };
   })
 );
