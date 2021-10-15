@@ -12,6 +12,14 @@ import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/a
 
 import { RegionSelectionComponent } from './region-selection/region-selection.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { RouterModule, Routes } from '@angular/router';
+
+const routes: Routes = [
+  {
+    path: '',
+    component: RegionSelectionComponent
+  }
+];
 
 @NgModule({
   imports: [
@@ -26,7 +34,8 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     UtilsCommonModule,
     SharedUiModule,
     SharedApplicationSettingsDataAccessModule,
-    TranslocoModule
+    TranslocoModule,
+    RouterModule.forChild(routes)
   ],
   providers: [
     {
@@ -42,15 +51,6 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
 })
 
 export class SharedApplicationSettingsFeatureModule {
-  constructor() {
-    console.log("module is constr");
-  }
-  static forRoot(): ModuleWithProviders<SharedApplicationSettingsFeatureModule> {
-    return {
-      ngModule: SharedApplicationSettingsFeatureModule,
-    };
-  }
-
   static overrideTranslations(translation: any) {
     overrideTranslations(translation);
   }
