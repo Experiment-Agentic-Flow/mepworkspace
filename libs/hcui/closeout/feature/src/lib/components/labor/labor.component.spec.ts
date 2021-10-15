@@ -111,25 +111,6 @@ describe('LaborComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  [
-    { estimateVersion: 1, expectedResponse: false },
-    { estimateVersion: 2, expectedResponse: true },
-  ].forEach((testCase) => {
-    it('estimatesFacade.selectedEstimate$ should set isV2Estimate to correct value', () => {
-      const estimateFacade = TestBed.inject(EstimatesFacade);
-      const testEstimate = <any>{
-        version: testCase.estimateVersion,
-      };
-      estimateFacade.selectedEstimate$ = of(testEstimate);
-
-      const fixture = TestBed.createComponent(LaborComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.isV2Estimate).toEqual(testCase.expectedResponse);
-    });
-  });
-
   it('should correctly set section visibility on setVisibility', () => {
     component.setVisibility('mep-crewrate');
 
@@ -167,31 +148,47 @@ describe('LaborComponent', () => {
   });
 
   it('should call sectionStarted from closeoutFacade on setVisibility for v1 estimates', () => {
-    component.isV2Estimate = false;
-    spyOn(closeoutFacadeStub, 'sectionStarted');
+    const fixture = TestBed.createComponent(LaborComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+
+    const estimateId = '123';
+    component.estimateId = estimateId;
+    component.estimateVersion2 = false;
+
+    spyOn(closeoutFacade, 'sectionStarted');
 
     component.setVisibility('mep-crewrate');
-    expect(closeoutFacadeStub.sectionStarted).toHaveBeenCalledWith(LaborSection.Direct);
+    expect(closeoutFacade.sectionStarted).toHaveBeenCalledWith(LaborSection.Direct);
 
     component.setVisibility('mep-indirectlabor');
-    expect(closeoutFacadeStub.sectionStarted).toHaveBeenCalledWith(LaborSection.Indirect);
+    expect(closeoutFacade.sectionStarted).toHaveBeenCalledWith(LaborSection.Indirect);
 
     component.setVisibility('mep-breakmaster');
-    expect(closeoutFacadeStub.sectionStarted).toHaveBeenCalledWith(LaborSection.Breakdown);
+    expect(closeoutFacade.sectionStarted).toHaveBeenCalledWith(LaborSection.Breakdown);
   });
 
   it('should call sectionStartedUsingLineItemData from closeoutFacade on setVisibility for v2 estimates', () => {
-    component.isV2Estimate = true;
-    spyOn(closeoutFacadeStub, 'sectionStartedUsingLineItemData');
+    const fixture = TestBed.createComponent(LaborComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+
+    const estimateId = '123';
+    component.estimateId = estimateId;
+    component.estimateVersion2 = true;
+
+    spyOn(closeoutFacade, 'sectionStartedUsingLineItemData');
 
     component.setVisibility('mep-crewrate');
-    expect(closeoutFacadeStub.sectionStartedUsingLineItemData).toHaveBeenCalledWith(LaborSection.Direct);
+    expect(closeoutFacade.sectionStartedUsingLineItemData).toHaveBeenCalledWith(LaborSection.Direct, estimateId);
 
     component.setVisibility('mep-indirectlabor');
-    expect(closeoutFacadeStub.sectionStartedUsingLineItemData).toHaveBeenCalledWith(LaborSection.Indirect);
+    expect(closeoutFacade.sectionStartedUsingLineItemData).toHaveBeenCalledWith(LaborSection.Indirect, estimateId);
 
     component.setVisibility('mep-breakmaster');
-    expect(closeoutFacadeStub.sectionStartedUsingLineItemData).toHaveBeenCalledWith(LaborSection.Breakdown);
+    expect(closeoutFacade.sectionStartedUsingLineItemData).toHaveBeenCalledWith(LaborSection.Breakdown, estimateId);
   });
 
   it('should set new application navigation observable based on new application feature from state service', (done: DoneFn) => {
