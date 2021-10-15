@@ -8,7 +8,7 @@ import {
   KEY_BINDING_ACTION,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup, Annotation, defaultKnownLength, AnnotationFilterState, AnnotationUser, AnnotationFilterChangeEvent, AnnotationFilterCategory, UNKNOWN_ANNOTATION_USER } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, defaultKnownLength, AnnotationFilterState, AnnotationUser, AnnotationFilterChangeEvent, AnnotationFilterCategory, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
 import { Drawing, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TranslocoService } from '@ngneat/transloco';
@@ -116,6 +116,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (history.state.selectedDrawingId) {
       this.stateService.selectDrawing(history.state.selectedDrawingId);
     }
+    this.setDefaultAnnotationFilterState();
+
     this.startSubscriptions();
 
     this.defineObservables();
@@ -214,13 +216,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
       this.annotationGroups = annotationGroups;
 
-      this.annotationGroups.forEach(group => {
-        const tmpUser = group.user ?? { id: UNKNOWN_ANNOTATION_USER, name: UNKNOWN_ANNOTATION_USER};
-        const existingUser = this.annotationUsers.find(user => user.id === tmpUser.id);
-        if (!existingUser) {
-          this.annotationUsers.push(tmpUser);
-        }
-      });
+      this.updateAnnotationFilterCategories();
 
       const objects = annotationGroups
         .map((group) => this.annotationSerializer.ungroup(group))
@@ -743,6 +739,36 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
   }
 
+  onOpen() {
+    this.updateAnnotationFilterCategories();
+  }
+
+  updateAnnotationFilterCategories() {
+    if (this.annotationGroups?.length > 0) {
+      const foundUsers: AnnotationUser[] = [];
+      const newStateUsers = {};
+      this.annotationGroups.forEach(group => {
+        const tempUser = group.user ?? { id: UNKNOWN_USER, name: UNKNOWN_USER};
+        const seen = foundUsers.some(user => user.id === tempUser.id);
+        if (!seen) {
+          foundUsers.push(tempUser);
+          newStateUsers[tempUser.id] = true;
+        }
+      });
+      this.annotationFilterState.users = {...newStateUsers, ...this.annotationFilterState.users};
+      this.annotationUsers = foundUsers;
+    }
+  }
+
+  setDefaultAnnotationFilterState() {
+    this.annotationFilterState = new AnnotationFilterState();
+    if (this.annotationUsers?.length > 0) {
+      this.annotationUsers.forEach(user => {
+        this.annotationFilterState.users[user.id] = true;
+      });
+    }
+  }
+
   onAnnotationFilterChange(changeEvent: AnnotationFilterChangeEvent) {
     const filteredAnnotationGroups = this.doAnnotationFiltering(changeEvent);
 
@@ -755,20 +781,25 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.activeAnnotations = { objects };
   }
 
-  doAnnotationFiltering(changeEvent: AnnotationFilterChangeEvent): AnnotationGroup[] {
-    const groupClone = _.cloneDeep(this.annotationGroups);
-    const filteredAnnotationGroups: AnnotationGroup[] = groupClone.filter(group => {
-      switch (changeEvent.category) {
+  doAnnotationFiltering(filterChangeEvent: AnnotationFilterChangeEvent): AnnotationGroup[] {
+    const groupClone:AnnotationGroup[] = _.cloneDeep(this.annotationGroups);
+
+    for (let i = groupClone.length - 1; i >= 0; i --) {
+      const group = groupClone[i];
+      switch (filterChangeEvent.category) {
         case AnnotationFilterCategory.User:
-          const matchesSelectedUser = !!group.user && !!changeEvent.state.users[group.user.id];
-          const matchesUnknownUser = !group.user && !!changeEvent.state.users[UNKNOWN_ANNOTATION_USER];
-          return matchesSelectedUser || matchesUnknownUser;
+          // Check if this annotation group user matches a selected user or selected 'Unknown' user in the list of filter state users
+          const matchesSelectedUser = !!group.user && !!filterChangeEvent.state.users[group.user.id];
+          const matchesUnknownUser = !group.user && !!filterChangeEvent.state.users[UNKNOWN_USER];
+          if (!matchesSelectedUser && !matchesUnknownUser) {
+            groupClone.splice(i,1);
+          }
+          break;
         case AnnotationFilterCategory.AnnotationType:
-          return true;
-        default:
-          return true;
+
+          break;
       }
-    });
-    return filteredAnnotationGroups;
+    }
+    return groupClone;
   }
 }

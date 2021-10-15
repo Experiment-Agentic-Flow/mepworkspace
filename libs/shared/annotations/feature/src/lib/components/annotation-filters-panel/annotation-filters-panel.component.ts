@@ -12,26 +12,13 @@ export class AnnotationFiltersPanelComponent implements OnInit {
 
   @Output() annotationFilterChange: EventEmitter<AnnotationFilterChangeEvent> = new EventEmitter();
 
-  filterState: AnnotationFilterState;
-  @Input() users: AnnotationUser[] = [];  
+  @Input() filterState: AnnotationFilterState;
+  @Input() users: AnnotationUser[] = [];
   annotationTypes: { name: any; value: string; }[];
 
   constructor(private translocoService: TranslocoService) {}
 
   ngOnInit(): void {
-
-    this.filterState = {
-      users: {},
-      showNonTakeoff: true,
-      showUnlinked: true,
-      showLinked: true,
-    }
-
-    if (this.users?.length > 0) {
-      this.users.forEach(user => {
-        this.filterState.users[user.id] = true;
-      })
-    }
 
     this.annotationTypes = [
       { name: this.translocoService.translate('sharedAnnotations.filters.nonTakeoff'), value: '' },
