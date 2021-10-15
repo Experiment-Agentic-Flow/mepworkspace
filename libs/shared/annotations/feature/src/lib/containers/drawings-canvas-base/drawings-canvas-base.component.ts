@@ -8,7 +8,7 @@ import {
   KEY_BINDING_ACTION,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup, Annotation, defaultKnownLength } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, defaultKnownLength, AnnotationFilterState, AnnotationUser, AnnotationFilterChangeEvent, AnnotationFilterCategory, UNKNOWN_ANNOTATION_USER } from '@hcworkspace/shared/annotations/model';
 import { Drawing, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TranslocoService } from '@ngneat/transloco';
@@ -68,7 +68,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   scaleMultiplier = null;
   isFilterPanelOpen = false;
   isAutoCountPanelOpen = false;
-
+  annotationFilterState: AnnotationFilterState;
+  
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
@@ -93,7 +94,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public takeoffIdToDelete: string = null;
   public annotationGroups: AnnotationGroup[];
   public canvasRefreshEnabled: boolean;
-  users = [];
+  public annotationUsers: AnnotationUser[] = [];
   /*****/
 
   isAnnotationPanelEnabled$: Observable<boolean>;
@@ -112,13 +113,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    //Hardcoded, example stil to be implemented
-    this.users = [
-      { name: 'User 1', value: '' },
-      { name: 'User 2', value: '' },
-      { name: 'User 3', value: '' },
-      { name: 'User 4', value: '' },
-    ]
     if (history.state.selectedDrawingId) {
       this.stateService.selectDrawing(history.state.selectedDrawingId);
     }
@@ -219,6 +213,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
       this.annotationGroups = annotationGroups;
+
+      this.annotationGroups.forEach(group => {
+        const tmpUser = group.user ?? { id: UNKNOWN_ANNOTATION_USER, name: UNKNOWN_ANNOTATION_USER};
+        const existingUser = this.annotationUsers.find(user => user.id === tmpUser.id);
+        if (!existingUser) {
+          this.annotationUsers.push(tmpUser);
+        }
+      });
 
       const objects = annotationGroups
         .map((group) => this.annotationSerializer.ungroup(group))
@@ -739,5 +741,34 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   toggleAutoCountPanel(): void {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
+  }
+
+  onAnnotationFilterChange(changeEvent: AnnotationFilterChangeEvent) {
+    const filteredAnnotationGroups = this.doAnnotationFiltering(changeEvent);
+
+    const objects = filteredAnnotationGroups
+    .map((group) => this.annotationSerializer.ungroup(group))
+    .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
+
+    // These changes will be "batched" together in canvas change detection (canvasRefreshEnabled will be reset from there)
+    this.canvasRefreshEnabled = false;
+    this.activeAnnotations = { objects };
+  }
+
+  doAnnotationFiltering(changeEvent: AnnotationFilterChangeEvent): AnnotationGroup[] {
+    const groupClone = _.cloneDeep(this.annotationGroups);
+    const filteredAnnotationGroups: AnnotationGroup[] = groupClone.filter(group => {
+      switch (changeEvent.category) {
+        case AnnotationFilterCategory.User:
+          const matchesSelectedUser = !!group.user && !!changeEvent.state.users[group.user.id];
+          const matchesUnknownUser = !group.user && !!changeEvent.state.users[UNKNOWN_ANNOTATION_USER];
+          return matchesSelectedUser || matchesUnknownUser;
+        case AnnotationFilterCategory.AnnotationType:
+          return true;
+        default:
+          return true;
+      }
+    });
+    return filteredAnnotationGroups;
   }
 }
