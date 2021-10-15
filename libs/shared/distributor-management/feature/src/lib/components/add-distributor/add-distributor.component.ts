@@ -1,13 +1,14 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Subject } from 'rxjs';
-import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
+import { takeUntil } from 'rxjs/operators';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { DialogService } from '@ngneat/dialog';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-management/data-access';
 import { AddDistributorGridConfig } from './configuration/add-distributor-grid.config';
 import { AddDistributorGridColumnDefinition } from './configuration/add-distributor-grid-column-definition';
-import { DialogService } from '@ngneat/dialog';
 import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
 
 @Component({
@@ -17,9 +18,12 @@ import { RequestConnectionDialogComponent } from '../request-connection-dialog/r
   providers: [AddDistributorGridConfig, AddDistributorGridColumnDefinition],
 })
 export class AddDistributorComponent implements OnInit, OnDestroy {
-  private unsubscribe = new Subject();
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+
+  private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions;
-  hasDistributors = false;
+  showBusy = false;
+  searchPerformed = false;
   searchCriteriaForm: FormGroup;
   distances = ['1 mile', '5 miles', '10 miles', '15 miles', 'over 20 miles'];
   industries = ['Electrical', 'Mechanical', 'Plumbing', 'H&V'];
@@ -36,6 +40,10 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     return this.searchCriteriaForm?.get('industryFormControl');
   }
 
+  get searchDisabled() {
+    return this.searchCriteriaForm.invalid;
+  }
+
   constructor(
     private formBuilder: FormBuilder,
     private gridConfig: AddDistributorGridConfig,
@@ -48,13 +56,33 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     this.gridOptions = this.setupGridOptions();
 
     this.searchCriteriaForm = this.formBuilder.group({
-      zipCodeFormControl: new FormControl(null, []),
-      distanceFormControl: new FormControl(null, []),
-      industryFormControl: new FormControl(null, []),
+      zipCodeFormControl: new FormControl(null, [Validators.required]),
+      distanceFormControl: new FormControl(null, [Validators.required]),
+      industryFormControl: new FormControl(null, [Validators.required]),
     });
+
+    this.distributorManagementFacade.searchedDistributors$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((distributors) => {
+        this.showBusy = false;
+        if (distributors !== undefined) {
+          this.mepGrid.dxGrid.noDataText = this.translocoService.translateObject(
+            'distributorManagement.addDistributors.noResultsText'
+          );
+        }
+        this.gridOptions.dataSource = distributors;
+      });
   }
 
-  onFormSubmit() {}
+  onFormSubmit() {
+    this.searchPerformed = true;
+    this.showBusy = true;
+    this.distributorManagementFacade.searchDistributors(
+      this.zipCodeControl.value,
+      this.convertRadiusToMiles(this.distanceControl.value),
+      this.industryControl.value
+    );
+  }
 
   private setupGridOptions(): MEPGridOptions {
     const options = this.gridConfig.getGridOptions();
@@ -74,11 +102,26 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     ];
 
     options.editing.allowUpdating = false;
+    options.scrolling.showScrollbar = 'onHover';
 
     return options;
   }
 
+  private convertRadiusToMiles(radiusSelected: string) {
+    switch (radiusSelected) {
+      case '1 mile':
+        return '1';
+      case '5 miles':
+        return '5';
+      case '10 miles':
+        return '10';
+      case '15 miles':
+        return '15';
+    }
+    return '-1';
+  }
+
   ngOnDestroy() {
-    this.unsubscribe.next();
+    this.unsubscribe$.next();
   }
 }

@@ -6,19 +6,19 @@ import { TranslocoService } from '@ngneat/transloco';
 export class AddDistributorGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
-  get distributorId(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: 'distributorId',
-      caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorId'),
-    });
-  }
-
   get distributorName(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'distributorName',
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorName'),
       sortIndex: 0,
       sortOrder: 'asc',
+    });
+  }
+
+  get distributorId(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'distributorId',
+      caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorId'),
     });
   }
 
@@ -29,12 +29,10 @@ export class AddDistributorGridColumnDefinition {
     });
   }
 
-  get statusChangeDate(): MEPColumnOptions {
+  get distance(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'statusChangeDate',
-      dataType: 'datetime',
-      caption: this.translocoService.translate('distributorManagement.distributorsGrid.statusChangeDate'),
-      format: this.translocoService.translate('dateTimeFormat'),
+      dataField: 'distance',
+      caption: this.translocoService.translate('distributorManagement.addDistributors.distance'),
     });
   }
 

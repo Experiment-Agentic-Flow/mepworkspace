@@ -49,17 +49,19 @@
                 </ng-select>
             </div>
 
-            <button id="btnSearch" class="theme-button-primary" type="submit">
+            <button id="btnSearch" class="theme-button-primary" type="submit" [disabled]="searchDisabled">
                 {{ t('search') }}
             </button>
         </div>
     </form>
 
-    <div id="searchResults" class="distributors-grid-container mep-grid mep-grid-list">
+    <div id="searchResults" class="distributors-grid-container mep-grid mep-grid-list"
+        [mepBusy]="showBusy" mepBusySize="large"
+    >
         <mep-grid #distributorsGrid id="distributorsGrid" [gridOptions]="gridOptions"></mep-grid>
         <mep-begin-your-search
             id="searchPlaceholder"
-            *ngIf="!hasDistributors"
+            *ngIf="!searchPerformed"
             [title]="t('beginYourSearchTextTitle')"
             [message]="t('beginYourSearchTextMessage')"
         ></mep-begin-your-search>
