@@ -20,7 +20,7 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import * as _ from 'lodash';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
-import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
 
@@ -107,7 +107,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     public annotationsFacade: AnnotationsFacade,
     private toolsService: ToolsService,
     private translocoService: TranslocoService,
-    private annotationObjectInfo: AnnotationObjectInfo,
     private scalesService: ScalesService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
@@ -765,17 +764,48 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           const matchesUnknownUser = !group.user && !!changeEvent.state.users[UNKNOWN_ANNOTATION_USER];
           return matchesSelectedUser || matchesUnknownUser;
         case AnnotationFilterCategory.AnnotationType:
-          // if isTakeoffType is false for any of the annotations
-          const matchesNonTakeoff = group.annotations.some(annotation => this.annotationObjectInfo.isTakeoffType(annotation) == false) && changeEvent.state.showNonTakeoff;
-          // if isTakeoffType is true for any of the annotations and the takeoffId is truthy
-          const matchesLinkedTakeoff = group.annotations.some(annotation => this.annotationObjectInfo.isTakeoffType(annotation) && !!annotation.takeoffId) && changeEvent.state.showLinked;
-          // if isTakeoffType is true for any of the annotations and the takeoffId is falsy
-          const matchesUnlinkedTakeoff = group.annotations.some(annotation => this.annotationObjectInfo.isTakeoffType(annotation) && !annotation.takeoffId) && changeEvent.state.showUnlinked;
-          return matchesNonTakeoff || matchesLinkedTakeoff || matchesUnlinkedTakeoff;
+          // if isTakeoff is false and isWorkspace is false for any of the annotations
+          const matchesNonTakeoff = group.annotations.some(annotation => !this.isTakeoff(annotation)) && changeEvent.state.showNonTakeoff;
+          // if isTakeoff is true for any of the annotations and the takeoffId is truthy
+          const matchesLinkedTakeoff = group.annotations.some(annotation => this.isTakeoff(annotation) && !!annotation.takeoffId) && changeEvent.state.showLinked;
+          // if isTakeoff is true for any of the annotations and the takeoffId is falsy
+          const matchesUnlinkedTakeoff = group.annotations.some(annotation => this.isTakeoff(annotation) && !annotation.takeoffId) && changeEvent.state.showUnlinked;
+          // if isWorkspace is true
+          const matchesWorkspace = group.annotations.some(annotation => this.isWorkspace(annotation));
+          return matchesNonTakeoff || matchesLinkedTakeoff || matchesUnlinkedTakeoff || matchesWorkspace;
         default:
           return true;
       }
     });
     return filteredAnnotationGroups;
   }
+
+  isTakeoff(obj: { groupType?: string }) {
+    if (!obj?.groupType) {
+      return false;
+    }
+
+    switch (obj.groupType) {
+      case 'connectedLine':
+      case 'pointGroup':
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  isWorkspace(obj: { groupType: string }) {
+    if (!obj || !obj.groupType) {
+      return false;
+    }
+
+    switch (obj.groupType.toLowerCase()) {
+      case AnnotationsConstants.GROUP_TYPE.rectangleWorkspace.toLowerCase():
+      case AnnotationsConstants.GROUP_TYPE.polygonWorkspace.toLowerCase():
+        return true;
+      default:
+        return false;
+    }
+  }
+
 }
