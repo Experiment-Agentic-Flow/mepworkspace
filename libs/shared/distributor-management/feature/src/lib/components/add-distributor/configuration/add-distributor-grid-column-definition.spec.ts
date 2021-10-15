@@ -16,17 +16,17 @@ describe('AddDistributorGridColumnDefinition', () => {
   describe('configure distributors grid columns', () => {
     const cases = [
       {
-        propertyName: 'distributorId',
-        expected: {
-          dataField: 'distributorId',
-        },
-      },
-      {
         propertyName: 'distributorName',
         expected: {
           dataField: 'distributorName',
           sortIndex: 0,
           sortOrder: 'asc',
+        },
+      },
+      {
+        propertyName: 'distributorId',
+        expected: {
+          dataField: 'distributorId',
         },
       },
       {
@@ -36,9 +36,9 @@ describe('AddDistributorGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'statusChangeDate',
+        propertyName: 'distance',
         expected: {
-          dataType: 'datetime',
+          dataField: 'distance',
         },
       },
       {

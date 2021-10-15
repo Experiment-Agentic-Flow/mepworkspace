@@ -18,6 +18,7 @@ import { DistributorStatusCellTemplateComponent } from './components/distributor
 import { NoDistributorsComponent } from './components/no-distributors/no-distributors.component';
 import { BeginYourSearchComponent } from './components/begin-your-search/begin-your-search.component';
 import { RequestConnectionDialogComponent } from './components/request-connection-dialog/request-connection-dialog.component';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 export const distributorsFeatureRoutes: Route[] = [
   {
@@ -56,6 +57,7 @@ export const distributorsFeatureRoutes: Route[] = [
     DxDataGridModule,
     RouterModule,
     SharedUiModule,
+    UtilsCommonModule,
   ],
   declarations: [
     DistributorManagementComponent,
@@ -64,7 +66,7 @@ export const distributorsFeatureRoutes: Route[] = [
     NoDistributorsComponent,
     AddDistributorComponent,
     BeginYourSearchComponent,
-    RequestConnectionDialogComponent
+    RequestConnectionDialogComponent,
   ],
   providers: [
     {

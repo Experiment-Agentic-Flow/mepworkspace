@@ -22,7 +22,8 @@
     "beginYourSearchTextTitle": "Entrer un critère de recherche",
     "beginYourSearchTextMessage": "Veuillez entrer un critère de recherche pour trouver les distributeurs",
     "addConnection": "Ajouter une connexion",
-    "addConnectionDisabledTooltip": "Pour ajouter une connexion, sélectionnez d'abord une ligne"
+    "addConnectionDisabledTooltip": "Pour ajouter une connexion, sélectionnez d'abord une ligne",
+    "noResultsText": "Aucun résultat trouvé"
   },
   "noDistributorConnections": {
     "title": "C'est parti!",
