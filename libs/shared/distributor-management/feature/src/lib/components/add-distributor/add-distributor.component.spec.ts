@@ -14,6 +14,7 @@ import { AddDistributorComponent } from './add-distributor.component';
 import { AddDistributorGridConfig } from './configuration/add-distributor-grid.config';
 import { BeginYourSearchComponent } from '../begin-your-search/begin-your-search.component';
 import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
+import { EMPTY } from 'rxjs';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
@@ -43,7 +44,8 @@ describe('AddDistributorComponent', () => {
       });
 
       const distributorManagementFacadeStub = MockService(DistributorManagementFacade, <any>{
-        loadDistributors() {},
+        searchedDistributors$: EMPTY,
+        searchDistributors() {},
       });
 
       TestBed.configureTestingModule({

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { delay, filter, map } from 'rxjs/operators';
+import { DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
 
 @Injectable({
   providedIn: 'root',
@@ -15,16 +16,19 @@ export class MockDataInterceptService implements HttpInterceptor {
     const index = request.url.indexOf(distributorUrl);
     if (index >= 0) {
       const replaceUrl = 'api/distributors';
-      finalRequest = request.clone({ url: replaceUrl });
-
       const paramsString = request.url.slice(index + distributorUrl.length);
       if (paramsString !== '') {
-        return next.handle(finalRequest).pipe(
-          filter((event) => event instanceof HttpResponse),
-          delay(2000), // Simulate real-world delay
-          map((event: HttpResponse<any>) => event.clone({ body: this.applySearchQuery(event.body, paramsString) }))
-        );
+        if (finalRequest.method === 'GET') {
+          finalRequest = request.clone({ url: replaceUrl });
+          return next.handle(finalRequest).pipe(
+            filter((event) => event instanceof HttpResponse),
+            delay(2000), // Simulate real-world delay
+            map((event: HttpResponse<any>) => event.clone({ body: this.applySearchQuery(event.body, paramsString) }))
+          );
+        }
       }
+
+      finalRequest = request.clone({ url: replaceUrl + paramsString });
     }
 
     return next.handle(finalRequest);
@@ -56,6 +60,7 @@ export class MockDataInterceptService implements HttpInterceptor {
       .map((distributor) => {
         return {
           ...distributor,
+          status: DistributorStatus.Available,
           distance: distributor.distance
             ? distributor.distance + (distributor.distance === 1 ? ' mile' : ' miles')
             : undefined,

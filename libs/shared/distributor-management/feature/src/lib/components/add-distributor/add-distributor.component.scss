@@ -37,6 +37,10 @@
   margin-top: 20px;
   height: calc(100vh - 220px);
   border: 1px solid $col_gray_2;
+
+  .mep-busy-background {
+    position: absolute;
+  }
 }
 
 #searchPlaceholder {
