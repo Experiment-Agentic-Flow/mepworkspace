@@ -22,6 +22,10 @@ export abstract class StateService {
     abstract featureAnnotationProperties$: Observable<boolean>;
     abstract featureLayers$: Observable<boolean>;
     abstract featureStyles$: Observable<boolean>;
+    abstract styles$: Observable<any[]>;
+    abstract selectedStyleId$: Observable<any>;
+
+    abstract setSelectedStyle(style);
     abstract clearSession();
     abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
     abstract canDeleteDrawing(id: string): Observable<boolean>;

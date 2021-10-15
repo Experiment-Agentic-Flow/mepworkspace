@@ -11,6 +11,8 @@ export class StylesFacade {
   isStylesLoaded$ = this.store.select(stylesQuery.isStylesLoaded);
   isPopupVisible$ = this.store.select(stylesQuery.isPopupVisible);
   isStyleSaving$ = this.store.select(stylesQuery.isStyleSaving);
+  selectedStyleId$ = this.store.select(stylesQuery.getSelectedStyleId);
+  selectedStyle$ = this.store.select(stylesQuery.getSelectedStyle);
 
   toggleCreateStyleDialog = (toggleDialog: boolean) =>
     this.store.dispatch(StylesActions.toggleCreateStyleDialog({ payload: toggleDialog }));
@@ -23,5 +25,9 @@ export class StylesFacade {
 
   createStyle(style: Style) {
     this.store.dispatch(StylesActions.createStyle({ style }));
+  }
+
+  setSelectedStyle(styleId: string){
+    this.store.dispatch(StylesActions.setSelectedStyle({ styleId }));
   }
 }
