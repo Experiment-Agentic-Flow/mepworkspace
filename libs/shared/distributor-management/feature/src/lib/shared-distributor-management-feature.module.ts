@@ -57,7 +57,6 @@ export const distributorsFeatureRoutes: Route[] = [
     DxDataGridModule,
     RouterModule,
     SharedUiModule,
-    UtilsCommonModule,
   ],
   declarations: [
     DistributorManagementComponent,

@@ -65,18 +65,19 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((distributors) => {
         this.showBusy = false;
+        this.gridOptions.dataSource = distributors;
         if (distributors !== undefined) {
           this.mepGrid.dxGrid.noDataText = this.translocoService.translateObject(
             'distributorManagement.addDistributors.noResultsText'
           );
         }
-        this.gridOptions.dataSource = distributors;
       });
   }
 
   onFormSubmit() {
     this.searchPerformed = true;
     this.showBusy = true;
+    this.mepGrid.dxGrid.noDataText = '';
     this.distributorManagementFacade.searchDistributors(
       this.zipCodeControl.value,
       this.convertRadiusToMiles(this.distanceControl.value),
@@ -86,6 +87,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
 
   private setupGridOptions(): MEPGridOptions {
     const options = this.gridConfig.getGridOptions();
+    options.loadPanel = { enabled: false };
     options.onToolbarPreparing = (e) =>
       (e.toolbarOptions.elementAttr = { id: 'distributorsGridToolbar', class: 'mep-toolbar' });
     options.toolbarOptions.visible = true;

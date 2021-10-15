@@ -64,7 +64,7 @@ const reducer = createReducer(
   on(DistributorManagementActions.searchDistributors, (state, action) => ({
     ...state,
     isSearchDistributorsSuccess: false,
-    isDeleteDistributorFailed: false,
+    isSearchDistributorsFailed: false,
   })),
   on(DistributorManagementActions.searchDistributorsSuccess, (state, action) => ({
     ...state,
