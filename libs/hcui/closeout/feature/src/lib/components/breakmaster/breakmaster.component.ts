@@ -1,11 +1,10 @@
-import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { takeWhile } from 'rxjs/operators';
-import { combineLatest } from 'rxjs';
 import * as _ from 'lodash';
-import { TranslocoService } from '@ngneat/transloco';
 import { Breakdown, BreakdownPayloadModel, BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-breakmaster',
@@ -25,44 +24,49 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   alive = true;
   switchBreakdownType: string;
   showWbsBreakdown: boolean;
+  estimateId: string;
 
   constructor(
     private closeoutFacade: CloseoutFacade,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private estimatesFacade: EstimatesFacade
   ) {}
 
   ngOnInit() {
     let breakdownType: BreakdownType = null;
 
-    this.closeoutFacade.breakdown$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((data) => {
-
-        if (data) {
-          this.breakdownPayloadModelCopy = data;
-          if (data.selectedBreakdown !== null) {
-            breakdownType = data.selectedBreakdown;
-            if (breakdownType.toString() === '0') {
-              this.showSystemBreakdown = true;
-              this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeSystemBreakdown');
-            } else if (breakdownType.toString() === '1') {
-              this.showDrawingBreakdown = true;
-              this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeDrawingBreakdown');
-            } else if (breakdownType.toString() === '2') {
-              this.showWbsBreakdown = true;
-              this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeWbsBreakdown');
-            }
-          } else {
-            this.showSystemBreakdown = false;
-            this.showDrawingBreakdown = false;
-            this.showWbsBreakdown = false;
+    this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
+      if (data) {
+        this.breakdownPayloadModelCopy = data;
+        if (data.selectedBreakdown !== null) {
+          breakdownType = data.selectedBreakdown;
+          if (breakdownType.toString() === '0') {
+            this.showSystemBreakdown = true;
+            this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeSystemBreakdown');
+          } else if (breakdownType.toString() === '1') {
+            this.showDrawingBreakdown = true;
+            this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeDrawingBreakdown');
+          } else if (breakdownType.toString() === '2') {
+            this.showWbsBreakdown = true;
+            this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeWbsBreakdown');
           }
+        } else {
+          this.showSystemBreakdown = false;
+          this.showDrawingBreakdown = false;
+          this.showWbsBreakdown = false;
         }
-      });
+      }
+    });
+
+    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+      this.estimateId = selectedEstimate.id;
+    });
   }
 
   onGlobalFactorsChanged(e) {
-    this.isV2Estimate ? this.closeoutFacade.updateGlobalFactorsUsingLineItemData(e) : this.closeoutFacade.updateGlobalFactors(e);
+    this.isV2Estimate
+      ? this.closeoutFacade.updateGlobalFactorsUsingLineItemData(e, this.estimateId)
+      : this.closeoutFacade.updateGlobalFactors(e);
   }
 
   onSystemBreakdownsChanged(e) {
@@ -70,11 +74,13 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   }
 
   onDrawingBreakdownsChanged(e) {
-    this.isV2Estimate ? this.closeoutFacade.updateDrawingBreakdownsUsingLineItemData(e) : this.closeoutFacade.updateDrawingBreakdowns(e);
+    this.isV2Estimate
+      ? this.closeoutFacade.updateDrawingBreakdownsUsingLineItemData(e, this.estimateId)
+      : this.closeoutFacade.updateDrawingBreakdowns(e);
   }
 
   onWbsBreakdownsChanged(e) {
-    this.closeoutFacade.updateWbsBreakdownsUsingLineItemData(e);
+    this.closeoutFacade.updateWbsBreakdownsUsingLineItemData(e, this.estimateId);
   }
 
   onShowBreakdownType(e) {
@@ -105,7 +111,9 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
       this.showWbsBreakdown = false;
 
       this.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.System;
-      this.isV2Estimate ? this.closeoutFacade.saveBreakdownUsingLineItemData(this.breakdownPayloadModelCopy) : this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
+      this.isV2Estimate
+        ? this.closeoutFacade.saveBreakdownUsingLineItemData(this.breakdownPayloadModelCopy, this.estimateId)
+        : this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
     } else if (this.switchBreakdownType === 'Drawing') {
       this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeDrawingBreakdown');
       this.showSystemBreakdown = false;
@@ -113,7 +121,9 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
       this.showWbsBreakdown = false;
 
       this.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.Drawing;
-      this.isV2Estimate ? this.closeoutFacade.saveBreakdownUsingLineItemData(this.breakdownPayloadModelCopy) : this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
+      this.isV2Estimate
+        ? this.closeoutFacade.saveBreakdownUsingLineItemData(this.breakdownPayloadModelCopy, this.estimateId)
+        : this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
     } else if (this.switchBreakdownType === 'Work Breakdown') {
       this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeWbsBreakdown');
       this.showSystemBreakdown = false;
@@ -121,7 +131,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
       this.showWbsBreakdown = true;
 
       this.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.WorkBreakdown;
-      this.closeoutFacade.saveBreakdownUsingLineItemData(this.breakdownPayloadModelCopy);
+      this.closeoutFacade.saveBreakdownUsingLineItemData(this.breakdownPayloadModelCopy, this.estimateId);
     }
   }
 
@@ -136,7 +146,9 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   onRemoveBreakdownType() {
     //TODO: we may need to ..but does that kill data we may want to see on select of breakdown type again
     this.breakdownPayloadModelCopy.selectedBreakdown = null;
-    this.isV2Estimate ? this.closeoutFacade.saveBreakdownUsingLineItemData(this.breakdownPayloadModelCopy) : this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
+    this.isV2Estimate
+      ? this.closeoutFacade.saveBreakdownUsingLineItemData(this.breakdownPayloadModelCopy, this.estimateId)
+      : this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
     this.removeBreakdDownPopupVisible = false;
   }
 
