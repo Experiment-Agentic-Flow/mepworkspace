@@ -189,7 +189,9 @@ import { MenuConfigFactory } from './menu/menu-config-factory';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { AppMenuComponent } from './app-menu/app-menu.component';
 import { SharedUserSettingsStateService } from './module-services/shared-user-settings-state.service';
+import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/user-settings/feature';
+import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/layers/feature';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/user-settings/data-access';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { StateService as SitesStateServiceInterface } from '@hcworkspace/shared/sites/feature';
@@ -260,6 +262,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     { provide: SharedContactsStateServiceInterface, useExisting: SharedContactsStateService },
     { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
+    { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: SitesStateServiceInterface, useExisting: SitesStateService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     { provide: AttachmentsStateServiceInterface, useExisting: AttachmentsStateService },

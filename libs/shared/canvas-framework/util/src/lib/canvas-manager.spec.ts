@@ -112,6 +112,7 @@ describe('CanvasManager', () => {
 
     spyOn(CallbackHandler, 'setCallbackHandler');
     spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
+    spyOn(CallbackHandler, 'invokeNotify');
 
     spyOn(CircleTool, 'bindToolCircle');
     spyOn(CrosshairMode, 'bindCrosshairMode');
@@ -817,6 +818,13 @@ describe('CanvasManager', () => {
 
         expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith(Config.getDefaultScale());
       });
+    });
+  });
+
+  describe('toggleAutoCountResults', () => {
+    it('should invoke CallbackHandler with toggleAutoCountResults', () => {
+      canvasManager.toggleAutoCountResults();
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.toggleAutoCountResultsCallback);
     });
   });
 });
