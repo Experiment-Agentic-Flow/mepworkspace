@@ -1,30 +1,49 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { MockService } from 'ng-mocks';
 import Constants from '../config/constants';
 import CallbackHandler from './callback-handler';
 import DataSerializer from './data-serializer';
 
 describe('DataSerializer', () => {
-  let annotationObjectInfo: AnnotationObjectInfo;
+  let annotationSerializer: AnnotationSerializer;
   let dataSerializer: DataSerializer;
 
   beforeEach(() => {
-    annotationObjectInfo = MockService(AnnotationObjectInfo);
-    spyOnAllFunctions(annotationObjectInfo);
-
-    (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.callFake((obj) => ({ left: obj.left, top: obj.top }));
+    annotationSerializer = MockService(AnnotationSerializer);
+    spyOnAllFunctions(annotationSerializer);
 
     spyOn(CallbackHandler, 'invoke');
+
+    spyOn(ObjectUtils, 'generateGuid');
 
     dataSerializer = TestBed.configureTestingModule({
       providers: [
         {
-          provide: AnnotationObjectInfo,
-          useValue: annotationObjectInfo,
+          provide: AnnotationSerializer,
+          useValue: annotationSerializer,
         },
       ],
     }).inject(DataSerializer);
+  });
+
+  describe('serializeObject', () => {
+    beforeEach(() => {
+      (annotationSerializer.serializeObject as jasmine.Spy).and.callFake((obj) => ({ id: obj.id, type: obj.type }));
+      (ObjectUtils.generateGuid as jasmine.Spy).and.callFake(() => 'test-new-id');
+    });
+
+    it('should return serialized object with new id if not already set', () => {
+      const obj = { type: 'circle', foo: 'bar' };
+      const result = dataSerializer.serializeObject(obj);
+      expect(result).toEqual({ id: 'test-new-id', type: 'circle' } as any);
+    });
+
+    it('should return serialized object with existing id if already set', () => {
+      const obj = { id: 'test-existing-id', type: 'circle', foo: 'bar' };
+      const result = dataSerializer.serializeObject(obj);
+      expect(result).toEqual({ id: 'test-existing-id', type: 'circle' } as any);
+    });
   });
 
   describe('saveObjects', () => {
