@@ -68,6 +68,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   scaleMultiplier = null;
   isFilterPanelOpen = false;
   isAutoCountPanelOpen = false;
+  isAdderPaneOpen = false;
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -564,6 +565,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
         break;
+      case CANVAS_CALLBACK.toggleAdderMode:
+        this.toggleAdderPane();
+        break;  
     }
   }
 
@@ -739,5 +743,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   toggleAutoCountPanel(): void {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
+  }
+
+  toggleAdderPane(): void {
+    this.isAdderPaneOpen = !this.isAdderPaneOpen;
   }
 }

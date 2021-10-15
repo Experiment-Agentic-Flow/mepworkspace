@@ -1,0 +1,10 @@
+<div id="adderPanel" [class.open]="paneOpen">
+    <div >
+        <label id="adderLabel" >Elevation</label>
+
+        <input type="number" id="adderInput">
+        <button  class="theme-button-primary" id="commitButton" type="submit" [disabled]="isSubmitDisabled" (click)="onSubmit($event)" >
+            Commit
+        </button>
+    </div>
+</div>
