@@ -167,8 +167,10 @@
     </ng-template>
     <ng-template #panelContent>
       <mep-annotation-filters-panel
-       [users]="users">
-    </mep-annotation-filters-panel>
+        [users]="annotationUsers"
+        (annotationFilterChange)="onAnnotationFilterChange($event)"
+       >
+      </mep-annotation-filters-panel>
     </ng-template>
   
   </mep-slider-panel>
