@@ -9,22 +9,34 @@
         <label id="activeAccountLabel">{{ t('activeAccount') }}</label>
         <div id="activeAccountOptionsContainer">
           <div class="theme-radio-input" *ngFor="let choice of activeAccountOptions">
-            <input type="radio" [value]="choice" name="activeAccount" formControlName="activeAccount" />
+            <input
+              type="radio"
+              [value]="choice"
+              name="activeAccount"
+              formControlName="activeAccount"
+              (change)="onActiveAccountOptionChanged()"
+            />
             <label class="theme-radio-label" for="choice">{{ choice.value }}</label>
           </div>
         </div>
       </div>
 
-      <div class="form-group">
+      <div *ngIf="activeAccountControl?.value.key === 'yes'" class="form-group">
         <label class="theme-input-label theme-input-required-asterisk">{{ t('accountNumber') }}</label>
         <input class="theme-input" name="accountNumber" formControlName="accountNumber" clearButton />
+      </div>
+
+      <div *ngIf="activeAccountControl?.value.key === 'no'" class="form-group">
+        <div class="general-message">
+          {{ t('noActiveAccountMessage') }}
+        </div>
       </div>
 
       <div class="form-group">
         <div id="distributorMessageLabelsContainer">
           <label class="theme-input-label">{{ t('distributorMessage') }}</label>
           <label class="theme-input-label" id="distributorMessageLength">
-            {{ distributorMessageLength }} / {{ distributorMessageMaxLength }}</label
+            {{ distributorMessageControl?.value?.length }} / {{ distributorMessageMaxLength }}</label
           >
         </div>
         <textarea
@@ -38,7 +50,7 @@
       </div>
 
       <div class="form-group">
-        <div id="generalMessage">
+        <div class="general-message">
           {{ t('generalMessage') }}
         </div>
       </div>

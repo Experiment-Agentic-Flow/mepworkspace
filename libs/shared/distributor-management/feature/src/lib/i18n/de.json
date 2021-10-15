@@ -35,7 +35,7 @@
     "distributorMessage": "Nachricht an Lieferanten",
     "distributorMessagePlaceholder": "Tippen zum Schreiben der Nachricht",
     "generalMessage": "Der Lieferant wird Ihre Anfrage prüfen",
-    "noAccountNumberMessage": "Wenn Sie kein Konto beim Lieferanten haben, kann es zu einer Verzögerung der Bearbeitungszeit kommen.",
+    "noActiveAccountMessage": "Wenn Sie kein Konto beim Lieferanten haben, kann es zu einer Verzögerung der Bearbeitungszeit kommen.",
     "cancel": "Abbrechen",
     "send": "Senden"
   },

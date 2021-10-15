@@ -35,7 +35,7 @@
     "distributorMessage": "Message To Distributors",
     "distributorMessagePlaceholder": "Type to write message",
     "generalMessage": "The distributor will review your request",
-    "noAccountNumberMessage": "If you do not have an account with the distributor there can be a delay in processing time.",
+    "noActiveAccountMessage": "If you do not have an account with the distributor there can be a delay in processing time.",
     "cancel": "Cancel",
     "send": "Send"
   },
