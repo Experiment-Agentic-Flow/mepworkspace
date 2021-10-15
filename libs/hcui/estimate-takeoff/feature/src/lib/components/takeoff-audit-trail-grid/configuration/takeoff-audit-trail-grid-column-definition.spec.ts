@@ -359,13 +359,14 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       expect(definitions.workBreakdownExtendedColumns.length).toEqual(0);
     });
 
-    it('should set workBreakdown column visible:false when isFeatureProWbsEnabled$ is true', () => {
+    it('should set workBreakdown column visible:false and different dataField name when isFeatureProWbsEnabled$ is true', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isFeatureProWbsEnabled$ = of(true);
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
       expect(definitions.workBreakdown.visible).toBeFalsy();
+      expect(definitions.workBreakdown.dataField).toEqual('wbsProNotUsedColumn');
     });
   });
 
