@@ -150,7 +150,7 @@
 
   
  
-  <mep-slider-panel *transloco="let t; read: 'takeoff.footer'"
+  <mep-slider-panel *transloco="let t; read: 'sharedAnnotations.filters'"
     id="filterAnnotationsPanel"
     direction="left"
     [canTrapFocus]="true"
@@ -162,9 +162,15 @@
     [panelWidth]="225"
     [showCloseBtn]="false"    
   >
-  <ng-template #headerTitleTemplate>
-    <h2 class="title" id="headerTitle">  {{ t('annotationFilters') }}</h2>
-  </ng-template>
+    <ng-template #headerTitleTemplate>
+      <h2 class="title" id="headerTitle">  {{ t('annotationFilters') }}</h2>
+    </ng-template>
+    <ng-template #panelContent>
+      <mep-annotation-filters-panel
+       [users]="users">
+    </mep-annotation-filters-panel>
+    </ng-template>
+  
   </mep-slider-panel>
 
   <mep-drawing-view-toolbar

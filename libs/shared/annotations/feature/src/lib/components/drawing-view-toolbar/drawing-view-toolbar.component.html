@@ -1,5 +1,5 @@
 <feature-toggle-provider [features]="featureFlagData$ | async">
-    <div class="side-bar vertical-center" [class.toolbar-disabled]="disabled" *transloco="let t; read: 'takeoff.footer'">
+    <div class="side-bar vertical-center" [class.toolbar-disabled]="disabled" *transloco="let t; read: 'sharedAnnotations.filters'">
         <canvas-toolbar
             [tools]="navigationTools"
             (toolSelectedEvent)="onToolSelected($event)"
