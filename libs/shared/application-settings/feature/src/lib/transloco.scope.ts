@@ -13,8 +13,7 @@ export const scopeLoader = inlineTranslocoLoader((lang, root) => {
     }
     return cloneData;
   })
-}
-);
+});
 
 export const overrideTranslations = (data: any) => {
   _overrideTranslations = data;
