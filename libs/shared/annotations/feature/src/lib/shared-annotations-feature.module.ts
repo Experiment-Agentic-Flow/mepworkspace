@@ -19,6 +19,7 @@ import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature';
 import { AnnotationFiltersPanelComponent } from './components/annotation-filters-panel/annotation-filters-panel.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feature';
+import { AdderElevationPaneComponent } from './components/adder-elevation-pane/adder-elevation-pane.component';
 
 @NgModule({
   imports: [
@@ -44,7 +45,7 @@ import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feat
     CreateWorkspacePopupComponent,
     DrawingViewToolbarComponent,
     AnnotationPropertiesComponent,   
-    AnnotationFiltersPanelComponent,
+    AnnotationFiltersPanelComponent, AdderElevationPaneComponent,
   ],
   exports: [
     DrawingsCanvasBaseComponent,
