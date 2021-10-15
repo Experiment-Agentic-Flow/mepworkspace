@@ -191,7 +191,6 @@ export const reducer = createReducer(
       activeNodes: actualActivatedNodes,
       deletedNodes: actualDeletedNodes,
       defaultNodeCopies: actualDefaultNodeCopies,
-      isManageWbsSliderOpened: false,
       isWbsUpdateInProgress: false,
     };
   })
