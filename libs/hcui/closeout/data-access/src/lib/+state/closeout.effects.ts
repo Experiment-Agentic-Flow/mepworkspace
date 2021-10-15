@@ -1032,7 +1032,7 @@ export class CloseoutEffects {
           }),
           catchError((error) => {
             console.error('Error', error);
-            this.apiErrorRaise(error, 'StartLaborUsingLineItemData');
+            this.apiErrorRaise(error, 'StartLaborUsingLineItem');
             return of(CloseoutActions.startLaborUsingLineItemFailure(error));
           })
         );
