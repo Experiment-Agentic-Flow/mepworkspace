@@ -38,7 +38,6 @@ export class LaborComponent implements OnInit, OnDestroy {
   isUKLicense: boolean;
   isCHLicense: boolean;
   returnToLaborVisible: boolean;
-  isV2Estimate: boolean;
   estimateId: string;
 
   constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService, private estimatesFacade: EstimatesFacade) {
@@ -99,13 +98,6 @@ export class LaborComponent implements OnInit, OnDestroy {
       }
     }
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
-    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
-      if (selectedEstimate?.version === 2) {
-        this.isV2Estimate = true;
-      } else {
-        this.isV2Estimate = false;
-      }
-    });
 
     this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
       this.estimateId = selectedEstimate.id;
@@ -147,7 +139,7 @@ export class LaborComponent implements OnInit, OnDestroy {
           this.returnToLaborVisible = true;
 
           this.updateFooterNav.emit('mep-crewrate');
-          this.isV2Estimate ? this.closeoutFacade.sectionStartedUsingLineItemData(LaborSection.Direct, this.estimateId) : this.closeoutFacade.sectionStarted(LaborSection.Direct);
+          this.estimateVersion2 ? this.closeoutFacade.sectionStartedUsingLineItemData(LaborSection.Direct, this.estimateId) : this.closeoutFacade.sectionStarted(LaborSection.Direct);
           break;
         }
       case 'mep-indirectlabor':
@@ -164,7 +156,7 @@ export class LaborComponent implements OnInit, OnDestroy {
           this.returnToLaborVisible = true;
 
           this.updateFooterNav.emit('mep-indirectlabor');
-          this.isV2Estimate ? this.closeoutFacade.sectionStartedUsingLineItemData(LaborSection.Indirect, this.estimateId) : this.closeoutFacade.sectionStarted(LaborSection.Indirect);
+          this.estimateVersion2 ? this.closeoutFacade.sectionStartedUsingLineItemData(LaborSection.Indirect, this.estimateId) : this.closeoutFacade.sectionStarted(LaborSection.Indirect);
           break;
         }
       case 'mep-breakmaster':
@@ -181,7 +173,7 @@ export class LaborComponent implements OnInit, OnDestroy {
           this.returnToLaborVisible = true;
 
           this.updateFooterNav.emit('mep-breakmaster');
-          this.isV2Estimate ? this.closeoutFacade.sectionStartedUsingLineItemData(LaborSection.Breakdown, this.estimateId) : this.closeoutFacade.sectionStarted(LaborSection.Breakdown);
+          this.estimateVersion2 ? this.closeoutFacade.sectionStartedUsingLineItemData(LaborSection.Breakdown, this.estimateId) : this.closeoutFacade.sectionStarted(LaborSection.Breakdown);
           break;
         }
       case 'mep-labor':
