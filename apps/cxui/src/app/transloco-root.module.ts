@@ -13,7 +13,7 @@ import { environment } from '../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class TranslocoHttpLoader implements TranslocoLoader {
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   getTranslation(lang: string) {
     try {
@@ -60,4 +60,4 @@ const avaialbleLanguages = ['en-US', 'en-GB', 'de', 'fr'];
     { provide: TRANSLOCO_LOADER, useClass: TranslocoHttpLoader },
   ],
 })
-export class TranslocoRootModule {}
+export class TranslocoRootModule { }
