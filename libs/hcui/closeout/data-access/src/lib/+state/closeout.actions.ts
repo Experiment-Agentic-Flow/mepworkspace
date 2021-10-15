@@ -1,27 +1,28 @@
-import { Action, createAction, props } from '@ngrx/store';
 import { LaborSection } from './closeout.reducer';
+import { Action, createAction, props } from '@ngrx/store';
 import {
-  LaborPayloadModel,
-  EquipmentPayloadModel,
-  GeneralExpensePayloadModel,
-  ContractPayloadModel,
-  SubContractorGroup,
-  SubContractor,
-  FinalPricingPayloadModel,
-  MaterialPricingModel,
-  LaborPricingModel,
-  RentalEquipmentPricingModel,
-  GeneralExpensePricingModel,
-  SubContractorsPricingModel,
-  FinalPricingAdjustmentResponse,
-  FinalPricingTOMmodel,
   AllLaborPayloadModel,
   Breakdown,
   BreakdownPayloadModel,
-  GlobalFactors,
   BreakdownsPayload,
+  ContractPayloadModel,
+  EquipmentPayloadModel,
+  FinalPricingAdjustmentResponse,
+  FinalPricingPayloadModel,
+  FinalPricingTOMmodel,
+  GeneralExpensePayloadModel,
+  GeneralExpensePricingModel,
+  GlobalFactors,
   LaborHoursBreakdown,
+  LaborPayloadModel,
+  LaborPricingModel,
+  MaterialPricingModel,
+  RentalEquipmentPricingModel,
+  SubContractor,
+  SubContractorGroup,
+  SubContractorsPricingModel,
 } from '../models';
+
 export enum CloseoutActionTypes {
   ApiErrorCloseout = 'API Error Closeout',
   LoadLabor = '[Closeout] Load Labor',
@@ -93,10 +94,7 @@ export enum CloseoutActionTypes {
   LoadLaborDetailFromLineItemSuccess = '[Closeout] Load Labor Detail From Line Item Success',
   LoadTotalPriceFromLineItem = '[Closeout] Load Total Price From Line Item',
   LoadTotalPriceFromLineItemSuccess = '[Closeout] Load Total Price From Line Item Success',
-  LoadFinalPricingUsingLineItemData = '[Closeout] Load Final Pricing Using Line Item Data',
   LoadLineItemError = '[Closeout] Load Line Item Error',
-  CreateLineItemPayload = '[Closeout] Create Line Item Payload',
-  CreateLineItemPayloadError = '[Closeout] Create Line Item Payload',
 }
 
 export class ApiErrorCloseout implements Action {
@@ -284,10 +282,10 @@ export class LoadFinalPricing implements Action {
   readonly type = CloseoutActionTypes.LoadFinalPricing;
 }
 
-export class LoadFinalPricingUsingLineItemData implements Action {
-  readonly type = CloseoutActionTypes.LoadFinalPricingUsingLineItemData;
-  constructor(public payload: { selectedEstimateId: string; lineItemPayload: BreakdownsPayload }) {}
-}
+export const loadFinalPricingUsingLineItem = createAction(
+  '[Closeout] Load Final Pricing Using Line Item',
+  props<{ estimateId: string; lineItemPayload: BreakdownsPayload }>()
+);
 
 export class FinalPricingLoaded implements Action {
   readonly type = CloseoutActionTypes.FinalPricingLoaded;
@@ -464,7 +462,7 @@ export class LoadLineItemError implements Action {
 
 export const loadBreakdownUsingLineItem = createAction(
   '[Closeout] Load Breakdown Using Line Item',
-  props<{ data: BreakdownsPayload, estimateId: string }>()
+  props<{ data: BreakdownsPayload; estimateId: string }>()
 );
 
 export const loadBreakdownUsingLineItemSuccess = createAction(
@@ -479,7 +477,7 @@ export const loadFinalPricingUsingLineItemFailure = createAction(
 
 export const createBreakdownPayloadModelUsingLineItem = createAction(
   '[Closeout] Create Breakdown Using Line Item',
-  props<{ data: BreakdownPayloadModel }>()
+  props<{ data: BreakdownPayloadModel; estimateId: string }>()
 );
 
 export const createBreakdownPayloadModelUsingLineItemFailure = createAction(
@@ -494,22 +492,22 @@ export const createBreakdownPayloadModelUsingLineItemSuccess = createAction(
 
 export const updateGlobalFactorsModelUsingLineItem = createAction(
   '[Closeout] Update Global Factors Breakdown Using Line Item',
-  props<{ data: GlobalFactors[] }>()
+  props<{ data: GlobalFactors[]; estimateId: string }>()
 );
 
 export const updateDrawingsBreakdownsModelUsingLineItem = createAction(
   '[Closeout] Update Drawings Breakdown Using Line Item',
-  props<{ data: Breakdown[] }>()
+  props<{ data: Breakdown[]; estimateId: string }>()
 );
 
 export const updateWbsBreakdownsModelUsingLineItem = createAction(
   '[Closeout] Update Wbs Breakdown Using Line Item',
-  props<{ data: Breakdown[] }>()
+  props<{ data: Breakdown[]; estimateId: string }>()
 );
 
 export const createEquipmentPayloadModelUsingLineItem = createAction(
   '[Closeout] Create Equipment Using Line Item',
-  props<{ data: EquipmentPayloadModel, estimateId: string }>()
+  props<{ data: EquipmentPayloadModel; estimateId: string }>()
 );
 
 export const createEquipmentPayloadModelUsingLineItemFailure = createAction(
@@ -539,7 +537,7 @@ export const createGeneralExpensePayloadModelUsingLineItemSuccess = createAction
 
 export const updateSubPayloadModelUsingLineItem = createAction(
   '[Closeout] Update Sub Using Line Item',
-  props<{ data: SubContractorGroup }>()
+  props<{ data: SubContractorGroup; estimateId: string }>()
 );
 
 export const createSubPayloadModelUsingLineItemFailure = createAction(
@@ -554,12 +552,12 @@ export const createSubPayloadModelUsingLineItemSuccess = createAction(
 
 export const updateQuoteSubPayloadModelUsingLineItem = createAction(
   '[Closeout] Update Quote Sub Using Line Item',
-  props<{ data: SubContractor }>()
+  props<{ data: SubContractor; estimateId: string }>()
 );
 
 export const createLaborPayloadModelUsingLineItem = createAction(
   '[Closeout] Create Labor Using Line Item',
-  props<{ data: LaborPayloadModel, estimateId: string }>()
+  props<{ data: LaborPayloadModel; estimateId: string }>()
 );
 
 export const createLaborPayloadModelUsingLineItemFailure = createAction(
@@ -639,7 +637,7 @@ export const updateTotalsUsingLineItemSuccess = createAction(
 
 export const startLaborUsingLineItem = createAction(
   '[Closeout] Start Labor Using Line Item',
-  props<{ data: LaborSection, estimateId: string }>()
+  props<{ data: LaborSection; estimateId: string }>()
 );
 
 export const startLaborUsingLineItemSuccess = createAction(
@@ -652,18 +650,10 @@ export const startLaborUsingLineItemFailure = createAction(
   props<{ error: any }>()
 );
 
-export class CreateLineItemPayload implements Action {
-  readonly type = CloseoutActionTypes.CreateLineItemPayload;
-}
-
-export class CreateLineItemPayloadError implements Action {
-  readonly type = CloseoutActionTypes.CreateLineItemPayloadError;
-  constructor(public data: any) {}
-}
-// export const createLineItemPayload = createAction('[Closeout] Create Line Item Payload');
-
-// export const createLineItemPayloadFailure = createAction('[Closeout] Create Line Item Payload Failure',
-// props<{error: any}>());
+export const createLineItemPayload = createAction(
+  '[Closeout] Create Line Item Payload',
+  props<{ estimateId: string }>()
+);
 //END CLOSEOUT USING LINE ITEM DATA
 
 export type CloseoutAction =
@@ -704,7 +694,6 @@ export type CloseoutAction =
   | UpdateSubPayloadModel
   | UpdateQuoteSubPayloadModel
   | LoadFinalPricing
-  | LoadFinalPricingUsingLineItemData
   | FinalPricingLoaded
   | FinalPricingLoadError
   | CreateFinalPricingPayloadModel
@@ -738,9 +727,8 @@ export type CloseoutAction =
   | LoadLaborDetailFromLineItemSuccess
   | LoadTotalPriceFromLineItem
   | LoadTotalPriceFromLineItemSuccess
-  | LoadLineItemError
-  | CreateLineItemPayloadError
-  | CreateLineItemPayload;
+  | LoadLineItemError;
+
 export const fromCloseoutActions = {
   ApiErrorCloseout,
   StartLabor,
@@ -787,7 +775,6 @@ export const fromCloseoutActions = {
   UpdateQuoteSubPayloadModel,
 
   LoadFinalPricing,
-  LoadFinalPricingUsingLineItemData,
   FinalPricingLoaded,
   FinalPricingLoadError,
   CreateFinalPricingPayloadModel,
@@ -824,6 +811,4 @@ export const fromCloseoutActions = {
   LoadTotalPriceFromLineItem,
   LoadTotalPriceFromLineItemSuccess,
   LoadLineItemError,
-  CreateLineItemPayload,
-  CreateLineItemPayloadError,
 };
