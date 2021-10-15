@@ -163,21 +163,12 @@ export class SymbolPointsComponent implements OnInit {
       adderValue: 0,
       showOnDrawing: true,
       keybindings: this.getDefaultKeybindings(),
-      snapAngles: this.getSnapAngles(45)
     };
 
     return userSettings;
   }
 
-  getSnapAngles(interval) {
-    const snapAngles = [];
-    for (let i = 0; i <= 360; i += interval) {
-      snapAngles.push(i);
-    }
-
-    return snapAngles;
-  }
-
+ 
   /**
    * canvas component Output() event handlers
    * @param event

@@ -353,7 +353,7 @@ describe('TakeoffAddItemComponent', () => {
 
       fixture.detectChanges();
       component.itemQuantity = <any>{ quantityForm: { valid: true } };
-      spyOnProperty(component.addTakeoffForm, 'valid').and.returnValue(true);
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
 
       component.onCommitButtonClicked();
 
@@ -369,7 +369,7 @@ describe('TakeoffAddItemComponent', () => {
       fixture.detectChanges();
       component.annotationGroupId = '1';
       component.itemQuantity = <any>{ quantityForm: { valid: true } };
-      spyOnProperty(component.addTakeoffForm, 'valid').and.returnValue(true);
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
 
       component.onCommitButtonClicked();
 
@@ -400,7 +400,7 @@ describe('TakeoffAddItemComponent', () => {
         ...component.estimateLineItem,
         workBreakdown: wbsNode,
       });
-      spyOnProperty(component.addTakeoffForm, 'valid').and.returnValue(true);
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
 
       component.onCommitButtonClicked();
 
@@ -445,7 +445,7 @@ describe('TakeoffAddItemComponent', () => {
         ...component.estimateLineItem,
         workBreakdowns: workBreakdownsGroup,
       });
-      spyOnProperty(component.addTakeoffForm, 'valid').and.returnValue(true);
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
 
       component.onCommitButtonClicked();
 
@@ -471,7 +471,7 @@ describe('TakeoffAddItemComponent', () => {
         ...component.estimateLineItem,
         workBreakdowns: null,
       });
-      spyOnProperty(component.addTakeoffForm, 'valid').and.returnValue(true);
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
 
       component.onCommitButtonClicked();
 
