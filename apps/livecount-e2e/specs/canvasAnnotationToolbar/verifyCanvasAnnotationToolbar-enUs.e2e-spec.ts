@@ -1,30 +1,21 @@
 import { browser } from 'protractor/built';
-import { Estimate } from '../../../hcui-e2e/common/data-setup/estimates/estimate';
-import { NavigationHelper } from '../../../hcui-e2e/common/helpers/common/navigation.helper';
 import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
-import { HeaderPage } from '../../../hcui-e2e/page-models/common/header.page';
+import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
 import { CanvasAnnotationToolbarPage } from '../../page-models/canvasAnnotationToolbar.page';
-import { DrawingsHelper } from '../../../hcui-e2e/common/helpers/estimates/estimate-setup/drawings.helper';
-import { LeftHandMenuPage } from '../../../hcui-e2e/page-models/common/left-hand-menu.page';
 
 describe('Verify Canvas Annotation Toolbar buttons - en US', () => {
-  const _estimate = new Estimate();
   const _canvasAnnotationToolbarPage = new CanvasAnnotationToolbarPage();
-  const _estimateHelper = new EstimatesHelper();
+  
+  const projectName = 'LCC Automation'
   const drawingName = 'AutoCountDrawingPDF.pdf';
+  const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
-    if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
-      await new NavigationHelper().LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
-    }
-    await _estimateHelper.DeleteAllEstimates();
-    await _estimateHelper.CreateFirstEstimate(_estimate);
-    await new DrawingsHelper().UploadAnyDrawingFile(drawingName);
-    await new LeftHandMenuPage().ClickTakeoffLink();
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
   });
 
   afterAll(async () => {
-    await _estimateHelper.DeleteAllEstimates();
+    await new EstimatesHelper().DeleteAllEstimates();
   });
 
   it('should verify Rectangle Annotation Button is present on canvas annotation toolbar with tool tip', async () => {

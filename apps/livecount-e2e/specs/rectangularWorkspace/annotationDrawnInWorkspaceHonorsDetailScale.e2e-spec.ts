@@ -12,13 +12,14 @@ describe('Draw annotation in workspace with custom detail scale with and verify 
   const _workspaceHelper = new WorkspaceHelper();
 
   beforeAll(async () => {
+    const projectName = 'LCC Automation';
     const drawingName = 'AutoCountDrawingPDF.pdf';
     const scale = '1/4" = 1\'';
 
     const xArray = [CoordinatesResources.XCoord300, CoordinatesResources.XCoord700];
     const yArray = [CoordinatesResources.YCoord100, CoordinatesResources.YCoord500];
 
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
     await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
     await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'Rect WS', '1/8" = 1\'');
     await browser.sleep(1500);
