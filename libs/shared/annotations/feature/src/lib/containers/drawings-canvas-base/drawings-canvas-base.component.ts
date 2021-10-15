@@ -20,7 +20,7 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import * as _ from 'lodash';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
-import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
 
@@ -69,7 +69,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isFilterPanelOpen = false;
   isAutoCountPanelOpen = false;
   annotationFilterState: AnnotationFilterState;
-  
+
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
@@ -107,6 +107,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     public annotationsFacade: AnnotationsFacade,
     private toolsService: ToolsService,
     private translocoService: TranslocoService,
+    private annotationObjectInfo: AnnotationObjectInfo,
     private scalesService: ScalesService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
@@ -764,7 +765,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           const matchesUnknownUser = !group.user && !!changeEvent.state.users[UNKNOWN_ANNOTATION_USER];
           return matchesSelectedUser || matchesUnknownUser;
         case AnnotationFilterCategory.AnnotationType:
-          return true;
+          // if isTakeoffType is false for any of the annotations
+          const matchesNonTakeoff = group.annotations.some(annotation => this.annotationObjectInfo.isTakeoffType(annotation) == false) && changeEvent.state.showNonTakeoff;
+          // if isTakeoffType is true for any of the annotations and the takeoffId is truthy
+          const matchesLinkedTakeoff = group.annotations.some(annotation => this.annotationObjectInfo.isTakeoffType(annotation) && !!annotation.takeoffId) && changeEvent.state.showLinked;
+          // if isTakeoffType is true for any of the annotations and the takeoffId is falsy
+          const matchesUnlinkedTakeoff = group.annotations.some(annotation => this.annotationObjectInfo.isTakeoffType(annotation) && !annotation.takeoffId) && changeEvent.state.showUnlinked;
+          return matchesNonTakeoff || matchesLinkedTakeoff || matchesUnlinkedTakeoff;
         default:
           return true;
       }

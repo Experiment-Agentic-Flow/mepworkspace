@@ -18,10 +18,22 @@
     <div class="filter-header">
       {{ t('annotationType') }}
     </div>
-    <div *ngFor="let data of annotationTypes; let i = index" class="filter-item">
+    <div class="filter-item">
       <label>
-        <input type="checkbox" [value]="data.value" (change)="onCheckboxChange($event)" />
-        <span>{{ data.name }}</span>
+        <input type="checkbox" [(ngModel)]="filterState.showNonTakeoff" (change)="onCheckboxChange($event, 'AnnotationType')" />
+        <span>{{ t('nonTakeoff') }}</span>
+      </label>
+    </div>
+    <div class="filter-item">
+      <label>
+        <input type="checkbox" [(ngModel)]="filterState.showLinked" (change)="onCheckboxChange($event, 'AnnotationType')" />
+        <span>{{ t('linked') }}</span>
+      </label>
+    </div>
+    <div class="filter-item">
+      <label>
+        <input type="checkbox" [(ngModel)]="filterState.showUnlinked" (change)="onCheckboxChange($event, 'AnnotationType')" />
+        <span>{{ t('unlinked') }}</span>
       </label>
     </div>
   </div>

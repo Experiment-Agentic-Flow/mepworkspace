@@ -13,8 +13,8 @@ export class AnnotationFiltersPanelComponent implements OnInit {
   @Output() annotationFilterChange: EventEmitter<AnnotationFilterChangeEvent> = new EventEmitter();
 
   filterState: AnnotationFilterState;
-  @Input() users: AnnotationUser[] = [];  
-  annotationTypes: { name: any; value: string; }[];
+  @Input() users: AnnotationUser[] = [];
+  annotationTypes: { name: any; value: boolean; }[];
 
   constructor(private translocoService: TranslocoService) {}
 
@@ -34,9 +34,9 @@ export class AnnotationFiltersPanelComponent implements OnInit {
     }
 
     this.annotationTypes = [
-      { name: this.translocoService.translate('sharedAnnotations.filters.nonTakeoff'), value: '' },
-      { name: this.translocoService.translate('sharedAnnotations.filters.linked'), value: '' },
-      { name: this.translocoService.translate('sharedAnnotations.filters.unlinked'), value: '' }
+      { name: this.translocoService.translate('sharedAnnotations.filters.nonTakeoff'), value: true },
+      { name: this.translocoService.translate('sharedAnnotations.filters.linked'), value: true },
+      { name: this.translocoService.translate('sharedAnnotations.filters.unlinked'), value: true }
     ]
   }
 
