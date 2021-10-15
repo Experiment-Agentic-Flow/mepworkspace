@@ -35,7 +35,7 @@
     "distributorMessage": "Message aux distributeurs",
     "distributorMessagePlaceholder": "Taper pour écrire un message",
     "generalMessage": "Le distributeur examinera votre demande",
-    "noAccountNumberMessage": "Si vous n'avez pas de compte chez le distributeur, le traitement peut prendre du retard.",
+    "noActiveAccountMessage": "Si vous n'avez pas de compte chez le distributeur, le traitement peut prendre du retard.",
     "cancel": "Annuler",
     "send": "Envoyer"
   },

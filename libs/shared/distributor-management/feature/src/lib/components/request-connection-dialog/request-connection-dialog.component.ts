@@ -14,8 +14,16 @@ export class RequestConnectionDialogComponent implements OnInit {
   currentActiveAccountOption: string;
   distributorMessageMaxLength = 100;
 
-  public get distributorMessageLength() {
-    return this.requestDistributorConnectionForm?.get('distributorMessage')?.value?.length || 0;
+  public get distributorMessageControl() {
+    return this.requestDistributorConnectionForm?.get('distributorMessage');
+  }
+
+  public get accountNumberControl() {
+    return this.requestDistributorConnectionForm?.get('accountNumber');
+  }
+
+  public get activeAccountControl() {
+    return this.requestDistributorConnectionForm?.get('activeAccount');
   }
 
   constructor(
@@ -44,6 +52,10 @@ export class RequestConnectionDialogComponent implements OnInit {
       accountNumber: '',
       distributorMessage: '',
     });
+  }
+
+  onActiveAccountOptionChanged() {
+    this.accountNumberControl?.reset();
   }
 
   onSubmitForm() {
