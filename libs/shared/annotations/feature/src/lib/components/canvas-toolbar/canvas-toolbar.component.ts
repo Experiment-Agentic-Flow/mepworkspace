@@ -9,6 +9,7 @@ import {
 import { ToolsService } from '@hcworkspace/canvas';
 import { CanvasCommand, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-canvas-toolbar',
@@ -18,6 +19,8 @@ import { Scale } from '@hcworkspace/shared/drawings/data-access';
 export class CanvasToolbarComponent implements OnInit {
   @ViewChild('scaleSelector', { static: false }) scaleSelector;
   _selectedScaleId: string = '';
+  _selectedStyleId: string;
+  selectedOrDefaultStyle;
   keybindings = null;
   TOOL_CATEGORY = TOOL_CATEGORY;
   activeCommand: CanvasCommand = null;
@@ -31,10 +34,16 @@ export class CanvasToolbarComponent implements OnInit {
   @Input() set selectedScale(scale: any) {
     this._selectedScaleId = scale?.id || '';
   }
+
+  @Input() set selectedStyle(styleId: any) {
+    this._selectedStyleId = styleId || '';
+  }
   @Input() disabled = false;
   @Input() isAutoCountResultsEnabled: boolean;
+  @Input() styles: any;
 
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() styleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
   @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
 
@@ -42,7 +51,7 @@ export class CanvasToolbarComponent implements OnInit {
   takeoffTools: CanvasCommand[];
   nonTakeoffTools: CanvasCommand[];
 
-  constructor(toolsService: ToolsService) {
+  constructor(toolsService: ToolsService, public stateService: StateService) {
     this.workspaceTools = toolsService.getWorkspaceTools();
     this.takeoffTools = toolsService.getTakeoffTools();
     this.nonTakeoffTools = toolsService.getNonTakeoffTools();
@@ -57,6 +66,10 @@ export class CanvasToolbarComponent implements OnInit {
       newScale: $event,
       previousScale: this.activeDrawing.scale
     });
+  }
+
+  onStyleChanged(styleId){
+    this.styleChanged.emit(styleId);
   }
 
   onCalibrateClicked($event) {
@@ -78,4 +91,5 @@ export class CanvasToolbarComponent implements OnInit {
       }
     }, 500)
   }
+
 }

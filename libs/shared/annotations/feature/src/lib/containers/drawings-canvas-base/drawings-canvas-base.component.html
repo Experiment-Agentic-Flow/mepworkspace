@@ -23,6 +23,8 @@
     [activeDrawing]="activeDrawing"
     [availableScales]="scales$ | async"
     [selectedScale]="selectedScale$ | async"
+    [selectedStyle]="this.stateService.selectedStyleId$ | async"
+    [styles]="this.stateService.styles$ | async"
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing"
@@ -30,6 +32,7 @@
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
+    (styleChanged)="onStyleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
   >
   </mep-canvas-toolbar>
