@@ -25,7 +25,7 @@ export class CanvasStateService extends StateService {
   enableStyles$: Observable<boolean>;
   polarSettings$: Observable<PolarSettings>;
   selectedOrDefaultStyle$: Observable<any>;
-  constructor(private licenseFacade: LicenseFacade, private sharedUserSettingsFacade: SharedUserSettingsFacade,private stylesFacade: StylesFacade) {
+  constructor(private licenseFacade: LicenseFacade, private sharedUserSettingsFacade: SharedUserSettingsFacade, private stylesFacade: StylesFacade) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
