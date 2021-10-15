@@ -9,6 +9,7 @@ export interface StylesState {
   error: boolean;
   popupVisible: boolean;
   isStyleSaving: boolean,
+  selectedStyle: string,
 }
 
 export const initialState: StylesState = {
@@ -16,14 +17,15 @@ export const initialState: StylesState = {
   stylesLoaded: false,
   error: false,
   popupVisible: false,
-  isStyleSaving: false
+  isStyleSaving: false,
+  selectedStyle: 'default',
 };
 
 export interface StylesPartialState {
   readonly [STYLES_FEATURE_KEY]: StylesState;
 }
 
-const defaultStyle: Style = { id: 'default', name: 'Default', pointStyle: null, linePattern: LinePatternType.Solid, pointSize: 10, strokeWidth: 7, highlighterWidth: 20, pointColor: '#00437b', fillColor: '#009ad9', lineColor: '#00437b', highlighterColor: '#ffff00', transparency: 0 };
+const defaultStyle: Style = { id: 'default', name: 'Default', pointStyle: null, linePattern: LinePatternType.Solid, pointSize: 10, strokeWidth: 7, highlighterWidth: 20, pointColor: '#084a91', fillColor: '#084a91', lineColor: '#084a91', highlighterColor: '#ffff00', transparency: 0 };
 
 const stylesReducer = createReducer(
   initialState,
@@ -72,6 +74,14 @@ const stylesReducer = createReducer(
       isStyleSaving: false
     };
   }),
+
+  on(stylesActions.setSelectedStyle, (state, action) => {
+    return {
+      ...state,
+      selectedStyle: action.styleId
+    }
+  })
+
 );
 
 export function reducer(state: StylesState | undefined, action: Action) {

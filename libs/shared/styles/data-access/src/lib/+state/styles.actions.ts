@@ -10,6 +10,7 @@ export enum StylesActionTypes {
   createStyle = '[Styles] Create Style',
   createStyleSuccess = '[Styles] Create Style Success',
   createStyleError = '[Styles] Create Style Failure',
+  setSelectedStyle= '[Styles] Set Selected Style'
 }
 
 export const loadStyles = createAction(
@@ -37,9 +38,15 @@ export const createStyle = createAction(
 
 export const createStyleSuccess = createAction(
   StylesActionTypes.createStyleSuccess,
-  props<{style: Style}>()
+  props<{ style: Style }>()
 )
 
 export const createStyleError = createAction(
   StylesActionTypes.createStyleError
 );
+
+export const setSelectedStyle = createAction(
+    StylesActionTypes.setSelectedStyle,
+    props<{ styleId: string }>()
+);
+
