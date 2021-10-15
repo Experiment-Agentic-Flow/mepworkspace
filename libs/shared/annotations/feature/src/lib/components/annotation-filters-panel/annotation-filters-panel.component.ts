@@ -14,7 +14,7 @@ export class AnnotationFiltersPanelComponent implements OnInit {
 
   filterState: AnnotationFilterState;
   @Input() users: AnnotationUser[] = [];
-  annotationTypes: { name: any; value: boolean; }[];
+  annotationTypes: { name: any; key: string; }[];
 
   constructor(private translocoService: TranslocoService) {}
 
@@ -34,9 +34,9 @@ export class AnnotationFiltersPanelComponent implements OnInit {
     }
 
     this.annotationTypes = [
-      { name: this.translocoService.translate('sharedAnnotations.filters.nonTakeoff'), value: true },
-      { name: this.translocoService.translate('sharedAnnotations.filters.linked'), value: true },
-      { name: this.translocoService.translate('sharedAnnotations.filters.unlinked'), value: true }
+      { name: this.translocoService.translate('sharedAnnotations.filters.nonTakeoff'), key: 'showNonTakeoff' },
+      { name: this.translocoService.translate('sharedAnnotations.filters.linked'), key: 'showLinked' },
+      { name: this.translocoService.translate('sharedAnnotations.filters.unlinked'), key: 'showUnlinked' }
     ]
   }
 
