@@ -782,6 +782,37 @@ const reducer = createReducer(
       finalTotalsUpdated: true,
       isBusy: false,
     };
+  }),
+
+  on(CloseoutActions.startLaborUsingLineItemSuccess, (state, action) => {
+    const tmpLabor = { ...state.labor };
+
+    switch (action.data) {
+      case LaborSection.Direct: {
+        tmpLabor.directStarted = true;
+        break;
+      }
+      case LaborSection.Breakdown: {
+        tmpLabor.breakdownStarted = true;
+        break;
+      }
+      case LaborSection.Indirect: {
+        tmpLabor.indirectStarted = true;
+        break;
+      }
+    }
+    return {
+      ...state,
+      labor: tmpLabor,
+    };
+  }),
+
+  on(CloseoutActions.startLaborUsingLineItemFailure, (state) => {
+    const tmpLabor = null;
+    return {
+      ...state,
+      labor: tmpLabor,
+    };
   })
 );
 

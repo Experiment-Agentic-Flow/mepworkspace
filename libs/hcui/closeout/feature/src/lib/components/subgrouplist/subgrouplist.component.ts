@@ -1,4 +1,4 @@
-import { EstimatesFacade } from './../../../../../../estimates/data-access/src/lib/+state/estimates.facade';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { Component, OnInit, Input, HostListener } from '@angular/core';

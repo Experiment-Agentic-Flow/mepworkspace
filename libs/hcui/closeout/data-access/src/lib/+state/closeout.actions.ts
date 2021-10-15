@@ -73,7 +73,6 @@ export enum CloseoutActionTypes {
   UpdateGlobalFactorsModel = '[Closeout] Update Globla Factors Breakdown',
   UpdateSystemsBreakdownsModel = '[Closeout] Update Systems Breakdown',
   UpdateDrawingsBreakdownsModel = '[Closeout] Update Drawings Breakdown',
-  UpdateWbsBreakdownsModel = '[Closeout] Update Wbs Breakdown',
   StartLabor = '[Closeout] StartLabor',
   LaborStarted = '[Closeout]  LaborStarted',
   LaborStartedError = '[Closeout] LaborStartedError',
@@ -425,11 +424,6 @@ export class UpdateDrawingsBreakdownsModel implements Action {
   constructor(public payload: Breakdown[]) {}
 }
 
-export class UpdateWbsBreakdownsModel implements Action {
-  readonly type = CloseoutActionTypes.UpdateWbsBreakdownsModel;
-  constructor(public payload: Breakdown[]) {}
-}
-
 //END BREAKDOWN
 
 //BEGIN CLOSEOUT USING LINE ITEM DATA
@@ -501,11 +495,6 @@ export const createBreakdownPayloadModelUsingLineItemSuccess = createAction(
 export const updateGlobalFactorsModelUsingLineItem = createAction(
   '[Closeout] Update Global Factors Breakdown Using Line Item',
   props<{ data: GlobalFactors[] }>()
-);
-
-export const updateSystemsBreakdownsModelUsingLineItem = createAction(
-  '[Closeout] Update Systems Breakdown Using Line Item',
-  props<{ data: Breakdown[] }>()
 );
 
 export const updateDrawingsBreakdownsModelUsingLineItem = createAction(
@@ -648,6 +637,21 @@ export const updateTotalsUsingLineItemSuccess = createAction(
   props<{ data: FinalPricingTOMmodel }>()
 );
 
+export const startLaborUsingLineItem = createAction(
+  '[Closeout] Start Labor Using Line Item',
+  props<{ data: LaborSection, estimateId: string }>()
+);
+
+export const startLaborUsingLineItemSuccess = createAction(
+  '[Closeout] Start Labor Using Line Item Success',
+  props<{ data: LaborSection }>()
+);
+
+export const startLaborUsingLineItemFailure = createAction(
+  '[Closeout] Start Labor Using Line Item Failure',
+  props<{ error: any }>()
+);
+
 export class CreateLineItemPayload implements Action {
   readonly type = CloseoutActionTypes.CreateLineItemPayload;
 }
@@ -724,7 +728,6 @@ export type CloseoutAction =
   | UpdateGlobalFactorsModel
   | UpdateSystemsBreakdownsModel
   | UpdateDrawingsBreakdownsModel
-  | UpdateWbsBreakdownsModel
   | ResetFinalPricing
   | FinalPricingTotalsUpdated
   | UpdateLaborPricingModel
@@ -811,7 +814,6 @@ export const fromCloseoutActions = {
   UpdateGlobalFactorsModel,
   UpdateSystemsBreakdownsModel,
   UpdateDrawingsBreakdownsModel,
-  UpdateWbsBreakdownsModel,
 
   FinalPricingTotalsUpdated,
 
