@@ -254,6 +254,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       featureAnnotationProperties$: of(false),
       featureLayers$: of(false),
       featureStyles$: of(false),
+      styles$:of()
     };
 
     scalesService = <any>{
@@ -1347,7 +1348,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             estimateLineItemId: null,
             annotations: [],
             user: { id: 'asdf1', name: 'pirithous' }
-          } 
+          }
           component.annotationGroups = [existingGroup, { ...existingGroup, id: 'a0' }];
 
           component.onDataChanged(fakeEvent);
@@ -1654,7 +1655,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       fixture.detectChanges();
 
       const sidePanel = fixture.debugElement.query(By.css("#sidePanelToolbar"))
-      
+
       expect(sidePanel.classes["filter-panel-open"]).toEqual(true);
     })
 
@@ -1664,7 +1665,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       fixture.detectChanges();
 
       const sidePanel = fixture.debugElement.query(By.css("#sidePanelToolbar"))
-      
+
       expect(sidePanel.classes["filter-panel-open"]).toBeUndefined();
     })
   });
@@ -1698,7 +1699,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.canvasToolbar.openScaleSelector).toHaveBeenCalled();
     }));
 
-    // I have added the folliwng two tests under onSelectedDrawingChanged as they are directly related to this action but are being 
+    // I have added the folliwng two tests under onSelectedDrawingChanged as they are directly related to this action but are being
     // statisfied in an indirect way. The current approach is to onSelection set the active drawing state, listen to active drawing state change
     // and fire the canvas drawing changed event.
     describe('canvasDrawingChanged', () => {
@@ -1719,7 +1720,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(emits[0]).toEqual(jasmine.objectContaining({ drawingId: 'drawing-id', isDigitalDrawing: true, drawingName: 'drawing-name' }));
       });
 
-      // This test is to ignore activeDrawing firing null. This cannot happen internally but due to the event being tied to external state 
+      // This test is to ignore activeDrawing firing null. This cannot happen internally but due to the event being tied to external state
       // change we are getting temporarily receiving null values. That underlying issue needs to be addressed but will require re-thinking of how we load drawings.
       it('should not emit the canvas drawing has changed when the selected drawing is not defined', () => {
         const activeDrawingState = new ReplaySubject<Drawing>(1);
@@ -1767,7 +1768,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     describe('onAutoCountPanelCancelled', () => {
       it('should set isAutoCountPanelOpen to false on panel cancelled', () => {
-        
+
         component.onAutoCountPanelCancelled();
         expect(component.isAutoCountPanelOpen).toBeFalsy();
       });
