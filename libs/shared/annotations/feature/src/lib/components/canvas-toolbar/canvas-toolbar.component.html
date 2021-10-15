@@ -29,6 +29,27 @@
       </ng-select>
     </div>
   </div>
+  <div class="control-section" *ngIf="(this.stateService.featureStyles$ | async)">
+    <div class="inner-container right-separator">
+      <ng-select
+          #styleSelector
+          id="style-selector"
+          [clearable]="false"
+          [searchable]="false"
+          [items]="styles"
+          [(ngModel)]="_selectedStyleId"
+          (change)="onStyleChanged($event)"
+          bindLabel="name"
+          bindValue="id"
+          [loading]="true"
+          [closeOnSelect]="true"
+      >
+        <ng-template ng-loadingspinner-tmp>
+          <span></span>
+        </ng-template>
+      </ng-select>
+    </div>
+  </div>
   <div class="control-section" *ngIf="workspaceTools.length > 0">
     <div class="inner-container right-separator">
       <canvas-toolbar
@@ -65,4 +86,3 @@
   </div>
  </div>
 
- 
