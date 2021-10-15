@@ -220,12 +220,13 @@ describe('EstimateCloseoutComponent', () => {
     const loadBreakdownSpy = spyOn(closeoutFacade, 'loadBreakdownUsingLineItemData').and.callFake(() => {});
 
     const component = fixture.componentInstance;
-    component.selectedEstimateId = 'test';
+    const estimateId = 'test';
+    component.selectedEstimateId = estimateId;
     fixture.detectChanges();
 
     expect(loadLaborSpy).toHaveBeenCalledWith(createdModel);
     expect(finalPricingSpy).toHaveBeenCalledWith('test', createdModel);
-    expect(loadBreakdownSpy).toHaveBeenCalledWith(createdModel);
+    expect(loadBreakdownSpy).toHaveBeenCalledWith(createdModel, estimateId);
   });
 
   it('exportEstimate method from CloseoutStateService service should be called on exportButton button click', () => {

@@ -14,6 +14,7 @@ import {
   LaborRateType,
   SubContractorGroup,
 } from '@hcworkspace/hcui/closeout/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({ template: '', selector: 'mep-labor' })
 class LaborMockComponent {
@@ -67,6 +68,15 @@ const aptrinsicStub = <any>{
   NewName: 'New Name',
 };
 
+const dummyEstimate = <any>{
+  version: 1,
+}
+
+let estimatesFacadeStub: EstimatesFacade;
+estimatesFacadeStub = <any>{
+  selectedEstimate$:of(dummyEstimate)
+}
+
 describe('EstimateCloseoutLaborComponent', () => {
   let component: EstimateCloseoutLaborComponent;
   let fixture: ComponentFixture<EstimateCloseoutLaborComponent>;
@@ -78,6 +88,7 @@ describe('EstimateCloseoutLaborComponent', () => {
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: CloseoutStateService, useFactory: () => closeoutStateService },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
       ],
     }).compileComponents();
   });
@@ -92,7 +103,7 @@ describe('EstimateCloseoutLaborComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should save general labor', () => {
+  it('should save general labor using line item data', () => {
     class LaborPayloadModelMock implements LaborPayloadModel {
       id: string;
       estimateId: string;
@@ -123,6 +134,8 @@ describe('EstimateCloseoutLaborComponent', () => {
       total: 0,
     };
     component.laborState = mockLaborState;
+    const estimateId = '123';
+    component.estimateId = estimateId;
 
     const laborPayloadModel = new LaborPayloadModelMock();
     laborPayloadModel.rateType = LaborRateType.Blended;
@@ -135,7 +148,7 @@ describe('EstimateCloseoutLaborComponent', () => {
 
     spyOn(closeoutFacade, 'saveLaborUsingLineItemData');
     component.onSaveLabor(laborPayloadModel);
-    expect(closeoutFacade.saveLaborUsingLineItemData).toHaveBeenCalledWith(laborPayloadModel);
+    expect(closeoutFacade.saveLaborUsingLineItemData).toHaveBeenCalledWith(laborPayloadModel, estimateId);
   });
 
   describe('aptrinsicHandleLaborChange', () => {
