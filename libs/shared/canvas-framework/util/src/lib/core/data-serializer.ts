@@ -5,7 +5,7 @@ import Constants from '../config/constants';
 import CallbackHandler from './callback-handler';
 import Selector from './selector';
 import Utilities from './utilities';
-import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { Injectable } from '@angular/core';
 
 /**
@@ -16,64 +16,16 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export default class DataSerializer {
-  constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
+  constructor(private annotationSerializer: AnnotationSerializer) {}
 
-  serializeObject(objectToSerialize: any) {
+  serializeObject(objectToSerialize) {
     if (objectToSerialize.id === undefined) {
       objectToSerialize.id = ObjectUtils.generateGuid();
     }
 
-    let rawShape = JSON.stringify(objectToSerialize);
-    {
-      const shape = JSON.parse(rawShape);
-
-      const coords = this.annotationObjectInfo.getAbsoluteCoords(objectToSerialize);
-      shape.left = coords.left;
-      shape.top = coords.top;
-
-      rawShape = JSON.stringify(shape);
-    }
-
-    return {
-      id: objectToSerialize.id,
-      userId: objectToSerialize.userId,
-      jobId: objectToSerialize.jobId,
-      jobName: objectToSerialize.jobName,
-      userName: objectToSerialize.userName,
-      groupId: objectToSerialize.groupId,
-      groupType: objectToSerialize.groupType,
-      takeoffId: objectToSerialize.takeoffId,
-      takeoffItem: objectToSerialize.takeoffItem,
-      workspaceId: objectToSerialize.workspaceId,
-      label: objectToSerialize.label,
-      locked: objectToSerialize.locked,
-      ordinal: objectToSerialize.ordinal,
-      rawShape,
-      type: objectToSerialize.type,
-      apprentice: objectToSerialize.apprentice,
-      counted: objectToSerialize.counted,
-      elevation: objectToSerialize.elevation,
-      adder: objectToSerialize.adder,
-      isoLength: objectToSerialize.isoLength,
-      length: objectToSerialize.length,
-      rawLength: objectToSerialize.rawLength,
-      detailScale: objectToSerialize.detailScale,
-      area: objectToSerialize.area,
-      isIsometric: objectToSerialize.isIsometric,
-      hidden: objectToSerialize.hidden,
-      baseStroke: objectToSerialize.baseStroke,
-      baseVertexStroke: objectToSerialize.baseVertexStroke,
-      baseFill: objectToSerialize.baseFill,
-      baseStrokeDashArray: objectToSerialize.baseStrokeDashArray,
-      styleId: objectToSerialize.styleId,
-      layer: objectToSerialize.layer,
-      layerId: objectToSerialize.layerId,
-      industry: objectToSerialize.industry,
-      multiDrawingLink: objectToSerialize.multiDrawingLink,
-      linkedView: objectToSerialize.linkedView,
-      searchId: objectToSerialize.searchId,
-    };
+    return this.annotationSerializer.serializeObject(objectToSerialize);
   }
+
   /**
    * Serializes all fabricjs objects into a format for saving in the database.
    * @param {objectsToSerialize} the object to serialize.
@@ -88,6 +40,7 @@ export default class DataSerializer {
     }
     return objects;
   }
+
   /**
    * Saves object to the database
    * @param objectToSave the object to serialize..

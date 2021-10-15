@@ -18,6 +18,7 @@ import {
   CANVAS_CALLBACK_TYPE,
   PolarSettings,
 } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
 import { CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
@@ -36,10 +37,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   // tslint:disable-next-line:no-shadowed-variable
   foregroundCanvasVisible: boolean;
   constructor(
+    private annotationClipboard: AnnotationClipboard,
+    private annotationReverter: AnnotationReverter,
     public MEPCanvas: CanvasManager,
     stateService: StateService,
-    private translocoService: TranslocoService,
-    private annotationClipboard: AnnotationClipboard
+    private translocoService: TranslocoService
   ) {
     stateService.enableCopyPasteAnnotations$
       .pipe(takeWhile(() => this.isAlive))
@@ -113,6 +115,12 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     };
 
     this.MEPCanvas.init(this.options);
+
+    this.annotationReverter.annotationsReverted$.pipe(takeWhile(() => this.isAlive)).subscribe(() => {
+      this.MEPCanvas.clearSelection();
+      this.MEPCanvas.bindConnectedObjects();
+      this.MEPCanvas.bindObjectDecorations();
+    });
 
     if (this.activeAnnotations) {
       this.processAnnotationsChange();
