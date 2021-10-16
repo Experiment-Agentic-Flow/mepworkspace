@@ -65,6 +65,7 @@ describe('CanvasComponent', () => {
     bindObjectDecorations: () => null,
     saveObjects: () => null,
     getLastCanvasPointer: () => {},
+    changeToolProperties: () => {}
   };
 
   const translocoServiceStub: TranslocoService = <any>{
@@ -90,6 +91,7 @@ describe('CanvasComponent', () => {
     get polarSettings$() {
       return of(polarSettings);
     },
+    selectedOrDefaultStyle$: of(),
   };
 
   let spyResult: any;
@@ -837,5 +839,15 @@ describe('CanvasComponent', () => {
     expect(component.options.snapAngles.length).toBe(9);
     expect(component.options.snapAngles[0]).toBe(0);
     expect(component.options.snapAngles[8]).toBe(360);
+  });
+
+  it('should call canvasManager changeToolProperties when selectedOrDefaultStyle$ emits', () => {
+    const stateService = TestBed.inject(StateService);
+    spyOn(component.canvasManager, 'changeToolProperties');
+    stateService.selectedOrDefaultStyle$ = of(<any>{id:'test'});
+
+    component.ngOnInit();
+    fixture.detectChanges();
+    expect(component.canvasManager.changeToolProperties).toHaveBeenCalled();
   });
 });

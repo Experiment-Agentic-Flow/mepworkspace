@@ -452,6 +452,16 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component.isMetric).toBeFalsy();
     });
+
+    it('styles$ sets the stylesMenuData',() => {
+      const mockStyles = [<any>{id:'1', name:'One'}, <any>{id:'2', name:'Two'}];
+      const stateService = TestBed.inject(StateService);
+      stateService.styles$ = of(mockStyles);
+      component.stylesMenuData = null;
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(component.stylesMenuData).toEqual(mockStyles);
+    })
   });
 
   describe('list of drawings in dropdown', () => {
