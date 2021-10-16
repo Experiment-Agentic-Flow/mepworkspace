@@ -8,23 +8,23 @@ import { ApplicationSettingsConfig } from '../config/application-settings.config
 import { ApplicationSettingsConfigService } from '../config/application-settings-config.service';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 
-const config: ApplicationSettingsConfig = <any> {
-  applicationSettingsURI: 'https://applicationsettingsTest'
+const config: ApplicationSettingsConfig = <any>{
+  applicationSettingsURI: 'https://applicationsettingsTest',
 };
 
 let logsFacade: LogsFacade = <any>{
-  saveLog() {}
+  saveLog() {},
 };
 
-describe('CompanySettingsService', () => {
+describe('ApplicationSettingsService', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
         ApplicationSettingsService,
         { provide: ApplicationSettingsConfigService, useFactory: () => config },
-        { provide: LogsFacade, useFactory: () => logsFacade }
-      ]
+        { provide: LogsFacade, useFactory: () => logsFacade },
+      ],
     })
   );
 
@@ -33,20 +33,20 @@ describe('CompanySettingsService', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('getcompanySettings', () => {
+  describe('getApplicationSettings', () => {
     it('should call getApplicationSettings() from applicationsettings URL', () => {
       const service: ApplicationSettingsService = TestBed.inject(ApplicationSettingsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const results = [];
-      service.getApplicationSettings().subscribe(result => {
+      service.getApplicationSettings().subscribe((result) => {
         results.push(result);
       });
 
       const resultToReturn = <any>{
         region: 'UK',
         tenant: '123456',
-        luckinsIdentifier: '94940055004600E4989D000059DF01070007B70037AAD565'
+        luckinsIdentifier: '94940055004600E4989D000059DF01070007B70037AAD565',
       };
 
       const testRequest = httpTestingController.expectOne(config.applicationSettingsURI + '/companydata');
@@ -69,9 +69,9 @@ describe('CompanySettingsService', () => {
 
       let errors = [];
       service.getApplicationSettings().subscribe({
-        error: result => {
+        error: (result) => {
           errors.push(result);
-        }
+        },
       });
 
       const testRequest = httpTestingController.expectOne(appSettingsUri);
@@ -85,23 +85,23 @@ describe('CompanySettingsService', () => {
       expect(errors.length).toEqual(1);
 
       const expectedError = `Http failure response for ${appSettingsUri}: ${code} ${message}`;
-      expect(handleErrorSpy).toHaveBeenCalledWith(`get Company Settings failed: ${expectedError}`, 'error');
+      expect(handleErrorSpy).toHaveBeenCalledWith(`get Application Settings failed: ${expectedError}`, 'error');
     });
   });
 
-  describe('saveCompanySettings', () => {
-    it('should call saveCompanySettings(settings) from applicationsettings', () => {
+  describe('saveApplicationSettings', () => {
+    it('should call saveApplicationSettings(settings) from applicationsettings', () => {
       const service: ApplicationSettingsService = TestBed.inject(ApplicationSettingsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const settings = <any>{
         region: 'UK',
         tenant: '12345',
-        luckinsIdentifier: '123456789101121321313131314534208018010'
+        luckinsIdentifier: '123456789101121321313131314534208018010',
       };
 
       const results = [];
-      service.saveApplicationSettings(settings).subscribe(result => {
+      service.saveApplicationSettings(settings).subscribe((result) => {
         results.push(result);
       });
 
@@ -128,9 +128,9 @@ describe('CompanySettingsService', () => {
 
       const errors = [];
       service.saveApplicationSettings(<any>ApplicationSettings).subscribe({
-        error: result => {
+        error: (result) => {
           errors.push(result);
-        }
+        },
       });
 
       const testRequest = httpTestingController.expectOne(appSettingsUri);
@@ -144,7 +144,7 @@ describe('CompanySettingsService', () => {
       expect(testRequest.request.url).toEqual(appSettingsUri);
 
       const expectedError = `Http failure response for ${appSettingsUri}: ${code} ${message}`;
-      expect(handleErrorSpy).toHaveBeenCalledWith(`save Company Settings failed: ${expectedError}`, 'error');
+      expect(handleErrorSpy).toHaveBeenCalledWith(`save Application Settings failed: ${expectedError}`, 'error');
     });
   });
 });
