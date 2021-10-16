@@ -1,10 +1,10 @@
 import { inlineTranslocoLoader, overrideJSON } from '@hcworkspace/shared/util';
 
-export const scopeName = 'regionSelection';
+export const scopeName = 'region';
 
 let _overrideTranslations = {};
 
-export const scopeLoader = inlineTranslocoLoader((lang, root) => {
+export const scopeLoader = inlineTranslocoLoader((lang, root) =>
   import(`./${root}/${lang}.json`).then(data => {
     const cloneData = JSON.parse(JSON.stringify(data))
     if (_overrideTranslations && _overrideTranslations[lang]) {
@@ -13,7 +13,7 @@ export const scopeLoader = inlineTranslocoLoader((lang, root) => {
     }
     return cloneData;
   })
-});
+);
 
 export const overrideTranslations = (data: any) => {
   _overrideTranslations = data;
