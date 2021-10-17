@@ -98,6 +98,23 @@ describe('SharedUserSettingsDataAccessEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
+    it('should return a LoadUserSettingsSuccess with null action when RequestLoadUserSettings triggered ', () => {
+      actions$ = of(new UserSettingsActions.RequestLoadUserSettings());
+
+      const userSettingsService = TestBed.inject(UserSettingsService);
+
+      const serviceSpy = spyOn(userSettingsService, 'getUserAppAndCustomerData').and.returnValue(of(null));
+
+      const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
+      let resultData: any = null;
+      subject.loadUserSettings$.subscribe(d => {
+        (resultData = d)
+      });
+
+      expect(resultData).toEqual(UserSettingsActions.LoadUserSettingsSuccess({ payload: undefined }));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
     it('should emit a LoadUserSettingsFailure when an error happens', () => {
       actions$ = hot('a', { a: UserSettingsActions.LoadUserSettings() });
 

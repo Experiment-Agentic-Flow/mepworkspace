@@ -1,3 +1,4 @@
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
@@ -23,7 +24,7 @@ describe('Calculate', () => {
   describe('setAndRenderPolygonArea()', () => {
     describe('if drawing has scale', () => {
       beforeEach(() => {
-        Config.DRAWINGSCALE.scaleType = 'scaled';
+        Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
       });
 
       it('should set area text', () => {
@@ -73,7 +74,7 @@ describe('Calculate', () => {
   describe('setAndRenderPolygonPerimeter()', () => {
     describe('if drawing has scale', () => {
       beforeEach(() => {
-        Config.DRAWINGSCALE.scaleType = 'scaled';
+        Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
       });
 
       it('should set area text', () => {
@@ -117,6 +118,22 @@ describe('Calculate', () => {
         expect(ActiveCanvas.polygonLengthText.set).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('getScaleMultiplier', () => {
+    beforeEach(() => {
+      Config.DRAWINGSCALE = Config.getDefaultScale();
+    });
+
+    [null, undefined].forEach(function (value) {
+      it(`should return default scale multiplier for scale = ${value}`, function () {
+        expect(Calculate.getScaleMultiplier(value)).toEqual(1);
+      });
+    });
+
+    it('should return default scale multiplier for default scale', function () {
+      expect(Calculate.getScaleMultiplier(Config.DRAWINGSCALE)).toEqual(1);
     });
   });
 });
