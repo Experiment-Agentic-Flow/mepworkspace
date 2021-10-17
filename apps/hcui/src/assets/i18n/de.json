@@ -154,8 +154,7 @@
     "estimatesWithoutProject": "Offerten ohne Projekt",
     "failedToRemovePeopleFromProject": "Fehler beim Entfernen von Personen aus dem Projekt: ",
     "dontHavePermissionToDeleteTheProject": "Sie sind nicht berechtigt das Projekt zu löschen",
-    "dontHavePermissionToEditTheProject": "Sie sind nicht berechtigt das Projekt zu bearbeiten",
-    "createDisabledTooltip": "Erstellen Sie unbegrenzt Projekte. Holen Sie sich ein Jahresabonnement für Estimation MEP!"
+    "dontHavePermissionToEditTheProject": "Sie sind nicht berechtigt das Projekt zu bearbeiten"
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -772,6 +771,11 @@
       "annotation": "Anmerkung",
       "apply": "Anwenden",
       "cancel": "Abbrechen"
+    },
+    "autoCountPanel": {
+      "autoCount": "Automatische Zählung",
+      "newSearch":"Neue Suche",
+      "repeatSearch":"Suche wiederholen"
     }
   },
   "estimateTakeoff": {
@@ -1397,12 +1401,15 @@
   "workBreakdownStructure": {
     "addTag": "Kennzeichen hinzufügen",
     "deleteTag": "Kennzeichen löschen",
+    "deleteTagDisabled": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
+    "deleteTagEnabled": "Artikel löschen",
     "tagName": "Kennzeichnen-Name",
     "treeNames": {
       "Work Breakdown": "Gliederung",
       "WorkBreakdown2": "System",
       "WorkBreakdown3": "Phase",
-      "WorkBreakdown4": "Bereich"
+      "WorkBreakdown4": "Bereich",
+      "emptyCategory": "[Please add a tag to this category]"
     },
     "workBreakdownSelection": {
       "workBreakdownSection": "Gliederung",
