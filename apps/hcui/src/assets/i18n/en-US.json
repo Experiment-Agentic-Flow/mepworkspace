@@ -435,12 +435,15 @@
     "graphicalTakeoffSettings": "Graphical Takeoff Settings",
     "contacts": "Contacts",
     "sites": "Sites",
-    "acountManagementNewNavigation": "Manage MyTrimble Account",
+    "manageMyTrimbleAccount": "Manage MyTrimble Account",
+    "setMcaaToken": "Set MCAA Token",
+    "updateMcaaToken": "Update MCAA Token",
     "tooltip": {
       "mainMenu": "Main menu",
       "home": "Home",
       "help": "Help",
-      "profile": "Profile"
+      "profile": "Profile",
+      "mcaaTokenExpired": "MCAA token expired"
     }
   },
   "systems": {
