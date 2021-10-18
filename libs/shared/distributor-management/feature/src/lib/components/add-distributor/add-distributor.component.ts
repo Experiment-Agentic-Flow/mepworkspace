@@ -109,7 +109,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     return options;
   }
 
-  private convertRadiusToMiles(radiusSelected: string) {
+  convertRadiusToMiles(radiusSelected: string) {
     switch (radiusSelected) {
       case '1 mile':
         return '1';

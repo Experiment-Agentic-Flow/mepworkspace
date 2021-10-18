@@ -32,6 +32,7 @@
   "status": {
     "submitted": "Anstehend",
     "approved": "Angenommen",
-    "rejected": "Abgelehnt"
+    "rejected": "Abgelehnt",
+    "available": "Erhältlich"
   }
 }
