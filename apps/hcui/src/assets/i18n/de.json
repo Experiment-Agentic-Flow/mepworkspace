@@ -973,7 +973,9 @@
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen",
-      "autoCount": "[Auto Count]"
+      "autoCount": "[Auto Count]",
+      "activatePolarMode": "Polar-Modus aktivieren",
+      "deactivatePolarMode": "Polar-Modus deaktivieren"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",
