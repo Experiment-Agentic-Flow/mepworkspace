@@ -25,7 +25,6 @@ describe('EstimateTakeoffComponent', () => {
     };
 
     const stateStub = <any>{
-      featureNewApplicationNavigation$: of(false),
       isSwissRegion$: of(false),
     };
 
