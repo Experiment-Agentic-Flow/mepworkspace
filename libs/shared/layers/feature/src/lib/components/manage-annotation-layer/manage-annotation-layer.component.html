@@ -20,7 +20,14 @@
 
   <ng-template #panelContent>
     <div class="manage-layer-grid-container mep-grid mep-grid-compact">
-      <mep-grid id="manageLayerGrid" [gridOptions]="gridOptions"> </mep-grid>
+      <mep-toolbar 
+        id="manageWbsActionToolBar" 
+        class="mep-toolbar-compact" 
+        [toolbarItems]="toolbarItems"
+        [toolbarHeight]="32" 
+        (actionItemClicked)="onActionItemClicked($event)">
+      </mep-toolbar>
+    <mep-grid id="manageLayerGrid" [gridOptions]="gridOptions"> </mep-grid>
     </div>
   </ng-template>
 
@@ -33,3 +40,22 @@
     </button>
   </ng-template>
 </mep-slider-panel>
+
+<div *transloco="let t; read: 'layersFeature.manageLayer'">
+  <dx-popup
+    *ngIf="isPopupVisible$ | async"
+    [width]="450"
+    [height]="290"
+    [showTitle]="true"
+    title="{{t('createLayer')}}"
+    [dragEnabled]="false"
+    [closeOnOutsideClick]="false"
+    [showCloseButton]="true"
+    (onHiding)="onCreateLayerCanceled()"
+    [visible]="isPopupVisible$ | async"
+    [mepSpinner]="isLayerSaving$ | async"
+    mepSpinnerSize="large"
+  >
+    <mep-new-layer></mep-new-layer>    
+  </dx-popup>
+</div>
