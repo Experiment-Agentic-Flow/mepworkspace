@@ -5,6 +5,7 @@ import {
   EstimateLineItem,
   EstimateLineItemCreationConfig,
   WbsNode,
+  WbsNodeExtended,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { hot } from 'jasmine-marbles/es6';
@@ -40,6 +41,7 @@ describe('GraphicalTakeoffStateService', () => {
       updateLineItemQuantity(itemId: string, quantity: number) {},
       isLineItemQuantityUpdated$: of(false),
       clearSelectedLineItem() {},
+      buildLineItem() {},
     };
 
     const annotationsFacade = {
@@ -298,44 +300,6 @@ describe('GraphicalTakeoffStateService', () => {
     });
   });
 
-  it('should call createEstimateLineItem on the estimate-line-item service when createEstimateLineItem() on the state service is called', fakeAsync(() => {
-    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-    spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog');
-    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-    const mockEstimateLineItemCreationConfig: EstimateLineItemCreationConfig = {
-      itemId: '123',
-      estimateId: 'estimate-id',
-      contentProvider: <any>{},
-      drawingId: 'drawing-id',
-      drawingName: 'drawing-name',
-    };
-
-    service.createEstimateLineItem(mockEstimateLineItemCreationConfig);
-
-    expect(estimateLineItemService.createEstimateLineItemFromCatalog).toHaveBeenCalledWith(
-      mockEstimateLineItemCreationConfig
-    );
-  }));
-
-  it('should call createEstimateLineItem on the estimate-line-item service when createEstimateLineItem() without drawing id on the state service is called', fakeAsync(() => {
-    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-    spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog');
-    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-    const mockEstimateLineItemCreationConfig: EstimateLineItemCreationConfig = {
-      itemId: '123',
-      estimateId: 'estimate-id',
-      contentProvider: <any>{},
-    };
-
-    service.createEstimateLineItem(mockEstimateLineItemCreationConfig);
-
-    expect(estimateLineItemService.createEstimateLineItemFromCatalog).toHaveBeenCalledWith(
-      mockEstimateLineItemCreationConfig
-    );
-  }));
-
   describe('reloadAuditTrail', () => {
     it('should call reloadItems on the estimate-line-item service', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -450,7 +414,9 @@ describe('GraphicalTakeoffStateService', () => {
 
   it('should called setIsLineItemDescriptionUniqueError with value', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.setIsLineItemDescriptionUniqueError = jasmine.createSpy('setLineItemDescriptionAlreadyExists');
+    estimateTakeoffFacade.setIsLineItemDescriptionUniqueError = jasmine.createSpy(
+      'setLineItemDescriptionAlreadyExists'
+    );
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
     service.setIsLineItemDescriptionUniqueError(true);
 
@@ -539,5 +505,21 @@ describe('GraphicalTakeoffStateService', () => {
     subject.isFeatureProWbsEnabled$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
+  });
+
+  it('should call buildLineItem on EstimateTakeoffFacade when buildLineItem is called', () => {
+    const estimateTakeoffFacadeStub = TestBed.inject(EstimateTakeoffFacade);
+    const buildLineItemSpy = spyOn(estimateTakeoffFacadeStub, 'buildLineItem');
+
+    const subject = TestBed.inject(GraphicalTakeoffStateService);
+    const wbsNodes = [
+      <WbsNodeExtended>{ id: 'node123', nodeName: 'Level x', treeId: 'tree11', forestId: 'forest22' },
+      <WbsNodeExtended>{ id: 'node321', nodeName: 'Level y', treeId: 'tree12', forestId: 'forest22' },
+    ];
+    const estimateItem = <EstimateLineItem>{ estimateId: '123', wbsMetadata: {} };
+
+    subject.buildLineItem(estimateItem, wbsNodes);
+
+    expect(buildLineItemSpy).toHaveBeenCalledWith(estimateItem, wbsNodes);
   });
 });

@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Route } from '@angular/router';
+import { Route, RouterModule } from '@angular/router';
 import { CanvasModule } from '@hcworkspace/canvas';
 import { HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -24,6 +24,8 @@ import { HcuiTakeoffUiModule } from '@hcworkspace/hcui/takeoff/ui';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/annotations/feature';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+
 export const graphicalTakeoffRoutes: Route[] = [
   {
     path: '',
@@ -55,7 +57,10 @@ export const graphicalTakeoffRoutes: Route[] = [
     SharedDrawingsFeatureModule,
     SharedAnnotationsFeatureModule,
     SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepSliderPanelModule,
+    RouterModule.forChild(graphicalTakeoffRoutes)
   ],
   declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent, GraphicalTakeoffCustomItemsOverviewComponent],
+  exports: [RouterModule]
 })
 export class HcuiGraphicalTakeoffFeatureModule {}

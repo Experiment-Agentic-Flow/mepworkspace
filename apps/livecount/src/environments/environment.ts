@@ -14,6 +14,7 @@ export const environment: IEnvironment = {
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
+  annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
   productSKUs: [
     // TODO: these are HCUI specific skus
     { sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
@@ -63,7 +64,9 @@ export const environment: IEnvironment = {
     styles: false,
     annotationProperties: false,
     drawingExport: false,
-    layers: false
+    layers: false,
+    autoCountTool: false,
+    filters: false
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',

@@ -3,29 +3,25 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/projects/feature';
 import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { combineLatest, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectsFeatureStateService extends StateService {
-
-  accountId$: Observable<string>;
+  license$: Observable<any>;
   estimatesForProjectStatus$: Observable<ProjectStatus>;
   hasEstimatesWithoutAProject$: Observable<boolean>;
   userId$: Observable<string>;
 
-  constructor(    
-    private licenseFacade: LicenseFacade,
-    private estimateFacade: EstimatesFacade
-  ) {
+  constructor(private licenseFacade: LicenseFacade, private estimateFacade: EstimatesFacade) {
     super();
 
     this.estimatesForProjectStatus$ = this.estimateFacade.estimatesForProjectStatus$;
     this.hasEstimatesWithoutAProject$ = this.estimateFacade.hasEstimatesWithoutAProject$;
-    this.accountId$ = this.licenseFacade.license$.pipe(map(license => license.accountId));
+    this.license$ = this.licenseFacade.license$;
     this.userId$ = this.licenseFacade.license$.pipe(map(license => license.uuid));
   }
-  
+
   deleteAllEstimatesForProject(projectId: string) {
     this.estimateFacade.deleteAllEstimatesForProject(projectId);
   }

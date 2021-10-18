@@ -21,6 +21,7 @@ export default class Constants {
     unloadAnnotationsCallback: 'unloadAnnotationsCallback',
     objectsSelectedCallBack: 'objectsSelectedCallBack',
     deleteAnnotationCallBack: 'deleteAnnotationCallBack',
+    deletePreventedCallBack: 'deletePreventedCallBack',
     toolChangedCallBack: 'toolChangedCallBack',
     closeContextMenuCallBack: 'closeContextMenuCallBack',
     selectionClearedCallBack: 'selectionClearedCallBack',
@@ -44,6 +45,7 @@ export default class Constants {
     calibrateWorkspaceCallback: 'calibrateWorkspaceCallback',
     copyAnnotationsCallback: 'copyAnnotationsCallback',
     pasteAnnotationsCallback: 'pasteAnnotationsCallback',
+    toggleAutoCountResultsCallback: 'toggleAutoCountResultsCallback'
   };
 
   static EVENTS = {

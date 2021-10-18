@@ -9,7 +9,7 @@ import Config from './config/config';
 import Constants from './config/constants';
 import Calculate from './core/calculate';
 import CallbackHandler from './core/callback-handler';
-import Connection from './core/connection';
+import Connection, { ObjectConnection } from './core/connection';
 import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
 import Filter from './core/filter';
@@ -49,17 +49,21 @@ import { CursorEventsProcessor } from './events/cursor-events.processor';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import ObjectEventsHandler from './events/object-events.handler';
+import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
+import WorkspaceUtil from './core/utilities.workspace';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CanvasManager {
   constructor(
+    private activeCanvasService: ActiveCanvasService,
+    private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private cursorEventsHandler: CursorEventsHandler,
     private cursorEventsProcessor: CursorEventsProcessor,
     private keyboardEventsHandler: KeyboardEventsHandler,
-    private activeCanvasService: ActiveCanvasService,
-    private objectEventsHandler: ObjectEventsHandler
+    private objectEventsHandler: ObjectEventsHandler,
+    private workspaceUtil: WorkspaceUtil
   ) {
     // TODO: extensions only need to be initialized once; investigate if we can leverage angular di and use FabricExtensionsService as a singleton
     FabricExtensionsService.initialize();
@@ -266,7 +270,6 @@ export class CanvasManager {
     Config.perimeter = options.perimeter;
     Config.area = options.area;
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
-    ActiveCanvas.notifyOnDelete = options.notifyOnDelete;
 
     //callbacks
     CallbackHandler.linkedViewInitialPointPlaced = options.linkedViewInitialPointPlaced;
@@ -296,11 +299,11 @@ export class CanvasManager {
     this.cursorEventsHandler.bindCursorEvents();
 
     //tools
-    PolygonTool.bindTool();
+    PolygonTool.bindTool(this.workspaceUtil);
     CalibrateScaleTool.bindToolCalibrateScale();
     ArrowLineTool.bindToolArrowLine();
-    RectangleTool.bindToolRectangle();
-    CircleTool.bindToolCircle();
+    RectangleTool.bindToolRectangle(this.workspaceUtil);
+    CircleTool.bindToolCircle(this.workspaceUtil);
     StickyNoteTool.bindToolStickyNote();
     SearchResultsTool.bindToolSearchResult();
     LinkedViewTool.bindToolLinkedView();
@@ -308,12 +311,12 @@ export class CanvasManager {
 
     const toolsHandler = new AnnotationToolsHandler();
     toolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
-      new DimensionLineTool(),
+      new DimensionLineTool(this.workspaceUtil),
       new HighlighterLineTool(),
       new RectangleWorkspaceTool(),
       new PointGroupTool(),
-      new ConnectedLineTool(this.cursorEventsProcessor),
-      new PolygonWorkspaceTool(),
+      new ConnectedLineTool(this.cursorEventsProcessor, this.workspaceUtil),
+      new PolygonWorkspaceTool(this.workspaceUtil),
       new HighlighterTool(),
     ]);
 
@@ -326,6 +329,13 @@ export class CanvasManager {
     this.endRun(false);
 
     return true;
+  }
+
+  teardown() {
+    ActiveCanvas.canvas?.dispose();
+    ActiveCanvas.foregroundCanvas?.dispose();
+
+    this.keyboardEventsHandler.unbindKeyboardEvents();
   }
 
   setActiveRevisionId(revisionId: string) {
@@ -528,7 +538,7 @@ export class CanvasManager {
       this.setBackgroundImage(drawing.imagePath, drawing.rotation);
       this.setActiveRevisionId(drawing.id);
       this.setActiveRevisionName(drawing.name);
-      if (drawing.scale) this.setDrawingScale(drawing.scale);
+      this.setDrawingScale(drawing.scale);
     }
   }
 
@@ -998,26 +1008,42 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  hideAnnotationsByTakeoffId(takeoffIds: any) {
-    var resultsToSave: any[] = [];
-    var objects = ActiveCanvas.canvas.getObjects() as any;
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].takeoffId) {
-          _.filter(objects, function (c) {
-            if (c) {
-              if (takeoffIds.indexOf(c.takeoffId) !== -1) {
-                c.set({ visible: false, hidden: true });
-                if (c.decorations) c.showDecorations(false);
-                resultsToSave.push(c);
-              }
-            }
-          });
+  hideAnnotationsByTakeoffIdsOnCanvas(takeoffIds: string[]) {
+    this.setAnnotationVisibility(false, (obj) => obj.takeoffId && takeoffIds.indexOf(obj.takeoffId) !== -1);
+  }
+
+  private setAnnotationVisibility(visibility: boolean, filterAnnotationCallback: (annotation) => boolean) {
+    const objects: any[] = [...ActiveCanvas.canvas.getObjects()];
+
+    let changedAny;
+    objects.forEach((obj) => {
+      if (filterAnnotationCallback && !filterAnnotationCallback(obj)) {
+        return;
+      }
+      if (obj.visible === visibility && obj.hidden === !visibility) {
+        return;
+      }
+      // remember last changed object
+      changedAny = obj;
+
+      obj.set({ visible: visibility, hidden: !visibility });
+
+      if (obj.decorations) {
+        obj.showDecorations(visibility, true);
+      }
+    });
+
+    if (changedAny) {
+      if (!visibility) {
+        const activeObjects: any[] = ActiveCanvas.canvas.getActiveObjects();
+
+        if (activeObjects.find((x) => x.polygon === changedAny || x === changedAny)) {
+          ActiveCanvas.canvas.discardActiveObject();
         }
       }
+
+      ActiveCanvas.canvas.requestRenderAll();
     }
-    DataSerializer.saveObjects(resultsToSave, { isNew: false, unCount: false, notify: true, context: null });
-    ActiveCanvas.canvas.requestRenderAll();
   }
 
   showAnnotationsByTakeoffId(takeoffIds: any) {
@@ -1272,7 +1298,7 @@ export class CanvasManager {
   }
 
   deleteAnnotation(deleteObject: any, removeGroup: boolean) {
-    DataSerializer.deleteObject(deleteObject, { removeGroup: removeGroup });
+    this.annotationDeleteProcessor.deleteObject(deleteObject, removeGroup);
   }
 
   removeReviewAnnotations(reviewGroupId: string) {
@@ -1284,11 +1310,6 @@ export class CanvasManager {
   deleteAnnotationById(annotationId: string) {
     var anno = Selector.getAnnotationById(annotationId);
     if (anno) this.deleteAnnotation(anno, true);
-  }
-
-  deleteByTakeoffId(takeoffId: string) {
-    var takeoff = Selector.getObjectsByTakeoffId(takeoffId);
-    if (takeoff.length > 0) this.deleteAnnotation(takeoff[0], true);
   }
 
   cancelRun(isExternal: boolean) {
@@ -1320,10 +1341,12 @@ export class CanvasManager {
   }
 
   setDrawingScale(scale: any) {
-    if (scale) {
-      Config.SCALEMULTIPLIER = Calculate.getScaleMultiplier(scale);
-      Config.DRAWINGSCALE = scale;
+    let newScale = scale;
+    if (!newScale) {
+      newScale = Config.getDefaultScale();
     }
+    Config.SCALEMULTIPLIER = Calculate.getScaleMultiplier(newScale);
+    Config.DRAWINGSCALE = newScale;
   }
 
   setDrawingRotation(rotation: number) {
@@ -1595,5 +1618,13 @@ export class CanvasManager {
     obj.hoverCursor = obj.locked ? 'default' : 'move';
 
     this.saveObjects([obj], {});
+  }
+
+  connectObject(object: any, connections: ObjectConnection[]) {
+    Connection.connect(object, connections);
+  }
+
+  toggleAutoCountResults() {
+    CallbackHandler.invokeNotify(Constants.CALLBACK.toggleAutoCountResultsCallback);
   }
 }

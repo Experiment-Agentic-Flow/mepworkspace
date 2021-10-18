@@ -1,13 +1,14 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { combineLatest } from 'rxjs';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffItemBasicDetail } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
-import { Observable, of, ReplaySubject, Subject } from 'rxjs';
+import { Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { catchError, distinctUntilChanged, map, switchMap, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -16,7 +17,7 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './takeoff-duplicate-item.component.html',
   styleUrls: ['./takeoff-duplicate-item.component.scss'],
 })
-export class TakeoffDuplicateItemComponent implements OnInit {
+export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestroy {
   @Input() isOpen = false;
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Input() duplicateItem: EstimateLineItem;
@@ -36,13 +37,16 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   itemChange$ = new ReplaySubject<EstimateLineItem>(1);
   itemBasicDetails$: Observable<TakeoffItemBasicDetail>;
   unsubscribe$ = new Subject();
+  isFormDisabled = false;
+  selectedItems: WbsNode[];
+  isFeatureProWbsEnabled: boolean;
 
   get quantity() {
     return this.duplicateAuditTrailForm.get('quantity');
   }
 
   get duplicateDisabled() {
-    return this.duplicateAuditTrailForm.invalid || this.quantity.value === null;
+    return this.duplicateAuditTrailForm.invalid || this.isFormDisabled || this.quantity.value === null;
   }
 
   constructor(
@@ -72,10 +76,17 @@ export class TakeoffDuplicateItemComponent implements OnInit {
         tap(() => (this.showBusy = false)),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((priceLabor) => {
-        this.priceLabor = priceLabor;
-        this.cd.markForCheck();
-      });
+      .subscribe(
+        (priceLabor) => {
+          this.priceLabor = priceLabor;
+          this.cd.markForCheck();
+        },
+        (err) => {
+          this.isFormDisabled = true;
+          this.showBusy = false;
+          this.cd.markForCheck();
+        }
+      );
 
     this.itemBasicDetails$ = this.itemChange$.pipe(
       distinctUntilChanged(),
@@ -91,16 +102,31 @@ export class TakeoffDuplicateItemComponent implements OnInit {
         Validators.max(9999999999.999),
       ])
     );
-    this.duplicateAuditTrailForm.addControl('workBreakdown', new FormControl(null));
-    this.stateService.customerWbsNodes$.pipe(takeUntil(this.unsubscribe$)).subscribe((wbsNodes) => {
-      this.wbsNodes$ = of(wbsNodes);
-      if (!this.isSelectedWbsNodeSet) {
-        wbsNodes.some((node) =>
-          node.nodeName === this.duplicateItem.workBreakdown1 ? (this.selectedWbsNode$ = of(node)) : null
-        );
-        this.isSelectedWbsNodeSet = true;
-      }
-    });
+
+    combineLatest([this.stateService.isFeatureProWbsEnabled$, this.stateService.customerWbsNodes$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([isProWbsEnabled, wbsNodes]) => {
+        this.isFeatureProWbsEnabled = isProWbsEnabled;
+        this.wbsNodes$ = of(wbsNodes);
+        if (!this.isSelectedWbsNodeSet) {
+          if (isProWbsEnabled) {
+            this.selectedItems = wbsNodes.filter(
+              (node) =>
+                node.id === this.duplicateItem.wbsMetadata['workBreakdown1']?.nodeId ||
+                node.id === this.duplicateItem.wbsMetadata['workBreakdown2']?.nodeId ||
+                node.id === this.duplicateItem.wbsMetadata['workBreakdown3']?.nodeId ||
+                node.id === this.duplicateItem.wbsMetadata['workBreakdown4']?.nodeId
+            );
+            this.duplicateAuditTrailForm.addControl('workBreakdowns', new FormGroup({}));
+          } else {
+            wbsNodes.some((node) =>
+              node.nodeName === this.duplicateItem.workBreakdown1 ? (this.selectedWbsNode$ = of(node)) : null
+            );
+            this.duplicateAuditTrailForm.addControl('workBreakdown', new FormControl(null));
+          }
+          this.isSelectedWbsNodeSet = true;
+        }
+      });
   }
 
   loadAssemblyContents(assembly: EstimateLineItem) {
@@ -108,6 +134,12 @@ export class TakeoffDuplicateItemComponent implements OnInit {
       map((components) => {
         assembly.children = components;
         return assembly;
+      }),
+      catchError((error) => {
+        this.toastService.error(
+          this.translocoService.translate('estimateTakeoff.duplicateItem.assemblyDetailsRetrievalError')
+        );
+        return throwError(error);
       })
     );
   }
@@ -231,28 +263,60 @@ export class TakeoffDuplicateItemComponent implements OnInit {
   private updateDuplicateLineItem(estimateLineItem: EstimateLineItem) {
     estimateLineItem.id = Guid.create().toString();
     estimateLineItem.annotationGroupId = null;
-    this.buildWbsMetadata(estimateLineItem);
-    estimateLineItem.children?.forEach((item) => {
-      item.id = Guid.create().toString();
-      item.annotationGroupId = null;
-      this.buildWbsMetadata(item);
+    if (this.isFeatureProWbsEnabled) {
+      let wbsNodes: WbsNodeExtended[] = [];
+      if (this.duplicateAuditTrailForm.value.workBreakdowns != null) {
+        wbsNodes = Object.values(this.duplicateAuditTrailForm.value.workBreakdowns);
+      }
+      this.buildWbsMetadataForItems(estimateLineItem, wbsNodes);
+      this.buildWbsMetadataForAssemblyItem(estimateLineItem, wbsNodes);
+    } else {
+      const selectedNode: WbsNodeExtended = this.duplicateAuditTrailForm.value?.workBreakdown ?? {
+        id: null,
+        treeId: null,
+        nodeName: null,
+        forestId: null,
+      };
+
+      this.buildWbsMetadataForItems(estimateLineItem, [selectedNode]);
+      this.buildWbsMetadataForAssemblyItem(estimateLineItem, [selectedNode]);
+    }
+  }
+
+  private buildWbsMetadataForAssemblyItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
+    if (estimateLineItem.isAssembly) {
+      estimateLineItem.children?.forEach((item) => {
+        item.id = Guid.create().toString();
+        item.annotationGroupId = null;
+        this.buildWbsMetadataForItems(item, nodes);
+      });
+    }
+  }
+
+  private buildWbsMetadataForItems(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
+    this.initializeWbsFields(estimateLineItem);
+    nodes.forEach((node) => {
+      this.buildWbsMetadata(estimateLineItem, node);
     });
   }
 
-  private buildWbsMetadata(estimateLineItem: EstimateLineItem) {
-    const selectedNode: WbsNode = this.duplicateAuditTrailForm.value?.workBreakdown ?? {
-      id: null,
-      treeId: null,
-      nodeName: null,
-      forestId: null,
+  private buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNodeExtended) {
+    const wbsProperty =
+    node.treeName === undefined || node.treeName === 'Work Breakdown'
+        ? 'workBreakdown1'
+        : node.treeName.charAt(0).toLowerCase() + node.treeName.slice(1);
+    estimateLineItem[wbsProperty] = node.nodeName;
+    estimateLineItem.wbsMetadata[wbsProperty] = {
+      nodeId: node.id,
+      forestId: node.forestId,
+      treeId: node.treeId,
     };
-    estimateLineItem.workBreakdown1 = selectedNode.nodeName;
-    estimateLineItem.wbsMetadata = {};
-    estimateLineItem.wbsMetadata['workBreakdown1'] = {
-      nodeId: selectedNode.id,
-      forestId: selectedNode.forestId,
-      treeId: selectedNode.treeId,
-    };
+  }
+
+  //reset the metdatada and workbreakdowns properties
+  private initializeWbsFields(lineItem: EstimateLineItem) {
+    lineItem.wbsMetadata = {};
+    lineItem.workBreakdown1 = lineItem.workBreakdown2 = lineItem.workBreakdown3 = lineItem.workBreakdown4 = null;
   }
 
   ngOnDestroy() {

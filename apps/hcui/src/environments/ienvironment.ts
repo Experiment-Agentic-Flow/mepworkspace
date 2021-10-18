@@ -20,6 +20,7 @@ export interface IEnvironment {
 
   readonly ampURI: string;
   readonly annotationsURI: string;
+  readonly annotationsStylesURI: string;
   readonly applicationSettingsURI: string;
   readonly authenticationURI: string;
   readonly authorizationURI: string;
@@ -87,6 +88,8 @@ interface IEnvironmentFeatures {
   annotationProperties: boolean;
   drawingExport: boolean;
   layers: boolean;
+  autoCountTool: boolean;
+  filters: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -110,6 +113,7 @@ export class IEnvironmentTest implements IEnvironment {
 
   ampURI = null;
   annotationsURI = null;
+  annotationsStylesURI = null;
   applicationSettingsURI = null;
   authenticationURI = null;
   authorizationURI = null;

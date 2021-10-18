@@ -3,12 +3,13 @@ import { ToolsService } from '@hcworkspace/canvas';
 import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as AnnotationActions from './annotations.actions';
-import { map, catchError, concatMap, mergeMap } from 'rxjs/operators';
+import { map, catchError, concatMap, mergeMap, withLatestFrom } from 'rxjs/operators';
 import { of} from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class AnnotationsEffects {
@@ -17,9 +18,9 @@ export class AnnotationsEffects {
     private annotationsService: AnnotationsService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private toolsService: ToolsService
+    private toolsService: ToolsService,
+    private stateService: StateService
   ) {}
-
 
    createAnnotationGroup$ = createEffect(() => this.actions$.pipe(
      ofType(AnnotationActions.createAnnotationGroup),
@@ -156,7 +157,14 @@ export class AnnotationsEffects {
 
   updateAnnotationGroup$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.updateAnnotationGroup),
-    concatMap(action => {
+    withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+    concatMap(([action, userId, userName]) => {
+      if (!action.payload.user) {
+        action.payload.user = {
+          id: userId,
+          name: userName
+        }
+      }
       return this.annotationsService.saveAnnotationGroup(action.payload).pipe(
         map(() => {
           return AnnotationActions.updateAnnotationGroupSuccess(action.payload);
@@ -172,7 +180,14 @@ export class AnnotationsEffects {
 
   saveNonTakeoffAnnotations$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.saveNonTakeoffAnnotations),
-    concatMap(action => {
+    withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+    concatMap(([action, userId, userName]) => {
+      if (!action.payload.user) {
+        action.payload.user = {
+          id: userId,
+          name: userName
+        }
+      }
       return this.annotationsService.saveNonTakeoffAnnotationGroup(action.payload).pipe(
         map(_ => {
           return AnnotationActions.saveNonTakeoffAnnotationsSuccess(action.payload);

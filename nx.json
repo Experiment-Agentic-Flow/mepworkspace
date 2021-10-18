@@ -466,6 +466,36 @@
     },
     "shared-login-orchestration-data-access": {
       "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-user-interface-mep-slider-panel": {
+      "tags": ["scope:shared", "type:ui"]
+    },
+    "shared-distributor-management-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
+    "shared-navigation-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-navigation-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-navigation-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
+    "shared-application-settings-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-application-settings-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-application-settings-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
+    "shared-layers-feature": {
+      "tags":  ["scope:shared", "type:feature"]
+    },
+    "shared-autocount-feature": {
+      "tags": ["scope:shared", "type:feature"]
     }
   }
 }
