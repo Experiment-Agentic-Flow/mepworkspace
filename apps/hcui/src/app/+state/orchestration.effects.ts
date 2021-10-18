@@ -311,6 +311,7 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(WbsActions.setLastUserWbsNode, WbsActions.createNodeSuccess),
       withLatestFrom(this.estimateTakeoffFacade.estimateItemToCreate$),
+      filter(([action, estimateItem]) => estimateItem != null),
       map(([action, estimateItem]) => {
         if (action.node && estimateItem) {
           this.buildWbsMetadataForItems(estimateItem, action.node);

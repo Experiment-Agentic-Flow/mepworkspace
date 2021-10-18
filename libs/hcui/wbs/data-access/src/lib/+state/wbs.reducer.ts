@@ -22,6 +22,7 @@ export interface WbsState {
   isManageWbsSliderOpened: boolean;
   isWbsUpdateInProgress: boolean;
   defaultNodeCopies: WbsNode[]; //this list contains both deleted and active default node copies
+  isNodeCreated: boolean;
 }
 
 export interface WbsPartialState {
@@ -41,6 +42,7 @@ export const initialState: WbsState = {
   isManageWbsSliderOpened: false,
   isWbsUpdateInProgress: false,
   defaultNodeCopies: [],
+  isNodeCreated: false,
 };
 
 export const reducer = createReducer(
@@ -92,6 +94,7 @@ export const reducer = createReducer(
   on(WbsActions.createNode, (state) => ({
     ...state,
     lastCreatedNode: null,
+    isNodeCreated: false,
   })),
   on(WbsActions.createNodeSuccess, (state, action) => ({
     ...state,
@@ -99,6 +102,7 @@ export const reducer = createReducer(
     deletedNodes: state.deletedNodes.filter((node) => node.nodeName !== action.node.nodeName),
     lastCreatedNode: action.node,
     lastUsedNode: action.node,
+    isNodeCreated: true,
   })),
   on(WbsActions.wbsError, (state) => ({
     ...state,

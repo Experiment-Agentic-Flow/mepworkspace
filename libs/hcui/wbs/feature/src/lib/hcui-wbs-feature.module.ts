@@ -53,10 +53,8 @@ import { ReactiveFormsModule } from '@angular/forms';
     ManageExtendedWbsComponent,
     WbsExtendedGroupingCellTemplateComponent,
     WbsExtendedCellTemplateComponent,
-    ManageExtendedGroupingCellTemplateComponent,
     WbsAuditTrailExtendedCellTemplateComponent,
     WbsExtendedEditCellTemplateComponent,
-    ManageExtendedWbsCellTemplateComponent,
   ],
 })
 export class HcuiWbsFeatureModule {}

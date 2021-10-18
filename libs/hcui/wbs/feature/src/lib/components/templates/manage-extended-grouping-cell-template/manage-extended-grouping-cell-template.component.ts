@@ -42,7 +42,7 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
     gridInstance.endUpdate();
     gridInstance.saveEditData();
 
-    gridInstance.selectRows([id]);
+    //gridInstance.selectRows([id]);
     gridInstance.getCellElement(gridInstance.getRowIndexByKey(id),'nodeName').click();
   }
 }
