@@ -462,6 +462,30 @@ describe('EstimateLineItemService', () => {
     });
   });
 
+  describe('assemblyItemExists', () => {
+    it('should check for duplicate assembly item description', () => {
+      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+      config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      let emittedResult = null;
+      subject
+        .assemblyItemExists('estimate-id', 'item-description')
+        .subscribe((result) => (emittedResult = result));
+
+      const expectedUrl =
+        config.estimateLineItemURI +
+        '/assemblylineitem/records/exists?estimateId=estimate-id&itemDescription=item-description';
+
+      const request = httpTestingController.expectOne(expectedUrl);
+      expect(request.request.method).toEqual('GET');
+      request.flush('true');
+      expect(emittedResult).toBeTruthy();
+    });
+  });
+
   describe('calculateAssemblyPriceLabor', () => {
     it('should make an API request to calculate price/labor information with the specified assembly line item details', () => {
       const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);

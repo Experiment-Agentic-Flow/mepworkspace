@@ -307,7 +307,47 @@ describe('ContentDataService', () => {
     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
   });
 
-  it('getPaginatedDataByFiltersonlyImages', async () => {
+  it('getPaginatedDataByFiltersNoFiles', async () => {
+    const testData = {
+      items: [
+        {
+          id: 'test_1',
+          contributors: [
+            {
+              provider: 'stabi',
+              files: [],
+            },
+          ],
+        },
+        {
+          id: 'test_2',
+          contributors: [
+            {
+              provider: 'stabi',
+              files: [],
+            },
+          ],
+        },
+      ],
+    };
+
+    spyOn(service as any, 'createViewFilters').and.returnValue(undefined);
+    spyOn(service as any, 'createComponentFilters').and.returnValue(undefined);
+    spyOn(service as any, 'checkPaginatedDataInCache').and.returnValue(undefined);
+    spyOn((service as any).contentService, 'getPaginatedDataByFilters').and.returnValue(of(testData));
+    spyOn(service as any, 'getComponentFiles');
+
+    const result = await service.getPaginatedDataByFilters(undefined, 1, 1);
+
+    expect(result.data.length).toEqual(2);
+    expect(result.data[0].image).toBeUndefined();
+    expect(result.data[0].trimbimUrl).toBeUndefined();
+    expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
+    expect((service as any).getComponentFiles).toHaveBeenCalledTimes(0);
+    expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
+  });
+
+  it('getPaginatedDataByFiltersOnlyImages', async () => {
     const testData = {
       items: [
         {

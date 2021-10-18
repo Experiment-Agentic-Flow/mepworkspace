@@ -44,7 +44,8 @@ import {
   CanvasCommandRequest,
   KEY_BINDING_ACTION,
   initialTakeoffState,
-  CANVAS_CALLBACK
+  CANVAS_CALLBACK,
+  PolarSettings
 } from '@hcworkspace/data-models/estimate-models';
 import { By } from '@angular/platform-browser';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
@@ -302,6 +303,11 @@ describe('TakeoffComponent', () => {
     isEUContent$: of(false),
   }
 
+  const polarSettings: PolarSettings = {
+    angleInterval: 45,
+    polarCountEnabled: false,
+  };
+  
   canvasStateServiceStub = {
     enableCopyPasteAnnotations$: of(true),
     enableDimensionTool$: of(true),
@@ -312,6 +318,7 @@ describe('TakeoffComponent', () => {
     enableLengthTool$: of(true),
     lcFeatures$: of(true),
     enableAutoCountTool$: of(true),
+    polarSettings$: of(polarSettings),
   };
 
   beforeEach(waitForAsync(() => {

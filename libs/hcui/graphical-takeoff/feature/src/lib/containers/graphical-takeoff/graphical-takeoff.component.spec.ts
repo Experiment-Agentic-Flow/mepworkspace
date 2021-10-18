@@ -19,6 +19,7 @@ import {
   TakeoffMode,
   CANVAS_CALLBACK,
   ItemMeasureType,
+  WbsNodeExtended,
 } from '@hcworkspace/data-models/estimate-models';
 import {
   DxContextMenuDoubleComponent,
@@ -196,9 +197,9 @@ describe('GraphicalTakeoffComponent', () => {
         selectedEstimateId$: of(),
         selectedLineItem$: of(),
         userId$: of(),
-        userName$: of(),
         lastUsedNode$: EMPTY,
         isSwissRegion$: of(false),
+        isFeatureProWbsEnabled$: of(false),
 
         addCanvasCommand(command: CanvasCommand) {},
         saveLineItem(estimateLineItem: EstimateLineItem, node: WbsNode) {},
@@ -251,6 +252,7 @@ describe('GraphicalTakeoffComponent', () => {
         toggleManageWbsSlider() {},
         setSelectedLineItemSize() {},
         updateSelectedLineItemDescription() {},
+        buildLineItem() {}
       };
 
       const mockEstimateTakeoffConfig = {};
@@ -504,17 +506,15 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.selectedEstimateId).toEqual('Estimate123');
     });
 
-    it('should set the User Id and the User Name on ngOnInit', () => {
+    it('should set the User Id on ngOnInit', () => {
       const stateService = TestBed.inject(StateService);
       stateService.userId$ = of('booya');
-      stateService.userName$ = of('Dr Fantastic');
       component.selectedEstimateId = null;
 
       component.ngOnInit();
       fixture.detectChanges();
 
       expect(component.userId).toEqual('booya');
-      expect(component.userName).toEqual('Dr Fantastic');
     });
 
     it('currentLineItemQuantity$ from state service should set the quantity field on the estimate line item and the customItemQuantity', () => {
@@ -1413,7 +1413,6 @@ describe('GraphicalTakeoffComponent', () => {
       component.activeDrawing = { id: 'drawing-id' };
       component.newCustomItem = <any>{ id: 'custom-item-id' };
       component.userId = 'abc123';
-      component.userName = 'falcor';
 
       component.handleCustomItemChanged(mockCustomItem);
 
@@ -1430,10 +1429,6 @@ describe('GraphicalTakeoffComponent', () => {
         measureType: 'count',
         estimateLineItemId: 'custom-item-id',
         systemColor: '#084A91',
-        user: {
-          id: 'abc123',
-          name: 'falcor'
-        }
       });
     });
 
@@ -1493,7 +1488,6 @@ describe('GraphicalTakeoffComponent', () => {
       component.activeDrawing = { id: 'drawing-id' };
       component.newCustomItem = <any>{ id: 'custom-item-id' };
       component.userId = 'abc123';
-      component.userName = 'falcor';
 
       fixture.detectChanges();
 
@@ -1505,10 +1499,6 @@ describe('GraphicalTakeoffComponent', () => {
         measureType: 'count',
         estimateLineItemId: 'custom-item-id',
         systemColor: '#084A91',
-        user: {
-          id: 'abc123',
-          name: 'falcor'
-        }
       });
     });
 
@@ -1570,18 +1560,22 @@ describe('GraphicalTakeoffComponent', () => {
         component.newCustomItem = <any>{};
         component.currentAnnotation = <any>{ annotations: [] };
 
-        component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any>{} });
+        component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, nodes: <any>{} });
         fixture.detectChanges();
 
         expect(commitTakeoffSpy).toHaveBeenCalled();
       });
 
-      it('should save the line item using the custom items properties', () => {
+      it('should call saveLineItem with the custom item and a wbs node when isFeatureProWbsEnabled is false', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isFeatureProWbsEnabled$ = of(false);
+        const saveLineItemSpy = spyOn(stateService, 'saveLineItem');
+
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
+        fixture.detectChanges();
 
         spyOn(component, 'commitTakeoff');
-        const saveLineItemSpy = spyOn(component.stateService, 'saveLineItem');
         const mockEstimateLineItem = <any>{
           id: '',
           itemDescription: 'Item',
@@ -1605,11 +1599,69 @@ describe('GraphicalTakeoffComponent', () => {
           id: 'current-annotation-group-id',
           annotations: [{ id: 'annotation-id' }],
         };
+        const wbsNode = <WbsNode>{
+          id: '12',
+          treeId: 'tr12',
+          nodeName: 'test',
+          forestId: 'forest_test',
+        };
 
-        component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any>{} });
+        component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, nodes: [wbsNode] });
+
+        expect(saveLineItemSpy).toHaveBeenCalledWith(updatedLineItem, wbsNode);
+      });
+
+      it('should call buildLineItem with the custom item and the wbs nodes when isFeatureProWbsEnabled is true', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isFeatureProWbsEnabled$ = of(true);
+        const buildLineItemSpy = spyOn(stateService, 'buildLineItem');
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
         fixture.detectChanges();
 
-        expect(saveLineItemSpy).toHaveBeenCalledWith(updatedLineItem, {});
+        spyOn(component, 'commitTakeoff');
+        const mockEstimateLineItem = <any>{
+          id: '',
+          itemDescription: 'Item',
+          quantity: 1,
+          measureType: '',
+        };
+
+        const updatedLineItem = <any>{
+          id: 'estimate-item-id-custom',
+          itemDescription: 'Item',
+          quantity: 1,
+          measureType: 'count',
+          drawingId: 'draw-1',
+          drawingName: 'test drawing',
+          annotationGroupId: 'current-annotation-group-id',
+        };
+
+        component.activeDrawing = <any>{ id: 'draw-1', name: 'test drawing' };
+        component.newCustomItem = <any>{ id: 'estimate-item-id-custom', measureType: 'count' };
+        component.currentAnnotation = <any>{
+          id: 'current-annotation-group-id',
+          annotations: [{ id: 'annotation-id' }],
+        };
+        const wbsNodes = [
+          <WbsNodeExtended>{
+            id: '12',
+            treeId: 'tr12',
+            nodeName: 'node1_test',
+            forestId: 'forest_test',
+          },
+          <WbsNodeExtended>{
+            id: '13',
+            treeId: 'tr13',
+            nodeName: 'node2_test',
+            forestId: 'forest_test',
+          },
+        ];
+
+        component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, nodes: wbsNodes });
+
+        expect(buildLineItemSpy).toHaveBeenCalledWith(updatedLineItem, wbsNodes);
       });
     });
 
@@ -2058,7 +2110,6 @@ describe('GraphicalTakeoffComponent', () => {
         stateService.selectedEstimateId$ = of('Estimate-id-1');
         stateService.selectedDrawing$ = drawingSubject.asObservable();
         stateService.userId$ = of('abc123');
-        stateService.userName$ = of('falcor');
         spyOn(stateService, 'createAnnotationGroup');
         spyOn(stateService, 'resetCurrentTakeoff');
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -2085,10 +2136,6 @@ describe('GraphicalTakeoffComponent', () => {
           measureType: ItemMeasureType.Count,
           estimateLineItemId: 'Estimate-line-item-id-1',
           systemColor: '#084A91',
-          user: {
-            id: 'abc123',
-            name: 'falcor'
-          }
         });
       });
 
@@ -2104,10 +2151,6 @@ describe('GraphicalTakeoffComponent', () => {
           measureType: ItemMeasureType.Length,
           estimateLineItemId: 'Estimate-line-item-id-1',
           systemColor: '#084A91',
-          user: {
-            id: 'abc123',
-            name: 'falcor'
-          }
         });
       });
 
@@ -2134,10 +2177,6 @@ describe('GraphicalTakeoffComponent', () => {
           measureType: ItemMeasureType.Length,
           estimateLineItemId: 'Estimate-line-item-id-1',
           systemColor: '#084A91',
-          user: {
-            id: 'abc123',
-            name: 'falcor'
-          }
         });
       }));
 

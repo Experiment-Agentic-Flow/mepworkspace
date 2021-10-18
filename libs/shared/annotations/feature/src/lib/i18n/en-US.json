@@ -1,0 +1,10 @@
+{
+  "filters": {
+    "annotationFilters": "Annotation Filters",
+    "users": "Users",
+    "annotationType": "Annotation Type",
+    "nonTakeoff": "Non Takeoff",
+    "linked": "Linked",
+    "unlinked": "Unlinked"
+  }
+}
