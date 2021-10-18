@@ -15,8 +15,7 @@ export class AdderElevationPaneComponent implements OnInit {
   @Output() valueSubmitted = new EventEmitter();
 
   adderElevationForm!: FormGroup;
-  adderElevationValue: number;
-  //numberRegEx = /\-?\d*\.?\d{1,2}/;
+  adderElevationValue: number;    
   
   constructor() { }
 
@@ -25,7 +24,7 @@ export class AdderElevationPaneComponent implements OnInit {
       adderElevationValue: new FormControl(this.defaultValue, [
         Validators.required,
         Validators.minLength(1),
-        //Validators.pattern(this.numberRegEx)
+        Validators.min(0.01)      
       ])    
     }); 
   }
