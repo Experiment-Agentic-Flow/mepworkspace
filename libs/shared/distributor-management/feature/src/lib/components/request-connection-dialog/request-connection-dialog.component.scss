@@ -57,21 +57,31 @@
 .theme-radio-label {
   font-size: 14px !important;
   font-weight: 600 !important;
-  margin: 0px !important;
+  margin: 0 !important;
 }
 
 .theme-radio-input {
   margin-right: 17px;
-  margin-bottom: 0px;
+  margin-bottom: 0;
 }
 
 .form-group {
   position: relative;
-  padding-top: 0px;
-  margin-top: 0px !important;
+  padding-top: 0;
+  margin-top: 0 !important;
   margin-bottom: 10px !important;
 }
 
-::ng-deep .ngneat-dialog-content .ngneat-close-dialog {
-  margin-top: 5px !important;
+#modalHeaderContainer {
+  display: flex;
+  justify-content: space-between;
+}
+
+.close-icon-holder {
+  height: 21px;
+  font-size: 21px;
+  padding: 0;
+  color: $col_gray_8;
+  background-color: $col_white;
+  margin-top: 2px;
 }

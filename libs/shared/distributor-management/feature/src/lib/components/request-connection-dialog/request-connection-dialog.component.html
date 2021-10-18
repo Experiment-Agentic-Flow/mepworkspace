@@ -1,7 +1,14 @@
 <div id="modalContainer" *transloco="let t; read: 'distributorManagement.requestDistributorConnectionDialog'">
   <form autocomplete="off" id="modalForm" [formGroup]="requestDistributorConnectionForm">
-    <div id="modalHeader">
-      <h2 id="modalTitle">{{ t('title') }}</h2>
+    <div id="modalHeaderContainer">
+      <div id="modalHeader">
+        <h2 id="modalTitle">{{ t('title') }}</h2>
+      </div>
+      <div id="closePanelContainer">
+        <button id="closePanelBtn" class="btn close-icon-holder" (click)="onCancelForm()">
+          <i class="ticons ticons-content_close"></i>
+        </button>
+      </div>
     </div>
 
     <div id="modalBody">
