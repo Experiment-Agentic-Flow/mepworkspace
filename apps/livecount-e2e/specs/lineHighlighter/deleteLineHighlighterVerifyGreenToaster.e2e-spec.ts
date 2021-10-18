@@ -14,10 +14,11 @@ describe('Delete Line Highlighter annotation and verify green toaster', () => {
   const _contextMenuHelper = new ContextMenuHelper();
 
   beforeAll(async () => {
+    const projectName = 'LCC Automation'
     const drawingName = 'AutoCountDrawingPDF.pdf';
     const scale = '1/8" = 1\'';
 
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
     await browser.sleep(1500);
   });
 
