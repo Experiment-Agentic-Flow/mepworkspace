@@ -75,6 +75,14 @@ export const addLayerNodeFailure = createAction(
     '[Layers] Add Layer Node Failure',
     props<{ error: any }>());
 
+export const toggleCreateLayerDialog = createAction(
+    '[Layers] Toggle Create Layer Dialog',
+    props<{ state: boolean }>());
+
+export const toggleManageLayerSlider = createAction(
+    '[Layers] Toggle Manage Layer Slider',
+    props<{ state: boolean }>());
+
 const layersActions = union({
     initializeLayersForest,
     initializeLayersForestSuccess,
@@ -93,7 +101,9 @@ const layersActions = union({
     loadLayerNodesFailure,
     addLayerNode,
     addLayerNodeSuccess,
-    addLayerNodeFailure
+    addLayerNodeFailure,
+    toggleCreateLayerDialog,
+    toggleManageLayerSlider
 });
 
 export type layersActionsUnion = typeof layersActions;

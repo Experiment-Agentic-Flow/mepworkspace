@@ -180,7 +180,7 @@ export class LayersEffects {
                 treeId: result.data.treeId,
                 id: result.data.id,
                 nodeName: result.data.name,
-                metadata: result.data.metadata
+                metadata: nodeToCreate.metadata
               };
 
               resultNode.deleted = result.data.deleted !== undefined ? result.data.deleted : false;

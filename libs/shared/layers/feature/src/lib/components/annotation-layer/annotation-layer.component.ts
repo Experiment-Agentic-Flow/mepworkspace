@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
@@ -7,22 +8,23 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './annotation-layer.component.html',
   styleUrls: ['./annotation-layer.component.scss'],
 })
-export class AnnotationLayerComponent {
+export class AnnotationLayerComponent implements OnInit {
   enableLayerFeature$: Observable<boolean>;
+  isManageLayerVisible$ : Observable<boolean>;
 
-  // TODO: Handle manage layer slider visible in state once data access is ready.
-  isManageLayerVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  isManageLayerVisible$ = this.isManageLayerVisible.asObservable();
-
-  constructor(private stateService: StateService) {
+  constructor(private stateService: StateService, private layersFacade: LayersFacade) {
     this.enableLayerFeature$ = this.stateService.featureLayers$;
   }
-
+ 
+  ngOnInit(): void {
+    this.isManageLayerVisible$ = this.layersFacade.isManageLayersVisible$;
+  }
+ 
   onManageLayerClicked() {
-    this.isManageLayerVisible.next(true);
+    this.layersFacade.toggleManageLayerSlider(true);
   }
 
   onManageLayerCancelled() {
-    this.isManageLayerVisible.next(false);
+    this.layersFacade.toggleManageLayerSlider(false);
   }
 }

@@ -15,6 +15,9 @@ export interface LayersState  {
   layers: LayerNode[];
   treeLoaded: boolean;
   nodesLoaded: boolean;
+  createLayerPopupVisible: boolean;
+  manageLayersVisible: boolean;
+  isLayerSaveInProgress: boolean;
 }
 
 export interface LayersPartialState {
@@ -26,6 +29,9 @@ export const initialState: LayersState = {
   layers: [],
   treeLoaded: false,
   nodesLoaded: false,
+  createLayerPopupVisible: false,
+  manageLayersVisible: false,
+  isLayerSaveInProgress: false,
 };
 
 const layersReducer = createReducer(
@@ -59,7 +65,8 @@ const layersReducer = createReducer(
   on(LayersActions.createLayerTreeSuccess, (state, action) => ({
     ...state,
     treeLoaded: true,
-    currentTree: action.treeDetail
+    currentTree: action.treeDetail,
+    createLayerPopupVisible: false
   })),
   on(LayersActions.loadLayerNodes, (state, action) => ({
     ...state,
@@ -75,6 +82,24 @@ const layersReducer = createReducer(
     ...state,
     layers: [],
     nodesLoaded: true
+  })),
+  on(LayersActions.addLayerNode, (state, action) => ({
+    ...state,
+    isLayerSaveInProgress: true,
+  })),
+  on(LayersActions.addLayerNodeSuccess, (state, action) => ({
+    ...state,
+    layers: [action.node, ...state.layers],
+    isLayerSaveInProgress: false,
+    createLayerPopupVisible: false
+  })),
+  on(LayersActions.toggleCreateLayerDialog, (state, action) => ({
+    ...state,
+    createLayerPopupVisible: action.state
+  })),
+  on(LayersActions.toggleManageLayerSlider, (state, action) => ({
+    ...state,
+    manageLayersVisible: action.state
   }))
 );
 
