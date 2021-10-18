@@ -125,4 +125,57 @@ describe('AnnotationReverter', () => {
 
     expect(annotationsRevertedCount).toBe(1);
   });
+
+  it('revert() should return the (re)loaded objects', async () => {
+    const loadedObj1: any = { id: 'loaded1' };
+    const loadedObj2: any = { id: 'loaded2' };
+    spyOn(annotationReverter, 'clearObjectsToRevert');
+    (annotationObjectLoader.load as jasmine.Spy).and.callFake(() => Promise.resolve([loadedObj1, loadedObj2]));
+
+    const canvas = { id: 'test-canvas-id' };
+
+    const obj1 = { id: 'test-obj-1-id', someProp: 'initialValue', canvas };
+    annotationReverter.registerObjectToRevert(obj1);
+    const obj2 = { id: 'test-obj-2-id', canvas };
+    annotationReverter.registerObjectToRevert(obj2);
+
+    const result = await annotationReverter.revert();
+
+    expect(result).toEqual([loadedObj1, loadedObj2]);
+  });
+
+  it('should not reload objects to revert if without canvas', async () => {
+    spyOn(annotationReverter, 'clearObjectsToRevert');
+    let annotationsRevertedCount = 0;
+    annotationReverter.annotationsReverted$.subscribe(() => annotationsRevertedCount++);
+
+    const obj1 = { id: 'test-obj-1-id', someProp: 'initialValue', };
+    annotationReverter.registerObjectToRevert(obj1);
+    const obj2 = { id: 'test-obj-2-id', };
+    annotationReverter.registerObjectToRevert(obj2);
+
+    const result = await annotationReverter.revert();
+
+    expect(result).toEqual([]);
+    expect(annotationsRevertedCount).toBe(0);
+  });
+
+  it('annotationsReverted$ should not emit if no objects loaded', async () => {
+    spyOn(annotationReverter, 'clearObjectsToRevert');
+    (annotationObjectLoader.load as jasmine.Spy).and.callFake(() => Promise.resolve([]));
+    let annotationsRevertedCount = 0;
+    annotationReverter.annotationsReverted$.subscribe(() => annotationsRevertedCount++);
+
+    const canvas = { id: 'test-canvas-id' };
+
+    const obj1 = { id: 'test-obj-1-id', someProp: 'initialValue', canvas };
+    annotationReverter.registerObjectToRevert(obj1);
+    const obj2 = { id: 'test-obj-2-id', canvas };
+    annotationReverter.registerObjectToRevert(obj2);
+
+    const result = await annotationReverter.revert();
+
+    expect(result).toEqual([]);
+    expect(annotationsRevertedCount).toBe(0);
+  });
 });
