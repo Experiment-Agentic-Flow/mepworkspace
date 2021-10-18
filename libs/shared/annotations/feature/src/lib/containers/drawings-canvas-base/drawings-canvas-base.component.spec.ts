@@ -248,6 +248,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       createAnnotationGroup(payload: any) { },
       loadAnnotationsForDrawing(drawingId: string) { },
       loadAllScales() { },
+      setSelectedStyle(style){},
       setScaleOnDrawing: jasmine.createSpy('setScaleOnDrawing'),
       saveCalibratedDrawingScale: jasmine.createSpy('saveCalibratedDrawingScale'),
       toggleManageWbsSlider() { },
@@ -1783,5 +1784,14 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.isAutoCountPanelOpen).toBeFalsy();
       });
     })
+  });
+
+  it('styleChanged() should call setSelectedStyle on the state service', () => {
+    const stateService = TestBed.inject(StateService);
+    const dummyStyle = <any> {id:'style1', name: 'style1'};
+    spyOn(stateService, 'setSelectedStyle');
+    component.onStyleChanged(dummyStyle);
+    fixture.detectChanges();
+    expect(stateService.setSelectedStyle).toHaveBeenCalledWith(dummyStyle.id);
   });
 });

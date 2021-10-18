@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import {StylesFacade} from '@hcworkspace/shared/styles/data-access';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -63,6 +64,7 @@ describe('SharedAnnotationStateService', () => {
   const licenseFacadeStub = <any>{
     featureFlagData$: of()
   }
+  const stylesFacadeStub = {};
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -78,6 +80,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: DrawingsStateService, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
+        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
       ],
     });
   });
