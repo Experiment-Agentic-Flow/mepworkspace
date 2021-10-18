@@ -218,7 +218,7 @@ describe('Connection', () => {
         {
           id: 'circleId0',
           connections: [],
-        },        
+        },
       ];
 
       spyOn(connections[0].line, 'set');

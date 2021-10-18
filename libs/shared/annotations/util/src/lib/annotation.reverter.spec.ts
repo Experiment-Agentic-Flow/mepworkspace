@@ -149,9 +149,9 @@ describe('AnnotationReverter', () => {
     let annotationsRevertedCount = 0;
     annotationReverter.annotationsReverted$.subscribe(() => annotationsRevertedCount++);
 
-    const obj1 = { id: 'test-obj-1-id', someProp: 'initialValue', };
+    const obj1 = { id: 'test-obj-1-id', someProp: 'initialValue' };
     annotationReverter.registerObjectToRevert(obj1);
-    const obj2 = { id: 'test-obj-2-id', };
+    const obj2 = { id: 'test-obj-2-id' };
     annotationReverter.registerObjectToRevert(obj2);
 
     const result = await annotationReverter.revert();
