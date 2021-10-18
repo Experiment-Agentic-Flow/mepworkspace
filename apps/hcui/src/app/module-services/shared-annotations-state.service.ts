@@ -1,16 +1,14 @@
 import { Injectable } from '@angular/core';
-import {FeatureToggleData, LinePatternType, ScaleType} from '@hcworkspace/data-models/estimate-models';
+import { FeatureToggleData, ScaleType} from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
 import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import {StylesFacade} from '@hcworkspace/shared/styles/data-access';
-import {tap} from 'node_modules/rxjs/operators';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { combineLatest, Observable } from 'rxjs';
-import {of} from 'rxjs/internal/observable/of';
-import {map, pluck} from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { DrawingsStateService } from './drawings-state.service';
 

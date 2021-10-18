@@ -308,7 +308,7 @@ describe('TakeoffComponent', () => {
     angleInterval: 45,
     polarCountEnabled: false,
   };
-  
+
   canvasStateServiceStub = {
     enableCopyPasteAnnotations$: of(true),
     enableDimensionTool$: of(true),
@@ -320,6 +320,8 @@ describe('TakeoffComponent', () => {
     lcFeatures$: of(true),
     enableAutoCountTool$: of(true),
     polarSettings$: of(polarSettings),
+    enableStyles$: of(),
+    selectedOrDefaultStyle$: of(),
   };
 
   beforeEach(waitForAsync(() => {
