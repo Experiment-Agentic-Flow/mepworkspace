@@ -34,8 +34,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   private useCopyPasteAnnotationsFeature = false;
   private isAlive = true;
 
-  // tslint:disable-next-line:no-shadowed-variable
   foregroundCanvasVisible: boolean;
+
   constructor(
     private annotationClipboard: AnnotationClipboard,
     private annotationReverter: AnnotationReverter,
