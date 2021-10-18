@@ -767,6 +767,11 @@
       "annotation": "Annotation",
       "apply": "Appliquer",
       "cancel": "Annuler"
+    },
+    "autoCountPanel": {
+      "autoCount": "Comptage automatique",
+      "newSearch":"Nouvelle recherche",
+      "repeatSearch":"Répéter la recherche"
     }
   },
   "estimateTakeoff": {
@@ -967,8 +972,7 @@
       "fitToWindow": "Adapter à la fenêtre",
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite",
-      "autoCount": "[Auto Count]",
-      "annotationFilters": "Filtres d'annotation"
+      "autoCount": "[Auto Count]"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
