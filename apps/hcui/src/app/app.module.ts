@@ -215,6 +215,10 @@ import { SharedDistributorManagementFeatureModule } from '@hcworkspace/shared/di
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
 import { SharedDistributorManagementDataAccessModule } from '@hcworkspace/shared/distributor-management/data-access';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLayersDataAccessModule } from '@hcworkspace/shared/layers/data-access';
+import { layersConfig } from './module-configs/layers.config';
+import { LayersStateService as layersStateServiceInterface } from '@hcworkspace/shared/layers/data-access';
+import { LayersStateApiService } from './module-services/layers-state.service';
 
 @NgModule({
   declarations: [
@@ -312,6 +316,10 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
       provide: CanvasStateServiceInterface,
       useExisting: CanvasStateService,
     },
+    {
+      provide: layersStateServiceInterface,
+      useExisting: LayersStateApiService,
+    },
     OrchestrationFacade,
     MenuConfigFactory,
   ],
@@ -383,6 +391,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     HcuiMcaaDataAccessModule.forRoot(mcaaDataAccessConfig),
     HcuiMcaaFeatureModule,
     HcuiWbsDataAccessModule.forRoot(wbsConfig),
+    SharedLayersDataAccessModule.forRoot(layersConfig),
     HcuiGraphicalTakeoffDataAccessModule,
     HcuiEstimateExportDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
