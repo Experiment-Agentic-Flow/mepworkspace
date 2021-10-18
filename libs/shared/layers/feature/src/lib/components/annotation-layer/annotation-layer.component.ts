@@ -9,14 +9,20 @@ import { StateService } from '../../application-services/state.service';
 })
 export class AnnotationLayerComponent {
   enableLayerFeature$: Observable<boolean>;
-  isManageLayerVisible$: BehaviorSubject<boolean>;
+
+  // TODO: Handle manage layer slider visible in state once data access is ready.
+  isManageLayerVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  isManageLayerVisible$ = this.isManageLayerVisible.asObservable();
 
   constructor(private stateService: StateService) {
     this.enableLayerFeature$ = this.stateService.featureLayers$;
-    this.isManageLayerVisible$ = this.stateService.toggleManageLayerSlider$;
   }
 
   onManageLayerClicked() {
-    this.stateService.toggleManageLayerSlider$.next(true);
+    this.isManageLayerVisible.next(true);
+  }
+
+  onManageLayerCancelled() {
+    this.isManageLayerVisible.next(false);
   }
 }
