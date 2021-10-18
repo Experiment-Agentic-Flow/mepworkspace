@@ -7,13 +7,15 @@ import { StoreModule, Store } from '@ngrx/store';
 
 import { NxModule } from '@nrwl/angular';
 
-import { LayersEntity } from './layers.models';
 import { LayersEffects } from './layers.effects';
 import { LayersFacade } from './layers.facade';
 
 import * as LayersSelectors from './layers.selectors';
 import * as LayersActions from './layers.actions';
-import { LAYERS_FEATURE_KEY, LayersState, initialState, reducer } from './layers.reducer';
+import { LAYERS_FEATURE_KEY, LayersState, initialState, reducer, LayersPartialState } from './layers.reducer';
+import { LayerTreeResponse } from '../models/layerTreeResponse';
+import { LayerMetadata, LayerNode } from '../models/layerNode';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 
 interface TestSchema {
   layers: LayersState;
@@ -21,85 +23,38 @@ interface TestSchema {
 
 describe('LayersFacade', () => {
   let facade: LayersFacade;
-  let store: Store<TestSchema>;
-  const createLayersEntity = (id: string, name = '') =>
-    ({
-      id,
-      name: name || `name-${id}`,
-    } as LayersEntity);
-
-  beforeEach(() => {});
-
-  describe('used in NgModule', () => {
-    beforeEach(() => {
-      @NgModule({
-        imports: [StoreModule.forFeature(LAYERS_FEATURE_KEY, reducer), EffectsModule.forFeature([LayersEffects])],
-        providers: [LayersFacade],
-      })
-      class CustomFeatureModule {}
-
-      @NgModule({
-        imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
-      })
-      class RootModule {}
-      TestBed.configureTestingModule({ imports: [RootModule] });
-
-      store = TestBed.get(Store);
-      facade = TestBed.get(LayersFacade);
-    });
-
-    /**
-     * The initially generated facade::loadAll() returns empty array
-     */
-    it('loadAll() should return empty list with loaded == true', async (done) => {
-      try {
-        let list = await readFirst(facade.allLayers$);
-        let isLoaded = await readFirst(facade.loaded$);
-
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
-
-        facade.dispatch(LayersActions.loadLayers());
-
-        list = await readFirst(facade.allLayers$);
-        isLoaded = await readFirst(facade.loaded$);
-
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
+  const initialState: LayersState = {
+    customerForestId: "customer_forest",
+    estimateTreeId: "customer_tree",
+    currentTree: <LayerTreeResponse>{
+      forestId: "f-id",
+      name: "tree-name"
+    },
+    layers: <LayerNode[]>[
+      <LayerNode>{
+        forestId: "f-id",
+        treeId: "t-id",
+        nodeName: "node-1",
+        metadata: <LayerMetadata>{
+          styleReferenceId: "style-ref-id"
+        }
       }
+    ],
+    treeLoaded: true,
+    nodesLoaded: true
+  };
+  let store: MockStore<LayersPartialState>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [LayersFacade, provideMockStore({ initialState })],
     });
 
-    /**
-     * Use `loadLayersSuccess` to manually update list
-     */
-    it('allLayers$ should return the loaded list; and loaded flag == true', async (done) => {
-      try {
-        let list = await readFirst(facade.allLayers$);
-        let isLoaded = await readFirst(facade.loaded$);
+    store = TestBed.inject(Store) as MockStore<LayersPartialState>;
+  });
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
-
-        facade.dispatch(
-          LayersActions.loadLayersSuccess({
-            layers: [createLayersEntity('AAA'), createLayersEntity('BBB')],
-          })
-        );
-
-        list = await readFirst(facade.allLayers$);
-        isLoaded = await readFirst(facade.loaded$);
-
-        expect(list.length).toBe(2);
-        expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
-    });
+  it('should be created', () => {
+    const subject = TestBed.inject(LayersFacade);
+    expect(subject).toBeTruthy();
   });
 });

@@ -60,6 +60,21 @@ const layersReducer = createReducer(
     ...state,
     treeLoaded: true,
     currentTree: action.treeDetail
+  })),
+  on(LayersActions.loadLayerNodes, (state, action) => ({
+    ...state,
+    layers: [],
+    nodesLoaded: false
+  })),
+  on(LayersActions.loadLayerNodesSuccess, (state, action) => ({
+    ...state,
+    layers: action.layerNodes,
+    nodesLoaded: true
+  })),
+  on(LayersActions.loadLayerNodesFailure, (state, action) => ({
+    ...state,
+    layers: [],
+    nodesLoaded: true
   }))
 );
 

@@ -5,7 +5,7 @@ import * as LayersActions from './layers.actions';
 import { LayersConfig } from '../config/layersConfig';
 import { LayersOrganizerService } from '../services/layers-organizer.service';
 import { LayersFacade } from './layers.facade';
-import { catchError, exhaustMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { LayerTreeToCreate } from '../models/layerTreeToCreate';
 import { LayersStateService } from '../application-services/layers-state.service';
@@ -150,7 +150,7 @@ export class LayersEffects {
             );
         },
         onError: (action, error) => {
-          console.error('Error', error);
+          this.logsFacade.saveLog(`${error.message}`, 'error');
           return LayersActions.initializeLayersForestFailure({ error });
         },
       })
@@ -188,13 +188,49 @@ export class LayersEffects {
               return LayersActions.addLayerNodeSuccess({ node: resultNode });
             } else {
               const statusText = result.response.statusText;
-              console.error('Error', statusText);
+              this.logsFacade.saveLog(`${statusText} - ${result.response.status}`);
               return LayersActions.addLayerNodeFailure({ error: statusText });
             }
           }),
           catchError((error) => {
             this.logsFacade.saveLog(`${error.message}`, 'error');
             return of(LayersActions.addLayerNodeFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  loadLayerNodes$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LayersActions.loadLayerNodes, LayersActions.checkAndCreateLayersTreeSuccess),
+      withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$),
+      switchMap(([action, forestId, treeId]) => {
+
+        return this.organizerService.listNodes(forestId, treeId, false).pipe(
+          map((result) => {
+            if (result.response.ok) {
+              const resultNode = result.data.items.map(
+                (item) =>
+                  <LayerNode>{
+                    forestId: item.forestId,
+                    id: item.id,
+                    nodeName: item.name,
+                    treeId: item.treeId,
+                    deleted: item.deleted,
+                    metadata: item.metadata
+                  }
+              )
+              return LayersActions.loadLayerNodesSuccess({ layerNodes: resultNode });
+            } else {
+              const statusText = result.response.statusText;
+              this.logsFacade.saveLog(`${statusText} - ${result.response.status}`);
+              return LayersActions.loadLayerNodesFailure({ error: statusText });
+            }
+          }),
+          catchError((error) => {
+            this.logsFacade.saveLog(`${error.message}`, 'error');
+            return of(LayersActions.loadLayerNodesFailure({ error }));
           })
         );
       })
