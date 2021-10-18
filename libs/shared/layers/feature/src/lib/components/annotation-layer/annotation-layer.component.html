@@ -16,5 +16,5 @@
             </ng-select>
         </div>
     </div>
-    <mep-manage-annotation-layer [isSliderOpened]="isManageLayerVisible"></mep-manage-annotation-layer>
+    <mep-manage-annotation-layer [isSliderOpened]="isManageLayerVisible$ | async"></mep-manage-annotation-layer>
 </div>
