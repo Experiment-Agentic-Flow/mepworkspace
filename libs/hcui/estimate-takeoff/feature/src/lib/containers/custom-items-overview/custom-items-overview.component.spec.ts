@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { CustomItemsOverviewComponent } from './custom-items-overview.component';
 import { StateService } from '../../application-services/state.service';
 import {
@@ -73,7 +73,7 @@ describe('CustomItemsOverviewComponent', () => {
 
   describe('Takeoff create custom item', () => {
     describe('Panel configuration', () => {
-        let fixture: ComponentFixture<CustomItemsOverviewComponent>;
+      let fixture: ComponentFixture<CustomItemsOverviewComponent>;
 
         beforeEach(() => {
           const stateService = TestBed.inject(StateService);
@@ -96,34 +96,32 @@ describe('CustomItemsOverviewComponent', () => {
       it('should show create custom item slider when clicking create button from custom items grid', () => {
         const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
         fixture.detectChanges();
-  
+
         const customItemsGrid = fixture.debugElement
           .query(By.directive(CustomItemGridComponent))
           .injector.get(CustomItemGridComponent);
         customItemsGrid.createCustomItem.emit();
         fixture.detectChanges();
-  
+
         const createCustomItemSlider = fixture.debugElement
           .query(By.directive(TakeoffCreateCustomItemComponent))
           .injector.get(TakeoffCreateCustomItemComponent);
         expect(createCustomItemSlider.isOpen).toBeTruthy();
       });
-  
+
       it('should clear lineitem description unique error while creating a custom item', () => {
         const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
         fixture.detectChanges();
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
         spyOn(estimateTakeoffFacade, 'setIsLineItemDescriptionUniqueError');
-        spyOn(estimateTakeoffFacade, 'setIsAssemblyDescriptionUniqueError');
-  
+
         const customItemsGrid = fixture.debugElement
           .query(By.directive(CustomItemGridComponent))
           .injector.get(CustomItemGridComponent);
         customItemsGrid.createCustomItem.emit();
         fixture.detectChanges();
-  
+
         expect(estimateTakeoffFacade.setIsLineItemDescriptionUniqueError).toHaveBeenCalledWith(false);
-        expect(estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError).toHaveBeenCalledWith(false);
       });
     });
 
@@ -132,19 +130,19 @@ describe('CustomItemsOverviewComponent', () => {
         const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
         fixture.componentInstance.isTakeoffCreateCustomItemSliderOpened = true;
         fixture.detectChanges();
-  
+
         let emit;
         const customItemsGrid = fixture.debugElement
           .query(By.directive(CustomItemGridComponent))
           .injector.get(CustomItemGridComponent);
         customItemsGrid.deselectRow.subscribe((deselectRow) => (emit = deselectRow));
-  
+
         const createCustomItemSlider = fixture.debugElement
           .query(By.directive(TakeoffCreateCustomItemComponent))
           .injector.get(TakeoffCreateCustomItemComponent);
         createCustomItemSlider.takeoffCancelled.emit();
         fixture.detectChanges();
-  
+
         expect(emit).toBeTruthy();
       });
     });
@@ -154,16 +152,13 @@ describe('CustomItemsOverviewComponent', () => {
         const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
         fixture.componentInstance.isTakeoffCreateCustomItemSliderOpened = true;
         fixture.detectChanges();
+        fixture.componentInstance.itemsDataSource = <any>{ reload: jasmine.createSpy('reload') };
 
-        fixture.componentInstance.itemsDataSource = <any>{ reload:  jasmine.createSpy('reload') };
-  
         const createCustomItemSlider = fixture.debugElement
           .query(By.directive(TakeoffCreateCustomItemComponent))
           .injector.get(TakeoffCreateCustomItemComponent);
-
-        
         createCustomItemSlider.takeoffCommitSuccess.emit();
-  
+
         expect(fixture.componentInstance.itemsDataSource.reload).toHaveBeenCalledWith();
       });
     });

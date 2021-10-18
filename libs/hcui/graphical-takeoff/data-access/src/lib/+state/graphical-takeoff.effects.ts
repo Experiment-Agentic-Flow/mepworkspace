@@ -12,12 +12,13 @@ import {
   AnnotationsService,
 } from '@hcworkspace/shared/annotations/data-access';
 
-import { concatMap, map, mapTo, retry, switchMap, take } from 'rxjs/operators';
+import { concatMap, map, mapTo, retry, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { catchError, filter, tap } from 'node_modules/rxjs/operators';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, concat, forkJoin, of, race, throwError } from 'rxjs';
 import { ToolsService } from '@hcworkspace/canvas';
+import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class GraphicalTakeoffEffects {
@@ -29,7 +30,8 @@ export class GraphicalTakeoffEffects {
     private estimateLineItemService: EstimateLineItemService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private toolsService: ToolsService
+    private toolsService: ToolsService,
+    private stateService: StateService
   ) {}
 
   saveAnnotations$ = createEffect(() =>
@@ -48,8 +50,16 @@ export class GraphicalTakeoffEffects {
 
         const saveAnnotation$ = this.annotationsFacade.currentAnnotation$.pipe(
           take(1),
-          switchMap((item) => {
+          withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+          switchMap(([item, userId, userName]) => {
             if (item?.annotations.length > 0) {
+              // adding user info here because unlike updateAnnotationGroup$, this does not go through annotations facade and effects
+              if (!item.user) {
+                item.user = {
+                  id: userId,
+                  name: userName
+                }
+              }
               return this.annotationsService.saveAnnotationGroup(item).pipe(
                 tap((x) => {
                   this.annotationsFacade.persistAnnotation(item);
@@ -145,6 +155,7 @@ export class GraphicalTakeoffEffects {
             if (error) {
               throw new Error('Estimate line item update failed');
             } else {
+              // not adding user info here because unlike saveAnnotations$, this goes through annotations facade and effects (user info added there)
               this.annotationsFacade.updateAnnotationGroup(action.annotationGroup);
               return true;
             }

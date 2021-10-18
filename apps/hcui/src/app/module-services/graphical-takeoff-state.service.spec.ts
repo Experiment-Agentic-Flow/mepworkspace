@@ -5,6 +5,7 @@ import {
   EstimateLineItem,
   EstimateLineItemCreationConfig,
   WbsNode,
+  WbsNodeExtended,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { hot } from 'jasmine-marbles/es6';
@@ -40,6 +41,7 @@ describe('GraphicalTakeoffStateService', () => {
       updateLineItemQuantity(itemId: string, quantity: number) {},
       isLineItemQuantityUpdated$: of(false),
       clearSelectedLineItem() {},
+      buildLineItem() {},
     };
 
     const annotationsFacade = {
@@ -401,7 +403,9 @@ describe('GraphicalTakeoffStateService', () => {
 
   it('should called setIsLineItemDescriptionUniqueError with value', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.setIsLineItemDescriptionUniqueError = jasmine.createSpy('setLineItemDescriptionAlreadyExists');
+    estimateTakeoffFacade.setIsLineItemDescriptionUniqueError = jasmine.createSpy(
+      'setLineItemDescriptionAlreadyExists'
+    );
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
     service.setIsLineItemDescriptionUniqueError(true);
 
@@ -490,5 +494,21 @@ describe('GraphicalTakeoffStateService', () => {
     subject.isFeatureProWbsEnabled$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
+  });
+
+  it('should call buildLineItem on EstimateTakeoffFacade when buildLineItem is called', () => {
+    const estimateTakeoffFacadeStub = TestBed.inject(EstimateTakeoffFacade);
+    const buildLineItemSpy = spyOn(estimateTakeoffFacadeStub, 'buildLineItem');
+
+    const subject = TestBed.inject(GraphicalTakeoffStateService);
+    const wbsNodes = [
+      <WbsNodeExtended>{ id: 'node123', nodeName: 'Level x', treeId: 'tree11', forestId: 'forest22' },
+      <WbsNodeExtended>{ id: 'node321', nodeName: 'Level y', treeId: 'tree12', forestId: 'forest22' },
+    ];
+    const estimateItem = <EstimateLineItem>{ estimateId: '123', wbsMetadata: {} };
+
+    subject.buildLineItem(estimateItem, wbsNodes);
+
+    expect(buildLineItemSpy).toHaveBeenCalledWith(estimateItem, wbsNodes);
   });
 });
