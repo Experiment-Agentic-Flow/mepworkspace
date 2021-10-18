@@ -29,17 +29,14 @@ describe('CloseoutFacade', () => {
     @NgModule({
       imports: [
         HttpClientTestingModule,
-        StoreModule.forFeature('closeout', closeoutReducer, {  initialState: initialCloseoutState  })
+        StoreModule.forFeature('closeout', closeoutReducer, { initialState: initialCloseoutState }),
       ],
-      providers: [
-        CloseoutFacade,
-        { provide: CloseoutService, useValue: {} }
-      ]
+      providers: [CloseoutFacade, { provide: CloseoutService, useValue: {} }],
     })
     class CustomFeatureModule {}
 
     @NgModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
     })
     class RootModule {}
     TestBed.configureTestingModule({ imports: [RootModule] });
@@ -51,22 +48,22 @@ describe('CloseoutFacade', () => {
   // these 'onShow' observables all begin life as false
   it('LaborLandingShow() should next()', () => {
     facade.LaborLandingShow(true);
-    expect(facade.onShowLaborLanding).toBeObservable(hot('a', {a: true}));
+    expect(facade.onShowLaborLanding).toBeObservable(hot('a', { a: true }));
   });
 
   it('DirectLaborTotalsShow() should next()', () => {
     facade.DirectLaborTotalsShow(true);
-    expect(facade.onShowDirectLaborTotals).toBeObservable(hot('a', {a: true}));
+    expect(facade.onShowDirectLaborTotals).toBeObservable(hot('a', { a: true }));
   });
 
   it('BreakdownDefineDDLShow() should next()', () => {
     facade.BreakdownDefineDDLShow(true);
-    expect(facade.onshowDefineBreakdownDDL).toBeObservable(hot('a', {a: true}));
+    expect(facade.onshowDefineBreakdownDDL).toBeObservable(hot('a', { a: true }));
   });
 
   it('setCloseoutNavModel() should next()', () => {
     facade.setCloseoutNavModel(true);
-    expect(facade.closeoutNavModel$).toBeObservable(hot('a', {a: true}));
+    expect(facade.closeoutNavModel$).toBeObservable(hot('a', { a: true }));
   });
 
   it('sectionStarted() should dispatch StartLabor', () => {
@@ -197,12 +194,12 @@ describe('CloseoutFacade', () => {
       drawingBreakdowns: [],
       systemBreakdowns: [],
       totalLabor: 0,
-      totalPrice: 0
-    }
+      totalPrice: 0,
+    };
     const spy = spyOn(store, 'dispatch');
 
     facade.loadFinalPricingUsingLineItemData(estimateId, lineItemPayload);
-    expect(spy).toHaveBeenCalledWith(CloseoutActions.loadFinalPricingUsingLineItem({estimateId, lineItemPayload}));
+    expect(spy).toHaveBeenCalledWith(CloseoutActions.loadFinalPricingUsingLineItem({ estimateId, lineItemPayload }));
   });
 
   it('resetFinalPricing() should dispatch ResetFinalPricing', () => {
@@ -304,7 +301,7 @@ describe('CloseoutFacade', () => {
   /**
    * Use `CloseoutLoaded` to manually submit list for state management
    */
-  it('allCloseout$ should return the loaded list; and loaded flag == true', async done => {
+  it('allCloseout$ should return the loaded list; and loaded flag == true', async (done) => {
     try {
       let laborTotals = await readFirst(facade.labor$);
       let isLoaded = await readFirst(facade.loadedLabor$);
@@ -312,7 +309,7 @@ describe('CloseoutFacade', () => {
       expect(laborTotals).toBeFalsy();
       expect(isLoaded).toBe(false);
 
-      const mock = <any>{ id: 'AAA'};
+      const mock = <any>{ id: 'AAA' };
       store.dispatch(new CloseoutActions.LaborLoaded(mock));
 
       laborTotals = await readFirst(facade.labor$);
@@ -427,5 +424,181 @@ describe('CloseoutFacade', () => {
       subject.lineItemWbsBreakdowns$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual([]);
     });
+  });
+
+  it('loadBreakdownUsingLineItemData() should dispatch loadBreakdownUsingLineItem', () => {
+    const spy = spyOn(store, 'dispatch');
+    const breakdownsPayload = <any>{};
+    const estimateId = '123';
+    facade.loadBreakdownUsingLineItemData(breakdownsPayload, estimateId);
+    expect(spy).toHaveBeenCalledWith(
+      CloseoutActions.loadBreakdownUsingLineItem({ data: breakdownsPayload, estimateId: estimateId })
+    );
+  });
+
+  it('saveBreakdownUsingLineItemData() should dispatch createBreakdownPayloadModelUsingLineItem', () => {
+    const spy = spyOn(store, 'dispatch');
+    const breakdownPayload = <any>{};
+    const estimateId = '123';
+    facade.saveBreakdownUsingLineItemData(breakdownPayload, estimateId);
+    expect(spy).toHaveBeenCalledWith(
+      CloseoutActions.createBreakdownPayloadModelUsingLineItem({ data: breakdownPayload, estimateId: estimateId })
+    );
+  });
+
+  it('saveBreakdownUsingLineItemData() should dispatch createBreakdownPayloadModelUsingLineItem', () => {
+    const spy = spyOn(store, 'dispatch');
+    const globalFactorsPayload = <any>{};
+    const estimateId = '123';
+    facade.updateGlobalFactorsUsingLineItemData([globalFactorsPayload], estimateId);
+    expect(spy).toHaveBeenCalledWith(
+      CloseoutActions.updateGlobalFactorsModelUsingLineItem({ data: [globalFactorsPayload], estimateId: estimateId })
+    );
+  });
+
+  it('updateGlobalFactorUsingLineItemData() should dispatch updateGlobalFactorsModelUsingLineItem', () => {
+    const spy = spyOn(store, 'dispatch');
+    const globalFactorsPayload = <any>{};
+    const estimateId = '123';
+    facade.updateGlobalFactorsUsingLineItemData([globalFactorsPayload], estimateId);
+    expect(spy).toHaveBeenCalledWith(
+      CloseoutActions.updateGlobalFactorsModelUsingLineItem({ data: [globalFactorsPayload], estimateId: estimateId })
+    );
+  });
+
+  it('updateDrawingBreakdownsUsingLineItemData() should dispatch updateDrawingsBreakdownsModelUsingLineItem', () => {
+    const spy = spyOn(store, 'dispatch');
+    const drawingBreakdownsPayload = <any>{};
+    const estimateId = '123';
+    facade.updateDrawingBreakdownsUsingLineItemData([drawingBreakdownsPayload], estimateId);
+    expect(spy).toHaveBeenCalledWith(
+      CloseoutActions.updateDrawingsBreakdownsModelUsingLineItem({
+        data: [drawingBreakdownsPayload],
+        estimateId: estimateId,
+      })
+    );
+  });
+
+  it('updateWbsBreakdownsUsingLineItemData() should dispatch updateWbsBreakdownsModelUsingLineItem', () => {
+    const spy = spyOn(store, 'dispatch');
+    const breakdownPayload = <any>{};
+    const estimateId = '123';
+    facade.updateWbsBreakdownsUsingLineItemData([breakdownPayload], estimateId);
+    expect(spy).toHaveBeenCalledWith(
+      CloseoutActions.updateWbsBreakdownsModelUsingLineItem({ data: [breakdownPayload], estimateId: estimateId })
+    );
+  });
+
+  it('saveEquipmentUsingLineItemData() should dispatch createEquipmentPayloadModelUsingLineItem', () => {
+    const spy = spyOn(store, 'dispatch');
+    const equipmentPayload = <any>{};
+    const estimateId = '123';
+    facade.saveEquipmentUsingLineItemData(equipmentPayload, estimateId);
+    expect(spy).toHaveBeenCalledWith(
+      CloseoutActions.createEquipmentPayloadModelUsingLineItem({ data: equipmentPayload, estimateId: estimateId })
+    );
+  });
+
+  it('saveGeneralExpenseUsingLineItemData() should dispatch createGeneralExpensePayloadModelUsingLineItem', () => {
+    const spy = spyOn(store, 'dispatch');
+    const generalExpensePayload = <any>{};
+    const estimateId = '123';
+    facade.saveGeneralExpenseUsingLineItemData(generalExpensePayload, estimateId);
+    expect(spy).toHaveBeenCalledWith(
+      CloseoutActions.createGeneralExpensePayloadModelUsingLineItem({
+        data: generalExpensePayload,
+        estimateId: estimateId,
+      })
+    );
+  });
+
+  it('updateSubUsingLineItemData() should dispatch updateSubPayloadModelUsingLineItem', () => {
+    const spy = spyOn(store, 'dispatch');
+    const subContractorPayload = <any>{};
+    const estimateId = '123';
+    facade.updateSubUsingLineItemData(subContractorPayload, estimateId);
+    expect(spy).toHaveBeenCalledWith(
+      CloseoutActions.updateSubPayloadModelUsingLineItem({ data: subContractorPayload, estimateId: estimateId })
+    );
+  });
+
+  it('updateQuoteUsingLineItemData() should dispatch updateQuoteSubPayloadModelUsingLineItem', () => {
+    const spy = spyOn(store, 'dispatch');
+    const subContractorPayload = <any>{};
+    const estimateId = '123';
+    facade.updateQuoteUsingLineItemData(subContractorPayload, estimateId);
+    expect(spy).toHaveBeenCalledWith(
+      CloseoutActions.updateQuoteSubPayloadModelUsingLineItem({ data: subContractorPayload, estimateId: estimateId })
+    );
+  });
+
+  it('saveLaborUsingLineItemData() should dispatch createLaborPayloadModelUsingLineItem', () => {
+    const spy = spyOn(store, 'dispatch');
+    const laborPayload = <any>{};
+    const estimateId = '123';
+    facade.saveLaborUsingLineItemData(laborPayload, estimateId);
+    expect(spy).toHaveBeenCalledWith(
+      CloseoutActions.createLaborPayloadModelUsingLineItem({ data: laborPayload, estimateId: estimateId })
+    );
+  });
+
+  it('updateMaterialUsingLineItemData() should dispatch updateMaterialPricingModelUsingLineItem', () => {
+    const spy = spyOn(store, 'dispatch');
+    const materialPayload = <any>{};
+    facade.updateMaterialUsingLineItemData(materialPayload);
+    expect(spy).toHaveBeenCalledWith(
+      CloseoutActions.updateMaterialPricingModelUsingLineItem({ data: materialPayload })
+    );
+  });
+
+  it('updateLaborUsingLineItemData() should dispatch updateLaborPricingModelUsingLineItem', () => {
+    const spy = spyOn(store, 'dispatch');
+    const materialPayload = <any>{};
+    facade.updateLaborUsingLineItemData(materialPayload);
+    expect(spy).toHaveBeenCalledWith(CloseoutActions.updateLaborPricingModelUsingLineItem({ data: materialPayload }));
+  });
+
+  it('updateRentalEquipmentUsingLineItemData() should dispatch updateRentalEquipmentPricingModelUsingLineItem', () => {
+    const spy = spyOn(store, 'dispatch');
+    const equipmentPayload = <any>{};
+    facade.updateRentalEquipmentUsingLineItemData(equipmentPayload);
+    expect(spy).toHaveBeenCalledWith(
+      CloseoutActions.updateRentalEquipmentPricingModelUsingLineItem({ data: equipmentPayload })
+    );
+  });
+
+  it('updateGeneralExpenseUsingLineItemData() should dispatch updateGeneralExpensePricingModelUsingLineItem', () => {
+    const spy = spyOn(store, 'dispatch');
+    const generalExpensePayload = <any>{};
+    facade.updateGeneralExpenseUsingLineItemData(generalExpensePayload);
+    expect(spy).toHaveBeenCalledWith(
+      CloseoutActions.updateGeneralExpensePricingModelUsingLineItem({ data: generalExpensePayload })
+    );
+  });
+
+  it('updateSubContractorsUsingLineItemData() should dispatch updateSubContractorsPricingModelUsingLineItem', () => {
+    const spy = spyOn(store, 'dispatch');
+    const subContractorPayload = <any>{};
+    facade.updateSubContractorsUsingLineItemData(subContractorPayload);
+    expect(spy).toHaveBeenCalledWith(
+      CloseoutActions.updateSubContractorsPricingModelUsingLineItem({ data: subContractorPayload })
+    );
+  });
+
+  it('updateTotalsUsingLineItemData() should dispatch updateTotalsUsingLineItem', () => {
+    const spy = spyOn(store, 'dispatch');
+    const finalPricingPayload = <any>{};
+    facade.updateTotalsUsingLineItemData(finalPricingPayload);
+    expect(spy).toHaveBeenCalledWith(CloseoutActions.updateTotalsUsingLineItem({ data: finalPricingPayload }));
+  });
+
+  it('sectionStartedUsingLineItemData() should dispatch startLaborUsingLineItem', () => {
+    const spy = spyOn(store, 'dispatch');
+    const finalPricingPayload = <any>{};
+    const estimateId = '123';
+    facade.sectionStartedUsingLineItemData(finalPricingPayload, estimateId);
+    expect(spy).toHaveBeenCalledWith(
+      CloseoutActions.startLaborUsingLineItem({ data: finalPricingPayload, estimateId: estimateId })
+    );
   });
 });
