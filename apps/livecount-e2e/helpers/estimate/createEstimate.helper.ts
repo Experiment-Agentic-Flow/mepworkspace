@@ -6,6 +6,7 @@ import { NavigationHelper } from '../../../hcui-e2e/common/helpers/common/naviga
 import { NewGraphicalTakeoffPage } from '../../../hcui-e2e/page-models/estimates/takeoff/new-graphical-takeoff.page';
 import { LeftHandMenuPage } from '../../../hcui-e2e/page-models/common/left-hand-menu.page';
 import { DrawingsPage } from '../../../hcui-e2e/page-models/estimates/estimate-setup/drawings.page';
+import { ProjectsHelper } from '../projects/projects.helper';
 
 export class CreateEstimateHelper {
   constructor() {
@@ -13,27 +14,30 @@ export class CreateEstimateHelper {
     this.EstimatesHelper = new EstimatesHelper();
     this.NewGraphicalTakeoffPage = new NewGraphicalTakeoffPage();
     this.LeftHandMenuPage = new LeftHandMenuPage();
+    this.ProjectsHelper = new ProjectsHelper();
   }
   Estimate: Estimate;
   EstimatesHelper: EstimatesHelper;
   NewGraphicalTakeoffPage: NewGraphicalTakeoffPage;
   LeftHandMenuPage: LeftHandMenuPage;
+  ProjectsHelper: ProjectsHelper
 
-  public async CreateNewEstimateWithDrawing(drawingName) {
+  public async CreateNewProjectWithEstimateUploadDrawing(projectName, drawingName) {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
       await new NavigationHelper().LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     }
-    // removed line below as estimate creation fails when enabled. retaining for further troubleshooting RNK 10/06/2021
-    //await this.EstimatesHelper.DeleteAllEstimates();
+    await this.ProjectsHelper.CreateNewProject(projectName);
     await this.EstimatesHelper.CreateFirstEstimate(this.Estimate);
     await new DrawingsPage().ClickContinueWithDrawingsLink();
     await new DrawingsPage().UploadFile2(drawingName);
-  };
 
-  public async CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale) {
-    await this.CreateNewEstimateWithDrawing(drawingName);
-    await this.LeftHandMenuPage.ClickTakeoffLink()
+  }
+
+  public async CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale) {
+    await this.CreateNewProjectWithEstimateUploadDrawing(projectName, drawingName);
+    await this.LeftHandMenuPage.ClickTakeoffLink();
     await this.NewGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(scale);
     await this.NewGraphicalTakeoffPage.ClickAuditTrailButton();
   };
+
 } // end CreateEstimateHelper
