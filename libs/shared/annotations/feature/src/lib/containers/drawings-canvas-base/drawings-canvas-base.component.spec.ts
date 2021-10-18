@@ -1358,6 +1358,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             measureType: null,
             estimateLineItemId: null,
             annotations: [],
+            styleId: 'default',
             user: { id: 'asdf1', name: 'pirithous' }
           }
           component.annotationGroups = [existingGroup, { ...existingGroup, id: 'a0' }];
