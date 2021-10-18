@@ -689,7 +689,7 @@ export class CloseoutEffects {
     )
   );
 
-  updateBreakdownsUsingLineItemData$ = createEffect(() =>
+  createBreakdownsUsingLineItemData$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CloseoutActions.createBreakdownPayloadModelUsingLineItem),
       withLatestFrom(this.closeoutFacade.breakdown$),
