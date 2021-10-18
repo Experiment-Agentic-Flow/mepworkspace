@@ -1,0 +1,10 @@
+{
+  "filters": {
+    "annotationFilters": "Anmerkungsfilter",
+    "users": "Benutzer",
+    "annotationType": "Anmerkungstyp",
+    "nonTakeoff": "Keine Mengenermittlung",
+    "linked": "Verknüpft",
+    "unlinked": "Unverknüpft"
+  }
+}

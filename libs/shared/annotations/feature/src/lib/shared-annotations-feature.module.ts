@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxPopupModule, DxScrollViewModule  } from 'devextreme-angular';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
@@ -15,6 +15,10 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { AnnotationPropertiesComponent } from './components/annotation-properties/annotation-properties.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature';
+import { AnnotationFiltersPanelComponent } from './components/annotation-filters-panel/annotation-filters-panel.component';
+import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feature';
 
 @NgModule({
   imports: [
@@ -29,7 +33,9 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
     FeatureToggleModule,
     DxScrollViewModule,
     NgbTooltipModule,
-    SharedUserInterfaceMepSliderPanelModule
+    SharedUserInterfaceMepSliderPanelModule,
+    SharedLayersFeatureModule,
+    SharedAutocountFeatureModule
   ],
   declarations: [
     DrawingsCanvasBaseComponent,
@@ -37,14 +43,27 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent,
     DrawingViewToolbarComponent,
-    AnnotationPropertiesComponent
+    AnnotationPropertiesComponent,   
+    AnnotationFiltersPanelComponent,
   ],
   exports: [
     DrawingsCanvasBaseComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
-    CreateWorkspacePopupComponent
   ],
-  providers:[]
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: scopeName,
+        loader: scopeLoader,
+      },
+      multi: true,
+    },
+  ],
 })
-export class SharedAnnotationsFeatureModule { }
+export class SharedAnnotationsFeatureModule { 
+  static overrideTranslations(translation: any) {
+    overrideTranslations(translation);
+  }
+}

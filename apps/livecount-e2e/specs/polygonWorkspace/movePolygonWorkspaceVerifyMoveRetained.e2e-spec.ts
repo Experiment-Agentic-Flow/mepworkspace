@@ -10,13 +10,14 @@ describe('Move polygon workspace then navigate to Drawings Page, verify move and
   const _annotationDrawHelper = new AnnotationDrawHelper();
   const _stateHandler = new StateHandler();
   const _workspaceHelper = new WorkspaceHelper();
+  
   const distance = 15;
-
+  const projectName = 'LCC Automation';
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
   });
 
   afterAll(async () => {

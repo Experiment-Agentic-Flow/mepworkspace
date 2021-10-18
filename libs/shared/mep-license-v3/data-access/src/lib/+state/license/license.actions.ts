@@ -10,4 +10,4 @@ export const CheckoutLicenseSuccess = createAction(
 export const CheckoutLicenseFailure = createAction('[License] Load License Failure', props<{ error: any }>());
 export const NewCustomerSelection = createAction('[License] New Customer Selection', props<{ customer: Customer }>());
 export const SameCustomerSelection = createAction('[License] Same Customer Selection');
-export const ClearLicenseState = createAction('[License]Clear License State');
+export const ClearLicenseState = createAction('[License] Clear License State');
