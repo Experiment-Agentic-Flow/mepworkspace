@@ -45,7 +45,7 @@ describe('AnnotationClipboard', () => {
 
   let annotationObjectInfo: AnnotationObjectInfo;
   let cursorEventsProcessor: CursorEventsProcessor;
-  let fabricExtensionsService:FabricExtensionsService;
+  let fabricExtensionsService: FabricExtensionsService;
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
