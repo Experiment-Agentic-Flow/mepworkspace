@@ -11,13 +11,14 @@ describe('Draw Rectangular Workspace annotation and verify annotation properties
   const _stateHandler = new StateHandler();
   const _workspaceHelper = new WorkspaceHelper();
 
+  const projectName = 'LCC Automation';
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
 
   const drawingId = _stateHandler.GetDrawingPropertyValue('id', 1);
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
   });
 
   afterAll(async () => {
