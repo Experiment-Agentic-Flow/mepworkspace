@@ -45,7 +45,7 @@ export default class ActiveTool {
     opacity: 1,
     fill: '#084a91',
     baseFill: '#084a91',
-    label: 'My Workspace',
+    label: '',
     apprentice: false,
     counted: true,
     adder: 0,
@@ -90,5 +90,7 @@ export default class ActiveTool {
       takeoffId: '',
       takeoffItem: null,
     });
+    
+    this.properties.label = '';
   }
 }

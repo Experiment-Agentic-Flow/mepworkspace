@@ -45,7 +45,6 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     featureServerSideCalculations$: EMPTY,
     isLineItemDescriptionUniqueError$: of(true),
     setIsLineItemDescriptionUniqueError(isExists: boolean) {},
-    setIsAssemblyDescriptionUniqueError(isExists: boolean) {},
   };
 
   const config: EstimateTakeoffConfig = <any>{
@@ -134,7 +133,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
     const estimateItem = <EstimateLineItem>{};
 
-    const eventObject = { estimateItem, node: selectedNode };
+    const eventObject = { estimateItem, nodes: [selectedNode] };
     component.selectedEstimateId$ = of('123');
     component.accessToken$ = of('1234567890');
 
@@ -361,14 +360,6 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
 
   it('should call setIsLineItemDescriptionUniqueError with false on onCreateCustomItem', () => {
     const setUniqueValidationSpy = spyOn(stateService, 'setIsLineItemDescriptionUniqueError');
-    fixture.detectChanges();
-    component.onCreateCustomItem();
-
-    expect(setUniqueValidationSpy).toHaveBeenCalledWith(false);
-  });
-
-  it('should call setIsAssemblyDescriptionUniqueError with false on onCreateCustomItem', () => {
-    const setUniqueValidationSpy = spyOn(stateService, 'setIsAssemblyDescriptionUniqueError');
     fixture.detectChanges();
     component.onCreateCustomItem();
 

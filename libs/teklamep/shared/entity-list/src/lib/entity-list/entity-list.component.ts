@@ -238,4 +238,12 @@ export class EntityListComponent implements OnInit {
       },
     });
   }
+
+  /**
+   * set image loaded status
+   * @param product
+   */
+  setImageLoaded(product: any) {
+    product.data.imageLoaded = true;
+  }
 }

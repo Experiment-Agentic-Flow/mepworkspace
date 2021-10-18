@@ -48,5 +48,46 @@ input[type="number"] {
 }
 
 :host .point-styles ::ng-deep .ng-dropdown-panel .ng-dropdown-panel-items {
-  max-height: 280px;
+  max-height: 295px;
+}
+
+.pick-color {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  & > span {
+    font-size: 14px;
+    font-weight: bold;
+    padding-bottom: 5px;
+    cursor: default;
+  }
+}
+
+.color-picker-box {
+  width: 35px;
+  height: 35px;
+  border: 1px solid $col_gray_2;
+  color: transparent;
+  cursor: pointer;
+}
+
+::ng-deep .color-picker .preset-area .preset-color {
+  margin: 0.5px !important;
+  border-radius: 0 !important;
+}
+
+.triangle-font {
+  font-size: 19px;
+  vertical-align: top;
+}
+
+.fa-icons-font {
+  font-size: 16px;
+}
+
+.point-styles {
+  .fa,
+  .far {
+    padding-right: 3px;
+  }
 }

@@ -767,6 +767,11 @@
       "annotation": "Annotation",
       "apply": "Appliquer",
       "cancel": "Annuler"
+    },
+    "autoCountPanel": {
+      "autoCount": "Comptage automatique",
+      "newSearch":"Nouvelle recherche",
+      "repeatSearch":"Répéter la recherche"
     }
   },
   "estimateTakeoff": {
@@ -967,8 +972,7 @@
       "fitToWindow": "Adapter à la fenêtre",
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite",
-      "autoCount": "[Auto Count]",
-      "annotationFilters": "Filtres d'annotation"
+      "autoCount": "[Auto Count]"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
@@ -1393,12 +1397,15 @@
   "workBreakdownStructure": {
     "addTag": "Ajouter une étiquette",
     "deleteTag": "Supprimer une étiquette",
+    "deleteTagDisabled": "Pour supprimer un article, sélectionnez d'abord une ligne",
+    "deleteTagEnabled": "Supprimer l'article",
     "tagName": "Nom de l'étiquette",
     "treeNames": {
       "Work Breakdown": "Subdivision",
       "WorkBreakdown2": "Système",
       "WorkBreakdown3": "Phase",
-      "WorkBreakdown4": "Zone"
+      "WorkBreakdown4": "Zone",
+      "emptyCategory": "[Please add a tag to this category]"
     },
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",

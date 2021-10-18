@@ -3,8 +3,8 @@ import { EstimateLineItem, WbsNode, TakeoffMode } from '@hcworkspace/data-models
 import { FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '../../application-services/state.service';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
-import { filter, take, takeWhile } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
+import { filter, takeWhile } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
 import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/takeoff/ui';
@@ -46,7 +46,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
   @Input() estimateIndustry$;
 
   @Output() customItemFormUpdated = new EventEmitter<EstimateLineItem>();
-  @Output() customItemFormSubmitted = new EventEmitter<{ estimateItem: EstimateLineItem; node: WbsNode }>();
+  @Output() customItemFormSubmitted = new EventEmitter<{ estimateItem: EstimateLineItem; nodes: any[] }>();
   @Output() customItemDescriptionChanged = new EventEmitter<string>();
   @Output() customItemQuantityCleared = new EventEmitter<any>();
   @Output() customItemMeasureTypeChanged = new EventEmitter<any>();
@@ -103,7 +103,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
   }
 
-  onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
+  onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; nodes: any[] }) {
     this.isCustomFormSubmitted = true;
     this.isCustomItemSpinnerVisible = true;
     this.customItemFormSubmitted.emit(eventObject);
@@ -139,7 +139,6 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
   onCreateCustomItem() {
     this.isCustomItemSliderOpened = true;
     this.stateService.setIsLineItemDescriptionUniqueError(false);
-    this.stateService.setIsAssemblyDescriptionUniqueError(false);
     this.createCustomItem.emit();
   }
 
