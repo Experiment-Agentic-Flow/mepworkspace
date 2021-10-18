@@ -217,11 +217,19 @@ describe('AnnotationDeleteProcessor', () => {
           const expected = expectedToBeReverted[obj.id];
           if (expected) {
             expect(obj.canvas).toBeDefined();
-            console.warn('TODO: TEST CONNECTIONS');
-            // expect(obj.line1).toBe(expected.line1);
-            // expect(obj.line1Id).toBe(expected.line1Id);
-            // expect(obj.line2).toBe(expected.line2);
-            // expect(obj.line2Id).toBe(expected.line2Id);
+
+            const connectionIds = obj.connectionIds as ObjectConnectionIds[];
+            const connection1Id = connectionIds?.find((c) => c.attach === 'end');
+            expect(connection1Id?.lineId).toBe(expected.line1Id);
+            const connection2Id = connectionIds?.find((c) => c.attach === 'start');
+            expect(connection2Id?.lineId).toBe(expected.line2Id);
+
+            const connections = obj.connections as ObjectConnection[];
+            const connection1 = connections?.find((c) => c.attach === 'end');
+            expect(connection1?.line).toBe(expected.line1);
+            const connection2 = connections?.find((c) => c.attach === 'start');
+            expect(connection2?.line).toBe(expected.line2);
+
             delete expectedToBeReverted[obj.id];
           }
         });
@@ -245,8 +253,6 @@ describe('AnnotationDeleteProcessor', () => {
 
         expectedToBeReverted = {
           [connectedLine[0].id]: {
-            line1: null,
-            line1Id: -1,
             line2: connectedLine[1],
             line2Id: connectedLine[1].id,
           },
