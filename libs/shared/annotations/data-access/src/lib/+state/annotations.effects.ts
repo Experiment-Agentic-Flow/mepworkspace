@@ -160,8 +160,11 @@ export class AnnotationsEffects {
 
   updateAnnotationGroup$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.updateAnnotationGroup),
-    withLatestFrom(this.stateService.userId$, this.stateService.userName$, this.annotationsFacade.currentAnnotation$, this.stylesFacade.selectedStyleId$),
-    concatMap(([action, userId, userName, currentAnnotation , styleId]) => {
+    withLatestFrom(this.stateService.userId$,
+        this.stateService.userName$,
+        this.annotationsFacade.currentAnnotation$,
+        this.stylesFacade.selectedStyleId$),
+    concatMap(([action, userId, userName, currentAnnotation, styleId]) => {
       if (!action.payload.user) {
         action.payload.user = {
           id: userId,
