@@ -249,22 +249,22 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     }
   }
 
-  toggleTool(tool) {
-    switch (tool.command) {
+  toggleTool(command:CanvasCommand) {
+    switch (command.command) {
       case COMMAND.toggleAnnotations:
-        this.toggleAnnotations(tool.state);
+        this.toggleAnnotations(command.state);
         break;
       case COMMAND.toggleShadows:
-        this.MEPCanvas.toggleShadows(tool.state);
+        this.MEPCanvas.toggleShadows(command.state);
         break;
       case COMMAND.toggleMode:
-        this.MEPCanvas.changeMode(tool.tool);
+        this.MEPCanvas.changeMode(command.tool);
         break;
-      case COMMAND.togglePolar:
-        this.MEPCanvas.setPolarMode(tool.state);
+      case COMMAND.togglePolar:                
+        this.MEPCanvas.setPolarMode(!command.state);
         break;
       default:
-        console.log('No handler for toggle tool.command: ' + tool.command);
+        console.log('No handler for toggle tool.command: ' + command.command);
         break;
     }
   }

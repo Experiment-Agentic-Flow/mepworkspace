@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 import {
+  CanvasCommand,
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   KEY_BINDING_ACTION,
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/data-models/estimate-models';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
@@ -318,6 +318,22 @@ export class ToolsProvider {
       svgIcon: this.assetPath('autoCount.svg'),
       enabled: true,
       active: false,      
+    };
+  }
+
+  get polar(): CanvasCommand {
+    return {
+      id: 'canvasToolPolar',    
+      type: TOOL_TYPE.toggle,
+      command:  COMMAND.togglePolar,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.activatePolarMode'),
+      onName: this.translocoService.translate('takeoff.footer.deactivatePolarMode'),             
+      svgIcon: this.assetPath('polar.svg'),
+      enabled: true,
+      active: false,   
+      state: false,      
     };
   }
 

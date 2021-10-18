@@ -41,11 +41,13 @@ export class CanvasToolbarComponent implements OnInit {
   workspaceTools: CanvasCommand[];
   takeoffTools: CanvasCommand[];
   nonTakeoffTools: CanvasCommand[];
+  modesTools: CanvasCommand[];
 
   constructor(toolsService: ToolsService) {
     this.workspaceTools = toolsService.getWorkspaceTools();
     this.takeoffTools = toolsService.getTakeoffTools();
     this.nonTakeoffTools = toolsService.getNonTakeoffTools();
+    this.modesTools = toolsService.getModesTools();
   }
 
   onToolSelected($event) {
