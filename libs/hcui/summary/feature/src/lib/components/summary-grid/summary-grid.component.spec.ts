@@ -44,7 +44,7 @@ describe('SummaryGridComponent', () => {
         allDrawings$: EMPTY,
         currencySymbol$: of('US'),
         isFeatureProWbsEnabled$: of(false),
-        estimateWbsReferenceTrees$: of(<any>[]),
+        estimateWbsTrees$: of(<any>[]),
         userId$: EMPTY,
       });
 

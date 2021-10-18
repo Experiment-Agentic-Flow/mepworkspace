@@ -25,6 +25,7 @@ export class ToolsService implements OnDestroy {
   private enablePolygonWorkspaceTool = false;
   private enableManualCountTool = false;
   private enableLengthTool = false;
+  private enableAutoCountTool = false;
   alive = true;
 
   constructor(
@@ -54,6 +55,9 @@ export class ToolsService implements OnDestroy {
     stateService.enableLengthTool$.pipe(takeWhile(() => this.alive)).subscribe((enableLengthTool) => {
       this.enableLengthTool = enableLengthTool;
     });
+    stateService.enableAutoCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAutoCountTool) => {
+      this.enableAutoCountTool = enableAutoCountTool;
+    });
   }
 
   ngOnDestroy() {
@@ -73,8 +77,8 @@ export class ToolsService implements OnDestroy {
       case COMMAND.cancelRun:
         command = this.buildCancelTakeoffCommand();
         break;
-      case COMMAND.deleteByTakeoffId:
-        command = this.buildDeleteTakeoffCommand(request.commandArgs);
+      case COMMAND.hideAnnotationsByTakeoffIdsOnCanvas:
+        command = this.buildHideTakeoffsOnCanvasCommand(request.commandArgs);
         break;
       default:
         console.log('No handler for canvas command' + request.command);
@@ -164,13 +168,8 @@ export class ToolsService implements OnDestroy {
     return command;
   }
 
-  buildDeleteTakeoffCommand(takeoffId) {
-    const command = this.buildSimpleCommand(COMMAND.deleteByTakeoffId, takeoffId, {
-      displayName: 'Delete Takeoff',
-      cssIcon: 'far fa-meh',
-      executeImmediately: true,
-      blocking: false,
-    });
+  buildHideTakeoffsOnCanvasCommand(takeoffIds:string[]) {
+    const command = this.buildSimpleCommand(COMMAND.hideAnnotationsByTakeoffIdsOnCanvas, takeoffIds);
     return command;
   }
 
@@ -589,6 +588,9 @@ export class ToolsService implements OnDestroy {
     }
     if (this.enableLengthTool) {
       tools.push(this.toolsProvider.connectedLine);
+    }
+    if (this.enableAutoCountTool) {
+      tools.push(this.toolsProvider.autoCount);
     }
 
     return tools;

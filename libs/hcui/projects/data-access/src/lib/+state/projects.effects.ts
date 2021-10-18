@@ -1,5 +1,5 @@
 import { map, switchMap, catchError, concatMap } from 'rxjs/operators';
-import { forkJoin, Observable, of } from 'rxjs';
+import { combineLatest, forkJoin, Observable, of } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ProjectsActions from './projects.actions';
@@ -22,11 +22,17 @@ export class ProjectsEffects {
     this.actions$.pipe(
       ofType(ProjectsActions.loadProjects),
       switchMap((action) => {
-        return this.projectsService.getAllProjects().pipe(
-          map((projects: ProjectResponse[]) => {
-            const filteredProjects = projects.filter(proj => {
-              return proj.license.accounts.some(a => a.accountId === action.accountId);
+        return forkJoin([
+          this.projectsService.getAllProjects(),
+          this.projectsService.getCurrentUserRoleForAllProjects(),
+        ]).pipe(
+          map(([projects,roles]) => {
+            const filteredProjects: ProjectResponse[] = projects.filter(proj => {
+              return proj.license?.accounts.some(a => a.accountId === action.accountId);
             });
+
+            filteredProjects.map(p => p.currentUserRole = roles.find(r => r.id === p.id)?.role);
+
             return ProjectsActions.loadProjectsSuccess({
               projects: filteredProjects
             });
@@ -74,7 +80,7 @@ export class ProjectsEffects {
             let licenseId = "";
             result.forEach(license => {
               license.accounts.forEach(account => {
-                if (account.accountId === action.accountId){
+                if (account.accountId === action.accountId && license.sku === action.productSku){
                   licenseId = license.id;
                 }
               });
@@ -149,8 +155,10 @@ export class ProjectsEffects {
         const usersToRemove = action.payload.usersToRemove;
 
         return this.projectsService.editProject(action.payload.project).pipe(
-          concatMap((project: ProjectResponse) => { 
-
+          concatMap((project: ProjectResponse) => {
+            //Set the current user role as this isnt returned in the project response. 
+            project.currentUserRole = action.payload.currentUserRole
+            
             if (usersToAdd.length === 0 && usersToRemove.length === 0) {
               return of(ProjectsActions.editProjectSuccess(project));
             }

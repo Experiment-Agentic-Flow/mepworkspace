@@ -21,7 +21,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy{
   workBreakdownExtendedColumns: MEPColumnOptions[] = [];
 
   constructor(private translocoService: TranslocoService, private stateService: StateService) {
-    combineLatest([this.stateService.isFeatureProWbsEnabled$, this.stateService.estimateWbsReferenceTrees$])
+    combineLatest([this.stateService.isFeatureProWbsEnabled$, this.stateService.estimateWbsTrees$])
       .pipe(
         filter(([isFeatureProWbsEnabled, wbsTrees]) => isFeatureProWbsEnabled && wbsTrees && wbsTrees.length > 0),
         takeWhile(() => this.isAlive)
@@ -40,7 +40,8 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy{
               component: WbsExtendedEditCellTemplateComponent,
             },
             allowEditing: true,
-            minWidth: 100            
+            minWidth: 100,
+            allowFiltering: true            
           });
         });
       });

@@ -56,8 +56,8 @@
     "laborUnits": "Labor Units",
     "contentLanguage": "Content Language",
     "contentLanguageRequired": "Content language is required",
-    "contentLanguagePlaceholder":"Select content language",
-    "contentLanguageTypes":{
+    "contentLanguagePlaceholder": "Select content language",
+    "contentLanguageTypes": {
       "DECH": "German (Switzerland)",
       "FRCH": "French (Switzerland)"
     },
@@ -77,12 +77,12 @@
     "dateAndTime": "Estimate due date & time",
     "select": "Select",
     "measurementUnits": "Measurement Units",
-    "measurementUnitTypes":{
-      "MetricScale":"Metric (centimeters, meters)",
-      "UsScale":"Imperial (feet, inches)"
+    "measurementUnitTypes": {
+      "MetricScale": "Metric (centimeters, meters)",
+      "UsScale": "Imperial (feet, inches)"
     },
-    "mcaaLaborTranslationKey":"MCAA Labor",
-    "trimbleLaborTranslationKey":"Trimble Labor",
+    "mcaaLaborTranslationKey": "MCAA Labor",
+    "trimbleLaborTranslationKey": "Trimble Labor",
     "createEstimateButton": "Create estimate",
     "nameRequired": "Name is required",
     "saveEstimateButton": "Save estimate",
@@ -99,9 +99,6 @@
     "mcaaNotSetOrExpiredPart1": "MCAA token not set or expired. Click",
     "mcaaNotSetOrExpiredPart2": "here",
     "mcaaNotSetOrExpiredPart3": "to set token",
-    "createFirstEstimate": "Create your first estimate",
-    "txtGuide": "We'll guide you through the process of creating your first estimate, from takeoff to closeout.",
-    "txtDefine": "First, we'll upload your drawings and then we'll begin takeoff.",
     "loggingOut": "Logging Out...",
     "statusLabel": "Status",
     "editEstimateStatus": "The estimate has been successfully updated",
@@ -155,7 +152,9 @@
     "invalidEmailValidationError": "One or more email addresses are invalid",
     "failedToInvitePeopleToProject": "Failed to invite people to project: ",
     "estimatesWithoutProject": "Estimates Without A Project",
-    "failedToRemovePeopleFromProject": "Failed to remove people from project: "
+    "failedToRemovePeopleFromProject": "Failed to remove people from project: ",
+    "dontHavePermissionToDeleteTheProject": "You don't have the permission to delete the project",
+    "dontHavePermissionToEditTheProject": "You don't have the permission to edit the project"
   },
   "menu": {
     "drawings": "Drawings",
@@ -763,6 +762,16 @@
       "deleteButton": "Delete",
       "cancelButton": "Cancel",
       "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
+    },
+    "sidebar": {
+      "annotation": "Annotation",
+      "apply":"Apply",
+      "cancel":"Cancel"
+    },
+    "autoCountPanel": {
+      "autoCount": "Auto Count",
+      "newSearch":"New Search",
+      "repeatSearch":"Repeat Search"
     }
   },
   "estimateTakeoff": {
@@ -879,7 +888,8 @@
       "drawing": "Drawing",
       "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated",
       "successDuplicate": "{{itemDescription}} has been duplicated",
-      "failureDuplicate": "{{itemDescription}} has not been duplicated"
+      "failureDuplicate": "{{itemDescription}} has not been duplicated",
+      "assemblyDetailsRetrievalError": "Assembly details were not retrieved successfully. Please try again"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
@@ -961,7 +971,8 @@
       "actualSize": "Actual Size",
       "fitToWindow": "Fit to Window",
       "rotateLeft": "Rotate Left",
-      "rotateRight": "Rotate Right"
+      "rotateRight": "Rotate Right",
+      "autoCount":"Auto Count"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
@@ -1002,6 +1013,9 @@
     "system": "System",
     "drawing": "Drawing",
     "workBreakdown": "Work Breakdown",
+    "workBreakdown2": "System",
+    "workBreakdown3": "Phase",
+    "workBreakdown4": "Area",
     "select": "Select",
     "removeSystemBreakdown": "Remove System Breakdown?",
     "removeDrawingBreakdown": "Remove Drawing Breakdown?",
@@ -1383,12 +1397,15 @@
   "workBreakdownStructure": {
     "addTag": "Add Tag",
     "deleteTag": "Delete Tag",
+    "deleteTagDisabled": "To delete an item, select a row first",
+    "deleteTagEnabled": "Delete Item",
     "tagName": "Tag Name",
     "treeNames": {
       "Work Breakdown": "Work Breakdown",
       "WorkBreakdown2": "System",
       "WorkBreakdown3": "Phase",
-      "WorkBreakdown4": "Area"
+      "WorkBreakdown4": "Area",
+      "emptyCategory": "Please add a tag to this category"
     },
     "workBreakdownSelection": {
       "workBreakdownSection": "Work Breakdown",

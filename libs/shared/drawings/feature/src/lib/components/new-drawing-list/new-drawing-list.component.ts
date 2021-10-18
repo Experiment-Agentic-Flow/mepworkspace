@@ -12,6 +12,7 @@ import { ConfirmationDialog,  } from '@hcworkspace/shared/ui';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from "devextreme/ui/scroll_view"
 import { FileUploadErrorEvent } from '../file-upload/file-upload.component';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-new-drawing-list',
@@ -84,6 +85,7 @@ export class NewDrawingListComponent implements OnInit {
           scale
         };
       })
+      this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
     });
 
     this.stateService.selectedEstimateId$
@@ -214,17 +216,21 @@ export class NewDrawingListComponent implements OnInit {
     }
   }
 
-  private onEditorPreparing(e: any) {
-    if (e.parentType === "dataRow" && e.row.data?.isConverting) {
-      e.editorOptions.disabled = true;
+  private onEditorPreparing({parentType, editorOptions, row, dataField}: any) {
+  
+    if (parentType === "dataRow" && row.data?.isConverting) {
+      editorOptions.disabled = true;
     }
-    if (e.parentType === "dataRow" && e.dataField === "status") {
-      e.editorOptions.searchEnabled = false;
-      e.editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none')
+    if (parentType === "dataRow" && dataField === "status") {
+      editorOptions.searchEnabled = false;
+      editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none')
     }
-    else if (e.parentType === "dataRow" && e.dataField === "scaleId") {
-      e.editorOptions.searchEnabled = false;
-      e.editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
+    else if (parentType === "dataRow" && dataField === "scaleId") {
+      editorOptions.searchEnabled = false;
+      if(row.data?.scale?.scaleType === ScaleType.Calibrated) {
+          editorOptions.dataSource = [ ...this.scalesData, row.data?.scale]
+        }
+      editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
     }
   }
 

@@ -123,7 +123,6 @@ export class LoginOrchestrationEffects {
       this.router.navigate([home]);
     })
   );
-
   @Effect()
   customerSelection$ = this.actions$.pipe(
     ofType(LicenseActionTypes.NewCustomerSelection),

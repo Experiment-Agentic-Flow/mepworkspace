@@ -44,17 +44,20 @@ export const environment: IEnvironment = {
     styles: false,
     annotationProperties: false,
     drawingExport: false,
-    layers: false
+    layers: false,
+    autoCountTool: false,
+    filters: false
   },
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
   annotationsURI: 'https://euservices.trimbleplatform.com/annotations',
+  annotationsStylesURI: 'https://euservices.trimbleplatform.com/annotationsstyles',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   azureSignalRConnectionInfoURI: '', // no prod-eu url yet
   closeoutURI: 'https://euservices.trimbleplatform.com/closeouts',
-  connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
+  connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
   contactsURI: 'https://euservices.trimbleplatform.com/contacts/contact',

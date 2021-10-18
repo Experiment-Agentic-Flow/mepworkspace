@@ -1,0 +1,20 @@
+<div *ngIf="enableLayerFeature$ | async">
+    <div class="layer-section" *transloco="let t; read: 'layersFeature.layerSection'">
+        <div class="section-header">
+            <h3 class="layer-title">{{ t('layer') }}</h3>
+        </div>
+        <div class="form-group">
+            <ng-select #layerSelection id="layerSelection" bindLabel="layerName" [placeholder]="t('selectLayer')"
+                notFoundText="{{ t('noItemsFound') }}" [selectOnTab]="true" [clearable]="false">
+                <ng-container>
+                    <ng-template ng-footer-tmp>
+                        <div class="ng-tag-label" (click)="onManageLayerClicked()">
+                            {{ t('manageLayer') }}
+                        </div>
+                    </ng-template>
+                </ng-container>
+            </ng-select>
+        </div>
+    </div>
+    <mep-manage-annotation-layer [isSliderOpened]="isManageLayerVisible$ | async" (sliderCancelled)="onManageLayerCancelled()"></mep-manage-annotation-layer>
+</div>

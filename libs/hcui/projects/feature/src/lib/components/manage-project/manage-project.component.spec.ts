@@ -115,12 +115,12 @@ describe('ManageProjectComponent', () => {
       fixture.detectChanges();
 
       const initFormValue = {
-        id: "",
+        id: "1234",
         projectName: "",
         projectDescription: "",
         startDate: "",
         endDate: "",
-        projectUsers: []
+        projectUsers: [],
       }
       component.projectForm.setValue(initFormValue);
 
@@ -134,6 +134,7 @@ describe('ManageProjectComponent', () => {
 
       spyOn(component, 'getUsersForView').and.returnValue(<any>[{}]);
 
+
       component.setEditValues();
       fixture.detectChanges();
 
@@ -144,9 +145,38 @@ describe('ManageProjectComponent', () => {
       expect(component.projectForm.value.endDate).toEqual('testEndDate');
     });
 
+    it('should set relevant form fields with nothing if projectData is undefined', () => {
+      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
+      projectsFacadeStub.selectedProjectUsers$ = of(<any>[{}]);
+      fixture.detectChanges();
+
+      const initFormValue = {
+        id: "",
+        projectName: "",
+        projectDescription: "",
+        startDate: "",
+        endDate: "",
+        projectUsers: []
+      }
+      component.projectForm.setValue(initFormValue);
+
+      component.projectData = undefined;
+
+      spyOn(component, 'getUsersForView').and.returnValue(<any>[{}]);
+
+      component.setEditValues();
+      fixture.detectChanges();
+
+      expect(component.projectForm.value.id).toBeFalsy();
+      expect(component.projectForm.value.projectName).toBeFalsy();
+      expect(component.projectForm.value.projectDescription).toBeFalsy();
+      expect(component.projectForm.value.startDate).toBeFalsy();
+      expect(component.projectForm.value.endDate).toBeFalsy();
+    });
+
     it('should use the connect project users to set selectedProjectUsers and projectUsers in the form data', () => {
       const expectedProjectUsers = <any>[
-        { email: 'scoobydoo@aol.com', tiduuid: 'asdf1' }, 
+        { email: 'scoobydoo@aol.com', tiduuid: 'asdf1' },
         { email: 'willywonka@gmail.com', tiduuid: 'qwerty1' }
       ];
       const expectedEmails = ['scoobydoo@gmail.com','willywonka@gmail.com'];
@@ -311,6 +341,7 @@ describe('ManageProjectComponent', () => {
           endDate: "12/02/2021",
           startDate: "1/02/2021",
           licenseId: "LIC_123456",
+          currentUserRole: ""
         };
         const mockUsersToAdd = <any>[{email:"test@com", role: "ADMIN" }];
         component.isNewProject = true;
@@ -345,13 +376,22 @@ describe('ManageProjectComponent', () => {
 
     describe('isNewProject is false', () => {
       it('should get the data from the project form then call editProject', () => {
+        component.projectData = {
+          id: 'testId',
+          name: 'testName',
+          description: 'testDescription',
+          startDate: 'testStartDate',
+          endDate: 'testEndDate',
+          currentUserRole: "TEST_ADMIN"
+        } as ProjectModel;
+
         const mockProject = {
-          id: "id",
-          name: "new project",
-          description: "test description",
-          endDate: "12/02/2021",
-          startDate: "1/02/2021",
-          licenseId: null,
+          id: 'testId',
+          name: 'testName',
+          description: 'testDescription',
+          startDate: 'testStartDate',
+          endDate: 'testEndDate',
+          licenseId: null
         };
         const mockUsersToAdd = <any>[{email:"test@com", role: "ADMIN" }];
         const mockUsersToRemove = <any>[{email:"test2@com", role: "ADMIN" }];
@@ -369,7 +409,8 @@ describe('ManageProjectComponent', () => {
         const expectedSaveConfig: SaveProjectConfig = {
           project: mockProject,
           usersToAdd: mockUsersToAdd,
-          usersToRemove: mockUsersToRemove
+          usersToRemove: mockUsersToRemove,
+          currentUserRole: "TEST_ADMIN"
         };
 
         component.projectForm = <any>{
@@ -394,18 +435,18 @@ describe('ManageProjectComponent', () => {
           spyOn(component, 'getUsersToRemove')
           const closeSpy = spyOn(component, 'closePopUp');
           component.isNewProject = false;
-  
+
           const projectsFacade = TestBed.inject(ProjectsFacade);
           spyOn(projectsFacade, 'editProject');
           projectsFacade.projectStatus$ = of(projStatus);
           fixture.detectChanges();
-  
+
           component.projectForm = <any>{ invalid: false, reset(){} };
           component.isFormSubmitted = true;
           component.showSpinner = true;
 
           component.onSubmit({});
-  
+
           expect(component.showSpinner).toEqual(false);
           expect(component.isFormSubmitted).toEqual(false);
           expect(closeSpy).toHaveBeenCalled();
@@ -419,18 +460,18 @@ describe('ManageProjectComponent', () => {
           spyOn(component, 'getUsersToRemove')
           const closeSpy = spyOn(component, 'closePopUp');
           component.isNewProject = false;
-  
+
           const projectsFacade = TestBed.inject(ProjectsFacade);
           spyOn(projectsFacade, 'editProject');
           projectsFacade.projectStatus$ = of(projStatus);
           fixture.detectChanges();
-  
+
           component.projectForm = <any>{ invalid: false, reset(){} };
           component.isFormSubmitted = true;
           component.showSpinner = true;
 
           component.onSubmit({});
-  
+
           expect(component.showSpinner).toEqual(false);
           expect(component.isFormSubmitted).toEqual(true);
           expect(closeSpy).not.toHaveBeenCalled();
@@ -467,17 +508,41 @@ describe('ManageProjectComponent', () => {
       component.projectForm = <any>{reset: function(){}};
       component.emailInput = <any>{reset(){}};
       component.selectedProjectUsers = <any>['blah@aol.com'];
-  
+
       spyOn(component.emailInput,'reset');
       spyOn(component.close, 'emit');
       spyOn(component.projectForm, 'reset');
-  
+
       component.closePopUp();
-  
+
       expect(component.close.emit).toHaveBeenCalled();
       expect(component.projectForm.reset).toHaveBeenCalled();
       expect(component.emailInput.reset).toHaveBeenCalled();
       expect(component.selectedProjectUsers).toEqual([]);
+    });
+
+    it('should be called when the popup is hidden', () => {
+      component.projectForm = <any>{reset: function(){}};
+      component.emailInput = <any>{reset(){}};
+      component.selectedProjectUsers = <any>['blah@aol.com'];
+
+      spyOn(component.emailInput,'reset');
+      spyOn(component.close, 'emit');
+      spyOn(component, 'closePopUp');
+      spyOn(component, 'onShown');
+
+      fixture.detectChanges();
+
+      // Act
+      const manageProjectsPopup = fixture.debugElement.nativeElement.querySelector("[id='projectPopup']");
+      manageProjectsPopup.dispatchEvent(new Event('onShown'));
+      manageProjectsPopup.dispatchEvent(new Event('onHidden'));
+      fixture.detectChanges();
+
+      // Assert
+      const manageProjects = fixture.debugElement.query(By.css('#projectPopupContent'));
+      expect(manageProjects).toBeFalsy();
+      expect(component.closePopUp).toHaveBeenCalled();
     });
   });
 
@@ -502,13 +567,19 @@ describe('ManageProjectComponent', () => {
         description: "Test Description",
         endDate: "12/02/2021",
         startDate: "1/02/2021",
-        licenseId: "LIC_1234",
+        licenseId: "LIC_1234"
       });
     });
 
-    it('should return a project with the startDate set to undefined if the end date is before the start date', () => {
-      const startDate = new Date(2021,8,12);
-      const endDate = new Date(2021,6,12);
+    it('should set the currentUserRole to the value in the ProjectData', () => {
+      component.projectData = {
+        id: 'testId',
+        name: 'testName',
+        description: 'testDescription',
+        startDate: 'testStartDate',
+        endDate: 'testEndDate',
+        currentUserRole: "TEST_ADMIN"
+      } as ProjectModel;
 
       component.projectForm = <any>{
         reset(){},
@@ -516,8 +587,8 @@ describe('ManageProjectComponent', () => {
           id: "123456",
           projectName: "Test Project",
           projectDescription: "Test Description",
-          endDate: endDate,
-          startDate: startDate,
+          endDate: "12/02/2021",
+          startDate: "1/02/2021",
         }
       }
 
@@ -527,9 +598,9 @@ describe('ManageProjectComponent', () => {
         id: "123456",
         name: "Test Project",
         description: "Test Description",
-        endDate: endDate,
-        startDate: undefined,
-        licenseId: "LIC_1234",
+        endDate: "12/02/2021",
+        startDate: "1/02/2021",
+        licenseId: "LIC_1234"
       });
     });
   });
@@ -563,7 +634,7 @@ describe('ManageProjectComponent', () => {
         component.projectForm.value.projectUsers = formUsersValue;
 
         const result = component.getUsersToAdd(true);
-  
+
         expect(result).toEqual([]);
       });
     });
@@ -580,7 +651,7 @@ describe('ManageProjectComponent', () => {
       component.projectForm.setValue(mockFormData);
 
       const expected = <any>[
-        { email: 'number5@aol.com', role: 'ADMIN' }, 
+        { email: 'number5@aol.com', role: 'ADMIN' },
         { email: 'sonny@aol.com', role: 'ADMIN' }
       ];
 
@@ -611,7 +682,7 @@ describe('ManageProjectComponent', () => {
       component.projectForm.setValue(mockFormData);
 
       const expected = <any>[
-        { email: 'sonny@aol.com', role: 'ADMIN' }, // new 
+        { email: 'sonny@aol.com', role: 'ADMIN' }, // new
         { email: 'gurenlagann@aol.com', role: 'ADMIN' } // re-added
       ];
 
@@ -627,7 +698,7 @@ describe('ManageProjectComponent', () => {
         component.projectForm.value.projectUsers = formUsersValue;
 
         const result = component.getUsersToRemove();
-  
+
         expect(result).toEqual([]);
       });
     });

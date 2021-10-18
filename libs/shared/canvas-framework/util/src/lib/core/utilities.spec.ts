@@ -10,6 +10,7 @@ import Decoration from './decoration';
 import Selector from './selector';
 import Utilities from './utilities';
 import WorkspaceUtil from './utilities.workspace';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 describe('Utilities', () => {
   beforeEach(() => {
@@ -32,56 +33,9 @@ describe('Utilities', () => {
       obj.showDecorations = jasmine.createSpy('object.showDecorations');
       obj.removeDecorations = jasmine.createSpy('object.removeDecorations');
     });
-
-    spyOn(WorkspaceUtil, 'areAnnotationsInWorkspace').and.returnValue(false);
   });
 
-  describe('getDetailScale', () => {
-    it('should return falsy detailScaleMultiplier if are not workspaces', () => {
-      // see MANTA-2858, HON-8654
-      ActiveCanvas.canvas = <any>{ getObjects: jasmine.createSpy().and.returnValue([]) };
-      const detailScale = Utilities.getDetailScale({});
-      expect(detailScale.detailScaleMultiplier).toBeFalsy();
-    });
-
-    it('should return detailScaleMultiplier of workspace if annotation in workspace', () => {
-      (WorkspaceUtil.areAnnotationsInWorkspace as jasmine.Spy).and.returnValue(true);
-      spyOn(Calculate, 'getScaleMultiplier').and.returnValue(2.456);
-
-      const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace() as any;
-      polygonWorkspace.detailScale = {
-        screenUoM: {},
-      };
-
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([polygonWorkspace]);
-
-      const detailScale = Utilities.getDetailScale({});
-
-      expect(detailScale.detailScaleMultiplier).toEqual(2.456);
-      expect(detailScale.workspaceId).toEqual('test-id');
-    });
-
-    it('should return falsy detailScaleMultiplier if the workspace has not detailScale', () => {
-      (WorkspaceUtil.areAnnotationsInWorkspace as jasmine.Spy).and.returnValue(true);
-      const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace() as any;
-
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([polygonWorkspace]);
-
-      const detailScale = Utilities.getDetailScale({});
-      expect(detailScale.detailScaleMultiplier).toBeFalsy();
-      expect(detailScale.workspaceId).toBeFalsy();
-    });
-
-    it('should return falsy detailScaleMultiplier if annotations are not in workspace', () => {
-      const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace() as any;
-
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([polygonWorkspace]);
-
-      const detailScale = Utilities.getDetailScale({});
-      expect(detailScale.detailScaleMultiplier).toBeFalsy();
-      expect(detailScale.workspaceId).toBeFalsy();
-    });
-  });
+ 
 
   describe('clearCanvasTextObjects()', () => {
     [
@@ -186,8 +140,7 @@ describe('Utilities', () => {
         })[0],
         { area: 15.483, length: 26.894 }
       );
-
-      Config.DRAWINGSCALE.scaleType = 'Scaled';
+      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
       Config.area = 'Area';
       Config.perimeter = 'Perimeter';
@@ -221,7 +174,7 @@ describe('Utilities', () => {
         { area: 15.483, length: 26.894 }
       );
 
-      Config.DRAWINGSCALE.scaleType = 'Scaled';
+      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
       Config.area = 'Area';
       Config.perimeter = 'Perimeter';

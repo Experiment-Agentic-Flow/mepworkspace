@@ -24,7 +24,7 @@ describe('ProjectsResolverService', () => {
    }
 
   const stateServiceStub = {
-    accountId$: of("ACC_123456"),
+    license$: of({accountId: "ACC_123456", productSku: "TEST-SKU"}),
   }
 
   beforeEach(() => {
@@ -46,7 +46,7 @@ describe('ProjectsResolverService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should get the AccountId from the users license then call setCustomersConnectLicenseId and loadCustomerProjects on the projects facade', () => {
+  it('should get the users license then call setCustomersConnectLicenseId and loadCustomerProjects on the projects facade', () => {
     const projectsFacade = TestBed.inject(ProjectsFacade);
     const setCustomersSpy = spyOn(projectsFacade, "setCustomersConnectLicenseId");
     const loadCustomerSpy = spyOn(projectsFacade, 'loadCustomerProjects');
@@ -55,7 +55,7 @@ describe('ProjectsResolverService', () => {
     const service = TestBed.inject(ProjectsResolverService);
     service.resolve().subscribe((projects) => emits.push(projects));
 
-    expect(setCustomersSpy).toHaveBeenCalledWith("ACC_123456");
+    expect(setCustomersSpy).toHaveBeenCalledWith("ACC_123456","TEST-SKU");
     expect(loadCustomerSpy).toHaveBeenCalledWith("ACC_123456");
   });
 
@@ -74,22 +74,19 @@ describe('ProjectsResolverService', () => {
     expect(emits[0]).toEqual(true);
   });
 
-  it('should provide error on action loadProjectsFailure', () => {
-    // Arrange
-    const service = TestBed.inject(ProjectsResolverService);
-    let hasError = false;
-    service.resolve().subscribe(
-      () => { },
-      () => { hasError = true; }
-    );
+  it('should provide false on action loadProjectsFailure', () => {
+   // Arrange
+   const service = TestBed.inject(ProjectsResolverService);
 
-    // Act
-    actions$.next(loadProjectsFailure(<any>{}));
+   const emits = [];
+   service.resolve().subscribe((hasOrphans) => emits.push(hasOrphans));
 
-    // Assert
-    expect(hasError).toEqual(true);
+   service.resolve().subscribe((hasOrphans) => emits.push(hasOrphans));
+   // Act
+   actions$.next(loadProjectsFailure({errorMessage: ""}));
+
+   // Assert
+   expect(emits[0]).toEqual(false);
+
   });
-
-  
-
 });
