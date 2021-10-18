@@ -38,6 +38,6 @@ export class ManageAnnotationLayerComponent implements OnInit {
   }
 
   onCancel() {
-    this.stateService.toggleManageLayerSlider.next(false);
+    this.stateService.toggleManageLayerSlider$.next(false);
   }
 }

@@ -1,5 +1,5 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Component } from '@angular/core';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -7,25 +7,16 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './annotation-layer.component.html',
   styleUrls: ['./annotation-layer.component.scss'],
 })
-export class AnnotationLayerComponent implements OnInit, OnDestroy {
+export class AnnotationLayerComponent {
   enableLayerFeature$: Observable<boolean>;
-  isManageLayerVisible = false;
+  isManageLayerVisible$: BehaviorSubject<boolean>;
 
   constructor(private stateService: StateService) {
     this.enableLayerFeature$ = this.stateService.featureLayers$;
-  }
-
-  ngOnInit(): void {
-    this.stateService.toggleManageLayerSlider.subscribe({
-      next: (visible) => (this.isManageLayerVisible = visible),
-    });
+    this.isManageLayerVisible$ = this.stateService.toggleManageLayerSlider$;
   }
 
   onManageLayerClicked() {
-    this.stateService.toggleManageLayerSlider.next(true);
-  }
-
-  ngOnDestroy(): void {
-    this.stateService.toggleManageLayerSlider.next(false);
+    this.stateService.toggleManageLayerSlider$.next(true);
   }
 }

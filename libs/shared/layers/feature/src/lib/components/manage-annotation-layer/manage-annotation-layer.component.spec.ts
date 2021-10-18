@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ManageAnnotationLayerComponent } from './manage-annotation-layer.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Component, Directive, Input } from '@angular/core';
@@ -24,7 +24,7 @@ describe('ManageAnnotationLayerComponent', () => {
   let fixture: ComponentFixture<ManageAnnotationLayerComponent>;
 
   const stateServiceStub = {
-    toggleManageLayerSlider: of(),
+    toggleManageLayerSlider$: of(),
   };
 
   beforeEach(async () => {
@@ -53,4 +53,20 @@ describe('ManageAnnotationLayerComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should close the opened slider when user clicks on cancel', () => {
+    const stateServiceStub: StateService = TestBed.inject(StateService);
+    stateServiceStub.toggleManageLayerSlider$ = new BehaviorSubject<boolean>(true);
+    fixture.detectChanges();
+
+    component.onCancel();
+
+    const results = [];
+    stateServiceStub.toggleManageLayerSlider$.subscribe((value) => {
+      results.push(value);
+    });
+
+    expect(results.length).toBe(1);
+    expect(results[0]).toEqual(false);
+  })
 });
