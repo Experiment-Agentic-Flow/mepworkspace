@@ -37,21 +37,21 @@ const routes: Routes = [
     TranslocoModule,
     RouterModule.forChild(routes)
   ],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: scopeName,
-        loader: scopeLoader
-      },
-      multi: true
-    }
-  ],
+  // providers: [
+  //   {
+  //     provide: TRANSLOCO_SCOPE,
+  //     useValue: {
+  //       scope: scopeName,
+  //       loader: scopeLoader
+  //     },
+  //     multi: true
+  //   }
+  // ],
   declarations: [RegionSelectionComponent],
 })
 
 export class SharedApplicationSettingsFeatureModule {
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }
+  // static overrideTranslations(translation: any) {
+  //   overrideTranslations(translation);
+  // }
 }
