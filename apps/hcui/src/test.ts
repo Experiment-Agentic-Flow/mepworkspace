@@ -8,6 +8,7 @@ import {
 } from '@angular/platform-browser-dynamic/testing';
 
 declare const require: any;
+(window as any).process = { env: { DEBUG: undefined } };
 
 // First, initialize the Angular testing environment.
 getTestBed().initTestEnvironment(
