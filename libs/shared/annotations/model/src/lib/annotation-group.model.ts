@@ -10,9 +10,17 @@ export interface AnnotationGroup {
   detailScaleMultiplier?: number;
   workspaceId?: string;
   user?: AnnotationUser;
+  type?: AnnotationType;
 }
 
 export interface AnnotationUser {
   id: string;
   name: string;
+}
+
+export enum AnnotationType {
+  Linked = 'Linked',
+  Unlinked = 'Unlinked',
+  NonTakeoff = 'NonTakeoff',
+  Workspace = 'Workspace'
 }
