@@ -450,6 +450,17 @@ export class ObjectEventsProcessor {
     }
   }
 
+  onMouseDoubleClick(e) {
+    if (!e) {
+      return;
+    }
+
+    const groupId = this.getTargetGroupId(e.target);
+    if (groupId) {
+      this.multiSelectGroup(groupId, e);
+    }
+  }
+
   private clearObjectsToRemove() {
     if (this.objectsToRemove && this.objectsToRemove.length > 0) {
       this.objectsToRemove.forEach((toRemove) => ActiveCanvas.canvas.remove(toRemove));
@@ -544,5 +555,35 @@ export class ObjectEventsProcessor {
       Calculate.setAndRenderPolygonArea(object.polygon);
       Calculate.setAndRenderPolygonPerimeter(object.polygon);
     }
+  }
+
+  private getTargetGroupId(target): string {
+    if (!target) {
+      return null;
+    }
+
+    if (target.groupId) {
+      return target.groupId;
+    }
+
+    // if target is a group (i.e. ActiveSelection)
+    const objects = target.getObjects?.();
+    if (Array.isArray(objects)) {
+      return objects[0]?.groupId;
+    }
+
+    return null;
+  }
+
+  private multiSelectGroup(groupId: string, e) {
+    const group = Selector.getObjectGroup(groupId);
+    if (group.length < 2) {
+      return;
+    }
+
+    const activeSelection = new fabric.ActiveSelection(group, { canvas: ActiveCanvas.canvas });
+    ActiveCanvas.canvas.setActiveObject(activeSelection, e);
+
+    ActiveCanvas.canvas.requestRenderAll();
   }
 }

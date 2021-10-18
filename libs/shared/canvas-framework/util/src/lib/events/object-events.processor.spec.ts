@@ -464,4 +464,73 @@ describe('ObjectEventsProcessor', () => {
       expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(firstCircle);
     });
   });
+
+  describe('onMouseDoubleClick', () => {
+    const GROUP_ID = 'test-group-id';
+
+    const getGroup = (groupId) => spyResults.Selector.getObjectGroup[groupId];
+    beforeEach(function () {
+      spyOn(fabric, 'ActiveSelection').and.callFake(function (objects, args) {
+        Object.assign(this, args);
+        this.type = 'mockActiveSelection';
+        this._objects = [...objects];
+        this.getObjects = () => this._objects;
+      } as any);
+      spyResults.Selector.getObjectGroup[
+        GROUP_ID
+      ] = AnnotationsHelper.generateAnnotationObjects_connectedLine(3, GROUP_ID);
+    });
+
+    it('should multi select group of target object', () => {
+      const e = { target: getGroup(GROUP_ID)[3] };
+      objectEventsProcessor.onMouseDoubleClick(e);
+
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(jasmine.any(Object), e);
+      const activeSelection = (ActiveCanvas.canvas.setActiveObject as jasmine.Spy).calls.mostRecent().args[0];
+      expect(activeSelection.type).toBe('mockActiveSelection');
+      expect(activeSelection._objects).toEqual(getGroup(GROUP_ID));
+      expect(activeSelection.canvas).toBe(ActiveCanvas.canvas);
+    });
+
+    it('should multi select group of target object group', () => {
+      const e = { target: new fabric.ActiveSelection([getGroup(GROUP_ID)[2]]) };
+      objectEventsProcessor.onMouseDoubleClick(e);
+
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(jasmine.any(Object), e);
+      const activeSelection = (ActiveCanvas.canvas.setActiveObject as jasmine.Spy).calls.mostRecent().args[0];
+      expect(activeSelection.type).toBe('mockActiveSelection');
+      expect(activeSelection._objects).toEqual(getGroup(GROUP_ID));
+      expect(activeSelection.canvas).toBe(ActiveCanvas.canvas);
+    });
+
+    it('should not multi select if target group only has 1 object', function () {
+      spyResults.Selector.getObjectGroup[
+        GROUP_ID
+      ] = AnnotationsHelper.generateAnnotationObjects_circles(1, { groupId: GROUP_ID });
+
+      const e = { target: getGroup(GROUP_ID)[0] };
+      objectEventsProcessor.onMouseDoubleClick(e);
+
+      expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
+    });
+
+    it('should not multi select if target group only has 0 objects', function () {
+      spyResults.Selector.getObjectGroup[GROUP_ID] = [];
+      const objects = AnnotationsHelper.generateAnnotationObjects_circles(1, { groupId: GROUP_ID });
+      const e = { target: objects[0] };
+
+      objectEventsProcessor.onMouseDoubleClick(e);
+
+      expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
+    });
+
+    it('should not multi select if target does not have group', function () {
+      const objects = AnnotationsHelper.generateAnnotationObjects_circles(1, { groupId: null });
+
+      const e = { target: objects[0] };
+      objectEventsProcessor.onMouseDoubleClick(e);
+
+      expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
+    });
+  });
 });
