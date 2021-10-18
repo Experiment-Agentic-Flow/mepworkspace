@@ -159,9 +159,11 @@ export class AnnotationsEffects {
     ofType(AnnotationActions.updateAnnotationGroup),
     withLatestFrom(this.stateService.userId$, this.stateService.userName$),
     concatMap(([action, userId, userName]) => {
-      action.payload.user = {
-        id: userId,
-        name: userName
+      if (!action.payload.user) {
+        action.payload.user = {
+          id: userId,
+          name: userName
+        }
       }
       return this.annotationsService.saveAnnotationGroup(action.payload).pipe(
         map(() => {
@@ -180,9 +182,11 @@ export class AnnotationsEffects {
     ofType(AnnotationActions.saveNonTakeoffAnnotations),
     withLatestFrom(this.stateService.userId$, this.stateService.userName$),
     concatMap(([action, userId, userName]) => {
-      action.payload.user = {
-        id: userId,
-        name: userName
+      if (!action.payload.user) {
+        action.payload.user = {
+          id: userId,
+          name: userName
+        }
       }
       return this.annotationsService.saveNonTakeoffAnnotationGroup(action.payload).pipe(
         map(_ => {

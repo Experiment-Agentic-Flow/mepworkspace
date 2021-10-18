@@ -11,11 +11,12 @@ describe('Lock polygon workspace then navigate to Drawings Page and verify lock 
   const _workspaceHelper = new WorkspaceHelper();
   const _workspacePage = new WorkspacePage();
 
+  const projectName = 'LCC Automation';
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
   });
 
   afterAll(async () => {

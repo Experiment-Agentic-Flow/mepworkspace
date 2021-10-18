@@ -93,6 +93,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public takeoffIdToDelete: string = null;
   public annotationGroups: AnnotationGroup[];
   public canvasRefreshEnabled: boolean;
+  users = [];
   /*****/
 
   isAnnotationPanelEnabled$: Observable<boolean>;
@@ -111,6 +112,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    //Hardcoded, example stil to be implemented
+    this.users = [
+      { name: 'User 1', value: '' },
+      { name: 'User 2', value: '' },
+      { name: 'User 3', value: '' },
+      { name: 'User 4', value: '' },
+    ]
     if (history.state.selectedDrawingId) {
       this.stateService.selectDrawing(history.state.selectedDrawingId);
     }
@@ -610,15 +618,26 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
     const partialGroup = this.annotationSerializer.groupObjects(objects);
-    const annotationGroup = {
-      id: objects[0].groupId,
-      drawingId: this.activeDrawing.id,
-      estimateId: this.selectedEstimateId,
-      measureType: null,
-      estimateLineItemId: null,
-      ...partialGroup,
-    } as AnnotationGroup;
+    const existingGroup = this.annotationGroups.find(g => g.id === objects[0].groupId);
+    let annotationGroup;
 
+    if (existingGroup) {
+      const groupClone = _.cloneDeep(existingGroup);
+      annotationGroup = {
+        ...groupClone,
+        ...partialGroup,
+      } as AnnotationGroup;
+    }
+    else {
+      annotationGroup = {
+        id: objects[0].groupId,
+        drawingId: this.activeDrawing.id,
+        estimateId: this.selectedEstimateId,
+        measureType: null,
+        estimateLineItemId: null,
+        ...partialGroup,
+      } as AnnotationGroup;
+    }
     this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
   }
 
