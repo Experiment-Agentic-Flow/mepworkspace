@@ -59,7 +59,9 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       this.workBreakdown.visible = !isFeatureProWbsEnabled;
       //use a different dataField name to avoid duplicate error. The same dataField is already added as part of the work to add WBS columns dynamically
       //will be removed after WBS Pro release using HON-11021
-      this.workBreakdown.dataField = 'wbsProNotUsedColumn';
+      if (isFeatureProWbsEnabled) {
+        this.workBreakdown.dataField = 'wbsProNotUsedColumn';
+      }
     });
   }
 
