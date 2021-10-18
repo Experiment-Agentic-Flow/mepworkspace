@@ -22,7 +22,7 @@ describe('DistributorStatusCellTemplateComponent', () => {
   );
 
   describe('getTranslation', () => {
-    it('should return "approved" cellValue is "Approved"', () => {
+    it('should return "approved" if cellValue is "Approved"', () => {
       const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
       const component = fixture.componentInstance;
 
@@ -31,7 +31,7 @@ describe('DistributorStatusCellTemplateComponent', () => {
       expect(result).toEqual('approved');
     });
 
-    it('should return "rejected" cellValue is "Rejected"', () => {
+    it('should return "rejected" if cellValue is "Rejected"', () => {
       const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
       const component = fixture.componentInstance;
 
@@ -40,7 +40,7 @@ describe('DistributorStatusCellTemplateComponent', () => {
       expect(result).toEqual('rejected');
     });
 
-    it('should return "submitted" cellValue is "Submitted to Distributor"', () => {
+    it('should return "submitted" if cellValue is "Submitted to Distributor"', () => {
       const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
       const component = fixture.componentInstance;
 
@@ -58,13 +58,89 @@ describe('DistributorStatusCellTemplateComponent', () => {
       expect(result).toEqual('available');
     });
 
-    it('should return "unknownStatus" cellValue is not recognized', () => {
+    it('should return "unknownStatus" if cellValue is not recognized', () => {
       const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
       const component = fixture.componentInstance;
 
       const result = component.getTranslation('XYZ');
 
       expect(result).toEqual('unknownStatus');
+    });
+  });
+
+  describe('getBackgroundColor', () => {
+    it('should return #72A544 if cellValue is "Approved"', () => {
+      const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      const result = component.getBackgroundColor(DistributorStatus.Approved);
+
+      expect(result).toEqual('#76A030');
+    });
+
+    it('should return #D52A33 if cellValue is "Rejected"', () => {
+      const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      const result = component.getBackgroundColor(DistributorStatus.Rejected);
+
+      expect(result).toEqual('#C81922');
+    });
+
+    it('should return FFBE00 if cellValue is "Submitted to Distributor"', () => {
+      const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      const result = component.getBackgroundColor(DistributorStatus.Submitted);
+
+      expect(result).toEqual('#FFBE00');
+    });
+
+    it('should return FFBE00 if cellValue is "Available"', () => {
+      const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      const result = component.getBackgroundColor(DistributorStatus.Available);
+
+      expect(result).toEqual('#E2E2E7');
+    });
+  });
+
+  describe('getColor', () => {
+    it('should return "white" if cellValue is "Approved"', () => {
+      const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      const result = component.getColor(DistributorStatus.Approved);
+
+      expect(result).toEqual('white');
+    });
+
+    it('should return "white" if cellValue is "Rejected"', () => {
+      const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      const result = component.getColor(DistributorStatus.Rejected);
+
+      expect(result).toEqual('white');
+    });
+
+    it('should return "black" if cellValue is "Submitted to Distributor"', () => {
+      const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      const result = component.getColor(DistributorStatus.Submitted);
+
+      expect(result).toEqual('black');
+    });
+
+    it('should return "black" if cellValue is "Available"', () => {
+      const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      const result = component.getColor(DistributorStatus.Available);
+
+      expect(result).toEqual('black');
     });
   });
 });
