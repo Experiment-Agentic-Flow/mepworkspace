@@ -12,8 +12,12 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
-
 import { ContextMenuComponent } from './context-menu.component';
+import {
+  DxContextMenuDoubleComponent,
+  DxPopupTestDoubleComponent,
+  DxTemplateTestDoubleDirective,
+} from '@hcworkspace/devextreme-test-doubles';
 
 describe('ContextMenuComponent', () => {
   let component: ContextMenuComponent;
@@ -51,7 +55,12 @@ describe('ContextMenuComponent', () => {
     spyOnAllFunctions(toolsService);
 
     TestBed.configureTestingModule({
-      declarations: [ContextMenuComponent],
+      declarations: [
+        ContextMenuComponent,
+        DxTemplateTestDoubleDirective,
+        DxContextMenuDoubleComponent,
+        DxPopupTestDoubleComponent,
+      ],
       imports: [TranslocoTestingModule],
       providers: [
         {

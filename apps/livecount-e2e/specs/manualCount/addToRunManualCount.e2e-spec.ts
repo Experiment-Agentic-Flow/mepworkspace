@@ -14,13 +14,14 @@ describe('Perform ADD TO RUN for existing Manual Count Annotation and verify pro
   const groupId = _stateHandler.GetAnnotationPropertyValue('groupId', 0, 0);
   const existingPointId = _stateHandler.GetAnnotationPropertyValue('id', 0, 0);
 
+  const projectName = 'LCC Automation'
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
     const xArray = [CoordinatesResources.XCoord85];
     const yArray = [CoordinatesResources.YCoord85];
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
     await new AnnotationDrawHelper().DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, 'endRun');
     await browser.sleep(500);
   });
