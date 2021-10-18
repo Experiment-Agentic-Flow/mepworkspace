@@ -25,7 +25,20 @@ export interface StylesPartialState {
   readonly [STYLES_FEATURE_KEY]: StylesState;
 }
 
-const defaultStyle: Style = { id: 'default', name: 'Default', pointStyle: null, linePattern: LinePatternType.Solid, pointSize: 10, strokeWidth: 7, highlighterWidth: 20, pointColor: '#084a91', fillColor: '#084a91', lineColor: '#084a91', highlighterColor: '#ffff00', transparency: 0 };
+const defaultStyle: Style = {
+  id: 'default',
+  name: 'Default',
+  pointStyle: null,
+  linePattern: LinePatternType.Solid,
+  pointSize: 10,
+  strokeWidth: 3,
+  highlighterWidth: 20,
+  pointColor: '#084a91',
+  fillColor: '#084a91',
+  lineColor: '#084a91',
+  highlighterColor: '#ffff00',
+  transparency: 0
+};
 
 const stylesReducer = createReducer(
   initialState,

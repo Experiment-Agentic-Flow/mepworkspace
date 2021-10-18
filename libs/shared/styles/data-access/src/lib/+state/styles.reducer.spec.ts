@@ -26,7 +26,7 @@ describe('styles Reducer', () => {
         pointStyle: null,
         linePattern: LinePatternType.Solid,
         pointSize: 10,
-        strokeWidth: 7,
+        strokeWidth: 3,
         highlighterWidth: 20,
         pointColor: '#084a91',
         fillColor: '#084a91',
