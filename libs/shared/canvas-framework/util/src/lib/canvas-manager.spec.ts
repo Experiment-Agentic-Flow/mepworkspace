@@ -88,9 +88,6 @@ describe('CanvasManager', () => {
     fabricExtensionsService = MockService(FabricExtensionsService);
     spyOnAllFunctions(fabricExtensionsService);
 
-    // fabricExtensionsService = TestBed.inject(FabricExtensionsService);
-    // fabricExtensionsService.initialize();
-
     keyboardEventsHandler = MockService(KeyboardEventsHandler);
     spyOnAllFunctions(keyboardEventsHandler);
 
@@ -163,6 +160,7 @@ describe('CanvasManager', () => {
     spyOn(SearchResultsTool, 'bindToolSearchResult');
     spyOn(StickyNoteTool, 'bindToolStickyNote');
 
+    spyOn(Utilities, 'resetCursorForActiveMode');
     spyOn(Utilities, 'setCursors');
   });
 
@@ -257,12 +255,17 @@ describe('CanvasManager', () => {
   });
 
   describe('init', () => {
-    it('should bind tools', () => {
-      canvasManager.init({
+    let initOptions;
+    beforeEach(() => {
+      initOptions = {
         keybindings: Config.keybindings,
         snapAngles: Config.snapAngles,
         callback: CallbackHandler.invoke,
-      });
+      };
+    });
+
+    it('should bind tools', () => {
+      canvasManager.init(initOptions);
 
       expect(AnnotationToolsHandler.prototype.bindTools).toHaveBeenCalledWith(ActiveCanvas.foregroundCanvas, [
         jasmine.any(DimensionLineTool),
@@ -273,6 +276,12 @@ describe('CanvasManager', () => {
         jasmine.any(PolygonWorkspaceTool),
         jasmine.any(HighlighterTool),
       ]);
+    });
+
+    it('should reset cursor', () => {
+      canvasManager.init(initOptions);
+
+      expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
     });
   });
 
@@ -324,7 +333,7 @@ describe('CanvasManager', () => {
 
       canvasManager.changeMode(mode);
       expect(canvasManager.showAnnotations).toHaveBeenCalled();
-      expect(Utilities.setCursors).toHaveBeenCalledWith(CURSORS.activeTool, CURSORS.activeTool);
+      expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
       expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(MODES.select);
       expect(ActiveMode.mode.name).toEqual(MODES.select);
     });
@@ -337,10 +346,26 @@ describe('CanvasManager', () => {
       canvasManager.changeMode(mode);
       expect(canvasManager.filterSearchResults).toHaveBeenCalled();
       expect(canvasManager.disableAll).toHaveBeenCalled();
-      expect(Utilities.setCursors).toHaveBeenCalledWith(CURSORS.default, CURSORS.hover);
+      expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
       expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(ActiveMode.mode.name);
       expect(ActiveMode.mode.name).toEqual('Auto Count');
     });
+
+    [MODES.select].forEach((mode) =>
+      it(`should enable selection if mode is "${mode}"`, () => {
+        ActiveMode.mode.name = ('not' + mode) as any;
+        canvasManager.changeMode({ name: mode });
+        expect(ActiveCanvas.canvas.selection).toBe(true);
+      })
+    );
+
+    [MODES.pan, MODES.autoCount].forEach((mode) =>
+      it(`should disable selection if mode is "${mode}"`, () => {
+        ActiveMode.mode.name = ('not' + mode) as any;
+        canvasManager.changeMode({ name: mode });
+        expect(ActiveCanvas.canvas.selection).toBe(false);
+      })
+    );
   });
 
   describe('changeTool', () => {
@@ -396,6 +421,11 @@ describe('CanvasManager', () => {
       expect(ActiveTool.setDefaultTool).toHaveBeenCalled();
       expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
       expect(activeCanvasService.setActiveTool).toHaveBeenCalledWith('something');
+    });
+
+    it('should reset cursor', () => {
+      canvasManager.changeTool({ tool: {}, state: true } as CanvasCommand);
+      expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
     });
   });
 
