@@ -1,7 +1,6 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { createColumnOptions, createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-manage-annotation-layer',
@@ -10,6 +9,7 @@ import { StateService } from '../../application-services/state.service';
 })
 export class ManageAnnotationLayerComponent implements OnInit {
   @Input() isSliderOpened: boolean;
+  @Output() sliderCancelled = new EventEmitter();
 
   name = createColumnOptions({
     dataField: 'name',
@@ -31,13 +31,13 @@ export class ManageAnnotationLayerComponent implements OnInit {
     columns: [this.name, this.defaultStyle],
   });
 
-  constructor(private stateService: StateService, private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService) {}
 
   ngOnInit(): void {
     this.gridOptions.editing.allowUpdating = false;
   }
 
   onCancel() {
-    this.stateService.toggleManageLayerSlider$.next(false);
+    this.sliderCancelled.emit();
   }
 }
