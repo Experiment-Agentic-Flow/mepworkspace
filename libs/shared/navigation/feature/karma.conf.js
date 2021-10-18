@@ -15,7 +15,7 @@ module.exports = function (config) {
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../testreports/shared-navigation-feature'),
+      dir: join(__dirname, '../../../../testreports/shared-navigation-feature/coverage'),
       thresholds: {
         emitWarning: false,
         global: {
