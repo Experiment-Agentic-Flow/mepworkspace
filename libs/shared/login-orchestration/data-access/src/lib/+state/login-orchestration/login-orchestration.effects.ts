@@ -9,10 +9,11 @@ import {
 import { Actions, createEffect, Effect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 import {
-  ClearCustomerState,
-  ClearLicenseState,
-  CustomerActionTypes,
-} from '@hcworkspace/shared/mep-license/data-access';
+  NewCustomerSelection,
+  CustomerSelected,
+} from '@hcworkspace/shared/mep-license-v3/data-access';
+import * as CustomerActions from '@hcworkspace/shared/mep-license-v3/data-access';
+
 import * as LoginOrchestrationActions from './login-orchestration.actions';
 
 @Injectable()
@@ -27,16 +28,22 @@ export class LoginOrchestrationEffects {
   setToken$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SetToken),
-      mergeMap(() => [new ClearCustomerState(), new ClearLicenseState()])
+      mergeMap(() => [CustomerActions.ClearCustomerState(), CustomerActions.ClearLicenseState()])
     )
   );
 
   clearCustomerState$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomerActionTypes.ClearCustomerState),
+      ofType(CustomerActions.ClearCustomerState),
       map(() => LoginOrchestrationActions.navigateToCustomers())
     )
   );
+
+  // @Effect()
+  // loadSettings$ = this.actions$.pipe(
+  //   ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
+  //   map(() => new LoadCompanySettings())
+  // );
 
   navigateToCustomers$ = createEffect(
     () =>

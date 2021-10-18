@@ -9,6 +9,7 @@ export class ProjectModel {
   startDate: string;
   endDate: string;
   licenseId: string;
+  currentUserRole?: string;
   //crs ??
   //address ?? (see https://app.swaggerhub.com/apis/Trimble-Connect/tcps/2.0#/CreateaNewProjectRequest)
 }
@@ -17,6 +18,7 @@ export class SaveProjectConfig {
   project: ProjectModel;
   usersToAdd: ProjectUser[];
   usersToRemove?: ProjectUser[];
+  currentUserRole?: string;
 }
 
 export interface ProjectResponse {
@@ -40,6 +42,7 @@ export interface ProjectResponse {
   description?: string;
   license?: License;
   access?: 'FULL_ACCESS' | 'NO_ACCESS';
+  currentUserRole?: string;
 }
 
 export interface License {

@@ -14,6 +14,7 @@ export const environment: IEnvironment = {
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   annotationsURI: 'https://services.trimbleplatform.com/annotations',
+  annotationsStylesURI: 'https://services.trimbleplatform.com/annotationsstyles',
 
   productSKUs: [
     //TODO:
@@ -55,7 +56,9 @@ export const environment: IEnvironment = {
     styles: false,
     annotationProperties: false,
     drawingExport: false,
-    layers: false
+    layers: false,
+    autoCountTool: false,
+    filters: false
   },
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
 };

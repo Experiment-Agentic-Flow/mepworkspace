@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { hot } from 'jasmine-marbles';
+import { of } from 'rxjs';
 import { CanvasStateService } from './canvas-state.service';
 
 describe('CanvasStateService', () => {
@@ -8,9 +10,16 @@ describe('CanvasStateService', () => {
 
   beforeEach(() => {
     licenseFacade = {};
+    const sharedSettingsFacadeStub = <any>{
+      canvasSettings$: of(''),
+      polarSettings$: of(''),
+      saveUserSettings() { }
+    };
 
     TestBed.configureTestingModule({
-      providers: [CanvasStateService, { provide: LicenseFacade, useFactory: () => licenseFacade }],
+      providers: [CanvasStateService, 
+        { provide: LicenseFacade, useFactory: () => licenseFacade },
+        { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },],
     });
   });
 
@@ -85,6 +94,24 @@ describe('CanvasStateService', () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_LengthAnnotation: value } });
         const subject = TestBed.inject(CanvasStateService);
         expect(subject.enableLengthTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enableAutoCountTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AutoCount: value } });
+        const subject = TestBed.inject(CanvasStateService);
+        expect(subject.enableAutoCountTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enableFilters$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Filters: value } });
+        const subject = TestBed.inject(CanvasStateService);
+        expect(subject.enableFilters$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

@@ -34,12 +34,12 @@
         >
           <textarea
             id="assemblyDescription"
-            class="theme-input"
+            class="theme-input input-with-clear"
             name="assemblyDescription"
             formControlName="assemblyDescriptionFormControl"
             [placeholder]="t('assemblyDescription')"
             title="{{ assemblyDescriptionControl.value }}"
-            [class.invalid]="assemblyDescriptionControl.errors || isAssemblyDescriptionUniqueError"
+            [class.invalid]="assemblyDescriptionControl.errors"
             maxlength="100"
             clearButton
             (focusout)="endEditAssemblyDescription()"
@@ -50,12 +50,6 @@
             *ngIf="assemblyDescriptionControl.errors && assemblyDescriptionControl.errors.required"
           >
             {{ t('descriptionRequired') }}
-          </div>
-          <div
-            class="theme-input-error-message"
-            *ngIf="isAssemblyDescriptionUniqueError && !assemblyDescriptionControl.errors"
-          >
-            {{ t('assemblyDescriptionNotUnique') }}
           </div>
         </div>
         <ng-template #notAssembly>

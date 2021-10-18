@@ -237,8 +237,9 @@ export class AnnotationHelper {
             x: xCoord,
             y: yCoord
         })
+        .perform().then(() => browser.actions()
         .click(protractor.Button.LEFT)
-        .perform();
+        .perform());
 
     };
 
@@ -362,6 +363,39 @@ export class AnnotationHelper {
             //.click()
             .perform();
 
+    };
+
+    public async MoveMouseToXYCoordDoubleLeftClick(xCoord, yCoord) {
+        await browser.actions()
+            .mouseMove(this.annotationCanvas, {
+                x: xCoord,
+                y: yCoord
+            })
+            .perform().then(() => browser.actions()
+            .doubleClick(protractor.Button.LEFT)
+            .perform());
+    };
+
+    public async selectAll() {
+        await browser.actions()
+            .keyDown(protractor.Key.CONTROL)
+            .sendKeys('a')
+            .perform();
+    };
+
+    public async SendBackSpaceKey() {
+        await browser.actions()
+            .sendKeys(protractor.Key.DELETE)
+            .perform();
+    };
+
+    public async SelectAllDelete() {
+        await browser.actions()
+        .keyDown(protractor.Key.CONTROL)
+        .sendKeys('a')
+        .sendKeys(protractor.Key.DELETE)
+        .keyUp(protractor.Key.CONTROL)
+        .perform();
     };
 
 }; // end AnnotationHelper

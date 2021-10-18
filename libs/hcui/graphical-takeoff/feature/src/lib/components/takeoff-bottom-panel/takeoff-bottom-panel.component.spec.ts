@@ -9,7 +9,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { GraphicalTakeoffCustomItemsOverviewComponent } from '../../containers/custom-items-overview/graphical-takeoff-custom-items-overview.component';
 import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
-import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import {
   FavoritesTakeoffComponent,
   TakeoffAddItemComponentReadyEventArgs,
@@ -19,6 +18,7 @@ import {
   TakeoffSearchComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { ItemMeasureType, TakeoffMode } from '@hcworkspace/data-models/estimate-models';
+import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -175,7 +175,7 @@ describe('GraphicalPanelBottomComponent', () => {
     it('handleCustomItemFormSubmitted should emit customItemFormSubmitted event', () => {
       spyOn(component.customItemFormSubmitted, 'emit');
 
-      const mockEventObject = { estimateItem: <any>{ id: 'item-id' }, node: <any>{} };
+      const mockEventObject = { estimateItem: <any>{ id: 'item-id' }, nodes: <any>{} };
       component.handleCustomItemFormSubmitted(mockEventObject);
 
       expect(component.customItemFormSubmitted.emit).toHaveBeenCalledWith(mockEventObject);

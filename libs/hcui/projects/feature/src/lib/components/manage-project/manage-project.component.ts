@@ -71,7 +71,8 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       const config: SaveProjectConfig = {
         project: this.getProject(null),
         usersToAdd: this.getUsersToAdd(false),
-        usersToRemove: this.getUsersToRemove()
+        usersToRemove: this.getUsersToRemove(),
+        currentUserRole: this.projectData.currentUserRole
       }
       this.projectsFacade.editProject(config);
     }
@@ -93,12 +94,9 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       id: this.projectForm.value.id,
       name: this.projectForm.value.projectName,
       description: this.projectForm.value.projectDescription,
-      startDate:
-        this.projectForm.value.startDate <= this.projectForm.value.endDate
-          ? this.projectForm.value.startDate
-          : undefined,
+      startDate: this.projectForm.value.startDate,
       endDate: this.projectForm.value.endDate,
-      licenseId: licenseId,
+      licenseId: licenseId
     };
   }
 
@@ -115,7 +113,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       this.selectedProjectUsers = projectUsers;
       const userEmails = this.getUsersForView(projectUsers);
 
-      this.projectForm.setValue({
+      this.projectForm.patchValue({
         id: this.projectData?.id,
         projectName: this.projectData?.name ?? '',
         projectDescription: this.projectData?.description ?? '',
@@ -156,7 +154,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
   getUsersToAdd(isNewProject: boolean) {
     const formEmailList: string[] = this.projectForm.value.projectUsers?.emails ?? [];
     const formUserList = formEmailList.map(email => ({ email: email, role: ProjectUserRole.ADMIN }));
-    if (isNewProject) { 
+    if (isNewProject) {
       return formUserList;
     }
 
@@ -172,7 +170,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
   }
 
   getUsersForView(projectUsers: UserDetailsResponse[]) {
-    const filteredUsers = projectUsers.filter(user => { 
+    const filteredUsers = projectUsers.filter(user => {
       // Ignore the current user and any deleted users
       return user.tiduuid !== this.currentUserId && user.status !== ProjectUserStatus.REMOVED;
     });

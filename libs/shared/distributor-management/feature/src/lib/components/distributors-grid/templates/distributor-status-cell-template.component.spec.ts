@@ -1,6 +1,7 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { DistributorStatusCellTemplateComponent } from './distributor-status-cell-template.component';
+import { DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
 
 describe('DistributorStatusCellTemplateComponent', () => {
   const translocoLocaleServiceStub = <any>{
@@ -25,7 +26,7 @@ describe('DistributorStatusCellTemplateComponent', () => {
       const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
       const component = fixture.componentInstance;
 
-      const result = component.getTranslation('Approved');
+      const result = component.getTranslation(DistributorStatus.Approved);
 
       expect(result).toEqual('approved');
     });
@@ -34,7 +35,7 @@ describe('DistributorStatusCellTemplateComponent', () => {
       const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
       const component = fixture.componentInstance;
 
-      const result = component.getTranslation('Rejected');
+      const result = component.getTranslation(DistributorStatus.Rejected);
 
       expect(result).toEqual('rejected');
     });
@@ -43,7 +44,7 @@ describe('DistributorStatusCellTemplateComponent', () => {
       const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
       const component = fixture.componentInstance;
 
-      const result = component.getTranslation('Submitted to Distributor');
+      const result = component.getTranslation(DistributorStatus.Submitted);
 
       expect(result).toEqual('submitted');
     });

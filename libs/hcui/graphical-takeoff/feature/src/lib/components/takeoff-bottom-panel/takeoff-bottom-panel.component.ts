@@ -9,7 +9,7 @@ import { Observable } from 'rxjs';
 import { GraphicalTakeoffCustomItemsOverviewComponent } from '../../containers/custom-items-overview/graphical-takeoff-custom-items-overview.component';
 
 @Component({
-  selector: 'takeoff-bottom-panel',
+  selector: 'mep-takeoff-bottom-panel',
   templateUrl: './takeoff-bottom-panel.component.html',
   styleUrls: ['./takeoff-bottom-panel.component.scss'],
 })
@@ -46,7 +46,7 @@ export class TakeoffBottomPanelComponent {
 
   @Output() public close = new EventEmitter<boolean>();
   @Output() customItemFormUpdated = new EventEmitter<EstimateLineItem>();
-  @Output() customItemFormSubmitted = new EventEmitter<{ estimateItem: EstimateLineItem; node: WbsNode }>();
+  @Output() customItemFormSubmitted = new EventEmitter<{ estimateItem: EstimateLineItem; nodes: any[] }>();
   @Output() customItemSelected = new EventEmitter<EstimateLineItem>();
   @Output() removeRowFromAuditTrail = new EventEmitter<any>();
   @Output() customItemChanged = new EventEmitter<{ itemDescription: string; measureType: string }>();
@@ -102,7 +102,7 @@ export class TakeoffBottomPanelComponent {
   }
 
   //change 'any' to anonymous type. see whats emitted
-  public handleCustomItemFormSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
+  public handleCustomItemFormSubmitted(eventObject: { estimateItem: EstimateLineItem; nodes: any[] }) {
     this.customItemFormSubmitted.emit(eventObject);
   }
 

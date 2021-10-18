@@ -20,7 +20,12 @@
     </ng-template>
 
     <ng-template #panelContent>
-      <form autocomplete="off" [formGroup]="duplicateAuditTrailForm">
+      <form
+        autocomplete="off"
+        id="duplicateAuditTrailForm"
+        [formGroup]="duplicateAuditTrailForm"
+        [ngClass]="{ 'form-disabled': isFormDisabled }"
+      >
         <mep-takeoff-item-basic-detail [itemDetails]="itemBasicDetails$ | async"></mep-takeoff-item-basic-detail>
         <div class="form-group" id="duplicateItemQuantity">
           <label id="duplicateItemQuantityLabel" class="theme-input-label theme-input-required-asterisk">
@@ -60,6 +65,7 @@
         </div>
         <div class="wbs-list">
           <mep-work-breakdown-selection
+            *ngIf="!isFeatureProWbsEnabled"
             #workBreakdownSelection
             [form]="duplicateAuditTrailForm"
             [items]="wbsNodes$ | async"
@@ -67,6 +73,14 @@
             (onManageWbsOptionClicked)="onManageWbsClicked()"
           >
           </mep-work-breakdown-selection>
+
+          <mep-wbs-extended-selection
+            *ngIf="isFeatureProWbsEnabled"
+            #wbsSelectionPro
+            [selectedItems]="selectedItems"
+            [form]="duplicateAuditTrailForm"
+            (manageWbsOptionClicked)="onManageWbsClicked()"
+          ></mep-wbs-extended-selection>
         </div>
         <mep-pricing-labor
           [currencySymbol]="currencySymbol$ | async"
@@ -99,9 +113,17 @@
     </ng-template>
   </mep-slider-panel>
   <mep-manage-work-breakdowns
+    *ngIf="!isFeatureProWbsEnabled"
     [isSliderOpened]="isManageWbsSliderOpened$ | async"
     [panelHeight]="'100%'"
     [panelTopPosition]="topPosition"
   >
   </mep-manage-work-breakdowns>
+
+  <mep-manage-extended-wbs
+    *ngIf="isFeatureProWbsEnabled"
+    [isSliderOpened]="isManageWbsSliderOpened$ | async"
+    [panelHeight]="'100%'"
+    [panelTopPosition]="topPosition"
+  ></mep-manage-extended-wbs>
 </ng-container>
