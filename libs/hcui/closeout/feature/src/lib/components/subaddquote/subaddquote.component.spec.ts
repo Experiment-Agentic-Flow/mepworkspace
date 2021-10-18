@@ -117,6 +117,17 @@ describe('SubaddquoteComponent', () => {
         expect(component.isV2Estimate).toEqual(testCase.expectedResponse);
       });
     });
+
+    it('should set isV2Estimate to false if selectedEstimate is undefined', () => {
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimate$ = of(undefined);
+
+      const fixture = TestBed.createComponent(SubaddquoteComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isV2Estimate).toEqual(false);
+    })
   })
 
   it('should update/save using updateQuote from CloseoutFacade on addSubContractor call for v1 estimates', () => {

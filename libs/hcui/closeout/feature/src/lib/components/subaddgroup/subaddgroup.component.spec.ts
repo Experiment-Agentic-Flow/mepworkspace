@@ -130,6 +130,17 @@ describe('SubaddgroupComponent', () => {
 
         expect(component.isV2Estimate).toEqual(testCase.expectedResponse);
       });
+
+      it('should set isV2Estimate to false if selectedEstimate is undefined', () => {
+        const estimateFacade = TestBed.inject(EstimatesFacade);
+        estimateFacade.selectedEstimate$ = of(undefined);
+
+        const fixture = TestBed.createComponent(SubaddgroupComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.isV2Estimate).toEqual(false);
+      })
     });
   })
 
@@ -207,6 +218,7 @@ describe('SubaddgroupComponent', () => {
     it('should call updateSubUsingLineItemData from CloseoutFacade for v2 estimates', () => {
       // Arrange
       component.isV2Estimate = true;
+      component.estimateId = '123';
       const dummyContractPayloadWithId = { ...dummyContractPayload, id: 'abc123' }
       component.contractPayloadModel = dummyContractPayloadWithId;
       component.subContractorGroupSingle = dummySubContractorGroupSingle;
@@ -218,7 +230,7 @@ describe('SubaddgroupComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      expect(updateSpy).toHaveBeenCalledWith(dummySubContractorGroupSingle);
+      expect(updateSpy).toHaveBeenCalledWith(dummySubContractorGroupSingle, '123');
     });
 
     it('should NOT update if the contract payload model has no Id', () => {

@@ -91,6 +91,17 @@ describe('SubquotelistComponent', () => {
     });
   });
 
+  it('should set isV2Estimate to false if selectedEstimate is undefined', () => {
+    const estimateFacade = TestBed.inject(EstimatesFacade);
+    estimateFacade.selectedEstimate$ = of(undefined);
+
+    const fixture = TestBed.createComponent(SubquotelistComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.isV2Estimate).toEqual(false);
+  })
+
   it('should call beginEdit', () => {
     const subContractorModel = new SubContractorMock();
     subContractorModel.name = 'test new name';
