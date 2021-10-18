@@ -51,10 +51,8 @@ export const createLayerTreeFailure = createAction(
     '[Layers] Create Layer Tree Failure',
     props<{ error: any }>());
 
-
 export const loadLayerNodes = createAction(
-    '[Layers] Load Layer Nodes',
-    props<{ forestId: string, treeId: string }>());
+    '[Layers] Load Layer Nodes');
 
 export const loadLayerNodesSuccess = createAction(
     '[Layers] Load Layer Nodes Success',

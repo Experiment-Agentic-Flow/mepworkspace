@@ -1,58 +1,57 @@
-import { LayersEntity } from './layers.models';
-import { LayersState, layersAdapter, initialState } from './layers.reducer';
+import { LayersState, initialState, LAYERS_FEATURE_KEY } from './layers.reducer';
 import * as LayersSelectors from './layers.selectors';
+import { layersQuery } from './layers.selectors';
+import { LayerTreeResponse } from '../models/layerTreeResponse';
+import { LayerMetadata, LayerNode } from '../models/layerNode';
 
 describe('Layers Selectors', () => {
-  const ERROR_MSG = 'No Error Available';
-  const getLayersId = (it) => it['id'];
-  const createLayersEntity = (id: string, name = '') =>
-    ({
-      id,
-      name: name || `name-${id}`,
-    } as LayersEntity);
 
-  let state;
+  let storeState;
 
   beforeEach(() => {
-    state = {
-      layers: layersAdapter.setAll(
-        [createLayersEntity('PRODUCT-AAA'), createLayersEntity('PRODUCT-BBB'), createLayersEntity('PRODUCT-CCC')],
-        {
-          ...initialState,
-          selectedId: 'PRODUCT-BBB',
-          error: ERROR_MSG,
-          loaded: true,
-        }
-      ),
+    storeState = {
+      layers: {
+        customerForestId: "customer_forest",
+        estimateTreeId: "customer_tree",
+        currentTree: <LayerTreeResponse>{
+          forestId: "f-id",
+          name: "tree-name"
+        },
+        layers: <LayerNode[]>[
+          <LayerNode>{
+            forestId: "f-id",
+            treeId: "t-id",
+            nodeName: "node-1",
+            metadata: <LayerMetadata>{
+              styleReferenceId: "style-ref-id"
+            }
+          }
+        ],
+        treeLoaded: true,
+        nodesLoaded: true
+      }
     };
   });
 
   describe('Layers Selectors', () => {
-    it('getAllLayers() should return the list of Layers', () => {
-      const results = LayersSelectors.getAllLayers(state);
-      const selId = getLayersId(results[1]);
+    it('getCurrentForestId() should return the current customer forest id', () => {
+      const result = layersQuery.getCurrentForestId(storeState);
+      expect(result).toEqual('customer_forest');
 
-      expect(results.length).toBe(3);
-      expect(selId).toBe('PRODUCT-BBB');
     });
 
-    it('getSelected() should return the selected Entity', () => {
-      const result = LayersSelectors.getSelected(state);
-      const selId = getLayersId(result);
-
-      expect(selId).toBe('PRODUCT-BBB');
+    it('getCurrentTreeId() should return the current estiamte tree id', () => {
+      const result = layersQuery.getCurrentTreeId(storeState);
+      expect(result).toEqual('customer_tree');
     });
 
-    it("getLayersLoaded() should return the current 'loaded' status", () => {
-      const result = LayersSelectors.getLayersLoaded(state);
-
-      expect(result).toBe(true);
-    });
-
-    it("getLayersError() should return the current 'error' state", () => {
-      const result = LayersSelectors.getLayersError(state);
-
-      expect(result).toBe(ERROR_MSG);
+    it('getCurrentTree() should return the current estiamte tree id', () => {
+      const result = layersQuery.getCurrentTree(storeState);
+      const expected = <LayerTreeResponse>{
+        forestId: "f-id",
+        name: "tree-name"
+      };
+      expect(result).toEqual(expected);
     });
   });
 });

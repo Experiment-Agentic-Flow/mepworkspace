@@ -9,7 +9,8 @@ import { LayersConfig } from '../config/layersConfig';
 })
 export class OrganizerClient extends TC.Organizer implements OnDestroy {
   isAlive = true;
-  constructor(@Inject(LayersConfig) private wbsConfig: LayersConfig, private stateService: LayersStateService) {
+  constructor(@Inject(LayersConfig) private layersConfig: LayersConfig, 
+  private stateService: LayersStateService) {
     super();
     this.stateService.accessToken$
       .pipe(
@@ -18,7 +19,7 @@ export class OrganizerClient extends TC.Organizer implements OnDestroy {
       )
       .subscribe(token => {
         this.config.credentials = { token: token };
-        this.config.serviceUri = this.wbsConfig.organizerURI;
+        this.config.serviceUri = this.layersConfig.organizerURI;
       });
   }
 

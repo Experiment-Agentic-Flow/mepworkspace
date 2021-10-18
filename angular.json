@@ -7097,7 +7097,8 @@
             "main": "libs/shared/layers/data-access/src/test.ts",
             "tsConfig": "libs/shared/layers/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/shared/layers/data-access/karma.conf.js"
-          }
+          },
+          "outputs":["testreports/shared-layers-data-access"]
         }
       },
       "schematics": {
