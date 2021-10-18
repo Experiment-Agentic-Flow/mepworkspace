@@ -95,6 +95,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public takeoffIdToDelete: string = null;
   public annotationGroups: AnnotationGroup[];
   public canvasRefreshEnabled: boolean;
+  users = [];
   /*****/
 
   isAnnotationPanelEnabled$: Observable<boolean>;
@@ -113,6 +114,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    //Hardcoded, example stil to be implemented
+    this.users = [
+      { name: 'User 1', value: '' },
+      { name: 'User 2', value: '' },
+      { name: 'User 3', value: '' },
+      { name: 'User 4', value: '' },
+    ]
     if (history.state.selectedDrawingId) {
       this.stateService.selectDrawing(history.state.selectedDrawingId);
     }

@@ -31,7 +31,7 @@ export class MepCredentialService {
 
   public loginAuthViaTpass(code: string, product: string): Observable<SessionToken> {
     return this.http
-      .post<SessionToken>(this.env.authenticationURI + '/authentication/' + code + '/' + product, {
+      .post<SessionToken>(this.env.authenticationURI + '/authentication/' + code + '/' + product, null, {
         headers: new HttpHeaders(),
       })
       .pipe(
@@ -64,10 +64,9 @@ export class MepCredentialService {
   }
 
   public refreshToken(token: string): Observable<SessionToken> {
-    return this.http
-      .post<SessionToken>(`${this.env.authenticationURI}/authentication/refresh/${token}`, {
-        headers: new HttpHeaders(),
-      });
+    return this.http.post<SessionToken>(`${this.env.authenticationURI}/authentication/refresh/${token}`, null, {
+      headers: { 'No-Toast-On-Error': 'true' },
+    });
   }
 
   private handleError() {
