@@ -749,6 +749,7 @@ export class CanvasManager {
     } else {
       this.enableAll();
     }
+
     Utilities.resetCursorForActiveMode();
 
     this.activeCanvasService.setAnnotationMode(ActiveMode.mode.name);

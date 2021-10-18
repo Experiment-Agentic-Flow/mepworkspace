@@ -8,6 +8,4 @@ export default class ActiveMode {
   static mode: CanvasMode = {
     name: MODES.select,
   };
-
-  static setMode(mode: any) {}
 }
