@@ -6,10 +6,11 @@ import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('ProjectsFeatureStateService', () => {
-  const LicenseFacadeStub=  <any>{
-       license$: of({
-         accountId: "123456"
-       }),
+  const LicenseFacadeStub = <any>{
+    license$: of({
+      accountId: '123456',
+      sku: "TEST_SKU"
+    }),
   };
 
   const estimatesFacadeStub =  <any>{
@@ -22,25 +23,28 @@ describe('ProjectsFeatureStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         ProjectsFeatureStateService,
-        { provide: LicenseFacade,  useFactory: () => LicenseFacadeStub  },
+        { provide: LicenseFacade, useFactory: () => LicenseFacadeStub },
         { provide: EstimatesFacade,  useFactory: () => estimatesFacadeStub  },
       ],
     });
   });
 
-  describe('accountId$', () => {
-    it('should provide "the license account id"', () => {
+  describe('licenseId$', () => {
+    it('should provide the license', () => {
       const subject = TestBed.inject(ProjectsFeatureStateService);
       const emits = [];
-      subject.accountId$.subscribe(e => emits.push(e));
-      expect(emits[0]).toEqual("123456");
+      subject.license$.subscribe((e) => emits.push(e));
+      expect(emits[0]).toEqual({
+        accountId: '123456',
+        sku: "TEST_SKU"
+      });
     });
   });
 
   describe('deleteAllEstimatesForProject', () => {
     it('Should call estimatesFacade.deleteAllEstimatesForProject', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade) as EstimatesFacade;
-      
+
       const deleteAllEstimatesSpy = spyOn(estimatesFacade, 'deleteAllEstimatesForProject');
       const subject = TestBed.inject(ProjectsFeatureStateService);
 
@@ -62,7 +66,7 @@ describe('ProjectsFeatureStateService', () => {
   describe('clearSelectedEstimate()', () => {
     it('Should call estimatesFacade.clearSelectedEstimate', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade) as EstimatesFacade;
-      
+
       const clearEstimateSpy = spyOn(estimatesFacade, 'clearSelectedEstimate');
       const subject = TestBed.inject(ProjectsFeatureStateService);
 
@@ -78,9 +82,9 @@ describe('ProjectsFeatureStateService', () => {
       estimatesFacade.hasEstimatesWithoutAProject$ = of(true);
       const subject = TestBed.inject(ProjectsFeatureStateService);
       const emits = [];
-      
+
       subject.hasEstimatesWithoutAProject$.subscribe(e => emits.push(e));
-      
+
       expect(emits[0]).toEqual(true);
     });
   });

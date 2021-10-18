@@ -1,13 +1,15 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { take } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest } from 'rxjs';
+import { DxDropDownBoxComponent } from 'devextreme-angular';
+import { FormGroup, FormControl } from '@angular/forms';
 
 @Component({
   selector: 'mep-wbs-extended-selection',
@@ -15,14 +17,16 @@ import { combineLatest } from 'rxjs';
   styleUrls: ['./wbs-extended-selection.component.scss'],
   providers: [WbsSelectionGridColumnDefinition],
 })
-export class WbsExtendedSelectionComponent implements OnInit {
-  @Input() items: WbsNodeExtended[]; //used to provide display a specific list of items
+export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
+  @Input() items: WbsNode[]; //used to display a specific list of items
   @Input() isSimpleMode = false;
-  @Input() selectedItem: WbsNode;
+  @Input() selectedItems: WbsNode[];
+  @Input() form: FormGroup = null;
 
   @Output() manageWbsOptionClicked = new EventEmitter();
-  @Output() itemSelected = new EventEmitter();  
+  @Output() itemSelected = new EventEmitter();
 
+  @ViewChild(DxDropDownBoxComponent) dxDropdownBox: DxDropDownBoxComponent;
   gridOptions: MEPGridOptions = createGridOptions({
     columns: [this.columnDefinitions.nodeName, this.columnDefinitions.categoryName],
     showColumnHeaders: false,
@@ -38,6 +42,7 @@ export class WbsExtendedSelectionComponent implements OnInit {
   selectedNodesExtended: WbsNodeExtended[] = [];
   selectedNodesKeys: string[] = [];
   isDropDownOpened = false;
+  isAlive = true;
 
   constructor(
     private translocoService: TranslocoService,
@@ -82,20 +87,21 @@ export class WbsExtendedSelectionComponent implements OnInit {
 
   updateDataSource() {
     combineLatest([this.wbsStateService.estimateWbsTreeList$, this.wbsFacade.customerWbsNodes$])
-      .pipe(take(1))
+      .pipe(takeWhile(() => this.isAlive))
       .subscribe(([wbsTreeList, customerWbsNodes]) => {
         this.activeWbsNodesExtended = this.items
           ? this.mapExtendedNodes(wbsTreeList, this.items)
           : this.mapExtendedNodes(wbsTreeList, customerWbsNodes);
-      });
+        this.setSelectedNodes(this.activeWbsNodesExtended);
 
-    this.dataSource = new DataSource({
-      store: new ArrayStore({
-        key: 'id',
-        data: [...this.activeWbsNodesExtended],
-      }),
-    });
-    this.gridOptions.dataSource = this.dataSource;
+        this.dataSource = new DataSource({
+          store: new ArrayStore({
+            key: 'id',
+            data: [...this.activeWbsNodesExtended],
+          }),
+        });
+        this.gridOptions.dataSource = this.dataSource;
+      });
   }
 
   private mapExtendedNodes(estimateTrees: WorkBreakdownTree[], nodes: WbsNode[]) {
@@ -111,8 +117,10 @@ export class WbsExtendedSelectionComponent implements OnInit {
         isSelected: false,
       };
 
-      //mark selected tag in simpleMode
-      nodeExtended.isSelected = this.isSimpleMode && this.selectedItem?.id === node.id ? true : false;
+      //mark selected tag
+      this.selectedItems?.some((selectedItem) =>
+        selectedItem.id === node.id ? (nodeExtended.isSelected = true) : (nodeExtended.isSelected = false)
+      );
 
       return nodeExtended;
     });
@@ -160,16 +168,84 @@ export class WbsExtendedSelectionComponent implements OnInit {
       selectedWbsNode.isSelected = true;
       this.selectedNodesExtended.push(selectedWbsNode);
 
-      this.selectedNodesExtended = this.selectedNodesExtended.sort((a, b) => a.treeName.localeCompare(b.treeName));
+      this.selectedNodesExtended = this.sortSelectedNodesExtended();
 
-      this.selectedNodesKeys = this.selectedNodesExtended.map((element) => element.id);
+      this.selectedNodesKeys = this.getSelectedNodeKeys();
       this.isDropDownOpened = false;
+
+      //wbs form controls are set only in sliders, when isSimpleMode is false
+      if (!this.isSimpleMode) {
+        this.setWbsFormControls(selectedWbsNode);
+      }
     }
   };
+
 
   onValueChanged($event: any) {
     if (this.isSimpleMode) {
       this.itemSelected.emit($event);
     }
+  }
+
+  getSelectedNodeKeys() {
+    return this.selectedNodesExtended.map((element) => element.id);
+  }
+
+  sortSelectedNodesExtended() {
+    return this.selectedNodesExtended.sort((a, b) => this.getTranslatedTreeName(a.treeName).localeCompare(this.getTranslatedTreeName(b.treeName)));
+  }
+
+  onSelectedNodeRemoval(removedNode: WbsNodeExtended) {
+    removedNode.isSelected = false; //set as false, so the checkbox is removed
+
+    const removedNodeIndex = this.selectedNodesExtended.findIndex((node) => node.id === removedNode.id);
+    if (removedNodeIndex >= 0) {
+      this.selectedNodesExtended.splice(removedNodeIndex, 1);
+
+      //update the selected values keys
+      this.dxDropdownBox.value = this.getSelectedNodeKeys();
+    }
+    this.removeWbsFormControls(removedNode);
+  }
+
+  //set selected nodes from active nodes list 
+  private setSelectedNodes(nodesExtended: WbsNodeExtended[]) {
+    this.selectedNodesExtended = nodesExtended.filter((node) => node.isSelected === true);
+    this.selectedNodesExtended = this.sortSelectedNodesExtended();
+    this.selectedNodesKeys = this.getSelectedNodeKeys();
+
+    //set wbs form controls for each selected nodes, when isSimpleMode is false
+    if(!this.isSimpleMode && this.selectedNodesExtended.length > 0 ){
+      this.selectedNodesExtended.forEach(selectItem => this.setWbsFormControls(selectItem));
+    }
+  }
+
+  ngOnDestroy() {
+    this.isAlive = false;
+  }
+
+  private removeWbsFormControls(selectedWbsNode: WbsNodeExtended) {
+    const formGroup: FormGroup = this.form.controls['workBreakdowns'] as FormGroup;
+    const isWbsControlDefined = formGroup.controls[selectedWbsNode.treeName] != null ? true : false;
+
+    if (isWbsControlDefined) {
+      formGroup.removeControl(selectedWbsNode.treeName);
+    }
+  }
+
+  //set or add form controls for workBreakdowns
+  private setWbsFormControls(selectedWbsNode: WbsNodeExtended) {
+    const formGroup: FormGroup = this.form.controls['workBreakdowns'] as FormGroup;
+    const isWbsControlDefined = formGroup.controls[selectedWbsNode.treeName] != null ? true : false;
+
+    if (isWbsControlDefined) {
+      formGroup.setControl(selectedWbsNode.treeName, new FormControl(selectedWbsNode));
+    } else {
+      formGroup.addControl(selectedWbsNode.treeName, new FormControl(selectedWbsNode));
+    }
+  }
+  
+  private getTranslatedTreeName(treeName: string){
+    return this.translocoService.translate('workBreakdownStructure.treeNames.' + treeName);
   }
 }

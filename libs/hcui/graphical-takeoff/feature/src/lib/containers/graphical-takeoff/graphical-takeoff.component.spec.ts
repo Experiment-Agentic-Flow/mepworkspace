@@ -19,6 +19,7 @@ import {
   TakeoffMode,
   CANVAS_CALLBACK,
   ItemMeasureType,
+  WbsNodeExtended,
 } from '@hcworkspace/data-models/estimate-models';
 import {
   DxContextMenuDoubleComponent,
@@ -47,9 +48,9 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
-import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TakeoffAddItemComponentReadyEventArgs } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -199,6 +200,7 @@ describe('GraphicalTakeoffComponent', () => {
         lastUsedNode$: EMPTY,
         isSwissRegion$: of(false),
         featureNewApplicationNavigation$: of(false),
+        isFeatureProWbsEnabled$: of(false),
 
         addCanvasCommand(command: CanvasCommand) {},
         saveLineItem(estimateLineItem: EstimateLineItem, node: WbsNode) {},
@@ -251,6 +253,7 @@ describe('GraphicalTakeoffComponent', () => {
         toggleManageWbsSlider() {},
         setSelectedLineItemSize() {},
         updateSelectedLineItemDescription() {},
+        buildLineItem() {}
       };
 
       const mockEstimateTakeoffConfig = {};
@@ -522,8 +525,10 @@ describe('GraphicalTakeoffComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.userId$ = of('booya');
       component.selectedEstimateId = null;
+
       component.ngOnInit();
       fixture.detectChanges();
+
       expect(component.userId).toEqual('booya');
     });
 
@@ -585,29 +590,21 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('deleteTakeoff', () => {
-      it('should set isDeleteTakeoffDialogVisible to false, takeoffIdToDelete to null and to call deleteTakeOff on the graphicalTakeoffFacade if estimateLIneItem is not null', () => {
+      it('should call deleteTakeOff if estimateLIneItem is not null', () => {
         const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-        component.isDeleteTakeoffDialogVisible = true;
-        component.takeoffIdToDelete = '123456';
         spyOn(graphicalTakeoffFacade, 'deleteTakeoff');
 
         component.deleteTakeoff('123456', null);
 
-        expect(component.isDeleteTakeoffDialogVisible).toBe(false);
-        expect(component.takeoffIdToDelete).toBe(null);
         expect(graphicalTakeoffFacade.deleteTakeoff).toHaveBeenCalledWith('123456', null);
       });
 
-      it('should not set isDeleteTakeoffDialogVisible to false, takeoffIdToDelete to null and not call deleteTakeOff on the stateservice if estimateLIneItem is null', () => {
+      it('should not call deleteTakeOff if estimateLIneItem is null', () => {
         const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-        component.isDeleteTakeoffDialogVisible = true;
-        component.takeoffIdToDelete = '123456';
         spyOn(graphicalTakeoffFacade, 'deleteTakeoff');
 
         component.deleteTakeoff(null, null);
 
-        expect(component.isDeleteTakeoffDialogVisible).toBe(true);
-        expect(component.takeoffIdToDelete).toBe('123456');
         expect(graphicalTakeoffFacade.deleteTakeoff).not.toHaveBeenCalled();
       });
     });
@@ -1445,6 +1442,7 @@ describe('GraphicalTakeoffComponent', () => {
       component.selectedEstimateId = 'estimate-id';
       component.activeDrawing = { id: 'drawing-id' };
       component.newCustomItem = <any>{ id: 'custom-item-id' };
+      component.userId = 'abc123';
 
       component.handleCustomItemChanged(mockCustomItem);
 
@@ -1507,7 +1505,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(createAnnotationGroupSpy).not.toHaveBeenCalled();
     });
 
-    it('should create an annotation group when current annotation is no set', () => {
+    it('should create an annotation group when current annotation is not set', () => {
       const mockCustomItem = { itemDescription: 'Item 1', measureType: 'count' };
       const stateService = TestBed.inject(StateService);
       const createAnnotationGroupSpy = spyOn(stateService, 'createAnnotationGroup');
@@ -1519,12 +1517,19 @@ describe('GraphicalTakeoffComponent', () => {
       component.selectedEstimateId = 'estimate-id';
       component.activeDrawing = { id: 'drawing-id' };
       component.newCustomItem = <any>{ id: 'custom-item-id' };
+      component.userId = 'abc123';
 
       fixture.detectChanges();
 
       component.handleCustomItemChanged(mockCustomItem);
 
-      expect(createAnnotationGroupSpy).toHaveBeenCalled();
+      expect(createAnnotationGroupSpy).toHaveBeenCalledWith({
+        drawingId: 'drawing-id',
+        estimateId: 'estimate-id',
+        measureType: 'count',
+        estimateLineItemId: 'custom-item-id',
+        systemColor: '#084A91',
+      });
     });
 
     it('should clear the quantity when the quantity is cleared in the custom item form', () => {
@@ -1585,18 +1590,22 @@ describe('GraphicalTakeoffComponent', () => {
         component.newCustomItem = <any>{};
         component.currentAnnotation = <any>{ annotations: [] };
 
-        component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any>{} });
+        component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, nodes: <any>{} });
         fixture.detectChanges();
 
         expect(commitTakeoffSpy).toHaveBeenCalled();
       });
 
-      it('should save the line item using the custom items properties', () => {
+      it('should call saveLineItem with the custom item and a wbs node when isFeatureProWbsEnabled is false', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isFeatureProWbsEnabled$ = of(false);
+        const saveLineItemSpy = spyOn(stateService, 'saveLineItem');
+
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
+        fixture.detectChanges();
 
         spyOn(component, 'commitTakeoff');
-        const saveLineItemSpy = spyOn(component.stateService, 'saveLineItem');
         const mockEstimateLineItem = <any>{
           id: '',
           itemDescription: 'Item',
@@ -1620,11 +1629,69 @@ describe('GraphicalTakeoffComponent', () => {
           id: 'current-annotation-group-id',
           annotations: [{ id: 'annotation-id' }],
         };
+        const wbsNode = <WbsNode>{
+          id: '12',
+          treeId: 'tr12',
+          nodeName: 'test',
+          forestId: 'forest_test',
+        };
 
-        component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any>{} });
+        component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, nodes: [wbsNode] });
+
+        expect(saveLineItemSpy).toHaveBeenCalledWith(updatedLineItem, wbsNode);
+      });
+
+      it('should call buildLineItem with the custom item and the wbs nodes when isFeatureProWbsEnabled is true', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isFeatureProWbsEnabled$ = of(true);
+        const buildLineItemSpy = spyOn(stateService, 'buildLineItem');
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
         fixture.detectChanges();
 
-        expect(saveLineItemSpy).toHaveBeenCalledWith(updatedLineItem, {});
+        spyOn(component, 'commitTakeoff');
+        const mockEstimateLineItem = <any>{
+          id: '',
+          itemDescription: 'Item',
+          quantity: 1,
+          measureType: '',
+        };
+
+        const updatedLineItem = <any>{
+          id: 'estimate-item-id-custom',
+          itemDescription: 'Item',
+          quantity: 1,
+          measureType: 'count',
+          drawingId: 'draw-1',
+          drawingName: 'test drawing',
+          annotationGroupId: 'current-annotation-group-id',
+        };
+
+        component.activeDrawing = <any>{ id: 'draw-1', name: 'test drawing' };
+        component.newCustomItem = <any>{ id: 'estimate-item-id-custom', measureType: 'count' };
+        component.currentAnnotation = <any>{
+          id: 'current-annotation-group-id',
+          annotations: [{ id: 'annotation-id' }],
+        };
+        const wbsNodes = [
+          <WbsNodeExtended>{
+            id: '12',
+            treeId: 'tr12',
+            nodeName: 'node1_test',
+            forestId: 'forest_test',
+          },
+          <WbsNodeExtended>{
+            id: '13',
+            treeId: 'tr13',
+            nodeName: 'node2_test',
+            forestId: 'forest_test',
+          },
+        ];
+
+        component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, nodes: wbsNodes });
+
+        expect(buildLineItemSpy).toHaveBeenCalledWith(updatedLineItem, wbsNodes);
       });
     });
 
@@ -2072,6 +2139,7 @@ describe('GraphicalTakeoffComponent', () => {
         stateService = TestBed.inject(StateService);
         stateService.selectedEstimateId$ = of('Estimate-id-1');
         stateService.selectedDrawing$ = drawingSubject.asObservable();
+        stateService.userId$ = of('abc123');
         spyOn(stateService, 'createAnnotationGroup');
         spyOn(stateService, 'resetCurrentTakeoff');
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);

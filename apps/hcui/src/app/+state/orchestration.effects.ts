@@ -8,14 +8,8 @@ import { cloneDeep } from 'lodash';
 import { combineLatest, of } from 'rxjs';
 
 import {
-  ChangeLaborSavingStatus,
   Estimate,
-  EstimatesActionTypes,
-  EstimatesLoaded,
-  EstimatesUpdated,
-  LaborUnitsChanged,
-  LoadEstimate,
-  RevertEditedEstimateLaborUnits,
+  EstimateActions
 } from '@hcworkspace/hcui/estimates/data-access';
 import { createProjectSuccess } from '@hcworkspace/hcui/projects/data-access'
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
@@ -84,7 +78,7 @@ export class OrchestrationEffects {
 
   @Effect()
   navigateFromEstimateSelectedToDrawings$ = this.actions$.pipe(
-    ofType(EstimatesActionTypes.EstimateSelected),
+    ofType(EstimateActions.selectEstimate),
     switchMap(() => {
       return of(new CollapseTicksheetPanel(false));
     }),
@@ -97,7 +91,7 @@ export class OrchestrationEffects {
   navigateToEstimateSetup$ = this.actions$.pipe(
     filter(
       (action) =>
-        action.type === EstimatesActionTypes.EstimateCreated || action.type === EstimatesActionTypes.EstimateDuplicated
+        action.type === EstimateActions.createEstimateSuccess.type
     ),
     switchMapTo(combineLatest([this.licenseFacade.featureScheduleItems$, this.licenseFacade.featureDrawingList$])),
     tap(([scheduleItemsFeatureFlag, drawingListFeatureFlag]) => {
@@ -133,7 +127,7 @@ export class OrchestrationEffects {
   apiError$ = this.actions$.pipe(
     ofType(
       CloseoutActionTypes.ApiErrorCloseout,
-      EstimatesActionTypes.ApiErrorEstimates,
+      EstimateActions.apiErrorEstimates,
       TakeoffActionTypes.ApiErrorTakeoff
     ),
     withLatestFrom(this.mepAuthenticateFacade.isAuthenticated$),
@@ -146,7 +140,7 @@ export class OrchestrationEffects {
   @Effect()
   priceUpdateApplied$ = this.actions$.pipe(
     ofType(SummaryActionTypes.ApplyPricingUpdateSuccess),
-    map((action: ApplyPricingUpdateSuccess) => new LoadEstimate(action.payload))
+    map((action: ApplyPricingUpdateSuccess) => EstimateActions.loadEstimate({id: action.payload}))
   );
 
   @Effect()
@@ -233,11 +227,11 @@ export class OrchestrationEffects {
 
   @Effect()
   laborUnitsChanged$ = this.actions$.pipe(
-    ofType(EstimatesActionTypes.LaborUnitsChanged),
-    withLatestFrom(this.licenseFacade.featureScheduleItems$, this.licenseFacade.featureNewEstimates$),
-    switchMap(([action, featureScheduleItems, featureNewEstimates]: [LaborUnitsChanged, boolean, boolean]) => {
+    ofType(EstimateActions.changeLaborUnits),
+    withLatestFrom(this.licenseFacade.featureScheduleItems$),
+    switchMap(([action, featureScheduleItems]) => {
       return this.estimateLineItemSummaryService
-        .getEstimateLineItemsForPriceUpdate(action.payload.id, [Catalog.BuildingData])
+        .getEstimateLineItemsForPriceUpdate(action.estimate.id, [Catalog.BuildingData])
         .pipe(
           switchMap((estimateLineItems) => {
             if (estimateLineItems?.length > 0) {
@@ -249,7 +243,7 @@ export class OrchestrationEffects {
                   }
               );
               return this.buildingDataSearchService
-                .getFittingItemsLaborByLaborUnits(action.payload.laborUnits, updateFittingItems)
+                .getFittingItemsLaborByLaborUnits(action.estimate.laborUnits, updateFittingItems)
                 .pipe(
                   switchMap((updatedFittingItems) => {
                     const updateEstimateLineItems = estimateLineItems.map((lineItem) => {
@@ -261,7 +255,7 @@ export class OrchestrationEffects {
                     });
 
                     return this.estimateLineItemSummaryService.applyEstimateLineItemsForPriceUpdate(
-                      action.payload.id,
+                      action.estimate.id,
                       updateEstimateLineItems
                     );
                   })
@@ -276,10 +270,9 @@ export class OrchestrationEffects {
               return this.estimateLineItemsLaborUpdated();
             } else {
               return this.revertEditedEstimateLaborUnits(
-                action.payload,
+                action.estimate,
                 action.oldLaborUnits,
-                featureScheduleItems,
-                featureNewEstimates
+                featureScheduleItems
               );
             }
           })
@@ -298,9 +291,9 @@ export class OrchestrationEffects {
 
   updateEstimates$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimatesActionTypes.EstimatesLoaded),
-      map((action: EstimatesLoaded) => {
-        const allEstimates: Estimate[] = cloneDeep(action.payload);
+      ofType(EstimateActions.loadEstimatesSuccess),
+      map((action) => {
+        const allEstimates: Estimate[] = cloneDeep(action.estimates);
         allEstimates.forEach((estimate: Estimate) => {
           if (estimate.workBreakdownTreeList.length === 0) {
             return this.updateEstimateWbsTreeList(estimate);
@@ -309,7 +302,7 @@ export class OrchestrationEffects {
             return of(estimate);
           }
         });
-        return new EstimatesUpdated(allEstimates);
+        return EstimateActions.updateEstimates({updatedEstimates: allEstimates});
       })
     ));
 
@@ -357,21 +350,20 @@ export class OrchestrationEffects {
 
   private estimateLineItemsLaborUpdated() {
     this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
-    return [new ChangeLaborSavingStatus(false)];
+    return [EstimateActions.changeLaborSavingStatus({change: false})];
   }
 
   private revertEditedEstimateLaborUnits(
     estimate: Estimate,
     oldLaborUnits: LaborUnits,
-    featureScheduleItems: boolean,
-    isNewEstimatesFeatureEnabled: boolean
+    featureScheduleItems: boolean
   ) {
     estimate.laborUnits = oldLaborUnits;
     this.toastService.error(this.translocoService.translate('estimates.laborUnitsUpdateError'));
 
     return [
-      new RevertEditedEstimateLaborUnits(estimate, featureScheduleItems, isNewEstimatesFeatureEnabled),
-      new ChangeLaborSavingStatus(false),
+      EstimateActions.revertEditedEstimateLaborUnits({estimate, featureScheduleItems}),
+      EstimateActions.changeLaborSavingStatus({change: false}),
     ];
   }
 

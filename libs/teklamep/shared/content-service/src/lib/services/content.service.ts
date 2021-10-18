@@ -34,8 +34,8 @@ export class ContentService implements IContentService {
   private readonly httpClient: HttpClient;
 
   constructor(httpClient: HttpClient, @Inject('topazV3ApiUrl') topazV3ApiUrl: string) {
-    this.viewServiceBaseUrl = `${topazV3ApiUrl}views/`;
-    this.filesServiceBaseUrl = `${topazV3ApiUrl}files/`;
+    this.viewServiceBaseUrl = `${topazV3ApiUrl}views/v3/`;
+    this.filesServiceBaseUrl = `${topazV3ApiUrl}files/v3/`;
     this.httpClient = httpClient;
   }
 
@@ -197,8 +197,8 @@ export class ContentService implements IContentService {
    * @param fileIds Id of the file
    */
   getFiles(fileIds: string[]): Observable<any> {
-    const filesurl = this.getFilesUrl(fileIds);
-    return this.httpClient.get(filesurl);
+    const filesUrl = this.getFilesUrl(fileIds);
+    return this.httpClient.get(filesUrl);
   }
 
   /**

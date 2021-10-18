@@ -4,6 +4,8 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { StateService } from '@hcworkspace/canvas';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { PolarSettings } from '@hcworkspace/data-models/estimate-models';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -17,8 +19,11 @@ export class CanvasStateService extends StateService {
   enablePolygonWorkspaceTool$: Observable<boolean>;
   enableManualCountTool$: Observable<boolean>;
   enableLengthTool$: Observable<boolean>;
+  enableAutoCountTool$: Observable<boolean>;
+  enableFilters$: Observable<boolean>;
+  polarSettings$: Observable<PolarSettings>;
 
-  constructor(private licenseFacade: LicenseFacade) {
+  constructor(private licenseFacade: LicenseFacade, private sharedUserSettingsFacade: SharedUserSettingsFacade) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
@@ -45,5 +50,12 @@ export class CanvasStateService extends StateService {
     this.enableLengthTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_LengthAnnotation || environmentFeatures.lengthTool)
     );
+    this.enableAutoCountTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
+    );
+    this.enableFilters$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_Filters || environmentFeatures.filters)
+    );
+    this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
   }
 }

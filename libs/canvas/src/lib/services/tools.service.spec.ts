@@ -17,7 +17,7 @@ describe('ToolsService', () => {
   const translocoServiceStub: TranslocoService = <any>{
     translate: (key) => `[${key}]`,
   };
-
+ 
   const stateService: StateService = {
     lcFeatures$: of(true),
     enableCopyPasteAnnotations$: of(true),
@@ -27,6 +27,8 @@ describe('ToolsService', () => {
     enablePolygonWorkspaceTool$: of(true),
     enableManualCountTool$: of(true),
     enableLengthTool$: of(true),
+    enableAutoCountTool$: of(true),  
+    polarSettings$: of(),  
   };
 
   let toolsProvider: ToolsProvider;
@@ -88,11 +90,11 @@ describe('ToolsService', () => {
     }));
 
     it('should build a delete takeoff command', inject([ToolsService], (service: ToolsService) => {
-      const commandRequest = { command: COMMAND.deleteByTakeoffId, commandArgs: null, message: 'delete takeoff' };
+      const commandRequest = { command: COMMAND.hideAnnotationsByTakeoffIdsOnCanvas, commandArgs: null, message: null };
       let result$ = service.buildCommand(commandRequest);
       result$.subscribe((command: CanvasCommand) => {
         expect(command).toBeTruthy();
-        expect(command.name).toBe('Delete Takeoff');
+        expect(command.name).toBe('command: hideAnnotationsByTakeoffIdsOnCanvas');
       });
     }));
 
@@ -287,10 +289,11 @@ describe('ToolsService', () => {
     it('should return all takeoff tools if all features are enabled', () => {
       stateService.enableManualCountTool$ = of(true);
       stateService.enableLengthTool$ = of(true);
+      stateService.enableAutoCountTool$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
 
-      expect(tools).toEqual([toolsProvider.pointGroup, toolsProvider.connectedLine]);
+      expect(tools).toEqual([toolsProvider.pointGroup, toolsProvider.connectedLine, toolsProvider.autoCount]);
     });
 
     it('should not include manual count if not enabled', () => {
@@ -304,6 +307,13 @@ describe('ToolsService', () => {
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
       expect(tools).not.toContain(toolsProvider.connectedLine);
     });
+
+    it('should not include auto count if not enabled', () => {
+      stateService.enableAutoCountTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getTakeoffTools();
+      expect(tools).not.toContain(toolsProvider.autoCount);
+    });
+
   });
 
   describe('getAdditionTool()', () => {

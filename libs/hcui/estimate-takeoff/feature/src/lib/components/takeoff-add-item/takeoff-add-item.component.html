@@ -33,12 +33,12 @@
           >
             <textarea
               id="assemblyDescription"
-              class="theme-input"
+              class="theme-input input-with-clear"
               name="assemblyDescription"
               formControlName="assemblyDescriptionFormControl"
               [placeholder]="t('assemblyDescription')"
               title="{{ assemblyDescriptionControl.value }}"
-              [class.invalid]="assemblyDescriptionControl.errors || isAssemblyDescriptionUniqueError"
+              [class.invalid]="assemblyDescriptionControl.errors"
               maxlength="100"
               clearButton
               (focusout)="onAssemblyDescriptionEndEdit()"
@@ -46,13 +46,13 @@
             </textarea>
             <div
               class="theme-input-error-message"
-              *ngIf="assemblyDescriptionControl.errors && assemblyDescriptionControl.errors.required"
+              *ngIf="assemblyDescriptionControl?.errors?.required"
             >
               {{ t('descriptionRequired') }}
             </div>
             <div
               class="theme-input-error-message"
-              *ngIf="isAssemblyDescriptionUniqueError && !assemblyDescriptionControl.errors"
+              *ngIf="assemblyDescriptionControl?.errors?.duplicatedDescription"
             >
               {{ t('assemblyDescriptionNotUnique') }}
             </div>
@@ -131,6 +131,7 @@
         <mep-wbs-extended-selection
           *ngIf="isFeatureProWbsEnabled$ | async"
           #wbsSelectionPro
+          [form]="addTakeoffForm"
           (manageWbsOptionClicked)="onManageWbsClicked()"
         >
         </mep-wbs-extended-selection>

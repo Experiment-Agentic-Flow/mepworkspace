@@ -24,6 +24,7 @@ export interface IEnvironment {
   readonly drawingConvertURI: string;
   readonly drawingScalesURI: string;
   readonly annotationsURI: string;
+  readonly annotationsStylesURI: string;
   readonly symbolPointsURI: string;
   readonly applicationSettingsURI: string;
   readonly scalesURI: string;
@@ -54,6 +55,8 @@ interface IEnvironmentFeatures {
   annotationProperties: boolean;
   drawingExport: boolean;
   layers: boolean;
+  autoCountTool: boolean;
+  filters: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -83,6 +86,7 @@ export class IEnvironmentTest implements IEnvironment {
   drawingScalesURI = null;
   notificationsSettings = null;
   annotationsURI = null;
+  annotationsStylesURI = null;
   regionLocales = null;
   features = null;
   applicationSettingsURI = null;

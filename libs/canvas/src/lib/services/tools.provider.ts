@@ -307,6 +307,20 @@ export class ToolsProvider {
     };
   }
 
+  get autoCount() {
+    return {
+      id: 'canvasToolAutoCount',
+      type: TOOL_TYPE.simple,
+      command: COMMAND.toggleAutoCountResults,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.autoCount'),
+      svgIcon: this.assetPath('autoCount.svg'),
+      enabled: true,
+      active: false,      
+    };
+  }
+
   private assetPath(fileName: string) {
     // this asset path must be set up to for the app in angular.json
     return `/assets/estimation/images/${fileName}`;

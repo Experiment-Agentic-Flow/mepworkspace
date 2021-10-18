@@ -16,10 +16,11 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() orientation: string;
   @Input() activeCommand: CanvasCommand;
   @Input() readOnly: boolean;
+  @Input() stackVertical: boolean
+  @Input() isAutoCountResultsEnabled: boolean;
 
   @Output() toolSelectedEvent = new EventEmitter<CanvasCommand>();
-  orientationClass = 'btn-group';
-  tooltipPosition = 'top';
+  orientationClass = 'btn-group'; 
   alive = true;
 
   constructor(private hotkeysService: HotkeysService, private activeCanvasService: ActiveCanvasService) {}
@@ -29,10 +30,8 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
       this.tools = this.filterTools(this.filter);
     }
 
-    if (this.orientation && this.orientation === 'vertical') {
-      this.orientationClass = 'btn-group-vertical';
-      this.tooltipPosition = 'right';
-    }
+    this.orientationClass = this.stackVertical ? 'btn-group-vertical' : 'btn-group';
+
 
     if (this.keybindings) {
       this.bindKeys(this.tools, this.keybindings);
@@ -58,6 +57,11 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   ngOnChanges() {
     if (this.filter) {
       this.tools = this.filterTools(this.filter);
+    }
+
+    const autoCountTool = this.tools.find((tool) => tool.command === COMMAND.toggleAutoCountResults);
+    if (autoCountTool) {
+      autoCountTool.state = this.isAutoCountResultsEnabled;
     }
   }
 

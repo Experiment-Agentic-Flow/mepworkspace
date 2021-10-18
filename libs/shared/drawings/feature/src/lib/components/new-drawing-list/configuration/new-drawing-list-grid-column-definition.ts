@@ -2,9 +2,9 @@ import { Injectable } from '@angular/core';
 import { createColumnOptions, createRequiredRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { ThumbnailCellTemplateComponent, HasAnnotationsCellTemplateComponent } from '@hcworkspace/shared/drawings/ui';
-import { ScalesService } from '../../../services/scales.service';
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { take } from 'rxjs/operators';
+import { ScalesService } from '../../../services/scales.service';
 
 @Injectable({
   providedIn: 'root'
@@ -18,12 +18,13 @@ export class NewDrawingListGridColumnDefinition {
   ];
   scalesData: Array<Scale> = [];
 
-  constructor(private translocoService: TranslocoService,
-              private scalesService: ScalesService,
+  constructor(
+    private translocoService: TranslocoService,
+    private scalesService: ScalesService
   ) {
     this.scalesService.scales$.pipe(take(1)).subscribe((scaleData) => {
       this.scalesData = scaleData;
-    })
+    });
   }
 
   get selection(): MEPColumnOptions{
