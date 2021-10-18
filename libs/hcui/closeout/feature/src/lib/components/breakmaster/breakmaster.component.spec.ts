@@ -14,6 +14,7 @@ import { BreakWorkBreakdownStructureComponent } from '../break-work-breakdown-st
 import { By } from '@angular/platform-browser';
 import { BreakpanelComponent } from '../breakpanel/breakpanel.component';
 import { BreakremoveComponent } from '../breakremove/breakremove.component';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('BreakmasterComponent', () => {
   let component: BreakmasterComponent;
@@ -49,6 +50,15 @@ describe('BreakmasterComponent', () => {
 
     const closeoutStateService: CloseoutStateService = <any>{};
 
+    const dummyEstimate = <any>{
+      version: 1,
+    }
+
+    let estimatesFacadeStub: EstimatesFacade;
+    estimatesFacadeStub = <any>{
+      selectedEstimate$:of(dummyEstimate)
+    }
+
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [
@@ -64,6 +74,7 @@ describe('BreakmasterComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: CloseoutStateService, useFactory: () => closeoutStateService },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub }
       ],
     }).compileComponents();
   });

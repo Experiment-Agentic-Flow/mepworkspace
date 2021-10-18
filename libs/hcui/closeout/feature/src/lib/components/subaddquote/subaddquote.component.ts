@@ -50,7 +50,7 @@ export class SubaddquoteComponent implements OnInit, OnDestroy {
     });
 
     this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
-      this.estimateId = selectedEstimate.id;
+      this.estimateId = selectedEstimate?.id;
       if (selectedEstimate?.version === 2) {
         this.isV2Estimate = true;
       } else {
