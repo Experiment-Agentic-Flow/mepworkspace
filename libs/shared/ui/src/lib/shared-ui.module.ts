@@ -16,6 +16,7 @@ import { CustomDialogComponent } from './components/custom-dialog/custom-dialog.
 import { DialogModule } from '@ngneat/dialog';
 import { UniqueItemNameDirective } from './components/directives/unique-item-name.directive';
 import { EmailInputComponent } from './components/email-input/email-input.component';
+import { ChipComponent } from './components/inputs/chip/chip.component';
 
 @NgModule({
   imports: [
@@ -39,7 +40,8 @@ import { EmailInputComponent } from './components/email-input/email-input.compon
     AddressComponent,
     CustomDialogComponent,
     UniqueItemNameDirective,
-    EmailInputComponent
+    EmailInputComponent,
+    ChipComponent
   ],
   declarations: [
     NavigationBreadcrumbsComponent,
@@ -51,7 +53,8 @@ import { EmailInputComponent } from './components/email-input/email-input.compon
     AddressComponent,
     CustomDialogComponent,
     UniqueItemNameDirective,
-    EmailInputComponent
+    EmailInputComponent,
+    ChipComponent
   ],
   entryComponents: [NavigationBreadcrumbsComponent, SelectionGroupingComponent],
 })
