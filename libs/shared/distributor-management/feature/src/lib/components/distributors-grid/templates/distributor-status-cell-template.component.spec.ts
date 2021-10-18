@@ -49,6 +49,15 @@ describe('DistributorStatusCellTemplateComponent', () => {
       expect(result).toEqual('submitted');
     });
 
+    it('should return "available" cellValue is "Available"', () => {
+      const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      const result = component.getTranslation(DistributorStatus.Available);
+
+      expect(result).toEqual('available');
+    });
+
     it('should return "unknownStatus" cellValue is not recognized', () => {
       const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
       const component = fixture.componentInstance;

@@ -126,7 +126,7 @@ describe('DistributorsGridComponent', () => {
     });
   });
 
-  describe('add distributor', () => {
+  describe('Add distributor', () => {
     it('should display the add distributor button in the toolbar', () => {
       fixture = TestBed.createComponent(DistributorsGridComponent);
       component = fixture.componentInstance;

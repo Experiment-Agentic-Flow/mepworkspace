@@ -26,6 +26,9 @@ export class DistributorStatusCellTemplateComponent {
       case DistributorStatus.Submitted:
         return 'submitted';
 
+      case DistributorStatus.Available:
+        return 'available';
+
       default:
         return 'unknownStatus';
     }

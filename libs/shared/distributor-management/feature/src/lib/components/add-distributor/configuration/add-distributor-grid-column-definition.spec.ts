@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DistributorStatusCellTemplateComponent } from '../../distributors-grid/templates/distributor-status-cell-template.component';
 import { AddDistributorGridColumnDefinition } from './add-distributor-grid-column-definition';
 
 describe('AddDistributorGridColumnDefinition', () => {
@@ -45,11 +46,10 @@ describe('AddDistributorGridColumnDefinition', () => {
         propertyName: 'status',
         expected: {
           dataField: 'status',
-          // Need to display this as a colored chip...
-          // customCellTemplate: {
-          //   templateName: 'statusTemplate',
-          //   component: DistributorStatusCellTemplateComponent,
-          // },
+          customCellTemplate: {
+            templateName: 'statusTemplate',
+            component: DistributorStatusCellTemplateComponent,
+          },
         },
       },
     ];
