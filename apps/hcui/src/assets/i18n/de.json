@@ -973,8 +973,7 @@
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen",
-      "autoCount": "[Auto Count]",
-      "annotationFilters": "Anmerkungsfilter"
+      "autoCount": "[Auto Count]"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",

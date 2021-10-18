@@ -45,14 +45,14 @@ export class NewStyleComponent implements OnInit {
     { label: this.transLoco.translate('stylesFeature.style.dashDot'), name: LinePatternType.DashDot },
   ];
   pointStyles = [
-    { label: this.transLoco.translate('stylesFeature.style.circle'), name: PointStyleType.Circle },
-    { label: this.transLoco.translate('stylesFeature.style.circleOutline'), name: PointStyleType.CircleOutline },
-    { label: this.transLoco.translate('stylesFeature.style.cross'), name: PointStyleType.Cross },
-    { label: this.transLoco.translate('stylesFeature.style.diagonalCross'), name: PointStyleType.DiagonalCross },
-    { label: this.transLoco.translate('stylesFeature.style.square'), name: PointStyleType.Square },
-    { label: this.transLoco.translate('stylesFeature.style.squareOutline'), name: PointStyleType.SquareOutline },
-    { label: this.transLoco.translate('stylesFeature.style.triangle'), name: PointStyleType.Triangle },
-    { label: this.transLoco.translate('stylesFeature.style.triangleOutline'), name: PointStyleType.TriangleOutline },
+    { label: this.transLoco.translate('stylesFeature.style.circle'), name: PointStyleType.Circle, iconClass: 'fa fa-circle' },
+    { label: this.transLoco.translate('stylesFeature.style.circleOutline'), name: PointStyleType.CircleOutline, iconClass: 'far fa-circle' },
+    { label: this.transLoco.translate('stylesFeature.style.cross'), name: PointStyleType.Cross, iconClass: 'fa fa-plus' },
+    { label: this.transLoco.translate('stylesFeature.style.diagonalCross'), name: PointStyleType.DiagonalCross, iconClass: 'fa fa-times' },
+    { label: this.transLoco.translate('stylesFeature.style.square'), name: PointStyleType.Square, iconClass: 'fa fa-square' },
+    { label: this.transLoco.translate('stylesFeature.style.squareOutline'), name: PointStyleType.SquareOutline, iconClass: 'far fa-square' },
+    { label: this.transLoco.translate('stylesFeature.style.triangle'), name: PointStyleType.Triangle, iconClass: 'fa fa-play fa-rotate-270' },
+    { label: this.transLoco.translate('stylesFeature.style.triangleOutline'), name: PointStyleType.TriangleOutline, iconClass: 'ticons ticons-draw_triangle' }
   ];
 
   constructor(public formBuilder: FormBuilder, private transLoco: TranslocoService, private stylesFacade: StylesFacade) {}
