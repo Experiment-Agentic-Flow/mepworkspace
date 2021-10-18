@@ -23,7 +23,6 @@ export class EstimateTakeoffEffects {
   createEstimateLineItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.createLineItem),
-      filter((action) => !!action.item),
       concatMap((action) =>
         this.estimateItemService.createEstimateLineItem(action.item).pipe(
           map((item) => {

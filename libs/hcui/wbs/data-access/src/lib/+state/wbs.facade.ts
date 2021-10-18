@@ -23,6 +23,7 @@ export class WbsFacade {
   lastUsedNode$ = this.store.select(wbsQuery.getLastUsedNode);
   nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
   defaultNodeCopies$ = this.store.select(wbsQuery.getDefaultNodeCopies);
+  isNodeCreated$ = this.store.select(wbsQuery.getIsNodeCreated);
 
   constructor(private store: Store<WbsPartialState>) {}
 
