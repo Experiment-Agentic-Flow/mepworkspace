@@ -48,7 +48,7 @@ export class FabricExtensionsActiveSelection {
       }
 
       const newObjectsToSelect = selectableObjects.filter((obj) => {
-        if (obj.groupId != groupId) {
+        if (obj.groupId !== groupId) {
           warning = translocoService.translate('canvas.selection.onlyPointsFromSameGroup');
           return false;
         }
@@ -88,7 +88,7 @@ export class FabricExtensionsActiveSelection {
       const groupId = this._objects[0].groupId;
 
       let warning = null;
-      if (object.groupId != groupId) {
+      if (object.groupId !== groupId) {
         warning = translocoService.translate('canvas.selection.onlyPointsFromSameGroup');
       } else if (object.type === 'line') {
         warning = translocoService.translate('canvas.selection.onlyPoints');
