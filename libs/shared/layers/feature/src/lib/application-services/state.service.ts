@@ -1,6 +1,5 @@
-import { Observable, BehaviorSubject } from "rxjs";
+import { Observable } from "rxjs";
 
 export abstract class StateService {
  abstract featureLayers$: Observable<boolean>;
- abstract toggleManageLayerSlider$: BehaviorSubject<boolean>;
 }
