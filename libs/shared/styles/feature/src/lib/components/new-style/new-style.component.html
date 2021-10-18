@@ -21,10 +21,10 @@
             <label class="theme-input-label theme-input-required-asterisk">{{t('pointStyle')}}</label>
             <ng-select [items]="pointStyles" class="label-font" [addTag]="true" [selectOnTab]="true" formControlName="pointStyle"
               [clearable]="false" placeholder="{{t('selectPointStyle')}}" [searchable]="false" bindValue="name" bindLabel="label">
-              <ng-template ng-option-tmp let-item="item" let-index="index">
+              <ng-template ng-option-tmp let-item="item" >
                 <i class="{{item.iconClass}}"
                   [ngClass]="item.iconClass === 'ticons ticons-draw_triangle' ? 'triangle-font' : 'fa-icons-font'"></i>
-                <span class="point-style-label"> {{item.label}}</span>
+                <span> {{item.label}} </span>
               </ng-template>
             </ng-select>
             <label class="theme-input-error-message"
