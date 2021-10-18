@@ -6,12 +6,15 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('SharedLayerStateService', () => {
   const licenseFacadeStub = <any>{
-    featureFlagData$: of(),
-  };
+    featureFlagData$: of()
+  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [SharedLayerStateService, { provide: LicenseFacade, useFactory: () => licenseFacadeStub }],
+      providers: [
+        SharedLayerStateService,
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+      ],
     });
   });
 
@@ -31,17 +34,4 @@ describe('SharedLayerStateService', () => {
     );
   });
 
-  describe('toggleManageLayerSlider$', () => {
-    it('should provide value false by default', () => {
-      const subject = TestBed.inject(SharedLayerStateService);
-      const results = [];
-
-      subject.toggleManageLayerSlider$.subscribe((value) => {
-        results.push(value);
-      });
-
-      expect(results.length).toBe(1);
-      expect(results[0]).toEqual(false);
-    });
-  });
 });

@@ -4,7 +4,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { MockComponent, MockModule } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
-import { BehaviorSubject, of } from 'rxjs';
+import { of } from 'rxjs';
 import { ManageAnnotationLayerComponent } from '../manage-annotation-layer/manage-annotation-layer.component';
 
 describe('AnnotationLayerComponent', () => {
@@ -12,7 +12,6 @@ describe('AnnotationLayerComponent', () => {
   let fixture: ComponentFixture<AnnotationLayerComponent>;
   const stateServiceStub = {
     featureLayers$: of(),
-    toggleManageLayerSlider$: of(),
   };
 
   beforeEach(async () => {
@@ -21,9 +20,9 @@ describe('AnnotationLayerComponent', () => {
       declarations: [AnnotationLayerComponent, MockComponent(ManageAnnotationLayerComponent)],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
-    })
-      .compileComponents();
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -36,19 +35,29 @@ describe('AnnotationLayerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should open the slider when user clicks on manage layer', () => {
-    const stateServiceStub: StateService = TestBed.inject(StateService);
-    stateServiceStub.toggleManageLayerSlider$ = new BehaviorSubject<boolean>(false);
+  it('should set isManageLayerVisible true value on onManageLayerClicked()', () => {
+    component.onManageLayerClicked();
     fixture.detectChanges();
 
-    component.onManageLayerClicked();
-
     const results = [];
-    stateServiceStub.toggleManageLayerSlider$.subscribe((value) => {
+    component.isManageLayerVisible$.subscribe((value) => {
       results.push(value);
     });
 
     expect(results.length).toBe(1);
     expect(results[0]).toEqual(true);
-  })
+  });
+
+  it('should set isManageLayerVisible false value on onManageLayerCancelled()', () => {
+    component.onManageLayerCancelled();
+    fixture.detectChanges();
+
+    const results = [];
+    component.isManageLayerVisible$.subscribe((value) => {
+      results.push(value);
+    });
+
+    expect(results.length).toBe(1);
+    expect(results[0]).toEqual(false);
+  });
 });
