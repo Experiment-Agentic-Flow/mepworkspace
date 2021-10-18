@@ -52,6 +52,7 @@
       #distributorsGrid
       id="distributorsGrid"
       class="mep-grid mep-grid-list"
+      [ngClass]="searchPerformed ? 'distributors-grid' : ''"
       [gridOptions]="gridOptions"
     ></mep-grid>
     <mep-begin-your-search
