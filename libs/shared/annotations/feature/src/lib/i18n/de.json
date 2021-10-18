@@ -6,5 +6,11 @@
     "nonTakeoff": "Keine Mengenermittlung",
     "linked": "Verknüpft",
     "unlinked": "Unverknüpft"
+  },
+  "adderElevationPane": {
+    "adder": "Addierer",
+    "commit": "Verpflichten",
+    "confirmAdderValue": "Addiererwert bestätigen",
+    "changeAdderValue": "Addiererwert ändern"
   }
 }

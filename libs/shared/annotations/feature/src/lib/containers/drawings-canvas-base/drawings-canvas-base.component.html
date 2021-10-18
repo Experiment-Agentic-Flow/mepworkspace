@@ -33,7 +33,11 @@
     (calibrateClickedEvent)="startCalibration()"
   >
   </mep-canvas-toolbar>
-  <mep-adder-elevation-pane [paneOpen]="isAdderPaneOpen" >
+  <mep-adder-elevation-pane 
+    [paneOpen]="isAdderPaneOpen"
+    [inAdderMode]="true" 
+    [defaultValue]=10
+  >
   </mep-adder-elevation-pane>
 </div>
 

@@ -11,7 +11,7 @@
     /* Neutral / White */
     top: 32px;
     background: white;
-    box-shadow: 0px 0px 4px rgba(0, 0, 0, 0.35);
+    box-shadow: 0px 4px 5px 0px rgba(0, 0, 0, 0.35);
     border-radius: 0px 0px 4px 4px;
     visibility: hidden;
     transition: all 0.3s;
@@ -84,4 +84,16 @@
     /* Neutral / Grey 8 */
 
     color: #6A6976;
+}
+
+/* Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type=number] {
+  -moz-appearance: textfield;
 }

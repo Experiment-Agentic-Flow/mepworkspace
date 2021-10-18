@@ -1,10 +1,12 @@
-<div id="adderPanel" [class.open]="paneOpen">
-    <div >
-        <label id="adderLabel" >Elevation</label>
+<form [formGroup]="adderElevationForm">
+    <div id="adderPanel" [class.open]="paneOpen" *transloco="let t; read: 'sharedAnnotations.adderElevationPane'">
+        <div >
+            <label id="adderLabel"> {{ inAdderMode ? t('adder') : 'Elevation'  }}</label>
 
-        <input type="number" id="adderInput">
-        <button  class="theme-button-primary" id="commitButton" type="submit" [disabled]="isSubmitDisabled" (click)="onSubmit($event)" >
-            Commit
-        </button>
+            <input type="textbox" id="adderInput"  formControlName="adderElevationValue" required appTwoDigitDecimaNumber>
+            <button  class="theme-button-primary" id="commitButton" type="submit" [disabled]="adderElevationForm.invalid" (click)="onSubmit($event)" >
+                {{ t('commit') }}
+            </button>
+        </div>
     </div>
-</div>
+</form>

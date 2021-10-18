@@ -20,6 +20,7 @@ import { AnnotationFiltersPanelComponent } from './components/annotation-filters
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feature';
 import { AdderElevationPaneComponent } from './components/adder-elevation-pane/adder-elevation-pane.component';
+import { TwoDigitDecimalNumberDirective } from './components/adder-elevation-pane/two-digit-decimal-number.directive';
 
 @NgModule({
   imports: [
@@ -45,7 +46,9 @@ import { AdderElevationPaneComponent } from './components/adder-elevation-pane/a
     CreateWorkspacePopupComponent,
     DrawingViewToolbarComponent,
     AnnotationPropertiesComponent,   
-    AnnotationFiltersPanelComponent, AdderElevationPaneComponent,
+    AnnotationFiltersPanelComponent, 
+    AdderElevationPaneComponent,
+    TwoDigitDecimalNumberDirective
   ],
   exports: [
     DrawingsCanvasBaseComponent,
