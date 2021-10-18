@@ -63,11 +63,11 @@
       </canvas-toolbar>
     </div>
   </div>
-  <div class="control-section" *ngIf="modesTools.length > 0">
+  <div class="control-section" *ngIf="modeTools.length > 0">
     <div class="inner-container right-separator">
       <canvas-toolbar
         [readOnly]="false"
-        [tools]="modesTools"
+        [tools]="modeTools"
         [keybindings]="keybindings"
         (toolSelectedEvent)="onToolSelected($event)"
       >

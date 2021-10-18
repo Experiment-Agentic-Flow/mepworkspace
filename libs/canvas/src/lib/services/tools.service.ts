@@ -618,7 +618,7 @@ export class ToolsService implements OnDestroy {
     return tool;
   }
 
-  getModesTools(): CanvasCommand[] {
+  getModeTools(): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
     tools.push(this.toolsProvider.polar);
     return tools;
